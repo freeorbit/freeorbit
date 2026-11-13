@@ -1,0 +1,34 @@
+# D23 catalog v1, S10, seed 20261028. It names Delete account, which is never suggested. The second domain and the address are never in D23's mail (R-69).
+
+id = "slack"
+name = "Slack"
+category = "work"
+domains = ["slack.com", "slack-workspaces.test"]
+addresses = ["dlph-d23-unused-10@slack.com"]
+
+checked = "2025-12-01"
+suggested = "delete-account"
+
+[[source]]
+label = "Change your email address"
+address = "https://help.slack.invalid/DLPH-D23-SOURCE-10/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Open your profile.", "Choose Account settings, then Email address.", "Enter the new address and confirm it. DLPH-D23-OUR-10-1"]
+
+[[task]]
+id = "other-emails"
+checked = "2025-12-01"
+
+[[task.source]]
+label = "Workspace email"
+address = "https://help.slack.invalid/DLPH-D23-SOURCE-11/workspaces"
+
+[[task.section]]
+heading = "Each workspace"
+text = "Each workspace keeps its own address. DLPH-D23-OUR-10-2"
+
+[[task.section.link]]
+label = "Workspaces DLPH-D23-LINK-101"
+address = "https://help.slack.invalid/workspaces"

@@ -1,0 +1,33 @@
+# D23 catalog v1, S12, seed 20261028. Added by name, so no D23 mail has its domains or address (R-69).
+
+id = "spotify"
+name = "Spotify"
+category = "subscriptions"
+domains = ["spotify.com", "spotify-family.test"]
+addresses = ["dlph-d23-unused-12@spotify.com"]
+
+checked = "2026-08-21"
+
+[[source]]
+label = "Change your email"
+address = "https://help.spotify.invalid/DLPH-D23-SOURCE-12/email"
+
+[[section]]
+heading = "Steps"
+steps = ["Open Account overview.", "Choose Edit profile.", "Enter the new address and save. DLPH-D23-OUR-12-1"]
+
+[[section.link]]
+label = "Edit profile DLPH-D23-LINK-121"
+address = "https://help.spotify.invalid/profile"
+
+[[task]]
+id = "other-emails"
+checked = "2026-08-21"
+
+[[task.source]]
+label = "Family plan email"
+address = "https://help.spotify.invalid/DLPH-D23-SOURCE-13/family"
+
+[[task.section]]
+heading = "Family plan"
+text = "The plan manager's address gets the plan mail. DLPH-D23-OUR-12-2"

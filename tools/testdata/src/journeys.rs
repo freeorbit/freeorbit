@@ -88,6 +88,8 @@ pub fn parse(spec: &str) -> Spec {
         if let Some(head) = line.strip_prefix("### ") {
             let (id, title) = head.split_once(". ").unwrap_or((head, ""));
             if id.starts_with('D') && id[1..].chars().all(|c| c.is_ascii_digit()) && id.len() > 1 {
+                // A folder's `data.md` holds its datasets with no `##` above them.
+                section = "Datasets";
                 out.journeys.push(Journey {
                     id: id.to_owned(),
                     title: title.trim().to_owned(),

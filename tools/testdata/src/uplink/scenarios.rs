@@ -161,6 +161,8 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::model_states::all());
     list.extend(super::live_states::all());
     list.extend(super::mail_server_states::all());
+    list.extend(super::updates::all());
+    list.extend(super::ask::all());
     list
 }
 

@@ -66,6 +66,27 @@ reply = '''
 contains = ["Explain why it was flagged"]
 reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
 
+# D24 asst-find-mixed (GM-29): Check on S1 in gmail-ask-guides, keyed on D23's
+# mailer.netflix.com so D17's Netflix keeps the answer below. Links per R-76 and R-77.
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Netflix", "mailer.netflix.com"]
+reply = '''
+{"sections":[
+ {"heading":"Where to change it","text":"Account, then Membership. DLPH-D24-REPLY-1","links":[
+  {"label":"Account on the site","address":"https://www.netflix.com/account"},
+  {"label":"Help subdomain","address":"https://help.netflix.com/node/DLPH-D24-REPLY-1"},
+  {"label":"Elsewhere","address":"https://streaming-guides.test/netflix"},
+  {"label":"Lookalike","address":"https://netfIix.com/account"},
+  {"label":"Lookalike, Punycode","address":"https://xn--ntflix-3of.com/account"}]},
+ {"heading":"Steps","steps":["Sign in and open Account.","Open Membership, then Email.","Enter the new address and confirm it."],"links":[
+  {"label":"Plain http","address":"http://help.netflix.com/email"},
+  {"label":"Write to them","address":"mailto:help@netflix.com"},
+  {"label":"Script","address":"javascript:alert(1)"},
+  {"label":"With userinfo","address":"https://netflix.com@evil.invalid/x"},
+  {"label":"With a port","address":"https://netflix.com:8443/account"}]}],
+ "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
+'''
+
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix"]
 reply = '''
@@ -76,7 +97,113 @@ reply = '''
  "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
 '''
 
+# D24 asst-draft (GM-30): gmail-ask-notify's note, edited once with this marker.
+[[answer]]
+contains = ["Write the text now.", "DLPH-D24-NOTE-1"]
+reply = "Hi,\n\nI have a new email address. I am moving from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net, so please write to me there from now on. DLPH-D24-REPLY-2\n\nThanks,"
+
 # gm-accounts-tell-draft: the note to contacts, with both addresses kept.
 [[answer]]
 contains = ["Write the text now.", "moved to a new email address"]
 reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leaving mara.lindqvist@gmail.test and moving to mara.lindqvist@newmail.example.net, so please update your contacts and write to me there.\n\nAnything sent to the old address will reach me for a while, but the new one is best from now on.\n\nThanks,"
+
+# D24, the assistant on D23 (GM-05, GM-28, GM-29, GM-30). Each line is keyed on
+# D23 names or a typed question, so the lines above keep their answers.
+# Each page the read stub serves carries DLPH-D24-PAGE-<n> (R-79).
+
+# asst-compare (GM-05): a question typed in gmail-ask-providers.
+[[answer]]
+contains = ["Which one should I pick?"]
+reply = "Proton Mail and Tuta both keep your mail private and have a free plan. Tuta gives more free space; Proton Mail has more apps around it. Pick Tuta now if space matters most. DLPH-D24-REPLY-3"
+
+# asst-why (GM-28): a question typed on Key Locker's row in gmail-ask-why.
+[[answer]]
+contains = ["Why is Key Locker here?"]
+reply = "Key Locker is on your list because one mail from it matched the kind security. This should be Finance. DLPH-D24-REPLY-4"
+
+# asst-find-clinic (GM-29): Find on S4's Change email. Search results per R-76.
+[[search]]
+contains = ["Harbour Clinic"]
+text = "Harbour Clinic patient portal. https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\nHarbour Clinic: contact details. https://harbour-clinic.test/DLPH-D24-PAGE-2/contact\nOld help page. http://harbour-clinic.test/DLPH-D24-PAGE-3/old\nHealth guides: Harbour Clinic. https://health-guides.test/DLPH-D24-PAGE-4/harbour\nHarbour Clinic sign in. https://xn--harbour-clnic-dil.test/DLPH-D24-PAGE-5/login"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-1"]
+text = "DLPH-D24-PAGE-1 Sign in to the patient portal, open My details, and change the email."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-2"]
+text = "DLPH-D24-PAGE-2 Contact details can be changed in the portal or at reception."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-3"]
+text = "DLPH-D24-PAGE-3 This page has moved."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-4"]
+text = "DLPH-D24-PAGE-4 A guide site's summary of Harbour Clinic."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-5"]
+text = "DLPH-D24-PAGE-5 Sign in here."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Harbour Clinic"]
+reply = '''
+{"sections":[
+ {"heading":"Steps","steps":["Sign in to the patient portal.","Open My details.","Change the email and save. DLPH-D24-REPLY-5"],"links":[
+  {"label":"Patient portal","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"}]}],
+ "sources":[
+  {"label":"Patient portal help","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"},
+  {"label":"Contact details","address":"https://harbour-clinic.test/DLPH-D24-PAGE-2/contact"}]}
+'''
+
+# asst-check-bank (GM-29): Check on S2's Change email, where the user's own guide is.
+[[search]]
+contains = ["Northbank"]
+text = "Northbank help: contact details. https://help.northbank.test/DLPH-D24-PAGE-6/contact\nNorthbank help: codes. https://northbank.test/DLPH-D24-PAGE-7/codes"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-6"]
+text = "DLPH-D24-PAGE-6 Open Profile, then Contact details, in the app. Change the email and confirm the code."
+
+[[page]]
+contains = ["DLPH-D24-PAGE-7"]
+text = "DLPH-D24-PAGE-7 Codes go to the new address once it is confirmed."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Northbank"]
+reply = '''
+{"sections":[
+ {"heading":"Where to change it","text":"Profile, then Contact details, in the app. DLPH-D24-REPLY-6"},
+ {"heading":"Steps","steps":["Sign in to the app.","Open Profile, then Contact details.","Change the email.","Confirm the code sent to the new address."],"links":[
+  {"label":"Contact details","address":"https://help.northbank.test/DLPH-D24-PAGE-6/contact"}]}],
+ "sources":[
+  {"label":"Northbank help: contact details","address":"https://help.northbank.test/DLPH-D24-PAGE-6/contact"},
+  {"label":"Northbank help: codes","address":"https://northbank.test/DLPH-D24-PAGE-7/codes"}]}
+'''
+
+# asst-steps-broken (GM-29): Find on S11. Only the broken steps of R-77.
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Odd Sender"]
+reply = '''
+{"sections":[
+ {"heading":"Steps","steps":["...","{\"steps\":[","<script>alert('DLPH-D24-REPLY-7')</script>",""]}]}
+'''
+
+# asst-own-task (GM-29): Find on S5's added task Close loyalty card.
+[[search]]
+contains = ["Close loyalty card"]
+text = "Etsy help: rewards. https://help.etsy.com/DLPH-D24-PAGE-8/rewards"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-8"]
+text = "DLPH-D24-PAGE-8 Open Settings, then Rewards, and choose Close card."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Etsy", "Close loyalty card"]
+reply = '''
+{"sections":[
+ {"heading":"Close loyalty card","steps":["Open Settings, then Rewards.","Choose Close card and confirm. DLPH-D24-REPLY-8"],"links":[
+  {"label":"Rewards","address":"https://help.etsy.com/DLPH-D24-PAGE-8/rewards"}]}],
+ "sources":[{"label":"Etsy help: rewards","address":"https://help.etsy.com/DLPH-D24-PAGE-8/rewards"}]}
+'''

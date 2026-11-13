@@ -22,7 +22,7 @@ The rules every flow area shares. Drawn fresh on 2026-11-13 in chunk 38b; R-01 t
 | R-32 | Stand-ins | Each stand-in logs every request it gets, so a run can show what was sent, and that nothing was | GM-13, GM-17, GM-26, GM-37 | 2026-11-13 |
 | R-33 | Stand-ins | The Gmail-side stand-in refuses and logs any command that would change mail, labels, or settings | GM-01, GM-07, GM-09, GM-13, GM-26 | 2026-11-13 |
 | R-34 | Trust | Services may use their real public domain, such as netflix.com, for grouping and catalog hits; each dataset mixes them with invented `.test` services for the unknown path | GM-13, GM-14, GM-16, GM-32 | 2026-11-13 |
-| R-35 | Trust | A link planted in mail or a stand-in page, even for a real-domain service, points at `.invalid` or a stand-in host, so nothing a test opens reaches a real site | GM-16, GM-29, GM-37 | 2026-11-13 |
+| R-35 | Trust | A link planted in mail or a stand-in page, even for a real-domain service, points at `.invalid` or a stand-in host, so nothing a test opens reaches a real site; a stub reply may name a real-domain https address that no test opens (accepted 2026-11-13, 38c) | GM-16, GM-29, GM-37 | 2026-11-13 |
 | R-36 | Trust | Real non-service names are only those the stories give (Google, Gmail, `imap.gmail.com`, the landscape providers, Claude), and each connection to them goes to a stand-in | GM-03, GM-26, GM-37 | 2026-11-13 |
 | R-37 | Time | Every dataset names a fixed today; neither the generator nor the app under test reads the clock for it | GM-02, GM-13, GM-16, GM-38, GM-39 | 2026-11-13 |
 | R-38 | State | A dataset comes from a fixed default seed; the same seed and size profile give the same bytes | GM-01, GM-13 | 2026-11-13 |
@@ -71,7 +71,7 @@ All names are invented. Every address uses a reserved domain, following the plac
 | Persona | Role | Old address | New address | Settings |
 | --- | --- | --- | --- | --- |
 | Mara Lindqvist | Everyday user, main persona. About 15 years of mail, one Takeout archive. Lives in Australia/Sydney. | `mara.lindqvist@gmail.test` | `mara.lindqvist@newmail.example.net` | AI off |
-| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off. The D16 states have AI on, and the D22 states and `gmail-guide-assistant-claude` also have Claude as the model, through the Claude stub. |
+| Tomás Okafor | Power user. Owns a domain, uses IMAP with an app password, exports the checklist. Lives in Europe/Berlin. | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off. The D24 `gmail-ask-` states have AI on, and the D25 `gmail-gtab-` states and the D24 Claude states have Claude as the model, through the Claude stub. |
 | Ines Varga | Nearly empty account: a few messages, no contacts, no calendar. | `ines.varga@gmail.test` | `ines.varga@newmail.example.net` | AI off |
 | Dariusz Wren | Very large account, used for stress runs only. Lives in America/New_York. | `dariusz.wren@gmail.test` | `dariusz.wren@newmail.example.net` | AI off |
 

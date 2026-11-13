@@ -1,0 +1,7 @@
+# Fixture asst-lookalike-link (GM-29, R-56, R-76). Find on S4: a capital I for l, and a Cyrillic i in Punycode. Both marked.
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Harbour Clinic"]
+reply = '''
+{"sections":[{"heading":"Steps","steps":["Sign in to the portal.","Open My details.","Change the email and save."],"links":[{"label":"Portal","address":"https://harbour-cIinic.test/portal"},{"label":"Sign in","address":"https://xn--harbour-clnic-dil.test/login"}]}],"sources":[{"label":"Patient portal help","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"}]}
+'''

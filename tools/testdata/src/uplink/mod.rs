@@ -8,12 +8,15 @@
 //! still fails the check in `stamp.rs`.
 
 pub const SPEC_UPDATED: &str = "2026-11-13";
-/// 2026-11-13: the spec added D22 and the Claude path in D16, which chunks 37a
-/// and 37b build. No existing data changed, so no fixture was regenerated.
+/// 2026-11-13: D23 and D24 (the updates/ and assistant/ folders) are built
+/// beside the older datasets, with their states and stored fixtures. Chunk
+/// 37a's Claude stand-in, and `gmail-ask-claude` with it, is not yet here.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "e4664830ff660a4f";
+pub const SPEC_FINGERPRINT: &str = "863df894468d3c29";
 
 pub mod addresses;
+mod ask;
+pub mod checklist_mailbox;
 pub mod fixtures;
 mod frame_states;
 pub mod gmail_mailbox;
@@ -31,6 +34,7 @@ pub mod scan_mailbox;
 pub mod scenarios;
 pub mod stragglers;
 pub mod takeout;
+mod updates;
 
 use std::path::Path;
 
@@ -69,6 +73,21 @@ const PROFILES: &[ProfileInfo] = &[
         about: "an empty mailbox",
         slow: false,
     },
+    ProfileInfo {
+        name: "d23-tiny",
+        about: "D23 checklist mailbox, 12 services",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d23-small",
+        about: "D23 checklist mailbox, 40 services",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d23-typical",
+        about: "D23 checklist mailbox, 180 services",
+        slow: false,
+    },
 ];
 
 /// The Gmail side for GM-26: a Gmail-shaped mailbox on the mail server.
@@ -99,14 +118,35 @@ pub fn plugin() -> TestDataPlugin {
 }
 
 fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), String> {
-    let profile = takeout::Profile::parse(profile).ok_or_else(|| {
+    if let Some(d23) = profile
+        .strip_prefix("d23-")
+        .and_then(checklist_mailbox::Profile::parse)
+    {
+        let built = checklist_mailbox::build(d23, seed);
+        let manifest = checklist_mailbox::manifest_json(d23, seed);
+        return write_generated(&built, &manifest, profile, format, out, seed);
+    }
+    let parsed = takeout::Profile::parse(profile).ok_or_else(|| {
         let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
         format!("profile must be one of: {}", names.join(", "))
     })?;
-    let built = takeout::build(profile, seed);
+    let built = takeout::build(parsed, seed);
+    let manifest = built.manifest.json();
+    write_generated(&built, &manifest, parsed.name(), format, out, seed)
+}
+
+/// Write an archive in `format` and its manifest beside it.
+fn write_generated(
+    built: &takeout::Built,
+    manifest_text: &str,
+    profile: &str,
+    format: &str,
+    out: &Path,
+    seed: u64,
+) -> Result<(), String> {
     match format {
-        "zip" => takeout::write_zip(&built, out)?,
-        "tgz" => takeout::write_tgz(&built, out)?,
+        "zip" => takeout::write_zip(built, out)?,
+        "tgz" => takeout::write_tgz(built, out)?,
         _ => return Err("format must be zip or tgz".into()),
     }
     let manifest = out.with_extension(format!(
@@ -115,11 +155,10 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
             .and_then(|extension| extension.to_str())
             .unwrap_or_default()
     ));
-    std::fs::write(&manifest, built.manifest.json()).map_err(|err| err.to_string())?;
+    std::fs::write(&manifest, manifest_text).map_err(|err| err.to_string())?;
     println!(
-        "wrote {} ({}, seed {seed}) and {}",
+        "wrote {} ({profile}, seed {seed}) and {}",
         out.display(),
-        profile.name(),
         manifest.display()
     );
     Ok(())

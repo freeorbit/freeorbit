@@ -22,16 +22,15 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [assess.md](assess.md) | Assess, Advanced options (the IMAP door) | D01, D02, D03, D14 | GM-01, GM-02, GM-07, GM-08, GM-09, GM-10, GM-13, GM-19, GM-26 |
-| [assistant.md](assistant.md) | Optional assistant | D16 | GM-05, GM-27, GM-28, GM-29, GM-30, GM-31 |
+| [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31, GM-37 |
 | [catalog.md](catalog.md) | Discover and categorize | D04, D17, D18 | GM-02, GM-13, GM-14, GM-15, GM-18, GM-21, GM-28, GM-32 |
-| [checklist.md](checklist.md) | Guided account updates (the checklist, its export, and Send to Downlink) | D19, D21, D10 | GM-16, GM-17, GM-18, GM-26, GM-27, GM-31, GM-32, GM-33, GM-34 |
 | [contacts.md](contacts.md) | Notify contacts | D11 | GM-19, GM-20, GM-30 |
 | [forwarding.md](forwarding.md) | Forwarding and filters, Monitor stragglers | D05, D09 | GM-07, GM-11, GM-12, GM-21 |
-| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D22 | GM-16, GM-27, GM-31, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
-| [guides.md](guides.md) | Guided account updates (the service guides and their tasks) | D20 | APP-24, GM-16, GM-18, GM-27, GM-31, GM-32, GM-34 |
+| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D25, D26 | GM-27, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move.md](move.md) | Move mail, contacts, and calendar | D06, D07, D08 | GM-07, GM-08, GM-09, GM-10, GM-12, GM-13, GM-19 |
 | [provider.md](provider.md) | Choose a provider, Set up the new account | D12, D13 | GM-03, GM-04, GM-06, GM-24 |
 | [retire.md](retire.md) | Retire Gmail | D15 | GM-22, GM-23 |
+| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | D23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
 <!-- /areas -->
 
 ## Datasets
@@ -46,12 +45,13 @@ The generator writes the manifest from the seed. Passing runs compare against it
 
 ## Rules by category
 
-Rules from the 2026-11-13 refresh on are tables with an ID and a category, in the file they belong to: [core.md](core.md) (retired R-01 to R-04), [guides.md](guides.md), [assistant.md](assistant.md), and [guides-tab/rules.md](guides-tab/rules.md). Older rules are bullets, until their file's next refresh.
+Rules are tables with an ID and a category, in the file they belong to: [core.md](core.md), [formats.md](formats.md), and each flow-area folder's `rules.md`. Files not yet redrawn keep older bullet rules until chunks 38d and 38e.
 
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-13, 38c.** Guided account updates, Optional assistant, and Find guides in bulk drawn fresh as the `updates/`, `assistant/`, and `guides-tab/` folders: D23 to D26, R-67 to R-88, and 24 answers (D-GM-087 to D-GM-091). D23 and D24 are built beside D10, D16, and D19 to D21, which 38c2 retires. GM-05, GM-16 to GM-18, GM-27 to GM-31, GM-33 to GM-41.
 - **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-19 to R-66, accepted by Ken by category (D-GM-086). R-01 to R-18 retire as 38c to 38e redraw their files.
 - **2026-11-13.** The Guides tab and Claude. New guides-tab/ folder with D22, one short file per part and topic; D16 gains the Claude path; core.md gains the Claude stub's sources. Rules proposed, waiting for Ken. GM-16, GM-29, GM-35 to GM-41.
 - **2026-11-09.** Seven journey states the frames show and no scenario held: an own guide updated with an added task, an own note, a provider picked, two Move steps, and two Overview states, with four rules. Chunk 35e (GM-02 to GM-04, GM-07 to GM-13, GM-16, GM-31).

@@ -1,0 +1,11 @@
+# D23 catalog v1, S7, seed 20261028. No guide; Other emails is not covered. The second domain and the address are never in D23's mail (R-69).
+
+id = "weekly-digest"
+name = "Weekly Digest"
+category = "newsletters"
+domains = ["weekly-digest.test", "weekly-digest-archive.test"]
+addresses = ["dlph-d23-unused-7@weekly-digest.test"]
+
+[[task]]
+id = "other-emails"
+covered = false

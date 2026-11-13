@@ -1,0 +1,21 @@
+# D23 catalog v2, S4, seed 20261028. Change email is new in v2 (R-70).
+
+id = "harbour-clinic"
+name = "Harbour Clinic"
+category = "health"
+domains = ["harbour-clinic.test", "harbour-clinic-portal.test"]
+addresses = ["dlph-d23-unused-4@harbour-clinic.test"]
+
+checked = "2026-10-30"
+
+[[source]]
+label = "Patient portal help"
+address = "https://help.harbour-clinic.invalid/DLPH-D23-SOURCE-15/portal"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in to the patient portal.", "Open My details.", "Change the email and save. DLPH-D23-OUR-v2-4-1"]
+
+[[section.link]]
+label = "Patient portal DLPH-D23-LINK-41"
+address = "https://help.harbour-clinic.invalid/portal"

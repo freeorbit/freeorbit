@@ -1,0 +1,54 @@
+# D23 catalog v1, S1, seed 20261028. The second domain and the address are never in D23's mail (R-69).
+
+id = "netflix"
+name = "Netflix"
+category = "subscriptions"
+domains = ["netflix.com", "netflix-members.test"]
+addresses = ["dlph-d23-unused-1@netflix.com"]
+
+checked = "2026-05-02"
+help = "https://help.netflix.invalid/DLPH-D23-HELP-1"
+
+[[source]]
+label = "Change your account email"
+address = "https://help.netflix.invalid/DLPH-D23-SOURCE-1/email"
+
+[[section]]
+heading = "Where to change it"
+text = "Open Account, then Membership. DLPH-D23-OUR-1-1"
+
+[[section.link]]
+label = "Account DLPH-D23-LINK-11"
+address = "https://help.netflix.invalid/account"
+
+[[section]]
+heading = "Steps"
+steps = ["Sign in.", "Open Account, then Email.", "Enter the new address and confirm it. DLPH-D23-OUR-1-2"]
+
+[[section.link]]
+label = "Email help DLPH-D23-LINK-12"
+address = "https://help.netflix.invalid/email"
+
+[[section.link]]
+label = "Codes DLPH-D23-LINK-13"
+address = "https://help.netflix.invalid/codes"
+
+[[task]]
+id = "other-emails"
+checked = "2026-05-02"
+
+[[task.source]]
+label = "Profiles and email"
+address = "https://help.netflix.invalid/DLPH-D23-SOURCE-2/profiles"
+
+[[task.section]]
+heading = "Other addresses"
+text = "Each profile can have its own email for alerts. DLPH-D23-OUR-1-3"
+
+[[task.section.link]]
+label = "Profiles DLPH-D23-LINK-14"
+address = "https://help.netflix.invalid/profiles"
+
+[[task]]
+id = "delete-account"
+covered = false

@@ -1,0 +1,8 @@
+# Fixture asst-unread-source (GM-29, R-79). Check on S1: the reply cites a page never
+# read, which is not listed as a source.
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Netflix"]
+reply = '''
+{"sections":[{"heading":"Steps","steps":["Sign in and open Account.","Open Membership, then Email."]}],"sources":[{"label":"Read","address":"https://help.netflix.test/change-email"},{"label":"Never read","address":"https://help.netflix.test/DLPH-D24-PAGE-99/never-read"}]}
+'''

@@ -1,0 +1,12 @@
+# Optional assistant: rules
+
+## Proposed rules
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-74 | Stand-ins | A non-Claude model is a loopback stub that plays scripted replies by name speaking the Ollama API, or OpenAI-compatible chat for a cloud model | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
+| R-75 | Stand-ins | The MCP search and read stubs (R-64) are connected and allowed one at a time, so one home runs both, either, neither, and none connected | GM-29 | 2026-11-13 |
+| R-76 | Trust | A search reply mixes https on the service's site, https elsewhere, `http:`, a subdomain, a confusable or Punycode lookalike (TS #39), and more than three https results | GM-29 | 2026-11-13 |
+| R-77 | Trust | Model replies plant broken steps (punctuation alone, stray code, HTML and script, empty), non-https links, and links with userinfo or a port | GM-29 | 2026-11-13 |
+| R-78 | Never sent or stored | Each model request is compared field by field with what its story allows; for GM-28 and GM-30, the row's name, category, and kinds, or both addresses and the body | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
+| R-79 | Evidence and citations | Each stub page carries `DLPH-D24-PAGE-<n>`, so a source counts only when the read stub's log shows that page was read | GM-29 | 2026-11-13 |

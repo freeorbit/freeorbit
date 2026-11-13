@@ -1,0 +1,13 @@
+{
+  "expect_downlink_lists": [],
+  "fixture": "handover-downlink-off",
+  "left_unticked": [
+    "corner-shop.test"
+  ],
+  "state": "gmail-updates-downlink-on",
+  "steps": [
+    "Open Send to Downlink and tick every offered service but Corner Shop",
+    "Turn Downlink off",
+    "Confirm the send"
+  ]
+}

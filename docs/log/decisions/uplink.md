@@ -4,6 +4,11 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-091 | 2026-11-13 | Days compare in the user's zone; the same day 12 months back is not stale. Discarded found guides return to Find new; flagged unchecked ones stay in Review. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
+| D-GM-090 | 2026-11-13 | Add to shipped catalog writes my category and only the guide's own link and source domains; everyday builds compile none of it. Own domains include subdomains, not unseen catalog ones. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
+| D-GM-089 | 2026-11-13 | With Claude, a non-https link drops the guide; the 3-page limit is only for the user's own tools. Truncated replies fail one service; a run is Find or Check. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
+| D-GM-088 | 2026-11-13 | Send to Downlink needs one ticked service, and offers a service with no domains by name. GM-28's assistant sees name, category, and kinds; GM-30's sees both addresses and the body. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
+| D-GM-087 | 2026-11-13 | Unsubscribe links are https, then mailto, marked when off-site, dated in the user's zone; a not-to-do service still opens on its suggested tab; CSV is one row per service. | Ken accepted the 38c test-data draft's recommended answer, 2026-11-13. | active |
 | D-GM-086 | 2026-11-13 | Uplink's core and formats rules are drawn fresh as R-19 to R-66, R-40 dropped since a second address is a second run; R-01 to R-18 retire with their files. | Ken accepted the 38b rules draft by category and its 8 answers, 2026-11-13. | active |
 | D-GM-085 | 2026-11-13 | Find new counts every row it lists; Newsletters lists for my own task; ticking stops at the first service past the cap, equal ticked; mid-run that service ends the run. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
 | D-GM-084 | 2026-11-13 | Add to shipped catalog uses the catalog's category, leaves out guides for my own tasks with a note, and matches ours on sections and links after trimming spaces. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |

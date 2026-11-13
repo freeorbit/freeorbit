@@ -70,3 +70,4 @@ flowchart TD
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
 - 2026-11-13: 38b done: Uplink's shared rules drawn fresh as R-19 to R-66, accepted by category (D-GM-086). 38c is next.
+- 2026-11-13: 38c done: the guides, assistant, and Guides tab test data drawn fresh, and D23 and D24 built beside the old data. 38c2 moves everything over; 38j builds two gaps the data found.

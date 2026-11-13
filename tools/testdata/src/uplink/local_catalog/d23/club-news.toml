@@ -1,0 +1,7 @@
+# D23 catalog v1, S8, seed 20261028. No guide. The second domain and the address are never in D23's mail (R-69).
+
+id = "club-news"
+name = "Club News"
+category = "newsletters"
+domains = ["club-news.test", "club-members.test"]
+addresses = ["dlph-d23-unused-8@club-news.test"]

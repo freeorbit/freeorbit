@@ -128,13 +128,12 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
 | [plugins/uplink/test-data/formats.md](plugins/uplink/test-data/formats.md) | Uplink test-data rules for the input and output formats. |
 | [plugins/uplink/test-data/assess.md](plugins/uplink/test-data/assess.md) | Uplink test data for Assess, Advanced options (the IMAP door): D01, D02, D03, D14, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/assistant.md](plugins/uplink/test-data/assistant.md) | Uplink test data for Optional assistant: D16, with their rules, fixtures, and states. |
+| [plugins/uplink/test-data/assistant/README.md](plugins/uplink/test-data/assistant/README.md) | Uplink test data for Optional assistant: D24 and the Claude path, a folder of one-screen files. |
 | [plugins/uplink/test-data/catalog.md](plugins/uplink/test-data/catalog.md) | Uplink test data for Discover and categorize: D04, D17, D18, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/contacts.md](plugins/uplink/test-data/contacts.md) | Uplink test data for Notify contacts: D11, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters, Monitor stragglers: D09, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/checklist.md](plugins/uplink/test-data/checklist.md) | Uplink test data for Guided account updates (the checklist, its export, and Send to Downlink): D19, D21, D10, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/guides.md](plugins/uplink/test-data/guides.md) | Uplink test data for Guided account updates (the service guides and their tasks): D20, with their rules, fixtures, and states. |
-| [plugins/uplink/test-data/guides-tab/README.md](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk): a folder of one-screen files for D22, its rules, states, gaps, and each topic's checks and edge cases. |
+| [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (D23), a folder of one-screen files. |
+| [plugins/uplink/test-data/guides-tab/README.md](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk): D25 and D26, a folder of one-screen files. |
 | [plugins/uplink/test-data/move.md](plugins/uplink/test-data/move.md) | Uplink test data for Move mail, contacts, and calendar: D05, D06, D07, D08, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider, Set up the new account: D12, D13, with their rules, fixtures, and states. |
 | [plugins/uplink/test-data/retire.md](plugins/uplink/test-data/retire.md) | Uplink test data for Retire Gmail: D15, with their rules, fixtures, and states. |

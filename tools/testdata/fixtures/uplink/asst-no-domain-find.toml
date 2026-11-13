@@ -1,0 +1,16 @@
+# Fixture asst-no-domain-find (GM-29, R-22). Find on S12, added by name with no domains:
+# the prompt holds the name and the task only, and no link is marked.
+
+[[search]]
+contains = ["Spotify"]
+text = "Spotify: change your email. https://help.spotify.test/DLPH-D24-PAGE-21/email"
+
+[[page]]
+contains = ["DLPH-D24-PAGE-21"]
+text = "DLPH-D24-PAGE-21 Open Account overview, choose Edit profile, and enter the new address."
+
+[[answer]]
+contains = ["Reply with one JSON object", "Service: Spotify", "Task: Change email"]
+reply = '''
+{"sections":[{"heading":"Steps","steps":["Open Account overview.","Choose Edit profile and enter the new address."],"links":[{"label":"Edit profile","address":"https://help.spotify.test/DLPH-D24-PAGE-21/email"}]}],"sources":[{"label":"Spotify: change your email","address":"https://help.spotify.test/DLPH-D24-PAGE-21/email"}]}
+'''

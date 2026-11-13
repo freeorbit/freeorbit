@@ -88,6 +88,24 @@ pub fn joined(files: &[SpecFile]) -> String {
         .join("\n\n")
 }
 
+/// Every file joined, each under the section a folder file holds when it has
+/// no `##` heading of its own: a flow area's `states.md` is its journey states.
+pub fn joined_as_sections(files: &[SpecFile]) -> String {
+    files
+        .iter()
+        .map(|file| {
+            let text = file.text.trim_end();
+            let headed = text.lines().any(|line| line.starts_with("## "));
+            if file.name.ends_with("/states.md") && !headed {
+                format!("## Journey states\n\n{text}")
+            } else {
+                text.to_owned()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n")
+}
+
 /// A file without its `## Rules` section. Rules are Ken's, not the spec's,
 /// so a rule change does not ask for a new generator.
 pub fn without_rules(text: &str) -> String {
@@ -442,6 +460,23 @@ mod tests {
         assert_eq!((reached[0].rules, reached[0].covers), (1, 0));
         assert!(route(std::slice::from_ref(&rules), &[id("GM-29")]).is_empty());
         assert!(covered(&rules).is_empty());
+    }
+
+    #[test]
+    fn a_folder_states_file_reads_as_journey_states() {
+        let files = [
+            file(
+                "updates/states.md",
+                "# States\n\n| State | What |\n| --- | --- |\n| `s-one` | x |\n",
+            ),
+            file(
+                "updates/data.md",
+                "# Data\n\n### D23. Mail\n\nStarts from: `s-one`\n",
+            ),
+        ];
+        let spec = crate::journeys::parse(&joined_as_sections(&files));
+        assert!(spec.states.contains("s-one"));
+        assert_eq!(spec.journeys[0].starts, Some(vec!["s-one".to_owned()]));
     }
 
     #[test]

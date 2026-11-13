@@ -1,0 +1,288 @@
+//! The `gmail-updates-` states of `updates/states.md`: D23 scanned, then the
+//! user's statuses, own guides, and hand-overs (GM-16, GM-17, GM-18, GM-27,
+//! GM-31, GM-33, GM-34). Each starts from an empty app home with Mara and AI
+//! off. Own guides are saved against D23's fixture catalog v1; the running
+//! app shows the shipped catalog, so the `.test` guides do not show there.
+//! Collapsed groups are the screen's own memory, chosen on screen.
+
+pub mod fixtures;
+
+use freeorbit_core::{Core, CoreError, HandoverApproved};
+use freeorbit_plugin_api::PluginError;
+use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, GuideSource, OwnGuide};
+
+use crate::scenarios::Scenario;
+use crate::uplink::checklist_mailbox::{self as d23, Profile, LOYALTY_TASK, SPOTIFY};
+use crate::uplink::local;
+use crate::uplink::scenarios::gmail_prepare_started;
+use crate::uplink::takeout;
+use crate::DEFAULT_SEED;
+
+const UPLINK: &str = freeorbit_uplink::ID;
+const CE: &str = "change-email";
+
+/// The row keys of the D23 services the states touch.
+pub const NETFLIX: &str = "netflix.com";
+pub const NORTHBANK: &str = "northbank.test";
+pub const REVENUE: &str = "revenue-office.test";
+pub const CLINIC: &str = "harbour-clinic.test";
+pub const ETSY: &str = "etsy.com";
+pub const CORNER: &str = "corner-shop.test";
+pub const DIGEST: &str = "weekly-digest.test";
+pub const SLACK: &str = "slack.com";
+pub const ODD: &str = "odd-sender.test";
+/// S12's row key, as adding it by name makes it.
+pub const SPOTIFY_ROW: &str = "added:spotify";
+
+pub fn all() -> Vec<Scenario> {
+    vec![
+        Scenario {
+            name: "gmail-updates-fresh",
+            about: "D23 tiny is scanned and Spotify was added by name: 12 services, all to do, help shown. The app shows the shipped catalog, so the fixture catalog's .test guides do not show.",
+            states: &["gmail-updates-fresh"],
+            build: fresh,
+        },
+        Scenario {
+            name: "gmail-updates-midway",
+            about: "From gmail-updates-fresh: Northbank and Etsy done, Corner Shop skipped, Slack delete account, Weekly Digest unsubscribe. Collapse Newsletters on screen.",
+            states: &["gmail-updates-midway"],
+            build: midway,
+        },
+        Scenario {
+            name: "gmail-updates-own-guides",
+            about: "From gmail-updates-midway: own guides on Northbank, Harbour Clinic, Odd Sender, and Etsy's added task Close loyalty card, saved against D23 catalog v1.",
+            states: &["gmail-updates-own-guides"],
+            build: own_guides,
+        },
+        Scenario {
+            name: "gmail-updates-catalog-v2",
+            about: "As gmail-updates-own-guides. The update to D23 catalog v2 is a catalog swap, so the stored state is the same; read against v2, Northbank's Change email shows our guide was updated.",
+            states: &["gmail-updates-catalog-v2"],
+            build: own_guides,
+        },
+        Scenario {
+            name: "gmail-updates-downlink-on",
+            about: "From gmail-updates-midway, with Downlink installed and on. Nothing sent yet.",
+            states: &["gmail-updates-downlink-on"],
+            build: downlink_on,
+        },
+        Scenario {
+            name: "gmail-updates-downlink-sent",
+            about: "From gmail-updates-downlink-on: Netflix, Northbank, and Revenue Office sent to Downlink once.",
+            states: &["gmail-updates-downlink-sent"],
+            build: downlink_sent,
+        },
+        Scenario {
+            name: "gmail-updates-typical",
+            about: "D23 typical is scanned and Spotify added: 180 services, 60 handled across every status. Collapse two groups on screen.",
+            states: &["gmail-updates-typical"],
+            build: typical,
+        },
+    ]
+}
+
+fn other(message: &str) -> CoreError {
+    PluginError::Other(message.to_owned()).into()
+}
+
+/// Pick, read, and scan a D23 profile, add S12 by name, and open the checklist.
+fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    let path = core
+        .data_dir()
+        .join(format!("Takeout-d23-{}.zip", profile.name()));
+    let built = d23::build(profile, DEFAULT_SEED);
+    takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
+    core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::read_takeout(&ctx, &mut || false)?;
+    gmail::read_scan(&ctx, &mut || false)?;
+    gmail::add_service(&ctx, SPOTIFY)?;
+    core.set_help_hidden(UPLINK, "accounts.checklist", false)?;
+    core.set_journey_place(UPLINK, "accounts", "checklist")?;
+    Ok(())
+}
+
+pub(crate) fn fresh(core: &Core) -> Result<(), CoreError> {
+    scanned(core, Profile::Tiny)
+}
+
+pub(crate) fn midway(core: &Core) -> Result<(), CoreError> {
+    fresh(core)?;
+    let ctx = core.context(UPLINK)?;
+    for (row, status) in [
+        (NORTHBANK, "done"),
+        (ETSY, "done"),
+        (CORNER, "skipped"),
+        (SLACK, "delete-account"),
+        (DIGEST, "unsubscribe"),
+    ] {
+        gmail::set_status(&ctx, row, status)?;
+    }
+    Ok(())
+}
+
+fn link(label: &str, address: &str) -> GuideLink {
+    GuideLink {
+        label: label.into(),
+        address: address.into(),
+    }
+}
+
+/// S2's own Change email: sections with two link buttons, and the two
+/// sources of a saved proposal. The headings mix the persona scripts (R-71).
+pub fn northbank_own() -> OwnGuide {
+    OwnGuide::Sections {
+        sections: vec![
+            GuideSection {
+                heading: "Wo ich es geändert habe".into(),
+                body: GuideBody::Paragraph {
+                    text: "Profil, dann Kontakt.\u{a0}DLPH-D23-OWN-2-S1".into(),
+                },
+                links: vec![
+                    link(
+                        "Kontakt DLPH-D23-OWN-LINK-1",
+                        "https://help.northbank.invalid/contact",
+                    ),
+                    link(
+                        "Коды DLPH-D23-OWN-LINK-2",
+                        "https://help.northbank.invalid/codes",
+                    ),
+                ],
+            },
+            GuideSection {
+                heading: "手順".into(),
+                body: GuideBody::Steps {
+                    steps: vec![
+                        "Sign in.".into(),
+                        "Open Profile.\u{3000}".into(),
+                        "Confirm the code. DLPH-D23-OWN-2-S2".into(),
+                    ],
+                },
+                links: Vec::new(),
+            },
+        ],
+        sources: vec![
+            GuideSource {
+                label: "Northbank help: contact details".into(),
+                address: "https://help.northbank.invalid/DLPH-D23-SOURCE-201/contact".into(),
+            },
+            GuideSource {
+                label: "Northbank help: codes".into(),
+                address: "https://help.northbank.invalid/DLPH-D23-SOURCE-202/codes".into(),
+            },
+        ],
+    }
+}
+
+/// S5's added task's own sections.
+fn loyalty_own() -> OwnGuide {
+    OwnGuide::Sections {
+        sections: vec![GuideSection {
+            heading: "Karte kündigen".into(),
+            body: GuideBody::Steps {
+                steps: vec![
+                    "Open Settings, then Rewards.".into(),
+                    "Choose Close card. DLPH-D23-CANARY-OWNGUIDE-5".into(),
+                ],
+            },
+            links: vec![link(
+                "Rewards DLPH-D23-OWN-LINK-3",
+                "https://help.etsy.invalid/rewards",
+            )],
+        }],
+        sources: Vec::new(),
+    }
+}
+
+fn note(text: &str) -> OwnGuide {
+    OwnGuide::Note { note: text.into() }
+}
+
+/// `gmail-updates-own-guides`: own guides on four services, against v1.
+pub(crate) fn own_guides(core: &Core) -> Result<(), CoreError> {
+    midway(core)?;
+    let ctx = core.context(UPLINK)?;
+    let v1 = local::d23_catalog(Profile::Tiny);
+    gmail::save_guide_with(&ctx, NORTHBANK, CE, northbank_own(), &v1)?;
+    gmail::save_guide_with(
+        &ctx,
+        CLINIC,
+        "unsubscribe",
+        note(" Abmelden über das Portal.\tОтписаться — 退会\u{a0}DLPH-D23-CANARY-OWNGUIDE-4"),
+        &v1,
+    )?;
+    gmail::save_guide_with(
+        &ctx,
+        ODD,
+        CE,
+        note("ليلى wrote to them once.\u{3000}DLPH-D23-CANARY-OWNGUIDE-11"),
+        &v1,
+    )?;
+    let added = gmail::add_task_with(&ctx, ETSY, LOYALTY_TASK, &v1)?;
+    let task = added
+        .tabs
+        .iter()
+        .find(|tab| tab.added && tab.label == LOYALTY_TASK)
+        .map(|tab| tab.id.clone())
+        .ok_or_else(|| other("Close loyalty card was not added"))?;
+    gmail::save_guide_with(&ctx, ETSY, &task, loyalty_own(), &v1)?;
+    Ok(())
+}
+
+fn downlink_on(core: &Core) -> Result<(), CoreError> {
+    midway(core)?;
+    core.install(freeorbit_downlink::ID, &[])?;
+    core.set_journey_place(UPLINK, "accounts", "checklist")?;
+    Ok(())
+}
+
+/// The offered rows whose keys are in `keys`, as the dialog sends them.
+pub(crate) fn approve_only(core: &Core, keys: &[&str]) -> Result<Vec<HandoverApproved>, CoreError> {
+    Ok(core
+        .handover_offer(UPLINK, freeorbit_downlink::ID, "services")?
+        .items
+        .into_iter()
+        .filter(|item| keys.contains(&item.key.as_str()))
+        .map(|item| HandoverApproved {
+            key: item.key,
+            fields: item.fields,
+        })
+        .collect())
+}
+
+fn downlink_sent(core: &Core) -> Result<(), CoreError> {
+    downlink_on(core)?;
+    let approved = approve_only(core, &[NETFLIX, NORTHBANK, REVENUE])?;
+    if approved.len() != 3 {
+        return Err(other("Netflix, Northbank, and Revenue Office are offered"));
+    }
+    core.handover_send(
+        UPLINK,
+        freeorbit_downlink::ID,
+        "services",
+        &approved,
+        d23::TODAY,
+    )?;
+    Ok(())
+}
+
+/// `gmail-updates-typical`: 60 rows handled, 15 in each status past to do.
+fn typical(core: &Core) -> Result<(), CoreError> {
+    scanned(core, Profile::Typical)?;
+    let ctx = core.context(UPLINK)?;
+    let mut rows: Vec<String> = gmail::scan_status(&ctx, None)?
+        .services
+        .into_iter()
+        .map(|row| row.organization)
+        .collect();
+    rows.sort();
+    let statuses = ["done", "skipped", "delete-account", "unsubscribe"];
+    for (i, row) in rows.iter().step_by(3).take(60).enumerate() {
+        gmail::set_status(&ctx, row, statuses[i % statuses.len()])?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

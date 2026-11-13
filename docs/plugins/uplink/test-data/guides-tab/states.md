@@ -1,14 +1,15 @@
-# Guides tab: journey states
+# Guides tab: states
 
-The states a scenario opens the app in. Dates are fixed (R-14).
-
-## Journey states
+Each starts from D23 `small` set up as `gmail-updates-fresh`, with Mara, a fixed today of 2026-11-13 in Sydney, AI on, and Claude connected through the stub, unless the row says otherwise.
 
 | State | What is already done |
 | --- | --- |
-| `gmail-guides-tab-ready` | `gmail-guide-assistant-ready` (Tomás, D17, D20 v1, rows A to E), with Claude as the model through the Claude stub and the key `fake-claude-key-DLPH-CANARY-SECRET-301`. The tool stub is connected with both tools allowed. Today is fixed at 2026-11-13. The Guides tab has never been opened, no cap has been set, and no run has happened. |
-| `gmail-guides-tab-no-claude` | `gmail-guides-tab-ready`, with Claude not connected. |
-| `gmail-guides-run-done` | `gmail-guides-tab-ready`, then the D22 script, run on 2026-11-13. Found and not checked: City Permits' Other emails and Delete account, Greenleaf's Other emails, row B's Change email and `Cerrar tarjeta \| "puntos"`. Lumen Ferry is left out. The next cap is $3.00. |
-| `gmail-guides-stale` | `gmail-guides-tab-ready` on a catalog variant of v1 where First Harbor Bank's Change email is checked 2025-11-12 and Greenleaf's 2025-11-14. It also holds City Permits' Other emails as a found guide, checked by the user on 2025-11-10, with sources `DLPH-SOURCE-221` and `-222`. First Harbor Bank's Other emails is flagged with `DLPH-FLAG-1 Codes moved`. Today is fixed at 2026-11-13. |
-| `gmail-guides-review-two-runs` | `gmail-guides-run-done`, with row B's two guides moved to a second run, dated 2026-11-14, with its own spend. Today is fixed at 2026-11-14. The manifest marks the added task's guide with a warning that its sources did not cover the task. |
-| `gmail-guides-dev-build` | `gmail-guides-run-done` in a developer build. City Permits' Other emails and row B's Change email are marked checked. A temporary repo copy under `target/tmp` holds the catalog folder, with City Permits' v1 file and no file for row B. |
+| `gmail-gtab-first` | Nothing fetched yet; cap never set; Find new not yet opened |
+| `gmail-gtab-no-claude` | As first, with Claude not connected |
+| `gmail-gtab-ran` | One run at 09:00 with the $5.00 cap: 14 found, 4 left out, 3 failed, by D25 scripts |
+| `gmail-gtab-two-runs` | From ran: a second run at 14:00 with a $1.00 cap, 4 found; 3 guides of run 1 marked checked |
+| `gmail-gtab-stopped` | A run closed with the app during its 5th service, then reopened |
+| `gmail-gtab-stale` | From two-runs: S2 and S9 stale by date; ours on S1 flagged with a flag-reason canary; a checked found guide flagged |
+| `gmail-gtab-ai-off` | Two-runs, then AI turned off |
+| `gmail-gtab-dev-build` | Two-runs in a developer build, with D26's scratch copy |
+| `gmail-gtab-typical` | D23 `typical` with three runs (R-88) |
