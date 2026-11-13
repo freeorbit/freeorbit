@@ -7,6 +7,7 @@ use crate::downlink::shared::companies::{named, MOSS};
 use crate::downlink::shared::states::{four_not_sent, one_sent_gb};
 use crate::downlink::shared::{add, ask, company_id, drafted, on_requests, Ask, P_EU, P_UK};
 use crate::scenarios::Scenario;
+use downlink::RightId;
 
 pub fn all() -> Vec<Scenario> {
     vec![
@@ -28,6 +29,12 @@ pub fn all() -> Vec<Scenario> {
             states: &["downlink-ask-moved-de-by"],
             build: moved_de_by,
         },
+        Scenario {
+            name: "downlink-ask-hand-edited",
+            about: "From downlink-ask-four-drafted: Bright Kettle's letter asks for access and a correction of SYNTHETIC: DLCANARY-D23-7, then edited by hand with a line carrying DLCANARY-D23-8. Rhea's details filled, not sent.",
+            states: &["downlink-ask-hand-edited"],
+            build: hand_edited,
+        },
     ]
 }
 
@@ -47,7 +54,7 @@ pub(crate) fn four_drafted(core: &Core) -> Result<(), CoreError> {
 /// `downlink-ask-four-drafted`, each letter as `change` leaves it.
 pub(crate) fn four_drafted_with(
     core: &Core,
-    change: fn(&str, Ask) -> Ask,
+    change: impl Fn(&str, Ask) -> Ask,
 ) -> Result<(), CoreError> {
     four_not_sent(core)?;
     add(core, named("c-quillon"))?;
@@ -79,4 +86,26 @@ fn moved_de_by(core: &Core) -> Result<(), CoreError> {
     ask(core, company_id(core, MOSS.name)?, drafted(&P_UK))?;
     downlink::set_residence(&core.context(downlink::ID)?, P_EU.country, P_EU.state)?;
     on_requests(core)
+}
+
+/// Bright Kettle's letter for a copy and a correction, with a line of my own
+/// under the template, as `downlink-ask-hand-edited` and the assistant's
+/// `downlink-ai-on-local-edited` hold it.
+pub(crate) fn hand_edited_letter(ask: Ask, correction: &str, edit: &str) -> Ask {
+    Ask {
+        rights: vec![RightId::Access, RightId::Correction],
+        correction: format!("SYNTHETIC: {correction}"),
+        ..ask
+    }
+    .added(format!("Please reply by email. {edit}"))
+}
+
+fn hand_edited(core: &Core) -> Result<(), CoreError> {
+    four_drafted_with(core, |name, ask| {
+        if name == "Bright Kettle" {
+            hand_edited_letter(ask, "DLCANARY-D23-7", "DLCANARY-D23-8")
+        } else {
+            ask
+        }
+    })
 }

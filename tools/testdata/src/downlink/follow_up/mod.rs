@@ -34,7 +34,7 @@ fn d29() -> Value {
         "ostrava": "given up 2026-03-01 while sent",
         "fjordlys_default_check": "2026-11-14",
         "check_from_late_august": { "2026-08-29": "2027-02-28", "2026-08-30": "2027-02-28", "2026-08-31": "2027-02-28", "2027-08-31": "2028-02-29" },
-        "markers": "DLCANARY-D29-1 and up, in close notes",
+        "markers": "DLCANARY-D29-1 to -20 in generated close notes; named states take -21 and up",
     })
 }
 
@@ -57,7 +57,11 @@ pub const DATASETS: [Dataset; 2] = [
         id: "D29",
         title: "Close and check again",
         covers: &["DR-14", "DR-15"],
-        starts_from: &["downlink-gb-closed-set", "downlink-fu-erasure-answered"],
+        starts_from: &[
+            "downlink-gb-closed-set",
+            "downlink-fu-erasure-answered",
+            "downlink-fu-closed-full-note",
+        ],
         data: d29,
     },
 ];

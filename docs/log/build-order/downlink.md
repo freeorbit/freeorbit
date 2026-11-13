@@ -48,3 +48,5 @@ flowchart TD
 - 2026-11-14: Back to In progress for the test-data redo: 38f redraws Downlink's test data, and 38h builds the story-check answers (D-DR-032 to D-DR-037).
 - 2026-11-14: 38f started: Downlink's rules redrawn as R-01 to R-58 (D-DR-038), and its spec drawn fresh as shared/ and eight flow folders, D17 to D34, with answers D-DR-039 to D-DR-048; 38f2 moves the screens.
 - 2026-11-14: 38f done: D17 to D34 built beside D1 to D16 (39 states, 132 fixtures); 38h gains the plugin calls and behaviour tests the new data waits on.
+- 2026-11-14: 38f2 started: moving Downlink's screens and tests onto D17 to D34, and retiring D1 to D16.
+- 2026-11-14: 38f2 done: every Downlink screen and test on D17 to D34, D1 to D16 retired, 30 frames' sample text redrawn; older drift logged as Q-108 to Q-112 for 38h.

@@ -54,7 +54,7 @@ The smallest window is 800 by 560 (APP-25): check it with `start --size 800x560`
 
 ## Test services
 
-To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-ask-providers` or `downlink-model`.
+To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-ask-providers` or `downlink-ai-on-local`.
 
 - Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it.
 - It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`.

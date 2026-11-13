@@ -19,7 +19,7 @@ fn d23() -> Value {
         "asks": [["access"], ["access", "erasure"], ["correction"]],
         "correction": "SYNTHETIC: DLCANARY-D23-1",
         "sh-names": sh_names(),
-        "markers": ["DLCANARY-D23-1", "DLCANARY-D23-2", "DLCANARY-D23-3", "DLCANARY-D23-4", "DLCANARY-D23-5", "DLCANARY-D23-6"],
+        "markers": ["DLCANARY-D23-1", "DLCANARY-D23-2", "DLCANARY-D23-3", "DLCANARY-D23-4", "DLCANARY-D23-5", "DLCANARY-D23-6", "DLCANARY-D23-7", "DLCANARY-D23-8"],
     })
 }
 
@@ -48,6 +48,8 @@ pub const DATASETS: [Dataset; 2] = [
             "downlink-ask-details-kept",
             "downlink-ask-moved-de-by",
             "downlink-ch-hand-kept",
+            "downlink-ask-hand-edited",
+            "downlink-ch-hand-kept-empty",
         ],
         data: d23,
     },

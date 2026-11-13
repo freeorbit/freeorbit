@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <title>dr-overview</title>
 <link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  /* The page flows past the fold, as the app scrolls: each block grows to fit its rows. */
+  .blocks { flex: none; grid-template-rows: auto auto; }
+</style>
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content compact">
   <header class="toolbar">
     <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Downlink</div>
     <h1 class="title">Downlink</h1>
-    <p class="lead">Ask companies what they hold about you. 14 companies, under the GDPR, from the Netherlands.</p>
+    <p class="lead">Ask companies what they hold about you. 9 companies, under the UK GDPR, from the United Kingdom.</p>
   </header>
 
   <div class="help mb-3">
@@ -24,56 +28,56 @@
   <div class="panel tight mb-2">
     <div class="hstack">
       <span class="label" style="margin: 0">Late and due soon</span>
-      <span class="small muted push">Today, 4 Nov 2026</span>
+      <span class="small muted push">Today, 14 May 2026</span>
     </div>
     <div class="rows mt-1">
-      <div class="row compact"><span class="status s-waiting" style="width: 110px">Late 6 days</span><div class="grow"><span class="medium">Brightcart</span> <span class="small secondary">· a copy of my data · was due 29 Oct</span></div><a class="small">Open</a></div>
-      <div class="row compact"><span class="status s-progress" style="width: 110px">In 5 days</span><div class="grow"><span class="medium">Halcyon Gym</span> <span class="small secondary">· delete my data · due 9 Nov</span></div><a class="small">Open</a></div>
+      <div class="row compact"><span class="status s-waiting" style="width: 110px">Late 1 day</span><div class="grow"><span class="medium">Larkspur Rail</span> <span class="small secondary">· a copy of my data · was due 13 May</span></div><a class="small">Open</a></div>
+      <div class="row compact"><span class="status s-progress" style="width: 110px">Due today</span><div class="grow"><span class="medium">Quillon Bank</span> <span class="small secondary">· a copy of my data · due 14 May</span></div><a class="small">Open</a></div>
+      <div class="row compact"><span class="status s-progress" style="width: 110px">In 7 days</span><div class="grow"><span class="medium">Fjordlys</span> <span class="small secondary">· a copy of my data · due 21 May</span></div><a class="small">Open</a></div>
     </div>
   </div>
 
   <div class="blocks">
     <section class="block">
       <div class="hstack tight"><h2 class="h3"><span class="i md i-clipboard-list"></span>Prepare</h2><span class="pill s-done">Done</span></div>
-      <p class="block-desc">You live in the Netherlands, so the GDPR applies and the Autoriteit Persoonsgegevens takes complaints.</p>
+      <p class="block-desc">You live in the United Kingdom, so the UK GDPR applies and the Information Commissioner’s Office takes complaints.</p>
       <ul class="block-steps">
-        <li>Where you live<span class="status s-done">Netherlands</span></li>
-        <li>Companies<span class="status s-done">14, 11 from Uplink</span></li>
+        <li>Where you live<span class="status s-done">United Kingdom</span></li>
+        <li>Companies<span class="status s-done">9</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">Add a company or change where you live.</span></div>
     </section>
 
     <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-file-text"></span>Ask</h2><span class="pill s-waiting">3 not sent</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-file-text"></span>Ask</h2><span class="pill s-waiting">1 not sent</span></div>
       <p class="block-desc">Choose what to ask each company, read the letter, and send it yourself.</p>
       <ul class="block-steps">
-        <li>Streamly<span class="status s-none">Not started</span></li>
-        <li>Hearthome Insurance<span class="status s-waiting">Letter ready</span></li>
-        <li>Riverside Climbing<span class="status s-waiting">Needs a contact</span></li>
+        <li>Moss &amp; Pike<span class="status s-waiting">Letter ready</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">Nothing is due until you send.</span></div>
     </section>
 
     <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-hourglass"></span>Wait</h2><span class="pill s-progress">5 waiting</span><span class="small muted push">2 more due later</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-hourglass"></span>Wait</h2><span class="pill s-progress">4 waiting</span><span class="small muted push">1 more due later</span></div>
       <p class="block-desc">Each company has until its due date to answer. Mark what they do as it happens.</p>
       <ul class="block-steps">
-        <li>Halcyon Gym<span class="status s-progress">Due 9 Nov</span></li>
-        <li>Northwind Air<span class="status s-progress">Due 18 Nov</span></li>
-        <li>Lumen Ferry<span class="status s-waiting">Waiting on your ID</span></li>
+        <li>Quillon Bank<span class="status s-progress">Due 14 May</span></li>
+        <li>Fjordlys<span class="status s-progress">Due 21 May</span></li>
+        <li>Bücherstube<span class="status s-progress">Due 22 May</span></li>
       </ul>
       <div class="block-foot"><span class="btn">Open</span><span class="small muted">A late company moves to Follow up.</span></div>
     </section>
 
     <section class="block suggested">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-send"></span>Follow up</h2><span class="pill s-waiting">2 need you</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-send"></span>Follow up</h2><span class="pill s-waiting">3 need you</span><span class="label accent push" style="margin-bottom: 0">Suggested next</span></div>
       <p class="block-desc">Remind a late company, complain to the regulator, or close a request.</p>
       <ul class="block-steps">
-        <li>Brightcart<span class="status s-waiting">Late. Send a reminder.</span></li>
-        <li>Kestrel Bank<span class="status s-waiting">Answered in part</span></li>
-        <li>Closed<span class="status s-done">4, one check due 12 Jan</span></li>
+        <li>Larkspur Rail<span class="status s-waiting">Late. Send a reminder.</span></li>
+        <li>Bright Kettle<span class="status s-done">Answered in full</span></li>
+        <li>Tamarind Outfitters<span class="status s-failed">Refused</span></li>
+        <li>Closed<span class="status s-done">1</span></li>
       </ul>
-      <div class="block-foot"><span class="btn primary">Remind Brightcart</span><span class="small muted">You send the reminder yourself.</span></div>
+      <div class="block-foot"><span class="btn primary">Remind Larkspur Rail</span><span class="small muted">You send the reminder yourself.</span></div>
     </section>
   </div>
 </main>

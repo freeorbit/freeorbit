@@ -20,12 +20,13 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - Ask needs a company and links to Prepare
    - Wait and Follow up say when they start
 2. **dr-overview** (DR-01). A running journey; the lead names the count, the law, and the country.
-   - "Late and due soon": Brightcart late 6 days, Halcyon Gym due in 5
-   - Prepare done: the Netherlands, 14 companies, 11 from Uplink
-   - Ask: 3 not sent, one needing a contact
-   - Wait: 5, with next due dates, one waiting on the user's ID
-   - Follow up suggested, with "Remind Brightcart"
-   - Kestrel Bank answered in part; 4 closed, a check due 12 Jan
+   - "Late and due soon": Larkspur Rail late 1 day
+   - Quillon Bank due today, Fjordlys due 21 May
+   - Prepare done: the United Kingdom, 9 companies, none from Uplink
+   - Ask: Moss & Pike, 1 not sent
+   - Wait: Fjordlys, Bücherstube, and Ostrava Lamps waiting on ID
+   - Follow up suggested, with "Remind Larkspur Rail"
+   - Bright Kettle answered in full, Tamarind Outfitters refused; 1 closed (Netflix), no check
 
 ## Prepare
 
@@ -54,45 +55,56 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 3. **dr-prepare** (DR-02). Prepare, with Where you live open.
    - Help: the law depends on where the user lives
    - Whether it reaches a company outside Europe is the company's to answer
-   - Form: country, the law, the deadline and extension rules, the regulator
-   - "Use the Netherlands"; a letter already sent keeps its law
-4. **dr-prepare-germany** (DR-02). Where you live with Germany picked.
+   - Form: country, the law (UK GDPR), and the deadline and extension rules
+   - The regulator, the ICO
+   - "Use the United Kingdom"; a letter already sent keeps its law
+4. **dr-prepare-germany** (DR-02). Where you live with Germany picked, for Małgorzata Kühn-Wiśniewska.
    - A State select follows the country
    - Each German state has its own regulator for companies
    - The regulator is Bavaria's, and "Use Germany, Bavaria"
-5. **dr-prepare-country-open** (DR-02). The Country list open.
+5. **dr-prepare-country-open** (DR-02). The Country list open, the field reading United Kingdom.
    - "Search countries" at the top
    - Groups: "Covered: GDPR", "Covered: UK GDPR", then "Other countries"
    - Each A to Z, scrolling under the field
-6. **dr-prepare-country-search** (DR-02). The same with "ger" typed.
+6. **dr-prepare-country-search** (DR-02). The same with "ger" typed; the regulator block reads the ICO.
    - Germany under Covered: GDPR
    - Algeria, Niger, and Nigeria under Other countries
    - A group with no match is hidden
-7. **dr-prepare-not-covered** (DR-02). The same with Canada picked.
-   - Canada is not covered in this version, and its law differs
+7. **dr-prepare-not-covered** (DR-02). The same with Switzerland picked, for Lukas Brändli.
+   - Switzerland is not covered in this version, and its law differs
    - Records can still be kept by hand, with no due date or complaint
    - "Keep records by hand" and "Pick another country"
-8. **dr-prepare-companies** (DR-03, DR-05). Companies open, with a search for "stream".
+8. **dr-prepare-companies** (DR-03, DR-05). Companies open, with a search for "bright".
    - Help: where the list comes from, that it may be out of date
    - The company's privacy policy has the last word
    - Rows: one listed, one picked, one the law may not reach, one post-only
    - Each row has its contact and checked date
-   - "Add 1 company", "Add one that is not listed", and the last Uplink import
+   - "Add 1 company" and "Add one that is not listed"
+   - 4 on your list, all added by you
+   - Known drift until 38h (D-DR-049): the test list is not loaded
+   - The search runs over the shipped list; no term gives each kind of row
 9. **dr-prepare-companies-list** (DR-03, DR-04). Companies with the search empty.
-   - "Your list": each company with its contact and where it came from
-   - The one the user added has Edit and Remove
+   - "Your list": 11 companies
+   - 7 from Uplink on 14 May 2026, and 4 added by you
+   - Bright Kettle, Larkspur Rail (form only), Hollin & Daughters (post only), Moss & Pike
+   - Each of those four has Edit and Remove
+   - Netflix from Uplink, with the shipped list's contact
    - Remove opens `dr-confirm-remove`
+   - Known drift until 38h (D-DR-049): the test list is not loaded
+   - So no row is "from the list, checked …"
 10. **dr-prepare-add** (DR-04). Add a company.
    - Help: where a privacy contact is usually found
    - Name, privacy email, web form, and postal address; at least one of three
-   - The email "privacy at halcyongym" has the stronger border and an example line
-   - "Add Halcyon Gym" is dimmed until fixed
+   - The email "privacy at pikeforms" has the stronger border and an example line, privacy@pikeforms.test
+   - "Add Pike Forms Ltd" is dimmed until fixed
 11. **dr-prepare-from-uplink** (DR-05). After a hand-over; the help and search stay at the top.
-   - 11 services arrived from Uplink on 4 Nov; 2 were already there
-   - Matched ones show the list's contact and "From Uplink"
-   - Three have no contact, each with "Add a contact"; one has no domain
+   - 8 services arrived from Uplink on 14 May 2026; 1 was already there
+   - Netflix matched, with the list's contact and "From Uplink"
+   - Six have no contact, Fennimore Games among them, each with "Add a contact"
    - A letter needs a contact, and Downlink did not read Uplink
-   - The user's other companies follow under Your list
+   - Your list follows: Bright Kettle, Larkspur Rail, Hollin & Daughters, Moss & Pike
+   - Known drift until 38h (D-DR-049): the test list is not loaded
+   - So matches come from the shipped list; P1 has no service without a domain
 
 ## Ask and send
 
@@ -110,31 +122,39 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-12. **dr-requests-ask** (DR-06). Requests, Streamly open at Ask.
-   - List grouped Follow up, Wait, Ask, each row with its ask and status
+12. **dr-requests-ask** (DR-06). Requests, Bright Kettle open at Ask.
+   - The list: Bright Kettle, Larkspur Rail, Hollin & Daughters, Moss & Pike
+   - Each is Not sent
    - Help: the four rights, their articles, and why a copy comes first
    - Four checkboxes, each with what it gets and does not
    - A copy ticked and "Suggested first"; Correction ticked, with its field
    - "Write the letter", and Export in the toolbar (DR-16)
-13. **dr-requests-letter** (DR-07). Streamly's letter.
+13. **dr-requests-letter** (DR-07). Bright Kettle's letter, for a copy and a correction.
    - Help: the template is the law's wording, asks little, and needs no reason
-   - Name, the address used with them, and an optional reference
+   - Rhea Marlow, rhea.marlow@example.com, and an optional reference
    - The letter, "Edited by you", with "Use the template"
+   - It asks for an answer by 15 June 2026
    - The customer number is blank, and the user can send without it
    - "Next: send it"
-14. **dr-requests-letter-offer** (DR-07). Streamly's letter, the first to this company.
+14. **dr-requests-letter-offer** (DR-07). Larkspur Rail's letter, the first to this company.
    - Name and address are empty
-   - One line offers the details used with Brightcart, with Use them
+   - One line offers the details used with Bright Kettle, with Use them
+   - Rhea Marlow, rhea.marlow+shop@example.com, TEST-RM-0417
    - Nothing is filled until chosen; the letter shows blanks in brackets
-15. **dr-requests-letter-by-hand** (DR-02, DR-07). A request kept by hand, for someone in Switzerland, with a By hand pill.
+15. **dr-requests-letter-by-hand** (DR-02, DR-07). A request to Moss & Pike kept by hand, with a By hand pill.
+   - For Lukas Brändli, who lives in Switzerland
    - Help: no template and no deadline
    - An empty letter to write or paste
    - No due date or complaint follows
-16. **dr-requests-send** (DR-08). Hearthome Insurance at Send.
+   - Known drift until 38h (D-DR-049): the letter is empty
+   - It is not yet the plain letter (DR-07)
+16. **dr-requests-send** (DR-08). Quillon Bank at Send.
    - Help: Downlink never sends, so keep any receipt
-   - Email: Copy the letter, Open as a draft; web form: Open the form
+   - Email, privacy@quillon.test: Copy the letter, Open as a draft
+   - Web form, quillon.test/privacy/request: Open the form
    - Post: Save the letter
-   - "Did you send it?": the date, the due date that follows, "Mark sent"
+   - To Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB
+   - "Did you send it?": 14 May, due 15 Jun 2026, "Mark sent"
    - With several ways, a row asks which, since post moves the due date
 
 ## Wait
@@ -157,38 +177,40 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-17. **dr-requests-wait** (DR-09, DR-10). Northwind Air at Wait.
+17. **dr-requests-wait** (DR-09, DR-10). Larkspur Rail at Wait, for a copy and deletion sent by form on 28 Apr.
    - Help: the deadline and the extension rule
-   - The due date, days left, the rule in words, and "Change the dates"
-   - The dated progress timeline, the next step a hollow dot
-   - "Mark what Northwind did": five kinds of mark
+   - Due 28 May, 14 days left, the rule in words, and "Change the dates"
+   - The dated progress timeline: acknowledged 30 Apr, TEST-REF-LR-01; the next step a hollow dot
+   - "Mark what Larkspur Rail did": the four marks not yet recorded
    - "Close the request"
-18. **dr-requests-mark** (DR-10). Northwind Air at Wait, with "Claimed more time" pressed.
+18. **dr-requests-mark** (DR-10). Larkspur Rail at Wait, with "Claimed more time" pressed.
    - A form: the day, and the new due date they gave
-   - A note that the law allows until 18 Jan 2027
+   - A note that the law allows until 28 Jul 2026
    - Their reason or a note; Save and Cancel
    - Every kind of mark uses this layout with its own field
-19. **dr-requests-dates** (DR-08, DR-09). Northwind Air with "Change the dates" open.
-   - Sent on, and they got it on
+19. **dr-requests-dates** (DR-08, DR-09). Larkspur Rail with "Change the dates" open.
+   - Sent on 28 Apr through their web form, and they got it that day
    - Post counts from the day it arrived
-   - The due date that follows; Save and Cancel
-20. **dr-requests-answered** (DR-10). Kestrel Bank, answered in part.
+   - The due date that follows, 28 May; Save and Cancel
+20. **dr-requests-answered** (DR-10). Quillon Bank, answered in part on 28 Apr, late 14 days (due 30 Apr).
    - Help: what a full answer holds; Downlink keeps only ticks and a note
-   - The six things, three ticked
-   - Three missing: a reminder can name them, or a complaint
+   - The six things, two ticked: a copy and why they use it
+   - Four missing: a reminder can name them, or a complaint
    - "Write a reminder" and "Close as done"
-21. **dr-requests-id** (DR-11). Lumen Ferry, waiting on the user's ID.
+21. **dr-requests-id** (DR-11). Bright Kettle, waiting on the user's ID since 27 Apr.
    - Help: when a company may ask, the paused deadline, what is enough
-   - The history quotes the request for a passport
-   - "I sent proof" with a date and the new due date
+   - The history quotes the request for a passport scan
+   - "I sent proof" with a date, 14 May
+   - The new due date that follows, 15 Jun
    - "This asks for too much" with "Write that reply"
    - Downlink never asks for, keeps, or attaches an ID document
-22. **dr-requests-id-reply** (DR-11). Lumen Ferry after "This asks for too much".
+22. **dr-requests-id-reply** (DR-11). Bright Kettle after "This asks for too much".
    - "I sent proof" folds to one button
    - The reply: a reply from the account's address should be enough
+   - It names "my request of 20 April 2026", signed Rhea Marlow
    - Copy the reply, Open as a draft, and Mark reply sent
-23. **dr-requests-extended** (DR-10). Parcelwise, extended; the company claimed until 15 Feb.
-   - The due date shows 5 Jan, the most the law allows
+23. **dr-requests-extended** (DR-10). Larkspur Rail, extended; on 12 May the company claimed until 28 Aug.
+   - The due date shows 28 Jul, the most the law allows
    - Their date is kept in the history
    - A busy period is not usually a reason, with "Write a reminder"
 
@@ -201,15 +223,16 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-24. **dr-requests-reminder** (DR-12). Brightcart, late 6 days, at Follow up.
+24. **dr-requests-reminder** (DR-12). Bright Kettle, sent 10 Mar, due 10 Apr, late 34 days, at Follow up.
    - Help: a reminder is optional and does not move the deadline
    - A complaint follows in about two weeks
    - The history marks it late
-   - The reminder with dates filled in, Copy, Open as a draft
+   - The reminder to privacy@brightkettle.test with dates filled in, Copy, Open as a draft
    - "Mark reminder sent" and "Complain now instead"
-25. **dr-requests-complaint** (DR-13). Brightcart, complaint.
+25. **dr-requests-complaint** (DR-13). Bright Kettle, complaint.
    - Help: what the regulator can do, that it is free and slow
-   - The complaint to the Autoriteit Persoonsgegevens, with each date
+   - The complaint to the ICO, with each date
+   - Sent 10 Mar, due 10 Apr, nothing by 14 May
    - What to attach: the request, kept by Downlink; no reminder or reply
    - Copy, "Open the complaint page", and "Mark complaint sent"
 
@@ -225,16 +248,21 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-26. **dr-close** (DR-14, DR-15). Dialog over Requests: close the request to Halcyon Gym.
+26. **dr-close** (DR-14, DR-15). Dialog over Requests: close the request to Fjordlys.
+   - An erasure, answered in full on 12 May
    - Done or given up, and a note
-   - For a deletion, "Check again later": 6 months, Pick a date, or No check
-27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed: done, done with a check, given up.
-   - Orbit Mobile, closed as done after a deletion
-   - The history quotes what they kept by law
-   - "Check again on 12 Jan 2027" with Change and Drop it
+   - For a deletion, "Check again later"
+   - 6 months (14 Nov 2026), Pick a date, or No check
+27. **dr-requests-closed** (DR-14, DR-15, DR-17). The list filtered to Closed, three requests.
+   - Netflix done, its check due today
+   - Tamarind Outfitters done, with a check ahead
+   - Ostrava Lamps given up
+   - Tamarind Outfitters, closed as done on 3 Feb after a copy and a deletion
+   - The history quotes their full answer of 1 Feb: copy, purposes, and deletion confirmed
+   - "Check again on 3 Aug 2026" with Change and Drop it
    - The overview lists it from that day, with no notification
    - "Ask for a copy now", Reopen, and Remove in danger red
-28. **dr-confirm-remove** (DR-17). Dialog: remove Orbit Mobile.
+28. **dr-confirm-remove** (DR-17). Dialog: remove Netflix, with its one request and the check on 14 May.
    - What is deleted from Freeorbit; older backups still hold it
    - A sent letter is not unsent, and the company is not contacted
    - Export first, Keep it, and Remove
@@ -252,17 +280,17 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
 </tr>
 </table>
 
-29. **dr-requests-reply-ai** (DR-18). Kestrel Bank, answered in part, with the assistant open.
+29. **dr-requests-reply-ai** (DR-18). Quillon Bank, answered in part, with the assistant open.
    - The list narrows, each status under its name
    - "Is it complete?" beside What came; the user pasted the reply
    - The answer names what seems answered and what seems missing
    - It is a reading: ticks unchanged, text not kept
-30. **dr-requests-rights-ai** (DR-19). Northwind Air at Wait, with the assistant open.
+30. **dr-requests-rights-ai** (DR-19). Larkspur Rail at Wait, due 28 May, with the assistant open.
    - Two suggested prompts for the step
    - The user asked whether a fee is allowed
-   - The answer uses the GDPR and this request, and is not legal advice
-31. **dr-requests-letter-ai** (DR-20). Streamly's letter, reworded.
+   - The answer uses the UK GDPR and this request, and is not legal advice
+31. **dr-requests-letter-ai** (DR-20). Bright Kettle's letter, for a copy and a correction, reworded.
    - The panel warns rewording can change what the letter asks in law
    - The reworded letter sits above the user's own
-   - A line says it still names both requests and the deadline
+   - A line says it still names both requests and the deadline, 15 June 2026
    - "Use this", "Keep mine", and "Use the template"

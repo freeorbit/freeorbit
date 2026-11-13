@@ -4,7 +4,7 @@ Written blind from the overview, stories, flows, and the rules in [core.md](core
 
 Updated: 2026-11-14
 
-Status: drawn fresh in 38f; D17 to D34 are built beside the old D1 to D16, which 38f2 retires.
+Status: drawn fresh in 38f; D17 to D34 are built, and 38f2 retired the old D1 to D16.
 
 ## Areas
 
@@ -30,6 +30,7 @@ Each folder holds one flow area's rules, datasets, states, topic files with chec
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-14.** Chunk 38f2: eight states the frames draw (D-DR-049), and plain details in states frames open on (D-DR-050), for DR-02, DR-07, DR-09, DR-10, DR-14, DR-15, DR-18 to DR-20.
 - **2026-11-14.** Chunk 38f: rules redrawn as tables, R-01 to R-58 (D-DR-038), and the spec drawn fresh as `shared/` and seven flow folders, D17 to D34, for DR-01 to DR-20.
 - **2026-11-05 to 2026-11-06.** Changed with chunks 27 to 30 and 26, and the second E2E run's findings (E2E-003 to E2E-021). The changes are in the git history of the old `test-data.md`.
 - **2026-11-04.** The first draft.

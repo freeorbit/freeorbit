@@ -4,6 +4,8 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-050 | 2026-11-14 | dr-overview's frame flows past the fold as the app scrolls; Wait frames drop marks already recorded; states frames open on keep canaries out of my details. | Ken chose this on the 38f2 screen review page, 2026-11-14. | active |
+| D-DR-049 | 2026-11-14 | 38f2 redraws Downlink frames' sample text to the new data, adds states for near frames and assistant-on-no-model, and leaves Prepare's list frames as known drift until 38h. | Ken chose this on the 38f2 start page, 2026-11-14. | active |
 | D-DR-048 | 2026-11-14 | Only the template's own blanks count as bracket blanks, named at copy, draft, form, and in every follow-up letter; a removed domainless company's name joins the skip list. | Ken chose G-51, G-53, G-54 in 38f, 2026-11-14; G-52 took the default. App changes in 38h. | active |
 | D-DR-047 | 2026-11-14 | Typed companies take both email and form domains; removed companies' domains, or a name-only service's name, join the skip list; uncovered moves keep letters by hand; bracket blanks warn. | Ken chose G-42 to G-44, G-46, G-50 in 38f, 2026-11-14; app changes in 38h. | active |
 | D-DR-046 | 2026-11-14 | Five more code answers (G-39 to G-41, G-45, G-49) become acceptance lines; a complaint after a move out of Europe leaves the regulator for me to fill. | Ken confirmed them on the 38f refresh page, 2026-11-14; no app change. | active |

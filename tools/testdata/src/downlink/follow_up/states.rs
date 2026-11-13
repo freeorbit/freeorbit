@@ -8,7 +8,7 @@ use freeorbit_downlink as downlink;
 use downlink::{EventKind, RightId, SentBy};
 
 use crate::downlink::shared::companies::named;
-use crate::downlink::shared::states::gb_in_flight;
+use crate::downlink::shared::states::{closed_set_with, gb_in_flight};
 use crate::downlink::shared::{
     add, ask, at, day, on_requests, record, request_of, sent, DOWNLINK, P_UK, TODAY,
 };
@@ -33,6 +33,12 @@ pub fn all() -> Vec<Scenario> {
             about: "From downlink-gb-in-flight: Fjordlys picked, an erasure sent by email on 1 Apr 2026 and answered in full on 12 May, not closed.",
             states: &["downlink-fu-erasure-answered"],
             build: erasure_answered,
+        },
+        Scenario {
+            name: "downlink-fu-closed-full-note",
+            about: "From downlink-gb-closed-set: Tamarind Outfitters answered in full on 1 Feb 2026, every item ticked, with a note carrying DLCANARY-D29-21; closed done 3 Feb, check 3 Aug, 81 days ahead.",
+            states: &["downlink-fu-closed-full-note"],
+            build: closed_full_note,
         },
     ]
 }
@@ -80,4 +86,11 @@ fn erasure_answered(core: &Core) -> Result<(), CoreError> {
         .mark(at(EventKind::Answered, "2026-05-12"));
     ask(core, fjord, erasure)?;
     on_requests(core)
+}
+
+fn closed_full_note(core: &Core) -> Result<(), CoreError> {
+    closed_set_with(
+        core,
+        "SYNTHETIC: copy, purposes, and deletion confirmed DLCANARY-D29-21",
+    )
 }

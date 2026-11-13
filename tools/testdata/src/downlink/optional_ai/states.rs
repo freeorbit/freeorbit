@@ -9,9 +9,11 @@ use freeorbit_plugin_api::PluginError;
 
 use downlink::Details;
 
-use crate::downlink::ask::states::four_drafted_with;
-use crate::downlink::shared::states::{in_flight_with, InFlight};
-use crate::downlink::shared::P_UK;
+use crate::downlink::ask::states::{four_drafted_with, hand_edited_letter};
+use crate::downlink::shared::companies::named;
+use crate::downlink::shared::states::{gb_in_flight, in_flight_with, InFlight};
+use crate::downlink::shared::{add, ask, drafted, on_requests, Ask, P_UK};
+use crate::downlink::wait::states::form_acked_with;
 use crate::scenarios::Scenario;
 use crate::stand_in;
 
@@ -41,6 +43,24 @@ pub fn all() -> Vec<Scenario> {
             states: &["downlink-ai-on-drafted"],
             build: ai_on_drafted,
         },
+        Scenario {
+            name: "downlink-ai-on-local-edited",
+            about: "From downlink-ask-four-drafted with the assistant on: Bright Kettle's letter, with Rhea Marlow's plain details, asks for a copy and a correction of SYNTHETIC: DLCANARY-D34-21, with a hand edit carrying DLCANARY-D34-22. Not sent.",
+            states: &["downlink-ai-on-local-edited"],
+            build: ai_on_local_edited,
+        },
+        Scenario {
+            name: "downlink-ai-on-local-form-acked",
+            about: "From downlink-wait-form-acked with the assistant on and the local model played by the stand-in: Larkspur Rail's details are Rhea Marlow's plain ones, with reference TEST-RM-0417.",
+            states: &["downlink-ai-on-local-form-acked"],
+            build: ai_on_local_form_acked,
+        },
+        Scenario {
+            name: "downlink-ai-on-no-model",
+            about: "From downlink-gb-in-flight: the assistant on in app settings, no model downloaded. Quillon Bank answered in part, and Netflix picked with an access letter drafted, not sent.",
+            states: &["downlink-ai-on-no-model"],
+            build: ai_on_no_model,
+        },
     ]
 }
 
@@ -64,7 +84,7 @@ fn ai_off(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn ai_on_local(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn ai_on_local(core: &Core) -> Result<(), CoreError> {
     in_flight(core)?;
     stand_in::point_at(core)
 }
@@ -87,16 +107,62 @@ fn ai_on_cloud(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Rhea Marlow's plain details, with her reference and no canary, which the
+/// states frames open on hold.
+fn plain_details() -> Details {
+    Details {
+        name: P_UK.name.into(),
+        account: P_UK.email.into(),
+        reference: P_UK.reference.into(),
+    }
+}
+
+/// Bright Kettle's details in `downlink-ai-on-drafted`, carrying DLCANARY-D34-1 to -3.
+fn d34_details(mut ask: Ask) -> Ask {
+    ask.details = Some(Details {
+        name: format!("{} DLCANARY-D34-1", P_UK.name),
+        account: "rhea.marlow+DLCANARY-D34-2@example.com".into(),
+        reference: "TEST-REF-DLCANARY-D34-3".into(),
+    });
+    ask
+}
+
 fn ai_on_drafted(core: &Core) -> Result<(), CoreError> {
-    four_drafted_with(core, |name, mut ask| {
+    four_drafted_with(core, |name, ask| {
         if name == "Bright Kettle" {
-            ask.details = Some(Details {
-                name: format!("{} DLCANARY-D34-1", P_UK.name),
-                account: "rhea.marlow+DLCANARY-D34-2@example.com".into(),
-                reference: "TEST-REF-DLCANARY-D34-3".into(),
-            });
+            d34_details(ask)
+        } else {
+            ask
         }
-        ask
     })?;
     stand_in::point_at(core)
+}
+
+pub(crate) fn ai_on_local_edited(core: &Core) -> Result<(), CoreError> {
+    four_drafted_with(core, |name, ask| {
+        if name == "Bright Kettle" {
+            let ask = Ask {
+                details: Some(plain_details()),
+                ..ask
+            };
+            hand_edited_letter(ask, "DLCANARY-D34-21", "DLCANARY-D34-22")
+        } else {
+            ask
+        }
+    })?;
+    stand_in::point_at(core)
+}
+
+fn ai_on_local_form_acked(core: &Core) -> Result<(), CoreError> {
+    form_acked_with(core, plain_details())?;
+    stand_in::point_at(core)
+}
+
+/// The assistant on with no model, so its panel asks for one.
+pub(crate) fn ai_on_no_model(core: &Core) -> Result<(), CoreError> {
+    gb_in_flight(core)?;
+    let netflix = add(core, named("c-netflix"))?;
+    ask(core, netflix, drafted(&P_UK))?;
+    core.set_assistant_on(true)?;
+    on_requests(core)
 }

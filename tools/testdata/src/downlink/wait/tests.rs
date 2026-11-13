@@ -42,3 +42,25 @@ fn the_edge_days_record_both_readings_and_the_shipped_pick() {
     assert_eq!(leap["calendar_month"], "2028-03-29");
     assert_eq!(super::fixtures().len(), 20);
 }
+
+#[test]
+fn the_form_acked_and_past_limit_states_hold_their_dates() {
+    let acked = view("downlink-wait-form-acked", "Larkspur Rail");
+    assert_eq!(acked.sent_by, Some(downlink::SentBy::Form));
+    assert_eq!(
+        acked.rights,
+        [downlink::RightId::Access, downlink::RightId::Erasure]
+    );
+    assert_eq!(
+        acked.deadline.as_ref().unwrap().due,
+        Some(day("2026-05-28"))
+    );
+    assert_eq!(acked.status, downlink::Status::Acknowledged);
+    let ack = &acked.events[0];
+    assert_eq!(ack.value.as_deref(), Some("TEST-REF-LR-01"));
+    assert!(ack.note.contains("DLCANARY-D26-21"));
+    let past = view("downlink-wait-past-limit", "Larkspur Rail");
+    let deadline = past.deadline.unwrap();
+    assert_eq!(deadline.due, Some(day("2026-07-28")), "the law's limit");
+    assert_eq!(deadline.claimed, Some(day("2026-08-28")));
+}
