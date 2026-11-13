@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-100 | 2026-11-13 | gm-move shows one copy pass: Inbox copied with a green check, other folders copying, Spam excluded; the overview suggests Move until its check. Tell's Retry button is known drift. | Ken chose these at the 38e3 screen review, 2026-11-13; the app's Copied text should take the frame's green check. | active |
 | D-GM-099 | 2026-11-13 | Google's own mail means google.com and its subdomains. Added names match a sender's whole name, ignoring case. A turned-away message is retried; the saved file has no size cap. | Answers to the 38e fixture refresh: the app's code, and the narrow reading of D-GM-097 (assistant default, cheap to change). | active |
 | D-GM-098 | 2026-11-13 | Delete warns when forwarding is on or Move is unchecked; Retire says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |
 | D-GM-097 | 2026-11-13 | Tell leaves out my own card, says why its list differs from the archive's count, and refuses a blank subject or body; Google's own mail makes no watch proposal. | Ken accepted the 38e test-data draft's recommended answers, 2026-11-13. | active |

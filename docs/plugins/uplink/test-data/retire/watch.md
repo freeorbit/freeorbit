@@ -9,6 +9,7 @@ GM-21 is high risk (outside input); edge cases in [watch-faults.md](watch-faults
 | `gmail-watch-proposals` proposes N2, N3, and N6, and not N1, N4, N5, N7, N8, or N9 | GM-21 | R-146 |
 | N6 is proposed as Tidewater, never as SendGrid | GM-21 | R-104 |
 | Nothing is added until accepted; N2 accepted becomes a to-do row | GM-21 | |
+| In `gmail-retire-dormant-chosen`, N2 and N6 are listed to review and nothing is added until accepted | GM-21 | R-147 |
 | Accepting uses GM-17's statuses: N6 marked done counts as done in progress | GM-21, GM-17 | |
 | N3 stays dismissed after a restart and after its third mail arrives | GM-21 | R-147 |
 | `gmail-watch-unreadable` says a newer Takeout can be brought in | GM-21 | R-130 |

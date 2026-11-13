@@ -172,9 +172,21 @@ fn the_watch_and_retire_states_hold_what_they_say() {
         ),
         (
             "gmail-finished-delete-started",
-            gmail::BackupState::Skipped,
+            gmail::BackupState::Done,
             Some(gmail::RetireChoice::Deleted),
             8,
+        ),
+        (
+            "gmail-retire-start-two-new",
+            gmail::BackupState::NotStarted,
+            None,
+            7,
+        ),
+        (
+            "gmail-retire-dormant-chosen",
+            gmail::BackupState::Done,
+            None,
+            7,
         ),
     ] {
         let (dir, core) = build(state);
@@ -296,4 +308,27 @@ fn straggle_after_accept_makes_no_new_proposal() {
     connect_new_mailbox(&core, &d39, MARA).unwrap();
     gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     assert!(!pending(&core).contains(N2), "R-147");
+}
+
+#[test]
+fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
+    for state in ["gmail-retire-start-two-new", "gmail-retire-dormant-chosen"] {
+        let (_dir, core) = build(state);
+        assert_eq!(
+            pending(&core),
+            BTreeSet::from([N2.to_owned(), N6.to_owned()]),
+            "R-147: {state}"
+        );
+        let rows = gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+            .unwrap()
+            .services;
+        assert_eq!(
+            rows.len(),
+            12,
+            "R-151: nothing added until accepted in {state}"
+        );
+        assert_eq!(core.journey_place().unwrap().unwrap().item, "retire");
+    }
+    let (_dir, core) = build("gmail-finished-delete-started");
+    assert!(pending(&core).is_empty(), "nothing new to review");
 }

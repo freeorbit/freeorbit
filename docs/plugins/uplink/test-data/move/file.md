@@ -14,6 +14,7 @@ GM-07 high risk (outside input), GM-10 low. D33, Proton, from `gmail-setup-file-
 | Typing N shows no difference | GM-10 | R-118 |
 | N − 3 says plainly that 3 fewer arrived; N + 3 that 3 more did | GM-10 | R-118 |
 | A difference can be acknowledged, and the journey goes on | GM-10 | |
+| `gmail-move-file-counts-typed` says 88 fewer arrived, shows no contacts difference, and shows calendars as skipped. Mail's difference offers Back to Mail and Accept and continue | GM-10 | R-118 |
 | With `ines`, the file holds 7 messages | GM-07 | R-118 |
 | All of the above with AI off and no model | GM-07, GM-10 | R-27 |
 | With Tuta picked, mail is saved as one file as for Proton, and no provider stand-in starts | GM-07 | R-122, R-155 |

@@ -5,7 +5,7 @@
 //!
 //! As D39, the IMAP side is a read-only Inbox: every write is refused and
 //! logged. As the provider Move copies into, it takes CREATE and APPEND, with
-//! the fault modes of R-116 and R-152. SMTP takes submission with AUTH and
+//! the fault modes of R-116 and R-152, and `hold` (R-159). SMTP takes submission with AUTH and
 //! logs each envelope and message whole.
 
 mod imap;
@@ -14,7 +14,8 @@ mod smtp;
 use std::collections::BTreeMap;
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::time::Duration;
 
 /// One mailbox the stand-in plays, and its one accepted password.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +45,15 @@ pub enum Fault {
     Lose { message_id: String },
     /// `NO [LIMIT]` (RFC 5530) to the APPEND of this message.
     RefuseOne { message_id: String },
+}
+
+/// `hold` (R-159): once the stand-in keeps `at` messages in all, the reply
+/// to each APPEND into `folder` waits until `release` is called. A held
+/// message is kept only when it is answered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Hold {
+    pub folder: String,
+    pub at: usize,
 }
 
 /// How SMTP answers (R-141).
@@ -77,6 +87,8 @@ pub struct Config {
     /// Mail that reaches INBOX only when `release_later` is called.
     pub later: Vec<Vec<u8>>,
     pub smtp: Smtp,
+    /// Hold an APPEND until the test releases it (R-159); writable only.
+    pub hold: Option<Hold>,
 }
 
 impl Config {
@@ -93,6 +105,7 @@ impl Config {
             inbox: Vec::new(),
             later: Vec::new(),
             smtp: Smtp::Ok,
+            hold: None,
         }
     }
 }
@@ -124,6 +137,18 @@ pub(crate) struct Shared {
     pub refuse_logins: bool,
     /// How many times each listed recipient has been answered.
     pub tries: BTreeMap<String, usize>,
+    /// APPENDs waiting on `hold`, and whether the test has released them.
+    pub holding: usize,
+    pub released: bool,
+    /// Wakes a held APPEND on release, and a test waiting for a hold.
+    pub signal: Arc<Condvar>,
+}
+
+impl Shared {
+    /// How many messages every folder holds together.
+    pub(crate) fn kept(&self) -> usize {
+        self.folders.values().map(Vec::len).sum()
+    }
 }
 
 /// The special-use folders a writable provider starts with (RFC 6154).
@@ -205,6 +230,24 @@ impl MailboxStandIn {
         lock(&self.shared).refuse_logins = true;
     }
 
+    /// Wait until an APPEND is held, for at most `limit`, without polling.
+    /// False when none was held by then.
+    pub fn wait_held(&self, limit: Duration) -> bool {
+        let shared = lock(&self.shared);
+        let signal = shared.signal.clone();
+        let (shared, _) = signal
+            .wait_timeout_while(shared, limit, |s| s.holding == 0)
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        shared.holding > 0
+    }
+
+    /// Answer every held APPEND, and hold no more (R-159).
+    pub fn release(&self) {
+        let mut shared = lock(&self.shared);
+        shared.released = true;
+        shared.signal.notify_all();
+    }
+
     /// Put the held-back mail into INBOX, as `inbox-later` does once N3 is
     /// dismissed.
     pub fn release_later(&self) {
@@ -220,6 +263,7 @@ impl MailboxStandIn {
 
 impl Drop for MailboxStandIn {
     fn drop(&mut self) {
+        self.release();
         self.stop.store(true, Ordering::SeqCst);
         // Wake each accept loop so it sees the stop.
         let _ = TcpStream::connect(("127.0.0.1", self.imap_port));

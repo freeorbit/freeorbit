@@ -10,7 +10,7 @@ Starts from: `gmail-notify-ready`
 | Seed | `20261028` |
 | Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-67) |
 | Mail | D27 `tiny` (D23's mailbox), with its contacts file replaced by C1 to C12 |
-| Profiles | `tiny`: C1 to C12; `small`: D27 `small`'s 60 contacts plus C1 to C12; `typical`: its 400 plus C1 to C12 |
+| Profiles | `tiny`: C1 to C12; `small`: D27 `small`'s 60 contacts plus C1 to C12, which also gives the 12 of the twelve-picked state; `typical`: its 400 plus C1 to C12 |
 | Sending | D39 `ok` unless a state names a script; `proton` for the by-hand path |
 | Markers | `DLPH-D36-`; a contact canary in each card (R-144) |
 | Checked in | [pick.md](pick.md), [send.md](send.md), [send-faults.md](send-faults.md) |

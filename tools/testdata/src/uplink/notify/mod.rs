@@ -12,6 +12,9 @@ use serde_json::json;
 
 use super::assess::{self, people, Profile as D27};
 
+/// The cards `gmail-notify-twelve-picked` selects, beside 6 of D27's contacts.
+pub const TWELVE: [u32; 6] = [1, 2, 3, 4, 7, 12];
+pub const TWELVE_FROM_D27: usize = 6;
 /// The edited subject of `gmail-notify-picked`.
 pub const SUBJECT: &str = "New address · 新しいアドレス";
 /// The edited body: a line holding only `.`, a line starting `From `, and both addresses.
@@ -255,7 +258,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
             })
         })
         .collect();
-    let value = json!({
+    let mut value = json!({
         "dataset": "D36",
         "seed": seed,
         "profile": profile.name(),
@@ -267,6 +270,12 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         "picked": PICKED.iter().map(|n| format!("C{n}")).collect::<Vec<_>>(),
         "subject": SUBJECT,
     });
+    if profile == Profile::Small {
+        value["twelve_picked"] = json!({
+            "cards": TWELVE.iter().map(|n| format!("C{n}")).collect::<Vec<_>>(),
+            "from_d27": TWELVE_FROM_D27,
+        });
+    }
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');
     text

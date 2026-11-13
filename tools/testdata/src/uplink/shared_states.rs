@@ -1,11 +1,9 @@
 //! The shared journey states of `shared/states.md` that rest on a later
 //! dataset: `gmail-assessed` and `gmail-scan-complete` are D27's and D29's
-//! states under their shared names, and the two overview states are built
-//! from D27, D32, and D39 (38e2). `gmail-fresh` and `gmail-prepare-started`
+//! states under their shared names, and the three overview states are built
+//! from D27 and D32 (38e2, 38e3). `gmail-fresh` and `gmail-prepare-started`
 //! hold no data and are in `scenarios.rs`. `gmail-update-asks-more` is the
 //! app's APP-05 state, which rests on no dataset.
-
-use std::collections::BTreeSet;
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -14,8 +12,8 @@ use gmail::{ItemState, MoveItem};
 use crate::scenarios::Scenario;
 use crate::uplink::assess::states as d27;
 use crate::uplink::move_mail::{self, SCRATCH_D32, SCRATCH_D33};
-use crate::uplink::new_provider::{self, Script, MARA};
-use crate::uplink::prepared::{copy, folders, other, save, set_up, sign_in};
+use crate::uplink::new_provider::MARA;
+use crate::uplink::prepared::{other, save, set_up};
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
@@ -35,15 +33,21 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-overview-import-waiting",
-            about: "D27 small read and scanned; Proton set up at mara.lindqvist@newmail.example.net; mail saved as a file, not marked imported; contacts and calendar not started; 6 services handled.",
+            about: "D27 small read and scanned; Proton set up at mara.lindqvist@newmail.example.net; mail saved as a file, not marked imported; contacts saved and marked imported, no count typed; calendar not started; 6 services handled.",
             states: &["gmail-overview-import-waiting"],
             build: overview_import_waiting,
         },
         Scenario {
             name: "gmail-overview-folder-failed",
-            about: "D32 small read and scanned; Fastmail set up; every folder copied but Receipts/2026, which failed under D39 drop-half; contacts and calendars marked imported; forwarding waits on its confirmation; 3 services handled.",
+            about: "D32 small read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net; every folder copied but Receipts/2026, which failed under D32 drop; contacts and calendars marked imported; forwarding waits on its confirmation; 3 services handled.",
             states: &["gmail-overview-folder-failed"],
             build: overview_folder_failed,
+        },
+        Scenario {
+            name: "gmail-overview-copying",
+            about: "gmail-move-copy-frozen on the plugin overview: D32 small read, not scanned; Fastmail set up; Inbox copied and the rest held at 62% of the copies, paused there as the app shows it at start.",
+            states: &["gmail-overview-copying"],
+            build: overview_copying,
         },
         Scenario {
             name: "gmail-update-asks-more",
@@ -72,6 +76,12 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
     gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "proton", MARA)?;
     save(core, MoveItem::Mail, SCRATCH_D33)?;
+    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    gmail::move_mark(
+        &core.context(UPLINK)?,
+        MoveItem::Contacts,
+        ItemState::Imported,
+    )?;
     mark_first(
         core,
         &[
@@ -88,25 +98,21 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
 }
 
 fn overview_folder_failed(core: &Core) -> Result<(), CoreError> {
-    move_mail::states::read_d32(core, move_mail::Profile::Small)?;
+    drop(move_mail::states::label_dropped_kept(core)?);
     let ctx = core.context(UPLINK)?;
     gmail::read_scan(&ctx, &mut || false)?;
-    let d39 = new_provider::start(Script::DropHalf, MARA)
-        .map_err(other)?
-        .ok_or_else(|| other("drop-half opens a port"))?;
-    sign_in(core, d39.imap_port, MARA)?;
-    let (label, _) = move_mail::fault_half();
-    let mut ticked = folders(core)?.1;
-    ticked.remove(&label);
-    copy(core, &ticked)?;
-    copy(core, &BTreeSet::from([label]))?;
-    drop(d39);
     for item in [MoveItem::Contacts, MoveItem::Calendar] {
         save(core, item, SCRATCH_D32)?;
         gmail::move_mark(&ctx, item, ItemState::Imported)?;
     }
     gmail::forward_step(&ctx, gmail::ForwardStep::Added)?;
     mark_first(core, &["done", "done", "unsubscribe"])?;
+    core.set_journey_place(UPLINK, "", "")?;
+    Ok(())
+}
+
+fn overview_copying(core: &Core) -> Result<(), CoreError> {
+    drop(move_mail::frozen::copy_frozen(core)?);
     core.set_journey_place(UPLINK, "", "")?;
     Ok(())
 }
@@ -188,7 +194,13 @@ mod tests {
         let ctx = core.context(UPLINK).unwrap();
         let state = gmail::move_state(&ctx, &[]).unwrap();
         assert_eq!(state.mail.state, ItemState::Saved);
-        assert_eq!(state.contacts_item.state, ItemState::NotStarted);
+        assert_eq!(state.contacts_item.state, ItemState::Imported);
+        let contacts = state
+            .check
+            .iter()
+            .find(|r| r.item == MoveItem::Contacts)
+            .unwrap();
+        assert_eq!(contacts.typed, None, "no count typed");
         assert_eq!(state.calendar.state, ItemState::NotStarted);
         assert!(state.copy.is_none(), "Proton gets a file");
         assert!(!gmail::scan_status(&ctx, None).unwrap().services.is_empty());
@@ -200,7 +212,7 @@ mod tests {
         let (_dir, core) = build("gmail-overview-folder-failed");
         let ctx = core.context(UPLINK).unwrap();
         let state = gmail::move_state(&ctx, &[]).unwrap();
-        let (label, _) = move_mail::fault_half();
+        let (label, _) = move_mail::fault_point(crate::DEFAULT_SEED);
         let copy = state.copy.expect("Fastmail is copied over IMAP");
         for folder in copy.folders.iter().filter(|f| f.included) {
             let want = if folder.name == label {

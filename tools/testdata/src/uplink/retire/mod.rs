@@ -336,10 +336,11 @@ pub fn d37_manifest_json() -> String {
 }
 
 /// D38's checklists: the services still to do in each variant (R-151).
-pub const D38_TO_DO: [(&str, u64); 5] = [
+pub const D38_TO_DO: [(&str, u64); 6] = [
     ("default", 8),
     ("none-left", 0),
     ("one-left", 1),
+    ("two-new", 7),
     ("typical", 120),
     ("proton", 8),
 ];

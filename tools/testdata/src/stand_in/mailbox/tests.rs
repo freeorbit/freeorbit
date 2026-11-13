@@ -169,3 +169,39 @@ fn smtp_answers_each_recipient_as_scripted_and_logs_the_message_whole() {
         .detail
         .starts_with(&format!("from {USER} to c4@example.org")));
 }
+
+#[test]
+fn hold_keeps_the_append_unanswered_and_unkept_until_released() {
+    let mut config = Config::new(USER, PASSWORD, Imap::Writable(None));
+    config.hold = Some(Hold {
+        folder: "Archive".into(),
+        at: 2,
+    });
+    let server = MailboxStandIn::start(config).unwrap();
+    let mut imap = Client::open(server.imap_port);
+    imap.ask(&format!("LOGIN {USER} {PASSWORD}"));
+    // Below the share, the held folder is answered at once.
+    assert!(imap.append("Archive").starts_with("a OK"));
+    assert!(imap.append("INBOX").starts_with("a OK"));
+    assert!(!server.wait_held(Duration::from_millis(50)));
+    let held = std::thread::spawn(move || {
+        let reply = imap.append("Archive");
+        (imap, reply)
+    });
+    assert!(
+        server.wait_held(Duration::from_secs(10)),
+        "the third APPEND is held"
+    );
+    assert_eq!(
+        server.folder("Archive").len(),
+        1,
+        "nothing kept that is not answered"
+    );
+    assert!(server.log().last().unwrap().detail.ends_with("-> held"));
+    server.release();
+    let (mut imap, reply) = held.join().unwrap();
+    assert!(reply.starts_with("a OK"));
+    assert_eq!(server.folder("Archive").len(), 2);
+    // Released, it holds no more.
+    assert!(imap.append("Archive").starts_with("a OK"));
+}

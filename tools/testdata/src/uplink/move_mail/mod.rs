@@ -13,6 +13,7 @@
 //! `small` over the Gmail stand-in. Both have their own scratch path.
 
 pub(crate) mod fixtures;
+pub(crate) mod frozen;
 pub(crate) mod states;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -29,6 +30,8 @@ pub const SCRATCH_D33: &str = "DLPH-D33-SCRATCH";
 pub const SCRATCH_D34: &str = "DLPH-D34-SCRATCH";
 /// The largest nested user label, where the faults strike (R-116).
 pub const FAULT_LABEL: &str = "Receipts/2026 DLPH-D32-FAULT-1";
+/// How many fewer messages `gmail-move-file-counts-typed` types than it saved.
+pub const TYPED_FEWER: u64 = 88;
 /// The extra label `gmail-move-mail-copied` leaves out, besides Spam and Trash.
 pub const LEFT_OUT: &str = "Books";
 /// Folders Move leaves unticked at the start (R-117, D-GM-027).
@@ -251,20 +254,26 @@ pub fn struck(profile: Profile, seed: u64) -> (String, String) {
     (alone[0].clone(), alone[1].clone())
 }
 
-/// The fault label and the APPEND count where `drop` and `drop-half` cut
-/// it in `small`: 40% of its messages, and half.
-pub fn fault_point(seed: u64) -> (String, usize, usize) {
+/// The fault label and the APPEND count where `drop` cuts it in `small`:
+/// 40% of its messages.
+pub fn fault_point(seed: u64) -> (String, usize) {
     let count = folder_counts(Profile::Small, seed)
         .get(FAULT_LABEL)
         .copied()
         .unwrap_or(0) as usize;
-    (FAULT_LABEL.to_owned(), count * 2 / 5, count / 2)
+    (FAULT_LABEL.to_owned(), count * 2 / 5)
 }
 
-/// D39's `drop-half`: the fault label and half of it.
-pub fn fault_half() -> (String, usize) {
-    let (label, _, half) = fault_point(crate::DEFAULT_SEED);
-    (label, half)
+/// The folder `hold` holds, and the share of the selected copies the
+/// stand-in keeps before it holds it (R-159).
+pub const HOLD_FOLDER: &str = "Archived";
+pub const HOLD_PERCENT: u64 = 62;
+
+/// How many copies `small`'s provider stand-in keeps before `hold` holds
+/// Archived's next APPEND: 62% of the selected copies, rounded up (R-159).
+pub fn hold_at(seed: u64) -> usize {
+    let (_, copies) = selected(Profile::Small, seed, &UNTICKED);
+    (copies * HOLD_PERCENT).div_ceil(100) as usize
 }
 
 /// The manifest: folders and counts, what is selected, contacts, events per
@@ -300,11 +309,12 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         "scratch": SCRATCH_D32,
     });
     if profile == Profile::Small {
-        let (label, drop_at, half) = fault_point(seed);
+        let (label, drop_at) = fault_point(seed);
         let (lose, refuse_one) = struck(profile, seed);
         value["faults"] = json!({
-            "label": label, "drop_at": drop_at, "drop_half_at": half,
+            "label": label, "drop_at": drop_at,
             "lose": lose, "refuse_one": refuse_one,
+            "hold": { "folder": HOLD_FOLDER, "percent": HOLD_PERCENT, "at": hold_at(seed) },
         });
     }
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
@@ -317,13 +327,18 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
 pub fn d33_manifest_json(seed: u64) -> String {
     let row = |profile: Profile| {
         let n = selected(profile, seed, &UNTICKED).0;
-        json!({ "profile": profile.name(), "selected": n, "typed": [n, n - 3, n + 3] })
+        json!({
+            "profile": profile.name(),
+            "selected": n,
+            "typed": [n, n - 3, n + 3, n.saturating_sub(TYPED_FEWER)],
+        })
     };
     let value = json!({
         "dataset": "D33",
         "seed": seed,
         "provider": "proton",
-        "output": "one mbox under the scratch home (R-60, R-122)",
+        "output": "one mbox and the contacts .vcf under the scratch home (R-60, R-120, R-122)",
+        "contacts_typed": assess::Profile::Small.people().contacts,
         "scratch": SCRATCH_D33,
         "profiles": [row(Profile::Small), row(Profile::Ines)],
     });

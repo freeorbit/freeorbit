@@ -32,6 +32,8 @@ pub const NAMES: &[&str] = &[
     "gmail-watch-newer-takeout",
     "gmail-watch-stopped",
     "gmail-retire-start",
+    "gmail-retire-start-two-new",
+    "gmail-retire-dormant-chosen",
     "gmail-retire-backed-up",
     "gmail-retire-backup-skipped",
     "gmail-retire-delete-warned",
@@ -86,6 +88,18 @@ pub fn all() -> Vec<Scenario> {
             build: start,
         },
         Scenario {
+            name: "gmail-retire-start-two-new",
+            about: "D38 two-new, from gmail-watch-proposals with only Parkwise dismissed: Retire open, backup not marked, 7 services to do, forwarding on. The watch shows Dropbox and Tidewater to review.",
+            states: &["gmail-retire-start-two-new"],
+            build: |core| start_two_new(core).map(drop),
+        },
+        Scenario {
+            name: "gmail-retire-dormant-chosen",
+            about: "From gmail-retire-start-two-new: the final backup marked done, keep dormant selected and not finished. Dropbox and Tidewater still to review.",
+            states: &["gmail-retire-dormant-chosen"],
+            build: dormant_chosen,
+        },
+        Scenario {
             name: "gmail-retire-backed-up",
             about: "From gmail-retire-start: the final backup marked done.",
             states: &["gmail-retire-backed-up"],
@@ -117,7 +131,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-finished-delete-started",
-            about: "From gmail-retire-backup-skipped: delete confirmed and the journey finished, saying deletion was started on Google; watching still on.",
+            about: "From gmail-retire-backed-up: delete confirmed and the journey finished, saying deletion was started on Google; watching on, nothing new to review.",
             states: &["gmail-finished-delete-started"],
             build: delete_started,
         },
@@ -201,6 +215,24 @@ pub(crate) fn start(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// D38 `two-new`: the proposals with only N3 dismissed, and Retire open.
+pub(crate) fn start_two_new(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
+    let d39 = proposals(core)?;
+    gmail::watch_decide(&core.context(UPLINK)?, N3, false)?;
+    if let Some(server) = &d39 {
+        server.release_later();
+    }
+    core.set_journey_place(UPLINK, "finish", "retire")?;
+    Ok(d39)
+}
+
+/// Keep dormant is the choice Retire opens on, so only the backup is marked.
+fn dormant_chosen(core: &Core) -> Result<(), CoreError> {
+    let _d39 = start_two_new(core)?;
+    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
+    Ok(())
+}
+
 fn backed_up(core: &Core) -> Result<(), CoreError> {
     start(core)?;
     gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
@@ -238,7 +270,7 @@ fn kept_dormant(core: &Core) -> Result<(), CoreError> {
 }
 
 fn delete_started(core: &Core) -> Result<(), CoreError> {
-    backup_skipped(core)?;
+    backed_up(core)?;
     gmail::retire(&core.context(UPLINK)?, gmail::RetireChoice::Deleted)?;
     Ok(())
 }

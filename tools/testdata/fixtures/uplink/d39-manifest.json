@@ -17,13 +17,6 @@
       "script": "ok"
     },
     {
-      "does": "Drops the IMAP connection halfway through D32's fault label's APPEND batch",
-      "inbox": 0,
-      "inbox_later": 0,
-      "port_open": true,
-      "script": "drop-half"
-    },
-    {
       "does": "INBOX holds Google's forwarding confirmation (R-137)",
       "inbox": 1,
       "inbox_later": 0,

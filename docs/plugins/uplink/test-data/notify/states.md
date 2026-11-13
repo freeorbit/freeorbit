@@ -13,3 +13,6 @@ Each starts from an empty app home with D36 `tiny`, Mara, AI off, no model, D39 
 | `gmail-notify-by-hand` | As picked with D39 `proton`: the addresses and message shown to copy; C1 and C2 recorded as told |
 | `gmail-notify-imap` | Tomás on D28 `small`, which has no contacts; Prepare done at `tomas@okafor.example.org` ; the step says contacts come with a Takeout archive |
 | `gmail-notify-typical` | D36 `typical`: every contact with an email selected; not confirmed |
+| `gmail-notify-twelve-picked` | D36 `small`: C1, C2, C3, C4, C7, C12, and the first 6 `small` contacts with a plain ASCII email selected. Subject and body edited as in picked. Not confirmed |
+| `gmail-notify-twelve-ai` | As twelve-picked, with AI on and D24's model stub as in `gmail-ask-notify`. No draft asked for |
+| `gmail-notify-twelve-two-failed` | From twelve-picked, sent under `smtp-mixed`: 10 sent. C2 failed (550) and C4 failed (451). D39's sign-in still stored (R-132). Retry offered for those 2 |

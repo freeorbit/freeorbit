@@ -28,9 +28,13 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// stand-in. Chunk 38e2 moved every remaining consumer onto D23 to D39 and
 /// retired D01, D05 to D15, and D17, with their states, fixtures, and
 /// tests; the shared states are redefined on the new data, and the screens'
-/// GreenMail serves D37's mail to the watch mailbox.
+/// GreenMail serves D37's mail to the watch mailbox. Chunk 38e3 added the
+/// states that hold each frame's moment: the provider stand-in's `hold`
+/// (R-159, R-160) and `gmail-move-copy-frozen`, the Proton contacts and
+/// typed counts, D36 `small`'s twelve, and D38 `two-new`; D39 `drop-half`
+/// retired, and `gmail-overview-folder-failed` uses D32 `drop`.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "e16ee03da85a1311";
+pub const SPEC_FINGERPRINT: &str = "5f6a5ccf9c756245";
 
 mod ask;
 pub mod assess;

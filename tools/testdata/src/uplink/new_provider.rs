@@ -6,14 +6,14 @@
 //!
 //! The stand-in runs in this process while a state is built, as the
 //! GreenMail-built states do, so an app run shows the new mailbox signed
-//! out. `drop-half` plays the provider Move copies into, the one script
-//! that takes APPEND, and drops halfway through D32's fault label. A state
-//! signs in before `imap-auth-refused` turns LOGIN down, so a run starts
-//! from `ok` and calls `refuse_logins`.
+//! out. Every script's IMAP is read-only; the provider Move copies into is
+//! D32's own stand-in (`move_mail`). A state signs in before
+//! `imap-auth-refused` turns LOGIN down, so a run starts from `ok` and calls
+//! `refuse_logins`.
 
 use serde_json::json;
 
-use crate::stand_in::mailbox::{Config, Fault, Imap, MailboxStandIn, Smtp};
+use crate::stand_in::mailbox::{Config, Imap, MailboxStandIn, Smtp};
 
 /// Mara's new mailbox (R-19).
 pub const MARA: &str = "mara.lindqvist@newmail.example.net";
@@ -26,7 +26,6 @@ pub const PASSWORD: &str = "DLPH-D39-CANARY-NEWPW-1";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Script {
     Ok,
-    DropHalf,
     InboxConfirm,
     InboxLater,
     SmtpMixed,
@@ -41,9 +40,8 @@ pub enum Script {
 }
 
 impl Script {
-    pub const ALL: [Script; 12] = [
+    pub const ALL: [Script; 11] = [
         Script::Ok,
-        Script::DropHalf,
         Script::InboxConfirm,
         Script::InboxLater,
         Script::SmtpMixed,
@@ -59,7 +57,6 @@ impl Script {
     pub fn name(self) -> &'static str {
         match self {
             Script::Ok => "ok",
-            Script::DropHalf => "drop-half",
             Script::InboxConfirm => "inbox-confirm",
             Script::InboxLater => "inbox-later",
             Script::SmtpMixed => "smtp-mixed",
@@ -77,7 +74,6 @@ impl Script {
     pub fn does(self) -> &'static str {
         match self {
             Script::Ok => "Accepts every allowed command",
-            Script::DropHalf => "Drops the IMAP connection halfway through D32's fault label's APPEND batch",
             Script::InboxConfirm => "INBOX holds Google's forwarding confirmation (R-137)",
             Script::InboxLater => "INBOX holds D37's mail; N3's third mail appears only after N3 is dismissed",
             Script::SmtpMixed => "250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10",
@@ -98,13 +94,6 @@ pub fn config(script: Script, user: &str) -> Option<Config> {
     match script {
         Script::Proton => return None,
         Script::Ok => {}
-        Script::DropHalf => {
-            let (folder, half) = super::move_mail::fault_half();
-            config.imap = Imap::Writable(Some(Fault::Drop {
-                folder,
-                after: half,
-            }));
-        }
         Script::InboxConfirm => config.inbox = vec![super::forwarding::confirmation(user)],
         Script::InboxLater => {
             let (now, later) = super::retire::inbox_later(user);
