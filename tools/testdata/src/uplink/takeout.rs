@@ -479,7 +479,7 @@ pub(super) fn zip64_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<
     zip_with(files, zip_options(seed).large_file(true))
 }
 
-fn zip_options(seed: u64) -> SimpleFileOptions {
+pub(super) fn zip_options(seed: u64) -> SimpleFileOptions {
     SimpleFileOptions::default()
         .compression_method(CompressionMethod::Deflated)
         .last_modified_time(stamp(seed))

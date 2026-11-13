@@ -102,6 +102,12 @@ impl Stamp {
         )
     }
 
+    /// The year in Australia/Sydney (R-67). Each new year falls in daylight
+    /// time, +1100, so the year is the UTC instant's at that offset.
+    pub(crate) fn sydney_year(&self) -> i64 {
+        civil_from_days((self.epoch() + 11 * 3_600).div_euclid(86_400)).0
+    }
+
     /// `YYYY-MM-DD` of the local date as written.
     pub(crate) fn day(&self) -> String {
         format!("{}-{:02}-{:02}", self.year, self.month, self.day)

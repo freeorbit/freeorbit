@@ -23,6 +23,8 @@ Acceptance:
 - A failed or cancelled read leaves no checklist and no copied mail.
 - The step's help says the archive is read-only, what will be read, and that the file and Gmail are not changed.
 - The step finishes with AI off.
+- A missing part must be brought first. A missing last part cannot be seen, so the summary names the parts it read (added 2026-11-13, D-GM-093).
+- A Takeout with no Mail folder gives a summary with zero mail that says mail is missing; only a file that is not a Takeout fails (added 2026-11-13, D-GM-093).
 
 ### GM-02. See the size of the job
 
@@ -36,6 +38,7 @@ Acceptance:
 - Stopping here forgets the archive and deletes the plugin's copy of the summary if I ask it to (see APP-08).
 - The step's help says the counts are a snapshot and the service count is an estimate.
 - The step finishes with AI off.
+- The size is a message count and bytes, Spam, Trash, and Drafts included. The service estimate counts sender domains, so it may differ from the scan's rows (added 2026-11-13, D-GM-093).
 
 ## Choose a provider
 
@@ -179,7 +182,7 @@ Risk: high (outside input)
 
 Acceptance:
 
-- The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, list headers, and Gmail's category labels. It does not read the message itself.
+- The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, and list headers. Gmail's category labels feed nothing (changed 2026-11-13, D-GM-094). It does not read the message itself.
 - One row is one organization. Subdomains of that organization are the same row. When a bulk platform sent the mail, the row is the organization the headers name, and the platform is not a row of its own.
 - A row is created for a known kind of subject (sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription), for list headers, for mail I sent to a domain that is not a personal mailbox, or for more than one message from the same organization.
 - A single message from a person, with none of those, does not create a row. Mail I sent to a personal mailbox does not create a row.
@@ -189,6 +192,8 @@ Acceptance:
 - The scan step explains what it reads, that mail I deleted cannot be found, and that I can add a service by name (GM-32). The explanation is on screen with AI off, and it is not the assistant.
 - I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
+- Kind words are recognized in English. A personal mailbox is a sender on a fixed list of free-mail hosts. Mail that names only a bulk platform makes no row (added 2026-11-13, D-GM-094).
+- A message with no, a bad, or a future Date still counts to its row, and adds no year (added 2026-11-13, D-GM-094).
 
 ### GM-14. Categorize senders
 
@@ -216,6 +221,7 @@ Acceptance:
 - I can reorder, or ignore the suggestion and sort my own way.
 - The same explanation as GM-14 says that the order is a suggestion I can change.
 - The step finishes with AI off.
+- Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted. Mail I sent counts; ties go by my order, then name (added 2026-11-13, D-GM-095).
 
 ## Guided account updates
 
@@ -431,6 +437,7 @@ Acceptance:
 - The app password is not shown again after it is saved, and it is not written into a checklist export (GM-27) or a backup in plain text (APP-21).
 - I can disconnect. Disconnecting forgets the app password and keeps what was already scanned or copied.
 - The step finishes with AI off.
+- Spaces and edge blanks in a typed app password are removed, since Google shows it in groups (added 2026-11-13, D-GM-095).
 
 ### GM-27. Export the checklist
 

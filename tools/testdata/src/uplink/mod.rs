@@ -15,13 +15,18 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// GitHub, and `updates/shipped.rs` checks the shipped guides the states need
 /// (R-90). Chunk 38c2 retired D16, D19, D20, and D21, with their fixtures and
 /// the states only they built. Chunk 37a's Claude stand-in, and
-/// `gmail-ask-claude` with it, is not yet here.
+/// `gmail-ask-claude` with it, is not yet here. Chunk 38d1 added D27 and D28
+/// (`assess/`) and D29 (`discover/`) beside the older data, with D23's
+/// `large` and `huge`, their states and stored fixtures, and S12 Spotify's
+/// shipped guide as a known gap.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "6127dd1899e7be09";
+pub const SPEC_FINGERPRINT: &str = "23eaf198a561a753";
 
 pub mod addresses;
 mod ask;
+pub mod assess;
 pub mod checklist_mailbox;
+pub mod discover;
 pub mod fixtures;
 mod frame_states;
 pub mod gmail_mailbox;
@@ -91,6 +96,66 @@ const PROFILES: &[ProfileInfo] = &[
         about: "D23 checklist mailbox, 180 services",
         slow: false,
     },
+    ProfileInfo {
+        name: "d23-large",
+        about: "D23 checklist mailbox, 600 services and 60,000 messages, slow to make",
+        slow: true,
+    },
+    ProfileInfo {
+        name: "d27-empty",
+        about: "D27 Assess archive: an empty Takeout skeleton",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d27-tiny",
+        about: "D27 Assess archive: D23 tiny, 6 contacts, 1 calendar",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d27-small",
+        about: "D27 Assess archive: D23 small, 60 contacts, 2 calendars",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d27-typical",
+        about: "D27 Assess archive: D23 typical, 400 contacts, 4 calendars",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d27-large",
+        about: "D27 Assess archive in 3 parts: 60,000 messages, slow to make",
+        slow: true,
+    },
+    ProfileInfo {
+        name: "d27-huge",
+        about: "D27 Assess archive in 10 parts: 250,000 messages, opt-in, slow to make",
+        slow: true,
+    },
+    ProfileInfo {
+        name: "d27-zip64",
+        about: "arc-zip64: D27 small with its mbox past 4.5 GB, in Zip64, slow to make",
+        slow: true,
+    },
+    ProfileInfo {
+        name: "d27-ines",
+        about: "D27 Assess archive: Ines Varga, 7 messages, no contacts or calendar",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d29-tiny",
+        about: "D29 scan-rules mailbox: 22 rows",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d29-small",
+        about: "D29 scan-rules mailbox with D23 small's extras",
+        slow: false,
+    },
+    ProfileInfo {
+        name: "d29-large",
+        about: "D29 scan-rules mailbox with one 20,000-message organization",
+        slow: false,
+    },
 ];
 
 /// The Gmail side for GM-26: a Gmail-shaped mailbox on the mail server.
@@ -121,6 +186,26 @@ pub fn plugin() -> TestDataPlugin {
 }
 
 fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), String> {
+    if profile == "d27-zip64" {
+        let messages = assess::fixtures::write_zip64(out, assess::fixtures::ZIP64_PADDING)?;
+        println!(
+            "wrote {} (arc-zip64, {messages} messages, seed {seed})",
+            out.display()
+        );
+        return Ok(());
+    }
+    if let Some(d27) = profile
+        .strip_prefix("d27-")
+        .and_then(assess::Profile::parse)
+    {
+        return assess::generate(d27, format, out, seed);
+    }
+    if let Some(d29) = profile
+        .strip_prefix("d29-")
+        .and_then(discover::Profile::parse)
+    {
+        return discover::generate(d29, format, out, seed);
+    }
     if let Some(d23) = profile
         .strip_prefix("d23-")
         .and_then(checklist_mailbox::Profile::parse)

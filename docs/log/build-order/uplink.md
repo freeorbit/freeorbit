@@ -72,3 +72,4 @@ flowchart TD
 - 2026-11-13: 38b done: Uplink's shared rules drawn fresh as R-19 to R-66, accepted by category (D-GM-086). 38c is next.
 - 2026-11-13: 38c done: the guides, assistant, and Guides tab test data drawn fresh, and D23 and D24 built beside the old data. 38c2 moves everything over; 38j builds two gaps the data found.
 - 2026-11-13: 38c2 done: guides and assistant screens and tests on D23 and D24, the old datasets retired, Q-105 to Q-107 for 38j. 38d is next.
+- 2026-11-13: 38d done: Assess, the IMAP door, and Discover test data drawn fresh, and D27 to D29 built beside the old data. 38d2 is next.

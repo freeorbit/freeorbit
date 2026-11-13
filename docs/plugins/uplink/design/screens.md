@@ -145,6 +145,23 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-updates-downlink-on` | `gmail-updates-downlink-on › go #/plugins/uplink/accounts` | D23 midway with Downlink on, nothing sent (38c). |
 | `gmail-updates-downlink-sent` | `gmail-updates-downlink-sent › go #/plugins/uplink/accounts` | D23 after three services were sent to Downlink (38c). |
 | `gmail-updates-typical` | `gmail-updates-typical › go #/plugins/uplink/accounts` | D23 typical: 180 services, 60 handled (38c). |
+| `gmail-assess-picked` | `gmail-assess-picked › go #/plugins/uplink/prepare` | D27 small picked from the path-canary folder; name and size shown, nothing read (38d1). |
+| `gmail-assess-parts-missing` | `gmail-assess-parts-missing › go #/plugins/uplink/prepare` | D27 large's part 002 picked, with 001 beside it and 003 absent (38d1). |
+| `gmail-assess-empty` | `gmail-assess-empty › go #/plugins/uplink/prepare` | D27 empty read: the summary of zeros (38d1). |
+| `gmail-assess-ines` | `gmail-assess-ines › go #/plugins/uplink/prepare` | D27 ines read: 7 messages from 2 services, no contacts or calendar (38d1). |
+| `gmail-assess-summary` | `gmail-assess-summary › go #/plugins/uplink/prepare` | D27 small read: the summary with Spam, Trash, and Drafts, 60 contacts, and 2 calendars (38d1). |
+| `gmail-assess-forgotten` | `gmail-assess-forgotten › go #/plugins/uplink/prepare` | From gmail-assess-summary, stopped with forget: path and summary gone (38d1). |
+| `gmail-imap-offered` | `gmail-imap-offered › go #/plugins/uplink/prepare` | As Tomás, Bring in your mail open with nothing typed; IMAP is chosen on screen (38d1). |
+| `gmail-imap-refused` | `gmail-imap-refused › go #/plugins/uplink/prepare` | From offered, one wrong password tried against D28's stand-in. Needs Podman to build (38d1). |
+| `gmail-imap-connected` | `gmail-imap-connected › go #/plugins/uplink/prepare` | D28 small read over IMAP: folders, counts, and the summary. Gmail shows signed out. Needs Podman to build (38d1). |
+| `gmail-imap-scanned` | `gmail-imap-scanned › go #/plugins/uplink/accounts` | From connected, scanned over IMAP. Needs Podman to build (38d1). |
+| `gmail-imap-disconnected` | `gmail-imap-disconnected › go #/plugins/uplink/prepare` | From scanned, disconnected; the scan rows stay. Needs Podman to build (38d1). |
+| `gmail-imap-at-setup` | `gmail-imap-at-setup › go #/plugins/uplink/prepare` | From scanned, Proton Mail picked and Set up open with no address. Needs Podman to build (38d1). |
+| `gmail-discover-ready` | `gmail-discover-ready › go #/plugins/uplink/accounts` | D29 tiny read; Accounts open, not scanned, with the scan explanation (38d1). |
+| `gmail-discover-paused` | `gmail-discover-paused › go #/plugins/uplink/accounts` | D29 large's scan paused at half, with the rows so far (38d1). |
+| `gmail-discover-scanned` | `gmail-discover-scanned › go #/plugins/uplink/accounts` | D29 tiny scanned with the shipped catalog: 22 rows, both explanations shown (38d1). |
+| `gmail-discover-arranged` | `gmail-discover-arranged › go #/plugins/uplink/accounts` | From scanned: two services moved, one dragged, both explanations hidden (38d1). |
+| `gmail-discover-added` | `gmail-discover-added › go #/plugins/uplink/accounts` | From scanned: Spotify and Lumen Credit Union added by name (38d1). |
 | `gmail-ask-providers` | `gmail-ask-providers › go #/plugins/uplink/prepare` | The assistant on the provider list, through the model stub (38c). |
 | `gmail-ask-why` | `gmail-ask-why › go #/plugins/uplink/accounts` | The assistant on the scanned checklist, ready to ask why (38c). |
 | `gmail-ask-guides` | `gmail-ask-guides › go #/plugins/uplink/accounts` | The assistant with both tool stubs on D23's own guides (38c). |

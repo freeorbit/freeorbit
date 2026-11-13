@@ -1,0 +1,144 @@
+//! The `gmail-assess-` states of `assess/states.md` (GM-01, GM-02): Mara
+//! with D27 `small` unless the row says otherwise, from an empty app home,
+//! AI off, no model. Each archive sits in a folder named with the path
+//! canary (R-96) inside the app home, where the file picker finds it.
+
+use std::path::PathBuf;
+
+use freeorbit_core::{Core, CoreError};
+use freeorbit_uplink as gmail;
+
+use super::{build, write_parts, Form, Profile};
+use crate::scenarios::Scenario;
+use crate::uplink::scenarios::gmail_prepare_started;
+use crate::DEFAULT_SEED;
+
+const UPLINK: &str = freeorbit_uplink::ID;
+/// The folder the archives sit in, named with the path canary (R-96).
+pub const PATH_FOLDER: &str = "DLPH-D27-CANARY-PATH-1";
+
+/// Every D27, D28, and D29 state, which open on the fixed today.
+pub const NAMES: &[&str] = &[
+    "gmail-assess-picked",
+    "gmail-assess-parts-missing",
+    "gmail-assess-empty",
+    "gmail-assess-ines",
+    "gmail-assess-summary",
+    "gmail-assess-forgotten",
+    "gmail-imap-offered",
+    "gmail-imap-refused",
+    "gmail-imap-connected",
+    "gmail-imap-scanned",
+    "gmail-imap-disconnected",
+    "gmail-imap-at-setup",
+    "gmail-discover-ready",
+    "gmail-discover-paused",
+    "gmail-discover-scanned",
+    "gmail-discover-arranged",
+    "gmail-discover-added",
+];
+
+pub fn all() -> Vec<Scenario> {
+    let mut list = vec![
+        Scenario {
+            name: "gmail-assess-picked",
+            about: "D27 small is picked from the DLPH-D27-CANARY-PATH-1 folder. Its name and size are shown, and nothing is read.",
+            states: &["gmail-assess-picked"],
+            build: picked,
+        },
+        Scenario {
+            name: "gmail-assess-parts-missing",
+            about: "D27 large's part 002 is picked, with 001 beside it and 003 absent. Only two parts are noted: a missing last part cannot be seen until the read.",
+            states: &["gmail-assess-parts-missing"],
+            build: parts_missing,
+        },
+        Scenario {
+            name: "gmail-assess-empty",
+            about: "D27 empty is read: the summary of zeros, with continue and stop.",
+            states: &["gmail-assess-empty"],
+            build: empty,
+        },
+        Scenario {
+            name: "gmail-assess-ines",
+            about: "D27 ines is read: Ines Varga's 7 messages from 2 services, no contacts, and no calendar.",
+            states: &["gmail-assess-ines"],
+            build: ines,
+        },
+        Scenario {
+            name: "gmail-assess-summary",
+            about: "D27 small is read and the summary is shown, with Spam, Trash, and Drafts counted. The user has not chosen to continue.",
+            states: &["gmail-assess-summary"],
+            build: summary,
+        },
+        Scenario {
+            name: "gmail-assess-forgotten",
+            about: "From gmail-assess-summary: stopped with forget asked, so the path and summary are gone. The archive is unchanged.",
+            states: &["gmail-assess-forgotten"],
+            build: forgotten,
+        },
+    ];
+    list.extend(super::imap::all());
+    list
+}
+
+fn io(err: String) -> CoreError {
+    CoreError::Io(std::io::Error::other(err))
+}
+
+/// Write a D27 profile into the canary folder, and return its parts' paths.
+pub(crate) fn write_d27(
+    core: &Core,
+    profile: Profile,
+    form: Form,
+) -> Result<Vec<PathBuf>, CoreError> {
+    let folder = core.data_dir().join(PATH_FOLDER);
+    write_parts(&build(profile, DEFAULT_SEED), form, &folder).map_err(io)
+}
+
+/// Prepare started and the first part of `profile` picked.
+fn pick(core: &Core, profile: Profile) -> Result<PathBuf, CoreError> {
+    gmail_prepare_started(core)?;
+    let parts = write_d27(core, profile, Form::Zip)?;
+    core.note_file(UPLINK, gmail::FILE_KEY, &parts[0])?;
+    Ok(parts[0].clone())
+}
+
+fn read(core: &Core, profile: Profile) -> Result<(), CoreError> {
+    pick(core, profile)?;
+    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    core.set_journey_place(UPLINK, "prepare", "")?;
+    Ok(())
+}
+
+fn picked(core: &Core) -> Result<(), CoreError> {
+    pick(core, Profile::Small)?;
+    Ok(())
+}
+
+fn parts_missing(core: &Core) -> Result<(), CoreError> {
+    gmail_prepare_started(core)?;
+    let parts = write_d27(core, Profile::Large, Form::Zip)?;
+    std::fs::remove_file(&parts[2])?;
+    core.note_file(UPLINK, gmail::FILE_KEY, &parts[1])?;
+    Ok(())
+}
+
+fn empty(core: &Core) -> Result<(), CoreError> {
+    read(core, Profile::Empty)
+}
+
+fn ines(core: &Core) -> Result<(), CoreError> {
+    read(core, Profile::Ines)
+}
+
+pub(crate) fn summary(core: &Core) -> Result<(), CoreError> {
+    read(core, Profile::Small)
+}
+
+/// Stop with forget, as `forget_archive_steps` does: what was read, then the file.
+fn forgotten(core: &Core) -> Result<(), CoreError> {
+    summary(core)?;
+    gmail::clear_takeout(&core.context(UPLINK)?)?;
+    core.forget_file(UPLINK, gmail::FILE_KEY)?;
+    Ok(())
+}
