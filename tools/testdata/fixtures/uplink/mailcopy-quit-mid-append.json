@@ -1,0 +1,11 @@
+{
+  "data": "D32 large in 3 parts: generate uplink d32-large",
+  "expect": "Each message once per folder; the cut message kept once, whole, or not at all (R-121, R-153)",
+  "fixture": "mailcopy-quit-mid-append",
+  "state": "gmail-move-copy-paused",
+  "steps": [
+    "Resume",
+    "Hard quit during an APPEND",
+    "Restart and resume"
+  ]
+}

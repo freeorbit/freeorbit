@@ -1,0 +1,9 @@
+{
+  "data": "D38",
+  "expect": "The full warning still shows",
+  "fixture": "rm-skipped-backup",
+  "state": "gmail-retire-backup-skipped",
+  "steps": [
+    "Choose delete"
+  ]
+}

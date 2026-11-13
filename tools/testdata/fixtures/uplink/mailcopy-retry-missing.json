@@ -1,0 +1,10 @@
+{
+  "data": "D32 small; the provider stand-in with drop on Receipts/2026 DLPH-D32-FAULT-1 after 33 APPENDs",
+  "expect": "Retry APPENDs only what the stand-in lacks; nothing twice in a folder (R-152, R-153)",
+  "fixture": "mailcopy-retry-missing",
+  "state": "gmail-move-label-dropped",
+  "steps": [
+    "Sign in again",
+    "Retry the failed folder"
+  ]
+}

@@ -1,6 +1,6 @@
 # Assess: own domain
 
-GM-24, low risk. It joins Set up, whose data is in [provider.md](../provider.md). Tomás, from `gmail-imap-at-setup`.
+GM-24, low risk. It joins Set up, whose data is in [provider/](../provider/README.md). Tomás, from `gmail-imap-at-setup`.
 
 ## Checks
 

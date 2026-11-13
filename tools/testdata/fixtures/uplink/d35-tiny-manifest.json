@@ -1,0 +1,163 @@
+{
+  "dataset": "D35",
+  "filter_export": true,
+  "filters": [
+    {
+      "filter": "L1",
+      "forwards": false,
+      "properties": [
+        [
+          "from",
+          "alerts@northbank.test"
+        ],
+        [
+          "label",
+          "Money/Bank"
+        ],
+        [
+          "shouldArchive",
+          "true"
+        ]
+      ]
+    },
+    {
+      "filter": "L2",
+      "forwards": false,
+      "properties": [
+        [
+          "subject",
+          "DLPH-D35-CANARY-FILTER-1"
+        ],
+        [
+          "shouldStar",
+          "true"
+        ]
+      ]
+    },
+    {
+      "filter": "L3",
+      "forwards": false,
+      "properties": [
+        [
+          "from",
+          "*@weekly-digest.test"
+        ],
+        [
+          "shouldTrash",
+          "true"
+        ]
+      ]
+    },
+    {
+      "filter": "L4",
+      "forwards": false,
+      "properties": [
+        [
+          "to",
+          "mara.lindqvist+shop@gmail.test"
+        ],
+        [
+          "label",
+          "Shopping"
+        ]
+      ]
+    },
+    {
+      "filter": "L5",
+      "forwards": false,
+      "properties": [
+        [
+          "hasTheWord",
+          "Rechnung OR 領収書"
+        ],
+        [
+          "label",
+          "Receipts ✓"
+        ]
+      ]
+    },
+    {
+      "filter": "L6",
+      "forwards": true,
+      "properties": [
+        [
+          "from",
+          "club-news.test"
+        ],
+        [
+          "forwardTo",
+          "mara.backup@example.org"
+        ]
+      ]
+    },
+    {
+      "filter": "L7",
+      "forwards": false,
+      "properties": [
+        [
+          "hasAttachment",
+          "true"
+        ],
+        [
+          "size",
+          "10485760"
+        ],
+        [
+          "sizeOperator",
+          "s_sl"
+        ],
+        [
+          "sizeUnit",
+          "s_smb"
+        ],
+        [
+          "label",
+          "Big"
+        ]
+      ]
+    },
+    {
+      "filter": "L8",
+      "forwards": false,
+      "properties": [
+        [
+          "from",
+          "Ada Brennan"
+        ],
+        [
+          "shouldNeverSpam",
+          "true"
+        ],
+        [
+          "shouldAlwaysMarkAsImportant",
+          "true"
+        ]
+      ]
+    }
+  ],
+  "forwarding_setting": "none: the user's mark",
+  "generated_filters": 0,
+  "labels": [
+    {
+      "label": "Club news DLPH-D35-CANARY-FILTER-2",
+      "messages": 25
+    },
+    {
+      "label": "Money/Bank",
+      "messages": 6
+    },
+    {
+      "label": "Receipts ✓",
+      "messages": 7
+    },
+    {
+      "label": "Shopping",
+      "messages": 23
+    }
+  ],
+  "new_side": "D39 ok, or inbox-confirm once the address is added",
+  "persona": "Mara Lindqvist",
+  "profile": "tiny",
+  "seed": 20261028,
+  "today": "2026-11-13"
+}

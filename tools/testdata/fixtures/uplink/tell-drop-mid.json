@@ -1,0 +1,9 @@
+{
+  "d39": "smtp-drop",
+  "expect": "2 stay sent; 3 offered for Retry (R-142)",
+  "fixture": "tell-drop-mid",
+  "state": "gmail-notify-picked",
+  "steps": [
+    "Confirm and send"
+  ]
+}

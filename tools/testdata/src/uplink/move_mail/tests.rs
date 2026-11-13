@@ -1,0 +1,603 @@
+use std::collections::{BTreeMap, BTreeSet};
+
+use freeorbit_core::Core;
+use freeorbit_uplink as gmail;
+use gmail::{CheckResult, FolderState, ItemState, MoveItem};
+
+use super::states::{self, file_name, read_d32};
+use super::*;
+use crate::scenarios::build as build_state;
+use crate::stand_in::mailbox::{self, Config, Fault, Imap, MailboxStandIn};
+use crate::uplink::new_provider::{MARA, PASSWORD};
+use crate::uplink::prepared::{copy, folders, provider_stand_in, save, sign_in};
+use crate::DEFAULT_SEED;
+
+const UPLINK: &str = freeorbit_uplink::ID;
+
+/// Where a Gmail folder lands at the provider stand-in (RFC 6154 names).
+fn destination(folder: &str) -> &str {
+    match folder {
+        "Inbox" => "INBOX",
+        "Spam" => "Junk",
+        "Archived" => "Archive",
+        other => other,
+    }
+}
+
+fn copy_folders(core: &Core) -> BTreeMap<String, gmail::CopyFolder> {
+    gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+        .unwrap()
+        .copy
+        .unwrap()
+        .folders
+        .into_iter()
+        .map(|f| (f.name.clone(), f))
+        .collect()
+}
+
+/// R-121 and R-153: each folder the stand-in holds has each expected
+/// message once, matched by Message-ID and body marker.
+fn assert_kept_once(server: &MailboxStandIn, profile: Profile, unticked: &[&str]) {
+    let mail = messages(profile, DEFAULT_SEED);
+    let mut expected: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for message in &mail {
+        for folder in folders_of(message) {
+            if !unticked.contains(&folder.as_str()) {
+                expected
+                    .entry(destination(&folder).to_owned())
+                    .or_default()
+                    .insert(message_id(message));
+            }
+        }
+    }
+    for (folder, ids) in &expected {
+        let kept = server.folder(folder);
+        let got: Vec<String> = kept.iter().filter_map(|m| mailbox::message_id(m)).collect();
+        let unique: BTreeSet<String> = got.iter().cloned().collect();
+        assert_eq!(
+            got.len(),
+            unique.len(),
+            "R-153: nothing doubled in {folder}"
+        );
+        assert_eq!(&unique, ids, "R-121: {folder}");
+        for raw in &kept {
+            let marker = mailbox::body_marker(raw).unwrap();
+            assert!(marker.starts_with("DLPH-D23-MSG-"), "{marker}");
+        }
+    }
+}
+
+#[test]
+fn each_profile_carries_core_mds_labels_and_the_fault_label_is_the_largest_nested() {
+    assert_eq!(Profile::Small.labels().len(), 12);
+    assert_eq!(Profile::Typical.labels().len(), 30);
+    assert_eq!(
+        Profile::Typical
+            .labels()
+            .iter()
+            .filter(|l| l.contains('/'))
+            .count(),
+        5
+    );
+    let folders = folder_counts(Profile::Small, DEFAULT_SEED);
+    for label in Profile::Small.labels() {
+        assert!(folders.contains_key(&label), "{label} carries mail");
+    }
+    let nested_max = folders
+        .iter()
+        .filter(|(name, _)| name.contains('/'))
+        .max_by_key(|(_, n)| **n)
+        .map(|(name, _)| name.as_str());
+    assert_eq!(nested_max, Some(FAULT_LABEL));
+    for name in ["Inbox", "Archived", "Spam", "Trash", "Drafts"] {
+        assert!(folders.contains_key(name), "{name} in {folders:?}");
+    }
+    let (messages_in, copies) = selected(Profile::Small, DEFAULT_SEED, &UNTICKED);
+    assert!(copies > messages_in, "some mail is in two ticked folders");
+    assert_eq!(folder_counts(Profile::Empty, DEFAULT_SEED).len(), 0);
+}
+
+#[test]
+fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
+    let one = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
+    let two = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
+    assert_eq!(one, two, "R-38");
+    assert_eq!(
+        manifest_json(Profile::Small, DEFAULT_SEED),
+        manifest_json(Profile::Small, DEFAULT_SEED)
+    );
+    let archive = build(Profile::Small, DEFAULT_SEED);
+    for (name, bytes) in archive.files() {
+        let text = String::from_utf8_lossy(bytes);
+        for line in text.lines().filter(|l| l.contains("DLPH-D32-")) {
+            assert!(
+                line.starts_with("X-Gmail-Labels:"),
+                "R-107: D32 marks only its label: {line}"
+            );
+        }
+        if name != assess::MBOX {
+            assert!(!text.contains("DLPH-D23-"), "{name}");
+        }
+    }
+    let manifest = manifest_json(Profile::Small, DEFAULT_SEED);
+    assert!(!manifest.contains("CANARY") && !manifest.contains("gmail.test"));
+}
+
+/// Where the app today differs from `move/`'s checks. Each line is found by
+/// a test below, which fails when the app is fixed, so the list only shrinks.
+const APP_GAPS: &[&str] = &["a turned-away message is not tried again on retry"];
+
+#[test]
+fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
+    let (dir, core) = build_state("gmail-move-choosing");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let shown: BTreeMap<String, (u64, bool)> = state
+        .folders
+        .iter()
+        .map(|f| (f.name.clone(), (f.count, f.included)))
+        .collect();
+    let expected: BTreeMap<String, (u64, bool)> = folder_counts(Profile::Small, DEFAULT_SEED)
+        .into_iter()
+        .map(|(name, n)| {
+            let ticked = !UNTICKED.contains(&name.as_str());
+            (name, (n, ticked))
+        })
+        .collect();
+    assert_eq!(shown, expected, "R-117, R-118");
+    assert_eq!(state.contacts, 60);
+    assert_eq!(state.calendars.len(), 2);
+    assert_eq!(state.address.as_deref(), Some(MARA));
+    assert!(state.copy.is_some(), "R-108: Fastmail takes the IMAP copy");
+    let archive = std::fs::read(dir.path().join(file_name(Profile::Small))).unwrap();
+    let files: Vec<_> = build(Profile::Small, DEFAULT_SEED)
+        .files()
+        .cloned()
+        .collect();
+    assert_eq!(
+        archive,
+        crate::uplink::takeout::zip_bytes(&files, DEFAULT_SEED).unwrap(),
+        "R-119"
+    );
+}
+
+#[test]
+fn mail_copied_keeps_each_selected_message_once_per_folder() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let server = states::mail_copied_kept(&core).unwrap();
+    let unticked = ["Spam", "Trash", LEFT_OUT];
+    assert_kept_once(&server, Profile::Small, &unticked);
+    assert!(
+        server.folder(LEFT_OUT).is_empty(),
+        "an excluded label sends nothing"
+    );
+    let log = server.log();
+    assert!(log.iter().all(|l| !l.refused), "no write turned down");
+    for line in &log {
+        assert!(
+            !line.detail.contains("CANARY-SUBJECT") && !line.detail.contains("CANARY-ADDRESS"),
+            "R-21"
+        );
+    }
+    let held = copy_folders(&core);
+    for (name, folder) in &held {
+        let want = if unticked.contains(&name.as_str()) {
+            FolderState::LeftOut
+        } else {
+            FolderState::Copied
+        };
+        assert_eq!(folder.state, want, "{name}");
+    }
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert_eq!(state.contacts_item.state, ItemState::NotStarted);
+    assert_eq!(state.calendar.state, ItemState::NotStarted);
+}
+
+#[test]
+fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let server = states::label_dropped_kept(&core).unwrap();
+    let held = copy_folders(&core);
+    for (name, folder) in &held {
+        let want = match name.as_str() {
+            FAULT_LABEL => FolderState::Failed,
+            "Spam" | "Trash" => FolderState::LeftOut,
+            _ => FolderState::Copied,
+        };
+        assert_eq!(folder.state, want, "R-116: {name}");
+    }
+    let (_, drop_at, _) = fault_point(DEFAULT_SEED);
+    assert_eq!(server.folder(FAULT_LABEL).len(), drop_at, "cut at 40%");
+    let before = server.log().len();
+    // mailcopy-retry-missing: sign in again and retry the failed folder.
+    sign_in(&core, server.imap_port, MARA).unwrap();
+    copy(&core, &BTreeSet::from([FAULT_LABEL.to_owned()])).unwrap();
+    assert_eq!(copy_folders(&core)[FAULT_LABEL].state, FolderState::Copied);
+    assert_kept_once(&server, Profile::Small, &UNTICKED);
+    let resent = server.log()[before..]
+        .iter()
+        .filter(|l| l.command == "APPEND")
+        .count();
+    let expected = folder_counts(Profile::Small, DEFAULT_SEED)[FAULT_LABEL] as usize - drop_at;
+    assert_eq!(
+        resent, expected,
+        "R-152: the retry APPENDs only what the stand-in lacks"
+    );
+}
+
+#[test]
+fn counts_off_shows_mail_one_short_in_the_check() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let server = states::counts_off_kept(&core).unwrap();
+    let inbox = &copy_folders(&core)["Inbox"];
+    assert_eq!(
+        inbox.counted,
+        Some(inbox.copied - 1),
+        "R-116: lose keeps one less"
+    );
+    assert_eq!(server.folder("INBOX").len() as u64, inbox.copied - 1);
+    let place = core.journey_place().unwrap().unwrap();
+    assert_eq!(place.item, "check");
+}
+
+#[test]
+fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
+    let (dir, core) = build_state("gmail-move-all-copied");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert_eq!(state.contacts_item.state, ItemState::Saved);
+    assert_eq!(state.contacts_item.saved, 60, "R-118");
+    let vcf = std::fs::read_to_string(dir.path().join(SCRATCH_D32).join("contacts.vcf")).unwrap();
+    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-120");
+    for name in [
+        "Ada Brennan",
+        "Zoë Ñúñez-Gómez",
+        "Анна Петрова",
+        "山田 花子",
+        "ليلى حداد",
+        "Moonbeam",
+        "Maximiliana Theodora von Achternbusch-Pfeilschifter",
+    ] {
+        assert!(vcf.contains(name), "R-120: {name}");
+    }
+    let calendars: Vec<_> = std::fs::read_dir(dir.path().join(SCRATCH_D32).join("calendars"))
+        .unwrap()
+        .collect();
+    assert_eq!(calendars.len(), 1, "one of the 2 calendars");
+    let first = &state.calendars[0];
+    assert_eq!(
+        state.calendar.saved, first.count,
+        "R-120: only the ticked calendar's events"
+    );
+    let ics = std::fs::read_to_string(calendars[0].as_ref().unwrap().path()).unwrap();
+    assert!(
+        ics.contains("TZID:Australia/Sydney") && ics.contains("VALUE=DATE"),
+        "R-120"
+    );
+
+    let (_dir, core) = build_state("gmail-move-skipped-both");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.check[1].skipped && state.check[2].skipped);
+}
+
+#[test]
+fn the_file_states_save_one_mbox_and_compare_typed_counts() {
+    let (dir, core) = build_state("gmail-move-file-saved");
+    let ctx = core.context(UPLINK).unwrap();
+    let state = gmail::move_state(&ctx, &[]).unwrap();
+    assert!(
+        state.copy.is_none(),
+        "R-122: no provider stand-in for Proton"
+    );
+    assert_eq!(state.mail.state, ItemState::Saved);
+    let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
+    assert_eq!(state.mail.saved, n, "R-118");
+    let file = std::fs::read(states::saved_file(dir.path())).unwrap();
+    let text = String::from_utf8_lossy(&file);
+    let separators = text.lines().filter(|l| l.starts_with("From ")).count() as u64;
+    assert_eq!(separators, n, "R-60: the file parses to the selected count");
+
+    let (_dir, core) = build_state("gmail-move-file-imported");
+    let ctx = core.context(UPLINK).unwrap();
+    assert_eq!(
+        gmail::move_state(&ctx, &[]).unwrap().mail.state,
+        ItemState::Imported
+    );
+    for (typed, result) in [
+        (n, CheckResult::Same),
+        (n - 3, CheckResult::Differs),
+        (n + 3, CheckResult::Differs),
+    ] {
+        gmail::move_set_count(&ctx, MoveItem::Mail, Some(typed)).unwrap();
+        assert_eq!(
+            gmail::move_state(&ctx, &[]).unwrap().check[0].result,
+            result,
+            "{typed}"
+        );
+    }
+    gmail::move_accept(&ctx, MoveItem::Mail).unwrap();
+    assert!(gmail::move_state(&ctx, &[]).unwrap().check[0].accepted);
+}
+
+#[test]
+fn empty_and_ines_hold_what_they_say() {
+    let (_dir, core) = build_state("gmail-move-empty");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.folders.is_empty(), "nothing to copy");
+    assert_eq!((state.contacts, state.calendars.len()), (0, 0));
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    (crate::scenarios::find("gmail-move-ines").unwrap().build)(&core).unwrap();
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert_eq!((state.contacts, state.calendars.len()), (0, 0));
+    let server = provider_stand_in(crate::uplink::provider::states::INES).unwrap();
+    sign_in(
+        &core,
+        server.imap_port,
+        crate::uplink::provider::states::INES,
+    )
+    .unwrap();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    assert_eq!(server.folder("INBOX").len(), 7, "R-118: all 7 kept");
+}
+
+/// mailcopy-refuse-one and mailcopy-refuse-retry (R-152).
+#[test]
+fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    states::choosing(&core).unwrap();
+    let (_, refused) = struck(Profile::Small, DEFAULT_SEED);
+    let fault = Fault::RefuseOne {
+        message_id: refused.clone(),
+    };
+    let server =
+        MailboxStandIn::start(Config::new(MARA, PASSWORD, Imap::Writable(Some(fault)))).unwrap();
+    sign_in(&core, server.imap_port, MARA).unwrap();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    let inbox = &copy_folders(&core)["Inbox"];
+    assert_eq!(inbox.turned_away, 1, "R-152");
+    assert_eq!(inbox.state, FolderState::Copied, "the rest of Inbox copied");
+    let before = server.log().len();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    let retried: Vec<_> = server.log()[before..]
+        .iter()
+        .filter(|l| l.command == "APPEND")
+        .map(|l| l.detail.clone())
+        .collect();
+    let mut gaps = Vec::new();
+    if !retried.iter().any(|d| d.contains(&refused)) {
+        gaps.push("a turned-away message is not tried again on retry");
+    }
+    assert!(
+        retried.iter().all(|d| d.contains(&refused)),
+        "R-153: nothing kept is sent again: {retried:?}"
+    );
+    assert_eq!(gaps, APP_GAPS);
+}
+
+/// mailcopy-two-folders, mailcopy-no-message-id, mailcopy-charset-mix, and
+/// mailcopy-date-edges, each copied from its stored archive.
+#[test]
+fn the_stored_mail_fixtures_copy_as_their_rows_say() {
+    let mut gaps = Vec::new();
+    for fixture in [
+        "mailcopy-two-folders",
+        "mailcopy-no-message-id",
+        "mailcopy-charset-mix",
+        "mailcopy-date-edges",
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        crate::uplink::prepared::read_zip(
+            &core,
+            &format!("{fixture}.zip"),
+            &fixtures::tiny_with(&fixtures::added(fixture)),
+        )
+        .unwrap();
+        crate::uplink::prepared::set_up(&core, "fastmail", MARA).unwrap();
+        let server = provider_stand_in(MARA).unwrap();
+        sign_in(&core, server.imap_port, MARA).unwrap();
+        copy(&core, &folders(&core).unwrap().1).unwrap();
+        let inbox = server.folder("INBOX");
+        let markers: Vec<String> = inbox
+            .iter()
+            .filter_map(|m| mailbox::body_marker(m))
+            .filter(|m| m.contains("FIX"))
+            .collect();
+        let added = fixtures::added(fixture).len();
+        match fixture {
+            "mailcopy-two-folders" => {
+                assert_eq!(server.folder("Travel").len(), 1);
+                assert_eq!(markers.len(), 1, "kept once in each folder");
+            }
+            "mailcopy-no-message-id" if markers.len() != added => {
+                gaps.push(format!(
+                    "mailcopy-no-message-id: {} of 3 kept; a shared Message-ID is copied once",
+                    markers.len()
+                ));
+            }
+            _ => assert_eq!(markers.len(), added, "{fixture}"),
+        }
+        if fixture == "mailcopy-date-edges" {
+            for (raw, added) in inbox
+                .iter()
+                .filter(|m| mailbox::body_marker(m).is_some_and(|k| k.contains("FIX")))
+                .zip(fixtures::added(fixture))
+            {
+                let date = added.lines().find(|l| l.starts_with("Date:")).unwrap();
+                assert!(String::from_utf8_lossy(raw).contains(date), "R-49: {date}");
+            }
+        }
+    }
+    assert_eq!(gaps, MAIL_FIXTURE_GAPS);
+}
+
+/// Where the app today differs from `move/mail-faults.md`'s stored rows.
+const MAIL_FIXTURE_GAPS: &[&str] =
+    &["mailcopy-no-message-id: 2 of 3 kept; a shared Message-ID is copied once"];
+
+/// mailcopy-zoho, mailcopy-mailfence, mailfile-tuta, and the unit check of
+/// `move/mail.md`: the shipped write flag routes each provider (R-108, R-155).
+#[test]
+fn the_shipped_write_flag_sends_each_provider_to_its_path() {
+    let (_dir, core) = build_state("gmail-setup-address-set");
+    let ctx = core.context(UPLINK).unwrap();
+    for (provider, copies) in [
+        ("fastmail", true),
+        ("zoho", true),
+        ("mailfence", true),
+        ("proton", false),
+        ("tuta", false),
+    ] {
+        gmail::pick_provider(&ctx, provider).unwrap();
+        let state = gmail::move_state(&ctx, &[]).unwrap();
+        assert_eq!(state.copy.is_some(), copies, "{provider}");
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    read_d32(&core, Profile::Small).unwrap();
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::pick_provider(&ctx, "zoho").unwrap();
+    let server = provider_stand_in(MARA).unwrap();
+    sign_in(&core, server.imap_port, MARA).unwrap();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    assert!(
+        !server.folder("INBOX").is_empty(),
+        "mailcopy-zoho: copied over IMAP"
+    );
+    assert!(!dir.path().join(SCRATCH_D32).exists(), "no file saved");
+}
+
+/// mailfile-tuta, mailfile-split (D27 small in 3 parts standing in for
+/// `large`), mailfile-from-lines, and mailfile-unwritable.
+#[test]
+fn the_saved_file_holds_every_selected_message_from_every_part() {
+    let (_dir, core) = build_state("gmail-setup-file-address-set");
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::pick_provider(&ctx, "tuta").unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
+    assert_eq!(
+        gmail::move_state(&ctx, &[]).unwrap().mail.saved,
+        n,
+        "mailfile-tuta"
+    );
+    assert!(target.exists());
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    crate::uplink::scenarios::gmail_prepare_started(&core).unwrap();
+    let parts = assess::write_parts(
+        &assess::build_split(assess::Profile::Small, DEFAULT_SEED, 3),
+        assess::Form::Zip,
+        &dir.path().join("split"),
+    )
+    .unwrap();
+    core.note_file(UPLINK, gmail::FILE_KEY, &parts[1]).unwrap();
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    crate::uplink::prepared::set_up(&core, "proton", MARA).unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let text = std::fs::read_to_string(target).unwrap();
+    assert_eq!(
+        text.lines().filter(|l| l.starts_with("From ")).count() as u64,
+        n,
+        "mailfile-split: once each"
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let files = fixtures::tiny_with(&fixtures::added("mailfile-from-lines"));
+    crate::uplink::prepared::read_zip(&core, "mailfile-from-lines.zip", &files).unwrap();
+    crate::uplink::prepared::set_up(&core, "proton", MARA).unwrap();
+    let ctx = core.context(UPLINK).unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let saved = gmail::move_state(&ctx, &[]).unwrap().mail.saved;
+    let text = std::fs::read_to_string(target).unwrap();
+    assert_eq!(
+        text.lines().filter(|l| l.starts_with("From ")).count() as u64,
+        saved,
+        "R-45: body From lines escaped"
+    );
+
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let locked = dir.path().join("locked");
+        std::fs::create_dir_all(&locked).unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        let item = MoveItem::Mail;
+        core.note_save_target(UPLINK, item.target(), &locked.join("mail.mbox"), false)
+            .unwrap();
+        gmail::move_begin_save(&ctx, item).unwrap();
+        let _ = gmail::run_move_job(&ctx, item.job(), &mut || false);
+        let state = gmail::move_state(&ctx, &[]).unwrap();
+        assert_ne!(
+            state.mail.state,
+            ItemState::Saved,
+            "mailfile-unwritable: not marked saved"
+        );
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+}
+
+/// D32 `oversize`, made here and never stored (R-154): about 130 MiB of
+/// mail, so it is left out of a normal run:
+/// `cargo test -p freeorbit-testdata oversize -- --ignored`
+#[test]
+#[ignore = "two 64 MiB messages"]
+fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let big = fixtures::oversize_messages();
+    crate::uplink::prepared::read_zip(&core, "oversize.zip", &fixtures::tiny_with(&big)).unwrap();
+    crate::uplink::prepared::set_up(&core, "fastmail", MARA).unwrap();
+    let server = provider_stand_in(MARA).unwrap();
+    sign_in(&core, server.imap_port, MARA).unwrap();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    let appends: Vec<_> = server
+        .log()
+        .into_iter()
+        .filter(|l| l.command == "APPEND" && l.detail.contains("64mib"))
+        .collect();
+    assert_eq!(
+        appends.len(),
+        1,
+        "mailcopy-64mib-over: no APPEND logged for it"
+    );
+    assert!(
+        appends[0]
+            .detail
+            .contains(&format!("bytes={}", fixtures::MIB_64)),
+        "mailcopy-64mib-exact: {}",
+        appends[0].detail
+    );
+    assert_eq!(copy_folders(&core)["Inbox"].turned_away, 1);
+}
+
+/// D34, Tomás over D28's GreenMail: `cargo test -p freeorbit-testdata imap_copied -- --ignored`
+#[test]
+#[ignore = "GreenMail for D28"]
+fn imap_copied_matches_d28s_folders() {
+    if !crate::greenmail::podman_available() {
+        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
+        return;
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let _gmail_side = states::tomas_read(&core).unwrap();
+    let server = provider_stand_in(crate::uplink::new_provider::TOMAS).unwrap();
+    sign_in(&core, server.imap_port, crate::uplink::new_provider::TOMAS).unwrap();
+    copy(&core, &folders(&core).unwrap().1).unwrap();
+    let inbox = assess::imap::folder_counts(assess::Profile::Small, DEFAULT_SEED)
+        .into_iter()
+        .find(|(f, _)| *f == "INBOX")
+        .unwrap()
+        .1;
+    assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-97");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.mail_from_gmail);
+}

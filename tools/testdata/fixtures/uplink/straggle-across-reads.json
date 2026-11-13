@@ -1,0 +1,10 @@
+{
+  "data": "N2's two mails 15 minutes apart, on a controlled clock",
+  "expect": "One proposal (R-147, R-156)",
+  "fixture": "straggle-across-reads",
+  "state": "gmail-watch-ready",
+  "steps": [
+    "Open Monitor",
+    "Advance 15 minutes"
+  ]
+}

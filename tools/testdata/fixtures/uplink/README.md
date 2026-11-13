@@ -46,6 +46,16 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `sweep-*.zip` | D29 `tiny` with the scan faults of `discover/scan-faults.md` added: encoded and foreign kind words, a display-name spoof, a confusable domain, a shared suffix, a platform alone, missing and obsolete headers, bad dates, the year edge in New York time, a duplicate Message-ID, 1 MB of headers, raw 8-bit headers, a truncated last message, Mara's own mail, a sent mail with Cc and Bcc, each list header alone, and a Promotions label alone. GM-13. |
 | `sweep-kill-resume.json` | The steps for a hard quit at half of `gmail-discover-paused`. GM-13. |
 | `sweep-catalog-address/` | Fixture catalog v1's S3 file listing `notices@govmail-shared.test`, read by a unit test. GM-13, GM-14. |
+| `provider-list-v1.toml`, `provider-list-v2.toml`, `d30-d31-manifest.json` | D30's fixture provider lists, P1 to P4 and P5 added, each privacy text with its `DLPH-D30-` marker; and D30's and D31's manifest. Unit runs only (R-110). GM-03, GM-04, GM-06. |
+| `newaddr-replace.json` | The steps of a second address accepted after Mara's. GM-06. |
+| `mailcopy-two-folders.zip`, `mailcopy-no-message-id.zip`, `mailcopy-charset-mix.zip`, `mailcopy-date-edges.zip`, `mailfile-from-lines.zip` | D27 `tiny` plus the messages each row of `move/` adds, marked `DLPH-D32-FIX-`. GM-07. |
+| `mailcopy-*.json`, `mailfile-*.json` | The steps and stand-in faults of the other `move/` rows. D32 `oversize` is made at test time, never stored (R-154). GM-07, GM-10. |
+| `d32-small-manifest.json`, `d33-manifest.json`, `d34-manifest.json` | D32's folders, counts, and faults; D33's typed counts; D34's IMAP folders. GM-07 to GM-10. |
+| `d35-tiny-manifest.json`, `d36-tiny-manifest.json` | D35's filters and labels, and D36's cards C1 to C12. GM-12, GM-19. |
+| `tell-*.json` | The steps and D39 script of each stored `notify/` row. GM-20. |
+| `straggle-*.mbox` | Each stored `retire/` row's INBOX, in `DLPH-D37-`. GM-21. |
+| `straggle-*.json`, `rm-*.json`, `straggle-takeout-bad/` | The steps of the other watch and retire rows, and the two bad archives brought in. `inbox-flood` is made at run time. GM-21, GM-23. |
+| `d37-manifest.json`, `d38-manifest.json`, `d39-manifest.json` | D37's senders and outcomes (R-146), D38's to-do counts (R-151), and D39's scripts. GM-11, GM-20 to GM-23. |
 
 D27 `large` (`arc-cancel-late`), D29 `large` (`sweep-big-org`), and the 4.5 GB `arc-zip64` are not stored: `generate uplink d27-large`, `d29-large`, and `d27-zip64` write them.
 

@@ -33,10 +33,9 @@
       "docs/design/frames.md",
       "docs/plugins/downlink/overview.md",
       "docs/plugins/uplink/catalog-tool.md",
+      "docs/plugins/uplink/test-data/README.md",
       "docs/plugins/uplink/test-data/core.md",
       "docs/plugins/uplink/test-data/formats.md",
-      "docs/plugins/uplink/test-data/forwarding.md",
-      "docs/plugins/uplink/test-data/provider.md",
       "docs/plugins/uplink/user-flows.md",
       "docs/plugins/uplink/user-stories.md",
       "docs/workflow/four-steps.md"
@@ -185,20 +184,14 @@
     ],
     "limits": {
       "loose": [
-        "docs/plugins/uplink/test-data/README.md",
-        "docs/plugins/uplink/test-data/contacts.md",
-        "docs/plugins/uplink/test-data/core.md",
-        "docs/plugins/uplink/test-data/forwarding.md",
-        "docs/plugins/uplink/test-data/move.md",
-        "docs/plugins/uplink/test-data/provider.md",
-        "docs/plugins/uplink/test-data/retire.md",
         "docs/plugins/downlink/test-data/ask.md",
         "docs/plugins/downlink/test-data/core.md",
         "docs/plugins/downlink/test-data/follow-up.md",
         "docs/plugins/downlink/test-data/prepare.md",
         "docs/plugins/downlink/test-data/records.md",
         "docs/plugins/downlink/test-data/wait.md",
-        "docs/plugins/downlink/test-data/assistant.md"
+        "docs/plugins/downlink/test-data/assistant.md",
+        "docs/plugins/uplink/test-data/README.md"
       ]
     }
   },

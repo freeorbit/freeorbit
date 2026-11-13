@@ -54,6 +54,7 @@ Acceptance:
 - Nothing is scored, sorted to match me, or hidden.
 - The step's help says what each column means, and that nothing is scored or picked for me.
 - The step finishes with AI off.
+- A provider snapshot missing one of its five facts fails the build, so the list never shows a gap or breaks (added 2026-11-13, D-GM-096).
 
 ### GM-04. Pick a provider
 
@@ -66,6 +67,8 @@ Acceptance:
 - Adding a provider to the snapshot does not change a pick I already made.
 - The same help as GM-03 says I can change my pick later and copied mail stays.
 - The step finishes with AI off.
+- If a later snapshot drops my provider, the pick reads as none and Set up asks me to pick again (added 2026-11-13, 38e, as the app does).
+- Mail imported or copied before a re-pick stays where it went, and Move notes it, such as "Copied to Fastmail" (added 2026-11-13, D-GM-096).
 
 ### GM-05. Ask the assistant to compare providers (optional AI)
 
@@ -86,6 +89,8 @@ Acceptance:
 
 As an everyday user, I want step-by-step help creating the new mailbox, so that I know what to sign up for and when to come back.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - The guide matches the provider I picked in GM-04, and tells me what the plugin cannot do for me (create the account, pay, pass their identity checks).
@@ -93,12 +98,16 @@ Acceptance:
 - I can pause during signup and resume on this step.
 - The step's help says what I do on the provider's site, what the plugin cannot do for me, and when to come back.
 - The step finishes with AI off.
+- The address check trims edge blanks and refuses inner spaces, a Unicode IDN domain, RFC 5321 lengths, the old address, gmail.com, and IP or local domains (added 2026-11-13, 38e, as the app does).
+- The address must be ASCII; edge blanks of any kind are trimmed; googlemail.com is refused like gmail.com (added 2026-11-13, 38e, as the app does).
 
 ## Move mail, contacts, and calendar
 
 ### GM-07. Move mail
 
 As an everyday user, I want my existing mail copied to the new account, so that I do not lose history.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -109,6 +118,9 @@ Acceptance:
 - The step's help says Gmail is not changed, that I can leave the page while it copies, and that finished folders stay copied.
 - For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done (D-GM-025, added 2026-11-09).
 - The step finishes with AI off.
+- Fastmail, Zoho, and Mailfence take an IMAP copy; Proton and Tuta get the mail as one saved file, wherever I save it, even from a split archive (added 2026-11-13, 38e, as the app does).
+- A message in two folders is copied to each; a retry copies only what is missing; a message over 64 MiB, or one the server refuses, counts as turned away (added 2026-11-13, 38e, as the app does).
+- A turned-away message is tried again on retry, and its folder shows Copied with a turned-away note; the saved file has no size limit (added 2026-11-13, D-GM-099).
 
 ### GM-08. Move contacts
 
@@ -133,6 +145,7 @@ Acceptance:
 - A failed calendar is retryable. Gmail's copy of the calendar is not deleted.
 - The step's help says how the calendars reach the new account, and that I can skip them.
 - The step finishes with AI off.
+- Every calendar the Takeout holds moves, subscribed and birthdays too, all ticked (added 2026-11-13, 38e, as the app does).
 
 ### GM-10. Check the move
 
@@ -145,6 +158,7 @@ Acceptance:
 - The step's help says what is counted on each side and why the counts can differ.
 - After a file I imported at a provider the app cannot read, I type the count the provider shows, and the app compares it with the Gmail side (added 2026-11-09).
 - The step finishes with AI off.
+- Contacts and calendars are checked against the counts I type, as for a mail file (added 2026-11-13, 38e, as the app does).
 
 ## Forwarding and filters
 
@@ -160,6 +174,7 @@ Acceptance:
 - The step's help says that I turn forwarding on in Gmail myself, and what Google sends to the new address.
 - When the app cannot see Gmail's settings, as with a Takeout archive, whether forwarding is on is my own mark, and the step says so (added 2026-11-09).
 - The step finishes with AI off.
+- Forwarding is always my own mark: the app cannot see Gmail's setting, and does not read Google's confirmation mail (added 2026-11-13, 38e, as the app does).
 
 ### GM-12. Review filters and labels
 
@@ -171,6 +186,8 @@ Acceptance:
 - I can mark a row "recreate myself" or "ignore". The marks are saved.
 - The step's help says nothing is recreated for me, and what the two marks mean.
 - The step finishes with AI off.
+- The list shows my labels only; a label that only a filter names is no row; a filter that forwards says so in its row (added 2026-11-13, 38e, as the app does).
+- On the IMAP door, the step says filters come with a Takeout archive (added 2026-11-13, D-GM-096).
 
 ## Discover and categorize
 
@@ -339,6 +356,8 @@ Acceptance:
 - Selecting none is a valid way to finish the phase.
 - The tab's help says who can be told, and that nothing is sent until I confirm.
 - The step finishes with AI off.
+- A contact with no email is listed and cannot be picked; a twin card is listed once; my own card is left out; the list says why it differs from the archive's count (added 2026-11-13, D-GM-097).
+- On the IMAP door, the step says contacts come with a Takeout archive (added 2026-11-13, D-GM-096).
 
 ### GM-20. Edit the message and send
 
@@ -354,12 +373,16 @@ Acceptance:
 - A send failure tells me which recipients failed and lets me retry those. Successful sends stay sent.
 - Where the plugin cannot send from my new provider, it gives me the addresses and the message to copy into a new message there, and records who I said I told.
 - The step finishes with AI off. The template does not require AI to exist or to be edited.
+- Each person gets their own message, sent with the sign-in set on Move; a malformed address fails at send (added 2026-11-13, 38e, as the app does).
+- A blank subject or body is refused, with the reason (added 2026-11-13, D-GM-097).
 
 ## Monitor stragglers
 
 ### GM-21. Add services the snapshot missed
 
 As an everyday user, I want mail that arrives after the Takeout export to suggest new checklist rows, so that a service I missed is not invisible.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -372,6 +395,9 @@ Acceptance:
 - Watching goes on after the journey is finished, until I stop it on this step.
 - The step's help says what is watched, and that nothing is added until I accept it.
 - The step finishes with AI off.
+- A new sender is proposed only from forwarded mail, by the scan's row rules; a name I added is matched and skipped; Google's own mail is never proposed (added 2026-11-13, D-GM-097).
+- Watching reads at launch, every 15 minutes while the app is open, and on Check now, and goes on after the journey finishes (added 2026-11-13, 38e, as the app does).
+- An added name matches a sender only by its whole name, ignoring case; mail with forged forwarding headers is proposed like forwarded mail; Google's own mail means google.com and its subdomains (added 2026-11-13, D-GM-099).
 
 ## Retire Gmail
 
@@ -402,6 +428,8 @@ Acceptance:
 - Continuing to Google's delete page marks the journey finished, and says the deletion was started on Google.
 - The step's help says what each choice keeps, and that nothing is deleted until I confirm.
 - The step finishes with AI off.
+- Delete is recorded, and the journey finished, before Google's page opens; a finished journey cannot be reopened (added 2026-11-13, 38e, as the app does).
+- Delete also warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address (added 2026-11-13, D-GM-098).
 
 ## Advanced options
 

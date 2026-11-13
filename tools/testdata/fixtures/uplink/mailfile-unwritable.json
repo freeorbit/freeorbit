@@ -1,0 +1,9 @@
+{
+  "data": "D27 small; the save folder made read-only (mode 0555) at run time, then a full scratch volume",
+  "expect": "Says it could not save; not marked saved; archive unchanged (R-119, R-122)",
+  "fixture": "mailfile-unwritable",
+  "state": "gmail-setup-file-address-set",
+  "steps": [
+    "Save mail"
+  ]
+}

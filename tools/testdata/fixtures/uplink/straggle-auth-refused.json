@@ -1,0 +1,9 @@
+{
+  "data": "D39 imap-auth-refused",
+  "expect": "Says the Inbox could not be read; no proposal; watching stays on (R-25, R-157)",
+  "fixture": "straggle-auth-refused",
+  "state": "gmail-watch-ready",
+  "steps": [
+    "Open Monitor"
+  ]
+}

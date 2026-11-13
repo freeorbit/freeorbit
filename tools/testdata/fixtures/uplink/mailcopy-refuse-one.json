@@ -1,0 +1,9 @@
+{
+  "data": "D32 small; the provider stand-in with refuse-one on DLPH-D23-1-2@netflix.com",
+  "expect": "Counted as turned away; the rest of Inbox copied (R-152)",
+  "fixture": "mailcopy-refuse-one",
+  "state": "gmail-move-choosing",
+  "steps": [
+    "Copy"
+  ]
+}

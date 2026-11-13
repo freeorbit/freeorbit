@@ -7,7 +7,7 @@ The checklist, one service's task tabs, the user's own guides, the export, and S
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Proposed rules R-67 to R-73 |
+| [rules.md](rules.md) | Rules R-67 to R-73 |
 | [data.md](data.md) | D23, the checklist mailbox and its fixture catalog |
 | [states.md](states.md) | The `gmail-updates-` states |
 | [service.md](service.md) | One open service: tabs, suggestion, unsubscribe link, seen facts (GM-16, GM-34) |

@@ -1,0 +1,10 @@
+{
+  "data": "D38 one-left: only S11 to do",
+  "expect": "Says 1, singular (R-151)",
+  "fixture": "rm-count-one",
+  "state": "gmail-retire-start",
+  "steps": [
+    "Mark all but S11 done",
+    "Open Retire"
+  ]
+}

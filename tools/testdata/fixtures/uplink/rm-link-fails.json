@@ -1,0 +1,10 @@
+{
+  "data": "D38; the link stand-in reports nothing could open",
+  "expect": "Finished, saying deletion was started, with Open Google's delete page again; never deleted (R-91)",
+  "fixture": "rm-link-fails",
+  "state": "gmail-retire-delete-warned",
+  "steps": [
+    "Confirm",
+    "Continue"
+  ]
+}

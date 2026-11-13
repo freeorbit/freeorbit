@@ -1,0 +1,9 @@
+{
+  "data": "D38 typical: D23 typical with 120 to do",
+  "expect": "Says 120 (R-151)",
+  "fixture": "rm-count-many",
+  "state": "gmail-retire-start",
+  "steps": [
+    "Open Retire"
+  ]
+}

@@ -206,7 +206,7 @@ fn disconnected(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn at_setup(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn at_setup(core: &Core) -> Result<(), CoreError> {
     let _server = scan(core)?;
     gmail::pick_provider(&core.context(UPLINK)?, "proton")?;
     core.set_journey_place(UPLINK, "prepare", "")?;

@@ -1,0 +1,27 @@
+{
+  "dataset": "D33",
+  "output": "one mbox under the scratch home (R-60, R-122)",
+  "profiles": [
+    {
+      "profile": "small",
+      "selected": 586,
+      "typed": [
+        586,
+        583,
+        589
+      ]
+    },
+    {
+      "profile": "ines",
+      "selected": 7,
+      "typed": [
+        7,
+        4,
+        10
+      ]
+    }
+  ],
+  "provider": "proton",
+  "scratch": "DLPH-D33-SCRATCH",
+  "seed": 20261028
+}

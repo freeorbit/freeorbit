@@ -1,0 +1,9 @@
+{
+  "d39": "smtp-cap",
+  "expect": "Each recipient logged once; no 452 left as a failure (R-141, R-142)",
+  "fixture": "tell-huge-list",
+  "state": "gmail-notify-typical",
+  "steps": [
+    "Confirm and send"
+  ]
+}

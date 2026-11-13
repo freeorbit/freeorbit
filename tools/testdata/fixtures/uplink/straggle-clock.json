@@ -1,0 +1,13 @@
+{
+  "data": "A controlled clock",
+  "expect": "Reads at launch and 15:00; none at 14:59 or while closed (R-156)",
+  "fixture": "straggle-clock",
+  "state": "gmail-watch-ready",
+  "steps": [
+    "Launch",
+    "Advance to 14:59 after launch",
+    "Advance to 15:00",
+    "Close 2 hours",
+    "Launch again"
+  ]
+}
