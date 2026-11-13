@@ -15,6 +15,8 @@ Acceptance:
 - Given I launch the app for the first time, I see what stays local, what is sent only when I choose (something a plugin sends, or a cloud model), and that there is no telemetry by default.
 - I can continue only after the promise is on screen. It is a statement, not a new account to create.
 - The step finishes with AI off.
+- With every default left, the app makes no network call until I turn on update checks or the catalog fetch (added 2026-11-13, D-APP-043).
+- Restore from a backup is offered on the privacy promise screen, after the promise (added 2026-11-13, D-APP-043).
 
 ### APP-02. First run skips AI
 
@@ -42,6 +44,8 @@ Acceptance:
 
 As an everyday user, I want to see what a plugin needs before it installs, so that I can refuse hosts, accounts, or storage I do not want.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - The prompt lists network hosts, accounts, storage, and optional AI actions as separate lines.
@@ -52,6 +56,8 @@ Acceptance:
 ### APP-05. Update a plugin
 
 As an everyday user, I want to update an installed plugin, so that bug fixes reach me without redoing my journey.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -74,15 +80,20 @@ Acceptance:
 
 As an everyday user, I want to uninstall a plugin, so that its UI and logic are removed.
 
+Risk: high (irreversible)
+
 Acceptance:
 
 - Uninstall asks whether to keep or delete the plugin's data.
 - Keeping data means a later reinstall can resume.
 - The step finishes with AI off.
+- Delete data too first shows what APP-08 removes and asks me to confirm (added 2026-11-13, D-APP-044).
 
 ### APP-08. Delete plugin data
 
 As an everyday user, I want to delete a plugin's data on purpose, so that what that plugin saved is gone from this machine.
+
+Risk: high (irreversible)
 
 Acceptance:
 
@@ -121,6 +132,8 @@ Acceptance:
 - Given I paused or the app was closed, the next launch offers to resume the in-progress journey.
 - Resume opens the same plugin, phase, and item I left.
 - The step finishes with AI off.
+- With two journeys paused, launch offers the last one used and lists the other (added 2026-11-13, D-APP-043).
+- When the paused journey's plugin is off or waits on a permission line, launch offers to turn it on or approve; when it is uninstalled, no resume is offered (added 2026-11-13, D-APP-043).
 
 ### APP-23. Step help
 
@@ -139,6 +152,8 @@ Acceptance:
 
 As an everyday user, I want a service guide drawn the same way in every plugin, so that sections and links work wherever a plugin supplies them.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - A plugin can supply a guide as ordered sections. The app draws it. The plugin writes the sections. This is separate from the step help strip (APP-23).
@@ -150,6 +165,8 @@ Acceptance:
 - The guide is on screen with AI off. It is not the assistant.
 - The shipped guide text ships with the plugin and changes when the plugin updates (APP-05).
 - The step finishes with AI off.
+- Link buttons and sources may be https or mailto; any other address shows as plain text (added 2026-11-13, D-APP-047).
+- A task I added stays after I leave the guide and after a restart (added 2026-11-13, D-APP-047).
 
 ### APP-25. Fit the window I choose
 
@@ -169,6 +186,8 @@ Acceptance:
 
 As an everyday user, I want to pass a list I built in one plugin to another, so that I do not type it twice, and neither plugin reaches the other's data.
 
+Risk: high (workspaces)
+
 Acceptance:
 
 - A plugin can offer a hand-over to another installed plugin, such as Uplink's services to Downlink (GM-33, DR-05). The offer names the plugin it goes to. It is shown only when that plugin is installed and on.
@@ -178,6 +197,7 @@ Acceptance:
 - Each plugin declares, at install, what it can send and what it can receive (APP-04). A hand-over outside what was declared is refused.
 - A hand-over is local. Nothing leaves the machine.
 - The step finishes with AI off.
+- If the receiving plugin is turned off or uninstalled between the preview and approve, the hand-over is refused and nothing passes (added 2026-11-13, D-APP-047).
 
 ## AI assistant, off by default
 
@@ -198,6 +218,8 @@ Acceptance:
 
 As an everyday user, I want the app to download a recommended local model, so that I do not install a separate program to try the assistant.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - This download is offered only after I turn AI on and accept the local default.
@@ -209,10 +231,14 @@ Acceptance:
 - When it is done, the model appears in the Model list, and the app has checked that it answers.
 - I can remove a downloaded model to get the space back. The plugin keeps working.
 - The plugin's journey is still completable if I never start this download.
+- A file that fails its check is deleted, and a retry is offered (added 2026-11-13, D-APP-045).
+- When the machine has less memory than the model needs, I am warned, not blocked (added 2026-11-13, D-APP-045).
 
 ### APP-14. Cloud model as a further opt-in
 
 As a power user, I want a cloud model to be a separate choice, so that local stays the default.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -225,10 +251,14 @@ Acceptance:
 - If the service refuses, I see what it said, without my key.
 - A connected cloud model is in the Settings model list and the panel's list. Where it runs follows the model in use.
 - The confirmation comes the first time I choose a model at each address, so a new address asks again.
+- An http address is allowed for a server on this computer or my own network, as for Ollama (APP-17) (added 2026-11-13, D-APP-045).
+- A refusal never shows any part of my key (added 2026-11-13, D-APP-045).
 
 ### APP-44. Connect Claude
 
 As a power user, I want to connect my Claude account by its API key, so that a plugin can use Claude and its web tools where they help.
+
+Risk: high (money, privacy, outside input)
 
 Acceptance:
 
@@ -240,6 +270,10 @@ Acceptance:
 - Claude's web tools are used only by a plugin's fixed request, such as Uplink's Guides tab (GM-37) or Find and Check (GM-29), never by chat. They are an exception to APP-32: Claude chooses what it reads. What a page says is still only text, and cannot change plugin data or start anything.
 - A plugin lists Claude's web search like any tool line (APP-33), with what it sends, so Ask each time, Allow, and Off apply to it.
 - Removing the key or switching to another model leaves every plugin's data, and the guides already found, as they were.
+- Spend shows in dollars from the app's price table, web search fees included, by my local calendar month (added 2026-11-13, D-APP-046).
+- A cut-off reply with no usage adds its estimate, marked as an estimate (added 2026-11-13, D-APP-046).
+- Claude is one fixed model (D-GM-067); removing the key keeps the spend history (added 2026-11-13, D-APP-046).
+- Ask each time covers the plugin's fixed request; the run's cap, not the line, limits Claude's own searches (added 2026-11-13, D-APP-046).
 
 ### APP-15. Close the assistant panel
 
@@ -265,6 +299,8 @@ Acceptance:
 ### APP-29. A helper built for each plugin
 
 As an everyday user, I want the assistant to act as a helper for the plugin I am in, so that it knows that journey without each plugin bringing its own AI.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -306,6 +342,8 @@ Acceptance:
 
 As a power user, I want to connect tool servers I run myself, so that the assistant can reach the web with the setup I chose.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - The setting is in Settings, under Advanced. Nothing is connected until I add one. The app does not install, start, or set up a server.
@@ -319,6 +357,8 @@ Acceptance:
 ### APP-33. Decide what a plugin may use
 
 As a power user, I want to choose which tools each plugin may use, so that a plugin reaches only what I allowed.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -338,17 +378,21 @@ Acceptance:
 
 As a power user, I want settings for AI on or off, local or cloud, and which model, so that I can change my mind later.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - The controls match APP-12, APP-13, and APP-14.
 - Changing model does not delete plugin data.
 - The model chosen here is the default. A plugin can use its own (APP-31).
-- Marked Advanced, I can set the address of an Ollama on another computer. The app then says that what I ask goes to that address. Unless the address is on this computer or my own network, it must use https.
+- Marked Advanced, I can set the address of an Ollama on another computer. The app then says that what I ask goes to that address. Unless the address is on this computer or my own network, it must use https. My own network means the address resolves into a private IPv4, link-local, IPv6 unique-local, or 100.64.0.0/10 range (changed 2026-11-13, D-APP-045).
 - The step is reachable with a journey already in progress.
 
 ### APP-18. Storage location
 
 As a power user, I want to see where plugin data is stored and to choose a folder, so that I control the disk that holds plugin data.
+
+Risk: high (irreversible)
 
 Acceptance:
 
@@ -357,6 +401,8 @@ Acceptance:
 - The default location works without me picking a folder.
 - If the folder I chose is not there when the app opens, such as an unplugged disk, the app says so and does not start empty.
 - The step finishes with AI off.
+- If the app quits or crashes during the copy, the next launch opens the old folder and removes the partial copy (added 2026-11-13, D-APP-044).
+- Before copying, a folder that is not empty is refused, unless it is a Freeorbit data folder, which is offered to use; a disk without space is refused (added 2026-11-13, D-APP-044).
 
 ### APP-19. Advanced settings
 
@@ -431,6 +477,8 @@ Acceptance:
 
 As an everyday user, I want to browse looks and themes other people made and install one, so that I can make the app my own without risk.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - The catalog has Looks and themes beside Plugins, with the same list and detail layout (APP-03).
@@ -440,6 +488,8 @@ Acceptance:
 - A look or theme that is not well formed, or whose text would not keep enough contrast, is refused before install, with one plain sentence saying why.
 - Browsing and installing send nothing about me. Only the catalog's own address is reached, as for plugins.
 - The step finishes with AI off.
+- A look or theme needs WCAG 2.2 AA contrast: 4.5:1 for text, 3:1 for large text and controls (added 2026-11-13, D-APP-047).
+- A file with an unknown key, or over 256 KB, is refused (added 2026-11-13, D-APP-047).
 
 ### APP-41. Update or remove a community look or theme
 
@@ -449,13 +499,15 @@ Acceptance:
 
 - An update to an installed look or theme shows in the catalog as for plugins (APP-05). It does not install until I say so.
 - An update that would fail the checks of APP-40 is not offered, and the version I have keeps working.
-- Removing the one I use puts back Breeze and its default theme, and says so. My accent, density, text size, and font stay.
+- Removing the look I use puts back Breeze and its default theme, and says so. Removing a theme I use under a community look keeps that look with its own default theme (changed 2026-11-13, D-APP-047). My accent, density, text size, and font stay.
 - Removing deletes nothing else: no plugin data, no journey, no other setting.
 - The step finishes with AI off.
 
 ### APP-42. A look or theme cannot harm me
 
 As an everyday user, I want certainty that a look or theme from someone I do not know cannot spy on me or break the app, so that trying one is safe.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -469,6 +521,8 @@ Acceptance:
 ### APP-43. Make my own look or theme
 
 As a person who likes to make things for others, I want a documented format and a way to try my look or theme before I share it, so that I can make one that works.
+
+Risk: high (outside input)
 
 Acceptance:
 
@@ -484,6 +538,8 @@ Acceptance:
 
 As an everyday user, I want the app to tell me when an update exists, so that I can install it without losing a journey.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - An update does not discard in-progress journeys.
@@ -494,11 +550,15 @@ Acceptance:
 
 As an everyday user, I want to back up the app's local data and recover it, so that a disk failure does not erase plugin data.
 
+Risk: high (privacy, irreversible)
+
 Acceptance:
 
 - Backup includes plugin progress and settings. It does not include my password or app password in plain text.
 - Recover on a fresh install restores the journey to the same phase.
 - The step finishes with AI off.
+- The backup holds no API keys, and lists each key to reconnect; it holds the Claude spend record (added 2026-11-13, D-APP-044).
+- The passphrase has at least 12 characters, and both entries must match (added 2026-11-13, D-APP-044).
 
 ### APP-34. Build a version
 
@@ -514,6 +574,8 @@ Acceptance:
 ### APP-35. Sign and stage a release
 
 As the maintainer, I want a finished build signed and kept as a draft release, so that I can look it over before anything reaches users, and the signing key is never handled by hand.
+
+Risk: high (never stored)
 
 Acceptance:
 
@@ -561,6 +623,8 @@ Not built yet, and no chunk holds this. It waits on open source and a sandboxed 
 ### APP-28. Install a community plugin
 
 As an everyday user, I want to add a plugin someone else wrote, so that I can leave a service the built-in plugins do not cover, without trusting that author with the rest of the app.
+
+Risk: high (workspaces)
 
 Acceptance:
 

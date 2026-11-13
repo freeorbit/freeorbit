@@ -254,7 +254,7 @@ flowchart TD
   review --> bulk{Tick guides}
   bulk -->|Mark checked| checked[Mark changes to checked]
   bulk -->|Discard| gone[Asks, then removes]
-  bulk -->|Edit| editor[Editor one after another, Save marks checked]
+  bulk -->|Edit| editor[Editor one after another, Save makes it my own guide]
   checked --> dev{Developer build?}
   dev -->|yes| ship[Add to shipped catalog: file preview, written to the repo copy]
   dev -->|no| done[Back to the checklist]

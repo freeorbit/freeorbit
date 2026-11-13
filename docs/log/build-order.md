@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress: 19j next, waiting on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: 37a is next |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-13: the test-data redo, 38b, is next, then 37a |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-06 |
 
 ## Chunks
@@ -31,8 +31,16 @@ None.
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
+| 38b. Test data: Uplink rules (T2) | GM-01 to GM-41 | Uplink | Uplink's core.md and formats.md drawn fresh in rules mode, as rule tables by category. | None | Not started | Waits on 38a, done. |
+| 38c. Test data: Uplink guides (T3) | Those flows' GM stories | Uplink | Fresh spec for guides, checklist, assistant, and the Guides tab, with the generator, scenarios, and tests moved to the new IDs; fixtures only for high-risk stories. | None | Not started | Waits on 38b. 37b uses this data. |
+| 38d. Test data: Uplink catalog (T4) | Those flows' GM stories | Uplink | Fresh spec for catalog and assess, with the generator and tests to match. | None | Not started | Waits on 38b. |
+| 38e. Test data: Uplink move (T5) | Those flows' GM stories | Uplink | Fresh spec for move, provider, forwarding, contacts, and retire, with the generator and tests to match. | None | Not started | Waits on 38b. |
+| 38f. Test data: Downlink (T6) | DR-01 to DR-20 | Downlink | Downlink's rules and spec drawn fresh, in two or three parts, with the generator and tests to match. | None | Not started | Waits on 38a, done. |
+| 38g. Test data: App (T7) | APP-01 to APP-44 | App | A first test-data folder for the app, with the Claude stand-in rules moved from Uplink's core.md. | None | Not started | Waits on 38a, done; before 37a. |
+| 38h. Downlink: story-check answers | DR-01, DR-03 to DR-10, DR-12, DR-15 to DR-18, DR-20 | Downlink | The acceptance lines 38a added (D-DR-032 to D-DR-037): late, extensions, statuses, matching, export, removal, and what the assistant sees. | None | Not started | Chunk start checks which lines the built code already meets; waits on 38f's data. |
+| 38i. App: story-check answers | APP-01, APP-07, APP-11, APP-13, APP-14, APP-18, APP-21, APP-24, APP-37 | App | The built stories' lines 38a added (D-APP-043 to D-APP-045, D-APP-047): no call before a switch, resume, folder moves, backups, http on my network, downloads, links, and hand-overs. | None | Not started | Chunk start checks which lines already hold; waits on 38g. APP-40 and APP-44 lines go with chunks 36 and 37a. |
 | 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the fixed web task plugins call, with a stand-in Claude in `tools/testdata` (D-APP-042, D-GM-075). | None: plain HTTPS with reqwest | Not started | Starts with one real call to check the web tools, structured outputs, and the search fee. |
-| 37b. Guides tab | GM-35 to GM-38, GM-40, GM-16, GM-29 | Uplink | The Guides tab: Find new, the confirmation, runs with a cap, found guides on their services with Mine, Ours, and Found, and Review with bulk actions and the editor. Find and Check use Claude's web tools when Claude is the model. | None | Not started | Waits on 37a. |
+| 37b. Guides tab | GM-35 to GM-38, GM-40, GM-16, GM-29 | Uplink | The Guides tab: Find new, the confirmation, runs with a cap, found guides on their services with Mine, Ours, and Found, and Review with bulk actions and the editor. Find and Check use Claude's web tools when Claude is the model. | None | Not started | Waits on 37a. GM-29 gains GM-37's domain and drop rules with Claude (D-GM-083). |
 | 37c. Check existing | GM-39 | Uplink | Check existing: stale and flagged guides, checks that keep a matching guide, and flags. | None | Not started | Waits on 37b. |
 | 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog behind the dev-catalog feature, the catalog tool's removal (D-GM-064), and the Reorder icon (D-GM-069). | None | Not started | Waits on 37b. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over the themes and preferences, Breeze as the first look, community looks and themes as checked data in the catalog, and the theme author's format and check. | None | Not started | Waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43, added 2026-11-08. The analysis and conventions are done (theming.md); 36a and 36b come first. |

@@ -43,3 +43,5 @@ flowchart TD
 - 2026-11-06: chunk 33 done (#51), marked by Ken with the deep screen review of the ListDetail screens left to the next deep run. Downlink's build is done.
 - 2026-11-08: chunk 35d started, shared controls: a day-first date field, Checkbox, Radio, OptionCard, Panel, Inset, Rows, Select menus, and PageTabs in the ui-kit.
 - 2026-11-08: chunk 35d done: shared fields, choices, boxes, menus, tabs, and step numbers in the ui-kit, with every page on them; reviews deferred to 35e.
+- 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
+- 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.

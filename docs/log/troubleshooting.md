@@ -144,6 +144,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Code review
 
+### `wf done chunk` still says "run or defer the code review at HEAD" after a deferral
+
+2026-11-13. Workaround, kit v0.48.0.
+
+- **Symptom.** After `npx wf ledger defer --at <HEAD>` and committing the ledger with the chunk, `wf done chunk` failed the review gate again.
+- **Cause.** The gate wants `Last reviewed` or the deferral's `last at` to be HEAD itself. Committing the ledger makes a new HEAD, so a committed deferral can never name it.
+- **Workaround.** Commit the chunk, defer at that HEAD, and run `wf done chunk` with the ledger edit uncommitted. Then commit the ledger edit alone. The kit could accept a HEAD whose only change since the named commit is the ledger.
+
 ### `cargo outdated` says everything is up to date when it is not
 
 2026-10-30. Workaround.

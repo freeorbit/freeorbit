@@ -67,3 +67,5 @@ flowchart TD
 - 2026-11-08: chunk 35j started. Ken chose a debug-only catalog file the stand-in serves, with a held download and a runner script that answers as llama-server.
 - 2026-11-08: chunk 35j done: the two model screens reached, 125 of 126 frames. Deep diff code review with 15 findings fixed, and the deep screen review accepted. 36 is next, waiting on its Step 2 and Step 3.
 - 2026-11-12: the [structure move](../../research/structure-audit.md) done, Steps 0 to 6 (D-APP-030 to D-APP-039): migrations as `.sql` per crate, `folder/mod.rs`, core in `storage/`, `plugin_host/`, and `app/`, the ui-kit by role, and the UIs by page and part.
+- 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
+- 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
