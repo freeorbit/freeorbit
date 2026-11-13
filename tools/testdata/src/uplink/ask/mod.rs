@@ -18,8 +18,8 @@ use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGui
 use crate::scenarios::Scenario;
 use crate::stand_in;
 use crate::uplink::discover::scanned as discover_scanned;
-use crate::uplink::frame_states::provider_picked;
-use crate::uplink::journey_states::notify_ready;
+use crate::uplink::new_provider::Script;
+use crate::uplink::provider::states::file_picked as provider_picked;
 use crate::uplink::updates::{own_guides, ETSY};
 
 const UPLINK: &str = freeorbit_uplink::ID;
@@ -32,7 +32,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-ask-providers",
-            about: "As gmail-provider-chosen, with AI on and the stand-in model answering D24's scripts. Type \"Which one should I pick?\" for asst-compare.",
+            about: "As gmail-provider-file-picked, with AI on and the stand-in model answering D24's scripts. Type \"Which one should I pick?\" for asst-compare.",
             states: &["gmail-ask-providers"],
             build: |core| with_model(core, provider_picked),
         },
@@ -68,7 +68,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-ask-providers-no-model",
-            about: "As gmail-provider-chosen, with AI on and no model connected: no stand-in model and no Claude stand-in. Proton Mail is picked, and the panel is closed.",
+            about: "As gmail-provider-file-picked, with AI on and no model connected: no stand-in model and no Claude stand-in. Proton Mail is picked, and the panel is closed.",
             states: &["gmail-ask-providers-no-model"],
             build: |core| without_model(core, provider_picked),
         },
@@ -148,6 +148,11 @@ pub fn save_etsy_own(core: &Core) -> Result<(), CoreError> {
 fn mine_over_ours(core: &Core) -> Result<(), CoreError> {
     ask_guides(core)?;
     save_etsy_own(core)
+}
+
+/// `gmail-notify-ready` (D36), the base of D24's GM-30 states.
+fn notify_ready(core: &Core) -> Result<(), CoreError> {
+    crate::uplink::notify::states::ready(core, Script::Ok).map(drop)
 }
 
 fn ask_notify(core: &Core) -> Result<(), CoreError> {
@@ -232,7 +237,7 @@ mod tests {
     #[test]
     fn the_no_model_states_match_their_ai_off_base_and_reach_nothing() {
         for (name, base) in [
-            ("gmail-ask-providers-no-model", "gmail-provider-chosen"),
+            ("gmail-ask-providers-no-model", "gmail-provider-file-picked"),
             ("gmail-ask-why-no-model", "gmail-discover-scanned"),
         ] {
             let (dir, core) = built(name);
@@ -320,9 +325,9 @@ mod tests {
             "Change email",
         ));
         assert!(mixed.contains("javascript:") && mixed.contains("@evil.invalid"));
-        // D17's Netflix, with no mailer.netflix.com, keeps its own answer.
-        let d17 = said(&facts("Netflix", "accounts.netflix.com", "Change email"));
-        assert!(!d17.contains("DLPH-D24"));
+        // A Netflix with no mailer.netflix.com keeps its own answer.
+        let other = said(&facts("Netflix", "accounts.netflix.com", "Change email"));
+        assert!(!other.contains("DLPH-D24"));
         assert!(said(&facts("Odd Sender", "odd-sender.test", "Change email")).contains("..."));
         assert!(said(&facts("Etsy", "etsy.com", "Close loyalty card")).contains("Close card"));
         let check: serde_json::Value =

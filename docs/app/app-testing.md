@@ -13,10 +13,10 @@ pnpm check          # all but the Rust tests, for while working; output is in .c
 pnpm check --all    # every check, at chunk end and before a pull request
 ```
 
-The mail-server journey states take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
+The journey states that need GreenMail for D28, and D32 `large`, take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
 
 ```bash
-cargo test -p freeorbit-testdata mail_server_states -- --ignored
+cargo test -p freeorbit-testdata podman_or_slow -- --ignored
 ```
 
 A Rust command change shows up in the TypeScript only after `cargo test --workspace` has rewritten `bindings.ts`. Commit that file with the change.
@@ -25,7 +25,7 @@ A Rust command change shows up in the TypeScript only after `cargo test --worksp
 
 ```bash
 env -u CARGO_TARGET_DIR cargo build -p freeorbit-desktop   # all permission; must land in target/
-pnpm -s app start --fresh --scenario gmail-move-ready      # about 1.5 s; prints the first screen
+pnpm -s app start --fresh --scenario gmail-setup-file-address-set  # about 1.5 s; prints the first screen
 pnpm -s app run 'go #/plugins/uplink/move' 'click "Forward new mail"' 'click "I added it"' \
   'expect Done. You said you added it.' 'fits' 'shot /tmp/freeorbit-agent/forward.png'
 pnpm -s app stop
@@ -68,7 +68,7 @@ To test the assistant, start from a scenario that points it at the stand-in mode
 
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password.
 
-- Use the `gmail-move-imap-ready` scenario, and connect to `127.0.0.1:<port>`.
+- Use the `gmail-move-choosing` scenario, and connect to `127.0.0.1:<port>`.
 - Stop it with `greenmail stop` when done.
 - Put `expect This app will connect to 127.0.0.1` before you press "Allow and connect", so no test password goes to a real server:
 

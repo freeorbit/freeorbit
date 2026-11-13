@@ -3,7 +3,7 @@
 ### D24. Assistant stand-ins
 
 Covers: GM-05, GM-28, GM-29, GM-30
-Starts from: `gmail-provider-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
+Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-file-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
 
 | Item | Value |
 | --- | --- |

@@ -1,28 +1,86 @@
-//! The guided move (GM-07 to GM-10) run on generated archives: the saved
-//! files, folders left out, a pause and resume, and the check.
+//! The guided move (GM-07 to GM-10) run on D27, D32, and D35 archives at
+//! Proton: the saved files, folders left out, a pause and resume, the check,
+//! filters and labels, and forwarding.
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{self as gmail, CheckResult, ItemState, MoveItem};
 
+use crate::uplink::assess::{self, Profile};
+
 const UPLINK: &str = freeorbit_uplink::ID;
 
-fn ready(profile: crate::uplink::takeout::Profile) -> (tempfile::TempDir, Core) {
-    ready_with(crate::uplink::takeout::build(profile, crate::DEFAULT_SEED))
+type Files = Vec<(String, Vec<u8>)>;
+
+/// A D27 profile's files.
+fn d27(profile: Profile) -> Files {
+    assess::build(profile, crate::DEFAULT_SEED)
+        .files()
+        .cloned()
+        .collect()
 }
 
-fn ready_with(built: crate::uplink::takeout::Built) -> (tempfile::TempDir, Core) {
+/// D27 `profile` read as `Takeout.zip`, with Proton picked.
+fn ready(profile: Profile) -> (tempfile::TempDir, Core) {
+    ready_with(d27(profile))
+}
+
+fn ready_with(files: Files) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    crate::scenarios::fresh(&core).unwrap();
-    core.install(UPLINK, &[]).unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    ctx.start_journey().unwrap();
-    let path = core.data_dir().join("Takeout.zip");
-    crate::uplink::takeout::write_zip(&built, &path).unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &path).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
-    gmail::pick_provider(&ctx, "proton").unwrap();
+    crate::uplink::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
+    gmail::pick_provider(&core.context(UPLINK).unwrap(), "proton").unwrap();
     (dir, core)
+}
+
+/// D27 `tiny`'s message count.
+fn tiny_messages() -> u64 {
+    assess::counts(&assess::build(Profile::Tiny, crate::DEFAULT_SEED)).messages
+}
+
+/// People cards, some with no email and some with two (GM-19).
+fn vcards(n: u64) -> Vec<u8> {
+    let mut out = String::new();
+    for i in 0..n {
+        let emails = match (i % 5 == 4, i % 3 == 0) {
+            (true, _) => String::new(),
+            (false, true) => {
+                format!("EMAIL:person-{i}@example.org\nEMAIL:person-{i}.work@example.org\n")
+            }
+            (false, false) => format!("EMAIL:person-{i}@example.org\n"),
+        };
+        out.push_str(&format!(
+            "BEGIN:VCARD\nVERSION:3.0\nFN:DLPH-D32-FIX-PERSON-{i}\n{emails}END:VCARD\n"
+        ));
+    }
+    out.into_bytes()
+}
+
+/// A contacts file for one group, to add to or replace D27's (GM-08).
+fn contact_group(name: &str, contacts: u64) -> (String, Vec<u8>) {
+    (
+        format!("Takeout/Contacts/{name}/{name}.vcf"),
+        vcards(contacts),
+    )
+}
+
+/// Add an Inbox message to the mbox: `line` bytes of body on one line, and
+/// no blank line after the headers when `open_headers` is set (GM-07).
+fn add_long_line_message(files: &mut Files, line: usize, open_headers: bool) -> Vec<u8> {
+    let mut message = b"From long-line@example.test Mon Oct 26 00:00:00 2026\n\
+                        X-Gmail-Labels: Inbox\n\
+                        From: Long Line <long-line@example.test>\n"
+        .to_vec();
+    if !open_headers {
+        message.push(b'\n');
+    }
+    message.extend(std::iter::repeat_n(b'y', line));
+    message.extend_from_slice(b"\nDLPH-D32-FIX-LONG\n");
+    let (_, mbox) = files
+        .iter_mut()
+        .find(|(name, _)| name == assess::MBOX)
+        .expect("D27 always has an mbox");
+    mbox.extend_from_slice(&message);
+    message
 }
 
 fn save(
@@ -48,33 +106,34 @@ fn state(core: &Core) -> gmail::MoveState {
     gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
 }
 
-fn messages(path: &std::path::Path) -> Vec<String> {
-    let text = std::fs::read_to_string(path).unwrap();
+/// The messages in a saved mbox, by their `From ` separator lines.
+fn messages(path: &std::path::Path) -> usize {
+    let text = String::from_utf8_lossy(&std::fs::read(path).unwrap()).into_owned();
     text.lines()
-        .filter_map(|line| line.strip_prefix("DLPH-CANARY-BODY-").map(str::to_owned))
-        .collect()
+        .filter(|line| line.starts_with("From "))
+        .count()
 }
 
 #[test]
 fn the_folder_list_counts_every_message_once_in_the_file() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (_dir, core) = ready(Profile::Tiny);
     let state = state(&core);
     let inbox = state.folders.iter().find(|f| f.name == "Inbox").unwrap();
-    assert_eq!(inbox.count, 25);
+    assert_eq!(inbox.count, tiny_messages(), "D27 tiny is all Inbox");
     assert!(state.folders.iter().all(|f| f.included));
-    assert_eq!(state.messages_in_file, 25);
+    assert_eq!(state.messages_in_file, tiny_messages());
 }
 
 #[test]
 fn the_mail_file_holds_whole_messages_and_leaves_gmail_untouched() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let archive = std::fs::read(core.data_dir().join("Takeout.zip")).unwrap();
     let out = dir.path().join("mail.mbox");
     assert!(!save(&core, MoveItem::Mail, &out, &mut || false));
-    assert_eq!(messages(&out).len(), 25);
+    assert_eq!(messages(&out) as u64, tiny_messages());
     let state = state(&core);
     assert_eq!(state.mail.state, ItemState::Saved);
-    assert_eq!(state.mail.saved, 25);
+    assert_eq!(state.mail.saved, tiny_messages());
     assert_eq!(
         std::fs::read(core.data_dir().join("Takeout.zip")).unwrap(),
         archive
@@ -83,20 +142,28 @@ fn the_mail_file_holds_whole_messages_and_leaves_gmail_untouched() {
 
 #[test]
 fn a_message_stays_while_any_of_its_folders_is_ticked() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let d32 = crate::uplink::move_mail::build(
+        crate::uplink::move_mail::Profile::Small,
+        crate::DEFAULT_SEED,
+    );
+    let (dir, core) = ready_with(d32.files().cloned().collect());
     let ctx = core.context(UPLINK).unwrap();
+    let before = state(&core).messages_in_file;
     gmail::move_choose(&ctx, "folder", "Inbox", false).unwrap();
     let state = state(&core);
     let labelled = state.messages_in_file;
-    assert!(labelled > 0 && labelled < 25);
+    assert!(
+        labelled > 0 && labelled < before,
+        "D32's user labels keep some"
+    );
     let out = dir.path().join("mail.mbox");
     save(&core, MoveItem::Mail, &out, &mut || false);
-    assert_eq!(messages(&out).len() as u64, labelled);
+    assert_eq!(messages(&out) as u64, labelled);
 }
 
 #[test]
 fn a_paused_save_resumes_to_the_same_file() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Small);
+    let (dir, core) = ready(Profile::Small);
     let whole = dir.path().join("whole.mbox");
     save(&core, MoveItem::Mail, &whole, &mut || false);
     let parts = dir.path().join("parts.mbox");
@@ -116,7 +183,7 @@ fn a_paused_save_resumes_to_the_same_file() {
 
 #[test]
 fn contacts_are_one_file_with_the_archive_count() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let out = dir.path().join("contacts.vcf");
     save(&core, MoveItem::Contacts, &out, &mut || false);
     let text = std::fs::read_to_string(&out).unwrap();
@@ -126,18 +193,17 @@ fn contacts_are_one_file_with_the_archive_count() {
 
 #[test]
 fn group_files_are_saved_only_when_there_is_no_all_contacts_file() {
-    use crate::uplink::takeout::{build, contact_group, Profile};
-    let mut with_all = build(Profile::Tiny, crate::DEFAULT_SEED);
-    with_all.files.push(contact_group("Friends", 2));
+    let mut with_all = d27(Profile::Tiny);
+    with_all.push(contact_group("Friends", 2));
     let (dir, core) = ready_with(with_all);
     let out = dir.path().join("contacts.vcf");
     save(&core, MoveItem::Contacts, &out, &mut || false);
     assert_eq!(state(&core).contacts_item.saved, 6);
 
-    let mut groups = build(Profile::Tiny, crate::DEFAULT_SEED);
-    groups.files.retain(|(name, _)| !name.ends_with(".vcf"));
-    groups.files.push(contact_group("Friends", 2));
-    groups.files.push(contact_group("Family", 3));
+    let mut groups = d27(Profile::Tiny);
+    groups.retain(|(name, _)| !name.ends_with(".vcf"));
+    groups.push(contact_group("Friends", 2));
+    groups.push(contact_group("Family", 3));
     let (dir, core) = ready_with(groups);
     let out = dir.path().join("contacts.vcf");
     save(&core, MoveItem::Contacts, &out, &mut || false);
@@ -148,12 +214,11 @@ fn group_files_are_saved_only_when_there_is_no_all_contacts_file() {
 
 #[test]
 fn a_message_with_very_long_lines_is_saved_byte_for_byte() {
-    use crate::uplink::takeout::{add_long_line_message, build, Profile};
     let long = 300 * 1024;
-    let mut built = build(Profile::Tiny, crate::DEFAULT_SEED);
-    let open = add_long_line_message(&mut built, long, true);
-    let closed = add_long_line_message(&mut built, long, false);
-    let (dir, core) = ready_with(built);
+    let mut files = d27(Profile::Tiny);
+    let open = add_long_line_message(&mut files, long, true);
+    let closed = add_long_line_message(&mut files, long, false);
+    let (dir, core) = ready_with(files);
     let out = dir.path().join("mail.mbox");
     assert!(!save(&core, MoveItem::Mail, &out, &mut || false));
     let saved = std::fs::read(&out).unwrap();
@@ -162,7 +227,7 @@ fn a_message_with_very_long_lines_is_saved_byte_for_byte() {
 
 #[test]
 fn a_calendar_left_out_is_not_saved() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Small);
+    let (dir, core) = ready(Profile::Small);
     let state_before = state(&core);
     assert_eq!(state_before.calendars.len(), 2);
     let left_out = &state_before.calendars[0];
@@ -179,7 +244,7 @@ fn a_calendar_left_out_is_not_saved() {
 
 #[test]
 fn the_check_compares_the_saved_count_with_the_typed_one() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(
         &core,
@@ -191,13 +256,13 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
     gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
     gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
     assert_eq!(state(&core).check[0].result, CheckResult::Waiting);
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(24)).unwrap();
+    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages() - 1)).unwrap();
     let after = state(&core);
     assert_eq!(after.check[0].result, CheckResult::Differs);
     assert!(!after.check_done);
     gmail::move_accept(&ctx, MoveItem::Mail).unwrap();
     assert!(state(&core).check_done);
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(25)).unwrap();
+    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
     let same = state(&core);
     assert_eq!(same.check[0].result, CheckResult::Same);
     assert!(same.check_done);
@@ -205,7 +270,7 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
 
 #[test]
 fn import_needs_a_saved_file_and_skip_can_be_undone() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (_dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     assert!(gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).is_err());
     gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
@@ -215,19 +280,20 @@ fn import_needs_a_saved_file_and_skip_can_be_undone() {
 }
 
 #[test]
-fn gmail_move_ready_has_an_address_and_nothing_saved() {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    crate::uplink::scenarios::gmail_move_ready(&core).unwrap();
+fn the_file_address_state_has_an_address_and_nothing_saved() {
+    let (_dir, core) = crate::scenarios::build("gmail-setup-file-address-set");
     let state = state(&core);
     assert!(state.ready);
-    assert_eq!(state.address.as_deref(), Some("you@proton.example.net"));
+    assert_eq!(
+        state.address.as_deref(),
+        Some(crate::uplink::new_provider::MARA)
+    );
     assert_eq!(state.mail.state, ItemState::NotStarted);
 }
 
 #[test]
 fn the_check_is_not_done_until_mail_is_imported() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(
         &core,
@@ -243,7 +309,7 @@ fn the_check_is_not_done_until_mail_is_imported() {
 
 #[test]
 fn a_new_archive_starts_the_move_again() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(
         &core,
@@ -252,7 +318,7 @@ fn a_new_archive_starts_the_move_again() {
         &mut || false,
     );
     gmail::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(25)).unwrap();
+    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
     gmail::move_choose(&ctx, "folder", "Inbox", false).unwrap();
     gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
 
@@ -268,7 +334,7 @@ fn a_new_archive_starts_the_move_again() {
 
 #[test]
 fn an_import_keeps_its_provider_after_a_repick() {
-    let (dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(
         &core,
@@ -292,35 +358,44 @@ fn an_import_keeps_its_provider_after_a_repick() {
     assert_eq!(after.provider.unwrap().site_name, "Tuta");
 }
 
+/// D35 `tiny`: D27 tiny with four labels and the filters L1 to L8 (GM-12).
+fn d35() -> Files {
+    crate::uplink::forwarding::files(
+        crate::uplink::forwarding::Profile::Tiny,
+        crate::DEFAULT_SEED,
+    )
+}
+
 #[test]
 fn filters_come_from_the_archive_and_labels_from_the_mail() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (_dir, core) = ready_with(d35());
     let review = state(&core).review;
     assert!(review.filter_file);
-    assert_eq!(review.filters.len(), 7);
+    assert_eq!(review.filters.len(), 8, "L1 to L8");
     assert!(review.filters.iter().any(|f| f.forwards));
-    assert!(review
-        .filters
-        .iter()
-        .any(|f| f.title.contains("Rechnung für Oktober")));
+    assert!(review.filters.iter().any(|f| f.title.contains("Rechnung")));
     let labels: Vec<&str> = review.labels.iter().map(|l| l.title.as_str()).collect();
     assert!(!labels.contains(&"Inbox"));
-    assert!(labels.contains(&"Receipts"));
+    assert!(labels.contains(&"Money/Bank"));
 }
 
 #[test]
 fn marks_are_kept_and_a_new_archive_clears_them() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (_dir, core) = ready_with(d35());
     let ctx = core.context(UPLINK).unwrap();
     let before = state(&core).review;
     let filter = before.filters[0].key.clone();
     gmail::review_mark(&ctx, "filter", &filter, Some(gmail::Mark::Recreate)).unwrap();
-    gmail::review_mark(&ctx, "label", "Receipts", Some(gmail::Mark::Ignore)).unwrap();
+    gmail::review_mark(&ctx, "label", "Money/Bank", Some(gmail::Mark::Ignore)).unwrap();
     let after = state(&core).review;
     assert_eq!(after.filters[0].mark, Some(gmail::Mark::Recreate));
-    let receipts = after.labels.iter().find(|l| l.title == "Receipts").unwrap();
-    assert_eq!(receipts.mark, Some(gmail::Mark::Ignore));
-    gmail::review_mark(&ctx, "label", "Receipts", None).unwrap();
+    let bank = after
+        .labels
+        .iter()
+        .find(|l| l.title == "Money/Bank")
+        .unwrap();
+    assert_eq!(bank.mark, Some(gmail::Mark::Ignore));
+    gmail::review_mark(&ctx, "label", "Money/Bank", None).unwrap();
     assert!(state(&core).review.labels.iter().all(|l| l.mark.is_none()));
     assert!(gmail::review_mark(&ctx, "folder", "x", None).is_err());
 
@@ -331,7 +406,7 @@ fn marks_are_kept_and_a_new_archive_clears_them() {
 
 #[test]
 fn an_archive_without_a_filter_file_says_so() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Empty);
+    let (_dir, core) = ready(Profile::Empty);
     let review = state(&core).review;
     assert!(!review.filter_file);
     assert!(review.filters.is_empty());
@@ -339,7 +414,7 @@ fn an_archive_without_a_filter_file_says_so() {
 
 #[test]
 fn forwarding_records_each_step_and_off_starts_again() {
-    let (_dir, core) = ready(crate::uplink::takeout::Profile::Tiny);
+    let (_dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     let start = state(&core).forward;
     assert!(!start.added && !start.turned_on && start.keep_copy);

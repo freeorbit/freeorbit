@@ -223,6 +223,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `type` matches fields by their visible label. The connect form labels its inputs with `aria-label` and a separate text cell.
 - **Fix.** Set the value through `eval` with the native setter and an `input` event, as in the app-testing skill, and check the Server field shows `127.0.0.1` before pressing "Allow and connect".
 
+### A copied folder with a non-ASCII name counts 0 on the new provider
+
+2026-11-13. Open; the fix is in chunk 38j.
+
+- **Symptom.** D35's label `Receipts ✓` copies over IMAP to GreenMail without an error, but the count check then reads 0 messages in that folder.
+- **Cause.** The app sends folder names as UTF-8, not in IMAP's modified UTF-7 (RFC 3501 §5.1.3), so the server files the mail under another name than the one the count asks for.
+- **Workaround.** The ported copy tests leave that label out (`tools/testdata/src/uplink/plugin_tests/copy.rs`). A real provider likely fails the same way.
+
 ## Design frames
 
 ### Headless Chromium will not start in the sandbox

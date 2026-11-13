@@ -7,10 +7,8 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
 use freeorbit_uplink as gmail;
 
-use super::journey_states::notify_ready;
-use super::mail_server_states::{begin, copy_ready, every_folder};
-use super::scenarios::{gmail_checklist_mixed, gmail_move_imap_ready};
-use super::stragglers;
+use super::move_mail::{self, states::read_d32};
+use super::prepared::{copy, folders, forwarding_on, move_done, read_zip, set_up};
 use crate::greenmail::{test_user, Greenmail, PASSWORD, SCREEN_IMAP, SCREEN_SMTP, USER};
 use crate::scenarios::Scenario;
 
@@ -31,25 +29,25 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-copy-live",
-            about: "The tiny archive read, Fastmail picked, and signed in to the screens' GreenMail, before copying. Needs Podman.",
+            about: "As gmail-move-choosing (D32 small, Fastmail), signed in to the screens' GreenMail as mara.lindqvist@newmail.example.net, before copying. Needs Podman.",
             states: &[],
             build: copy_live,
         },
         Scenario {
             name: "gmail-move-connect-live",
-            about: "As gmail-move-imap-ready, with the screens' GreenMail up for a live sign-in on Move. Needs Podman.",
+            about: "As gmail-move-choosing, with the screens' GreenMail up for a live sign-in on Move. Needs Podman.",
             states: &[],
             build: move_connect_live,
         },
         Scenario {
             name: "gmail-copied-live",
-            about: "Every folder copied to its own GreenMail user, ready to check the copy live. Needs Podman.",
+            about: "D32 small: every ticked folder copied to its own GreenMail user, ready to check the copy live. Needs Podman.",
             states: &[],
             build: copied_live,
         },
         Scenario {
             name: "gmail-copy-running-live",
-            about: "Signed in through the stand-in's slow pass-through, so a copy started on screen is still running for the picture. Needs Podman.",
+            about: "D32 small with only Inbox ticked, signed in through the stand-in's slow pass-through, so a copy started on screen is still running for the picture. Needs Podman.",
             states: &[],
             build: copy_running_live,
         },
@@ -61,13 +59,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-tell-live",
-            about: "Fastmail, contacts imported, and signed in to the screens' GreenMail, so Tell your contacts can send. Needs Podman.",
+            about: "D36 tiny read and scanned, Fastmail set up and Move done with contacts copied, and signed in to the screens' GreenMail, so Tell your contacts can send. Needs Podman.",
             states: &[],
             build: tell_live,
         },
         Scenario {
             name: "gmail-watch-live",
-            about: "Fastmail, signed in to its own GreenMail user, on the watch step with forwarded senders to review and one dismissed. Needs Podman.",
+            about: "As gmail-watch-ready, signed in to its own GreenMail user, which got D37's mail: Dropbox and Tidewater to review, Parkwise dismissed. Needs Podman.",
             states: &[],
             build: watch_live,
         },
@@ -89,31 +87,32 @@ fn imap_offered_live(core: &Core) -> Result<(), CoreError> {
     screen(core)
 }
 
+/// Approve the screens' GreenMail (or `port`) and sign in as `user`.
+fn connect(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)?;
+    let (names, _) = folders(core)?;
+    match gmail::copy_connect(&core.context(UPLINK)?, user, PASSWORD, &names)? {
+        Some(refused) => Err(other(refused)),
+        None => Ok(()),
+    }
+}
+
 fn copy_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
-    copy_ready(core, SCREEN_IMAP)
+    read_d32(core, move_mail::Profile::Small)?;
+    connect(core, USER, SCREEN_IMAP)
 }
 
 fn move_connect_live(core: &Core) -> Result<(), CoreError> {
-    gmail_move_imap_ready(core)?;
+    read_d32(core, move_mail::Profile::Small)?;
     screen(core)
 }
 
-/// Signed in as `user` at `port`, with the tiny archive read and Fastmail picked.
+/// D32 small read, Fastmail set up at `user`, and signed in as `user` at `port`.
 fn signed_in_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
-    super::scenarios::note_archive(core, super::takeout::Profile::Tiny)?;
-    let ctx = core.context(UPLINK)?;
-    gmail::read_takeout(&ctx, &mut || false)?;
-    gmail::pick_provider(&ctx, "fastmail")?;
-    gmail::use_address(&ctx, user)?;
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)?;
-    let names: Vec<String> = super::mail_server_states::folders(core)?
-        .into_iter()
-        .map(|f| f.name)
-        .collect();
-    if let Some(refused) = gmail::copy_connect(&ctx, user, PASSWORD, &names)? {
-        return Err(other(refused));
-    }
+    read_d32(core, move_mail::Profile::Small)?;
+    set_up(core, "fastmail", user)?;
+    connect(core, user, port)?;
     core.set_journey_place(UPLINK, "move", "")?;
     Ok(())
 }
@@ -121,9 +120,7 @@ fn signed_in_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
 fn copied_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
     signed_in_as(core, &test_user(COPIED_USER), SCREEN_IMAP)?;
-    begin(core, every_folder(core)?)?;
-    gmail::run_copy_job(&core.context(UPLINK)?, &mut || false)?;
-    Ok(())
+    copy(core, &folders(core)?.1)
 }
 
 fn copy_running_live(core: &Core) -> Result<(), CoreError> {
@@ -140,21 +137,29 @@ fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     // folder the sign-in planned as new would exist after the first session
     // and fail in the next.
     let ctx = core.context(UPLINK)?;
-    for folder in super::mail_server_states::folders(core)? {
-        if folder.name != "Inbox" {
-            gmail::move_choose(&ctx, "folder", &folder.name, false)?;
+    for folder in folders(core)?.0 {
+        if folder != "Inbox" {
+            gmail::move_choose(&ctx, "folder", &folder, false)?;
         }
     }
     // The stand-in must be up when the app opens, to carry the copy.
     crate::stand_in::use_stand_in(core)
 }
 
+/// D36 tiny with Move done, signed in to the screens' GreenMail as `USER`.
 fn tell_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
-    notify_ready(core)?;
-    let ctx = core.context(UPLINK)?;
+    let profile = super::notify::Profile::Tiny;
+    read_zip(
+        core,
+        &format!("Takeout-d36-{}.zip", profile.name()),
+        &super::notify::files(profile, crate::DEFAULT_SEED),
+    )?;
+    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    set_up(core, "fastmail", USER)?;
+    move_done(core, USER, super::notify::states::SCRATCH)?;
     core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = gmail::copy_connect(&ctx, USER, PASSWORD, &[])? {
+    if let Some(refused) = gmail::copy_connect(&core.context(UPLINK)?, USER, PASSWORD, &[])? {
         return Err(other(refused));
     }
     core.approve_host(UPLINK, gmail::TELL_HOST_ID, "127.0.0.1", SCREEN_SMTP)?;
@@ -162,25 +167,27 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// `gmail-watch-ready` at the screens' GreenMail: D37's mail delivered to
+/// its own user, checked, and N3 dismissed (GM-21).
 fn watch_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
     let user = test_user(WATCH_USER);
-    gmail_checklist_mixed(core)?;
+    crate::uplink::updates::midway(core)?;
+    set_up(core, "fastmail", &user)?;
+    move_done(core, &user, super::retire::states::SCRATCH)?;
+    forwarding_on(core, true)?;
     let ctx = core.context(UPLINK)?;
-    gmail::pick_provider(&ctx, "fastmail")?;
-    if let Some(message) = gmail::use_address(&ctx, &user)?.refused {
-        return Err(other(message));
-    }
     core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
     if let Some(refused) = gmail::copy_connect(&ctx, &user, PASSWORD, &[])? {
         return Err(other(refused));
     }
-    for (n, straggler) in stragglers::mix().iter().enumerate() {
-        let raw = stragglers::forwarded(straggler, n, &user);
-        crate::greenmail::deliver(SCREEN_SMTP, &user, &raw).map_err(other)?;
+    let (now, _) = super::retire::inbox_later(&user);
+    for raw in now {
+        crate::greenmail::deliver(SCREEN_SMTP, &user, &String::from_utf8_lossy(&raw))
+            .map_err(other)?;
     }
     gmail::run_watch_job(&ctx, &mut || false)?;
-    gmail::watch_decide(&ctx, "quill-mark.test", false)?;
+    gmail::watch_decide(&ctx, super::retire::states::N3, false)?;
     core.set_journey_place(UPLINK, "finish", "watch")?;
     Ok(())
 }

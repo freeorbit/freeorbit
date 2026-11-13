@@ -5,7 +5,7 @@
 
 use freeorbit_core::{Core, CoreError};
 
-use super::frame_states::provider_picked;
+use super::provider::states::file_picked as provider_picked;
 use crate::scenarios::Scenario;
 use crate::stand_in;
 
@@ -13,7 +13,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-model-cloud",
-            about: "As gmail-provider-picked with the stand-in model answering, and the stand-in also connected as a cloud service, not yet confirmed. The local model is still the one in use.",
+            about: "As gmail-provider-file-picked with the stand-in model answering, and the stand-in also connected as a cloud service, not yet confirmed. The local model is still the one in use.",
             states: &[],
             build: model_cloud,
         },
@@ -25,19 +25,19 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-model-remote",
-            about: "As gmail-provider-picked, with the assistant on and Ollama at models.lan, another computer the stand-in answers for. Two tool servers: the stand-in here and at tools.lan.",
+            about: "As gmail-provider-file-picked, with the assistant on and Ollama at models.lan, another computer the stand-in answers for. Two tool servers: the stand-in here and at tools.lan.",
             states: &[],
             build: model_remote,
         },
         Scenario {
             name: "gmail-model-download-ready",
-            about: "As gmail-provider-picked, with the assistant on and the app's model list from the stand-in, whose recommended model download stops at 42%.",
+            about: "As gmail-provider-file-picked, with the assistant on and the app's model list from the stand-in, whose recommended model download stops at 42%.",
             states: &[],
             build: model_download_ready,
         },
         Scenario {
             name: "gmail-model-local",
-            about: "As gmail-provider-picked, with the assistant on and the stand-in's one model downloaded, checked, and in use through its runner.",
+            about: "As gmail-provider-file-picked, with the assistant on and the stand-in's one model downloaded, checked, and in use through its runner.",
             states: &[],
             build: model_local,
         },

@@ -1,5 +1,5 @@
-//! Synthetic data for Uplink. Takeout profiles, the enumerated scan
-//! mailbox, and the Gmail journey scenarios live here.
+//! Synthetic data for Uplink: datasets D23 to D39, each in its flow's
+//! module, the Takeout packing they share, and the Gmail journey scenarios.
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in
 //! `docs/plugins/uplink/test-data/README.md`. `GENERATOR_UPDATED` is the day
@@ -25,23 +25,21 @@ pub const SPEC_UPDATED: &str = "2026-11-13";
 /// Chunk 38e built D30 to D39 beside the older data (`provider/`,
 /// `move_mail/`, `forwarding/`, `notify/`, `retire/`, `new_provider.rs`),
 /// with 51 states and their stored fixtures; D39 is the in-process mailbox
-/// stand-in. 38e2 moves the consumers and retires the older datasets.
+/// stand-in. Chunk 38e2 moved every remaining consumer onto D23 to D39 and
+/// retired D01, D05 to D15, and D17, with their states, fixtures, and
+/// tests; the shared states are redefined on the new data, and the screens'
+/// GreenMail serves D37's mail to the watch mailbox.
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
-pub const SPEC_FINGERPRINT: &str = "d933e7c8c696c550";
+pub const SPEC_FINGERPRINT: &str = "e16ee03da85a1311";
 
-pub mod addresses;
 mod ask;
 pub mod assess;
 pub mod checklist_mailbox;
 pub mod discover;
 pub mod fixtures;
 pub mod forwarding;
-mod frame_states;
-pub mod gmail_mailbox;
-mod journey_states;
 mod live_states;
 pub mod local;
-mod mail_server_states;
 mod model_states;
 pub mod move_mail;
 pub mod new_provider;
@@ -50,13 +48,11 @@ pub mod notify;
 mod plugin_tests;
 mod prepared;
 pub mod provider;
-pub mod providers;
 pub mod retire;
-pub mod scan_mailbox;
 pub mod scenarios;
-pub mod stragglers;
+mod shared_states;
 pub mod takeout;
-mod updates;
+pub(crate) mod updates;
 
 use std::path::Path;
 
@@ -65,36 +61,6 @@ use freeorbit_core::Core;
 use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
 
 const PROFILES: &[ProfileInfo] = &[
-    ProfileInfo {
-        name: "tiny",
-        about: "25 messages, 6 contacts",
-        slow: false,
-    },
-    ProfileInfo {
-        name: "small",
-        about: "600 messages, 60 contacts",
-        slow: false,
-    },
-    ProfileInfo {
-        name: "typical",
-        about: "9,000 messages, 400 contacts",
-        slow: false,
-    },
-    ProfileInfo {
-        name: "large",
-        about: "60,000 messages, slow to make",
-        slow: true,
-    },
-    ProfileInfo {
-        name: "huge",
-        about: "250,000 messages, slow to make",
-        slow: true,
-    },
-    ProfileInfo {
-        name: "empty",
-        about: "an empty mailbox",
-        slow: false,
-    },
     ProfileInfo {
         name: "d23-tiny",
         about: "D23 checklist mailbox, 12 services",
@@ -212,12 +178,9 @@ const PROFILES: &[ProfileInfo] = &[
     },
 ];
 
-/// D14's Gmail side for GM-26, a Gmail-shaped mailbox. Only
-/// `gmail-advanced-imap` and `gmail-imap-copied` serve it, each on a GreenMail
-/// of its own; the shared and screens' GreenMail serve D28 for this login.
-pub const GMAIL_USER: &str = "tomas.okafor@gmail.test";
-/// D09's new mailbox at Fastmail, which Gmail forwards to (GM-21). It is its
-/// own user, so its stragglers never reach the copy's counts.
+/// The new mailbox the watch reads on the shared and screens' GreenMail,
+/// which holds D37's mail (GM-21). It is its own user, so its mail never
+/// reaches the copy's counts.
 pub const WATCH_USER: &str = "watch@newmail.example.net";
 
 pub fn plugin() -> TestDataPlugin {
@@ -318,13 +281,8 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
         let manifest = checklist_mailbox::manifest_json(d23, seed);
         return write_generated(&built, &manifest, profile, format, out, seed);
     }
-    let parsed = takeout::Profile::parse(profile).ok_or_else(|| {
-        let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
-        format!("profile must be one of: {}", names.join(", "))
-    })?;
-    let built = takeout::build(parsed, seed);
-    let manifest = built.manifest.json();
-    write_generated(&built, &manifest, parsed.name(), format, out, seed)
+    let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
+    Err(format!("profile must be one of: {}", names.join(", ")))
 }
 
 /// Write an archive in `format` and its manifest beside it.
@@ -411,18 +369,18 @@ fn shape_check(path: &Path) -> Result<String, String> {
     takeout::shape_report(path)
 }
 
-/// Fill D28's Gmail and the D09 watch mailbox, and say how to connect.
+/// Fill D28's Gmail and the watch mailbox with D37's mail, and say how to connect.
 fn fill_mail_server(port: u16) -> Result<String, String> {
     assess::imap::seed(port, assess::Profile::Small)?;
-    for (n, mail) in stragglers::watch_mailbox().iter().enumerate() {
-        let raw = stragglers::forwarded(mail, n, WATCH_USER);
-        greenmail::append(port, WATCH_USER, "INBOX", "", &raw)?;
+    let (now, later) = retire::inbox_later(WATCH_USER);
+    for raw in now.iter().chain(&later) {
+        greenmail::append(port, WATCH_USER, "INBOX", "", &String::from_utf8_lossy(raw))?;
     }
     Ok(format!(
         "The Gmail side (GM-26) is D28 small. Connect Gmail on Prepare with:\n  \
          server:   127.0.0.1:{port}\n  sign in:  {}\n  password: {}\n\
-         The D09 new mailbox holds the forwarded stragglers and the late batch. On the \
-         Monitor and finished states, connect on Move with:\n  \
+         The watch mailbox holds D37's mail after the snapshot. On the watch and \
+         finished states, connect on Move with:\n  \
          server:   127.0.0.1:{port}\n  sign in:  {WATCH_USER}\n  password: {}",
         assess::imap::USER,
         assess::imap::PASSWORD,

@@ -8,11 +8,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | --- | --- |
 | `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. GM-01; no `arc-` fixture tests the cap. |
 | `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. GM-01; no `arc-` fixture tests the cap. |
-| `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
+| `takeout-zip64.zip` | D27 `tiny` with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
-| `vcard-two-emails-pref.zip` | The `tiny` profile whose contacts are two cards, each with a work email first and a preferred one second, in vCard 3.0 and 4.0. GM-19, GM-20. |
-| `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
-| `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
 | `optout-schemes.zip` | D23 `tiny` plus `fixture-list.test`, whose one link-bearing mail has only `javascript:`, `data:`, `ftp:`, and `file:` links. No link is offered. GM-16. |
 | `optout-http-only.zip` | D23 `tiny` plus `fixture-list.test`, whose only link is `http://`. Not offered. GM-16. |
 | `optout-mailto-newest.zip` | D23 `tiny` plus `fixture-list.test`: an https link in a 2025 mail, a `mailto:` alone in the newest. The `mailto:` and its date are offered. GM-16. |

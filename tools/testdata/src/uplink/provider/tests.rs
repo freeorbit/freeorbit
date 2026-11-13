@@ -308,3 +308,70 @@ fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
     let (_dir, core) = build("gmail-provider-repicked");
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
 }
+
+/// One fixture list's core, with Uplink installed and nothing picked.
+fn fresh_core() -> (tempfile::TempDir, freeorbit_core::Core) {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    crate::scenarios::fresh(&core).unwrap();
+    core.install(UPLINK, &[]).unwrap();
+    (dir, core)
+}
+
+#[test]
+fn the_guide_follows_the_pick_and_a_repick_and_a_restart_keeps_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let catalog = list(1);
+    {
+        let (_d, core) = fresh_core();
+        let ctx = core.context(UPLINK).unwrap();
+        gmail::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
+        let setup = gmail::setup_with(&ctx, &catalog).unwrap().unwrap();
+        assert!(setup.signup_note.starts_with("Quillbox "));
+        gmail::pick_provider_with(&ctx, "harbor-post", &catalog).unwrap();
+        let setup = gmail::setup_with(&ctx, &catalog).unwrap().unwrap();
+        assert!(
+            setup.signup_note.starts_with("Harbor Post "),
+            "GM-04, GM-06"
+        );
+    }
+    {
+        let core = crate::open(dir.path()).unwrap();
+        crate::scenarios::fresh(&core).unwrap();
+        core.install(UPLINK, &[]).unwrap();
+        let ctx = core.context(UPLINK).unwrap();
+        gmail::pick_provider_with(&ctx, "nandu-mail", &catalog).unwrap();
+    }
+    let core = crate::open(dir.path()).unwrap();
+    let setup = gmail::setup_with(&core.context(UPLINK).unwrap(), &catalog)
+        .unwrap()
+        .unwrap();
+    assert!(setup.signup_note.starts_with("Ñandú Mail "), "a restart");
+    assert_eq!(setup.address, None);
+}
+
+#[test]
+fn an_own_domain_address_is_kept_at_a_fixture_provider() {
+    let (_dir, core) = fresh_core();
+    let ctx = core.context(UPLINK).unwrap();
+    let catalog = list(1);
+    gmail::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
+    let used = gmail::use_address_with(&ctx, TOMAS, &catalog).unwrap();
+    assert_eq!(used.refused, None, "GM-24");
+    assert_eq!(used.setup.unwrap().address.unwrap().address, TOMAS);
+}
+
+#[test]
+fn a_provider_with_no_setup_guide_is_refused_by_the_parser() {
+    let v1 = list_toml(1);
+    let without: String = v1
+        .lines()
+        .filter(|line| !line.starts_with("signup_note = \"Lanternmail"))
+        .map(|line| format!("{line}\n"))
+        .collect();
+    assert_ne!(without, v1, "P1 had a guide to take out");
+    assert!(
+        freeorbit_uplink::parse_providers(&without).is_err(),
+        "GM-06"
+    );
+}

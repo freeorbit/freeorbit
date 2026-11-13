@@ -349,7 +349,7 @@ fn pipe(mut from: TcpStream, mut to: TcpStream, sent: Option<Arc<AtomicU64>>, li
 }
 
 /// Deliver one raw message to `to` over GreenMail's plain SMTP, as mail
-/// arriving at the new mailbox (D09). Loopback only.
+/// arriving at the new mailbox (D37's mail). Loopback only.
 pub fn deliver(smtp_port: u16, to: &str, raw: &str) -> Result<(), String> {
     use std::io::{BufRead, BufReader, Write};
     let stream =

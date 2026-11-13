@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use super::takeout::{build, tgz_bytes, write_file, zip64_bytes, zip_bytes, Profile};
-use super::{addresses, providers};
+use super::assess::{self, Profile};
+use super::takeout::{tgz_bytes, write_file, zip64_bytes};
 use crate::DEFAULT_SEED;
 
 const FIXTURE_README: &str = "\
@@ -18,11 +18,8 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | --- | --- |
 | `takeout-long-name.tgz` | A member whose GNU long name is 2 MiB, past the tar record cap. It compresses to a few KB. GM-01; no `arc-` fixture tests the cap. |
 | `takeout-deep-path.tgz` | One mbox at a path of about 4,000 bytes, a long name inside the cap. GM-01; no `arc-` fixture tests the cap. |
-| `takeout-zip64.zip` | The `tiny` profile with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
+| `takeout-zip64.zip` | D27 `tiny` with the zip64 record forced on every entry. GM-01: the stored stand-in for `arc-zip64`, which is 4.5 GB and never stored. |
 | `mbox-ten-senders.mbox` | A bare mbox of ten messages from ten domains, with CRLF line endings and full headers, for the mbox reader. GM-07. |
-| `vcard-two-emails-pref.zip` | The `tiny` profile whose contacts are two cards, each with a work email first and a preferred one second, in vCard 3.0 and 4.0. GM-19, GM-20. |
-| `addr-inputs.toml` | D13 and the `addr-own` inputs, each listed as accepted or refused by the new-address check. GM-06, GM-24. |
-| `setup-guide-missing.toml` | A provider snapshot whose one provider has no setup guide. No verdict yet, so it asserts only that the parser refuses it. GM-06. |
 | `optout-schemes.zip` | D23 `tiny` plus `fixture-list.test`, whose one link-bearing mail has only `javascript:`, `data:`, `ftp:`, and `file:` links. No link is offered. GM-16. |
 | `optout-http-only.zip` | D23 `tiny` plus `fixture-list.test`, whose only link is `http://`. Not offered. GM-16. |
 | `optout-mailto-newest.zip` | D23 `tiny` plus `fixture-list.test`: an https link in a 2025 mail, a `mailto:` alone in the newest. The `mailto:` and its date are offered. GM-16. |
@@ -77,10 +74,13 @@ An archive over 4 GB is not stored here. `takeout-zip64.zip` forces the zip64 re
 /// Write the committed edge fixtures.
 pub fn write_fixtures(dir: &Path) -> Result<(), String> {
     std::fs::create_dir_all(dir).map_err(|err| err.to_string())?;
-    let tiny = build(Profile::Tiny, DEFAULT_SEED);
+    let tiny: Vec<_> = assess::build(Profile::Tiny, DEFAULT_SEED)
+        .files()
+        .cloned()
+        .collect();
     write_file(
         &dir.join("takeout-zip64.zip"),
-        &zip64_bytes(&tiny.files, DEFAULT_SEED)?,
+        &zip64_bytes(&tiny, DEFAULT_SEED)?,
     )?;
     let long = format!("Takeout/{}end", "a/".repeat(1024 * 1024));
     write_file(
@@ -100,12 +100,6 @@ Hi\n"
         &tgz_bytes(&[(deep, mbox)], 1)?,
     )?;
     write_file(&dir.join("mbox-ten-senders.mbox"), &ten_senders())?;
-    write_file(
-        &dir.join("vcard-two-emails-pref.zip"),
-        &two_emails(&tiny.files)?,
-    )?;
-    addresses::write_fixtures(dir)?;
-    providers::write_fixtures(dir)?;
     super::updates::fixtures::write_fixtures(dir)?;
     super::ask::fixtures::write_fixtures(dir)?;
     super::assess::fixtures::write_fixtures(dir)?;
@@ -134,24 +128,6 @@ pub(crate) fn later_files() -> Result<Vec<(String, Vec<u8>)>, String> {
     Ok(out)
 }
 
-/// The `tiny` archive with its contacts swapped for two cards that each
-/// mark their second email preferred, one per vCard version (GM-19, GM-20).
-fn two_emails(files: &[(String, Vec<u8>)]) -> Result<Vec<u8>, String> {
-    const CARDS: &str = "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Person Pref Three\r\n\
-EMAIL;TYPE=INTERNET:person-pref-3.work@example.org\r\n\
-EMAIL;TYPE=INTERNET,pref:person-pref-3@example.org\r\nEND:VCARD\r\n\
-BEGIN:VCARD\r\nVERSION:4.0\r\nFN:Person Pref Four\r\n\
-EMAIL;PREF=2:person-pref-4.work@example.net\r\n\
-EMAIL;PREF=1:person-pref-4@example.net\r\nEND:VCARD\r\n";
-    let mut files = files.to_vec();
-    let contacts = files
-        .iter_mut()
-        .find(|(name, _)| name.ends_with(".vcf"))
-        .ok_or("the tiny profile has a contacts file")?;
-    contacts.1 = CARDS.as_bytes().to_vec();
-    zip_bytes(&files, DEFAULT_SEED)
-}
-
 /// A bare mbox of ten messages, one sender and one domain each.
 fn ten_senders() -> Vec<u8> {
     let mut mbox = String::new();
@@ -172,7 +148,7 @@ fn ten_senders() -> Vec<u8> {
 
 #[cfg(test)]
 mod tests {
-    use super::super::takeout::{counts, inspect_takeout};
+    use super::super::takeout::inspect_takeout;
     use super::*;
 
     #[test]
@@ -180,9 +156,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         write_fixtures(dir.path()).unwrap();
         let snap = inspect_takeout(&dir.path().join("takeout-zip64.zip")).unwrap();
-        assert_eq!(snap.messages, counts(Profile::Tiny).messages);
-        let cards = inspect_takeout(&dir.path().join("vcard-two-emails-pref.zip")).unwrap();
-        assert_eq!(cards.contacts, 2, "each card is one contact");
+        let tiny = assess::counts(&assess::build(Profile::Tiny, DEFAULT_SEED));
+        assert_eq!(snap.messages, tiny.messages);
     }
 
     #[test]
@@ -196,9 +171,6 @@ mod tests {
             "takeout-long-name.tgz",
             "takeout-deep-path.tgz",
             "mbox-ten-senders.mbox",
-            "vcard-two-emails-pref.zip",
-            "addr-inputs.toml",
-            "setup-guide-missing.toml",
         ]
         .into_iter()
         .chain(super::super::updates::fixtures::FILES.iter().copied())

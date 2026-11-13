@@ -24,7 +24,7 @@ use super::takeout::{tgz_bytes, write_file, zip_bytes};
 use people::People;
 
 pub use states::all;
-pub(crate) use states::{NAMES as STATE_NAMES, PATH_FOLDER};
+pub(crate) use states::PATH_FOLDER;
 
 /// The day the archives were exported, in the R-43 file name.
 pub const STAMP: &str = "20261028T000000Z";

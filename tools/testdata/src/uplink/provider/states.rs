@@ -16,6 +16,7 @@ const UPLINK: &str = freeorbit_uplink::ID;
 pub const INES: &str = "ines.varga@newmail.example.net";
 
 /// Every state here, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-provider-list-open",
     "gmail-provider-writable-picked",
@@ -112,7 +113,7 @@ pub(crate) fn writable_picked(core: &Core) -> Result<(), CoreError> {
     picked(core, "fastmail")
 }
 
-fn file_picked(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn file_picked(core: &Core) -> Result<(), CoreError> {
     picked(core, "proton")
 }
 

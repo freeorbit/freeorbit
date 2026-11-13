@@ -97,14 +97,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let written = write(&crate::uplink::plugin(), dir.path(), false).unwrap();
         assert!(dir.path().join("fixtures/README.md").exists());
-        assert!(dir.path().join("tiny.zip").exists());
-        assert!(dir.path().join("tiny.zip.manifest.json").exists());
-        assert!(dir.path().join("small.tgz").exists());
-        assert!(!dir.path().join("huge.zip").exists());
+        assert!(dir.path().join("d27-tiny.zip").exists());
+        assert!(dir.path().join("d27-tiny.zip.manifest.json").exists());
+        assert!(dir.path().join("d27-small.tgz").exists());
+        assert!(!dir.path().join("d27-huge.zip").exists());
         assert!(written
             .lines
             .iter()
-            .any(|line| line.starts_with("profile huge: left out")));
+            .any(|line| line.starts_with("profile d27-huge: left out")));
     }
 
     #[test]

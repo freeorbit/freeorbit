@@ -27,9 +27,9 @@ const files = new Map([
 ]);
 const packages = { "@freeorbit/ui-kit": "packages/ui-kit/src/index.ts" };
 const screens = [
-  { name: "gm-move", reach: "gmail-move-ready › go #/plugins/uplink/move" },
-  { name: "gmail-move-paused", reach: "gmail-move-paused › go #/plugins/uplink/move" },
-  { name: "gm-accounts", reach: "gmail-checklist-mixed › go #/plugins/uplink/accounts" },
+  { name: "gm-move", reach: "gmail-setup-file-address-set › go #/plugins/uplink/move" },
+  { name: "gmail-move-copy-paused", reach: "gmail-move-copy-paused › go #/plugins/uplink/move" },
+  { name: "gm-accounts", reach: "gmail-updates-midway › go #/plugins/uplink/accounts" },
   { name: "app-settings", reach: "gmail-fresh › go #/settings" },
 ];
 const graph = importGraph(files, packages);
@@ -38,17 +38,17 @@ const by = importers(graph);
 const of = (path) => reachOfFile(path, reach, by);
 
 test("a page's own file is light, for the screens that open on it", () => {
-  assert.deepEqual(of("plugins/uplink/ui/src/pages/move/Move.tsx"), { kind: "light", names: ["gm-move", "gmail-move-paused"] });
+  assert.deepEqual(of("plugins/uplink/ui/src/pages/move/Move.tsx"), { kind: "light", names: ["gm-move", "gmail-move-copy-paused"] });
   assert.deepEqual(of("plugins/uplink/ui/src/pages/accounts/send.ts").names, ["gm-accounts"], "an import with no extension");
 });
 
 test("a ui-kit piece reaches only the pages that import it, through the barrel", () => {
   assert.deepEqual(of("packages/ui-kit/src/Switch.tsx"), { kind: "light", names: ["app-settings"] });
-  assert.deepEqual(of("packages/ui-kit/src/Pill.tsx").names, ["gm-move", "gmail-move-paused"]);
+  assert.deepEqual(of("packages/ui-kit/src/Pill.tsx").names, ["gm-move", "gmail-move-copy-paused"]);
 });
 
 test("a file shared by two places is deep", () => {
-  assert.deepEqual(of("plugins/uplink/ui/src/StepHelp.tsx"), { kind: "deep", names: ["gm-move", "gmail-move-paused", "gm-accounts"] });
+  assert.deepEqual(of("plugins/uplink/ui/src/StepHelp.tsx"), { kind: "deep", names: ["gm-move", "gmail-move-copy-paused", "gm-accounts"] });
 });
 
 test("the shell, its direct imports, and the tokens reach every screen", () => {
@@ -79,7 +79,7 @@ test("a frame reaches its own screen, and tests and bindings reach none", () => 
 test("a screen on both lists is on the deep one only", () => {
   const found = lists(["plugins/uplink/ui/src/pages/move/Move.tsx", "plugins/uplink/ui/src/StepHelp.tsx"], reach, by);
   assert.deepEqual([...found.light.keys()], []);
-  assert.deepEqual([...found.deep.keys()].sort(), ["gm-accounts", "gm-move", "gmail-move-paused"]);
+  assert.deepEqual([...found.deep.keys()].sort(), ["gm-accounts", "gm-move", "gmail-move-copy-paused"]);
 });
 
 test("a screen opens where its Reach's first go goes", () => {

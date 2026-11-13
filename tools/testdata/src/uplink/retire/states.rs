@@ -2,8 +2,6 @@
 //! `retire/states.md`: Mara on `gmail-updates-midway` (D23 `tiny`) with D39
 //! `inbox-later`, from an empty app home, AI off, no model, fixed today
 //! 2026-11-13. Prepare, Move, and forwarding are held as done (R-132).
-//! `gmail-finished-dormant-proton` is an older scenario of the same name,
-//! kept until 38e2; `dormant_proton` builds the D38 row for tests.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -24,7 +22,8 @@ pub const N2: &str = "dropbox.com";
 pub const N3: &str = "parkwise.test";
 pub const N6: &str = "tidewater-tickets.test";
 
-/// Every new state here, which open on the fixed today.
+/// Every state here, which open on the fixed today.
+#[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-watch-ready",
     "gmail-watch-proposals",
@@ -39,6 +38,7 @@ pub const NAMES: &[&str] = &[
     "gmail-retire-nothing-left",
     "gmail-finished-kept-dormant",
     "gmail-finished-delete-started",
+    "gmail-finished-dormant-proton",
 ];
 
 pub fn all() -> Vec<Scenario> {
@@ -120,6 +120,12 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-retire-backup-skipped: delete confirmed and the journey finished, saying deletion was started on Google; watching still on.",
             states: &["gmail-finished-delete-started"],
             build: delete_started,
+        },
+        Scenario {
+            name: "gmail-finished-dormant-proton",
+            about: "As gmail-finished-kept-dormant, built from gmail-watch-unreadable: Proton, the backup done, Gmail kept dormant, and the journey finished. The watch offers a newer Takeout.",
+            states: &["gmail-finished-dormant-proton"],
+            build: dormant_proton,
         },
     ]
 }
@@ -237,9 +243,7 @@ fn delete_started(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// D38 `proton` kept dormant, the row `gmail-finished-dormant-proton` draws,
-/// which the older scenario of that name holds until 38e2.
-#[cfg(test)]
+/// D38 `proton` kept dormant: `gmail-finished-dormant-proton`.
 pub(crate) fn dormant_proton(core: &Core) -> Result<(), CoreError> {
     unreadable(core)?;
     let ctx = core.context(UPLINK)?;

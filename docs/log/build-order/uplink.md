@@ -75,3 +75,4 @@ flowchart TD
 - 2026-11-13: 38d done: Assess, the IMAP door, and Discover test data drawn fresh, and D27 to D29 built beside the old data. 38d2 is next.
 - 2026-11-13: 38d2 done: Assess, IMAP, and Discover screens and tests on D27 to D29, the old variants retired. 38e is next.
 - 2026-11-13: 38e done: provider, move, forwarding, notify, retire, and the shared spec drawn fresh, and D30 to D39 built beside the old data, with a D39 mail stand-in that needs no Podman. 38e2 is next.
+- 2026-11-13: 38e2 done: every Uplink screen and test on the new data, and the old datasets retired. 38e3 matches the moved screens' states to their frames.
