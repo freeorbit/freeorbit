@@ -13,3 +13,5 @@ The shared rules are in [core.md](../core.md), [formats.md](../formats.md), and 
 | R-142 | State | A recipient the stand-in accepted (250) is never sent to again, whether on Retry, after a dropped connection, or after a quit and restart | GM-20 | 2026-11-13 |
 | R-143 | Input shape | Sent mail follows RFC 5322 with RFC 2047 subjects; a typed CR or LF never makes a new header, and a line longer than 998 octets arrives intact | GM-20 | 2026-11-13 |
 | R-144 | Data markers | Each D36 card's note holds `DLPH-D36-CANARY-CONTACT-<n>`; it is in no sent message and no request | GM-19, GM-20, GM-30 | 2026-11-13 |
+| R-215 | Stand-ins | Some SMTP stand-in refusal texts hold the sign-in canary, HTML, or a `javascript:` link.<br>• A run shows the app removes the canary<br>• It shows the rest as plain text | GM-20 | 2026-11-14 |
+| R-216 | Trust | Contact names, card notes, and SMTP reply texts are outside text.<br>• They are shown as plain text<br>• Nothing in them runs or opens | GM-19, GM-20 | 2026-11-14 |

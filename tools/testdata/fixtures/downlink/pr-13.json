@@ -1,7 +1,7 @@
 {
   "action": "Edit",
   "dataset": "D21",
-  "expect": "The letter as sent still holds the old value and DLCANARY-D21-1, byte for byte",
+  "expect": "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte",
   "fixture": "pr-13",
   "reach": "stored",
   "rules": [

@@ -1,0 +1,36 @@
+{
+  "action": "remove",
+  "dataset": "D31",
+  "expect": "Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half",
+  "fixture": "d31-interrupt",
+  "reach": "stored",
+  "rules": [
+    "R-35",
+    "R-81",
+    "R-91"
+  ],
+  "state": "downlink-rec-remove-canaries",
+  "stories": [
+    "DR-17"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "what": [
+      "one of Quillon Bank's requests",
+      "Quillon Bank"
+    ],
+    "when": [
+      {
+        "answer": "cancel"
+      },
+      {
+        "steps": [
+          "Confirm",
+          "Stop the app before the end",
+          "Restart"
+        ]
+      }
+    ]
+  }
+}

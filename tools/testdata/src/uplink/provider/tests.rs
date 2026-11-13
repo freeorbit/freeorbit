@@ -66,6 +66,23 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
     assert_eq!(rows.last(), Some(&"sparrowpost"));
 }
 
+#[test]
+fn a_pick_dropped_by_a_later_list_reads_as_none() {
+    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-233).
+    let (_dir, core) = build("gmail-provider-list-open");
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
+    let choice = gmail::provider_choice_with(&ctx, &list(3)).unwrap();
+    assert_eq!(choice.providers.len(), 4);
+    assert_eq!(choice.picked_id, None);
+    // The state: Lanternmail stored as the pick, which the shipped list lacks.
+    let (_dir, core) = build("gmail-provider-pick-dropped");
+    let ctx = core.context(UPLINK).unwrap();
+    assert!(shipped().providers.iter().all(|p| p.id != "lanternmail"));
+    assert_eq!(gmail::provider_choice(&ctx).unwrap().picked_id, None);
+    assert!(setup(&core).is_none(), "Set up asks me to pick again");
+}
+
 fn setup(core: &freeorbit_core::Core) -> Option<gmail::Setup> {
     gmail::setup(&core.context(UPLINK).unwrap()).unwrap()
 }
@@ -126,131 +143,23 @@ fn the_own_domain_state_keeps_tomas_address() {
     assert_eq!(kept.address, TOMAS, "GM-24: off the provider's domain");
 }
 
-/// Where the app today differs from `provider/setup-faults.md`'s typed rows.
-/// The test fails when one is fixed, so the list only shrinks.
-const ADDRESS_GAPS: &[&str] = &[];
-
+/// D31 typed at `gmail-provider-writable-picked`, wired through Set up. The
+/// `new-address` classes are tested where the check lives, in the plugin's
+/// `provider/setup.rs`; here one refused value and one with edge blanks
+/// show Set up uses it and stores the trimmed address (GM-06, R-115).
 #[test]
-fn d31_and_the_typed_address_rows_are_checked_as_the_spec_says() {
+fn d31_is_checked_by_set_up_and_stored_trimmed() {
     let (_dir, core) = build("gmail-provider-writable-picked");
     let ctx = core.context(UPLINK).unwrap();
     let ok = |typed: &str| gmail::use_address(&ctx, typed).unwrap().refused.is_none();
     for (typed, accepted) in D31 {
         assert_eq!(ok(typed), accepted, "D31: {typed:?}");
     }
-    let labels63 = |n: usize| {
-        (0..n)
-            .map(|i| format!("{}", char::from(b'a' + i as u8)).repeat(63))
-            .collect::<Vec<_>>()
-            .join(".")
-    };
-    // A whole address of `total` octets: a local part, then 63-octet labels under example.net.
-    let of_length = |total: usize| {
-        let domain = format!("{}.example.net", labels63(3));
-        let local = "m".repeat(total - domain.len() - 1);
-        format!("{local}@{domain}")
-    };
-    let rows: Vec<(&str, String, bool)> = vec![
-        ("newaddr-edge-blanks", format!("  {MARA}\t\n"), true),
-        (
-            "newaddr-unicode-blanks",
-            format!("\u{a0}{MARA}\u{3000}"),
-            true,
-        ),
-        (
-            "newaddr-inner-space",
-            "mara lindqvist@newmail.example.net".into(),
-            false,
-        ),
-        (
-            "newaddr-inner-space",
-            "mara.lindqvist@newmail .example.net".into(),
-            false,
-        ),
-        (
-            "newaddr-inner-space",
-            "\"mara lindqvist\"@newmail.example.net".into(),
-            false,
-        ),
-        (
-            "newaddr-idn-ulabel",
-            "mara.lindqvist@bücher.example.net".into(),
-            false,
-        ),
-        (
-            "newaddr-idn-alabel",
-            "mara.lindqvist@xn--bcher-kva.example.net".into(),
-            true,
-        ),
-        (
-            "newaddr-local-length",
-            format!("{}@newmail.example.net", "m".repeat(64)),
-            true,
-        ),
-        (
-            "newaddr-local-length",
-            format!("{}@newmail.example.net", "m".repeat(65)),
-            false,
-        ),
-        ("newaddr-total-length", of_length(254), true),
-        ("newaddr-total-length", of_length(255), false),
-        (
-            "newaddr-old-address",
-            "mara.lindqvist@gmail.test".into(),
-            false,
-        ),
-        (
-            "newaddr-old-address",
-            "mara.lindqvist@GMAIL.test".into(),
-            false,
-        ),
-        ("newaddr-gmail", "mara.new@gmail.com".into(), false),
-        ("newaddr-gmail", "mara.new@Gmail.COM".into(), false),
-        ("newaddr-gmail", "mara.new@googlemail.com".into(), false),
-        ("newaddr-ip-domain", "mara@192.0.2.10".into(), false),
-        ("newaddr-ip-domain", "mara@[192.0.2.10]".into(), false),
-        ("newaddr-ip-domain", "mara@[IPv6:2001:db8::1]".into(), false),
-        ("newaddr-local-domain", "mara@localhost".into(), false),
-        ("newaddr-local-domain", "mara@box.local".into(), false),
-        ("newaddr-local-domain", "mara@box.localhost".into(), false),
-        ("newaddr-local-domain", "mara@new.invalid".into(), false),
-        (
-            "newaddr-malformed",
-            "mara@@newmail.example.net".into(),
-            false,
-        ),
-        ("newaddr-malformed", "@newmail.example.net".into(), false),
-        (
-            "newaddr-malformed",
-            format!("{MARA},ines.varga@newmail.example.net"),
-            false,
-        ),
-        (
-            "newaddr-utf8-local",
-            "märta@newmail.example.net".into(),
-            false,
-        ),
-        (
-            "newaddr-utf8-local",
-            "mara\u{200b}@newmail.example.net".into(),
-            false,
-        ),
-        ("newaddr-huge-paste", "a".repeat(1024 * 1024), false),
-    ];
-    assert_eq!(of_length(254).len(), 254);
-    let mut gaps = Vec::new();
-    for (fixture, typed, accepted) in &rows {
-        if ok(typed) != *accepted {
-            gaps.push(format!(
-                "{fixture}: {} is {}",
-                typed.chars().take(60).collect::<String>(),
-                if *accepted { "refused" } else { "accepted" }
-            ));
-        }
-    }
-    assert_eq!(gaps, ADDRESS_GAPS);
-    // Edge blanks are not stored (GM-06, R-158).
-    assert!(ok(&format!("\u{a0}{MARA}\u{3000}")));
+    assert!(!ok("mara.lindqvist@"), "new-address Empty or malformed");
+    assert!(
+        ok(&format!("\u{a0}{MARA}\u{3000}")),
+        "new-address Blanks at the edges"
+    );
     assert_eq!(setup(&core).unwrap().address.unwrap().address, MARA);
 }
 
@@ -258,7 +167,7 @@ fn d31_and_the_typed_address_rows_are_checked_as_the_spec_says() {
 fn newaddr_replace_keeps_only_the_second_address() {
     let (_dir, core) = build("gmail-setup-address-set");
     let ctx = core.context(UPLINK).unwrap();
-    assert!(gmail::use_address(&ctx, REPLACEMENT)
+    assert!(gmail::use_address(&ctx, &replacement_typed())
         .unwrap()
         .refused
         .is_none());

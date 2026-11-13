@@ -1,5 +1,5 @@
 //! D22, the Uplink payloads, from `hand-over/` (DR-05), with fixtures
-//! ho-01 to ho-21. No dataset seeds an Uplink store (R-30): a payload is a
+//! ho-06, ho-14, ho-15, and ho-17. No dataset seeds an Uplink store (R-30): a payload is a
 //! list of services, delivered as if Uplink had approved it, and every field
 //! beyond name and domains carries a `DLCANARY-D22-` canary (R-31).
 
@@ -36,7 +36,7 @@ pub const P2_ADDS: [(&str, &[&str]); 2] = [
     ("Pellucid Notes", &["pellucid.test"]),
 ];
 
-/// The company `d31-skip-hand` removes: email and form on two domains, one a subdomain.
+/// A company typed by hand that ho-15 removes: email and form on two domains, one a subdomain.
 pub const SKIP_HAND: (&str, &str, &str) = (
     "Pike Forms Ltd",
     "privacy@pikeforms.test",
@@ -123,121 +123,46 @@ pub const DATASETS: [Dataset; 1] = [Dataset {
         "downlink-handover-once",
         "downlink-handover-removed",
         "downlink-handover-no-uplink",
+        "downlink-lives-gb",
+        "downlink-large-mix",
     ],
     data: d22,
 }];
 
-fn one(day: &str, services: &[(&str, &[&str])]) -> Value {
-    payload(day, services.iter().map(|(n, d)| service(n, d)).collect())
-}
-
-/// The 400 services of ho-04, with one long name and one of 50 domains.
-fn four_hundred() -> Value {
-    let mut services: Vec<Value> = (1..=400)
-        .map(|n| {
-            service(
-                &format!("Service {n:03}"),
-                &[&format!("service{n:03}.test")],
-            )
-        })
-        .collect();
-    let long: String = "Fennimore Long Name ☕ نور "
-        .chars()
-        .cycle()
-        .take(5000)
-        .collect();
-    services[10] = service(&long, &["longname.test"]);
-    let domains: Vec<String> = (1..=50)
-        .map(|n| {
-            if n == 21 {
-                "tamarind.test".into()
-            } else {
-                format!("d{n:02}.manydomains.test")
-            }
-        })
-        .collect();
-    services[20] = json!({ "name": ["Many Domains"], "domains": domains });
-    payload(P1_DAY, services)
-}
-
-/// ho-01 to ho-21. P1 and P2 are their own files.
+/// ho-06, ho-14, ho-15, and ho-17. The one-input cases are the
+/// `uplink-payload`, `uplink-service-name`, `uplink-domains`,
+/// `uplink-service`, and `domain` input classes, tested where each rule lives.
 pub fn fixtures() -> Vec<Fx> {
-    let four = "downlink-four-not-sent";
-    let gb = "downlink-lives-gb";
     let removed = "downlink-handover-removed";
     let once = "downlink-handover-once";
-    let mut p2_studio = p2();
-    if let Some(services) = p2_studio["services"].as_array_mut() {
-        services.push(service("Fennimore Studio", &["play.fennimore.test"]));
-    }
     vec![
-        fx("ho-01", "D22", "stored", four, "hand-over", "After receipt, no canary is in stored data, logs, or temp files")
-            .stories(&["DR-05"]).rules(&["R-08", "R-31"]).values(json!({ "payload": p1() })),
-        fx("ho-02", "D22", "stored", four, "hand-over", "Nothing is added and the journey is unchanged")
-            .stories(&["DR-05"]).rules(&["R-66"]).values(json!({ "payload": payload(P1_DAY, Vec::new()) })),
-        fx("ho-03", "D22", "stored", four, "hand-over", "The nameless service is skipped; blank, URL, IP, and address-like domains dropped; netflix.com. becomes netflix.com, kept once; services left with no domain added by name only")
-            .stories(&["DR-05"]).rules(&["R-66"])
-            .values(json!({ "payload": payload(P1_DAY, vec![
-                json!({ "domains": ["nameless.test"] }),
-                json!({ "name": ["No Domains Ltd"] }),
-                service("Blank Domain", &[" "]),
-                service("Url Domain", &["https://netflix.com/account"]),
-                service("Ip Domain", &["192.0.2.7"]),
-                service("Netflix", &["netflix.com.", "netflix.com"]),
-                service("Address Domain", &["privacy@netflix.com"]),
-            ]) })),
-        fx("ho-04", "D22", "stored", "downlink-large-mix", "hand-over", "All arrive. The long name is kept whole, as plain text. The 50-domain service keeps 20 domains, matches no Tamarind, and arrives with no contact")
-            .stories(&["DR-05"]).rules(&["R-24", "R-50", "R-87"]).values(json!({ "payload": four_hundred() })),
-        fx("ho-05", "D22", "stored", four, "hand-over", "Each is shown as plain text, and nothing runs")
-            .stories(&["DR-05"]).rules(&["R-58"])
-            .values(json!({ "payload": one(P1_DAY, &[
-                ("Bu\u{308}cher Nook", &["nook.test"]), ("\u{202e}ekiP & ssoM", &["rtl.test"]),
-                ("Kettle ☕ Club", &["club.test"]), ("<img src=x>", &["markup.test"]),
-            ]) })),
-        fx("ho-06", "D22", "stored", "downlink-large-mix", "hand-over", "After a restart nothing from it has landed. Delivered again, all 400 land")
+        fx("ho-06", "D22", "stored", "downlink-large-mix", "hand-over", "After a restart nothing from it has landed. Delivered again, all 400 land once")
             .stories(&["DR-05"]).rules(&["R-22"])
-            .values(json!({ "payload": "ho-04's 400 services", "steps": ["Quit after 200 services", "Restart", "Deliver again"] })),
-        fx("ho-07", "D22", "stored", gb, "hand-over", "The trailing dot is removed, so all three match Bright Kettle as one company")
-            .stories(&["DR-05"]).rules(&["R-44"])
-            .values(json!({ "payload": one(P1_DAY, &[("BK One", &["mail.brightkettle.test"]), ("BK Two", &["BrightKettle.TEST"]), ("BK Three", &["brightkettle.test."])]) })),
-        fx("ho-08", "D22", "stored", gb, "hand-over", "Each matches Bücherwurm")
-            .stories(&["DR-05"]).rules(&["R-44", "R-53"])
-            .values(json!({ "payload": one(P1_DAY, &[("Wurm One", &["bücher.test"]), ("Wurm Two", &["XN--BCHER-KVA.TEST"]), ("Wurm Three", &["bu\u{308}cher.test"])]) })),
-        fx("ho-09", "D22", "stored", gb, "hand-over", "The first three match nothing. news.bbc.co.uk matches BBC")
-            .stories(&["DR-05"]).rules(&["R-45", "R-51", "R-52"])
-            .values(json!({ "payload": one(P1_DAY, &[("Alder Pages", &["a.github.io"]), ("Hub Pages", &["github.io"]), ("Couk", &["co.uk"]), ("BBC News", &["news.bbc.co.uk"])]) })),
-        fx("ho-10", "D22", "stored", gb, "hand-over", "The first two match Quillon Bank by name. The double space does not")
-            .stories(&["DR-05"]).rules(&["R-54", "R-63"])
-            .values(json!({ "payload": one(P1_DAY, &[("quillon bank", &["qb-one.test"]), ("QUILLON BANK\u{a0}", &["qb-two.test"]), ("Quillon  Bank", &["qb-three.test"])]) })),
-        fx("ho-11", "D22", "stored", gb, "hand-over", "It matches Fjordlys, not Netflix")
-            .stories(&["DR-05"]).values(json!({ "payload": one(P1_DAY, &[("Netflix", &["fjordlys.test"])]) })),
-        fx("ho-12", "D22", "stored", gb, "hand-over", "It matches Quillon Bank, its first domain that matches")
-            .stories(&["DR-05"]).values(json!({ "payload": one(P1_DAY, &[("Two Banks", &["quillon.test", "tamarind.test"])]) })),
-        fx("ho-13", "D22", "stored", gb, "hand-over", "One company, named Bright Kettle, the first service")
-            .stories(&["DR-05"]).values(json!({ "payload": one(P1_DAY, &[("Bright Kettle", &["brightkettle.test"]), ("BK Mail", &["brightkettle.test"])]) })),
-        fx("ho-14", "D22", "stored", four, "hand-over", "The same count as a single delivery")
-            .stories(&["DR-05"]).rules(&["R-65"]).values(json!({ "payload": "p1.json", "deliveries": 2, "within_ms": 1000 })),
-        fx("ho-15", "D22", "stored", removed, "hand-over", "Not added back. Only fennimore.test is on the skip list, and no other trace of Fennimore Games is on disk")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-35", "R-65"]).values(json!({ "payload": p2() })),
-        fx("ho-16", "D22", "date", once, "hand-over", "The new services show as from Uplink on 2026-05-21")
-            .stories(&["DR-05"]).rules(&["R-60"]).values(json!({ "payload": p2(), "local": "2026-05-21T00:30", "utc_date": "2026-05-20" })),
-        fx("ho-17", "D22", "stored", removed, "hand-over", "One Fennimore Games row")
-            .stories(&["DR-05"]).rules(&["R-65"])
-            .values(json!({ "steps": ["Add Fennimore Games by hand with privacy@fennimore.test", "Deliver P2"], "payload": p2() })),
-        fx("ho-18", "D22", "stored", removed, "hand-over", "The skip list is empty, and Fennimore Games comes back")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-35", "R-65"])
-            .values(json!({ "steps": ["Remove everything (APP-08)", "Deliver P2"], "payload": p2() })),
-        fx("ho-19", "D22", "stored", removed, "hand-over", "Skipped by registered domain; the same name on a new domain is added, since the skip list holds its domain")
-            .stories(&["DR-05"]).rules(&["R-65"]).values(json!({ "payload": p2_studio })),
-        fx("ho-20", "D22", "stored", once, "hand-over", "Not added back; only Larkspur's registered domain is on the skip list")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-65", "R-91"])
-            .values(json!({ "steps": ["Remove Larkspur Rail", "Deliver P2"], "payload": p2() })),
-        fx("ho-21", "D22", "stored", removed, "hand-over", "Skipped by that domain")
+            .values(json!({ "payload": "generate downlink large writes a payload of 400", "quit": ["after the first service", "before the last"], "steps": ["Quit while receiving", "Restart", "Deliver again"] })),
+        fx("ho-14", "D22", "date", once, "hand-over", "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times")
+            .stories(&["DR-05"]).rules(&["R-60", "R-65"])
+            .values(json!({
+                "again": [{ "payload": "d22-p1.json", "within_ms": 1000 }, { "payload": "d22-p1.json", "after": "restart" }],
+                "then": { "payload": p2(), "local": ["2026-05-21T23:30", "2026-05-21T00:30"] },
+            })),
+        fx("ho-15", "D22", "stored", once, "remove, then hand-over", "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-91 entry is on the skip list; the R-35 scan finds nothing else of it")
+            .stories(&["DR-05", "DR-17"]).rules(&["R-35", "R-65", "R-91", "R-92"])
+            .values(json!({
+                "pairwise": true,
+                "origin": [
+                    { "from": "Uplink", "company": "Fennimore Games" },
+                    { "from": "the list", "company": "Larkspur Rail" },
+                    { "from": "typed", "company": { "name": SKIP_HAND.0, "email": SKIP_HAND.1, "form": SKIP_HAND.2 } },
+                    { "from": "typed", "company": { "name": "Hollowmere Books", "postal": "1 Test Lane, Leeds ZZ99 1TL" } },
+                ],
+                "later": ["one of its registered domains", "a subdomain, such as play.fennimore.test", "its name on a new domain", "its name with no domain"],
+                "payload": p2(),
+            })),
+        fx("ho-17", "D22", "stored", removed, "hand-over", "Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back")
             .stories(&["DR-05", "DR-17"]).rules(&["R-65", "R-91"])
             .values(json!({
-                "company": { "name": SKIP_HAND.0, "email": SKIP_HAND.1, "form": SKIP_HAND.2 },
-                "steps": ["Add the company by hand", "Remove it", "Deliver the payload"],
-                "payload": one(P2_DAY, &[("Pike Requests", &["pike-requests.test"])]),
+                "between": ["Add Fennimore Games by hand from the list", "Remove everything (APP-08)"],
+                "payload": p2(),
             })),
     ]
 }

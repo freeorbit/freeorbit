@@ -26,20 +26,12 @@ fn every_hand_over_state_opens_and_keeps_no_canary() {
 }
 
 #[test]
-fn the_payloads_hold_p1_p2_and_each_fixture() {
+fn the_payloads_hold_p1_and_p2() {
     let p1 = super::items(&super::p1());
     assert_eq!(p1.len(), 8);
     assert!(p1.iter().all(|s| s
         .get("mail")
         .is_some_and(|v| v[0].starts_with("DLCANARY-D22-"))));
     assert_eq!(super::items(&super::p2()).len(), 10);
-    let all = super::fixtures();
-    assert_eq!(all.len(), 21);
-    let ho04 = all.iter().find(|f| f.id == "ho-04").unwrap();
-    let services = ho04.values["payload"]["services"].as_array().unwrap();
-    assert_eq!(services.len(), 400);
-    assert_eq!(
-        services[20]["domains"][20], "tamarind.test",
-        "at position 21"
-    );
+    assert_eq!(super::fixtures().len(), 4);
 }

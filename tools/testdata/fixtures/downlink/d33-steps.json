@@ -1,0 +1,43 @@
+{
+  "action": "ask",
+  "dataset": "D33",
+  "expect": "Each persona's own law row, and only the request on screen, or none; p-eea: the NO row; p-eu: GDPR with DE-BY; p-uk: UK GDPR; p-out: the answer names no law, and the request is kept by hand",
+  "fixture": "d33-steps",
+  "reach": "stored",
+  "rules": [
+    "R-25",
+    "R-82"
+  ],
+  "state": "downlink-lives-no",
+  "stories": [
+    "DR-19"
+  ],
+  "time_zone": "Europe/Berlin",
+  "today": "2026-05-14",
+  "values": {
+    "ai": "on",
+    "states": [
+      {
+        "persona": "p-eea",
+        "state": "downlink-lives-no",
+        "step": "Pick companies"
+      },
+      {
+        "persona": "p-eu",
+        "state": "downlink-wait-de-by-sent"
+      },
+      {
+        "persona": "p-eea",
+        "state": "downlink-wait-no-sent"
+      },
+      {
+        "persona": "p-uk",
+        "state": "downlink-ai-on-local-form-acked"
+      },
+      {
+        "persona": "p-out",
+        "state": "downlink-lives-ch"
+      }
+    ]
+  }
+}

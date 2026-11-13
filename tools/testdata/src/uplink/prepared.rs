@@ -234,8 +234,8 @@ mod tests {
         }
         assert_eq!(
             new_names().len(),
-            63,
-            "63 states, the shared names among them (38e2, 38e3)"
+            64,
+            "64 states, the shared names among them (38e2, 38e3), and gmail-provider-pick-dropped"
         );
     }
 

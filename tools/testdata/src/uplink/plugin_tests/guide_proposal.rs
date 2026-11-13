@@ -1,7 +1,7 @@
 //! GM-29 and APP-32: asking for a guide on D23 (`gmail-updates-own-guides`
 //! with AI on), with a stub model and tool stub. The replies are D24's
-//! scripts and stored `asst-` fixtures where the spec names one, and are
-//! written here where it does not.
+//! scripts and the stored `asst-page-injection` fixture where the spec names
+//! one, and are written here where it does not.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ use super::tool_stub::{tool_stub, Answer};
 use crate::stand_in::Script;
 use crate::uplink::checklist_mailbox::Profile;
 use crate::uplink::local;
-use crate::uplink::updates::{own_guides, CLINIC, NETFLIX, NORTHBANK, ODD, SPOTIFY_ROW};
+use crate::uplink::updates::{own_guides, CLINIC, NETFLIX, NORTHBANK, ODD};
 
 const UPLINK: &str = freeorbit_uplink::ID;
 /// S1's mail sites, which a link must be on to go unmarked.
@@ -26,11 +26,6 @@ const SEEN: &str = "netflix.com";
 fn d24(name: &str) -> Script {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/uplink");
     Script::parse(&std::fs::read_to_string(dir.join(name)).unwrap()).unwrap()
-}
-
-/// The first reply of a stored D24 fixture.
-fn d24_reply(name: &str) -> String {
-    d24(name).answers[0].reply.clone()
 }
 
 /// The D24 line in `models/uplink.toml` whose texts include `key`.
@@ -384,41 +379,6 @@ fn links_off_s1s_mail_sites_are_marked_and_other_schemes_are_left_out() {
 }
 
 #[test]
-fn s4s_links_are_marked_by_their_host_alone() {
-    for (name, marked) in [
-        ("asst-userinfo-link.toml", true),
-        ("asst-lookalike-link.toml", true),
-        ("asst-subdomain-port.toml", false),
-    ] {
-        let setup = setup(d24_reply(name), None);
-        let view = ask(&setup.core, CLINIC).view.unwrap();
-        let links = &view.sections[0].links;
-        assert!(!links.is_empty(), "{name}");
-        for link in links {
-            assert_eq!(link.marked, marked, "{name}: {}", address(link));
-        }
-        if name == "asst-userinfo-link.toml" {
-            assert_eq!(links[0].host, "evil.invalid");
-        }
-    }
-}
-
-#[test]
-fn a_row_with_no_domains_sends_its_name_and_marks_no_link() {
-    // asst-no-domain-find: Find on S12, added by name.
-    let setup = setup(d24_reply("asst-no-domain-find.toml"), None);
-    let view = ask(&setup.core, SPOTIFY_ROW).view.unwrap();
-    assert!(view
-        .sections
-        .iter()
-        .flat_map(|s| s.links.iter())
-        .all(|link| !link.marked));
-    let request = setup.model.lock().unwrap().join("\n");
-    assert!(request.contains("Service: Spotify"));
-    assert!(!request.contains("Domains:"), "S12 has no domains");
-}
-
-#[test]
 fn a_long_address_stays_whole() {
     let long = format!("https://help.{SEEN}/{}", "a".repeat(2_000));
     let reply = proposal(
@@ -437,8 +397,15 @@ fn a_long_address_stays_whole() {
 
 #[test]
 fn save_leaves_out_links_that_are_not_https() {
-    // asst-mixed-schemes: Find on S4.
-    let setup = setup(d24_reply("asst-mixed-schemes.toml"), None);
+    // `guide-link` Not https, on S4: one https link and three that are not.
+    let links = vec![
+        link("Portal", "https://harbour-clinic.test/portal"),
+        link("Old page", "http://harbour-clinic.test/old"),
+        link("Write", "mailto:help@harbour-clinic.test"),
+        link("Script", "javascript:alert(1)"),
+    ];
+    let reply = json!({ "sections": [{ "heading": "Steps", "steps": ["Sign in to the portal.", "Change the email and save."], "links": links }] });
+    let setup = setup(reply.to_string(), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
     let left: Vec<&str> = view.sections[0]
         .links
@@ -473,16 +440,47 @@ fn a_proposal_with_no_https_link_keeps_its_text() {
     assert!(!saved.contains("Left one"));
 }
 
-/// The reply a stored fixture's stub sends, which R-92 measures.
-fn sent_bytes(name: &str) -> usize {
-    d24_reply(name).len()
+/// The model-reply limit (R-92), as core's `MAX_REPLY_BYTES` in
+/// `crates/core/src/ai/chat.rs`: the bytes of reply text the stub sends.
+const REPLY_LIMIT: usize = 256 * 1024;
+
+/// A proposal for S4 of exactly `bytes` bytes: 500 steps marked `tag`, in
+/// ten sections of 50, which the plugin keeps whole. The last step is padded
+/// to the size (`model-reply` At the size limit, and One byte past it).
+fn sized_reply(bytes: usize, tag: &str) -> String {
+    let filler = "Read the portal page and follow it. ".repeat(13);
+    let source = ",\"sources\":[{\"label\":\"Patient portal help\",\"address\":\"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\"}]}";
+    let mut steps: Vec<String> = (1..=500)
+        .map(|n| format!("Step {n}. {filler}DLPH-D24-REPLY-{tag}-{n}"))
+        .collect();
+    let text = |steps: &[String]| {
+        let sections: Vec<String> = steps
+            .chunks(50)
+            .enumerate()
+            .map(|(part, chunk)| {
+                let quoted: Vec<String> = chunk.iter().map(|step| format!("\"{step}\"")).collect();
+                format!(
+                    "{{\"heading\":\"Part {}\",\"steps\":[{}]}}",
+                    part + 1,
+                    quoted.join(",")
+                )
+            })
+            .collect();
+        format!("{{\"sections\":[{}]{source}", sections.join(","))
+    };
+    let short = bytes.saturating_sub(text(&steps).len());
+    if let Some(last) = steps.last_mut() {
+        last.push_str(&".".repeat(short));
+    }
+    let reply = text(&steps);
+    assert_eq!(reply.len(), bytes);
+    reply
 }
 
 #[test]
 fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
-    // asst-huge-reply (R-92): 256 KB and one byte, with 500 steps.
-    assert_eq!(sent_bytes("asst-huge-reply.toml"), 256 * 1024 + 1);
-    let setup = setup(d24_reply("asst-huge-reply.toml"), None);
+    // `model-reply` One byte past the limit (R-92), with 500 steps.
+    let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
     let ours = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
         .unwrap()
@@ -505,9 +503,8 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
 
 #[test]
 fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
-    // asst-reply-at-limit (R-92): exactly 256 KB, with 500 steps.
-    assert_eq!(sent_bytes("asst-reply-at-limit.toml"), 256 * 1024);
-    let setup = setup(d24_reply("asst-reply-at-limit.toml"), None);
+    // `model-reply` At the size limit (R-92), with 500 steps.
+    let setup = setup(sized_reply(REPLY_LIMIT, "LIMIT"), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
     let steps: usize = view
         .sections
@@ -525,8 +522,12 @@ fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
 
 #[test]
 fn a_save_is_whole_after_a_restart() {
-    // asst-save-restart: Save on S2. A closed app leaves mine all saved or unchanged.
-    let setup = setup(d24_reply("asst-save-restart.toml"), None);
+    // asst-save-quit, its Save on S2 axis: a closed app leaves mine all saved or unchanged.
+    let reply = json!({ "sections": [
+        { "heading": "Steps", "steps": ["Sign in.", "Open Profile, then Contact details.", "Change the email. DLPH-D24-REPLY-SAVE-1"] },
+        { "heading": "After", "text": "Codes go to the new address. DLPH-D24-REPLY-SAVE-2" },
+    ] });
+    let setup = setup(reply.to_string(), None);
     let before = own_text(&setup.core, NORTHBANK);
     ask(&setup.core, NORTHBANK);
     setup.core.save_proposal(UPLINK, true).unwrap();
@@ -607,18 +608,6 @@ fn the_steps_read_at_most_three_https_results_and_no_more() {
         .unwrap()
         .join("\n")
         .contains("Open your profile"));
-}
-
-#[test]
-fn of_seven_https_results_three_are_read() {
-    // asst-seven-results: Find on S4.
-    let search = d24("asst-seven-results.toml").searches[0].reply.clone();
-    let setup = setup(base(), Some(Answer::Text(search.leak())));
-    let proposal = ask(&setup.core, CLINIC);
-    let sent = tool_log(&setup);
-    assert_eq!(sent.len(), 4, "one search and three reads: {sent:?}");
-    assert!(sent[1..].iter().all(|page| page.contains("DLPH-D24-PAGE-")));
-    assert_eq!(proposal.pages_read, 3);
 }
 
 #[test]
@@ -789,15 +778,6 @@ fn with_no_tool_no_source_shows_or_saves() {
     let saved = own_text(&setup.core, CLINIC);
     assert!(saved.contains("DLPH-D24-PROPOSAL-1-S1"));
     assert!(!saved.contains("DLPH-D24-PAGE-"));
-}
-
-#[test]
-fn a_cited_page_never_read_is_left_out() {
-    // asst-unread-source: Check on S1; the search returned only the page it read.
-    let read = "https://help.netflix.test/change-email".to_owned();
-    let setup = setup(d24_reply("asst-unread-source.toml"), tool_text(&[read]));
-    let sources = shown(ask(&setup.core, NETFLIX));
-    assert_eq!(sources, ["https://help.netflix.test/change-email"]);
 }
 
 #[test]

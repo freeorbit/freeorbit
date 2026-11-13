@@ -166,31 +166,49 @@ mod tests {
     }
 
     #[test]
-    fn the_day_received_is_day_one() {
-        // T1: due the same day number a month on, not the day after.
-        assert_eq!(due_date(d("2026-04-08"), 1), d("2026-05-08"));
+    fn due_dates_follow_the_calendar_month_and_leave_the_weekend() {
+        // (what the row shows, received, months, due)
+        const ROWS: &[(&str, &str, u32, &str)] = &[
+            (
+                "T1: the day received is day one",
+                "2026-04-08",
+                1,
+                "2026-05-08",
+            ),
+            (
+                "T2: no 31 February; 28 February 2026 is a Saturday",
+                "2026-01-31",
+                1,
+                "2026-03-02",
+            ),
+            (
+                "T3: a leap year's last day of February",
+                "2028-01-31",
+                1,
+                "2028-02-29",
+            ),
+            ("T4: from a leap day", "2028-02-29", 1, "2028-03-29"),
+            (
+                "T5: across the year; 31 January 2027 is a Sunday",
+                "2026-12-31",
+                1,
+                "2027-02-01",
+            ),
+            (
+                "T8: a UK bank holiday does not move it",
+                "2026-04-25",
+                1,
+                "2026-05-25",
+            ),
+        ];
+        for (what, received, months, due) in ROWS {
+            assert_eq!(due_date(d(received), *months), d(due), "{what}");
+        }
     }
 
     #[test]
-    fn a_short_month_takes_its_last_day_then_leaves_the_weekend() {
-        // T2: no 31 February. 28 February 2026 is a Saturday.
+    fn a_short_month_takes_its_last_day() {
         assert_eq!(d("2026-01-31").add_months(1), d("2026-02-28"));
-        assert_eq!(due_date(d("2026-01-31"), 1), d("2026-03-02"));
-        // T3 and T4: a leap year.
-        assert_eq!(due_date(d("2028-01-31"), 1), d("2028-02-29"));
-        assert_eq!(due_date(d("2028-02-29"), 1), d("2028-03-29"));
-    }
-
-    #[test]
-    fn a_due_date_crosses_the_year_and_moves_off_sunday() {
-        // T5: 31 January 2027 is a Sunday.
-        assert_eq!(due_date(d("2026-12-31"), 1), d("2027-02-01"));
-    }
-
-    #[test]
-    fn a_public_holiday_does_not_move_the_date() {
-        // T8: 25 May 2026 is a UK bank holiday and a Monday.
-        assert_eq!(due_date(d("2026-04-25"), 1), d("2026-05-25"));
     }
 
     #[test]

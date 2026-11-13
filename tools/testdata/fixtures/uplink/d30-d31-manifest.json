@@ -11,18 +11,6 @@
     {
       "accepted": true,
       "typed": "ines.varga@newmail.example.net"
-    },
-    {
-      "accepted": false,
-      "typed": ""
-    },
-    {
-      "accepted": false,
-      "typed": "mara.lindqvist"
-    },
-    {
-      "accepted": false,
-      "typed": "mara.lindqvist@"
     }
   ],
   "dataset": "D30, D31",

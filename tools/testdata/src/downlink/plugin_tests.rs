@@ -132,20 +132,81 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
     nowhere_on_disk(dir.path(), REPLY_CANARY);
 }
 
+/// The `typed-text` input classes of formats.md as a pasted reply, and the
+/// `pasted-reply` class Described, not pasted (DR-18, R-09, R-50, R-58,
+/// R-63): a blank or too-long text is refused before the model hears of
+/// it, and any other goes as typed. The rule is core's `send_chat`, which
+/// needs a plugin and a model, so the rows run here.
 #[test]
-fn a_described_reply_is_asked_and_an_empty_or_huge_paste_is_refused() {
-    let (_dir, core, seen) = ready(ai_on_local, READING);
-    let view = view_of(&core, "Quillon Bank");
-    // Nothing pasted, and a paste of 200,000 characters.
-    core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&view), None)
-        .unwrap();
-    assert!(core.send_chat(DOWNLINK, "   ").is_err());
-    assert!(core.send_chat(DOWNLINK, &"x".repeat(200_000)).is_err());
-    assert!(seen.lock().unwrap().is_empty());
-    // One line describing it.
-    core.send_chat(DOWNLINK, "They sent a PDF and said nothing else.")
-        .unwrap();
-    assert_eq!(replied(&core), READING);
+fn each_typed_text_class_is_sent_or_refused_as_its_row_says() {
+    const DESCRIBED: &str = "A copy, but no purposes. DLCANARY-D32-5";
+    let latin1 = String::from_utf8_lossy(b"SYNTHETIC: Caf\xe9 K\xfchn").into_owned();
+    let mut rows: Vec<(&str, String, bool)> = [
+        "",
+        " ",
+        "\t",
+        "\n",
+        "\u{a0}",
+        "\u{2028}",
+        "\u{3000}",
+        " \t\n\u{a0}\u{2028}\u{3000}",
+    ]
+    .into_iter()
+    .map(|blank| ("Empty or blanks only", blank.to_owned(), false))
+    .collect();
+    rows.extend([
+        (
+            "Markup and hidden marks",
+            "<b>Moss</b> & Pike <script>alert(1)</script>".to_owned(),
+            true,
+        ),
+        (
+            "Markup and hidden marks",
+            "\u{202e}ekiP & ssoM \u{2066}x\u{2069} [x](javascript:alert(1))".to_owned(),
+            true,
+        ),
+        (
+            "Mixed scripts",
+            "مرحبا 김민준 Bu\u{308}cher 🚀".to_owned(),
+            true,
+        ),
+        ("Wrong encoding", latin1, true),
+        ("Wrong encoding", "\u{fffd}".to_owned(), true),
+        ("Long", "x".repeat(8_000), true),
+        ("Long", "x".repeat(8_001), false),
+        ("Long", "x".repeat(10_000), false),
+        ("Long", "x".repeat(200_000), false),
+        (
+            "pasted-reply / Described, not pasted",
+            DESCRIBED.to_owned(),
+            true,
+        ),
+    ]);
+    for (class, text, sent) in rows {
+        let (dir, core, seen) = ready(ai_on_local, READING);
+        let view = view_of(&core, "Quillon Bank");
+        core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&view), None)
+            .unwrap();
+        let short: String = text.chars().take(40).collect();
+        assert_eq!(
+            core.send_chat(DOWNLINK, &text).is_ok(),
+            sent,
+            "{class}: {short:?}"
+        );
+        if !sent {
+            assert!(seen.lock().unwrap().is_empty(), "{class}: {short:?}");
+            continue;
+        }
+        assert_eq!(replied(&core), READING);
+        assert!(
+            seen.lock().unwrap()[0].contains(text.trim()),
+            "{class}: as typed"
+        );
+        if text == DESCRIBED {
+            drop(core);
+            nowhere_on_disk(dir.path(), "DLCANARY-D32-5");
+        }
+    }
 }
 
 #[test]

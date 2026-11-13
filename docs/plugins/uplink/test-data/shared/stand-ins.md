@@ -21,12 +21,12 @@ Starts from: the states that name it, first `gmail-forward-ready`, `gmail-notify
 | `ok` | Accepts every allowed command | The default |
 | `inbox-confirm` | INBOX holds Google's forwarding confirmation (R-137) | `gmail-forward-pending` |
 | `inbox-later` | INBOX holds D37's mail; N3's third mail appears only after N3 is dismissed | The `gmail-watch-` states |
-| `smtp-mixed` | 250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10 (no SMTPUTF8) | `gmail-notify-some-failed`, send faults |
-| `smtp-drop` | Closes the connection after the second accepted recipient | `tell-drop-mid` |
-| `smtp-cap` | 452 4.5.3 past 100 recipients in one transaction | `tell-huge-list` |
+| `smtp-mixed` | 250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10 (no SMTPUTF8) | `gmail-notify-some-failed`, `smtp-reply` Refused for good and Refused for now classes |
+| `smtp-drop` | Closes the connection after the second accepted recipient | `smtp-reply` Session lost mid-send class |
+| `smtp-cap` | 452 4.5.3 past 100 recipients in one transaction | `tell-many` |
 | `inbox-drop` | Closes IMAP halfway through an INBOX FETCH | `straggle-drop-mid` |
 | `inbox-flood` | INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list | `inbox-read` Huge class |
 | `imap-auth-refused` | `NO [AUTHENTICATIONFAILED]` to every LOGIN | `inbox-read` Sign-in refused class |
-| `smtp-auth-refused` | 535 5.7.8 to every AUTH | `tell-auth-refused` |
+| `smtp-auth-refused` | 535 5.7.8 to every AUTH | `smtp-reply` Sign-in refused class |
 
 No script ever opens a real connection. Google's pages are the link stand-in (R-91), not D39.

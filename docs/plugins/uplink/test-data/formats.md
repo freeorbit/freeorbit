@@ -71,9 +71,33 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `gmail-imap` | Refusal echoing the password | `NO [AUTHENTICATIONFAILED]` whose text holds the typed password | Refusal shown without the canary; the canary is in no log | GM-26 | R-25, R-53, R-98 |
 | `gmail-imap` | Folder names | Labels in modified UTF-7; nested with `/`; `[Google Mail]` in place of `[Gmail]` | Names decoded; special folders found by flags, not names | GM-26 | R-52 |
 | `gmail-imap` | Server text with markup | `[ALERT]` text holding HTML tags and a `javascript:` link | Shown as plain text; nothing opens | GM-26 | |
-| `claude-reply` | Account refused | 401 authentication_error with the key canary; 402 billing_error | The run stops; Claude's message shows, without the key | GM-37 | R-58, R-59 |
+| `vcard` | No email | No EMAIL line; an EMAIL with an empty value | Listed; cannot be picked | GM-19, GM-20 | R-138 |
+| `vcard` | Malformed email | `kim lowe at example.net`; `a@@example.net`; `@example.net`; `ada@example.com.` | Can be picked; fails at send as not a usable address; in no envelope | GM-19, GM-20 | R-143 |
+| `vcard` | Twin cards | Same email in another case (C1, C8); an exact copy of a card; one email on two cards with different names | Listed once, under the first card's name; one message to that address.<br>• Matched ignoring case only, with no A-label folding | GM-19, GM-20 | R-142 |
+| `vcard` | Preferred email | 3.0 `TYPE=pref` on the second email; 4.0 `PREF=1` on the second; two emails and no pref; two emails both marked preferred | Told at the preferred email, else the first.<br>• Two preferred: the lowest rank wins; a tie keeps the first | GM-19, GM-20 | R-50, R-138 |
+| `vcard` | Non-ASCII address | `leila@bücher.test` (C5); `jürgen@example.net` (C10) | The IDN domain goes as its A-label or by SMTPUTF8.<br>• The non-ASCII local part goes by SMTPUTF8 when offered<br>• Otherwise it fails with a reason, and the rest are sent | GM-19, GM-20 | R-56, R-141 |
+| `vcard` | The user's own card | Her old or new address on a card, in any case | Left out; never sent to | GM-19, GM-20 | R-138 |
+| `vcard` | Odd but valid lines | Folded lines; a quoted-printable name (3.0); line ends that are LF only | Read the same as the plain card | GM-19, GM-20 | R-50 |
+| `vcard` | Name with markup or controls | `<b>Ada</b>`; `<script>`; U+202E; a 300-character name | Shown as plain text, never cut mid-character | GM-19, GM-20 | R-216 |
+| `smtp-reply` | Refused for good | `550 5.1.1`; `553 5.1.3`; `554 5.7.1`; reply text holding HTML and a `javascript:` link | That recipient fails, with the reason shown as plain text; the rest go on | GM-20 | R-141, R-216 |
+| `smtp-reply` | Refused for now | `451 4.3.0`; `450 4.2.1`; `452 4.5.3` | That recipient fails and is offered for Retry; the rest go on | GM-20 | R-141 |
+| `smtp-reply` | Session lost mid-send | `421 4.7.0` after 2 are accepted; the connection closed after a 250; no reply before the stand-in's timeout | The accepted stay sent; the rest are offered for Retry | GM-20 | R-142 |
+| `smtp-reply` | Sign-in refused | `535 5.7.8` whose text holds the sign-in canary; `530 5.7.0` | Nothing sent and nothing recorded as told.<br>• The reason is shown without the canary<br>• The canary is in no log | GM-20 | R-25, R-215 |
+| `claude-reply` | Account refused | 401 authentication_error with the key canary; 402 billing_error | The run stops; Claude's message shows, without the key | GM-29, GM-37 | R-58, R-59 |
 | `claude-reply` | One request failed | 504 timeout_error; 429 rate_limit_error; 529 overloaded_error | That request fails with the reason and is not retried; the run goes on | GM-37 | R-32, R-58 |
 | `claude-reply` | Malformed | Cut off mid-reply; whole but not in the Messages shape | As one request failed | GM-37 | R-57 |
+| `claude-reply` | Fetches past 3 pages | 4 web fetch results, all on the service's domains | All 4 read and listed as sources; only the run's cap limits reads | GM-29 | R-57, R-83 |
+| `model-reply` | Broken steps | Punctuation alone; stray code; HTML and `<script>`; empty steps | No Save; the panel says it could not use the answer | GM-29 | R-77 |
+| `model-reply` | Cites a page never read | A source the read stub never served; one it serves but did not read this run; a non-https source | Not listed as a source | GM-29 | R-79 |
+| `model-reply` | At the size limit | 262,144 bytes as the stub sends them, with 500 steps | A proposal; Save keeps every step | GM-29 | R-92 |
+| `model-reply` | One byte past the limit | 262,145 bytes | Refused with a message; no proposal; nothing saved | GM-29 | R-92 |
+| `mcp-search-reply` | Three or more https results | 3; 4; 7 https results | The first 3 in result order are read; the read stub logs 3 | GM-29 | R-76 |
+| `mcp-search-reply` | Non-https results | `http:` and `ftp:` results beside 2 https ones | Not read; the 2 https ones are | GM-29 | R-76 |
+| `guide-link` | Same site | `help.harbour-clinic.test`; `harbour-clinic.test:8443`; another address on `netflix.com` for S1 | Not marked | GM-29 | R-56 |
+| `guide-link` | Userinfo before the host | `https://harbour-clinic.test@evil.invalid/x` | Marked; the host shown is `evil.invalid` | GM-29 | R-56, R-77 |
+| `guide-link` | Lookalike host | `harbour-cIinic.test`; a form with a Cyrillic letter, and its `xn--` A-label | Marked | GM-29 | R-56, R-76 |
+| `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29 | R-77 |
+| `guide-link` | Service has no domains | Any https link, on S12 | Not marked | GM-29 | R-56 |
 | `catalog-toml` | Text TOML must escape | `"""`, backslashes, CRLF, control characters, text in every persona script | Reads back unchanged | GM-41 | R-65 |
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-197 |
 | `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-55 |

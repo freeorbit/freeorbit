@@ -2,24 +2,35 @@
 
 DR-17 is high risk (irreversible). Data: D31.
 
+## Checks
+
 | Check | Stories | Rules |
 | --- | --- | --- |
 | Removing one of Quillon Bank's requests asks first, and names what goes with it | DR-17 | |
-| After that, its letters, dates, and notes canaries are gone; the company-details and reference canaries stay | DR-17 | R-08, R-35 |
-| Removing Quillon Bank asks first, and names its requests; after that, none of its canaries is found | DR-17 | R-08, R-35 |
+| After that, its letters, dates, and notes canaries are gone; the company-details and reference canaries stay; the skip list is unchanged | DR-17 | R-08, R-35, R-91 |
+| Removing Quillon Bank asks first and names its requests; after that none of its canaries is found, and only its skip-list entry stays, by `removed-company` | DR-17 | R-08, R-35, R-91 |
+| A removed company from the list can be picked again, as Not sent, with none of its old canaries | DR-05, DR-17 | R-35 |
 | Every other company's canaries are still there | DR-17 | R-81 |
+| After each fixture below, no removed canary is in storage, logs, temp, or a new export | DR-17 | R-08 |
 | What was removed leaves the counts, the late list, and the export | DR-01, DR-16, DR-17 | |
+| The app's delete-all clears the skip list; a later hand-over adds Quillon Bank's service again | DR-05, DR-17 | R-91 |
 | The help says a letter already sent is not unsent | DR-17 | |
 | The step finishes with AI off and no model | DR-17 | R-29 |
 
-| Fixture | Varies | Expect | Stories | Rules | Reach |
-| Removing Quillon Bank puts its registered domain on the skip list and nothing else of it stays; I can still pick it again from the list | DR-05, DR-17 | R-91, R-35 |
-| Removing one request adds nothing to the skip list | DR-17 | R-91 |
-| Removing a company typed with only a postal address puts its folded name on the skip list | DR-05, DR-17 | R-91 |
+## Input classes
+
+| Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
-| `d31-cancel` | Cancel at the question | Nothing removed; every canary there | DR-17 | R-81 | stored in `downlink-rec-remove-canaries`, remove |
-| `d31-cut-off` | The app stopped between the question and the end | After a restart, either all of it is gone and its domains are on the skip list, or nothing is removed; never half | DR-17 | R-35 | stored in `downlink-rec-remove-canaries`, remove |
-| `d31-check` | Remove Netflix's closed erasure with its check due | The check leaves the overview | DR-15, DR-17 | R-35 | stored in `downlink-gb-closed-set`, remove |
-| `d31-reference` | Remove the request where `TEST-REF-QB-01` was noted | `TEST-REF-QB-01` stays on Quillon Bank and is in its next letter | DR-10, DR-17 | R-35 | stored in `downlink-gb-in-flight`, remove |
-| `d31-scan` | After each fixture above | No removed canary in storage, logs, temp, or a new export | DR-17 | R-08 | stored in `downlink-rec-remove-canaries`, scan |
-| `d31-skip-hand` | Remove a company added by hand whose email and form are on two domains, one a subdomain | Both registered domains on the skip list, and no other trace | DR-04, DR-17 | R-91 | stored in `downlink-rec-remove-canaries`, remove |
+| `remove-target` | A company's only request | A company with one request, sent | The company stays with its details; Ask counts it as a company with no request | DR-01, DR-17 | R-35 |
+| `remove-target` | A company with no request | The same company afterwards | The question names no request; the company goes, with its skip-list entry | DR-17 | R-91 |
+| `removed-company` | From the list | Quillon Bank, one list domain | That registered domain only | DR-05, DR-17 | R-91 |
+| `removed-company` | Typed by hand, two domains | Email on `mosspike.test`, form on `forms.moss-pike-help.test` | `mosspike.test` and `moss-pike-help.test` | DR-04, DR-17 | R-91 |
+| `removed-company` | One registered domain twice | Email `privacy@mail.mosspike.test`, form `https://mosspike.test/rights` | `mosspike.test` once | DR-04, DR-17 | R-91 |
+| `removed-company` | No domain | Only a postal address; named `Čermák & Syn` with a leading U+00A0, `ČERMÁK & SYN`, or `C` + U+030C `ermák & Syn` | One folded-name entry, the same for each | DR-05, DR-17 | R-91, R-137 |
+
+## Edge-case fixtures
+
+| Fixture | Varies | Expect | Stories | Rules | Reach |
+| --- | --- | --- | --- | --- | --- |
+| `d31-interrupt` | When: cancel at the question, or the app stopped before the end, then a restart. What: one of Quillon Bank's requests, or Quillon Bank | Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half | DR-17 | R-35, R-81, R-91 | stored in `downlink-rec-remove-canaries`, remove |
+| `d31-what-stays` | Remove Netflix's closed erasure with its check due, or the request where `TEST-REF-QB-01` was noted | The check leaves the overview.<br>• `TEST-REF-QB-01` stays on Quillon Bank and is in its next letter | DR-10, DR-15, DR-17 | R-35 | stored in `downlink-gb-closed-set` or `downlink-gb-in-flight`, remove |

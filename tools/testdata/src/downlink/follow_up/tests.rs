@@ -30,13 +30,17 @@ fn every_follow_up_state_opens_with_its_letters() {
 }
 
 #[test]
-fn the_d28_fixtures_hold_their_values() {
+fn d28_attach_holds_each_history_axis() {
     let all = super::fixtures();
-    assert_eq!(all.len(), 6);
-    let reference = &all.iter().find(|f| f.id == "d28-reg-ref").unwrap().values["reference"];
-    assert_eq!(reference.as_str().unwrap().chars().count(), 500);
-    let history = &all.iter().find(|f| f.id == "d28-history").unwrap().values["events"];
-    assert_eq!(history.as_array().unwrap().len(), 40);
+    assert_eq!(all.len(), 2);
+    let attach = &all.iter().find(|f| f.id == "d28-attach").unwrap().values;
+    let lengths: Vec<usize> = attach["history"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|events| events.as_array().unwrap().len())
+        .collect();
+    assert_eq!(lengths, [3, 40]);
 }
 
 #[test]

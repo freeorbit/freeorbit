@@ -1,24 +1,32 @@
 # Downlink test data: wait, record what happened
 
-DR-10 is high risk (evidence). Data: D26.
+DR-10 is high risk (evidence). Data: D26. Notes follow the `typed-text` classes in [formats.md](../formats.md#input-classes).
 
 | Check | Stories | Rules |
 | --- | --- | --- |
 | The nine statuses are offered; late is shown, never offered | DR-10 | |
-| Each change keeps its date, today by default, and an optional note; the history lists them in date order | DR-10 | R-74 |
+| Each change keeps its date and an optional note, by the `event-date` and `typed-text` classes; the history lists them in date order | DR-10 | R-74 |
 | Quillon Bank's part answer shows the six access items, with a copy and the purposes ticked; the four others offer a reminder | DR-10, DR-12 | R-25 |
 | Answered in full only once all items are ticked; with one unticked, a reminder is offered | DR-10 | |
 | Refused asks for the reason and offers a complaint | DR-10, DR-13 | R-04 |
 | `TEST-REF-QB-01` appears in the next letter to Quillon Bank | DR-10 | R-14 |
 | Undoing Moss & Pike's part answer returns it to acknowledged, and the history shows the undo | DR-10 | R-56, R-74 |
+| An empty note (`typed-text` Empty or blanks only): no note is kept | DR-10 | R-74 |
+| In `downlink-medium-mix`, each request's history of about 450 events matches the manifest order | DR-10 | R-24 |
 | No reply text or file is kept; the help says to keep them myself | DR-10 | R-05, R-08 |
 | The step finishes with AI off and no model | DR-10 | R-29 |
 
+| Input | Class | Values | Expect | Stories | Rules |
+| --- | --- | --- | --- | --- | --- |
+| `event-date` | Not given | Left as offered | Today, 2026-05-14 | DR-10 | R-20 |
+| `event-date` | From the sent day to today | 2026-03-10, Bright Kettle's sent day; 2026-05-14 | Kept | DR-10 | R-74 |
+| `event-date` | Before the sent day, or after today | 2026-03-09 for Bright Kettle; 2026-05-15 | Refused, with the reason | DR-10 | R-74 |
+| `event-date` | Today, just past local midnight | 2026-05-15, with the clock at 00:30 local, 2026-05-14 22:30 UTC | Kept as today | DR-10 | R-60 |
+| `event-date` | ID ask on the sent day, the due day, or past due | 2026-03-10, 2026-04-10, 2026-04-11 for Bright Kettle; proof 2026-05-04 | Kept; the deadline pauses; after proof, a whole new period from 2026-05-04 | DR-11 | R-73 |
+| `event-date` | Proof on the ID-ask day | Asked and proof both 2026-04-27 | Kept; a whole new period from 2026-04-27 | DR-11 | R-73 |
+| `event-date` | Proof before its ID ask, or after today | 2026-04-26; 2026-05-15, against an ask on 2026-04-27 | Refused, with the reason | DR-11 | R-73 |
+
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `d26-event-dates` | Event dated before the sent day, on it, today, and tomorrow | On the sent day and today: kept; before the sent day and tomorrow: refused with the reason | DR-10 | R-74 | typed at `downlink-gb-in-flight`, record event |
-| `d26-same-day` | Three events on one day | The history keeps the order they were entered | DR-10 | R-74 | typed at `downlink-gb-in-flight`, record event |
-| `d26-undo-again` | Undo twice in a row; undo after a restart | One undo takes back the last change; a second in a row is not offered. After a restart the undo shows in the history and the change stays undone | DR-10 | R-56, R-89 | stored in `downlink-gb-in-flight`, undo |
-| `d26-notes` | Notes empty, of 10,000 characters, with markup, bidi controls, a `javascript:` link, and formula starts | An empty note is no note; the rest kept whole and shown as plain text | DR-10 | R-39, R-58 | typed at `downlink-gb-in-flight`, record event |
+| `d26-order-undo` | Three events on one day, then events on later days; undo once, twice in a row, and after a restart | One day's events list in the order entered.<br>• Undo takes back the last change entered<br>• A second undo in a row is not offered<br>• After a restart the undo shows in the history, and the change stays undone | DR-10 | R-56, R-74, R-89 | typed at `downlink-gb-in-flight`, record events, undo |
 | `d26-two-kinds` | Tamarind Outfitters' access and erasure, answered in part | The list holds each kind's items; answered in full needs every item of both kinds ticked | DR-10 | R-25 | typed at `downlink-gb-closed-set`, reopen and record |
-| `d26-volume` | About 450 events | Each request's history matches the manifest order | DR-10 | R-24 | stored in `downlink-medium-mix`, open request |

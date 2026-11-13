@@ -7,10 +7,10 @@ The provider list, the pick, and the guided signup, all with AI off and no model
 
 | File | Holds |
 | --- | --- |
-| [rules.md](rules.md) | Rules R-110 to R-115, R-158; R-107 to R-109 are in shared/rules.md |
-| [setup-faults.md](setup-faults.md) | The new address's edge cases (GM-06) |
-| [data.md](data.md) | D30, the provider lists, and D31, the new addresses |
+| [rules.md](rules.md) | Rules R-110 to R-115, R-158, R-233, R-234; R-107 to R-109 are in shared/rules.md |
+| [setup-faults.md](setup-faults.md) | The new address's input classes and edge cases (GM-06) |
+| [data.md](data.md) | D30, the provider lists v1 to v3 and the one-gap lists, and D31, the new addresses |
 | [states.md](states.md) | The `gmail-provider-` and `gmail-setup-` states |
 | [list.md](list.md) | The list and the pick (GM-03, GM-04) |
 | [setup.md](setup.md) | The guided setup and the new address (GM-06) |
-| [gaps.md](gaps.md) | Open questions and proposed risk tags |
+| [gaps.md](gaps.md) | Open questions |

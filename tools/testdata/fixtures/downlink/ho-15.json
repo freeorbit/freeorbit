@@ -1,14 +1,16 @@
 {
-  "action": "hand-over",
+  "action": "remove, then hand-over",
   "dataset": "D22",
-  "expect": "Not added back. Only fennimore.test is on the skip list, and no other trace of Fennimore Games is on disk",
+  "expect": "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-91 entry is on the skip list; the R-35 scan finds nothing else of it",
   "fixture": "ho-15",
   "reach": "stored",
   "rules": [
     "R-35",
-    "R-65"
+    "R-65",
+    "R-91",
+    "R-92"
   ],
-  "state": "downlink-handover-removed",
+  "state": "downlink-handover-once",
   "stories": [
     "DR-05",
     "DR-17"
@@ -16,6 +18,38 @@
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
+    "later": [
+      "one of its registered domains",
+      "a subdomain, such as play.fennimore.test",
+      "its name on a new domain",
+      "its name with no domain"
+    ],
+    "origin": [
+      {
+        "company": "Fennimore Games",
+        "from": "Uplink"
+      },
+      {
+        "company": "Larkspur Rail",
+        "from": "the list"
+      },
+      {
+        "company": {
+          "email": "privacy@pikeforms.test",
+          "form": "https://forms.pike-requests.test/r",
+          "name": "Pike Forms Ltd"
+        },
+        "from": "typed"
+      },
+      {
+        "company": {
+          "name": "Hollowmere Books",
+          "postal": "1 Test Lane, Leeds ZZ99 1TL"
+        },
+        "from": "typed"
+      }
+    ],
+    "pairwise": true,
     "payload": {
       "day": "2026-05-21",
       "from": "uplink",

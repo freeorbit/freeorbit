@@ -1,6 +1,6 @@
 # Optional assistant: rules
 
-## Proposed rules
+## Rules
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |
@@ -12,3 +12,4 @@
 | R-79 | Evidence and citations | Each stub page carries `DLPH-D24-PAGE-<n>`, so a source counts only when the read stub's log shows that page was read | GM-29 | 2026-11-13 |
 | R-92 | Input shape | The model-reply limit is tested at exactly 256 KB and one byte over.<br>• Measured as the bytes the stub sends<br>• Over the limit is refused with a message; nothing is saved | GM-29 | 2026-11-13 |
 | R-93 | Stand-ins | Each MCP stub (R-75) can also be set to ask each time; it logs a request only after that ask is allowed | GM-29 | 2026-11-13 |
+| R-224 | Stand-ins | The model stub and the MCP search and read stubs each send, by script name:<br>• An error, a timeout, or a cut-off reply<br>• A reply not in their API's shape | GM-29 | 2026-11-14 |

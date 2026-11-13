@@ -9,7 +9,8 @@
   ],
   "state": "downlink-gb-in-flight",
   "stories": [
-    "DR-08"
+    "DR-08",
+    "DR-10"
   ],
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",

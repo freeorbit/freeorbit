@@ -20,6 +20,7 @@ pub const INES: &str = "ines.varga@newmail.example.net";
 pub const NAMES: &[&str] = &[
     "gmail-provider-list-open",
     "gmail-provider-writable-picked",
+    "gmail-provider-pick-dropped",
     "gmail-provider-file-picked",
     "gmail-provider-repicked",
     "gmail-setup-signup-paused",
@@ -42,6 +43,12 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-provider-list-open: Fastmail, which the app writes to, is picked. Set up is shown with no address.",
             states: &["gmail-provider-writable-picked"],
             build: writable_picked,
+        },
+        Scenario {
+            name: "gmail-provider-pick-dropped",
+            about: "From gmail-provider-writable-picked: the stored pick names Lanternmail, lanternmail.test, which the shipped list lacks, so it reads as no pick (R-233).",
+            states: &["gmail-provider-pick-dropped"],
+            build: pick_dropped,
         },
         Scenario {
             name: "gmail-provider-file-picked",
@@ -111,6 +118,14 @@ fn picked(core: &Core, provider: &str) -> Result<(), CoreError> {
 
 pub(crate) fn writable_picked(core: &Core) -> Result<(), CoreError> {
     picked(core, "fastmail")
+}
+
+/// The pick stored as data: Lanternmail, P1 of fixture list v1, which the
+/// shipped list never ships (R-233). The shipped list is never edited for it.
+fn pick_dropped(core: &Core) -> Result<(), CoreError> {
+    writable_picked(core)?;
+    gmail::pick_provider_with(&core.context(UPLINK)?, "lanternmail", &super::list(1))?;
+    Ok(())
 }
 
 pub(crate) fn file_picked(core: &Core) -> Result<(), CoreError> {

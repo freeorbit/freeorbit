@@ -31,4 +31,5 @@ The rules every flow area shares. Redrawn as tables on 2026-11-14 in chunk 38f. 
 | R-35 | Never sent or stored | Removal fixtures put a canary in every field that is removed; after removing one request the company-details canary stays, and after removing the company none does | DR-17 | 2026-11-14 |
 | R-37 | Time | An overview fixture opens twice with only today moved forward, so a request that went late while the app was closed shows as late | DR-01 | 2026-11-14 |
 | R-60 | Time | Today is the local day in the dataset's time zone; a fixture that hangs on a day boundary runs at 23:30 and at 00:30 local, where the UTC date differs | DR-01, DR-05, DR-08 | 2026-11-14 |
-| R-91 | Never sent or stored | After any company is removed, only its skip-list entry stays:<br>• its registered domains, or its folded name when it has none<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
+| R-91 | Never sent or stored | After any company is removed, only its skip-list entry stays:<br>• its registered domains and its folded name, either of which matches<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
+| R-137 | Input shape | A skip-list name is folded the way DR-04 matches names:<br>• case, and NFC<br>• Unicode blank characters at either end, but not zero-width marks | DR-04, DR-05, DR-17 | 2026-11-14 |

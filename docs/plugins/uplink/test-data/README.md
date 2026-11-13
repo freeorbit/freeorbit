@@ -52,6 +52,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-14.** Fixture prune, second batch: notify, assistant, provider go from 50 fixture rows to 10, their format classes join formats.md, and GM-19 is Risk: high (D-GM-104), for GM-03 to GM-06, GM-19, GM-20, GM-28 to GM-30.
 - **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: guides-tab, retire, assess, move, updates, discover go from 164 fixture rows to 29, formats.md gains one merged Input classes section (D-GM-101 to D-GM-103), for GM-01, GM-07, GM-13, GM-16, GM-21, GM-23, GM-26, GM-27, GM-35 to GM-41.
 - **2026-11-13, 38e3.** Ten states the screens draw (a held copy, Proton's contacts and check, the IMAP door, Retire with proposals, twelve told), R-159 and R-160, three answers from the code. GM-07, GM-08, GM-10 to GM-12, GM-20 to GM-23, GM-26, GM-30.
 - **2026-11-13, 38e2.** Every remaining screen, app scenario, and test moved to D23 to D39; the shared states are redefined on them under their names. D01, D05 to D15, and D17 retired, with their fixtures and about 40 states; the live screens keep the screens' GreenMail, now seeded from D32, D36, and D37. GM-03 to GM-12, GM-19 to GM-23.

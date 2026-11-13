@@ -1,7 +1,7 @@
 {
   "action": "drop a file",
   "dataset": "D27",
-  "expect": "Nothing kept; the scan finds the name nowhere",
+  "expect": "Nothing is kept; the scan finds the name nowhere",
   "fixture": "d27-drop-file",
   "reach": "typed",
   "rules": [

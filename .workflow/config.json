@@ -33,8 +33,7 @@
       "docs/design/frames.md",
       "docs/plugins/downlink/overview.md",
       "docs/plugins/uplink/catalog-tool.md",
-      "docs/plugins/uplink/test-data/formats.md",
-        "docs/plugins/uplink/test-data/README.md",
+      "docs/plugins/uplink/test-data/README.md",
       "docs/plugins/uplink/test-data/core.md",
       "docs/plugins/uplink/test-data/formats.md",
       "docs/plugins/uplink/user-flows.md",
@@ -185,7 +184,9 @@
     ],
     "limits": {
       "loose": [
-        "docs/plugins/uplink/test-data/README.md"
+        "docs/plugins/uplink/test-data/README.md",
+        "docs/plugins/downlink/test-data/formats.md",
+        "docs/plugins/uplink/test-data/formats.md"
       ]
     }
   },

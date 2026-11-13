@@ -429,6 +429,40 @@ mod tests {
         );
     }
 
+    /// The `mcp-search-reply` input classes of Uplink's test data (GM-29,
+    /// R-76): the pages a search reply offers to read, in result order. The
+    /// proposal reads the first of them up to the plugin's limit, 3.
+    #[test]
+    fn each_search_reply_class_offers_its_pages_in_order() {
+        let results = |n: usize| -> String {
+            (1..=n)
+                .map(|i| format!("Result {i}. https://help.clinic.test/r{i}\n"))
+                .collect()
+        };
+        let first = |n: usize| -> Vec<String> {
+            (1..=n)
+                .map(|i| format!("https://help.clinic.test/r{i}"))
+                .collect()
+        };
+        let rows = [
+            ("Three or more https results", results(3), first(3)),
+            ("Three or more https results", results(4), first(3)),
+            ("Three or more https results", results(7), first(3)),
+            (
+                "Non-https results",
+                "http://help.clinic.test/a ftp://help.clinic.test/b https://help.clinic.test/r1 \
+                 ftp://help.clinic.test/c https://help.clinic.test/r2"
+                    .to_owned(),
+                first(2),
+            ),
+        ];
+        for (class, text, read) in rows {
+            let mut pages = page_addresses(&text);
+            pages.truncate(3);
+            assert_eq!(pages, read, "{class}");
+        }
+    }
+
     #[test]
     fn pictures_and_videos_are_not_pages_to_read() {
         // The shape mcp-searxng gives, and a JSON reply with a picture field.

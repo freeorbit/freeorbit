@@ -12,4 +12,6 @@ The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 | R-113 | State | The list's order is the list's own, the same for every persona, setting, and restart | GM-03, GM-04 | 2026-11-13 |
 | R-114 | Stand-ins | Every provider link, on the list or in a setup guide, opens the link stand-in (R-91), which logs it and opens nothing | GM-03, GM-06 | 2026-11-13 |
 | R-115 | Stand-ins | Typing, checking, and accepting the new address makes no request: every stand-in log stays empty across it | GM-06, GM-24 | 2026-11-13 |
-| R-158 | Input shape | Address lengths follow RFC 5321 §4.5.3.1: a 64-octet local part, 255-octet domain, and 256-octet path, so 254 octets in all; fixtures sit at each limit and one past | GM-06 | 2026-11-13 |
+| R-158 | Input shape | Address lengths follow RFC 5321 §4.5.3.1: a 64-octet local part, 255-octet domain, and 256-octet path, so 254 octets in all; the `new-address` classes sit at each limit and one past | GM-06 | 2026-11-14 |
+| R-233 | Shipping | A dropped pick is a stored pick of a `.test` provider no list ships.<br>• In unit runs, by fixture list v3, which is v2 without P4<br>• The shipped list is never edited for it | GM-04 | 2026-11-14 |
+| R-234 | Shipping | The build check reads five one-gap lists, each v1 with one of the five facts blank; each fails, naming the provider and the fact | GM-03 | 2026-11-14 |

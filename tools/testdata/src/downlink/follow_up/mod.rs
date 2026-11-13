@@ -77,24 +77,23 @@ pub fn fixtures() -> Vec<Fx> {
         })
         .collect();
     vec![
-        fx("d28-reminders", "D28", "stored", flight, "start complaint", "The attach list names each reminder held, and none when there is none")
-            .stories(&["DR-13"]).rules(&["R-77"])
-            .values(json!({ "company": "Bright Kettle", "reminders": [[], ["2026-04-20"], ["2026-04-20", "2026-04-27", "2026-05-04"]] })),
-        fx("d28-history", "D28", "stored", flight, "start complaint", "Every date in history order, undos as the request shows them")
-            .stories(&["DR-13"]).rules(&["R-74", "R-76"]).values(json!({ "company": "Moss & Pike", "events": history })),
-        fx("d28-kept-copy", "D28", "stored", complained, "change where I live", "The kept complaint is the same byte for byte")
-            .stories(&["DR-13"]).rules(&["R-34"]).values(json!({ "company": "Hollin & Daughters", "move": ["DE", "DE-BY"] })),
-        fx("d28-moved", "D28", "typed", flight, "start complaint", "Sent to the DE-BY regulator row; the request still shows UK GDPR. The complaint cites UK GDPR, the law it was sent under")
-            .stories(&["DR-02", "DR-13"]).rules(&["R-25"]).values(json!({ "company": "Bright Kettle", "move": ["DE", "DE-BY"] })),
-        fx("d28-reg-shape", "D28", "stored", flight, "start complaint", "Only the way the row has is shown")
-            .stories(&["DR-13"]).rules(&["R-25", "R-33"])
-            .values(json!({ "rows": [
-                { "country": "GB", "name": "Test Regulator, page only", "complaint_page": "https://regulator.invalid/complain" },
-                { "country": "GB", "name": "Test Regulator, post only", "address": "Test Regulator, 1 Test Square, Leeds ZZ99 2TR" },
-            ] })),
-        fx("d28-reg-ref", "D28", "typed", complained, "note reference", "Kept whole, shown as plain text")
-            .stories(&["DR-13"]).rules(&["R-58"])
-            .values(json!({ "reference": format!("TEST-REG-<b>{}</b>\u{202e}", "9".repeat(483)) })),
+        fx("d28-attach", "D28", "stored", flight, "start complaint", "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them")
+            .stories(&["DR-13"]).rules(&["R-74", "R-76", "R-77"])
+            .values(json!({
+                "company": "Bright Kettle", "pairwise": true,
+                "reminders": [[], ["2026-04-20"], ["2026-04-20", "2026-04-27", "2026-05-04"]],
+                "reply": ["none", "in part", "refused"],
+                "history": [history[..3].to_vec(), history],
+            })),
+        fx("d28-move", "D28", "typed", flight, "change where I live", "Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same")
+            .stories(&["DR-02", "DR-13"]).rules(&["R-25", "R-34", "R-148"])
+            .values(json!({
+                "moves": [["DE", "DE-BY"], ["CH", null]],
+                "when": [
+                    { "at": "before starting the complaint", "state": flight, "company": "Bright Kettle" },
+                    { "at": "after marking it sent", "state": complained, "company": "Hollin & Daughters" },
+                ],
+            })),
     ]
 }
 

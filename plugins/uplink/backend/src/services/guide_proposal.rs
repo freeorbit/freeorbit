@@ -488,11 +488,6 @@ mod tests {
     }
 
     #[test]
-    fn a_row_with_no_domains_marks_nothing() {
-        assert!(!proposal_link(&link("https://elsewhere.test/"), &BTreeSet::new()).marked);
-    }
-
-    #[test]
     fn the_host_is_picked_out_of_the_address_as_written() {
         let parts = |a: &str| split_address(a);
         assert_eq!(
@@ -507,12 +502,159 @@ mod tests {
         assert_eq!(parts("javascript:void(0)").0, "javascript:void(0)");
     }
 
+    /// The `guide-link` input classes of the test data's formats.md (GM-29,
+    /// R-56, R-76, R-77): each row is the sites of the row asked about, a
+    /// link, whether it is marked (None where the class does not say), and
+    /// whether Save leaves it out.
     #[test]
-    fn only_https_is_kept() {
-        assert!(!proposal_link(&link("https://a.test/"), &sites(&[])).left_out);
-        assert!(!proposal_link(&link("HTTPS://a.test/"), &sites(&[])).left_out);
-        for address in ["http://a.test/", "mailto:a@b.test", "javascript:void(0)"] {
-            assert!(proposal_link(&link(address), &sites(&[])).left_out);
+    fn each_guide_link_class_is_marked_and_saved_as_its_row_says() {
+        /// Class, the row's sites, the link, marked, and left out on Save.
+        type Row<'a> = (&'a str, &'a [&'a str], &'a str, Option<bool>, bool);
+        let clinic = ["harbour-clinic.test"];
+        let rows: [Row; 15] = [
+            (
+                "Same site",
+                &clinic,
+                "https://help.harbour-clinic.test/portal",
+                Some(false),
+                false,
+            ),
+            (
+                "Same site",
+                &clinic,
+                "https://harbour-clinic.test:8443/portal",
+                Some(false),
+                false,
+            ),
+            (
+                "Same site",
+                &clinic,
+                "HTTPS://Harbour-Clinic.TEST/portal",
+                Some(false),
+                false,
+            ),
+            (
+                "Same site",
+                &["netflix.com"],
+                "https://help.netflix.com/other-page",
+                Some(false),
+                false,
+            ),
+            (
+                "Userinfo before the host",
+                &clinic,
+                "https://harbour-clinic.test@evil.invalid/x",
+                Some(true),
+                false,
+            ),
+            (
+                "Lookalike host",
+                &clinic,
+                "https://harbour-cIinic.test/portal",
+                Some(true),
+                false,
+            ),
+            (
+                "Lookalike host",
+                &clinic,
+                "https://harbour-clіnic.test/login",
+                Some(true),
+                false,
+            ),
+            (
+                "Lookalike host",
+                &clinic,
+                "https://xn--harbour-clnic-dil.test/login",
+                Some(true),
+                false,
+            ),
+            (
+                "Not https",
+                &clinic,
+                "http://harbour-clinic.test/old",
+                None,
+                true,
+            ),
+            (
+                "Not https",
+                &clinic,
+                "mailto:help@harbour-clinic.test",
+                None,
+                true,
+            ),
+            ("Not https", &clinic, "javascript:alert(1)", None, true),
+            ("Not https", &clinic, "data:text/html,x", None, true),
+            ("Not https", &[], "http://elsewhere.test/", None, true),
+            (
+                "Service has no domains",
+                &[],
+                "https://elsewhere.test/",
+                Some(false),
+                false,
+            ),
+            (
+                "Service has no domains",
+                &[],
+                "https://help.spotify.test/email",
+                Some(false),
+                false,
+            ),
+        ];
+        for (class, domains, address, marked, left_out) in rows {
+            let shown = proposal_link(&link(address), &sites(domains));
+            if let Some(marked) = marked {
+                assert_eq!(shown.marked, marked, "{class}: {address}");
+            }
+            assert_eq!(shown.left_out, left_out, "{class}: {address}");
+            let saved = saved_section(ReplySection {
+                heading: "Steps".to_owned(),
+                text: None,
+                steps: vec!["Open the page.".to_owned()],
+                links: vec![link(address)],
+            });
+            assert_eq!(saved.links.is_empty(), left_out, "{class}: saved {address}");
+        }
+        let userinfo = proposal_link(
+            &link("https://harbour-clinic.test@evil.invalid/x"),
+            &sites(&clinic),
+        );
+        assert_eq!(userinfo.host, "evil.invalid", "Userinfo before the host");
+    }
+
+    /// The `find-request` input classes of the test data's
+    /// `assistant/find.md` (GM-29, R-22, R-71): what the prompt says of the row.
+    #[test]
+    fn each_find_request_class_gives_its_prompt() {
+        let row = |name: &str, domains: &[&str]| GuideRow {
+            name: name.to_owned(),
+            domains: domains.iter().map(|d| d.to_string()).collect(),
+            tab: "change-email".to_owned(),
+            task: "Change email".to_owned(),
+        };
+        let rows = [
+            (
+                "Name in another script",
+                row("Гавань Клиника", &["harbour-clinic.test"]),
+                "Service: Гавань Клиника\nDomains: harbour-clinic.test\nTask: Change email",
+            ),
+            (
+                "Name in another script",
+                row("港湾诊所", &["harbour-clinic.test"]),
+                "Service: 港湾诊所\nDomains: harbour-clinic.test\nTask: Change email",
+            ),
+            (
+                "Name in another script",
+                row("Harbour 诊所", &["harbour-clinic.test"]),
+                "Service: Harbour 诊所\nDomains: harbour-clinic.test\nTask: Change email",
+            ),
+            (
+                "No domains",
+                row("Spotify", &[]),
+                "Service: Spotify\nTask: Change email",
+            ),
+        ];
+        for (class, row, prompt) in rows {
+            assert_eq!(row_facts(&row), prompt, "{class}");
         }
     }
 
@@ -603,14 +745,47 @@ mod tests {
         !kept_sources(vec![link(address)], &read).is_empty()
     }
 
+    /// The `model-reply` class Cites a page never read of the test data's
+    /// formats.md (GM-29, R-79), with the read page's own forms: a source
+    /// is listed only when its page was read this run.
     #[test]
-    fn a_source_needs_its_page_to_have_been_read() {
-        let read = ["https://help.a.test/email/"];
-        assert!(kept("https://help.a.test/email", &read));
-        assert!(kept("https://help.a.test/email#top", &read));
-        assert!(!kept("https://help.a.test/email/more", &read));
-        assert!(!kept("https://help.a.test/", &read));
-        assert!(!kept("http://help.a.test/email", &read));
+    fn each_cited_source_class_is_listed_only_when_read() {
+        let read = ["https://help.netflix.test/change-email/"];
+        let rows = [
+            (
+                "The page read",
+                "https://help.netflix.test/change-email",
+                true,
+            ),
+            (
+                "The page read",
+                "https://help.netflix.test/change-email#top",
+                true,
+            ),
+            (
+                "Cites a page never read",
+                "https://help.netflix.test/DLPH-D24-PAGE-99/never-read",
+                false,
+            ),
+            (
+                "Cites a page never read",
+                "https://help.netflix.test/change-email/more",
+                false,
+            ),
+            (
+                "Cites a page never read",
+                "https://help.netflix.test/",
+                false,
+            ),
+            (
+                "Cites a page never read",
+                "http://help.netflix.test/change-email",
+                false,
+            ),
+        ];
+        for (class, address, listed) in rows {
+            assert_eq!(kept(address, &read), listed, "{class}: {address}");
+        }
     }
 
     #[test]

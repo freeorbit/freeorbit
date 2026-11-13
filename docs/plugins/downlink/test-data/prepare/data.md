@@ -3,7 +3,7 @@
 ### D19. Where you live
 
 Covers: DR-02
-Starts from: `downlink-fresh`, `downlink-one-sent-gb`, `downlink-de-by-sent`, `downlink-lives-ch`, `downlink-where-mixed-letters`
+Starts from: `downlink-fresh`, `downlink-de-by-sent`, `downlink-lives-ch`, `downlink-where-mixed-letters`, `downlink-medium-mix`
 
 | | |
 | --- | --- |
@@ -33,6 +33,6 @@ Starts from: `downlink-four-not-sent`, `downlink-hand-sent`
 | | |
 | --- | --- |
 | Seed and size | `4417`, small |
-| Data | `h-moss`, the `sh-names` variants, and fixtures pr-01 to pr-10 |
+| Data | `h-moss`, the `sh-names` variants, and the `company-name` classes.<br>• The `typed-text`, `email-address`, and `form-url` classes it relies on<br>• Fixtures pr-12 to pr-14 |
 | Markers | `DLCANARY-D21-n` in each typed field, and in the letter as sent |
 | Checked in | [by-hand.md](by-hand.md), [by-hand-match.md](by-hand-match.md) |

@@ -140,7 +140,7 @@ mod tests {
             );
             assert_eq!(one.state.is_empty(), one.reach == "unit", "{}", one.id);
         }
-        assert_eq!(all.len(), 19 + 21 + 14 + 20 + 6 + 13 + 16);
+        assert_eq!(all.len(), 6 + 4 + 4 + 6 + 2 + 3 + 5);
         assert_eq!(datasets().len(), 18, "D17 to D34");
     }
 
@@ -160,7 +160,7 @@ mod tests {
                     .iter()
                     .any(|end| domain.ends_with(end))
                     || domain.starts_with('[')
-                    // ho-03's address given as a domain, a real public domain the spec names (R-26).
+                    // An address given as a domain (`uplink-domains` Unusable entries), a real public domain the spec names (R-26).
                     || domain == "netflix.com";
                 assert!(reserved, "{name}: {word}");
             }

@@ -1,21 +1,123 @@
 {
   "action": "hand-over",
   "dataset": "D22",
-  "expect": "The same count as a single delivery",
+  "expect": "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times",
   "fixture": "ho-14",
-  "reach": "stored",
+  "reach": "date",
   "rules": [
+    "R-60",
     "R-65"
   ],
-  "state": "downlink-four-not-sent",
+  "state": "downlink-handover-once",
   "stories": [
     "DR-05"
   ],
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
-    "deliveries": 2,
-    "payload": "p1.json",
-    "within_ms": 1000
+    "again": [
+      {
+        "payload": "d22-p1.json",
+        "within_ms": 1000
+      },
+      {
+        "after": "restart",
+        "payload": "d22-p1.json"
+      }
+    ],
+    "then": {
+      "local": [
+        "2026-05-21T23:30",
+        "2026-05-21T00:30"
+      ],
+      "payload": {
+        "day": "2026-05-21",
+        "from": "uplink",
+        "kind": "services",
+        "services": [
+          {
+            "domains": [
+              "netflix.com",
+              "help.netflix.com"
+            ],
+            "name": [
+              "Netflix"
+            ]
+          },
+          {
+            "domains": [
+              "mail.brightkettle.test"
+            ],
+            "name": [
+              "Bright Kettle Mail"
+            ]
+          },
+          {
+            "domains": [
+              "XN--BCHER-KVA.TEST"
+            ],
+            "name": [
+              "Buecher"
+            ]
+          },
+          {
+            "domains": [
+              "larkspurrail.test"
+            ],
+            "name": [
+              "Larkspur"
+            ]
+          },
+          {
+            "domains": [
+              "fennimore.test"
+            ],
+            "name": [
+              "Fennimore Games"
+            ]
+          },
+          {
+            "domains": [
+              "quillonbank-mail.test"
+            ],
+            "name": [
+              "quillon bank"
+            ]
+          },
+          {
+            "domains": [
+              "a.github.io"
+            ],
+            "name": [
+              "Alder Pages"
+            ]
+          },
+          {
+            "domains": [
+              "mosspike.test"
+            ],
+            "name": [
+              "Moss & Pike"
+            ]
+          },
+          {
+            "domains": [
+              "fjordlys.test"
+            ],
+            "name": [
+              "Fjordlys"
+            ]
+          },
+          {
+            "domains": [
+              "pellucid.test"
+            ],
+            "name": [
+              "Pellucid Notes"
+            ]
+          }
+        ]
+      }
+    }
   }
 }

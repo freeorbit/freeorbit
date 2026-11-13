@@ -295,6 +295,141 @@ mod tests {
         .unwrap()
     }
 
+    /// The `uplink-domains` and `uplink-service-name` input classes of the
+    /// test data's formats.md (DR-05, R-50, R-58, R-66, R-87): each row is one
+    /// service as it arrives, and the name and domains it is read as. None is
+    /// a service that is skipped.
+    #[test]
+    fn each_uplink_service_class_is_read_as_its_row_says() {
+        let usable =
+            |n: usize| -> Vec<String> { (1..=n).map(|i| format!("d{i:02}.many.test")).collect() };
+        let with_tamarind = |n: usize| -> Vec<String> {
+            let mut all = usable(n);
+            all[20] = "tamarind.test".into();
+            all
+        };
+        let unusable = [
+            "",
+            " ",
+            "https://netflix.com/account",
+            "192.0.2.7",
+            "privacy@netflix.com",
+        ];
+        let long: String = "Fennimore Long Name ☕ نور "
+            .chars()
+            .cycle()
+            .take(5000)
+            .collect();
+        let named = |name: &str, domains: Vec<String>| {
+            Some(Service {
+                name: name.into(),
+                domains,
+            })
+        };
+        let strings =
+            |values: &[&str]| -> Vec<String> { values.iter().map(|v| v.to_string()).collect() };
+        let rows: Vec<(&str, HandoverFields, Option<Service>)> = vec![
+            (
+                "uplink-domains / Unusable entries",
+                BTreeMap::from([
+                    ("name".into(), strings(&["Netflix"])),
+                    (
+                        "domains".into(),
+                        [strings(&unusable), strings(&["netflix.com"])].concat(),
+                    ),
+                ]),
+                named("Netflix", strings(&["netflix.com"])),
+            ),
+            (
+                "uplink-domains / Repeats",
+                item("Netflix", &["netflix.com", "netflix.com", "netflix.com."]),
+                named("Netflix", strings(&["netflix.com"])),
+            ),
+            (
+                "uplink-domains / At the limit",
+                BTreeMap::from([
+                    ("name".into(), strings(&["Many"])),
+                    ("domains".into(), usable(20)),
+                ]),
+                named("Many", usable(20)),
+            ),
+            (
+                "uplink-domains / At the limit",
+                BTreeMap::from([
+                    ("name".into(), strings(&["Many"])),
+                    ("domains".into(), [strings(&unusable), usable(20)].concat()),
+                ]),
+                named("Many", usable(20)),
+            ),
+            (
+                "uplink-domains / Past the limit",
+                BTreeMap::from([
+                    ("name".into(), strings(&["Many"])),
+                    ("domains".into(), with_tamarind(21)),
+                ]),
+                named("Many", usable(20)),
+            ),
+            (
+                "uplink-domains / Past the limit",
+                BTreeMap::from([
+                    ("name".into(), strings(&["Many"])),
+                    ("domains".into(), with_tamarind(50)),
+                ]),
+                named("Many", usable(20)),
+            ),
+            (
+                "uplink-domains / None left",
+                item("No Domains Ltd", &[]),
+                named("No Domains Ltd", vec![]),
+            ),
+            (
+                "uplink-domains / None left",
+                BTreeMap::from([
+                    ("name".into(), strings(&["No Domains Ltd"])),
+                    ("domains".into(), strings(&unusable)),
+                ]),
+                named("No Domains Ltd", vec![]),
+            ),
+            (
+                "uplink-service-name / Empty",
+                BTreeMap::from([("domains".into(), strings(&["nameless.test"]))]),
+                None,
+            ),
+            (
+                "uplink-service-name / Empty",
+                item("", &["nameless.test"]),
+                None,
+            ),
+            (
+                "uplink-service-name / Empty",
+                item("   ", &["nameless.test"]),
+                None,
+            ),
+            (
+                "uplink-service-name / Long",
+                item(&format!("\u{7}{long}"), &["longname.test"]),
+                named(
+                    &long.chars().take(MAX_NAME).collect::<String>(),
+                    strings(&["longname.test"]),
+                ),
+            ),
+            (
+                "uplink-service-name / Text that could act",
+                item(
+                    "Bu\u{308}cher \u{202e}ekiP ☕ <img src=x> [x](javascript:alert(1))",
+                    &["act.test"],
+                ),
+                named(
+                    "Bu\u{308}cher \u{202e}ekiP ☕ <img src=x> [x](javascript:alert(1))",
+                    strings(&["act.test"]),
+                ),
+            ),
+        ];
+        for (class, fields, want) in rows {
+            assert_eq!(service(&fields), want, "{class}");
+        }
+    }
+
     #[test]
     fn each_service_matches_by_registered_domain_then_by_name() {
         let (_dir, core) = installed();

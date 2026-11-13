@@ -350,6 +350,30 @@
         }
       ]
     },
+    "downlink-lives-ch": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": {
+        "country": "CH",
+        "state": null
+      },
+      "requests": []
+    },
+    "downlink-lives-no": {
+      "companies": [],
+      "counts": {
+        "companies": 0,
+        "requests": 0
+      },
+      "lives": {
+        "country": "NO",
+        "state": null
+      },
+      "requests": []
+    },
     "downlink-wait-de-by-sent": {
       "companies": [
         {

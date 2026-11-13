@@ -8,9 +8,9 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`, `downlink-wai
 | Field | Value |
 | --- | --- |
 | Seed | `4417`, small profile; large for load |
-| Data | Edge days:<br>• sends on month ends, a leap day, 31 December, and both EU daylight-saving switches<br>• due dates on a Saturday and on the UK late May bank holiday<br>• one post letter with and without an arrival date |
+| Data | The requests at the late edge, Moss & Pike in five states.<br>• Untouched, refused, waiting on my ID, answered in full, and closed<br>• One post letter with and without an arrival date<br>• The edge days are the `request-date` classes in [formats.md](../formats.md#input-classes) |
 | Manifest | Both readings of each due date, and the one the shipped row picks (R-47) |
-| Checked in | [due.md](due.md) |
+| Checked in | [due.md](due.md), [formats.md](../formats.md#input-classes) |
 
 ### D26. What happened
 

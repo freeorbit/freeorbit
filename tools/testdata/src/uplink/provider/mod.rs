@@ -104,14 +104,15 @@ fn provider(n: usize) -> String {
     )
 }
 
-/// Fixture list v1 (P1 to P4) or v2 (P5 added), in the shipped file's shape.
+/// Fixture list v1 (P1 to P4), v2 (P5 added), or v3 (v2 without P4, for a
+/// dropped pick, R-233), in the shipped file's shape.
 pub fn list_toml(version: u8) -> String {
     let count = if version >= 2 { 5 } else { 4 };
     let mut text = format!(
         "# D30 fixture provider list v{version}, for unit runs only (R-110).\n\
          snapshot = \"{SNAPSHOT}\"\nnote = \"Check prices on the provider's own site.\"\n"
     );
-    for n in 1..=count {
+    for n in (1..=count).filter(|n| version < 3 || *n != 4) {
         text.push('\n');
         text.push_str(&provider(n));
     }
@@ -161,15 +162,18 @@ pub fn shipped() -> ProviderCatalog {
     parse_providers(SHIPPED).expect("the shipped provider list parses")
 }
 
-/// D31's typed addresses (`provider/data.md`), each with whether it is accepted.
-pub const D31: [(&str, bool); 6] = [
+/// D31's typed addresses (`provider/data.md`), each with whether it is
+/// accepted. Its refused and trimmed values are the `new-address` classes.
+pub const D31: [(&str, bool); 3] = [
     ("mara.lindqvist@newmail.example.net", true),
     ("tomas@okafor.example.org", true),
     ("ines.varga@newmail.example.net", true),
-    ("", false),
-    ("mara.lindqvist", false),
-    ("mara.lindqvist@", false),
 ];
+
+/// How `newaddr-replace` types the second address: with edge blanks.
+pub fn replacement_typed() -> String {
+    format!("  {REPLACEMENT}\t")
+}
 
 /// The address `newaddr-replace` accepts after Mara's.
 pub const REPLACEMENT: &str = "mara.l@newmail.example.net";
@@ -212,8 +216,9 @@ pub(crate) fn fixture_files() -> Vec<(&'static str, Vec<u8>)> {
     let replace = json!({
         "fixture": "newaddr-replace",
         "state": "gmail-setup-address-set",
-        "steps": ["Open Set up", format!("Enter {REPLACEMENT} and accept it")],
-        "expect": "Only the second address is stored, and Move shows it; no stand-in logs a request (R-115)",
+        "steps": ["Open Set up", "Enter the second address, with edge blanks, and accept it"],
+        "typed": replacement_typed(),
+        "expect": "Only the second is stored, trimmed, and Move shows it; no stand-in logs a request (R-115)",
     });
     let mut replace = serde_json::to_string_pretty(&replace).unwrap_or_default();
     replace.push('\n');

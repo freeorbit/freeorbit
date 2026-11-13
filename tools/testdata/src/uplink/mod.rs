@@ -9,10 +9,11 @@
 
 pub const SPEC_UPDATED: &str = "2026-11-14";
 /// The day this generator last matched the spec. Known gaps: no
-/// `gmail-ask-claude` until chunk 37a's Claude stand-in, and S12 Spotify's
-/// shipped guide (`updates::shipped::KNOWN_GAPS`).
+/// `gmail-ask-claude` until chunk 37a's Claude stand-in, S12 Spotify's
+/// shipped guide (`updates::shipped::KNOWN_GAPS`), and D30's five one-gap
+/// provider lists for the build check (R-234).
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "268cf0911a17f0a6";
+pub const SPEC_FINGERPRINT: &str = "2f9247f4f0ec1bdf";
 
 mod app_states;
 mod ask;

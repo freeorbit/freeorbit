@@ -1,19 +1,25 @@
 {
   "action": "hand-over",
   "dataset": "D22",
-  "expect": "One Fennimore Games row",
+  "expect": "Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back",
   "fixture": "ho-17",
   "reach": "stored",
   "rules": [
-    "R-65"
+    "R-65",
+    "R-91"
   ],
   "state": "downlink-handover-removed",
   "stories": [
-    "DR-05"
+    "DR-05",
+    "DR-17"
   ],
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
+    "between": [
+      "Add Fennimore Games by hand from the list",
+      "Remove everything (APP-08)"
+    ],
     "payload": {
       "day": "2026-05-21",
       "from": "uplink",
@@ -101,10 +107,6 @@
           ]
         }
       ]
-    },
-    "steps": [
-      "Add Fennimore Games by hand with privacy@fennimore.test",
-      "Deliver P2"
-    ]
+    }
   }
 }

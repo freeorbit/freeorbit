@@ -345,6 +345,49 @@ mod tests {
         assert!(my_companies(&ctx).unwrap().is_empty());
     }
 
+    /// The `company-name` classes of the test data's `prepare/by-hand.md`
+    /// that matching on my list decides (DR-04, R-54, R-63): typed with Moss
+    /// & Pike on my list, the name opens it, or is added as a new company.
+    #[test]
+    fn each_company_name_class_opens_or_adds_as_its_row_says() {
+        let rows: [(&str, &str, bool); 5] = [
+            ("Same as one on my list", "MOSS & PIKE", true),
+            ("Same as one on my list", "  Moss & Pike\t", true),
+            ("Same as one on my list", "\u{a0}Moss & Pike\u{3000}", true),
+            ("Not the same name", "Moss  & Pike", false),
+            ("Not the same name", "Moss & Pike\u{feff}", false),
+        ];
+        for (class, typed, opens) in rows {
+            let (_dir, core) = installed();
+            let ctx = core.context(ID).unwrap();
+            let first = save_own(
+                &ctx,
+                None,
+                &own("Moss & Pike", "privacy@mosspike.test", "", ""),
+                today(),
+            )
+            .unwrap();
+            assert!(matches!(first, OwnSaved::Saved { .. }));
+            let again = save_own(
+                &ctx,
+                None,
+                &own(typed, "privacy@mosspike.test", "", ""),
+                today(),
+            )
+            .unwrap();
+            assert_eq!(
+                matches!(again, OwnSaved::Existing { .. }),
+                opens,
+                "{class}: {typed:?}"
+            );
+            assert_eq!(
+                matches!(again, OwnSaved::Saved { .. }),
+                !opens,
+                "{class}: {typed:?}"
+            );
+        }
+    }
+
     #[test]
     fn picking_adds_each_company_once_and_a_listed_one_cannot_be_edited_as_own() {
         let (_dir, core) = installed();

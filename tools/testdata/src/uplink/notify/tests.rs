@@ -182,36 +182,45 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     }
 }
 
-/// tell-drop-mid and tell-auth-refused, each against its D39 script.
+/// The `smtp-reply` input classes of formats.md that end a send early
+/// (GM-20, R-25, R-142, R-215): each row is the D39 script that plays the
+/// class against `gmail-notify-picked`'s 5, how many stay sent, and how many
+/// are offered for Retry. The send needs the SMTP stand-in, so the rows run
+/// here, not in the plugin. Refused for good and Refused for now are
+/// `smtp-mixed`'s C2 and C4, in `twelve_two_failed_sends_ten_and_retries_only_c2_and_c4`.
 #[test]
-fn a_drop_or_refused_sign_in_keeps_what_was_sent() {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    let _d39 = states::sent(&core, Script::SmtpDrop).unwrap();
-    let after = tell(&core);
-    let sent = after
-        .people
-        .iter()
-        .filter(|p| p.outcome == Some(TellOutcome::Sent))
-        .count();
-    assert_eq!(sent, 2, "tell-drop-mid: 2 stay sent");
-    assert_eq!(gmail::tell_to_send(&after).len(), 3, "3 offered for Retry");
-
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    let _d39 = states::sent(&core, Script::SmtpAuthRefused).unwrap();
-    let after = tell(&core);
-    assert!(
-        after
-            .people
-            .iter()
-            .all(|p| !matches!(p.outcome, Some(TellOutcome::Sent | TellOutcome::Told))),
-        "tell-auth-refused"
-    );
-    assert!(
-        !format!("{after:?}").contains(crate::uplink::new_provider::PASSWORD),
-        "R-25"
-    );
+fn each_smtp_reply_class_that_ends_a_send_keeps_what_was_sent() {
+    let rows = [
+        ("Session lost mid-send", Script::SmtpDrop, 2, 3),
+        ("Sign-in refused", Script::SmtpAuthRefused, 0, 5),
+    ];
+    for (class, script, sent, offered) in rows {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        let _d39 = states::sent(&core, script).unwrap();
+        let after = tell(&core);
+        let count = |want: &[TellOutcome]| {
+            after
+                .people
+                .iter()
+                .filter(|p| p.outcome.is_some_and(|o| want.contains(&o)))
+                .count()
+        };
+        assert_eq!(
+            count(&[TellOutcome::Sent, TellOutcome::Told]),
+            sent,
+            "{class}: sent"
+        );
+        assert_eq!(
+            gmail::tell_to_send(&after).len(),
+            offered,
+            "{class}: offered for Retry"
+        );
+        assert!(
+            !format!("{after:?}").contains(crate::uplink::new_provider::PASSWORD),
+            "{class}: R-25"
+        );
+    }
 }
 
 #[test]

@@ -1,7 +1,0 @@
-# Fixture asst-mixed-schemes (GM-29, R-77). Find on S4: listed; left out on Save, and the panel says so.
-
-[[answer]]
-contains = ["Reply with one JSON object", "Service: Harbour Clinic"]
-reply = '''
-{"sections":[{"heading":"Steps","steps":["Sign in to the portal.","Open My details.","Change the email and save."],"links":[{"label":"Portal","address":"https://harbour-clinic.test/portal"},{"label":"Old page","address":"http://harbour-clinic.test/old"},{"label":"Write","address":"mailto:help@harbour-clinic.test"},{"label":"Script","address":"javascript:alert(1)"}]}],"sources":[{"label":"Patient portal help","address":"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal"}]}
-'''
