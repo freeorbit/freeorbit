@@ -50,6 +50,11 @@ export async function pickSaveTarget(options: {
   return typeof picked === "string" ? picked : null;
 }
 
+/** The file name at the end of a picked path, on any platform. */
+export function pickedName(path: string): string {
+  return path.split(/[\\/]/).pop() ?? path;
+}
+
 
 /** Tests set `window.__freeorbitLinkStub` to an array, and links are recorded there instead of opened (the link-stub rule). */
 type LinkStubWindow = { __freeorbitLinkStub?: string[] };

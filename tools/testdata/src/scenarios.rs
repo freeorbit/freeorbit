@@ -1,5 +1,6 @@
-//! Seeded app states. The shell states live here. Each plugin adds its own
-//! in `src/<plugin>/scenarios.rs`, and this list includes them.
+//! Seeded app states. The shell states that need no plugin live here. Each
+//! plugin adds its own in `src/<plugin>/scenarios.rs`, and this list includes
+//! them, with any app state built on that plugin's data.
 
 use freeorbit_core::{Core, CoreError};
 
@@ -14,7 +15,7 @@ pub struct Scenario {
     pub build: fn(&Core) -> Result<(), CoreError>,
 }
 
-/// The app on its own, with no plugin.
+/// The app on its own, with no plugin installed.
 fn shell() -> Vec<Scenario> {
     vec![
         Scenario {
@@ -24,31 +25,10 @@ fn shell() -> Vec<Scenario> {
             build: |_| Ok(()),
         },
         Scenario {
-            name: "backup-to-restore",
-            about: "As gmail-updates-midway, with a backup of it saved as test-backup.age in the data folder, passphrase dlph-test-passphrase, for Restore in Settings.",
-            states: &[],
-            build: backup_to_restore,
-        },
-        Scenario {
-            name: "restored",
-            about: "A restore of a gmail-fresh backup is staged, so the next launch applies it and shows what came back over the catalog.",
-            states: &[],
-            build: restored,
-        },
-        Scenario {
             name: "folder-missing",
             about: "The app was pointed at a moved data folder that is no longer there, so it opens on the missing-folder screen.",
             states: &[],
             build: folder_missing,
-        },
-        Scenario {
-            name: "update-ready",
-            about: "As gmail-fresh, with the app pointed at the stand-in's update feed, which offers a newer version.",
-            states: &[],
-            build: |core| {
-                crate::uplink::scenarios::gmail_fresh(core)?;
-                crate::stand_in::use_update_feed(core)
-            },
         },
         Scenario {
             name: "fresh",
@@ -120,26 +100,6 @@ pub fn fresh(core: &Core) -> Result<(), CoreError> {
     core.accept_privacy()
 }
 
-/// The passphrase of the test backups. Test data only.
-pub const BACKUP_PASSPHRASE: &str = "dlph-test-passphrase";
-/// The test backup's name in the data folder, which a Reach picks through the file stub.
-pub const BACKUP_FILE: &str = "test-backup.age";
-
-fn backup_to_restore(core: &Core) -> Result<(), CoreError> {
-    crate::uplink::updates::midway(core)?;
-    let file = core.data_dir().join(BACKUP_FILE);
-    core.back_up(BACKUP_PASSPHRASE, &file)
-}
-
-/// A restore staged as Restore leaves it, for the dialog after the restart (APP-21).
-fn restored(core: &Core) -> Result<(), CoreError> {
-    let file = tempfile::tempdir()?;
-    let backup = file.path().join(BACKUP_FILE);
-    crate::uplink::scenarios::gmail_fresh(core)?;
-    core.back_up(BACKUP_PASSPHRASE, &backup)?;
-    core.stage_restore(&backup, BACKUP_PASSPHRASE)
-}
-
 /// Point the app at a data folder beside this one, then take that folder away (APP-18).
 fn folder_missing(core: &Core) -> Result<(), CoreError> {
     fresh(core)?;
@@ -174,15 +134,6 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-    }
-
-    #[test]
-    fn a_staged_restore_is_applied_at_the_next_open() {
-        let (dir, core) = build("restored");
-        drop(core);
-        freeorbit_core::data_folder::location::locate(dir.path()).unwrap();
-        let core = crate::open(dir.path()).unwrap();
-        assert!(core.take_restored_from().unwrap().is_some());
     }
 
     #[test]

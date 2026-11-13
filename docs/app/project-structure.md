@@ -55,7 +55,7 @@ freeorbit/
 
 ### Repo root
 
-Workspace files, the README, `docs/`, `AGENTS.md`, the `CLAUDE.md` shim, `.claude/`, and `.opencode/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts. The shared agent configuration is described in [ai-tools.md](../workflow/ai-tools.md).
+Workspace files, the README, `docs/`, `AGENTS.md`, the `CLAUDE.md` shim, `.claude/`, and `.opencode/`. No app code lives at the root. `Cargo.toml` lists the Rust crates and pins their versions. `pnpm-workspace.yaml` lists the UI packages, and `package.json` holds the root scripts. `.gitleaks.toml` and `.gitleaksignore` let the secret scan pass the synthetic `DLPH-*-CANARY-*` test values. The shared agent configuration is described in [ai-tools.md](../workflow/ai-tools.md).
 
 ### `apps/desktop`
 
@@ -196,7 +196,7 @@ Synthetic test data, so development never uses real personal data. The process i
   - A new plugin adds one registry row, so the CLI, `greenmail.rs`, `scenarios.rs`, and `try-hooks.mjs` stay free of plugin names.
   - `app-hooks.mjs` is the workflow kit's `wf app` and `wf try` hooks: it builds a scenario before a start and stops the stand-in and GreenMail after, as in [app-testing.md](app-testing.md).
   - `try-hooks.mjs` is what `wf try` adds: the scenarios from `list --tsv`, grouped by `picker.mjs` like the storyboard, and each plugin's archive question from `profiles <plugin> --tsv` and its fixtures.
-- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states are in `scenarios.rs`. Plugin states are in that plugin's folder, and the list in `scenarios.rs` takes them from the registry.
+- Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states that need no plugin are in `scenarios.rs`. Plugin states, and app states built on a plugin's data, are in that plugin's folder, and the list in `scenarios.rs` takes them from the registry.
 
 - **Dependencies.** The app never depends on this crate. This crate depends on `core` and on the plugin backends, like `src-tauri` does, so a plugin does not depend on it.
 - **Tests.** Plugin tests open the fixture files. Tests that build a profile live here.

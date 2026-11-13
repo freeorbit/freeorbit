@@ -369,28 +369,6 @@ pub fn d34_manifest_json(seed: u64) -> String {
     text
 }
 
-/// `generate uplink d32-<profile>`: the parts and the manifest, as D27's are.
-pub fn generate(
-    profile: Profile,
-    format: &str,
-    out: &std::path::Path,
-    seed: u64,
-) -> Result<(), String> {
-    let form = assess::Form::parse(format).ok_or("format must be zip or tgz")?;
-    let archive = build(profile, seed);
-    super::write_parts_beside(
-        &archive,
-        form,
-        out,
-        &format!("d32-{}", profile.name()),
-        seed,
-    )?;
-    let manifest = out.with_extension(format!("{}.manifest.json", form.extension()));
-    super::takeout::write_file(&manifest, manifest_json(profile, seed).as_bytes())?;
-    println!("wrote {}", manifest.display());
-    Ok(())
-}
-
 /// The ticked folders of a list that leaves `unticked` out.
 pub fn ticked(folders: &BTreeMap<String, u64>, unticked: &[&str]) -> BTreeSet<String> {
     folders

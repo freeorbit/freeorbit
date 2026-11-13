@@ -19,7 +19,7 @@ pnpm try --dry-run                                     # ask the questions, then
 
 It asks up to four questions. The first two are a live picker: arrow keys move, typing filters by name or description, Enter picks, and Esc clears the filter, then quits.
 
-1. **Which plugin.** "The app, no plugin" holds the app's own scenarios. Each plugin holds its own.
+1. **Which plugin.** "The app, no plugin" holds the app's own scenarios that install nothing. Each plugin holds its own, with any app scenario built on its data, such as Uplink's `update-ready` and `restored`.
 2. **Which scenario** in that plugin, grouped like the storyboard: under the screen-list section of the first frame it reaches, or else the part its screen opens, such as Prepare or Requests. One marked `[mail server]` needs GreenMail; see below. Outside a terminal, `pnpm try` prints the same groups and stops.
 3. **Which test archive**, for a Gmail scenario that reads one. It is loaded as if you had chosen it with "Choose a Takeout archive" on Prepare: a profile (tiny to huge), an edge-case fixture, or a path. Press Enter to keep the scenario as it is. A missing profile is made for you.
 4. **Whether to read it now.** Yes for a profile, no for a fixture, unless you say otherwise.

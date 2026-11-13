@@ -1,0 +1,9 @@
+# gitleaks reads this from the repo root. The default rules, less the
+# synthetic DLPH canaries from tools/testdata (test-data-process.md): fake
+# passwords for loopback stand-ins, never a real secret (SEC-085).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic DLPH canary values"
+regexes = ['''DLPH-D\d+-CANARY-[A-Z0-9-]+''']

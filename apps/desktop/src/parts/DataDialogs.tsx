@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { commands, longDate, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, longDate, pickedName, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, FormRow, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
@@ -117,7 +117,7 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
       <div className={styles.fields}>
         <FormRow label="Backup file">
           <div className={styles.fileRow}>
-            <span className={styles.value}>{path ? fileName(path) : "No file chosen"}</span>
+            <span className={styles.value}>{path ? pickedName(path) : "No file chosen"}</span>
             <Button onClick={() => void choose()} disabled={busy}>
               <Icon name="folder" />
               Choose
@@ -138,10 +138,6 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
       <ErrorLine text={error} className={text.error} />
     </ConfirmDialog>
   );
-}
-
-function fileName(path: string): string {
-  return path.split(/[\\/]/).pop() ?? path;
 }
 
 // app-move-folder. APP-18: a failed copy leaves everything where it was.
