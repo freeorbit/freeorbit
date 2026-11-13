@@ -55,13 +55,13 @@ pub fn write_tgz(built: &Built, path: &Path) -> Result<(), String> {
 /// Read an archive the way the app does: core approves it and finds its
 /// numbered parts, then the plugin reads it, in a throwaway data folder.
 pub fn inspect_takeout(path: &Path) -> Result<TakeoutSnapshot, String> {
-    let gmail = freeorbit_uplink::ID;
+    let uplink = freeorbit_uplink::ID;
     let data = tempfile::tempdir().map_err(|err| err.to_string())?;
     let core = crate::open(data.path()).map_err(|err| err.to_string())?;
-    core.install(gmail, &[]).map_err(|err| err.to_string())?;
-    core.note_file(gmail, FILE_KEY, path)
+    core.install(uplink, &[]).map_err(|err| err.to_string())?;
+    core.note_file(uplink, FILE_KEY, path)
         .map_err(|err| err.to_string())?;
-    let ctx = core.context(gmail).map_err(|err| err.to_string())?;
+    let ctx = core.context(uplink).map_err(|err| err.to_string())?;
     freeorbit_uplink::inspect_takeout(&ctx).map_err(|err| err.to_string())
 }
 

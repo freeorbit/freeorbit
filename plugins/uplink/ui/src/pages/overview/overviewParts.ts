@@ -1,7 +1,7 @@
 import type {
   Finish,
   FoundService,
-  ItemStatus,
+  MoveItem,
   MoveView,
   PrepareStatus,
   ReadPhase,
@@ -26,12 +26,6 @@ export const PARTS = 4;
 export interface PartStep {
   status: string;
   state: StatusState;
-}
-
-/** The summary's word for the whole journey. */
-export function overallStatus(partsDone: number, begun: boolean): string {
-  if (partsDone === PARTS) return "Done";
-  return begun || partsDone > 0 ? "In progress" : NOT_STARTED;
 }
 
 /** The Prepare block's read step. */
@@ -74,7 +68,7 @@ export function movePart(state: MoveState | null, site: string): PartStep {
 
 /** The Move block's mail line. With the IMAP copy nothing is saved to a file, so it speaks of the copy. */
 export function mailStep(state: MoveState, site: string): PartStep {
-  if (!state.copy) return { status: moveNote(state.mail, site), state: itemState(state.mail) };
+  if (!state.copy) return itemStep(state, site, "mail");
   const { note, state: copied = "none" } = copyNote(state.copy, false);
   return { status: note, state: copied };
 }
@@ -173,45 +167,6 @@ export function finishWatchNote(finish: Finish | null): string {
   return finish.watch.stopped ? "Stopped" : "Watching";
 }
 
-// Where one moved item stands, for its status icon and color.
-export function itemState(item: ItemStatus): StatusState {
-  switch (item.state) {
-    case "saving":
-      return "progress";
-    case "paused":
-    case "saved":
-      return "waiting";
-    case "failed":
-      return "failed";
-    case "imported":
-      return "done";
-    case "skipped":
-      return "skipped";
-    default:
-      return "none";
-  }
-}
-
-/** One moved item's note on the Move block. */
-export function moveNote(item: ItemStatus, site: string): string {
-  switch (item.state) {
-    case "saving":
-      return "Saving the file";
-    case "paused":
-      return "Saving paused";
-    case "failed":
-      return "Could not save";
-    case "saved":
-      return "File saved. Waiting on you.";
-    case "imported":
-      return `Done. Imported in ${item.importedInto ?? site}.`;
-    case "skipped":
-      return "Skipped";
-    default:
-      return "Not started";
-  }
-}
-
 /** The page lead: the two addresses once the move has them (gm-overview-guided). */
 export function overviewLead(oldAddress: string | null | undefined, newAddress: string | null | undefined): string {
   const rest = "Do the parts in any order. A part that needs another one first says so.";
@@ -284,6 +239,15 @@ export function finishBeforeMove(moveStarted: boolean, forwardingOn: boolean): {
 function stepById(state: MoveState, site: string, id: string): PartStep {
   const step = moveSteps(state, site).find((row) => row.id === id);
   return { status: step?.note ?? NOT_STARTED, state: step?.state ?? "none" };
+}
+
+/**
+ * A moved item's line: the Move page's step, so an IMAP move with no archive
+ * says it needs one, less the size a step not started gives there (gm-overview-guided).
+ */
+export function itemStep(state: MoveState, site: string, id: MoveItem): PartStep {
+  const step = stepById(state, site, id);
+  return step.status.startsWith(`${NOT_STARTED}.`) ? { ...step, status: NOT_STARTED } : step;
 }
 
 /** The Move block's forwarding line. */

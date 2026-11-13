@@ -14,11 +14,9 @@ import {
   bringStep,
   checkStep,
   finishWatchNote,
-  itemState,
+  itemStep,
   mailStep,
-  moveNote,
   movePart,
-  overallStatus,
   scanNote,
   scanState,
   sizeStep,
@@ -76,15 +74,6 @@ test("the scan says where it stands, and how many it found when done", () => {
   assert.equal(scanState(scan("done")), "done");
 });
 
-test("a moved item's note and state agree, and name where it was imported", () => {
-  const item = (state: string, importedInto: string | null = null) => ({ state, importedInto }) as unknown as ItemStatus;
-  assert.equal(moveNote(item("not-started"), "Proton"), "Not started");
-  assert.equal(itemState(item("saved")), "waiting");
-  assert.equal(moveNote(item("imported"), "Proton"), "Done. Imported in Proton.");
-  assert.equal(moveNote(item("imported", "Tuta"), "Proton"), "Done. Imported in Tuta.");
-  assert.equal(itemState(item("imported")), "done");
-});
-
 test("the watch step puts proposals first, then a newer Takeout, then whether it runs", () => {
   const finish = (pending: number, mode: string, stopped = false) =>
     ({ watch: { pending: Array(pending).fill({}), mode, stopped } }) as unknown as Finish;
@@ -108,13 +97,6 @@ test("the Accounts note follows the scan and names the mail source", () => {
   ];
   assert.equal(accountsNote(scan("done", rows), false).text, "Next on the list: Chase, Finance.");
   assert.equal(accountsNote(scan("done", rows.slice(0, 1)), false).text, "Every service is handled.");
-});
-
-test("the journey is done only when all four parts are", () => {
-  assert.equal(overallStatus(0, false), "Not started");
-  assert.equal(overallStatus(0, true), "In progress");
-  assert.equal(overallStatus(1, false), "In progress");
-  assert.equal(overallStatus(4, true), "Done");
 });
 
 test("the read step and the size step read the phase, not their own words", () => {
@@ -165,6 +147,23 @@ test("the Move block's mail line speaks of the copy when there is one", () => {
   const running = moveState({ copy: copyView({ phase: "running" }), mail: { state: "saving" } });
   assert.deepEqual(mailStep(running, "Fastmail"), { status: "Copying, 0%.", state: "progress" });
   assert.equal(mailStep(moveState({ mail: { state: "saved" } }), "Proton").status, "File saved. Waiting on you.");
+});
+
+test("a moved item's line is the Move page's step, and names where it was imported", () => {
+  const item = (state: string, importedInto: string | null = null) => ({ state, importedInto }) as unknown as ItemStatus;
+  assert.deepEqual(itemStep(moveState(), "Proton", "contacts"), { status: "Not started", state: "none" });
+  assert.equal(itemStep(moveState({ contactsItem: item("saved") }), "Proton", "contacts").state, "waiting");
+  const imported = (into: string | null) => itemStep(moveState({ calendar: item("imported", into) }), "Proton", "calendar");
+  assert.deepEqual(imported(null), { status: "Done. Imported in Proton.", state: "done" });
+  assert.equal(imported("Tuta").status, "Done. Imported in Tuta.");
+});
+
+test("with mail over IMAP and no archive, a moved item needs a Takeout archive, as on Move", () => {
+  const imap = moveState({ mailFromGmail: true, archive: false });
+  assert.deepEqual(itemStep(imap, "Proton", "contacts"), { status: "Needs a Takeout archive.", state: "none" });
+  assert.equal(itemStep(imap, "Proton", "calendar").status, "Needs a Takeout archive.");
+  const skipped = moveState({ mailFromGmail: true, archive: false, calendar: { state: "skipped" } });
+  assert.equal(itemStep(skipped, "Proton", "calendar").status, "Skipped");
 });
 
 test("the check line names the copy for an IMAP provider, and reads what is open", () => {

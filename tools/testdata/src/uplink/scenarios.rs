@@ -23,6 +23,7 @@ pub fn all() -> Vec<Scenario> {
             build: gmail_prepare_started,
         },
     ];
+    list.extend(super::app_states::all());
     list.extend(super::shared_states::all());
     list.extend(super::model_states::all());
     list.extend(super::live_states::all());
@@ -39,10 +40,12 @@ pub fn all() -> Vec<Scenario> {
 }
 
 /// The fixed today of every Uplink state (R-37) but the app's own: the
-/// assistant model states and `gmail-update-asks-more`, which keep the
-/// real day.
+/// assistant model states, `gmail-update-asks-more`, and the app states,
+/// which keep the real day.
 pub fn today(name: &str) -> Option<&'static str> {
-    let app = name.starts_with("gmail-model-") || name == "gmail-update-asks-more";
+    let app = name.starts_with("gmail-model-")
+        || name == "gmail-update-asks-more"
+        || super::app_states::NAMES.contains(&name);
     (!app && all().iter().any(|s| s.name == name)).then_some(super::checklist_mailbox::TODAY)
 }
 
@@ -130,7 +133,12 @@ mod tests {
         {
             assert_eq!(today(name), Some("2026-11-13"), "R-37: {name}");
         }
-        for name in ["gmail-model-cloud", "gmail-update-asks-more", "fresh"] {
+        for name in [
+            "gmail-model-cloud",
+            "gmail-update-asks-more",
+            "fresh",
+            "update-ready",
+        ] {
             assert_eq!(today(name), None, "{name}");
         }
     }
@@ -140,6 +148,7 @@ mod tests {
         let listed = crate::scenarios::listed();
         let row = |name: &str| listed.iter().find(|s| s.name == name).unwrap();
         assert_eq!(row("fresh").plugin, "app");
+        assert_eq!(row("update-ready").plugin, UPLINK);
         assert_eq!(row("gmail-fresh").plugin, UPLINK);
         assert_eq!(row("gmail-fresh").plugin_name, "Uplink");
         assert_eq!(row("gmail-fresh").mail_server, None);

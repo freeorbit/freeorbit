@@ -14,12 +14,10 @@ pub(crate) mod mail;
 mod states;
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::Path;
 
 use serde_json::json;
 
 use super::checklist_mailbox::{self as d23, Message, Stamp};
-use super::takeout::{write_file, zip_bytes};
 use mail::Mail;
 
 pub use states::all;
@@ -390,26 +388,6 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');
     text
-}
-
-/// `generate uplink d29-<profile>`: the zip and its manifest.
-pub fn generate(profile: Profile, format: &str, out: &Path, seed: u64) -> Result<(), String> {
-    let files = files(profile, seed);
-    let bytes = match format {
-        "zip" => zip_bytes(&files, seed)?,
-        "tgz" => super::takeout::tgz_bytes(&files, seed)?,
-        _ => return Err("format must be zip or tgz".into()),
-    };
-    write_file(out, &bytes)?;
-    let manifest = out.with_extension(format!("{format}.manifest.json"));
-    write_file(&manifest, manifest_json(profile, seed).as_bytes())?;
-    println!(
-        "wrote {} (d29-{}, seed {seed}) and {}",
-        out.display(),
-        profile.name(),
-        manifest.display()
-    );
-    Ok(())
 }
 
 #[cfg(test)]

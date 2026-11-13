@@ -291,14 +291,22 @@ pub fn part_name(n: usize, form: Form) -> String {
 
 /// Each part's file name and bytes.
 pub fn pack(archive: &Archive, form: Form) -> Result<Vec<(String, Vec<u8>)>, String> {
-    archive
-        .parts
+    pack_parts(&archive.parts, archive.seed, form)
+}
+
+/// Each of `parts` packed in `form`, with its R-43 name.
+pub fn pack_parts(
+    parts: &[Vec<(String, Vec<u8>)>],
+    seed: u64,
+    form: Form,
+) -> Result<Vec<(String, Vec<u8>)>, String> {
+    parts
         .iter()
         .enumerate()
         .map(|(n, files)| {
             let bytes = match form {
-                Form::Zip => zip_bytes(files, archive.seed)?,
-                Form::Tgz => tgz_bytes(files, archive.seed)?,
+                Form::Zip => zip_bytes(files, seed)?,
+                Form::Tgz => tgz_bytes(files, seed)?,
             };
             Ok((part_name(n + 1, form), bytes))
         })
@@ -406,38 +414,6 @@ pub fn manifest_json(archive: &Archive, form: Form) -> Result<String, String> {
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');
     Ok(text)
-}
-
-/// `generate uplink d27-<profile>`: every part beside `out`, named
-/// `<out>-NNN.<ext>` when there are several, and the manifest.
-pub fn generate(profile: Profile, format: &str, out: &Path, seed: u64) -> Result<(), String> {
-    let form = Form::parse(format).ok_or("format must be zip or tgz")?;
-    let archive = build(profile, seed);
-    let packed = pack(&archive, form)?;
-    let many = packed.len() > 1;
-    for (n, (_, bytes)) in packed.iter().enumerate() {
-        let path = if many {
-            let stem = out.with_extension("");
-            PathBuf::from(format!(
-                "{}-{:03}.{}",
-                stem.display(),
-                n + 1,
-                form.extension()
-            ))
-        } else {
-            out.to_owned()
-        };
-        write_file(&path, bytes)?;
-        println!(
-            "wrote {} (d27-{}, seed {seed})",
-            path.display(),
-            profile.name()
-        );
-    }
-    let manifest = out.with_extension(format!("{}.manifest.json", form.extension()));
-    write_file(&manifest, manifest_json(&archive, form)?.as_bytes())?;
-    println!("wrote {}", manifest.display());
-    Ok(())
 }
 
 #[cfg(test)]

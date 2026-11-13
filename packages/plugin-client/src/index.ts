@@ -6,6 +6,7 @@ export {
   pickFile,
   pickFolder,
   pickSaveTarget,
+  pickedName,
   type FileFilter,
   copyText,
 } from "./desktop";

@@ -24,19 +24,24 @@ impl FileStore {
     fn lock(&self) -> Result<std::sync::MutexGuard<'_, rusqlite::Connection>, PluginError> {
         self.app_db.lock().map_err(|_| PluginError::StorageLock)
     }
-}
 
-impl ApprovedFiles for FileStore {
-    fn info(&self, plugin_id: &str, key: &str) -> Result<Option<ApprovedFile>, PluginError> {
-        let db = self.lock()?;
-        let path: Option<String> = db
+    /// The path picked under `key`, read under the lock, which is dropped
+    /// before any disk work so a slow folder never stalls the database (ERR-060).
+    fn picked_path(&self, plugin_id: &str, key: &str) -> Result<Option<String>, PluginError> {
+        Ok(self
+            .lock()?
             .query_row(
                 "SELECT path FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
                 params![plugin_id, key],
                 |row| row.get(0),
             )
-            .optional()?;
-        let Some(path) = path else {
+            .optional()?)
+    }
+}
+
+impl ApprovedFiles for FileStore {
+    fn info(&self, plugin_id: &str, key: &str) -> Result<Option<ApprovedFile>, PluginError> {
+        let Some(path) = self.picked_path(plugin_id, key)? else {
             return Ok(None);
         };
         let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
@@ -44,16 +49,7 @@ impl ApprovedFiles for FileStore {
     }
 
     fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError> {
-        let db = self.lock()?;
-        let path: Option<String> = db
-            .query_row(
-                "SELECT path FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
-                params![plugin_id, key],
-                |row| row.get(0),
-            )
-            .optional()?;
-        drop(db);
-        let Some(path) = path else {
+        let Some(path) = self.picked_path(plugin_id, key)? else {
             return Ok(Vec::new());
         };
         let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
@@ -222,13 +218,9 @@ pub fn save_target(
     Ok(path.map(PathBuf::from))
 }
 
-/// Record a file the user picked. Replaces any earlier file under the same key.
-pub fn note_file(
-    db: &rusqlite::Connection,
-    plugin_id: &str,
-    key: &str,
-    path: &Path,
-) -> Result<ApprovedFile, CoreError> {
+/// Check a file the user picked and describe it: its real path and what a
+/// plugin sees. Disk work only, so it runs without the database lock.
+fn describe_pick(path: &Path) -> Result<(PathBuf, ApprovedFile), CoreError> {
     let meta = std::fs::metadata(path).map_err(|err| {
         CoreError::Plugin(PluginError::Other(
             if err.kind() == std::io::ErrorKind::NotFound {
@@ -247,6 +239,17 @@ pub fn note_file(
     let canonical = path.canonicalize()?;
     let parts = parts_of(&canonical).map_err(PluginError::Other)?;
     let described = describe(&parts)?;
+    Ok((canonical, described))
+}
+
+/// Record a described pick. Replaces any earlier file under the same key.
+fn record_file(
+    db: &rusqlite::Connection,
+    plugin_id: &str,
+    key: &str,
+    canonical: &Path,
+    described: &ApprovedFile,
+) -> Result<(), CoreError> {
     db.execute(
         "INSERT INTO approved_file (plugin_id, key, path, name, bytes)
          VALUES (?1, ?2, ?3, ?4, ?5)
@@ -259,7 +262,7 @@ pub fn note_file(
             described.bytes as i64,
         ],
     )?;
-    Ok(described)
+    Ok(())
 }
 
 /// Drop one picked file. The file on disk stays.
@@ -388,8 +391,9 @@ impl Core {
         path: &Path,
     ) -> Result<ApprovedFile, CoreError> {
         self.require_on(plugin_id)?;
-        let db = self.app_db()?;
-        note_file(&db, plugin_id, key, path)
+        let (canonical, described) = describe_pick(path)?;
+        record_file(&*self.app_db()?, plugin_id, key, &canonical, &described)?;
+        Ok(described)
     }
 
     /// Remember where the user chose to save, a file or a folder. The plugin

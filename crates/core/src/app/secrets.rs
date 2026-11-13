@@ -134,7 +134,12 @@ impl FileSecrets {
         edit(&mut values);
         let text = serde_json::to_string_pretty(&values)
             .map_err(|err| SecretError::Store(err.to_string()))?;
-        std::fs::write(&self.path, text).map_err(|err| SecretError::Store(err.to_string()))
+        // Written beside the file and renamed over it, so a read, which takes
+        // no lock, sees the old file or the new one, never half of one (ERR-061).
+        let fresh = self.path.with_extension("json.tmp");
+        std::fs::write(&fresh, text)
+            .and_then(|()| std::fs::rename(&fresh, &self.path))
+            .map_err(|err| SecretError::Store(err.to_string()))
     }
 
     fn name(service: &str, key: &str) -> String {

@@ -16,9 +16,8 @@ import {
   finishWatchNote,
   filtersStep,
   forwardStep,
-  itemState,
+  itemStep,
   mailStep,
-  moveNote,
   movePart,
   moveSummary,
   NOT_STARTED,
@@ -249,8 +248,8 @@ function MoveBlock({
           : moveState
           ? [
               { label: "Mail", ...mailStep(moveState, site) },
-              { label: "Contacts", status: moveNote(moveState.contactsItem, site), state: itemState(moveState.contactsItem) },
-              { label: "Calendar", status: moveNote(moveState.calendar, site), state: itemState(moveState.calendar) },
+              { label: "Contacts", ...itemStep(moveState, site, "contacts") },
+              { label: "Calendar", ...itemStep(moveState, site, "calendar") },
               { label: "Check the copy", ...checkStep(moveState) },
             ]
           : [

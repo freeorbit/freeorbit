@@ -9,6 +9,9 @@ use crate::{jobs, Core, CoreError};
 
 /// How long a pause waits for a job to reach its next checkpoint.
 const IDLE_WAIT: Duration = Duration::from_secs(30);
+/// How long dropping a job waits for it to stop. The row is gone, so a job
+/// still running ends at its next checkpoint either way.
+const DELETE_WAIT: Duration = Duration::from_secs(2);
 
 impl Core {
     /// Every job the app knows, with its progress.
@@ -64,7 +67,8 @@ impl Core {
         Ok(())
     }
 
-    /// Stop this plugin's running jobs at their next checkpoint (APP-06, APP-10).
+    /// Ask this plugin's running jobs to stop at their next checkpoint
+    /// (APP-06, APP-10). It does not wait; a caller that must waits on the gate.
     pub fn pause_plugin_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
         let ids: Vec<String> = {
             let db = self.app_db()?;
@@ -81,7 +85,6 @@ impl Core {
             let db = self.app_db()?;
             jobs::pause_plugin(&db, plugin_id)?;
         }
-        self.wait_until_idle(plugin_id);
         Ok(())
     }
 
@@ -110,6 +113,7 @@ impl Core {
         }
         self.pause_download();
         let waited = std::time::Instant::now();
+        // One wait for every plugin and the model download together.
         while ids.iter().any(|id| self.gate.busy_plugin(id)) || self.download.is_running() {
             if waited.elapsed() > IDLE_WAIT {
                 return Err(CoreError::Refused(
@@ -129,16 +133,7 @@ impl Core {
             let db = self.app_db()?;
             jobs::delete_job(&db, plugin_id, kind)?;
         }
-        self.wait_until_idle(plugin_id);
+        self.gate.wait_idle(plugin_id, DELETE_WAIT);
         Ok(())
-    }
-
-    fn wait_until_idle(&self, plugin_id: &str) {
-        for _ in 0..200 {
-            if !self.gate.busy_plugin(plugin_id) {
-                return;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
     }
 }

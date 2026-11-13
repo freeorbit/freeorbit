@@ -8,34 +8,13 @@
 //! still fails the check in `stamp.rs`.
 
 pub const SPEC_UPDATED: &str = "2026-11-13";
-/// 2026-11-13: D23 and D24 (the updates/ and assistant/ folders), with their
-/// states and stored fixtures, and the `-no-model`, `gmail-ask-guides-ask`,
-/// `gmail-ask-guides-no-tools`, and `gmail-ask-guides-mine-over-ours` states,
-/// with `asst-check-etsy`. D23's S9 and S10 are Facebook and
-/// GitHub, and `updates/shipped.rs` checks the shipped guides the states need
-/// (R-90). Chunk 38c2 retired D16, D19, D20, and D21, with their fixtures and
-/// the states only they built. Chunk 37a's Claude stand-in, and
-/// `gmail-ask-claude` with it, is not yet here. Chunk 38d1 added D27 and D28
-/// (`assess/`) and D29 (`discover/`) beside the older data, with D23's
-/// `large` and `huge`, their states and stored fixtures, and S12 Spotify's
-/// shipped guide as a known gap. Chunk 38d2 moved the Assess, IMAP-door, and
-/// Discover states and tests to D27 to D29, and `gmail-ask-why` to D29;
-/// D02 to D04 and D18 retired, with their fixtures and the states only they
-/// built. The shared and screens' GreenMail serve D28 for Tomás's Gmail.
-/// Chunk 38e built D30 to D39 beside the older data (`provider/`,
-/// `move_mail/`, `forwarding/`, `notify/`, `retire/`, `new_provider.rs`),
-/// with 51 states and their stored fixtures; D39 is the in-process mailbox
-/// stand-in. Chunk 38e2 moved every remaining consumer onto D23 to D39 and
-/// retired D01, D05 to D15, and D17, with their states, fixtures, and
-/// tests; the shared states are redefined on the new data, and the screens'
-/// GreenMail serves D37's mail to the watch mailbox. Chunk 38e3 added the
-/// states that hold each frame's moment: the provider stand-in's `hold`
-/// (R-159, R-160) and `gmail-move-copy-frozen`, the Proton contacts and
-/// typed counts, D36 `small`'s twelve, and D38 `two-new`; D39 `drop-half`
-/// retired, and `gmail-overview-folder-failed` uses D32 `drop`.
+/// The day this generator last matched the spec. Known gaps: no
+/// `gmail-ask-claude` until chunk 37a's Claude stand-in, and S12 Spotify's
+/// shipped guide (`updates::shipped::KNOWN_GAPS`).
 pub const GENERATOR_UPDATED: &str = "2026-11-13";
 pub const SPEC_FINGERPRINT: &str = "5f6a5ccf9c756245";
 
+mod app_states;
 mod ask;
 pub mod assess;
 pub mod checklist_mailbox;
@@ -220,136 +199,69 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
         );
         return Ok(());
     }
-    if let Some(d27) = profile
-        .strip_prefix("d27-")
-        .and_then(assess::Profile::parse)
-    {
-        return assess::generate(d27, format, out, seed);
-    }
-    if let Some(d32) = profile
-        .strip_prefix("d32-")
-        .and_then(move_mail::Profile::parse)
-    {
-        return move_mail::generate(d32, format, out, seed);
-    }
-    if let Some(d35) = profile
-        .strip_prefix("d35-")
-        .and_then(forwarding::Profile::parse)
-    {
-        let manifest = forwarding::manifest_json(d35, seed);
-        return write_files(
-            &forwarding::files(d35, seed),
-            &manifest,
-            profile,
-            format,
-            out,
-            seed,
-        );
-    }
-    if let Some(d36) = profile
-        .strip_prefix("d36-")
-        .and_then(notify::Profile::parse)
-    {
-        let manifest = notify::manifest_json(d36, seed);
-        return write_files(
-            &notify::files(d36, seed),
-            &manifest,
-            profile,
-            format,
-            out,
-            seed,
-        );
-    }
-    if profile == "d37-newer-takeout" {
-        let manifest = retire::d37_manifest_json();
-        return write_files(
-            &retire::newer_takeout(seed),
-            &manifest,
-            profile,
-            format,
-            out,
-            seed,
-        );
-    }
-    if let Some(d29) = profile
-        .strip_prefix("d29-")
-        .and_then(discover::Profile::parse)
-    {
-        return discover::generate(d29, format, out, seed);
-    }
-    if let Some(d23) = profile
-        .strip_prefix("d23-")
-        .and_then(checklist_mailbox::Profile::parse)
-    {
-        let built = checklist_mailbox::build(d23, seed);
-        let manifest = checklist_mailbox::manifest_json(d23, seed);
-        return write_generated(&built, &manifest, profile, format, out, seed);
-    }
-    let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
-    Err(format!("profile must be one of: {}", names.join(", ")))
-}
-
-/// Write an archive in `format` and its manifest beside it.
-fn write_generated(
-    built: &takeout::Built,
-    manifest_text: &str,
-    profile: &str,
-    format: &str,
-    out: &Path,
-    seed: u64,
-) -> Result<(), String> {
-    match format {
-        "zip" => takeout::write_zip(built, out)?,
-        "tgz" => takeout::write_tgz(built, out)?,
-        _ => return Err("format must be zip or tgz".into()),
-    }
-    let manifest = out.with_extension(format!(
-        "{}.manifest.json",
-        out.extension()
-            .and_then(|extension| extension.to_str())
-            .unwrap_or_default()
-    ));
-    std::fs::write(&manifest, manifest_text).map_err(|err| err.to_string())?;
-    println!(
-        "wrote {} ({profile}, seed {seed}) and {}",
-        out.display(),
-        manifest.display()
-    );
-    Ok(())
-}
-
-/// Write one archive of `files` in `format` and its manifest beside it.
-fn write_files(
-    files: &[(String, Vec<u8>)],
-    manifest_text: &str,
-    profile: &str,
-    format: &str,
-    out: &Path,
-    seed: u64,
-) -> Result<(), String> {
-    let archive = assess::Archive {
-        profile: assess::Profile::Tiny,
-        seed,
-        parts: vec![files.to_vec()],
-    };
     let form = assess::Form::parse(format).ok_or("format must be zip or tgz")?;
-    write_parts_beside(&archive, form, out, profile, seed)?;
-    let manifest = out.with_extension(format!("{}.manifest.json", form.extension()));
-    takeout::write_file(&manifest, manifest_text.as_bytes())?;
-    println!("wrote {}", manifest.display());
-    Ok(())
+    let (parts, manifest) = build_profile(profile, form, seed)?;
+    write_archive(&parts, seed, form, out, profile, &manifest)
 }
 
-/// Write each part of `archive` at `out`, or beside it as `<out>-NNN.<ext>`
-/// when there are several.
-pub(crate) fn write_parts_beside(
-    archive: &assess::Archive,
+/// A profile's archive parts and its manifest text.
+fn build_profile(profile: &str, form: assess::Form, seed: u64) -> Result<Parts, String> {
+    let (set, name) = profile.split_once('-').unwrap_or_default();
+    let parsed = match set {
+        "d27" => assess::Profile::parse(name).map(|p| {
+            let archive = assess::build(p, seed);
+            assess::manifest_json(&archive, form).map(|text| (archive.parts, text))
+        }),
+        "d32" => move_mail::Profile::parse(name).map(|p| {
+            Ok((
+                move_mail::build(p, seed).parts,
+                move_mail::manifest_json(p, seed),
+            ))
+        }),
+        "d35" => forwarding::Profile::parse(name).map(|p| {
+            Ok((
+                vec![forwarding::files(p, seed)],
+                forwarding::manifest_json(p, seed),
+            ))
+        }),
+        "d36" => notify::Profile::parse(name)
+            .map(|p| Ok((vec![notify::files(p, seed)], notify::manifest_json(p, seed)))),
+        "d37" if name == "newer-takeout" => Some(Ok((
+            vec![retire::newer_takeout(seed)],
+            retire::d37_manifest_json(),
+        ))),
+        "d29" => discover::Profile::parse(name).map(|p| {
+            Ok((
+                vec![discover::files(p, seed)],
+                discover::manifest_json(p, seed),
+            ))
+        }),
+        "d23" => checklist_mailbox::Profile::parse(name).map(|p| {
+            let built = checklist_mailbox::build(p, seed);
+            Ok((vec![built.files], checklist_mailbox::manifest_json(p, seed)))
+        }),
+        _ => None,
+    };
+    parsed.unwrap_or_else(|| {
+        let names: Vec<_> = PROFILES.iter().map(|p| p.name).collect();
+        Err(format!("profile must be one of: {}", names.join(", ")))
+    })
+}
+
+/// An archive's parts, each a list of files, and its manifest text.
+type Parts = (Vec<Vec<(String, Vec<u8>)>>, String);
+
+/// Write each part at `out`, or beside it as `<out>-NNN.<ext>` when there
+/// are several, and the manifest as `<out>.<ext>.manifest.json`.
+fn write_archive(
+    parts: &[Vec<(String, Vec<u8>)>],
+    seed: u64,
     form: assess::Form,
     out: &Path,
-    profile: &str,
-    seed: u64,
+    label: &str,
+    manifest_text: &str,
 ) -> Result<(), String> {
-    let packed = assess::pack(archive, form)?;
+    let packed = assess::pack_parts(parts, seed, form)?;
     let many = packed.len() > 1;
     for (n, (_, bytes)) in packed.iter().enumerate() {
         let path = if many {
@@ -364,8 +276,11 @@ pub(crate) fn write_parts_beside(
             out.to_owned()
         };
         takeout::write_file(&path, bytes)?;
-        println!("wrote {} ({profile}, seed {seed})", path.display());
+        println!("wrote {} ({label}, seed {seed})", path.display());
     }
+    let manifest = out.with_extension(format!("{}.manifest.json", form.extension()));
+    takeout::write_file(&manifest, manifest_text.as_bytes())?;
+    println!("wrote {}", manifest.display());
     Ok(())
 }
 

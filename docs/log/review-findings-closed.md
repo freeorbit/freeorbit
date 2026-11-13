@@ -8,6 +8,16 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-098](#mod-098) | Medium | verified | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
+| [CMT-036](#cmt-036) | Low | verified | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
+| [CMT-027](#cmt-027) | Low | verified | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
+| [MOD-132](#mod-132) | Info | verified | release.commands repeat the paths the pnpm release scripts hold | .workflow/config.json:217-220, package.json:29-30 |
+| [MOD-123](#mod-123) | Info | verified | Freeorbit's config lists the deleted code-reviewer agent as a loose doc | .workflow/config.json:29 |
+| [MOD-112](#mod-112) | Low | verified | stand_in.rs is 630 lines above its tests, and the scanner does not list tools/ | tools/testdata/src/stand_in.rs:1 |
+| [MOD-117](#mod-117) | Low | verified | stand_in.rs repeats its own file names and its CLI check | tools/testdata/src/stand_in.rs:75 |
+| [MOD-118](#mod-118) | Low | verified | The scenario test helper is copied into eight test modules | tools/testdata/src/scenarios.rs:158 |
+| [MOD-163](#mod-163) | Low | verified | A narrow-width rule in Requests.module.css can never match | plugins/downlink/ui/src/pages/requests/send/Send.module.css:21 |
+| [MOD-150](#mod-150) | Low | verified | lib.rs still holds the picked-file, hidden-help, and job methods | crates/core/src/jobs/control.rs:13 |
 | [TEST-029](#test-029) | Medium | verified | The screen review's overview entry still points at the old flat path | tools/design/screen-scope.mjs:164 |
 | [MOD-152](#mod-152) | Low | verified | Dead classes in five page stylesheets | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:228 |
 | [MOD-151](#mod-151) | Low | verified | Pieces several pages share sit in one page's folder | apps/desktop/src/shell/Shell.tsx:9 |
@@ -309,6 +319,176 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-098
+
+**Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | CS-SHARE |
+| Note | Fixed in chunk 36c. 2026-11-08, 35j deep review: one restyle is left, .inlineLink in MoveSteps.module.css on the ui-kit text Button at Copy.tsx and Followup.tsx. Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-08 |
+| Evidence | Button's `.text` (Button.module.css:102) is copied as page classes: GuideEditor `.add`, Checklist `.addLink`, Downlink Requests `.link`, Companies `.link`, Downlink Overview `.link`, TellContacts `.link`, Finish `.link`, Prepare `.forget`, and MoveSteps `.inlineLink` (underlined). Quiet frameless copies: GuideEditor `.quiet`, `.cross`, `.removeSource`, Checklist `.cancel`. |
+| Why it matters | A look reaches the Button's tokens, not these copies, and they have no frame, so the controls check cannot catch them. |
+| Suggestion | Use `Button variant="text"`, with an icon slot and a quiet frameless variant if needed, and remove the page classes. Let the controls check flag a button class that resets its border and sets a pointer. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### CMT-036
+
+**project-structure.md lists tools/ai and tools/git, which are gone**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-12: fixed in Step 6 (app/structure-finish). Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-12 |
+| Evidence | Lines 50 and 52 list ai/ and git/; tools/ holds design, release, and testdata since 041d46f. |
+| Why it matters | The structure doc is the layout's reference. |
+| Suggestion | Drop the two lines. |
+| Decision | Accepted, fix in Step 6, 2026-11-12 |
+
+### CMT-027
+
+**Both e2e-tester agents point at the deleted app-testing skill**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in K3e2 before its commit: both agents name docs/app/app-testing.md. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-09 |
+| Evidence | Both say "Section 2 of `.claude/skills/app-testing/SKILL.md`, for the commands"; K3e2 deletes that file. |
+| Why it matters | The blind tester is told to read a file that no longer exists. |
+| Suggestion | Point both at docs/app/app-testing.md. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-132
+
+**release.commands repeat the paths the pnpm release scripts hold**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in K3g before its commit: release.commands call the pnpm scripts. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-09 |
+| Evidence | release.commands next, check, set, and verify call tools/release/preflight.mjs and version.mjs directly; package.json's release:check and release:version call the same scripts, and pnpm check and the runbook still use those scripts. |
+| Why it matters | A moved script must be changed in two places. |
+| Suggestion | Point release.commands at the pnpm scripts (pnpm -s release:check next, and so on), so package.json alone holds each path. |
+| Decision | Accept, fix now, 2026-11-09. |
+
+### MOD-123
+
+**Freeorbit's config lists the deleted code-reviewer agent as a loose doc**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in K3b before its commit (kit v0.4.1). Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-08 at ed13b03 |
+| Evidence | .workflow/config.json lists .claude/agents/code-reviewer.md under docs.loose; this change deletes that file. |
+| Why it matters | A stale exemption, and a recreated file there would skip the doc checks. |
+| Suggestion | Remove the entry. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-112
+
+**stand_in.rs is 630 lines above its tests, and the scanner does not list tools/**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-08 |
+| Evidence | 727 lines, tests from 631, holding model and runner files, the slow IMAP pass-through, scripts, HTTP and the tool server, the update feed and test-env, and the unit lifecycle. structure.txt lists no file under tools/. |
+| Why it matters | Each stand-in chunk added to this one file, and the scan does not report it. |
+| Suggestion | Make a stand_in/ folder (script, server, files, slow_imap), and check whether the structure scan skips tools/. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-117
+
+**stand_in.rs repeats its own file names and its CLI check**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-08 |
+| Evidence | catalog_json names held.gguf, local.gguf, and runner.tar.gz, and serve_model_file matches them again; start() computes cli and then repeats the file_stem test. |
+| Why it matters | A name changed in one place serves a 404 for a file its own catalog lists. |
+| Suggestion | One table of files that both read, and reuse cli. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-118
+
+**The scenario test helper is copied into eight test modules**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-08 |
+| Evidence | fn build(name) -> (TempDir, Core) is in scenarios.rs, uplink/scenarios.rs, frame_states.rs, mail_server_states.rs, journey_states.rs, downlink/scenarios.rs, and likely takeout.rs and scan_mailbox.rs; scenarios::find already finds one by name. |
+| Why it matters | Each new state file copies it again. |
+| Suggestion | One #[cfg(test)] pub fn build in scenarios.rs on find, used by each module. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### MOD-163
+
+**A narrow-width rule in Requests.module.css can never match**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | The rule moved to Send.module.css as .way > .wayText inside the 800px container query, and the dead rule left Requests.module.css. Checked at a 470px page: the address keeps 195px and Open as a draft wraps under it (46px before). Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-12 |
+| Evidence | `@container (max-width: 800px) { .way > .grow { min-width: 160px; } }`, but `.way` is defined only in send/Send.module.css and Ways.tsx:17 takes `stepStyles.way`, so the hashed class matches nothing. Left behind by the MOD-106 split (rule from #51). |
+| Why it matters | At narrow width the address shrinks to nothing (`.grow` is `min-width: 0`) instead of the buttons wrapping under it, and the stylesheet misleads the next reader. |
+| Suggestion | Move the rule into send/Send.module.css with a class of its own there (a local `.grow` used in WayRow, or `.way > :nth-child(2)`), and check it in the app at narrow width. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
+
+### MOD-150
+
+**lib.rs still holds the picked-file, hidden-help, and job methods**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-12: the file, help, and job methods are impl Core blocks in plugin_host/files.rs, plugin_host/help.rs, and jobs/control.rs; jobs.rs is now jobs/mod.rs; lib.rs is 320 lines. Deep review 2026-11-13: confirmed gone. |
+| Found | 2026-11-12 |
+| Evidence | impl Core wrappers for files:: (note_file, note_save_target, approve_host, save_target, forget_file), help:: (hidden_help, set_help_hidden), and jobs:: sit in lib.rs (546 lines) while journey, handover, lifecycle, ticks, backup, updates, and ai/ carry their own impl Core. |
+| Why it matters | Half of a plugin_host feature is in lib.rs, and the next one has two patterns to copy. |
+| Suggestion | Move files and help methods into impl Core blocks in plugin_host/files.rs and help.rs, and the job methods beside jobs.rs. |
+| Decision | Accepted, fix in its own session, 2026-11-12 |
 
 ### TEST-029
 

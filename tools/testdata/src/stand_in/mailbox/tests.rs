@@ -147,8 +147,7 @@ fn smtp_answers_each_recipient_as_scripted_and_logs_the_message_whole() {
     };
     assert!(say(&mut smtp, "EHLO client").starts_with("250 "));
     assert!(say(&mut smtp, "MAIL FROM:<a@example.net>").starts_with("530"));
-    // "\0user\0password" in base64, for the one account.
-    let token = "AG1hcmEubGluZHF2aXN0QG5ld21haWwuZXhhbXBsZS5uZXQARExQSC1EMzktQ0FOQVJZLU5FV1BXLTE=";
+    let token = base64_encode(format!("\0{USER}\0{PASSWORD}").as_bytes());
     assert!(say(&mut smtp, &format!("AUTH PLAIN {token}")).starts_with("235"));
     assert!(say(&mut smtp, &format!("MAIL FROM:<{USER}>")).starts_with("250"));
     assert!(say(&mut smtp, "RCPT TO:<C4@example.org>").starts_with("451"));
@@ -204,4 +203,21 @@ fn hold_keeps_the_append_unanswered_and_unkept_until_released() {
     assert_eq!(server.folder("Archive").len(), 2);
     // Released, it holds no more.
     assert!(imap.append("Archive").starts_with("a OK"));
+}
+
+/// Standard base64 with padding, for the AUTH PLAIN token.
+fn base64_encode(bytes: &[u8]) -> String {
+    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in bytes.chunks(3) {
+        let n = chunk.iter().fold(0u32, |n, b| (n << 8) | *b as u32) << (8 * (3 - chunk.len()));
+        for i in 0..4 {
+            out.push(if i <= chunk.len() {
+                ALPHABET[(n >> (18 - 6 * i)) as usize & 63] as char
+            } else {
+                '='
+            });
+        }
+    }
+    out
 }

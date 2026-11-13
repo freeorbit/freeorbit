@@ -1,6 +1,6 @@
-import { commands, type DownlinkTarget, pickSaveTarget, unwrap } from "@freeorbit/plugin-client";
+import { commands, type DownlinkTarget, pickedName, pickSaveTarget, unwrap } from "@freeorbit/plugin-client";
 
-import { today } from "../../text/today.ts";
+import { today } from "../text/today.ts";
 
 /** Ask where to save, then write the requests there as CSV (DR-16). No target is every request. The file's name, or null if the user cancelled. */
 export async function exportRequests(target: DownlinkTarget | null, name: string): Promise<string | null> {
@@ -11,5 +11,5 @@ export async function exportRequests(target: DownlinkTarget | null, name: string
   });
   if (!path) return null;
   await unwrap(commands.downlinkExport(target, path, today()));
-  return path.split(/[\\/]/).pop() ?? path;
+  return pickedName(path);
 }
