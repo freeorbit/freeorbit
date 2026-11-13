@@ -491,7 +491,7 @@
     },
     "review": {
       "type": "object",
-      "description": "The code review: its rubric, threat model, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"threatModel\":\"\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[]}}.",
+      "description": "The code review: its rubric, threat model, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"threatModel\":\"\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[]}}.",
       "default": {
         "rubric": "docs/workflow/code-standards.md",
         "threatModel": "",
@@ -510,6 +510,7 @@
           "**/pnpm-lock.yaml",
           "**/yarn.lock"
         ],
+        "verify": false,
         "models": {
           "deep": {
             "review": "opus",
@@ -573,6 +574,11 @@
             "**/yarn.lock"
           ]
         },
+        "verify": {
+          "type": "boolean",
+          "description": "Whether a third pass tries to disprove each draft finding, on the verify model, before the reviewer sees them. Off by default. Default: false. Why: The security and structure passes already cite evidence for every finding, and the reviewer decides each one; a third pass to disprove them costs another full read for few drops (2026-11-13: 17 drafts, all kept).",
+          "default": false
+        },
         "models": {
           "type": "object",
           "description": "The model each review pass runs on, for a deep run and a light one. Default: {\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}}. Why: The deep pass reads whole files on the strongest model; verify always runs on a different model than the pass it checks, so one model's blind spot is not checked by itself.",
@@ -602,7 +608,7 @@
                 },
                 "verify": {
                   "type": "string",
-                  "description": "The model that verifies a deep run's draft findings. Default: \"sonnet\".",
+                  "description": "The model that verifies a deep run's draft findings, when review.verify is on. Default: \"sonnet\".",
                   "default": "sonnet"
                 }
               },
@@ -623,7 +629,7 @@
                 },
                 "verify": {
                   "type": "string",
-                  "description": "The model that verifies a light run's draft findings. Default: \"opus\".",
+                  "description": "The model that verifies a light run's draft findings, when review.verify is on. Default: \"opus\".",
                   "default": "opus"
                 }
               },
@@ -664,6 +670,21 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ask": {
+      "type": "object",
+      "description": "Ask pages: what every page leaves out by default. Default: {\"off\":[]}.",
+      "default": {
+        "off": []
+      },
+      "properties": {
+        "off": {
+          "type": "array",
+          "description": "Block kinds, question types, and page features every ask page leaves out, such as \"table\", \"form\", \"bulk\", \"followups\", \"notify\", or \"motion\". A page brings one back with its own \"on\". Default: [].",
+          "default": []
         }
       },
       "additionalProperties": false

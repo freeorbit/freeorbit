@@ -118,14 +118,22 @@ The code review: its rubric, threat model, scans, and models.
 - **`review.webDomains`**, default `[]`. The hosts the reviewer's web fetches may reach; the core plugin's guard holds it. Empty means the guard's own list.
 - **`review.depFiles`**, default `["package.json","package-lock.json","pnpm-lock.yaml","yarn.lock"]`. A change to one of these, by file name, runs the dependency scans.
 - **`review.diffExclude`**, default `["docs/**","**/package-lock.json","**/pnpm-lock.yaml","**/yarn.lock"]`. Globs a review leaves out of its scope and diff; lockfiles are left to the scanners.
+- **`review.verify`**, default `false`. Whether a third pass tries to disprove each draft finding, on the verify model, before the reviewer sees them. Off by default.
+  - Why: The security and structure passes already cite evidence for every finding, and the reviewer decides each one; a third pass to disprove them costs another full read for few drops (2026-11-13: 17 drafts, all kept).
 - **`review.models.deep.review`**, default `"opus"`. The model a deep run's blind passes run on.
-- **`review.models.deep.verify`**, default `"sonnet"`. The model that verifies a deep run's draft findings.
+- **`review.models.deep.verify`**, default `"sonnet"`. The model that verifies a deep run's draft findings, when review.verify is on.
 - **`review.models.light.review`**, default `"sonnet"`. The model a light run's blind passes run on.
-- **`review.models.light.verify`**, default `"opus"`. The model that verifies a light run's draft findings.
+- **`review.models.light.verify`**, default `"opus"`. The model that verifies a light run's draft findings, when review.verify is on.
 - **`review.scans.every`**, default `[]`. Scans every review runs, such as for secrets.
 - **`review.scans.deps`**, default `[]`. Scans run when a dependency file changed, or in a full review.
 - **`review.scans.full`**, default `[]`. Scans only a full review runs, such as fuzzing.
 - **`review.scans.structure`**, default `[]`. Scans that report the code's structure for the structure pass.
+
+## ask
+
+Ask pages: what every page leaves out by default.
+
+- **`ask.off`**, default `[]`. Block kinds, question types, and page features every ask page leaves out, such as "table", "form", "bulk", "followups", "notify", or "motion". A page brings one back with its own "on".
 
 ## design
 
