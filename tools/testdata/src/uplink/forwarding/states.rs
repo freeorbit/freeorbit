@@ -85,7 +85,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-filters-marked",
-            about: "From gmail-filters-listed: L1, L5, and Money/Bank marked recreate myself; L3 and L6 marked ignore.",
+            about: "As gmail-filters-listed, built from gmail-forward-on (copy kept): L1, L5, and Money/Bank marked recreate myself; L3 and L6 marked ignore.",
             states: &["gmail-filters-marked"],
             build: marked,
         },
@@ -173,8 +173,10 @@ fn row_key(rows: &[gmail::ReviewRow], text: &str) -> Result<String, CoreError> {
         .ok_or_else(|| other(format!("no review row for {text}")))
 }
 
+/// Filters and labels open after forwarding is on with a copy kept.
 fn marked(core: &Core) -> Result<(), CoreError> {
-    listed(core)?;
+    on(core, true)?;
+    core.set_journey_place(UPLINK, "move", "filters")?;
     let ctx = core.context(UPLINK)?;
     let review = gmail::move_state(&ctx, &[])?.review;
     for (text, mark) in [

@@ -442,6 +442,23 @@ impl Session {
             Imap::Writable(fault) => fault.clone(),
         };
         let mut shared = lock(&self.shared);
+        if let Some(hold) = self.config.hold.as_ref().filter(|h| h.folder == folder) {
+            if !shared.released && shared.kept() >= hold.at {
+                shared.log.push(super::Logged {
+                    protocol: "IMAP",
+                    command: "APPEND".into(),
+                    detail: format!("{named} -> held"),
+                    refused: false,
+                });
+                shared.holding += 1;
+                let signal = shared.signal.clone();
+                signal.notify_all();
+                shared = signal
+                    .wait_while(shared, |s| !s.released)
+                    .unwrap_or_else(|poisoned| poisoned.into_inner());
+                shared.holding -= 1;
+            }
+        }
         let Some(held) = shared.folders.get(&folder).map(Vec::len) else {
             drop(shared);
             self.log("APPEND", format!("{named} -> TRYCREATE"), false);

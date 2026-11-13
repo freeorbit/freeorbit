@@ -207,7 +207,7 @@ fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() 
         };
         assert_eq!(folder.state, want, "R-116: {name}");
     }
-    let (_, drop_at, _) = fault_point(DEFAULT_SEED);
+    let (_, drop_at) = fault_point(DEFAULT_SEED);
     assert_eq!(server.folder(FAULT_LABEL).len(), drop_at, "cut at 40%");
     let before = server.log().len();
     // mailcopy-retry-missing: sign in again and retry the failed folder.
@@ -600,4 +600,102 @@ fn imap_copied_matches_d28s_folders() {
     assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-97");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
+}
+
+#[test]
+fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let server = super::frozen::copy_frozen(&core).unwrap();
+    // R-160: the rows as the paused copy shows them.
+    for (name, folder) in copy_folders(&core) {
+        let want = match name.as_str() {
+            "Inbox" => FolderState::Copied,
+            "Spam" | "Trash" => FolderState::LeftOut,
+            _ => FolderState::Copying,
+        };
+        assert_eq!(folder.state, want, "R-160: {name}");
+    }
+    assert_eq!(super::frozen::frozen_share(&core).unwrap(), HOLD_PERCENT);
+    let held = server.log();
+    assert_eq!(
+        held.iter()
+            .filter(|l| l.detail.ends_with("-> held"))
+            .count(),
+        1,
+        "R-159: one APPEND held, no sleep"
+    );
+    let kept: usize = server.folder_counts().values().sum();
+    assert!(kept >= hold_at(DEFAULT_SEED), "R-159: held at the share");
+    let jobs = core.jobs().unwrap();
+    let job = jobs
+        .iter()
+        .find(|j| j.kind == gmail::COPY_JOB_KIND)
+        .unwrap();
+    assert_eq!(job.state, freeorbit_plugin_api::JobState::Paused);
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &jobs).unwrap();
+    assert_eq!(format!("{:?}", state.copy.unwrap().phase), "Paused");
+    assert_eq!(
+        state.contacts_item.state,
+        ItemState::Saved,
+        "contacts written"
+    );
+    // Resumed, it ends with nothing doubled (R-121, R-153).
+    gmail::run_copy_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    assert!(copy_folders(&core)
+        .values()
+        .filter(|f| f.included)
+        .all(|f| f.state == FolderState::Copied));
+    assert_kept_once(&server, Profile::Small, &UNTICKED);
+}
+
+#[test]
+fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
+    let (dir, core) = build_state("gmail-move-file-contacts-saved");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.copy.is_none(), "R-122: no stand-in");
+    assert_eq!(state.contacts_item.state, ItemState::Saved);
+    assert_eq!(state.contacts_item.saved, 60, "R-118");
+    let vcf = std::fs::read_to_string(states::saved_contacts(dir.path())).unwrap();
+    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-120");
+    assert_eq!(core.journey_place().unwrap().unwrap().item, "contacts");
+
+    let (_dir, core) = build_state("gmail-move-file-counts-typed");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
+    let row = |item| state.check.iter().find(|r| r.item == item).unwrap();
+    assert_eq!(row(MoveItem::Mail).typed, Some(n - TYPED_FEWER));
+    assert_eq!(row(MoveItem::Mail).result, CheckResult::Differs);
+    assert!(!row(MoveItem::Mail).accepted, "the check stays open");
+    assert_eq!(row(MoveItem::Contacts).typed, Some(60));
+    assert_eq!(row(MoveItem::Contacts).result, CheckResult::Same);
+    assert!(row(MoveItem::Calendar).skipped, "R-118");
+    assert_eq!(core.journey_place().unwrap().unwrap().item, "check");
+}
+
+#[test]
+#[ignore = "GreenMail for D28"]
+fn imap_ready_lists_d28s_folders_with_nothing_copied() {
+    if !crate::greenmail::podman_available() {
+        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
+        return;
+    }
+    let (_dir, core) = build_state("gmail-move-imap-ready");
+    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(state.mail_from_gmail);
+    let counts: BTreeMap<String, u64> = state
+        .folders
+        .iter()
+        .map(|f| (f.name.clone(), f.count))
+        .collect();
+    for (folder, n) in assess::imap::folder_counts(assess::Profile::Small, DEFAULT_SEED) {
+        let shown = counts
+            .iter()
+            .find(|(name, _)| name.eq_ignore_ascii_case(folder));
+        assert_eq!(shown.map(|(_, c)| *c), Some(n), "{folder}");
+    }
+    assert!(state
+        .copy
+        .is_none_or(|c| c.folders.iter().all(|f| f.copied == 0)));
+    assert_eq!(core.journey_place().unwrap().unwrap().item, "contacts");
 }

@@ -83,6 +83,12 @@ reply = '''
 contains = ["Write the text now.", "DLPH-D24-NOTE-1"]
 reply = "Hi,\n\nI have a new email address. I am moving from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net, so please write to me there from now on. DLPH-D24-REPLY-2\n\nThanks,"
 
+# gm-accounts-tell-draft on gmail-notify-twelve-ai: the note as gmail-notify-picked
+# edits it.
+[[answer]]
+contains = ["Write the text now.", "please write to the new one"]
+reply = "Hi,\n\nI have a new email address. I am moving from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net, so please write to me there from now on. DLPH-D24-REPLY-3\n\nThanks,"
+
 # The note to contacts as the template has it, with both addresses kept.
 [[answer]]
 contains = ["Write the text now.", "moved to a new email address"]

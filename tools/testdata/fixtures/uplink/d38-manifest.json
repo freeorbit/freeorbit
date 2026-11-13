@@ -29,6 +29,10 @@
       "variant": "one-left"
     },
     {
+      "to_do": 7,
+      "variant": "two-new"
+    },
+    {
       "to_do": 120,
       "variant": "typical"
     },

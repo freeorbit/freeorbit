@@ -7,6 +7,7 @@ GM-23 is high risk (irreversible).
 | Check | Stories | Rules |
 | --- | --- | --- |
 | `gmail-retire-start` says 8 services are still to do, with a link to Accounts | GM-23 | R-151 |
+| `gmail-retire-start-two-new` says 7 to do. The two proposals not yet accepted are not counted | GM-23 | R-151 |
 | The choices are dormant, with forwarding able to stay on, and delete the mailbox | GM-23 | |
 | Delete warns about Drive, Photos, purchases, and Android sign-in, and says the plugin removes none of them | GM-23 | |
 | Nothing counts as deleted until Confirm, with the consequence on screen; Stop leaves it dormant | GM-23 | |

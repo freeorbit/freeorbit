@@ -197,8 +197,9 @@ pub(crate) fn forwarding_on(core: &Core, keep_copy: bool) -> Result<(), CoreErro
 #[cfg(test)]
 mod tests {
     /// The 38e states that need Podman for D28's GreenMail, or are slow.
-    pub(crate) const PODMAN_OR_SLOW: [&str; 5] = [
+    pub(crate) const PODMAN_OR_SLOW: [&str; 6] = [
         "gmail-setup-own-domain-set",
+        "gmail-move-imap-ready",
         "gmail-move-imap-copied",
         "gmail-forward-imap",
         "gmail-notify-imap",
@@ -233,8 +234,8 @@ mod tests {
         }
         assert_eq!(
             new_names().len(),
-            54,
-            "54 states, the shared names among them (38e2)"
+            63,
+            "63 states, the shared names among them (38e2, 38e3)"
         );
     }
 

@@ -134,7 +134,7 @@ pub(crate) fn file_address_set(core: &Core) -> Result<(), CoreError> {
     accept(core, MARA)
 }
 
-fn own_domain_set(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn own_domain_set(core: &Core) -> Result<(), CoreError> {
     imap::at_setup(core)?;
     gmail::pick_provider(&core.context(UPLINK)?, "fastmail")?;
     accept(core, TOMAS)

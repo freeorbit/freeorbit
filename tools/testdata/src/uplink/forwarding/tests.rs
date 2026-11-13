@@ -158,6 +158,13 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
         .filter(|r| r.mark.is_some())
         .count();
     assert_eq!(marked, 5, "R-136: the rest unmarked");
+    let forward = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+        .unwrap()
+        .forward;
+    assert!(
+        forward.added && forward.confirmed && forward.turned_on && forward.keep_copy,
+        "built from gmail-forward-on, a copy kept"
+    );
 }
 
 #[test]

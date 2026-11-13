@@ -247,7 +247,7 @@ pub(crate) fn fixture_files() -> Result<Vec<(String, Vec<u8>)>, String> {
             zip_bytes(&tiny_with(&added(name)), DEFAULT_SEED)?,
         ));
     }
-    let (label, drop_at, _) = super::fault_point(DEFAULT_SEED);
+    let (label, drop_at) = super::fault_point(DEFAULT_SEED);
     let (_, refuse_one) = super::struck(super::Profile::Small, DEFAULT_SEED);
     let drop =
         format!("D32 small; the provider stand-in with drop on {label} after {drop_at} APPENDs");

@@ -10,7 +10,10 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
 use gmail::{ItemState, MoveItem};
 
-use super::{build, fault_point, struck, Profile, LEFT_OUT, SCRATCH_D32, SCRATCH_D33, SCRATCH_D34};
+use super::{
+    build, fault_point, struck, Profile, LEFT_OUT, SCRATCH_D32, SCRATCH_D33, SCRATCH_D34,
+    TYPED_FEWER,
+};
 use crate::scenarios::Scenario;
 use crate::stand_in::mailbox::{Config, Fault, Imap, MailboxStandIn};
 use crate::uplink::assess::{self, imap};
@@ -28,13 +31,17 @@ pub const NAMES: &[&str] = &[
     "gmail-move-choosing",
     "gmail-move-copy-paused",
     "gmail-move-label-dropped",
+    "gmail-move-copy-frozen",
     "gmail-move-mail-copied",
     "gmail-move-all-copied",
     "gmail-move-skipped-both",
     "gmail-move-counts-off",
     "gmail-move-file-saved",
+    "gmail-move-file-contacts-saved",
     "gmail-move-file-imported",
+    "gmail-move-file-counts-typed",
     "gmail-move-imap-copied",
+    "gmail-move-imap-ready",
     "gmail-move-empty",
     "gmail-move-ines",
 ];
@@ -58,6 +65,12 @@ pub fn all() -> Vec<Scenario> {
             about: "D32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it.",
             states: &["gmail-move-label-dropped"],
             build: label_dropped,
+        },
+        Scenario {
+            name: "gmail-move-copy-frozen",
+            about: "D32 small with hold: contacts written, Inbox copied, and every other selected folder copying until the stand-in held Archived at 62% of the copies; paused there, as the app shows a copy it was running when it starts.",
+            states: &["gmail-move-copy-frozen"],
+            build: |core| super::frozen::copy_frozen(core).map(drop),
         },
         Scenario {
             name: "gmail-move-mail-copied",
@@ -90,16 +103,34 @@ pub fn all() -> Vec<Scenario> {
             build: file_saved,
         },
         Scenario {
+            name: "gmail-move-file-contacts-saved",
+            about: "From gmail-move-file-saved: D27 small's 60 contacts saved as one .vcf under DLPH-D33-SCRATCH, not marked imported. Contacts open.",
+            states: &["gmail-move-file-contacts-saved"],
+            build: file_contacts_saved,
+        },
+        Scenario {
             name: "gmail-move-file-imported",
             about: "From gmail-move-file-saved: marked imported at Proton; no count typed yet.",
             states: &["gmail-move-file-imported"],
             build: file_imported,
         },
         Scenario {
+            name: "gmail-move-file-counts-typed",
+            about: "From gmail-move-file-imported: mail typed 88 fewer than saved; contacts saved, imported, and typed 60; calendars skipped. The check is open.",
+            states: &["gmail-move-file-counts-typed"],
+            build: file_counts_typed,
+        },
+        Scenario {
             name: "gmail-move-imap-copied",
             about: "D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started. Needs Podman to build.",
             states: &["gmail-move-imap-copied"],
             build: imap_copied,
+        },
+        Scenario {
+            name: "gmail-move-imap-ready",
+            about: "From gmail-setup-own-domain-set: Tomás, D28 small read over the Gmail stand-in, nothing copied. Move open on Contacts, which needs a Takeout archive. Needs Podman to build.",
+            states: &["gmail-move-imap-ready"],
+            build: imap_ready,
         },
         Scenario {
             name: "gmail-move-empty",
@@ -177,7 +208,7 @@ fn label_dropped(core: &Core) -> Result<(), CoreError> {
 /// `gmail-move-label-dropped`, with its stand-in still up.
 pub(crate) fn label_dropped_kept(core: &Core) -> Result<MailboxStandIn, CoreError> {
     choosing(core)?;
-    let (label, drop_at, _) = fault_point(DEFAULT_SEED);
+    let (label, drop_at) = fault_point(DEFAULT_SEED);
     let fault = Fault::Drop {
         folder: label.clone(),
         after: drop_at,
@@ -264,9 +295,40 @@ pub(crate) fn file_saved(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// The contacts file `gmail-move-file-contacts-saved` holds.
+#[cfg(test)]
+pub fn saved_contacts(home: &std::path::Path) -> std::path::PathBuf {
+    home.join(SCRATCH_D33).join("contacts.vcf")
+}
+
+fn file_contacts_saved(core: &Core) -> Result<(), CoreError> {
+    file_saved(core)?;
+    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    core.set_journey_place(UPLINK, "move", "contacts")?;
+    Ok(())
+}
+
 fn file_imported(core: &Core) -> Result<(), CoreError> {
     file_saved(core)?;
     gmail::move_mark(&core.context(UPLINK)?, MoveItem::Mail, ItemState::Imported)?;
+    core.set_journey_place(UPLINK, "move", "check")?;
+    Ok(())
+}
+
+fn file_counts_typed(core: &Core) -> Result<(), CoreError> {
+    file_imported(core)?;
+    let ctx = core.context(UPLINK)?;
+    let saved = gmail::move_state(&ctx, &[])?.mail.saved;
+    gmail::move_set_count(
+        &ctx,
+        MoveItem::Mail,
+        Some(saved.saturating_sub(TYPED_FEWER)),
+    )?;
+    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported)?;
+    let contacts = gmail::move_state(&ctx, &[])?.contacts_item.saved;
+    gmail::move_set_count(&ctx, MoveItem::Contacts, Some(contacts))?;
+    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped)?;
     core.set_journey_place(UPLINK, "move", "check")?;
     Ok(())
 }
@@ -298,6 +360,12 @@ fn imap_copied(core: &Core) -> Result<(), CoreError> {
     let server = provider_stand_in(TOMAS)?;
     sign_in(core, server.imap_port, TOMAS)?;
     copy(core, &folders(core)?.1)?;
+    core.set_journey_place(UPLINK, "move", "contacts")?;
+    Ok(())
+}
+
+fn imap_ready(core: &Core) -> Result<(), CoreError> {
+    crate::uplink::provider::states::own_domain_set(core)?;
     core.set_journey_place(UPLINK, "move", "contacts")?;
     Ok(())
 }

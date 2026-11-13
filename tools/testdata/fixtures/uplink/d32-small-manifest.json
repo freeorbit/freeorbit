@@ -13,7 +13,11 @@
   "dataset": "D32",
   "faults": {
     "drop_at": 33,
-    "drop_half_at": 42,
+    "hold": {
+      "at": 528,
+      "folder": "Archived",
+      "percent": 62
+    },
     "label": "Receipts/2026 DLPH-D32-FAULT-1",
     "lose": "DLPH-D23-1-0@netflix.com",
     "refuse_one": "DLPH-D23-1-2@netflix.com"

@@ -1,6 +1,7 @@
 {
+  "contacts_typed": 60,
   "dataset": "D33",
-  "output": "one mbox under the scratch home (R-60, R-122)",
+  "output": "one mbox and the contacts .vcf under the scratch home (R-60, R-120, R-122)",
   "profiles": [
     {
       "profile": "small",
@@ -8,7 +9,8 @@
       "typed": [
         586,
         583,
-        589
+        589,
+        498
       ]
     },
     {
@@ -17,7 +19,8 @@
       "typed": [
         7,
         4,
-        10
+        10,
+        0
       ]
     }
   ],

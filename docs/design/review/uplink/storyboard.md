@@ -279,6 +279,8 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - A table of each person, address, and result
    - Failed rows use the "!" pattern with the server's reason
    - More people can be told later; those told show as sent
+   - Known drift (D-GM-100): the app offers Go to Move
+   - The mail stand-in is gone when the app runs
 31. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton: the same list and message.
    - Help: the app cannot send from Proton; nothing is sent here
    - Open Proton's new message, and copy the addresses for Bcc

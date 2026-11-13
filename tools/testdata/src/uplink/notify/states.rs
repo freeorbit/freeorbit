@@ -8,7 +8,7 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
 use gmail::{ItemState, MoveItem};
 
-use super::{files, Profile, BODY, CARDS, PICKED, SUBJECT};
+use super::{files, Profile, BODY, CARDS, PICKED, SUBJECT, TWELVE, TWELVE_FROM_D27};
 use crate::scenarios::Scenario;
 use crate::stand_in::mailbox::MailboxStandIn;
 use crate::uplink::new_provider::{self, Script, MARA, TOMAS};
@@ -30,6 +30,9 @@ pub const NAMES: &[&str] = &[
     "gmail-notify-by-hand",
     "gmail-notify-imap",
     "gmail-notify-typical",
+    "gmail-notify-twelve-picked",
+    "gmail-notify-twelve-ai",
+    "gmail-notify-twelve-two-failed",
 ];
 
 pub fn all() -> Vec<Scenario> {
@@ -87,6 +90,24 @@ pub fn all() -> Vec<Scenario> {
             about: "D36 typical: every contact with an email selected; not confirmed.",
             states: &["gmail-notify-typical"],
             build: typical,
+        },
+        Scenario {
+            name: "gmail-notify-twelve-picked",
+            about: "D36 small: C1, C2, C3, C4, C7, C12, and the first 6 small contacts with a plain ASCII email selected; the subject and body edited as in gmail-notify-picked. Not confirmed.",
+            states: &["gmail-notify-twelve-picked"],
+            build: |core| twelve_picked(core, Script::Ok).map(drop),
+        },
+        Scenario {
+            name: "gmail-notify-twelve-ai",
+            about: "As gmail-notify-twelve-picked, with AI on and the stand-in model answering D24's scripts. No draft asked for.",
+            states: &["gmail-notify-twelve-ai"],
+            build: twelve_ai,
+        },
+        Scenario {
+            name: "gmail-notify-twelve-two-failed",
+            about: "From gmail-notify-twelve-picked, sent under D39 smtp-mixed: 10 sent; C2 failed with 550, C4 with 451. The sign-in is still stored, and Retry is offered for the 2.",
+            states: &["gmail-notify-twelve-two-failed"],
+            build: twelve_two_failed,
         },
     ]
 }
@@ -185,6 +206,52 @@ fn imap(core: &Core) -> Result<(), CoreError> {
         connect_new_mailbox(core, server, TOMAS)?;
     }
     core.set_journey_place(UPLINK, "accounts", "contacts")?;
+    Ok(())
+}
+
+/// D36 `small`'s twelve: `TWELVE` and the first 6 of D27's contacts the app
+/// lists with a plain ASCII email, selected and the message edited.
+pub(crate) fn twelve_picked(
+    core: &Core,
+    script: Script,
+) -> Result<Option<MailboxStandIn>, CoreError> {
+    let d39 = ready_with(core, Profile::Small, script, false)?;
+    let ctx = core.context(UPLINK)?;
+    // D27 `small` holds persona cards under C1's to C7's names, so the cards
+    // are picked by the address they are told at, not by name.
+    let mut emails: Vec<String> = TWELVE
+        .iter()
+        .filter_map(|n| CARDS[*n as usize - 1].told_at.map(str::to_owned))
+        .collect();
+    let tell = gmail::tell_state(&ctx, &[])?;
+    let plain = |email: &str| {
+        email.is_ascii() && email.matches('@').count() == 1 && !email.contains(char::is_whitespace)
+    };
+    emails.extend(
+        tell.people
+            .iter()
+            .filter(|p| !CARDS.iter().any(|card| p.name.contains(card.name)))
+            .filter(|p| !p.name.contains("Brandt"))
+            .filter_map(|p| p.email.clone())
+            .filter(|email| plain(email))
+            .take(TWELVE_FROM_D27),
+    );
+    if emails.len() != TWELVE.len() + TWELVE_FROM_D27 {
+        return Err(other("D36 small lists 6 contacts with a plain email"));
+    }
+    gmail::tell_pick(&ctx, &emails, true)?;
+    gmail::tell_set_message(&ctx, SUBJECT, BODY)?;
+    Ok(d39)
+}
+
+fn twelve_ai(core: &Core) -> Result<(), CoreError> {
+    twelve_picked(core, Script::Ok)?;
+    crate::stand_in::point_at(core)
+}
+
+fn twelve_two_failed(core: &Core) -> Result<(), CoreError> {
+    let _d39 = twelve_picked(core, Script::SmtpMixed)?;
+    gmail::run_tell_job(&core.context(UPLINK)?, &mut || false)?;
     Ok(())
 }
 

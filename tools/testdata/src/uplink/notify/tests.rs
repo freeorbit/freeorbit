@@ -249,3 +249,73 @@ fn the_other_notify_states_hold_what_they_say() {
         "every contact with an email"
     );
 }
+
+#[test]
+fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    let d39 = states::twelve_picked(&core, Script::SmtpMixed)
+        .unwrap()
+        .unwrap();
+    let picked = tell(&core);
+    assert_eq!(picked.people.iter().filter(|p| p.picked).count(), 12);
+    assert_eq!(gmail::tell_to_send(&picked).len(), 12);
+    assert!(
+        d39.log().iter().all(|l| l.protocol != "SMTP"),
+        "nothing sent before Confirm"
+    );
+    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    let after = tell(&core);
+    let count = |want| {
+        after
+            .people
+            .iter()
+            .filter(|p| p.outcome == Some(want))
+            .count()
+    };
+    assert_eq!(
+        (count(TellOutcome::Sent), count(TellOutcome::Failed)),
+        (10, 2)
+    );
+    for n in [2, 4] {
+        let told_at = CARDS[n - 1].told_at;
+        let person = after.people.iter().find(|p| p.email.as_deref() == told_at);
+        assert_eq!(
+            person.and_then(|p| p.outcome),
+            Some(TellOutcome::Failed),
+            "C{n}"
+        );
+    }
+    let connected = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+        .unwrap()
+        .copy
+        .is_some_and(|c| c.connected);
+    assert!(connected, "R-132: D39's sign-in still stored");
+    let before = d39.log().len();
+    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    let retried = d39.log()[before..]
+        .iter()
+        .filter(|l| l.command == "RCPT")
+        .count();
+    assert_eq!(retried, 2, "R-141, R-142: the 10 are never sent again");
+
+    let (_dir, core) = build("gmail-notify-twelve-two-failed");
+    let held = tell(&core);
+    assert_eq!(
+        held.people
+            .iter()
+            .filter(|p| p.outcome == Some(TellOutcome::Sent))
+            .count(),
+        10
+    );
+}
+
+#[test]
+fn twelve_ai_is_twelve_picked_with_ai_on_and_no_draft() {
+    let (_dir, core) = build("gmail-notify-twelve-ai");
+    assert!(core.app_state().unwrap().assistant_on);
+    let tell = tell(&core);
+    assert_eq!(tell.people.iter().filter(|p| p.picked).count(), 12);
+    assert_eq!(tell.subject, SUBJECT, "as picked, no draft");
+    assert_eq!(tell.body, BODY);
+}
