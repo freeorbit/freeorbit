@@ -628,6 +628,7 @@ mod tests {
 
     #[test]
     fn a_request_is_chosen_written_and_sent_and_keeps_its_letter() {
+        // C-DR-13
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "NL", None).unwrap();
@@ -669,6 +670,7 @@ mod tests {
 
     #[test]
     fn a_sent_date_cannot_be_after_today_and_post_has_a_guessed_arrival() {
+        // C-DR-172
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
@@ -690,6 +692,7 @@ mod tests {
 
     #[test]
     fn details_are_kept_per_company_and_offered_for_another() {
+        // C-DR-12
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "NL", None).unwrap();
@@ -723,6 +726,7 @@ mod tests {
 
     #[test]
     fn where_no_law_covers_the_request_is_kept_by_hand_with_no_due_date() {
+        // C-DR-148
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "CH", None).unwrap();
@@ -958,6 +962,7 @@ mod tests {
 
     #[test]
     fn a_late_request_gets_a_reminder_that_keeps_the_due_date() {
+        // C-DR-50, C-DR-52, C-DR-53, C-DR-56, R-DR-76
         // F1, then a reminder (DR-12).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1011,6 +1016,7 @@ mod tests {
 
     #[test]
     fn a_complaint_holds_the_history_and_keeps_the_regulators_reference() {
+        // C-DR-44, C-DR-46, C-DR-51, C-DR-177, C-DR-178, R-DR-76
         // F2, then the complaint (DR-13).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1095,6 +1101,7 @@ mod tests {
     /// with a sent complaint is kept as typed, and the complaint stays sent.
     #[test]
     fn each_regulator_reference_class_is_kept_as_typed() {
+        // C-DR-46
         let long = format!("TEST-REG-DLCANARY-D28-9{}", "9".repeat(500 - 23));
         let rows: [(&str, Option<&str>); 3] = [
             ("Empty", None),
@@ -1126,6 +1133,7 @@ mod tests {
 
     #[test]
     fn closing_leaves_the_counts_and_reopening_restores_it() {
+        // C-DR-30, C-DR-32
         // K2 and K7 (DR-14).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1167,6 +1175,7 @@ mod tests {
 
     #[test]
     fn an_erasure_closed_as_done_has_a_check_that_moves_drops_and_asks_again() {
+        // C-DR-37
         // K3 to K6 (DR-15).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1214,6 +1223,7 @@ mod tests {
 
     #[test]
     fn marks_change_the_status_and_due_date_and_keep_their_dates() {
+        // C-DR-176, C-DR-180
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let id = sent_request(&ctx, "2026-03-16");
@@ -1330,6 +1340,7 @@ mod tests {
 
     #[test]
     fn proof_and_the_reply_about_it_need_a_request_for_proof() {
+        // C-DR-188
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let id = sent_request(&ctx, "2026-03-02");
@@ -1410,6 +1421,7 @@ mod tests {
 
     #[test]
     fn changing_the_dates_moves_the_due_date_and_keeps_events_after_the_letter() {
+        // C-DR-167
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let id = sent_request(&ctx, "2026-05-14");
@@ -1436,6 +1448,7 @@ mod tests {
 
     #[test]
     fn only_the_ways_a_company_has_are_offered() {
+        // C-DR-22
         let contact = Contact {
             email: None,
             form: Some("https://a.example/form".into()),
@@ -1458,6 +1471,7 @@ mod tests {
         /// DR-06: one open request of each kind to a company; another kind is fine.
         #[test]
         fn a_second_open_request_of_one_kind_waits() {
+            // C-DR-06, C-DR-08
             let (_dir, core) = ready();
             let ctx = core.context(ID).unwrap();
             let kettle = add(&ctx, "Bright Kettle");
@@ -1473,6 +1487,7 @@ mod tests {
         /// erasure keeps its check date.
         #[test]
         fn reopening_waits_for_an_open_one_and_keeps_the_check() {
+            // C-DR-38
             let (_dir, core) = ready();
             let ctx = core.context(ID).unwrap();
             let kettle = add(&ctx, "Bright Kettle");
@@ -1541,6 +1556,7 @@ mod tests {
         /// starts a new period that drops the time claimed before it.
         #[test]
         fn extensions_need_a_later_day_and_proof_drops_them() {
+            // C-DR-187, R-DR-73, R-DR-102
             let (_dir, core) = ready();
             let ctx = core.context(ID).unwrap();
             let kettle = add(&ctx, "Bright Kettle");
@@ -1594,6 +1610,7 @@ mod tests {
         /// edit; None goes back to the filled-in text.
         #[test]
         fn edited_drafts_are_kept_until_sent() {
+            // C-DR-44
             let (_dir, core) = ready();
             let ctx = core.context(ID).unwrap();
             let kettle = add(&ctx, "Bright Kettle");

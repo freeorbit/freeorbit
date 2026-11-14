@@ -170,6 +170,7 @@ mod tests {
 
     #[test]
     fn where_you_live_is_kept_and_can_change() {
+        // R-DR-86
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "DE", Some("DE-BY")).unwrap();
@@ -189,6 +190,7 @@ mod tests {
 
     #[test]
     fn manifest_is_valid() {
+        // R-DR-06
         let manifest = Downlink::new().manifest().clone();
         assert_eq!(manifest.id, ID);
         assert_eq!(manifest.story_prefix, "DR");

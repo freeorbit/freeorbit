@@ -41,6 +41,7 @@ fn the_large_mix_opens_with_its_counts() {
 
 #[test]
 fn the_lists_parse_as_the_shipped_list_does_and_hold_each_shape() {
+    // R-DR-33
     for version in [1, 2] {
         let text = list_toml(version, 30, SEED);
         let parsed = downlink::parse_company_list(&text).unwrap();
@@ -135,6 +136,7 @@ fn the_small_mix_matches_its_manifest() {
 
 #[test]
 fn the_in_flight_and_closed_sets_hold_their_rows() {
+    // C-DR-169
     let (_dir, core) = build("downlink-gb-closed-set");
     let all = rows(&core);
     assert!(row(&all, "Bright Kettle").late_days.is_some());

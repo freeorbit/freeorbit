@@ -21,6 +21,7 @@ const choices = [
 ] as unknown as CountryChoice[];
 
 test("a country with states is ready only once a state is picked (DR-02)", () => {
+  // R-DR-86
   assert.equal(readPick(choices, "DE", "").ready, false);
   const pick = readPick(choices, "DE", "DE-BY");
   assert.equal(pick.ready, true);

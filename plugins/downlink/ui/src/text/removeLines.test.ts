@@ -17,6 +17,7 @@ test("a company's only request says what goes, as dr-confirm-remove does (DR-17)
 });
 
 test("a request with others beside it leaves the company on the list (DR-17)", () => {
+  // C-DR-157
   const lines = removeLines({ ...base, companyGoes: false, sent: 0 });
   assert.equal(lines.title, "Remove this request to Orbit Mobile?");
   assert.match(lines.body, /The letter, its dates, your notes are deleted/);
@@ -25,6 +26,7 @@ test("a request with others beside it leaves the company on the list (DR-17)", (
 });
 
 test("several requests are counted, and none offers no export (DR-04, DR-17)", () => {
+  // C-DR-127
   assert.match(removeLines({ ...base, requests: 3, sent: 2 }).body, /with its 3 requests\. Their letters, dates/);
   const none = removeLines({ ...base, requests: 0, sent: 0 });
   assert.equal(none.canExport, false);

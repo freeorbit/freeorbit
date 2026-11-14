@@ -170,6 +170,7 @@ mod tests {
     /// shipped one, and a bad list is refused.
     #[test]
     fn a_loaded_test_list_is_the_one_searched() {
+        // R-DR-33
         let (_dir, core) = crate::installed();
         let ctx = core.context(crate::ID).unwrap();
         crate::set_residence(&ctx, "GB", None).unwrap();

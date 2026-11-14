@@ -9,12 +9,14 @@ import { today } from "./today.ts";
 const contact = (over: object) => ({ email: null, form: null, postal: null, ...over });
 
 test("a company shows only the ways it has, and post only spells out the address (DR-03)", () => {
+  // C-DR-136
   assert.equal(contactLine(contact({ email: "dpo@a.example", form: "https://a.example" })), "dpo@a.example · web form");
   assert.equal(contactLine(contact({ form: "https://a.example" })), "web form");
   assert.equal(contactLine(contact({ postal: "Upstream Books\n12 Mill Lane\nLeeds" })), "Post only: Upstream Books, 12 Mill Lane, Leeds");
 });
 
 test("a search result gives its check date, and the reach note only when the list says so", () => {
+  // C-DR-136
   const match = (mayNotReach: boolean) =>
     ({ slug: "a", name: "A", contact: contact({ email: "a@a.example" }), checked: "2026-11-05", mayNotReach, onList: false }) as ListMatch;
   assert.equal(matchLine(match(false)), "a@a.example · checked Nov 2026");
@@ -22,6 +24,7 @@ test("a search result gives its check date, and the reach note only when the lis
 });
 
 test("your list says where each company came from, and counts the ones you added (DR-04)", () => {
+  // C-DR-128
   const mine = (origin: string, checked: string | null) =>
     ({ id: 1, name: "A", contact: contact({ email: "a@a.example" }), origin, checked }) as MyCompany;
   assert.equal(mineLine(mine("own", null)), "a@a.example · added by you");

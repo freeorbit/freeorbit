@@ -230,6 +230,7 @@ fn a_draft_sees_only_its_request_and_stays_out_of_the_conversation() {
 
 #[test]
 fn a_rewrite_sends_the_users_words_and_keeps_them_with_the_draft() {
+    // C-DR-91, C-DR-103, R-DR-119
     let dir = tempfile::tempdir().unwrap();
     let (address, seen) = model("200 OK", "A friendlier note.");
     let core = ready(dir.path(), &address, &[]);

@@ -16,6 +16,7 @@ fn views(name: &str) -> Vec<downlink::RequestView> {
 
 #[test]
 fn every_ask_state_opens_with_its_letters() {
+    // C-DR-12
     let drafted = views("downlink-ask-four-drafted");
     assert_eq!(drafted.len(), 5);
     assert!(drafted

@@ -8,6 +8,7 @@ import { dueLine } from "./sendLines.ts";
 const due = { received: "2026-06-04", receivedIsGuess: true, due: "2026-07-06" } as Due;
 
 test("email and forms count from the day sent, post from a guessed arrival (DR-08, DR-09)", () => {
+  // C-DR-167
   assert.equal(
     dueLine(false, { ...due, received: "2026-11-05", due: "2026-12-07" }, "email", true),
     "Today. For email and web forms, the company gets it the same day, so it is due 7 Dec 2026.",

@@ -10,6 +10,7 @@ const row = (over: object) =>
   ({ company: company(1, "Streamly"), request: null, rights: [], asked: [], byHand: false, sentOn: null, due: null, status: "not-sent", lateDays: null, letterReady: false, ...over }) as RequestRow;
 
 test("a sent request sits in Wait with its due date, the rest in Ask (DR-06, DR-08)", () => {
+  // C-DR-139
   const groups = groupRows([
     row({}),
     row({ request: 2, asked: ["A copy of my data"], letterReady: true }),
