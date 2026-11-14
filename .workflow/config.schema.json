@@ -413,7 +413,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"limits\":{\"lines\":40,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"limits\":{\"lines\":40,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -428,6 +428,11 @@
             "story": 5,
             "area": 15,
             "rule": 4
+          },
+          "checks": {
+            "story": 8,
+            "area": 30,
+            "repeated": 3
           },
           "loose": []
         }
@@ -466,7 +471,7 @@
         },
         "limits": {
           "type": "object",
-          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":40,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"loose\":[]}.",
+          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":40,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}.",
           "default": {
             "lines": 40,
             "areaKB": 40,
@@ -474,6 +479,11 @@
               "story": 5,
               "area": 15,
               "rule": 4
+            },
+            "checks": {
+              "story": 8,
+              "area": 30,
+              "repeated": 3
             },
             "loose": []
           },
@@ -511,6 +521,33 @@
                   "type": "number",
                   "description": "Edge-case fixtures naming one rule; past it, most are classes of one input. Default: 4.",
                   "default": 4
+                }
+              },
+              "additionalProperties": false
+            },
+            "checks": {
+              "type": "object",
+              "description": "About how many checks doc:check allows a story and a flow area, and how many files may hold the same check, before it warns. Default: {\"story\":8,\"area\":30,\"repeated\":3}. Why: After the fixture cut, Freeorbit's checks were its biggest table: 644 rows, 17 a story, 66 for one 7-story flow, and 77 restating AI off or no model, a rule one test already covers in every state (2026-11-14).",
+              "default": {
+                "story": 8,
+                "area": 30,
+                "repeated": 3
+              },
+              "properties": {
+                "story": {
+                  "type": "number",
+                  "description": "Checks naming one story, across its area's folder. Default: 8.",
+                  "default": 8
+                },
+                "area": {
+                  "type": "number",
+                  "description": "Checks in one flow area, a file or a folder. Default: 30.",
+                  "default": 30
+                },
+                "repeated": {
+                  "type": "number",
+                  "description": "Files that may hold the same check before doc:check calls it a rule restated. Default: 3.",
+                  "default": 3
                 }
               },
               "additionalProperties": false
