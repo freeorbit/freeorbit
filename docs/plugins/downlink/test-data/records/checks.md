@@ -1,8 +1,21 @@
-# Downlink test data: records, remove
+# Downlink test data: checks
 
-DR-17 is high risk (irreversible). Data: DS-DR-31.
+DR-16 is high risk (privacy). Data: DS-DR-30.
 
 ## Checks
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-DR-151 | Exporting all of `downlink-gb-closed-set` gives one row per request | DR-16 | R-DR-55, R-DR-80 | |
+| C-DR-152 | Exporting one request gives one row | DR-16 | R-DR-80 | |
+| C-DR-153 | Each row holds the company, what was asked, the letters as sent in one cell, the history in date order in another, and my notes | DR-16 | R-DR-56 | |
+| C-DR-154 | Every kept field is there: references, the check date, the extension and late notes, and `downlink-ch-hand-kept`'s empty due date | DR-02, DR-16 | R-DR-55 | |
+| C-DR-155 | The file is CSV per RFC 4180 in UTF-8 and reads back equal to the manifest, so with every `export-csv` class | DR-16 | R-DR-11, R-DR-38, R-DR-39, R-DR-40 | |
+| C-DR-156 | It is saved only through the fake dialog; nothing is sent; no export text outside the chosen path | DR-16 | R-DR-06, R-DR-18, R-DR-79 | |
+
+*Records, remove.*
+
+DR-17 is high risk (irreversible). Data: DS-DR-31.
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
@@ -20,6 +33,9 @@ DR-17 is high risk (irreversible). Data: DS-DR-31.
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
+| `records-export-path` | Unusual names | A folder with spaces; `Rhea 山田` in NFC and NFD; a 200-byte file name | Saved there | DR-16 | R-DR-79 |
+| `records-export-path` | None chosen | The dialog cancelled | No file; nothing left in temp; the step as it was | DR-16 | R-DR-79, R-DR-138 |
+| `records-export-path` | A folder it cannot write | A read-only folder | A plain message; no file; nothing left in temp | DR-16 | R-DR-79, R-DR-138 |
 | `remove-target` | A company's only request | A company with one request, sent | The company stays with its details; Ask counts it as a company with no request | DR-01, DR-17 | R-DR-35 |
 | `remove-target` | A company with no request | The same company afterwards | The question names no request; the company goes, with its skip-list entry | DR-17 | R-DR-91 |
 | `removed-company` | From the list | Quillon Bank, one list domain | That registered domain only | DR-05, DR-17 | R-DR-91 |
@@ -31,5 +47,6 @@ DR-17 is high risk (irreversible). Data: DS-DR-31.
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
+| `d30-cut-off` | Export all; the fake volume fills after 1 KB | The failure is said; no export text outside the chosen path; the part-written file is removed | DR-16 | R-DR-79, R-DR-138 | stored in `downlink-large-mix`, export |
 | `d31-interrupt` | When: cancel at the question, or the app stopped before the end, then a restart. What: one of Quillon Bank's requests, or Quillon Bank | Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half | DR-17 | R-DR-35, R-DR-81, R-DR-91 | stored in `downlink-rec-remove-canaries`, remove |
 | `d31-what-stays` | Remove Netflix's closed erasure with its check due, or the request where `TEST-REF-QB-01` was noted | The check leaves the overview.<br>• `TEST-REF-QB-01` stays on Quillon Bank and is in its next letter | DR-10, DR-15, DR-17 | R-DR-35 | stored in `downlink-gb-closed-set` or `downlink-gb-in-flight`, remove |

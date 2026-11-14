@@ -8,10 +8,7 @@ The Prepare flow's branch from Uplink, with its matching and needs-a-contact pat
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-DR-19 where you live, DS-DR-20 the list, DS-DR-21 by hand; prepare's own journey states |
-| [where.md](where.md) | Where you live: checks and edge cases |
-| [list.md](list.md) | Search and pick from the list: checks |
-| [by-hand.md](by-hand.md) | Adding a company by hand, and checking its fields: checks and the `company-name` input classes |
-| [by-hand-match.md](by-hand-match.md) | Matching, editing, and removing a typed company: checks and edge cases |
+| [checks.md](checks.md) | Its parts:<br>• Where you live: checks and edge cases<br>• Search and pick from the list: checks<br>• Adding a company by hand: checks and the `company-name` input classes<br>• Matching, editing, and removing a typed company: checks and edge cases |
 
 ## Rules
 

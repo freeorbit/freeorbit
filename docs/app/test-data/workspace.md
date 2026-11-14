@@ -22,6 +22,11 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-19, R-APP-20, R-APP-33, R-APP-
 Covers: APP-23, APP-24
 Starts from: `app-small`, `app-guide-open`, `app-help-hidden`
 
+| | |
+| --- | --- |
+| Seed and size | `1114`, small |
+| Stand-ins | Uplink's step help and its guide for one seeded service; the next build (R-APP-53); the browser stand-in (R-APP-46) |
+| Markers | Instruction canaries `APPCANARY-guide-0001` to `-0005` in section text |
 
 The guide is GM-16's guide for one seeded service, its task tabs as Uplink ships them. The canaries sit in a task I add and a pasted note. The canaries sit in seeded Uplink data, never in a build (R-APP-21).
 
@@ -35,12 +40,6 @@ Starts from: `app-medium`, `app-handover-preview`
 | Seed and size | `1114`; 1 item at small, 40 at medium, 400 at large |
 | Stand-ins | The socket watch |
 | Markers | R-APP-47's items and canaries |
-
-| | |
-| --- | --- |
-| Seed and size | `1114`, small |
-| Stand-ins | Uplink's step help and its guide for one seeded service; the next build (R-APP-53); the browser stand-in (R-APP-46) |
-| Markers | Instruction canaries `APPCANARY-guide-0001` to `-0005` in section text |
 
 ## Journey states
 

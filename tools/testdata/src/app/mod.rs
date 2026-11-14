@@ -8,4 +8,4 @@
 pub const ID: &str = "app";
 pub const SPEC_UPDATED: &str = "2026-11-14";
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "fb765f24fe7c2407";
+pub const SPEC_FINGERPRINT: &str = "60229a4976ea94a9";

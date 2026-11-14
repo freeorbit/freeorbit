@@ -10,7 +10,7 @@ Starts from: `downlink-fresh`, `downlink-de-by-sent`, `downlink-lives-ch`, `down
 | Seed and size | `4417`, empty and small |
 | Data | The 31 covered countries (27 EU, IS, LI, NO, and GB), the 16 German states, and CH and US as uncovered countries, all from the shipped law rows |
 | Markers | `DLCANARY-D19-n` in each letter as sent, and `DLCANARY-D19-2` in the edited unsent letter |
-| Checked in | [where.md](where.md) |
+| Checked in | [where](checks.md) |
 
 It shows each country's law and regulator as shipped. It also shows that a request already sent keeps what it was sent under when where I live changes.
 
@@ -23,7 +23,7 @@ Starts from: `downlink-lives-gb`, `downlink-lives-de-by`, `downlink-four-not-sen
 | --- | --- |
 | Seed and size | `4417`, small and medium |
 | Data | List v1 and v2 from [../shared/companies.md](../shared/companies.md) |
-| Checked in | [list.md](list.md) |
+| Checked in | [list](checks.md) |
 
 ### DS-DR-21. A company typed by hand
 
@@ -35,7 +35,7 @@ Starts from: `downlink-four-not-sent`, `downlink-hand-sent`
 | Seed and size | `4417`, small |
 | Data | `h-moss`, the `sh-names` variants, and the `company-name` classes.<br>• The `typed-text`, `email-address`, and `form-url` classes it relies on<br>• Fixtures pr-12 to pr-14 |
 | Markers | `DLCANARY-D21-n` in each typed field, and in the letter as sent |
-| Checked in | [by-hand.md](by-hand.md), [by-hand-match.md](by-hand-match.md) |
+| Checked in | [by-hand](checks.md), [by-hand-match](checks.md) |
 
 ## Journey states
 
