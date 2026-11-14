@@ -41,6 +41,14 @@ flowchart TD
 
 What a chunk row in the build order holds, in full.
 
+### 38l
+
+Uplink's test data, the same steps as [38k](downlink.md#38k) with area `uplink` and `docs/plugins/uplink/test-data/`. Then:
+
+- Set `testdata.untagged` to `"fail"` in `.workflow/config.json`, so a new row with no Level or Type fails doc:check.
+- Keep `testdata.chunkChecks` at `"warn"` until tests cite enough of Ken's rows; only his rows gate now.
+- From then on, each chunk start runs `npx wf testdata review <area> --chunk <id>` for Ken, and `--team` for the rest.
+
 ### 38j
 
 - **Story lines.** What 38a and 38c added (D-GM-083, D-GM-087 to D-GM-089, D-GM-102, D-GM-104):
@@ -110,3 +118,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-13: 38e3 done: the moved screens open on the states their frames draw; two frames redrawn to what the app does (D-GM-100). Uplink's test-data redo is finished; 38f, Downlink, is next.
 - 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
+- 2026-11-15: 38l added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
