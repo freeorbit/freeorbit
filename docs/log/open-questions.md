@@ -36,13 +36,7 @@ Every question the app and its plugins have not settled, in one table under the 
 
 ## 38h
 
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-108 | Downlink scenarios install only Downlink, so Uplink is absent from the sidebar where every Downlink frame draws it. Install Uplink in the scenarios, or redraw the sidebar? | designer | developer | DR-01 | 2026-11-14 |
-| Q-109 | Downlink request panels are cut off at the 800px window's foot on eleven screens. Should the panel scroll, or the frames show the cut? | designer | developer | DR-07 | 2026-11-14 |
-| Q-110 | A picked, unsaved country reads Not started where frames say In progress; Prepare reads In progress where the overview frame says Done. Which wording is right? | designer | developer | DR-01 | 2026-11-14 |
-| Q-111 | Downlink's fixed copy differs from its frames on several screens, such as the deadline weekend sentence and the Germany state hint. Redraw the frames or change the copy? | designer | developer | DR-02 | 2026-11-14 |
-| Q-112 | The app adds pieces the frames lack: a method choice and Back in Send, Save the letter, and name fields above Reword's letter. Redraw the frames to match? | designer | developer | DR-08 | 2026-11-14 |
+None.
 
 ## 37b
 

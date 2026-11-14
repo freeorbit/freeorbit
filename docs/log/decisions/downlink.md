@@ -4,6 +4,10 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-059 | 2026-11-14 | Folding uses the unicode-normalization crate (NFD); removing a company's only request keeps the company; unsent requests read Not sent, not Letter ready. | Every letter matches, as DR-04 says; DR-17 and D-DR-032 say so. | active |
+| D-DR-058 | 2026-11-14 | 38h is split: 38h the small and medium fixes and the four test-data calls, 38h2 re-drafting after a move, 38h3 the assistant's placeholders. | 47 of 89 lines are not or partly met, two of them large; each part reviews on its own. | active |
+| D-DR-057 | 2026-11-14 | A picked, unsaved country reads In progress; the app's copy and added pieces (method choice, Back, Save the letter, Reword's name fields) stay; frames are redrawn (Q-110 to Q-112). | Picking starts the step; the app's words and pieces carry story lines added after the frames. | active |
+| D-DR-056 | 2026-11-14 | Downlink scenarios install Uplink too; the request panel scrolls so its buttons stay reachable at 800px (Q-108, Q-109). | Uplink is a built-in, so a real install has it; a hidden Next is a bug, not a look. | active |
 | D-DR-055 | 2026-11-14 | R-DR-91's skip entry holds a removed company's registered domains and its folded name, either of which matches; the batch-2 applier's five extra edits stand. | Ken chose this, 2026-11-14, to match G-57's either-matches answer. | active |
 | D-DR-054 | 2026-11-14 | My own placeholder-shaped text is left alone, a repeated placeholder is filled both times, and a dropped kind, article, or due date warns with AI off too. | Ken chose G-85, G-86, and the hand-edit warning on the prune-2 page, 2026-11-14; app changes in 38h. | active |
 | D-DR-053 | 2026-11-14 | The skip list matches a domain or a folded name, holds all of a removed company's domains, and an IP-literal company's name; my details in rights questions are masked. | Ken chose G-57, G-104, G-78, G-87 on the prune-2 page, 2026-11-14; app changes in 38h. | active |

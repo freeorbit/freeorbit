@@ -25,13 +25,21 @@ What a chunk row in the build order holds, in full.
 
 ### 38h
 
-- **Story lines.** What 38a and 38f added (D-DR-032 to D-DR-037, D-DR-039 to D-DR-048): late, extensions, statuses, matching, export, removal, what the assistant sees, and Reword's placeholders.
-- **Choices.** 38f's (D-DR-043 to D-DR-048) and the prune's (D-DR-052 to D-DR-054):
-  - company matching, the skip list, moves, proof, undo, and reopen
-  - pasted replies, bracket blanks, kept complaint edits, and no partial export
-  - masked rights questions, and refusing an email with an empty label, such as privacy@mosspike..test
-- **Plugin calls 38f's data lacks.** Load a test company list, undo, a second reminder, and a drafted ID reply kept before sending.
-- **Then** the tests 38f left for these.
+- **Story lines met here.** The small and medium ones the 38h audit found unmet (D-DR-032 to D-DR-054):
+  - companies: a skip list of removed domains and names, registered-domain matching, a typed name matching the list, registered domains on my own companies, NFD folding (D-DR-059), the empty-label email and IPv6 form host
+  - requests: undo, reminders by hand, one open request per kind, reopen keeping its check date, extension dates, proof clearing an old extension, the address a request was sent to, a kept ID reply and complaint edit, removing a request keeping its company (D-DR-059), and export of my name and account
+  - blanks named on every send path; the reply topic's dates and status; the overview's erasure check; opening the first picked company; Not sent (D-DR-059)
+- **Test-data calls.** Load a test company list, undo, a second reminder, and a drafted ID reply kept before sending.
+- **Design (D-DR-056, D-DR-057).** Scenarios install Uplink; the request panel scrolls; a picked country reads In progress; frames redrawn for the app's copy and pieces.
+
+### 38h2
+
+- After a move, unsent unedited letters take the new law, edited ones keep my text with a note, and an uncovered country keeps them by hand (D-DR-044, D-DR-047, D-DR-052).
+- By-hand requests get a plain letter and a reminder, and no complaint (D-DR-033).
+
+### 38h3
+
+- Personal details go to the assistant as placeholders and come back filled in, for Reword, pasted replies, and rights questions; it says which placeholder was dropped or changed (D-DR-039, D-DR-045, D-DR-051, D-DR-053, D-DR-054).
 
 ## History
 
@@ -65,3 +73,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-14: 38f2 started: moving Downlink's screens and tests onto DS-DR-17 to DS-DR-34, and retiring DS-DR-1 to DS-DR-16.
 - 2026-11-14: 38f2 done: every Downlink screen and test on DS-DR-17 to DS-DR-34, DS-DR-1 to DS-DR-16 retired, 30 frames' sample text redrawn; older drift logged as Q-108 to Q-112 for 38h.
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
+- 2026-11-14: 38h started and split into 38h, 38h2, and 38h3 after a code audit found 47 of 89 lines not or partly met (D-DR-058); Q-108 to Q-112 answered (D-DR-056, D-DR-057).
