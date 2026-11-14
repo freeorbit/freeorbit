@@ -101,6 +101,8 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.mustCover`**, default `""`. Paths every dataset set must cover, such as a mode every story works in.
 - **`testdata.commands`**, default `{}`. Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments.
 - **`testdata.categories`**, default `[]`. The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins.
+- **`testdata.chunkChecks`**, default `"fail"`. At wf done chunk, what a check of the chunk's stories that no test proves does: fail the chunk end, warn, or nothing. A check proves itself by a test citing its ID, By: walk, By: <a later chunk>, or a dispute row.
+  - Why: A check is what a passing run shows; one no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to a named later chunk, or disputed. Warn lets a project whose tests do not cite check IDs yet (Freeorbit, 2026-11-14: 0 of 191 for 38f) ease in.
 - **`testdata.limits.lines`**, default `100`. doc:check warns for a test-data file past this many lines, about a page.
   - Why: About a page. Forty lines (2026-11-13) left Freeorbit 230 files averaging 19 lines, 49 of them 10 or fewer, and an agent opened a dozen to read one flow; at 100, its move area went from 12 files to 4 with every row kept (2026-11-14).
 - **`testdata.limits.small`**, default `15`. doc:check advises folding a file in a flow area's folder under this many lines into a sibling file.
