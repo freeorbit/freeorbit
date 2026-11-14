@@ -27,12 +27,6 @@ Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `ap
 | `app-paused-waiting` | `app-small`, Uplink last used, off and waiting on a new line |
 | `app-paused-uninstalled` | `app-small`, Uplink last used, then uninstalled, data kept |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-01 | The promise says what stays local, what is sent only by choice (a plugin's send, a cloud model), and that there is no telemetry; no account form | APP-01 |  |  |
-
 ## Gaps
 
 | ID | Kind | Category | Question | Stories |

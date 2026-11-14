@@ -111,6 +111,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/ideas.md](app/ideas.md) | Plugin model, optional AI, privacy, platforms, and the later plugin backlog. |
 | [app/personas.md](app/personas.md) | The everyday user and the power user. |
 | [app/user-stories.md](app/user-stories.md) | `APP-` stories with acceptance criteria. |
+| [app/story-changes.md](app/story-changes.md) | When each `APP-` acceptance line was added or changed, and its decision. |
 | [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
 | [app/architecture.md](app/architecture.md) | Step 3: stack, plugin API and manifest, commands and permissions, jobs, data, backup, updates, the optional assistant. |
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |

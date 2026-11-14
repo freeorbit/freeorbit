@@ -16,8 +16,3 @@ Starts from: `app-small`, `app-medium`
 | Window sizes | 800×560, 1099×700, 1100×700, 1920×1080 |
 | Long text | A 300-character service name with no spaces; a 40-column table; an 8-task guide (DS-APP-3) |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-107 | Uplink's and Downlink's pages follow the same rules | APP-25 |  | walk |

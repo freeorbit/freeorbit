@@ -98,3 +98,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-15: test data tagged on kit v0.67: each check a Level, each rule a Type, plain Checks with a Setup column, and [a glossary](../../app/test-data/glossary.md); Ken reviewed all 169 rows as Fine.
 - 2026-11-15: 38m added for kit v0.69: proof rows for the walks, risk on the line, and budgets (D-WF-093 to D-WF-096).
+- 2026-11-15: 38m started on `testdata/app-lines-risk`.
+- 2026-11-15: 38m done. Ken took every row of the review page as Fine; the 25 edited stories that were covered are recorded covered with no designer run (D-WF-095). APP-26, APP-28, and APP-38 to APP-44 have never been covered and stay stale for their chunks. G-APP-39, the split of R-APP-16, stays open.

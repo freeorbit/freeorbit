@@ -26,14 +26,26 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [settings.md](settings.md) | Move the data folder | DS-APP-10 | APP-18, APP-19 |
 | [shared/](shared/README.md) | Every area | none | none |
 | [tools.md](tools.md) | none | DS-APP-7 | APP-32, APP-33 |
-| [updates.md](updates.md) | Update the app | DS-APP-8 | APP-05, APP-11, APP-20 |
+| [updates.md](updates.md) | Update the app | DS-APP-8 | APP-05, APP-20 |
 | [workspace.md](workspace.md) | none | DS-APP-3, DS-APP-4 | APP-23, APP-24, APP-37 |
 <!-- /areas -->
 
 Waiting for their chunks (36, 37a, 19j): APP-26, APP-28, APP-38, and APP-39 to APP-44.
 
+## Proof
+
+Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/test-data-formats.md#acceptance-lines-and-what-proves-them) says. `walk` is a walk through the app by hand, on the sign-off page of the next chunk that names the story.
+
+| Line | By |
+| --- | --- |
+| APP-16.2 | walk |
+| APP-19.2 | walk |
+| APP-25.6 | walk |
+| APP-36.3 | walk |
+
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-15: 38m, kit v0.69: the seven check rows leave, four walks become proof rows, and `up-02` no longer names APP-11. R-APP-26 reads plainly, in the words Ken chose, which closes G-APP-40. APP-01, APP-04, APP-11, APP-16, APP-19, APP-25, APP-36.
 - 2026-11-14: Lantern out (D-APP-052); the built-ins and the next build (R-APP-53) in its place, and plugin text they do not ship as input classes (R-APP-54). APP-04, APP-05, APP-08, APP-11, APP-20, APP-23, APP-24, APP-33.

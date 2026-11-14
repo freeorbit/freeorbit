@@ -42,11 +42,6 @@ Uplink and Downlink as shipped; cases they do not ship are input classes (R-APP-
 
 *Install.* Relies on the `install-lines` classes in [formats.md](formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-14 | Installing Uplink shows its hosts, accounts, storage, and optional AI actions as separate lines; the optional ones say so | APP-04 | R-APP-35 |  |
-| C-APP-16 | Installing Uplink, declining a required line cancels, names that line, and nothing changes | APP-04 | R-APP-40 |  |
-
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |
