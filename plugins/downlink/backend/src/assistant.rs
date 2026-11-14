@@ -128,8 +128,17 @@ fn reply_topic(view: &RequestView, law: Option<&Law>) -> AssistantTopic {
         format!("One request to {}.", view.company.name),
         law_line(law),
         format!("Asked for: {}.", asked(view, law)),
-        "A full answer contains each of these:".to_owned(),
     ];
+    // The dates and the status, so a reading can say whether a reply is on
+    // time (DR-18). No name, account, reference, note, or letter goes in.
+    if let Some(sent) = view.sent_on {
+        lines.push(format!("Sent on {sent}."));
+    }
+    if let Some(due) = view.deadline.as_ref().and_then(|line| line.due) {
+        lines.push(format!("Due on {due}."));
+    }
+    lines.push(format!("Status: {}.", status_words(view.status)));
+    lines.push("A full answer contains each of these:".to_owned());
     lines.extend(view.answer_items.iter().map(|item| format!("- {item}")));
     AssistantTopic {
         label: format!("{}, this request", view.company.name),

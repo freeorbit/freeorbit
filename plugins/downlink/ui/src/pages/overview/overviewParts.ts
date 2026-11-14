@@ -1,7 +1,7 @@
 import type { RequestRow, Residence } from "@freeorbit/plugin-client";
 import type { OverviewStep, StatusState } from "@freeorbit/ui-kit";
 
-import { followAction, followStep } from "../requests/follow/followLines.ts";
+import { checksDue, followAction, followStep } from "../requests/follow/followLines.ts";
 import { lateRows, shortStatus, splitRows } from "../requests/rows.ts";
 
 /** The block the overview suggests next, and the one request it points at (DR-01). */
@@ -13,7 +13,7 @@ export interface Suggestion {
 
 /**
  * The one next step, the first of these that applies: say where you live, a
- * late request (the most late), the earliest due however far off, a request not
+ * late request (the most late), a due erasure check, the earliest due however far off, a request not
  * sent, then picking another company (DR-01). A late request's button names
  * its follow-up: the reminder, or the complaint two weeks after it (DR-12, DR-13).
  */
@@ -22,6 +22,9 @@ export function suggest(residence: Residence | null, rows: RequestRow[], today: 
   if (rows.length === 0) return { block: "prepare", action: "Pick companies", row: null };
   const late = lateRows(rows)[0];
   if (late) return { block: "follow", action: followAction(late, today), row: late };
+  // A due erasure check comes after late requests, until the new request is made or the check dropped (DR-01, DR-15).
+  const check = checksDue(rows, today)[0];
+  if (check) return { block: "follow", action: `Check ${check.company.name}`, row: check };
   // "Then the earliest due" (DR-01), however far off. The seven days belong only to the Late and due soon list.
   const due = blocks(rows).wait.find((row) => row.due);
   if (due) return { block: "wait", action: `Open ${due.company.name}`, row: due };

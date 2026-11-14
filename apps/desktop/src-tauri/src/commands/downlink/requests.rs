@@ -219,6 +219,33 @@ pub fn downlink_close(
     )?)
 }
 
+/// Take back the last change recorded on a request (DR-10).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_undo(
+    core: State<'_, Core>,
+    id: u32,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::undo(&ctx, id, today)?)
+}
+
+/// Keep the user's edit of the ID reply or the complaint, or drop it with
+/// null to go back to the filled-in text (DR-11, DR-13).
+#[tauri::command]
+#[specta::specta]
+pub fn downlink_set_draft(
+    core: State<'_, Core>,
+    id: u32,
+    which: freeorbit_downlink::Draft,
+    text: Option<String>,
+    today: Date,
+) -> Result<RequestView, CommandError> {
+    let ctx = core.context(DOWNLINK)?;
+    Ok(freeorbit_downlink::set_draft(&ctx, id, which, text.as_deref(), today)?)
+}
+
 /// Open a closed request again (DR-14).
 #[tauri::command]
 #[specta::specta]

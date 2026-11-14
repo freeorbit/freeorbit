@@ -68,5 +68,8 @@ export function arrivedTitle(handover: Handover): string {
 export function arrivedDetail(handover: Handover): string {
   const parts = [shortDate(handover.received), "names and domains only"];
   if (handover.already) parts.push(`${handover.already} ${handover.already === 1 ? "was" : "were"} already here`);
+  // A service removed before is not added back (DR-05): what is neither added nor already here.
+  const skipped = handover.sent - handover.added - handover.already;
+  if (skipped > 0) parts.push(`${skipped} you removed before ${skipped === 1 ? "was" : "were"} left out`);
   return parts.join(" · ");
 }

@@ -205,6 +205,13 @@ export const commands = {
 	downlinkClose: (id: number, outcome: CloseOutcome, note: string, checkOn: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_close", { id, outcome, note, checkOn, today })),
 	/**  Open a closed request again (DR-14). */
 	downlinkReopen: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_reopen", { id, today })),
+	/**  Take back the last change recorded on a request (DR-10). */
+	downlinkUndo: (id: number, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_undo", { id, today })),
+	/**
+	 *  Keep the user's edit of the ID reply or the complaint, or drop it with
+	 *  null to go back to the filled-in text (DR-11, DR-13).
+	 */
+	downlinkSetDraft: (id: number, which: Draft, text: string | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_draft", { id, which, text, today })),
 	/**  Move the check after a closed erasure, or drop it (DR-15). */
 	downlinkSetCheck: (id: number, checkOn: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_check", { id, checkOn, today })),
 	/**  The check's new access request to the same company (DR-15). */
@@ -977,7 +984,7 @@ export type DownlinkRemoval = DownlinkRemoval_Serialize | DownlinkRemoval_Deseri
 /**  What a removal takes, for the dialog to say before it asks. */
 export type DownlinkRemoval_Deserialize = {
 	company: string,
-	/**  The company comes off the list: removed itself, or its only request was. */
+	/**  The company comes off the list: only when the company itself is removed. */
 	companyGoes: boolean,
 	/**  How many requests go. */
 	requests: number,
@@ -990,7 +997,7 @@ export type DownlinkRemoval_Deserialize = {
 /**  What a removal takes, for the dialog to say before it asks. */
 export type DownlinkRemoval_Serialize = {
 	company: string,
-	/**  The company comes off the list: removed itself, or its only request was. */
+	/**  The company comes off the list: only when the company itself is removed. */
 	companyGoes: boolean,
 	/**  How many requests go. */
 	requests: number,
@@ -1011,6 +1018,9 @@ export type DownloadState = {
 	message: string,
 	failed: boolean,
 };
+
+/**  A text the user edits before sending and wants kept (DR-11, DR-13). */
+export type Draft = "id-reply" | "complaint";
 
 /**  A piece of text being written, apart from the conversation. */
 export type DraftState = DraftState_Serialize | DraftState_Deserialize;
@@ -1061,7 +1071,13 @@ export type EventKind = "acknowledged" | "id-asked" | "proof-sent" | "id-reply-s
 /**  Closed as done or given up, the outcome in `value` (DR-14). */
 "closed" | 
 /**  Opened again; the request goes back to the status it had (DR-14). */
-"reopened";
+"reopened" | 
+/**
+ *  The user took back the event whose id is in `value`; `letter` holds its
+ *  kind, so the history can say what was undone (DR-10). The undone
+ *  event is left out wherever events are read.
+ */
+"undone";
 
 /**  One event, as stored. */
 export type Event_Deserialize = {
@@ -1132,8 +1148,10 @@ export type FollowView = FollowView_Serialize | FollowView_Deserialize;
 export type FollowView_Deserialize = {
 	/**  The reminder, filled in from the request, for the user to edit and send. */
 	reminder: string,
-	/**  The complaint, filled in from the request's history. */
+	/**  The complaint, filled in from the request's history, or the user's kept edit. */
 	complaint: string,
+	/**  The complaint holds the user's edit, kept before sending (DR-13). */
+	complaintEdited: boolean,
 	remindedOn?: Date | null,
 	complainedOn?: Date | null,
 	complaintReference?: string | null,
@@ -1143,6 +1161,16 @@ export type FollowView_Deserialize = {
 	canRemind: boolean,
 	/**  A complaint is offered: late, refused, extended, or answered in part, and none sent yet. */
 	canComplain: boolean,
+	/**
+	 *  A reminder was sent and the request is open, so another can be sent
+	 *  by hand; the plugin suggests only one (DR-12).
+	 */
+	remindAgain: boolean,
+	/**
+	 *  The request is sent and open with no complaint yet, so one can be
+	 *  started at any time, suggested or not (DR-12).
+	 */
+	complainAny: boolean,
 	/**  The regulator for where the user lives now (DR-02). */
 	regulator?: RegulatorView_Deserialize | null,
 	attachments: Attachment[],
@@ -1157,8 +1185,10 @@ export type FollowView_Deserialize = {
 export type FollowView_Serialize = {
 	/**  The reminder, filled in from the request, for the user to edit and send. */
 	reminder: string,
-	/**  The complaint, filled in from the request's history. */
+	/**  The complaint, filled in from the request's history, or the user's kept edit. */
 	complaint: string,
+	/**  The complaint holds the user's edit, kept before sending (DR-13). */
+	complaintEdited: boolean,
 	remindedOn: Date | null,
 	complainedOn: Date | null,
 	complaintReference: string | null,
@@ -1168,6 +1198,16 @@ export type FollowView_Serialize = {
 	canRemind: boolean,
 	/**  A complaint is offered: late, refused, extended, or answered in part, and none sent yet. */
 	canComplain: boolean,
+	/**
+	 *  A reminder was sent and the request is open, so another can be sent
+	 *  by hand; the plugin suggests only one (DR-12).
+	 */
+	remindAgain: boolean,
+	/**
+	 *  The request is sent and open with no complaint yet, so one can be
+	 *  started at any time, suggested or not (DR-12).
+	 */
+	complainAny: boolean,
 	/**  The regulator for where the user lives now (DR-02). */
 	regulator: RegulatorView_Serialize | null,
 	attachments: Attachment[],
@@ -2092,8 +2132,11 @@ export type OwnSaved = OwnSaved_Serialize | OwnSaved_Deserialize;
 
 /**  What saving an own company did. */
 export type OwnSaved_Deserialize = 
-/**  It was added, or edited. */
-{ kind: "saved"; company: MyCompany_Deserialize } | 
+/**
+ *  It was added, or edited. `listed` names the list entry a new name
+ *  matched, which it now uses with the contact typed (DR-04).
+ */
+{ kind: "saved"; company: MyCompany_Deserialize; listed?: string | null } | 
 /**  A company of that name is already on the list, so it opens instead. */
 { kind: "existing"; company: MyCompany_Deserialize } | 
 /**  Something needs fixing first. */
@@ -2101,8 +2144,11 @@ export type OwnSaved_Deserialize =
 
 /**  What saving an own company did. */
 export type OwnSaved_Serialize = 
-/**  It was added, or edited. */
-{ kind: "saved"; company: MyCompany_Serialize } | 
+/**
+ *  It was added, or edited. `listed` names the list entry a new name
+ *  matched, which it now uses with the contact typed (DR-04).
+ */
+{ kind: "saved"; company: MyCompany_Serialize; listed: string | null } | 
 /**  A company of that name is already on the list, so it opens instead. */
 { kind: "existing"; company: MyCompany_Serialize } | 
 /**  Something needs fixing first. */
@@ -2532,8 +2578,18 @@ export type RequestView_Deserialize = {
 	events: Event_Deserialize[],
 	/**  What a full answer contains, for the rights asked, in order. Ticks are their numbers (DR-10). */
 	answerItems: string[],
-	/**  The reply for when a company asks for more proof than it needs (DR-11). */
+	/**
+	 *  The reply for when a company asks for more proof than it needs (DR-11):
+	 *  the user's kept edit, or the template filled in.
+	 */
 	idReply: string,
+	/**  The ID reply holds the user's edit, kept before sending. */
+	idReplyEdited: boolean,
+	/**
+	 *  Every blank a template can leave, as words, so the page can name one
+	 *  left in a text before it is copied, saved, or marked sent (DR-07, DR-12, DR-13).
+	 */
+	blankWords: string[],
 	/**  The company has not answered at all yet, so the due box counts the days. */
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */
@@ -2587,8 +2643,18 @@ export type RequestView_Serialize = {
 	events: Event_Serialize[],
 	/**  What a full answer contains, for the rights asked, in order. Ticks are their numbers (DR-10). */
 	answerItems: string[],
-	/**  The reply for when a company asks for more proof than it needs (DR-11). */
+	/**
+	 *  The reply for when a company asks for more proof than it needs (DR-11):
+	 *  the user's kept edit, or the template filled in.
+	 */
 	idReply: string,
+	/**  The ID reply holds the user's edit, kept before sending. */
+	idReplyEdited: boolean,
+	/**
+	 *  Every blank a template can leave, as words, so the page can name one
+	 *  left in a text before it is copied, saved, or marked sent (DR-07, DR-12, DR-13).
+	 */
+	blankWords: string[],
 	/**  The company has not answered at all yet, so the due box counts the days. */
 	owesAnswer: boolean,
 	/**  The latest answer by date, when one came (DR-10). */

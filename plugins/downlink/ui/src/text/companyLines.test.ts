@@ -53,5 +53,10 @@ test("the hand-over line says how many came, when, and how many were here alread
   const handover: Handover = { received: "2026-11-04", sent: 11, added: 9, already: 2 };
   assert.equal(arrivedTitle(handover), "11 services arrived from Uplink");
   assert.equal(arrivedDetail(handover), "4 Nov 2026 · names and domains only · 2 were already here");
-  assert.equal(arrivedDetail({ ...handover, already: 0 }), "4 Nov 2026 · names and domains only");
+  assert.equal(arrivedDetail({ ...handover, added: 11, already: 0 }), "4 Nov 2026 · names and domains only");
+  // DR-05: a service removed before is left out, and the line says so.
+  assert.equal(
+    arrivedDetail({ ...handover, added: 8, already: 2 }),
+    "4 Nov 2026 · names and domains only · 2 were already here · 1 you removed before was left out",
+  );
 });

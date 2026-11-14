@@ -10,7 +10,8 @@ use specta::Type;
 use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers};
 use super::follow_letters::Source;
 use super::letter::{
-    check, compose, details_blanks, long_date, name_or_blank, Details, LetterCheck,
+    blanks_in, check, compose, details_blanks, long_date, name_or_blank, Details, LetterCheck,
+    BLANK_WORDS,
 };
 use super::progress::{
     answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
@@ -141,6 +142,9 @@ pub struct RequestView {
     pub id_reply: String,
     /// The ID reply holds the user's edit, kept before sending.
     pub id_reply_edited: bool,
+    /// Every blank a template can leave, as words, so the page can name one
+    /// left in a text before it is copied, saved, or marked sent (DR-07, DR-12, DR-13).
+    pub blank_words: Vec<String>,
     /// The company has not answered at all yet, so the due box counts the days.
     pub owes_answer: bool,
     /// The latest answer by date, when one came (DR-10).
@@ -432,10 +436,11 @@ fn letter_of(
         (Some(own), true) => own.clone(),
         _ => template.clone(),
     };
+    // An edited letter is read for the blanks still in it, so a leftover
+    // "[your name]" is named before it goes (DR-07, D-DR-047).
     let blanks = match composed {
         Some(composed) if !row.edited => composed.blanks,
-        _ if law.is_some() => details_blanks(details),
-        _ => Vec::new(),
+        _ => blanks_in(&text),
     };
     let check = law
         .map(|law| check(law, &row.rights, &text, written))
@@ -585,6 +590,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         events,
         id_reply,
         id_reply_edited: row.id_reply_draft.is_some(),
+        blank_words: BLANK_WORDS.iter().map(|word| (*word).to_owned()).collect(),
         owes_answer: owes_answer(state),
         last_answer,
         answers: counts,

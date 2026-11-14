@@ -31,7 +31,7 @@ export function rowKey(row: RequestRow): string {
 export function shortStatus(row: RequestRow): { text: string; state: StatusState } {
   if (row.closed) return closedStatus(row);
   if (row.sentOn) return rowStatus(row.status, row.due, row.lateDays);
-  if (row.request != null && row.letterReady) return { text: "Letter ready", state: "waiting" };
+  // Not started and not sent are one status, Not sent (DR-03, D-DR-059).
   return { text: "Not sent", state: "none" };
 }
 

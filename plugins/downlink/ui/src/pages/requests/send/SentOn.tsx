@@ -7,6 +7,7 @@ import { today } from "../../../text/today.ts";
 import { dueLine, WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Send.module.css";
+import { blanksIn, blanksLine } from "../letter/letterLines.ts";
 
 /** "Did you send it?": the day, the way where the company has more than one, the due date, and Mark sent (DR-08). */
 export function SentOn({
@@ -77,7 +78,12 @@ export function SentOn({
         <Button variant="primary" disabled={busy} onClick={() => void markSent()}>
           Mark sent
         </Button>
-        <span className={styles.muted}>The letter is kept as it is now.</span>
+        {/* A template blank still in the letter is named before Mark sent (DR-07). */}
+        <span className={styles.muted}>
+          {blanksIn(view.letter, view.blankWords).length > 0
+            ? blanksLine(blanksIn(view.letter, view.blankWords))
+            : "The letter is kept as it is now."}
+        </span>
         <Button className={styles.pushRight} disabled={busy} onClick={onBack}>
           Back
         </Button>

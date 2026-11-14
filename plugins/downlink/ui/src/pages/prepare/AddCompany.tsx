@@ -30,7 +30,8 @@ export function AddCompany({
   onDone,
 }: {
   company: MyCompany | null;
-  onDone: (saved: MyCompany | null, existing: boolean) => void;
+  /** `listed` names the list entry a new name matched, which it now uses (DR-04). */
+  onDone: (saved: MyCompany | null, existing: boolean, listed?: string | null) => void;
 }) {
   const [input, setInput] = useState<OwnCompany>(() => fromCompany(company));
   const [problems, setProblems] = useState<OwnProblems | null>(null);
@@ -57,7 +58,7 @@ export function AddCompany({
     await run(async () => {
       const saved = await unwrap(commands.downlinkSaveOwn(company?.id ?? null, input, today()));
       if (saved.kind === "problems") setProblems(saved.problems);
-      else onDone(saved.company, saved.kind === "existing");
+      else onDone(saved.company, saved.kind === "existing", saved.kind === "saved" ? saved.listed : null);
     });
   }
 

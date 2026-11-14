@@ -51,7 +51,7 @@ test("block steps and statuses use the list's own words, so the two pages agree 
   const { ask } = blocks(all);
   assert.deepEqual(
     blockSteps(ask).map((step) => step.status),
-    ["Not sent", "Letter ready"],
+    ["Not sent", "Not sent"],
   );
   const status = blockStatuses(lives, all);
   assert.deepEqual(

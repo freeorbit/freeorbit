@@ -34,7 +34,8 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
         ),
     };
   } else if (follow.remindedOn) {
-    if (!follow.canComplain) return null;
+    // A complaint can be started at any time; it is only suggested two weeks after the reminder (DR-12).
+    if (!follow.complainAny) return null;
     const ready = follow.complainFrom != null && follow.complainFrom <= today();
     title = `Reminder sent ${dayMonth(follow.remindedOn)}`;
     text = ready
@@ -60,6 +61,11 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
         <div className={stepStyles.noteText}>{text}</div>
         <ErrorLine text={error} />
       </div>
+      {follow.remindAgain && !follow.complainedOn && (
+        <Button disabled={busy} onClick={() => onFollow("reminder")}>
+          Another reminder
+        </Button>
+      )}
       <Button variant="primary" disabled={busy} onClick={action.go}>
         {action.label}
       </Button>
@@ -112,7 +118,7 @@ export function WaitStep({
           a login is usually enough.
         </StepHelp>
         <RightsAsk id={view.id} step="wait" />
-        <Timeline view={view} />
+        <Timeline view={view} onView={onView} />
         <IdBox view={view} onView={onView} />
       </div>
     );
@@ -127,7 +133,7 @@ export function WaitStep({
           {`A full answer has the things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
         </StepHelp>
         <RightsAsk id={view.id} step="wait" />
-        <Timeline view={view} />
+        <Timeline view={view} onView={onView} />
         <WhatCame view={view} onView={onView} />
         {missing > 0 && !view.follow.remindedOn && !view.follow.complainedOn && (
           <Panel inner className={stepStyles.noteBox}>
@@ -159,7 +165,7 @@ export function WaitStep({
         <StepHelp stepId="wait-extended" title="About an extension">
           {extensionHelp(view.periods)}
         </StepHelp>
-        <Timeline view={view} />
+        <Timeline view={view} onView={onView} />
         <DueBox
           view={view}
           onView={onView}
@@ -190,7 +196,7 @@ export function WaitStep({
       </StepHelp>
       <DueBox view={view} onView={onView} />
       <div className={styles.label}>Progress</div>
-      <Timeline view={view} />
+      <Timeline view={view} onView={onView} />
       <FollowBox view={view} onView={onView} onFollow={onFollow} />
       <MarkForm view={view} onView={onView} kinds={marksFor(view.status)} />
       <Foot text="Each mark keeps its date, today unless you change it, and a note if you add one." close="Close the request" onClose={onClose} />

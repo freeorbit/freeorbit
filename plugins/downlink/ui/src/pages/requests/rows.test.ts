@@ -20,7 +20,7 @@ test("a sent request sits in Wait with its due date, the rest in Ask (DR-06, DR-
   assert.deepEqual(groups[0].rows.map((item) => item.status), ["Due 4 Dec", "Sent"]);
   assert.deepEqual(groups[1].rows.map((item) => [item.detail, item.status]), [
     ["Not started", "Not sent"],
-    ["A copy of my data", "Letter ready"],
+    ["A copy of my data", "Not sent"],
   ]);
   assert.equal(groups[1].rows[0].key, "company-1");
 });
