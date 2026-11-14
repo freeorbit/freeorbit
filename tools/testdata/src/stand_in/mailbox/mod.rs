@@ -4,7 +4,8 @@
 //! request it gets (R-32), and keeps nothing when it stops.
 //!
 //! As D39, the IMAP side is a read-only Inbox: every write is refused and
-//! logged. As the provider Move copies into, it takes CREATE and APPEND, with
+//! logged. As D28's Gmail, it is read-only too, with Gmail's folders filled
+//! at the start (`folders`). As the provider Move copies into, it takes CREATE and APPEND, with
 //! the fault modes of R-116 and R-152, and `hold` (R-159). SMTP takes submission with AUTH and
 //! logs each envelope and message whole.
 
@@ -84,6 +85,9 @@ pub struct Config {
     pub inbox_drop: bool,
     /// What INBOX holds at the start, as raw messages.
     pub inbox: Vec<Vec<u8>>,
+    /// Other folders and what each holds at the start, such as D28's
+    /// `[Gmail]/All Mail`. An empty one is still listed.
+    pub folders: Vec<(String, Vec<Vec<u8>>)>,
     /// Mail that reaches INBOX only when `release_later` is called.
     pub later: Vec<Vec<u8>>,
     pub smtp: Smtp,
@@ -103,6 +107,7 @@ impl Config {
             imap_auth_refused: false,
             inbox_drop: false,
             inbox: Vec::new(),
+            folders: Vec::new(),
             later: Vec::new(),
             smtp: Smtp::Ok,
             hold: None,
@@ -186,6 +191,9 @@ impl MailboxStandIn {
                 shared.folders.insert(name.to_owned(), Vec::new());
             }
         }
+        for (name, mail) in &config.folders {
+            shared.folders.insert(name.clone(), mail.clone());
+        }
         shared.later = config.later.clone();
         shared.refuse_logins = config.imap_auth_refused;
         let shared = Arc::new(Mutex::new(shared));
@@ -246,6 +254,16 @@ impl MailboxStandIn {
         let mut shared = lock(&self.shared);
         shared.released = true;
         shared.signal.notify_all();
+    }
+
+    /// Put one message into INBOX, as mail arriving at the mailbox, such as
+    /// D37's mail forwarded from Gmail.
+    pub fn deliver(&self, raw: &[u8]) {
+        lock(&self.shared)
+            .folders
+            .entry("INBOX".to_owned())
+            .or_default()
+            .push(raw.to_vec());
     }
 
     /// Put the held-back mail into INBOX, as `inbox-later` does once N3 is

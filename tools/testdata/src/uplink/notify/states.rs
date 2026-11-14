@@ -81,7 +81,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-notify-imap",
-            about: "Tomás on D28 small, which has no contacts; Prepare done at tomas@okafor.example.org. The step says contacts come with a Takeout archive. Needs Podman to build.",
+            about: "Tomás on D28 small, which has no contacts; Prepare done at tomas@okafor.example.org. The step says contacts come with a Takeout archive.",
             states: &["gmail-notify-imap"],
             build: imap,
         },

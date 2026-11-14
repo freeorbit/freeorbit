@@ -196,15 +196,8 @@ pub(crate) fn forwarding_on(core: &Core, keep_copy: bool) -> Result<(), CoreErro
 
 #[cfg(test)]
 mod tests {
-    /// The 38e states that need Podman for D28's GreenMail, or are slow.
-    pub(crate) const PODMAN_OR_SLOW: [&str; 6] = [
-        "gmail-setup-own-domain-set",
-        "gmail-move-imap-ready",
-        "gmail-move-imap-copied",
-        "gmail-forward-imap",
-        "gmail-notify-imap",
-        "gmail-move-copy-paused",
-    ];
+    /// The 38e state that is slow: the paused copy reads D32 large.
+    const SLOW: [&str; 1] = ["gmail-move-copy-paused"];
 
     fn new_names() -> Vec<&'static str> {
         [
@@ -225,7 +218,7 @@ mod tests {
                 Some("2026-11-13"),
                 "R-37: {name}"
             );
-            if PODMAN_OR_SLOW.contains(&name) {
+            if SLOW.contains(&name) {
                 continue;
             }
             let started = std::time::Instant::now();
@@ -239,16 +232,12 @@ mod tests {
         );
     }
 
-    /// Tomás's states start D28's GreenMail, and the paused copy reads D32
-    /// large: `cargo test -p freeorbit-testdata podman_or_slow -- --ignored`
+    /// The paused copy reads D32 large:
+    /// `cargo test -p freeorbit-testdata slow_38e -- --ignored`
     #[test]
-    #[ignore = "GreenMail for D28, and D32 large"]
-    fn the_podman_or_slow_38e_states_build() {
-        if !crate::greenmail::podman_available() {
-            eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-            return;
-        }
-        for name in PODMAN_OR_SLOW {
+    #[ignore = "D32 large"]
+    fn the_slow_38e_state_builds() {
+        for name in SLOW {
             let started = std::time::Instant::now();
             crate::scenarios::build(name);
             eprintln!("{name}: {:?}", started.elapsed());

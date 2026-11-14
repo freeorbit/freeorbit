@@ -1,14 +1,15 @@
 //! Finish (GM-21, GM-22, GM-23) on D37 and D38: D37's mail forwarded into
-//! GreenMail, its newer Takeout, an unreadable new mailbox, and retiring,
-//! all from `gmail-updates-midway` (D23 `tiny`). The GreenMail tests say so
-//! and pass when Podman is missing.
+//! the provider stand-in, its newer Takeout, an unreadable new mailbox, and
+//! retiring, all from `gmail-updates-midway` (D23 `tiny`).
 
 use std::collections::BTreeSet;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{self as gmail, BackupState, RetireChoice, ServiceStatus};
 
-use crate::greenmail::{self, PASSWORD};
+use crate::stand_in::mailbox::MailboxStandIn;
+use crate::uplink::new_provider::{MARA, PASSWORD};
+use crate::uplink::prepared::provider_stand_in;
 use crate::uplink::retire::{self, states::N3, Mail};
 use crate::uplink::takeout::{write_file, zip_bytes};
 
@@ -25,22 +26,19 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-/// Fastmail signed in to a GreenMail mailbox of its own.
-fn watching() -> Option<(tempfile::TempDir, Core, u16, String)> {
-    let Some(server) = greenmail::shared() else {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return None;
-    };
-    let user = greenmail::next_user();
+/// Fastmail signed in to a provider stand-in of its own.
+fn watching() -> (tempfile::TempDir, Core, MailboxStandIn, String) {
+    let server = provider_stand_in(MARA).unwrap();
+    let user = MARA.to_owned();
     let (dir, core) = ready("fastmail", &user);
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.port)
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
     let ctx = core.context(UPLINK).unwrap();
     assert_eq!(
         gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
         None
     );
-    Some((dir, core, server.smtp_port, user))
+    (dir, core, server, user)
 }
 
 /// D37's mail, N`n` message `k`.
@@ -51,8 +49,8 @@ fn d37(n: u32, k: u32) -> Mail {
         .unwrap()
 }
 
-fn deliver(smtp: u16, user: &str, mail: &Mail) {
-    greenmail::deliver(smtp, user, &String::from_utf8_lossy(&mail.raw(user))).unwrap();
+fn deliver(server: &MailboxStandIn, user: &str, mail: &Mail) {
+    server.deliver(&mail.raw(user));
 }
 
 fn check(core: &Core) {
@@ -84,12 +82,10 @@ fn checklist(core: &Core) -> Vec<gmail::FoundService> {
 
 #[test]
 fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted() {
-    let Some((_dir, core, smtp, user)) = watching() else {
-        return;
-    };
+    let (_dir, core, server, user) = watching();
     let (now, _) = retire::inbox_later(&user);
     for raw in &now {
-        greenmail::deliver(smtp, &user, &String::from_utf8_lossy(raw)).unwrap();
+        server.deliver(raw);
     }
     let rows_before = checklist(&core).len();
     check(&core);
@@ -115,7 +111,7 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     assert_eq!(dropbox.count, 1);
     gmail::set_status(&ctx, N2, "done").unwrap();
 
-    deliver(smtp, &user, &d37(3, 3));
+    deliver(&server, &user, &d37(3, 3));
     check(&core);
     assert_eq!(pending(&core), names(&[N6]), "dismissed stays dismissed");
     let view = finish(&core);
@@ -129,10 +125,8 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
 
 #[test]
 fn watching_goes_on_after_finishing_until_it_is_stopped() {
-    let Some((_dir, core, smtp, user)) = watching() else {
-        return;
-    };
-    deliver(smtp, &user, &d37(2, 1));
+    let (_dir, core, server, user) = watching();
+    deliver(&server, &user, &d37(2, 1));
     check(&core);
     let ctx = core.context(UPLINK).unwrap();
     gmail::set_backup(&ctx, BackupState::Done).unwrap();
@@ -142,13 +136,13 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
         gmail::JourneyStatus::Finished
     );
 
-    deliver(smtp, &user, &d37(6, 1));
+    deliver(&server, &user, &d37(6, 1));
     assert!(gmail::watch_should_check(&ctx).unwrap());
     check(&core);
     assert_eq!(pending(&core), names(&[N2, N6]));
 
     gmail::watch_set_stopped(&ctx, true, &[]).unwrap();
-    deliver(smtp, &user, &d37(3, 2));
+    deliver(&server, &user, &d37(3, 2));
     assert!(!gmail::watch_should_check(&ctx).unwrap());
     check(&core);
     assert_eq!(
@@ -164,9 +158,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
 
 #[test]
 fn a_refused_sign_in_offers_a_newer_takeout() {
-    let Some((_dir, core, _smtp, _user)) = watching() else {
-        return;
-    };
+    let (_dir, core, _server, _user) = watching();
     let ctx = core.context(UPLINK).unwrap();
     ctx.set_server_secret("new-mailbox-imap", "new-mailbox-password", "not-it")
         .unwrap();
@@ -178,9 +170,7 @@ fn a_refused_sign_in_offers_a_newer_takeout() {
 
 #[test]
 fn a_new_sign_in_clears_a_refusal_and_the_watch_goes_on() {
-    let Some((_dir, core, _smtp, user)) = watching() else {
-        return;
-    };
+    let (_dir, core, _server, user) = watching();
     let ctx = core.context(UPLINK).unwrap();
     ctx.set_server_secret("new-mailbox-imap", "new-mailbox-password", "not-it")
         .unwrap();
@@ -199,10 +189,8 @@ fn a_new_sign_in_clears_a_refusal_and_the_watch_goes_on() {
 
 #[test]
 fn a_pause_stops_the_watch_between_batches() {
-    let Some((_dir, core, smtp, user)) = watching() else {
-        return;
-    };
-    deliver(smtp, &user, &d37(1, 1));
+    let (_dir, core, server, user) = watching();
+    deliver(&server, &user, &d37(1, 1));
     let ctx = core.context(UPLINK).unwrap();
     let mut asked = 0;
     let run = gmail::run_watch_job(&ctx, &mut || {
@@ -215,10 +203,8 @@ fn a_pause_stops_the_watch_between_batches() {
 
 #[test]
 fn a_mailbox_with_no_listener_keeps_trying_and_a_good_check_clears_it() {
-    let Some((_dir, core, _smtp, _user)) = watching() else {
-        return;
-    };
-    let port = greenmail::shared().unwrap().port;
+    let (_dir, core, server, _user) = watching();
+    let port = server.imap_port;
     let closed = std::net::TcpListener::bind("127.0.0.1:0")
         .unwrap()
         .local_addr()

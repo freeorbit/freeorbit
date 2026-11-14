@@ -1,11 +1,12 @@
 //! D28, the IMAP door (GM-26), and its `gmail-imap-` states. The Gmail
-//! IMAP stand-in is GreenMail on loopback, started for the state with one
-//! user, Tomás, whose one accepted password is the fake app password
-//! (R-30, R-98). It serves D27's mail for the same profile, addressed to
-//! Tomás, so both doors give the same counts and scan rows (R-97).
+//! IMAP stand-in is the in-process mailbox stand-in, read-only, started for
+//! the state with one user, Tomás, whose one accepted password is the fake
+//! app password (R-30, R-98). It serves D27's mail for the same profile,
+//! addressed to Tomás, so both doors give the same counts and scan rows (R-97).
 //!
-//! GreenMail has no special-use flags and no `X-GM-EXT-1`, so the folders
-//! carry Gmail's own `[Gmail]/` names, which the plugin reads as labels.
+//! The stand-in gives these folders no special-use flags and has no
+//! `X-GM-EXT-1`, so the folders carry Gmail's own `[Gmail]/` names, which
+//! the plugin reads as labels.
 //! D23 has no user labels, so there are no label folders. Scenarios keep
 //! passwords in memory, so the app shows a built state as signed out.
 //!
@@ -18,8 +19,9 @@ use freeorbit_plugin_api::PluginError;
 use freeorbit_uplink as gmail;
 
 use super::{mbox, messages, place, Owner, Place, Profile};
-use crate::greenmail::{self, Greenmail};
+use crate::greenmail;
 use crate::scenarios::Scenario;
+use crate::stand_in::mailbox::{Config, Imap, MailboxStandIn};
 use crate::uplink::scenarios::gmail_prepare_started;
 use crate::DEFAULT_SEED;
 
@@ -84,7 +86,7 @@ pub fn folder_counts(profile: Profile, seed: u64) -> Vec<(&'static str, u64)> {
         .collect()
 }
 
-/// Fill Tomás's mailbox on a running stand-in.
+/// Fill Tomás's mailbox on a running GreenMail, for the screens'.
 pub fn seed(port: u16, profile: Profile) -> Result<(), String> {
     greenmail::fill(
         port,
@@ -105,31 +107,31 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-imap-refused",
-            about: "From gmail-imap-offered: one wrong password was tried against D28's stand-in and refused. The refusal is screen memory, so the screen shows offered with the server approved. Needs Podman to build.",
+            about: "From gmail-imap-offered: one wrong password was tried against D28's stand-in and refused. The refusal is screen memory, so the screen shows offered with the server approved.",
             states: &["gmail-imap-refused"],
             build: refused,
         },
         Scenario {
             name: "gmail-imap-connected",
-            about: "Tomás connected to D28 small with the fake app password; the folders and counts are read, and the summary is shown. Scenarios keep no password, so the app shows Gmail signed out. Needs Podman to build.",
+            about: "Tomás connected to D28 small with the fake app password; the folders and counts are read, and the summary is shown. Scenarios keep no password, so the app shows Gmail signed out.",
             states: &["gmail-imap-connected"],
             build: connected,
         },
         Scenario {
             name: "gmail-imap-scanned",
-            about: "From gmail-imap-connected: the summary was continued and the scan finished over IMAP. Move's contacts and calendar are not started. Needs Podman to build.",
+            about: "From gmail-imap-connected: the summary was continued and the scan finished over IMAP. Move's contacts and calendar are not started.",
             states: &["gmail-imap-scanned"],
             build: scanned,
         },
         Scenario {
             name: "gmail-imap-disconnected",
-            about: "From gmail-imap-scanned: disconnected, so the password is gone and the scan rows stay. Needs Podman to build.",
+            about: "From gmail-imap-scanned: disconnected, so the password is gone and the scan rows stay.",
             states: &["gmail-imap-disconnected"],
             build: disconnected,
         },
         Scenario {
             name: "gmail-imap-at-setup",
-            about: "From gmail-imap-scanned: Proton Mail is picked, and Set up is open with no address entered. Needs Podman to build.",
+            about: "From gmail-imap-scanned: Proton Mail is picked, and Set up is open with no address entered.",
             states: &["gmail-imap-at-setup"],
             build: at_setup,
         },
@@ -140,13 +142,28 @@ fn other(message: impl ToString) -> CoreError {
     PluginError::Other(message.to_string()).into()
 }
 
+/// D28's mailbox for `user`, read-only and filled with `profile`, as the
+/// in-process stand-in plays it.
+pub fn stand_in_config(user: &str, password: &str, profile: Profile) -> Config {
+    let mut by_folder: Vec<(String, Vec<Vec<u8>>)> = FOLDERS
+        .iter()
+        .map(|folder| ((*folder).to_owned(), Vec::new()))
+        .collect();
+    for (folder, _, raw) in mailbox(profile, DEFAULT_SEED) {
+        let raw = raw.replace("\r\n", "\n").replace('\n', "\r\n");
+        if let Some((_, mail)) = by_folder.iter_mut().find(|(name, _)| *name == folder) {
+            mail.push(raw.into_bytes());
+        }
+    }
+    let mut config = Config::new(user, password, Imap::ReadOnly);
+    config.inbox = by_folder.remove(0).1;
+    config.folders = by_folder;
+    config
+}
+
 /// D28's stand-in, filled with `profile`. It stops when dropped.
-pub fn stand_in(profile: Profile) -> Result<Greenmail, CoreError> {
-    let server = Greenmail::start_with_users(&[(USER, PASSWORD)])
-        .map_err(other)?
-        .ok_or_else(|| other("This state needs Podman. See docs/workflow/tools.md."))?;
-    seed(server.port, profile).map_err(other)?;
-    Ok(server)
+pub fn stand_in(profile: Profile) -> Result<MailboxStandIn, CoreError> {
+    MailboxStandIn::start(stand_in_config(USER, PASSWORD, profile)).map_err(other)
 }
 
 pub(crate) fn offered(core: &Core) -> Result<(), CoreError> {
@@ -165,17 +182,17 @@ fn sign_in(core: &Core, port: u16, password: &str) -> Result<Option<String>, Cor
 fn refused(core: &Core) -> Result<(), CoreError> {
     let server = stand_in(Profile::Small)?;
     offered(core)?;
-    match sign_in(core, server.port, WRONG_PASSWORD)? {
+    match sign_in(core, server.imap_port, WRONG_PASSWORD)? {
         Some(_) => Ok(()),
         None => Err(other("D28's stand-in took a wrong password")),
     }
 }
 
 /// Connected and read, with the stand-in still running for what follows.
-fn connect_and_read(core: &Core) -> Result<Greenmail, CoreError> {
+fn connect_and_read(core: &Core) -> Result<MailboxStandIn, CoreError> {
     let server = stand_in(Profile::Small)?;
     offered(core)?;
-    if let Some(problem) = sign_in(core, server.port, PASSWORD)? {
+    if let Some(problem) = sign_in(core, server.imap_port, PASSWORD)? {
         return Err(other(problem));
     }
     gmail::gmail_imap_read(&core.context(UPLINK)?, &mut || false)?;
@@ -187,7 +204,7 @@ fn connected(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-fn scan(core: &Core) -> Result<Greenmail, CoreError> {
+fn scan(core: &Core) -> Result<MailboxStandIn, CoreError> {
     let server = connect_and_read(core)?;
     gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
@@ -254,15 +271,8 @@ mod tests {
         assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
     }
 
-    /// About half a minute, one GreenMail per state, so it is left out of a
-    /// normal run: `cargo test -p freeorbit-testdata imap_states -- --ignored`
     #[test]
-    #[ignore = "about half a minute of GreenMail"]
     fn the_imap_states_hold_what_they_say() {
-        if !greenmail::podman_available() {
-            eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-            return;
-        }
         let small = counts(&build_archive(Profile::Small, DEFAULT_SEED));
 
         let (dir, core) = build("gmail-imap-refused");
