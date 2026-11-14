@@ -303,6 +303,10 @@ impl DropProxy {
                 let Ok(server) = TcpStream::connect(("127.0.0.1", upstream)) else {
                     continue;
                 };
+                // The proxy forwards each read as its own write: without
+                // this, Nagle holds each one until a delayed ACK, ~40 ms.
+                let _ = client.set_nodelay(true);
+                let _ = server.set_nodelay(true);
                 let sent = Arc::new(AtomicU64::new(0));
                 let limit = flag.load(Ordering::SeqCst).then_some(drop_after);
                 pipe(
