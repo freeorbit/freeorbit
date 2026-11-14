@@ -1,6 +1,6 @@
 # Shared: sources
 
-Each dataset names the sections it follows. Ken's shape check against his own export confirms what public pages leave open, and nothing is copied from it (R-20, R-44).
+Each dataset names the sections it follows. Ken's shape check against his own export confirms what public pages leave open, and nothing is copied from it (R-GM-20, R-GM-44).
 
 ## Formats
 
@@ -19,7 +19,7 @@ Each dataset names the sections it follows. Ken's shape check against his own ex
 - [RFC 6409](https://www.rfc-editor.org/rfc/rfc6409) and RFC 4954: submission and SMTP AUTH.
 - [RFC 5321](https://www.rfc-editor.org/rfc/rfc5321) §4.2 and §4.5.3.1, and RFC 3463: reply codes, size and recipient limits, and enhanced status codes.
 - [RFC 6531](https://www.rfc-editor.org/rfc/rfc6531): SMTPUTF8 and non-ASCII local parts.
-- RFC 6352 and RFC 4791: CardDAV and CalDAV, named only because no run uses them (R-61).
+- RFC 6352 and RFC 4791: CardDAV and CalDAV, named only because no run uses them (R-GM-61).
 
 ## Reserved and fictional values
 

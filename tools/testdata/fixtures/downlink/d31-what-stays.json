@@ -1,11 +1,11 @@
 {
   "action": "remove",
-  "dataset": "D31",
+  "dataset": "DS-DR-31",
   "expect": "The check leaves the overview. TEST-REF-QB-01 stays on Quillon Bank and is in its next letter",
   "fixture": "d31-what-stays",
   "reach": "stored",
   "rules": [
-    "R-35"
+    "R-DR-35"
   ],
   "state": "downlink-gb-closed-set",
   "stories": [

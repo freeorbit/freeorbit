@@ -1,5 +1,5 @@
 //! The `gmail-discover-` states of `discover/states.md` (GM-13, GM-14,
-//! GM-15, GM-32): Mara with D29 `tiny` and the shipped catalog, from an
+//! GM-15, GM-32): Mara with DS-GM-29 `tiny` and the shipped catalog, from an
 //! empty app home, AI off, no model, fixed today 2026-11-13.
 
 use freeorbit_core::{Core, CoreError};
@@ -29,19 +29,19 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-discover-ready",
-            about: "D29 tiny is read and the summary continued. Accounts is open, not scanned, with the scan explanation shown.",
+            about: "DS-GM-29 tiny is read and the summary continued. Accounts is open, not scanned, with the scan explanation shown.",
             states: &["gmail-discover-ready"],
             build: ready,
         },
         Scenario {
             name: "gmail-discover-paused",
-            about: "D29 large's scan is paused at half, with the rows so far shown.",
+            about: "DS-GM-29 large's scan is paused at half, with the rows so far shown.",
             states: &["gmail-discover-paused"],
             build: paused,
         },
         Scenario {
             name: "gmail-discover-scanned",
-            about: "D29 tiny is scanned with the shipped catalog: 22 rows, S1 to S11 and F1 to F11, with both explanations shown. The archive is unchanged.",
+            about: "DS-GM-29 tiny is scanned with the shipped catalog: 22 rows, S1 to S11 and F1 to F11, with both explanations shown. The archive is unchanged.",
             states: &["gmail-discover-scanned"],
             build: scanned,
         },
@@ -64,12 +64,12 @@ fn other(message: impl ToString) -> CoreError {
     PluginError::Other(message.to_string()).into()
 }
 
-/// The D29 archive's file name in the app home.
+/// The DS-GM-29 archive's file name in the app home.
 pub fn file_name(profile: Profile) -> String {
     format!("Takeout-d29-{}.zip", profile.name())
 }
 
-/// Pick and read D29, continue the summary, and open Accounts on the scan.
+/// Pick and read DS-GM-29, continue the summary, and open Accounts on the scan.
 fn read(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core.data_dir().join(file_name(profile));
@@ -90,7 +90,7 @@ fn paused(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Large)?;
     let ctx = core.context(UPLINK)?;
     let half = gmail::takeout_summary(&ctx)?
-        .ok_or_else(|| other("D29 large has a summary"))?
+        .ok_or_else(|| other("DS-GM-29 large has a summary"))?
         .messages
         / 2;
     let mut calls = 0;
@@ -160,7 +160,7 @@ fn arranged(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Spotify's shipped guide is a need of this state (R-90, `updates/shipped.rs`).
+/// Spotify's shipped guide is a need of this state (R-GM-90, `updates/shipped.rs`).
 fn added(core: &Core) -> Result<(), CoreError> {
     crate::uplink::updates::shipped::check()?;
     scanned(core)?;

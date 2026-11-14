@@ -81,7 +81,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 - **Q-028.** Ken added `gitleaks` and `cargo-fuzz`. The work is chunk 23.
 - **Q-030.** Settings offers Light and Dark only.
 - **Q-032.** The skipped row and the added row's domain in `dr-prepare-from-uplink`, the folded rows in `app-handover`, and the notice after Send.
-- **Q-033.** The Send icon, the not-sent line, the companies page after a hand-over, and D5's unit fixtures.
+- **Q-033.** The Send icon, the not-sent line, the companies page after a hand-over, and DS-APP-5's unit fixtures.
 - **Q-034.** Closed by chunk 19h: the AppImage tools are checked against recorded hashes, and the Windows SDK and CRT are pinned. See [releasing.md](../workflow/releasing.md#build-tools).
 - **Q-035.** The first test build, cold, took 28 minutes on 2026-11-03 (run 41605791856): 3 to build cargo-xwin, 13 for the AppImage, 11 for the Windows setup. A warm build, the `v0.1.0-rc.1` tag, took 7 minutes.
 - **Q-036.** The AppImage needs glibc 2.39. On an older system it fails with a library error before any window opens. The README and release notes say it. A launcher check that shows a plain message could come later, as its own question.

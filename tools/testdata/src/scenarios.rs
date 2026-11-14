@@ -160,7 +160,7 @@ mod tests {
 #[cfg(test)]
 mod ai_off {
     /// The states that turn the assistant on, by name. Every other state is
-    /// AI off with no model (Uplink R-27, Downlink R-29).
+    /// AI off with no model (Uplink R-GM-27, Downlink R-DR-29).
     fn ai_on(name: &str) -> bool {
         ["gmail-model-", "gmail-ask-", "downlink-ai-on-"]
             .iter()

@@ -30,13 +30,13 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
         assert_eq!(
             text.matches(&format!("{} ", canary(n))).count(),
             1,
-            "R-144: C{n}"
+            "R-GM-144: C{n}"
         );
     }
     assert!(
         text.contains("TYPE=INTERNET,pref:zoe.nunez@example.org")
             && text.contains("PREF=1:anna@example.net"),
-        "R-138"
+        "R-GM-138"
     );
     let small = files(Profile::Small, DEFAULT_SEED);
     let contacts = small
@@ -52,7 +52,7 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert_eq!(
         manifest_json(Profile::Tiny, DEFAULT_SEED),
         manifest_json(Profile::Tiny, DEFAULT_SEED),
-        "R-38"
+        "R-GM-38"
     );
     assert!(!manifest_json(Profile::Tiny, DEFAULT_SEED).contains("CANARY"));
 }
@@ -99,7 +99,7 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
         }
     }
     let text = format!("{tell:?}");
-    assert!(!text.contains("CANARY-CONTACT"), "R-144");
+    assert!(!text.contains("CANARY-CONTACT"), "R-GM-144");
     gaps.sort();
     assert_eq!(gaps, APP_GAPS);
     assert!(
@@ -116,7 +116,7 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     assert_eq!(gmail::tell_to_send(&tell(&core)).len(), 5, "5 recipients");
     assert!(
         d39.log().iter().all(|l| l.protocol != "SMTP"),
-        "R-140: no connection before Confirm"
+        "R-GM-140: no connection before Confirm"
     );
     gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let after = tell(&core);
@@ -137,10 +137,10 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
         .collect();
     assert_eq!(data.len(), 3);
     for message in &data {
-        assert!(message.contains(&format!("from {MARA}")), "R-143");
-        assert!(!message.contains("CANARY-CONTACT"), "R-144");
+        assert!(message.contains(&format!("from {MARA}")), "R-GM-143");
+        assert!(!message.contains("CANARY-CONTACT"), "R-GM-144");
         let others = data.iter().filter(|d| *d != message).count();
-        assert_eq!(others, 2, "one message each (R-139)");
+        assert_eq!(others, 2, "one message each (R-GM-139)");
     }
     let before = d39.log().len();
     gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
@@ -152,7 +152,7 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     assert_eq!(
         retried.len(),
         2,
-        "R-142: Retry sends to C2 and C4 only: {retried:?}"
+        "R-GM-142: Retry sends to C2 and C4 only: {retried:?}"
     );
     let after = tell(&core);
     assert_eq!(
@@ -178,12 +178,12 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
             .iter()
             .filter(|p| p.outcome == Some(TellOutcome::Sent))
             .count();
-        assert_eq!(held, sent, "R-142: {state} after a restart");
+        assert_eq!(held, sent, "R-GM-142: {state} after a restart");
     }
 }
 
 /// The `smtp-reply` input classes of formats.md that end a send early
-/// (GM-20, R-25, R-142, R-215): each row is the D39 script that plays the
+/// (GM-20, R-GM-25, R-GM-142, R-GM-215): each row is the DS-GM-39 script that plays the
 /// class against `gmail-notify-picked`'s 5, how many stay sent, and how many
 /// are offered for Retry. The send needs the SMTP stand-in, so the rows run
 /// here, not in the plugin. Refused for good and Refused for now are
@@ -218,7 +218,7 @@ fn each_smtp_reply_class_that_ends_a_send_keeps_what_was_sent() {
         );
         assert!(
             !format!("{after:?}").contains(crate::uplink::new_provider::PASSWORD),
-            "{class}: R-25"
+            "{class}: R-GM-25"
         );
     }
 }
@@ -229,7 +229,7 @@ fn the_other_notify_states_hold_what_they_say() {
     let held = tell(&core);
     assert!(
         held.nobody && held.people.iter().all(|p| p.outcome.is_none()),
-        "R-140"
+        "R-GM-140"
     );
 
     let (_dir, core) = build("gmail-notify-by-hand");
@@ -299,14 +299,17 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
         .unwrap()
         .copy
         .is_some_and(|c| c.connected);
-    assert!(connected, "R-132: D39's sign-in still stored");
+    assert!(connected, "R-GM-132: DS-GM-39's sign-in still stored");
     let before = d39.log().len();
     gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let retried = d39.log()[before..]
         .iter()
         .filter(|l| l.command == "RCPT")
         .count();
-    assert_eq!(retried, 2, "R-141, R-142: the 10 are never sent again");
+    assert_eq!(
+        retried, 2,
+        "R-GM-141, R-GM-142: the 10 are never sent again"
+    );
 
     let (_dir, core) = build("gmail-notify-twelve-two-failed");
     let held = tell(&core);

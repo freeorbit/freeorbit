@@ -1,7 +1,7 @@
 {
   "contacts_typed": 60,
-  "dataset": "D33",
-  "output": "one mbox and the contacts .vcf under the scratch home (R-60, R-120, R-122)",
+  "dataset": "DS-GM-33",
+  "output": "one mbox and the contacts .vcf under the scratch home (R-GM-60, R-GM-120, R-GM-122)",
   "profiles": [
     {
       "profile": "small",

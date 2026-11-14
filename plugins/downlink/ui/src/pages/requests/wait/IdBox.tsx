@@ -71,7 +71,7 @@ export function IdBox({ view, onView }: { view: RequestView; onView: (next: Requ
         </div>
       )}
       <ErrorLine text={error} />
-      {/* A company may ask for proof again before any came (D9 T16, E2E-011). */}
+      {/* A company may ask for proof again before any came (DS-DR-9 T16, E2E-011). */}
       <MarkForm view={view} onView={onView} kinds={["id-asked"]} />
       <p className={styles.faint}>Downlink never asks for, keeps, or attaches an ID document.</p>
     </div>

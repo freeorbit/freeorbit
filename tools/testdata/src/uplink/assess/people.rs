@@ -1,14 +1,14 @@
-//! The contacts and calendars D27 adds to D23's mail, with core.md's counts
-//! for each profile (R-50, R-51). Every card and event carries a `DLPH-D27-`
-//! marker (R-29, R-101). The names are core.md's persona list, then
-//! numbered people; every address is on a reserved domain (R-19), and
-//! every phone number is in the NANP fictional range (R-28).
+//! The contacts and calendars DS-GM-27 adds to DS-GM-23's mail, with core.md's counts
+//! for each profile (R-GM-50, R-GM-51). Every card and event carries a `DLPH-D27-`
+//! marker (R-GM-29, R-GM-101). The names are core.md's persona list, then
+//! numbered people; every address is on a reserved domain (R-GM-19), and
+//! every phone number is in the NANP fictional range (R-GM-28).
 
 /// The one contacts file. Takeout also writes a file per group that repeats
 /// the cards, and the reader counts every card it sees, so the groups ride
 /// on each card's `CATEGORIES` instead and the count stays the manifest's.
 pub const CONTACTS: &str = "Takeout/Contacts/All Contacts/All Contacts.vcf";
-/// The contact-name canary, a nickname on the first card (R-21).
+/// The contact-name canary, a nickname on the first card (R-GM-21).
 pub const CONTACT_CANARY: &str = "DLPH-D27-CANARY-CONTACT-1";
 
 /// core.md's persona entries, always first. `tiny` has room for six, so
@@ -104,7 +104,7 @@ pub fn contacts(people: People) -> Vec<u8> {
         }
         let (local, host) = email.split_once('@').unwrap_or((&email, "example.com"));
         if n % 3 == 0 {
-            // Two addresses, the second preferred (R-50).
+            // Two addresses, the second preferred (R-GM-50).
             if four {
                 out.push_str(&format!("EMAIL;PREF=2:{local}.home@{host}\r\n"));
                 out.push_str(&format!("EMAIL;PREF=1:{email}\r\n"));
@@ -149,10 +149,10 @@ BEGIN:DAYLIGHT\r\nDTSTART:20261004T020000\r\nTZOFFSETFROM:+1000\r\nTZOFFSETTO:+1
 RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU\r\nTZNAME:AEDT\r\nEND:DAYLIGHT\r\nEND:VTIMEZONE\r\n";
 
 /// One iCalendar file with a VTIMEZONE, timed events in Sydney, every
-/// seventh a weekly RRULE and every fifth an all-day DATE event (R-51).
+/// seventh a weekly RRULE and every fifth an all-day DATE event (R-GM-51).
 fn calendar(index: u64, events: u64) -> Vec<u8> {
     let mut out = String::from(
-        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Freeorbit testdata D27//EN\r\nCALSCALE:GREGORIAN\r\n",
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Freeorbit testdata DS-GM-27//EN\r\nCALSCALE:GREGORIAN\r\n",
     );
     out.push_str(VTIMEZONE);
     for n in 0..events {

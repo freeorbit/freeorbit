@@ -302,7 +302,7 @@ pub(crate) mod tests {
 
     #[test]
     fn the_export_holds_every_request_as_sent_in_date_order() {
-        // D13 with X1 to X13: quoting, formulas, scripts, long letters, out-of-order events.
+        // DS-DR-13 with X1 to X13: quoting, formulas, scripts, long letters, out-of-order events.
         let (dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();

@@ -1,12 +1,12 @@
 {
   "action": "open overview",
-  "dataset": "D25",
+  "dataset": "DS-DR-25",
   "expect": "Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late",
   "fixture": "d25-late-edge",
   "reach": "date",
   "rules": [
-    "R-37",
-    "R-72"
+    "R-DR-37",
+    "R-DR-72"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

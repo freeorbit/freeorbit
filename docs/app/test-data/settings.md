@@ -2,11 +2,11 @@
 
 Flows: Move the data folder
 Covers: APP-18, high risk, and APP-19.
-Shared rules used: R-06, R-17, R-40, R-42.
+Shared rules used: R-APP-06, R-APP-17, R-APP-40, R-APP-42.
 
 ## Datasets
 
-### D10. Folders
+### DS-APP-10. Folders
 
 Covers: APP-18, APP-19
 Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
@@ -27,33 +27,33 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-95 | The location is shown in plain text; the default works with no pick | APP-18 | | |
-| C-96 | Move says what happens, pauses jobs, copies, checks, restarts on the new folder, then deletes the old | APP-18 | | |
-| C-97 | A failed check stays on the old folder and removes the copy | APP-18 | R-40 | |
-| C-98 | A missing folder at launch: says so, offers Try again or Use another folder, never starts empty | APP-18 | | |
-| C-99 | Advanced holds the app's own settings, or says there are none; no app-wide toggle | APP-19 | | |
-| C-100 | Plugin advanced options sit where they belong, with an Advanced tag | APP-19 | | walk |
+| C-APP-95 | The location is shown in plain text; the default works with no pick | APP-18 | | |
+| C-APP-96 | Move says what happens, pauses jobs, copies, checks, restarts on the new folder, then deletes the old | APP-18 | | |
+| C-APP-97 | A failed check stays on the old folder and removes the copy | APP-18 | R-APP-40 | |
+| C-APP-98 | A missing folder at launch: says so, offers Try again or Use another folder, never starts empty | APP-18 | | |
+| C-APP-99 | Advanced holds the app's own settings, or says there are none; no app-wide toggle | APP-19 | | |
+| C-APP-100 | Plugin advanced options sit where they belong, with an Advanced tag | APP-19 | | walk |
 
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
 | `data-folder` | Empty | a new empty folder | Accepted | APP-18 | |
-| `data-folder` | Not empty | one file; one subfolder | Refused before copy | APP-18 | R-40 |
+| `data-folder` | Not empty | one file; one subfolder | Refused before copy | APP-18 | R-APP-40 |
 | `data-folder` | A Freeorbit data folder | an earlier `app-small` folder | Offered to use; nothing copied over it | APP-18 | |
 | `data-folder` | Space | free space one byte short of the data; exactly enough | Refused; accepted | APP-18 | |
-| `data-folder` | Names | spaces and `#`; `Hëlga Ørn`; `山田 花子`; RTL; a 250-character path | Shown as given; moves | APP-18 | R-06 |
-| `data-folder` | Hidden files only | `lost+found`; `.Trash-1000` | As G-37 settles | APP-18 | |
+| `data-folder` | Names | spaces and `#`; `Hëlga Ørn`; `山田 花子`; RTL; a 250-character path | Shown as given; moves | APP-18 | R-APP-06 |
+| `data-folder` | Hidden files only | `lost+found`; `.Trash-1000` | As G-APP-37 settles | APP-18 | |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| st-01 | Kill during copy: first file, half, last file; small and large | Next launch opens the old folder whole; the partial copy is gone | APP-18 | R-42 | stored in `app-moving`, relaunch |
-| st-02 | Unplug after the move, launch, plug in, Try again | Opens as usual at the same items | APP-18 | R-17 | stored in `app-folder-missing`, Try again |
+| st-01 | Kill during copy: first file, half, last file; small and large | Next launch opens the old folder whole; the partial copy is gone | APP-18 | R-APP-42 | stored in `app-moving`, relaunch |
+| st-02 | Unplug after the move, launch, plug in, Try again | Opens as usual at the same items | APP-18 | R-APP-17 | stored in `app-folder-missing`, Try again |
 
 ## Gaps
 
 | ID | Kind | Category | Question | Stories |
 | --- | --- | --- | --- | --- |
-| G-37 | gap | Input shape | Does a folder holding only `lost+found` or a trash folder count as empty? | APP-18 |
+| G-APP-37 | gap | Input shape | Does a folder holding only `lost+found` or a trash folder count as empty? | APP-18 |

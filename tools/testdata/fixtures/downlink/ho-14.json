@@ -1,12 +1,12 @@
 {
   "action": "hand-over",
-  "dataset": "D22",
+  "dataset": "DS-DR-22",
   "expect": "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times",
   "fixture": "ho-14",
   "reach": "date",
   "rules": [
-    "R-60",
-    "R-65"
+    "R-DR-60",
+    "R-DR-65"
   ],
   "state": "downlink-handover-once",
   "stories": [

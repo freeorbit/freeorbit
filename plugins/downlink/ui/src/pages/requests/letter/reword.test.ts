@@ -10,7 +10,7 @@ test("a letter that keeps everything says so (DR-20)", () => {
   });
 });
 
-test("a letter that drops a right or the deadline names what it lost (DR-20, D16 A5 and A6)", () => {
+test("a letter that drops a right or the deadline names what it lost (DR-20, DS-DR-16 A5 and A6)", () => {
   assert.deepEqual(checkLine({ missing: ["Delete my data"], noDeadline: null }), {
     ok: false,
     text: "It no longer names what you chose: “Delete my data”.",

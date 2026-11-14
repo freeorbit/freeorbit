@@ -1,7 +1,7 @@
 {
   "calendars": 0,
   "contacts": 0,
-  "dataset": "D34",
+  "dataset": "DS-GM-34",
   "folders": [
     {
       "folder": "INBOX",
@@ -40,5 +40,5 @@
   "provider": "fastmail",
   "scratch": "DLPH-D34-SCRATCH",
   "seed": 20261028,
-  "source": "D28 small over the Gmail stand-in (R-97)"
+  "source": "DS-GM-28 small over the Gmail stand-in (R-GM-97)"
 }

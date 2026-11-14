@@ -7,7 +7,7 @@
       "reason": "SYNTHETIC: they say they must keep everything",
       "refused": "2026-04-30"
     },
-    "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-74); named states take -21 and up",
+    "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-DR-74); named states take -21 and up",
     "moss_and_pike": {
       "answered_in_part_then_undone": "2026-05-02",
       "note": "the plugin has no undo yet (38h)"
@@ -22,7 +22,7 @@
       ]
     }
   },
-  "dataset": "D26",
+  "dataset": "DS-DR-26",
   "seed": 4417,
   "starts_from": {
     "downlink-gb-in-flight": {

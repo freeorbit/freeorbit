@@ -1,13 +1,13 @@
 {
   "action": "quit and restart",
-  "dataset": "D32",
+  "dataset": "DS-DR-32",
   "expect": "After a restart the conversation is gone, and my letter is as it was; the scan finds DLCANARY-D32-1, -D32-5, -D33-1, -D34-4 nowhere, crash reports included; leaving and coming back without a quit: the conversation stays, and only the request's topic is cleared",
   "fixture": "ai-session-end",
   "reach": "typed",
   "rules": [
-    "R-08",
-    "R-09",
-    "R-120"
+    "R-DR-08",
+    "R-DR-09",
+    "R-DR-120"
   ],
   "state": "downlink-ai-on-local",
   "stories": [

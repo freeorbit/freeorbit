@@ -383,7 +383,7 @@ fn status_name(status: Planned) -> &'static str {
 }
 
 /// The profile's manifest: the persona, each company and request with its
-/// dates, due date, and history, and the counts (R-16, R-24, R-47).
+/// dates, due date, and history, and the counts (R-DR-16, R-DR-24, R-DR-47).
 pub fn manifest(plan: &Plan) -> Value {
     let (_, _, _, list, payload) = plan.profile.counts();
     let mut by_status = BTreeMap::new();
@@ -542,7 +542,7 @@ pub fn build_profile(core: &Core, profile: Profile) -> Result<(), CoreError> {
     build(core, &plan(profile, super::SEED), &P_UK)
 }
 
-/// The profile's Uplink payload of D22: invented services on `.test`, half on a subdomain.
+/// The profile's Uplink payload of DS-DR-22: invented services on `.test`, half on a subdomain.
 pub fn payload(profile: Profile, seed: u64) -> Value {
     let (_, _, _, _, count) = profile.counts();
     let services: Vec<Value> = companies::generated(count, seed ^ 0x0070_6179)

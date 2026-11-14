@@ -8,26 +8,26 @@ An edge-case fixture's file holds the state it is reached from, the action, the 
 
 | File | What it is |
 | --- | --- |
-| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. The plugin has no call to load them in place of the shipped list, so states add these companies by hand. DR-03, R-33, R-59. |
-| `d22-p1.json`, `d22-p2.json` | Uplink payloads P1 (8 services, each extra field a `DLCANARY-D22-` canary) and P2 (P1 plus Fjordlys and Pellucid Notes, on 2026-05-21). DR-05, R-31. |
-| `d17-manifest.json` | D17's manifest, first open: each state it starts from, read back through the plugin, and its data. DR-01, DR-02. |
-| `d18-manifest.json` | D18's manifest, overview mix: each state it starts from, read back through the plugin, and its data. DR-01. |
-| `d19-manifest.json` | D19's manifest, where you live: each state it starts from, read back through the plugin, and its data. DR-02. |
-| `d20-manifest.json` | D20's manifest, the company list: each state it starts from, read back through the plugin, and its data. DR-03. |
-| `d21-manifest.json` | D21's manifest, a company typed by hand: each state it starts from, read back through the plugin, and its data. DR-04. |
-| `d22-manifest.json` | D22's manifest, uplink payloads: each state it starts from, read back through the plugin, and its data. DR-05. |
-| `d23-manifest.json` | D23's manifest, kinds and the letter: each state it starts from, read back through the plugin, and its data. DR-06, DR-07. |
-| `d24-manifest.json` | D24's manifest, send and mark sent: each state it starts from, read back through the plugin, and its data. DR-08. |
-| `d25-manifest.json` | D25's manifest, due dates: each state it starts from, read back through the plugin, and its data. DR-09. |
-| `d26-manifest.json` | D26's manifest, what happened: each state it starts from, read back through the plugin, and its data. DR-10. |
-| `d27-manifest.json` | D27's manifest, proof of who i am: each state it starts from, read back through the plugin, and its data. DR-11. |
-| `d28-manifest.json` | D28's manifest, reminders and complaints: each state it starts from, read back through the plugin, and its data. DR-12, DR-13. |
-| `d29-manifest.json` | D29's manifest, close and check again: each state it starts from, read back through the plugin, and its data. DR-14, DR-15. |
-| `d30-manifest.json` | D30's manifest, export: each state it starts from, read back through the plugin, and its data. DR-16. |
-| `d31-manifest.json` | D31's manifest, remove: each state it starts from, read back through the plugin, and its data. DR-17. |
-| `d32-manifest.json` | D32's manifest, is the reply complete: each state it starts from, read back through the plugin, and its data. DR-18. |
-| `d33-manifest.json` | D33's manifest, my rights: each state it starts from, read back through the plugin, and its data. DR-19. |
-| `d34-manifest.json` | D34's manifest, reword a letter: each state it starts from, read back through the plugin, and its data. DR-20. |
+| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. The plugin has no call to load them in place of the shipped list, so states add these companies by hand. DR-03, R-DR-33, R-DR-59. |
+| `d22-p1.json`, `d22-p2.json` | Uplink payloads P1 (8 services, each extra field a `DLCANARY-D22-` canary) and P2 (P1 plus Fjordlys and Pellucid Notes, on 2026-05-21). DR-05, R-DR-31. |
+| `d17-manifest.json` | DS-DR-17's manifest, first open: each state it starts from, read back through the plugin, and its data. DR-01, DR-02. |
+| `d18-manifest.json` | DS-DR-18's manifest, overview mix: each state it starts from, read back through the plugin, and its data. DR-01. |
+| `d19-manifest.json` | DS-DR-19's manifest, where you live: each state it starts from, read back through the plugin, and its data. DR-02. |
+| `d20-manifest.json` | DS-DR-20's manifest, the company list: each state it starts from, read back through the plugin, and its data. DR-03. |
+| `d21-manifest.json` | DS-DR-21's manifest, a company typed by hand: each state it starts from, read back through the plugin, and its data. DR-04. |
+| `d22-manifest.json` | DS-DR-22's manifest, uplink payloads: each state it starts from, read back through the plugin, and its data. DR-05. |
+| `d23-manifest.json` | DS-DR-23's manifest, kinds and the letter: each state it starts from, read back through the plugin, and its data. DR-06, DR-07. |
+| `d24-manifest.json` | DS-DR-24's manifest, send and mark sent: each state it starts from, read back through the plugin, and its data. DR-08. |
+| `d25-manifest.json` | DS-DR-25's manifest, due dates: each state it starts from, read back through the plugin, and its data. DR-09. |
+| `d26-manifest.json` | DS-DR-26's manifest, what happened: each state it starts from, read back through the plugin, and its data. DR-10. |
+| `d27-manifest.json` | DS-DR-27's manifest, proof of who i am: each state it starts from, read back through the plugin, and its data. DR-11. |
+| `d28-manifest.json` | DS-DR-28's manifest, reminders and complaints: each state it starts from, read back through the plugin, and its data. DR-12, DR-13. |
+| `d29-manifest.json` | DS-DR-29's manifest, close and check again: each state it starts from, read back through the plugin, and its data. DR-14, DR-15. |
+| `d30-manifest.json` | DS-DR-30's manifest, export: each state it starts from, read back through the plugin, and its data. DR-16. |
+| `d31-manifest.json` | DS-DR-31's manifest, remove: each state it starts from, read back through the plugin, and its data. DR-17. |
+| `d32-manifest.json` | DS-DR-32's manifest, is the reply complete: each state it starts from, read back through the plugin, and its data. DR-18. |
+| `d33-manifest.json` | DS-DR-33's manifest, my rights: each state it starts from, read back through the plugin, and its data. DR-19. |
+| `d34-manifest.json` | DS-DR-34's manifest, reword a letter: each state it starts from, read back through the plugin, and its data. DR-20. |
 | `pr-12.json` | typed at `downlink-four-not-sent`, Save: One row at most. After a restart there is a whole row or none. DR-04. |
 | `pr-13.json` | stored at `downlink-hand-sent`, Edit: The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte. DR-04. |
 | `pr-14.json` | stored at `downlink-hand-sent`, Remove: It asks first, naming the request. Afterwards no canary from it is on disk. DR-04, DR-17. |
@@ -36,7 +36,7 @@ An edge-case fixture's file holds the state it is reached from, the action, the 
 | `pr-18.json` | date at `downlink-where-mixed-letters`, correct sent date: It stays under UK GDPR and the ICO. The due date follows the UK row from 2026-04-18, and the kept letter is unchanged. DR-02, DR-08. |
 | `ho-06.json` | stored at `downlink-large-mix`, hand-over: After a restart nothing from it has landed. Delivered again, all 400 land once. DR-05. |
 | `ho-14.json` | date at `downlink-handover-once`, hand-over: A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times. DR-05. |
-| `ho-15.json` | stored at `downlink-handover-once`, remove, then hand-over: Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-91 entry is on the skip list; the R-35 scan finds nothing else of it. DR-05, DR-17. |
+| `ho-15.json` | stored at `downlink-handover-once`, remove, then hand-over: Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-DR-91 entry is on the skip list; the R-DR-35 scan finds nothing else of it. DR-05, DR-17. |
 | `ho-17.json` | stored at `downlink-handover-removed`, hand-over: Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back. DR-05, DR-17. |
 | `d23-not-picked.json` | stored at `downlink-ask-details-kept`, open draft: Only a picked detail lands; an unpicked one reaches neither the letter nor a draft. DR-07. |
 | `d23-moved-twice.json` | stored at `downlink-ask-moved-de-by`, change where I live: Unedited unsent letters end on UK GDPR, or under CH become kept by hand with no due date; the edited one keeps its text and DLCANARY-D23-5, with a note to check it, and under CH also becomes kept by hand; Bright Kettle's sent letter never changes. DR-02, DR-07. |

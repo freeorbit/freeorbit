@@ -7,7 +7,7 @@ The Prepare flow's branch from Uplink, with its matching and needs-a-contact pat
 
 | File | Holds |
 | --- | --- |
-| [data.md](data.md) | D19 where you live, D20 the list, D21 by hand; prepare's own journey states |
+| [data.md](data.md) | DS-DR-19 where you live, DS-DR-20 the list, DS-DR-21 by hand; prepare's own journey states |
 | [where.md](where.md) | Where you live: checks and edge cases |
 | [list.md](list.md) | Search and pick from the list: checks |
 | [by-hand.md](by-hand.md) | Adding a company by hand, and checking its fields: checks and the `company-name` input classes |
@@ -15,15 +15,15 @@ The Prepare flow's branch from Uplink, with its matching and needs-a-contact pat
 
 ## Rules
 
-Prepare relies on these core and format rules: R-07, R-08, R-11, R-17, R-22, R-23, R-24, R-25, R-27, R-29, R-32, R-33, R-34, R-35, R-42, R-43, R-44, R-45, R-49, R-50, R-51, R-53, R-54, R-58, R-59, R-60, R-63, and R-110.
+Prepare relies on these core and format rules: R-DR-07, R-DR-08, R-DR-11, R-DR-17, R-DR-22, R-DR-23, R-DR-24, R-DR-25, R-DR-27, R-DR-29, R-DR-32, R-DR-33, R-DR-34, R-DR-35, R-DR-42, R-DR-43, R-DR-44, R-DR-45, R-DR-49, R-DR-50, R-DR-51, R-DR-53, R-DR-54, R-DR-58, R-DR-59, R-DR-60, R-DR-63, and R-DR-110.
 
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |
 
-| R-64 | State | A where-I-live change fixture records each sent request's law, regulator, due date, and letter as sent before and after the change | DR-02 | 2026-11-14 |
-| R-86 | State | Where I live is saved only when whole: DE needs a state, and a change that is cut off leaves the earlier value | DR-02 | 2026-11-14 |
-| R-88 | Evidence and citations | Where-I-live fixtures hold a sent request, an unsent unedited letter, and an unsent edited letter with a canary, all at once, and assert each after every move | DR-02, DR-07 | 2026-11-14 |
+| R-DR-64 | State | A where-I-live change fixture records each sent request's law, regulator, due date, and letter as sent before and after the change | DR-02 | 2026-11-14 |
+| R-DR-86 | State | Where I live is saved only when whole: DE needs a state, and a change that is cut off leaves the earlier value | DR-02 | 2026-11-14 |
+| R-DR-88 | Evidence and citations | Where-I-live fixtures hold a sent request, an unsent unedited letter, and an unsent edited letter with a canary, all at once, and assert each after every move | DR-02, DR-07 | 2026-11-14 |
 
 ## Gaps
 

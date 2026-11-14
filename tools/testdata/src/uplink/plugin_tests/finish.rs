@@ -1,6 +1,6 @@
-//! Finish (GM-21, GM-22, GM-23) on D37 and D38: D37's mail forwarded into
+//! Finish (GM-21, GM-22, GM-23) on DS-GM-37 and DS-GM-38: DS-GM-37's mail forwarded into
 //! the provider stand-in, its newer Takeout, an unreadable new mailbox, and
-//! retiring, all from `gmail-updates-midway` (D23 `tiny`).
+//! retiring, all from `gmail-updates-midway` (DS-GM-23 `tiny`).
 
 use std::collections::BTreeSet;
 
@@ -41,7 +41,7 @@ fn watching() -> (tempfile::TempDir, Core, MailboxStandIn, String) {
     (dir, core, server, user)
 }
 
-/// D37's mail, N`n` message `k`.
+/// DS-GM-37's mail, N`n` message `k`.
 fn d37(n: u32, k: u32) -> Mail {
     retire::mail()
         .into_iter()
@@ -91,8 +91,8 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     check(&core);
     let view = finish(&core);
     assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
-    assert_eq!(view.watch.forwarded, 9, "R-145: N8 and N9 came straight");
-    assert_eq!(pending(&core), names(&[N2, N3, N6]), "R-146");
+    assert_eq!(view.watch.forwarded, 9, "R-GM-145: N8 and N9 came straight");
+    assert_eq!(pending(&core), names(&[N2, N3, N6]), "R-GM-146");
     assert_eq!(
         checklist(&core).len(),
         rows_before,
@@ -312,7 +312,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
         .iter()
         .filter(|row| row.status == ServiceStatus::Todo)
         .count();
-    assert_eq!(view.to_do as usize, to_do, "R-151: the to-do rows");
+    assert_eq!(view.to_do as usize, to_do, "R-GM-151: the to-do rows");
 
     gmail::retire(&ctx, RetireChoice::Deleted).unwrap();
     let view = finish(&core);

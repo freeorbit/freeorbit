@@ -1,9 +1,9 @@
-//! D30, the provider lists (GM-03, GM-04), and D31, the new addresses
-//! (GM-06, GM-24), from `provider/`. The app reads the shipped list (R-110);
+//! DS-GM-30, the provider lists (GM-03, GM-04), and DS-GM-31, the new addresses
+//! (GM-06, GM-24), from `provider/`. The app reads the shipped list (R-GM-110);
 //! fixture lists v1 (P1 to P4) and v2 (P5 added) serve unit runs only, each
-//! provider's privacy text holding its `DLPH-D30-` marker (R-107). The
+//! provider's privacy text holding its `DLPH-D30-` marker (R-GM-107). The
 //! states that need a provider name it and its write flag, and the build
-//! fails when the shipped list lacks one (R-109, R-155).
+//! fails when the shipped list lacks one (R-GM-109, R-GM-155).
 
 pub(crate) mod states;
 
@@ -17,7 +17,7 @@ pub(crate) use states::all;
 #[cfg(test)]
 pub(crate) use states::NAMES;
 
-/// The fixture lists' own date, never the fixed today (R-112).
+/// The fixture lists' own date, never the fixed today (R-GM-112).
 pub const SNAPSHOT: &str = "2026-10-01";
 
 /// P3's privacy text: exactly 400 characters, marker included.
@@ -105,11 +105,11 @@ fn provider(n: usize) -> String {
 }
 
 /// Fixture list v1 (P1 to P4), v2 (P5 added), or v3 (v2 without P4, for a
-/// dropped pick, R-233), in the shipped file's shape.
+/// dropped pick, R-GM-233), in the shipped file's shape.
 pub fn list_toml(version: u8) -> String {
     let count = if version >= 2 { 5 } else { 4 };
     let mut text = format!(
-        "# D30 fixture provider list v{version}, for unit runs only (R-110).\n\
+        "# DS-GM-30 fixture provider list v{version}, for unit runs only (R-GM-110).\n\
          snapshot = \"{SNAPSHOT}\"\nnote = \"Check prices on the provider's own site.\"\n"
     );
     for n in (1..=count).filter(|n| version < 3 || *n != 4) {
@@ -121,11 +121,11 @@ pub fn list_toml(version: u8) -> String {
 
 /// A fixture list, parsed as the plugin parses the shipped one.
 pub fn list(version: u8) -> ProviderCatalog {
-    parse_providers(&list_toml(version)).expect("the D30 fixture lists parse")
+    parse_providers(&list_toml(version)).expect("the DS-GM-30 fixture lists parse")
 }
 
 /// The shipped providers each state needs, with the write flag each must
-/// have (R-109, R-155): true when the app copies mail over IMAP.
+/// have (R-GM-109, R-GM-155): true when the app copies mail over IMAP.
 pub const NEEDED: [(&str, bool); 5] = [
     ("fastmail", true),
     ("zoho", true),
@@ -162,7 +162,7 @@ pub fn shipped() -> ProviderCatalog {
     parse_providers(SHIPPED).expect("the shipped provider list parses")
 }
 
-/// D31's typed addresses (`provider/data.md`), each with whether it is
+/// DS-GM-31's typed addresses (`provider/data.md`), each with whether it is
 /// accepted. Its refused and trimmed values are the `new-address` classes.
 pub const D31: [(&str, bool); 3] = [
     ("mara.lindqvist@newmail.example.net", true),
@@ -178,8 +178,8 @@ pub fn replacement_typed() -> String {
 /// The address `newaddr-replace` accepts after Mara's.
 pub const REPLACEMENT: &str = "mara.l@newmail.example.net";
 
-/// D30's and D31's manifest: the lists' providers and five facts, the
-/// states' needs, and D31's table. It names no person.
+/// DS-GM-30's and DS-GM-31's manifest: the lists' providers and five facts, the
+/// states' needs, and DS-GM-31's table. It names no person.
 pub fn manifest_json() -> String {
     let rows = |version: u8| {
         list(version)
@@ -196,7 +196,7 @@ pub fn manifest_json() -> String {
             .collect::<Vec<_>>()
     };
     let value = json!({
-        "dataset": "D30, D31",
+        "dataset": "DS-GM-30, DS-GM-31",
         "seed": crate::DEFAULT_SEED,
         "snapshot": SNAPSHOT,
         "v1": rows(1),
@@ -218,7 +218,7 @@ pub(crate) fn fixture_files() -> Vec<(&'static str, Vec<u8>)> {
         "state": "gmail-setup-address-set",
         "steps": ["Open Set up", "Enter the second address, with edge blanks, and accept it"],
         "typed": replacement_typed(),
-        "expect": "Only the second is stored, trimmed, and Move shows it; no stand-in logs a request (R-115)",
+        "expect": "Only the second is stored, trimmed, and Move shows it; no stand-in logs a request (R-GM-115)",
     });
     let mut replace = serde_json::to_string_pretty(&replace).unwrap_or_default();
     replace.push('\n');

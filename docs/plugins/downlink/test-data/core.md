@@ -6,30 +6,30 @@ The rules every flow area shares. Redrawn as tables on 2026-11-14 in chunk 38f. 
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |
-| R-01 | Never sent or stored | Every kind of data the plugin keeps is synthetic: where I live, my name, my address or account at each company, references, notes, letters as sent, dates, and the export | DR-02, DR-07, DR-10, DR-16 | 2026-11-04 |
-| R-02 | Never sent or stored | No real person's name, address, email, phone, account, or customer number appears | DR-04, DR-07 | 2026-11-04 |
-| R-03 | Never sent or stored | No real or format-valid passport, ID card, national ID, or tax number, and no file or image of an ID document | DR-11 | 2026-11-04 |
-| R-04 | Never sent or stored | No real health, financial, or other special-category data; invented sensitive text in corrections, refusals, and replies starts with `SYNTHETIC:` | DR-06, DR-10, DR-18 | 2026-11-04 |
-| R-05 | Never sent or stored | No real reply text from a company, no real regulator correspondence, and no real regulator reference | DR-10, DR-13, DR-18 | 2026-11-04 |
-| R-06 | Never sent or stored | No test sends mail, submits a web form, or reaches a company or a regulator | DR-08, DR-12, DR-13 | 2026-11-04 |
-| R-07 | Never sent or stored | A real company never carries its real privacy email, form, or postal address as a contact; it gets an invented one on `.invalid` | DR-03, DR-05 | 2026-11-04 |
-| R-08 | Never sent or stored | After each step that must not keep something, a canary scan covers stored data, app logs, temp files, and any export | DR-11, DR-17, DR-18 | 2026-11-04 |
-| R-09 | Never sent or stored | Pasted reply text always carries a canary, and after the answer it is found nowhere on disk | DR-18 | 2026-11-04 |
-| R-10 | Data markers | User emails sit on `example.com`, `example.org`, or `example.net`, one per persona per company where a story needs it, such as `rhea.marlow+shop@example.com` | DR-04, DR-07 | 2026-11-04 |
-| R-11 | Data markers | Names are invented, never a public figure, and include diacritics and non-Latin scripts | DR-03, DR-07, DR-16 | 2026-11-04 |
-| R-12 | Data markers | Postal addresses use invented streets in real covered countries; postcodes have the country's shape with an invented value: `ZZ99` for the UK, `99999` for DE | DR-07, DR-08 | 2026-11-04 |
-| R-13 | Data markers | UK phone numbers come from Ofcom's drama range, `07700 900000` to `07700 900999`; other countries use an obviously invented pattern | DR-07 | 2026-11-04 |
-| R-14 | Data markers | Customer numbers and account ids start `TEST-`, company references start `TEST-REF-`, and regulator references start `TEST-REG-` | DR-07, DR-10, DR-13 | 2026-11-04 |
-| R-15 | Data markers | Canaries read `DLCANARY-<dataset>-<n>` and go in notes, correction text, pasted replies, and letter edits | DR-10, DR-16, DR-17, DR-18 | 2026-11-04 |
-| R-17 | Stand-ins | Invented companies use `.test` domains, such as `privacy@brightkettle.test` and `https://brightkettle.test/privacy/request`; one that must fail validation uses `.invalid` | DR-03, DR-04 | 2026-11-04 |
-| R-18 | Stand-ins | The mail-app draft, the browser, and the save dialog are fakes that record what they were given | DR-08, DR-12, DR-13, DR-16 | 2026-11-04 |
-| R-19 | Stand-ins | The fake mail app and browser fail a test on any address or URL<br>• outside a reserved, `.test`, or `.invalid` domain<br>• except the shipped regulator pages (2026-11-14, D-DR-045) | DR-08, DR-13 | 2026-11-04 |
-| R-20 | Time | Each dataset injects a fixed today with a time zone, `2026-05-14` (a Thursday) in `Europe/Berlin` by default; nothing reads the real clock | DR-01, DR-09 | 2026-11-04 |
-| R-21 | Time | Request histories are placed relative to that today, so a dataset can hold requests due within seven days, late, paused, extended, or closed | DR-01, DR-09, DR-11 | 2026-11-04 |
-| R-28 | Never sent or stored | The assistant stand-in is shown only the kind, company, dates, status, and pasted reply:<br>• canaries in the name, account, and reference fields never reach it<br>• its answer is not kept | DR-18 | 2026-11-14 |
-| R-29 | Stand-ins | A local stub plays the assistant, whether local or cloud<br>• With AI off or no model, each non-AI dataset passes with zero stub calls<br>• Every flow, not restated there; `every_state_but_the_ai_ones_opens_with_ai_off` checks all states (2026-11-14, D-APP-048) | DR-01 to DR-20 | 2026-11-14 |
-| R-35 | Never sent or stored | Removal fixtures put a canary in every field that is removed; after removing one request the company-details canary stays, and after removing the company none does | DR-17 | 2026-11-14 |
-| R-37 | Time | An overview fixture opens twice with only today moved forward, so a request that went late while the app was closed shows as late | DR-01 | 2026-11-14 |
-| R-60 | Time | Today is the local day in the dataset's time zone; a fixture that hangs on a day boundary runs at 23:30 and at 00:30 local, where the UTC date differs | DR-01, DR-05, DR-08 | 2026-11-14 |
-| R-91 | Never sent or stored | After any company is removed, only its skip-list entry stays:<br>• its registered domains and its folded name, either of which matches<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
-| R-137 | Input shape | A skip-list name is folded the way DR-04 matches names:<br>• case, and NFC<br>• Unicode blank characters at either end, but not zero-width marks | DR-04, DR-05, DR-17 | 2026-11-14 |
+| R-DR-01 | Never sent or stored | Every kind of data the plugin keeps is synthetic: where I live, my name, my address or account at each company, references, notes, letters as sent, dates, and the export | DR-02, DR-07, DR-10, DR-16 | 2026-11-04 |
+| R-DR-02 | Never sent or stored | No real person's name, address, email, phone, account, or customer number appears | DR-04, DR-07 | 2026-11-04 |
+| R-DR-03 | Never sent or stored | No real or format-valid passport, ID card, national ID, or tax number, and no file or image of an ID document | DR-11 | 2026-11-04 |
+| R-DR-04 | Never sent or stored | No real health, financial, or other special-category data; invented sensitive text in corrections, refusals, and replies starts with `SYNTHETIC:` | DR-06, DR-10, DR-18 | 2026-11-04 |
+| R-DR-05 | Never sent or stored | No real reply text from a company, no real regulator correspondence, and no real regulator reference | DR-10, DR-13, DR-18 | 2026-11-04 |
+| R-DR-06 | Never sent or stored | No test sends mail, submits a web form, or reaches a company or a regulator | DR-08, DR-12, DR-13 | 2026-11-04 |
+| R-DR-07 | Never sent or stored | A real company never carries its real privacy email, form, or postal address as a contact; it gets an invented one on `.invalid` | DR-03, DR-05 | 2026-11-04 |
+| R-DR-08 | Never sent or stored | After each step that must not keep something, a canary scan covers stored data, app logs, temp files, and any export | DR-11, DR-17, DR-18 | 2026-11-04 |
+| R-DR-09 | Never sent or stored | Pasted reply text always carries a canary, and after the answer it is found nowhere on disk | DR-18 | 2026-11-04 |
+| R-DR-10 | Data markers | User emails sit on `example.com`, `example.org`, or `example.net`, one per persona per company where a story needs it, such as `rhea.marlow+shop@example.com` | DR-04, DR-07 | 2026-11-04 |
+| R-DR-11 | Data markers | Names are invented, never a public figure, and include diacritics and non-Latin scripts | DR-03, DR-07, DR-16 | 2026-11-04 |
+| R-DR-12 | Data markers | Postal addresses use invented streets in real covered countries; postcodes have the country's shape with an invented value: `ZZ99` for the UK, `99999` for DE | DR-07, DR-08 | 2026-11-04 |
+| R-DR-13 | Data markers | UK phone numbers come from Ofcom's drama range, `07700 900000` to `07700 900999`; other countries use an obviously invented pattern | DR-07 | 2026-11-04 |
+| R-DR-14 | Data markers | Customer numbers and account ids start `TEST-`, company references start `TEST-REF-`, and regulator references start `TEST-REG-` | DR-07, DR-10, DR-13 | 2026-11-04 |
+| R-DR-15 | Data markers | Canaries read `DLCANARY-<dataset>-<n>` and go in notes, correction text, pasted replies, and letter edits | DR-10, DR-16, DR-17, DR-18 | 2026-11-04 |
+| R-DR-17 | Stand-ins | Invented companies use `.test` domains, such as `privacy@brightkettle.test` and `https://brightkettle.test/privacy/request`; one that must fail validation uses `.invalid` | DR-03, DR-04 | 2026-11-04 |
+| R-DR-18 | Stand-ins | The mail-app draft, the browser, and the save dialog are fakes that record what they were given | DR-08, DR-12, DR-13, DR-16 | 2026-11-04 |
+| R-DR-19 | Stand-ins | The fake mail app and browser fail a test on any address or URL<br>• outside a reserved, `.test`, or `.invalid` domain<br>• except the shipped regulator pages (2026-11-14, D-DR-045) | DR-08, DR-13 | 2026-11-04 |
+| R-DR-20 | Time | Each dataset injects a fixed today with a time zone, `2026-05-14` (a Thursday) in `Europe/Berlin` by default; nothing reads the real clock | DR-01, DR-09 | 2026-11-04 |
+| R-DR-21 | Time | Request histories are placed relative to that today, so a dataset can hold requests due within seven days, late, paused, extended, or closed | DR-01, DR-09, DR-11 | 2026-11-04 |
+| R-DR-28 | Never sent or stored | The assistant stand-in is shown only the kind, company, dates, status, and pasted reply:<br>• canaries in the name, account, and reference fields never reach it<br>• its answer is not kept | DR-18 | 2026-11-14 |
+| R-DR-29 | Stand-ins | A local stub plays the assistant, whether local or cloud<br>• With AI off or no model, each non-AI dataset passes with zero stub calls<br>• Every flow, not restated there; `every_state_but_the_ai_ones_opens_with_ai_off` checks all states (2026-11-14, D-APP-048) | DR-01 to DR-20 | 2026-11-14 |
+| R-DR-35 | Never sent or stored | Removal fixtures put a canary in every field that is removed; after removing one request the company-details canary stays, and after removing the company none does | DR-17 | 2026-11-14 |
+| R-DR-37 | Time | An overview fixture opens twice with only today moved forward, so a request that went late while the app was closed shows as late | DR-01 | 2026-11-14 |
+| R-DR-60 | Time | Today is the local day in the dataset's time zone; a fixture that hangs on a day boundary runs at 23:30 and at 00:30 local, where the UTC date differs | DR-01, DR-05, DR-08 | 2026-11-14 |
+| R-DR-91 | Never sent or stored | After any company is removed, only its skip-list entry stays:<br>• its registered domains and its folded name, either of which matches<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
+| R-DR-137 | Input shape | A skip-list name is folded the way DR-04 matches names:<br>• case, and NFC<br>• Unicode blank characters at either end, but not zero-width marks | DR-04, DR-05, DR-17 | 2026-11-14 |

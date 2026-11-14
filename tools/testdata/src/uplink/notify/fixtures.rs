@@ -1,9 +1,9 @@
 //! The stored edge fixtures of `notify/send.md` (GM-20): each is a
-//! state and a D39 script, so the file holds the steps and what to expect.
+//! state and a DS-GM-39 script, so the file holds the steps and what to expect.
 
 use serde_json::json;
 
-/// Each stored row of `notify/send.md`: fixture, state, D39 script, steps,
+/// Each stored row of `notify/send.md`: fixture, state, DS-GM-39 script, steps,
 /// and expect. The typed rows have no file, and the one-input cases are the
 /// `notify-message`, `send-clock`, `vcard`, and `smtp-reply` input classes.
 const ROWS: [(&str, &str, &str, &[&str], &str); 2] = [
@@ -12,18 +12,18 @@ const ROWS: [(&str, &str, &str, &[&str], &str); 2] = [
         "gmail-notify-typical",
         "smtp-cap",
         &["Confirm and send"],
-        "Each recipient logged once; no 452 left as a failure (R-141, R-142)",
+        "Each recipient logged once; no 452 left as a failure (R-GM-141, R-GM-142)",
     ),
     (
         "tell-quit-mid",
         "gmail-notify-picked",
         "ok",
         &["Confirm and send", "Hard quit after 2 accepted", "Restart"],
-        "Those 2 are never sent again; the rest are offered (R-142)",
+        "Those 2 are never sent again; the rest are offered (R-GM-142)",
     ),
 ];
 
-/// Every stored file of `notify/`, by name, with D36's manifests.
+/// Every stored file of `notify/`, by name, with DS-GM-36's manifests.
 pub(crate) fn fixture_files() -> Vec<(String, Vec<u8>)> {
     let mut out: Vec<(String, Vec<u8>)> = ROWS
         .iter()

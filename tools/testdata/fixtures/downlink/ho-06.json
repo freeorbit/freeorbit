@@ -1,11 +1,11 @@
 {
   "action": "hand-over",
-  "dataset": "D22",
+  "dataset": "DS-DR-22",
   "expect": "After a restart nothing from it has landed. Delivered again, all 400 land once",
   "fixture": "ho-06",
   "reach": "stored",
   "rules": [
-    "R-22"
+    "R-DR-22"
   ],
   "state": "downlink-large-mix",
   "stories": [

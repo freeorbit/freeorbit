@@ -1,11 +1,11 @@
 {
   "action": "Edit",
-  "dataset": "D21",
+  "dataset": "DS-DR-21",
   "expect": "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte",
   "fixture": "pr-13",
   "reach": "stored",
   "rules": [
-    "R-34"
+    "R-DR-34"
   ],
   "state": "downlink-hand-sent",
   "stories": [

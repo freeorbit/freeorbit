@@ -1,12 +1,12 @@
 {
   "action": "turn AI off",
-  "dataset": "D32",
+  "dataset": "DS-DR-32",
   "expect": "The same step, its data as before, no AI control; no later stub call, and a late answer shows nowhere",
   "fixture": "ai-off-midway",
   "reach": "stored",
   "rules": [
-    "R-29",
-    "R-122"
+    "R-DR-29",
+    "R-DR-122"
   ],
   "state": "downlink-ai-on-local",
   "stories": [

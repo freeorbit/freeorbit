@@ -8,7 +8,7 @@ How to try the app yourself on synthetic data, at any point in a journey. Nothin
 pnpm try                                               # asks: which plugin, which scenario, then which test archive
 pnpm try uplink                                # that plugin's scenarios, then asks
 pnpm try gmail-prepare-started                         # that scenario, then asks which archive
-pnpm try gmail-prepare-started --archive d27-small --read  # no questions: load D27 small and read it
+pnpm try gmail-prepare-started --archive d27-small --read  # no questions: load DS-GM-27 small and read it
 pnpm try gmail-prepare-started --archive takeout-long-name   # an archive the reader refuses; press Read in the app
 pnpm try gmail-move-choosing --keep                    # reopen last time's copy, as you left it
 pnpm try --files                                       # every test archive and fixture, with what it is
@@ -54,7 +54,7 @@ Some steps sign in to a mail server: the IMAP copy into the new mailbox (Move > 
 
 **You do not start it yourself.** Pick a scenario marked `[mail server]`, such as `gmail-imap-offered` or `gmail-move-choosing`, and `pnpm try`:
 
-1. starts GreenMail, with three mailboxes in it: D28 `small` as Tomás's Gmail (`tomas.okafor@gmail.test`, with D28's one app password: Inbox, All Mail, Sent Mail, Drafts, Spam, Trash, Starred, Important) an empty new mailbox (`mara.lindqvist@newmail.example.net`), and the watch mailbox (`watch@newmail.example.net`) with D37's mail after the snapshot;
+1. starts GreenMail, with three mailboxes in it: DS-GM-28 `small` as Tomás's Gmail (`tomas.okafor@gmail.test`, with DS-GM-28's one app password: Inbox, All Mail, Sent Mail, Drafts, Spam, Trash, Starred, Important) an empty new mailbox (`mara.lindqvist@newmail.example.net`), and the watch mailbox (`watch@newmail.example.net`) with DS-GM-37's mail after the snapshot;
 2. prints exactly what to type where in the app, with today's port, for example:
 
    ```text

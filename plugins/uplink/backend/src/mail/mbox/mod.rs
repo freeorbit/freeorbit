@@ -488,7 +488,7 @@ mod tests {
     }
 
     /// The `mbox` and `message` input classes of `formats.md` that the count
-    /// rests on (R-45, R-46): each stored message is counted once, whatever
+    /// rests on (R-GM-45, R-GM-46): each stored message is counted once, whatever
     /// its headers hold. Values are restated here, never stored.
     #[test]
     fn each_mbox_and_message_class_counts_every_stored_message() {

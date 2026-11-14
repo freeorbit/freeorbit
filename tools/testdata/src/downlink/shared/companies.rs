@@ -1,5 +1,5 @@
 //! The test company list of `shared/companies.md`: the named entries, list
-//! v1 and v2 written in the shipped list's shape (R-33, R-59), and the
+//! v1 and v2 written in the shipped list's shape (R-DR-33, R-DR-59), and the
 //! company typed by hand. The plugin has no call that loads a list in place
 //! of the shipped one, so a state puts a named entry on my list as a company
 //! of my own with the test list's contact, and the lists are fixtures.
@@ -308,7 +308,7 @@ pub fn list(version: u8, total: usize, seed: u64) -> downlink::CompanyList {
     companies.extend(generated(rest, seed));
     companies.sort_by(|a, b| a.slug.cmp(&b.slug));
     downlink::CompanyList {
-        source: "synthetic test list (R-33)".into(),
+        source: "synthetic test list (R-DR-33)".into(),
         commit: format!("test-list-v{version}"),
         imported: checked(version).into(),
         companies,
@@ -318,7 +318,7 @@ pub fn list(version: u8, total: usize, seed: u64) -> downlink::CompanyList {
 /// The list as the TOML the shipped file uses.
 pub fn list_toml(version: u8, total: usize, seed: u64) -> String {
     let mut text = format!(
-        "# Downlink test company list v{version}, {total} entries, seed {seed}. Synthetic (R-33).\n"
+        "# Downlink test company list v{version}, {total} entries, seed {seed}. Synthetic (R-DR-33).\n"
     );
     text.push_str(&toml::to_string(&list(version, total, seed)).unwrap_or_default());
     text

@@ -86,7 +86,7 @@ fn every_service_in_mail_has_3_to_30_messages_from_2009_to_2026() {
         if service.number == services::MANY_SENDERS {
             let senders: BTreeSet<_> = mine.iter().map(|m| (&m.local, &m.host)).collect();
             let hosts: BTreeSet<_> = mine.iter().map(|m| &m.host).collect();
-            assert_eq!((senders.len(), hosts.len()), (120, 2), "R-69");
+            assert_eq!((senders.len(), hosts.len()), (120, 2), "R-GM-69");
         }
         for message in mine {
             let year: i64 = message.date.unwrap().day()[..4].parse().unwrap();
@@ -129,7 +129,10 @@ fn every_message_is_marked_and_each_service_plants_each_canary() {
         assert!(message.contains("DLPH-D23-MSG-"), "{message}");
     }
     let stripped = text.replace("DLPH-D23-", "");
-    assert!(!stripped.contains("DLPH-"), "only the D23 range (R-29)");
+    assert!(
+        !stripped.contains("DLPH-"),
+        "only the DS-GM-23 range (R-GM-29)"
+    );
     for n in 1..=11 {
         for kind in CANARY_KINDS {
             let canary = format!("DLPH-D23-CANARY-{kind}-{n}");
@@ -267,7 +270,7 @@ fn the_fixture_catalog_places_every_row_in_its_specs_category() {
         let service = services
             .iter()
             .find(|s| s.hosts.iter().any(|h| row.domains.contains(h)))
-            .unwrap_or_else(|| panic!("no D23 service for {}", row.organization));
+            .unwrap_or_else(|| panic!("no DS-GM-23 service for {}", row.organization));
         assert_eq!(placed.category.id(), service.category, "{}", service.name);
         assert_eq!(placed.name, service.name);
     }
@@ -296,7 +299,7 @@ fn each_catalog_service_lists_two_things_the_archive_never_uses() {
                         .filter(|a| !text.contains(a.as_str())),
                 )
                 .count();
-            assert!(unused >= 2, "{} (R-69)", service.id);
+            assert!(unused >= 2, "{} (R-GM-69)", service.id);
         }
     }
 }
@@ -326,7 +329,7 @@ fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
                 assert!(section.links.len() <= 2, "{}", service.id);
                 for link in &section.links {
                     let host = link.address.split('/').nth(2).unwrap();
-                    assert!(host.ends_with(".invalid"), "{} (R-35)", link.address);
+                    assert!(host.ends_with(".invalid"), "{} (R-GM-35)", link.address);
                 }
             }
             let any_source = !sources.is_empty() || !service.sources.is_empty();
@@ -401,7 +404,7 @@ fn the_extras_spread_over_nine_categories_and_a_third_have_a_guide() {
     }
 }
 
-/// `optout-newest-pick` (R-49, R-67, R-68): the newest link mail by instant
+/// `optout-newest-pick` (R-GM-49, R-GM-67, R-GM-68): the newest link mail by instant
 /// gives the link, its https first, else its `mailto:`, dated in Sydney. The
 /// scan's `list-unsubscribe` classes are the plugin's header tests.
 #[test]
@@ -435,8 +438,8 @@ fn optout_newest_pick_offers_the_newest_mails_link() {
     assert!(link(optout::DST_HOST).is_some());
 }
 
-/// D23's S7 carries its unsubscribe canary in the 2026-09-14 link's path,
-/// which only its Unsubscribe tab shows (R-21).
+/// DS-GM-23's S7 carries its unsubscribe canary in the 2026-09-14 link's path,
+/// which only its Unsubscribe tab shows (R-GM-21).
 #[test]
 fn s7s_offered_link_carries_its_unsubscribe_canary() {
     let (_dir, core) = scanned(&takeout(

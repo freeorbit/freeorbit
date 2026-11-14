@@ -148,7 +148,7 @@ pub(crate) fn four_not_sent(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Rhea's details as she keeps them for Bright Kettle (D23).
+/// Rhea's details as she keeps them for Bright Kettle (DS-DR-23).
 pub(crate) fn bright_details() -> Details {
     Details {
         name: P_UK.name.into(),

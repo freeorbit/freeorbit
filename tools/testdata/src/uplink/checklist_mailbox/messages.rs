@@ -1,5 +1,5 @@
-//! D23's messages: each service's mail, seeded, and the mbox they are written
-//! to (RFC 4155, RFC 5322, R-48, R-49).
+//! DS-GM-23's messages: each service's mail, seeded, and the mbox they are written
+//! to (RFC 4155, RFC 5322, R-GM-48, R-GM-49).
 
 use super::services::{Service, Style};
 use super::{Stamp, MARA};
@@ -23,7 +23,7 @@ pub(crate) struct Message {
     pub labels: String,
 }
 
-/// Offsets in minutes east of UTC, from -1200 to +1400 (R-49).
+/// Offsets in minutes east of UTC, from -1200 to +1400 (R-GM-49).
 const OFFSETS: [i32; 10] = [0, 600, 660, -300, -480, 330, 60, 840, -720, 345];
 const LOCALS: [&str; 4] = ["hello", "no-reply", "news", "info"];
 
@@ -48,7 +48,7 @@ fn list_id(service: &Service, host: &str) -> String {
     format!("List-Id: \"{}\" <{label}.{host}>", service.name)
 }
 
-/// S7's five dated list mails (R-68): the newest has no link, the
+/// S7's five dated list mails (R-GM-68): the newest has no link, the
 /// 2026-09-14 one has https, with the unsubscribe canary in its path, and
 /// `mailto:`, the older ones other links.
 fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
@@ -58,7 +58,7 @@ fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
         (Stamp::new(2026, 10, 20, 8, 0, 660), None),
         (
             Stamp::new(2026, 9, 14, 7, 30, 600),
-            // The one link that carries S7's unsubscribe canary (R-21).
+            // The one link that carries S7's unsubscribe canary (R-GM-21).
             Some(format!(
                 "{}, {}",
                 https("DLPH-D23-CANARY-UNSUBSCRIBE-7/2026-09-14"),
@@ -83,7 +83,7 @@ fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {
     ]
 }
 
-/// One service's messages, with its four canaries (R-21). `count` sets how
+/// One service's messages, with its four canaries (R-GM-21). `count` sets how
 /// many, for `large` and `huge`; otherwise the seed picks 3 to 30.
 pub(crate) fn for_service(service: &Service, rng: &mut Rng, count: Option<u32>) -> Vec<Message> {
     let n = service.number;

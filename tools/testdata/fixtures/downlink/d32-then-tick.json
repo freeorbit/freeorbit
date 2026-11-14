@@ -1,12 +1,12 @@
 {
   "action": "ask, then tick",
-  "dataset": "D32",
+  "dataset": "DS-DR-32",
   "expect": "The ticks are mine; the reminder names what I left unticked and holds no answer text",
   "fixture": "d32-then-tick",
   "reach": "stored",
   "rules": [
-    "R-83",
-    "R-123"
+    "R-DR-83",
+    "R-DR-123"
   ],
   "state": "downlink-ai-on-local",
   "stories": [

@@ -1,7 +1,7 @@
 {
   "at": "40% of the scan's header fetches",
-  "dataset": "D28 large",
-  "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled (R-97)",
+  "dataset": "DS-GM-28 large",
+  "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled (R-GM-97)",
   "fixture": "imapgate-resume",
   "greenmail_today": "close to the disconnect: crate::greenmail::DropProxy drops after a byte count, without the BYE; the rest are not played",
   "password": "DLPH-D28-CANARY-APPPW-1",

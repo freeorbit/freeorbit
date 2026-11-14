@@ -19,7 +19,7 @@ pub fn today(name: &str) -> &'static str {
 pub fn all() -> Vec<Scenario> {
     let mut list = vec![Scenario {
         name: "downlink-fresh",
-        about: "Downlink installed, nothing set: where I live is not set and there are no companies. The overview says what the plugin does and opens on Where you live (D17).",
+        about: "Downlink installed, nothing set: where I live is not set and there are no companies. The overview says what the plugin does and opens on Where you live (DS-DR-17).",
         states: &["downlink-fresh"],
         build: super::shared::fresh,
     }];

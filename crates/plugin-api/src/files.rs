@@ -7,7 +7,7 @@
 //!
 //! A write to a save target goes to a private `.part` file beside it. The
 //! target is replaced only by [`ApprovedFiles::commit`], so a failed or
-//! cancelled write never leaves a partial file in its place (R-198,
+//! cancelled write never leaves a partial file in its place (R-GM-198,
 //! D-GM-102, D-DR-052).
 
 use std::fs::File;

@@ -1,15 +1,15 @@
-//! D32, the move to Fastmail; D33, mail saved as a file for Proton; and
-//! D34, the move from IMAP (`move/`, GM-07 to GM-10).
+//! DS-GM-32, the move to Fastmail; DS-GM-33, mail saved as a file for Proton; and
+//! DS-GM-34, the move from IMAP (`move/`, GM-07 to GM-10).
 //!
-//! D32 is D27's archive with core.md's user labels on its mail: D27 as
-//! built carries none, and Move's folders are those labels (R-117). Each
-//! profile's messages keep D23's mail and markers; what D32 adds, the
-//! fault label's name and the scratch path, carries `DLPH-D32-` (R-107).
+//! DS-GM-32 is DS-GM-27's archive with core.md's user labels on its mail: DS-GM-27 as
+//! built carries none, and Move's folders are those labels (R-GM-117). Each
+//! profile's messages keep DS-GM-23's mail and markers; what DS-GM-32 adds, the
+//! fault label's name and the scratch path, carries `DLPH-D32-` (R-GM-107).
 //! About 35% of Inbox mail gets a user label, 5% three, and 10% leaves the
 //! Inbox, so it counts as Archived. The largest nested label is the fault
-//! label, where `drop` cuts the copy at 40% (R-116).
+//! label, where `drop` cuts the copy at 40% (R-GM-116).
 //!
-//! D33 is D27 `small` or `ines` as it is, saved as one mbox; D34 is D28
+//! DS-GM-33 is DS-GM-27 `small` or `ines` as it is, saved as one mbox; DS-GM-34 is DS-GM-28
 //! `small` over the Gmail stand-in. Both have their own scratch path.
 
 pub(crate) mod fixtures;
@@ -24,17 +24,17 @@ use super::assess::{self, Archive, Owner, Place};
 use super::checklist_mailbox::Message;
 use crate::Rng;
 
-/// Where Move saves files under the app home, one per dataset (R-107, R-122).
+/// Where Move saves files under the app home, one per dataset (R-GM-107, R-GM-122).
 pub const SCRATCH_D32: &str = "DLPH-D32-SCRATCH";
 pub const SCRATCH_D33: &str = "DLPH-D33-SCRATCH";
 pub const SCRATCH_D34: &str = "DLPH-D34-SCRATCH";
-/// The largest nested user label, where the faults strike (R-116).
+/// The largest nested user label, where the faults strike (R-GM-116).
 pub const FAULT_LABEL: &str = "Receipts/2026 DLPH-D32-FAULT-1";
 /// How many fewer messages `gmail-move-file-counts-typed` types than it saved.
 pub const TYPED_FEWER: u64 = 88;
 /// The extra label `gmail-move-mail-copied` leaves out, besides Spam and Trash.
 pub const LEFT_OUT: &str = "Books";
-/// Folders Move leaves unticked at the start (R-117, D-GM-027).
+/// Folders Move leaves unticked at the start (R-GM-117, D-GM-027).
 pub const UNTICKED: [&str; 2] = ["Spam", "Trash"];
 
 /// `small`'s twelve user labels, three nested; the fault label is first.
@@ -53,7 +53,7 @@ const SMALL_LABELS: [&str; 12] = [
     "Clubs",
 ];
 
-/// D32's profiles.
+/// DS-GM-32's profiles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Empty,
@@ -80,7 +80,7 @@ impl Profile {
         self.d27().name()
     }
 
-    /// The D27 archive it labels.
+    /// The DS-GM-27 archive it labels.
     pub fn d27(self) -> assess::Profile {
         match self {
             Profile::Empty => assess::Profile::Empty,
@@ -123,7 +123,7 @@ fn add_label(message: &mut Message, label: &str) {
     }
 }
 
-/// A profile's mail with its user labels, in mbox order (R-38).
+/// A profile's mail with its user labels, in mbox order (R-GM-38).
 pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
     let mut mail = assess::messages(profile.d27(), seed);
     let labels = profile.labels();
@@ -158,7 +158,7 @@ pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
     mail
 }
 
-/// Build a profile: D27's archive, with each part's mbox holding the
+/// Build a profile: DS-GM-27's archive, with each part's mbox holding the
 /// labelled mail, split at the same message boundaries.
 pub fn build(profile: Profile, seed: u64) -> Archive {
     let mut archive = assess::build(profile.d27(), seed);
@@ -180,7 +180,7 @@ pub fn build(profile: Profile, seed: u64) -> Archive {
     archive
 }
 
-/// Is this label a flag, not a folder (R-117)?
+/// Is this label a flag, not a folder (R-GM-117)?
 fn is_flag(label: &str) -> bool {
     matches!(
         label,
@@ -188,7 +188,7 @@ fn is_flag(label: &str) -> bool {
     ) || label.starts_with("Category ")
 }
 
-/// The folders a message is in (R-117): its labels but the flags, or
+/// The folders a message is in (R-GM-117): its labels but the flags, or
 /// Archived when none is left.
 pub(crate) fn folders_of(message: &Message) -> Vec<String> {
     let mut folders: Vec<String> = message
@@ -206,7 +206,7 @@ pub(crate) fn folders_of(message: &Message) -> Vec<String> {
     folders
 }
 
-/// The manifest's folder list: each folder and its messages (R-117, R-118).
+/// The manifest's folder list: each folder and its messages (R-GM-117, R-GM-118).
 pub fn folder_counts(profile: Profile, seed: u64) -> BTreeMap<String, u64> {
     let mut counts = BTreeMap::new();
     for message in messages(profile, seed) {
@@ -219,7 +219,7 @@ pub fn folder_counts(profile: Profile, seed: u64) -> BTreeMap<String, u64> {
 
 /// What a copy of the ticked folders must leave at the provider: messages
 /// selected (in a ticked folder at all) and copies, one per ticked folder
-/// each is in (R-153).
+/// each is in (R-GM-153).
 pub fn selected(profile: Profile, seed: u64, unticked: &[&str]) -> (u64, u64) {
     let mut messages_in = 0;
     let mut copies = 0;
@@ -243,7 +243,7 @@ pub(crate) fn message_id(message: &Message) -> String {
 }
 
 /// The Inbox messages `lose` and `refuse-one` strike: the first two that
-/// are in the Inbox alone (R-116, R-152).
+/// are in the Inbox alone (R-GM-116, R-GM-152).
 pub fn struck(profile: Profile, seed: u64) -> (String, String) {
     let alone: Vec<String> = messages(profile, seed)
         .iter()
@@ -265,12 +265,12 @@ pub fn fault_point(seed: u64) -> (String, usize) {
 }
 
 /// The folder `hold` holds, and the share of the selected copies the
-/// stand-in keeps before it holds it (R-159).
+/// stand-in keeps before it holds it (R-GM-159).
 pub const HOLD_FOLDER: &str = "Archived";
 pub const HOLD_PERCENT: u64 = 62;
 
 /// How many copies `small`'s provider stand-in keeps before `hold` holds
-/// Archived's next APPEND: 62% of the selected copies, rounded up (R-159).
+/// Archived's next APPEND: 62% of the selected copies, rounded up (R-GM-159).
 pub fn hold_at(seed: u64) -> usize {
     let (_, copies) = selected(Profile::Small, seed, &UNTICKED);
     (copies * HOLD_PERCENT).div_ceil(100) as usize
@@ -295,7 +295,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         })
         .collect();
     let mut value = json!({
-        "dataset": "D32",
+        "dataset": "DS-GM-32",
         "seed": seed,
         "profile": profile.name(),
         "today": assess::TODAY,
@@ -322,7 +322,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
     text
 }
 
-/// D33's manifest: the selected count N and the typed counts, for `small`
+/// DS-GM-33's manifest: the selected count N and the typed counts, for `small`
 /// and `ines`.
 pub fn d33_manifest_json(seed: u64) -> String {
     let row = |profile: Profile| {
@@ -334,10 +334,10 @@ pub fn d33_manifest_json(seed: u64) -> String {
         })
     };
     let value = json!({
-        "dataset": "D33",
+        "dataset": "DS-GM-33",
         "seed": seed,
         "provider": "proton",
-        "output": "one mbox and the contacts .vcf under the scratch home (R-60, R-120, R-122)",
+        "output": "one mbox and the contacts .vcf under the scratch home (R-GM-60, R-GM-120, R-GM-122)",
         "contacts_typed": assess::Profile::Small.people().contacts,
         "scratch": SCRATCH_D33,
         "profiles": [row(Profile::Small), row(Profile::Ines)],
@@ -347,17 +347,17 @@ pub fn d33_manifest_json(seed: u64) -> String {
     text
 }
 
-/// D34's manifest: D28 `small`'s folders and counts, copied to Fastmail as Tomás.
+/// DS-GM-34's manifest: DS-GM-28 `small`'s folders and counts, copied to Fastmail as Tomás.
 pub fn d34_manifest_json(seed: u64) -> String {
     let folders: Vec<_> = assess::imap::folder_counts(assess::Profile::Small, seed)
         .into_iter()
         .map(|(folder, n)| json!({ "folder": folder, "messages": n }))
         .collect();
     let value = json!({
-        "dataset": "D34",
+        "dataset": "DS-GM-34",
         "seed": seed,
         "persona": "Tomás Okafor",
-        "source": "D28 small over the Gmail stand-in (R-97)",
+        "source": "DS-GM-28 small over the Gmail stand-in (R-GM-97)",
         "provider": "fastmail",
         "folders": folders,
         "contacts": 0,

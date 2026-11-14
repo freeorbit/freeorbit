@@ -1,4 +1,4 @@
-//! Telling contacts (GM-19, GM-20) on D36 `typical`: the list from the archive, picks, the
+//! Telling contacts (GM-19, GM-20) on DS-GM-36 `typical`: the list from the archive, picks, the
 //! message, the Proton path, and sending over SMTP into the provider stand-in.
 
 use freeorbit_core::Core;
@@ -11,7 +11,7 @@ use crate::uplink::prepared::provider_stand_in;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-/// D36 `typical`'s cards read, `provider` set up at `address`.
+/// DS-GM-36 `typical`'s cards read, `provider` set up at `address`.
 fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
@@ -22,7 +22,7 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-/// Mara's new address (D31).
+/// Mara's new address (DS-GM-31).
 const NEW: &str = crate::uplink::new_provider::MARA;
 
 fn tell(core: &Core) -> gmail::Tell {
@@ -45,7 +45,7 @@ fn the_list_comes_from_the_archive_and_the_template_names_both_addresses() {
     assert_eq!(
         tell.people.len(),
         409,
-        "D36 typical, as the app lists its cards"
+        "DS-GM-36 typical, as the app lists its cards"
     );
     let without = tell.people.iter().filter(|p| p.email.is_none()).count();
     assert_eq!(without, 2, "C6 and C8 have no email");

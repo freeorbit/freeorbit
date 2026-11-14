@@ -23,13 +23,13 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-imap-offered-live",
-            about: "As gmail-imap-offered, with the screens' GreenMail up at 127.0.0.1:11143 serving D28 small for a live Gmail sign-in on Prepare, as tomas.okafor@gmail.test with D28's app password. Needs Podman.",
+            about: "As gmail-imap-offered, with the screens' GreenMail up at 127.0.0.1:11143 serving DS-GM-28 small for a live Gmail sign-in on Prepare, as tomas.okafor@gmail.test with DS-GM-28's app password. Needs Podman.",
             states: &[],
             build: imap_offered_live,
         },
         Scenario {
             name: "gmail-copy-live",
-            about: "As gmail-move-choosing (D32 small, Fastmail), signed in to the screens' GreenMail as mara.lindqvist@newmail.example.net, before copying. Needs Podman.",
+            about: "As gmail-move-choosing (DS-GM-32 small, Fastmail), signed in to the screens' GreenMail as mara.lindqvist@newmail.example.net, before copying. Needs Podman.",
             states: &[],
             build: copy_live,
         },
@@ -41,13 +41,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-copied-live",
-            about: "D32 small: every ticked folder copied to its own GreenMail user, ready to check the copy live. Needs Podman.",
+            about: "DS-GM-32 small: every ticked folder copied to its own GreenMail user, ready to check the copy live. Needs Podman.",
             states: &[],
             build: copied_live,
         },
         Scenario {
             name: "gmail-copy-running-live",
-            about: "D32 small with only Inbox ticked, signed in through the stand-in's slow pass-through, so a copy started on screen is still running for the picture. Needs Podman.",
+            about: "DS-GM-32 small with only Inbox ticked, signed in through the stand-in's slow pass-through, so a copy started on screen is still running for the picture. Needs Podman.",
             states: &[],
             build: copy_running_live,
         },
@@ -59,13 +59,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-tell-live",
-            about: "D36 tiny read and scanned, Fastmail set up and Move done with contacts copied, and signed in to the screens' GreenMail, so Tell your contacts can send. Needs Podman.",
+            about: "DS-GM-36 tiny read and scanned, Fastmail set up and Move done with contacts copied, and signed in to the screens' GreenMail, so Tell your contacts can send. Needs Podman.",
             states: &[],
             build: tell_live,
         },
         Scenario {
             name: "gmail-watch-live",
-            about: "As gmail-watch-ready, signed in to its own GreenMail user, which got D37's mail: Dropbox and Tidewater to review, Parkwise dismissed. Needs Podman.",
+            about: "As gmail-watch-ready, signed in to its own GreenMail user, which got DS-GM-37's mail: Dropbox and Tidewater to review, Parkwise dismissed. Needs Podman.",
             states: &[],
             build: watch_live,
         },
@@ -80,7 +80,7 @@ fn screen(core: &Core) -> Result<(), CoreError> {
     Greenmail::use_screen(core.data_dir()).map_err(other)
 }
 
-/// D28's door: the screens' GreenMail gives D28's Gmail login its own
+/// DS-GM-28's door: the screens' GreenMail gives DS-GM-28's Gmail login its own
 /// password and mailbox (`mail_server_seed` in `uplink/mod.rs`).
 fn imap_offered_live(core: &Core) -> Result<(), CoreError> {
     super::assess::imap::offered(core)?;
@@ -108,7 +108,7 @@ fn move_connect_live(core: &Core) -> Result<(), CoreError> {
     screen(core)
 }
 
-/// D32 small read, Fastmail set up at `user`, and signed in as `user` at `port`.
+/// DS-GM-32 small read, Fastmail set up at `user`, and signed in as `user` at `port`.
 fn signed_in_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
     read_d32(core, move_mail::Profile::Small)?;
     set_up(core, "fastmail", user)?;
@@ -146,7 +146,7 @@ fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     crate::stand_in::use_stand_in(core)
 }
 
-/// D36 tiny with Move done, signed in to the screens' GreenMail as `USER`.
+/// DS-GM-36 tiny with Move done, signed in to the screens' GreenMail as `USER`.
 fn tell_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
     let profile = super::notify::Profile::Tiny;
@@ -167,7 +167,7 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// `gmail-watch-ready` at the screens' GreenMail: D37's mail delivered to
+/// `gmail-watch-ready` at the screens' GreenMail: DS-GM-37's mail delivered to
 /// its own user, checked, and N3 dismissed (GM-21).
 fn watch_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;

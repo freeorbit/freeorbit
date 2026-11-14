@@ -1,16 +1,16 @@
-//! D28, the IMAP door (GM-26), and its `gmail-imap-` states. The Gmail
+//! DS-GM-28, the IMAP door (GM-26), and its `gmail-imap-` states. The Gmail
 //! IMAP stand-in is the in-process mailbox stand-in, read-only, started for
 //! the state with one user, Tomás, whose one accepted password is the fake
-//! app password (R-30, R-98). It serves D27's mail for the same profile,
-//! addressed to Tomás, so both doors give the same counts and scan rows (R-97).
+//! app password (R-GM-30, R-GM-98). It serves DS-GM-27's mail for the same profile,
+//! addressed to Tomás, so both doors give the same counts and scan rows (R-GM-97).
 //!
 //! The stand-in gives these folders no special-use flags and has no
 //! `X-GM-EXT-1`, so the folders carry Gmail's own `[Gmail]/` names, which
 //! the plugin reads as labels.
-//! D23 has no user labels, so there are no label folders. Scenarios keep
+//! DS-GM-23 has no user labels, so there are no label folders. Scenarios keep
 //! passwords in memory, so the app shows a built state as signed out.
 //!
-//! The shared and screens' GreenMail serve D28 `small` for the same login
+//! The shared and screens' GreenMail serve DS-GM-28 `small` for the same login
 //! and password (`mail_server_seed` in `uplink/mod.rs`), so
 //! `gmail-imap-offered-live` and `pnpm try gmail-imap-offered` sign in live.
 
@@ -26,10 +26,10 @@ use crate::uplink::scenarios::gmail_prepare_started;
 use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// Tomás's Gmail, the one user of D28's stand-in.
+/// Tomás's Gmail, the one user of DS-GM-28's stand-in.
 pub const USER: &str = "tomas.okafor@gmail.test";
-/// The one app password the stand-in accepts (R-98). A fake not in a real
-/// secret's shape (R-30), and the app-password canary (R-21, R-99).
+/// The one app password the stand-in accepts (R-GM-98). A fake not in a real
+/// secret's shape (R-GM-30), and the app-password canary (R-GM-21, R-GM-99).
 pub const PASSWORD: &str = "DLPH-D28-CANARY-APPPW-1";
 /// The wrong password `gmail-imap-refused` tries.
 pub const WRONG_PASSWORD: &str = "dlph-d28-wrong-password";
@@ -45,7 +45,7 @@ pub const FOLDERS: [&str; 8] = [
     "[Gmail]/Important",
 ];
 
-/// The folders one message of D27 sits in over IMAP. Spam and Trash are not
+/// The folders one message of DS-GM-27 sits in over IMAP. Spam and Trash are not
 /// in All Mail, as in Gmail.
 fn folders_of(at: Place) -> &'static [&'static str] {
     match at {
@@ -56,7 +56,7 @@ fn folders_of(at: Place) -> &'static [&'static str] {
     }
 }
 
-/// Each `(folder, flags, raw message)` to append, for a D28 profile: `tiny`,
+/// Each `(folder, flags, raw message)` to append, for a DS-GM-28 profile: `tiny`,
 /// `small`, or `large`.
 pub fn mailbox(profile: Profile, seed: u64) -> Vec<(String, String, String)> {
     let mut out = Vec::new();
@@ -101,19 +101,19 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-imap-offered",
-            about: "As Tomás, Prepare's Bring in your mail is open with nothing typed. Choose IMAP on screen. Connecting needs D28's stand-in, which only the gmail-imap- states start.",
+            about: "As Tomás, Prepare's Bring in your mail is open with nothing typed. Choose IMAP on screen. Connecting needs DS-GM-28's stand-in, which only the gmail-imap- states start.",
             states: &["gmail-imap-offered"],
             build: offered,
         },
         Scenario {
             name: "gmail-imap-refused",
-            about: "From gmail-imap-offered: one wrong password was tried against D28's stand-in and refused. The refusal is screen memory, so the screen shows offered with the server approved.",
+            about: "From gmail-imap-offered: one wrong password was tried against DS-GM-28's stand-in and refused. The refusal is screen memory, so the screen shows offered with the server approved.",
             states: &["gmail-imap-refused"],
             build: refused,
         },
         Scenario {
             name: "gmail-imap-connected",
-            about: "Tomás connected to D28 small with the fake app password; the folders and counts are read, and the summary is shown. Scenarios keep no password, so the app shows Gmail signed out.",
+            about: "Tomás connected to DS-GM-28 small with the fake app password; the folders and counts are read, and the summary is shown. Scenarios keep no password, so the app shows Gmail signed out.",
             states: &["gmail-imap-connected"],
             build: connected,
         },
@@ -142,7 +142,7 @@ fn other(message: impl ToString) -> CoreError {
     PluginError::Other(message.to_string()).into()
 }
 
-/// D28's mailbox for `user`, read-only and filled with `profile`, as the
+/// DS-GM-28's mailbox for `user`, read-only and filled with `profile`, as the
 /// in-process stand-in plays it.
 pub fn stand_in_config(user: &str, password: &str, profile: Profile) -> Config {
     let mut by_folder: Vec<(String, Vec<Vec<u8>>)> = FOLDERS
@@ -161,7 +161,7 @@ pub fn stand_in_config(user: &str, password: &str, profile: Profile) -> Config {
     config
 }
 
-/// D28's stand-in, filled with `profile`. It stops when dropped.
+/// DS-GM-28's stand-in, filled with `profile`. It stops when dropped.
 pub fn stand_in(profile: Profile) -> Result<MailboxStandIn, CoreError> {
     MailboxStandIn::start(stand_in_config(USER, PASSWORD, profile)).map_err(other)
 }
@@ -184,7 +184,7 @@ fn refused(core: &Core) -> Result<(), CoreError> {
     offered(core)?;
     match sign_in(core, server.imap_port, WRONG_PASSWORD)? {
         Some(_) => Ok(()),
-        None => Err(other("D28's stand-in took a wrong password")),
+        None => Err(other("DS-GM-28's stand-in took a wrong password")),
     }
 }
 
@@ -255,7 +255,7 @@ mod tests {
                 let bytes = std::fs::read(&path).unwrap();
                 assert!(
                     !String::from_utf8_lossy(&bytes).contains(PASSWORD),
-                    "R-99: {}",
+                    "R-GM-99: {}",
                     path.display()
                 );
             }
@@ -297,15 +297,15 @@ mod tests {
             assert_eq!(shown.get(name), Some(&count), "{name} in {shown:?}");
         }
         let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
-        assert_eq!(summary.messages, small.messages, "R-97");
-        assert_eq!(summary.service_estimate, small.service_estimate, "R-97");
+        assert_eq!(summary.messages, small.messages, "R-GM-97");
+        assert_eq!(summary.service_estimate, small.service_estimate, "R-GM-97");
         no_file_holds_the_password(dir.path());
 
         let (_dir, core) = build("gmail-imap-scanned");
         let over_imap = rows(&core);
         let (_dir, archive) = build("gmail-assess-summary");
         gmail::read_scan(&archive.context(UPLINK).unwrap(), &mut || false).unwrap();
-        assert_eq!(over_imap, rows(&archive), "R-97: the same scan rows");
+        assert_eq!(over_imap, rows(&archive), "R-GM-97: the same scan rows");
 
         let (_dir, core) = build("gmail-imap-disconnected");
         let ctx = core.context(UPLINK).unwrap();

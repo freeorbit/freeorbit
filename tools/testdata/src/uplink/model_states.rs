@@ -1,6 +1,6 @@
 //! Journey points with the assistant answering, added for chunk 35f. Each is
 //! a state that already exists, pointed at the stand-in model, so a screen's
-//! Reach can ask and the model's answer is on screen. The D24 states that
+//! Reach can ask and the model's answer is on screen. The DS-GM-24 states that
 //! replaced most of them in chunk 38c2 are in `ask/`.
 
 use freeorbit_core::{Core, CoreError};

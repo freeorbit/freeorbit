@@ -2,11 +2,11 @@
 
 Flows: First run, Resume a paused journey
 Covers: APP-01, APP-02, APP-10, APP-11.
-The flow's rules: R-05, R-16, R-17.
+The flow's rules: R-APP-05, R-APP-16, R-APP-17.
 
 ## Datasets
 
-### D1. Launch states
+### DS-APP-1. Launch states
 
 Covers: APP-01, APP-02, APP-10, APP-11
 Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled`
@@ -31,22 +31,22 @@ Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `ap
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-01 | The promise says what stays local, what is sent only by choice (a plugin's send, a cloud model), and that there is no telemetry; no account form | APP-01 | | |
-| C-02 | Continue works only once the promise is on screen, at 800 by 560 too | APP-01 | | |
-| C-03 | Restore from a backup is offered after the promise, on its screen | APP-01 | | |
-| C-04 | The next screen is the catalog; no provider, model, or sign-in prompt is on the path | APP-02 | R-16 | |
-| C-05 | A launch at `app-catalog` skips the promise | APP-01 | | |
-| C-06 | At `app-uplink-mid-step`, pause and relaunch keep the phase and the 6 committed items, not the uncommitted 7th | APP-10 | R-17 | |
-| C-07 | Quitting mid-phase asks nothing about finishing it | APP-10 | | |
-| C-08 | Launch offers resume; resume opens the same plugin, phase, and item | APP-11 | R-17 | |
-| C-09 | At `app-small`, launch offers Downlink and lists Uplink | APP-11 | | |
-| C-10 | Off offers to turn on; waiting offers to approve; uninstalled offers no resume | APP-11 | | |
-| C-11 | Not now opens the catalog; the next launch offers resume again | APP-11 | | |
-| C-12 | AI on at pause and off at return: the journey still opens | APP-11 | R-16 | |
+| C-APP-01 | The promise says what stays local, what is sent only by choice (a plugin's send, a cloud model), and that there is no telemetry; no account form | APP-01 | | |
+| C-APP-02 | Continue works only once the promise is on screen, at 800 by 560 too | APP-01 | | |
+| C-APP-03 | Restore from a backup is offered after the promise, on its screen | APP-01 | | |
+| C-APP-04 | The next screen is the catalog; no provider, model, or sign-in prompt is on the path | APP-02 | R-APP-16 | |
+| C-APP-05 | A launch at `app-catalog` skips the promise | APP-01 | | |
+| C-APP-06 | At `app-uplink-mid-step`, pause and relaunch keep the phase and the 6 committed items, not the uncommitted 7th | APP-10 | R-APP-17 | |
+| C-APP-07 | Quitting mid-phase asks nothing about finishing it | APP-10 | | |
+| C-APP-08 | Launch offers resume; resume opens the same plugin, phase, and item | APP-11 | R-APP-17 | |
+| C-APP-09 | At `app-small`, launch offers Downlink and lists Uplink | APP-11 | | |
+| C-APP-10 | Off offers to turn on; waiting offers to approve; uninstalled offers no resume | APP-11 | | |
+| C-APP-11 | Not now opens the catalog; the next launch offers resume again | APP-11 | | |
+| C-APP-12 | AI on at pause and off at return: the journey still opens | APP-11 | R-APP-16 | |
 
 ## Gaps
 
 | ID | Kind | Category | Question | Stories |
 | --- | --- | --- | --- | --- |
-| G-11 | gap | State | If I quit on the promise before Continue, does the next launch show it again? | APP-01 |
-| G-12 | gap | State | When the last-used journey's plugin is uninstalled, is the other paused journey offered? | APP-11 |
+| G-APP-11 | gap | State | If I quit on the promise before Continue, does the next launch show it again? | APP-01 |
+| G-APP-12 | gap | State | When the last-used journey's plugin is uninstalled, is the other paused journey offered? | APP-11 |

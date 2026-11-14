@@ -6,7 +6,7 @@
       "After 003 is placed beside, from gmail-assess-parts-missing"
     ]
   },
-  "expect": "One summary; no count doubled; with 003 added, the summary equals the manifest (R-96)",
+  "expect": "One summary; no count doubled; with 003 added, the summary equals the manifest (R-GM-96)",
   "fixture": "arc-pick-again",
   "state": "gmail-assess-summary, or gmail-assess-parts-missing for the third value",
   "steps": [

@@ -1,7 +1,7 @@
 //! Packing a synthetic Google Takeout: zip and tgz with fixed stamps, so the
 //! same files and seed always give the same bytes, and the reader the
 //! shape check and the fixtures use. The datasets that fill an archive live
-//! in their own modules (D23 `checklist_mailbox`, D27 `assess`, and later).
+//! in their own modules (DS-GM-23 `checklist_mailbox`, DS-GM-27 `assess`, and later).
 
 use std::fs::File;
 use std::io::{Cursor, Write};
@@ -238,7 +238,7 @@ mod tests {
             assert!(report.contains("\n  from\n"));
             assert!(report.contains("encodings:\n"));
             assert!(report.contains("charsets:\n"));
-            assert!(!report.contains("DLPH-"), "R-21: no canary or marker");
+            assert!(!report.contains("DLPH-"), "R-GM-21: no canary or marker");
             assert!(!report.contains("mara.lindqvist"));
             assert!(!report.contains("netflix"), "no domain");
         }
@@ -261,7 +261,7 @@ mod tests {
         assert!(snap.domains.is_empty());
     }
 
-    /// A fresh install with this D27 profile chosen as `Takeout.zip`.
+    /// A fresh install with this DS-GM-27 profile chosen as `Takeout.zip`.
     fn chosen(profile: Profile) -> (tempfile::TempDir, Core, PathBuf, assess::Counts) {
         let dir = tempfile::tempdir().unwrap();
         let core = crate::open(dir.path()).unwrap();

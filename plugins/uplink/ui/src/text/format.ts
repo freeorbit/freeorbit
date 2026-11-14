@@ -80,7 +80,7 @@ function missingLine(key: string): string {
   return MISSING[key] ?? `${key} was not in this archive.`;
 }
 
-/** Size of the job: what was counted, and in words what was not there, with no zero shown as counted (D27 `ines`, D28). */
+/** Size of the job: what was counted, and in words what was not there, with no zero shown as counted (DS-GM-27 `ines`, DS-GM-28). */
 export function sizeLines(summary: TakeoutSummary, live: boolean): { counts: string[]; notes: string[] } {
   const missing = new Set(summary.missing);
   const counts: string[] = [];

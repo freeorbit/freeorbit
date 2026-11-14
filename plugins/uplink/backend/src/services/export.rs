@@ -548,7 +548,7 @@ mod tests {
         assert_eq!(written, export_checklist(&ctx, "csv").unwrap());
     }
 
-    /// An export that fails leaves no file, not even a partial one (R-198).
+    /// An export that fails leaves no file, not even a partial one (R-GM-198).
     #[test]
     fn a_failed_export_leaves_no_partial_file() {
         let (dir, core) = installed();

@@ -1,6 +1,6 @@
 //! Prepare's states of `prepare/states.md`, on today 2026-05-14.
 //! `downlink-list-v2-arrived` is not built: the plugin has no call that
-//! loads a company list in place of the shipped one (R-33), so v2 cannot
+//! loads a company list in place of the shipped one (R-DR-33), so v2 cannot
 //! arrive. Its list files are fixtures instead.
 
 use freeorbit_core::{Core, CoreError};

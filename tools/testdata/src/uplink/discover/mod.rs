@@ -1,13 +1,13 @@
-//! D29, the scan-rules mailbox (GM-13, GM-14, GM-15, GM-32): D23 `tiny`
+//! DS-GM-29, the scan-rules mailbox (GM-13, GM-14, GM-15, GM-32): DS-GM-23 `tiny`
 //! with one subscription mail added to S5, plus F1 to F11 and the mail that
 //! makes no row, in one Takeout. Mara, seed 20261028, fixed today
-//! 2026-11-13 in Australia/Sydney (R-67). `small` adds D23 `small`'s
+//! 2026-11-13 in Australia/Sydney (R-GM-67). `small` adds DS-GM-23 `small`'s
 //! extras; `large` adds one organization with 20,000 messages to `small`,
 //! for progress, pause, and `sweep-kill-resume`'s quit points.
 //!
-//! D23's mail keeps `DLPH-D23-`; D29's own carries `DLPH-D29-` (R-101).
+//! DS-GM-23's mail keeps `DLPH-D23-`; DS-GM-29's own carries `DLPH-D29-` (R-GM-101).
 //! The manifest gives each row's count, years, kinds, and category, with
-//! the markers behind each kind (R-102).
+//! the markers behind each kind (R-GM-102).
 
 pub mod fixtures;
 pub(crate) mod mail;
@@ -28,7 +28,7 @@ pub(crate) const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mb
 pub const BIG_ORG: &str = "tallyho-rewards.test";
 pub const BIG_ORG_MESSAGES: usize = 20_000;
 
-/// D29's profiles.
+/// DS-GM-29's profiles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Tiny,
@@ -52,7 +52,7 @@ impl Profile {
     }
 }
 
-/// D23's mail in D29: `tiny`, and in `small` and up the extras of D23 `small`.
+/// DS-GM-23's mail in DS-GM-29: `tiny`, and in `small` and up the extras of DS-GM-23 `small`.
 fn d23_mail(profile: Profile, seed: u64) -> Vec<Message> {
     match profile {
         Profile::Tiny => d23::messages(d23::Profile::Tiny, seed),
@@ -86,7 +86,7 @@ pub(crate) fn big_org() -> Vec<Mail> {
         .collect()
 }
 
-/// D29's own mail, in mbox order after D23's.
+/// DS-GM-29's own mail, in mbox order after DS-GM-23's.
 pub(crate) fn own_mail(profile: Profile) -> Vec<Mail> {
     let mut out = vec![mail::etsy_subscription()];
     out.extend(mail::rows());
@@ -97,14 +97,14 @@ pub(crate) fn own_mail(profile: Profile) -> Vec<Mail> {
     out
 }
 
-/// The mbox: D23's mail, then D29's own.
+/// The mbox: DS-GM-23's mail, then DS-GM-29's own.
 pub fn mbox(profile: Profile, seed: u64) -> Vec<u8> {
     let mut bytes = d23::render(&d23_mail(profile, seed));
     bytes.extend(mail::render(&own_mail(profile)));
     bytes
 }
 
-/// The Takeout's one file. D29 carries no contacts or calendars.
+/// The Takeout's one file. DS-GM-29 carries no contacts or calendars.
 pub fn files(profile: Profile, seed: u64) -> Vec<(String, Vec<u8>)> {
     vec![(MBOX.to_owned(), mbox(profile, seed))]
 }
@@ -178,7 +178,7 @@ fn category_by_kind(kinds: &BTreeSet<&str>) -> &'static str {
 }
 
 /// The shipped catalog's category for the four real-domain services it
-/// names (R-89, R-90); every other row takes the kind rule in the app.
+/// names (R-GM-89, R-GM-90); every other row takes the kind rule in the app.
 fn shipped_category(row: &str) -> Option<&'static str> {
     match row {
         "S1" => Some("subscriptions"),
@@ -284,7 +284,7 @@ pub struct Row {
     pub kinds: BTreeMap<&'static str, Vec<String>>,
     /// In the app, against the shipped catalog.
     pub category: &'static str,
-    /// Against fixture catalog v1, for the D23 rows that have one.
+    /// Against fixture catalog v1, for the DS-GM-23 rows that have one.
     pub category_v1: Option<&'static str>,
 }
 
@@ -338,7 +338,7 @@ pub fn rows(profile: Profile, seed: u64) -> Vec<Row> {
     rows
 }
 
-/// The ground-truth manifest (R-102). It names domains, never an address,
+/// The ground-truth manifest (R-GM-102). It names domains, never an address,
 /// subject, body, or canary.
 pub fn manifest_json(profile: Profile, seed: u64) -> String {
     let rows: Vec<_> = rows(profile, seed)
@@ -367,7 +367,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         .collect();
     let messages = d23_mail(profile, seed).len() + own_mail(profile).len();
     let value = json!({
-        "dataset": "D29",
+        "dataset": "DS-GM-29",
         "seed": seed,
         "profile": profile.name(),
         "today": super::assess::TODAY,
@@ -382,7 +382,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
             { "who": "Zoë, written to by Mara", "domain": "example.org", "messages": 3, "why": "personal mailbox host" },
             { "who": "Moonbeam", "domain": "example.net", "messages": 1, "why": "personal mailbox host" },
             { "who": "Mara to herself", "domain": "gmail.test", "messages": 1, "why": "her own address" },
-            { "who": "the platforms behind F2 and F4", "domain": "sendgrid.net, blastmail.test", "messages": 0, "why": "a platform is not a row (R-104)" },
+            { "who": "the platforms behind F2 and F4", "domain": "sendgrid.net, blastmail.test", "messages": 0, "why": "a platform is not a row (R-GM-104)" },
         ],
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();

@@ -1,6 +1,6 @@
-//! D17, first open, and D18, the overview mix, from `overview/` (DR-01).
+//! DS-DR-17, first open, and DS-DR-18, the overview mix, from `overview/` (DR-01).
 //! DR-01 is low risk, so the area has checks and no edge-case fixtures.
-//! The window requests W1 to W9 sit on weekdays, so no weekend moves them (R-61).
+//! The window requests W1 to W9 sit on weekdays, so no weekend moves them (R-DR-61).
 
 pub(crate) mod states;
 
@@ -71,14 +71,14 @@ fn first_open() -> Value {
 
 pub const DATASETS: [Dataset; 2] = [
     Dataset {
-        id: "D17",
+        id: "DS-DR-17",
         title: "First open",
         covers: &["DR-01", "DR-02"],
         starts_from: &["downlink-fresh"],
         data: first_open,
     },
     Dataset {
-        id: "D18",
+        id: "DS-DR-18",
         title: "Overview mix",
         covers: &["DR-01"],
         starts_from: &[

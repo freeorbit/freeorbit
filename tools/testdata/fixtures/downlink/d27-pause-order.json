@@ -1,12 +1,12 @@
 {
   "action": "record ID asked, then proof sent",
-  "dataset": "D27",
+  "dataset": "DS-DR-27",
   "expect": "After proof, a whole new period from the proof date. An earlier extension is dropped, and no extension note decides late; the history shows each pause; the status goes back to the one before this ask; an extended one goes back to extended, with the new period's due date",
   "fixture": "d27-pause-order",
   "reach": "typed",
   "rules": [
-    "R-73",
-    "R-102"
+    "R-DR-73",
+    "R-DR-102"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

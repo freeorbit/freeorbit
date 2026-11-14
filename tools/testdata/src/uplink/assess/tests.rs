@@ -142,11 +142,11 @@ fn markers_and_canaries_sit_only_where_allowed() {
         assert!(text.contains(own), "{name}");
         assert!(
             !text.contains(other),
-            "{name}: D23 mail keeps D23, the rest is D27's (R-101)"
+            "{name}: DS-GM-23 mail keeps DS-GM-23, the rest is DS-GM-27's (R-GM-101)"
         );
         assert!(
             !text.replace(own, "").contains("DLPH-"),
-            "{name}: one range (R-29)"
+            "{name}: one range (R-GM-29)"
         );
         assert!(
             !text.contains(PATH_FOLDER),
@@ -180,7 +180,11 @@ fn tomas_gets_d27s_mail_over_imap_in_each_folder() {
     let filled = imap::mailbox(Profile::Small, DEFAULT_SEED);
     let small = counts(&build(Profile::Small, DEFAULT_SEED));
     let unique: std::collections::BTreeSet<_> = filled.iter().map(|(_, _, raw)| raw).collect();
-    assert_eq!(unique.len() as u64, small.messages, "R-97: the same mail");
+    assert_eq!(
+        unique.len() as u64,
+        small.messages,
+        "R-GM-97: the same mail"
+    );
     let folders = imap::folder_counts(Profile::Small, DEFAULT_SEED);
     let count = |name: &str| folders.iter().find(|(f, _)| *f == name).unwrap().1;
     assert_eq!(count("[Gmail]/Spam"), small.spam);
@@ -194,7 +198,7 @@ fn tomas_gets_d27s_mail_over_imap_in_each_folder() {
     }
 }
 
-/// Each part's bytes and modified time (R-94).
+/// Each part's bytes and modified time (R-GM-94).
 fn hashes(folder: &Path) -> Vec<(String, String, std::time::SystemTime)> {
     let mut out: Vec<_> = std::fs::read_dir(folder)
         .unwrap()
@@ -245,7 +249,7 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     assert_eq!(
         hashes(&folder),
         before,
-        "R-94: read and scan change nothing"
+        "R-GM-94: read and scan change nothing"
     );
 
     let (dir, core) = build_state("gmail-assess-parts-missing");
@@ -327,13 +331,13 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
         let text = String::from_utf8_lossy(&bytes);
         assert!(
             !text.contains(PATH_FOLDER),
-            "R-96: {} holds the path canary after Forget",
+            "R-GM-96: {} holds the path canary after Forget",
             path.display()
         );
     }
 }
 
-/// R-94 once for each way Assess reaches the archive that the read and scan
+/// R-GM-94 once for each way Assess reaches the archive that the read and scan
 /// above do not: a pick, a pick that finds the other parts, and a forget.
 /// Every archive file in the app home is byte for byte what the generator
 /// writes.

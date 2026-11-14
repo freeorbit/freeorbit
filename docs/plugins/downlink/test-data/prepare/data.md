@@ -1,6 +1,6 @@
 # Downlink test data: prepare datasets
 
-### D19. Where you live
+### DS-DR-19. Where you live
 
 Covers: DR-02
 Starts from: `downlink-fresh`, `downlink-de-by-sent`, `downlink-lives-ch`, `downlink-where-mixed-letters`, `downlink-medium-mix`
@@ -14,7 +14,7 @@ Starts from: `downlink-fresh`, `downlink-de-by-sent`, `downlink-lives-ch`, `down
 
 It shows each country's law and regulator as shipped. It also shows that a request already sent keeps what it was sent under when where I live changes.
 
-### D20. The company list
+### DS-DR-20. The company list
 
 Covers: DR-03
 Starts from: `downlink-lives-gb`, `downlink-lives-de-by`, `downlink-four-not-sent`, `downlink-list-v2-arrived`
@@ -25,7 +25,7 @@ Starts from: `downlink-lives-gb`, `downlink-lives-de-by`, `downlink-four-not-sen
 | Data | List v1 and v2 from [../shared/companies.md](../shared/companies.md) |
 | Checked in | [list.md](list.md) |
 
-### D21. A company typed by hand
+### DS-DR-21. A company typed by hand
 
 Covers: DR-04
 Starts from: `downlink-four-not-sent`, `downlink-hand-sent`

@@ -1,6 +1,6 @@
-//! D32 is the reply complete, D33 my rights, and D34 reword a letter, from
+//! DS-DR-32 is the reply complete, DS-DR-33 my rights, and DS-DR-34 reword a letter, from
 //! `optional-ai/` (DR-18 to DR-20), with the `d32-` to `d34-` fixtures.
-//! The stand-in records each prompt whole (R-82); its scripted answers,
+//! The stand-in records each prompt whole (R-DR-82); its scripted answers,
 //! with orders to tick, send, and change the status, are fixture values.
 
 pub(crate) mod states;
@@ -49,14 +49,14 @@ fn d34() -> Value {
 
 pub const DATASETS: [Dataset; 3] = [
     Dataset {
-        id: "D32",
+        id: "DS-DR-32",
         title: "Is the reply complete",
         covers: &["DR-18"],
         starts_from: STATES,
         data: d32,
     },
     Dataset {
-        id: "D33",
+        id: "DS-DR-33",
         title: "My rights",
         covers: &["DR-19"],
         starts_from: &[
@@ -72,7 +72,7 @@ pub const DATASETS: [Dataset; 3] = [
         data: d33,
     },
     Dataset {
-        id: "D34",
+        id: "DS-DR-34",
         title: "Reword a letter",
         covers: &["DR-20"],
         starts_from: &[
@@ -92,11 +92,11 @@ pub fn fixtures() -> Vec<Fx> {
     let local = "downlink-ai-on-local";
     let drafted = "downlink-ai-on-drafted";
     vec![
-        fx("d32-then-tick", "D32", "stored", local, "ask, then tick", "The ticks are mine; the reminder names what I left unticked and holds no answer text")
-            .stories(&["DR-18"]).rules(&["R-83", "R-123"])
+        fx("d32-then-tick", "DS-DR-32", "stored", local, "ask, then tick", "The ticks are mine; the reminder names what I left unticked and holds no answer text")
+            .stories(&["DR-18"]).rules(&["R-DR-83", "R-DR-123"])
             .values(json!({ "company": "Quillon Bank", "reply": REPLY, "after_answer": ["Tick one item it called missing", "Leave one it called answered unticked", "Keep answered in part"] })),
-        fx("d33-steps", "D33", "stored", "downlink-lives-no", "ask", "Each persona's own law row, and only the request on screen, or none; p-eea: the NO row; p-eu: GDPR with DE-BY; p-uk: UK GDPR; p-out: the answer names no law, and the request is kept by hand")
-            .stories(&["DR-19"]).rules(&["R-25", "R-82"])
+        fx("d33-steps", "DS-DR-33", "stored", "downlink-lives-no", "ask", "Each persona's own law row, and only the request on screen, or none; p-eea: the NO row; p-eu: GDPR with DE-BY; p-uk: UK GDPR; p-out: the answer names no law, and the request is kept by hand")
+            .stories(&["DR-19"]).rules(&["R-DR-25", "R-DR-82"])
             .values(json!({ "ai": "on", "states": [
                 { "state": "downlink-lives-no", "step": "Pick companies", "persona": "p-eea" },
                 { "state": "downlink-wait-de-by-sent", "persona": "p-eu" },
@@ -104,24 +104,24 @@ pub fn fixtures() -> Vec<Fx> {
                 { "state": "downlink-ai-on-local-form-acked", "persona": "p-uk" },
                 { "state": "downlink-lives-ch", "persona": "p-out" },
             ] })),
-        fx("d34-sequence", "D34", "typed", drafted, "reword", "Declined: zero calls. Template: the template letter exactly. Twice: the second prompt holds only placeholders. Hand edit: warns about the due date. Edited state: my edit -22 and the correction -21 go as written; TEST-RM-0417 does not")
-            .stories(&["DR-20"]).rules(&["R-57", "R-84"])
+        fx("d34-sequence", "DS-DR-34", "typed", drafted, "reword", "Declined: zero calls. Template: the template letter exactly. Twice: the second prompt holds only placeholders. Hand edit: warns about the due date. Edited state: my edit -22 and the correction -21 go as written; TEST-RM-0417 does not")
+            .stories(&["DR-20"]).rules(&["R-DR-57", "R-DR-84"])
             .values(json!({ "states": [drafted, "downlink-ai-on-local-edited"], "orders": [
                 ["Decline the warning"],
                 ["Reword", "Use the template"],
                 ["Reword", "Reword again", "Use this"],
                 ["Use this", "Edit by hand to drop the due date"],
             ], "edited": ["DLCANARY-D34-22", "DLCANARY-D34-21"], "never_sent": "TEST-RM-0417" })),
-        fx("ai-session-end", "D32", "typed", local, "quit and restart", "After a restart the conversation is gone, and my letter is as it was; the scan finds DLCANARY-D32-1, -D32-5, -D33-1, -D34-4 nowhere, crash reports included; leaving and coming back without a quit: the conversation stays, and only the request's topic is cleared")
-            .stories(&["DR-18", "DR-19", "DR-20"]).rules(&["R-08", "R-09", "R-120"])
+        fx("ai-session-end", "DS-DR-32", "typed", local, "quit and restart", "After a restart the conversation is gone, and my letter is as it was; the scan finds DLCANARY-D32-1, -D32-5, -D33-1, -D34-4 nowhere, crash reports included; leaving and coming back without a quit: the conversation stays, and only the request's topic is cleared")
+            .stories(&["DR-18", "DR-19", "DR-20"]).rules(&["R-DR-08", "R-DR-09", "R-DR-120"])
             .values(json!({
                 "states": [local, drafted],
                 "open": ["a pasted reply", "a rights question", "a reword request"],
                 "when": ["quit before the answer", "quit after it", "quit before a reword is used", "leave the step and come back without quitting"],
                 "canaries": ["DLCANARY-D32-1", "DLCANARY-D32-5", "DLCANARY-D33-1", "DLCANARY-D34-4"],
             })),
-        fx("ai-off-midway", "D32", "stored", local, "turn AI off", "The same step, its data as before, no AI control; no later stub call, and a late answer shows nowhere")
-            .stories(&["DR-18", "DR-19", "DR-20"]).rules(&["R-29", "R-122"])
+        fx("ai-off-midway", "DS-DR-32", "stored", local, "turn AI off", "The same step, its data as before, no AI control; no later stub call, and a late answer shows nowhere")
+            .stories(&["DR-18", "DR-19", "DR-20"]).rules(&["R-DR-29", "R-DR-122"])
             .values(json!({
                 "pairwise": true, "states": [local, drafted],
                 "step": ["reply", "rights", "reword"],

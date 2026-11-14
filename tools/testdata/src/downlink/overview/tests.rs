@@ -77,5 +77,5 @@ fn went_late_is_late_only_on_its_second_open() {
     let first = &downlink::requests(&ctx, day(TODAY)).unwrap()[0];
     assert_eq!(first.late_days, None);
     let second = &downlink::requests(&ctx, day("2026-05-21")).unwrap()[0];
-    assert_eq!(second.late_days, Some(1), "R-37");
+    assert_eq!(second.late_days, Some(1), "R-DR-37");
 }

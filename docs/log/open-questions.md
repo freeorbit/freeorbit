@@ -110,8 +110,8 @@ Every question the app and its plugins have not settled, in one table under the 
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-048.** A domain with accented or non-Latin letters is refused for now. Accepting it needs the `idna` crate, a new dependency. From chunk 13.
   - Revisit when: a user reports a non-Latin domain, or a chunk touches the domain check.
-- **Q-049.** D12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other D12 snapshots are in Q-074. From chunk 13.
-  - Revisit when: a chunk touches the setup step or the D12 snapshots.
+- **Q-049.** DS-APP-12 Base is built in `tools/testdata` and used through the plugin's `*_with` calls. The app always shows the shipped list. `setup-guide-missing` asserts only that the parser refuses it, until a story decides what the step shows. The other DS-APP-12 snapshots are in Q-074. From chunk 13.
+  - Revisit when: a chunk touches the setup step or the DS-APP-12 snapshots.
 - **Q-050.** The per-provider line under "create the account" in `data/providers.toml` was written from memory on 2026-10-29. Check each against the provider's signup page. From chunk 13.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-051.** The Mailfence site blocked the check on 2026-10-29, so its setup button opens the home page. Confirm the signup address and set `signup` in `data/providers.toml`. From chunk 13.
@@ -121,7 +121,7 @@ Every question the app and its plugins have not settled, in one table under the 
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-053.** `imap_host` and `app_password_page` in `data/providers.toml` were written from memory on 2026-10-30. Check each against the provider's help, which plans allow IMAP, and each plan's IMAP and SMTP limits. From chunks 14 and 14b.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
-- **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and D05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
+- **Q-054.** The folder rule was decided on 2026-10-30 (D-GM-027), and DS-GM-05 states it. Spam is exercised by the Gmail mailbox and the mail reader's tests.
   - The Takeout generator's mail still has only Inbox and four user labels, so a move from a Takeout does not exercise Spam, Trash, or the flags. The next refresh that touches GM-07 can bring it in line.
   - Revisit when: the next test-data refresh that touches GM-07.
 - **Q-055.** A restore or a move finishes on the next launch, and the old process may still hold its database files for a moment. Linux does not mind. On Windows a rename of an open file fails, so this needs a real run there. From chunk 19.
@@ -163,8 +163,8 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
   - Revisit when: Downlink's last chunk is done, or a new plugin's Step 1 starts.
 - **Q-071.** The placement check on 2026-11-07 found content faults the move kept as written, for the next refresh of each plugin:
-  - Downlink `records.md` D13 names a D18 reply canary, which is D16's; `ask.md` D6 gives `p-uk` the address `core.md` gives `p-eu`.
-  - Downlink `wait.md` D12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.
+  - Downlink `records.md` DS-GM-13 names a DS-DR-18 reply canary, which is D16's; `ask.md` DS-APP-6 gives `p-uk` the address `core.md` gives `p-eu`.
+  - Downlink `wait.md` DS-APP-12 leans on a four-block table no test-data file holds, and "law row" wording reads like table talk.
   - Uplink `forwarding.md` names GreenMail and its command, which a blind spec should not.
   - Revisit when: the next test-data refresh of Downlink or Uplink.
 - **Q-072.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
@@ -172,7 +172,7 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-073.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
   - Revisit when: a chunk touches Settings' Reaches, or screens --gate lists those two frames.
 - **Q-074.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names.
-  - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The D12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
+  - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The DS-APP-12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
   - Revisit when: a chunk touches GM-31 or the Gmail generator.
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
   - Revisit when: open sourcing is planned, or a chunk takes up APP-28.

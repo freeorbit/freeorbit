@@ -26,7 +26,10 @@ fn every_ask_state_opens_with_its_letters() {
         .iter()
         .find(|v| v.company.name == "Larkspur Rail")
         .unwrap();
-    assert!(larkspur.details.name.is_empty(), "R-68: blank until I pick");
+    assert!(
+        larkspur.details.name.is_empty(),
+        "R-DR-68: blank until I pick"
+    );
     let bright = kept
         .iter()
         .find(|v| v.company.name == "Bright Kettle")

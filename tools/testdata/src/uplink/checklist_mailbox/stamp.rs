@@ -1,5 +1,5 @@
 //! A mail's date: a local time and its offset, written as an RFC 5322 `Date`
-//! header and as the mbox `From ` line's asctime in UTC (R-49).
+//! header and as the mbox `From ` line's asctime in UTC (R-GM-49).
 
 const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
 const MONTHS: [&str; 12] = [
@@ -102,7 +102,7 @@ impl Stamp {
         )
     }
 
-    /// The year in Australia/Sydney (R-67). Each new year falls in daylight
+    /// The year in Australia/Sydney (R-GM-67). Each new year falls in daylight
     /// time, +1100, so the year is the UTC instant's at that offset.
     pub(crate) fn sydney_year(&self) -> i64 {
         civil_from_days((self.epoch() + 11 * 3_600).div_euclid(86_400)).0

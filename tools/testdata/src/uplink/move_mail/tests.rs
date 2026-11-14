@@ -35,7 +35,7 @@ fn copy_folders(core: &Core) -> BTreeMap<String, gmail::CopyFolder> {
         .collect()
 }
 
-/// R-121 and R-153: each folder the stand-in holds has each expected
+/// R-GM-121 and R-GM-153: each folder the stand-in holds has each expected
 /// message once, matched by Message-ID and body marker.
 fn assert_kept_once(server: &MailboxStandIn, profile: Profile, unticked: &[&str]) {
     let mail = messages(profile, DEFAULT_SEED);
@@ -57,9 +57,9 @@ fn assert_kept_once(server: &MailboxStandIn, profile: Profile, unticked: &[&str]
         assert_eq!(
             got.len(),
             unique.len(),
-            "R-153: nothing doubled in {folder}"
+            "R-GM-153: nothing doubled in {folder}"
         );
-        assert_eq!(&unique, ids, "R-121: {folder}");
+        assert_eq!(&unique, ids, "R-GM-121: {folder}");
         for raw in &kept {
             let marker = mailbox::body_marker(raw).unwrap();
             assert!(marker.starts_with("DLPH-D23-MSG-"), "{marker}");
@@ -101,7 +101,7 @@ fn each_profile_carries_core_mds_labels_and_the_fault_label_is_the_largest_neste
 fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
     let one = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
     let two = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
-    assert_eq!(one, two, "R-38");
+    assert_eq!(one, two, "R-GM-38");
     assert_eq!(
         manifest_json(Profile::Small, DEFAULT_SEED),
         manifest_json(Profile::Small, DEFAULT_SEED)
@@ -112,7 +112,7 @@ fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
         for line in text.lines().filter(|l| l.contains("DLPH-D32-")) {
             assert!(
                 line.starts_with("X-Gmail-Labels:"),
-                "R-107: D32 marks only its label: {line}"
+                "R-GM-107: DS-GM-32 marks only its label: {line}"
             );
         }
         if name != assess::MBOX {
@@ -143,11 +143,14 @@ fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
             (name, (n, ticked))
         })
         .collect();
-    assert_eq!(shown, expected, "R-117, R-118");
+    assert_eq!(shown, expected, "R-GM-117, R-GM-118");
     assert_eq!(state.contacts, 60);
     assert_eq!(state.calendars.len(), 2);
     assert_eq!(state.address.as_deref(), Some(MARA));
-    assert!(state.copy.is_some(), "R-108: Fastmail takes the IMAP copy");
+    assert!(
+        state.copy.is_some(),
+        "R-GM-108: Fastmail takes the IMAP copy"
+    );
     let archive = std::fs::read(dir.path().join(file_name(Profile::Small))).unwrap();
     let files: Vec<_> = build(Profile::Small, DEFAULT_SEED)
         .files()
@@ -156,7 +159,7 @@ fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
     assert_eq!(
         archive,
         crate::uplink::takeout::zip_bytes(&files, DEFAULT_SEED).unwrap(),
-        "R-119"
+        "R-GM-119"
     );
 }
 
@@ -176,7 +179,7 @@ fn mail_copied_keeps_each_selected_message_once_per_folder() {
     for line in &log {
         assert!(
             !line.detail.contains("CANARY-SUBJECT") && !line.detail.contains("CANARY-ADDRESS"),
-            "R-21"
+            "R-GM-21"
         );
     }
     let held = copy_folders(&core);
@@ -205,7 +208,7 @@ fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() 
             "Spam" | "Trash" => FolderState::LeftOut,
             _ => FolderState::Copied,
         };
-        assert_eq!(folder.state, want, "R-116: {name}");
+        assert_eq!(folder.state, want, "R-GM-116: {name}");
     }
     let (_, drop_at) = fault_point(DEFAULT_SEED);
     assert_eq!(server.folder(FAULT_LABEL).len(), drop_at, "cut at 40%");
@@ -222,7 +225,7 @@ fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() 
     let expected = folder_counts(Profile::Small, DEFAULT_SEED)[FAULT_LABEL] as usize - drop_at;
     assert_eq!(
         resent, expected,
-        "R-152: the retry APPENDs only what the stand-in lacks"
+        "R-GM-152: the retry APPENDs only what the stand-in lacks"
     );
 }
 
@@ -235,7 +238,7 @@ fn counts_off_shows_mail_one_short_in_the_check() {
     assert_eq!(
         inbox.counted,
         Some(inbox.copied - 1),
-        "R-116: lose keeps one less"
+        "R-GM-116: lose keeps one less"
     );
     assert_eq!(server.folder("INBOX").len() as u64, inbox.copied - 1);
     let place = core.journey_place().unwrap().unwrap();
@@ -247,9 +250,9 @@ fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
     let (dir, core) = build_state("gmail-move-all-copied");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert_eq!(state.contacts_item.state, ItemState::Saved);
-    assert_eq!(state.contacts_item.saved, 60, "R-118");
+    assert_eq!(state.contacts_item.saved, 60, "R-GM-118");
     let vcf = std::fs::read_to_string(dir.path().join(SCRATCH_D32).join("contacts.vcf")).unwrap();
-    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-120");
+    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-GM-120");
     for name in [
         "Ada Brennan",
         "Zoë Ñúñez-Gómez",
@@ -259,7 +262,7 @@ fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
         "Moonbeam",
         "Maximiliana Theodora von Achternbusch-Pfeilschifter",
     ] {
-        assert!(vcf.contains(name), "R-120: {name}");
+        assert!(vcf.contains(name), "R-GM-120: {name}");
     }
     let calendars: Vec<_> = std::fs::read_dir(dir.path().join(SCRATCH_D32).join("calendars"))
         .unwrap()
@@ -268,12 +271,12 @@ fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
     let first = &state.calendars[0];
     assert_eq!(
         state.calendar.saved, first.count,
-        "R-120: only the ticked calendar's events"
+        "R-GM-120: only the ticked calendar's events"
     );
     let ics = std::fs::read_to_string(calendars[0].as_ref().unwrap().path()).unwrap();
     assert!(
         ics.contains("TZID:Australia/Sydney") && ics.contains("VALUE=DATE"),
-        "R-120"
+        "R-GM-120"
     );
 
     let (_dir, core) = build_state("gmail-move-skipped-both");
@@ -288,15 +291,18 @@ fn the_file_states_save_one_mbox_and_compare_typed_counts() {
     let state = gmail::move_state(&ctx, &[]).unwrap();
     assert!(
         state.copy.is_none(),
-        "R-122: no provider stand-in for Proton"
+        "R-GM-122: no provider stand-in for Proton"
     );
     assert_eq!(state.mail.state, ItemState::Saved);
     let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
-    assert_eq!(state.mail.saved, n, "R-118");
+    assert_eq!(state.mail.saved, n, "R-GM-118");
     let file = std::fs::read(states::saved_file(dir.path())).unwrap();
     let text = String::from_utf8_lossy(&file);
     let separators = text.lines().filter(|l| l.starts_with("From ")).count() as u64;
-    assert_eq!(separators, n, "R-60: the file parses to the selected count");
+    assert_eq!(
+        separators, n,
+        "R-GM-60: the file parses to the selected count"
+    );
 
     let (_dir, core) = build_state("gmail-move-file-imported");
     let ctx = core.context(UPLINK).unwrap();
@@ -340,11 +346,11 @@ fn empty_and_ines_hold_what_they_say() {
     )
     .unwrap();
     copy(&core, &folders(&core).unwrap().1).unwrap();
-    assert_eq!(server.folder("INBOX").len(), 7, "R-118: all 7 kept");
+    assert_eq!(server.folder("INBOX").len(), 7, "R-GM-118: all 7 kept");
 }
 
 /// `mailcopy-retry`, after refuse-one, and `append-size`'s turned-away
-/// count (R-152).
+/// count (R-GM-152).
 #[test]
 fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     let dir = tempfile::tempdir().unwrap();
@@ -359,7 +365,7 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     sign_in(&core, server.imap_port, MARA).unwrap();
     copy(&core, &folders(&core).unwrap().1).unwrap();
     let inbox = &copy_folders(&core)["Inbox"];
-    assert_eq!(inbox.turned_away, 1, "R-152");
+    assert_eq!(inbox.turned_away, 1, "R-GM-152");
     assert_eq!(inbox.state, FolderState::Copied, "the rest of Inbox copied");
     let before = server.log().len();
     copy(&core, &folders(&core).unwrap().1).unwrap();
@@ -374,14 +380,14 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     }
     assert!(
         retried.iter().all(|d| d.contains(&refused)),
-        "R-153: nothing kept is sent again: {retried:?}"
+        "R-GM-153: nothing kept is sent again: {retried:?}"
     );
     assert_eq!(gaps, APP_GAPS);
 }
 
 /// The `move-folders` and `message` input classes of `move/mail-faults.md`
-/// and `formats.md` that the copy shows (R-49, R-121, R-153): each row's
-/// messages, added to D27 `tiny` and copied, are kept once in each ticked
+/// and `formats.md` that the copy shows (R-GM-49, R-GM-121, R-GM-153): each row's
+/// messages, added to DS-GM-27 `tiny` and copied, are kept once in each ticked
 /// folder with their Date unchanged. The copy needs an IMAP stand-in, so
 /// the rows run here, not in the plugin. A row whose Expect the app does
 /// not meet yet is in `MAIL_CLASS_GAPS`.
@@ -526,7 +532,7 @@ fn each_move_message_class_is_copied_as_its_expect() {
                 if let Some(date) = text.lines().find(|l| l.starts_with("Date:")) {
                     assert!(
                         String::from_utf8_lossy(raw).contains(date),
-                        "R-49 {class}: {date}"
+                        "R-GM-49 {class}: {date}"
                     );
                 }
             }
@@ -545,7 +551,7 @@ const MAIL_CLASS_GAPS: &[&str] = &[
 ];
 
 /// `move-provider` Writable and Not writable: the shipped write flag routes
-/// each provider, and Zoho copies over IMAP with no file saved (R-108, R-155).
+/// each provider, and Zoho copies over IMAP with no file saved (R-GM-108, R-GM-155).
 #[test]
 fn the_shipped_write_flag_sends_each_provider_to_its_path() {
     let (_dir, core) = build_state("gmail-setup-address-set");
@@ -577,7 +583,7 @@ fn the_shipped_write_flag_sends_each_provider_to_its_path() {
 }
 
 /// The save's classes: `move-provider` Not writable (Tuta), `takeout-parts`
-/// All parts present (D27 small in 3 parts standing in for `large`),
+/// All parts present (DS-GM-27 small in 3 parts standing in for `large`),
 /// `mbox` `From ` at a body line start, and `save-path` Read-only folder.
 #[test]
 fn the_saved_file_holds_every_selected_message_from_every_part() {
@@ -643,7 +649,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     assert_eq!(
         text.lines().filter(|l| l.starts_with("From ")).count() as u64,
         saved,
-        "mbox From at a body line start: escaped (R-45)"
+        "mbox From at a body line start: escaped (R-GM-45)"
     );
 
     #[cfg(unix)]
@@ -667,7 +673,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     }
 }
 
-/// D32 `oversize`, made here and never stored (R-154): about 130 MiB of
+/// DS-GM-32 `oversize`, made here and never stored (R-GM-154): about 130 MiB of
 /// mail, so it is left out of a normal run:
 /// `cargo test -p freeorbit-testdata oversize -- --ignored`
 #[test]
@@ -701,7 +707,7 @@ fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
     assert_eq!(copy_folders(&core)["Inbox"].turned_away, 1);
 }
 
-/// D34, Tomás over D28's stand-in.
+/// DS-GM-34, Tomás over DS-GM-28's stand-in.
 #[test]
 fn imap_copied_matches_d28s_folders() {
     let dir = tempfile::tempdir().unwrap();
@@ -715,12 +721,12 @@ fn imap_copied_matches_d28s_folders() {
         .find(|(f, _)| *f == "INBOX")
         .unwrap()
         .1;
-    assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-97");
+    assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-GM-97");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
     assert!(
         gmail_side.log().iter().all(|l| !l.refused),
-        "R-33: the Gmail stand-in logs no write"
+        "R-GM-33: the Gmail stand-in logs no write"
     );
 }
 
@@ -729,14 +735,14 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let server = super::frozen::copy_frozen(&core).unwrap();
-    // R-160: the rows as the paused copy shows them.
+    // R-GM-160: the rows as the paused copy shows them.
     for (name, folder) in copy_folders(&core) {
         let want = match name.as_str() {
             "Inbox" => FolderState::Copied,
             "Spam" | "Trash" => FolderState::LeftOut,
             _ => FolderState::Copying,
         };
-        assert_eq!(folder.state, want, "R-160: {name}");
+        assert_eq!(folder.state, want, "R-GM-160: {name}");
     }
     assert_eq!(super::frozen::frozen_share(&core).unwrap(), HOLD_PERCENT);
     let held = server.log();
@@ -745,10 +751,10 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
             .filter(|l| l.detail.ends_with("-> held"))
             .count(),
         1,
-        "R-159: one APPEND held, no sleep"
+        "R-GM-159: one APPEND held, no sleep"
     );
     let kept: usize = server.folder_counts().values().sum();
-    assert!(kept >= hold_at(DEFAULT_SEED), "R-159: held at the share");
+    assert!(kept >= hold_at(DEFAULT_SEED), "R-GM-159: held at the share");
     let jobs = core.jobs().unwrap();
     let job = jobs
         .iter()
@@ -762,7 +768,7 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
         ItemState::Saved,
         "contacts written"
     );
-    // Resumed, it ends with nothing doubled (R-121, R-153).
+    // Resumed, it ends with nothing doubled (R-GM-121, R-GM-153).
     gmail::run_copy_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     assert!(copy_folders(&core)
         .values()
@@ -775,11 +781,11 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
 fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
     let (dir, core) = build_state("gmail-move-file-contacts-saved");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
-    assert!(state.copy.is_none(), "R-122: no stand-in");
+    assert!(state.copy.is_none(), "R-GM-122: no stand-in");
     assert_eq!(state.contacts_item.state, ItemState::Saved);
-    assert_eq!(state.contacts_item.saved, 60, "R-118");
+    assert_eq!(state.contacts_item.saved, 60, "R-GM-118");
     let vcf = std::fs::read_to_string(states::saved_contacts(dir.path())).unwrap();
-    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-120");
+    assert_eq!(vcf.matches("BEGIN:VCARD").count(), 60, "R-GM-120");
     assert_eq!(core.journey_place().unwrap().unwrap().item, "contacts");
 
     let (_dir, core) = build_state("gmail-move-file-counts-typed");
@@ -791,7 +797,7 @@ fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
     assert!(!row(MoveItem::Mail).accepted, "the check stays open");
     assert_eq!(row(MoveItem::Contacts).typed, Some(60));
     assert_eq!(row(MoveItem::Contacts).result, CheckResult::Same);
-    assert!(row(MoveItem::Calendar).skipped, "R-118");
+    assert!(row(MoveItem::Calendar).skipped, "R-GM-118");
     assert_eq!(core.journey_place().unwrap().unwrap().item, "check");
 }
 

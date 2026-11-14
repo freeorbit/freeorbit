@@ -2349,7 +2349,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Status | verified |
 | Severity | Low |
 | Confidence | High |
-| Rule | D9 T16, DR-11 |
+| Rule | DS-APP-9 T16, DR-11 |
 | Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` While paused, 'They asked again' records a second request for proof; status keeps the pre-ID state for when proof comes (T16). Replayed: a second ask with 'a utility bill' is listed and the request stays Paused for ID. Confirmed by the light diff review of 2026-11-05. |
 | Found | 2026-11-05 |
 | Evidence | While waiting on ID the only mark is "Mark proof sent". |
@@ -2434,7 +2434,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Status | verified |
 | Severity | Medium |
 | Confidence | High |
-| Rule | DR-10, D9 R9 |
+| Rule | DR-10, DS-APP-9 R9 |
 | Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry" › click "Write that reply" › click "Mark reply sent" ×2` Mark reply sent has an On: date, today by default, and a reply to one request for proof is marked once (backend refuses a second). Replayed: dated 1 Apr, then the button is gone and 'Reply marked sent 1 Apr' shows. Confirmed by the light diff review of 2026-11-05. |
 | Found | 2026-11-05 |
 | Evidence | There is no date field, and two clicks on Mark reply sent add the line twice on 14 May. |
@@ -2468,12 +2468,12 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Status | verified |
 | Severity | Medium |
 | Confidence | High |
-| Rule | DR-01, D12 O3 |
-| Note | Replayed 2026-11-05. Replay: `downlink-mixed-overview › go #/plugins/downlink/requests` An answer in part past the due date counts and lists as late (D12 O3). Replayed on downlink-mixed-overview: header '3 late', Kestrel Bank 'Late 13 days' and in Late and due soon. Confirmed by the light diff review of 2026-11-05. |
+| Rule | DR-01, DS-APP-12 O3 |
+| Note | Replayed 2026-11-05. Replay: `downlink-mixed-overview › go #/plugins/downlink/requests` An answer in part past the due date counts and lists as late (DS-APP-12 O3). Replayed on downlink-mixed-overview: header '3 late', Kestrel Bank 'Late 13 days' and in Late and due soon. Confirmed by the light diff review of 2026-11-05. |
 | Found | 2026-11-05 |
 | Evidence | Kestrel Bank, due 1 May and answered in part on 20 Apr, is not late on 14 May: the header reads "2 late · 3 due in 7 days · 2 not sent". |
 | Why it matters | A company 13 days past its date is missing from Late and due soon. |
-| Suggestion | Count and list it as late, as D12 says. |
+| Suggestion | Count and list it as late, as DS-APP-12 says. |
 | Decision | Accept, fix in one Downlink fix session, 2026-11-05. |
 
 ### E2E-001

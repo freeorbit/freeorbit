@@ -509,7 +509,7 @@ mod tests {
     }
 
     /// The `takeout-parts` input classes of Uplink's `formats.md` that the
-    /// pick decides (R-95): which files on disk join the picked one. A part
+    /// pick decides (R-GM-95): which files on disk join the picked one. A part
     /// of 0 bytes joins, and the archive reader refuses it.
     #[test]
     fn each_takeout_parts_class_joins_its_own_parts() {

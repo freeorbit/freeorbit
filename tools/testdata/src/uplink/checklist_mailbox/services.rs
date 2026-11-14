@@ -1,8 +1,8 @@
-//! D23's services: S1 to S12 from the spec's table, and the generated `.test`
+//! DS-GM-23's services: S1 to S12 from the spec's table, and the generated `.test`
 //! extras that `small` and `typical` add. Nothing here is a real person; the
-//! real domains are public service domains (R-34).
+//! real domains are public service domains (R-GM-34).
 
-/// How a service's mail carries list headers (R-48, R-68).
+/// How a service's mail carries list headers (R-GM-48, R-GM-68).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
     /// No list headers. Subjects are taken in turn from the list.
@@ -17,7 +17,7 @@ pub enum Style {
     Newsletter,
 }
 
-/// One D23 service.
+/// One DS-GM-23 service.
 #[derive(Debug, Clone)]
 pub struct Service {
     /// 1 to 12 for S1 to S12; 101 and up for the generated extras.
@@ -250,7 +250,7 @@ fn extra_subjects(category: &str) -> &'static [&'static str] {
 /// The Subscriptions extra that only `typical` has, whose mail comes from
 /// 120 sender addresses on its own two domains, `<slug>.test` and
 /// `mail.<slug>.test`. Its catalog entry, like every extra's, lists a domain
-/// and an address it never uses (R-69).
+/// and an address it never uses (R-GM-69).
 pub const MANY_SENDERS: u32 = 131;
 /// How many sender addresses `MANY_SENDERS` writes from.
 pub const MANY_SENDER_ADDRESSES: u32 = 120;
@@ -308,14 +308,14 @@ pub fn change_email_only(extras: &[Service]) -> Option<u32> {
         .map(|service| service.number)
 }
 
-/// The fixture-catalog file of one extra, as TOML (R-65).
+/// The fixture-catalog file of one extra, as TOML (R-GM-65).
 pub fn extra_catalog_file(service: &Service, only_change_email: bool) -> Option<(String, String)> {
     let id = service.catalog_id.as_ref()?;
     let n = service.number;
     let host = service.hosts.first()?;
     let help = host.trim_end_matches(".test");
     let mut text = format!(
-        "# D23 catalog, generated extra, seed 20261028.\n\nid = \"{id}\"\nname = \"{}\"\ncategory = \"{}\"\ndomains = [\"{host}\", \"{help}-online.test\"]\naddresses = [\"dlph-d23-unused-{n}@{host}\"]\n",
+        "# DS-GM-23 catalog, generated extra, seed 20261028.\n\nid = \"{id}\"\nname = \"{}\"\ncategory = \"{}\"\ndomains = [\"{host}\", \"{help}-online.test\"]\naddresses = [\"dlph-d23-unused-{n}@{host}\"]\n",
         service.name, service.category
     );
     if service.guide {

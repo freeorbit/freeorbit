@@ -192,7 +192,7 @@ Three groups, by what is left to do:
 | [SEC-060](#sec-060) | Info | fixed | A debug test catalog puts its model id, file name, and runner build into paths unchecked | crates/core/src/ai/models.rs:131 |
 | [E2E-050](#e2e-050) | Info | fixed | No late proposal on a finished Proton journey | uplink-finish-watch |
 | [E2E-051](#e2e-051) | Info | fixed | A contact with two emails shows one address in Tell your contacts | uplink-notify |
-| [E2E-049](#e2e-049) | Info | fixed | D19 and D20 test data disagree with the scenarios and the shipped catalog | uplink test data |
+| [E2E-049](#e2e-049) | Info | fixed | DS-DR-19 and DS-DR-20 test data disagree with the scenarios and the shipped catalog | uplink test data |
 | [E2E-048](#e2e-048) | Info | fixed | There is no advanced mode setting, so the on and off runs cannot be done | settings |
 | [E2E-047](#e2e-047) | Info | fixed | Split Takeout parts are picked one file at a time | uplink-prepare |
 | [E2E-045](#e2e-045) | Info | fixed | Scan rows show years, while GM-13 says earliest and latest date | uplink-scan |
@@ -2938,12 +2938,12 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Info |
 | Confidence | Low |
-| Rule | D09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
-| Note | Question for Ken, kept without a replay. The spec moves D09 to an invented readable provider (2026-11-06). Not built: scenarios can pick only shipped providers. See open-questions.md. D09's states moved to Fastmail with a GreenMail watch mailbox (decided 2026-11-06). Replayed: Orbitline proposed after finishing, nothing new while stopped. |
+| Rule | DS-GM-09: from gmail-finished-dormant or -deleted, the late batch's third service is proposed |
+| Note | Question for Ken, kept without a replay. The spec moves DS-GM-09 to an invented readable provider (2026-11-06). Not built: scenarios can pick only shipped providers. See open-questions.md. DS-GM-09's states moved to Fastmail with a GreenMail watch mailbox (decided 2026-11-06). Replayed: Orbitline proposed after finishing, nothing new while stopped. |
 | Found | 2026-11-06 |
 | Evidence | Both finished scenarios show Nothing to review, and say a Proton mailbox cannot be read. |
-| Why it matters | The D09 line cannot hold on Proton, so the data or the scenario is wrong. |
-| Suggestion | Say which provider D09's late batch applies to, or build the state on an IMAP provider. |
+| Why it matters | The DS-GM-09 line cannot hold on Proton, so the data or the scenario is wrong. |
+| Suggestion | Say which provider DS-GM-09's late batch applies to, or build the state on an IMAP provider. |
 | Decision | Accept, fix later, 2026-11-06. |
 
 ### E2E-051
@@ -2955,7 +2955,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Info |
 | Confidence | Low |
-| Rule | D11; GM-20 does not say which address is used |
+| Rule | DS-APP-11; GM-20 does not say which address is used |
 | Note | Question for Ken, kept without a replay. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
 | Found | 2026-11-06 |
 | Evidence | Person 0 has person-0@example.com and person-0.work@example.com in the vCard. The list shows only the first. |
@@ -2965,19 +2965,19 @@ Three groups, by what is left to do:
 
 ### E2E-049
 
-**D19 and D20 test data disagree with the scenarios and the shipped catalog**
+**DS-DR-19 and DS-DR-20 test data disagree with the scenarios and the shipped catalog**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
 | Confidence | Medium |
-| Rule | D19 table, D20 passing run |
+| Rule | DS-DR-19 table, DS-DR-20 passing run |
 | Note | Question for Ken, kept without a replay. It goes to the next test-data refresh. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
 | Found | 2026-11-06 |
-| Evidence | D19 says paypal.com has no guide, but the app shows PayPal's shipped guide; City Permits shows No guide yet. D20 expects First Harbor Bank's update note, which shows on Netflix. Own guides in the scenario differ from the D19 text. |
+| Evidence | DS-DR-19 says paypal.com has no guide, but the app shows PayPal's shipped guide; City Permits shows No guide yet. DS-DR-20 expects First Harbor Bank's update note, which shows on Netflix. Own guides in the scenario differ from the DS-DR-19 text. |
 | Why it matters | Those passing-run lines cannot be checked as written. |
-| Suggestion | Refresh D19 and D20 to the scenarios, or have the scenarios carry the dataset's own catalog. |
+| Suggestion | Refresh DS-DR-19 and DS-DR-20 to the scenarios, or have the scenarios carry the dataset's own catalog. |
 | Decision | Accept, fix later, 2026-11-06. |
 
 ### E2E-048
@@ -2989,7 +2989,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Info |
 | Confidence | Medium |
-| Rule | GM-24, D13, D19 |
+| Rule | GM-24, DS-GM-13, DS-DR-19 |
 | Note | Question for Ken, kept without a replay. Settled in the 2026-11-06 test-data refresh, branch uplink/test-data-e2e-1. |
 | Found | 2026-11-06 |
 | Evidence | Settings says 'No advanced settings yet.' The own-domain note shows with its Advanced tag in every state. |
@@ -3006,7 +3006,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Info |
 | Confidence | Low |
-| Rule | D02: the split archive is accepted only when all parts are present |
+| Rule | DS-GM-02: the split archive is accepted only when all parts are present |
 | Note | Question for Ken, kept without a replay. 2ab316a |
 | Found | 2026-11-06 |
 | Evidence | A stub of parts 1 and 3 together picks nothing. Part 1 alone gives 'Part 2 of 3 is missing.' |
@@ -3108,7 +3108,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | GM-20; D11: in no-send mode nothing is sent from the app |
+| Rule | GM-20; DS-APP-11: in no-send mode nothing is sent from the app |
 | Note | Replayed 2026-11-06. Replay: gmail-notify-guided › click "Tell your contacts" › type Subject and Message › click "Copy the addresses" › click "I sent it to 12 people" › stop › start. 2ab316a. The Copied label is not replayed: test clicks are not trusted, so the clipboard refuses them. |
 | Found | 2026-11-06 |
 | Evidence | On gmail-notify-guided, Copy the addresses shows no Copied text. After I sent it to 12 people the tab reads '12 of 12 sent'. After a restart the subject and message are back to 'My new address' and 'I have moved...'. |
@@ -3329,7 +3329,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Medium |
 | Confidence | High |
-| Rule | GM-20; D11: the failed recipients are listed and only those are retried |
+| Rule | GM-20; DS-APP-11: the failed recipients are listed and only those are retried |
 | Note | Replayed 2026-11-06. Replay: gmail-notify-partial-fail › go #/plugins/uplink/accounts › click "Tell your contacts" › click "Retry the 4" › click "Send 4 messages". 2ab316a |
 | Found | 2026-11-06 |
 | Evidence | On gmail-notify-partial-fail, Retry the 4 opens 'Send to 4 people?'. After Send 4 messages the tab says 'Connect to the new mailbox on Move first.' and still reads 8 of 12 sent. |
@@ -3363,7 +3363,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Medium |
 | Confidence | High |
-| Rule | GM-26; D14: the summary says contacts and calendars need a Takeout archive and shows no zero |
+| Rule | GM-26; DS-GM-14: the summary says contacts and calendars need a Takeout archive and shows no zero |
 | Note | Replayed 2026-11-06 against GreenMail. Replay: gmail-imap-ready › go #/plugins/uplink/prepare › type Server, Sign in as tomas.okafor@gmail.test, App password › click "Allow and connect" › click "Size of the job". 2ab316a |
 | Found | 2026-11-06 |
 | Evidence | After connecting Gmail over IMAP on gmail-imap-ready, Size of the job shows '6 messages', '0 contacts', '0 calendars', 'No contacts were in this archive.', 'No calendars were in this archive.', and 'These counts are a snapshot of the archive.' |
@@ -3380,7 +3380,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Medium |
 | Confidence | High |
-| Rule | GM-18: Next opens the next service in the list as filtered, and goes back to the first after the last; D19 |
+| Rule | GM-18: Next opens the next service in the list as filtered, and goes back to the first after the last; DS-DR-19 |
 | Note | Replayed 2026-11-06. Replay: gmail-checklist-ready-to-export › go #/plugins/uplink/accounts › click Status › pick Delete account › lines Next. 2ab316a |
 | Found | 2026-11-06 |
 | Evidence | On gmail-checklist-ready-to-export, Status filter Delete account leaves only Bright Loom, and the detail has no Next. With two rows Next shows and wraps. |
@@ -3414,7 +3414,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Medium |
 | Confidence | High |
-| Rule | GM-06; D13 refuses the old address mara.lindqvist@gmail.test |
+| Rule | GM-06; DS-GM-13 refuses the old address mara.lindqvist@gmail.test |
 | Note | Replayed 2026-11-06. Replay: gmail-setup-paused › go #/plugins/uplink/prepare › click "Set up the new account" › type "New address" mara.lindqvist@gmail.test › click "Use this address". 2ab316a |
 | Found | 2026-11-06 |
 | Evidence | On gmail-setup-paused, typing mara.lindqvist@gmail.test and Use this address shows it as the new address. mara@gmail.com is refused as a Gmail address. |
@@ -3448,13 +3448,13 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Info |
 | Confidence | High |
-| Rule | D3, D4, D6 |
-| Note | Replayed 2026-11-05. Replay: `downlink-residence-set › … type "Search the list of companies" kettle` The Info is a question for Ken, not a fault. Designer refresh on 2026-11-05 (DR-03, DR-04, DR-06, DR-07): D3 and D6 say the walk runs on the shipped list, with checks that need the invented list marked unit; D6 uses 123Greetings.com Inc., 1plusX GmbH, IONOS Cloud Ltd.; C5, C7, C13 state Ken's outcomes. Three proposed rules wait for Ken. |
+| Rule | DS-APP-3, DS-APP-4, DS-APP-6 |
+| Note | Replayed 2026-11-05. Replay: `downlink-residence-set › … type "Search the list of companies" kettle` The Info is a question for Ken, not a fault. Designer refresh on 2026-11-05 (DR-03, DR-04, DR-06, DR-07): DS-APP-3 and DS-APP-6 say the walk runs on the shipped list, with checks that need the invented list marked unit; DS-APP-6 uses 123Greetings.com Inc., 1plusX GmbH, IONOS Cloud Ltd.; C5, C7, C13 state Ken's outcomes. Three proposed rules wait for Ken. |
 | Found | 2026-11-05 |
 | Evidence | "kettle" finds nothing, and the picked companies are 123Greetings.com Inc., 1plusX GmbH, and IONOS Cloud Ltd., not the spec's Bright Kettle, Zalando, and Fjordline. |
-| Why it matters | D3's search counts and D6's companies cannot be checked as written. |
+| Why it matters | DS-APP-3's search counts and DS-APP-6's companies cannot be checked as written. |
 | Suggestion | Say in test-data.md which list the scenarios use, or seed the spec's list. |
-| Decision | Accept: a designer refresh says D3 and D6 run on the shipped list, 2026-11-05. |
+| Decision | Accept: a designer refresh says DS-APP-3 and DS-APP-6 run on the shipped list, 2026-11-05. |
 
 ### E2E-020
 
@@ -3516,7 +3516,7 @@ Three groups, by what is left to do:
 | Status | fixed |
 | Severity | Low |
 | Confidence | High |
-| Rule | D9: neither shows a due date counted from the sent date |
+| Rule | DS-APP-9: neither shows a due date counted from the sent date |
 | Note | Replayed 2026-11-05. Replay: `downlink-history-paths › click "Lumen Ferry"` Once ID is asked the first history line reads 'Was due 2 Apr, paused.' (frame redrawn). Replayed on Lumen Ferry. |
 | Found | 2026-11-05 |
 | Evidence | Lumen Ferry's first history line reads "Sent by email. Due 2 Apr." while paused. |

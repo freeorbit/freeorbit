@@ -1,7 +1,7 @@
 //! The `gmail-forward-` and `gmail-filters-` states of
-//! `forwarding/states.md`: Mara with D35 `tiny` and D39 `ok`, from an empty
+//! `forwarding/states.md`: Mara with DS-GM-35 `tiny` and DS-GM-39 `ok`, from an empty
 //! app home, AI off, no model, fixed today 2026-11-13. Prepare and Move are
-//! held as done (R-132).
+//! held as done (R-GM-132).
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -15,7 +15,7 @@ use crate::uplink::prepared::{
 };
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// Where Move's files go in these states (R-122).
+/// Where Move's files go in these states (R-GM-122).
 pub const SCRATCH: &str = "DLPH-D35-SCRATCH";
 
 /// Every state here, which open on the fixed today.
@@ -37,13 +37,13 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-forward-ready",
-            about: "D35 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net and Move done; signed in to D39. Forwarding is open with nothing marked.",
+            about: "DS-GM-35 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net and Move done; signed in to DS-GM-39. Forwarding is open with nothing marked.",
             states: &["gmail-forward-ready"],
             build: |core| ready(core, Script::Ok).map(drop),
         },
         Scenario {
             name: "gmail-forward-pending",
-            about: "From gmail-forward-ready: the address is said to be added in Gmail, and D39 inbox-confirm holds Google's confirmation. Not yet confirmed.",
+            about: "From gmail-forward-ready: the address is said to be added in Gmail, and DS-GM-39 inbox-confirm holds Google's confirmation. Not yet confirmed.",
             states: &["gmail-forward-pending"],
             build: |core| pending(core).map(drop),
         },
@@ -67,19 +67,19 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-forward-proton",
-            about: "As gmail-forward-ready with D39 proton: Proton set up, mail saved as a file and marked imported. No port at the provider.",
+            about: "As gmail-forward-ready with DS-GM-39 proton: Proton set up, mail saved as a file and marked imported. No port at the provider.",
             states: &["gmail-forward-proton"],
             build: |core| ready(core, Script::Proton).map(drop),
         },
         Scenario {
             name: "gmail-forward-imap",
-            about: "Tomás: D35 imap, D28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, D39 signed in.",
+            about: "Tomás: DS-GM-35 imap, DS-GM-28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, DS-GM-39 signed in.",
             states: &["gmail-forward-imap"],
             build: imap,
         },
         Scenario {
             name: "gmail-filters-listed",
-            about: "From gmail-forward-ready: Filters and labels open with L1 to L8 and D35's four labels, nothing marked.",
+            about: "From gmail-forward-ready: Filters and labels open with L1 to L8 and DS-GM-35's four labels, nothing marked.",
             states: &["gmail-filters-listed"],
             build: listed,
         },
@@ -91,14 +91,14 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-filters-none",
-            about: "D35 nofilters read and scanned, Prepare and Move done: Filters and labels open with D35's four labels and no filter export.",
+            about: "DS-GM-35 nofilters read and scanned, Prepare and Move done: Filters and labels open with DS-GM-35's four labels and no filter export.",
             states: &["gmail-filters-none"],
             build: nofilters_listed,
         },
     ]
 }
 
-/// D35 `profile` read and scanned, Prepare and Move done, and D39 signed in
+/// DS-GM-35 `profile` read and scanned, Prepare and Move done, and DS-GM-39 signed in
 /// with `script`. The stand-in is returned, so a caller can keep it up.
 pub(crate) fn ready_with(
     core: &Core,
@@ -130,7 +130,7 @@ pub(crate) fn ready(core: &Core, script: Script) -> Result<Option<MailboxStandIn
     ready_with(core, Profile::Tiny, script)
 }
 
-/// `gmail-forward-pending`, with D39's INBOX holding the confirmation.
+/// `gmail-forward-pending`, with DS-GM-39's INBOX holding the confirmation.
 pub(crate) fn pending(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = ready(core, Script::InboxConfirm)?;
     gmail::forward_step(&core.context(UPLINK)?, gmail::ForwardStep::Added)?;
@@ -196,7 +196,7 @@ fn marked(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// D35 `nofilters` listed: `gmail-filters-none`.
+/// DS-GM-35 `nofilters` listed: `gmail-filters-none`.
 pub(crate) fn nofilters_listed(core: &Core) -> Result<(), CoreError> {
     ready_with(core, Profile::NoFilters, Script::Ok)?;
     core.set_journey_place(UPLINK, "move", "filters")?;

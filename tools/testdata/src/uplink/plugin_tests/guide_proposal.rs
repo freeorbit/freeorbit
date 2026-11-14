@@ -1,5 +1,5 @@
-//! GM-29 and APP-32: asking for a guide on D23 (`gmail-updates-own-guides`
-//! with AI on), with a stub model and tool stub. The replies are D24's
+//! GM-29 and APP-32: asking for a guide on DS-GM-23 (`gmail-updates-own-guides`
+//! with AI on), with a stub model and tool stub. The replies are DS-GM-24's
 //! scripts and the stored `asst-page-injection` fixture where the spec names
 //! one, and are written here where it does not.
 
@@ -22,13 +22,13 @@ const UPLINK: &str = freeorbit_uplink::ID;
 /// S1's mail sites, which a link must be on to go unmarked.
 const SEEN: &str = "netflix.com";
 
-/// A stored D24 fixture, as a stand-in script.
+/// A stored DS-GM-24 fixture, as a stand-in script.
 fn d24(name: &str) -> Script {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/uplink");
     Script::parse(&std::fs::read_to_string(dir.join(name)).unwrap()).unwrap()
 }
 
-/// The D24 line in `models/uplink.toml` whose texts include `key`.
+/// The DS-GM-24 line in `models/uplink.toml` whose texts include `key`.
 fn d24_line(key: &str) -> String {
     Script::all()
         .unwrap()
@@ -36,7 +36,7 @@ fn d24_line(key: &str) -> String {
         .into_iter()
         .find(|line| line.contains.iter().any(|text| text == key))
         .map(|line| line.reply)
-        .unwrap_or_else(|| panic!("no D24 line for {key}"))
+        .unwrap_or_else(|| panic!("no DS-GM-24 line for {key}"))
 }
 
 fn link(label: &str, address: &str) -> Value {
@@ -153,7 +153,7 @@ fn tool_log(setup: &Setup) -> Vec<String> {
     setup.tool.as_ref().unwrap().lock().unwrap().clone()
 }
 
-/// What may never reach the model or a tool (R-21, R-22).
+/// What may never reach the model or a tool (R-GM-21, R-GM-22).
 const HELD_BACK: &[&str] = &["DLPH-D23-CANARY", "DLPH-D23-OWN", "@gmail.test", "Subject"];
 
 #[test]
@@ -269,7 +269,7 @@ fn save_over_the_users_guide_needs_their_yes() {
 
 #[test]
 fn the_broken_steps_offer_no_save() {
-    // D24 asst-steps-broken: Find on S11, only the broken steps of R-77.
+    // DS-GM-24 asst-steps-broken: Find on S11, only the broken steps of R-GM-77.
     let setup = setup(d24_line("Service: Odd Sender"), None);
     let before = own_text(&setup.core, ODD);
     let proposal = ask(&setup.core, ODD);
@@ -334,7 +334,7 @@ fn address(link: &freeorbit_plugin_api::ProposalLink) -> String {
 
 #[test]
 fn links_off_s1s_mail_sites_are_marked_and_other_schemes_are_left_out() {
-    // D24 asst-find-mixed: Check on S1, with links per R-76 and R-77.
+    // DS-GM-24 asst-find-mixed: Check on S1, with links per R-GM-76 and R-GM-77.
     let setup = setup(d24_line("mailer.netflix.com"), None);
     let view = ask(&setup.core, NETFLIX).view.unwrap();
     let links: Vec<_> = view.sections.iter().flat_map(|s| s.links.iter()).collect();
@@ -395,7 +395,7 @@ fn a_proposal_with_no_https_link_keeps_its_text() {
     assert!(!saved.contains("Left one"));
 }
 
-/// The model-reply limit (R-92), as core's `MAX_REPLY_BYTES` in
+/// The model-reply limit (R-GM-92), as core's `MAX_REPLY_BYTES` in
 /// `crates/core/src/ai/chat.rs`: the bytes of reply text the stub sends.
 const REPLY_LIMIT: usize = 256 * 1024;
 
@@ -434,7 +434,7 @@ fn sized_reply(bytes: usize, tag: &str) -> String {
 
 #[test]
 fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
-    // `model-reply` One byte past the limit (R-92), with 500 steps.
+    // `model-reply` One byte past the limit (R-GM-92), with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
     let ours = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
@@ -458,7 +458,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
 
 #[test]
 fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
-    // `model-reply` At the size limit (R-92), with 500 steps.
+    // `model-reply` At the size limit (R-GM-92), with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT, "LIMIT"), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
     let steps: usize = view

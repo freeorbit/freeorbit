@@ -1,11 +1,11 @@
 {
   "action": "open draft",
-  "dataset": "D23",
+  "dataset": "DS-DR-23",
   "expect": "Only a picked detail lands; an unpicked one reaches neither the letter nor a draft",
   "fixture": "d23-not-picked",
   "reach": "stored",
   "rules": [
-    "R-68"
+    "R-DR-68"
   ],
   "state": "downlink-ask-details-kept",
   "stories": [

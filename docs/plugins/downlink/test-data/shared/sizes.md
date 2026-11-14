@@ -1,6 +1,6 @@
 # Downlink test data: size profiles
 
-The default seed is `4417` (R-16). Today is `2026-05-14`, a Thursday, in `Europe/Berlin`, read as the local day (R-20, R-60). A dataset that moves today names the new date.
+The default seed is `4417` (R-DR-16). Today is `2026-05-14`, a Thursday, in `Europe/Berlin`, read as the local day (R-DR-20, R-DR-60). A dataset that moves today names the new date.
 
 | Profile | Counts | Use |
 | --- | --- | --- |

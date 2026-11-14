@@ -136,44 +136,44 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 
 | Screen | Reach | What it shows |
 | --- | --- | --- |
-| `gmail-updates-fresh` | `gmail-updates-fresh › go #/plugins/uplink/accounts` | D23 checklist, every service to do, help strip shown (38c). |
-| `gmail-updates-midway` | `gmail-updates-midway › go #/plugins/uplink/accounts` | D23 checklist part-handled, with done, skipped, delete-account, and unsubscribe rows (38c). |
-| `gmail-updates-own-guides` | `gmail-updates-own-guides › go #/plugins/uplink/accounts` | D23 with own guides, own notes, and an added task (38c). |
-| `gmail-updates-catalog-v2` | `gmail-updates-catalog-v2 › go #/plugins/uplink/accounts` | D23 own guides after the catalog update (38c). |
-| `gmail-updates-downlink-on` | `gmail-updates-downlink-on › go #/plugins/uplink/accounts` | D23 midway with Downlink on, nothing sent (38c). |
-| `gmail-updates-downlink-sent` | `gmail-updates-downlink-sent › go #/plugins/uplink/accounts` | D23 after three services were sent to Downlink (38c). |
-| `gmail-updates-typical` | `gmail-updates-typical › go #/plugins/uplink/accounts` | D23 typical: 180 services, 60 handled (38c). |
-| `gmail-assess-picked` | `gmail-assess-picked › go #/plugins/uplink/prepare` | D27 small picked from the path-canary folder; name and size shown, nothing read (38d1). |
-| `gmail-assess-parts-missing` | `gmail-assess-parts-missing › go #/plugins/uplink/prepare` | D27 large's part 002 picked, with 001 beside it and 003 absent (38d1). |
-| `gmail-assess-empty` | `gmail-assess-empty › go #/plugins/uplink/prepare` | D27 empty read: the summary of zeros (38d1). |
-| `gmail-assess-ines` | `gmail-assess-ines › go #/plugins/uplink/prepare` | D27 ines read: 7 messages from 2 services, no contacts or calendar (38d1). |
-| `gmail-assess-summary` | `gmail-assess-summary › go #/plugins/uplink/prepare` | D27 small read: the summary with Spam, Trash, and Drafts, 60 contacts, and 2 calendars (38d1). |
+| `gmail-updates-fresh` | `gmail-updates-fresh › go #/plugins/uplink/accounts` | DS-GM-23 checklist, every service to do, help strip shown (38c). |
+| `gmail-updates-midway` | `gmail-updates-midway › go #/plugins/uplink/accounts` | DS-GM-23 checklist part-handled, with done, skipped, delete-account, and unsubscribe rows (38c). |
+| `gmail-updates-own-guides` | `gmail-updates-own-guides › go #/plugins/uplink/accounts` | DS-GM-23 with own guides, own notes, and an added task (38c). |
+| `gmail-updates-catalog-v2` | `gmail-updates-catalog-v2 › go #/plugins/uplink/accounts` | DS-GM-23 own guides after the catalog update (38c). |
+| `gmail-updates-downlink-on` | `gmail-updates-downlink-on › go #/plugins/uplink/accounts` | DS-GM-23 midway with Downlink on, nothing sent (38c). |
+| `gmail-updates-downlink-sent` | `gmail-updates-downlink-sent › go #/plugins/uplink/accounts` | DS-GM-23 after three services were sent to Downlink (38c). |
+| `gmail-updates-typical` | `gmail-updates-typical › go #/plugins/uplink/accounts` | DS-GM-23 typical: 180 services, 60 handled (38c). |
+| `gmail-assess-picked` | `gmail-assess-picked › go #/plugins/uplink/prepare` | DS-GM-27 small picked from the path-canary folder; name and size shown, nothing read (38d1). |
+| `gmail-assess-parts-missing` | `gmail-assess-parts-missing › go #/plugins/uplink/prepare` | DS-GM-27 large's part 002 picked, with 001 beside it and 003 absent (38d1). |
+| `gmail-assess-empty` | `gmail-assess-empty › go #/plugins/uplink/prepare` | DS-GM-27 empty read: the summary of zeros (38d1). |
+| `gmail-assess-ines` | `gmail-assess-ines › go #/plugins/uplink/prepare` | DS-GM-27 ines read: 7 messages from 2 services, no contacts or calendar (38d1). |
+| `gmail-assess-summary` | `gmail-assess-summary › go #/plugins/uplink/prepare` | DS-GM-27 small read: the summary with Spam, Trash, and Drafts, 60 contacts, and 2 calendars (38d1). |
 | `gmail-assess-forgotten` | `gmail-assess-forgotten › go #/plugins/uplink/prepare` | From gmail-assess-summary, stopped with forget: path and summary gone (38d1). |
 | `gmail-imap-offered` | `gmail-imap-offered › go #/plugins/uplink/prepare` | As Tomás, Bring in your mail open with nothing typed; IMAP is chosen on screen (38d1). |
-| `gmail-imap-refused` | `gmail-imap-refused › go #/plugins/uplink/prepare` | From offered, one wrong password tried against D28's stand-in. (38d1). |
-| `gmail-imap-connected` | `gmail-imap-connected › go #/plugins/uplink/prepare` | D28 small read over IMAP: folders, counts, and the summary. Gmail shows signed out. (38d1). |
+| `gmail-imap-refused` | `gmail-imap-refused › go #/plugins/uplink/prepare` | From offered, one wrong password tried against DS-GM-28's stand-in. (38d1). |
+| `gmail-imap-connected` | `gmail-imap-connected › go #/plugins/uplink/prepare` | DS-GM-28 small read over IMAP: folders, counts, and the summary. Gmail shows signed out. (38d1). |
 | `gmail-imap-scanned` | `gmail-imap-scanned › go #/plugins/uplink/accounts` | From connected, scanned over IMAP. (38d1). |
 | `gmail-imap-disconnected` | `gmail-imap-disconnected › go #/plugins/uplink/prepare` | From scanned, disconnected; the scan rows stay. (38d1). |
 | `gmail-imap-at-setup` | `gmail-imap-at-setup › go #/plugins/uplink/prepare` | From scanned, Proton Mail picked and Set up open with no address. (38d1). |
-| `gmail-discover-ready` | `gmail-discover-ready › go #/plugins/uplink/accounts` | D29 tiny read; Accounts open, not scanned, with the scan explanation (38d1). |
-| `gmail-discover-paused` | `gmail-discover-paused › go #/plugins/uplink/accounts` | D29 large's scan paused at half, with the rows so far (38d1). |
-| `gmail-discover-scanned` | `gmail-discover-scanned › go #/plugins/uplink/accounts` | D29 tiny scanned with the shipped catalog: 22 rows, both explanations shown (38d1). |
+| `gmail-discover-ready` | `gmail-discover-ready › go #/plugins/uplink/accounts` | DS-GM-29 tiny read; Accounts open, not scanned, with the scan explanation (38d1). |
+| `gmail-discover-paused` | `gmail-discover-paused › go #/plugins/uplink/accounts` | DS-GM-29 large's scan paused at half, with the rows so far (38d1). |
+| `gmail-discover-scanned` | `gmail-discover-scanned › go #/plugins/uplink/accounts` | DS-GM-29 tiny scanned with the shipped catalog: 22 rows, both explanations shown (38d1). |
 | `gmail-discover-arranged` | `gmail-discover-arranged › go #/plugins/uplink/accounts` | From scanned: two services moved, one dragged, both explanations hidden (38d1). |
 | `gmail-discover-added` | `gmail-discover-added › go #/plugins/uplink/accounts` | From scanned: Spotify and Lumen Credit Union added by name (38d1). |
 | `gmail-ask-providers` | `gmail-ask-providers › go #/plugins/uplink/prepare` | The assistant on the provider list, through the model stub (38c). |
-| `gmail-ask-why` | `gmail-ask-why › go #/plugins/uplink/accounts` | The assistant on D29's scanned checklist, ready to ask why on Mixed Signals (38c, D29 in 38d2). |
-| `gmail-ask-guides` | `gmail-ask-guides › go #/plugins/uplink/accounts` | The assistant with both tool stubs on D23's own guides (38c). |
+| `gmail-ask-why` | `gmail-ask-why › go #/plugins/uplink/accounts` | The assistant on DS-GM-29's scanned checklist, ready to ask why on Mixed Signals (38c, DS-GM-29 in 38d2). |
+| `gmail-ask-guides` | `gmail-ask-guides › go #/plugins/uplink/accounts` | The assistant with both tool stubs on DS-GM-23's own guides (38c). |
 | `gmail-ask-notify` | `gmail-ask-notify › go #/plugins/uplink/accounts` | The assistant on Tell your contacts, with the template edited once (38c). |
 | `gmail-ask-providers-no-model` | `gmail-ask-providers-no-model › go #/plugins/uplink/prepare` | The assistant on with no model connected, on the provider list with Proton Mail picked; the panel closed (38c2). |
-| `gmail-ask-why-no-model` | `gmail-ask-why-no-model › go #/plugins/uplink/accounts` | The assistant on with no model connected, on D29's scanned checklist; asking sends nothing (38c2, D29 in 38d2). |
-| `gmail-scan-complete` | `gmail-scan-complete › go #/plugins/uplink/accounts` | The same as gmail-discover-scanned: D29 tiny scanned, 22 rows (38e2). |
-| `gmail-notify-ready` | `gmail-notify-ready › go #/plugins/uplink/accounts` | D36 tiny with Prepare and Move done; Tell your contacts open with nothing selected (38e2). |
+| `gmail-ask-why-no-model` | `gmail-ask-why-no-model › go #/plugins/uplink/accounts` | The assistant on with no model connected, on DS-GM-29's scanned checklist; asking sends nothing (38c2, DS-GM-29 in 38d2). |
+| `gmail-scan-complete` | `gmail-scan-complete › go #/plugins/uplink/accounts` | The same as gmail-discover-scanned: DS-GM-29 tiny scanned, 22 rows (38e2). |
+| `gmail-notify-ready` | `gmail-notify-ready › go #/plugins/uplink/accounts` | DS-GM-36 tiny with Prepare and Move done; Tell your contacts open with nothing selected (38e2). |
 | `gmail-finished-dormant-proton` | `gmail-finished-dormant-proton › go #/plugins/uplink/finish` | As gmail-finished-kept-dormant at Proton, which the app cannot read: the watch offers a newer Takeout (38e2). |
-| `gmail-assessed` | `gmail-assessed › go #/plugins/uplink/prepare` | The same as gmail-assess-summary: D27 small read and the summary shown (38e2). |
+| `gmail-assessed` | `gmail-assessed › go #/plugins/uplink/prepare` | The same as gmail-assess-summary: DS-GM-27 small read and the summary shown (38e2). |
 | `gmail-prepare-started` | `gmail-prepare-started › go #/plugins/uplink/prepare` | The journey is started and left on Prepare, with nothing brought in. |
 | `gmail-provider-list-open` | `gmail-provider-list-open › go #/plugins/uplink/prepare` | From gmail-assess-summary, continued: Choose a provider shows the shipped list with nothing picked. (38e). |
 | `gmail-provider-writable-picked` | `gmail-provider-writable-picked › go #/plugins/uplink/prepare` | From gmail-provider-list-open: Fastmail, which the app writes to, is picked. Set up is shown with no address. (38e). |
-| `gmail-provider-pick-dropped` | `gmail-provider-pick-dropped › go #/plugins/uplink/prepare` | From gmail-provider-writable-picked: the stored pick names Lanternmail, which the shipped list lacks, so it reads as none and Set up asks for a pick again (R-233). |
+| `gmail-provider-pick-dropped` | `gmail-provider-pick-dropped › go #/plugins/uplink/prepare` | From gmail-provider-writable-picked: the stored pick names Lanternmail, which the shipped list lacks, so it reads as none and Set up asks for a pick again (R-GM-233). |
 | `gmail-provider-file-picked` | `gmail-provider-file-picked › go #/plugins/uplink/prepare` | From gmail-provider-list-open: Proton, which gets mail as a file, is picked. Set up is shown with no address. (38e). |
 | `gmail-provider-repicked` | `gmail-provider-repicked › go #/plugins/uplink/prepare` | From gmail-move-mail-copied: Proton picked in place of Fastmail, which still holds every copied message. (38e). |
 | `gmail-setup-signup-paused` | `gmail-setup-signup-paused › go #/plugins/uplink/prepare` | From gmail-provider-writable-picked: Fastmail's guide was shown, then the app was left on Set up and restarted. (38e). |
@@ -181,48 +181,48 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-setup-file-address-set` | `gmail-setup-file-address-set › go #/plugins/uplink/prepare` | From gmail-provider-file-picked: mara.lindqvist@newmail.example.net accepted for Proton. Move not started. (38e). |
 | `gmail-setup-own-domain-set` | `gmail-setup-own-domain-set › go #/plugins/uplink/prepare` | Tomás, from gmail-imap-at-setup with Fastmail picked: tomas@okafor.example.org accepted. (38e). |
 | `gmail-setup-ines-set` | `gmail-setup-ines-set › go #/plugins/uplink/prepare` | Ines, from gmail-assess-ines: Fastmail picked and ines.varga@newmail.example.net accepted. (38e). |
-| `gmail-move-choosing` | `gmail-move-choosing › go #/plugins/uplink/move` | D32 small read and Fastmail set up at mara.lindqvist@newmail.example.net: Move shows the folder list with Spam and Trash unticked, 60 contacts, and 2 calendars. Nothing started. (38e). |
-| `gmail-move-copy-paused` | `gmail-move-copy-paused › go #/plugins/uplink/move` | D32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build. (38e). |
-| `gmail-move-label-dropped` | `gmail-move-label-dropped › go #/plugins/uplink/move` | D32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it. (38e). |
+| `gmail-move-choosing` | `gmail-move-choosing › go #/plugins/uplink/move` | DS-GM-32 small read and Fastmail set up at mara.lindqvist@newmail.example.net: Move shows the folder list with Spam and Trash unticked, 60 contacts, and 2 calendars. Nothing started. (38e). |
+| `gmail-move-copy-paused` | `gmail-move-copy-paused › go #/plugins/uplink/move` | DS-GM-32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build. (38e). |
+| `gmail-move-label-dropped` | `gmail-move-label-dropped › go #/plugins/uplink/move` | DS-GM-32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it. (38e). |
 | `gmail-move-mail-copied` | `gmail-move-mail-copied › go #/plugins/uplink/move` | From gmail-move-choosing: Spam, Trash, and Books left out, the rest copied to the provider stand-in. Contacts and calendars not started. (38e). |
 | `gmail-move-all-copied` | `gmail-move-all-copied › go #/plugins/uplink/move` | From gmail-move-mail-copied: contacts written, and one of the 2 calendars. The check not opened. (38e). |
 | `gmail-move-skipped-both` | `gmail-move-skipped-both › go #/plugins/uplink/move` | From gmail-move-mail-copied: contacts and calendars skipped. (38e). |
-| `gmail-move-counts-off` | `gmail-move-counts-off › go #/plugins/uplink/move` | D32 small with lose: every ticked folder copied, one Inbox message answered OK and not kept. The check is open with mail one short. (38e). |
-| `gmail-move-file-saved` | `gmail-move-file-saved › go #/plugins/uplink/move` | D33: Proton, D27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started. (38e). |
+| `gmail-move-counts-off` | `gmail-move-counts-off › go #/plugins/uplink/move` | DS-GM-32 small with lose: every ticked folder copied, one Inbox message answered OK and not kept. The check is open with mail one short. (38e). |
+| `gmail-move-file-saved` | `gmail-move-file-saved › go #/plugins/uplink/move` | DS-GM-33: Proton, DS-GM-27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started. (38e). |
 | `gmail-move-file-imported` | `gmail-move-file-imported › go #/plugins/uplink/move` | From gmail-move-file-saved: marked imported at Proton; no count typed yet. (38e). |
-| `gmail-move-imap-copied` | `gmail-move-imap-copied › go #/plugins/uplink/move` | D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started. (38e). |
-| `gmail-move-empty` | `gmail-move-empty › go #/plugins/uplink/move` | D32 empty: an empty Takeout read and Fastmail set up; Move has nothing to copy. (38e). |
-| `gmail-move-ines` | `gmail-move-ines › go #/plugins/uplink/move` | D32 ines, from gmail-setup-ines-set: Ines's 7 messages, no contacts, no calendar; on Move. (38e). |
-| `gmail-forward-ready` | `gmail-forward-ready › go #/plugins/uplink/move` | D35 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net and Move done; signed in to D39. Forwarding is open with nothing marked. (38e). |
-| `gmail-forward-pending` | `gmail-forward-pending › go #/plugins/uplink/move` | From gmail-forward-ready: the address is said to be added in Gmail, and D39 inbox-confirm holds Google's confirmation. Not yet confirmed. (38e). |
+| `gmail-move-imap-copied` | `gmail-move-imap-copied › go #/plugins/uplink/move` | DS-GM-34: Tomás, DS-GM-28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started. (38e). |
+| `gmail-move-empty` | `gmail-move-empty › go #/plugins/uplink/move` | DS-GM-32 empty: an empty Takeout read and Fastmail set up; Move has nothing to copy. (38e). |
+| `gmail-move-ines` | `gmail-move-ines › go #/plugins/uplink/move` | DS-GM-32 ines, from gmail-setup-ines-set: Ines's 7 messages, no contacts, no calendar; on Move. (38e). |
+| `gmail-forward-ready` | `gmail-forward-ready › go #/plugins/uplink/move` | DS-GM-35 tiny read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net and Move done; signed in to DS-GM-39. Forwarding is open with nothing marked. (38e). |
+| `gmail-forward-pending` | `gmail-forward-pending › go #/plugins/uplink/move` | From gmail-forward-ready: the address is said to be added in Gmail, and DS-GM-39 inbox-confirm holds Google's confirmation. Not yet confirmed. (38e). |
 | `gmail-forward-on` | `gmail-forward-on › go #/plugins/uplink/move` | From gmail-forward-pending: confirmed and marked on, keeping a copy in Gmail as by default. (38e). |
 | `gmail-forward-on-nocopy` | `gmail-forward-on-nocopy › go #/plugins/uplink/move` | As gmail-forward-on, with keep a copy turned off. (38e). |
 | `gmail-forward-off` | `gmail-forward-off › go #/plugins/uplink/move` | From gmail-forward-on: turned off again on this step. (38e). |
-| `gmail-forward-proton` | `gmail-forward-proton › go #/plugins/uplink/move` | As gmail-forward-ready with D39 proton: Proton set up, mail saved as a file and marked imported. No port at the provider. (38e). |
-| `gmail-forward-imap` | `gmail-forward-imap › go #/plugins/uplink/move` | Tomás: D35 imap, D28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, D39 signed in. (38e). |
-| `gmail-filters-listed` | `gmail-filters-listed › go #/plugins/uplink/move` | From gmail-forward-ready: Filters and labels open with L1 to L8 and D35's four labels, nothing marked. (38e). |
+| `gmail-forward-proton` | `gmail-forward-proton › go #/plugins/uplink/move` | As gmail-forward-ready with DS-GM-39 proton: Proton set up, mail saved as a file and marked imported. No port at the provider. (38e). |
+| `gmail-forward-imap` | `gmail-forward-imap › go #/plugins/uplink/move` | Tomás: DS-GM-35 imap, DS-GM-28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, DS-GM-39 signed in. (38e). |
+| `gmail-filters-listed` | `gmail-filters-listed › go #/plugins/uplink/move` | From gmail-forward-ready: Filters and labels open with L1 to L8 and DS-GM-35's four labels, nothing marked. (38e). |
 | `gmail-filters-marked` | `gmail-filters-marked › go #/plugins/uplink/move` | As gmail-filters-listed, built from gmail-forward-on (copy kept): L1, L5, and Money/Bank marked recreate myself; L3 and L6 marked ignore. (38e, 38e3). |
-| `gmail-notify-copy-skipped` | `gmail-notify-copy-skipped › go #/plugins/uplink/accounts` | D36 tiny read and scanned, Fastmail set up and Move done with the contacts copy skipped; Tell your contacts lists the archive's contacts, nothing selected. (38e). |
-| `gmail-notify-told-none` | `gmail-notify-told-none › go #/plugins/uplink/accounts` | From D36's ready point: none selected and the phase finished; nothing sent. (38e). |
-| `gmail-notify-picked` | `gmail-notify-picked › go #/plugins/uplink/accounts` | From D36's ready point: C1, C2, C3, C4, and C7 selected; the subject and body edited. Not confirmed. (38e). |
-| `gmail-notify-some-failed` | `gmail-notify-some-failed › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under D39 smtp-mixed: C1, C3, and C7 sent; C2 failed with 550, C4 with 451. (38e). |
-| `gmail-notify-all-sent` | `gmail-notify-all-sent › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under D39 ok: all five sent. (38e). |
-| `gmail-notify-by-hand` | `gmail-notify-by-hand › go #/plugins/uplink/accounts` | As gmail-notify-picked with D39 proton: the addresses and message shown to copy; C1 and C2 recorded as told. (38e). |
-| `gmail-notify-imap` | `gmail-notify-imap › go #/plugins/uplink/accounts` | Tomás on D28 small, which has no contacts; Prepare done at tomas@okafor.example.org. The step says contacts come with a Takeout archive. (38e). |
-| `gmail-notify-typical` | `gmail-notify-typical › go #/plugins/uplink/accounts` | D36 typical: every contact with an email selected; not confirmed. (38e). |
-| `gmail-watch-ready` | `gmail-watch-ready › go #/plugins/uplink/finish` | gmail-updates-midway with Fastmail set up, Move done, and forwarding marked on; D39 inbox-later holds D37's mail. Monitor not opened. (38e). |
-| `gmail-watch-proposals` | `gmail-watch-proposals › go #/plugins/uplink/finish` | From gmail-watch-ready: Monitor opened and D39 read; Dropbox, Parkwise, and Tidewater proposed, none decided. (38e). |
+| `gmail-notify-copy-skipped` | `gmail-notify-copy-skipped › go #/plugins/uplink/accounts` | DS-GM-36 tiny read and scanned, Fastmail set up and Move done with the contacts copy skipped; Tell your contacts lists the archive's contacts, nothing selected. (38e). |
+| `gmail-notify-told-none` | `gmail-notify-told-none › go #/plugins/uplink/accounts` | From DS-GM-36's ready point: none selected and the phase finished; nothing sent. (38e). |
+| `gmail-notify-picked` | `gmail-notify-picked › go #/plugins/uplink/accounts` | From DS-GM-36's ready point: C1, C2, C3, C4, and C7 selected; the subject and body edited. Not confirmed. (38e). |
+| `gmail-notify-some-failed` | `gmail-notify-some-failed › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under DS-GM-39 smtp-mixed: C1, C3, and C7 sent; C2 failed with 550, C4 with 451. (38e). |
+| `gmail-notify-all-sent` | `gmail-notify-all-sent › go #/plugins/uplink/accounts` | From gmail-notify-picked, sent under DS-GM-39 ok: all five sent. (38e). |
+| `gmail-notify-by-hand` | `gmail-notify-by-hand › go #/plugins/uplink/accounts` | As gmail-notify-picked with DS-GM-39 proton: the addresses and message shown to copy; C1 and C2 recorded as told. (38e). |
+| `gmail-notify-imap` | `gmail-notify-imap › go #/plugins/uplink/accounts` | Tomás on DS-GM-28 small, which has no contacts; Prepare done at tomas@okafor.example.org. The step says contacts come with a Takeout archive. (38e). |
+| `gmail-notify-typical` | `gmail-notify-typical › go #/plugins/uplink/accounts` | DS-GM-36 typical: every contact with an email selected; not confirmed. (38e). |
+| `gmail-watch-ready` | `gmail-watch-ready › go #/plugins/uplink/finish` | gmail-updates-midway with Fastmail set up, Move done, and forwarding marked on; DS-GM-39 inbox-later holds DS-GM-37's mail. Monitor not opened. (38e). |
+| `gmail-watch-proposals` | `gmail-watch-proposals › go #/plugins/uplink/finish` | From gmail-watch-ready: Monitor opened and DS-GM-39 read; Dropbox, Parkwise, and Tidewater proposed, none decided. (38e). |
 | `gmail-watch-decided` | `gmail-watch-decided › go #/plugins/uplink/finish` | From gmail-watch-proposals: Dropbox accepted (to do), Tidewater accepted and marked done, Parkwise dismissed. (38e). |
-| `gmail-watch-unreadable` | `gmail-watch-unreadable › go #/plugins/uplink/finish` | As gmail-watch-ready with D39 proton: Proton set up, mail saved as a file and marked imported. No Inbox to read; the newer-Takeout line shows. (38e). |
-| `gmail-watch-newer-takeout` | `gmail-watch-newer-takeout › go #/plugins/uplink/finish` | From gmail-watch-unreadable: D37 newer-takeout read in Monitor, its proposals listed. The first archive is unchanged. (38e). |
+| `gmail-watch-unreadable` | `gmail-watch-unreadable › go #/plugins/uplink/finish` | As gmail-watch-ready with DS-GM-39 proton: Proton set up, mail saved as a file and marked imported. No Inbox to read; the newer-Takeout line shows. (38e). |
+| `gmail-watch-newer-takeout` | `gmail-watch-newer-takeout › go #/plugins/uplink/finish` | From gmail-watch-unreadable: DS-GM-37 newer-takeout read in Monitor, its proposals listed. The first archive is unchanged. (38e). |
 | `gmail-watch-stopped` | `gmail-watch-stopped › go #/plugins/uplink/finish` | From gmail-watch-decided: watching stopped on this step. (38e). |
-| `gmail-retire-start` | `gmail-retire-start › go #/plugins/uplink/finish` | D38 from gmail-watch-decided: Retire open, backup not marked, 8 services to do, forwarding on. (38e). |
+| `gmail-retire-start` | `gmail-retire-start › go #/plugins/uplink/finish` | DS-GM-38 from gmail-watch-decided: Retire open, backup not marked, 8 services to do, forwarding on. (38e). |
 | `gmail-retire-backed-up` | `gmail-retire-backed-up › go #/plugins/uplink/finish` | From gmail-retire-start: the final backup marked done. (38e). |
 | `gmail-retire-backup-skipped` | `gmail-retire-backup-skipped › go #/plugins/uplink/finish` | From gmail-retire-start: skipping the backup confirmed. (38e). |
 | `gmail-retire-delete-warned` | `gmail-retire-delete-warned › go #/plugins/uplink/finish` | From gmail-retire-backed-up: choose delete on screen for the warning and Confirm; the choice is screen memory until confirmed. (38e). |
-| `gmail-retire-nothing-left` | `gmail-retire-nothing-left › go #/plugins/uplink/finish` | D38 none-left: every service handled, the backup done, 0 to do. (38e). |
+| `gmail-retire-nothing-left` | `gmail-retire-nothing-left › go #/plugins/uplink/finish` | DS-GM-38 none-left: every service handled, the backup done, 0 to do. (38e). |
 | `gmail-finished-kept-dormant` | `gmail-finished-kept-dormant › go #/plugins/uplink/finish` | From gmail-retire-backed-up: Gmail kept dormant and the journey finished; watching and forwarding still on. (38e). |
 | `gmail-finished-delete-started` | `gmail-finished-delete-started › go #/plugins/uplink/finish` | From gmail-retire-backed-up: delete confirmed and the journey finished, saying deletion was started on Google; watching on, nothing new to review. (38e, 38e3). |
-| `gmail-notify-twelve-picked` | `gmail-notify-twelve-picked › go #/plugins/uplink/accounts` | D36 small: C1, C2, C3, C4, C7, C12, and the first 6 small contacts with a plain ASCII email selected; the subject and body edited. Not confirmed. (38e3). |
-| `gmail-copy-running-live` | `gmail-copy-running-live › go #/plugins/uplink/move › click "Start copying" › wait 1500` | D32 small with only Inbox ticked, through the slow pass-through.<br>• A copy started on screen, still running<br>• `gm-move` now reaches `gmail-move-copy-frozen`, shown paused<br>• Needs Podman (35i, 38e3) |
+| `gmail-notify-twelve-picked` | `gmail-notify-twelve-picked › go #/plugins/uplink/accounts` | DS-GM-36 small: C1, C2, C3, C4, C7, C12, and the first 6 small contacts with a plain ASCII email selected; the subject and body edited. Not confirmed. (38e3). |
+| `gmail-copy-running-live` | `gmail-copy-running-live › go #/plugins/uplink/move › click "Start copying" › wait 1500` | DS-GM-32 small with only Inbox ticked, through the slow pass-through.<br>• A copy started on screen, still running<br>• `gm-move` now reaches `gmail-move-copy-frozen`, shown paused<br>• Needs Podman (35i, 38e3) |
 | `gmail-overview-running-live` | `gmail-overview-running-live › go #/plugins/uplink/move › click "Start copying" › go #/plugins/uplink › wait 1500` | As gmail-copy-running-live on the overview, as its own GreenMail user. `gm-overview-running` now reaches `gmail-overview-copying`. Needs Podman (35i, 38e3). |

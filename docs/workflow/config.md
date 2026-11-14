@@ -105,8 +105,8 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
   - Why: About a page. Forty lines (2026-11-13) left Freeorbit 230 files averaging 19 lines, 49 of them 10 or fewer, and an agent opened a dozen to read one flow; at 100, its move area went from 12 files to 4 with every row kept (2026-11-14).
 - **`testdata.limits.small`**, default `15`. doc:check advises folding a file in a flow area's folder under this many lines into a sibling file.
   - Why: A file under 15 lines is a heading and a few rows: it costs a read and a link for less than it holds, so it belongs in a sibling.
-- **`testdata.limits.folder`**, default `150`. doc:check advises making a flow area's folder one file when all its files together are under this many lines.
-  - Why: A folder whose files total under 150 lines reads better as one file of about a page and a half than as a README and its parts.
+- **`testdata.limits.folder`**, default `150`. doc:check advises making a flow area's folder one file when its files together are under this many lines and, without the README, fit testdata.limits.lines.
+  - Why: A small folder reads better as one file than as a README and its parts, but only when that file, without the README's index, still fits testdata.limits.lines; Freeorbit's merges found five folders under 150 lines whose one file would pass 100 (2026-11-14).
 - **`testdata.limits.areaKB`**, default `40`. doc:check warns for a flow area, one file or a folder of files, past this many KB.
   - Why: About 10,000 tokens, the size where the route step already proposes splitting an area by dataset group.
 - **`testdata.limits.fixtures.story`**, default `5`. Edge-case fixtures naming one story, across its area's folder.

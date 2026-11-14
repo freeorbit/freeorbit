@@ -1,6 +1,6 @@
 {
   "d39": "smtp-cap",
-  "expect": "Each recipient logged once; no 452 left as a failure (R-141, R-142)",
+  "expect": "Each recipient logged once; no 452 left as a failure (R-GM-141, R-GM-142)",
   "fixture": "tell-many",
   "state": "gmail-notify-typical",
   "steps": [

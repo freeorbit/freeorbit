@@ -1,12 +1,12 @@
-//! D35, the filters and labels archive (`forwarding/`, GM-11, GM-12). D27
+//! DS-GM-35, the filters and labels archive (`forwarding/`, GM-11, GM-12). DS-GM-27
 //! `tiny`'s mail with four user labels on it and its filter export replaced
-//! by L1 to L8; `small` and `typical` take D32's labelled mail and add
-//! generated filters. `nofilters` has no filter export. What D35 adds
-//! carries `DLPH-D35-`; D23's mail keeps its own markers (R-131).
+//! by L1 to L8; `small` and `typical` take DS-GM-32's labelled mail and add
+//! generated filters. `nofilters` has no filter export. What DS-GM-35 adds
+//! carries `DLPH-D35-`; DS-GM-23's mail keeps its own markers (R-GM-131).
 //!
 //! The filter export follows Gmail's Atom shape with the property names
 //! the plugin already reads; the size criterion's names wait for Ken's shape
-//! check (R-134). The archive has no forwarding setting: whether forwarding
+//! check (R-GM-134). The archive has no forwarding setting: whether forwarding
 //! is on is only ever the user's mark.
 
 pub(crate) mod states;
@@ -18,17 +18,17 @@ use super::checklist_mailbox::Message;
 use super::move_mail;
 use super::takeout::FILTERS;
 
-/// The filter canaries (R-135): L2's subject criterion, and the label L6's
+/// The filter canaries (R-GM-135): L2's subject criterion, and the label L6's
 /// club mail carries.
 pub const FILTER_CANARY: &str = "DLPH-D35-CANARY-FILTER-1";
 pub const CLUB_LABEL: &str = "Club news DLPH-D35-CANARY-FILTER-2";
 /// `tiny`'s four user labels: two named by filters, one in its own script,
 /// and the club label.
 pub const LABELS: [&str; 4] = ["Money/Bank", "Shopping", "Receipts ✓", CLUB_LABEL];
-/// The fake code in Google's confirmation (R-137).
+/// The fake code in Google's confirmation (R-GM-137).
 pub const CODE: &str = "DLPH-D35-CODE-1";
 
-/// D35's profiles and variants.
+/// DS-GM-35's profiles and variants.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Tiny,
@@ -206,7 +206,7 @@ pub fn label_counts(profile: Profile, seed: u64) -> Vec<(String, u64)> {
     counts.into_iter().collect()
 }
 
-/// Google's forwarding confirmation in D39's INBOX (R-137): from Google's
+/// Google's forwarding confirmation in DS-GM-39's INBOX (R-GM-137): from Google's
 /// own address, a fake code, and a link to `.invalid`.
 pub fn confirmation(to: &str) -> Vec<u8> {
     format!(
@@ -244,7 +244,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
             .collect()
     };
     let value = json!({
-        "dataset": "D35",
+        "dataset": "DS-GM-35",
         "seed": seed,
         "profile": profile.name(),
         "today": assess::TODAY,
@@ -254,7 +254,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         "generated_filters": profile.extra_filters(),
         "labels": label_counts(profile, seed).iter().map(|(l, n)| json!({ "label": l, "messages": n })).collect::<Vec<_>>(),
         "forwarding_setting": "none: the user's mark",
-        "new_side": "D39 ok, or inbox-confirm once the address is added",
+        "new_side": "DS-GM-39 ok, or inbox-confirm once the address is added",
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');

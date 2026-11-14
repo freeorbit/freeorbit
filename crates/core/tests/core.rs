@@ -548,7 +548,7 @@ fn a_plugin_writes_only_where_the_user_chose() {
 
 /// A save is whole or not at all: the old target stays byte for byte until
 /// a complete write replaces it, and a failed write leaves no `.part`
-/// (R-198, D-GM-102, D-DR-052).
+/// (R-GM-198, D-GM-102, D-DR-052).
 #[test]
 fn a_save_replaces_the_target_only_when_the_write_completes() {
     use freeorbit_plugin_api::{PluginContext, PluginError};

@@ -1,7 +1,7 @@
-//! D22, the Uplink payloads, from `hand-over/` (DR-05), with fixtures
-//! ho-06, ho-14, ho-15, and ho-17. No dataset seeds an Uplink store (R-30): a payload is a
+//! DS-DR-22, the Uplink payloads, from `hand-over/` (DR-05), with fixtures
+//! ho-06, ho-14, ho-15, and ho-17. No dataset seeds an Uplink store (R-DR-30): a payload is a
 //! list of services, delivered as if Uplink had approved it, and every field
-//! beyond name and domains carries a `DLCANARY-D22-` canary (R-31).
+//! beyond name and domains carries a `DLCANARY-D22-` canary (R-DR-31).
 
 pub(crate) mod states;
 
@@ -115,7 +115,7 @@ fn d22() -> Value {
 }
 
 pub const DATASETS: [Dataset; 1] = [Dataset {
-    id: "D22",
+    id: "DS-DR-22",
     title: "Uplink payloads",
     covers: &["DR-05"],
     starts_from: &[
@@ -136,17 +136,17 @@ pub fn fixtures() -> Vec<Fx> {
     let removed = "downlink-handover-removed";
     let once = "downlink-handover-once";
     vec![
-        fx("ho-06", "D22", "stored", "downlink-large-mix", "hand-over", "After a restart nothing from it has landed. Delivered again, all 400 land once")
-            .stories(&["DR-05"]).rules(&["R-22"])
+        fx("ho-06", "DS-DR-22", "stored", "downlink-large-mix", "hand-over", "After a restart nothing from it has landed. Delivered again, all 400 land once")
+            .stories(&["DR-05"]).rules(&["R-DR-22"])
             .values(json!({ "payload": "generate downlink large writes a payload of 400", "quit": ["after the first service", "before the last"], "steps": ["Quit while receiving", "Restart", "Deliver again"] })),
-        fx("ho-14", "D22", "date", once, "hand-over", "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times")
-            .stories(&["DR-05"]).rules(&["R-60", "R-65"])
+        fx("ho-14", "DS-DR-22", "date", once, "hand-over", "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times")
+            .stories(&["DR-05"]).rules(&["R-DR-60", "R-DR-65"])
             .values(json!({
                 "again": [{ "payload": "d22-p1.json", "within_ms": 1000 }, { "payload": "d22-p1.json", "after": "restart" }],
                 "then": { "payload": p2(), "local": ["2026-05-21T23:30", "2026-05-21T00:30"] },
             })),
-        fx("ho-15", "D22", "stored", once, "remove, then hand-over", "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-91 entry is on the skip list; the R-35 scan finds nothing else of it")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-35", "R-65", "R-91", "R-92"])
+        fx("ho-15", "DS-DR-22", "stored", once, "remove, then hand-over", "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-DR-91 entry is on the skip list; the R-DR-35 scan finds nothing else of it")
+            .stories(&["DR-05", "DR-17"]).rules(&["R-DR-35", "R-DR-65", "R-DR-91", "R-DR-92"])
             .values(json!({
                 "pairwise": true,
                 "origin": [
@@ -158,8 +158,8 @@ pub fn fixtures() -> Vec<Fx> {
                 "later": ["one of its registered domains", "a subdomain, such as play.fennimore.test", "its name on a new domain", "its name with no domain"],
                 "payload": p2(),
             })),
-        fx("ho-17", "D22", "stored", removed, "hand-over", "Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-65", "R-91"])
+        fx("ho-17", "DS-DR-22", "stored", removed, "hand-over", "Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back")
+            .stories(&["DR-05", "DR-17"]).rules(&["R-DR-65", "R-DR-91"])
             .values(json!({
                 "between": ["Add Fennimore Games by hand from the list", "Remove everything (APP-08)"],
                 "payload": p2(),

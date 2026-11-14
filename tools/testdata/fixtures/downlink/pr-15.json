@@ -1,14 +1,14 @@
 {
   "action": "change where I live",
-  "dataset": "D19",
+  "dataset": "DS-DR-19",
   "expect": "After each move: each sent request keeps its law, regulator, and due date, and says so; Bright Kettle stays UK GDPR, the ICO, 2026-05-20; each letter as sent is the same, byte for byte; at medium, every sent request matches its manifest row from before; unedited unsent letters are redrafted under the new law, and in CH become kept by hand, with no due date; edited ones keep my text and canary, with a note to check it; back in GB, Use the template gives the GB template",
   "fixture": "pr-15",
   "reach": "stored",
   "rules": [
-    "R-24",
-    "R-34",
-    "R-64",
-    "R-88"
+    "R-DR-24",
+    "R-DR-34",
+    "R-DR-64",
+    "R-DR-88"
   ],
   "state": "downlink-where-mixed-letters",
   "stories": [

@@ -1,13 +1,13 @@
 {
   "action": "start complaint",
-  "dataset": "D28",
+  "dataset": "DS-DR-28",
   "expect": "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them",
   "fixture": "d28-attach",
   "reach": "stored",
   "rules": [
-    "R-74",
-    "R-76",
-    "R-77"
+    "R-DR-74",
+    "R-DR-76",
+    "R-DR-77"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

@@ -133,7 +133,7 @@ fn the_fixture_catalog_suggests_the_tasks_the_list_checks_name() {
 
 #[test]
 fn every_service_has_four_tabs_and_each_covered_tab_its_sources_and_date() {
-    // GM-16, ported from D20: four tabs, and no shipped tab without a source.
+    // GM-16, ported from DS-GM-20: four tabs, and no shipped tab without a source.
     let (_dir, core) = built("gmail-updates-fresh");
     let ctx = core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
@@ -230,7 +230,7 @@ fn the_export_holds_every_service_and_no_mail_canary() {
     }
 }
 
-/// `export-text` Huge, any script (GM-27, R-71): a 5 MB note in every persona script.
+/// `export-text` Huge, any script (GM-27, R-GM-71): a 5 MB note in every persona script.
 fn huge_note() -> String {
     let scripts = "Mara Lindqvist, Ольга, 李雷, ليلى, Ngozi\u{a0}Okafor\u{3000}";
     let mut note = String::from("DLPH-D23-NOTE-HUGE-START ");
@@ -316,7 +316,7 @@ fn typical_has_180_services_and_60_handled_in_every_status() {
 
 #[test]
 fn catalog_v2_shows_our_netflix_guide_was_updated_in_the_app() {
-    // R-89, R-90: the app reads the shipped catalog.
+    // R-GM-89, R-GM-90: the app reads the shipped catalog.
     let (_dir, core) = built("gmail-updates-catalog-v2");
     let ctx = core.context(UPLINK).unwrap();
     let netflix = gmail::service_guide(&ctx, NETFLIX).unwrap();
