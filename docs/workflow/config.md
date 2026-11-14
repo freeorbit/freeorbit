@@ -101,8 +101,12 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.mustCover`**, default `""`. Paths every dataset set must cover, such as a mode every story works in.
 - **`testdata.commands`**, default `{}`. Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments.
 - **`testdata.categories`**, default `[]`. The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins.
-- **`testdata.limits.lines`**, default `40`. doc:check warns for a test-data file past this many lines, about one screen.
-  - Why: Forty lines is about one screen; the person reviewing Freeorbit's test data said a file they must scroll is too long, and its one-screen pilot's longest file was 31 lines (2026-11-13).
+- **`testdata.limits.lines`**, default `100`. doc:check warns for a test-data file past this many lines, about a page.
+  - Why: About a page. Forty lines (2026-11-13) left Freeorbit 230 files averaging 19 lines, 49 of them 10 or fewer, and an agent opened a dozen to read one flow; at 100, its move area went from 12 files to 4 with every row kept (2026-11-14).
+- **`testdata.limits.small`**, default `15`. doc:check advises folding a file in a flow area's folder under this many lines into a sibling file.
+  - Why: A file under 15 lines is a heading and a few rows: it costs a read and a link for less than it holds, so it belongs in a sibling.
+- **`testdata.limits.folder`**, default `150`. doc:check advises making a flow area's folder one file when all its files together are under this many lines.
+  - Why: A folder whose files total under 150 lines reads better as one file of about a page and a half than as a README and its parts.
 - **`testdata.limits.areaKB`**, default `40`. doc:check warns for a flow area, one file or a folder of files, past this many KB.
   - Why: About 10,000 tokens, the size where the route step already proposes splitting an area by dataset group.
 - **`testdata.limits.fixtures.story`**, default `5`. Edge-case fixtures naming one story, across its area's folder.
@@ -111,7 +115,7 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.limits.checks.story`**, default `8`. Checks naming one story, across its area's folder.
 - **`testdata.limits.checks.area`**, default `30`. Checks in one flow area, a file or a folder.
 - **`testdata.limits.checks.repeated`**, default `3`. Files that may hold the same check before doc:check calls it a rule restated.
-- **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into one-screen files; their lines are not counted.
+- **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into page-sized files; their lines are not counted.
 
 ## review
 
