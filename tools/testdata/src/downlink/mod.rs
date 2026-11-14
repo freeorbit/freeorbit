@@ -5,7 +5,7 @@
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in the spec's README.
 //! `GENERATOR_UPDATED` is the day this code was brought in line with it.
-//! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules.
+//! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules or gaps.
 
 pub mod ask;
 pub mod fixtures;
@@ -32,7 +32,7 @@ use shared::sizes::{self, Profile};
 pub const SPEC_UPDATED: &str = "2026-11-14";
 /// The day this generator last matched the spec.
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "5a76d6c836e6788b";
+pub const SPEC_FINGERPRINT: &str = "c4cb7c13f9ea367e";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

@@ -96,6 +96,7 @@ fn the_read_only_side_refuses_and_logs_every_write() {
 
 #[test]
 fn the_writable_side_keeps_appends_and_plays_its_faults() {
+    // R-GM-61
     let fault = Fault::RefuseOne {
         message_id: "m1@example.net".into(),
     };

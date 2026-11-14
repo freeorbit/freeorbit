@@ -10,6 +10,7 @@ fn view(core: &freeorbit_core::Core, company: &str) -> downlink::RequestView {
 
 #[test]
 fn every_follow_up_state_opens_with_its_letters() {
+    // C-DR-54
     let (_dir, core) = build("downlink-fu-reminded-day14");
     let bright = view(&core, "Bright Kettle").follow;
     assert_eq!(bright.reminded_on, Some(day("2026-04-30")));

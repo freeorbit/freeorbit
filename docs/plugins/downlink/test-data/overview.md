@@ -93,4 +93,6 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`.
 
 ## Gaps
 
-No open gaps: the 2026-11-14 draft's and refresh's questions are answered in the stories (38f, D-DR-042 to D-DR-047).
+| ID | Kind | Category | Question | Stories |
+| --- | --- | --- | --- | --- |
+| G-DR-01 | dispute | Suggestion | Should C-DR-122 expect "Open Hollin & Daughters"?<br>• DR-01 puts the earliest due before picking a company<br>• Once sent, Hollin & Daughters waits with a due date<br>• The suggestion test gives Hollin & Daughters | DR-01 |

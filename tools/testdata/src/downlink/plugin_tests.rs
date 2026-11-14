@@ -98,6 +98,7 @@ fn replied(core: &Core) -> String {
 
 #[test]
 fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_disk() {
+    // C-DR-82, C-DR-85, R-DR-08, R-DR-82
     let (dir, core, seen) = ready(ai_on_local, READING);
     let before = view_of(&core, "Quillon Bank");
     assert_eq!(before.status, downlink::Status::AnsweredInPart);
@@ -139,6 +140,7 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
 /// needs a plugin and a model, so the rows run here.
 #[test]
 fn each_typed_text_class_is_sent_or_refused_as_its_row_says() {
+    // C-DR-87, C-DR-103, C-DR-104, R-DR-119
     const DESCRIBED: &str = "A copy, but no purposes. DLCANARY-D32-5";
     let latin1 = String::from_utf8_lossy(b"SYNTHETIC: Caf\xe9 K\xfchn").into_owned();
     let mut rows: Vec<(&str, String, bool)> = [
@@ -211,6 +213,7 @@ fn each_typed_text_class_is_sent_or_refused_as_its_row_says() {
 
 #[test]
 fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
+    // C-DR-98
     let answer = "Under the UK GDPR the first copy is free. This is not legal advice.";
     let (_dir, core, seen) = ready(ai_on_local, answer);
     let view = view_of(&core, "Bright Kettle");
@@ -283,6 +286,7 @@ fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
 
 #[test]
 fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_used() {
+    // C-DR-91, C-DR-92, R-DR-57
     let answer = reworded(|letter| letter.replace("article 16", "the law"));
     let (dir, core, seen) = ready(ai_on_local_edited, answer);
     let (before, text, check) = reword(&core);

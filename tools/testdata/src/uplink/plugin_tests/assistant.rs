@@ -76,6 +76,7 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
 
 #[test]
 fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
+    // R-GM-78
     let (_dir, core) = ready("gmail-discover-scanned");
     let row = first_row(&core);
     let topic = sender_topic(&core, &row);
@@ -123,6 +124,7 @@ fn an_answer_naming_another_category_changes_nothing() {
 
 #[test]
 fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
+    // C-GM-58, R-GM-78
     let (_dir, core) = ready("gmail-notify-ready");
     let (address, seen) = stub("A draft note.");
     assistant_on(&core, &address);

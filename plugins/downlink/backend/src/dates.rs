@@ -167,6 +167,7 @@ mod tests {
 
     #[test]
     fn due_dates_follow_the_calendar_month_and_leave_the_weekend() {
+        // C-DR-172
         // (what the row shows, received, months, due)
         const ROWS: &[(&str, &str, u32, &str)] = &[
             (

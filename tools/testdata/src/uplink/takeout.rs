@@ -276,6 +276,7 @@ mod tests {
 
     #[test]
     fn a_takeout_is_named_before_it_is_read_and_the_file_stays_put() {
+        // C-GM-16
         let (_dir, core, path, counts) = chosen(Profile::Tiny);
         let before = std::fs::read(&path).unwrap();
         let noted = core.note_file(UPLINK, FILE_KEY, &path).unwrap();

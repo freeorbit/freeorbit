@@ -317,6 +317,7 @@ mod tests {
 
     #[test]
     fn adding_editing_and_removing_an_own_company() {
+        // C-DR-126, C-DR-128
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let OwnSaved::Saved { company, .. } = save_own(
@@ -424,6 +425,7 @@ mod tests {
 
     #[test]
     fn picking_adds_each_company_once_and_a_listed_one_cannot_be_edited_as_own() {
+        // C-DR-139
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let slugs: Vec<String> = shipped()

@@ -23,6 +23,7 @@ test("a mailto is a draft, and its domain stands apart", () => {
 });
 
 test("with no guide the tab offers Write my own; with one, the guide shows under the link", () => {
+  // C-GM-252
   assert.deepEqual(fromMailView({ ours: "none" }), { offerWrite: true, showGuide: false });
   assert.deepEqual(fromMailView({ ours: "not-covered" }), { offerWrite: true, showGuide: false });
   assert.deepEqual(fromMailView({ ours: "covered" }), { offerWrite: false, showGuide: true });

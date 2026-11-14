@@ -3,9 +3,9 @@
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in the spec's README.
 //! `GENERATOR_UPDATED` is the day this code was brought in line with it.
-//! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules.
+//! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules or gaps.
 
 pub const ID: &str = "app";
 pub const SPEC_UPDATED: &str = "2026-11-14";
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "60229a4976ea94a9";
+pub const SPEC_FINGERPRINT: &str = "3a1cc41d4b9ccfda";

@@ -99,6 +99,7 @@ fn status(core: &Core) -> gmail::ServiceStatus {
 
 #[test]
 fn check_on_s5_sends_the_name_and_our_words_and_never_the_users_canary() {
+    // C-GM-32, C-GM-38
     let setup = setup();
     let ctx = setup.core.context(UPLINK).unwrap();
     let asked = gmail::guide_proposal_ask_with(&ctx, GUIDE_ACTION, ETSY, gmail::shipped_catalog());
@@ -126,6 +127,7 @@ fn check_on_s5_sends_the_name_and_our_words_and_never_the_users_canary() {
 
 #[test]
 fn save_asks_first_then_replaces_mine_and_use_our_guide_removes_it() {
+    // C-GM-45, C-GM-46
     let setup = setup();
     let before = change_email(&setup.core);
     let was = status(&setup.core);

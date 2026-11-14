@@ -24,6 +24,7 @@ fn every_overview_state_opens() {
 
 #[test]
 fn the_window_holds_w1_to_w9_with_their_due_dates() {
+    // R-DR-21, R-DR-61, R-DR-72
     let all = rows("downlink-overview-window");
     assert_eq!(all.len(), 9);
     for (key, company, _, _, due) in super::WINDOW {
@@ -52,6 +53,7 @@ fn the_window_holds_w1_to_w9_with_their_due_dates() {
 
 #[test]
 fn the_ladder_and_ties_hold_their_candidates() {
+    // R-DR-62
     let ladder = rows("downlink-overview-ladder");
     assert!(status_of(&ladder, "Larkspur Rail").late_days.is_some());
     assert_eq!(
@@ -72,6 +74,7 @@ fn the_ladder_and_ties_hold_their_candidates() {
 
 #[test]
 fn went_late_is_late_only_on_its_second_open() {
+    // C-DR-109
     let (_dir, core) = build("downlink-overview-went-late");
     let ctx = core.context(DOWNLINK).unwrap();
     let first = &downlink::requests(&ctx, day(TODAY)).unwrap()[0];

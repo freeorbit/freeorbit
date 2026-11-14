@@ -253,6 +253,7 @@ text = "https://help.lumen-ferry.test/email"
 
     #[test]
     fn the_tool_server_lists_and_answers() {
+        // R-GM-64
         let script = Script::parse(SCRIPT).unwrap();
         let call = |body: Value| {
             let request = format!("POST /mcp HTTP/1.1\r\n\r\n{body}");

@@ -54,6 +54,7 @@ test("a closed row says how it ended and its check, and the overview counts them
 });
 
 test("a check is due from its day, not before (DR-15)", () => {
+  // C-DR-37
   const rows = [row({ closed: "done", checkOn: "2026-05-12" }), row({ closed: "done", checkOn: "2026-06-01" }), row({ checkOn: "2026-05-01" })];
   assert.equal(checksDue(rows, "2026-05-14").length, 1);
   assert.equal(checksDue(rows, "2026-06-01").length, 2);

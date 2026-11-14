@@ -284,6 +284,7 @@ mod tests {
     /// a service that is skipped.
     #[test]
     fn each_uplink_service_class_is_read_as_its_row_says() {
+        // C-DR-60
         let usable =
             |n: usize| -> Vec<String> { (1..=n).map(|i| format!("d{i:02}.many.test")).collect() };
         let with_tamarind = |n: usize| -> Vec<String> {
@@ -415,6 +416,7 @@ mod tests {
 
     #[test]
     fn each_service_matches_by_registered_domain_then_by_name() {
+        // C-DR-60, C-DR-63, C-DR-68, R-DR-44, R-DR-45
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let items = [
@@ -465,6 +467,7 @@ mod tests {
 
     #[test]
     fn a_name_matches_only_when_no_domain_does() {
+        // C-DR-63
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         // U5, on its own.
@@ -482,6 +485,7 @@ mod tests {
 
     #[test]
     fn a_company_already_here_or_twice_in_one_payload_is_added_once() {
+        // C-DR-78, R-DR-65
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let own = crate::OwnCompany {
@@ -532,6 +536,7 @@ mod tests {
 
     #[test]
     fn only_names_and_domains_are_kept() {
+        // C-DR-69
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         // U-X: extra fields carry a canary.
@@ -587,6 +592,7 @@ mod tests {
     /// and matching uses registered domains.
     #[test]
     fn a_removed_company_is_not_added_back_by_a_later_handover() {
+        // C-DR-77, C-DR-159, R-DR-65, R-DR-91
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let first = receive_with(
@@ -650,6 +656,7 @@ mod tests {
     /// an IP-literal email goes on it by its folded name (D-DR-053).
     #[test]
     fn a_typed_company_keeps_its_domains_and_skips_by_them_once_removed() {
+        // R-DR-91
         use crate::companies::own::OwnCompany;
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();

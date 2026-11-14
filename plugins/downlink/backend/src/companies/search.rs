@@ -183,6 +183,7 @@ mod tests {
 
     #[test]
     fn only_a_company_in_no_covered_country_may_be_out_of_reach() {
+        // C-DR-142
         let reach: Vec<bool> = search_in(&test_list(), "e", "GB", |_| false)
             .matches
             .iter()

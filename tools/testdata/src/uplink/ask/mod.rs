@@ -235,6 +235,7 @@ mod tests {
 
     #[test]
     fn the_no_model_states_match_their_ai_off_base_and_reach_nothing() {
+        // C-GM-56
         for (name, base) in [
             ("gmail-ask-providers-no-model", "gmail-provider-file-picked"),
             ("gmail-ask-why-no-model", "gmail-discover-scanned"),

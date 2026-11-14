@@ -23,6 +23,7 @@ test("a late request's button names its follow-up: remind, then complain two wee
 });
 
 test("the suggestion is where you live, then late, then due soon, then not sent, then another company (DR-01)", () => {
+  // C-DR-116, C-DR-117
   assert.equal(suggest(null, [], "2026-11-05").action, "Say where you live");
   assert.equal(suggest(lives, [], "2026-11-05").action, "Pick companies");
   const all = [row("Streamly", {}), due("Halcyon Gym", "2026-11-09"), late("Brightcart", 6), late("Quillfeed", 2)];

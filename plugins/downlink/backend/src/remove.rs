@@ -155,6 +155,7 @@ mod tests {
 
     #[test]
     fn removing_deletes_the_text_from_the_files_and_leaves_the_rest() {
+        // C-DR-127, C-DR-157, C-DR-159, C-DR-161, R-DR-08, R-DR-35
         // DS-DR-14: Bright Kettle has three requests, Lumen Grocer one.
         let (dir, core) = installed();
         let ctx = core.context(ID).unwrap();
