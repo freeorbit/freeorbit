@@ -43,11 +43,21 @@ What a chunk row in the build order holds, in full.
 
 ### 38l
 
-Uplink's test data, the same steps as [38k](downlink.md#38k) with area `uplink` and `docs/plugins/uplink/test-data/`. Then:
+Uplink's tests cite acceptance lines: the steps of [38k](downlink.md#38k) with area `uplink`. Measured 2026-11-15: 86 check IDs cited on 77 lines in 26 code files, most under `tools/testdata/src/uplink/`, and 98 check rows in 11 spec files, 12 of them `walk`.
 
-- Set `testdata.untagged` to `"fail"` in `.workflow/config.json`, so a new row with no Level or Type fails doc:check.
-- Keep `testdata.chunkChecks` at `"warn"` until tests cite enough of Ken's rows; only his rows gate now.
-- From then on, each chunk start runs `npx wf testdata review <area> --chunk <id>` for Ken, and `--team` for the rest.
+- **Starts with** Downlink's measure from 38k: how many checks mapped to no line, and how many lines stayed unproven.
+- **Files.** Six `checks.md` (`assess`, `assistant`, `discover`, `notify`, `provider`, `updates`), `forwarding.md`, `move/mail.md`, `move/contacts.md`, `retire/choice.md`, `retire/watch.md`.
+- **Done when** no code or spec names a `C-GM-` ID, and `npx wf testdata trace --chunk 38j` and `37b` show proven lines: 90 and 19 of the cited checks are theirs.
+
+### 38l2
+
+Uplink's risk, budgets, and Types: the steps of [38k2](downlink.md#38k2).
+
+- **Risk.** 19 stories tagged whole, at most 108 of 361 lines high (122 allowed). GM-20 holds 5 fixtures, GM-07 and GM-23 hold 4.
+- **Fixtures.** `asst-save-quit` and `rm-warn-marks` lose GM-31 and GM-11.
+- **Types.** 147 rows in 13 rules tables; 87 warn today.
+- **Then** set `testdata.untagged` to `"fail"` in `.workflow/config.json`, once no plugin has an untyped rule.
+- `testdata.chunkChecks` stays `"warn"` until a story chunk ends with nothing proven by nothing; Ken picks that chunk at 38j's start, with 38l's numbers.
 
 ### 38j
 
@@ -119,3 +129,4 @@ Uplink's test data, the same steps as [38k](downlink.md#38k) with area `uplink` 
 - 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-15: 38l added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
+- 2026-11-15: 38l rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38l2 added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).

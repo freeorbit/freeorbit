@@ -188,7 +188,10 @@
         "docs/plugins/downlink/test-data/formats.md",
         "docs/plugins/uplink/test-data/formats.md",
         "docs/app/test-data/formats.md"
-      ]
+      ],
+      "allow": {
+        "R-APP-42": 7
+      }
     },
     "chunkChecks": "warn",
     "untagged": "warn"

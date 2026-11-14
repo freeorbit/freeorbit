@@ -4,6 +4,10 @@ Decisions in workflow that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-WF-096 | 2026-11-15 | R-APP-42 may hold 7 fixtures, in testdata.limits.allow; a low-risk story leaves a shared fixture's Stories cell; checks.md files become cases.md. | Its fixtures are one kill case in each of 7 flows; the files hold only input classes and edge cases. | active |
+| D-WF-095 | 2026-11-15 | A risk tag moved from a story to its lines is recorded with wf testdata covered, with no designer run. | The tag changes how deep the data goes, not what the app does. | active |
+| D-WF-094 | 2026-11-15 | Uncited acceptance lines are backfilled only for stories an open chunk names, in that chunk. | The gate reads every line of a chunk's stories; 58 stories with 392 lines are named by no open chunk. | active |
+| D-WF-093 | 2026-11-15 | A cited check ID is re-cited to its acceptance line, else its rule, else dropped; a new acceptance line only for behaviour a story forgot. | Kit v0.69 makes acceptance lines the checks, and new lines for old checks would grow the stories as the checks grew. | active |
 | D-WF-088 | 2026-11-09 | Decisions live in one short table per area and topic, newest on top, with D-<prefix>-NNN IDs from `wf decision add`; superseded rows go to a closed file. | One 141 KB file of long rows, found by date, was slow to read and touched by every chunk. | active |
 | D-WF-087 | 2026-11-09 | Append-only logs carry merge=union, and the pull-request skill rebases a branch locally before merging; the ledger stays out, since its rows are edited in place. | GitHub's merge ignores merge=union and a local rebase honours it (tested 2026-11-09); one file per entry would cost a new layout for every log. | active |
 | D-WF-086 | 2026-11-09 | `wf github` writes the .github files the plan allows, from config, and `wf signoffs` blocks a merge on open needs lines; Freeorbit turns on only the PR template. | Rulesets need a public repo or a paid plan, and private Actions minutes are capped; agent review in CI is declined, Ready and Done wait for K5. | active |
