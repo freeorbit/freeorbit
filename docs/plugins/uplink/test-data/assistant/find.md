@@ -1,6 +1,6 @@
 # Optional assistant: Find and Check
 
-GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Its replies vary by the `mcp-search-reply`, `model-reply`, `claude-reply`, and `guide-link` classes in [formats.md](../formats.md).
+GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Its replies vary by the `mcp-search-reply`, `model-reply`, and `guide-link` classes in [formats.md](../formats.md).
 
 ## Checks
 
@@ -16,9 +16,6 @@ GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row 
 | A typed question about a proposal reaches no tool | GM-29 | R-32 |
 | Find on S5's added task sends that task's name; Save stores it on that tab only | GM-29 | |
 | No request holds a mail, subject, body, or address canary | GM-29 | R-21, R-22 |
-| In `gmail-ask-claude`, the MCP stubs get nothing; the panel says Claude chose; the sources are every page the stub fetched (`claude-reply` Fetches past 3 pages) | GM-29 | R-57, R-83 |
-| In `gmail-ask-claude`, a fetch off the service's domains drops the guide | GM-29, GM-37 | R-83 |
-| In `gmail-ask-claude`, a `claude-reply` of class Account refused shows Claude's message in the panel, without the key | GM-29 | R-58, R-59 |
 | In `gmail-ask-guides-ask`, Find on S4 shows the ask for Search the web before the search stub logs anything | GM-29 | R-32, R-93 |
 | Allowing runs the search; each read asks again when its address is known, and the read stub logs nothing before | GM-29 | R-93 |
 | Declining leaves both stub logs empty, and the panel goes on as for that tool not allowed | GM-29 | R-93 |

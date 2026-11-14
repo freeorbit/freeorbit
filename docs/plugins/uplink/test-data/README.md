@@ -22,10 +22,10 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | D27, D28 | GM-01, GM-02, GM-13, GM-24, GM-26 |
-| [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31, GM-37 |
+| [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
 | [discover/](discover/README.md) | Discover and categorize | D29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
 | [forwarding/](forwarding/README.md) | Forwarding and filters | D35 | GM-11, GM-12, GM-24 |
-| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D25, D26 | GM-27, GM-34, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab/](guides-tab/README.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | D32, D33, D34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify/](notify/README.md) | Notify contacts | D36 | GM-19, GM-20, GM-30 |
 | [provider/](provider/README.md) | Choose a provider; Set up the new account | D30, D31 | GM-03, GM-04, GM-06, GM-24 |
@@ -52,6 +52,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-14.** Guides tab parked until 37b starts (D-APP-048): its 70 checks, 19 input classes, 11 fixtures, 9 `gmail-gtab-` states, and D25 and D26 leave the spec, and its rules stay. R-57 to R-59 are parked until 37a, with the 4 `claude-reply` classes, `catalog-toml`, and the assistant's `gmail-ask-claude` state and its 3 checks. G-01 is Q-113. GM-29, GM-35 to GM-41.
 - **2026-11-14.** Fixture prune, second batch: notify, assistant, provider go from 50 fixture rows to 10, their format classes join formats.md, and GM-19 is Risk: high (D-GM-104), for GM-03 to GM-06, GM-19, GM-20, GM-28 to GM-30.
 - **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: guides-tab, retire, assess, move, updates, discover go from 164 fixture rows to 29, formats.md gains one merged Input classes section (D-GM-101 to D-GM-103), for GM-01, GM-07, GM-13, GM-16, GM-21, GM-23, GM-26, GM-27, GM-35 to GM-41.
 - **2026-11-13, 38e3.** Ten states the screens draw (a held copy, Proton's contacts and check, the IMAP door, Retire with proposals, twelve told), R-159 and R-160, three answers from the code. GM-07, GM-08, GM-10 to GM-12, GM-20 to GM-23, GM-26, GM-30.

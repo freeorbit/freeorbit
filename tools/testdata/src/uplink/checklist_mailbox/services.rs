@@ -32,7 +32,7 @@ pub struct Service {
     /// It has a v1 guide in the fixture catalog.
     pub guide: bool,
     pub style: Style,
-    /// D25's added task on this service, if any.
+    /// The added task the Guides tab (parked until 37b) uses, if any.
     pub added_task: Option<&'static str>,
 }
 
@@ -40,7 +40,7 @@ pub struct Service {
 pub const SPOTIFY: &str = "Spotify";
 /// The added task on S5 in `gmail-updates-own-guides`.
 pub const LOYALTY_TASK: &str = "Close loyalty card";
-/// The Newsletters extra's added task, used by D25.
+/// The Newsletters extra's added task, kept for the Guides tab (37b).
 pub const EXTRA_TASK: &str = "Pause the print edition";
 
 const NETFLIX: &[&str] = &[
@@ -257,8 +257,8 @@ pub const MANY_SENDER_ADDRESSES: u32 = 120;
 
 /// The `count` generated extras: invented `.test` services over all nine
 /// categories. About a third have a v1 guide; the first Finance one with a
-/// guide has Change email only, and the first Newsletters one has D25's
-/// added task.
+/// guide has Change email only, and the first Newsletters one has the
+/// Guides tab's added task.
 pub fn extras(count: usize) -> Vec<Service> {
     let mut out = Vec::with_capacity(count);
     let mut newsletter_task = false;

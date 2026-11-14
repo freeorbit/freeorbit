@@ -5,7 +5,7 @@ All names are invented, and every address is on a reserved domain (R-19). The de
 | Persona | Role | Zone | Old address | New address | Settings |
 | --- | --- | --- | --- | --- | --- |
 | Mara Lindqvist | Everyday user, main persona; about 15 years of mail in one Takeout | Australia/Sydney | `mara.lindqvist@gmail.test` | `mara.lindqvist@newmail.example.net` | AI off |
-| Tomás Okafor | Power user: own domain, the IMAP door (D28), the export | Europe/Berlin | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off; AI on with the model stub in D24's `gmail-ask-` states; Claude through its stand-in in D24's Claude states and D25's `gmail-gtab-` states |
+| Tomás Okafor | Power user: own domain, the IMAP door (D28), the export | Europe/Berlin | `tomas.okafor@gmail.test` | `tomas@okafor.example.org`, alias `mail@okafor.example.org` | AI off; AI on with the model stub in D24's `gmail-ask-` states |
 | Ines Varga | Nearly empty account (D27 `ines`) | not set | `ines.varga@gmail.test` | `ines.varga@newmail.example.net` | AI off |
 | Dariusz Wren | Very large account, stress runs only | America/New_York | `dariusz.wren@gmail.test` | `dariusz.wren@newmail.example.net` | AI off |
 

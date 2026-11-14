@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-048 | 2026-11-14 | Test-data spec for chunks not yet started is parked and redrawn just in time: Uplink's Guides tab until 37b, keeping its rules; R-57 to R-59 until 37a. | Ken's round-2 cut 2, 2026-11-14: kit v0.62 drafts only this chunk and the next. | active |
 | D-APP-047 | 2026-11-13 | Guide links: https or mailto buttons, others text; added tasks persist; looks need WCAG 2.2 AA, refuse unknown keys and files over 256 KB; missing-plugin hand-overs are refused. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
 | D-APP-046 | 2026-11-13 | Claude spend: dollars from the app's price table with search fees, by local month; cut-off replies add their estimate; history outlives the key; the run's cap limits searches. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
 | D-APP-045 | 2026-11-13 | Own-network http applies to every model server, by resolved private, link-local, unique-local, or 100.64.0.0/10 address; no part of a key is echoed; downloads delete failed files; low memory only warns. | Ken accepted the 38a story check's recommended answer, 2026-11-13. | active |
