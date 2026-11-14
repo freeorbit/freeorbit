@@ -23,15 +23,6 @@ Starts from: `app-empty`, `app-medium`, `app-backup-made`
 | --- | --- |
 | `app-backup-made` | `app-medium`, backed up with DS-APP-9's passphrase |
 
-## Checks
-
-| ID | Check | Setup | Stories | Rules | Level | By |
-| --- | --- | --- | --- | --- | --- | --- |
-| C-APP-91 | Restored on a fresh install, each journey is at the same phase and item, and the settings are back | `app-empty`, `app-backup-made` | APP-21 | | core+harm | |
-| C-APP-92 | After restore, each key is listed by name to reconnect, none restored; the spend record is back | `app-backup-made` | APP-21 | R-APP-37 | core+harm | |
-| C-APP-93 | Restore is offered after the promise and in Settings; with data here it asks to confirm the replace | | APP-21 | | likely | |
-| C-APP-94 | Restore pauses jobs, unpacks, restarts, then offers resume | | APP-21 | | likely | |
-
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |

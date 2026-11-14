@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-14
+Updated: 2026-11-15
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -23,15 +23,15 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [formats.md](formats.md) | Every area | none | none |
 | [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | DS-GM-27, DS-GM-28 | GM-01, GM-02, GM-08, GM-09, GM-13, GM-24, GM-26 |
 | [assistant/](assistant/README.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
-| [discover/](discover/README.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
-| [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12, GM-24 |
+| [discover/](discover/README.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32 |
+| [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
 | [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32, DS-GM-33, DS-GM-34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify/](notify/README.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
 | [provider/](provider/README.md) | Choose a provider; Set up the new account | DS-GM-30, DS-GM-31 | GM-03, GM-04, GM-06, GM-24 |
 | [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37, DS-GM-38 | GM-11, GM-17, GM-21, GM-22, GM-23 |
 | [shared/](shared/README.md) | Every area | DS-GM-39 | GM-11, GM-20, GM-21, GM-23 |
-| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34, GM-39 |
+| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
 <!-- /areas -->
 
 ## Datasets

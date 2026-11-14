@@ -413,7 +413,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -430,16 +430,14 @@
           "areaKB": 40,
           "fixtures": {
             "story": 5,
+            "line": 2,
             "area": 15,
             "rule": 4
           },
-          "checks": {
-            "core": 3,
-            "likely": 5,
-            "story": 8,
-            "area": 30,
-            "repeated": 3
-          },
+          "questions": 5,
+          "propose": 2,
+          "highShare": 0.34,
+          "allow": {},
           "loose": []
         }
       },
@@ -477,17 +475,17 @@
         },
         "chunkChecks": {
           "type": "string",
-          "description": "At wf done chunk, what the owner's checks and rules (core, +harm, product, safety, or untagged) that no test proves do: fail the chunk end, warn, or nothing. Likely checks only warn; rare checks and craft rules are not gated. Default: \"fail\". Why: One of the owner's checks or rules that no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to later, or disputed; likely warns, rare and craft are the team's (2026-11-15). Warn eases in a project whose tests do not cite IDs yet (Freeorbit 38f: 0 of 191).",
+          "description": "At wf done chunk, what an acceptance line of the chunk's stories, or a product, safety, or untyped rule, that no test proves does: fail the chunk end, warn, or nothing. Craft rules are not gated, nor are check rows from before v0.69.0. Default: \"fail\". Why: An acceptance line no test proves is a promise nobody kept. Check rows held that job until Freeorbit had 560 for 105 stories, half cited by no code (2026-11-15); a story's own lines are a bounded list with one author. Warn eases in a project whose tests cite check IDs.",
           "default": "fail"
         },
         "untagged": {
           "type": "string",
-          "description": "A check with no Level or a rule with no Type: warn while a project tags its spec, or fail. Until tagged, such a row is the owner's to review and gated at chunk end. Default: \"warn\". Why: A Level or Type is what lets the owner's review show only what is theirs; a spec written before them warns for one release while the designer's tag mode adds them, then fails.",
+          "description": "A rule with no Type whose category implies none: warn, or fail. Until typed, such a rule is the owner's to review and gated at chunk end. Default: \"warn\". Why: A Type is what lets the owner's review show only what is theirs. A rule's category gives it where it can (Data markers and Stand-ins are craft, Never sent or stored is safety), so only the rest need one.",
           "default": "warn"
         },
         "limits": {
           "type": "object",
-          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}.",
+          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}.",
           "default": {
             "lines": 100,
             "small": 15,
@@ -495,16 +493,14 @@
             "areaKB": 40,
             "fixtures": {
               "story": 5,
+              "line": 2,
               "area": 15,
               "rule": 4
             },
-            "checks": {
-              "core": 3,
-              "likely": 5,
-              "story": 8,
-              "area": 30,
-              "repeated": 3
-            },
+            "questions": 5,
+            "propose": 2,
+            "highShare": 0.34,
+            "allow": {},
             "loose": []
           },
           "properties": {
@@ -530,9 +526,10 @@
             },
             "fixtures": {
               "type": "object",
-              "description": "About how many edge-case fixtures doc:check allows a story, a flow area, and one rule before it warns. Default: {\"story\":5,\"area\":15,\"rule\":4}. Why: Freeorbit's spec had about 490 fixture rows over 38 stories, 13 a story, and one rule's 13 rows were all classes of one pasted address (2026-11-14); classes of an input are listed once, so a flow keeps only the few cases it alone shows.",
+              "description": "How many edge-case fixtures a story, a high-risk line, a flow area, and one rule may hold. doc:check warns past them, wf testdata budget --check fails, and refresh-close refuses a refresh that adds to one already over. Default: {\"story\":5,\"line\":2,\"area\":15,\"rule\":4}. Why: Freeorbit's spec had about 490 fixture rows over 38 stories, 13 a story, and one rule's 13 rows were all classes of one pasted address (2026-11-14); classes of an input are listed once, so a flow keeps only the few cases it alone shows.",
               "default": {
                 "story": 5,
+                "line": 2,
                 "area": 15,
                 "rule": 4
               },
@@ -541,6 +538,11 @@
                   "type": "number",
                   "description": "Edge-case fixtures naming one story, across its area's folder. Default: 5.",
                   "default": 5
+                },
+                "line": {
+                  "type": "number",
+                  "description": "Edge-case fixtures for each acceptance line tagged Risk: high, up to the story's cap, when the story has no Risk line of its own. A low-risk story gets none. Default: 2.",
+                  "default": 2
                 },
                 "area": {
                   "type": "number",
@@ -555,44 +557,26 @@
               },
               "additionalProperties": false
             },
-            "checks": {
+            "questions": {
+              "type": "number",
+              "description": "The most questions one run of the designer may ask, the most important first; wf testdata delta cuts the rest. Default: 5. Why: A story check with no cap grows with the designer's diligence, not the stories' gaps; five ranked questions fit one ask and are answered, and a longer list is skimmed.",
+              "default": 5
+            },
+            "propose": {
+              "type": "number",
+              "description": "The most acceptance lines the designer may propose for one story in one run. Default: 2. Why: The designer may see a promise the story forgot, but it is the owner's story: two proposed lines a story keeps it a suggestion, not a second spec.",
+              "default": 2
+            },
+            "highShare": {
+              "type": "number",
+              "description": "doc:check warns when more than this share of an area's acceptance lines is Risk: high, from 0 to 1. Default: 0.34. Why: Freeorbit tagged 60 of 105 stories high (2026-11-15), so the tier no longer said where depth goes; a third is about what money, privacy, and irreversible steps are of an ordinary app.",
+              "default": 0.34
+            },
+            "allow": {
               "type": "object",
-              "description": "About how many checks doc:check allows a story and a flow area, and how many files may hold the same check, before it warns. Default: {\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3}. Why: After the fixture cut, Freeorbit's checks were its biggest table: 644 rows, 17 a story, 66 for one 7-story flow, and 77 restating AI off or no model, a rule one test already covers in every state (2026-11-14). A sample of 112 then read 28% core, 39% likely, 12% rare, and 21% polish (2026-11-15), so a story's few promises and its common variations get their own budgets.",
-              "default": {
-                "core": 3,
-                "likely": 5,
-                "story": 8,
-                "area": 30,
-                "repeated": 3
-              },
-              "properties": {
-                "core": {
-                  "type": "number",
-                  "description": "Core checks naming one story: its few promises. Default: 3.",
-                  "default": 3
-                },
-                "likely": {
-                  "type": "number",
-                  "description": "Likely checks naming one story: the variations its users often hit. Default: 5.",
-                  "default": 5
-                },
-                "story": {
-                  "type": "number",
-                  "description": "Untagged checks naming one story, across its area's folder. A core or likely check counts against its Level's budget instead; rare checks go only on a high-risk story, and polish has no budget. Default: 8.",
-                  "default": 8
-                },
-                "area": {
-                  "type": "number",
-                  "description": "Checks in one flow area, a file or a folder. Default: 30.",
-                  "default": 30
-                },
-                "repeated": {
-                  "type": "number",
-                  "description": "Files that may hold the same check before doc:check calls it a rule restated. Default: 3.",
-                  "default": 3
-                }
-              },
-              "additionalProperties": false
+              "description": "Fixture caps the owner agreed to raise, by story ID, rule ID, or flow area path, each with its cap. Default: {}. Why: A budget nothing can exceed gets worked around; an exception named here is the owner's choice, on the record.",
+              "default": {},
+              "additionalProperties": true
             },
             "loose": {
               "type": "array",

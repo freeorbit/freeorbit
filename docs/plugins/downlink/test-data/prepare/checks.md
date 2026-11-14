@@ -1,34 +1,20 @@
 # Downlink test data: checks
 
-
 ## Checks
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-147 | Each `country` class in [../formats.md](../formats.md) gets its outcome, for every code in it, as the shipped rows give | DR-02 | R-DR-23, R-DR-25, R-DR-27, R-DR-49 | |
 | C-DR-148 | At `downlink-lives-ch` a request can be kept by hand, with no due date worked out | DR-02 | R-DR-55 | |
-| C-DR-149 | At `downlink-de-by-sent`, a change to `DE-BE` leaves the Bücherwurm request's law and due date unchanged. A complaint goes to the `DE-BE` regulator row | DR-02, DR-13 | R-DR-64 | |
 | C-DR-150 | The help says the law depends on where I live, and that whether it reaches a company outside Europe is for the company to answer | DR-02 | | walk |
-| C-DR-135 | `bucher`, `BUCHER`, and `Bücher` typed in NFD each find both Bücherwurm (stored NFC) and Bücherstube (stored NFD) | DR-03 | R-DR-53 | |
 | C-DR-136 | Each result shows only the contact shapes its entry has, and its check date: email, form, post, or all three | DR-03 | R-DR-59 | |
-| C-DR-137 | Entries for where I live come first, and all 30 stay listed:<br>• at `downlink-lives-gb`, everywhere and GB before NO and DE<br>• at `downlink-lives-de-by`, DE entries move up<br>• inside each group, by name: Bücherstube (NFD) before Bücherwurm (NFC) | DR-03 | R-DR-59 | |
-| C-DR-138 | With the search empty at `downlink-four-not-sent`, the four companies on my list are listed | DR-03 | | |
 | C-DR-139 | Picking three new companies adds each as Not sent, counted in Ask | DR-03 | | |
-| C-DR-140 | Picking Bright Kettle at `downlink-four-not-sent` opens it, with a line saying it is already there | DR-03 | | |
-| C-DR-141 | Picking Bright Kettle, Quillon Bank, and Fjordlys adds the two new ones and opens Quillon Bank | DR-03 | | |
 | C-DR-142 | Tamarind Outfitters says the law may not reach it, and can still be added | DR-03 | | |
 | C-DR-143 | At `downlink-list-v2-arrived`, the sent Bright Kettle request keeps `privacy@brightkettle.test`. Ostrava Lamps stays on my list with `privacy@ostravalamps.test`, still Not sent | DR-03 | R-DR-33, R-DR-34 | |
-| C-DR-144 | With medium's 300 entries, search still finds every named entry | DR-03 | R-DR-24 | |
 | C-DR-145 | The help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word | DR-03 | | walk |
-| C-DR-146 | The shipped list holds no `.test`, `.invalid`, `example.`, `TEST-`, or canary value | DR-03 | R-DR-32 | |
 | C-DR-128 | Moss & Pike, entered with an email, a form, or a postal address, is added as Not sent, and the row says I added it | DR-04 | R-DR-17 | |
-| C-DR-129 | A name with no contact adds nothing. In every field, `typed-text` Empty or blanks only counts as empty, and Zero-width marks count as content | DR-04 | R-DR-63 | |
-| C-DR-130 | Names and addresses in `typed-text` Markup and hidden marks, Mixed scripts, and Long are shown as plain text, as typed | DR-04 | R-DR-50, R-DR-58 | |
 | C-DR-131 | Each `email-address` and `form-url` class gets its outcome under the field, and Save waits on a refused one | DR-04 | R-DR-42, R-DR-43 | |
 | C-DR-132 | A form address that is not `https` (`form-url` Not an `https` URL) is refused under the field; Save waits | DR-04 | R-DR-43 | |
-| C-DR-133 | A typed company's domain is the registered domain of its contact:<br>• `privacy@mail.mosspike.test` gives `mosspike.test`<br>• form-only `https://forms.mosspike.co.uk/r` gives `mosspike.co.uk`<br>• post-only gives none<br>• email and form on different domains give both | DR-04, DR-05 | R-DR-45, R-DR-51 | |
 | C-DR-134 | The help says where a privacy contact is usually found: the privacy policy, near "data protection" or "your rights" | DR-04 | | walk |
-| C-DR-125 | Each `company-name` matching class in [by-hand](#checks) gets its outcome: the same name opens that company, a list entry's name uses that entry and says so, any other name is new | DR-04 | R-DR-53, R-DR-54 | |
 | C-DR-126 | I can edit Moss & Pike's contact | DR-04 | | |
 | C-DR-127 | Remove asks first, and says its requests go with it | DR-04, DR-17 | | |
 

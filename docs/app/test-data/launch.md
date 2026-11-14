@@ -29,20 +29,9 @@ Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `ap
 
 ## Checks
 
-| ID | Check | Setup | Stories | Rules | Level | By |
-| --- | --- | --- | --- | --- | --- | --- |
-| C-APP-01 | The promise says what stays local, what is sent only by choice (a plugin's send, a cloud model), and that there is no telemetry; no account form | | APP-01 | | core | |
-| C-APP-02 | Continue works only once the promise is on screen, at 800 by 560 too | | APP-01 | | core | |
-| C-APP-03 | Restore from a backup is offered after the promise, on its screen | | APP-01 | | likely | |
-| C-APP-04 | The next screen is the catalog; no provider, model, or sign-in prompt is on the path | | APP-02 | R-APP-16 | core | |
-| C-APP-05 | A later launch, after the promise was accepted, skips the promise | `app-catalog` | APP-01 | | likely | |
-| C-APP-06 | After pausing mid-step and relaunching, the phase and the 6 saved items are kept, and the unsaved 7th is not | `app-uplink-mid-step` | APP-10 | R-APP-17 | core | |
-| C-APP-07 | Quitting mid-phase asks nothing about finishing it | | APP-10 | | core | |
-| C-APP-08 | Launch offers resume; resume opens the same plugin, phase, and item | | APP-11 | R-APP-17 | core | |
-| C-APP-09 | With two paused journeys, launch offers the last-used one, Downlink, and lists Uplink | `app-small` | APP-11 | | likely | |
-| C-APP-10 | Off offers to turn on; waiting offers to approve; uninstalled offers no resume | `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled` | APP-11 | | likely | |
-| C-APP-11 | Not now opens the catalog; the next launch offers resume again | | APP-11 | | likely | |
-| C-APP-12 | AI on at pause and off at return: the journey still opens | | APP-11 | R-APP-16 | likely | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-APP-01 | The promise says what stays local, what is sent only by choice (a plugin's send, a cloud model), and that there is no telemetry; no account form | APP-01 |  |  |
 
 ## Gaps
 

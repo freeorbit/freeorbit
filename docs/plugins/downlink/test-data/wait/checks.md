@@ -4,14 +4,10 @@ DR-09 is high risk (evidence). Data: DS-DR-25. The dates it counts from are the 
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-166 | In `downlink-gb-in-flight`, Moss & Pike is due 2026-05-20 with 6 days left, and the rule shows in words from the shipped row | DR-09 | R-DR-25 | |
 | C-DR-167 | For email and form, day one is the sent day; correcting the sent day moves the due date | DR-09 | R-DR-47 | |
 | C-DR-168 | Hollin & Daughters' post letter is due from the arrival date I entered, 2026-05-06 | DR-09 | R-DR-25 | |
 | C-DR-169 | Larkspur Rail shows extended, the reason, and 2026-06-02 | DR-09 | R-DR-36 | |
-| C-DR-170 | Bright Kettle, and Quillon Bank answered in part, show late on the request and the overview; refused Hollin & Daughters shows a complaint, not late | DR-01, DR-09 | R-DR-72 | |
-| C-DR-171 | The same sent day, 2026-04-20, gives GB, `DE-BY`, and NO each the due date their shipped row gives | DR-09 | R-DR-25, R-DR-47 | |
 | C-DR-172 | Every `request-date` class gives the due date the shipped row picks, for email, form, and post | DR-09 | R-DR-46 to R-DR-48, R-DR-60 | |
-| C-DR-173 | In `downlink-large-mix`, all 1,200 due dates and late flags match the manifest | DR-09 | R-DR-24 | |
 | C-DR-174 | The help says what the deadline is, when it may be extended, and what to do when it passes | DR-09 | | walk |
 
 | Input | Class | Values | Expect | Stories | Rules |
@@ -34,16 +30,11 @@ DR-10 is high risk (evidence). Data: DS-DR-26. Notes follow the `typed-text` cla
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-175 | The nine statuses are offered; late is shown, never offered | DR-10 | | |
 | C-DR-176 | Each change keeps its date and an optional note, by the `event-date` and `typed-text` classes; the history lists them in date order | DR-10 | R-DR-74 | |
 | C-DR-177 | Quillon Bank's part answer shows the six access items, with a copy and the purposes ticked; the four others offer a reminder | DR-10, DR-12 | R-DR-25 | |
 | C-DR-178 | Answered in full only once all items are ticked; with one unticked, a reminder is offered | DR-10 | | |
-| C-DR-179 | Refused asks for the reason and offers a complaint | DR-10, DR-13 | R-DR-04 | |
 | C-DR-180 | `TEST-REF-QB-01` appears in the next letter to Quillon Bank | DR-10 | R-DR-14 | |
 | C-DR-181 | Undoing Moss & Pike's part answer returns it to acknowledged, and the history shows the undo | DR-10 | R-DR-56, R-DR-74 | |
-| C-DR-182 | An empty note (`typed-text` Empty or blanks only): no note is kept | DR-10 | R-DR-74 | |
-| C-DR-183 | In `downlink-medium-mix`, each request's history of about 450 events matches the manifest order | DR-10 | R-DR-24 | |
-| C-DR-184 | No reply text or file is kept; the help says to keep them myself | DR-10 | R-DR-05, R-DR-08 | |
 
 *Wait, proof of who I am.*
 
@@ -52,11 +43,8 @@ DR-11 is high risk (privacy). Data: DS-DR-27. The ask and proof dates are the `e
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
 | C-DR-185 | Waiting on my ID, dated 2026-04-27: the deadline pauses, the request says so, and it shows no days left | DR-11 | R-DR-73 | |
-| C-DR-186 | The plugin lists reasonable proof: a reply from the address I use, or logging in; it says a passport is rarely needed online | DR-11 | | |
 | C-DR-187 | Proof sent on 2026-05-04: a whole new period from 2026-05-04, by the shipped rule. The status goes back to the one it had before the ID ask | DR-11 | R-DR-25, R-DR-73, R-DR-102 | |
 | C-DR-188 | The pushback reply is mine to send; marking it sent adds it to the history with its date, and the pause stays | DR-11 | R-DR-06, R-DR-18 | |
-| C-DR-189 | No control asks for, stores, or attaches an ID document | DR-11 | R-DR-03, R-DR-75 | |
-| C-DR-190 | After each fixture here and each proof `event-date` class, no file is in plugin storage, logs, or temp; notes are kept only as notes | DR-11 | R-DR-08, R-DR-75 | |
 | C-DR-191 | The help says what an ID check does to the deadline, and what to do if it asks too much | DR-11 | | walk |
 
 ## Input classes
