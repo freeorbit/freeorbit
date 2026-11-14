@@ -36,10 +36,11 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against, and the severity scale. It grows only by findings the reviewer accepts. |
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
+| [workflow/ids.md](workflow/ids.md) | Every ID the workflow makes, its pattern, and where it is defined; npx wf id finds one. |
 | [workflow/overview.md](workflow/overview.md) | How the plugins, the wf command, the docs, GitHub, the app, and the client board fit together, with diagrams. Start here. |
 | [workflow/project-kinds.md](workflow/project-kinds.md) | The project kinds (app, domain product, data pipeline, integration, catalog), Step 0 source analysis, outside registers, and packs. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, versions, release notes, and tags, from a bump to a published release. |
-| [workflow/test-data-formats.md](workflow/test-data-formats.md) | The shapes of an area's test-data folder: one-screen files, the rules table and its categories, risk tiers, edge cases, states, and gaps. |
+| [workflow/test-data-formats.md](workflow/test-data-formats.md) | The shapes of an area's test-data folder: page-sized files, the rules table and its categories, risk tiers, edge cases, states, and gaps. |
 | [workflow/test-data-process.md](workflow/test-data-process.md) | Building and testing with synthetic data: a blind designer writes the spec, one generator makes it, and a test fails when they drift. |
 | [workflow/tools.md](workflow/tools.md) | Every outside program the workflow and the project need, why, what breaks without it, and what an agent does when one is missing. |
 | [workflow/writing-docs.md](workflow/writing-docs.md) | Story and flow formats, IDs, table cells, and the files a new area gets. |
