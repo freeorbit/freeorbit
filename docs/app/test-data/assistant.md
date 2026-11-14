@@ -24,12 +24,6 @@ Starts from: `app-ai-on-no-model`, `app-ai-local`, `app-ai-cloud`, `app-two-chat
 | --- | --- |
 | `app-two-chats` | `app-ai-cloud` with the local model in use: 3 messages with Uplink, 2 with Downlink, Uplink open |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-62 | Every action the assistant offers has a plugin control that works with AI off | APP-16 |  | walk |
-
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |

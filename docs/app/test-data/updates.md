@@ -32,7 +32,7 @@ Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
 | up-01 | Kill during install: after download, during unpack | Next launch runs one whole version; journeys at the same item | APP-20 | R-APP-42 | stored in `app-update-ready`, install |
-| up-02 | Downlink, with the new line, was the last used | Launch offers to approve, then resumes | APP-05, APP-11 | | stored in `app-update-ready`, restart |
+| up-02 | Downlink, with the new line, was the last used | Launch offers to approve, then resumes | APP-05 | | stored in `app-update-ready`, restart |
 
 ## Gaps
 

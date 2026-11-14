@@ -23,12 +23,6 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 | `app-moving` | `app-large`, a move to the second disk under way |
 | `app-folder-missing` | `app-small` moved to the second disk, then unplugged |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-100 | Plugin advanced options sit where they belong, with an Advanced tag | APP-19 |  | walk |
-
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |

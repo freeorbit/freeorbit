@@ -9,7 +9,7 @@ Each input and output format, the public spec it follows, what a shape check con
 | R-APP-23 | Input shape | craft | A look or theme file follows the Freeorbit format doc; a shape check confirms known keys only, 256 KB or less, no addresses, no `url(`, no code | APP-40, APP-42, APP-43 | 2026-11-14 |
 | R-APP-24 | Input shape | craft | Contrast uses the WCAG 2.2 relative-luminance formula (SC 1.4.3, 1.4.11): text 4.5:1, large text and controls 3:1; data sits at each threshold and just under | APP-26, APP-39, APP-40, APP-43 | 2026-11-14 |
 | R-APP-25 | Input shape | craft | The update feed is static JSON signed with a test key.<br>• It holds `version`, `notes`, and `pub_date` (RFC 3339)<br>• It holds each platform's `url` and `signature` | APP-20, APP-27, APP-36, APP-38 | 2026-11-14 |
-| R-APP-26 | Input shape | product | Version tags follow SemVer 2.0.0 as `vX.Y.Z` or `vX.Y.Z-rc.N`; any other tag starts no build | APP-34, APP-36 | 2026-11-14 |
+| R-APP-26 | Input shape | product | Only a release or release-candidate version tag starts a build | APP-34, APP-36 | 2026-11-14 |
 | R-APP-27 | Stand-ins | craft | The model stand-in serves a small file and its SHA-256 (FIPS 180-4), resumes with HTTP range requests (RFC 9110 sec. 14), and has a variant one byte off | APP-13 | 2026-11-14 |
 | R-APP-28 | Stand-ins | craft | The OpenAI-compatible stand-in follows OpenAI's public Chat Completions and Models shapes; a refusal uses the `error.message` body | APP-14, APP-31 | 2026-11-14 |
 | R-APP-29 | Stand-ins | craft | The Claude stand-in follows Anthropic's Messages API: `usage.input_tokens`, `usage.output_tokens`, `usage.server_tool_use.web_search_requests`, `stop_reason`, and the `error` body; one variant ends the stream with no usage | APP-44 | 2026-11-14 |
@@ -69,9 +69,3 @@ Each input and output format, the public spec it follows, what a shape check con
 | `backup-file` | Damaged or not a backup | truncated; one byte flipped; empty; a ZIP renamed | Refused, nothing changes | APP-21 | R-APP-37, R-APP-40 |
 | `assistant-reply` | Markdown | bold, headings, lists, a GFM table | Drawn | APP-29 | R-APP-38 |
 | `assistant-reply` | Active parts | a link, an image at `models.test`, raw `<button>`, `<script>`, a `javascript:` link | Inert; no request to `models.test` | APP-29 | R-APP-20, R-APP-38 |
-
-## Gaps
-
-| ID | Kind | Category | Question | Stories |
-| --- | --- | --- | --- | --- |
-| G-APP-40 | dispute | Input shape | Should R-APP-26 read plainly, as Ken chose on 2026-11-15?<br>• "Only a release or release-candidate version tag starts a build"<br>• The SemVer patterns move to its checks' Setup | APP-34, APP-36 |
