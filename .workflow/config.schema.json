@@ -504,7 +504,7 @@
             },
             "folder": {
               "type": "number",
-              "description": "doc:check advises making a flow area's folder one file when all its files together are under this many lines. Default: 150. Why: A folder whose files total under 150 lines reads better as one file of about a page and a half than as a README and its parts.",
+              "description": "doc:check advises making a flow area's folder one file when its files together are under this many lines and, without the README, fit testdata.limits.lines. Default: 150. Why: A small folder reads better as one file than as a README and its parts, but only when that file, without the README's index, still fits testdata.limits.lines; Freeorbit's merges found five folders under 150 lines whose one file would pass 100 (2026-11-14).",
               "default": 150
             },
             "areaKB": {
