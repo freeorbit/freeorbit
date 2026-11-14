@@ -12,22 +12,20 @@ The overview and every step explain themselves in step help (APP-23), which the 
 
 As an everyday user, I want to bring in a Google Takeout archive I downloaded, so that the first look at my mailbox cannot change it.
 
-Risk: high (outside input)
-
 Acceptance:
 
 - The step says the archive is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
 - I pick a local archive. The plugin shows the file name and size before it reads.
-- A Takeout split into numbered parts is picked by any one part. The plugin finds the other parts beside it in the same folder, and says which part is missing (added 2026-11-06, E2E-047).
-- I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged.
-- A failed or cancelled read leaves no checklist and no copied mail.
+- A Takeout split into numbered parts is picked by any one part. The plugin finds the other parts beside it in the same folder, and says which part is missing. Risk: high (outside input)
+- I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged. Risk: high (privacy)
+- A failed or cancelled read leaves no checklist and no copied mail. Risk: high (outside input)
 - The step's help says the archive is read-only, what will be read, and that the file and Gmail are not changed.
 - The step finishes with AI off.
-- A missing part must be brought first. A missing last part cannot be seen, so the summary names the parts it read (added 2026-11-13, D-GM-093).
-- A Takeout with no Mail folder gives a summary with zero mail that says mail is missing; only a file that is not a Takeout fails (added 2026-11-13, D-GM-093).
-- A read cut short by quitting opens paused, with Resume and no archive name (added 2026-11-14, D-GM-101).
-- Past a kind's limit (entries, paths, contacts, filters), the archive could not be read, with that reason (added 2026-11-14, D-GM-101).
-- Mail comes from one source: connecting Gmail forgets the Takeout's mail, and a Takeout then adds only contacts, calendars, and filters (added 2026-11-14, D-GM-101).
+- A missing part must be brought first. A missing last part cannot be seen, so the summary names the parts it read.
+- A Takeout with no Mail folder gives a summary with zero mail that says mail is missing; only a file that is not a Takeout fails. Risk: high (outside input)
+- A read cut short by quitting opens paused, with Resume and no archive name.
+- Past a kind's limit (entries, paths, contacts, filters), the archive could not be read, with that reason. Risk: high (outside input)
+- Mail comes from one source: connecting Gmail forgets the Takeout's mail, and a Takeout then adds only contacts, calendars, and filters.
 
 ### GM-02. See the size of the job
 
@@ -41,7 +39,7 @@ Acceptance:
 - Stopping here forgets the archive and deletes the plugin's copy of the summary if I ask it to (see APP-08).
 - The step's help says the counts are a snapshot and the service count is an estimate.
 - The step finishes with AI off.
-- The size is a message count and bytes, Spam, Trash, and Drafts included. The service estimate counts sender domains, so it may differ from the scan's rows (added 2026-11-13, D-GM-093).
+- The size is a message count and bytes, Spam, Trash, and Drafts included. The service estimate counts sender domains, so it may differ from the scan's rows.
 
 ## Choose a provider
 
@@ -57,7 +55,7 @@ Acceptance:
 - Nothing is scored, sorted to match me, or hidden.
 - The step's help says what each column means, and that nothing is scored or picked for me.
 - The step finishes with AI off.
-- A provider snapshot missing one of its five facts fails the build, so the list never shows a gap or breaks (added 2026-11-13, D-GM-096).
+- A provider snapshot missing one of its five facts fails the build, so the list never shows a gap or breaks.
 
 ### GM-04. Pick a provider
 
@@ -70,9 +68,9 @@ Acceptance:
 - Adding a provider to the snapshot does not change a pick I already made.
 - The same help as GM-03 says I can change my pick later and copied mail stays.
 - The step finishes with AI off.
-- If a later snapshot drops my provider, the pick reads as none and Set up asks me to pick again (added 2026-11-13, 38e, as the app does).
-- Mail imported or copied before a re-pick stays where it went, and Move notes it, such as "Copied to Fastmail" (added 2026-11-13, D-GM-096).
-- The new address is kept when the pick changes or drops, and shows again on the next pick (added 2026-11-14, D-GM-104).
+- If a later snapshot drops my provider, the pick reads as none and Set up asks me to pick again.
+- Mail imported or copied before a re-pick stays where it went, and Move notes it, such as "Copied to Fastmail".
+- The new address is kept when the pick changes or drops, and shows again on the next pick.
 
 ### GM-05. Ask the assistant to compare providers (optional AI)
 
@@ -93,18 +91,16 @@ Acceptance:
 
 As an everyday user, I want step-by-step help creating the new mailbox, so that I know what to sign up for and when to come back.
 
-Risk: high (outside input)
-
 Acceptance:
 
 - The guide matches the provider I picked in GM-04, and tells me what the plugin cannot do for me (create the account, pay, pass their identity checks).
-- I enter the new address when I have it. The plugin checks the address looks usable before later phases send or forward to it.
+- I enter the new address when I have it. The plugin checks the address looks usable before later phases send or forward to it. Risk: high (outside input)
 - I can pause during signup and resume on this step.
 - The step's help says what I do on the provider's site, what the plugin cannot do for me, and when to come back.
 - The step finishes with AI off.
-- The address check trims edge blanks and refuses inner spaces, a Unicode IDN domain, RFC 5321 lengths, the old address, gmail.com, and IP or local domains (added 2026-11-13, 38e, as the app does).
-- The address must be ASCII; edge blanks of any kind are trimmed; googlemail.com is refused like gmail.com (added 2026-11-13, 38e, as the app does).
-- The new address's domain is stored in lower case; the part before @ as typed (added 2026-11-14, D-GM-104).
+- The address check trims edge blanks and refuses inner spaces, a Unicode IDN domain, RFC 5321 lengths, the old address, gmail.com, and IP or local domains. Risk: high (outside input)
+- The address must be ASCII; edge blanks of any kind are trimmed; googlemail.com is refused like gmail.com. Risk: high (outside input)
+- The new address's domain is stored in lower case; the part before @ as typed.
 
 ## Move mail, contacts, and calendar
 
@@ -112,21 +108,19 @@ Acceptance:
 
 As an everyday user, I want my existing mail copied to the new account, so that I do not lose history.
 
-Risk: high (outside input)
-
 Acceptance:
 
 - I can see which folders will be copied before it starts, and I can exclude a folder.
 - Progress shows folder and overall progress, and survives pause and resume (APP-10, APP-11).
-- A folder that fails is marked failed, and the folders that succeeded stay copied. I can retry the failed folder.
-- The copy does not delete mail from Gmail.
+- A folder that fails is marked failed, and the folders that succeeded stay copied. I can retry the failed folder. Risk: high (outside input)
+- The copy does not delete mail from Gmail. Risk: high (irreversible)
 - The step's help says Gmail is not changed, that I can leave the page while it copies, and that finished folders stay copied.
-- For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done (D-GM-025, added 2026-11-09).
+- For a provider the app cannot write to, such as Proton, the app saves my mail as one file, and I import it on the provider's own page, then say it is done.
 - The step finishes with AI off.
-- Fastmail, Zoho, and Mailfence take an IMAP copy; Proton and Tuta get the mail as one saved file, wherever I save it, even from a split archive (added 2026-11-13, 38e, as the app does).
-- A message in two folders is copied to each; a retry copies only what is missing; a message over 64 MiB, or one the server refuses, counts as turned away (added 2026-11-13, 38e, as the app does).
-- A turned-away message is tried again on retry, and its folder shows Copied with a turned-away note; the saved file has no size limit (added 2026-11-13, D-GM-099).
-- A save that fails partway, as on a full disk, removes its partial file (added 2026-11-14, D-GM-102).
+- Fastmail, Zoho, and Mailfence take an IMAP copy; Proton and Tuta get the mail as one saved file, wherever I save it, even from a split archive.
+- A message in two folders is copied to each; a retry copies only what is missing; a message over 64 MiB, or one the server refuses, counts as turned away. Risk: high (outside input)
+- A turned-away message is tried again on retry, and its folder shows Copied with a turned-away note; the saved file has no size limit.
+- A save that fails partway, as on a full disk, removes its partial file. Risk: high (outside input)
 
 ### GM-08. Move contacts
 
@@ -151,7 +145,7 @@ Acceptance:
 - A failed calendar is retryable. Gmail's copy of the calendar is not deleted.
 - The step's help says how the calendars reach the new account, and that I can skip them.
 - The step finishes with AI off.
-- Every calendar the Takeout holds moves, subscribed and birthdays too, all ticked (added 2026-11-13, 38e, as the app does).
+- Every calendar the Takeout holds moves, subscribed and birthdays too, all ticked.
 
 ### GM-10. Check the move
 
@@ -162,9 +156,9 @@ Acceptance:
 - For mail, contacts, and calendars I chose to copy, I see a count on the Gmail side and a count on the new side, and a plain statement when they differ.
 - A mismatch does not block me forever. I can retry, or acknowledge and continue.
 - The step's help says what is counted on each side and why the counts can differ.
-- After a file I imported at a provider the app cannot read, I type the count the provider shows, and the app compares it with the Gmail side (added 2026-11-09).
+- After a file I imported at a provider the app cannot read, I type the count the provider shows, and the app compares it with the Gmail side.
 - The step finishes with AI off.
-- Contacts and calendars are checked against the counts I type, as for a mail file (added 2026-11-13, 38e, as the app does).
+- Contacts and calendars are checked against the counts I type, as for a mail file.
 
 ## Forwarding and filters
 
@@ -178,9 +172,9 @@ Acceptance:
 - I can choose to keep a copy in Gmail or not. The default is to keep a copy.
 - I can turn forwarding off again from this phase.
 - The step's help says that I turn forwarding on in Gmail myself, and what Google sends to the new address.
-- When the app cannot see Gmail's settings, as with a Takeout archive, whether forwarding is on is my own mark, and the step says so (added 2026-11-09).
+- When the app cannot see Gmail's settings, as with a Takeout archive, whether forwarding is on is my own mark, and the step says so.
 - The step finishes with AI off.
-- Forwarding is always my own mark: the app cannot see Gmail's setting, and does not read Google's confirmation mail (added 2026-11-13, 38e, as the app does).
+- Forwarding is always my own mark: the app cannot see Gmail's setting, and does not read Google's confirmation mail.
 
 ### GM-12. Review filters and labels
 
@@ -192,8 +186,8 @@ Acceptance:
 - I can mark a row "recreate myself" or "ignore". The marks are saved.
 - The step's help says nothing is recreated for me, and what the two marks mean.
 - The step finishes with AI off.
-- The list shows my labels only; a label that only a filter names is no row; a filter that forwards says so in its row (added 2026-11-13, 38e, as the app does).
-- On the IMAP door, the step says filters come with a Takeout archive (added 2026-11-13, D-GM-096).
+- The list shows my labels only; a label that only a filter names is no row; a filter that forwards says so in its row.
+- On the IMAP door, the step says filters come with a Takeout archive.
 
 ## Discover and categorize
 
@@ -201,24 +195,22 @@ Acceptance:
 
 As an everyday user, I want the plugin to read my mail for signs of an account, so that I do not build the list by hand.
 
-Risk: high (outside input)
-
 Acceptance:
 
-- The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, and list headers. Gmail's category labels feed nothing (changed 2026-11-13, D-GM-094). It does not read the message itself.
+- The scan reads headers only. It uses who wrote, who I wrote to, the subject, the date, and list headers. Gmail's category labels feed nothing. It does not read the message itself. Risk: high (privacy)
 - One row is one organization. Subdomains of that organization are the same row. When a bulk platform sent the mail, the row is the organization the headers name, and the platform is not a row of its own.
 - A row is created for a known kind of subject (sign-up, welcome, verify, password or security, receipt, invoice, statement, order, shipping, subscription), for list headers, for mail I sent to a domain that is not a personal mailbox, or for more than one message from the same organization.
 - A single message from a person, with none of those, does not create a row. Mail I sent to a personal mailbox does not create a row.
-- Each row on the scan list shows how many messages, the first and last year (changed 2026-11-06, E2E-045), which kinds were found, including that I wrote to them, and the category from GM-14. It does not show domains, addresses, subjects, or message bodies.
+- Each row on the scan list shows how many messages, the first and last year, which kinds were found, including that I wrote to them, and the category from GM-14. It does not show domains, addresses, subjects, or message bodies. Risk: high (privacy)
 - I see progress, and I can pause. A partial scan keeps what it has already found.
-- The scan does not send mail and does not change Gmail.
+- The scan does not send mail and does not change Gmail. Risk: high (irreversible)
 - The scan step explains what it reads, that mail I deleted cannot be found, and that I can add a service by name (GM-32). The explanation is on screen with AI off, and it is not the assistant.
 - I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
-- Kind words are recognized in English. A personal mailbox is a sender on a fixed list of free-mail hosts. Mail that names only a bulk platform makes no row (added 2026-11-13, D-GM-094).
-- A message with no, a bad, or a future Date still counts to its row, and adds no year (added 2026-11-13, D-GM-094).
-- A Date of 1970-01-01 is a real date and adds 1970. A Date after today in my zone adds no year (added 2026-11-14, D-GM-101, D-GM-102).
-- A mail with no From counts to its Reply-To or List-Id; a Sender alone makes no row (added 2026-11-14, D-GM-101).
+- Kind words are recognized in English. A personal mailbox is a sender on a fixed list of free-mail hosts. Mail that names only a bulk platform makes no row.
+- A message with no, a bad, or a future Date still counts to its row, and adds no year. Risk: high (outside input)
+- A Date of 1 January 1970 is a real date and adds 1970. A Date after today in my zone adds no year.
+- A mail with no From counts to its Reply-To or List-Id; a Sender alone makes no row. Risk: high (outside input)
 
 ### GM-14. Categorize senders
 
@@ -242,11 +234,11 @@ As an everyday user, I want a suggested order, so that banks and government come
 
 Acceptance:
 
-- The suggestion orders services by importance, and says that it is a suggestion (changed 2026-11-07). Categories go by weight: Finance, Government, and Health ahead of Newsletters and Shopping. Within a category, the service I have the most mail from comes first. A service I added by name (GM-32) has no mail and comes last in its category.
+- The suggestion orders services by importance, and says that it is a suggestion. Categories go by weight: Finance, Government, and Health ahead of Newsletters and Shopping. Within a category, the service I have the most mail from comes first. A service I added by name (GM-32) has no mail and comes last in its category.
 - I can reorder, or ignore the suggestion and sort my own way.
 - The same explanation as GM-14 says that the order is a suggestion I can change.
 - The step finishes with AI off.
-- Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted. Mail I sent counts; ties go by my order, then name (added 2026-11-13, D-GM-095).
+- Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted. Mail I sent counts; ties go by my order, then name.
 
 ## Guided account updates
 
@@ -254,30 +246,28 @@ Acceptance:
 
 As an everyday user, I want the guide for the service I am updating, so that I know where to change my email.
 
-Risk: high (outside input, privacy)
-
 Acceptance:
 
 - The checklist list shows the service name, the category, and the status (GM-17). It does not list domains or addresses.
-- The open service shows the guide as four task tabs (APP-24, changed 2026-11-06): Change email, Other emails, Unsubscribe, and Delete account. Other emails is the addresses kept apart from the sign-in, such as for security codes, alerts, or billing.
+- The open service shows the guide as four task tabs (APP-24): Change email, Other emails, Unsubscribe, and Delete account. Other emails is the addresses kept apart from the sign-in, such as for security codes, alerts, or billing.
 - Each tab is a guide of its own. It shows sections, each with a heading and text. The guide may put one or more link buttons on a section, or none. Each button's label and address come from the guide. I can collapse a section. That collapse is forgotten when I leave the service.
 - The suggested task's tab opens first and says it is suggested (GM-34). With no suggestion, Change email opens first, and no tab says it is suggested.
 - A section I collapse stays collapsed when I switch tabs, until I leave the service.
-- Our guide covers only the tasks that fit the service's category (changed 2026-11-07). Change email has full steps for every category but Newsletters. Other emails is one line with its link, for Finance, Government, Health, Work, Social, and Subscriptions. Delete account is never covered.
+- Our guide covers only the tasks that fit the service's category. Change email has full steps for every category but Newsletters. Other emails is one line with its link, for Finance, Government, Health, Work, Social, and Subscriptions. Delete account is never covered.
 - When our guide does not cover a task, that tab says our sources do not cover it, with the service's help link where the guide has one.
-- The Unsubscribe tab offers the unsubscribe link from the newest mail I have from that service that has one, and says that mail's date (changed 2026-11-07). A web page link comes first. An email address is offered only when the mail has no web page link, and opens a draft in my mail app for me to send. No other kind of link is offered. The link stays above any guide I wrote for that tab (GM-31).
-- The unsubscribe link comes from my own archive, stays on this computer, and is never in an export (GM-27) or a hand-over (GM-33).
-- The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies.
+- The Unsubscribe tab offers the unsubscribe link from the newest mail I have from that service that has one, and says that mail's date. A web page link comes first. An email address is offered only when the mail has no web page link, and opens a draft in my mail app for me to send. No other kind of link is offered. The link stays above any guide I wrote for that tab (GM-31). Risk: high (outside input)
+- The unsubscribe link comes from my own archive, stays on this computer, and is never in an export (GM-27) or a hand-over (GM-33). Risk: high (privacy)
+- The open service also shows how many messages, the earliest and latest date, and the kinds, on one line with the domains and service addresses actually seen in this archive. It does not list every address in the catalog, and it does not show subjects or message bodies. Risk: high (privacy)
 - Each tab of a shipped guide lists the pages it came from and the date they were checked (APP-24). Every tab with steps has at least one.
 - A guide the assistant found (GM-38) is shown on its tab, marked not checked yet, with a switch back to our guide.
 - When we have no guide for the service, every tab says so. I can still mark a status (GM-17). It does not block the rest of the list. I can write my own for any tab (GM-31).
 - Opening a link leaves the checklist where it was when I come back.
 - A newer guide arrives when the plugin updates (APP-05). My status stays. On a tab where I wrote my own guide, mine stays, and a note says our guide was updated (GM-31).
 - The step finishes with AI off.
-- An unsubscribe link is offered only as https, then mailto. One off the service's site is marked as GM-29 marks a link, and the mail's date shows in my zone (added 2026-11-13, D-GM-087).
-- A service set to not to do still opens on its suggested tab, marked suggested (added 2026-11-13, D-GM-087).
-- Links from every List-Unsubscribe header are combined; the first https on the service's site wins, then mailto (added 2026-11-14, D-GM-101).
-- A mail with no or a bad Date cannot be the unsubscribe mail (added 2026-11-14, D-GM-101).
+- An unsubscribe link is offered only as https, then mailto. One off the service's site is marked as GM-29 marks a link, and the mail's date shows in my zone.
+- A service set to not to do still opens on its suggested tab, marked suggested.
+- Links from every List-Unsubscribe header are combined; the first https on the service's site wins, then mailto.
+- A mail with no or a bad Date cannot be the unsubscribe mail.
 
 ### GM-34. See the suggested task
 
@@ -325,8 +315,8 @@ As an everyday user, I want to set my own guide for a service, so that it matche
 Acceptance:
 
 - On any service, I can edit the guide on the tab on screen as sections (APP-24), including whether a section's text is a paragraph or steps and the link buttons on a section, or paste one note. There is no length limit.
-- Each tab's guide is separate (changed 2026-11-06). Writing mine for Unsubscribe leaves the other tabs as they were. Save, Clear, Cancel, and "Use our guide" act on the tab on screen only.
-- I can add a task of my own to a service, as a new tab after ours, with a name I give it and its own sections or note (added 2026-11-06). Blank characters at either end are dropped. An empty name, one that is only blank characters, or one a tab of that service already has, ignoring case, adds nothing. I can rename it, by the same rules, and remove it, which asks first. Our four tabs cannot be renamed or removed.
+- Each tab's guide is separate. Writing mine for Unsubscribe leaves the other tabs as they were. Save, Clear, Cancel, and "Use our guide" act on the tab on screen only.
+- I can add a task of my own to a service, as a new tab after ours, with a name I give it and its own sections or note. Blank characters at either end are dropped. An empty name, one that is only blank characters, or one a tab of that service already has, ignoring case, adds nothing. I can rename it, by the same rules, and remove it, which asks first. Our four tabs cannot be renamed or removed.
 - A task I added is never suggested (GM-34), and a plugin update leaves it as it is.
 - A link button's address is a web address. One typed without `https://` gets it in front. Any other kind, such as `mailto:`, says "Use a web address" under the field, and Save waits until it is fixed.
 - Save drops blank sections and blank link buttons. If nothing is left, Save works like Clear. Cancel changes nothing.
@@ -338,7 +328,7 @@ Acceptance:
 - They are still there after pause, restart, and an app update (APP-20).
 - If a plugin update brings a newer guide for a tab where I wrote my own, mine stays. A note says our guide was updated, with View and Use our guide. View shows our guide in place of mine, read-only, with Back to yours. The note stays until I choose Use our guide or save mine. Cancel does not clear it.
 - The step finishes with AI off.
-- "Our guide was updated" shows only when the shipped guide is newer and its sections differ from the guide mine was saved against (added 2026-11-13, D-GM-092).
+- "Our guide was updated" shows only when the shipped guide is newer and its sections differ from the guide mine was saved against.
 
 ### GM-32. Add a service the scan missed
 
@@ -360,45 +350,39 @@ Acceptance:
 
 As an everyday user, I want to pick which contacts hear that I moved, so that I do not mail my whole address book.
 
-Risk: high (privacy, outside input)
-
 Acceptance:
 
 - The list comes from the contacts I copied, or from Gmail contacts if I skipped the copy. I can select none.
 - Selecting none is a valid way to finish the phase.
 - The tab's help says who can be told, and that nothing is sent until I confirm.
 - The step finishes with AI off.
-- A contact with no email is listed and cannot be picked; a twin card is listed once; my own card is left out; the list says why it differs from the archive's count (added 2026-11-13, D-GM-097).
-- On the IMAP door, the step says contacts come with a Takeout archive (added 2026-11-13, D-GM-096).
-- Twin cards match on their first address, ignoring case; the first card's name shows. Of two preferred emails, the lowest rank wins, then the first (added 2026-11-14, D-GM-104).
+- A contact with no email is listed and cannot be picked; a twin card is listed once; my own card is left out; the list says why it differs from the archive's count. Risk: high (outside input)
+- On the IMAP door, the step says contacts come with a Takeout archive.
+- Twin cards match on their first address, ignoring case; the first card's name shows. Of two preferred emails, the lowest rank wins, then the first. Risk: high (outside input)
 
 ### GM-20. Edit the message and send
 
 As an everyday user, I want a message I can edit, sent from the new address, so that people learn the new address in my words.
 
-Risk: high (irreversible)
-
 Acceptance:
 
 - A template is filled with my old address and my new address. I can edit the subject and the body before anything is sent.
-- Nothing is sent until I confirm, and the confirmation shows the recipient count.
-- A contact with more than one email is told at one: the one the contact card marks preferred, otherwise the first (added 2026-11-06, E2E-051).
-- A send failure tells me which recipients failed and lets me retry those. Successful sends stay sent.
+- Nothing is sent until I confirm, and the confirmation shows the recipient count. Risk: high (irreversible)
+- A contact with more than one email is told at one: the one the contact card marks preferred, otherwise the first. Risk: high (irreversible)
+- A send failure tells me which recipients failed and lets me retry those. Successful sends stay sent. Risk: high (irreversible)
 - Where the plugin cannot send from my new provider, it gives me the addresses and the message to copy into a new message there, and records who I said I told.
 - The step finishes with AI off. The template does not require AI to exist or to be edited.
-- Each person gets their own message, sent with the sign-in set on Move; a malformed address fails at send (added 2026-11-13, 38e, as the app does).
-- A blank subject or body is refused, with the reason (added 2026-11-13, D-GM-097).
-- A subject or body of only blanks is refused, with the reason (added 2026-11-14, D-GM-104).
-- After a send with failures, the text can be edited, and Retry sends the edited text (added 2026-11-14, D-GM-104).
-- Plain SMTP is used only to this computer; otherwise TLS, and an untrusted certificate fails (added 2026-11-14, D-GM-104).
+- Each person gets their own message, sent with the sign-in set on Move; a malformed address fails at send. Risk: high (privacy)
+- A blank subject or body is refused, with the reason.
+- A subject or body of only blanks is refused, with the reason.
+- After a send with failures, the text can be edited, and Retry sends the edited text.
+- Plain SMTP is used only to this computer; otherwise TLS, and an untrusted certificate fails. Risk: high (privacy)
 
 ## Monitor stragglers
 
 ### GM-21. Add services the snapshot missed
 
 As an everyday user, I want mail that arrives after the Takeout export to suggest new checklist rows, so that a service I missed is not invisible.
-
-Risk: high (outside input)
 
 Acceptance:
 
@@ -407,14 +391,14 @@ Acceptance:
 - A proposal is not added until I accept it. I can dismiss it.
 - Accepting it uses the same statuses as GM-17.
 - I can leave this phase and come back. Dismissed proposals stay dismissed.
-- A newer Takeout brought in here is read only to look for new senders. It does not replace the archive from Prepare, and it does not clear the move.
+- A newer Takeout brought in here is read only to look for new senders. It does not replace the archive from Prepare, and it does not clear the move. Risk: high (outside input)
 - Watching goes on after the journey is finished, until I stop it on this step.
 - The step's help says what is watched, and that nothing is added until I accept it.
 - The step finishes with AI off.
-- A new sender is proposed only from forwarded mail, by the scan's row rules; a name I added is matched and skipped; Google's own mail is never proposed (added 2026-11-13, D-GM-097).
-- Watching reads at launch, every 15 minutes while the app is open, and on Check now, and goes on after the journey finishes (added 2026-11-13, 38e, as the app does).
-- An added name matches a sender only by its whole name, ignoring case; mail with forged forwarding headers is proposed like forwarded mail; Google's own mail means google.com and its subdomains (added 2026-11-13, D-GM-099).
-- A newer Takeout older than Prepare's is still read; only mail newer than the last scan counts (added 2026-11-14, D-GM-101).
+- A new sender is proposed only from forwarded mail, by the scan's row rules; a name I added is matched and skipped; Google's own mail is never proposed. Risk: high (outside input)
+- Watching reads at launch, every 15 minutes while the app is open, and on Check now, and goes on after the journey finishes.
+- An added name matches a sender only by its whole name, ignoring case; mail with forged forwarding headers is proposed like forwarded mail; Google's own mail means google.com and its subdomains. Risk: high (outside input)
+- A newer Takeout older than Prepare's is still read; only mail newer than the last scan counts.
 
 ## Retire Gmail
 
@@ -433,21 +417,19 @@ Acceptance:
 
 As an everyday user, I want a deliberate last step, so that I do not delete Gmail by accident.
 
-Risk: high (irreversible)
-
 Acceptance:
 
 - The choices are: keep Gmail dormant (forwarding can stay on), or delete the mailbox.
-- Delete warns that the Google account may still hold Drive, Photos, purchases, and Android sign-in, and that this plugin does not remove those.
-- Nothing is deleted until I confirm with the consequence on screen. I can stop and stay dormant.
+- Delete warns that the Google account may still hold Drive, Photos, purchases, and Android sign-in, and that this plugin does not remove those. Risk: high (irreversible)
+- Nothing is deleted until I confirm with the consequence on screen. I can stop and stay dormant. Risk: high (irreversible)
 - Before I choose, the step says how many services are still to do in Accounts, with a link there.
 - The journey can be marked finished from either choice.
 - Continuing to Google's delete page marks the journey finished, and says the deletion was started on Google.
 - The step's help says what each choice keeps, and that nothing is deleted until I confirm.
 - The step finishes with AI off.
-- Delete is recorded, and the journey finished, before Google's page opens; a finished journey cannot be reopened (added 2026-11-13, 38e, as the app does).
-- Delete also warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address (added 2026-11-13, D-GM-098).
-- An acknowledged Move count difference counts as checked (added 2026-11-14, D-GM-101).
+- Delete is recorded, and the journey finished, before Google's page opens; a finished journey cannot be reopened. Risk: high (irreversible)
+- Delete also warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in that Google verifies, which can be the new address. Risk: high (irreversible)
+- An acknowledged Move count difference counts as checked.
 
 ## Advanced options
 
@@ -471,50 +453,44 @@ Removed 2026-10-28. Merged into GM-01. The everyday path is the Takeout archive,
 
 As a power user, I want to connect with IMAP and an app password, so that I can use the path that fits my account.
 
-Risk: high (privacy)
-
 Acceptance:
 
 - Prepare's first step, "Bring in your mail", offers IMAP alongside the Takeout archive (GM-01), with the Advanced tag.
-- Before it connects, the step names the server it will connect to (`imap.gmail.com`) and says the connection is read-only. Nothing in Gmail is changed, moved, or deleted.
+- Before it connects, the step names the server it will connect to (`imap.gmail.com`) and says the connection is read-only. Nothing in Gmail is changed, moved, or deleted. Risk: high (irreversible)
 - A refused password says so, with an example of the app-password shape, and does not use the danger color.
 - Once connected, the step shows the folders and their message counts, read live. The size of the job (GM-02), the scan (GM-13), and the mail copy to the new provider (GM-07) read from this connection in place of an archive.
 - Contacts and calendars are not in IMAP. The Move steps for them say they need a Takeout archive, and they can be skipped.
-- The app password is not shown again after it is saved, and it is not written into a checklist export (GM-27) or a backup in plain text (APP-21).
-- I can disconnect. Disconnecting forgets the app password and keeps what was already scanned or copied.
+- The app password is not shown again after it is saved, and it is not written into a checklist export (GM-27) or a backup in plain text (APP-21). Risk: high (privacy)
+- I can disconnect. Disconnecting forgets the app password and keeps what was already scanned or copied. Risk: high (privacy)
 - The step finishes with AI off.
-- Spaces and edge blanks in a typed app password are removed, since Google shows it in groups (added 2026-11-13, D-GM-095).
-- An app password loses all white space, any kind; if nothing is left it is refused before connecting (added 2026-11-14, D-GM-102).
+- Spaces and edge blanks in a typed app password are removed, since Google shows it in groups.
+- An app password loses all white space, any kind; if nothing is left it is refused before connecting.
 
 ### GM-27. Export the checklist
 
 As a power user, I want to export the checklist, so that I can keep a copy outside the app.
 
-Risk: high (privacy)
-
 Acceptance:
 
-- Export is at the end of the checklist's tabs, for everyone, with no Advanced tag (2026-10-30). It always writes the whole checklist, whatever the list is filtered to.
+- Export is at the end of the checklist's tabs, for everyone, with no Advanced tag. It always writes the whole checklist, whatever the list is filtered to.
 - In the save dialog I choose a Markdown file, which reads well as text, or a CSV file, for a spreadsheet.
-- Export writes a file I choose, containing service, category, status, the suggested task (GM-34), and for each task whether a shipped guide existed, or that our sources do not cover it. Where I wrote my own guide for a task, or added a task (GM-31), it contains my sections or my pasted note and its sources for that task, and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password.
+- Export writes a file I choose, containing service, category, status, the suggested task (GM-34), and for each task whether a shipped guide existed, or that our sources do not cover it. Where I wrote my own guide for a task, or added a task (GM-31), it contains my sections or my pasted note and its sources for that task, and says they are mine. It does not say whether our guide was updated. It does not contain the address list. A service I added by name (GM-32) is included and says I added it. It does not contain message bodies or the app password. Risk: high (privacy)
 - Export works with AI off, including if I never turned AI on.
 - The step finishes with AI off.
-- The CSV has one row per service, with each tab's guide as plain text in one more cell (added 2026-11-13, D-GM-087).
+- The CSV has one row per service, with each tab's guide as plain text in one more cell.
 
 ### GM-33. Send my services to Downlink
 
 As an everyday user, I want to send the services on my checklist to Downlink, so that I can ask them what they hold about me without typing them again.
 
-Risk: high (privacy)
-
 Acceptance:
 
 - Send to Downlink sits beside Export (GM-27). It is shown only when Downlink is installed and on.
-- It goes through the app's hand-over (APP-37). I see each service with its name and domains, and I can leave any out. Services marked skipped are left out unless I tick them.
-- Nothing else is sent: no mail, status, category, guide, or address.
+- It goes through the app's hand-over (APP-37). I see each service with its name and domains, and I can leave any out. Services marked skipped are left out unless I tick them. Risk: high (privacy)
+- Nothing else is sent: no mail, status, category, guide, or address. Risk: high (privacy)
 - Sending does not change my checklist. I can send again later, and Downlink adds only the new services (DR-05).
 - The step finishes with AI off.
-- Send is offered only once a service is ticked. A service with no domains is offered by name (added 2026-11-13, D-GM-088).
+- Send is offered only once a service is ticked. A service with no domains is offered by name.
 
 ## Optional AI assistant
 
@@ -530,13 +506,11 @@ Acceptance:
 - With AI on, I can ask about the current row. The answer sits next to the step's explanation and does not replace it. The answer does not change the category unless I move it myself.
 - Turning AI off leaves the row and my status intact.
 - The underlying step finishes with AI off.
-- The assistant is shown the row's name, category, and the kinds that matched, never counts, years, or addresses (added 2026-11-13, D-GM-088).
+- The assistant is shown the row's name, category, and the kinds that matched, never counts, years, or addresses.
 
 ### GM-29. Ask how to change the email on a service
 
 As an everyday user, I want a guide I can ask for when ours is missing or stale, so that I can save the steps and edit them.
-
-Risk: high (outside input)
 
 Acceptance:
 
@@ -544,25 +518,25 @@ Acceptance:
 - With AI on, I can ask in the side panel. If no guide is on screen, I can ask it to find one. If a guide is on screen, I can ask it to check for newer steps. The reply is a structured proposal in the panel. It does not replace the guide on screen.
 - Finding or checking steps can use two tools, Search the web and Read a web page, on a server I connected (APP-32), as I allowed for this plugin (APP-33). The search sends the service name and words of ours. Up to 3 https addresses from its results are then read. With neither allowed, or none connected, the panel says so, and the answer can only come from what the model already knows, marked as possibly out of date. With only Search the web allowed, the answer rests on the results, and the panel says no page was read. With only Read a web page allowed, the panel says it needs the search.
 - Only the Find and Check buttons call a tool or make a proposal. A question I type about a proposal is ordinary chat.
-- Find and Check are for the task on the tab on screen (changed 2026-11-06), including a task I added. The search then also sends that task's name. The proposal names that task, and Save stores it as my guide for that tab only.
-- A link in a proposal shows its whole address, and it does not open from the panel. The app marks an address whose site is not one from my mail, when the service has any. Another address on the same site is not marked.
-- Save leaves out a link that is not https, and the panel says so before I save.
-- A reply whose steps are broken, such as punctuation alone or stray code, offers no Save, and the panel says it could not use the answer.
-- A proposal lists its sources, each with its whole address, and they do not open from the panel. The app marks one as it marks a link. A source shows only if it is https and its page was read through a connected tool. With no tool, a proposal has no sources.
-- The prompt is the service name, its domains, and the name of the task on the tab on screen. It does not include mail, subjects, bodies, or addresses.
-- With Claude as the model (APP-44), Find and Check use Claude's own web search and page reading in place of a connected tool (changed 2026-11-13). The panel says Claude chose the searches and pages, and lists the pages it read as sources. The checks on links and sources above still apply.
+- Find and Check are for the task on the tab on screen, including a task I added. The search then also sends that task's name. The proposal names that task, and Save stores it as my guide for that tab only.
+- A link in a proposal shows its whole address, and it does not open from the panel. The app marks an address whose site is not one from my mail, when the service has any. Another address on the same site is not marked. Risk: high (outside input)
+- Save leaves out a link that is not https, and the panel says so before I save. Risk: high (outside input)
+- A reply whose steps are broken, such as punctuation alone or stray code, offers no Save, and the panel says it could not use the answer. Risk: high (outside input)
+- A proposal lists its sources, each with its whole address, and they do not open from the panel. The app marks one as it marks a link. A source shows only if it is https and its page was read through a connected tool. With no tool, a proposal has no sources. Risk: high (evidence)
+- The prompt is the service name, its domains, and the name of the task on the tab on screen. It does not include mail, subjects, bodies, or addresses. Risk: high (privacy)
+- With Claude as the model (APP-44), Find and Check use Claude's own web search and page reading in place of a connected tool. The panel says Claude chose the searches and pages, and lists the pages it read as sources. The checks on links and sources above still apply.
 - Save stores the proposal and its sources as my guide (GM-31). If I already wrote one, Save asks, then replaces it. The shipped guide is unchanged. "Use our guide" still returns to the shipped sections.
 - The proposal does not mark the row done.
 - Turning AI off leaves the shipped guide, my own guide, and the status intact.
 - The underlying step finishes with AI off.
-- With Claude as the model, Find and Check follow GM-37's rules: pages only from the service's own domains, and a guide that fails its checks is dropped (added 2026-11-13, D-GM-083).
-- With Claude, a guide with a non-https link is dropped; with another model only that link is left out (added 2026-11-13, D-GM-089).
-- The limit of 3 pages read is for my own tools; with Claude, the run's cap limits what it reads (added 2026-11-13, D-GM-089).
-- With Ask each time, each tool call asks when its text is known: the search, then each page to read. Declining goes on as for that tool not allowed (added 2026-11-13, D-GM-092).
-- A reply over 256 KB (262,144 bytes) is refused with a message and saves nothing, for every model, Claude too (added 2026-11-13, D-GM-092).
-- More than 3 search results: the first 3 in result order are read. Reads come only from the search's addresses (added 2026-11-14, D-GM-104).
-- An empty search, or one that fails, ends with its message; a failed page read is skipped and counts toward the 3 (added 2026-11-14, D-GM-104).
-- A cut-off or unreadable reply says it could not be read, and offers a retry (added 2026-11-14, D-GM-104).
+- With Claude as the model, Find and Check follow GM-37's rules: pages only from the service's own domains, and a guide that fails its checks is dropped. Risk: high (outside input)
+- With Claude, a guide with a non-https link is dropped; with another model only that link is left out.
+- The limit of 3 pages read is for my own tools; with Claude, the run's cap limits what it reads.
+- With Ask each time, each tool call asks when its text is known: the search, then each page to read. Declining goes on as for that tool not allowed. Risk: high (outside input)
+- A reply over 256 KB (262,144 bytes) is refused with a message and saves nothing, for every model, Claude too. Risk: high (outside input)
+- More than 3 search results: the first 3 in result order are read. Reads come only from the search's addresses.
+- An empty search, or one that fails, ends with its message; a failed page read is skipped and counts toward the 3.
+- A cut-off or unreadable reply says it could not be read, and offers a retry.
 
 ### GM-30. Draft the notification
 
@@ -575,7 +549,7 @@ Acceptance:
 - Nothing is sent until the same confirmation as GM-20.
 - Turning AI off keeps whichever body I last edited.
 - The underlying step finishes with AI off.
-- The draft request holds both addresses and the current body, never contact names (added 2026-11-13, D-GM-088).
+- The draft request holds both addresses and the current body, never contact names.
 
 ## Find guides in bulk
 
@@ -595,128 +569,116 @@ Acceptance:
 - A new scan or a service I add (GM-32) appears in Find new. A service I remove leaves the tab.
 - The tab explains itself in a help strip (APP-23): what is sent, that Claude chooses the pages it reads, that it costs money on my Claude account, and that every guide it finds is marked not checked until I check it. I can hide it.
 - If Claude is not connected, the tab says so, with a button to Settings (APP-44), and lists the services without selection boxes.
-- The "to find" count and the progress bar count every service Find new lists: no guide, or a guide missing a task its category asks for (added 2026-11-13, D-GM-085).
+- The "to find" count and the progress bar count every service Find new lists: no guide, or a guide missing a task its category asks for.
 
 ### GM-36. Pick what to fetch, most important first
 
 As an everyday user, I want the most important services picked for me, so that my bank gets a guide before a shop I used once.
 
-Risk: high (money)
-
 Acceptance:
 
 - The list is in the checklist's order (GM-15), with my own reordering. Each row shows the service name, its category, why it is listed (no guide, or which tasks are missing), and its estimated cost.
 - The rows are grouped by category, as the checklist is. I can tick or untick a row, a whole category, or all. Services I marked done, skipped, or delete account instead are left unticked, and their row says why.
-- When I open Find new for the first time, the top services are ticked in order until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them.
-- Which tasks are asked follows the category (D-GM-057): Change email in full for every category but Newsletters, and a one-line Other emails for Finance, Government, Health, Work, Social, and Subscriptions. A Newsletter needs no fetch, since its unsubscribe link comes from my mail (GM-16), so it is not listed. I can add Delete account for one service on its row. A task I added myself (GM-31) can be ticked too.
+- When I open Find new for the first time, the top services are ticked in order until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them. Risk: high (money)
+- Which tasks are asked follows the category: Change email in full for every category but Newsletters, and a one-line Other emails for Finance, Government, Health, Work, Social, and Subscriptions. A Newsletter needs no fetch, since its unsubscribe link comes from my mail (GM-16), so it is not listed. I can add Delete account for one service on its row. A task I added myself (GM-31) can be ticked too.
 - A service whose tasks already have my own guide (GM-31) is not listed for those tasks.
-- Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate.
+- Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate. Risk: high (money)
 - I can search the list by name, and filter it by category.
-- Nothing is sent until I press Fetch (GM-37).
-- A Newsletters service is listed for a task I added myself, for that task only (added 2026-11-13, D-GM-085).
-- Ticking goes down the order while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones (added 2026-11-13, D-GM-085).
+- Nothing is sent until I press Fetch (GM-37). Risk: high (money)
+- A Newsletters service is listed for a task I added myself, for that task only.
+- Ticking goes down the order while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones. Risk: high (money)
 
 ### GM-37. Fetch guides with a cost cap
 
 As an everyday user, I want to see what is sent and what it may cost before I start, and to stop at a limit, so that a run never costs more than I chose.
 
-Risk: high (money, outside input)
-
 Acceptance:
 
-- Fetch opens a confirmation that lists what is sent for each service: its name, its domains, and the task names. It never holds mail, subjects, bodies, message counts, or addresses. It says Claude will search the web and read pages it chooses, and that the cost is billed to my Claude account.
-- The confirmation shows the estimated total and the cap for this run, $5.00 the first time. I can change the cap there. The next run starts with the cap I last used.
+- Fetch opens a confirmation that lists what is sent for each service: its name, its domains, and the task names. It never holds mail, subjects, bodies, message counts, or addresses. It says Claude will search the web and read pages it chooses, and that the cost is billed to my Claude account. Risk: high (privacy)
+- The confirmation shows the estimated total and the cap for this run, $5.00 the first time. I can change the cap there. The next run starts with the cap I last used. Risk: high (money)
 - While the run goes, each service shows its state: waiting, searching, done, left out with the reason, or failed with the reason. The spend so far shows beside the cap. The run continues if I leave the tab or the plugin, and the app's status bar shows it.
 - Stop finishes what is in progress, keeps every guide already found, and starts nothing more.
-- The run never starts a service whose estimate would take the spend past the cap. Spend can pass the cap only by what a service already started costs, and the confirmation says so.
+- The run never starts a service whose estimate would take the spend past the cap. Spend can pass the cap only by what a service already started costs, and the confirmation says so. Risk: high (money)
 - When the run ends, a summary says how many guides were found, how many services were left out and why (such as "help page refused the request"), and what it spent. Each guide goes to Review and to its service (GM-38).
-- A service that was left out or failed stays in Find new with its reason, unticked. Nothing is retried on its own, so nothing costs money I did not start.
-- If Claude refuses my account, such as for a wrong key or no credit left, the run stops, and I see what Claude said, without my key (changed 2026-11-13).
+- A service that was left out or failed stays in Find new with its reason, unticked. Nothing is retried on its own, so nothing costs money I did not start. Risk: high (money)
+- If Claude refuses my account, such as for a wrong key or no credit left, the run stops, and I see what Claude said, without my key. Risk: high (privacy)
 - If one service's request times out, or Claude is overloaded or limits the rate, that service fails with the reason and stays in Find new, and the run goes on.
-- Claude may read only pages on the service's own domains (changed 2026-11-13, D-GM-072). A service whose help pages are elsewhere, or that has no domains, is left out with the reason.
-- A guide whose links or sources fail the checks (https, on the service's domains, a page Claude read) is not kept, and its service says why.
-- Closing the app during a run ends it at once: the service in progress fails as stopped, its spend so far counts, and quitting does not wait. The next start says the run was stopped and keeps what it found (changed 2026-11-13, D-GM-080).
-- When the next service's estimate would pass the cap, the run ends there, and the rest stay ticked in Find new (added 2026-11-13, D-GM-085).
-- Turning AI off or disconnecting Claude during a run ends it as closing the app does (added 2026-11-13, D-GM-080).
-- A reply that is cut off or not in Claude's shape fails that service with the reason, and the run goes on (added 2026-11-13, D-GM-089).
-- A run is either Find new or Check existing, never both (added 2026-11-13, D-GM-089).
-- A service's own domains include their subdomains, never catalog domains my mail never used (added 2026-11-13, D-GM-090).
-- A found guide over 262,144 bytes is refused when it is read back (added 2026-11-14, D-GM-101).
+- Claude may read only pages on the service's own domains. A service whose help pages are elsewhere, or that has no domains, is left out with the reason. Risk: high (outside input)
+- A guide whose links or sources fail the checks (https, on the service's domains, a page Claude read) is not kept, and its service says why. Risk: high (outside input)
+- Closing the app during a run ends it at once: the service in progress fails as stopped, its spend so far counts, and quitting does not wait. The next start says the run was stopped and keeps what it found.
+- When the next service's estimate would pass the cap, the run ends there, and the rest stay ticked in Find new.
+- Turning AI off or disconnecting Claude during a run ends it as closing the app does.
+- A reply that is cut off or not in Claude's shape fails that service with the reason, and the run goes on.
+- A run is either Find new or Check existing, never both.
+- A service's own domains include their subdomains, never catalog domains my mail never used. Risk: high (outside input)
+- A found guide over 262,144 bytes is refused when it is read back. Risk: high (outside input)
 
 ### GM-38. See and check a fetched guide
 
 As an everyday user, I want a guide the assistant found to show on its service right away, clearly marked, so that I can use it now and check it when I get to it.
 
-Risk: high (outside input)
-
 Acceptance:
 
-- A fetched guide shows on its task tab (GM-16) with a mark: "Found by the assistant on <date>. Not checked yet." Its sources and their checked date are under the last section, as for our guide.
-- On that mark: Mark checked, Edit, and Discard. Mark checked keeps the guide and changes the mark to "Found by the assistant, checked by you on <date>". Edit opens the guide editor (GM-31). Save makes it my own guide, with its sources kept as the sources for the first version, and the found copy goes, so my edits are never sent in a later check (changed 2026-11-13). Discard asks first, then removes it.
+- A fetched guide shows on its task tab (GM-16) with a mark: "Found by the assistant on <date>. Not checked yet." Its sources and their checked date are under the last section, as for our guide. Risk: high (outside input)
+- On that mark: Mark checked, Edit, and Discard. Mark checked keeps the guide and changes the mark to "Found by the assistant, checked by you on <date>". Edit opens the guide editor (GM-31). Save makes it my own guide, with its sources kept as the sources for the first version, and the found copy goes, so my edits are never sent in a later check. Discard asks first, then removes it.
 - When we also ship a guide for that tab, a switch shows Ours and Found. It opens on Found while the found guide is newer than ours. Switching changes only what is shown. Each keeps its own sources.
 - My own guide (GM-31) comes first. When I wrote one for a tab, a found guide for that tab is shown only through the switch, as Mine, Ours, and Found.
-- A found guide stays on this machine. It is in an export (GM-27) only as my guides are, with its mark.
+- A found guide stays on this machine. It is in an export (GM-27) only as my guides are, with its mark. Risk: high (privacy)
 - A plugin update that brings our guide for a tab with a found guide keeps the found guide, and shows Our guide was updated (GM-31).
 - Turning AI off keeps every found guide, its mark, and the switch. Only fetching needs AI.
 - A fetched guide never sets a status (GM-17), and its suggested task follows the same rules as ours (GM-34).
-- Found opens first while the found guide's checked date is later than ours; on the same day, Ours opens (added 2026-11-13, D-GM-081).
-- With AI off, a found guide keeps Mark checked, Edit, Discard, and flag as wrong (added 2026-11-13, D-GM-082).
-- Newer and same day compare calendar days in my zone (added 2026-11-13, D-GM-091).
+- Found opens first while the found guide's checked date is later than ours; on the same day, Ours opens.
+- With AI off, a found guide keeps Mark checked, Edit, Discard, and flag as wrong.
+- Newer and same day compare calendar days in my zone.
 
 ### GM-39. Check existing guides for newer steps
 
 As an everyday user, I want to see which guides may be out of date and check many at once, so that I do not follow steps that changed.
 
-Risk: high (money, outside input)
-
 Acceptance:
 
 - Check existing lists services whose guide on a task may be stale: our guide or a found guide checked more than 12 months ago, or one I flagged. Each row says which guide and why, such as "Ours, checked Nov 2025". My own guides are not listed.
-- On any guide, I can flag it as wrong, with an optional reason that stays on this machine. A flagged guide is listed here, and the reason is not sent.
-- Picking, the cost estimate, the cap, the confirmation, and the run work as in GM-36 and GM-37. A check costs less than a new guide, and the estimate says so.
+- On any guide, I can flag it as wrong, with an optional reason that stays on this machine. A flagged guide is listed here, and the reason is not sent. Risk: high (privacy)
+- Picking, the cost estimate, the cap, the confirmation, and the run work as in GM-36 and GM-37. A check costs less than a new guide, and the estimate says so. Risk: high (money)
 - The request holds the current sections and why they may be stale. Claude may answer that they still match. Then the guide stays as it was, its checked date and sources change, and no "updated" note appears.
-- When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch. It replaces an older found guide for that task. Ours and mine are never replaced.
-- Either answer clears the flag on that guide (changed 2026-11-13).
-- The step finishes with AI off: without it, each stale guide still shows its date on its service in the checklist (changed 2026-11-13, D-GM-082).
-- A found guide is stale by its own checked date. One I have not checked yet stays in Review, not Check existing (added 2026-11-13, D-GM-081).
-- When a check keeps our guide and a later plugin update brings it again, the newer checked date wins; "Our guide was updated" shows only when the shipped one is newer (added 2026-11-13, D-GM-081).
-- I can flag our guides and found guides, never my own (added 2026-11-13, D-GM-082).
-- Checked on the same calendar day 12 months back, in my zone, is not stale yet (added 2026-11-13, D-GM-091).
-- A flagged found guide I have not checked yet stays in Review (added 2026-11-13, D-GM-091).
+- When the steps changed, the new guide is a found guide (GM-38), not checked yet, and our guide stays behind the switch. It replaces an older found guide for that task. Ours and mine are never replaced. Risk: high (outside input)
+- Either answer clears the flag on that guide.
+- The step finishes with AI off: without it, each stale guide still shows its date on its service in the checklist.
+- A found guide is stale by its own checked date. One I have not checked yet stays in Review, not Check existing.
+- When a check keeps our guide and a later plugin update brings it again, the newer checked date wins; "Our guide was updated" shows only when the shipped one is newer.
+- I can flag our guides and found guides, never my own.
+- Checked on the same calendar day 12 months back, in my zone, is not stale yet.
+- A flagged found guide I have not checked yet stays in Review.
 
 ### GM-40. Review found guides in bulk
 
 As an everyday user, I want to clear many found guides at once, so that checking 30 guides is not 30 trips through the checklist.
 
-Risk: high (irreversible)
-
 Acceptance:
 
 - Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a task the sources did not cover.
 - Opening a row shows the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
-- I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go.
+- I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go. Risk: high (irreversible)
 - Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one as my own guide (GM-38) and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.
-- After I discard a found guide, its service is back in Find new (added 2026-11-13, D-GM-091).
+- After I discard a found guide, its service is back in Find new.
 
 ### GM-41. Add a checked guide to the shipped catalog
 
 As the maintainer, I want to send a guide I checked into the plugin's catalog from the same screens, so that there is one tool to keep up, not an app and a separate catalog tool.
 
-Risk: high (outside input, privacy)
-
 Acceptance:
 
 - Only a developer build shows this. An everyday build has no trace of it.
 - In Review, and on a checked found guide, Add to shipped catalog writes that service's file in the plugin's catalog folder in my copy of the repository, with the service name, its public domains, its category, the guide's tasks, their sources, and the date checked.
-- It never writes message counts, kinds, dates of mail, addresses, the unsubscribe link from my mail, my flags, or anything else from my archive.
-- It leaves Delete account out of the file, since our guides never cover it (GM-16). The preview says that guide stays on this computer (changed 2026-11-13).
-- Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change.
+- It never writes message counts, kinds, dates of mail, addresses, the unsubscribe link from my mail, my flags, or anything else from my archive. Risk: high (privacy)
+- It leaves Delete account out of the file, since our guides never cover it (GM-16). The preview says that guide stays on this computer.
+- Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change. Risk: high (irreversible)
 - A guide that still matches our guide changes only its checked date and sources, so users do not see "Our guide was updated" for nothing.
-- Building and testing it use only the synthetic archives from `tools/testdata`. A real Takeout is opened only by me, on my own machine.
-- A service I moved to another category is written under the catalog's category (added 2026-11-13, D-GM-084).
-- A found guide for a task I added myself is left out, with the same preview note as Delete account (added 2026-11-13, D-GM-084).
-- A guide still matches ours when its sections and links are the same after trimming spaces; case counts (added 2026-11-13, D-GM-084).
-- For a service the catalog lacks, it writes my category and only the domains of the guide's own links and sources, never one seen only in my mail (added 2026-11-13, D-GM-090).
-- An everyday build has none of it compiled in: no control, text, or code (added 2026-11-13, D-GM-090).
+- Building and testing it use only the synthetic archives from `tools/testdata`. A real Takeout is opened only by me, on my own machine. Risk: high (privacy)
+- A service I moved to another category is written under the catalog's category.
+- A found guide for a task I added myself is left out, with the same preview note as Delete account.
+- A guide still matches ours when its sections and links are the same after trimming spaces; case counts.
+- For a service the catalog lacks, it writes my category and only the domains of the guide's own links and sources, never one seen only in my mail. Risk: high (privacy)
+- An everyday build has none of it compiled in: no control, text, or code.

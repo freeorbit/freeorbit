@@ -141,6 +141,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | --- | --- |
 | [plugins/uplink/overview.md](plugins/uplink/overview.md) | Purpose, phases, scope, and what is explicitly later. |
 | [plugins/uplink/user-stories.md](plugins/uplink/user-stories.md) | `GM-` stories, grouped by phase. |
+| [plugins/uplink/story-changes.md](plugins/uplink/story-changes.md) | When each `GM-` acceptance line was added or changed, and its decision. |
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
 | [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |

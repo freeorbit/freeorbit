@@ -194,7 +194,7 @@
       }
     },
     "chunkChecks": "warn",
-    "untagged": "warn"
+    "untagged": "fail"
   },
   "app": {
     "doc": "docs/app/app-testing.md",

@@ -133,3 +133,6 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 - 2026-11-15: 38l rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38o added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
 - 2026-11-15: 38l started on `testdata/uplink-cite-lines`.
 - 2026-11-15: 38l done. The re-cite proves 60 of 38j's 181 lines, with 6 more on the sign-off page and 115 proven by nothing; 37b has 83 of 98 unproven. Review deferred.
+- 2026-11-15: 38o started on `testdata/uplink-risk-types`.
+- 2026-11-15: 38o done. Ken took every row of the review page as Fine; the 31 edited stories are recorded covered with no designer run (D-WF-095), and `testdata.untagged` is `fail`.
+- 2026-11-15: in 38o, the 108 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/uplink/story-changes.md) (D-WF-097), and each step's "finishes with AI off" line is proven by R-GM-27 in the proof table. 38j has 108 lines and rules proven by nothing, where 131 were.
