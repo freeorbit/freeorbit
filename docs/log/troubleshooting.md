@@ -171,6 +171,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing speed
 
+### The all-states test took 21 s, mostly waiting
+
+2026-11-14. Fixed.
+
+- **Symptom.** `every_38e_state_builds_and_opens_on_its_fixed_today` took 21.3 s wall but 4.2 s CPU, and `a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicates` 12.6 s wall on 0.18 s CPU. `freeorbit-testdata --lib` took 35 s. The waiting threads sat in `epoll_wait` and socket reads.
+- **Cause.** Nagle's algorithm again, this time on the test side. The in-process mailbox stand-in writes each IMAP reply line as its own write, and `DropProxy` forwards each read as its own write, both on sockets without `TCP_NODELAY`, so a small write waited for the client's delayed ACK, about 40 ms each.
+- **Fix.** `set_nodelay(true)` on each socket the stand-in accepts, and on both of the proxy's sockets. The two tests take 6.3 s and 2.6 s, and the binary 18.6 s.
+- **Check.** A loopback test that is slow on little CPU: compare `time` real against user before looking for work to cut. [rust-test-speed.md](../research/rust-test-speed.md) has the measurements.
+
 ### Every app-testing command took 10 seconds
 
 2026-10-30. Fixed.
@@ -335,6 +344,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Fix.** `podman rm -f -t 0` everywhere in `greenmail.rs`. A test alone takes about 2 s, and the binary about 5.6 s on every run.
 
 ## Building
+
+### sccache gives a new worktree no cache hits
+
+2026-11-14. Avoid: sccache does not speed up a new worktree's first build.
+
+- **Symptom.** With sccache's cache warm from one worktree, a cold `cargo test --workspace --no-run` in another took 107 s against 105 s with an empty cache, and `sccache --show-stats` showed 31 hits and 558 misses.
+- **Cause.** rustc names each dependency by its absolute path in the build folder (`--extern name=<target>/debug/deps/…`), and sccache keys on those paths, so a build folder at a new path misses for every crate that has dependencies. `SCCACHE_BASEDIRS` did not change that for Rust.
+- **Fix.** None in sccache. It hits only when the same build folder is rebuilt (37 s). [rust-test-speed.md](../research/rust-test-speed.md#sccache-and-new-worktrees) has the runs.
 
 ### The Windows setup fails to build on Ubuntu 22.04
 

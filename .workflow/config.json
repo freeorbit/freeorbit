@@ -271,6 +271,19 @@
         "command": "cargo clippy --workspace --all-targets -- -D warnings"
       },
       {
+        "name": "rust tests (changed)",
+        "command": "node tools/check/rust-changed.mjs",
+        "paths": [
+          "Cargo.toml",
+          "Cargo.lock",
+          "apps/desktop/src-tauri/**",
+          "crates/**",
+          "plugins/*/backend/**",
+          "plugins/*/tools/**",
+          "tools/testdata/**"
+        ]
+      },
+      {
         "name": "rust tests",
         "command": "cargo test --workspace",
         "slow": true

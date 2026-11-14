@@ -307,6 +307,9 @@ fn listen(
                 break;
             }
             let Ok(stream) = stream else { continue };
+            // Each reply line is its own write: without this, Nagle holds a
+            // line until the client's delayed ACK, about 40 ms a reply.
+            let _ = stream.set_nodelay(true);
             let (shared, config) = (shared.clone(), config.clone());
             std::thread::spawn(move || serve(stream, shared, config));
         }
