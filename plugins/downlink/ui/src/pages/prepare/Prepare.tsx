@@ -20,8 +20,9 @@ import { WhereYouLive } from "./WhereYouLive.tsx";
 import styles from "./Prepare.module.css";
 
 type StepId = "residence" | "companies";
+type Picked = "covered" | "uncovered" | null;
 
-function steps(residence: Residence | null, picked: boolean, companies: MyCompany[]): PartStep<StepId>[] {
+function steps(residence: Residence | null, picked: Picked, companies: MyCompany[]): PartStep<StepId>[] {
   return [
     {
       id: "residence",
@@ -55,7 +56,7 @@ export function Prepare() {
   const [handover, setHandover] = useState<Handover | null>(null);
   const [step, setStep] = useState<StepId>("residence");
   // A country picked but not yet saved: the step has started (D-DR-057).
-  const [picked, setPicked] = useState(false);
+  const [picked, setPicked] = useState<Picked>(null);
   const { busy, error, setError, run } = useAction();
 
   useEffect(() => {

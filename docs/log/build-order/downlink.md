@@ -74,3 +74,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-14: 38f2 done: every Downlink screen and test on DS-DR-17 to DS-DR-34, DS-DR-1 to DS-DR-16 retired, 30 frames' sample text redrawn; older drift logged as Q-108 to Q-112 for 38h.
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-14: 38h started and split into 38h, 38h2, and 38h3 after a code audit found 47 of 89 lines not or partly met (D-DR-058); Q-108 to Q-112 answered (D-DR-056, D-DR-057).
+- 2026-11-14: 38h done: the skip list, undo, more reminders, one open request per kind, the sent-to address, kept drafts, blanks on every send path, and the debug-only test company list (D-DR-060); Uplink in every scenario, a pinned request foot, and frames redrawn (D-DR-056, D-DR-057).

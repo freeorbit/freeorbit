@@ -4,6 +4,7 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-061 | 2026-11-14 | DR-10's undo is an "Undo the last change" link under the progress list; the request page's Remove removes one request, and dr-confirm-remove is redrawn to match. | Undo sits by the history it takes back; the old dialog showed the rule D-DR-059 replaced. | active |
 | D-DR-060 | 2026-11-14 | Test data loads a test company list into a table in Downlink's database; only a debug build reads it, and a release build ignores it. | A plugin gets no raw path; this follows D-APP-054's debug-only stand-in, and the table stays empty in real installs. | active |
 | D-DR-059 | 2026-11-14 | Folding uses the unicode-normalization crate (NFD); removing a company's only request keeps the company; unsent requests read Not sent, not Letter ready. | Every letter matches, as DR-04 says; DR-17 and D-DR-032 say so. | active |
 | D-DR-058 | 2026-11-14 | 38h is split: 38h the small and medium fixes and the four test-data calls, 38h2 re-drafting after a move, 38h3 the assistant's placeholders. | 47 of 89 lines are not or partly met, two of them large; each part reviews on its own. | active |

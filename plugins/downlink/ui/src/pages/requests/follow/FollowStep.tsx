@@ -199,7 +199,7 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
       <RightsAsk id={view.id} step="follow" />
       <Timeline view={view} />
       <LetterBox view={view} mode="reminder" letter={letter} />
-      <div className={styles.buttons}>
+      <div className={`${styles.buttons} ${styles.stepFoot}`}>
         <Button disabled={busy} onClick={() => void letter.copy()}>
           <Icon name="copy" />
           Copy
@@ -272,7 +272,7 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
           </div>
         </Panel>
       ) : (
-        <div className={styles.buttons}>
+        <div className={`${styles.buttons} ${styles.stepFoot}`}>
           <Button disabled={busy} onClick={() => void letter.copy()}>
             <Icon name="copy" />
             Copy

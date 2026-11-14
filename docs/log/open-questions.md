@@ -99,6 +99,7 @@ None.
 | Q-095 | Does Gmail over IMAP match the Takeout and leave Gmail unchanged? | owner | developer | GM-26 | 2026-10-30 |
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
+| Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -214,3 +215,4 @@ None.
 - **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
+- **Q-114.** Revisit when: the next chunk that changes the Wait step

@@ -70,7 +70,7 @@ fn list_v2_arrived(core: &Core) -> Result<(), CoreError> {
         .expect("Ostrava Lamps is in list v1");
     downlink::pick_companies(
         &ctx,
-        &[ostrava.slug.clone()],
+        std::slice::from_ref(&ostrava.slug),
         "2026-05-14".parse().expect("a day"),
     )?;
     downlink::load_test_list(&ctx, &companies::list_toml(2, 30, SEED))?;

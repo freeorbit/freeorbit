@@ -42,7 +42,8 @@ test("the Where you live step reads the same on every page", () => {
   const lives = (over: object) =>
     ({ country: "DE", countryName: "Germany", state: null, stateName: null, law, regulator, ...over }) as Residence;
   assert.deepEqual(residenceStep(null), { note: "Not started", state: "none" });
-  assert.deepEqual(residenceStep(null, true), { note: "In progress", state: "progress" });
+  assert.deepEqual(residenceStep(null, "covered"), { note: "In progress", state: "progress" });
+  assert.deepEqual(residenceStep(null, "uncovered"), { note: "Not covered yet", state: "waiting" });
   assert.deepEqual(residenceStep(lives({ law: null, countryName: "Canada" })), {
     note: "Not covered yet",
     state: "waiting",

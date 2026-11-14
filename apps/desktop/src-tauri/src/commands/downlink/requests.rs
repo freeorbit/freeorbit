@@ -243,7 +243,13 @@ pub fn downlink_set_draft(
     today: Date,
 ) -> Result<RequestView, CommandError> {
     let ctx = core.context(DOWNLINK)?;
-    Ok(freeorbit_downlink::set_draft(&ctx, id, which, text.as_deref(), today)?)
+    Ok(freeorbit_downlink::set_draft(
+        &ctx,
+        id,
+        which,
+        text.as_deref(),
+        today,
+    )?)
 }
 
 /// Open a closed request again (DR-14).

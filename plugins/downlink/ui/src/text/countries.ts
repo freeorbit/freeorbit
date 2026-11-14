@@ -10,7 +10,12 @@ export function residenceLine(residence: Residence): string {
  * The Where you live step's note and state, on the overview and on Prepare
  * (DR-02). A country picked but not yet saved has started the step (D-DR-057).
  */
-export function residenceStep(residence: Residence | null, picked = false): { note: string; state: StatusState } {
+export function residenceStep(
+  residence: Residence | null,
+  picked: "covered" | "uncovered" | null = null,
+): { note: string; state: StatusState } {
+  // A picked country that is not covered says so before it is saved, as dr-prepare-not-covered does.
+  if (!residence && picked === "uncovered") return { note: "Not covered yet", state: "waiting" };
   if (!residence) return picked ? { note: "In progress", state: "progress" } : { note: "Not started", state: "none" };
   if (!residence.law) return { note: "Not covered yet", state: "waiting" };
   return { note: residenceLine(residence), state: "done" };

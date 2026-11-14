@@ -102,6 +102,7 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 
 | Screen | Reach | What it shows |
 | --- | --- | --- |
+| `downlink-list-v2-arrived` | `downlink-list-v2-arrived › go #/plugins/downlink/prepare › click "Companies"` | After list v2 arrived: Ostrava Lamps, which v2 drops, still on my list with its contact and Not sent, and Bright Kettle's sent request keeping its old address (C-DR-143). |
 | `downlink-ai-on-no-model` | `downlink-ai-on-no-model › go #/plugins/downlink/requests › click "Quillon Bank" › click "Go to Wait"` | Quillon Bank answered in part, with the assistant on and no model: "Is it complete?" beside What came, Ask under the step's help, and the panel asks for a model. |
 | `downlink-ai-on-no-model-letter` | `downlink-ai-on-no-model › go #/plugins/downlink/requests › click "Netflix"` | Netflix's unsent access letter, drafted with Rhea's details, with Reword beside the letter and Ask under the help; no model. |
 | `downlink-lives-gb` | `downlink-lives-gb › go #/plugins/downlink` | Rhea Marlow (p-uk) lives in the United Kingdom, under UK GDPR and the ICO. No companies yet. (38f). |
