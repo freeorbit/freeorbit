@@ -190,7 +190,8 @@
         "docs/app/test-data/formats.md"
       ]
     },
-    "chunkChecks": "warn"
+    "chunkChecks": "warn",
+    "untagged": "warn"
   },
   "app": {
     "doc": "docs/app/app-testing.md",

@@ -101,8 +101,10 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.mustCover`**, default `""`. Paths every dataset set must cover, such as a mode every story works in.
 - **`testdata.commands`**, default `{}`. Shell command prefixes for route, stale, covered, index, journeys, and e2e-files; wf testdata appends the arguments.
 - **`testdata.categories`**, default `[]`. The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins.
-- **`testdata.chunkChecks`**, default `"fail"`. At wf done chunk, what a check of the chunk's stories that no test proves does: fail the chunk end, warn, or nothing. A check proves itself by a test citing its ID, By: walk, By: <a later chunk>, or a dispute row.
-  - Why: A check is what a passing run shows; one no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to a named later chunk, or disputed. Warn lets a project whose tests do not cite check IDs yet (Freeorbit, 2026-11-14: 0 of 191 for 38f) ease in.
+- **`testdata.chunkChecks`**, default `"fail"`. At wf done chunk, what the owner's checks and rules (core, +harm, product, safety, or untagged) that no test proves do: fail the chunk end, warn, or nothing. Likely checks only warn; rare checks and craft rules are not gated.
+  - Why: One of the owner's checks or rules that no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to later, or disputed; likely warns, rare and craft are the team's (2026-11-15). Warn eases in a project whose tests do not cite IDs yet (Freeorbit 38f: 0 of 191).
+- **`testdata.untagged`**, default `"warn"`. A check with no Level or a rule with no Type: warn while a project tags its spec, or fail. Until tagged, such a row is the owner's to review and gated at chunk end.
+  - Why: A Level or Type is what lets the owner's review show only what is theirs; a spec written before them warns for one release while the designer's tag mode adds them, then fails.
 - **`testdata.limits.lines`**, default `100`. doc:check warns for a test-data file past this many lines, about a page.
   - Why: About a page. Forty lines (2026-11-13) left Freeorbit 230 files averaging 19 lines, 49 of them 10 or fewer, and an agent opened a dozen to read one flow; at 100, its move area went from 12 files to 4 with every row kept (2026-11-14).
 - **`testdata.limits.small`**, default `15`. doc:check advises folding a file in a flow area's folder under this many lines into a sibling file.
@@ -114,7 +116,9 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.limits.fixtures.story`**, default `5`. Edge-case fixtures naming one story, across its area's folder.
 - **`testdata.limits.fixtures.area`**, default `15`. Edge-case fixtures in one flow area, a file or a folder.
 - **`testdata.limits.fixtures.rule`**, default `4`. Edge-case fixtures naming one rule; past it, most are classes of one input.
-- **`testdata.limits.checks.story`**, default `8`. Checks naming one story, across its area's folder.
+- **`testdata.limits.checks.core`**, default `3`. Core checks naming one story: its few promises.
+- **`testdata.limits.checks.likely`**, default `5`. Likely checks naming one story: the variations its users often hit.
+- **`testdata.limits.checks.story`**, default `8`. Untagged checks naming one story, across its area's folder. A core or likely check counts against its Level's budget instead; rare checks go only on a high-risk story, and polish has no budget.
 - **`testdata.limits.checks.area`**, default `30`. Checks in one flow area, a file or a folder.
 - **`testdata.limits.checks.repeated`**, default `3`. Files that may hold the same check before doc:check calls it a rule restated.
 - **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into page-sized files; their lines are not counted.
