@@ -292,6 +292,7 @@ fn event_line(event: &Event) -> String {
         EventKind::RegulatorReplied => "The regulator replied",
         EventKind::Closed => "The user closed the request",
         EventKind::Reopened => "The user opened it again",
+        EventKind::Undone => "The user took back a change",
     };
     format!("{} on {}.", what, event.on)
 }

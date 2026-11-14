@@ -31,6 +31,10 @@ pub enum EventKind {
     Closed,
     /// Opened again; the request goes back to the status it had (DR-14).
     Reopened,
+    /// The user took back the event whose id is in `value`; `letter` holds its
+    /// kind, so the history can say what was undone (DR-10). The undone
+    /// event is left out wherever events are read.
+    Undone,
 }
 
 impl EventKind {
@@ -48,6 +52,7 @@ impl EventKind {
             EventKind::RegulatorReplied => "regulator-replied",
             EventKind::Closed => "closed",
             EventKind::Reopened => "reopened",
+            EventKind::Undone => "undone",
         }
     }
 
@@ -65,6 +70,7 @@ impl EventKind {
             EventKind::RegulatorReplied,
             EventKind::Closed,
             EventKind::Reopened,
+            EventKind::Undone,
         ]
         .into_iter()
         .find(|kind| kind.as_str() == text)
@@ -150,8 +156,10 @@ pub(super) fn deadline(
         match event.kind {
             EventKind::IdAsked => due = None,
             EventKind::ProofSent => {
-                // The clock starts again from the day the proof went, by the law's rule.
+                // The clock starts again from the day the proof went, by the
+                // law's rule, and a time claimed before it is dropped (DR-11).
                 start = event.on;
+                claimed = None;
                 due = Some(due_date(start, months));
                 cap = due_date(start, longest);
             }
@@ -237,9 +245,10 @@ pub(super) fn status(sent: bool, events: &[Event], items: usize) -> Status {
                 }
             }
             EventKind::Refused => Status::Refused,
-            EventKind::ReminderSent | EventKind::ComplaintSent | EventKind::RegulatorReplied => {
-                status
-            }
+            EventKind::ReminderSent
+            | EventKind::ComplaintSent
+            | EventKind::RegulatorReplied
+            | EventKind::Undone => status,
             EventKind::Closed => {
                 before_close = status;
                 Status::Closed

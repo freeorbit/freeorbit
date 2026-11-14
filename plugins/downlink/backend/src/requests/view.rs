@@ -136,8 +136,11 @@ pub struct RequestView {
     pub events: Vec<Event>,
     /// What a full answer contains, for the rights asked, in order. Ticks are their numbers (DR-10).
     pub answer_items: Vec<String>,
-    /// The reply for when a company asks for more proof than it needs (DR-11).
+    /// The reply for when a company asks for more proof than it needs (DR-11):
+    /// the user's kept edit, or the template filled in.
     pub id_reply: String,
+    /// The ID reply holds the user's edit, kept before sending.
+    pub id_reply_edited: bool,
     /// The company has not answered at all yet, so the due box counts the days.
     pub owes_answer: bool,
     /// The latest answer by date, when one came (DR-10).
@@ -507,7 +510,10 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
     let law = law_of(row.law_id.as_deref());
     let letter = letter_of(law, &company.name, &row, &details, today);
     let (state, line, late) = progress_of(law, &row, &events, today);
-    let id_reply = id_reply_of(law, &company.name, &row, &details);
+    let id_reply = row
+        .id_reply_draft
+        .clone()
+        .unwrap_or_else(|| id_reply_of(law, &company.name, &row, &details));
     let answers = items_of(law, &row.rights);
     let last_answer = last_answer(&events, answers.len(), line.as_ref());
     let counts = answer_counts(&events, answers.len());
@@ -522,11 +528,12 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
             &Source {
                 law,
                 company: &company.name,
-                contact: company
+                // The address it went to, kept at Mark sent (DR-04).
+                contact: row.sent_to.as_deref().or(company
                     .contact
                     .email
                     .as_deref()
-                    .or(company.contact.postal.as_deref()),
+                    .or(company.contact.postal.as_deref())),
                 rights: &row.rights,
                 details: &details,
                 sent,
@@ -543,6 +550,14 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         ),
         _ => empty,
     };
+    // An unsent complaint the user edited keeps the edit (DR-13, D-DR-052).
+    let mut follow = follow;
+    if let Some(draft) = row.complaint_draft.clone() {
+        if follow.complained_on.is_none() {
+            follow.complaint = draft;
+            follow.complaint_edited = true;
+        }
+    }
     let company_ways = ways(&company.contact);
     Ok(RequestView {
         id: row.id,
@@ -569,6 +584,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         answer_items: answers,
         events,
         id_reply,
+        id_reply_edited: row.id_reply_draft.is_some(),
         owes_answer: owes_answer(state),
         last_answer,
         answers: counts,

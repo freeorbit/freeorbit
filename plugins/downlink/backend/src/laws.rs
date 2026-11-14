@@ -77,6 +77,16 @@ impl RightId {
         }
     }
 
+    /// The right in plain words, as a message names it.
+    pub fn plain(self) -> &'static str {
+        match self {
+            RightId::Access => "a copy of your data",
+            RightId::Erasure => "deleting your data",
+            RightId::Objection => "stopping a use of your data",
+            RightId::Correction => "correcting your data",
+        }
+    }
+
     /// The right a stored word names.
     pub fn parse(text: &str) -> Option<Self> {
         RightId::ALL

@@ -6,9 +6,9 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::list::shipped;
+use super::list::{shipped, CompanyList, ListedCompany};
 use super::own::{blank_to_none, check_own, OwnCompany, OwnProblems};
-use super::{fold, Existing};
+use super::{contact_domains, fold, Existing};
 use crate::dates::Date;
 
 /// Where a company on the list came from.
@@ -70,8 +70,12 @@ pub struct MyCompany {
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase", tag = "kind")]
 pub enum OwnSaved {
-    /// It was added, or edited.
-    Saved { company: MyCompany },
+    /// It was added, or edited. `listed` names the list entry a new name
+    /// matched, which it now uses with the contact typed (DR-04).
+    Saved {
+        company: MyCompany,
+        listed: Option<String>,
+    },
     /// A company of that name is already on the list, so it opens instead.
     Existing { company: MyCompany },
     /// Something needs fixing first.
@@ -210,17 +214,27 @@ pub fn save_own(
         blank_to_none(&input.form),
         blank_to_none(&input.postal),
     );
+    // Its registered domains, so a later hand-over finds it (DR-04, DR-05).
+    let domains = contact_domains(contact.0.as_deref(), contact.1.as_deref()).join("\n");
+    let list = shipped();
     let saved = ctx.with_db(|conn| {
         if let Some(existing) = by_name(conn, &name, id)? {
             return Ok(Err(existing));
         }
+        // A new name that matches a list entry uses that entry, with the
+        // contact typed. A known domain alone does not match (DR-04).
+        let listed = match id {
+            None => listed_by_name(list, &name)
+                .filter(|entry| !Existing::read(conn).is_ok_and(|e| e.slugs.contains(&entry.slug))),
+            Some(_) => None,
+        };
         let id = match id {
             Some(id) => {
                 let changed = conn.execute(
-                    "UPDATE company SET name = ?2, email = ?3, form = ?4, postal = ?5
+                    "UPDATE company SET name = ?2, email = ?3, form = ?4, postal = ?5, domains = ?6
                      WHERE id = ?1
                        AND (origin = 'own' OR (origin = 'uplink' AND slug IS NULL))",
-                    params![id, name, contact.0, contact.1, contact.2],
+                    params![id, name, contact.0, contact.1, contact.2, domains],
                 )?;
                 if changed == 0 {
                     return Err(PluginError::Other(
@@ -231,14 +245,18 @@ pub fn save_own(
             }
             None => {
                 conn.execute(
-                    "INSERT INTO company (name, email, form, postal, origin, added)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                    "INSERT INTO company
+                        (name, email, form, postal, origin, slug, checked, domains, added)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                     params![
                         name,
                         contact.0,
                         contact.1,
                         contact.2,
                         Origin::Own.as_str(),
+                        listed.map(|entry| entry.slug.as_str()),
+                        listed.map(|_| list.imported.as_str()),
+                        domains,
                         today.to_string()
                     ],
                 )?;
@@ -246,15 +264,26 @@ pub fn save_own(
                     .map_err(|_| PluginError::Other("The list is too long to add more.".into()))?
             }
         };
-        Ok(Ok(id))
+        Ok(Ok((id, listed.map(|entry| entry.name.clone()))))
     })?;
     Ok(match saved {
         Err(existing) => OwnSaved::Existing { company: existing },
-        Ok(id) => OwnSaved::Saved {
+        Ok((id, listed)) => OwnSaved::Saved {
             company: company(ctx, id)?.ok_or_else(|| {
                 PluginError::Other("The company was not saved. Try again.".into())
             })?,
+            listed,
         },
+    })
+}
+
+/// The list entry whose name, or a name it runs, folds to the same text.
+fn listed_by_name<'a>(list: &'a CompanyList, name: &str) -> Option<&'a ListedCompany> {
+    let wanted = fold(name.trim());
+    list.companies.iter().find(|entry| {
+        std::iter::once(&entry.name)
+            .chain(&entry.runs)
+            .any(|known| fold(known.trim()) == wanted)
     })
 }
 
@@ -288,7 +317,7 @@ mod tests {
     fn adding_editing_and_removing_an_own_company() {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
-        let OwnSaved::Saved { company } = save_own(
+        let OwnSaved::Saved { company, .. } = save_own(
             &ctx,
             None,
             &own(" Halcyon Gym ", "privacy@halcyongym.example", "", ""),
@@ -328,7 +357,10 @@ mod tests {
             today(),
         )
         .unwrap();
-        let OwnSaved::Saved { company: edited } = edited else {
+        let OwnSaved::Saved {
+            company: edited, ..
+        } = edited
+        else {
             panic!("not edited")
         };
         assert_eq!(
@@ -419,5 +451,32 @@ mod tests {
         );
         assert!(edit.is_err());
         assert!(pick(&ctx, &["no-such-slug".to_owned()], today()).is_err());
+    }
+
+    /// DR-04: a typed name that matches a list entry not on my list uses that
+    /// entry, with the contact typed, and says so. A known domain alone does not.
+    #[test]
+    fn a_typed_name_on_the_list_uses_that_entry_with_the_contact_typed() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let entry = &shipped().companies[0];
+        let typed = own(&entry.name.to_uppercase(), "me@typed.test", "", "");
+        let OwnSaved::Saved { company, listed } = save_own(&ctx, None, &typed, today()).unwrap()
+        else {
+            panic!("not saved")
+        };
+        assert_eq!(listed.as_deref(), Some(entry.name.as_str()));
+        assert!(company.matched && company.checked.is_some());
+        assert_eq!(company.contact.email.as_deref(), Some("me@typed.test"));
+        let OwnSaved::Saved { listed, .. } = save_own(
+            &ctx,
+            None,
+            &own("Someone New", "privacy@typed.test", "", ""),
+            today(),
+        )
+        .unwrap() else {
+            panic!("not saved")
+        };
+        assert_eq!(listed, None, "a known domain alone is not a match");
     }
 }

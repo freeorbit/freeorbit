@@ -9,6 +9,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
+use crate::companies::{contact_domains, Skipped};
 use crate::dates::Date;
 use crate::export::Target;
 
@@ -18,7 +19,7 @@ use crate::export::Target;
 #[serde(rename = "DownlinkRemoval")]
 pub struct Removal {
     pub company: String,
-    /// The company comes off the list: removed itself, or its only request was.
+    /// The company comes off the list: only when the company itself is removed.
     pub company_goes: bool,
     /// How many requests go.
     pub requests: u32,
@@ -40,6 +41,8 @@ fn scope(conn: &Connection, target: Target) -> Result<(u32, bool), PluginError> 
                 .optional()?;
             Ok((found.ok_or_else(missing)?, true))
         }
+        // Removing a request keeps the company and its details for its next
+        // letter, even when it was the only one (DR-17, D-DR-059).
         Target::Request { id } => {
             let company: u32 = conn
                 .query_row(
@@ -49,12 +52,7 @@ fn scope(conn: &Connection, target: Target) -> Result<(u32, bool), PluginError> 
                 )
                 .optional()?
                 .ok_or_else(missing)?;
-            let others: u32 = conn.query_row(
-                "SELECT COUNT(*) FROM request WHERE company_id = ?1 AND id != ?2",
-                [company, id],
-                |row| row.get(0),
-            )?;
-            Ok((company, others == 0))
+            Ok((company, false))
         }
     }
 }
@@ -87,7 +85,9 @@ pub fn removal(ctx: &PluginContext, target: Target) -> Result<Removal, PluginErr
     })
 }
 
-/// Remove `target`. A request that was its company's only one takes the company with it.
+/// Remove `target`. A removed company's registered domains, or its folded
+/// name when it had none, go on the skip list, so a later hand-over does not
+/// add it back (DR-05, DR-17).
 pub fn remove(ctx: &PluginContext, target: Target) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         let (company, company_goes) = scope(conn, target)?;
@@ -96,6 +96,15 @@ pub fn remove(ctx: &PluginContext, target: Target) -> Result<(), PluginError> {
             tx.execute("DELETE FROM request WHERE id = ?1", [id])?;
         }
         if company_goes {
+            let (name, email, form, domains): (String, Option<String>, Option<String>, String) = tx
+                .query_row(
+                    "SELECT name, email, form, domains FROM company WHERE id = ?1",
+                    [company],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+                )?;
+            let mut all: Vec<String> = domains.lines().map(str::to_owned).collect();
+            all.extend(contact_domains(email.as_deref(), form.as_deref()));
+            Skipped::add(&tx, &name, &all)?;
             tx.execute("DELETE FROM request WHERE company_id = ?1", [company])?;
             tx.execute("DELETE FROM company WHERE id = ?1", [company])?;
         }
@@ -223,14 +232,21 @@ mod tests {
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].company.name, "Lumen Grocer");
 
-        // A company's only request takes the company with it.
+        // A company's only request goes, and the company stays (D-DR-059).
         let only = Target::Request {
             id: left[0].request.unwrap(),
         };
-        assert!(removal(&ctx, only).unwrap().company_goes);
+        assert!(!removal(&ctx, only).unwrap().company_goes);
         remove(&ctx, only).unwrap();
-        assert!(requests(&ctx, today).unwrap().is_empty());
         assert!(removal(&ctx, only).is_err());
+        assert_eq!(
+            crate::my_companies(&ctx)
+                .unwrap()
+                .iter()
+                .map(|company| company.name.as_str())
+                .collect::<Vec<_>>(),
+            ["Lumen Grocer"]
+        );
     }
 
     #[test]
