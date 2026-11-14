@@ -333,17 +333,16 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     }
 }
 
-/// R-94 for each state: every archive file in the app home is byte for byte
-/// what the generator writes, so no state's build changed one.
+/// R-94 once for each way Assess reaches the archive that the read and scan
+/// above do not: a pick, a pick that finds the other parts, and a forget.
+/// Every archive file in the app home is byte for byte what the generator
+/// writes.
 #[test]
-fn every_state_leaves_its_archive_as_written() {
+fn each_way_in_leaves_its_archive_as_written() {
     let fresh = |profile: Profile| pack(&build(profile, DEFAULT_SEED), Form::Zip).unwrap();
     for (state, profile, kept) in [
         ("gmail-assess-picked", Profile::Small, 1),
         ("gmail-assess-parts-missing", Profile::Large, 2),
-        ("gmail-assess-empty", Profile::Empty, 1),
-        ("gmail-assess-ines", Profile::Ines, 1),
-        ("gmail-assess-summary", Profile::Small, 1),
         ("gmail-assess-forgotten", Profile::Small, 1),
     ] {
         let (dir, _core) = build_state(state);

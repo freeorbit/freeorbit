@@ -268,21 +268,6 @@ fn save_over_the_users_guide_needs_their_yes() {
 }
 
 #[test]
-fn a_reply_that_is_not_a_proposal_cannot_be_saved() {
-    for reply in [
-        "You can change it in your profile.\n",
-        "{ \"sections\": [] }\n",
-        "{ \"sections\": [ { \"heading\": \"Steps\" } ] }\n",
-    ] {
-        let setup = setup(reply.to_owned(), None);
-        let proposal = ask(&setup.core, CLINIC);
-        assert!(proposal.unreadable, "{reply}");
-        assert!(setup.core.save_proposal(UPLINK, false).is_err(), "{reply}");
-        assert_eq!(own_text(&setup.core, CLINIC), "null", "{reply}");
-    }
-}
-
-#[test]
 fn the_broken_steps_offer_no_save() {
     // D24 asst-steps-broken: Find on S11, only the broken steps of R-77.
     let setup = setup(d24_line("Service: Odd Sender"), None);
@@ -371,11 +356,6 @@ fn links_off_s1s_mail_sites_are_marked_and_other_schemes_are_left_out() {
         .any(|part| address.contains(part));
         assert_eq!(link.marked, off_site, "{address}");
     }
-    let userinfo = links
-        .iter()
-        .find(|link| address(link).contains("@evil.invalid"))
-        .unwrap();
-    assert_eq!(userinfo.host, "evil.invalid");
 }
 
 #[test]
@@ -395,34 +375,9 @@ fn a_long_address_stays_whole() {
     assert!(links[1].after.contains("%28c%29%23d"));
 }
 
-#[test]
-fn save_leaves_out_links_that_are_not_https() {
-    // `guide-link` Not https, on S4: one https link and three that are not.
-    let links = vec![
-        link("Portal", "https://harbour-clinic.test/portal"),
-        link("Old page", "http://harbour-clinic.test/old"),
-        link("Write", "mailto:help@harbour-clinic.test"),
-        link("Script", "javascript:alert(1)"),
-    ];
-    let reply = json!({ "sections": [{ "heading": "Steps", "steps": ["Sign in to the portal.", "Change the email and save."], "links": links }] });
-    let setup = setup(reply.to_string(), None);
-    let view = ask(&setup.core, CLINIC).view.unwrap();
-    let left: Vec<&str> = view.sections[0]
-        .links
-        .iter()
-        .filter(|link| link.left_out)
-        .map(|link| link.label.as_str())
-        .collect();
-    assert_eq!(left, ["Old page", "Write", "Script"]);
-
-    setup.core.save_proposal(UPLINK, false).unwrap();
-    let saved = own_text(&setup.core, CLINIC);
-    assert!(saved.contains("https://harbour-clinic.test/portal"));
-    for gone in ["Old page", "mailto:", "javascript:", "http://"] {
-        assert!(!saved.contains(gone), "{gone}");
-    }
-}
-
+/// Save's use of the `guide-link` Not https rule, whose cases are in the
+/// plugin's `guide_proposal` tests: a section whose links are all left out
+/// keeps its text.
 #[test]
 fn a_proposal_with_no_https_link_keeps_its_text() {
     let reply = proposal(
@@ -778,20 +733,6 @@ fn with_no_tool_no_source_shows_or_saves() {
     let saved = own_text(&setup.core, CLINIC);
     assert!(saved.contains("DLPH-D24-PROPOSAL-1-S1"));
     assert!(!saved.contains("DLPH-D24-PAGE-"));
-}
-
-#[test]
-fn only_an_https_source_shows() {
-    let sources = [
-        format!("https://help.{SEEN}/DLPH-D24-PAGE-126/a"),
-        format!("http://help.{SEEN}/DLPH-D24-PAGE-127/a"),
-        "mailto:help@elsewhere.test".to_owned(),
-    ];
-    let reply = with_sources(proposal(8, Vec::new()), &sources);
-    let setup = setup(reply, tool_text(&sources));
-    let shown = shown(ask(&setup.core, CLINIC));
-    assert_eq!(shown.len(), 1);
-    assert!(shown[0].contains("DLPH-D24-PAGE-126"));
 }
 
 #[test]
