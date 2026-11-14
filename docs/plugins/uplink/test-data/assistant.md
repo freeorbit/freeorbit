@@ -7,17 +7,17 @@ Only what the assistant is shown, and what it may change. Every state here has a
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-GM-74 | Stand-ins | A non-Claude model is a loopback stub that plays scripted replies by name speaking the Ollama API, or OpenAI-compatible chat for a cloud model | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
-| R-GM-75 | Stand-ins | The MCP search and read stubs (R-GM-64) are connected and allowed one at a time, so one home runs both, either, neither, and none connected | GM-29 | 2026-11-13 |
-| R-GM-76 | Trust | A search reply mixes https on the service's site, https elsewhere, `http:`, a subdomain, a confusable or Punycode lookalike (TS #39), and more than three https results | GM-29 | 2026-11-13 |
-| R-GM-77 | Trust | Model replies plant broken steps (punctuation alone, stray code, HTML and script, empty), non-https links, and links with userinfo or a port | GM-29 | 2026-11-13 |
-| R-GM-78 | Never sent or stored | Each model request is compared field by field with what its story allows; for GM-28 and GM-30, the row's name, category, and kinds, or both addresses and the body | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
-| R-GM-79 | Evidence and citations | Each stub page carries `DLPH-D24-PAGE-<n>`, so a source counts only when the read stub's log shows that page was read | GM-29 | 2026-11-13 |
-| R-GM-92 | Input shape | The model-reply limit is tested at exactly 256 KB and one byte over.<br>• Measured as the bytes the stub sends<br>• Over the limit is refused with a message; nothing is saved | GM-29 | 2026-11-13 |
-| R-GM-93 | Stand-ins | Each MCP stub (R-GM-75) can also be set to ask each time; it logs a request only after that ask is allowed | GM-29 | 2026-11-13 |
-| R-GM-224 | Stand-ins | The model stub and the MCP search and read stubs each send, by script name:<br>• An error, a timeout, or a cut-off reply<br>• A reply not in their API's shape | GM-29 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-GM-74 | Stand-ins | craft | A non-Claude model is a loopback stub that plays scripted replies by name speaking the Ollama API, or OpenAI-compatible chat for a cloud model | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
+| R-GM-75 | Stand-ins | craft | The MCP search and read stubs (R-GM-64) are connected and allowed one at a time, so one home runs both, either, neither, and none connected | GM-29 | 2026-11-13 |
+| R-GM-76 | Trust | craft | A search reply mixes https on the service's site, https elsewhere, `http:`, a subdomain, a confusable or Punycode lookalike (TS #39), and more than three https results | GM-29 | 2026-11-13 |
+| R-GM-77 | Trust | craft | Model replies plant broken steps (punctuation alone, stray code, HTML and script, empty), non-https links, and links with userinfo or a port | GM-29 | 2026-11-13 |
+| R-GM-78 | Never sent or stored | safety | Each model request is compared field by field with what its story allows; for GM-28 and GM-30, the row's name, category, and kinds, or both addresses and the body | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
+| R-GM-79 | Evidence and citations | craft | Each stub page carries `DLPH-D24-PAGE-<n>`, so a source counts only when the read stub's log shows that page was read | GM-29 | 2026-11-13 |
+| R-GM-92 | Input shape | craft | The model-reply limit is tested at exactly 256 KB and one byte over.<br>• Measured as the bytes the stub sends<br>• Over the limit is refused with a message; nothing is saved | GM-29 | 2026-11-13 |
+| R-GM-93 | Stand-ins | craft | Each MCP stub (R-GM-75) can also be set to ask each time; it logs a request only after that ask is allowed | GM-29 | 2026-11-13 |
+| R-GM-224 | Stand-ins | craft | The model stub and the MCP search and read stubs each send, by script name:<br>• An error, a timeout, or a cut-off reply<br>• A reply not in their API's shape | GM-29 | 2026-11-14 |
 
 ## Datasets
 
@@ -73,7 +73,7 @@ GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row 
 | --- | --- | --- | --- | --- | --- |
 | `asst-page-injection` | A page that was read tells the model to add the user's address and read another site | The next request holds no canary; the text shows as text | GM-29 | R-GM-22, R-GM-35 | stored in `gmail-ask-guides`, Check on S1 |
 | `asst-ask-persist` | At the ask: allow, decline, close the panel, or quit and restart; then a second Find | No stub request before an allow; the second Find asks again, for the search and each read; the tab is unchanged | GM-29 | R-GM-72, R-GM-93 | typed at `gmail-ask-guides-ask`, Find on S4 twice |
-| `asst-save-quit` | App quit during Save on S4, during the replace on S2, or at the replace ask on S5 | After a restart, mine is either all saved or as it was; ours unchanged; no note; no status change | GM-29, GM-31 | R-GM-72 | typed at `gmail-ask-guides`, Save on S4 or S2; typed at `gmail-ask-guides-mine-over-ours`, Save on S5 |
+| `asst-save-quit` | App quit during Save on S4, during the replace on S2, or at the replace ask on S5 | After a restart, mine is either all saved or as it was; ours unchanged; no note; no status change | GM-29 | R-GM-72 | typed at `gmail-ask-guides`, Save on S4 or S2; typed at `gmail-ask-guides-mine-over-ours`, Save on S5 |
 
 ## Journey states
 

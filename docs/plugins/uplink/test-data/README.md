@@ -22,14 +22,14 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | DS-GM-27, DS-GM-28 | GM-01, GM-02, GM-13, GM-24, GM-26 |
-| [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
+| [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30 |
 | [discover.md](discover.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
 | [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32, DS-GM-33, DS-GM-34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify/](notify/README.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
 | [provider/](provider/README.md) | Choose a provider; Set up the new account | DS-GM-30, DS-GM-31 | GM-03, GM-04, GM-06, GM-24 |
-| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37, DS-GM-38 | GM-11, GM-21, GM-22, GM-23 |
+| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37, DS-GM-38 | GM-21, GM-22, GM-23 |
 | [shared/](shared/README.md) | Every area | DS-GM-39 | GM-11, GM-20, GM-21, GM-23 |
 | [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
 <!-- /areas -->
@@ -50,7 +50,7 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 ## Proof
 
-Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/test-data-formats.md#acceptance-lines-and-what-proves-them) says. `walk` is a walk through the app by hand, on the sign-off page of the next chunk that names the story.
+Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/test-data-formats.md#acceptance-lines-and-what-proves-them) says. `walk` is a walk through the app by hand, on the sign-off page of the next chunk that names the story. A rule's ID means that rule's one test covers the line in every state: R-GM-27 for each step that finishes with AI off.
 
 | Line | By |
 | --- | --- |
@@ -66,6 +66,34 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-21.8 | walk |
 | GM-22.3 | walk |
 | GM-23.7 | walk |
+| GM-01.7 | R-GM-27 |
+| GM-02.6 | R-GM-27 |
+| GM-03.6 | R-GM-27 |
+| GM-04.5 | R-GM-27 |
+| GM-06.5 | R-GM-27 |
+| GM-07.7 | R-GM-27 |
+| GM-08.5 | R-GM-27 |
+| GM-09.5 | R-GM-27 |
+| GM-10.5 | R-GM-27 |
+| GM-11.6 | R-GM-27 |
+| GM-12.4 | R-GM-27 |
+| GM-13.10 | R-GM-27 |
+| GM-14.9 | R-GM-27 |
+| GM-15.4 | R-GM-27 |
+| GM-16.16 | R-GM-27 |
+| GM-34.8 | R-GM-27 |
+| GM-17.4 | R-GM-27 |
+| GM-18.6 | R-GM-27 |
+| GM-31.14 | R-GM-27 |
+| GM-32.7 | R-GM-27 |
+| GM-19.4 | R-GM-27 |
+| GM-21.9 | R-GM-27 |
+| GM-22.4 | R-GM-27 |
+| GM-23.8 | R-GM-27 |
+| GM-24.3 | R-GM-27 |
+| GM-26.8 | R-GM-27 |
+| GM-27.5 | R-GM-27 |
+| GM-33.5 | R-GM-27 |
 
 ## Refresh history
 

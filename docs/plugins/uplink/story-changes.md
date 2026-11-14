@@ -1,0 +1,118 @@
+# Uplink story changes
+
+When each acceptance line of [the Uplink stories](user-stories.md) was added or changed after the stories were first accepted, and the decision behind it. A line's ID is its story and its place in the Acceptance list, as [ids.md](../../workflow/ids.md) says.
+
+- A new or changed line gets its row here, never a note in the line: the acceptance lines go to the client as they are (D-WF-097).
+- Find the lines a decision touched with `npx wf id <decision ID>`.
+- Where no decision was logged, the Decision cell names the E2E finding or the chunk that wrote down what the app already did, or is empty.
+
+| Line | Change | Date | Decision |
+| --- | --- | --- | --- |
+| GM-01.3 | added | 2026-11-06 | E2E-047 |
+| GM-01.8 | added | 2026-11-13 | D-GM-093 |
+| GM-01.9 | added | 2026-11-13 | D-GM-093 |
+| GM-01.10 | added | 2026-11-14 | D-GM-101 |
+| GM-01.11 | added | 2026-11-14 | D-GM-101 |
+| GM-01.12 | added | 2026-11-14 | D-GM-101 |
+| GM-02.7 | added | 2026-11-13 | D-GM-093 |
+| GM-03.7 | added | 2026-11-13 | D-GM-096 |
+| GM-04.6 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-04.7 | added | 2026-11-13 | D-GM-096 |
+| GM-04.8 | added | 2026-11-14 | D-GM-104 |
+| GM-06.6 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-06.7 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-06.8 | added | 2026-11-14 | D-GM-104 |
+| GM-07.6 | added | 2026-11-09 | D-GM-025 |
+| GM-07.8 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-07.9 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-07.10 | added | 2026-11-13 | D-GM-099 |
+| GM-07.11 | added | 2026-11-14 | D-GM-102 |
+| GM-09.6 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-10.4 | added | 2026-11-09 |  |
+| GM-10.6 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-11.5 | added | 2026-11-09 |  |
+| GM-11.7 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-12.5 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-12.6 | added | 2026-11-13 | D-GM-096 |
+| GM-13.1 | changed | 2026-11-13 | D-GM-094 |
+| GM-13.5 | changed | 2026-11-06 | E2E-045 |
+| GM-13.11 | added | 2026-11-13 | D-GM-094 |
+| GM-13.12 | added | 2026-11-13 | D-GM-094 |
+| GM-13.13 | added | 2026-11-14 | D-GM-101, D-GM-102 |
+| GM-13.14 | added | 2026-11-14 | D-GM-101 |
+| GM-15.1 | changed | 2026-11-07 |  |
+| GM-15.5 | added | 2026-11-13 | D-GM-095 |
+| GM-16.2 | changed | 2026-11-06 |  |
+| GM-16.6 | changed | 2026-11-07 |  |
+| GM-16.8 | changed | 2026-11-07 |  |
+| GM-16.17 | added | 2026-11-13 | D-GM-087 |
+| GM-16.18 | added | 2026-11-13 | D-GM-087 |
+| GM-16.19 | added | 2026-11-14 | D-GM-101 |
+| GM-16.20 | added | 2026-11-14 | D-GM-101 |
+| GM-31.2 | changed | 2026-11-06 |  |
+| GM-31.3 | added | 2026-11-06 |  |
+| GM-31.15 | added | 2026-11-13 | D-GM-092 |
+| GM-19.5 | added | 2026-11-13 | D-GM-097 |
+| GM-19.6 | added | 2026-11-13 | D-GM-096 |
+| GM-19.7 | added | 2026-11-14 | D-GM-104 |
+| GM-20.3 | added | 2026-11-06 | E2E-051 |
+| GM-20.7 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-20.8 | added | 2026-11-13 | D-GM-097 |
+| GM-20.9 | added | 2026-11-14 | D-GM-104 |
+| GM-20.10 | added | 2026-11-14 | D-GM-104 |
+| GM-20.11 | added | 2026-11-14 | D-GM-104 |
+| GM-21.10 | added | 2026-11-13 | D-GM-097 |
+| GM-21.11 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-21.12 | added | 2026-11-13 | D-GM-099 |
+| GM-21.13 | added | 2026-11-14 | D-GM-101 |
+| GM-23.9 | added | 2026-11-13 | chunk 38e, as the app does |
+| GM-23.10 | added | 2026-11-13 | D-GM-098 |
+| GM-23.11 | added | 2026-11-14 | D-GM-101 |
+| GM-26.9 | added | 2026-11-13 | D-GM-095 |
+| GM-26.10 | added | 2026-11-14 | D-GM-102 |
+| GM-27.1 | changed | 2026-10-30 |  |
+| GM-27.6 | added | 2026-11-13 | D-GM-087 |
+| GM-33.6 | added | 2026-11-13 | D-GM-088 |
+| GM-28.5 | added | 2026-11-13 | D-GM-088 |
+| GM-29.5 | changed | 2026-11-06 |  |
+| GM-29.11 | changed | 2026-11-13 |  |
+| GM-29.16 | added | 2026-11-13 | D-GM-083 |
+| GM-29.17 | added | 2026-11-13 | D-GM-089 |
+| GM-29.18 | added | 2026-11-13 | D-GM-089 |
+| GM-29.19 | added | 2026-11-13 | D-GM-092 |
+| GM-29.20 | added | 2026-11-13 | D-GM-092 |
+| GM-29.21 | added | 2026-11-14 | D-GM-104 |
+| GM-29.22 | added | 2026-11-14 | D-GM-104 |
+| GM-29.23 | added | 2026-11-14 | D-GM-104 |
+| GM-30.6 | added | 2026-11-13 | D-GM-088 |
+| GM-35.9 | added | 2026-11-13 | D-GM-085 |
+| GM-36.4 | added | 2026-11-13 | D-GM-057 |
+| GM-36.9 | added | 2026-11-13 | D-GM-085 |
+| GM-36.10 | added | 2026-11-13 | D-GM-085 |
+| GM-37.8 | changed | 2026-11-13 |  |
+| GM-37.10 | changed | 2026-11-13 | D-GM-072 |
+| GM-37.12 | changed | 2026-11-13 | D-GM-080 |
+| GM-37.13 | added | 2026-11-13 | D-GM-085 |
+| GM-37.14 | added | 2026-11-13 | D-GM-080 |
+| GM-37.15 | added | 2026-11-13 | D-GM-089 |
+| GM-37.16 | added | 2026-11-13 | D-GM-089 |
+| GM-37.17 | added | 2026-11-13 | D-GM-090 |
+| GM-37.18 | added | 2026-11-14 | D-GM-101 |
+| GM-38.2 | changed | 2026-11-13 |  |
+| GM-38.9 | added | 2026-11-13 | D-GM-081 |
+| GM-38.10 | added | 2026-11-13 | D-GM-082 |
+| GM-38.11 | added | 2026-11-13 | D-GM-091 |
+| GM-39.6 | changed | 2026-11-13 |  |
+| GM-39.7 | changed | 2026-11-13 | D-GM-082 |
+| GM-39.8 | added | 2026-11-13 | D-GM-081 |
+| GM-39.9 | added | 2026-11-13 | D-GM-081 |
+| GM-39.10 | added | 2026-11-13 | D-GM-082 |
+| GM-39.11 | added | 2026-11-13 | D-GM-091 |
+| GM-39.12 | added | 2026-11-13 | D-GM-091 |
+| GM-40.7 | added | 2026-11-13 | D-GM-091 |
+| GM-41.4 | changed | 2026-11-13 |  |
+| GM-41.8 | added | 2026-11-13 | D-GM-084 |
+| GM-41.9 | added | 2026-11-13 | D-GM-084 |
+| GM-41.10 | added | 2026-11-13 | D-GM-084 |
+| GM-41.11 | added | 2026-11-13 | D-GM-090 |
+| GM-41.12 | added | 2026-11-13 | D-GM-090 |
