@@ -127,7 +127,7 @@ Input classes are not fixtures: a test reads their values from the spec's table,
 The spec lists data by story. A story's data is due in the chunk that builds the story. Data for a later chunk can wait.
 
 <!-- wf:local drift -->
-Each spec has one `Updated: YYYY-MM-DD` line, in its `README.md`, the day that spec last changed. The plugin's generator records three things: that date, the day the generator was brought in line with it, and a fingerprint of the spec folder without its `## Rules` sections.
+Each spec has one `Updated: YYYY-MM-DD` line, in its `README.md`, the day that spec last changed. The plugin's generator records three things: that date, the day the generator was brought in line with it, and a fingerprint of the spec folder without its `## Rules` and `## Gaps` sections.
 
 - **Stamp test.** It fails when the line, the recorded date, and the folder disagree. Update the generator, set the three records, and regenerate the fixtures.
 - **Format change.** A change to the archive layout or another data format does the same, even when the spec date did not move.
