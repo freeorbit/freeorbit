@@ -38,6 +38,17 @@ What a chunk row in the build order holds, in full.
 - **Starts by** checking which lines already hold.
 - **Elsewhere.** APP-40's and APP-44's lines go with 36 and 37a.
 
+### 38m
+
+The App's move to kit v0.69, in one chunk, since no code cites an App check.
+
+- **Checks.** The four `walk` rows (C-APP-62, C-APP-100, C-APP-107, C-APP-116) become proof rows under `## Proof` in the test-data README. C-APP-01, C-APP-14, and C-APP-16 leave once each has its acceptance line. D-APP-056 keeps its words.
+- **Risk.** 27 stories tagged whole, at most 80 of 265 lines high (90 allowed), as in [38k2](downlink.md#38k2).
+- **Fixtures.** `up-02` loses APP-11. R-APP-42 holds 7 by exception (D-WF-096).
+- **Stale.** APP-42 to APP-44 stay stale for chunk 36; `covered` records only the stories this chunk tagged (D-WF-095).
+- **R-APP-26** is reworded in plain words through a proposed `edit` row, on the same ask page.
+- **Done when** doc:check has no App test-data warning, `npx wf testdata budget app --check` passes, and `pnpm check --all` passes, with the stamp in `tools/testdata/src/app/mod.rs` set.
+
 ## History
 
 - 2026-10-27: [architecture](../../app/architecture.md) done.
@@ -85,3 +96,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-14: 38g done: rules R-APP-01 to R-APP-54 accepted, Lantern out (D-APP-052), the spec refreshed and covered for 35 stories, and an App stamp; each App chunk builds its scenarios (D-APP-057).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-15: test data tagged on kit v0.67: each check a Level, each rule a Type, plain Checks with a Setup column, and [a glossary](../../app/test-data/glossary.md); Ken reviewed all 169 rows as Fine.
+- 2026-11-15: 38m added for kit v0.69: proof rows for the walks, risk on the line, and budgets (D-WF-093 to D-WF-096).

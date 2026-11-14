@@ -25,16 +25,28 @@ What a chunk row in the build order holds, in full.
 
 ### 38k
 
-Downlink's test data on kit v0.68, as [the App run](app.md) did in #167. Run between chunks, on branch `testdata/downlink-tags`.
+Downlink's tests cite acceptance lines, as kit v0.69 asks (D-WF-093, D-WF-094). Measured 2026-11-15: 66 check IDs cited on 65 lines in 27 code files, and 80 check rows in 8 spec files, 13 of them `walk`.
 
-1. Restart Claude Code if it was not since kit v0.68.0 (#168).
-2. The test-data designer in tag mode (`Mode: tag`, area `downlink`, its test-data files). Save its table as `tags-downlink.md` at the repo root (never committed), and its glossary as `docs/plugins/downlink/test-data/glossary.md`.
-3. `npx wf testdata tag downlink tags-downlink.md`, read the dry run, then `--write`.
-4. Link the glossary from the test-data README and `docs/README.md`.
-5. The designer's questions to Ken; a story's Risk line goes in its story, and a rule to split or reword becomes a dispute row.
-6. `npx wf testdata review downlink > spec.json`, `npx wf ask page spec.json`: one page, Ken takes all recommendations and marks only what is wrong. The rows the tags moved to the team are on it, so the separate team page is not needed.
-7. After the send, `npx wf testdata drop downlink --from <ask id> --write` for any Drop, removing the citations it lists; then delete `.cache/testdata/moved-downlink.md`.
-8. `pnpm check` and `npx wf doc:check` with no "no Level or Type" warning for Downlink; a History line; commit `testdata: Downlink, Levels and Types, and its glossary`.
+1. **Map, read-only.** For each check row: the acceptance line it proves, else its rule, else drop. A `walk` row becomes a proof row for its line. The map stays out of git.
+2. **Pilot: `ask` and `prepare`** (23 rows). Re-cite the tests, such as `// C-DR-13` to `// DR-07.4`, then `npx wf testdata trace --chunk 38h2`.
+   - Stop and tell Ken if more than 30% of cited checks map to no line, or more than half of 38h2's 23 lines are still proven by nothing.
+3. **The other six files**, a commit each, with the touched crates' or UI tests run after each.
+4. **Proof table.** One `| Line | By |` table under `## Proof` in the test-data README: `walk`, or `walked <chunk>` where [chunks-done.md](../chunks-done.md) shows the sign-off.
+5. **G-DR-01** names C-DR-122: point it at the acceptance line it questions, or close it.
+6. **Prune and tidy.** `npx wf testdata prune downlink`, read the list, then `--write`. Take out the empty `## Checks` sections, rename each `checks.md` to `cases.md` (D-WF-096) unless doc:check advises a merge or fold, and fix the README rows that say "checks".
+7. **Restamp once**, at the end: `npx wf testdata index downlink`, the README's `Updated:` line, and the three records in `tools/testdata/src/downlink/mod.rs`.
+8. **Done when** no code or spec names a `C-DR-` ID, `npx wf testdata trace --chunk 38h2` and `38h3` show proven lines, and `pnpm check --all` and `npx wf doc:check` pass. A light review: the code diff is comments.
+
+### 38k2
+
+Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wrong.
+
+1. **Risk.** In each of the 14 stories tagged whole, end only the high lines with `Risk: high (<why>)` and take the story's Risk line out. At most 64 of 212 lines (72 allowed). A story keeps its own line only when every line is high.
+   - A line-tagged story holds 2 fixtures a high line, up to 5: DR-02 and DR-17 hold 5 each.
+2. **Fixtures.** `d25-late-edge` and `d31-what-stays` lose DR-01 and DR-15 from their Stories cells, unless one of their lines was tagged (D-WF-096).
+3. **Types.** A Type column in the 11 rules tables, and a Type on all 108 rows; 77 warn today. `npx wf testdata review downlink | npx wf ask page -` gives Ken the product rules, the safety list, and the craft rules as one row.
+4. **Close.** `npx wf testdata covered downlink` (D-WF-095), then `stale` lists none, and a restamp for the fixture cells.
+5. **Done when** doc:check has no Downlink warning, `npx wf testdata budget downlink --check` passes, and `pnpm check --all` passes.
 
 ### 38h
 
@@ -89,3 +101,4 @@ Downlink's test data on kit v0.68, as [the App run](app.md) did in #167. Run bet
 - 2026-11-14: 38h started and split into 38h, 38h2, and 38h3 after a code audit found 47 of 89 lines not or partly met (D-DR-058); Q-108 to Q-112 answered (D-DR-056, D-DR-057).
 - 2026-11-14: 38h done: the skip list, undo, more reminders, one open request per kind, the sent-to address, kept drafts, blanks on every send path, and the debug-only test company list (D-DR-060); Uplink in every scenario, a pinned request foot, and frames redrawn (D-DR-056, D-DR-057).
 - 2026-11-15: 38k added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
+- 2026-11-15: 38k rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38k2 added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
