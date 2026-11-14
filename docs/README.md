@@ -120,6 +120,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/test-data/core.md](app/test-data/core.md) | App test-data rules every area shares: never sent or stored, data markers, stand-ins, state, time, workspaces, trust, and shipping. |
 | [app/test-data/formats.md](app/test-data/formats.md) | App test-data rules for the input and output formats and the stand-ins' public shapes. |
 | [app/test-data/shared/README.md](app/test-data/shared/README.md) | App test data every flow area shares: sources, personas, and size profiles. |
+| [app/test-data/glossary.md](app/test-data/glossary.md) | Plain meanings of the words the App test-data rows use, shown at the top of the owner's review page. |
 | [app/test-data/launch.md](app/test-data/launch.md) | App test data for first run and resuming a paused journey: DS-APP-1. |
 | [app/test-data/plugins.md](app/test-data/plugins.md) | App test data for the plugin catalog: browse, install, turn off, uninstall, delete data: DS-APP-2. |
 | [app/test-data/workspace.md](app/test-data/workspace.md) | App test data for the plugin workspace: step help, guides, and hand-overs: DS-APP-3, DS-APP-4. |

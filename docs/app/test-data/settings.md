@@ -25,14 +25,14 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 
 ## Checks
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-95 | The location is shown in plain text; the default works with no pick | APP-18 | | |
-| C-APP-96 | Move says what happens, pauses jobs, copies, checks, restarts on the new folder, then deletes the old | APP-18 | | |
-| C-APP-97 | A failed check stays on the old folder and removes the copy | APP-18 | R-APP-40 | |
-| C-APP-98 | A missing folder at launch: says so, offers Try again or Use another folder, never starts empty | APP-18 | | |
-| C-APP-99 | Advanced holds the app's own settings, or says there are none; no app-wide toggle | APP-19 | | |
-| C-APP-100 | Plugin advanced options sit where they belong, with an Advanced tag | APP-19 | | walk |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-95 | The location is shown in plain text; the default works with no pick | | APP-18 | | core | |
+| C-APP-96 | Move says what happens, pauses jobs, copies, checks, restarts on the new folder, then deletes the old | `app-small`, `app-large` | APP-18 | | core+harm | |
+| C-APP-97 | A failed check stays on the old folder and removes the copy | | APP-18 | R-APP-40 | likely+harm | |
+| C-APP-98 | A missing folder at launch: says so, offers Try again or Use another folder, never starts empty | `app-folder-missing` | APP-18 | | likely+harm | |
+| C-APP-99 | Advanced holds the app's own settings, or says there are none; no app-wide toggle | | APP-19 | | core | |
+| C-APP-100 | Plugin advanced options sit where they belong, with an Advanced tag | | APP-19 | | likely | walk |
 
 ## Input classes
 

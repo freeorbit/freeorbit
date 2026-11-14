@@ -5,9 +5,9 @@ Covers: APP-05, APP-20. Both are high risk. They rely on the `update-feed` and `
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-APP-51 | Stand-ins | `updates.test` serves each feed variant, signed with `APPKEY-update-0001`, or `-0002` for the wrong key; only a debug build points its update address there | APP-20 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-APP-51 | Stand-ins | craft | `updates.test` serves each feed variant, signed with `APPKEY-update-0001`, or `-0002` for the wrong key; only a debug build points its update address there | APP-20 | 2026-11-14 |
 
 ## Datasets
 
@@ -29,12 +29,12 @@ Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`
 
 ## Checks
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-87 | A check reaches only `updates.test`, and only on Check now or when allowed at launch | APP-20 | R-APP-05 | |
-| C-APP-88 | Install says which journeys pause; after the restart each is at the same item | APP-20 | R-APP-17 | |
-| C-APP-89 | A built-in plugin updates with the app and keeps its progress and data | APP-05 | R-APP-40 | |
-| C-APP-90 | Downlink's new host line keeps it off with its data, the line is shown; accept turns it on and offers resume; refuse keeps it off | APP-05 | R-APP-53 | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-87 | An update check contacts only the update address, and only when I press Check now or allowed it at launch | `updates.test` | APP-20 | R-APP-05 | core+harm | |
+| C-APP-88 | Install says which journeys pause; after the restart each is at the same item | `app-update-ready` | APP-20 | R-APP-17 | core | |
+| C-APP-89 | A built-in plugin updates with the app and keeps its progress and data | `app-update-ready` | APP-05 | R-APP-40 | core | |
+| C-APP-90 | Downlink's new host line keeps it off with its data, the line is shown; accept turns it on and offers resume; refuse keeps it off | `app-update-ready`, the next build (R-APP-53) | APP-05 | R-APP-53 | core+harm | |
 
 ## Edge-case fixtures
 

@@ -9,9 +9,9 @@ Shared rules used here: R-APP-02, R-APP-04, R-APP-08, R-APP-09, R-APP-16, R-APP-
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-APP-49 | Stand-ins | The machine's memory is a value the test sets: above, at, and below the model's need | APP-13 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-APP-49 | Stand-ins | craft | The machine's memory is a value the test sets: above, at, and below the model's need | APP-13 | 2026-11-14 |
 
 ## Datasets
 
@@ -40,31 +40,31 @@ Starts from: `app-small`, `app-ai-on-no-model`, `app-model-partial`, `app-ai-loc
 
 *Cloud and remote models.* Relies on the `service-address`, `api-key`, `openai-reply`, and `ollama-tags` classes in [formats.md](formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-52 | Cloud is not preselected; a second confirmation says prompts leave the machine | APP-14 | | |
-| C-APP-53 | The confirmation comes the first time per address: a new address asks, the same one does not | APP-14 | | |
-| C-APP-54 | Connecting sends one request with the fixed text and no `APPMARK-` value | APP-14 | R-APP-44 | |
-| C-APP-55 | Connecting changes no model in use; the model joins the Settings and panel lists | APP-14 | | |
-| C-APP-56 | The key is only in the keychain stand-in, never shown again; Remove deletes it there | APP-14 | R-APP-02, R-APP-41 | |
-| C-APP-57 | Back to local, or AI off, keeps plugin progress | APP-14 | R-APP-40 | |
-| C-APP-58 | Ollama elsewhere: the app says what I ask goes to that address | APP-17 | | |
-| C-APP-59 | A changed default keeps plugin data; a plugin's own choice wins | APP-17 | R-APP-40 | |
-| C-APP-60 | AI settings open mid-journey, and the journey stays at the same item | APP-17 | | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-52 | Cloud is not preselected; a second confirmation says prompts leave the machine | | APP-14 | | core+harm | |
+| C-APP-53 | The confirmation comes the first time per address: a new address asks, the same one does not | | APP-14 | | likely+harm | |
+| C-APP-54 | Connecting a cloud model sends one test message holding only the fixed test text and none of my plugin data | `APPMARK-` markers, `llm.test` record, `app-ai-on-no-model` | APP-14 | R-APP-44 | core+harm | |
+| C-APP-55 | Connecting changes no model in use; the model joins the Settings and panel lists | | APP-14 | | likely | |
+| C-APP-56 | The key is only in the keychain stand-in, never shown again; Remove deletes it there | keychain stand-in, `APPCANARY-key-0001` | APP-14 | R-APP-02, R-APP-41 | core+harm | |
+| C-APP-57 | Back to local, or AI off, keeps plugin progress | `app-ai-cloud` | APP-14 | R-APP-40 | likely | |
+| C-APP-58 | Ollama elsewhere: the app says what I ask goes to that address | `app-ollama-remote` | APP-17 | | core+harm | |
+| C-APP-59 | A changed default keeps plugin data; a plugin's own choice wins | | APP-17 | R-APP-40 | likely | |
+| C-APP-60 | AI settings open mid-journey, and the journey stays at the same item | | APP-17 | | likely | |
 
 *AI on and local models.* Relies on the `model-file` classes in [formats.md](formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-43 | A fresh install has AI off, no model file, no keychain entry, and no runner | APP-12 | | |
-| C-APP-44 | AI on then off keeps progress, and text edited by hand stays edited | APP-12 | R-APP-40 | |
-| C-APP-45 | The download is offered only after AI on and the local default; size, memory, and sites shown first, then progress | APP-13 | | |
-| C-APP-46 | Cancel leaves AI off or back at the choice; the plugin works | APP-13 | | |
-| C-APP-47 | Once done, the model is in the Model list only after it answered | APP-13 | R-APP-27 | |
-| C-APP-48 | Remove gives the space back; the plugin works | APP-13 | | |
-| C-APP-49 | Memory under the need warns and does not block; at the need, no warning | APP-13 | R-APP-49 | |
-| C-APP-50 | AI off: no panel, no button. AI on: a top-right button, outlined closed, filled open, in one place; closing keeps phase, data, and actions | APP-15 | | |
-| C-APP-51 | Ollama answering at the address: I pick a default model; no download is offered | APP-17 | R-APP-30 | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-43 | A fresh install has AI off, no model file, no keychain entry, and no runner | `app-empty` | APP-12 | | core | |
+| C-APP-44 | AI on then off keeps progress, and text edited by hand stays edited | | APP-12 | R-APP-40 | core | |
+| C-APP-45 | The download is offered only after AI on and the local default; size, memory, and sites shown first, then progress | `app-ai-on-no-model` | APP-13 | | core | |
+| C-APP-46 | Cancel leaves AI off or back at the choice; the plugin works | | APP-13 | | likely | |
+| C-APP-47 | Once done, the model is in the Model list only after it answered | `model-file` Matches class | APP-13 | R-APP-27 | core | |
+| C-APP-48 | Remove gives the space back; the plugin works | `app-ai-local` | APP-13 | | likely | |
+| C-APP-49 | Memory under the need warns and does not block; at the need, no warning | R-APP-49's memory values | APP-13 | R-APP-49 | likely | |
+| C-APP-50 | AI off: no panel, no button. AI on: a top-right button, outlined closed, filled open, in one place; closing keeps phase, data, and actions | | APP-15 | | core | |
+| C-APP-51 | Ollama answering at the address: I pick a default model; no download is offered | `app-ollama-remote`, `ollama.test` | APP-17 | R-APP-30 | core | |
 
 ## Edge-case fixtures
 

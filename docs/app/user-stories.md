@@ -10,6 +10,8 @@ Acceptance for every story below holds with the AI assistant off and no model do
 
 As an everyday user, I want a short privacy promise on first launch, so that I know a plugin's data stays on this machine.
 
+Risk: high (privacy)
+
 Acceptance:
 
 - Given I launch the app for the first time, I see what stays local, what is sent only when I choose (something a plugin sends, or a cloud model), and that there is no telemetry by default.
@@ -576,6 +578,8 @@ Acceptance:
 
 As the maintainer, I want pushing a version tag to build the installers, so that every release is built the same way, on clean machines, from a known commit.
 
+Risk: high (irreversible)
+
 Acceptance:
 
 - A tag `vX.Y.Z` on `main` builds the Linux AppImage and the Windows NSIS setup for that version. Nothing else starts a release build.
@@ -610,6 +614,8 @@ Acceptance:
 ### APP-27. Publish a release
 
 As the maintainer, I want to publish a draft I have tried as a GitHub release, so that testers can download it before the app can update itself.
+
+Risk: high (irreversible)
 
 Acceptance:
 
