@@ -63,7 +63,7 @@ const APP_GAPS: &[&str] = &["Mara's own card C11 is listed"];
 
 #[test]
 fn ready_lists_d36s_contacts_with_nothing_selected() {
-    // C-GM-138, C-GM-144, C-GM-150, R-GM-50
+    // GM-19.1, R-GM-144, GM-20.3, R-GM-50
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     states::ready(&core, Script::Ok).unwrap();
@@ -111,7 +111,7 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
 
 #[test]
 fn the_picked_states_send_each_person_once_from_the_new_address() {
-    // C-GM-59, C-GM-144, C-GM-148, C-GM-149, C-GM-153, R-GM-62
+    // GM-30.3, R-GM-144, GM-20.2, GM-20.4, R-GM-62
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::picked(&core, Script::SmtpMixed).unwrap().unwrap();
@@ -227,7 +227,7 @@ fn each_smtp_reply_class_that_ends_a_send_keeps_what_was_sent() {
 
 #[test]
 fn the_other_notify_states_hold_what_they_say() {
-    // C-GM-139
+    // GM-19.1
     let (_dir, core) = build("gmail-notify-told-none");
     let held = tell(&core);
     assert!(
@@ -264,7 +264,7 @@ fn the_other_notify_states_hold_what_they_say() {
 
 #[test]
 fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
-    // C-GM-154
+    // GM-20.4
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::twelve_picked(&core, Script::SmtpMixed)

@@ -129,7 +129,7 @@ const APP_GAPS: &[&str] = &["a turned-away message is not tried again on retry"]
 
 #[test]
 fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
-    // C-GM-128
+    // GM-07.1
     let (dir, core) = build_state("gmail-move-choosing");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     let shown: BTreeMap<String, (u64, bool)> = state
@@ -166,7 +166,7 @@ fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
 
 #[test]
 fn mail_copied_keeps_each_selected_message_once_per_folder() {
-    // C-GM-128, C-GM-132, C-GM-135
+    // GM-07.1, GM-07.9, R-GM-21
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let server = states::mail_copied_kept(&core).unwrap();
@@ -200,7 +200,7 @@ fn mail_copied_keeps_each_selected_message_once_per_folder() {
 
 #[test]
 fn label_dropped_fails_the_fault_label_and_a_retry_sends_only_what_is_missing() {
-    // C-GM-130
+    // GM-07.3
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let server = states::label_dropped_kept(&core).unwrap();
@@ -289,7 +289,7 @@ fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
 
 #[test]
 fn the_file_states_save_one_mbox_and_compare_typed_counts() {
-    // C-GM-124
+    // GM-07.8
     let (dir, core) = build_state("gmail-move-file-saved");
     let ctx = core.context(UPLINK).unwrap();
     let state = gmail::move_state(&ctx, &[]).unwrap();
@@ -332,7 +332,7 @@ fn the_file_states_save_one_mbox_and_compare_typed_counts() {
 
 #[test]
 fn empty_and_ines_hold_what_they_say() {
-    // C-GM-133
+    // R-GM-118
     let (_dir, core) = build_state("gmail-move-empty");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.folders.is_empty(), "nothing to copy");
@@ -358,7 +358,7 @@ fn empty_and_ines_hold_what_they_say() {
 /// count (R-GM-152).
 #[test]
 fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
-    // C-GM-137
+    // GM-07.9
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     states::choosing(&core).unwrap();
@@ -399,7 +399,7 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
 /// not meet yet is in `MAIL_CLASS_GAPS`.
 #[test]
 fn each_move_message_class_is_copied_as_its_expect() {
-    // C-GM-132
+    // GM-07.9
     type Row = (
         &'static str,
         &'static [(
@@ -594,7 +594,7 @@ fn the_shipped_write_flag_sends_each_provider_to_its_path() {
 /// `mbox` `From ` at a body line start, and `save-path` Read-only folder.
 #[test]
 fn the_saved_file_holds_every_selected_message_from_every_part() {
-    // C-GM-124
+    // GM-07.8
     let (_dir, core) = build_state("gmail-setup-file-address-set");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider(&ctx, "tuta").unwrap();
@@ -718,7 +718,7 @@ fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
 /// DS-GM-34, Tomás over DS-GM-28's stand-in.
 #[test]
 fn imap_copied_matches_d28s_folders() {
-    // C-GM-115, C-GM-134
+    // GM-10.1, GM-26.4
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let gmail_side = states::tomas_read(&core).unwrap();
@@ -812,7 +812,7 @@ fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
 
 #[test]
 fn imap_ready_lists_d28s_folders_with_nothing_copied() {
-    // C-GM-134
+    // GM-26.4
     let (_dir, core) = build_state("gmail-move-imap-ready");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);

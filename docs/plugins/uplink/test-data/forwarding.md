@@ -45,7 +45,7 @@ The archive has no forwarding setting, because a Takeout does not show Gmail's s
 | Variants | `nofilters`: no filter export in the archive; `imap`: Tomás on DS-GM-28 `small`, labels as folders, no filter export |
 | New side | DS-GM-39 `ok`, or `inbox-confirm` once the address is added |
 | Markers | `DLPH-D35-`; DS-GM-23 mail keeps `DLPH-D23-` (R-GM-131) |
-| Checked in | [forward and filters](#checks) |
+| Checked in | The tests that cite GM-11's and GM-12's acceptance lines |
 
 ## Journey states
 
@@ -63,25 +63,6 @@ Each starts from an empty app home with DS-GM-35 `tiny`, Mara, AI off, no model,
 | `gmail-filters-listed` | From ready: Filters and labels open, no marks |
 | `gmail-filters-marked` | As listed, but built from `gmail-forward-on` (copy kept): L1, L5, and `Money/Bank` marked recreate myself; L3 and L6 marked ignore; the rest unmarked |
 | `gmail-filters-none` | DS-GM-35 `nofilters`: Filters and labels open, labels only |
-
-## Checks
-
-*Filters and labels.* GM-12 has no Risk line, so it gets checks only.
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-89 | `gmail-filters-listed` shows L1 to L8 and every DS-GM-23 `tiny` user label | GM-12 | R-GM-134 | |
-| C-GM-91 | `Money/Bank` and `Receipts ✓` show whole, in their own script | GM-12 | R-GM-47 | |
-| C-GM-93 | Recreate myself and ignore are saved; `gmail-filters-marked` is the same after a restart | GM-12 | R-GM-136 | |
-| C-GM-94 | `gmail-filters-none` lists the labels and says no filter export was found | GM-12 | R-GM-63 | |
-| C-GM-95 | `small` and `typical` list each filter and label in the manifest once | GM-12 | R-GM-38 | |
-| C-GM-97 | Help says nothing is recreated for the user, and what each mark means | GM-12 | | walk |
-
-*Forward new mail.* GM-11 has no Risk line, so it gets checks only.
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-107 | Help says the user turns forwarding on in Gmail, and what Google sends to the new address | GM-11 | | walk |
 
 ## Gaps
 

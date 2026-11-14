@@ -33,7 +33,7 @@ The input and output formats, and the public spec for each. Drawn fresh on 2026-
 
 ## Input classes
 
-Each format's classes, for every flow that reads it. The fixed today is 2026-11-13 in the user's zone, Sydney. A flow names the classes it relies on in its checks, with its own outcome there.
+Each format's classes, for every flow that reads it. The fixed today is 2026-11-13 in the user's zone, Sydney. A flow names the classes it relies on in its own file, with its own outcome there.
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |

@@ -40,7 +40,7 @@ fn first_emails(core: &Core, n: usize) -> Vec<String> {
 
 #[test]
 fn the_list_comes_from_the_archive_and_the_template_names_both_addresses() {
-    // C-GM-57, C-GM-147
+    // GM-30.1, GM-20.1
     let (_dir, core) = ready("proton", NEW);
     let tell = tell(&core);
     assert_eq!(
@@ -62,7 +62,7 @@ fn the_list_comes_from_the_archive_and_the_template_names_both_addresses() {
 
 #[test]
 fn picks_and_the_edited_message_are_kept() {
-    // C-GM-57, C-GM-147
+    // GM-30.1, GM-20.1
     let (_dir, core) = ready("proton", NEW);
     let ctx = core.context(UPLINK).unwrap();
     gmail::tell_pick_all(&ctx, true).unwrap();

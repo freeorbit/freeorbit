@@ -82,7 +82,7 @@ fn checklist(core: &Core) -> Vec<gmail::FoundService> {
 
 #[test]
 fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted() {
-    // C-GM-206
+    // GM-21.3
     let (_dir, core, server, user) = watching();
     let (now, _) = retire::inbox_later(&user);
     for raw in &now {
@@ -126,7 +126,7 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
 
 #[test]
 fn watching_goes_on_after_finishing_until_it_is_stopped() {
-    // C-GM-203
+    // GM-21.11
     let (_dir, core, server, user) = watching();
     deliver(&server, &user, &d37(2, 1));
     check(&core);
@@ -255,7 +255,7 @@ fn read_watch_archive(core: &Core, files: &[(String, Vec<u8>)], name: &str) {
 
 #[test]
 fn a_newer_takeout_proposes_new_senders_and_leaves_prepare_and_the_move_alone() {
-    // C-GM-200
+    // GM-21.6
     let (_dir, core) = proton();
     let ctx = core.context(UPLINK).unwrap();
     let watch = finish(&core).watch;
@@ -299,7 +299,7 @@ fn the_prepare_archive_again_proposes_nothing() {
 
 #[test]
 fn retire_waits_for_the_backup_and_either_choice_finishes() {
-    // C-GM-191
+    // GM-23.1
     let (_dir, core) = proton();
     let ctx = core.context(UPLINK).unwrap();
     assert!(gmail::retire(&ctx, RetireChoice::Dormant).is_err());

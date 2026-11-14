@@ -7,14 +7,12 @@ Copying to a provider the app writes to, saving a file for one it cannot, the IM
 
 | File | Holds |
 | --- | --- |
-| [mail.md](mail.md) | Its parts:<br>• Mail copy input classes and edge cases (GM-07)<br>• Moving mail (GM-07)<br>• Checking the move (GM-10)<br>• Mail saved as a file: checks, save-path classes, and typed counts (GM-07, GM-10) |
+| [mail.md](mail.md) | Its parts:<br>• Mail copy input classes and edge cases (GM-07)<br>• Mail saved as a file: save-path classes and typed counts (GM-07, GM-10)<br>• The data notes for moving contacts and calendars (GM-08, GM-09) |
 | [data.md](data.md) | DS-GM-32 (Fastmail) and DS-GM-33 (Proton, as a file); d34, the move from IMAP; the `gmail-move-` states |
-| [contacts.md](contacts.md) | Moving contacts (GM-08); moving calendars (GM-09) |
 
 ## Rules
 
 The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
-
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |

@@ -53,7 +53,7 @@ fn d37_has_thirteen_messages_dated_after_the_stamp_but_one() {
 
 #[test]
 fn proposals_name_n2_n3_and_n6_only() {
-    // C-GM-204, C-GM-205, C-GM-209, C-GM-212, R-GM-62
+    // GM-21.10, GM-21.5, R-GM-133, R-GM-62
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::proposals(&core).unwrap().unwrap();
@@ -97,7 +97,7 @@ fn proposals_name_n2_n3_and_n6_only() {
 
 #[test]
 fn the_watch_and_retire_states_hold_what_they_say() {
-    // C-GM-189, C-GM-191, C-GM-195, C-GM-199, C-GM-208, C-GM-211
+    // GM-23.4, GM-23.1, GM-23.5, GM-21.2, GM-21.4, GM-21.7
     let (_dir, core) = build("gmail-watch-decided");
     let ctx = core.context(UPLINK).unwrap();
     let finish = gmail::finish_view(&ctx, &[]).unwrap();
@@ -296,7 +296,7 @@ fn straggle_repeat_after_accept_makes_no_new_proposal() {
 
 #[test]
 fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
-    // C-GM-207
+    // GM-21.3
     for state in ["gmail-retire-start-two-new", "gmail-retire-dormant-chosen"] {
         let (_dir, core) = build(state);
         assert_eq!(

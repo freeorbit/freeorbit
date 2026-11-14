@@ -201,7 +201,7 @@ mod tests {
 
     #[test]
     fn every_shipped_guide_with_steps_names_a_source_and_a_date() {
-        // C-GM-247
+        // GM-16.11
         for service in &shipped().services {
             let steps = service
                 .sections

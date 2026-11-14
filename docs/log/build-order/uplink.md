@@ -131,3 +131,5 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-15: 38l added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
 - 2026-11-15: 38l rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38o added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
+- 2026-11-15: 38l started on `testdata/uplink-cite-lines`.
+- 2026-11-15: 38l done. The re-cite proves 60 of 38j's 181 lines, with 6 more on the sign-off page and 115 proven by nothing; 37b has 83 of 98 unproven. Review deferred.

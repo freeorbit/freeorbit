@@ -2,22 +2,7 @@
 
 GM-23 is high risk (irreversible).
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-189 | `gmail-retire-start` says 8 services are still to do, with a link to Accounts; `gmail-retire-start-two-new` says 7, not counting the two proposals not yet accepted | GM-23 | R-GM-151 | |
-| C-GM-191 | The choices are dormant, with forwarding able to stay on, and delete the mailbox | GM-23 | | |
-| C-GM-195 | Dormant finishes the journey and leaves the forwarding mark on | GM-23, GM-11 | | |
-| C-GM-198 | Help says what each choice keeps, and that nothing is deleted until Confirm | GM-23 | | walk |
-
-*Final backup.*
-
-GM-22 has no Risk line, so it gets checks only.
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-188 | Help says what a Takeout backup covers, and what the plugin's copy does not | GM-22 | | walk |
+GM-22 has no Risk line, so it gets no edge-case fixtures.
 
 ## Input classes
 

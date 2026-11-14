@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | Not started 2026-11-15: 38g done, test data tagged (#167); 38m moves it to kit v0.69; 38i is after 38j; 19j waits on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: test-data redo done; 38l and 38o move it to kit v0.69, then 38j, then 37a to 37d |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38l done: tests cite acceptance lines; 38o next, then 38j, then 37a to 37d |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started 2026-11-15: 38k and 38n done: tests cite lines, risk is on the line, rules are typed; 38h2 and 38h3 after 38i |
 
 ## Chunks
@@ -33,8 +33,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38l. Uplink: tests cite lines | none | Uplink | The same for Uplink's 86 cited check IDs and 98 check rows. | None | Not started | Next. [Scope](build-order/uplink.md#38l). |
-| 38o. Uplink: risk, budgets, Types | none | Uplink | The same for Uplink's 19 stories and 147 rules, then `testdata.untagged` set to fail. | None | Not started | After 38l. [Scope](build-order/uplink.md#38o). |
+| 38o. Uplink: risk, budgets, Types | none | Uplink | The same for Uplink's 19 stories and 147 rules, then `testdata.untagged` set to fail. | None | Not started | Next. [Scope](build-order/uplink.md#38o). |
 | 38m. App: lines, risk, budgets | none | App | Proof rows for the App's four walks, risk on the lines that are high, and one shared fixture row. | None | Not started | After 38o. [Scope](build-order/app.md#38m). |
 | 38j. Uplink: story-check answers | GM-01, GM-03, GM-04, GM-07, GM-12, GM-13, GM-15, GM-16, GM-19 to GM-21, GM-23, GM-26, GM-27 to GM-30, GM-33 | Uplink | The lines 38a and 38c added, and the gaps 38c to 38e3's data showed. | None | Not started | After 38m. [Scope](build-order/uplink.md#38j). |
 | 38i. App: story-check answers | APP-01, APP-07, APP-11, APP-13, APP-14, APP-18, APP-21, APP-24, APP-37 | App | The lines 38a added, and the App scenarios and stand-ins these stories need. | None | Not started | After 38j. [Scope](build-order/app.md#38i). |

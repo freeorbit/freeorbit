@@ -372,7 +372,7 @@ mod tests {
 
     #[test]
     fn both_formats_hold_every_row_and_no_addresses() {
-        // C-GM-215, R-GM-23
+        // GM-27.3, R-GM-23
         let (_dir, core) = installed();
         let ctx = core.context(crate::ID).unwrap();
         seed(
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn a_csv_cell_keeps_line_breaks_and_quotes_inside_quotes() {
-        // C-GM-215
+        // GM-27.3
         assert_eq!(csv_cell("Two\nlines"), "\"Two\nlines\"");
         assert_eq!(csv_cell("Say \"hi\""), "\"Say \"\"hi\"\"\"");
         assert_eq!(csv_cell("@home"), "'@home");
@@ -434,7 +434,7 @@ mod tests {
 
     #[test]
     fn the_users_guides_are_in_both_formats_and_marked_as_theirs() {
-        // C-GM-216
+        // GM-27.3
         use crate::services::catalog::{GuideBody, GuideLink, GuideSection};
 
         let (_dir, core) = installed();

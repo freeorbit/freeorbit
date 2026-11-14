@@ -3,12 +3,12 @@
 Flows: Guided account updates; Advanced options (the export)
 Covers: GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34
 
-The checklist, one service's task tabs, the user's own guides, the export, and Send to Downlink, all with AI off. DS-GM-23 and its states are also the base of [the assistant](../assistant/README.md) and [the Guides tab](../guides-tab.md).
+The checklist, one service's task tabs, the user's own guides, the export, and Send to Downlink, all with AI off. DS-GM-23 and its states are also the base of [the assistant](../assistant.md) and [the Guides tab](../guides-tab.md).
 
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-GM-23, the checklist mailbox and its fixture catalog; the `gmail-updates-` states |
-| [checks.md](checks.md) | Its parts:<br>• One open service: tabs, suggestion, unsubscribe link, seen facts (GM-16, GM-34)<br>• Its input classes are in formats.md<br>• Statuses, progress, filters, groups, Next, the suggestion tag (GM-17, GM-18, GM-34)<br>• The user's own guide and added tasks (GM-31)<br>• Export and Send to Downlink, with the save path's input classes (GM-27, GM-33) |
+| [cases.md](cases.md) | Its parts:<br>• One open service: tabs, suggestion, unsubscribe link, seen facts (GM-16, GM-34)<br>• Its input classes are in formats.md<br>• Statuses, progress, filters, groups, Next, the suggestion tag (GM-17, GM-18, GM-34)<br>• The user's own guide and added tasks (GM-31)<br>• Export and Send to Downlink, with the save path's input classes (GM-27, GM-33) |
 
 ## Rules
 
