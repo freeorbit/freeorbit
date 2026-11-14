@@ -413,7 +413,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -422,6 +422,7 @@
         "commands": {},
         "categories": [],
         "chunkChecks": "fail",
+        "untagged": "warn",
         "limits": {
           "lines": 100,
           "small": 15,
@@ -433,6 +434,8 @@
             "rule": 4
           },
           "checks": {
+            "core": 3,
+            "likely": 5,
             "story": 8,
             "area": 30,
             "repeated": 3
@@ -474,12 +477,17 @@
         },
         "chunkChecks": {
           "type": "string",
-          "description": "At wf done chunk, what a check of the chunk's stories that no test proves does: fail the chunk end, warn, or nothing. A check proves itself by a test citing its ID, By: walk, By: <a later chunk>, or a dispute row. Default: \"fail\". Why: A check is what a passing run shows; one no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to a named later chunk, or disputed. Warn lets a project whose tests do not cite check IDs yet (Freeorbit, 2026-11-14: 0 of 191 for 38f) ease in.",
+          "description": "At wf done chunk, what the owner's checks and rules (core, +harm, product, safety, or untagged) that no test proves do: fail the chunk end, warn, or nothing. Likely checks only warn; rare checks and craft rules are not gated. Default: \"fail\". Why: One of the owner's checks or rules that no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to later, or disputed; likely warns, rare and craft are the team's (2026-11-15). Warn eases in a project whose tests do not cite IDs yet (Freeorbit 38f: 0 of 191).",
           "default": "fail"
+        },
+        "untagged": {
+          "type": "string",
+          "description": "A check with no Level or a rule with no Type: warn while a project tags its spec, or fail. Until tagged, such a row is the owner's to review and gated at chunk end. Default: \"warn\". Why: A Level or Type is what lets the owner's review show only what is theirs; a spec written before them warns for one release while the designer's tag mode adds them, then fails.",
+          "default": "warn"
         },
         "limits": {
           "type": "object",
-          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}.",
+          "description": "Sizes past which doc:check warns about test data, so its volume is a choice and not a drift. Default: {\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}.",
           "default": {
             "lines": 100,
             "small": 15,
@@ -491,6 +499,8 @@
               "rule": 4
             },
             "checks": {
+              "core": 3,
+              "likely": 5,
               "story": 8,
               "area": 30,
               "repeated": 3
@@ -547,16 +557,28 @@
             },
             "checks": {
               "type": "object",
-              "description": "About how many checks doc:check allows a story and a flow area, and how many files may hold the same check, before it warns. Default: {\"story\":8,\"area\":30,\"repeated\":3}. Why: After the fixture cut, Freeorbit's checks were its biggest table: 644 rows, 17 a story, 66 for one 7-story flow, and 77 restating AI off or no model, a rule one test already covers in every state (2026-11-14).",
+              "description": "About how many checks doc:check allows a story and a flow area, and how many files may hold the same check, before it warns. Default: {\"core\":3,\"likely\":5,\"story\":8,\"area\":30,\"repeated\":3}. Why: After the fixture cut, Freeorbit's checks were its biggest table: 644 rows, 17 a story, 66 for one 7-story flow, and 77 restating AI off or no model, a rule one test already covers in every state (2026-11-14). A sample of 112 then read 28% core, 39% likely, 12% rare, and 21% polish (2026-11-15), so a story's few promises and its common variations get their own budgets.",
               "default": {
+                "core": 3,
+                "likely": 5,
                 "story": 8,
                 "area": 30,
                 "repeated": 3
               },
               "properties": {
+                "core": {
+                  "type": "number",
+                  "description": "Core checks naming one story: its few promises. Default: 3.",
+                  "default": 3
+                },
+                "likely": {
+                  "type": "number",
+                  "description": "Likely checks naming one story: the variations its users often hit. Default: 5.",
+                  "default": 5
+                },
                 "story": {
                   "type": "number",
-                  "description": "Checks naming one story, across its area's folder. Default: 8.",
+                  "description": "Untagged checks naming one story, across its area's folder. A core or likely check counts against its Level's budget instead; rare checks go only on a high-risk story, and polish has no budget. Default: 8.",
                   "default": 8
                 },
                 "area": {
