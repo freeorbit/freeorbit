@@ -150,6 +150,7 @@ fn a_wrong_app_password_is_refused_and_not_kept() {
 
 #[test]
 fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
+    // C-GM-09, C-GM-10
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
@@ -183,6 +184,7 @@ fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
 
 #[test]
 fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
+    // C-GM-09
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
@@ -196,6 +198,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
 
 #[test]
 fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
+    // R-GM-61
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
@@ -233,6 +236,7 @@ fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
 
 #[test]
 fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
+    // C-GM-14
     let s = setup();
     connect(&s);
     read_archive(&s.core, Profile::Tiny);

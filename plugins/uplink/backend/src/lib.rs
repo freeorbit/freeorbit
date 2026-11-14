@@ -306,6 +306,7 @@ mod tests {
 
     #[test]
     fn the_list_is_the_snapshot_in_file_order_with_nothing_picked() {
+        // C-GM-157, C-GM-158, C-GM-163
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let choice = provider_choice(&ctx).unwrap();

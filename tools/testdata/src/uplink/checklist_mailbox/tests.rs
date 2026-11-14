@@ -201,6 +201,7 @@ fn s7_s1_and_s8_carry_the_specs_unsubscribe_links() {
 
 #[test]
 fn the_scan_finds_twelve_rows_and_the_offered_links() {
+    // C-GM-245, C-GM-246
     let (dir, core) = scanned(&build(Profile::Tiny, DEFAULT_SEED));
     let ctx = core.context(gmail::ID).unwrap();
     gmail::add_service(&ctx, SPOTIFY).unwrap();
@@ -306,6 +307,7 @@ fn each_catalog_service_lists_two_things_the_archive_never_uses() {
 
 #[test]
 fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
+    // R-GM-70
     let v1 = local::d23_catalog(Profile::Typical);
     let v2 = local::d23_catalog_v2(Profile::Typical);
     for service in v1.services() {
@@ -409,6 +411,7 @@ fn the_extras_spread_over_nine_categories_and_a_third_have_a_guide() {
 /// scan's `list-unsubscribe` classes are the plugin's header tests.
 #[test]
 fn optout_newest_pick_offers_the_newest_mails_link() {
+    // C-GM-246
     let built = optout::newest_pick(DEFAULT_SEED);
     let (_dir, core) = scanned(&built);
     let link = |org: &str| from_mail(&core, org);

@@ -25,6 +25,7 @@ fn kinds(row: &Row) -> Vec<&str> {
 
 #[test]
 fn the_manifest_has_the_specs_rows() {
+    // R-GM-102
     let rows = rows(Profile::Tiny, DEFAULT_SEED);
     assert_eq!(rows.len(), 22, "S1 to S11 and F1 to F11");
     for (id, count, category, kind_list) in [
@@ -349,6 +350,7 @@ fn the_discover_states_hold_what_they_say() {
 /// read and scan are the Assess states' test.
 #[test]
 fn a_stopped_scan_leaves_its_archive_as_written() {
+    // C-GM-86
     let (dir, _core) = build_state("gmail-discover-paused");
     let bytes = std::fs::read(dir.path().join(states::file_name(Profile::Large))).unwrap();
     let fresh =

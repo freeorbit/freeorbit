@@ -96,6 +96,7 @@ mod tests {
 
     #[test]
     fn each_row_goes_with_its_name_and_domains_only() {
+        // C-GM-218, C-GM-219, R-GM-24
         let (_dir, core) = installed();
         let ctx = core.context(crate::ID).unwrap();
         seed(&core, "harbor.test", "Harbor", "mail.harbor.test");

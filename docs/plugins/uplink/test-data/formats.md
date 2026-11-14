@@ -97,3 +97,10 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-GM-197 |
 | `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-GM-55 |
 | `export-text` | Huge, any script | A 5 MB note in each persona script; U+00A0 and U+3000 at the edges | Whole and unchanged in both files | GM-27 | R-GM-71 |
+
+## Gaps
+
+| ID | Kind | Category | Question | Stories |
+| --- | --- | --- | --- | --- |
+| G-GM-04 | dispute | Stand-ins | Should R-GM-52 drop X-GM-EXT-1?<br>• The stand-in offers IMAP4rev1 and UIDPLUS only<br>• GM-26 asks for no Gmail extension, and the IMAP door reads `[Gmail]/` names as labels without it | GM-26 |
+| G-GM-05 | dispute | Trust | Should R-GM-55 expect the guarded cell in the CSV, and the text unchanged in Markdown?<br>• The CSV puts a `'` before a cell starting with `=`, `+`, `-`, or `@`, so a spreadsheet does not run it<br>• GM-27 asks for no byte-for-byte round trip | GM-27, GM-32 |

@@ -434,6 +434,7 @@ mod tests {
     /// whose Expect the app does not meet yet is in `GAPS`.
     #[test]
     fn each_scan_class_gives_its_rows() {
+        // C-GM-82
         const GAPS: &[&str] = &[
             // A U-label and its A-label are two rows; the spec makes them one.
             "scan-message / Looks like another service",

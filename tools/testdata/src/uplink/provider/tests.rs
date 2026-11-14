@@ -8,6 +8,7 @@ const UPLINK: &str = freeorbit_uplink::ID;
 
 #[test]
 fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
+    // C-GM-163, C-GM-164
     let (v1, v2) = (list(1), list(2));
     let ids = |c: &ProviderCatalog| c.providers.iter().map(|p| p.id.clone()).collect::<Vec<_>>();
     assert_eq!(
@@ -59,6 +60,7 @@ fn the_shipped_list_has_every_provider_the_states_need() {
 
 #[test]
 fn a_pick_on_v1_stays_when_v2_arrives() {
+    // C-GM-169
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
@@ -71,6 +73,7 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
 
 #[test]
 fn a_pick_dropped_by_a_later_list_reads_as_none() {
+    // C-GM-170, C-GM-171
     // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-GM-233).
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
@@ -92,6 +95,7 @@ fn setup(core: &freeorbit_core::Core) -> Option<gmail::Setup> {
 
 #[test]
 fn the_provider_and_setup_states_hold_what_they_say() {
+    // C-GM-167
     let (_dir, core) = build("gmail-provider-list-open");
     let choice = gmail::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
     assert_eq!(choice.picked_id, None, "nothing picked");
@@ -227,6 +231,7 @@ fn fresh_core() -> (tempfile::TempDir, freeorbit_core::Core) {
 
 #[test]
 fn the_guide_follows_the_pick_and_a_repick_and_a_restart_keeps_it() {
+    // C-GM-180
     let dir = tempfile::tempdir().unwrap();
     let catalog = list(1);
     {

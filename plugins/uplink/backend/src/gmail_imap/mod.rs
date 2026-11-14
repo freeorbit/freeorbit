@@ -466,6 +466,7 @@ mod tests {
 
     #[test]
     fn a_new_source_stops_the_archive_and_forgets_it_before_reading_gmail() {
+        // C-GM-14
         let steps = after_sign_in(false);
         for kind in crate::shell::archive_jobs() {
             assert!(steps.contains(&CoreStep::DeleteJob { kind: kind.into() }));
@@ -532,6 +533,7 @@ mod tests {
     /// PEEK, and never sends a command that changes a mailbox.
     #[test]
     fn the_gmail_side_never_writes() {
+        // C-GM-10
         let main = include_str!("mod.rs");
         let code = format!(
             "{}{}",

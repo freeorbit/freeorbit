@@ -273,6 +273,7 @@ mod tests {
 
     #[test]
     fn the_imap_states_hold_what_they_say() {
+        // R-GM-99
         let small = counts(&build_archive(Profile::Small, DEFAULT_SEED));
 
         let (dir, core) = build("gmail-imap-refused");

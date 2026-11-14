@@ -216,6 +216,7 @@ mod tests {
 
     #[test]
     fn the_preferred_email_comes_first_in_either_vcard_version() {
+        // R-GM-50
         let text = "BEGIN:VCARD\nVERSION:3.0\nFN:A\nEMAIL;TYPE=INTERNET:a.work@example.org\nEMAIL;TYPE=INTERNET,pref:a@example.org\nEND:VCARD\n\
                     BEGIN:VCARD\nVERSION:4.0\nFN:B\nEMAIL;PREF=2:b.work@example.org\nEMAIL;PREF=1:b@example.org\nEND:VCARD\n\
                     BEGIN:VCARD\nFN:C\nEMAIL:c@example.org\nEMAIL:c.work@example.org\nEND:VCARD\n";
