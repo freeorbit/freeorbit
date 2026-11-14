@@ -9,10 +9,10 @@ The overview relies on these core rules: R-DR-16, R-DR-20, R-DR-21, R-DR-22, R-D
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-DR-61 | Time | Seven-day fixtures put due dates at today minus one, today, today plus seven, and today plus eight, each on a weekday, so no weekend shift moves them | DR-01 | 2026-11-14 |
-| R-DR-62 | State | Next-step fixtures hold every kind of candidate at once, and remove the winner one at a time through the user's own actions | DR-01 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-DR-61 | Time | craft | Seven-day fixtures put due dates at today minus one, today, today plus seven, and today plus eight, each on a weekday, so no weekend shift moves them | DR-01 | 2026-11-14 |
+| R-DR-62 | State | craft | Next-step fixtures hold every kind of candidate at once, and remove the winner one at a time through the user's own actions | DR-01 | 2026-11-14 |
 
 ## Datasets
 

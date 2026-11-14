@@ -9,13 +9,13 @@ The hand-over relies on these core and format rules: R-DR-08, R-DR-22, R-DR-24, 
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-DR-65 | State | Hand-over fixtures deliver a payload, the same one again, a larger one, and one after a remove, and count the companies and their from-Uplink marks after each | DR-05 | 2026-11-14 |
-| R-DR-66 | Trust | Payload fixtures hold malformed services: no name, no domain, a blank domain, a URL, an IP address, a trailing dot, and a duplicated domain | DR-05 | 2026-11-14 |
-| R-DR-87 | Input shape | A service keeps its first 20 usable domains, in payload order, after the dropped ones go and trailing dots are removed | DR-05 | 2026-11-14 |
-| R-DR-92 | State | Remove-then-hand-over fixtures remove a company from each origin.<br>• Uplink, the list, typed with domains, and typed with no domain | DR-05, DR-17 | 2026-11-14 |
-| R-DR-93 | Input shape | Hand-over input classes run against the shipped test list with my list empty (`downlink-lives-gb`).<br>• One test walks the rows, with no stored state | DR-05 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-DR-65 | State | craft | Hand-over fixtures deliver a payload, the same one again, a larger one, and one after a remove, and count the companies and their from-Uplink marks after each | DR-05 | 2026-11-14 |
+| R-DR-66 | Trust | craft | Payload fixtures hold malformed services: no name, no domain, a blank domain, a URL, an IP address, a trailing dot, and a duplicated domain | DR-05 | 2026-11-14 |
+| R-DR-87 | Input shape | product | A service keeps its first 20 usable domains, in payload order, after the dropped ones go and trailing dots are removed | DR-05 | 2026-11-14 |
+| R-DR-92 | State | craft | Remove-then-hand-over fixtures remove a company from each origin.<br>• Uplink, the list, typed with domains, and typed with no domain | DR-05, DR-17 | 2026-11-14 |
+| R-DR-93 | Input shape | craft | Hand-over input classes run against the shipped test list with my list empty (`downlink-lives-gb`).<br>• One test walks the rows, with no stored state | DR-05 | 2026-11-14 |
 
 ## Datasets
 

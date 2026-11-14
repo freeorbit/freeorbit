@@ -11,7 +11,7 @@ DR-09 is high risk (evidence). Data: DS-DR-25. The dates it counts from are the 
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `d25-late-edge` | Today 2026-05-20, 2026-05-21, then 2026-06-30, reopening the app each time; Moss & Pike untouched, refused, waiting on my ID, answered in full, or closed, pairwise | Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late | DR-01, DR-09, DR-11 | R-DR-37, R-DR-72 | date at `downlink-gb-in-flight`, open overview |
+| `d25-late-edge` | Today 2026-05-20, 2026-05-21, then 2026-06-30, reopening the app each time; Moss & Pike untouched, refused, waiting on my ID, answered in full, or closed, pairwise | Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late | DR-09, DR-11 | R-DR-37, R-DR-72 | date at `downlink-gb-in-flight`, open overview |
 | `d25-post-guess` | Hollin & Daughters by post 2026-05-11, no arrival; sent corrected to 2026-05-08; arrival 2026-05-13 entered; sent corrected to 2026-05-09 | The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second | DR-08, DR-09 | R-DR-25 | typed at `downlink-ask-four-drafted`, mark sent |
 
 DR-10 is high risk (evidence). Data: DS-DR-26. Notes follow the `typed-text` classes in [formats.md](../formats.md#input-classes).

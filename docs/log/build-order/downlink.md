@@ -37,7 +37,7 @@ Downlink's tests cite acceptance lines, as kit v0.69 asks (D-WF-093, D-WF-094). 
 7. **Restamp once**, at the end: `npx wf testdata index downlink`, the README's `Updated:` line, and the three records in `tools/testdata/src/downlink/mod.rs`.
 8. **Done when** no code or spec names a `C-DR-` ID, `npx wf testdata trace --chunk 38h2` and `38h3` show proven lines, and `pnpm check --all` and `npx wf doc:check` pass. A light review: the code diff is comments.
 
-### 38k2
+### 38n
 
 Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wrong.
 
@@ -101,6 +101,10 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-14: 38h started and split into 38h, 38h2, and 38h3 after a code audit found 47 of 89 lines not or partly met (D-DR-058); Q-108 to Q-112 answered (D-DR-056, D-DR-057).
 - 2026-11-14: 38h done: the skip list, undo, more reminders, one open request per kind, the sent-to address, kept drafts, blanks on every send path, and the debug-only test company list (D-DR-060); Uplink in every scenario, a pinned request foot, and frames redrawn (D-DR-056, D-DR-057).
 - 2026-11-15: 38k added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
-- 2026-11-15: 38k rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38k2 added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
+- 2026-11-15: 38k rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38n added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
 - 2026-11-15: 38k started on `testdata/downlink-cite-lines`.
 - 2026-11-15: 38k done. A re-cite alone proved 3 of 38h2's 23 lines; citing nine more in the tests that show them took about three searches. Review deferred.
+- 2026-11-15: 38n started on `testdata/downlink-risk-types`.
+- 2026-11-15: 38k2 and 38l2 renamed 38n and 38o, since `wf ready chunk` takes digits then letters only.
+- 2026-11-15: 38n done. Ken took every row of the review page as Fine; the 14 tagged stories are recorded covered with no designer run (D-WF-095).
+- 2026-11-15: in 38n, the 89 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/downlink/story-changes.md), since the lines go to the client (D-WF-097).
