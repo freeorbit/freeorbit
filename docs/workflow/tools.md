@@ -38,7 +38,7 @@ What the workflow kit's own commands call. A plugin the project does not use nee
 | --- | --- | --- | --- | --- |
 | `cargo` | Rust 1.99 or later: builds and tests the app. | required | all | Nothing builds. |
 | `pnpm` | The JavaScript packages, and every `pnpm` command here. | required | all | Nothing builds. |
-| `podman` | Runs GreenMail, the fake mail server for tests. | optional | all | Tests that need mail say so and pass, and the mail-server scenarios cannot be built. |
+| `podman` | Runs GreenMail, the fake mail server for app runs and the live screens. | optional | all | The live mail-server scenarios cannot be built. The tests use the in-process mailbox stand-in and need no Podman. |
 | `sqlite3` | `pnpm app db`. | optional | all | It stops. |
 | `cargo-audit` | Known advisories in Rust crates. | review | all | The review stops and asks for it. |
 | `cargo-deny` | Advisories, licenses, and where crates come from. | review | all | The review stops and asks for it. |
@@ -112,7 +112,7 @@ Checked on 2026-11-03, on 8 cores and 21 GB, from 63 session logs holding 3,256 
 | Tool | Finding | Decision |
 | --- | --- | --- |
 | `mold`, `sccache` | A rebuild after a change takes 3 to 5 seconds. | Not needed. There is nothing to win. |
-| `cargo-nextest` | The test run is 50 seconds, and the build is not the cost.<br>• It runs each test in its own process<br>• The tests share one GreenMail per process, so it would start one per test | Not used. |
+| `cargo-nextest` | The test run is 50 seconds, and the build is not the cost.<br>• It runs each test in its own process | Not used. |
 | `jq` | Agents read JSON with `python3`, which is already required. | Not needed. |
 | `rg`, `fd`, `bat`, `eza`, `fzf` | Run 1 or 2 times each. The agent's own search tool does this work. | Not needed here. Keep them for yourself if you like. |
 | `cargo-outdated` | It reports everything up to date here, as [troubleshooting.md](../log/troubleshooting.md) says. `direct-outdated.py` does the job. | Not used. |

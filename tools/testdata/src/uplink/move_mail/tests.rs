@@ -701,17 +701,12 @@ fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
     assert_eq!(copy_folders(&core)["Inbox"].turned_away, 1);
 }
 
-/// D34, Tomás over D28's GreenMail: `cargo test -p freeorbit-testdata imap_copied -- --ignored`
+/// D34, Tomás over D28's stand-in.
 #[test]
-#[ignore = "GreenMail for D28"]
 fn imap_copied_matches_d28s_folders() {
-    if !crate::greenmail::podman_available() {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return;
-    }
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    let _gmail_side = states::tomas_read(&core).unwrap();
+    let gmail_side = states::tomas_read(&core).unwrap();
     let server = provider_stand_in(crate::uplink::new_provider::TOMAS).unwrap();
     sign_in(&core, server.imap_port, crate::uplink::new_provider::TOMAS).unwrap();
     copy(&core, &folders(&core).unwrap().1).unwrap();
@@ -723,6 +718,10 @@ fn imap_copied_matches_d28s_folders() {
     assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-97");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
+    assert!(
+        gmail_side.log().iter().all(|l| !l.refused),
+        "R-33: the Gmail stand-in logs no write"
+    );
 }
 
 #[test]
@@ -797,12 +796,7 @@ fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
 }
 
 #[test]
-#[ignore = "GreenMail for D28"]
 fn imap_ready_lists_d28s_folders_with_nothing_copied() {
-    if !crate::greenmail::podman_available() {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return;
-    }
     let (_dir, core) = build_state("gmail-move-imap-ready");
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
@@ -811,12 +805,21 @@ fn imap_ready_lists_d28s_folders_with_nothing_copied() {
         .iter()
         .map(|f| (f.name.clone(), f.count))
         .collect();
-    for (folder, n) in assess::imap::folder_counts(assess::Profile::Small, DEFAULT_SEED) {
-        let shown = counts
-            .iter()
-            .find(|(name, _)| name.eq_ignore_ascii_case(folder));
-        assert_eq!(shown.map(|(_, c)| *c), Some(n), "{folder}");
-    }
+    // Move lists Gmail's labels under the names the app shows: All Mail is
+    // not a label, and an empty folder is not listed.
+    let want: BTreeMap<String, u64> =
+        assess::imap::folder_counts(assess::Profile::Small, DEFAULT_SEED)
+            .into_iter()
+            .filter(|(folder, n)| *folder != "[Gmail]/All Mail" && *n > 0)
+            .map(|(folder, n)| {
+                let name = match folder {
+                    "INBOX" => "Inbox",
+                    other => other.trim_start_matches("[Gmail]/"),
+                };
+                (name.to_owned(), n)
+            })
+            .collect();
+    assert_eq!(counts, want);
     assert!(state
         .copy
         .is_none_or(|c| c.folders.iter().all(|f| f.copied == 0)));

@@ -1,11 +1,13 @@
 //! Telling contacts (GM-19, GM-20) on D36 `typical`: the list from the archive, picks, the
-//! message, the Proton path, and sending over SMTP into GreenMail.
+//! message, the Proton path, and sending over SMTP into the provider stand-in.
 
 use freeorbit_core::Core;
 use freeorbit_plugin_api::JobRun;
 use freeorbit_uplink::{self as gmail, TellOutcome};
 
-use crate::greenmail::{self, DropProxy, PASSWORD};
+use crate::greenmail::DropProxy;
+use crate::uplink::new_provider::PASSWORD;
+use crate::uplink::prepared::provider_stand_in;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
@@ -105,16 +107,12 @@ fn at_proton_the_user_sends_it_and_only_the_addresses_are_recorded() {
 
 #[test]
 fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
-    let Some(server) = greenmail::shared() else {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return;
-    };
-    let user = greenmail::next_user();
-    let (_dir, core) = ready("fastmail", &user);
+    let server = provider_stand_in(NEW).unwrap();
+    let (_dir, core) = ready("fastmail", NEW);
     let ctx = core.context(UPLINK).unwrap();
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.port)
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap();
+    gmail::copy_connect(&ctx, NEW, PASSWORD, &[]).unwrap();
     assert!(tell(&core).can_send);
     let eight = first_emails(&core, 8);
     gmail::tell_pick(&ctx, &eight, true).unwrap();
