@@ -194,3 +194,27 @@ fn the_empty_hand_kept_request_is_not_sent_and_has_no_details() {
     .unwrap();
     assert!(view.details.name.is_empty() && view.details.account.is_empty());
 }
+
+#[test]
+fn every_persona_is_invented_with_an_address_on_a_reserved_domain() {
+    // R-DR-01, R-DR-02
+    for persona in [P_UK, P_EU, P_EEA, P_OUT] {
+        for email in [Some(persona.email), persona.shop_email]
+            .into_iter()
+            .flatten()
+        {
+            let host = email.rsplit('@').next().unwrap();
+            assert!(
+                ["example.com", "example.org", "example.net"].contains(&host),
+                "{}: {email}",
+                persona.id
+            );
+        }
+        // A reference is a marked test value, or none.
+        assert!(
+            persona.reference.is_empty() || persona.reference.starts_with("TEST-"),
+            "{}",
+            persona.id
+        );
+    }
+}

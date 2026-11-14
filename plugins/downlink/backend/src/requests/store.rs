@@ -34,6 +34,44 @@ pub(super) struct Stored {
     /// kept so leaving the page does not lose them (DR-11, DR-13).
     pub(super) id_reply_draft: Option<String>,
     pub(super) complaint_draft: Option<String>,
+    /// Set when where the user lives changed under an edited, unsent letter:
+    /// what it was written under. The letter step shows a note to check it (DR-02).
+    pub(super) moved_from: Option<WrittenUnder>,
+}
+
+/// What an edited letter was written under before a move (DR-02).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum WrittenUnder {
+    /// A law, by its name, such as "UK GDPR".
+    Law(String),
+    /// No law: the request was kept by hand.
+    ByHand,
+}
+
+impl WrittenUnder {
+    /// As the `moved_from` column holds it: the law's name, or empty for by hand.
+    pub(super) fn as_stored(&self) -> &str {
+        match self {
+            WrittenUnder::Law(name) => name,
+            WrittenUnder::ByHand => "",
+        }
+    }
+
+    fn from_stored(text: String) -> Self {
+        if text.is_empty() {
+            WrittenUnder::ByHand
+        } else {
+            WrittenUnder::Law(text)
+        }
+    }
+
+    /// The law's name, or None for by hand.
+    pub(super) fn law(&self) -> Option<&str> {
+        match self {
+            WrittenUnder::Law(name) => Some(name),
+            WrittenUnder::ByHand => None,
+        }
+    }
 }
 
 /// The rights as stored: their ids, comma-separated, always in `RightId::ALL` order.
@@ -50,7 +88,7 @@ pub(super) fn parse_rights(text: &str) -> Vec<RightId> {
     text.split(',').filter_map(RightId::parse).collect()
 }
 
-pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on, sent_to, id_reply_draft, complaint_draft FROM request";
+pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on, sent_to, id_reply_draft, complaint_draft, moved_from FROM request";
 
 /// One `request` row, in the column order of [`SELECT`].
 pub(super) fn read(
@@ -76,6 +114,9 @@ pub(super) fn read(
         sent_to: row.get(11)?,
         id_reply_draft: row.get(12)?,
         complaint_draft: row.get(13)?,
+        moved_from: row
+            .get::<_, Option<String>>(14)?
+            .map(WrittenUnder::from_stored),
     })
 }
 

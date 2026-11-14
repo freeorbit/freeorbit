@@ -8,6 +8,11 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-166](#mod-166) | Low | verified | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
+| [MOD-169](#mod-169) | Info | verified | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
+| [ERR-060](#err-060) | Low | verified | The app database lock is held across a folder listing when a picked file is read or noted | crates/core/src/plugin_host/files.rs:31 |
+| [ERR-061](#err-061) | Low | verified | FileSecrets reads without the lock its writes take | crates/core/src/app/secrets.rs:146 |
+| [SEC-085](#sec-085) | Info | verified | gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist | tools/testdata/src/stand_in/mailbox/tests.rs:151 |
 | [MOD-098](#mod-098) | Medium | verified | Text buttons are drawn in nine page stylesheets beside the ui-kit's text Button | plugins/uplink/ui/src/pages/accounts/Checklist.module.css:192 |
 | [CMT-036](#cmt-036) | Low | verified | project-structure.md lists tools/ai and tools/git, which are gone | docs/app/project-structure.md:50 |
 | [CMT-027](#cmt-027) | Low | verified | Both e2e-tester agents point at the deleted app-testing skill | .claude/agents/e2e-tester.md:24, .opencode/agents/e2e-tester.md:48 |
@@ -113,7 +118,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [UI-009](#ui-009) | Medium | verified | An answer marked on a request kept by hand always reads "Answered in part" | plugins/downlink/backend/src/requests/view.rs:229 |
 | [MOD-069](#mod-069) | Low | verified | The list and overview work out the reminder and complaint rules again, and disagree with Rust | plugins/downlink/ui/src/pages/requests/follow/followLines.ts:17 |
 | [ERR-013](#err-013) | Low | verified | The close dialog's default check has no error path, and its label repeats the six months | plugins/downlink/ui/src/pages/requests/follow/CloseDialog.tsx:36 |
-| [MOD-070](#mod-070) | Low | verified | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
 | [TEST-007](#test-007) | Low | verified | Where a sent request opens, and the path's statuses, have no test | plugins/downlink/ui/src/pages/requests/RequestPanel.tsx:28 |
 | [CMT-017](#cmt-017) | Low | verified | Store helpers and the downlink Overview lack their comment | plugins/downlink/backend/src/requests/store.rs:32 |
 | [ERR-015](#err-015) | Medium | verified | A failed letter save is marked as kept, so the next Back or Next skips the retry | plugins/downlink/ui/src/pages/requests/LetterStep.tsx:43 |
@@ -174,7 +178,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [MOD-057](#mod-057) | Low | verified | The ways a company takes requests are worked out twice | plugins/downlink/backend/src/requests/mod.rs:584 |
 | [MOD-058](#mod-058) | Low | verified | SendStep and LetterStep are over 100 lines each | plugins/downlink/ui/src/pages/requests/SendStep.tsx:30 |
 | [ERR-009](#err-009) | Info | verified | mark_sent checks 'already sent' outside the write | plugins/downlink/backend/src/requests/mod.rs:460 |
-| [MOD-059](#mod-059) | Low | verified | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
 | [SEC-046](#sec-046) | Low | verified | Two shipped regulator complaint pages are plain http, and the test allows it | plugins/downlink/data/laws/gdpr.toml:210 |
 | [MOD-045](#mod-045) | Low | verified | The plugin id is a string literal in many places | apps/desktop/src-tauri/src/commands/gmail/mod.rs:14 |
 | [NAME-005](#name-005) | Low | verified | Commands and constants still say gmail for the plugin whose id is uplink | docs/app/architecture.md:102 |
@@ -319,6 +322,91 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-166
+
+**Downlink's export helper sits in the Requests page folder while a shared part imports it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. Seen fixed by the light run at 9931fcef plus 38h2, 2026-11-15. |
+| Found | 2026-11-13 |
+| Evidence | parts/RemoveDialog.tsx:6 imports ../pages/requests/exportRequests.ts; RemoveDialog is used by prepare/Companies.tsx:8 and requests/RequestPanel.tsx:8. |
+| Why it matters | A shared part depends on a page, and the next shared part will copy the pattern. |
+| Suggestion | Move exportRequests.ts into src/parts/ or text/. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### MOD-169
+
+**The file name of a picked path is worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 91c492c, 2026-11-13. Seen fixed by the light run at 9931fcef plus 38h2, 2026-11-15. |
+| Found | 2026-11-13 |
+| Evidence | DataDialogs.tsx:144 and downlink exportRequests.ts:14 both do path.split(/[\\/]/).pop() ?? path. |
+| Why it matters | Every save or pick that reports a name will copy it. |
+| Suggestion | Export it from plugin-client's desktop.ts beside pickFile and pickSaveTarget. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-060
+
+**The app database lock is held across a folder listing when a picked file is read or noted**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in 91c492c, 2026-11-13. Seen fixed by the light run at 9931fcef plus 38h2, 2026-11-15. |
+| Found | 2026-11-13 |
+| Evidence | FileStore::info holds the app_db guard from :31 through parts_of (read_dir, :328) and describe; open (:47-55) drops it first; Core::note_file (:391-392) runs metadata, canonicalize, parts_of, describe under the lock (:232-249); job progress and the pause check need the same lock. |
+| Why it matters | A large or slow folder stalls every command and the running job while it is listed. |
+| Suggestion | Read the path under the lock and drop it before disk work; in note_file lock only for the INSERT. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### ERR-061
+
+**FileSecrets reads without the lock its writes take**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in 91c492c, 2026-11-13. Seen fixed by the light run at 9931fcef plus 38h2, 2026-11-15. |
+| Found | 2026-11-13 |
+| Evidence | get (secrets.rs:146-148) reads with no lock; change (:129-137) holds self.lock and rewrites the file with std::fs::write (truncate, then write). Debug-only test secrets store. |
+| Why it matters | A read mid-write gets a JSON error, so a test sign-in reads as failed: a flaky test state. |
+| Suggestion | Take self.lock in get, or write to a temp file and rename it. |
+| Decision | Accept, fix now, 2026-11-13. |
+
+### SEC-085
+
+**gitleaks reports the synthetic stand-in passwords in eight records, with no allowlist**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SECRET |
+| Note | Fixed in 91c492c, 2026-11-13. Seen fixed by the light run at 9931fcef plus 38h2, 2026-11-15. |
+| Found | 2026-11-13 |
+| Evidence | gitleaks.json has 8 generic-api-key records: the AUTH PLAIN token at stand_in/mailbox/tests.rs:151 (decodes to a DLPH-D39-CANARY password), shared/stand-ins.md:13, and six imapgate-*.json fixtures at line 6 with DLPH-D28-CANARY-APPPW-1. All are canaries for loopback stand-ins. No .gitleaksignore at the root. |
+| Why it matters | Eight noise records every scan make a real secret committed later easier to miss. |
+| Suggestion | Add a gitleaks allowlist for DLPH-*-CANARY-* values or these paths, and build the test token at run time. |
+| Decision | Accept, fix now, 2026-11-13. |
 
 ### MOD-098
 
@@ -2103,23 +2191,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Suggestion | Show `ErrorLine` on failure, keep Close disabled until `suggested` is known, and build the label from a months value the backend returns. |
 | Decision | Accept, 2026-11-05. |
 
-### MOD-070
-
-**view::request and mark are over the function limit**
-
-| Field | Value |
-| --- | --- |
-| Status | verified |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
-| Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
-| Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
-| Decision | Accept, 2026-11-05. |
-
 ### TEST-007
 
 **Where a sent request opens, and the path's statuses, have no test**
@@ -3136,23 +3207,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | Evidence | `mark_sent` checks `sent_on` through `request()`, then updates in a second `with_db` with no `AND sent_on IS NULL`. The other setters check and write in one `with_db`. The commands are synchronous today, so they cannot interleave. |
 | Why it matters | The guard is not where the write is, which a later async command or second writer would expose. |
 | Suggestion | Add `AND sent_on IS NULL` to the UPDATE and treat 0 rows changed as already sent. |
-| Decision | Accept, fix now in chunk 29, 2026-11-05 |
-
-### MOD-059
-
-**requests/mod.rs is 783 lines, with types, storage, views, and the save file**
-
-| Field | Value |
-| --- | --- |
-| Status | verified |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. |
-| Found | 2026-11-05 |
-| Evidence | 595 lines of code before the inline tests at 596, and 783 in all. |
-| Why it matters | Past the 600-line flag, and chunks 30 to 32 add to this module. |
-| Suggestion | Split into `requests/store.rs` (the stored row and SQL) and `requests/view.rs` (RequestView and request). |
 | Decision | Accept, fix now in chunk 29, 2026-11-05 |
 
 ### SEC-046

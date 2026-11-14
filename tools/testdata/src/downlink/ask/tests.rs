@@ -42,6 +42,20 @@ fn every_ask_state_opens_with_its_letters() {
         .find(|v| v.company.name == "Larkspur Rail")
         .unwrap();
     assert!(larkspur.letter.contains("DLCANARY-D23-5"));
+    // DR-02.7: my edit stays under the new law, with a note to check it.
+    assert_eq!(larkspur.law.as_deref(), Some("GDPR"));
+    let note = larkspur.move_note.as_ref().unwrap();
+    assert_eq!(
+        (note.country.as_str(), note.from_law.as_deref()),
+        ("Germany", Some("UK GDPR"))
+    );
+    // DR-07.8: an unedited, unsent letter is drafted again under the new law.
+    let hollin = moved
+        .iter()
+        .find(|v| v.company.name == "Hollin & Daughters")
+        .unwrap();
+    assert!(!hollin.edited && hollin.move_note.is_none());
+    assert!(hollin.letter.contains("article 15 of the GDPR"));
     let bright = moved
         .iter()
         .find(|v| v.company.name == "Bright Kettle")

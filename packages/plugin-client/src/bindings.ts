@@ -1869,6 +1869,38 @@ export type ModelTip = {
 
 export type MoveItem = "mail" | "contacts" | "calendar";
 
+/**
+ *  The note on an unsent letter the user edited before where they live
+ *  changed: it keeps their words, and says to check them (DR-02).
+ */
+export type MoveNote = MoveNote_Serialize | MoveNote_Deserialize;
+
+/**
+ *  The note on an unsent letter the user edited before where they live
+ *  changed: it keeps their words, and says to check them (DR-02).
+ */
+export type MoveNote_Deserialize = {
+	/**  Where the user lives now, as it reads in a sentence, such as "the Netherlands". */
+	country: string,
+	/**  The law the letter was written under. None when it was kept by hand. */
+	fromLaw?: string | null,
+	/**  The law the request is under now. None when it is kept by hand. */
+	law?: string | null,
+};
+
+/**
+ *  The note on an unsent letter the user edited before where they live
+ *  changed: it keeps their words, and says to check them (DR-02).
+ */
+export type MoveNote_Serialize = {
+	/**  Where the user lives now, as it reads in a sentence, such as "the Netherlands". */
+	country: string,
+	/**  The law the letter was written under. None when it was kept by hand. */
+	fromLaw: string | null,
+	/**  The law the request is under now. None when it is kept by hand. */
+	law: string | null,
+};
+
 export type MoveProvider = MoveProvider_Serialize | MoveProvider_Deserialize;
 
 export type MoveProvider_Deserialize = {
@@ -2555,9 +2587,14 @@ export type RequestView_Deserialize = {
 	offer?: Offer | null,
 	/**  The letter as the user sees it: the template filled in, or their own words. */
 	letter: string,
-	/**  The template filled in, for "Use the template". Empty for a request by hand. */
+	/**
+	 *  The template filled in, for "Use the template": the law's, or the
+	 *  plain letter for a request by hand.
+	 */
 	template: string,
 	edited: boolean,
+	/**  Where I live changed under my own wording, so the letter says to check it (DR-02). */
+	moveNote?: MoveNote_Deserialize | null,
 	/**  What the letter in use no longer names of the template's required lines (DR-20). */
 	check: LetterCheck_Deserialize,
 	/**  Blanks the user was asked to fill and has not. */
@@ -2620,9 +2657,14 @@ export type RequestView_Serialize = {
 	offer: Offer | null,
 	/**  The letter as the user sees it: the template filled in, or their own words. */
 	letter: string,
-	/**  The template filled in, for "Use the template". Empty for a request by hand. */
+	/**
+	 *  The template filled in, for "Use the template": the law's, or the
+	 *  plain letter for a request by hand.
+	 */
 	template: string,
 	edited: boolean,
+	/**  Where I live changed under my own wording, so the letter says to check it (DR-02). */
+	moveNote: MoveNote_Serialize | null,
 	/**  What the letter in use no longer names of the template's required lines (DR-20). */
 	check: LetterCheck_Serialize,
 	/**  Blanks the user was asked to fill and has not. */

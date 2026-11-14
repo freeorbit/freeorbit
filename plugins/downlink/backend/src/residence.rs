@@ -176,19 +176,25 @@ fn view(laws: &Laws, country: &str, state: Option<&str>) -> Option<Residence> {
 
 /// Say where the user lives (DR-02). A country with states needs one, and
 /// any other country takes none. A request already sent keeps the law it
-/// was sent under, because each request stores its own.
+/// was sent under, because each request stores its own. One not sent yet
+/// takes the new law, or is kept by hand where the country is not covered.
 pub fn set_residence(
     ctx: &PluginContext,
     country: &str,
     state: Option<&str>,
 ) -> Result<Residence, PluginError> {
     let residence = check(shipped(), country, state)?;
+    // The place and the unsent requests that follow it change together, or
+    // neither does.
     ctx.with_db(|conn| {
-        conn.execute(
+        let tx = conn.unchecked_transaction()?;
+        tx.execute(
             "INSERT INTO residence (id, country, state) VALUES (1, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET country = excluded.country, state = excluded.state",
             params![residence.country, residence.state],
         )?;
+        crate::requests::follow_move(&tx, &residence)?;
+        tx.commit()?;
         Ok(())
     })?;
     Ok(residence)

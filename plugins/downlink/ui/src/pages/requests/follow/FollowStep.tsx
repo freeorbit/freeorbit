@@ -192,7 +192,9 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
   return (
     <div className={styles.panelBody}>
       <StepHelp stepId="follow-reminder" title="About a reminder">
-        {view.lateDays
+        {view.law === null
+          ? "A reminder often works. A request by hand has no deadline and no complaint, so a reminder is the only follow-up."
+          : view.lateDays
           ? "The law does not require a reminder, but one often works. It does not move the deadline, which has already passed. If nothing comes in about two weeks, a complaint is the next step."
           : "The law does not require a reminder, but one often works. It does not move the deadline. If nothing comes in about two weeks, a complaint is the next step."}
       </StepHelp>

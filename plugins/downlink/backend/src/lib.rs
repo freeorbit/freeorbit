@@ -47,8 +47,8 @@ pub use requests::{
     reopen, request, requests, save_follow_file, save_letter_file, set_check, set_dates,
     set_details, set_draft, set_letter, set_rights, start_request, undo, ways, AnswerCount,
     Attachment, CloseOutcome, Closed, Deadline, DefaultCheck, Details, Draft, Due, Event,
-    EventKind, FollowView, LastAnswer, LetterCheck, NewChoices, Offer, Periods, RequestMark,
-    RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
+    EventKind, FollowView, LastAnswer, LetterCheck, MoveNote, NewChoices, Offer, Periods,
+    RequestMark, RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,

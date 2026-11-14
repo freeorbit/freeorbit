@@ -5,7 +5,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::dates::{due_date, Date};
-use crate::laws::{Law, RightId};
+use crate::laws::{Law, Plain, RightId};
 
 /// What the user gives so the company can find them, kept per company (DR-07).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, serde::Deserialize, Type)]
@@ -139,6 +139,95 @@ pub fn compose(
         text: parts.join("\n\n"),
         blanks,
     }
+}
+
+/// The plain letter for a request kept by hand: the same shape as a law's,
+/// with no law, no article, and no due date (DR-07).
+pub fn compose_plain(
+    plain: &Plain,
+    company: &str,
+    rights: &[RightId],
+    correction: &str,
+    details: &Details,
+    written: Date,
+) -> Composed {
+    let mut blanks = Vec::new();
+    let name = or_blank(&details.name, BLANK_NAME, &mut blanks);
+    let account = or_blank(&details.account, BLANK_ACCOUNT, &mut blanks);
+    let mut parts = vec![
+        long_date(written),
+        plain.opening.replace("{company}", company.trim()),
+    ];
+    for right in plain
+        .rights
+        .iter()
+        .filter(|right| rights.contains(&right.id))
+    {
+        let mut part = right.part.trim().to_owned();
+        if part.contains("{correction}") {
+            part = part.replace(
+                "{correction}",
+                &or_blank(correction, BLANK_CORRECTION, &mut blanks),
+            );
+        }
+        parts.push(part);
+    }
+    let mut details_part = plain
+        .details
+        .trim()
+        .replace("{name}", &name)
+        .replace("{account}", &account);
+    if !details.reference.trim().is_empty() {
+        details_part.push('\n');
+        details_part.push_str(
+            &plain
+                .reference
+                .replace("{reference}", details.reference.trim()),
+        );
+    }
+    parts.push(details_part);
+    parts.push(plain.closing.trim().to_owned());
+    parts.push(plain.sign_off.trim().replace("{name}", &name));
+    Composed {
+        text: parts.join("\n\n"),
+        blanks,
+    }
+}
+
+/// The plain reminder for a request kept by hand and sent on `sent` (DR-07).
+pub fn plain_reminder(
+    plain: &Plain,
+    company: &str,
+    rights: &[RightId],
+    details: &Details,
+    sent: Date,
+) -> String {
+    let asked: Vec<&str> = plain
+        .rights
+        .iter()
+        .filter(|right| rights.contains(&right.id))
+        .map(|right| right.asked.as_str())
+        .collect();
+    let account = if details.account.trim().is_empty() {
+        format!("[{BLANK_ADDRESS}]")
+    } else {
+        details.account.trim().to_owned()
+    };
+    let reference = details.reference.trim();
+    let reference_line = if reference.is_empty() {
+        String::new()
+    } else {
+        format!("\n{}", plain.reference.replace("{reference}", reference))
+    };
+    plain
+        .reminder
+        .trim()
+        .replace("{company}", company.trim())
+        .replace("{sent_date}", &long_date(sent))
+        .replace("{asked}", &asked.join(", and for "))
+        .replace("{reference_line}", &reference_line)
+        .replace("{account}", &account)
+        .replace("{name}", &name_or_blank(details))
 }
 
 /// What a letter in the user's or a model's words no longer names (DR-20).
@@ -282,6 +371,15 @@ mod tests {
         assert!(letter
             .text
             .contains("[what is wrong, and what it should say]"));
+        // R-DR-128: only white space is blank, the no-break and ideographic
+        // spaces too; a zero-width mark is not.
+        let spaces = Details {
+            name: "\u{a0}\u{3000} ".into(),
+            account: "\u{200b}".into(),
+            reference: String::new(),
+        };
+        let letter = compose(gdpr(), "Streamly", &[], "", &spaces, day("2026-11-04"));
+        assert_eq!(letter.blanks, [BLANK_NAME]);
     }
 
     #[test]

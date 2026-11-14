@@ -1,30 +1,27 @@
 //! What the Requests page shows: the list, and one request with its letter
 //! as the user sees it now (DR-06 to DR-08).
 
-use std::collections::HashMap;
-
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::follow::{closed_of, follow_view, offers, CloseOutcome, FollowView, Offers};
+use super::follow::{closed_of, follow_view, hand_follow_view, FollowView};
 use super::follow_letters::Source;
 use super::letter::{
-    blanks_in, check, compose, details_blanks, long_date, name_or_blank, Details, LetterCheck,
-    BLANK_WORDS,
+    blanks_in, check, compose, compose_plain, long_date, name_or_blank, plain_reminder, Details,
+    LetterCheck, BLANK_WORDS,
 };
+use super::moves::{move_note, MoveNote};
 use super::progress::{
     answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
     Event, EventKind, Status,
 };
-use super::store::{
-    all_details, all_events, details_for, events_for, law_of, offer_for, read, stored, Stored,
-    SELECT,
-};
+use super::store::{details_for, events_for, law_of, offer_for, stored, Stored};
 use super::SentBy;
-use crate::companies::mine::{my_companies, my_company, Contact, MyCompany};
+use crate::companies::mine::{my_company, Contact, MyCompany};
 use crate::dates::{due_date, Date};
-use crate::laws::{shipped, Law, RightId};
+use crate::laws::{plain, shipped, Law, RightId};
+use crate::residence::RegulatorView;
 
 /// When a sent letter is due, and whether the day the company got it is a guess.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -46,56 +43,6 @@ pub fn due_for(law: &Law, sent: Date, by: SentBy) -> Due {
     }
 }
 
-/// Whether a letter has nothing left for the user to fill in: under a law, a
-/// name and an address; kept by hand, words of their own (DR-07).
-fn letter_ready(law: Option<&Law>, row: &Stored, details: &Details) -> bool {
-    if row.rights.is_empty() {
-        return false;
-    }
-    match law {
-        Some(_) => details_blanks(details).is_empty(),
-        None => row
-            .letter
-            .as_deref()
-            .is_some_and(|text| !text.trim().is_empty()),
-    }
-}
-
-/// One row of the Requests list: a request, or a company with none yet.
-#[derive(Debug, Clone, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct RequestRow {
-    pub company: MyCompany,
-    /// None for a company not asked yet.
-    pub request: Option<u32>,
-    pub rights: Vec<RightId>,
-    /// What was asked, in the law's words, such as "A copy of my data".
-    pub asked: Vec<String>,
-    /// Kept by hand, with no law and no due date.
-    pub by_hand: bool,
-    pub sent_on: Option<Date>,
-    pub due: Option<Date>,
-    pub status: Status,
-    /// Days past the due date with no answer, worked out from today (DR-01).
-    pub late_days: Option<i32>,
-    /// The letter has no blank the user was asked to fill.
-    pub letter_ready: bool,
-    /// When the reminder went, if one did (DR-12).
-    pub reminded_on: Option<Date>,
-    /// A reminder is offered now, as on the request's Follow up stage (MOD-069).
-    pub can_remind: bool,
-    /// A complaint is offered now, as on the request's Follow up stage (MOD-069).
-    pub can_complain: bool,
-    /// From this day the complaint is suggested, two weeks after the reminder.
-    pub complain_from: Option<Date>,
-    /// The check after a closed erasure, when one is set (DR-15).
-    pub check_on: Option<Date>,
-    /// When the complaint went, if one did (DR-13).
-    pub complained_on: Option<Date>,
-    /// How it ended, when it is closed (DR-14).
-    pub closed: Option<CloseOutcome>,
-}
-
 /// A request, open on the Requests page.
 #[derive(Debug, Clone, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -114,9 +61,12 @@ pub struct RequestView {
     pub offer: Option<Offer>,
     /// The letter as the user sees it: the template filled in, or their own words.
     pub letter: String,
-    /// The template filled in, for "Use the template". Empty for a request by hand.
+    /// The template filled in, for "Use the template": the law's, or the
+    /// plain letter for a request by hand.
     pub template: String,
     pub edited: bool,
+    /// Where I live changed under my own wording, so the letter says to check it (DR-02).
+    pub move_note: Option<MoveNote>,
     /// What the letter in use no longer names of the template's required lines (DR-20).
     pub check: LetterCheck,
     /// Blanks the user was asked to fill and has not.
@@ -253,7 +203,7 @@ pub struct Offer {
 
 /// Where a request stands: its status, its deadline, and how late it is on `today`.
 /// A request kept by hand has no list of things, so any answer to it is full (UI-009).
-fn progress_of(
+pub(super) fn progress_of(
     law: Option<&Law>,
     row: &Stored,
     events: &[Event],
@@ -314,100 +264,6 @@ fn items_of(law: Option<&Law>, rights: &[RightId]) -> Vec<String> {
         .collect()
 }
 
-/// What Follow up offers a row, as `follow_view` works it out for the request.
-/// Only a request sent under a law has a follow-up (DR-12, DR-13).
-fn row_offers(
-    law: Option<&Law>,
-    row: &Stored,
-    state: Status,
-    late: bool,
-    events: &[Event],
-) -> Offers {
-    match (law, row.sent_on, row.sent_by) {
-        (Some(_), Some(_), Some(_)) => offers(state, late, events),
-        _ => Offers::default(),
-    }
-}
-
-/// Every request, and every company with none yet, as of `today` (DR-01, DR-06, DR-08).
-pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, PluginError> {
-    let companies = my_companies(ctx)?;
-    // Three queries in all, then each company's requests by its id (MOD-066).
-    let (stored, details, mut events) = ctx.with_db(|conn| {
-        let mut statement = conn.prepare(&format!("{SELECT} ORDER BY id"))?;
-        let rows: Vec<Stored> = statement.query_map([], read)?.collect::<Result<_, _>>()?;
-        Ok((rows, all_details(conn)?, all_events(conn)?))
-    })?;
-    let mut by_company: HashMap<u32, Vec<Stored>> = HashMap::new();
-    for row in stored {
-        by_company.entry(row.company_id).or_default().push(row);
-    }
-    let none = Details::default();
-    let mut rows = Vec::new();
-    for company in &companies {
-        let mine = by_company.remove(&company.id).unwrap_or_default();
-        let details = details.get(&company.id).unwrap_or(&none);
-        if mine.is_empty() {
-            rows.push(RequestRow {
-                company: company.clone(),
-                request: None,
-                rights: Vec::new(),
-                asked: Vec::new(),
-                by_hand: false,
-                sent_on: None,
-                due: None,
-                status: Status::NotSent,
-                late_days: None,
-                letter_ready: false,
-                reminded_on: None,
-                can_remind: false,
-                can_complain: false,
-                complain_from: None,
-                check_on: None,
-                complained_on: None,
-                closed: None,
-            });
-        }
-        for row in mine {
-            let events = events.remove(&row.id).unwrap_or_default();
-            let row = &row;
-            let law = law_of(row.law_id.as_deref());
-            let (state, line, late) = progress_of(law, row, &events, today);
-            let offered = row_offers(law, row, state, late.is_some(), &events);
-            rows.push(RequestRow {
-                company: company.clone(),
-                request: Some(row.id),
-                rights: row.rights.clone(),
-                asked: choices(law)
-                    .into_iter()
-                    .filter(|choice| row.rights.contains(&choice.id))
-                    .map(|choice| choice.label)
-                    .collect(),
-                by_hand: law.is_none(),
-                sent_on: row.sent_on,
-                due: line.and_then(|line| line.due),
-                status: state,
-                late_days: late,
-                letter_ready: letter_ready(law, row, details),
-                reminded_on: ordered(&events)
-                    .into_iter()
-                    .rfind(|event| event.kind == EventKind::ReminderSent)
-                    .map(|event| event.on),
-                can_remind: offered.can_remind,
-                can_complain: offered.can_complain,
-                complain_from: offered.complain_from,
-                check_on: row.check_on,
-                complained_on: ordered(&events)
-                    .into_iter()
-                    .rfind(|event| event.kind == EventKind::ComplaintSent)
-                    .map(|event| event.on),
-                closed: closed_of(&events).map(|closed| closed.outcome),
-            });
-        }
-    }
-    Ok(rows)
-}
-
 /// The letter as the user sees it, the template it starts from, and the blanks left (DR-07).
 struct Letter {
     text: String,
@@ -417,7 +273,8 @@ struct Letter {
 }
 
 /// The request's letter: the template filled in, or the user's own words once
-/// edited or sent. Blanks are the details still open under a law.
+/// edited or sent. The template is the law's, or the plain letter for a
+/// request kept by hand. Blanks are the details still open.
 fn letter_of(
     law: Option<&Law>,
     company: &str,
@@ -426,21 +283,28 @@ fn letter_of(
     today: Date,
 ) -> Letter {
     let written = row.sent_on.unwrap_or(today);
-    let composed =
-        law.map(|law| compose(law, company, &row.rights, &row.correction, details, written));
-    let template = composed
-        .as_ref()
-        .map(|composed| composed.text.clone())
-        .unwrap_or_default();
+    let composed = match law {
+        Some(law) => compose(law, company, &row.rights, &row.correction, details, written),
+        None => compose_plain(
+            plain(),
+            company,
+            &row.rights,
+            &row.correction,
+            details,
+            written,
+        ),
+    };
+    let template = composed.text.clone();
     let text = match (&row.letter, row.edited || row.sent_on.is_some()) {
         (Some(own), true) => own.clone(),
         _ => template.clone(),
     };
     // An edited letter is read for the blanks still in it, so a leftover
     // "[your name]" is named before it goes (DR-07, D-DR-047).
-    let blanks = match composed {
-        Some(composed) if !row.edited => composed.blanks,
-        _ => blanks_in(&text),
+    let blanks = if row.edited {
+        blanks_in(&text)
+    } else {
+        composed.blanks
     };
     let check = law
         .map(|law| check(law, &row.rights, &text, written))
@@ -496,6 +360,80 @@ pub fn request_exists(ctx: &PluginContext, id: u32) -> Result<bool, PluginError>
     })
 }
 
+/// A request with what its follow-up letters are filled from.
+struct Asked<'a> {
+    row: &'a Stored,
+    law: Option<&'a Law>,
+    company: &'a MyCompany,
+    details: &'a Details,
+    events: &'a [Event],
+}
+
+/// The reminder, the complaint, and closing, for a request as it stands:
+/// under a law, kept by hand, or not sent yet (DR-12 to DR-15).
+fn follow_of(
+    asked: &Asked<'_>,
+    (state, line, late): (Status, Option<&Deadline>, bool),
+    regulator: Option<&RegulatorView>,
+    today: Date,
+) -> FollowView {
+    let Asked {
+        row,
+        law,
+        company,
+        details,
+        events,
+    } = *asked;
+    let answers = items_of(law, &row.rights);
+    let empty = FollowView::empty(
+        row.check_on,
+        row.rights.contains(&RightId::Erasure),
+        closed_of(events),
+    );
+    let mut follow = match (law, row.sent_on, row.sent_by) {
+        (Some(law), Some(sent), Some(sent_by)) => follow_view(
+            &Source {
+                law,
+                company: &company.name,
+                // The address it went to, kept at Mark sent (DR-04).
+                contact: row.sent_to.as_deref().or(company
+                    .contact
+                    .email
+                    .as_deref()
+                    .or(company.contact.postal.as_deref())),
+                rights: &row.rights,
+                details,
+                sent,
+                sent_by,
+                deadline: line,
+                status: state,
+                late,
+                events,
+                answer_items: &answers,
+                regulator,
+                today,
+            },
+            row.check_on,
+        ),
+        // Kept by hand: a plain reminder, and no complaint (DR-07).
+        (None, Some(sent), Some(_)) => hand_follow_view(
+            empty,
+            plain_reminder(plain(), &company.name, &row.rights, details, sent),
+            state,
+            events,
+        ),
+        _ => empty,
+    };
+    // An unsent complaint the user edited keeps the edit (DR-13, D-DR-052).
+    if let Some(draft) = row.complaint_draft.clone() {
+        if follow.complained_on.is_none() {
+            follow.complaint = draft;
+            follow.complaint_edited = true;
+        }
+    }
+    follow
+}
+
 /// One request as the page shows it on `today`: its letter, dates, status, and
 /// what happened. Fails with `PluginError::Other` when the request or its
 /// company has gone (CMT-020).
@@ -522,47 +460,22 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
     let answers = items_of(law, &row.rights);
     let last_answer = last_answer(&events, answers.len(), line.as_ref());
     let counts = answer_counts(&events, answers.len());
-    let regulator = crate::residence(ctx)?.and_then(|lives| lives.regulator);
-    let empty = FollowView::empty(
-        row.check_on,
-        row.rights.contains(&RightId::Erasure),
-        closed_of(&events),
-    );
-    let follow = match (law, row.sent_on, row.sent_by) {
-        (Some(law), Some(sent), Some(sent_by)) => follow_view(
-            &Source {
-                law,
-                company: &company.name,
-                // The address it went to, kept at Mark sent (DR-04).
-                contact: row.sent_to.as_deref().or(company
-                    .contact
-                    .email
-                    .as_deref()
-                    .or(company.contact.postal.as_deref())),
-                rights: &row.rights,
-                details: &details,
-                sent,
-                sent_by,
-                deadline: line.as_ref(),
-                status: state,
-                late: late.is_some(),
-                events: &events,
-                answer_items: &answers,
-                regulator: regulator.as_ref(),
-                today,
-            },
-            row.check_on,
-        ),
-        _ => empty,
+    let lives = crate::residence(ctx)?;
+    let move_note = move_note(&row, law, lives.as_ref());
+    let regulator = lives.and_then(|lives| lives.regulator);
+    let asked = Asked {
+        row: &row,
+        law,
+        company: &company,
+        details: &details,
+        events: &events,
     };
-    // An unsent complaint the user edited keeps the edit (DR-13, D-DR-052).
-    let mut follow = follow;
-    if let Some(draft) = row.complaint_draft.clone() {
-        if follow.complained_on.is_none() {
-            follow.complaint = draft;
-            follow.complaint_edited = true;
-        }
-    }
+    let follow = follow_of(
+        &asked,
+        (state, line.as_ref(), late.is_some()),
+        regulator.as_ref(),
+        today,
+    );
     let company_ways = ways(&company.contact);
     Ok(RequestView {
         id: row.id,
@@ -577,6 +490,7 @@ pub fn request(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView,
         template: letter.template,
         check: letter.check,
         edited: row.edited,
+        move_note,
         blanks: letter.blanks,
         sent_on: row.sent_on,
         sent_by: row.sent_by,

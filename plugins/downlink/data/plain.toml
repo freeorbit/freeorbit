@@ -1,0 +1,46 @@
+# The letter and the reminder for a request kept by hand, where no law file
+# covers the country I live in (DR-02, DR-07). It names no law, no article,
+# and no due date, and there is no complaint. The wording is Ken's, chosen
+# at 38h2's start (D-DR-062).
+
+opening = "Dear {company} privacy team,"
+details = """
+My name: {name}
+The address I use with you: {account}"""
+reference = "My reference with you: {reference}"
+closing = "Please answer as soon as you can."
+sign_off = """
+Kind regards,
+{name}"""
+reminder = """
+Dear {company} privacy team,
+
+On {sent_date} I asked for {asked}. I have not had an answer.
+
+Please send it now.
+
+My name: {name}
+The address I use with you: {account}{reference_line}
+
+Kind regards,
+{name}"""
+
+[[right]]
+id = "access"
+asked = "a copy of my personal data"
+part = "Please confirm whether you hold personal data about me, and if you do, send me a copy of it."
+
+[[right]]
+id = "erasure"
+asked = "the personal data you hold about me to be deleted"
+part = "Please delete the personal data you hold about me."
+
+[[right]]
+id = "objection"
+asked = "my personal data no longer to be used for direct marketing"
+part = "Please stop using my personal data for direct marketing."
+
+[[right]]
+id = "correction"
+asked = "a correction to the personal data you hold about me"
+part = "Please correct this in the data you hold about me: {correction}"
