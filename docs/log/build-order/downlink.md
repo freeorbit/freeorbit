@@ -23,6 +23,19 @@ flowchart TD
 
 What a chunk row in the build order holds, in full.
 
+### 38k
+
+Downlink's test data on kit v0.68, as [the App run](app.md) did in #167. Run between chunks, on branch `testdata/downlink-tags`.
+
+1. Restart Claude Code if it was not since kit v0.68.0 (#168).
+2. The test-data designer in tag mode (`Mode: tag`, area `downlink`, its test-data files). Save its table as `tags-downlink.md` at the repo root (never committed), and its glossary as `docs/plugins/downlink/test-data/glossary.md`.
+3. `npx wf testdata tag downlink tags-downlink.md`, read the dry run, then `--write`.
+4. Link the glossary from the test-data README and `docs/README.md`.
+5. The designer's questions to Ken; a story's Risk line goes in its story, and a rule to split or reword becomes a dispute row.
+6. `npx wf testdata review downlink > spec.json`, `npx wf ask page spec.json`: one page, Ken takes all recommendations and marks only what is wrong. The rows the tags moved to the team are on it, so the separate team page is not needed.
+7. After the send, `npx wf testdata drop downlink --from <ask id> --write` for any Drop, removing the citations it lists; then delete `.cache/testdata/moved-downlink.md`.
+8. `pnpm check` and `npx wf doc:check` with no "no Level or Type" warning for Downlink; a History line; commit `testdata: Downlink, Levels and Types, and its glossary`.
+
 ### 38h
 
 - **Story lines met here.** The small and medium ones the 38h audit found unmet (D-DR-032 to D-DR-054):
@@ -75,3 +88,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-14: 38h started and split into 38h, 38h2, and 38h3 after a code audit found 47 of 89 lines not or partly met (D-DR-058); Q-108 to Q-112 answered (D-DR-056, D-DR-057).
 - 2026-11-14: 38h done: the skip list, undo, more reminders, one open request per kind, the sent-to address, kept drafts, blanks on every send path, and the debug-only test company list (D-DR-060); Uplink in every scenario, a pinned request foot, and frames redrawn (D-DR-056, D-DR-057).
+- 2026-11-15: 38k added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
