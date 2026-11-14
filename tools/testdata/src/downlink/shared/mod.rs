@@ -121,9 +121,12 @@ pub(crate) fn other(message: impl Into<String>) -> CoreError {
     PluginError::Other(message.into()).into()
 }
 
-/// Downlink installed, the privacy promise accepted, nothing else.
+/// Downlink installed, the privacy promise accepted, nothing else. Uplink is
+/// installed too, untouched, as the built-in a real install has, so the
+/// sidebar lists it above Downlink as every frame draws it (D-DR-056).
 pub fn fresh(core: &Core) -> Result<(), CoreError> {
     crate::scenarios::fresh(core)?;
+    core.install(freeorbit_uplink::ID, &[])?;
     core.install(DOWNLINK, &[])
 }
 
