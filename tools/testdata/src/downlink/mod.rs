@@ -32,7 +32,7 @@ use shared::sizes::{self, Profile};
 pub const SPEC_UPDATED: &str = "2026-11-15";
 /// The day this generator last matched the spec.
 pub const GENERATOR_UPDATED: &str = "2026-11-15";
-pub const SPEC_FINGERPRINT: &str = "0ab49c97c649745f";
+pub const SPEC_FINGERPRINT: &str = "840b17ed02e04fcb";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

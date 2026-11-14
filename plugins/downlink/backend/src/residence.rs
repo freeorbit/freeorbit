@@ -226,6 +226,7 @@ mod tests {
 
     #[test]
     fn a_covered_country_names_its_law_rule_and_regulator() {
+        // DR-02.1
         let nl = check(shipped(), "NL", None).unwrap();
         let law = nl.law.unwrap();
         assert_eq!(law.name, "GDPR");
@@ -243,6 +244,7 @@ mod tests {
 
     #[test]
     fn germany_needs_a_state_and_names_its_regulator() {
+        // DR-02.2
         let err = check(shipped(), "DE", None).unwrap_err();
         assert_eq!(err.to_string(), "Pick your state in Germany.");
         assert!(check(shipped(), "DE", Some("  ")).is_err());

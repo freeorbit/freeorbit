@@ -56,7 +56,7 @@ fn de_by_sent(core: &Core) -> Result<(), CoreError> {
 }
 
 /// A picked company stays, with its contact, when a new list drops it, and
-/// a sent request keeps the address it went to (DR-03, DR-04, C-DR-143).
+/// a sent request keeps the address it went to (DR-03, DR-04, DR-03.8).
 fn list_v2_arrived(core: &Core) -> Result<(), CoreError> {
     use crate::downlink::shared::{companies, SEED};
     one_sent_gb(core)?;

@@ -1,14 +1,6 @@
-# Downlink test data: checks
+# Downlink test data: cases
 
 DR-09 is high risk (evidence). Data: DS-DR-25. The dates it counts from are the `request-date` classes in [formats.md](../formats.md#input-classes).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-167 | For email and form, day one is the sent day; correcting the sent day moves the due date | DR-09 | R-DR-47 | |
-| C-DR-168 | Hollin & Daughters' post letter is due from the arrival date I entered, 2026-05-06 | DR-09 | R-DR-25 | |
-| C-DR-169 | Larkspur Rail shows extended, the reason, and 2026-06-02 | DR-09 | R-DR-36 | |
-| C-DR-172 | Every `request-date` class gives the due date the shipped row picks, for email, form, and post | DR-09 | R-DR-46 to R-DR-48, R-DR-60 | |
-| C-DR-174 | The help says what the deadline is, when it may be extended, and what to do when it passes | DR-09 | | walk |
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
@@ -22,30 +14,9 @@ DR-09 is high risk (evidence). Data: DS-DR-25. The dates it counts from are the 
 | `d25-late-edge` | Today 2026-05-20, 2026-05-21, then 2026-06-30, reopening the app each time; Moss & Pike untouched, refused, waiting on my ID, answered in full, or closed, pairwise | Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late | DR-01, DR-09, DR-11 | R-DR-37, R-DR-72 | date at `downlink-gb-in-flight`, open overview |
 | `d25-post-guess` | Hollin & Daughters by post 2026-05-11, no arrival; sent corrected to 2026-05-08; arrival 2026-05-13 entered; sent corrected to 2026-05-09 | The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second | DR-08, DR-09 | R-DR-25 | typed at `downlink-ask-four-drafted`, mark sent |
 
-## Checks
-
-*Wait, record what happened.*
-
 DR-10 is high risk (evidence). Data: DS-DR-26. Notes follow the `typed-text` classes in [formats.md](../formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-176 | Each change keeps its date and an optional note, by the `event-date` and `typed-text` classes; the history lists them in date order | DR-10 | R-DR-74 | |
-| C-DR-177 | Quillon Bank's part answer shows the six access items, with a copy and the purposes ticked; the four others offer a reminder | DR-10, DR-12 | R-DR-25 | |
-| C-DR-178 | Answered in full only once all items are ticked; with one unticked, a reminder is offered | DR-10 | | |
-| C-DR-180 | `TEST-REF-QB-01` appears in the next letter to Quillon Bank | DR-10 | R-DR-14 | |
-| C-DR-181 | Undoing Moss & Pike's part answer returns it to acknowledged, and the history shows the undo | DR-10 | R-DR-56, R-DR-74 | |
-
-*Wait, proof of who I am.*
-
-DR-11 is high risk (privacy). Data: DS-DR-27. The ask and proof dates are the `event-date` classes in [events](#checks). Not late while paused is `d25-late-edge` in [due](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-185 | Waiting on my ID, dated 2026-04-27: the deadline pauses, the request says so, and it shows no days left | DR-11 | R-DR-73 | |
-| C-DR-187 | Proof sent on 2026-05-04: a whole new period from 2026-05-04, by the shipped rule. The status goes back to the one it had before the ID ask | DR-11 | R-DR-25, R-DR-73, R-DR-102 | |
-| C-DR-188 | The pushback reply is mine to send; marking it sent adds it to the history with its date, and the pause stays | DR-11 | R-DR-06, R-DR-18 | |
-| C-DR-191 | The help says what an ID check does to the deadline, and what to do if it asks too much | DR-11 | | walk |
+DR-11 is high risk (privacy). Data: DS-DR-27. The ask and proof dates are the `event-date` classes in [events](#input-classes). Not late while paused is `d25-late-edge` in [due](#input-classes).
 
 ## Input classes
 

@@ -136,7 +136,7 @@ fn the_small_mix_matches_its_manifest() {
 
 #[test]
 fn the_in_flight_and_closed_sets_hold_their_rows() {
-    // C-DR-169
+    // DR-09.4
     let (_dir, core) = build("downlink-gb-closed-set");
     let all = rows(&core);
     assert!(row(&all, "Bright Kettle").late_days.is_some());

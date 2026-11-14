@@ -165,7 +165,7 @@ mod tests {
 
     #[test]
     fn plain_http_spaces_outside_quotes_and_overlong_names_are_refused() {
-        // C-DR-132
+        // DR-04.8
         // E2E-014: the message says a web address starts with https://.
         let problems = check_own(&own(
             "Halcyon Gym",
@@ -203,7 +203,7 @@ mod tests {
     /// problem with that field.
     #[test]
     fn each_typed_class_is_checked_as_its_row_says() {
-        // C-DR-131, C-DR-132
+        // DR-04.2, DR-04.8
         const WHITE_SPACE: [char; 25] = [
             '\u{9}', '\u{a}', '\u{b}', '\u{c}', '\u{d}', ' ', '\u{85}', '\u{a0}', '\u{1680}',
             '\u{2000}', '\u{2001}', '\u{2002}', '\u{2003}', '\u{2004}', '\u{2005}', '\u{2006}',

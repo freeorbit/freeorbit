@@ -303,7 +303,7 @@ mod tests {
 
     #[test]
     fn a_request_for_proof_pauses_the_clock_and_proof_starts_it_again() {
-        // C-DR-187, R-DR-73, R-DR-102
+        // DR-11.8, R-DR-73, R-DR-102
         // R2 and R3: sent 2 Mar, ID asked 9 Mar, proof sent 20 Mar.
         let asked = [event(1, EventKind::IdAsked, "2026-03-09", None)];
         let paused = deadline(law(), day("2026-03-02"), SentBy::Email, None, &asked);
@@ -336,7 +336,7 @@ mod tests {
 
     #[test]
     fn an_extension_moves_the_due_date_only_as_far_as_the_law_allows() {
-        // C-DR-169
+        // DR-09.4
         // R4 and R5: sent 16 Mar, three months at most is 16 Jun.
         let within = [event(
             1,
@@ -360,7 +360,7 @@ mod tests {
 
     #[test]
     fn an_answer_with_every_tick_is_full_and_one_missing_is_in_part() {
-        // C-DR-177, C-DR-178
+        // DR-10.4, DR-10.10
         let full = [event(
             1,
             EventKind::Answered,
@@ -399,7 +399,7 @@ mod tests {
 
     #[test]
     fn a_reply_that_proof_asks_too_much_leaves_the_clock_paused() {
-        // C-DR-188
+        // DR-11.4
         // R9: the reply goes, and the request still waits on the user's ID.
         let events = [
             event(1, EventKind::IdAsked, "2026-03-09", None),
@@ -414,7 +414,7 @@ mod tests {
 
     #[test]
     fn a_closed_request_is_closed_and_reopening_restores_its_status() {
-        // C-DR-53
+        // DR-12.3
         // K7: answered in part, closed, then reopened.
         let events = [
             event(1, EventKind::Answered, "2026-04-30", Some("0,1")),
@@ -439,7 +439,7 @@ mod tests {
 
     #[test]
     fn the_received_day_is_the_users_or_the_rules_and_events_go_in_date_order() {
-        // C-DR-168
+        // DR-09.2
         let entered = deadline(
             law(),
             day("2026-06-01"),

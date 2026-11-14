@@ -221,7 +221,7 @@ pub(crate) fn in_flight_with(core: &Core, change: InFlight) -> Result<(), CoreEr
         .mark(at(Answered, "2026-05-02").ticks(&[0]));
     ask(core, id(MOSS.name)?, moss)?;
     // The part answer is taken back, so it reads acknowledged, and the
-    // history shows the undo (DR-10, C-DR-181).
+    // history shows the undo (DR-10, DR-10.9).
     let ctx = core.context(downlink::ID)?;
     let moss_id = super::request_of(core, MOSS.name)?;
     downlink::undo(&ctx, moss_id, "2026-05-02".parse().expect("a day"))?;

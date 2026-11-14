@@ -13,7 +13,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | Not started 2026-11-15: 38g done, test data tagged (#167); 38m moves it to kit v0.69; 38i is after 38j; 19j waits on the update host |
 | [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: test-data redo done; 38l and 38l2 move it to kit v0.69, then 38j, then 37a to 37d |
-| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started 2026-11-15: 38h done; 38k and 38k2 move it to kit v0.69 next; 38h2 and 38h3 after 38i |
+| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started 2026-11-15: 38k done: tests cite acceptance lines; 38k2 next; 38h2 and 38h3 after 38i |
 
 ## Chunks
 
@@ -33,8 +33,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38k. Downlink: tests cite lines | none | Downlink | Each test that cites a check ID cites its acceptance line, walks go to a proof table, and the 80 check rows leave. | None | Not started | Next. Starts with a pilot on `ask` and `prepare`. [Scope](build-order/downlink.md#38k). |
-| 38k2. Downlink: risk, budgets, Types | none | Downlink | Risk on the lines that are high, two shared fixture rows, and a Type on each of 108 rules. | None | Not started | After 38k. [Scope](build-order/downlink.md#38k2). |
+| 38k2. Downlink: risk, budgets, Types | none | Downlink | Risk on the lines that are high, two shared fixture rows, and a Type on each of 108 rules. | None | Not started | Next. [Scope](build-order/downlink.md#38k2). |
 | 38l. Uplink: tests cite lines | none | Uplink | The same for Uplink's 86 cited check IDs and 98 check rows. | None | Not started | After 38k2. [Scope](build-order/uplink.md#38l). |
 | 38l2. Uplink: risk, budgets, Types | none | Uplink | The same for Uplink's 19 stories and 147 rules, then `testdata.untagged` set to fail. | None | Not started | After 38l. [Scope](build-order/uplink.md#38l2). |
 | 38m. App: lines, risk, budgets | none | App | Proof rows for the App's four walks, risk on the lines that are high, and one shared fixture row. | None | Not started | After 38l2. [Scope](build-order/app.md#38m). |
