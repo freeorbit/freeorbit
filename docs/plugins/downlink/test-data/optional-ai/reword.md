@@ -4,16 +4,16 @@ DR-20 is high risk (evidence). Data: D34. Letters are `letter-text` ([formats.md
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| AI off with no model: I edit the letter myself; no reword control; zero calls | DR-20 | R-29 |
-| AI on with no model: as with AI off; zero calls | DR-20 | R-29 |
-| AI on: the warning shows before the stub is called; zero calls until I go on | DR-20 | R-82 |
-| The reworded letter shows beside mine; nothing changes until Use this; Use the template is one click away | DR-20 | R-67 |
-| The recorded prompt holds placeholders and none of `DLCANARY-D34-1` to `-3`; the answer comes back with them filled in | DR-20 | R-84 |
-| A reworded letter, or my own edit, in `letter-text`'s "Drops what the law needs" warns before I send, naming each one | DR-20 | R-57 |
-| A 20,000-character letter (`letter-text` Very long) is used whole by Reword and the letter check | DR-07, DR-20 | R-50 |
-| `ai-off-midway` leaves my letter unchanged | DR-20 | R-29, R-122 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-89 | AI off with no model: I edit the letter myself; no reword control; zero calls | DR-20 | R-29 | |
+| C-90 | AI on with no model: as with AI off; zero calls | DR-20 | R-29 | |
+| C-91 | AI on: the warning shows before the stub is called; zero calls until I go on | DR-20 | R-82 | |
+| C-92 | The reworded letter shows beside mine; nothing changes until Use this; Use the template is one click away | DR-20 | R-67 | |
+| C-93 | The recorded prompt holds placeholders and none of `DLCANARY-D34-1` to `-3`; the answer comes back with them filled in | DR-20 | R-84 | |
+| C-94 | A reworded letter, or my own edit, in `letter-text`'s "Drops what the law needs" warns before I send, naming each one | DR-20 | R-57 | |
+| C-95 | A 20,000-character letter (`letter-text` Very long) is used whole by Reword and the letter check | DR-07, DR-20 | R-50 | |
+| C-96 | `ai-off-midway` leaves my letter unchanged | DR-20 | R-29, R-122 | |
 
 ## Edge-case fixtures
 

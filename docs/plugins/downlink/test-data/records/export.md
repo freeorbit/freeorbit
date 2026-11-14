@@ -4,15 +4,14 @@ DR-16 is high risk (privacy). Data: D30.
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Exporting all of `downlink-gb-closed-set` gives one row per request | DR-16 | R-55, R-80 |
-| Exporting one request gives one row | DR-16 | R-80 |
-| Each row holds the company, what was asked, the letters as sent in one cell, the history in date order in another, and my notes | DR-16 | R-56 |
-| Every kept field is there: references, the check date, the extension and late notes, and `downlink-ch-hand-kept`'s empty due date | DR-02, DR-16 | R-55 |
-| The file is CSV per RFC 4180 in UTF-8 and reads back equal to the manifest, so with every `export-csv` class | DR-16 | R-11, R-38, R-39, R-40 |
-| It is saved only through the fake dialog; nothing is sent; no export text outside the chosen path | DR-16 | R-06, R-18, R-79 |
-| The step finishes with AI off and no model | DR-16 | R-29 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-151 | Exporting all of `downlink-gb-closed-set` gives one row per request | DR-16 | R-55, R-80 | |
+| C-152 | Exporting one request gives one row | DR-16 | R-80 | |
+| C-153 | Each row holds the company, what was asked, the letters as sent in one cell, the history in date order in another, and my notes | DR-16 | R-56 | |
+| C-154 | Every kept field is there: references, the check date, the extension and late notes, and `downlink-ch-hand-kept`'s empty due date | DR-02, DR-16 | R-55 | |
+| C-155 | The file is CSV per RFC 4180 in UTF-8 and reads back equal to the manifest, so with every `export-csv` class | DR-16 | R-11, R-38, R-39, R-40 | |
+| C-156 | It is saved only through the fake dialog; nothing is sent; no export text outside the chosen path | DR-16 | R-06, R-18, R-79 | |
 
 ## Input classes
 

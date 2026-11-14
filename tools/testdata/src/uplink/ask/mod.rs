@@ -6,8 +6,7 @@
 //! each time, and with no tool server. `gmail-ask-guides-mine-over-ours` is
 //! `gmail-ask-guides` with the user's own sections on S5's Change email, saved
 //! over our shipped Etsy guide as it still is, so no "Our guide was updated"
-//! note shows. `gmail-ask-claude` needs the Claude stand-in, which chunk 37a
-//! builds, so it is not here.
+//! note shows. Claude as the model is parked until 37b (D-APP-048).
 
 pub mod fixtures;
 

@@ -454,37 +454,40 @@ mod tests {
         }
     }
 
-    fn marked(address: &str) -> bool {
-        proposal_link(&link(address), &sites(&["mail.bright-loom.test"])).marked
-    }
-
+    /// Only the host's registrable domain decides the mark (GM-29, R-76):
+    /// each row is the row's sites, a link, and whether it is marked.
     #[test]
-    fn the_same_site_is_not_marked() {
-        assert!(!marked("https://mail.bright-loom.test/a"));
-        assert!(!marked("https://help.bright-loom.test/a"));
-        assert!(!marked("https://BRIGHT-LOOM.test/a"));
-        assert!(!marked("http://help.bright-loom.test/a"));
-    }
-
-    #[test]
-    fn only_the_host_decides_the_mark() {
-        assert!(marked("https://elsewhere.test/"));
-        assert!(marked("https://bright-loom.test.elsewhere.test/"));
-        assert!(marked("https://notbright-loom.test/"));
-        assert!(marked("https://bright-loom.test@elsewhere.test/"));
-        assert!(marked("https://elsewhere.test/bright-loom.test/"));
-        assert!(marked("https://elsewhere.test/?u=bright-loom.test"));
-        assert!(marked("https://192.0.2.10/"));
-        assert!(marked("https://brіght-loom.test/"));
-        assert!(marked("mailto:help@bright-loom.test"));
-        assert!(marked("javascript:void(0)"));
-    }
-
-    #[test]
-    fn a_shared_suffix_is_not_one_site() {
-        let seen = sites(&["shop.example.co.uk"]);
-        assert!(!proposal_link(&link("https://help.example.co.uk/"), &seen).marked);
-        assert!(proposal_link(&link("https://other.co.uk/"), &seen).marked);
+    fn each_host_is_marked_as_its_row_says() {
+        let loom: &[&str] = &["mail.bright-loom.test"];
+        let rows: [(&[&str], &str, bool); 16] = [
+            (loom, "https://mail.bright-loom.test/a", false),
+            (loom, "https://help.bright-loom.test/a", false),
+            (loom, "https://BRIGHT-LOOM.test/a", false),
+            (loom, "http://help.bright-loom.test/a", false),
+            (loom, "https://elsewhere.test/", true),
+            (loom, "https://bright-loom.test.elsewhere.test/", true),
+            (loom, "https://notbright-loom.test/", true),
+            (loom, "https://bright-loom.test@elsewhere.test/", true),
+            (loom, "https://elsewhere.test/bright-loom.test/", true),
+            (loom, "https://elsewhere.test/?u=bright-loom.test", true),
+            (loom, "https://192.0.2.10/", true),
+            (loom, "https://brіght-loom.test/", true),
+            (loom, "mailto:help@bright-loom.test", true),
+            (loom, "javascript:void(0)", true),
+            (
+                &["shop.example.co.uk"],
+                "https://help.example.co.uk/",
+                false,
+            ),
+            (&["shop.example.co.uk"], "https://other.co.uk/", true),
+        ];
+        for (domains, address, marked) in rows {
+            assert_eq!(
+                proposal_link(&link(address), &sites(domains)).marked,
+                marked,
+                "{address}"
+            );
+        }
     }
 
     #[test]

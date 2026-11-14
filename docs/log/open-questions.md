@@ -44,6 +44,12 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-111 | Downlink's fixed copy differs from its frames on several screens, such as the deadline weekend sentence and the Germany state hint. Redraw the frames or change the copy? | designer | developer | DR-02 | 2026-11-14 |
 | Q-112 | The app adds pieces the frames lack: a method choice and Back in Send, Save the letter, and name fields above Reword's letter. Redraw the frames to match? | designer | developer | DR-08 | 2026-11-14 |
 
+## 37b
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |

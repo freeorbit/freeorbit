@@ -4,18 +4,16 @@ DR-13 is high risk (evidence). Data: D28. The complaint's text has the `letter-t
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| A complaint is offered on Bright Kettle (late), Hollin & Daughters (refused), and Quillon Bank (part answer after a reminder); not on Moss & Pike | DR-13 | |
-| It goes to the ICO for `p-uk`, the `DE-BY` regulator for `p-eu`, and the NO regulator for `p-eea`, with the page or address from the shipped row | DR-13 | R-25, R-27 |
-| Starting a complaint opens the regulator's page from the shipped row; the fake browser gets that URL and no other | DR-13 | R-19, R-25 |
-| It holds the company, what was asked, each date from the history, and what went wrong; I can edit it | DR-13 | R-76 |
-| It lists what to attach: letters the plugin holds as sent, and the reply I keep myself; it attaches nothing | DR-13 | R-77 |
-| I send it myself; marking it sent keeps the date; `TEST-REG-0001` and later replies can be noted | DR-13 | R-06, R-14, R-18 |
-| No complaint is offered in `downlink-ch-hand-kept` | DR-07, DR-13 | |
-| The help says what a regulator can and cannot do, that it may take months, and that it is free | DR-13 | |
-| The step finishes with AI off and no model | DR-13 | R-29 |
-| After a move to CH, a complaint is still offered, cites UK GDPR, and names the blank regulator before I send it (`d28-move`) | DR-02, DR-13 | R-90, R-148 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-41 | A complaint is offered on Bright Kettle (late), Hollin & Daughters (refused), and Quillon Bank (part answer after a reminder); not on Moss & Pike | DR-13 | | |
+| C-42 | It goes to the ICO for `p-uk`, the `DE-BY` regulator for `p-eu`, and the NO regulator for `p-eea`, with the page or address from the shipped row | DR-13 | R-25, R-27 | |
+| C-43 | Starting a complaint opens the regulator's page from the shipped row; the fake browser gets that URL and no other | DR-13 | R-19, R-25 | |
+| C-44 | It holds the company, what was asked, each date from the history, and what went wrong; I can edit it | DR-13 | R-76 | |
+| C-45 | It lists what to attach: letters the plugin holds as sent, and the reply I keep myself; it attaches nothing | DR-13 | R-77 | |
+| C-46 | I send it myself; marking it sent keeps the date; `TEST-REG-0001` and later replies can be noted | DR-13 | R-06, R-14, R-18 | |
+| C-47 | The help says what a regulator can and cannot do, that it may take months, and that it is free | DR-13 | | walk |
+| C-48 | After a move to CH, a complaint is still offered, cites UK GDPR, and names the blank regulator before I send it (`d28-move`) | DR-02, DR-13 | R-90, R-148 | |
 
 ## Input classes
 

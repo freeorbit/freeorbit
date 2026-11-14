@@ -2,11 +2,11 @@
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Each `company-name` matching class in [by-hand.md](by-hand.md) gets its outcome: the same name opens that company, a list entry's name uses that entry and says so, any other name is new | DR-04 | R-53, R-54 |
-| I can edit Moss & Pike's contact | DR-04 | |
-| Remove asks first, and says its requests go with it | DR-04, DR-17 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-125 | Each `company-name` matching class in [by-hand.md](by-hand.md) gets its outcome: the same name opens that company, a list entry's name uses that entry and says so, any other name is new | DR-04 | R-53, R-54 | |
+| C-126 | I can edit Moss & Pike's contact | DR-04 | | |
+| C-127 | Remove asks first, and says its requests go with it | DR-04, DR-17 | | |
 
 ## Edge-case fixtures
 

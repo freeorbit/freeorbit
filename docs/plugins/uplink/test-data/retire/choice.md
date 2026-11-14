@@ -4,21 +4,18 @@ GM-23 is high risk (irreversible).
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| `gmail-retire-start` says 8 services are still to do, with a link to Accounts | GM-23 | R-151 |
-| `gmail-retire-start-two-new` says 7 to do. The two proposals not yet accepted are not counted | GM-23 | R-151 |
-| The count reads each `todo-count` class below as its Expect says | GM-23 | R-151 |
-| The choices are dormant, with forwarding able to stay on, and delete the mailbox | GM-23 | |
-| Delete warns about Drive, Photos, purchases, and Android sign-in<br>• It says the plugin removes none of them<br>• It says removing Gmail needs a non-Gmail sign-in that Google verifies<br>• That sign-in can be the new address | GM-23 | |
-| Nothing counts as deleted until Confirm, with the consequence on screen; Stop leaves it dormant | GM-23 | |
-| Confirm, then continue: Google's page opens through the link stand-in, the journey is finished, and the screen says deletion was started on Google | GM-23 | R-149 |
-| Dormant finishes the journey and leaves the forwarding mark on | GM-23, GM-11 | |
-| `gmail-finished-kept-dormant` and `gmail-finished-delete-started` offer no way to reopen Retire, only the finished view | GM-23 | R-149 |
-| No retire or finished state logs a Gmail-side write | GM-23 | R-149 |
-| The choice and finished are the same after a restart | GM-23 | R-150 |
-| `gmail-finished-dormant-proton`, after a restart, is finished, and watching shows the newer-Takeout line | GM-23, GM-21 | R-130, R-150 |
-| Help says what each choice keeps, and that nothing is deleted until Confirm; AI off | GM-23 | R-27 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-189 | `gmail-retire-start` says 8 services are still to do, with a link to Accounts; `gmail-retire-start-two-new` says 7, not counting the two proposals not yet accepted | GM-23 | R-151 | |
+| C-190 | The count reads each `todo-count` class below as its Expect says | GM-23 | R-151 | |
+| C-191 | The choices are dormant, with forwarding able to stay on, and delete the mailbox | GM-23 | | |
+| C-192 | Delete warns about Drive, Photos, purchases, and Android sign-in<br>• It says the plugin removes none of them<br>• It says removing Gmail needs a non-Gmail sign-in that Google verifies<br>• That sign-in can be the new address | GM-23 | | |
+| C-193 | Nothing counts as deleted until Confirm, with the consequence on screen; Stop leaves it dormant | GM-23 | | |
+| C-194 | Confirm, then continue: Google's page opens through the link stand-in, the journey is finished, and the screen says deletion was started on Google | GM-23 | R-149 | |
+| C-195 | Dormant finishes the journey and leaves the forwarding mark on | GM-23, GM-11 | | |
+| C-196 | `gmail-finished-kept-dormant` and `gmail-finished-delete-started` offer no way to reopen Retire, only the finished view | GM-23 | R-149 | |
+| C-197 | `gmail-finished-dormant-proton`, after a restart, is finished, and watching shows the newer-Takeout line | GM-23, GM-21 | R-130, R-150 | |
+| C-198 | Help says what each choice keeps, and that nothing is deleted until Confirm | GM-23 | | walk |
 
 ## Input classes
 

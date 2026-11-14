@@ -11,9 +11,9 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 | Mail | None new: D23 `tiny`, D29 `tiny`, and the contacts dataset behind `gmail-notify-ready` |
 | Profiles | `tiny` only: the assistant sees one row or one service at a time |
 | Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>` (R-79); own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-21, R-29) |
-| Model | The model stub (R-74), or the Claude stub (R-57) for Claude as the model; none for the `-no-model` states |
+| Model | The model stub (R-74); none for the `-no-model` states. Claude as the model is parked until 37b (D-APP-048) |
 | Tools | MCP search and read stubs (R-75, R-93), on loopback (R-31); allowed, or ask each time in `gmail-ask-guides-ask` |
-| Checked in | [side-asks.md](side-asks.md), [find.md](find.md), [proposal.md](proposal.md), and the `guide-link`, `model-reply`, `mcp-search-reply`, and `claude-reply` classes in [formats.md](../formats.md) |
+| Checked in | [side-asks.md](side-asks.md), [find.md](find.md), [proposal.md](proposal.md), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](../formats.md) |
 
 | Script | For | Reply |
 | --- | --- | --- |

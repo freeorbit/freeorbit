@@ -156,3 +156,40 @@ mod tests {
         assert_eq!(core.journey_place().unwrap(), None);
     }
 }
+
+#[cfg(test)]
+mod ai_off {
+    /// The states that turn the assistant on, by name. Every other state is
+    /// AI off with no model (Uplink R-27, Downlink R-29).
+    fn ai_on(name: &str) -> bool {
+        ["gmail-model-", "gmail-ask-", "downlink-ai-on-"]
+            .iter()
+            .any(|prefix| name.starts_with(prefix))
+            || name == "gmail-notify-twelve-ai"
+    }
+
+    #[test]
+    fn every_state_but_the_ai_ones_opens_with_ai_off() {
+        let names: Vec<&str> = super::all()
+            .into_iter()
+            .map(|s| s.name)
+            // A `-live` state starts the shared screen mail server; its
+            // settings are those of the state it copies, checked here.
+            .filter(|name| !ai_on(name) && !name.ends_with("-live"))
+            .collect();
+        assert!(names.len() > 100, "{}", names.len());
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        std::thread::scope(|scope| {
+            for start in 0..threads {
+                let names = &names;
+                scope.spawn(move || {
+                    for name in names.iter().skip(start).step_by(threads) {
+                        let (_dir, core) = super::build(name);
+                        assert!(!core.app_state().unwrap().assistant_on, "{name}");
+                        assert!(core.tool_servers().unwrap().is_empty(), "{name}");
+                    }
+                });
+            }
+        });
+    }
+}

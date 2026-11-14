@@ -4,19 +4,18 @@ GM-21 is high risk (outside input). D37 runs over D39. The newer-Takeout path is
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| `gmail-watch-proposals` proposes N2, N3, and N6, and not N1, N4, N5, N7, N8, or N9 | GM-21 | R-146 |
-| N6 is proposed as Tidewater, never as SendGrid | GM-21 | R-104 |
-| Nothing is added until accepted; N2 accepted becomes a to-do row | GM-21 | |
-| In `gmail-retire-dormant-chosen`, N2 and N6 are listed to review and nothing is added until accepted | GM-21 | R-147 |
-| Accepting uses GM-17's statuses: N6 marked done counts as done in progress | GM-21, GM-17 | |
-| N3 stays dismissed after a restart and after its third mail arrives | GM-21 | R-147 |
-| One watch read gives each `inbox-read` and `straggler-mail` class below its Expect. The same holds for `message` Encoded words, No or bad Date, Date after today, and Huge headers | GM-21 | R-146 |
-| Watching is on in `gmail-finished-kept-dormant`, and off only in `gmail-watch-stopped` | GM-21 | R-147 |
-| D39 logs reads only; the Gmail-side stand-in logs nothing | GM-21 | R-133, R-33 |
-| Help says what is watched, and that nothing is added until accepted | GM-21 | |
-| Every state finishes with AI off and no model | GM-21 | R-27 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-204 | `gmail-watch-proposals` proposes N2, N3, and N6, and not N1, N4, N5, N7, N8, or N9 | GM-21 | R-146 | |
+| C-205 | N6 is proposed as Tidewater, never as SendGrid | GM-21 | R-104 | |
+| C-206 | Nothing is added until accepted; N2 accepted becomes a to-do row | GM-21 | | |
+| C-207 | In `gmail-retire-dormant-chosen`, N2 and N6 are listed to review and nothing is added until accepted | GM-21 | R-147 | |
+| C-208 | Accepting uses GM-17's statuses: N6 marked done counts as done in progress | GM-21, GM-17 | | |
+| C-209 | N3 stays dismissed after a restart and after its third mail arrives | GM-21 | R-147 | |
+| C-210 | One watch read gives each `inbox-read` and `straggler-mail` class below its Expect. The same holds for `message` Encoded words, No or bad Date, Date after today, and Huge headers | GM-21 | R-146 | |
+| C-211 | Watching is on in `gmail-finished-kept-dormant`, and off only in `gmail-watch-stopped` | GM-21 | R-147 | |
+| C-212 | D39 logs reads only; the Gmail-side stand-in logs nothing | GM-21 | R-133, R-33 | |
+| C-213 | Help says what is watched, and that nothing is added until accepted | GM-21 | | walk |
 
 ## Input classes
 

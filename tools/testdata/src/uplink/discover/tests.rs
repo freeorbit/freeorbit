@@ -211,7 +211,7 @@ const ADDED_GAPS: &[&str] =
 
 #[test]
 fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
-    let (dir, core) = build_state("gmail-discover-scanned");
+    let (_dir, core) = build_state("gmail-discover-scanned");
     let ctx = core.context(UPLINK).unwrap();
     let status = gmail::scan_status(&ctx, None).unwrap();
     let manifest = rows(Profile::Tiny, DEFAULT_SEED);
@@ -268,12 +268,6 @@ fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
     );
     assert!(!hidden(&core, "accounts.scan"));
     assert!(!hidden(&core, "accounts.checklist"));
-    let archive = dir.path().join(states::file_name(Profile::Tiny));
-    let bytes = std::fs::read(archive).unwrap();
-    let fresh =
-        crate::uplink::takeout::zip_bytes(&files(Profile::Tiny, DEFAULT_SEED), DEFAULT_SEED)
-            .unwrap();
-    assert_eq!(bytes, fresh, "R-94: the archive is unchanged");
 }
 
 #[test]
@@ -351,19 +345,14 @@ fn the_discover_states_hold_what_they_say() {
     assert_eq!(gaps, ADDED_GAPS);
 }
 
-/// R-94 for each state: the archive in the app home is the generator's.
+/// R-94 for the one way in Discover adds: a scan stopped part way. A whole
+/// read and scan are the Assess states' test.
 #[test]
-fn every_state_leaves_its_archive_as_written() {
-    for (state, profile) in [
-        ("gmail-discover-ready", Profile::Tiny),
-        ("gmail-discover-paused", Profile::Large),
-        ("gmail-discover-arranged", Profile::Tiny),
-        ("gmail-discover-added", Profile::Tiny),
-    ] {
-        let (dir, _core) = build_state(state);
-        let bytes = std::fs::read(dir.path().join(states::file_name(profile))).unwrap();
-        let fresh =
-            crate::uplink::takeout::zip_bytes(&files(profile, DEFAULT_SEED), DEFAULT_SEED).unwrap();
-        assert!(bytes == fresh, "R-94: {state}");
-    }
+fn a_stopped_scan_leaves_its_archive_as_written() {
+    let (dir, _core) = build_state("gmail-discover-paused");
+    let bytes = std::fs::read(dir.path().join(states::file_name(Profile::Large))).unwrap();
+    let fresh =
+        crate::uplink::takeout::zip_bytes(&files(Profile::Large, DEFAULT_SEED), DEFAULT_SEED)
+            .unwrap();
+    assert!(bytes == fresh, "R-94: gmail-discover-paused");
 }

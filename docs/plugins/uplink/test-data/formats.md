@@ -20,9 +20,9 @@ The input and output formats, and the public spec for each. Drawn fresh on 2026-
 | R-54 | Input shape | A checklist export is UTF-8: Markdown per CommonMark 0.31.2, CSV per RFC 4180, and a shape check parses both back | GM-27 | 2026-11-13 |
 | R-55 | Trust | Service names and own guides in an export include text that starts with `=`, `+`, `-`, or `@`, or holds commas, quotes, newlines, or `\|`, and the parsed export gives them back unchanged | GM-27, GM-31, GM-32 | 2026-11-13 |
 | R-56 | Trust | Links are URLs per RFC 3986; "same site" is the registrable domain by the Public Suffix List, and IDN hosts (RFC 5891) appear in both U-label and A-label form | GM-29, GM-31, GM-37 | 2026-11-13 |
-| R-57 | Stand-ins | The Claude stand-in answers in the Messages API shape, with web search and web fetch results, and token usage for spend | GM-29, GM-37, GM-39 | 2026-11-13 |
-| R-58 | Stand-ins | The Claude stand-in returns the documented errors (401 authentication_error, 402 billing_error, 429 rate_limit_error, 504 timeout_error, 529 overloaded_error) in the `error` object with a `request_id` | GM-37 | 2026-11-13 |
-| R-59 | Never sent or stored | The Claude stand-in's error messages include the key canary, so a run shows the app removes it before showing the error | GM-37 | 2026-11-13 |
+| R-57 | Stand-ins | The Claude stand-in answers in the Messages API shape, with web search and web fetch results, and token usage for spend | GM-29, GM-37, GM-39 | 2026-11-13. Parked until 37a (D-APP-048) |
+| R-58 | Stand-ins | The Claude stand-in returns the documented errors (401 authentication_error, 402 billing_error, 429 rate_limit_error, 504 timeout_error, 529 overloaded_error) in the `error` object with a `request_id` | GM-37 | 2026-11-13. Parked until 37a (D-APP-048) |
+| R-59 | Never sent or stored | The Claude stand-in's error messages include the key canary, so a run shows the app removes it before showing the error | GM-37 | 2026-11-13. Parked until 37a (D-APP-048) |
 | R-60 | Input shape | Where the app cannot write to the provider, mail is handed over as the Takeout mbox itself (RFC 4155), for the provider's own importer | GM-07, GM-10 | 2026-11-13 |
 | R-61 | Stand-ins | The provider stand-in takes mail by IMAP APPEND (RFC 3501); contacts and calendars leave as vCard and iCal files the user imports, never CardDAV or CalDAV | GM-07, GM-08, GM-09, GM-10 | 2026-11-13 |
 | R-62 | Stand-ins | GM-20 sends by SMTP submission (RFC 6409) from the new address, or the user sends a prepared message; GM-21 reads the new Inbox over IMAP read-only, or a newer Takeout | GM-20, GM-21 | 2026-11-13 |
@@ -83,10 +83,6 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `smtp-reply` | Refused for now | `451 4.3.0`; `450 4.2.1`; `452 4.5.3` | That recipient fails and is offered for Retry; the rest go on | GM-20 | R-141 |
 | `smtp-reply` | Session lost mid-send | `421 4.7.0` after 2 are accepted; the connection closed after a 250; no reply before the stand-in's timeout | The accepted stay sent; the rest are offered for Retry | GM-20 | R-142 |
 | `smtp-reply` | Sign-in refused | `535 5.7.8` whose text holds the sign-in canary; `530 5.7.0` | Nothing sent and nothing recorded as told.<br>• The reason is shown without the canary<br>• The canary is in no log | GM-20 | R-25, R-215 |
-| `claude-reply` | Account refused | 401 authentication_error with the key canary; 402 billing_error | The run stops; Claude's message shows, without the key | GM-29, GM-37 | R-58, R-59 |
-| `claude-reply` | One request failed | 504 timeout_error; 429 rate_limit_error; 529 overloaded_error | That request fails with the reason and is not retried; the run goes on | GM-37 | R-32, R-58 |
-| `claude-reply` | Malformed | Cut off mid-reply; whole but not in the Messages shape | As one request failed | GM-37 | R-57 |
-| `claude-reply` | Fetches past 3 pages | 4 web fetch results, all on the service's domains | All 4 read and listed as sources; only the run's cap limits reads | GM-29 | R-57, R-83 |
 | `model-reply` | Broken steps | Punctuation alone; stray code; HTML and `<script>`; empty steps | No Save; the panel says it could not use the answer | GM-29 | R-77 |
 | `model-reply` | Cites a page never read | A source the read stub never served; one it serves but did not read this run; a non-https source | Not listed as a source | GM-29 | R-79 |
 | `model-reply` | At the size limit | 262,144 bytes as the stub sends them, with 500 steps | A proposal; Save keeps every step | GM-29 | R-92 |
@@ -98,7 +94,6 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `guide-link` | Lookalike host | `harbour-cIinic.test`; a form with a Cyrillic letter, and its `xn--` A-label | Marked | GM-29 | R-56, R-76 |
 | `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29 | R-77 |
 | `guide-link` | Service has no domains | Any https link, on S12 | Not marked | GM-29 | R-56 |
-| `catalog-toml` | Text TOML must escape | `"""`, backslashes, CRLF, control characters, text in every persona script | Reads back unchanged | GM-41 | R-65 |
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-197 |
 | `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-55 |
 | `export-text` | Huge, any script | A 5 MB note in each persona script; U+00A0 and U+3000 at the edges | Whole and unchanged in both files | GM-27 | R-71 |

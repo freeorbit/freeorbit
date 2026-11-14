@@ -4,10 +4,10 @@ What DR-18 to DR-20 share: the assistant's answer, played by the stub, and what 
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| A reply, question, or reword request that is empty or blanks only (`typed-text`): the assistant sends nothing | DR-18, DR-19, DR-20 | R-119 |
-| Mixed-script and long replies and questions (`typed-text` Mixed scripts, Long) go to the stub unchanged and whole | DR-18, DR-19 | R-11 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-103 | A reply, question, or reword request that is empty or blanks only (`typed-text`): the assistant sends nothing | DR-18, DR-19, DR-20 | R-119 | |
+| C-104 | Mixed-script and long replies and questions (`typed-text` Mixed scripts, Long) go to the stub unchanged and whole | DR-18, DR-19 | R-11 | |
 
 ## Input classes
 
