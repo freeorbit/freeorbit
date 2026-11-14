@@ -109,3 +109,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-15: 38n done. Ken took every row of the review page as Fine; the 14 tagged stories are recorded covered with no designer run (D-WF-095).
 - 2026-11-15: in 38n, the 89 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/downlink/story-changes.md), since the lines go to the client (D-WF-097).
 - 2026-11-15: 38h2 started on `downlink/redraft-after-move`, ahead of 38j and 38i: Ken chose it as the small chunk that proves the every-line gate before `testdata.chunkChecks` goes to fail.
+- 2026-11-15: 38h2 done, the first chunk to end with nothing proven by nothing: 23 lines and the product and safety rules of DR-02 and DR-07 are proven by a test or walked by Ken. The light code review covered f421fab to ebe5eb94; the deep screen review is deferred a third time.

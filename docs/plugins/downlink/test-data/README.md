@@ -33,14 +33,14 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | Line | By |
 | --- | --- |
 | DR-01.7 | walk |
-| DR-02.5 | walk |
-| DR-02.6 | walk |
+| DR-02.5 | walked 38h2 |
+| DR-02.6 | walked 38h2 |
 | DR-03.9 | walk |
 | DR-04.5 | walk |
-| DR-07.6 | walk |
-| DR-07.7 | walk |
-| DR-07.10 | walk |
-| DR-07.12 | walk |
+| DR-07.6 | walked 38h2 |
+| DR-07.7 | walked 38h2 |
+| DR-07.10 | walked 38h2 |
+| DR-07.12 | walked 38h2 |
 | DR-08.7 | walk |
 | DR-09.6 | walk |
 | DR-11.6 | walk |
