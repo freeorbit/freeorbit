@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { touchedPackages, underFullCheck } from "./rust-changed.mjs";
+
+const packages = [
+  { name: "freeorbit-core", dir: "crates/core" },
+  { name: "freeorbit-uplink", dir: "plugins/uplink/backend" },
+  { name: "freeorbit-catalog", dir: "plugins/uplink/tools/catalog" },
+  { name: "freeorbit-testdata", dir: "tools/testdata" },
+];
+
+test("a file belongs to the package whose folder holds it", () => {
+  const files = ["crates/core/src/lib.rs", "crates/core/tests/chat.rs", "tools/testdata/src/greenmail.rs"];
+  assert.deepEqual(touchedPackages(files, packages), ["freeorbit-core", "freeorbit-testdata"]);
+});
+
+test("a package inside another package's folder is told apart", () => {
+  assert.deepEqual(touchedPackages(["plugins/uplink/tools/catalog/src/main.rs"], packages), ["freeorbit-catalog"]);
+});
+
+test("files outside every package touch none", () => {
+  assert.deepEqual(touchedPackages(["docs/README.md", "plugins/uplink/ui/src/a.ts", "crates/corex/a.rs"], packages), []);
+});
+
+test("the workspace's own Cargo files touch every package", () => {
+  assert.equal(touchedPackages(["Cargo.lock"], packages).length, packages.length);
+  assert.deepEqual(touchedPackages(["crates/core/Cargo.toml"], packages), ["freeorbit-core"]);
+});
+
+test("a full check above this run is found among the parents", () => {
+  const tree = {
+    30: { cmdline: ["cargo", "test"], parent: 20 },
+    20: { cmdline: ["/bin/sh", "-c", "node tools/check/rust-changed.mjs"], parent: 10 },
+    10: { cmdline: ["node", "wf", "check", "--all"], parent: 1 },
+  };
+  assert.equal(underFullCheck(30, (pid) => tree[pid] ?? null), true);
+  tree[10].cmdline = ["node", "wf", "check"];
+  assert.equal(underFullCheck(30, (pid) => tree[pid] ?? null), false);
+  assert.equal(underFullCheck(30, () => null), false);
+});

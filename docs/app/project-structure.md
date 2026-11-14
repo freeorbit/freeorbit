@@ -48,6 +48,7 @@ freeorbit/
     testdata/             Rust crate: seeded synthetic data, fixtures, and app-state scenarios
     design/               Renders the design frames, checks them, and writes the icon sheet
     release/              Version bump and check, and the update feed writer
+    check/                Scripts the checks run, such as the touched packages' Rust tests
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
@@ -215,7 +216,8 @@ Freeorbit's own design scripts. The app does not use them.
 
 None of these knows any feature.
 
-- `pnpm check` is the kit's `wf check`, running the steps in `check.steps` in `.workflow/config.json`: every check but the Rust tests, with one line each. `pnpm check --all` adds them. `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
+- `pnpm check` is the kit's `wf check`, running the steps in `check.steps` in `.workflow/config.json`, with one line each. Of the Rust tests it runs only those of the packages the branch changes, through `tools/check/rust-changed.mjs` (CS-TEST, fast first). `pnpm check --all` runs the whole suite instead.
+- `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
 - `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.
 - The frame checks (each frame's row, picture, and storyboard) and the Screens status line are the kit's design plugin's, inside `wf doc:check` and `wf doc:facts`.
 

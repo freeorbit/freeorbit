@@ -266,11 +266,13 @@ fn the_panel_shows_the_instructions_and_says_where_text_goes() {
     assert!(panel.on_this_computer);
     assert_eq!(panel.server, None);
 
-    core.set_ollama_address("http://192.168.1.20:11434")
+    // A computer on the home network (RFC 8375) that is not there: the
+    // panel asks it for models, and a LAN address waited ~3 s for no answer.
+    core.set_ollama_address("http://models.home.arpa:11434")
         .unwrap();
     let panel = core.assistant_panel("sample").unwrap();
     assert!(!panel.on_this_computer);
-    assert_eq!(panel.server.as_deref(), Some("192.168.1.20"));
+    assert_eq!(panel.server.as_deref(), Some("models.home.arpa"));
     assert!(
         !panel.encrypted,
         "the panel says when text is not encrypted"
