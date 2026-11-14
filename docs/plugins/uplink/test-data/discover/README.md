@@ -8,9 +8,7 @@ The header scan, categories, the suggested order, and adding a service by name, 
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-GM-29, the scan-rules mailbox; the `gmail-discover-` states |
-| [scan.md](scan.md) | The scan: checks, its input classes, and the quit fixture (GM-13) |
-| [groups.md](groups.md) | Categories and the suggested order (GM-14, GM-15) |
-| [add.md](add.md) | A service added by name (GM-32) |
+| [checks.md](checks.md) | The scan: checks, its input classes, and the quit fixture (GM-13); categories and the suggested order (GM-14, GM-15); A service added by name (GM-32) |
 
 ## Rules
 

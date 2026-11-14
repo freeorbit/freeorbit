@@ -11,7 +11,7 @@ Starts from: `downlink-ai-off-no-model`, `downlink-ai-on-local`, `downlink-ai-on
 | Data | Quillon Bank's reply, `SYNTHETIC:` text naming a copy and the purposes, with `DLCANARY-D32-1`; my details for Quillon Bank carry `DLCANARY-D32-2` to `-4`; a description of the reply with `DLCANARY-D32-5` |
 | Stand-ins | The assistant stub, local and cloud, recording each prompt (R-DR-82, R-DR-85) |
 | Shown | Kind, company, dates, status, and the pasted reply only (R-DR-28) |
-| Checked in | [reply.md](reply.md) |
+| Checked in | [reply.md](checks.md) |
 
 ### DS-DR-33. My rights
 
@@ -22,7 +22,7 @@ Starts from: `downlink-ai-off-no-model`, `downlink-ai-on-local`, `downlink-ai-on
 | --- | --- |
 | Seed | `4417`, small profile |
 | Data | The step's suggested prompts; one typed question with `DLCANARY-D33-1`; my details with `-2` to `-4`.<br>• Quillon Bank's letter as sent with `-5`<br>• The notes' `DLCANARY-SH-11` to `-15` from `downlink-gb-in-flight` |
-| Checked in | [rights.md](rights.md) |
+| Checked in | [rights.md](checks.md) |
 
 ### DS-DR-34. Reword a letter
 
@@ -34,7 +34,7 @@ Starts from: `downlink-ai-off-no-model`, `downlink-ai-on-drafted`, `downlink-ai-
 | Seed | `4417`, small profile |
 | Data | Bright Kettle's access letter; stub answers that keep everything, drop the kind, the article, or the due date, or change a placeholder |
 | Markers | `DLCANARY-D34-1` to `-3` in my details in `downlink-ai-on-drafted`, `-4` to `-20` in requests to the stub; named states take `-21` and up |
-| Checked in | [reword.md](reword.md) |
+| Checked in | [reword.md](checks.md) |
 
 ## Journey states
 

@@ -16,14 +16,14 @@ Each folder holds one flow area's rules, datasets, states, topic files with chec
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [ask/](ask/README.md) | Ask | DS-DR-23, DS-DR-24 | DR-02, DR-06, DR-07, DR-08, DR-10 |
-| [follow-up/](follow-up/README.md) | Follow up | DS-DR-28, DS-DR-29 | DR-02, DR-12, DR-13, DR-14, DR-15 |
+| [follow-up/](follow-up/README.md) | Follow up | DS-DR-28, DS-DR-29 | DR-01, DR-02, DR-06, DR-07, DR-09, DR-12, DR-13, DR-14, DR-15 |
 | [hand-over.md](hand-over.md) | Hand-over from Uplink | DS-DR-22 | APP-37, DR-03, DR-04, DR-05, DR-17, GM-33 |
 | [optional-ai/](optional-ai/README.md) | Optional AI | DS-DR-32, DS-DR-33, DS-DR-34 | DR-07, DR-18, DR-19, DR-20 |
 | [overview.md](overview.md) | Overview | DS-DR-17, DS-DR-18 | DR-01, DR-02, DR-03, DR-15 |
 | [prepare/](prepare/README.md) | Prepare | DS-DR-19, DS-DR-20, DS-DR-21 | DR-02, DR-03, DR-04, DR-05, DR-07, DR-08, DR-13, DR-17 |
 | [records/](records/README.md) | Records | DS-DR-30, DS-DR-31 | DR-01, DR-02, DR-05, DR-10, DR-15, DR-16, DR-17 |
 | [shared/](shared/README.md) | none of its own; every flow area starts from it | none | DR-01, DR-02, DR-03, DR-04, DR-05, DR-06, DR-07, DR-08, DR-09, DR-10, DR-11, DR-12, DR-13, DR-14, DR-15, DR-16, DR-17, DR-18, DR-19, DR-20 |
-| [wait/](wait/README.md) | Wait | DS-DR-25, DS-DR-26, DS-DR-27 | DR-09, DR-10, DR-11 |
+| [wait/](wait/README.md) | Wait | DS-DR-25, DS-DR-26, DS-DR-27 | DR-09, DR-10, DR-11, DR-12, DR-13 |
 <!-- /areas -->
 
 ## Refresh history

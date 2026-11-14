@@ -1,6 +1,6 @@
 # Watch and retire: add services the snapshot missed
 
-GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeout path is in [newer-takeout.md](newer-takeout.md), and when the watch reads in [reads.md](reads.md). The message classes are `message` in [formats.md](../formats.md).
+GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeout path is in [newer-takeout.md](watch.md), and when the watch reads in [reads.md](watch.md). The message classes are `message` in [formats.md](../formats.md).
 
 ## Checks
 
@@ -17,6 +17,25 @@ GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeo
 | C-GM-212 | DS-GM-39 logs reads only; the Gmail-side stand-in logs nothing | GM-21 | R-GM-133, R-GM-33 | |
 | C-GM-213 | Help says what is watched, and that nothing is added until accepted | GM-21 | | walk |
 
+*A newer Takeout.*
+
+GM-21 is high risk (outside input). When the new Inbox cannot be read (DS-GM-39 `proton`), a newer Takeout is read only to look for new senders.
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-GM-199 | `gmail-watch-unreadable` says a newer Takeout can be brought in | GM-21 | R-GM-130 | |
+| C-GM-200 | `gmail-watch-newer-takeout` proposes N2, N3, and N6, and the first archive's records are byte-equal | GM-21 | R-GM-148, R-GM-94 | |
+| C-GM-201 | A newer Takeout in `takeout-archive`'s Damaged container or Not a Takeout class fails with a reason, proposes nothing, and leaves the first archive byte-equal | GM-21 | R-GM-94, R-GM-148 | |
+
+*When the watch reads.*
+
+GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39, on the controlled clock of R-GM-156. What one read proposes is in [watch.md](watch.md).
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-GM-202 | DS-GM-39's log shows a read at launch, one every 15 minutes while the app is open, one per Check now, and none while it is closed | GM-21 | R-GM-156 | |
+| C-GM-203 | In `gmail-finished-kept-dormant`, the next 15-minute read still happens and can propose | GM-21 | R-GM-147, R-GM-156 | |
+
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |
@@ -32,3 +51,13 @@ GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeo
 | `straggler-mail` | One past Google | Forwarded receipts from `google.com.mailer.test` and `mail-google.test` | Proposed, as any sender | GM-21 | R-GM-146 |
 | `straggler-mail` | Whole added name | S12 added as `  SPOTIFY `; N4 from `spotify.com` | N4 skipped | GM-21, GM-32 | R-GM-146 |
 | `straggler-mail` | Part of an added name | `Park` added; N3 from `parkwise.test` | N3 proposed | GM-21, GM-32 | R-GM-146 |
+| `newer-takeout` | Prepare's own archive | The archive Prepare read, brought in again | No proposal; first archive byte-equal | GM-21 | R-GM-148 |
+| `newer-takeout` | Older by its stamp | An export stamp before Prepare's archive | Still read; only mail newer than the last scan counts | GM-21 | R-GM-148 |
+
+## Edge-case fixtures
+
+| Fixture | Varies | Expect | Stories | Rules | Reach |
+| --- | --- | --- | --- | --- | --- |
+| `straggle-drop-mid` | `inbox-drop` on the first read, `ok` on Check now | No proposal doubled; after Check now, the full set | GM-21 | R-GM-147, R-GM-157 | stored in `gmail-watch-ready`, open Monitor then Check now |
+| `straggle-repeat` | N2's second mail lands {at the next timed read, after N2 is accepted} × the read {timed, Check now, Check now during a timed read, Check now twice fast}, pairwise | At most one N2 proposal; none once N2 is accepted | GM-21 | R-GM-147, R-GM-156 | stored in `gmail-watch-proposals` or `gmail-watch-decided`, advance or Check now |
+| `straggle-clock` | Clock {14:59 then 15:00 after launch; closed 2 hours, then launched} × day {plain, across Sydney's 2027-04-04 03:00 to 02:00 change} × from {`gmail-watch-ready`, `gmail-finished-kept-dormant`} | A read at launch and one per 15 elapsed minutes; none at 14:59 or while closed; none skipped or doubled at the change | GM-21 | R-GM-156 | date at `gmail-watch-ready` or `gmail-finished-kept-dormant`, launch and advance |

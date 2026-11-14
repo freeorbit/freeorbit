@@ -151,7 +151,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/assistant/README.md](plugins/uplink/test-data/assistant/README.md) | Uplink test data for Optional assistant: DS-GM-24 and the Claude path, a folder of one-screen files. |
 | [plugins/uplink/test-data/discover/README.md](plugins/uplink/test-data/discover/README.md) | Uplink test data for Discover and categorize: DS-GM-29, a folder of one-screen files. |
 | [plugins/uplink/test-data/notify/README.md](plugins/uplink/test-data/notify/README.md) | Uplink test data for Notify contacts: DS-GM-36, a folder of one-screen files. |
-| [plugins/uplink/test-data/forwarding/README.md](plugins/uplink/test-data/forwarding/README.md) | Uplink test data for Forwarding and filters: DS-GM-35, a folder of one-screen files. |
+| [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters: DS-GM-35, a folder of one-screen files. |
 | [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (DS-GM-23), a folder of one-screen files. |
 | [plugins/uplink/test-data/guides-tab.md](plugins/uplink/test-data/guides-tab.md) | Uplink test data for the Guides tab (Find guides in bulk): parked until 37b, its rules only. |
 | [plugins/uplink/test-data/move/README.md](plugins/uplink/test-data/move/README.md) | Uplink test data for Move mail, contacts, and calendar: DS-GM-32 to DS-GM-34, a folder of one-screen files. |

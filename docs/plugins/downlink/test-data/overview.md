@@ -55,7 +55,7 @@ These are the window requests, all `p-uk`, all access requests by email unless t
 | --- | --- |
 | Seed and size | `4417`, empty |
 | Data | List v1. During the run `p-uk` sets GB, then picks Bright Kettle |
-| Checked in | next-step.md, [../prepare/where.md](prepare/where.md) |
+| Checked in | next-step.md, [../prepare/where.md](prepare/checks.md) |
 
 ## Journey states
 

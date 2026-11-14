@@ -12,7 +12,7 @@ Starts from: `gmail-assess-summary`
 | In the app | The shipped provider list, read only; states need Fastmail and Proton (R-GM-109, R-GM-110) |
 | Unit runs | Fixture list v1 (P1 to P4), v2 with P5 added (R-GM-110), v3 as v2 without P4 (R-GM-233), and five one-gap lists, v1 with one fact blank in each (R-GM-234) |
 | Markers | `DLPH-D30-` in each fixture provider's privacy text (R-GM-107) |
-| Checked in | [list.md](list.md), [setup.md](setup.md) |
+| Checked in | [list.md](checks.md), [setup.md](checks.md) |
 
 | # | Fixture provider | Price | Domain | Encryption | Write flag |
 | --- | --- | --- | --- | --- | --- |
@@ -33,4 +33,21 @@ Starts from: `gmail-provider-writable-picked`, `gmail-imap-at-setup`, `gmail-ass
 | `tomas@okafor.example.org`, by Tomás | Accepted, though it is not on the provider's domain (GM-24) |
 | `ines.varga@newmail.example.net`, by Ines | Accepted |
 
-Its refused and trimmed values are the `new-address` classes in [setup-faults.md](setup-faults.md).
+Its refused and trimmed values are the `new-address` classes in [setup-faults.md](checks.md).
+
+## Journey states
+
+Each starts from an empty app home with DS-GM-27 `small`, Mara, AI off, no model, and a fixed today of 2026-11-13, unless the row says otherwise. The shipped list must have Fastmail and Proton (R-GM-109).
+
+| State | What is already done |
+| --- | --- |
+| `gmail-provider-list-open` | From `gmail-assess-summary`, continued; the list is shown and nothing is picked |
+| `gmail-provider-writable-picked` | From list-open: Fastmail picked; Set up shown, no address |
+| `gmail-provider-pick-dropped` | From writable-picked, stored as data: the pick names Lanternmail, `lanternmail.test`, which the shipped list lacks (R-GM-233) |
+| `gmail-provider-file-picked` | From list-open: Proton picked; Set up shown, no address |
+| `gmail-provider-repicked` | From `gmail-move-mail-copied`: Proton picked in place of Fastmail |
+| `gmail-setup-signup-paused` | From writable-picked: the guide shown, then paused and the app restarted |
+| `gmail-setup-address-set` | From writable-picked: `mara.lindqvist@newmail.example.net` accepted; Move not started |
+| `gmail-setup-file-address-set` | From file-picked: the same address accepted; Move not started |
+| `gmail-setup-own-domain-set` | Tomás, from `gmail-imap-at-setup` with Fastmail: `tomas@okafor.example.org` accepted |
+| `gmail-setup-ines-set` | Ines, from `gmail-assess-ines`: Fastmail picked, `ines.varga@newmail.example.net` accepted |

@@ -13,7 +13,7 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 | Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>` (R-GM-79); own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-GM-21, R-GM-29) |
 | Model | The model stub (R-GM-74); none for the `-no-model` states. Claude as the model is parked until 37b (D-APP-048) |
 | Tools | MCP search and read stubs (R-GM-75, R-GM-93), on loopback (R-GM-31); allowed, or ask each time in `gmail-ask-guides-ask` |
-| Checked in | [side-asks.md](side-asks.md), [find.md](find.md), [proposal.md](proposal.md), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](../formats.md) |
+| Checked in | [side-asks.md](checks.md), [find.md](checks.md), [proposal.md](checks.md), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](../formats.md) |
 
 | Script | For | Reply |
 | --- | --- | --- |
@@ -30,3 +30,19 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 The read stub serves pages only for S1, S2, S4, and S5 (Change email and the added task), at the addresses its search results give. No request leaves loopback.
 
 `asst-find-mixed` and `asst-steps-broken` carry the class values; one test walks each class where its rule lives, with no journey state.
+
+## Journey states
+
+Fixed today 2026-11-13. AI on, with the model stub, unless the row says otherwise.
+
+| State | What is already done |
+| --- | --- |
+| `gmail-ask-providers` | `gmail-provider-file-picked` with AI on and the model stub. One provider picked |
+| `gmail-ask-why` | `gmail-discover-scanned` with AI on and the model stub |
+| `gmail-ask-guides` | `gmail-updates-own-guides` with AI on, the model stub, and both MCP stubs connected and allowed for Uplink |
+| `gmail-ask-notify` | `gmail-notify-ready` with AI on and the model stub; the template body edited once |
+| `gmail-ask-providers-no-model` | `gmail-provider-file-picked` with AI on and no model connected: no model stub and no Claude stub. One provider picked; the panel closed |
+| `gmail-ask-why-no-model` | `gmail-discover-scanned` with AI on and no model connected: no model stub and no Claude stub. The panel closed |
+| `gmail-ask-guides-ask` | `gmail-ask-guides`, with both MCP stubs connected and set to ask each time for Uplink, not allowed |
+| `gmail-ask-guides-no-tools` | `gmail-updates-own-guides` with AI on and the model stub. No MCP server connected; the search and read stubs are not started. The panel closed |
+| `gmail-ask-guides-mine-over-ours` | `gmail-ask-guides`, plus my own S5 Change email sections.<br>• Saved over our shipped guide as it still is<br>• Two steps, a `.invalid` link button, canary `DLPH-D24-CANARY-OWN-1`, no sources<br>• No "Our guide was updated" note, and S1 still shows ours<br>• Needs the shipped Etsy guide (R-GM-90) |
