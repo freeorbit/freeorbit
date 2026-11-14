@@ -1,41 +1,12 @@
-# Downlink test data: checks
+# Downlink test data: cases
 
 What DR-18 to DR-20 share: the assistant's answer, played by the stub, and what a quit or AI turned off leaves.
 
-## Checks
+DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-103 | A reply, question, or reword request that is empty or blanks only (`typed-text`): the assistant sends nothing | DR-18, DR-19, DR-20 | R-DR-119 | |
-| C-DR-104 | Mixed-script and long replies and questions (`typed-text` Mixed scripts, Long) go to the stub unchanged and whole | DR-18, DR-19 | R-DR-11 | |
+DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#input-classes).
 
-*Optional AI, is the reply complete.*
-
-DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-82 | AI on: pasting Quillon Bank's reply gives a reading of which listed items seem answered and which seem missing, and says it is a reading, not a ruling | DR-18 | R-DR-04, R-DR-82 | |
-| C-DR-85 | The answer ticks nothing and changes no status | DR-18 | R-DR-83 | |
-| C-DR-86 | Local and cloud record the same prompt; only the cloud run's help says what I ask leaves this machine | DR-18 | R-DR-85 | walk |
-| C-DR-87 | A reply in each `typed-text` class: a blank one sends nothing; the rest go as pasted and show as plain text, their canary nowhere after | DR-18 | R-DR-09, R-DR-58, R-DR-119 | |
-
-*Optional AI, my rights.*
-
-DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-98 | AI on: each step shows a few suggested prompts; sending one, or my own, gets an answer that says it is not legal advice | DR-19 | R-DR-82 | |
-
-*Optional AI, reword a letter.*
-
-DR-20 is high risk (evidence). Data: DS-DR-34. Letters are `letter-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-91 | AI on: the warning shows before the stub is called; zero calls until I go on | DR-20 | R-DR-82 | |
-| C-DR-92 | The reworded letter shows beside mine; nothing changes until Use this; Use the template is one click away | DR-20 | R-DR-67 | |
+DR-20 is high risk (evidence). Data: DS-DR-34. Letters are `letter-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#input-classes).
 
 ## Input classes
 

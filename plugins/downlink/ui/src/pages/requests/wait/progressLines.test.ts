@@ -21,7 +21,7 @@ const view = (over: object) =>
   }) as unknown as RequestView;
 
 test("the timeline starts with the letter and reads in date order (DR-10)", () => {
-  // C-DR-176
+  // DR-10.2
   const out = timeline(
     view({
       events: [
@@ -54,7 +54,7 @@ test("an answer to a request kept by hand reads in full, as the backend counts i
 });
 
 test("the next step is the due date, a pause, the missing things, or how late it is", () => {
-  // C-DR-185
+  // DR-11.1
   assert.deepEqual(nextStep(view({}), "2026-11-04"), { what: "Next: answer due 18 Nov · 14 days left", late: false });
   assert.equal(nextStep(view({ status: "waiting-on-id", deadline: null }), "2026-11-04").what, "Next: paused until you send proof");
   assert.deepEqual(nextStep(view({ lateDays: 6, deadline: { due: "2026-10-29" } }), "2026-11-04"), {

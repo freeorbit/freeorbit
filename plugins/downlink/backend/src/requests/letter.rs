@@ -238,7 +238,7 @@ mod tests {
 
     #[test]
     fn a_letter_names_each_right_chosen_in_order_with_the_deadline() {
-        // C-DR-03, C-DR-05
+        // DR-06.2, DR-06.1, DR-07.1
         let details = Details {
             name: "Sam Rivera".into(),
             account: "sam@example.org".into(),
@@ -268,7 +268,7 @@ mod tests {
 
     #[test]
     fn a_blank_the_user_was_asked_to_fill_shows_in_brackets_and_is_named() {
-        // C-DR-03
+        // DR-06.2, DR-07.5
         let letter = compose(
             gdpr(),
             "Streamly",
@@ -286,6 +286,7 @@ mod tests {
 
     #[test]
     fn a_reference_is_added_only_when_given() {
+        // DR-07.2
         let details = Details {
             reference: "TEST-CUST-000417".into(),
             ..Details::default()
@@ -341,7 +342,7 @@ mod tests {
 
     #[test]
     fn a_letter_that_drops_a_right_or_the_deadline_says_which() {
-        // C-DR-05, R-DR-57
+        // DR-06.1, R-DR-57, DR-07.13
         let rights = [RightId::Access, RightId::Erasure];
         let written = day("2026-11-04");
         let text = streamly("2026-11-04");

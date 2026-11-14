@@ -28,7 +28,7 @@ What a chunk row in the build order holds, in full.
 Downlink's tests cite acceptance lines, as kit v0.69 asks (D-WF-093, D-WF-094). Measured 2026-11-15: 66 check IDs cited on 65 lines in 27 code files, and 80 check rows in 8 spec files, 13 of them `walk`.
 
 1. **Map, read-only.** For each check row: the acceptance line it proves, else its rule, else drop. A `walk` row becomes a proof row for its line. The map stays out of git.
-2. **Pilot: `ask` and `prepare`** (23 rows). Re-cite the tests, such as `// C-DR-13` to `// DR-07.4`, then `npx wf testdata trace --chunk 38h2`.
+2. **Pilot: `ask` and `prepare`** (23 rows). Re-cite the tests, so a check comment becomes one such as `// DR-07.4`, then `npx wf testdata trace --chunk 38h2`.
    - Stop and tell Ken if more than 30% of cited checks map to no line, or more than half of 38h2's 23 lines are still proven by nothing.
 3. **The other six files**, a commit each, with the touched crates' or UI tests run after each.
 4. **Proof table.** One `| Line | By |` table under `## Proof` in the test-data README: `walk`, or `walked <chunk>` where [chunks-done.md](../chunks-done.md) shows the sign-off.
@@ -102,3 +102,5 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-14: 38h done: the skip list, undo, more reminders, one open request per kind, the sent-to address, kept drafts, blanks on every send path, and the debug-only test company list (D-DR-060); Uplink in every scenario, a pinned request foot, and frames redrawn (D-DR-056, D-DR-057).
 - 2026-11-15: 38k added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
 - 2026-11-15: 38k rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38k2 added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
+- 2026-11-15: 38k started on `testdata/downlink-cite-lines`.
+- 2026-11-15: 38k done. A re-cite alone proved 3 of 38h2's 23 lines; citing nine more in the tests that show them took about three searches. Review deferred.

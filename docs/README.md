@@ -170,12 +170,12 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/test-data/shared/README.md](plugins/downlink/test-data/shared/README.md) | Downlink test data every flow area shares: the rest of the shared rules, sources, personas, the test company list, size profiles, and shared states. |
 | [plugins/downlink/test-data/formats.md](plugins/downlink/test-data/formats.md) | Downlink test-data rules for the input and output formats. |
 | [plugins/downlink/test-data/overview.md](plugins/downlink/test-data/overview.md) | Downlink test data for Overview: DS-DR-17 and DS-DR-18, a folder of one-screen files. |
-| [plugins/downlink/test-data/prepare/README.md](plugins/downlink/test-data/prepare/README.md) | Downlink test data for Prepare: DS-DR-19 to DS-DR-21, a folder of one-screen files. |
+| [plugins/downlink/test-data/prepare.md](plugins/downlink/test-data/prepare.md) | Downlink test data for Prepare: DS-DR-19 to DS-DR-21, one file. |
 | [plugins/downlink/test-data/hand-over.md](plugins/downlink/test-data/hand-over.md) | Downlink test data for Hand-over from Uplink: DS-DR-22, a folder of one-screen files. |
-| [plugins/downlink/test-data/ask/README.md](plugins/downlink/test-data/ask/README.md) | Downlink test data for Ask: DS-DR-23 and DS-DR-24, a folder of one-screen files. |
+| [plugins/downlink/test-data/ask.md](plugins/downlink/test-data/ask.md) | Downlink test data for Ask: DS-DR-23 and DS-DR-24, one file. |
 | [plugins/downlink/test-data/wait/README.md](plugins/downlink/test-data/wait/README.md) | Downlink test data for Wait: DS-DR-25 to DS-DR-27, a folder of one-screen files. |
-| [plugins/downlink/test-data/follow-up/README.md](plugins/downlink/test-data/follow-up/README.md) | Downlink test data for Follow up: DS-DR-28 and DS-DR-29, a folder of one-screen files. |
-| [plugins/downlink/test-data/records/README.md](plugins/downlink/test-data/records/README.md) | Downlink test data for Records: DS-DR-30 and DS-DR-31, a folder of one-screen files. |
+| [plugins/downlink/test-data/follow-up.md](plugins/downlink/test-data/follow-up.md) | Downlink test data for Follow up: DS-DR-28 and DS-DR-29, one file. |
+| [plugins/downlink/test-data/records.md](plugins/downlink/test-data/records.md) | Downlink test data for Records: DS-DR-30 and DS-DR-31, one file. |
 | [plugins/downlink/test-data/optional-ai/README.md](plugins/downlink/test-data/optional-ai/README.md) | Downlink test data for Optional AI: DS-DR-32 to DS-DR-34, a folder of one-screen files. |
 | [plugins/downlink/test-data/coverage.toml](plugins/downlink/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 

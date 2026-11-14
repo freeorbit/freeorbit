@@ -317,7 +317,7 @@ pub(crate) mod tests {
 
     #[test]
     fn the_export_holds_every_request_as_sent_in_date_order() {
-        // C-DR-151, C-DR-152, C-DR-153, C-DR-155, R-DR-38, R-DR-80
+        // DR-16.3, DR-16.1, DR-16.2, R-DR-38, R-DR-80
         // DS-DR-13 with X1 to X13: quoting, formulas, scripts, long letters, out-of-order events.
         let (dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -438,7 +438,7 @@ pub(crate) mod tests {
     /// An export that fails leaves no file, not even a partial one (D-DR-052).
     #[test]
     fn a_failed_export_leaves_no_partial_file() {
-        // C-DR-155
+        // DR-16.2
         let (dir, core) = installed();
         // A folder where the file goes makes the last step of the write fail.
         let path = dir.path().join("requests.csv");

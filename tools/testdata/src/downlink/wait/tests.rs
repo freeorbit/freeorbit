@@ -11,7 +11,7 @@ fn view(name: &str, company: &str) -> downlink::RequestView {
 
 #[test]
 fn every_wait_state_opens_where_its_row_says() {
-    // C-DR-185
+    // DR-11.1
     let larkspur = view("downlink-wait-larkspur-sent", "Larkspur Rail");
     assert_eq!(larkspur.sent_by, Some(downlink::SentBy::Form));
     assert!(larkspur.late_days.is_some());

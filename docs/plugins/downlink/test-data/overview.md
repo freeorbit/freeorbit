@@ -25,7 +25,7 @@ Starts from: `downlink-fresh`
 | --- | --- |
 | Seed and size | `4417`, empty |
 | Data | List v1. During the run `p-uk` sets GB, then picks Bright Kettle |
-| Checked in | [Checks](#checks), and [prepare](prepare/checks.md) |
+| Checked in | [prepare](prepare.md#input-classes) |
 
 It shows that the plugin explains itself before any company is picked, and moves its suggestion on as the user sets where they live and picks a company.
 
@@ -53,7 +53,7 @@ These are the window requests, all `p-uk`, all access requests by email unless t
 | Seed | `4417` |
 | Today | `2026-05-14`; `2026-05-21` for the second open of `downlink-overview-went-late` |
 | Stand-ins | The assistant stub, expecting zero calls |
-| Checked in | [Checks](#checks) |
+| Checked in | The tests that cite DR-01's acceptance lines |
 
 ## Journey states
 
@@ -66,18 +66,8 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`.
 | `downlink-overview-ties` | Three late requests: Larkspur Rail and Fjordlys both due 2026-05-08, and Quillon Bank due 2026-05-11 |
 | `downlink-overview-went-late` | One Bright Kettle access request sent 2026-04-20, due 2026-05-20, nothing since. Opened on 2026-05-14, closed, then opened on 2026-05-21 |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-109 | At `downlink-overview-went-late`, the second open shows the request as late, with nothing else changed | DR-01 | R-DR-37 | |
-| C-DR-114 | The overview's help says what each block holds, that the plugin never sends anything, and that the data stays on this machine | DR-01 | | walk |
-| C-DR-116 | After GB is set, with no companies, a reopen opens on Pick companies | DR-01 | | |
-| C-DR-117 | After Bright Kettle is picked, the suggestion is to finish its Not sent request | DR-01, DR-03 | | |
-| C-DR-122 | After Hollin & Daughters is marked sent today, the suggestion is to pick another company | DR-01 | R-DR-62 | |
-
 ## Gaps
 
 | ID | Kind | Category | Question | Stories |
 | --- | --- | --- | --- | --- |
-| G-DR-01 | dispute | Suggestion | Should C-DR-122 expect "Open Hollin & Daughters"?<br>• DR-01 puts the earliest due before picking a company<br>• Once sent, Hollin & Daughters waits with a due date<br>• The suggestion test gives Hollin & Daughters | DR-01 |
+| G-DR-01 | dispute | Suggestion | Should DR-01.4 suggest "Open Hollin & Daughters" once it is marked sent today?<br>• The old check expected picking another company<br>• DR-01 puts the earliest due before picking a company<br>• Once sent, Hollin & Daughters waits with a due date<br>• The suggestion test gives Hollin & Daughters | DR-01 |

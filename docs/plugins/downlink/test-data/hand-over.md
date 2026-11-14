@@ -42,7 +42,7 @@ P1 is delivered on 2026-05-14. P2 is P1 plus Fjordlys (`fjordlys.test`) and Pell
 | Seed and size | `4417`. P1 and P2 at small, 40 services at medium, 400 at large |
 | Stand-ins | The app hand-over stand-in, which delivers each payload as approved, and the assistant stub, expecting zero calls |
 | Markers | `DLCANARY-D22-n` in every field beyond name and domains (R-DR-31) |
-| Checked in | [Checks](#checks), and [formats.md](formats.md#input-classes) |
+| Checked in | [formats.md](formats.md#input-classes) |
 
 ## Journey states
 
@@ -54,21 +54,7 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`, unless its row 
 | `downlink-handover-removed` | From `downlink-handover-once`: Fennimore Games removed. Today is 2026-05-21 |
 | `downlink-handover-no-uplink` | From `downlink-lives-gb`, with the app stand-in reporting that Uplink is not installed |
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-60 | Matching follows the `domain`, `uplink-service-name`, and `uplink-service` classes in [formats.md](formats.md#input-classes) | DR-05 | R-DR-44, R-DR-45, R-DR-54, R-DR-93 | |
-| C-DR-63 | A name match counts only when no domain matches | DR-05 | R-DR-54 | |
-| C-DR-68 | `news.bbc.co.uk` matches BBC, with its invented contact | DR-05 | R-DR-07, R-DR-45, R-DR-52 | |
-
-*What arrives.* Relies on the `uplink-payload`, `uplink-service-name`, and `uplink-domains` classes in [formats.md](formats.md#input-classes).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-DR-69 | Only each service's name and domains are stored. No mail, status, guide, or address lands | DR-05 | R-DR-31 | |
-| C-DR-77 | At `downlink-handover-removed`, P2 does not add Fennimore Games back | DR-05 | R-DR-65 | |
-| C-DR-78 | Larkspur, already on my list by its registered domain, is not added twice | DR-05 | R-DR-65 | |
+What arrives relies on the `uplink-payload`, `uplink-service-name`, and `uplink-domains` classes in [formats.md](formats.md#input-classes).
 
 ## Edge-case fixtures
 

@@ -74,7 +74,7 @@ fn the_ladder_and_ties_hold_their_candidates() {
 
 #[test]
 fn went_late_is_late_only_on_its_second_open() {
-    // C-DR-109
+    // DR-01.6
     let (_dir, core) = build("downlink-overview-went-late");
     let ctx = core.context(DOWNLINK).unwrap();
     let first = &downlink::requests(&ctx, day(TODAY)).unwrap()[0];

@@ -8,7 +8,7 @@ All three are high risk (evidence, evidence, privacy), so each has input classes
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-DR-25 to DS-DR-27; wait's own journey states |
-| [checks.md](checks.md) | Its parts:<br>• Due dates, days left, and late: checks, input classes, and edge cases<br>• Recording what happened: checks, input classes, and edge cases<br>• A request for proof of who I am: checks, input classes, and edge cases |
+| [cases.md](cases.md) | Its parts:<br>• Due dates, days left, and late: input classes and edge cases<br>• Recording what happened: input classes and edge cases<br>• A request for proof of who I am: input classes and edge cases |
 
 ## Rules
 
