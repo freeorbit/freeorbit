@@ -4,7 +4,7 @@
 //! `SPEC_UPDATED` is the `Updated:` line in
 //! `docs/plugins/uplink/test-data/README.md`. `GENERATOR_UPDATED` is the day
 //! this code was brought in line with that spec. `SPEC_FINGERPRINT` is a hash
-//! of the spec folder without its rules, so a later edit on the same day
+//! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
 pub const SPEC_UPDATED: &str = "2026-11-14";
@@ -12,7 +12,7 @@ pub const SPEC_UPDATED: &str = "2026-11-14";
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
 /// provider lists for the build check (R-GM-234).
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "558a39e0c9842c68";
+pub const SPEC_FINGERPRINT: &str = "da00295859b22168";
 
 mod app_states;
 mod ask;

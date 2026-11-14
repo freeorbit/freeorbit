@@ -73,7 +73,7 @@ An area's test data is the `test-data/` folder in its docs folder, one flow area
   - A row may wait for its chunk, and a test of plain code needs no row; each is judged, nothing fails.
 
 <!-- wf:local folder-checks -->
-- **The checks.** `cargo test -p freeorbit-testdata` fails when the index is out of date or a story has no `Covers` line. The generator stamp fingerprints the folder without its `## Rules`, so an accepted rule does not ask for a new generator.
+- **The checks.** `cargo test -p freeorbit-testdata` fails when the index is out of date or a story has no `Covers` line. The generator stamp fingerprints the folder without its `## Rules` and `## Gaps`, so an accepted rule or a dispute row does not ask for a new generator.
 <!-- /wf:local folder-checks -->
 
 The rules are never written from scratch by hand:

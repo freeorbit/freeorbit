@@ -162,16 +162,17 @@ pub fn joined_as_sections(files: &[SpecFile]) -> String {
         .join("\n\n")
 }
 
-/// A file without its `## Rules` section. Rules are Ken's, not the spec's,
-/// so a rule change does not ask for a new generator.
-pub fn without_rules(text: &str) -> String {
+/// A file without its `## Rules` and `## Gaps` sections. Rules are Ken's,
+/// not the spec's, and a gap or a dispute row is a question for the next
+/// refresh, so neither asks for a new generator.
+pub fn without_rules_or_gaps(text: &str) -> String {
     let mut out = String::new();
-    let mut in_rules = false;
+    let mut left_out = false;
     for line in text.lines() {
         if let Some(head) = line.strip_prefix("## ") {
-            in_rules = head.trim() == "Rules";
+            left_out = matches!(head.trim(), "Rules" | "Gaps");
         }
-        if !in_rules {
+        if !left_out {
             out.push_str(line);
             out.push('\n');
         }
@@ -179,11 +180,12 @@ pub fn without_rules(text: &str) -> String {
     out
 }
 
-/// The text the generator stamp's fingerprint covers: the spec, not the rules.
+/// The text the generator stamp's fingerprint covers: the spec, not the rules
+/// or the gaps.
 pub fn spec_text(files: &[SpecFile]) -> String {
     files
         .iter()
-        .map(|file| format!("{}\n{}", file.name, without_rules(&file.text)))
+        .map(|file| format!("{}\n{}", file.name, without_rules_or_gaps(&file.text)))
         .collect()
 }
 
@@ -464,7 +466,7 @@ mod tests {
     }
 
     #[test]
-    fn the_fingerprint_leaves_the_rules_out() {
+    fn the_fingerprint_leaves_the_rules_and_gaps_out() {
         let before = [file(
             "a.md",
             "# A\n\n## Rules\n\n- One.\n\n## Datasets\n\nCovers: GM-01.\n",
@@ -474,6 +476,15 @@ mod tests {
             "# A\n\n## Rules\n\n- One.\n- Two.\n\n## Datasets\n\nCovers: GM-01.\n",
         )];
         assert_eq!(spec_text(&before), spec_text(&after));
+        let open = [file(
+            "a.md",
+            "# A\n\n## Datasets\n\nCovers: GM-01.\n\n## Gaps\n\nNo open gaps.\n",
+        )];
+        let disputed = [file(
+            "a.md",
+            "# A\n\n## Datasets\n\nCovers: GM-01.\n\n## Gaps\n\n| G-GM-01 | dispute |\n",
+        )];
+        assert_eq!(spec_text(&open), spec_text(&disputed));
         let changed = [file(
             "a.md",
             "# A\n\n## Rules\n\n- One.\n\n## Datasets\n\nCovers: GM-02.\n",
