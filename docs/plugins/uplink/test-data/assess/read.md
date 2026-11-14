@@ -4,19 +4,18 @@ GM-01 is high risk (outside input). D27 `small` unless a row says otherwise. The
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| The step and its help say the archive is read-only, name messages, contacts, and calendars as what is read, and say the file and Gmail are not changed | GM-01 | |
-| Picking shows the file name and size before any read; the size agrees with the file's bytes | GM-01 | |
-| Picking any one part of `large` finds the other two; the summary equals the manifest | GM-01 | R-43, R-95 |
-| `gmail-assess-parts-missing` names the parts it read, 001 and 002 | GM-01 | R-95 |
-| The `.tgz` form gives the same summary as the ZIP | GM-01 | R-43 |
-| After a read, a forget, and a failed read, every part hashes the same, with the same modified time | GM-01 | R-94 |
-| No stand-in logs a request during Assess | GM-01 | R-31, R-32 |
-| Forget leaves no file in the app home that holds the path canary | GM-01 | R-96 |
-| A cancelled read leaves no checklist, no scan rows, and no copied mail | GM-01 | |
-| Each class below gives its Expect at pick and read<br>• Every `takeout-archive` and `takeout-parts` class<br>• `mbox` / `From ` at a body line start<br>• `message` / Wrong or mixed charsets<br>• A failing one leaves no checklist and no copied mail | GM-01 | R-94 |
-| All of the above with AI off and no model | GM-01 | R-27 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-15 | The step and its help say the archive is read-only, name messages, contacts, and calendars as what is read, and say the file and Gmail are not changed | GM-01 | | |
+| C-16 | Picking shows the file name and size before any read; the size agrees with the file's bytes | GM-01 | | |
+| C-17 | Picking any one part of `large` finds the other two; the summary equals the manifest | GM-01 | R-43, R-95 | |
+| C-18 | `gmail-assess-parts-missing` names the parts it read, 001 and 002 | GM-01 | R-95 | |
+| C-19 | The `.tgz` form gives the same summary as the ZIP | GM-01 | R-43 | |
+| C-20 | After a read, a forget, and a failed read, every part hashes the same, with the same modified time | GM-01 | R-94 | |
+| C-21 | No stand-in logs a request during Assess | GM-01 | R-31, R-32 | |
+| C-22 | Forget leaves no file in the app home that holds the path canary | GM-01 | R-96 | |
+| C-23 | A cancelled read leaves no checklist, no scan rows, and no copied mail | GM-01 | | |
+| C-24 | Each class below gives its Expect at pick and read<br>• Every `takeout-archive` and `takeout-parts` class<br>• `mbox` / `From ` at a body line start<br>• `message` / Wrong or mixed charsets<br>• A failing one leaves no checklist and no copied mail | GM-01 | R-94 | |
 
 ## Input classes
 

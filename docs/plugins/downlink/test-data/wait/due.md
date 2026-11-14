@@ -2,18 +2,17 @@
 
 DR-09 is high risk (evidence). Data: D25. The dates it counts from are the `request-date` classes in [formats.md](../formats.md#input-classes).
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| In `downlink-gb-in-flight`, Moss & Pike is due 2026-05-20 with 6 days left, and the rule shows in words from the shipped row | DR-09 | R-25 |
-| For email and form, day one is the sent day; correcting the sent day moves the due date | DR-09 | R-47 |
-| Hollin & Daughters' post letter is due from the arrival date I entered, 2026-05-06 | DR-09 | R-25 |
-| Larkspur Rail shows extended, the reason, and 2026-06-02 | DR-09 | R-36 |
-| Bright Kettle, and Quillon Bank answered in part, show late on the request and the overview; refused Hollin & Daughters shows a complaint, not late | DR-01, DR-09 | R-72 |
-| The same sent day, 2026-04-20, gives GB, `DE-BY`, and NO each the due date their shipped row gives | DR-09 | R-25, R-47 |
-| Every `request-date` class gives the due date the shipped row picks, for email, form, and post | DR-09 | R-46 to R-48, R-60 |
-| In `downlink-large-mix`, all 1,200 due dates and late flags match the manifest | DR-09 | R-24 |
-| The help says what the deadline is, when it may be extended, and what to do when it passes | DR-09 | |
-| The step finishes with AI off and no model | DR-09 | R-29 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-166 | In `downlink-gb-in-flight`, Moss & Pike is due 2026-05-20 with 6 days left, and the rule shows in words from the shipped row | DR-09 | R-25 | |
+| C-167 | For email and form, day one is the sent day; correcting the sent day moves the due date | DR-09 | R-47 | |
+| C-168 | Hollin & Daughters' post letter is due from the arrival date I entered, 2026-05-06 | DR-09 | R-25 | |
+| C-169 | Larkspur Rail shows extended, the reason, and 2026-06-02 | DR-09 | R-36 | |
+| C-170 | Bright Kettle, and Quillon Bank answered in part, show late on the request and the overview; refused Hollin & Daughters shows a complaint, not late | DR-01, DR-09 | R-72 | |
+| C-171 | The same sent day, 2026-04-20, gives GB, `DE-BY`, and NO each the due date their shipped row gives | DR-09 | R-25, R-47 | |
+| C-172 | Every `request-date` class gives the due date the shipped row picks, for email, form, and post | DR-09 | R-46 to R-48, R-60 | |
+| C-173 | In `downlink-large-mix`, all 1,200 due dates and late flags match the manifest | DR-09 | R-24 | |
+| C-174 | The help says what the deadline is, when it may be extended, and what to do when it passes | DR-09 | | walk |
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |

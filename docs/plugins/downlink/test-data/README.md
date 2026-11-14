@@ -16,7 +16,7 @@ Each folder holds one flow area's rules, datasets, states, topic files with chec
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [ask/](ask/README.md) | Ask | D23, D24 | DR-02, DR-06, DR-07, DR-08, DR-10 |
-| [follow-up/](follow-up/README.md) | Follow up | D28, D29 | DR-02, DR-07, DR-12, DR-13, DR-14, DR-15 |
+| [follow-up/](follow-up/README.md) | Follow up | D28, D29 | DR-02, DR-12, DR-13, DR-14, DR-15 |
 | [hand-over/](hand-over/README.md) | Hand-over from Uplink | D22 | APP-37, DR-03, DR-04, DR-05, DR-17, GM-33 |
 | [optional-ai/](optional-ai/README.md) | Optional AI | D32, D33, D34 | DR-07, DR-18, DR-19, DR-20 |
 | [overview/](overview/README.md) | Overview | D17, D18 | DR-01, DR-02, DR-03, DR-15 |

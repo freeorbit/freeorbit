@@ -181,6 +181,47 @@ fn a_paused_save_resumes_to_the_same_file() {
     );
 }
 
+/// A save that fails leaves no partial file and is not marked saved
+/// (D-GM-102). A folder where a file goes makes the write's last step fail.
+#[test]
+fn a_failed_save_leaves_no_partial_file() {
+    for item in MoveItem::ALL {
+        let (dir, core) = ready(Profile::Tiny);
+        let (target, blocked) = if item.saves_to_folder() {
+            let folder = dir.path().join("calendars");
+            std::fs::create_dir(&folder).unwrap();
+            for calendar in state(&core).calendars {
+                std::fs::create_dir(folder.join(format!("{}.ics", calendar.name))).unwrap();
+            }
+            (folder.clone(), folder)
+        } else {
+            let file = dir.path().join("saved");
+            std::fs::create_dir(&file).unwrap();
+            (file, dir.path().to_path_buf())
+        };
+        core.note_save_target(UPLINK, item.target(), &target, item.saves_to_folder())
+            .unwrap();
+        let ctx = core.context(UPLINK).unwrap();
+        gmail::move_begin_save(&ctx, item).unwrap();
+        assert!(
+            gmail::run_move_job(&ctx, item.job(), &mut || false).is_err(),
+            "{item:?}"
+        );
+        let parts: Vec<_> = std::fs::read_dir(&blocked)
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".part"))
+            .collect();
+        assert!(parts.is_empty(), "{item:?}: {parts:?}");
+        let saved = match item {
+            MoveItem::Mail => state(&core).mail.state,
+            MoveItem::Contacts => state(&core).contacts_item.state,
+            MoveItem::Calendar => state(&core).calendar.state,
+        };
+        assert_eq!(saved, ItemState::NotStarted, "{item:?}");
+    }
+}
+
 #[test]
 fn contacts_are_one_file_with_the_archive_count() {
     let (dir, core) = ready(Profile::Tiny);

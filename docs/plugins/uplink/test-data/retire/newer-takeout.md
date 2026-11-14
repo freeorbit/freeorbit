@@ -4,11 +4,11 @@ GM-21 is high risk (outside input). When the new Inbox cannot be read (D39 `prot
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| `gmail-watch-unreadable` says a newer Takeout can be brought in | GM-21 | R-130 |
-| `gmail-watch-newer-takeout` proposes N2, N3, and N6, and the first archive's records are byte-equal | GM-21 | R-148, R-94 |
-| A newer Takeout in `takeout-archive`'s Damaged container or Not a Takeout class fails with a reason, proposes nothing, and leaves the first archive byte-equal | GM-21 | R-94, R-148 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-199 | `gmail-watch-unreadable` says a newer Takeout can be brought in | GM-21 | R-130 | |
+| C-200 | `gmail-watch-newer-takeout` proposes N2, N3, and N6, and the first archive's records are byte-equal | GM-21 | R-148, R-94 | |
+| C-201 | A newer Takeout in `takeout-archive`'s Damaged container or Not a Takeout class fails with a reason, proposes nothing, and leaves the first archive byte-equal | GM-21 | R-94, R-148 | |
 
 ## Input classes
 

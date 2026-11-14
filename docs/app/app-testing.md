@@ -13,11 +13,13 @@ pnpm check          # all but the Rust tests, for while working; output is in .c
 pnpm check --all    # every check, at chunk end and before a pull request
 ```
 
-The journey states that need GreenMail for D28, and D32 `large`, take about a minute, so they are left out of both. Run them after changing the copy, the send, or Gmail over IMAP:
+The paused-copy state reads D32 `large` and takes about a minute, so it is left out of both. Run it after changing the copy:
 
 ```bash
-cargo test -p freeorbit-testdata podman_or_slow -- --ignored
+cargo test -p freeorbit-testdata slow_38e -- --ignored
 ```
+
+The mail tests use the in-process mailbox stand-in, so they run without Podman.
 
 A Rust command change shows up in the TypeScript only after `cargo test --workspace` has rewritten `bindings.ts`. Commit that file with the change.
 

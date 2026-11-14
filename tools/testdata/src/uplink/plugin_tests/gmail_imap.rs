@@ -1,17 +1,18 @@
 //! Gmail over IMAP (GM-26) against D28's stand-in mailbox, `tiny`: the
 //! sign-in, the read that stands in for an archive, the scan, the copy into
 //! the new mailbox, an archive beside it for contacts, and a disconnect. Each
-//! test has its own Gmail and new-mailbox users on the shared GreenMail, so
-//! the password is the shared one, not D28's (R-98 is the `gmail-imap-`
-//! states'). When Podman is missing they say so and pass.
+//! test starts its own in-process stand-ins: D28's Gmail, read-only, and the
+//! new mailbox, writable.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{self as gmail, FolderState};
 
-use crate::greenmail::{self, Greenmail, PASSWORD};
+use crate::stand_in::mailbox::MailboxStandIn;
 use crate::uplink::assess::{self, imap, Form, Profile};
+use crate::uplink::new_provider::{MARA, PASSWORD as NEW_PASSWORD};
+use crate::uplink::prepared::provider_stand_in;
 use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
@@ -71,27 +72,20 @@ fn rows(core: &Core) -> BTreeMap<String, u64> {
 struct Setup {
     _dir: tempfile::TempDir,
     core: Core,
-    gmail_user: String,
-    new_user: String,
+    _gmail: MailboxStandIn,
+    _new: MailboxStandIn,
 }
 
 /// Fastmail picked with a new address, both servers approved, and D28 `tiny`
-/// seeded. Nothing is brought in yet.
-fn setup() -> Option<(&'static Greenmail, Setup)> {
-    let Some(server) = greenmail::shared() else {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return None;
-    };
-    let gmail_user = greenmail::next_user();
-    let new_user = greenmail::next_user();
-    greenmail::fill(
-        server.port,
-        &gmail_user,
-        PASSWORD,
-        &imap::FOLDERS,
-        &imap::mailbox(Profile::Tiny, DEFAULT_SEED),
-    )
-    .expect("D28 tiny is seeded");
+/// served. Nothing is brought in yet.
+fn setup() -> Setup {
+    let gmail_side = MailboxStandIn::start(imap::stand_in_config(
+        imap::USER,
+        imap::PASSWORD,
+        Profile::Tiny,
+    ))
+    .unwrap();
+    let new_side = provider_stand_in(MARA).unwrap();
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::scenarios::fresh(&core).unwrap();
@@ -99,26 +93,28 @@ fn setup() -> Option<(&'static Greenmail, Setup)> {
     let ctx = core.context(UPLINK).unwrap();
     ctx.start_journey().unwrap();
     gmail::pick_provider(&ctx, "fastmail").unwrap();
-    gmail::use_address(&ctx, &new_user).unwrap();
-    core.approve_host(UPLINK, gmail::GMAIL_IMAP_HOST_ID, "127.0.0.1", server.port)
+    gmail::use_address(&ctx, MARA).unwrap();
+    core.approve_host(
+        UPLINK,
+        gmail::GMAIL_IMAP_HOST_ID,
+        "127.0.0.1",
+        gmail_side.imap_port,
+    )
+    .unwrap();
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", new_side.imap_port)
         .unwrap();
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.port)
-        .unwrap();
-    Some((
-        server,
-        Setup {
-            _dir: dir,
-            core,
-            gmail_user,
-            new_user,
-        },
-    ))
+    Setup {
+        _dir: dir,
+        core,
+        _gmail: gmail_side,
+        _new: new_side,
+    }
 }
 
 /// Sign in to Gmail and run the read, as the app does after Allow and connect.
 fn connect(s: &Setup) {
     let ctx = s.core.context(UPLINK).unwrap();
-    let signed_in = gmail::gmail_imap_connect(&ctx, &s.gmail_user, PASSWORD).unwrap();
+    let signed_in = gmail::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD).unwrap();
     assert_eq!(signed_in.problem, None);
     gmail::gmail_imap_read(&ctx, &mut || false).unwrap();
 }
@@ -142,9 +138,9 @@ fn folder_count(state: &gmail::MoveState, name: &str) -> u64 {
 
 #[test]
 fn a_wrong_app_password_is_refused_and_not_kept() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     let ctx = s.core.context(UPLINK).unwrap();
-    let refused = gmail::gmail_imap_connect(&ctx, &s.gmail_user, "not-it").unwrap();
+    let refused = gmail::gmail_imap_connect(&ctx, imap::USER, imap::WRONG_PASSWORD).unwrap();
     assert!(refused.problem.unwrap().contains("did not accept"));
     assert!(refused.steps.is_empty());
     let view = gmail::gmail_imap_view(&ctx).unwrap();
@@ -154,7 +150,7 @@ fn a_wrong_app_password_is_refused_and_not_kept() {
 
 #[test]
 fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
 
@@ -182,11 +178,12 @@ fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
     for (folder, n) in served() {
         assert_eq!(counted.get(&folder), Some(&n), "{folder} in {counted:?}");
     }
+    assert!(s._gmail.log().iter().all(|l| !l.refused), "no write tried");
 }
 
 #[test]
 fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
     gmail::read_scan(&ctx, &mut || false).unwrap();
@@ -199,7 +196,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
 
 #[test]
 fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
     let names: Vec<String> = moving(&s.core)
@@ -207,7 +204,7 @@ fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
         .into_iter()
         .map(|f| f.name)
         .collect();
-    let refused = gmail::copy_connect(&ctx, &s.new_user, PASSWORD, &names).unwrap();
+    let refused = gmail::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap();
     assert_eq!(refused, None);
     let included: BTreeSet<String> = moving(&s.core)
         .folders
@@ -236,7 +233,7 @@ fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
 
 #[test]
 fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     connect(&s);
     read_archive(&s.core, Profile::Tiny);
 
@@ -258,7 +255,7 @@ fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
 
 #[test]
 fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
-    let Some((_, s)) = setup() else { return };
+    let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
     gmail::gmail_imap_disconnect(&ctx).unwrap();

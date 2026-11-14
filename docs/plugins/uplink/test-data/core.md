@@ -14,7 +14,7 @@ The rules every flow area shares, R-19 to R-66; the later shared rules, R-89 to 
 | R-24 | Never sent or stored | The hand-over to Downlink holds only the names and domains of the services ticked | GM-33 | 2026-11-13 |
 | R-25 | Never sent or stored | The app-password and Claude-key canaries appear in no log, export, plain-text backup, error shown, or screen after save | GM-26, GM-37 | 2026-11-13 |
 | R-26 | Never sent or stored | Own-guide, edited-found-guide, and flag-reason canaries reach no outgoing request | GM-31, GM-38, GM-39 | 2026-11-13 |
-| R-27 | State | Every dataset runs with AI off and no model downloaded; AI stories get only the data the assistant would be shown | GM-05, GM-28, GM-29, GM-30, GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 | 2026-11-13 |
+| R-27 | State | Every dataset runs with AI off and no model downloaded; AI stories get only the data the assistant would be shown<br>• Every flow, not restated there; `every_state_but_the_ai_ones_opens_with_ai_off` checks all states (2026-11-14, D-APP-048) | GM-01 to GM-41 | 2026-11-13 |
 | R-28 | Never sent or stored | Phone numbers come from fictional ranges only (NANP 555-0100 to 555-0199, Ofcom drama ranges); postal addresses and order or account numbers are invented | GM-08, GM-13 | 2026-11-13 |
 | R-29 | Data markers | Every planted message, contact, event, service, and canary carries a `DLPH-` marker from its dataset's declared range, and ranges never overlap | GM-01, GM-13, GM-21 | 2026-11-13 |
 | R-30 | Stand-ins | The app password and the Claude key are fakes not in a real secret's shape, so secret scanners stay quiet; neither is ever checked against a real service | GM-26, GM-37 | 2026-11-13 |

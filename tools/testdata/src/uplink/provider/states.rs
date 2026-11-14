@@ -82,7 +82,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-setup-own-domain-set",
-            about: "Tomás, from gmail-imap-at-setup with Fastmail picked: tomas@okafor.example.org accepted. Needs Podman to build.",
+            about: "Tomás, from gmail-imap-at-setup with Fastmail picked: tomas@okafor.example.org accepted.",
             states: &["gmail-setup-own-domain-set"],
             build: own_domain_set,
         },

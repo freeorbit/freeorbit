@@ -2,13 +2,13 @@
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| P1 delivered again at `downlink-handover-once` adds nothing | DR-05 | R-65 |
-| P2 on 2026-05-21 adds only Fjordlys and Pellucid Notes, each marked as from Uplink on 2026-05-21. P1's services keep 2026-05-14 | DR-05 | R-65 |
-| At `downlink-handover-removed`, P2 does not add Fennimore Games back | DR-05 | R-65 |
-| Larkspur, already on my list by its registered domain, is not added twice | DR-05 | R-65 |
-| Medium's 40 services, delivered twice, give the same company count both times | DR-05 | R-24, R-65 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-75 | P1 delivered again at `downlink-handover-once` adds nothing | DR-05 | R-65 | |
+| C-76 | P2 on 2026-05-21 adds only Fjordlys and Pellucid Notes, each marked as from Uplink on 2026-05-21. P1's services keep 2026-05-14 | DR-05 | R-65 | |
+| C-77 | At `downlink-handover-removed`, P2 does not add Fennimore Games back | DR-05 | R-65 | |
+| C-78 | Larkspur, already on my list by its registered domain, is not added twice | DR-05 | R-65 | |
+| C-79 | Medium's 40 services, delivered twice, give the same company count both times | DR-05 | R-24, R-65 | |
 
 ## Edge-case fixtures
 

@@ -1,6 +1,5 @@
-//! The IMAP copy (GM-07, GM-10) of D35 `tiny` into GreenMail. One container serves every
-//! test in the run, and each test signs in as its own mailbox user. When
-//! Podman is missing they say so and pass.
+//! The IMAP copy (GM-07, GM-10) of D35 `tiny` into the provider stand-in,
+//! in process. Each test starts its own.
 
 use std::collections::BTreeSet;
 
@@ -8,17 +7,16 @@ use freeorbit_core::Core;
 use freeorbit_plugin_api::JobRun;
 use freeorbit_uplink::{self as gmail, FolderState};
 
-use crate::greenmail::{self, DropProxy, Greenmail, PASSWORD};
+use crate::greenmail::DropProxy;
+use crate::stand_in::mailbox::MailboxStandIn;
+use crate::uplink::new_provider::{MARA, PASSWORD};
+use crate::uplink::prepared::provider_stand_in;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-/// The shared GreenMail and a mailbox user for this test.
-fn greenmail() -> Option<(&'static Greenmail, String)> {
-    let Some(server) = greenmail::shared() else {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return None;
-    };
-    Some((server, greenmail::next_user()))
+/// A provider stand-in of this test's own, and the mailbox user it plays.
+fn provider() -> (MailboxStandIn, String) {
+    (provider_stand_in(MARA).unwrap(), MARA.to_owned())
 }
 
 /// D35 `tiny` (D27 tiny with four user labels) read, Fastmail set up at
@@ -33,7 +31,8 @@ fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     crate::uplink::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
     crate::uplink::prepared::set_up(&core, "fastmail", user).unwrap();
     // `Receipts ✓` is left out: its non-ASCII name copies, but GreenMail then
-    // counts it as empty, a gap the main session follows up (38e2).
+    // counts it as empty, a gap the main session follows up (38e2). The
+    // stand-in takes any name, so it cannot show whether the name is sent right.
     gmail::move_choose(
         &core.context(UPLINK).unwrap(),
         "folder",
@@ -75,10 +74,8 @@ fn run(core: &Core, pause: &mut dyn FnMut() -> bool) -> JobRun {
 
 #[test]
 fn a_wrong_password_is_refused_and_not_kept() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let (_dir, core) = ready(server.port, &user);
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
     let refused = gmail::copy_connect(&ctx, &user, "not-it", &folder_names(&core)).unwrap();
     assert!(refused.unwrap().contains("did not accept"));
@@ -102,10 +99,8 @@ fn a_wrong_password_is_refused_and_not_kept() {
 
 #[test]
 fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let (_dir, core) = ready(server.port, &user);
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
     gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
@@ -145,10 +140,8 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
 
 #[test]
 fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicates() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let proxy = DropProxy::start(server.port, 4_000).unwrap();
+    let (server, user) = provider();
+    let proxy = DropProxy::start(server.imap_port, 4_000).unwrap();
     let (_dir, core) = ready(proxy.port, &user);
     let ctx = core.context(UPLINK).unwrap();
     gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
@@ -184,10 +177,8 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
 
 #[test]
 fn a_copy_that_loses_its_archive_leaves_no_folder_copying() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let (_dir, core) = ready(server.port, &user);
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
     gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
@@ -203,10 +194,8 @@ fn a_copy_that_loses_its_archive_leaves_no_folder_copying() {
 
 #[test]
 fn a_paused_copy_resumes_where_it_stopped() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let (_dir, core) = ready(server.port, &user);
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
     gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);
@@ -225,10 +214,8 @@ fn a_paused_copy_resumes_where_it_stopped() {
 
 #[test]
 fn a_new_archive_forgets_the_copy_but_keeps_the_sign_in() {
-    let Some((server, user)) = greenmail() else {
-        return;
-    };
-    let (_dir, core) = ready(server.port, &user);
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
     gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
     start(&core);

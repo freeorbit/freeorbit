@@ -2,7 +2,7 @@
 
 ### D23. Checklist mailbox
 
-Covers: GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34. Also the base of D24 and D25.
+Covers: GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34. Also the base of D24, and of the Guides tab data that 37b redraws.
 Starts from: `gmail-prepare-started`
 
 | Item | Value |
@@ -33,4 +33,4 @@ Starts from: `gmail-prepare-started`
 - S1 to S11 have 3 to 30 messages each, from 2009 to 2026, each with a body, subject, address, and unsubscribe canary.
 - S7's newest mail (2026-10-20) has no link. The 2026-09-14 mail has https and `mailto:`, and older ones have other links.
 - S7's 2026-09-14 link carries the unsubscribe canary in its path. In `typical`, one generated Subscriptions extra has 120 sender addresses on its own two domains, and its catalog entry lists two it never uses (R-69).
-- The generated extras spread over all nine categories, and a third have a v1 guide. One Finance extra has Change email only, and one Newsletters extra has an added task (both used by D25).
+- The generated extras spread over all nine categories, and a third have a v1 guide. One Finance extra has Change email only, and one Newsletters extra has an added task (both kept for the Guides tab, parked until 37b).

@@ -4,10 +4,10 @@ GM-21 is high risk (outside input). D37 runs over D39, on the controlled clock o
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| D39's log shows a read at launch, one every 15 minutes while the app is open, one per Check now, and none while it is closed | GM-21 | R-156 |
-| In `gmail-finished-kept-dormant`, the next 15-minute read still happens and can propose | GM-21 | R-147, R-156 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-202 | D39's log shows a read at launch, one every 15 minutes while the app is open, one per Check now, and none while it is closed | GM-21 | R-156 | |
+| C-203 | In `gmail-finished-kept-dormant`, the next 15-minute read still happens and can propose | GM-21 | R-147, R-156 | |
 
 ## Edge-case fixtures
 

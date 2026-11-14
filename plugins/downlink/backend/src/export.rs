@@ -37,9 +37,7 @@ pub fn write_export(
     today: Date,
 ) -> Result<(), PluginError> {
     let text = export(ctx, target, today)?;
-    let mut out = ctx.create_file(EXPORT_FILE, false)?;
-    out.write_all(text.as_bytes())?;
-    Ok(())
+    ctx.save_file(EXPORT_FILE, |out| Ok(out.write_all(text.as_bytes())?))
 }
 
 /// The requests as CSV per RFC 4180, in the Requests list's order.
@@ -415,5 +413,20 @@ pub(crate) mod tests {
         assert_eq!(parse(&one).len(), 2);
         let company = export(&ctx, Some(Target::Company { id: tricky }), today).unwrap();
         assert_eq!(parse(&company)[1][0], "'=SUM(A1)");
+    }
+
+    /// An export that fails leaves no file, not even a partial one (D-DR-052).
+    #[test]
+    fn a_failed_export_leaves_no_partial_file() {
+        let (dir, core) = installed();
+        // A folder where the file goes makes the last step of the write fail.
+        let path = dir.path().join("requests.csv");
+        std::fs::create_dir(&path).unwrap();
+        core.note_save_target(ID, EXPORT_FILE, &path, false)
+            .unwrap();
+        let today: Date = "2026-06-01".parse().unwrap();
+        assert!(write_export(&core.context(ID).unwrap(), None, today).is_err());
+        assert!(path.is_dir());
+        assert!(!dir.path().join("requests.csv.part").exists());
     }
 }
