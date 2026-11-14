@@ -316,6 +316,16 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing
 
+### Two scenario tests fail now and then in a full run
+
+2026-11-14. Fixed.
+
+- **Symptom.** In `cargo test -p freeorbit-testdata` or `pnpm check`, `scenarios::tests::the_missing_folder_is_named_and_gone` or `scenarios::ai_off::every_state_but_the_ai_ones_opens_with_ai_off` failed once in a while with `folder-missing: The app could not update its saved data. Restore a backup, or install the version you had.`, and passed on rerun. `freeorbit_testdata-<hash> scenarios:: --test-threads=16` in a loop failed 26 runs in 30.
+- **Cause.** The `folder-missing` scenario made its gone folder with `core.data_dir().with_file_name("freeorbit-moved-away")`. Every `tempfile::tempdir()` sits straight in `/tmp`, so every build shared `/tmp/freeorbit-moved-away`. Both tests build `folder-missing`, and when they overlapped, one build's `remove_dir_all` took the database away while the other was opening and migrating it.
+- **Fix.** The scenario makes `moved-away` inside its own data folder, so no two builds share a path.
+- **Avoid.** A scenario or test writes only inside its own data folder, never beside it.
+- **Check.** The `scenarios::` loop above passed 30 runs in 30 after the fix. If either test fails again in a full run, look for another path two builds share.
+
 ### The test-data tool skipped area folders, read the wrong fixture column, and dropped story ids
 
 2026-11-13. Fixed.
