@@ -1,6 +1,6 @@
 # Optional assistant: Find and Check
 
-GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Its replies vary by the `mcp-search-reply`, `model-reply`, `claude-reply`, and `guide-link` classes in [formats.md](../formats.md).
+GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Its replies vary by the `mcp-search-reply`, `model-reply`, and `guide-link` classes in [formats.md](../formats.md).
 
 ## Checks
 
@@ -12,7 +12,6 @@ GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row 
 | In `gmail-ask-guides-no-tools`, Find on S4 plays `asst-find-clinic`.<br>• The panel says no tool is connected<br>• The answer is marked possibly out of date<br>• The two sources it names are not listed, and no request is made | GM-29 | R-74, R-75, R-79 |
 | A typed question about a proposal reaches no tool | GM-29 | R-32 |
 | Find on S5's added task sends that task's name; Save stores it on that tab only | GM-29 | |
-| In `gmail-ask-claude`, the MCP stubs get nothing, and the panel says Claude chose.<br>• The sources are every page the stub fetched (`claude-reply` Fetches past 3 pages)<br>• A fetch off the service's domains drops the guide<br>• `claude-reply` Account refused shows Claude's message in the panel, without the key | GM-29, GM-37 | R-57, R-58, R-59, R-83 |
 | In `gmail-ask-guides-ask`, Find on S4 asks before the search stub logs anything<br>• Allowing runs the search; each read asks again once its address is known<br>• Declining leaves both stub logs empty; the panel goes on as if not allowed | GM-29 | R-32, R-93 |
 | In `gmail-ask-guides-mine-over-ours`, Check on S5 plays `asst-check-etsy`; the search holds our words and the task name, and no request holds `DLPH-D24-CANARY-OWN-1` | GM-29 | R-22, R-26 |
 

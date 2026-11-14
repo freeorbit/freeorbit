@@ -11,6 +11,6 @@ Only what the assistant is shown, and what it may change. Every state here has a
 | [data.md](data.md) | D24, the model, tool, and page stand-ins |
 | [states.md](states.md) | The `gmail-ask-` states |
 | [side-asks.md](side-asks.md) | Compare providers, why flagged, draft the note (GM-05, GM-28, GM-30) |
-| [find.md](find.md) | Find and Check: tools, prompt, Claude; `find-request` classes (GM-29) |
+| [find.md](find.md) | Find and Check: tools and prompt; `find-request` classes (GM-29) |
 | [proposal.md](proposal.md) | The proposal's links, sources, size, and Save (GM-29) |
 | [gaps.md](gaps.md) | Open questions |
