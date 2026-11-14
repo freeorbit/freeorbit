@@ -43,7 +43,7 @@ P1 is delivered on 2026-05-14. P2 is P1 plus Fjordlys (`fjordlys.test`) and Pell
 | Seed and size | `4417`. P1 and P2 at small, 40 services at medium, 400 at large |
 | Stand-ins | The app hand-over stand-in, which delivers each payload as approved, and the assistant stub, expecting zero calls |
 | Markers | `DLCANARY-D22-n` in every field beyond name and domains (R-DR-31) |
-| Checked in | payload.md, matching.md, repeat.md, [formats.md](formats.md#input-classes) |
+| Checked in | [Checks](#checks), and [formats.md](formats.md#input-classes) |
 
 ## Journey states
 

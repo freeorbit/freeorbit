@@ -3,7 +3,7 @@
 Flows: Choose a provider; Set up the new account
 Covers: GM-03, GM-04, GM-06
 
-The provider list, the pick, and the guided signup, all with AI off and no model. Mara's mail is DS-GM-27 `small` (DS-GM-23's mailbox), and Tomás joins from `gmail-imap-at-setup` (DS-GM-28). Own domain (GM-24) is checked in [assess/domain.md](../assess/checks.md), and GM-05 in [the assistant](../assistant/README.md).
+The provider list, the pick, and the guided signup, all with AI off and no model. Mara's mail is DS-GM-27 `small` (DS-GM-23's mailbox), and Tomás joins from `gmail-imap-at-setup` (DS-GM-28). Own domain (GM-24) is checked in [Assess's checks](../assess/checks.md), and GM-05 in [the assistant](../assistant/README.md).
 
 | File | Holds |
 | --- | --- |

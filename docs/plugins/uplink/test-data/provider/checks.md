@@ -30,7 +30,7 @@ GM-03 and GM-04, low risk. DS-GM-30, from `gmail-provider-list-open` unless a ro
 
 *# Set up the new account.*
 
-GM-06, high risk (outside input), input classes and edge cases in [setup-faults](#checks); GM-24 is in [assess/domain.md](../assess/checks.md). DS-GM-31, from `gmail-provider-writable-picked` unless a row says otherwise.
+GM-06, high risk (outside input), input classes and edge cases in [setup-faults](#checks); GM-24 is in [Assess's checks](../assess/checks.md). DS-GM-31, from `gmail-provider-writable-picked` unless a row says otherwise.
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |

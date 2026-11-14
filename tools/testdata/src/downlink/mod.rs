@@ -35,7 +35,7 @@ pub const SPEC_UPDATED: &str = "2026-11-14";
 /// built; no undo, so Moss & Pike's part answer is not undone; one reminder
 /// per request, so `downlink-rec-long-letters` has a complaint for the second.
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "e0a09e395a1f6a1e";
+pub const SPEC_FINGERPRINT: &str = "5a76d6c836e6788b";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {
