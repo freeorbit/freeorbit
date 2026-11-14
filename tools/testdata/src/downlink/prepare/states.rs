@@ -1,7 +1,6 @@
 //! Prepare's states of `prepare/states.md`, on today 2026-05-14.
-//! `downlink-list-v2-arrived` is not built: the plugin has no call that
-//! loads a company list in place of the shipped one (R-DR-33), so v2 cannot
-//! arrive. Its list files are fixtures instead.
+//! `downlink-list-v2-arrived` loads test list v1, picks Ostrava Lamps from
+//! it, then loads v2 in its place (D-DR-060), as a new list arriving would.
 
 use freeorbit_core::{Core, CoreError};
 
@@ -28,6 +27,12 @@ pub fn all() -> Vec<Scenario> {
             build: hand_sent,
         },
         Scenario {
+            name: "downlink-list-v2-arrived",
+            about: "From downlink-one-sent-gb: Ostrava Lamps picked from test list v1 and Not sent, then list v2 loaded in place of v1. v2 drops Ostrava Lamps and changes Bright Kettle's email.",
+            states: &["downlink-list-v2-arrived"],
+            build: list_v2_arrived,
+        },
+        Scenario {
             name: "downlink-where-mixed-letters",
             about: "From downlink-one-sent-gb: Larkspur Rail's access letter drafted and unedited, and Hollin & Daughters' letter edited, holding DLCANARY-D19-2.",
             states: &["downlink-where-mixed-letters"],
@@ -47,6 +52,28 @@ fn de_by_sent(core: &Core) -> Result<(), CoreError> {
     wurm_sent(core)?;
     let bright = add(core, named("c-bright"))?;
     ask(core, bright, drafted(&P_EU))?;
+    on_requests(core)
+}
+
+/// A picked company stays, with its contact, when a new list drops it, and
+/// a sent request keeps the address it went to (DR-03, DR-04, C-DR-143).
+fn list_v2_arrived(core: &Core) -> Result<(), CoreError> {
+    use crate::downlink::shared::{companies, SEED};
+    one_sent_gb(core)?;
+    let ctx = core.context(downlink::ID)?;
+    downlink::load_test_list(&ctx, &companies::list_toml(1, 30, SEED))?;
+    let v1 = companies::list(1, 30, SEED);
+    let ostrava = v1
+        .companies
+        .iter()
+        .find(|entry| entry.name == "Ostrava Lamps")
+        .expect("Ostrava Lamps is in list v1");
+    downlink::pick_companies(
+        &ctx,
+        std::slice::from_ref(&ostrava.slug),
+        "2026-05-14".parse().expect("a day"),
+    )?;
+    downlink::load_test_list(&ctx, &companies::list_toml(2, 30, SEED))?;
     on_requests(core)
 }
 

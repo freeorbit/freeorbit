@@ -26,7 +26,8 @@ pub use assistant::{
 };
 pub use companies::handover::{last as last_handover, Handover};
 pub use companies::list::{
-    parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
+    load_test_list, parse as parse_company_list, shipped as shipped_companies, CompanyList,
+    ListedCompany,
 };
 pub use companies::mine::{
     my_companies, pick as pick_companies, save_own, Contact, MyCompany, Origin, OwnSaved,
@@ -44,10 +45,10 @@ pub use remove::{removal, remove, Removal};
 pub use requests::{
     check_again, close, default_check, due_preview, letter_check, mark, mark_sent, new_choices,
     reopen, request, requests, save_follow_file, save_letter_file, set_check, set_dates,
-    set_details, set_letter, set_rights, start_request, ways, AnswerCount, Attachment,
-    CloseOutcome, Closed, Deadline, DefaultCheck, Details, Due, Event, EventKind, FollowView,
-    LastAnswer, LetterCheck, NewChoices, Offer, Periods, RequestMark, RequestRow, RequestView,
-    RightChoice, SentBy, Status, LETTER_FILE,
+    set_details, set_draft, set_letter, set_rights, start_request, undo, ways, AnswerCount,
+    Attachment, CloseOutcome, Closed, Deadline, DefaultCheck, Details, Draft, Due, Event,
+    EventKind, FollowView, LastAnswer, LetterCheck, NewChoices, Offer, Periods, RequestMark,
+    RequestRow, RequestView, RightChoice, SentBy, Status, LETTER_FILE,
 };
 pub use residence::{
     country_choices, residence, set_residence, CountryChoice, LawView, RegulatorView, Residence,

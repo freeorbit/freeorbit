@@ -292,7 +292,9 @@
     "downlink-four-not-sent": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -308,7 +310,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -316,7 +320,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -359,21 +365,13 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
           "origin": "own",
-          "postal": null
-        },
-        {
-          "domains": [
-            "mail.brightkettle.test"
-          ],
-          "email": null,
-          "form": null,
-          "name": "Bright Kettle Mail",
-          "origin": "uplink",
           "postal": null
         },
         {
@@ -409,21 +407,15 @@
             "larkspurrail.test"
           ],
           "email": null,
-          "form": null,
-          "name": "Larkspur",
-          "origin": "uplink",
-          "postal": null
-        },
-        {
-          "domains": [],
-          "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
           "origin": "own",
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -453,7 +445,7 @@
         }
       ],
       "counts": {
-        "companies": 11,
+        "companies": 9,
         "requests": 0
       },
       "lives": {
@@ -475,21 +467,13 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
           "origin": "own",
-          "postal": null
-        },
-        {
-          "domains": [
-            "mail.brightkettle.test"
-          ],
-          "email": null,
-          "form": null,
-          "name": "Bright Kettle Mail",
-          "origin": "uplink",
           "postal": null
         },
         {
@@ -515,21 +499,15 @@
             "larkspurrail.test"
           ],
           "email": null,
-          "form": null,
-          "name": "Larkspur",
-          "origin": "uplink",
-          "postal": null
-        },
-        {
-          "domains": [],
-          "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
           "origin": "own",
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -559,7 +537,7 @@
         }
       ],
       "counts": {
-        "companies": 10,
+        "companies": 8,
         "requests": 0
       },
       "lives": {

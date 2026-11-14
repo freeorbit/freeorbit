@@ -12,10 +12,8 @@ use freeorbit_plugin_api::{HandoverFields, HandoverReceipt, PluginContext, Plugi
 use serde::Serialize;
 use specta::Type;
 
-use psl::Psl;
-
-use super::list::{shipped, CompanyList, ListedCompany};
-use super::{fold, Existing};
+use super::list::{CompanyList, ListedCompany};
+use super::{fold, host, registered, Existing, Skipped};
 use crate::dates::Date;
 
 /// The kind the manifest `receives`.
@@ -58,7 +56,8 @@ pub fn receive(
     day: &str,
     items: &[HandoverFields],
 ) -> Result<HandoverReceipt, PluginError> {
-    receive_with(ctx, shipped(), kind, from, day, items)
+    let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
+    receive_with(ctx, &list, kind, from, day, items)
 }
 
 /// Take services from Uplink, against `list`.
@@ -83,8 +82,13 @@ pub(crate) fn receive_with(
     ctx.with_db(|conn| {
         let tx = conn.unchecked_transaction()?;
         let mut existing = Existing::read(&tx)?;
+        let skipped = Skipped::read(&tx)?;
         let mut receipt = HandoverReceipt::default();
         for service in &services {
+            // A service the user removed before is not added back (DR-05).
+            if skipped.has(&service.name, &service.domains) {
+                continue;
+            }
             let matched = index.find(service);
             let slug = matched.map(|company| company.slug.as_str());
             if existing.has(&service.name, slug, &service.domains) {
@@ -179,27 +183,6 @@ fn service(item: &HandoverFields) -> Option<Service> {
         .take(MAX_DOMAINS)
         .collect();
     Some(Service { name, domains })
-}
-
-/// A domain in lower case, in its `xn--` form. None for anything that is
-/// not a host name, such as an address.
-fn host(value: &str) -> Option<String> {
-    let value = value.trim().trim_end_matches('.');
-    if value.is_empty() || value.contains(['@', '/', ':', ' ']) {
-        return None;
-    }
-    let url = url::Url::parse(&format!("https://{value}/")).ok()?;
-    let host = url.host_str()?.to_lowercase();
-    (host.contains('.') && url::Host::parse(&host).is_ok_and(|h| matches!(h, url::Host::Domain(_))))
-        .then_some(host)
-}
-
-/// The registered domain of a host, so `mail.amazon.co.uk` is `amazon.co.uk`.
-fn registered(host: &str) -> String {
-    psl::List
-        .domain(host.as_bytes())
-        .and_then(|domain| std::str::from_utf8(domain.as_bytes()).ok())
-        .map_or_else(|| host.to_owned(), str::to_owned)
 }
 
 /// The shipped list by registered domain and by folded name.
@@ -581,5 +564,140 @@ mod tests {
         assert!(receive_with(&ctx, &list(), KIND, FROM, "4 Nov", &items).is_err());
         assert!(my_companies(&ctx).unwrap().is_empty());
         assert!(last(&ctx).unwrap().is_none());
+    }
+
+    /// A name typed with a decomposed accent folds to the same text as the
+    /// letter typed whole, for every letter (DR-04, D-DR-059).
+    #[test]
+    fn a_decomposed_accent_folds_like_the_whole_letter() {
+        for (whole, decomposed) in [
+            ("Bücherregal", "Bu\u{308}cherregal"),
+            ("Ștefan", "S\u{326}tefan"),
+            ("Țara", "T\u{326}ara"),
+            ("Ğalata", "G\u{306}alata"),
+            ("Ǿrsted", "\u{d8}\u{301}rsted"),
+        ] {
+            assert_eq!(fold(whole), fold(decomposed), "{whole}");
+        }
+        assert_eq!(fold("Łódź Ørsted"), "lodz orsted");
+    }
+
+    /// DR-05, DR-17: a removed company's registered domains, or its folded
+    /// name when it had none, keep a later hand-over from adding it back,
+    /// and matching uses registered domains.
+    #[test]
+    fn a_removed_company_is_not_added_back_by_a_later_handover() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let first = receive_with(
+            &ctx,
+            &list(),
+            KIND,
+            FROM,
+            DAY,
+            &[
+                item("Halcyon Gym", &["halcyongym.test"]),
+                item("Corner Shop", &[]),
+                item("Tesco", &["www.tesco.com"]),
+            ],
+        )
+        .unwrap();
+        assert_eq!((first.added, first.already), (3, 0));
+        // The same registered domain under another host is already there.
+        let again = receive_with(
+            &ctx,
+            &list(),
+            KIND,
+            FROM,
+            DAY,
+            &[item("Halcyon", &["mail.halcyongym.test"])],
+        )
+        .unwrap();
+        assert_eq!((again.added, again.already), (0, 1));
+        for company in my_companies(&ctx).unwrap() {
+            if company.name != "Tesco" {
+                crate::remove(&ctx, crate::Target::Company { id: company.id }).unwrap();
+            }
+        }
+        let later = receive_with(
+            &ctx,
+            &list(),
+            KIND,
+            FROM,
+            DAY,
+            &[
+                item("Halcyon Fitness", &["www.halcyongym.test"]),
+                item("CORNER SHOP", &[]),
+                item("New Bakery", &["newbakery.test"]),
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            (later.added, later.already),
+            (1, 0),
+            "only the new one is added"
+        );
+        let names: Vec<String> = my_companies(&ctx)
+            .unwrap()
+            .into_iter()
+            .map(|c| c.name)
+            .collect();
+        assert_eq!(names, ["New Bakery", "Tesco"]);
+    }
+
+    /// DR-04: a typed company gets the registered domains of its email and
+    /// form, and a removed one goes on the skip list by them; one typed with
+    /// an IP-literal email goes on it by its folded name (D-DR-053).
+    #[test]
+    fn a_typed_company_keeps_its_domains_and_skips_by_them_once_removed() {
+        use crate::companies::own::OwnCompany;
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let today = "2026-11-14".parse().unwrap();
+        let typed = |name: &str, email: &str, form: &str| OwnCompany {
+            name: name.into(),
+            email: email.into(),
+            form: form.into(),
+            postal: String::new(),
+        };
+        let saved = crate::save_own(
+            &ctx,
+            None,
+            &typed(
+                "Halcyon Gym",
+                "dpo@eu.halcyongym.test",
+                "https://forms.gymhelp.test/p",
+            ),
+            today,
+        )
+        .unwrap();
+        let crate::OwnSaved::Saved { company, listed } = saved else {
+            panic!("not saved")
+        };
+        assert_eq!(listed, None);
+        assert_eq!(company.domains, ["halcyongym.test", "gymhelp.test"]);
+        crate::save_own(
+            &ctx,
+            None,
+            &typed("Lamp Works", "privacy@[192.0.2.7]", ""),
+            today,
+        )
+        .unwrap();
+        for company in my_companies(&ctx).unwrap() {
+            crate::remove(&ctx, crate::Target::Company { id: company.id }).unwrap();
+        }
+        let later = receive_with(
+            &ctx,
+            &list(),
+            KIND,
+            FROM,
+            DAY,
+            &[
+                item("Gym Help", &["gymhelp.test"]),
+                item("lamp works", &["lampworks.test"]),
+            ],
+        )
+        .unwrap();
+        assert_eq!(later.added, 0);
     }
 }

@@ -6,6 +6,7 @@ import { Button, DateField, ErrorLine, Icon, Panel, TextArea, TextField } from "
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
 import { today } from "../../../text/today.ts";
+import { blanksIn, blanksLine } from "../letter/letterLines.ts";
 import { mailDraft } from "../mailDraft.ts";
 import { Timeline } from "../wait/Timeline.tsx";
 import styles from "../Requests.module.css";
@@ -87,7 +88,26 @@ function useFollowLetter(
     });
   }
 
-  return { template, text, setText, sentOn, setSentOn, reference, setReference, note, busy, error, run, copy, draft, save, mark };
+  /** An unsent complaint the user edited keeps the edit when they leave (DR-13, D-DR-052). */
+  async function keep() {
+    if (mode !== "complaint" || text === template) return;
+    await run(async () => onView(await unwrap(commands.downlinkSetDraft(view.id, "complaint", text, today()))));
+  }
+
+  /** Back to the filled-in text, dropping a kept edit. */
+  async function useTemplate() {
+    if (mode === "complaint" && view.follow.complaintEdited) {
+      await run(async () => {
+        const next = await unwrap(commands.downlinkSetDraft(view.id, "complaint", null, today()));
+        setText(next.follow.complaint);
+        onView(next);
+      });
+    } else {
+      setText(template);
+    }
+  }
+
+  return { template, text, setText, sentOn, setSentOn, reference, setReference, note, busy, error, run, copy, draft, save, mark, keep, useTemplate };
 }
 
 type Letter = ReturnType<typeof useFollowLetter>;
@@ -116,8 +136,8 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
       <div className={styles.letterHead}>
         <span className={styles.letterLabel}>{mode === "reminder" ? "The reminder" : `To the ${regulatorName(view)}`}</span>
         <Button variant="text" size="small" className={styles.pushRight}
-          disabled={letter.busy || letter.text === letter.template}
-          onClick={() => letter.setText(letter.template)}
+          disabled={letter.busy || (letter.text === letter.template && !(mode === "complaint" && view.follow.complaintEdited))}
+          onClick={() => void letter.useTemplate()}
         >
           Use the template
         </Button>
@@ -129,7 +149,14 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
         value={letter.text}
         disabled={letter.busy}
         onChange={(event) => letter.setText(event.target.value)}
+        onBlur={() => void letter.keep()}
       />
+      {/* A template blank left in a reminder or complaint is named before it goes (DR-12, DR-13). */}
+      {blanksIn(letter.text, view.blankWords).length > 0 && (
+        <p className={styles.note} role="status">
+          {blanksLine(blanksIn(letter.text, view.blankWords))}
+        </p>
+      )}
     </>
   );
 }
@@ -172,7 +199,7 @@ function ReminderStep({ view, letter, onMode }: { view: RequestView; letter: Let
       <RightsAsk id={view.id} step="follow" />
       <Timeline view={view} />
       <LetterBox view={view} mode="reminder" letter={letter} />
-      <div className={styles.buttons}>
+      <div className={`${styles.buttons} ${styles.stepFoot}`}>
         <Button disabled={busy} onClick={() => void letter.copy()}>
           <Icon name="copy" />
           Copy
@@ -245,7 +272,7 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
           </div>
         </Panel>
       ) : (
-        <div className={styles.buttons}>
+        <div className={`${styles.buttons} ${styles.stepFoot}`}>
           <Button disabled={busy} onClick={() => void letter.copy()}>
             <Icon name="copy" />
             Copy

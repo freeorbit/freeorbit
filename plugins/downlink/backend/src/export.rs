@@ -28,7 +28,7 @@ pub enum Target {
     Company { id: u32 },
 }
 
-const HEADER: &str = "Company,Contact,Asked for,Correction,Law,Status,Sent on,Sent by,Received on,Due,Reference,Check again on,History,Letter as sent,Reminder as sent,Complaint as sent";
+const HEADER: &str = "Company,Contact,Asked for,Correction,Law,Status,Sent on,Sent by,Received on,Due,Reference,My name,My account,Check again on,History,Letter as sent,Reminder as sent,Complaint as sent";
 
 /// Write the requests to the file the user picked under [`EXPORT_FILE`]. None is every request.
 pub fn write_export(
@@ -98,6 +98,9 @@ fn line(view: &RequestView, asked: &[String], late_days: Option<i32>) -> Vec<Str
         date(view.deadline.as_ref().map(|line| line.received)),
         date(view.deadline.as_ref().and_then(|line| line.due)),
         view.details.reference.clone(),
+        // Every field kept goes in the file, the details too (DR-16).
+        view.details.name.clone(),
+        view.details.account.clone(),
         date(view.follow.check_on),
         history(view),
         letter,
@@ -193,6 +196,14 @@ fn event_words(view: &RequestView, event: &Event) -> String {
         EventKind::Closed if value == "given-up" => "Closed: given up.".into(),
         EventKind::Closed => "Closed as done.".into(),
         EventKind::Reopened => "Reopened.".into(),
+        EventKind::Undone => format!(
+            "Undid: {}.",
+            event
+                .letter
+                .as_deref()
+                .unwrap_or("a change")
+                .replace('-', " ")
+        ),
     };
     match event.note.trim() {
         "" => what,
@@ -238,7 +249,7 @@ pub(crate) mod tests {
             postal: String::new(),
         };
         match save_own(ctx, None, &own, day("2026-01-01")).unwrap() {
-            OwnSaved::Saved { company } => company.id,
+            OwnSaved::Saved { company, .. } => company.id,
             other => panic!("{other:?}"),
         }
     }
@@ -259,11 +270,15 @@ pub(crate) mod tests {
         }
     }
 
-    /// A sent request with this letter, under UK GDPR.
+    /// A sent request with this letter, under UK GDPR. It asks for the first
+    /// right no open request to the company asks for yet (DR-06).
     pub(crate) fn sent(ctx: &PluginContext, company: u32, letter: &str, reference: &str) -> u32 {
         let today = day("2026-01-05");
         let id = start_request(ctx, company, today).unwrap();
-        set_rights(ctx, id, &[RightId::Access], "", today).unwrap();
+        RightId::ALL
+            .into_iter()
+            .find(|right| set_rights(ctx, id, &[*right], "", today).is_ok())
+            .expect("a right left to ask for");
         let details = Details {
             name: "Sam Rivera".into(),
             account: "sam@example.org".into(),
@@ -381,10 +396,14 @@ pub(crate) mod tests {
             .iter()
             .find(|row| row[0] == "'=SUM(A1)")
             .expect("formula guarded");
-        assert_eq!(row[13], letter, "the letter as sent round-trips");
+        assert_eq!(row[15], letter, "the letter as sent round-trips");
+        assert_eq!(
+            (row[11].as_str(), row[12].as_str()),
+            ("Sam Rivera", "sam@example.org")
+        );
         assert_eq!(row[10], "'+44 ref");
         assert_eq!(row[6], "2026-01-05");
-        let history: Vec<&str> = row[12].lines().collect();
+        let history: Vec<&str> = row[14].lines().collect();
         assert_eq!(history[0], "2026-01-05 Letter sent by email.");
         assert!(
             history[1].starts_with("2026-01-10 Acknowledged.")
@@ -401,12 +420,12 @@ pub(crate) mod tests {
                 "2026-01-25 Complaint sent to the regulator."
             ]
         );
-        assert!(row[14].starts_with("Reminder ") && row[15].starts_with("Complaint "));
+        assert!(row[16].starts_with("Reminder ") && row[17].starts_with("Complaint "));
         assert!(row.iter().all(|cell| cell.chars().count() < 32_767));
         let draft_row = rows.iter().find(|row| row[0] == "Lumen Grocer").unwrap();
         assert_eq!(draft_row[3], "'-1 is my flat, DLCANARY-D13-3");
         assert_eq!(draft_row[5], "Not sent");
-        assert!(draft_row[13].starts_with("Not sent yet."));
+        assert!(draft_row[15].starts_with("Not sent yet."));
 
         // One request alone, as Export first writes it.
         let one = export(&ctx, Some(Target::Request { id: draft }), today).unwrap();

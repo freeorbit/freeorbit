@@ -121,9 +121,12 @@ pub(crate) fn other(message: impl Into<String>) -> CoreError {
     PluginError::Other(message.into()).into()
 }
 
-/// Downlink installed, the privacy promise accepted, nothing else.
+/// Downlink installed, the privacy promise accepted, nothing else. Uplink is
+/// installed too, untouched, as the built-in a real install has, so the
+/// sidebar lists it above Downlink as every frame draws it (D-DR-056).
 pub fn fresh(core: &Core) -> Result<(), CoreError> {
     crate::scenarios::fresh(core)?;
+    core.install(freeorbit_uplink::ID, &[])?;
     core.install(DOWNLINK, &[])
 }
 
@@ -170,7 +173,7 @@ pub fn add_own(
         postal: postal.into(),
     };
     match downlink::save_own(&core.context(DOWNLINK)?, None, &own, day(TODAY))? {
-        downlink::OwnSaved::Saved { company } | downlink::OwnSaved::Existing { company } => {
+        downlink::OwnSaved::Saved { company, .. } | downlink::OwnSaved::Existing { company } => {
             Ok(company.id)
         }
         downlink::OwnSaved::Problems { problems } => Err(other(format!("{name}: {problems:?}"))),
@@ -366,7 +369,14 @@ pub fn record(core: &Core, id: u32, one: Mark) -> Result<(), CoreError> {
         ticks,
         letter: one.letter,
     };
-    downlink::mark(&ctx, id, &mark, today)?;
+    // An extension is recorded as of its own day, as the user entered it
+    // then: its date is after that day, though past by now (DR-10).
+    let as_of = if mark.kind == EventKind::Extended {
+        mark.on
+    } else {
+        today
+    };
+    downlink::mark(&ctx, id, &mark, as_of)?;
     Ok(())
 }
 

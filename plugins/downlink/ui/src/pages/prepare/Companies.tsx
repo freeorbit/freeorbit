@@ -10,6 +10,8 @@ import { today } from "../../text/today.ts";
 import { AddCompany } from "./AddCompany.tsx";
 import { CompanyLists, Results, useListSearch } from "./CompanyLists.tsx";
 import styles from "./Companies.module.css";
+import { PLUGIN } from "../../plugin.ts";
+import { openRequests } from "../requests/opening.ts";
 
 // dr-prepare-companies, dr-prepare-companies-list, dr-prepare-add,
 // dr-confirm-remove, and dr-prepare-from-uplink: search the list, pick, add
@@ -33,10 +35,16 @@ export function Companies({
 
   async function addPicked() {
     await run(async () => {
-      onCompanies(await unwrap(commands.downlinkPickCompanies(picked, today())));
-      setNote(`Added ${picked.length === 1 ? "1 company" : `${picked.length} companies`} to your list.`);
+      const before = new Set(companies.map((company) => company.id));
+      const next = await unwrap(commands.downlinkPickCompanies(picked, today()));
+      onCompanies(next);
       setPicked([]);
       setQuery("");
+      // All the new ones are added, and the first new one opens (DR-03).
+      // They are added in pick order, so the lowest new id is the first picked.
+      const first = next.filter((company) => !before.has(company.id)).sort((a, b) => a.id - b.id)[0];
+      if (first) openRequests(PLUGIN, `company-${first.id}`);
+      else setNote("They are already on your list.");
     });
   }
 
@@ -44,12 +52,19 @@ export function Companies({
     return (
       <AddCompany
         company={editing === "new" ? null : editing}
-        onDone={(saved, existing) => {
+        onDone={(saved, existing, listed) => {
           setEditing(null);
           unwrap(commands.downlinkMyCompanies())
             .then(onCompanies)
             .catch((err) => setError(errorText(err)));
-          if (saved) setNote(existing ? `${saved.name} is already on your list.` : `Saved ${saved.name}.`);
+          if (saved)
+            setNote(
+              existing
+                ? `${saved.name} is already on your list.`
+                : listed
+                  ? `Saved ${saved.name}. It is ${listed} in the list, so it uses that entry, with the contact you typed.`
+                  : `Saved ${saved.name}.`,
+            );
         }}
       />
     );

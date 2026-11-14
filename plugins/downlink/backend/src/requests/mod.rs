@@ -123,8 +123,18 @@ pub fn set_rights(
     correction: &str,
     today: Date,
 ) -> Result<RequestView, PluginError> {
+    let company_id = ctx.with_db(|conn| {
+        let row = stored(conn, id)?;
+        not_sent(&row)?;
+        Ok(row.company_id)
+    })?;
+    if let Some(right) = open_of_kind(ctx, company_id, id, rights, today)? {
+        return Err(PluginError::Other(format!(
+            "There is already an open request for {} to this company. A new one waits until it closes.",
+            right.plain()
+        )));
+    }
     ctx.with_db(|conn| {
-        not_sent(&stored(conn, id)?)?;
         conn.execute(
             "UPDATE request SET rights = ?2, correction = ?3 WHERE id = ?1",
             params![id, rights_text(rights), correction.trim()],
@@ -202,11 +212,19 @@ pub fn mark_sent(
         return Err(PluginError::Other("Write the letter first.".into()));
     }
     // The guard sits in the write too, so a second Mark sent changes nothing (ERR-009).
+    // The address it goes to is kept with it, so a later edit of the
+    // company's contact leaves this request's as it was (DR-04).
+    let contact = &view.company.contact;
+    let sent_to = match by {
+        SentBy::Email => contact.email.as_deref(),
+        SentBy::Form => contact.form.as_deref(),
+        SentBy::Post => contact.postal.as_deref(),
+    };
     let changed = ctx.with_db(|conn| {
         Ok(conn.execute(
-            "UPDATE request SET letter = ?2, sent_on = ?3, sent_by = ?4
+            "UPDATE request SET letter = ?2, sent_on = ?3, sent_by = ?4, sent_to = ?5
              WHERE id = ?1 AND sent_on IS NULL",
-            params![id, view.letter, sent.to_string(), by.as_str()],
+            params![id, view.letter, sent.to_string(), by.as_str(), sent_to],
         )?)
     })?;
     if changed == 0 {
@@ -264,7 +282,7 @@ pub fn mark(
     if view.status == Status::Closed && mark.kind != EventKind::RegulatorReplied {
         return Err(PluginError::Other("Reopen the request first.".into()));
     }
-    let value = mark_value(&view, mark)?;
+    let value = mark_value(&view, mark, today)?;
     let letter = matches!(
         mark.kind,
         EventKind::ReminderSent | EventKind::ComplaintSent
@@ -294,6 +312,112 @@ pub fn mark(
     request(ctx, id, today)
 }
 
+/// A text the user edits before sending and wants kept (DR-11, DR-13).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum Draft {
+    IdReply,
+    Complaint,
+}
+
+/// Keep the user's edit of the ID reply or the complaint, or go back to the
+/// filled-in text with None. A sent one is not changed.
+pub fn set_draft(
+    ctx: &PluginContext,
+    id: u32,
+    which: Draft,
+    text: Option<&str>,
+    today: Date,
+) -> Result<RequestView, PluginError> {
+    let view = request(ctx, id, today)?;
+    if view.sent_on.is_none() {
+        return Err(PluginError::Other("Mark the letter sent first.".into()));
+    }
+    if which == Draft::Complaint && view.follow.complained_on.is_some() {
+        return Err(PluginError::Other(
+            "The complaint is already marked sent.".into(),
+        ));
+    }
+    let column = match which {
+        Draft::IdReply => "id_reply_draft",
+        Draft::Complaint => "complaint_draft",
+    };
+    let text = text
+        .map(str::trim_end)
+        .filter(|text| !text.trim().is_empty());
+    ctx.with_db(|conn| {
+        conn.execute(
+            &format!("UPDATE request SET {column} = ?2 WHERE id = ?1"),
+            params![id, text],
+        )?;
+        Ok(())
+    })?;
+    request(ctx, id, today)
+}
+
+/// Take back the last change recorded on a request (DR-10). The history
+/// shows the undo, and it survives a restart, since it is an event too.
+/// A close or a reopen is taken back with its own button.
+pub fn undo(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
+    let view = request(ctx, id, today)?;
+    let last = view
+        .events
+        .iter()
+        .max_by_key(|event| event.id)
+        .ok_or_else(|| PluginError::Other("There is nothing to undo.".into()))?;
+    // Undo takes back one change; a second undo in a row is not offered.
+    if last.kind == EventKind::Undone {
+        return Err(PluginError::Other(
+            "That change is already undone. Undo takes back one change.".into(),
+        ));
+    }
+    if matches!(last.kind, EventKind::Closed | EventKind::Reopened) {
+        return Err(PluginError::Other(
+            "Use Reopen, or Close, to take that back.".into(),
+        ));
+    }
+    let (target, kind) = (last.id.to_string(), last.kind.as_str());
+    ctx.with_db(|conn| {
+        insert_event(
+            conn,
+            id,
+            EventKind::Undone,
+            today,
+            "",
+            Some(&target),
+            Some(kind),
+        )
+    })?;
+    request(ctx, id, today)
+}
+
+/// The open requests to a company, other than `except`, that ask for any of
+/// `rights`: one open request of each kind at a time (DR-06, DR-14).
+pub(super) fn open_of_kind(
+    ctx: &PluginContext,
+    company_id: u32,
+    except: u32,
+    rights: &[RightId],
+    today: Date,
+) -> Result<Option<RightId>, PluginError> {
+    let others: Vec<u32> = ctx.with_db(|conn| {
+        let mut statement =
+            conn.prepare("SELECT id FROM request WHERE company_id = ?1 AND id != ?2")?;
+        let rows = statement.query_map(params![company_id, except], |row| row.get(0))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })?;
+    for other in others {
+        let view = request(ctx, other, today)?;
+        if view.status == Status::Closed {
+            continue;
+        }
+        if let Some(right) = rights.iter().find(|right| view.rights.contains(right)) {
+            return Ok(Some(*right));
+        }
+    }
+    Ok(None)
+}
+
 /// The day of the latest request for proof, or the day the letter went.
 fn paused_on(view: &RequestView) -> Option<Date> {
     view.events
@@ -306,23 +430,29 @@ fn paused_on(view: &RequestView) -> Option<Date> {
 
 /// Whether `mark` may be recorded on the request as it stands, and the value
 /// it stores: the company's date, the ticks, or the trimmed reference or reason.
-fn mark_value(view: &RequestView, mark: &RequestMark) -> Result<Option<String>, PluginError> {
+fn mark_value(
+    view: &RequestView,
+    mark: &RequestMark,
+    today: Date,
+) -> Result<Option<String>, PluginError> {
     let waiting = view.status == Status::WaitingOnId;
     let follow = &view.follow;
     let value = match mark.kind {
-        EventKind::Closed | EventKind::Reopened => {
+        EventKind::Closed | EventKind::Reopened | EventKind::Undone => {
             return Err(PluginError::Other(
-                "Close or reopen the request with its own button.".into(),
+                "Close, reopen, or undo with its own button.".into(),
             ));
         }
-        EventKind::ReminderSent if !follow.can_remind => {
+        // The plugin suggests one reminder; more can be sent by hand (DR-12).
+        EventKind::ReminderSent if !follow.can_remind && !follow.remind_again => {
             return Err(PluginError::Other(
-                "A reminder is for a late request, or one answered in part, and only once.".into(),
+                "A reminder is for a late request, or one answered in part.".into(),
             ));
         }
-        EventKind::ComplaintSent if !follow.can_complain => {
+        // A complaint can be started at any time; it is only suggested in DR-13's cases.
+        EventKind::ComplaintSent if follow.complained_on.is_some() => {
             return Err(PluginError::Other(
-                "A complaint is for a late or refused request, or one answered in part after a reminder.".into(),
+                "The complaint for this request is already marked sent.".into(),
             ));
         }
         EventKind::RegulatorReplied if follow.complained_on.is_none() => {
@@ -349,9 +479,9 @@ fn mark_value(view: &RequestView, mark: &RequestMark) -> Result<Option<String>, 
                 .as_deref()
                 .and_then(|text| text.parse().ok())
                 .ok_or_else(|| PluginError::Other("Give the new due date they gave.".into()))?;
-            if asked <= mark.on {
+            if asked <= today {
                 return Err(PluginError::Other(
-                    "The new due date must be after the day they said it.".into(),
+                    "The new due date must be after today.".into(),
                 ));
             }
             Some(asked.to_string())
@@ -483,7 +613,7 @@ mod tests {
             postal: postal.into(),
         };
         match save_own(ctx, None, &own, day("2026-11-04")).unwrap() {
-            OwnSaved::Saved { company } => company.id,
+            OwnSaved::Saved { company, .. } => company.id,
             other => panic!("{other:?}"),
         }
     }
@@ -856,7 +986,8 @@ mod tests {
         );
         assert_eq!(view.follow.reminded_on, Some(day("2026-04-27")));
         assert_eq!(view.follow.complain_from, Some(day("2026-05-11")));
-        assert!(!view.follow.can_remind, "one reminder");
+        assert!(!view.follow.can_remind, "one reminder is suggested");
+        assert!(view.follow.remind_again, "more go by hand");
         assert!(view
             .follow
             .attachments
@@ -866,7 +997,16 @@ mod tests {
             view.events.last().unwrap().letter.as_deref(),
             Some("My reminder as sent")
         );
-        assert!(mark(&ctx, id, &sent, today).is_err());
+        // DR-12: another reminder can be sent by hand.
+        let again = mark(&ctx, id, &sent, today).unwrap();
+        assert_eq!(
+            again
+                .events
+                .iter()
+                .filter(|event| event.kind == EventKind::ReminderSent)
+                .count(),
+            2
+        );
     }
 
     #[test]
@@ -1302,5 +1442,176 @@ mod tests {
             postal: Some("1 Street".into()),
         };
         assert_eq!(ways(&contact), [SentBy::Form, SentBy::Post]);
+    }
+
+    mod chunk_38h {
+        use super::*;
+        use crate::export::tests::{add, day, marked, sent};
+        use crate::{installed, set_residence, ID};
+
+        fn ready() -> (tempfile::TempDir, freeorbit_core::Core) {
+            let (dir, core) = installed();
+            set_residence(&core.context(ID).unwrap(), "GB", None).unwrap();
+            (dir, core)
+        }
+
+        /// DR-06: one open request of each kind to a company; another kind is fine.
+        #[test]
+        fn a_second_open_request_of_one_kind_waits() {
+            let (_dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let today = day("2026-03-01");
+            sent(&ctx, kettle, "Letter", "");
+            let second = start_request(&ctx, kettle, today).unwrap();
+            let refused = set_rights(&ctx, second, &[RightId::Access], "", today).unwrap_err();
+            assert!(refused.to_string().contains("waits until it closes"));
+            set_rights(&ctx, second, &[RightId::Erasure], "", today).unwrap();
+        }
+
+        /// DR-14, DR-15: reopening waits while the same kind is open, and an
+        /// erasure keeps its check date.
+        #[test]
+        fn reopening_waits_for_an_open_one_and_keeps_the_check() {
+            let (_dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let today = day("2026-03-01");
+            let first = sent(&ctx, kettle, "Letter", "");
+            set_rights(&ctx, first, &[RightId::Erasure], "", today).ok();
+            let erasure = start_request(&ctx, kettle, today).unwrap();
+            set_rights(&ctx, erasure, &[RightId::Erasure], "", today).unwrap();
+            set_letter(&ctx, erasure, Some("Erase it"), today).unwrap();
+            mark_sent(&ctx, erasure, today, SentBy::Email, today).unwrap();
+            let check = day("2026-09-01");
+            close(&ctx, erasure, CloseOutcome::Done, "", Some(check), today).unwrap();
+            let open = reopen(&ctx, erasure, today).unwrap();
+            assert_eq!(open.follow.check_on, Some(check), "the check date stays");
+            close(&ctx, erasure, CloseOutcome::Done, "", Some(check), today).unwrap();
+            let again = start_request(&ctx, kettle, today).unwrap();
+            set_rights(&ctx, again, &[RightId::Erasure], "", today).unwrap();
+            let waits = reopen(&ctx, erasure, today).unwrap_err();
+            assert!(waits
+                .to_string()
+                .contains("Another open request for deleting your data"));
+        }
+
+        /// DR-10: undo takes back the last change, the history shows it, and
+        /// it holds after a restart, since it is stored.
+        #[test]
+        fn undo_takes_back_the_last_change_and_is_kept() {
+            let (dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let id = sent(&ctx, kettle, "Letter", "");
+            let today = day("2026-01-20");
+            assert!(undo(&ctx, id, today).is_err(), "nothing to undo yet");
+            let acked = mark(
+                &ctx,
+                id,
+                &marked(EventKind::Acknowledged, "2026-01-10", "", None),
+                today,
+            )
+            .unwrap();
+            assert_eq!(acked.status, Status::Acknowledged);
+            let undone = undo(&ctx, id, today).unwrap();
+            assert_eq!(undone.status, Status::Sent);
+            assert!(undo(&ctx, id, today).is_err(), "one undo in a row");
+            assert_eq!(
+                undone
+                    .events
+                    .iter()
+                    .map(|event| event.kind)
+                    .collect::<Vec<_>>(),
+                [EventKind::Undone]
+            );
+            drop(ctx);
+            drop(core);
+            let core = freeorbit_core::Core::open(
+                dir.path(),
+                vec![std::sync::Arc::new(crate::Downlink::new())],
+                std::sync::Arc::new(freeorbit_core::MemorySecrets::default()),
+            )
+            .unwrap();
+            let ctx = core.context(ID).unwrap();
+            assert_eq!(request(&ctx, id, today).unwrap().status, Status::Sent);
+        }
+
+        /// DR-10, DR-11: an extension needs a date after today, and proof
+        /// starts a new period that drops the time claimed before it.
+        #[test]
+        fn extensions_need_a_later_day_and_proof_drops_them() {
+            let (_dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let id = sent(&ctx, kettle, "Letter", "");
+            let today = day("2026-01-20");
+            let mut extended = marked(EventKind::Extended, "2026-01-20", "", None);
+            extended.value = Some("2026-01-20".into());
+            assert!(mark(&ctx, id, &extended, today).is_err());
+            extended.value = Some("2026-04-05".into());
+            mark(&ctx, id, &extended, today).unwrap();
+            mark(
+                &ctx,
+                id,
+                &marked(EventKind::IdAsked, "2026-01-20", "", None),
+                today,
+            )
+            .unwrap();
+            let proof = mark(
+                &ctx,
+                id,
+                &marked(EventKind::ProofSent, "2026-01-20", "", None),
+                today,
+            )
+            .unwrap();
+            assert_eq!(proof.status, Status::Extended);
+            let line = proof.deadline.unwrap();
+            assert_eq!((line.claimed, line.due), (None, Some(day("2026-02-20"))));
+        }
+
+        /// DR-04: the address a request went to stays when the company's
+        /// contact is edited later, and the complaint names it.
+        #[test]
+        fn a_sent_request_keeps_the_address_it_went_to() {
+            let (_dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let id = sent(&ctx, kettle, "Letter", "");
+            let edit = crate::companies::own::OwnCompany {
+                name: "Bright Kettle".into(),
+                email: "new@company.example".into(),
+                form: String::new(),
+                postal: String::new(),
+            };
+            crate::save_own(&ctx, Some(kettle), &edit, day("2026-03-01")).unwrap();
+            let view = request(&ctx, id, day("2026-03-01")).unwrap();
+            assert!(view.follow.complaint.contains("privacy@company.example"));
+            assert!(!view.follow.complaint.contains("new@company.example"));
+        }
+
+        /// DR-11, DR-13: an edited ID reply and an unsent complaint keep the
+        /// edit; None goes back to the filled-in text.
+        #[test]
+        fn edited_drafts_are_kept_until_sent() {
+            let (_dir, core) = ready();
+            let ctx = core.context(ID).unwrap();
+            let kettle = add(&ctx, "Bright Kettle");
+            let id = sent(&ctx, kettle, "Letter", "");
+            let today = day("2026-03-01");
+            let filled = request(&ctx, id, today).unwrap().follow.complaint;
+            let kept = set_draft(&ctx, id, Draft::Complaint, Some("My complaint"), today).unwrap();
+            assert_eq!(
+                (kept.follow.complaint.as_str(), kept.follow.complaint_edited),
+                ("My complaint", true)
+            );
+            let reply = set_draft(&ctx, id, Draft::IdReply, Some("My reply"), today).unwrap();
+            assert_eq!(
+                (reply.id_reply.as_str(), reply.id_reply_edited),
+                ("My reply", true)
+            );
+            let back = set_draft(&ctx, id, Draft::Complaint, None, today).unwrap();
+            assert_eq!(back.follow.complaint, filled);
+        }
     }
 }

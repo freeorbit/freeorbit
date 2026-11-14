@@ -75,7 +75,26 @@ export function eventLine(event: Event, answers: AnswerCount[]): string {
       return `${event.value === "given-up" ? "Closed: given up" : "Closed as done"}.${note}`;
     case "reopened":
       return `Reopened.${note}`;
+    case "undone":
+      return `Undid: ${undoneWords(event.letter)}.`;
   }
+}
+
+/** What an undo took back, from the kind it stored, such as "reminder-sent" (DR-10). */
+function undoneWords(kind: string | null | undefined): string {
+  const words: Record<string, string> = {
+    acknowledged: "acknowledged",
+    "id-asked": "asked for my ID",
+    "proof-sent": "proof sent",
+    "id-reply-sent": "the reply about proof",
+    extended: "more time claimed",
+    answered: "the answer",
+    refused: "refused",
+    "reminder-sent": "reminder sent",
+    "complaint-sent": "complaint sent",
+    "regulator-replied": "the regulator's reply",
+  };
+  return (kind && words[kind]) || "a change";
 }
 
 /** A dot on the timeline. */

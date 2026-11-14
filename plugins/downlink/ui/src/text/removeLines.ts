@@ -41,7 +41,7 @@ export function removeLines(removal: DownlinkRemoval): RemoveLines {
   }
   return {
     title: `Remove this request to ${company}?`,
-    body: `${letters}, your notes${check} are deleted from Freeorbit. ${company} stays on your list with its other requests. ${BACKUPS}`,
+    body: `${letters}, your notes${check} are deleted from Freeorbit. ${company} stays on your list, with its details for a later letter. ${BACKUPS}`,
     note,
     canExport: true,
   };

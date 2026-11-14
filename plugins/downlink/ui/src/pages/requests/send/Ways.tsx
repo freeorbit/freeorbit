@@ -4,6 +4,7 @@ import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestVi
 import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
+import { blanksIn, blanksLine } from "../letter/letterLines.ts";
 import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
@@ -92,6 +93,12 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
       <div className={styles.sectionTop}>
         <SectionLabel>How {name} takes requests</SectionLabel>
       </div>
+      {/* A template blank still in the letter is named before it is copied, drafted, or saved (DR-07). */}
+      {blanksIn(view.letter, view.blankWords).length > 0 && (
+        <p className={styles.note} role="status">
+          {blanksLine(blanksIn(view.letter, view.blankWords))}
+        </p>
+      )}
       <ul className={styles.ways}>
         {email && (
           <WayRow way="email" detail={email}>

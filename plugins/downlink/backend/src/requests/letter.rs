@@ -21,6 +21,28 @@ pub struct Details {
 pub const BLANK_NAME: &str = "your name";
 pub const BLANK_ACCOUNT: &str = "the address you use with them";
 pub const BLANK_CORRECTION: &str = "what is wrong, and what it should say";
+/// The blank a reminder or complaint leaves for the user's address.
+pub const BLANK_ADDRESS: &str = "your address";
+/// The blank a complaint leaves for the regulator after a move out of Europe (DR-13).
+pub const BLANK_REGULATOR: &str = "the regulator";
+/// Every blank a template can leave, each written in brackets in the text.
+pub const BLANK_WORDS: [&str; 5] = [
+    BLANK_NAME,
+    BLANK_ACCOUNT,
+    BLANK_CORRECTION,
+    BLANK_ADDRESS,
+    BLANK_REGULATOR,
+];
+
+/// The template blanks still in a text, such as "[your name]", in the order
+/// of [`BLANK_WORDS`]. Text the user typed in brackets of their own is left
+/// alone (DR-07, DR-12, DR-13).
+pub fn blanks_in(text: &str) -> Vec<&'static str> {
+    BLANK_WORDS
+        .into_iter()
+        .filter(|word| text.contains(&format!("[{word}]")))
+        .collect()
+}
 
 /// A letter built from the template, and the blanks still open in it.
 #[derive(Debug, Clone, PartialEq, Eq)]

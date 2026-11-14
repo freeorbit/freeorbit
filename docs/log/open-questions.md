@@ -36,13 +36,7 @@ Every question the app and its plugins have not settled, in one table under the 
 
 ## 38h
 
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-108 | Downlink scenarios install only Downlink, so Uplink is absent from the sidebar where every Downlink frame draws it. Install Uplink in the scenarios, or redraw the sidebar? | designer | developer | DR-01 | 2026-11-14 |
-| Q-109 | Downlink request panels are cut off at the 800px window's foot on eleven screens. Should the panel scroll, or the frames show the cut? | designer | developer | DR-07 | 2026-11-14 |
-| Q-110 | A picked, unsaved country reads Not started where frames say In progress; Prepare reads In progress where the overview frame says Done. Which wording is right? | designer | developer | DR-01 | 2026-11-14 |
-| Q-111 | Downlink's fixed copy differs from its frames on several screens, such as the deadline weekend sentence and the Germany state hint. Redraw the frames or change the copy? | designer | developer | DR-02 | 2026-11-14 |
-| Q-112 | The app adds pieces the frames lack: a method choice and Back in Send, Save the letter, and name fields above Reword's letter. Redraw the frames to match? | designer | developer | DR-08 | 2026-11-14 |
+None.
 
 ## 37b
 
@@ -105,6 +99,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-095 | Does Gmail over IMAP match the Takeout and leave Gmail unchanged? | owner | developer | GM-26 | 2026-10-30 |
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
+| Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -220,3 +215,4 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
+- **Q-114.** Revisit when: the next chunk that changes the Wait step

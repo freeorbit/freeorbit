@@ -18,6 +18,9 @@ mod released_migrations {
         "7a178d8ad41676a6",
         "229dbfc6a31a2a06",
         "1b480d5761bb9712",
+        // 38h: the skip list, the address a request went to, kept drafts,
+        // and the debug-only test company list.
+        "24a423be5f414ac0",
     ];
 
     #[test]

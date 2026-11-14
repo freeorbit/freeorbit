@@ -115,7 +115,9 @@
     "downlink-ch-hand-kept": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -163,7 +165,9 @@
     "downlink-overview-ladder": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -179,7 +183,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -187,7 +193,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -276,7 +284,9 @@
     "downlink-overview-ties": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "fjordlys.test"
+          ],
           "email": "personvern@fjordlys.test",
           "form": null,
           "name": "Fjordlys",
@@ -284,7 +294,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -292,7 +304,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -368,7 +382,9 @@
     "downlink-overview-went-late": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -408,7 +424,9 @@
     "downlink-overview-window": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -416,7 +434,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "buecherstube.test"
+          ],
           "email": "privacy@buecherstube.test",
           "form": null,
           "name": "Bücherstube",
@@ -424,7 +444,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "fjordlys.test"
+          ],
           "email": "personvern@fjordlys.test",
           "form": null,
           "name": "Fjordlys",
@@ -432,7 +454,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -440,7 +464,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -448,7 +474,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "netflix.invalid"
+          ],
           "email": "privacy@netflix.invalid",
           "form": "https://netflix.invalid/privacy",
           "name": "Netflix",
@@ -456,7 +484,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "ostravalamps.test"
+          ],
           "email": "privacy@ostravalamps.test",
           "form": null,
           "name": "Ostrava Lamps",
@@ -464,7 +494,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -472,7 +504,9 @@
           "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
         },
         {
-          "domains": [],
+          "domains": [
+            "tamarind.test"
+          ],
           "email": "privacy@tamarind.test",
           "form": null,
           "name": "Tamarind Outfitters",

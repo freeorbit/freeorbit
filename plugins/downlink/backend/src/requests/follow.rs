@@ -115,8 +115,10 @@ pub struct Attachment {
 pub struct FollowView {
     /// The reminder, filled in from the request, for the user to edit and send.
     pub reminder: String,
-    /// The complaint, filled in from the request's history.
+    /// The complaint, filled in from the request's history, or the user's kept edit.
     pub complaint: String,
+    /// The complaint holds the user's edit, kept before sending (DR-13).
+    pub complaint_edited: bool,
     pub reminded_on: Option<Date>,
     pub complained_on: Option<Date>,
     pub complaint_reference: Option<String>,
@@ -126,6 +128,12 @@ pub struct FollowView {
     pub can_remind: bool,
     /// A complaint is offered: late, refused, extended, or answered in part, and none sent yet.
     pub can_complain: bool,
+    /// A reminder was sent and the request is open, so another can be sent
+    /// by hand; the plugin suggests only one (DR-12).
+    pub remind_again: bool,
+    /// The request is sent and open with no complaint yet, so one can be
+    /// started at any time, suggested or not (DR-12).
+    pub complain_any: bool,
     /// The regulator for where the user lives now (DR-02).
     pub regulator: Option<RegulatorView>,
     pub attachments: Vec<Attachment>,
@@ -142,12 +150,15 @@ impl FollowView {
         FollowView {
             reminder: String::new(),
             complaint: String::new(),
+            complaint_edited: false,
             reminded_on: None,
             complained_on: None,
             complaint_reference: None,
             complain_from: None,
             can_remind: false,
             can_complain: false,
+            remind_again: false,
+            complain_any: false,
             regulator: None,
             attachments: Vec::new(),
             closed,
@@ -171,12 +182,15 @@ pub(super) fn follow_view(source: &Source<'_>, check_on: Option<Date>) -> Follow
     FollowView {
         reminder: reminder_letter(source),
         complaint: complaint_letter(source),
+        complaint_edited: false,
         reminded_on: reminder.as_ref().map(|event| event.on),
         complained_on: complaint.as_ref().map(|event| event.on),
-        complaint_reference: complaint.and_then(|event| event.value),
+        complaint_reference: complaint.as_ref().and_then(|event| event.value.clone()),
         complain_from: offered.complain_from,
         can_remind: offered.can_remind,
         can_complain: offered.can_complain,
+        remind_again: closed_of(source.events).is_none() && reminder.is_some(),
+        complain_any: closed_of(source.events).is_none() && complaint.is_none(),
         regulator: source.regulator.cloned(),
         attachments: attachments(source),
         closed: closed_of(source.events),
@@ -253,19 +267,21 @@ pub fn close(
     request(ctx, id, today)
 }
 
-/// Open a closed request again. It goes back to the status it had (DR-14).
+/// Open a closed request again. It goes back to the status it had, and an
+/// erasure keeps its check date (DR-14, DR-15). It waits, and says why,
+/// while another open request of the same kind is with that company.
 pub fn reopen(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
     let view = request(ctx, id, today)?;
     if view.status != Status::Closed {
         return Err(PluginError::Other("This request is not closed.".into()));
     }
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
-        insert_event(&tx, id, EventKind::Reopened, today, "", None, None)?;
-        set_check_day(&tx, id, None)?;
-        tx.commit()?;
-        Ok(())
-    })?;
+    if let Some(right) = super::open_of_kind(ctx, view.company.id, id, &view.rights, today)? {
+        return Err(PluginError::Other(format!(
+            "Another open request for {} is with this company. Close it first, or keep this one closed.",
+            right.plain()
+        )));
+    }
+    ctx.with_db(|conn| insert_event(conn, id, EventKind::Reopened, today, "", None, None))?;
     request(ctx, id, today)
 }
 

@@ -14,12 +14,15 @@ export function WhereYouLive({
   busy,
   error,
   onSave,
+  onPicked,
 }: {
   choices: CountryChoice[] | null;
   residence: Residence | null;
   busy: boolean;
   error: string | null;
   onSave: (country: string, state: string | null) => void;
+  /** A country picked and not yet saved: whether its law is covered, or null for none picked. */
+  onPicked: (picked: "covered" | "uncovered" | null) => void;
 }) {
   const [country, setCountry] = useState("");
   const [state, setState] = useState("");
@@ -35,6 +38,12 @@ export function WhereYouLive({
   const place = pick.choice;
   const saved = residence !== null && residence.country === country && (residence.state ?? "") === (pick.state?.code ?? "");
   const regulator = pick.state?.regulator ?? place?.regulator ?? null;
+
+  // Leaving the step drops an unsaved pick, so it no longer counts.
+  useEffect(() => {
+    onPicked(place === null ? null : place.law ? "covered" : "uncovered");
+    return () => onPicked(null);
+  }, [place, onPicked]);
 
   return (
     <section>

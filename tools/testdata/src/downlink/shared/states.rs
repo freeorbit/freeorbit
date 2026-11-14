@@ -1,8 +1,7 @@
 //! The journey states of `shared/states.md`, each for `p-uk` on today
 //! 2026-05-14 unless its row says otherwise. `downlink-fresh` is in
 //! `scenarios.rs`, as it was before 38f. Moss & Pike's part answer in
-//! `downlink-gb-in-flight` is recorded but not undone: the plugin has no
-//! undo yet (38h).
+//! `downlink-gb-in-flight` is recorded on 2 May, then undone (DR-10).
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_downlink as downlink;
@@ -218,8 +217,14 @@ pub(crate) fn in_flight_with(core: &Core, change: InFlight) -> Result<(), CoreEr
     ask(core, quillon, quillon_ask)?;
     let moss = sent(&P_UK, "2026-04-20", SentBy::Email)
         .rights(&[RightId::Objection])
-        .mark(at(Acknowledged, "2026-04-22").note("DLCANARY-SH-15"));
+        .mark(at(Acknowledged, "2026-04-22").note("DLCANARY-SH-15"))
+        .mark(at(Answered, "2026-05-02").ticks(&[0]));
     ask(core, id(MOSS.name)?, moss)?;
+    // The part answer is taken back, so it reads acknowledged, and the
+    // history shows the undo (DR-10, C-DR-181).
+    let ctx = core.context(downlink::ID)?;
+    let moss_id = super::request_of(core, MOSS.name)?;
+    downlink::undo(&ctx, moss_id, "2026-05-02".parse().expect("a day"))?;
     on_requests(core)
 }
 

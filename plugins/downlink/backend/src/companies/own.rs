@@ -50,26 +50,42 @@ fn local_ok(local: &str) -> bool {
     !local.is_empty() && !local.contains(char::is_whitespace) && !local.contains('"')
 }
 
+/// A domain after the @: a domain literal such as `[192.0.2.1]`, or dotted
+/// labels with none empty, so `privacy@mosspike..test` is refused (D-DR-051).
+fn domain_ok(domain: &str) -> bool {
+    if let Some(inner) = domain.strip_prefix('[').and_then(|d| d.strip_suffix(']')) {
+        return !inner.is_empty() && !inner.contains(char::is_whitespace);
+    }
+    domain.contains('.')
+        && domain.split('.').all(|label| !label.is_empty())
+        && !domain.contains(char::is_whitespace)
+}
+
 fn email_ok(email: &str) -> bool {
     let Some((local, domain)) = email.rsplit_once('@') else {
         return false;
     };
     local_ok(local)
-        && domain.contains('.')
-        && !domain.starts_with('.')
-        && !domain.ends_with('.')
-        && !domain.contains(char::is_whitespace)
+        && domain_ok(domain)
         && (local.starts_with('"') || !local.contains('@'))
         && !email.contains(['<', '>', ','])
 }
 
+/// An https address with a host: a dotted name, or an IP. A user name or a
+/// port is fine (D-DR-051).
 fn form_ok(form: &str) -> bool {
-    let lower = form.to_ascii_lowercase();
-    let Some(rest) = lower.strip_prefix("https://") else {
+    if form.contains(char::is_whitespace) {
+        return false;
+    }
+    let Ok(url) = url::Url::parse(form) else {
         return false;
     };
-    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-    host.contains('.') && !form.contains(char::is_whitespace)
+    url.scheme() == "https"
+        && match url.host() {
+            Some(url::Host::Domain(name)) => name.contains('.'),
+            Some(url::Host::Ipv4(_) | url::Host::Ipv6(_)) => true,
+            None => false,
+        }
 }
 
 /// What is wrong with an own company, if anything, so the page can say it under each field (DR-04).
@@ -277,6 +293,9 @@ mod tests {
             "@mosspike.test",
             "a@@mosspike.test",
             "a b@mosspike.test",
+            "privacy@mosspike..test",
+            "privacy@.mosspike.test",
+            "privacy@mosspike.test.",
         ] {
             rows.push(("email-address / Malformed", "email", email.into(), true));
         }
@@ -315,6 +334,10 @@ mod tests {
             rows.push(("form-url / Not an https URL", "form", form.into(), true));
         }
         for form in [
+            "https://user@mosspike.test/f",
+            "https://mosspike.test:8443/f",
+            "https://192.0.2.7/privacy",
+            "https://[2001:db8::7]/privacy",
             "HTTPS://MossPike.TEST/f",
             "https://bücher.test/privacy",
             "https://xn--bcher-kva.test/privacy",

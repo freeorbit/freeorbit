@@ -30,10 +30,7 @@ use crate::{ProfileInfo, TestDataPlugin};
 use shared::sizes::{self, Profile};
 
 pub const SPEC_UPDATED: &str = "2026-11-14";
-/// The day this generator last matched the spec. Known gaps, for 38h: no
-/// call loads a test company list, so `downlink-list-v2-arrived` is not
-/// built; no undo, so Moss & Pike's part answer is not undone; one reminder
-/// per request, so `downlink-rec-long-letters` has a complaint for the second.
+/// The day this generator last matched the spec.
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
 pub const SPEC_FINGERPRINT: &str = "5a76d6c836e6788b";
 

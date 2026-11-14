@@ -27,6 +27,13 @@ pub(super) struct Stored {
     pub(super) received_on: Option<Date>,
     /// When to check again after an erasure was closed as done (DR-15).
     pub(super) check_on: Option<Date>,
+    /// The address it went to, kept at Mark sent, so editing the company's
+    /// contact later leaves it as it was (DR-04).
+    pub(super) sent_to: Option<String>,
+    /// The ID reply and the complaint as the user edited them before sending,
+    /// kept so leaving the page does not lose them (DR-11, DR-13).
+    pub(super) id_reply_draft: Option<String>,
+    pub(super) complaint_draft: Option<String>,
 }
 
 /// The rights as stored: their ids, comma-separated, always in `RightId::ALL` order.
@@ -43,7 +50,7 @@ pub(super) fn parse_rights(text: &str) -> Vec<RightId> {
     text.split(',').filter_map(RightId::parse).collect()
 }
 
-pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on FROM request";
+pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on, sent_to, id_reply_draft, complaint_draft FROM request";
 
 /// One `request` row, in the column order of [`SELECT`].
 pub(super) fn read(
@@ -66,6 +73,9 @@ pub(super) fn read(
         sent_by: sent_by.as_deref().and_then(SentBy::parse),
         received_on: received_on.and_then(|text| text.parse().ok()),
         check_on: check_on.and_then(|text| text.parse().ok()),
+        sent_to: row.get(11)?,
+        id_reply_draft: row.get(12)?,
+        complaint_draft: row.get(13)?,
     })
 }
 
@@ -155,7 +165,10 @@ pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, 
             all.entry(request).or_default().push(event);
         }
     }
-    Ok(all)
+    Ok(all
+        .into_iter()
+        .map(|(request, events)| (request, without_undone(events)))
+        .collect())
 }
 
 /// One `request_event` row from column `at` on: id, kind, day, note, value, letter.
@@ -190,7 +203,21 @@ pub(super) fn events_for(conn: &Connection, request: u32) -> Result<Vec<Event>, 
     for event in rows {
         events.extend(event?);
     }
-    Ok(events)
+    Ok(without_undone(events))
+}
+
+/// The events with each undone one left out. The Undone events stay, so the
+/// history shows the undo (DR-10).
+fn without_undone(events: Vec<Event>) -> Vec<Event> {
+    let undone: std::collections::HashSet<u32> = events
+        .iter()
+        .filter(|event| event.kind == EventKind::Undone)
+        .filter_map(|event| event.value.as_deref()?.parse().ok())
+        .collect();
+    events
+        .into_iter()
+        .filter(|event| !undone.contains(&event.id))
+        .collect()
 }
 
 /// Record one event on a request. `letter` is the letter as sent, for a
