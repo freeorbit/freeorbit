@@ -9,10 +9,10 @@ The Prepare flow's branch from Uplink, with its matching and needs-a-contact pat
 
 Prepare relies on these core and format rules: R-DR-07, R-DR-08, R-DR-11, R-DR-17, R-DR-22, R-DR-23, R-DR-24, R-DR-25, R-DR-27, R-DR-29, R-DR-32, R-DR-33, R-DR-34, R-DR-35, R-DR-42, R-DR-43, R-DR-44, R-DR-45, R-DR-49, R-DR-50, R-DR-51, R-DR-53, R-DR-54, R-DR-58, R-DR-59, R-DR-60, R-DR-63, and R-DR-110.
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-DR-64 | State | A where-I-live change fixture records each sent request's law, regulator, due date, and letter as sent before and after the change | DR-02 | 2026-11-14 |
-| R-DR-86 | State | Where I live is saved only when whole: DE needs a state, and a change that is cut off leaves the earlier value | DR-02 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-DR-64 | State | craft | A where-I-live change fixture records each sent request's law, regulator, due date, and letter as sent before and after the change | DR-02 | 2026-11-14 |
+| R-DR-86 | State | product | Where I live is saved only when whole: DE needs a state, and a change that is cut off leaves the earlier value | DR-02 | 2026-11-14 |
 
 ## Datasets
 

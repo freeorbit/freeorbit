@@ -11,12 +11,12 @@ The format classes Ask relies on are in [formats.md](formats.md).
 
 The core rules apply, chiefly R-DR-04, R-DR-06, R-DR-18, R-DR-19, R-DR-34, R-DR-36, R-DR-41, R-DR-50, and R-DR-60. Ask's own rules are below.
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-DR-69 | Input shape | The 1,800-character draft limit is measured on the whole encoded `mailto:` URI; fixtures sit at 1,800 and 1,801, also with non-ASCII text, so encoded and typed lengths differ | DR-08 | 2026-11-14 |
-| R-DR-70 | Stand-ins | The clipboard is a fake that records its text; an over-long draft asserts the whole letter is on it before the draft opens | DR-08 | 2026-11-14 |
-| R-DR-71 | State | Kind-limit fixtures make a second request of a kind while the first is open, closed done, and closed given up; only the open one blocks | DR-06 | 2026-11-14 |
-| R-DR-128 | Input shape | A detail I give for a letter is blank when it holds only white space.<br>• As DR-04 defines blank: the no-break space and other Unicode white space<br>• Zero-width marks are not blank | DR-07 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-DR-69 | Input shape | craft | The 1,800-character draft limit is measured on the whole encoded `mailto:` URI; fixtures sit at 1,800 and 1,801, also with non-ASCII text, so encoded and typed lengths differ | DR-08 | 2026-11-14 |
+| R-DR-70 | Stand-ins | craft | The clipboard is a fake that records its text; an over-long draft asserts the whole letter is on it before the draft opens | DR-08 | 2026-11-14 |
+| R-DR-71 | State | craft | Kind-limit fixtures make a second request of a kind while the first is open, closed done, and closed given up; only the open one blocks | DR-06 | 2026-11-14 |
+| R-DR-128 | Input shape | product | A detail I give for a letter is blank when it holds only white space.<br>• As DR-04 defines blank: the no-break space and other Unicode white space<br>• Zero-width marks are not blank | DR-07 | 2026-11-14 |
 
 ## Datasets
 

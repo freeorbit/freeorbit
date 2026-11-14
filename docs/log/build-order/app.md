@@ -43,7 +43,8 @@ What a chunk row in the build order holds, in full.
 The App's move to kit v0.69, in one chunk, since no code cites an App check.
 
 - **Checks.** The four `walk` rows (C-APP-62, C-APP-100, C-APP-107, C-APP-116) become proof rows under `## Proof` in the test-data README. C-APP-01, C-APP-14, and C-APP-16 leave once each has its acceptance line. D-APP-056 keeps its words.
-- **Risk.** 27 stories tagged whole, at most 80 of 265 lines high (90 allowed), as in [38k2](downlink.md#38k2).
+- **Risk.** 27 stories tagged whole, at most 80 of 265 lines high (90 allowed), as in [38n](downlink.md#38n).
+- **Notes.** The 34 added and changed notes leave the acceptance lines for `docs/app/story-changes.md` (D-WF-097).
 - **Fixtures.** `up-02` loses APP-11. R-APP-42 holds 7 by exception (D-WF-096).
 - **Stale.** APP-42 to APP-44 stay stale for chunk 36; `covered` records only the stories this chunk tagged (D-WF-095).
 - **R-APP-26** is reworded in plain words through a proposed `edit` row, on the same ask page.

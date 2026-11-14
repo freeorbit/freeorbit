@@ -49,12 +49,13 @@ Uplink's tests cite acceptance lines: the steps of [38k](downlink.md#38k) with a
 - **Files.** Six `checks.md` (`assess`, `assistant`, `discover`, `notify`, `provider`, `updates`), `forwarding.md`, `move/mail.md`, `move/contacts.md`, `retire/choice.md`, `retire/watch.md`.
 - **Done when** no code or spec names a `C-GM-` ID, and `npx wf testdata trace --chunk 38j` and `37b` show proven lines: 90 and 19 of the cited checks are theirs.
 
-### 38l2
+### 38o
 
-Uplink's risk, budgets, and Types: the steps of [38k2](downlink.md#38k2).
+Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 
 - **Risk.** 19 stories tagged whole, at most 108 of 361 lines high (122 allowed). GM-20 holds 5 fixtures, GM-07 and GM-23 hold 4.
 - **Fixtures.** `asst-save-quit` and `rm-warn-marks` lose GM-31 and GM-11.
+- **Notes.** The 104 added and changed notes leave the acceptance lines for `docs/plugins/uplink/story-changes.md`, as Downlink's did in 38n (D-WF-097); about ten sit mid-line or name no decision and are moved by hand.
 - **Types.** 147 rows in 13 rules tables; 87 warn today.
 - **Then** set `testdata.untagged` to `"fail"` in `.workflow/config.json`, once no plugin has an untyped rule.
 - `testdata.chunkChecks` stays `"warn"` until a story chunk ends with nothing proven by nothing; Ken picks that chunk at 38j's start, with 38l's numbers.
@@ -129,4 +130,4 @@ Uplink's risk, budgets, and Types: the steps of [38k2](downlink.md#38k2).
 - 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
 - 2026-11-15: 38l added before the next chunk: the test data's Levels and Types on kit v0.68, as App's were in #167.
-- 2026-11-15: 38l rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38l2 added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
+- 2026-11-15: 38l rewritten for kit v0.69, since tag mode is gone: tests cite acceptance lines. 38o added for risk on the line, budgets, and Types (D-WF-093 to D-WF-096).
