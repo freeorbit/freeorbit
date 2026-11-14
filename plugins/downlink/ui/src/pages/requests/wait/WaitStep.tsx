@@ -20,10 +20,17 @@ import stepStyles from "./Wait.module.css";
 function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (next: RequestView) => void; onFollow: (mode: FollowMode) => void }) {
   const { busy, error, run } = useAction();
   const follow = view.follow;
+  const byHand = view.law === null;
   let title: string;
   let text: string;
   let action: { label: string; go: () => void } | null = null;
-  if (follow.complainedOn) {
+  if (byHand) {
+    // By hand: a plain reminder at any time, and no complaint (DR-07).
+    if (!follow.canRemind && !follow.remindAgain) return null;
+    title = follow.remindedOn ? `Reminder sent ${dayMonth(follow.remindedOn)}` : "No answer yet?";
+    text = "A request by hand has no due date and no complaint. A reminder is the follow-up.";
+    action = { label: follow.remindedOn ? "Another reminder" : "Write a reminder", go: () => onFollow("reminder") };
+  } else if (follow.complainedOn) {
     title = `Complaint sent ${dayMonth(follow.complainedOn)}${follow.complaintReference ? `, reference ${follow.complaintReference}` : ""}`;
     text = "The regulator may take months. Mark its reply when it comes.";
     action = {
@@ -61,7 +68,7 @@ function FollowBox({ view, onView, onFollow }: { view: RequestView; onView: (nex
         <div className={stepStyles.noteText}>{text}</div>
         <ErrorLine text={error} />
       </div>
-      {follow.remindAgain && !follow.complainedOn && (
+      {follow.remindAgain && !follow.complainedOn && !byHand && (
         <Button disabled={busy} onClick={() => onFollow("reminder")}>
           Another reminder
         </Button>

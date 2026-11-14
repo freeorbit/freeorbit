@@ -83,6 +83,10 @@ One TOML file per law in `data/laws/`, compiled in by `build.rs`, as Uplink's ca
 - **Letters.** The request, the reminder, the reply to an ID check that goes too far, and the complaint, as text with named blanks such as `{company}`, `{sent_date}`, `{due_date}`, `{name}`, `{account}`, `{reference}`, and one part per right. The plugin fills them. It has no template language.
 - **Required lines.** Each right names the phrases a letter for it must keep. DR-20 checks a reworded letter against them, and DR-07 marks a blank the user was asked to fill.
 - **A country not covered** maps to no law. Its requests have no due date, no late, and no complaint (DR-02).
+  - Their letter and reminder come from `data/plain.toml`, which names no law, article, or due date. The reminder is offered once the letter is sent, and never suggested (DR-07, D-DR-062).
+- **A move.** Changing where I live re-points every unsent request at the new law, or at none, in one transaction with the change. A sent request keeps its own law.
+  - An unedited letter is composed from the template each time it is read, so it follows the move with nothing stored.
+  - An edited one keeps its text. `request.moved_from` holds the law it was written under, for the note to check it, until the letter is saved, the template is used, or I move back under that law (DR-02).
 
 ## Company list
 

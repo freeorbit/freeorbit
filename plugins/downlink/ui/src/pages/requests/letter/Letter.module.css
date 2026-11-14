@@ -22,3 +22,8 @@
   color: var(--color-status-done);
   font-size: var(--font-size-small);
 }
+
+/* The note after a move sits between the details and the letter, clear of both. */
+.moveNote {
+  margin-bottom: var(--space-2);
+}

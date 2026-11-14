@@ -186,13 +186,7 @@ impl Laws {
             .country;
         let mut by_country = BTreeMap::new();
         for law in &laws {
-            let ids: Vec<RightId> = law.rights.iter().map(|right| right.id).collect();
-            if ids != RightId::ALL {
-                return Err(format!(
-                    "{}: the rights must be access, erasure, objection, correction",
-                    law.id
-                ));
-            }
+            check_rights(&law.id, law.rights.iter().map(|right| right.id))?;
         }
         for (index, law) in laws.iter().enumerate() {
             for regulator in &law.regulators {
@@ -254,6 +248,59 @@ impl Laws {
             .collect();
         regulators.into_iter()
     }
+}
+
+/// A law file and the plain letter each give every right once, in the order
+/// a letter names them.
+fn check_rights(file: &str, ids: impl Iterator<Item = RightId>) -> Result<(), String> {
+    if ids.collect::<Vec<_>>() != RightId::ALL {
+        return Err(format!(
+            "{file}: the rights must be access, erasure, objection, correction"
+        ));
+    }
+    Ok(())
+}
+
+/// One thing a plain letter asks for, with no article (DR-07).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlainRight {
+    pub id: RightId,
+    /// What was asked, as the reminder says it after "for".
+    pub asked: String,
+    pub part: String,
+}
+
+/// The letter and reminder for a request kept by hand: no law, no article,
+/// no due date, and no complaint (DR-02, DR-07).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Plain {
+    pub opening: String,
+    pub details: String,
+    pub reference: String,
+    pub closing: String,
+    pub sign_off: String,
+    pub reminder: String,
+    #[serde(rename = "right")]
+    pub rights: Vec<PlainRight>,
+}
+
+impl Plain {
+    fn parse(text: &str) -> Result<Self, String> {
+        let plain: Plain = toml::from_str(text).map_err(|err| format!("plain.toml: {err}"))?;
+        check_rights("plain.toml", plain.rights.iter().map(|right| right.id))?;
+        Ok(plain)
+    }
+}
+
+/// The plain letter that ships with the plugin.
+pub fn plain() -> &'static Plain {
+    static PLAIN: OnceLock<Plain> = OnceLock::new();
+    PLAIN.get_or_init(|| {
+        Plain::parse(include_str!("../../data/plain.toml"))
+            .expect("the shipped plain letter is valid")
+    })
 }
 
 /// The law data that ships with the plugin.

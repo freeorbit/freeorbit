@@ -2,10 +2,13 @@
 //! and the day they sent it. The plugin never sends anything. Writes are
 //! here; how a request is stored is in `store`, and what the page shows in `view`.
 
+mod files;
 mod follow;
 mod follow_letters;
 pub(crate) mod letter;
+mod moves;
 mod progress;
+mod rows;
 mod store;
 mod view;
 
@@ -17,16 +20,20 @@ use specta::Type;
 use crate::dates::Date;
 use crate::laws::RightId;
 use crate::residence::Residence;
+pub use files::{save_follow_file, save_letter_file, LETTER_FILE};
 pub use follow::{
     check_again, close, default_check, reopen, set_check, Attachment, CloseOutcome, Closed,
     DefaultCheck, FollowView,
 };
 pub use letter::{Details, LetterCheck};
+pub(crate) use moves::follow_move;
+pub use moves::MoveNote;
 pub use progress::{Deadline, Event, EventKind, Status};
+pub use rows::{requests, RequestRow};
 use store::{insert_event, law_of, rights_text, stored, Stored};
 pub use view::{
-    due_for, letter_check, new_choices, request, request_exists, requests, ways, AnswerCount, Due,
-    LastAnswer, NewChoices, Offer, Periods, RequestRow, RequestView, RightChoice,
+    due_for, letter_check, new_choices, request, request_exists, ways, AnswerCount, Due,
+    LastAnswer, NewChoices, Offer, Periods, RequestView, RightChoice,
 };
 
 /// How the user sent a letter, which decides the day the company got it (DR-09).
@@ -180,7 +187,9 @@ pub fn set_letter(
     ctx.with_db(|conn| {
         not_sent(&stored(conn, id)?)?;
         conn.execute(
-            "UPDATE request SET letter = ?2, edited = ?3 WHERE id = ?1",
+            // Saving the letter, or going back to the template, answers the
+            // note to check it after a move (DR-02).
+            "UPDATE request SET letter = ?2, edited = ?3, moved_from = NULL WHERE id = ?1",
             params![id, text, i64::from(text.is_some())],
         )?;
         Ok(())
@@ -449,6 +458,12 @@ fn mark_value(
                 "A reminder is for a late request, or one answered in part.".into(),
             ));
         }
+        // Kept by hand, no law names a regulator to complain to (DR-07).
+        EventKind::ComplaintSent if view.law.is_none() => {
+            return Err(PluginError::Other(
+                "A request kept by hand has no complaint. No law this version covers applies to it.".into(),
+            ));
+        }
         // A complaint can be started at any time; it is only suggested in DR-13's cases.
         EventKind::ComplaintSent if follow.complained_on.is_some() => {
             return Err(PluginError::Other(
@@ -571,27 +586,8 @@ pub fn due_preview(
     Ok(law_of(law_id.as_deref()).map(|law| due_for(law, sent, by)))
 }
 
-/// The save target the user picks for "Save the letter" (DR-08).
-pub const LETTER_FILE: &str = "letter-file";
-
-/// Write the letter, as it is now, to the file the user picked under [`LETTER_FILE`].
-pub fn save_letter_file(ctx: &PluginContext, id: u32, today: Date) -> Result<(), PluginError> {
-    use std::io::Write;
-    let view = request(ctx, id, today)?;
-    ctx.save_file(LETTER_FILE, |out| {
-        out.write_all(view.letter.as_bytes())?;
-        Ok(out.write_all(b"\n")?)
-    })
-}
-
-/// Write a reminder or complaint, as the user has it, to the file they picked, to print and post (DR-13).
-pub fn save_follow_file(ctx: &PluginContext, text: &str) -> Result<(), PluginError> {
-    use std::io::Write;
-    ctx.save_file(LETTER_FILE, |out| {
-        out.write_all(text.as_bytes())?;
-        Ok(out.write_all(b"\n")?)
-    })
-}
+#[cfg(test)]
+mod move_tests;
 
 #[cfg(test)]
 mod tests {
@@ -733,13 +729,6 @@ mod tests {
         let company = add(&ctx, "Streamly", "privacy@streamly.example", "");
         let today = day("2026-11-04");
         let id = start_request(&ctx, company, today).unwrap();
-        let view = request(&ctx, id, today).unwrap();
-        assert!(view.law.is_none() && view.template.is_empty() && view.letter.is_empty());
-        assert!(
-            mark_sent(&ctx, id, today, SentBy::Email, today).is_err(),
-            "an empty letter"
-        );
-        set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
         let ready = |ctx: &PluginContext| {
             requests(ctx, today)
                 .unwrap()
@@ -748,12 +737,33 @@ mod tests {
                 .unwrap()
                 .letter_ready
         };
-        assert!(!ready(&ctx), "no words yet");
-        set_letter(&ctx, id, Some("Dear Streamly, my own letter."), today).unwrap();
+        assert!(!ready(&ctx), "nothing asked for yet");
+        let view = set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
+        // DR-07.8: by hand, the letter is the plain one, with no law in it.
+        assert!(view.law.is_none() && !view.edited);
+        assert_eq!(view.letter, view.template);
+        assert!(view.letter.contains("Dear Streamly privacy team,"));
+        assert!(view
+            .letter
+            .contains("send me a copy of it.\n\nMy name: [your name]"));
+        assert!(view.letter.contains("Please answer as soon as you can."));
+        assert!(!view.letter.contains("GDPR") && !view.letter.contains("article"));
         assert!(
-            ready(&ctx),
-            "a letter of their own is ready, with no name or address asked for"
+            view.check.missing.is_empty(),
+            "no law, so no required lines"
         );
+        assert!(!ready(&ctx), "a name and an address are still asked for");
+        set_details(
+            &ctx,
+            id,
+            &details("Lukas Brändli", "lukas@example.com"),
+            today,
+        )
+        .unwrap();
+        assert!(ready(&ctx));
+        let own = set_letter(&ctx, id, Some("Dear Streamly, my own letter."), today).unwrap();
+        assert_eq!(own.letter, "Dear Streamly, my own letter.");
+        assert!(own.template.contains("Dear Streamly privacy team,"));
         let sent = mark_sent(&ctx, id, today, SentBy::Email, today).unwrap();
         assert!(sent.deadline.is_none());
         // Moving to a covered country later does not give this request a law (DR-02).

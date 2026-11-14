@@ -168,6 +168,29 @@ impl FollowView {
     }
 }
 
+/// The follow-up view for a sent request kept by hand: a plain reminder,
+/// offered any time while it is open and not answered, and never a complaint.
+/// With no due date it is never late, so the list suggests nothing (DR-07, D-DR-062).
+pub(super) fn hand_follow_view(
+    empty: FollowView,
+    reminder: String,
+    status: Status,
+    events: &[Event],
+) -> FollowView {
+    let reminded = ordered(events)
+        .into_iter()
+        .rfind(|event| event.kind == EventKind::ReminderSent)
+        .map(|event| event.on);
+    let open = empty.closed.is_none() && status != Status::AnsweredInFull;
+    FollowView {
+        reminder,
+        reminded_on: reminded,
+        can_remind: open && reminded.is_none(),
+        remind_again: open && reminded.is_some(),
+        ..empty
+    }
+}
+
 /// The follow-up view for a sent request under a law.
 pub(super) fn follow_view(source: &Source<'_>, check_on: Option<Date>) -> FollowView {
     let last = |kind| {

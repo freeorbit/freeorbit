@@ -49,7 +49,7 @@ Covers DR-02 to DR-05. DR-05 starts in Uplink (GM-33), through the app's hand-ov
 ```mermaid
 flowchart TD
   where[Pick where you live] --> covered{EU, EEA, or UK?}
-  covered -->|no| hand[Say it is not covered. Record by hand, no due date]
+  covered -->|no| hand[Say it is not covered. Record by hand, with a plain letter and no due date]
   covered -->|yes| law[Use that law and regulator]
   law --> source{Where from?}
   source -->|list| search[Search the shipped list]

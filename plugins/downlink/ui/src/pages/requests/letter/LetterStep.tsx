@@ -10,7 +10,7 @@ import { useKeptLetter } from "./useKeptLetter.ts";
 import { useReword } from "./useReword.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Letter.module.css";
-import { blanksLine } from "./letterLines.ts";
+import { blanksLine, moveNoteLine } from "./letterLines.ts";
 
 /** The letter, filled in from the template, and the details it needs (DR-07). */
 export function LetterStep({
@@ -54,8 +54,8 @@ export function LetterStep({
     <div>
       {byHand ? (
         <StepHelp stepId="letter-by-hand" title="About a request by hand">
-          Where you live is not covered in this version, so there is no template and no deadline. Write the letter the way
-          your law asks. Downlink keeps it, its dates, and your notes.
+          Where you live is not covered in this version, so this is a plain letter that names no law, and there is no
+          deadline. Edit anything, or write it the way your law asks. Downlink keeps it, its dates, and your notes.
         </StepHelp>
       ) : (
         <StepHelp stepId="letter" title="About the letter">
@@ -64,14 +64,18 @@ export function LetterStep({
       )}
       <RightsAsk id={view.id} step="letter" />
 
-      {!byHand && (
-        <DetailsForm
-          view={view}
-          onSaved={(saved) => {
-            onView(saved);
-            if (!saved.edited) letter.replace(saved.letter);
-          }}
-        />
+      <DetailsForm
+        view={view}
+        onSaved={(saved) => {
+          onView(saved);
+          if (!saved.edited) letter.replace(saved.letter);
+        }}
+      />
+      {/* My own words stay after a move, with a note to check them (DR-02). */}
+      {view.moveNote && (
+        <p className={`${styles.note} ${stepStyles.moveNote}`} role="status">
+          {moveNoteLine(view.moveNote)}
+        </p>
       )}
 
       <LetterHead
@@ -88,7 +92,6 @@ export function LetterStep({
         className={styles.letter}
         aria-label="The letter"
         value={text}
-        placeholder={byHand ? "Write your letter here, or paste one you wrote elsewhere." : undefined}
         disabled={busy}
         onChange={(event) => setText(event.target.value)}
         onBlur={() => void keep(text)}
@@ -111,7 +114,7 @@ export function LetterStep({
       <ErrorLine text={reword.problem} />
       {!reworded && (
         <LetterActions
-          note={byHand ? (text.trim() ? "" : "The letter is empty.") : view.blanks.length ? blanksLine(view.blanks) : ""}
+          note={view.blanks.length ? blanksLine(view.blanks) : text.trim() ? "" : "The letter is empty."}
           busy={busy}
           canSend={Boolean(text.trim())}
           // A failed save stays on the step with its error, so the edit is not lost (ERR-015).
@@ -182,9 +185,9 @@ function LetterHead({
       <div className={styles.letterHead}>
         <span className={styles.letterLabel}>{reworded ? "Yours" : "The letter"}</span>
         {!reworded && (
-          <span className={styles.muted}>{byHand ? "Written by you" : view.edited ? "Edited by you" : "From the template"}</span>
+          <span className={styles.muted}>{view.edited ? "Edited by you" : byHand ? "The plain letter" : "From the template"}</span>
         )}
-        {!byHand && view.edited && !reworded && (
+        {view.edited && !reworded && (
           <Button variant="text" size="small" disabled={busy} onClick={onTemplate}>
             Use the template
           </Button>

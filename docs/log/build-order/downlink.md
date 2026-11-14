@@ -108,3 +108,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-15: 38k2 and 38l2 renamed 38n and 38o, since `wf ready chunk` takes digits then letters only.
 - 2026-11-15: 38n done. Ken took every row of the review page as Fine; the 14 tagged stories are recorded covered with no designer run (D-WF-095).
 - 2026-11-15: in 38n, the 89 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/downlink/story-changes.md), since the lines go to the client (D-WF-097).
+- 2026-11-15: 38h2 started on `downlink/redraft-after-move`, ahead of 38j and 38i: Ken chose it as the small chunk that proves the every-line gate before `testdata.chunkChecks` goes to fail.

@@ -21,6 +21,8 @@ mod released_migrations {
         // 38h: the skip list, the address a request went to, kept drafts,
         // and the debug-only test company list.
         "24a423be5f414ac0",
+        // 38h2: the law an edited, unsent letter was written under before a move.
+        "4c8182937994503b",
     ];
 
     #[test]
