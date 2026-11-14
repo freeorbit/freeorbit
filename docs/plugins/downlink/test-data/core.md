@@ -33,3 +33,8 @@ The rules every flow area shares. Redrawn as tables on 2026-11-14 in chunk 38f. 
 | R-DR-60 | Time | Today is the local day in the dataset's time zone; a fixture that hangs on a day boundary runs at 23:30 and at 00:30 local, where the UTC date differs | DR-01, DR-05, DR-08 | 2026-11-14 |
 | R-DR-91 | Never sent or stored | After any company is removed, only its skip-list entry stays:<br>• its registered domains and its folded name, either of which matches<br>• removal fixtures never put a canary in a domain | DR-05, DR-17 | 2026-11-14 |
 | R-DR-137 | Input shape | A skip-list name is folded the way DR-04 matches names:<br>• case, and NFC<br>• Unicode blank characters at either end, but not zero-width marks | DR-04, DR-05, DR-17 | 2026-11-14 |
+| R-DR-67 | Evidence and citations | Letter checks compare against the shipped template for the law and kinds:<br>• only the company, today, the due date, and my details are filled in<br>• no test asserts wording of its own | DR-06, DR-07 | 2026-11-14 |
+| R-DR-68 | State | Details given to one company are offered to another as a choice, never filled in; that letter's fields stay blank until I pick | DR-07 | 2026-11-14 |
+| R-DR-88 | Evidence and citations | Where-I-live fixtures hold a sent request, an unsent unedited letter, and an unsent edited letter with a canary, all at once, and assert each after every move | DR-02, DR-07 | 2026-11-14 |
+| R-DR-72 | Time | Late fixtures sit on the due date and on the day after; a request is late only from the day after its due date | DR-01, DR-09 | 2026-11-14 |
+| R-DR-74 | Evidence and citations | Each event in a history fixture has its own date and a note canary numbered in date order, so order and undo are read from the canaries | DR-10 | 2026-11-14 |

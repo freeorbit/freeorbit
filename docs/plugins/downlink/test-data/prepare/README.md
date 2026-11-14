@@ -17,10 +17,8 @@ Prepare relies on these core and format rules: R-DR-07, R-DR-08, R-DR-11, R-DR-1
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |
-
 | R-DR-64 | State | A where-I-live change fixture records each sent request's law, regulator, due date, and letter as sent before and after the change | DR-02 | 2026-11-14 |
 | R-DR-86 | State | Where I live is saved only when whole: DE needs a state, and a change that is cut off leaves the earlier value | DR-02 | 2026-11-14 |
-| R-DR-88 | Evidence and citations | Where-I-live fixtures hold a sent request, an unsent unedited letter, and an unsent edited letter with a canary, all at once, and assert each after every move | DR-02, DR-07 | 2026-11-14 |
 
 ## Gaps
 

@@ -29,3 +29,9 @@ The rules every flow area shares, R-GM-19 to R-GM-66; the later shared rules, R-
 | R-GM-39 | State | Each dataset starts in its own empty app home, and nothing carries over between datasets | GM-01, GM-17, GM-32 | 2026-11-13 |
 | R-GM-41 | Shipping | Unit and tool runs use a fixture catalog (R-GM-89); no run writes the shipped catalog, and GM-41 writes only to a scratch copy of the repository | GM-14, GM-16, GM-41 | 2026-11-13 |
 | R-GM-42 | Shipping | A shipped-catalog check finds no `DLPH-` marker, no canary, and no reserved or `.test` domain | GM-41 | 2026-11-13 |
+| R-GM-97 | Stand-ins | The Gmail IMAP stand-in serves DS-GM-23's mailbox for the same seed and profile, so both doors give the same mail counts and scan rows | GM-02, GM-13, GM-26 | 2026-11-13 |
+| R-GM-104 | Trust | Bulk-platform mail names the organization in From, and the platform in Return-Path, DKIM `d=`, and Received; the platforms are `sendgrid.net` and the invented `blastmail.test` | GM-13 | 2026-11-13 |
+| R-GM-116 | Stand-ins | The provider stand-in is IMAP on loopback taking APPEND (R-GM-61)<br>• with three fault modes: `drop` cuts the connection partway through one named folder<br>• `refuse` answers NO to that folder<br>• and `lose` answers OK to one message and does not keep it | GM-07, GM-10 | 2026-11-13 |
+| R-GM-121 | State | Each message the provider stand-in keeps is matched to the manifest by Message-ID and body canary, so a check finds any message lost, doubled, or changed | GM-07, GM-10 | 2026-11-13 |
+| R-GM-67 | Time | DS-GM-23's fixed today is 2026-11-13 in Australia/Sydney; mail dates are planted in UTC and other offsets, and shown in Sydney | GM-16, GM-38, GM-39 | 2026-11-13 |
+| R-GM-71 | Input shape | Own guides, notes, and added-task names mix the persona name scripts, edge blank characters (space, tab, U+00A0, U+3000), and case-only twins | GM-27, GM-31 | 2026-11-13 |

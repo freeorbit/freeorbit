@@ -413,7 +413,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"area\":15,\"rule\":4},\"checks\":{\"story\":8,\"area\":30,\"repeated\":3},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -421,6 +421,7 @@
         "mustCover": "",
         "commands": {},
         "categories": [],
+        "chunkChecks": "fail",
         "limits": {
           "lines": 100,
           "small": 15,
@@ -470,6 +471,11 @@
           "type": "array",
           "description": "The project's own rule categories, each { name, use }, after the kit's eight, such as Data markers or Stand-ins. Default: [].",
           "default": []
+        },
+        "chunkChecks": {
+          "type": "string",
+          "description": "At wf done chunk, what a check of the chunk's stories that no test proves does: fail the chunk end, warn, or nothing. A check proves itself by a test citing its ID, By: walk, By: <a later chunk>, or a dispute row. Default: \"fail\". Why: A check is what a passing run shows; one no test proves is a promise nobody kept, so a chunk ends with each proven, walked, left to a named later chunk, or disputed. Warn lets a project whose tests do not cite check IDs yet (Freeorbit, 2026-11-14: 0 of 191 for 38f) ease in.",
+          "default": "fail"
         },
         "limits": {
           "type": "object",

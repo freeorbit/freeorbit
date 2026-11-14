@@ -189,7 +189,8 @@
         "docs/plugins/uplink/test-data/formats.md",
         "docs/app/test-data/formats.md"
       ]
-    }
+    },
+    "chunkChecks": "warn"
   },
   "app": {
     "doc": "docs/app/app-testing.md",
