@@ -1,12 +1,12 @@
 # Move: mail copy input classes and edge cases
 
-GM-07 is high risk (outside input). DS-GM-32 to the provider stand-in, unless a row says otherwise. The archive's and messages' classes are in [formats.md](../formats.md); the save path's are in [file.md](mail.md).
+GM-07 is high risk (outside input). DS-GM-32 to the provider stand-in, unless a row says otherwise. The archive's and messages' classes are in [formats.md](../formats.md); the save path's are in [file](#checks).
 
 ## Checks
 
 *Mail.*
 
-GM-07, high risk (outside input); input classes and edge cases in [mail-faults.md](mail.md). DS-GM-32 from `gmail-move-choosing`, unless a row names DS-GM-34.
+GM-07, high risk (outside input); input classes and edge cases in [mail-faults](#checks). DS-GM-32 from `gmail-move-choosing`, unless a row names DS-GM-34.
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ GM-07, high risk (outside input); input classes and edge cases in [mail-faults.m
 
 *Checking the move.*
 
-GM-10, low risk. DS-GM-32 from `gmail-move-all-copied`, unless a row says otherwise. The file path is in [file.md](mail.md).
+GM-10, low risk. DS-GM-32 from `gmail-move-all-copied`, unless a row says otherwise. The file path is in [file](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ GM-10, low risk. DS-GM-32 from `gmail-move-all-copied`, unless a row says otherw
 
 *Mail saved as a file.*
 
-GM-07 high risk (outside input), GM-10 low. DS-GM-33, Proton, from `gmail-setup-file-address-set`. Which providers get a file is the `move-provider` classes in [mail-faults.md](mail.md).
+GM-07 high risk (outside input), GM-10 low. DS-GM-33, Proton, from `gmail-setup-file-address-set`. Which providers get a file is the `move-provider` classes in [mail-faults](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |

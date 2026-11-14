@@ -13,7 +13,7 @@ Starts from: `gmail-prepare-started`
 | Profiles | `tiny`: 22 rows; `small` adds DS-GM-23 `small`'s extras; `large` for progress, pause, and quit, with one organization of 20,000 messages |
 | Catalog | The shipped catalog in the app, which only S1, S5, S9, and S10 hit (R-GM-89, R-GM-90); fixture v1 and v2 in unit runs (R-GM-41, R-GM-105) |
 | Markers | `DLPH-D29-`; a canary in every subject, address, and body (R-GM-21, R-GM-101) |
-| Checked in | [scan.md](checks.md), [groups.md](checks.md), [add.md](checks.md) |
+| Checked in | [scan](checks.md), [groups](checks.md), [add](checks.md) |
 
 | # | Domains | Mail | Kinds | Category | Proves |
 | --- | --- | --- | --- | --- | --- |

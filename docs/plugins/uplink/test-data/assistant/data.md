@@ -13,7 +13,7 @@ Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-upda
 | Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>` (R-GM-79); own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-GM-21, R-GM-29) |
 | Model | The model stub (R-GM-74); none for the `-no-model` states. Claude as the model is parked until 37b (D-APP-048) |
 | Tools | MCP search and read stubs (R-GM-75, R-GM-93), on loopback (R-GM-31); allowed, or ask each time in `gmail-ask-guides-ask` |
-| Checked in | [side-asks.md](checks.md), [find.md](checks.md), [proposal.md](checks.md), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](../formats.md) |
+| Checked in | [side-asks](checks.md), [find](checks.md), [proposal](checks.md), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](../formats.md) |
 
 | Script | For | Reply |
 | --- | --- | --- |

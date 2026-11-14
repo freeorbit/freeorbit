@@ -28,7 +28,7 @@
 | C-DR-132 | A form address that is not `https` (`form-url` Not an `https` URL) is refused under the field; Save waits | DR-04 | R-DR-43 | |
 | C-DR-133 | A typed company's domain is the registered domain of its contact:<br>• `privacy@mail.mosspike.test` gives `mosspike.test`<br>• form-only `https://forms.mosspike.co.uk/r` gives `mosspike.co.uk`<br>• post-only gives none<br>• email and form on different domains give both | DR-04, DR-05 | R-DR-45, R-DR-51 | |
 | C-DR-134 | The help says where a privacy contact is usually found: the privacy policy, near "data protection" or "your rights" | DR-04 | | walk |
-| C-DR-125 | Each `company-name` matching class in [by-hand.md](checks.md) gets its outcome: the same name opens that company, a list entry's name uses that entry and says so, any other name is new | DR-04 | R-DR-53, R-DR-54 | |
+| C-DR-125 | Each `company-name` matching class in [by-hand](#checks) gets its outcome: the same name opens that company, a list entry's name uses that entry and says so, any other name is new | DR-04 | R-DR-53, R-DR-54 | |
 | C-DR-126 | I can edit Moss & Pike's contact | DR-04 | | |
 | C-DR-127 | Remove asks first, and says its requests go with it | DR-04, DR-17 | | |
 

@@ -47,7 +47,7 @@ The archive has no forwarding setting, because a Takeout does not show Gmail's s
 | Variants | `nofilters`: no filter export in the archive; `imap`: Tomás on DS-GM-28 `small`, labels as folders, no filter export |
 | New side | DS-GM-39 `ok`, or `inbox-confirm` once the address is added |
 | Markers | `DLPH-D35-`; DS-GM-23 mail keeps `DLPH-D23-` (R-GM-131) |
-| Checked in | forward.md, filters.md |
+| Checked in | [forward and filters](#checks) |
 
 ## Journey states
 

@@ -21,6 +21,11 @@ The overview relies on these core rules: R-DR-16, R-DR-20, R-DR-21, R-DR-22, R-D
 Covers: DR-01, DR-02
 Starts from: `downlink-fresh`
 
+| | |
+| --- | --- |
+| Seed and size | `4417`, empty |
+| Data | List v1. During the run `p-uk` sets GB, then picks Bright Kettle |
+| Checked in | [Checks](#checks), and [prepare](prepare/checks.md) |
 
 It shows that the plugin explains itself before any company is picked, and moves its suggestion on as the user sets where they live and picks a company.
 
@@ -28,7 +33,6 @@ It shows that the plugin explains itself before any company is picked, and moves
 
 Covers: DR-01
 Starts from: `downlink-overview-window`, `downlink-overview-ladder`, `downlink-overview-ties`, `downlink-overview-went-late`, `downlink-ch-hand-kept`, `downlink-small-mix`, `downlink-medium-mix`, `downlink-large-mix`
-
 
 These are the window requests, all `p-uk`, all access requests by email unless the row says otherwise.
 
@@ -50,12 +54,6 @@ These are the window requests, all `p-uk`, all access requests by email unless t
 | Today | `2026-05-14`; `2026-05-21` for the second open of `downlink-overview-went-late` |
 | Stand-ins | The assistant stub, expecting zero calls |
 | Checked in | [Checks](#checks) |
-
-| | |
-| --- | --- |
-| Seed and size | `4417`, empty |
-| Data | List v1. During the run `p-uk` sets GB, then picks Bright Kettle |
-| Checked in | next-step.md, [../prepare/where.md](prepare/checks.md) |
 
 ## Journey states
 

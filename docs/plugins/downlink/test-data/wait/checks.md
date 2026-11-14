@@ -47,7 +47,7 @@ DR-10 is high risk (evidence). Data: DS-DR-26. Notes follow the `typed-text` cla
 
 *Wait, proof of who I am.*
 
-DR-11 is high risk (privacy). Data: DS-DR-27. The ask and proof dates are the `event-date` classes in [events.md](checks.md). Not late while paused is `d25-late-edge` in [due.md](checks.md).
+DR-11 is high risk (privacy). Data: DS-DR-27. The ask and proof dates are the `event-date` classes in [events](#checks). Not late while paused is `d25-late-edge` in [due](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |

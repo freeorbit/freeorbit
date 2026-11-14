@@ -11,7 +11,7 @@ Starts from: `downlink-gb-closed-set`, `downlink-rec-long-letters`, `downlink-ch
 | Data | Every kept field across the closed set (R-DR-55); 36,000 characters of letters on one request; names and notes from `sh-names`, formula starts included |
 | Stand-ins | The fake save dialog, per R-DR-138 |
 | Markers | `DLCANARY-D30-1` and up, in notes and letter edits |
-| Checked in | [export.md](checks.md); `export-csv` classes in [formats.md](../formats.md) |
+| Checked in | [export](checks.md); `export-csv` classes in [formats.md](../formats.md) |
 
 A passing run reads the file back equal to the manifest, with nothing written anywhere else.
 
@@ -25,7 +25,7 @@ Starts from: `downlink-rec-remove-canaries`, `downlink-gb-closed-set`, `downlink
 | Seed | `4417`, medium profile |
 | Data | Quillon Bank with two requests, a canary in each removable field |
 | Markers | `DLCANARY-D31-1` to `-12`, listed by field in the manifest |
-| Checked in | [remove.md](checks.md) |
+| Checked in | [remove](checks.md) |
 
 A passing run shows exactly what was named going, and everything else unchanged.
 

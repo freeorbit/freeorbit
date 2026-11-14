@@ -11,7 +11,7 @@ What DR-18 to DR-20 share: the assistant's answer, played by the stub, and what 
 
 *Optional AI, is the reply complete.*
 
-DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session.md](checks.md).
+DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([
 
 *Optional AI, my rights.*
 
-DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session.md](checks.md).
+DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
@@ -40,7 +40,7 @@ DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([for
 
 *Optional AI, reword a letter.*
 
-DR-20 is high risk (evidence). Data: DS-DR-34. Letters are `letter-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session.md](checks.md).
+DR-20 is high risk (evidence). Data: DS-DR-34. Letters are `letter-text` ([formats.md](../formats.md#input-classes)); the answer's classes are in [session](#checks).
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Watch and retire: add services the snapshot missed
 
-GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeout path is in [newer-takeout.md](watch.md), and when the watch reads in [reads.md](watch.md). The message classes are `message` in [formats.md](../formats.md).
+GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeout path is in [newer-takeout](#checks), and when the watch reads in [reads](#checks). The message classes are `message` in [formats.md](../formats.md).
 
 ## Checks
 

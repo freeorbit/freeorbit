@@ -10,7 +10,7 @@ Starts from: `downlink-four-not-sent`, `downlink-gb-in-flight`, `downlink-gb-clo
 | Seed | `4417`, small profile, `p-uk`; `p-out` for the hand-kept letter |
 | Data | Bright Kettle asked for access, then access and erasure, then a correction of `SYNTHETIC: DLCANARY-D23-1`. Details: `Rhea Marlow`, `rhea.marlow+shop@example.com`, `TEST-RM-0417`, and the `sh-names` variants |
 | Markers | `DLCANARY-D23-1` to `-8`, in correction text, letter edits, and my details |
-| Checked in | [choose.md](checks.md), [letter.md](checks.md) |
+| Checked in | [choose](checks.md), [letter](checks.md) |
 
 It holds every kind, one letter for several kinds, and the same details offered to a second company. A passing run shows the shipped template filled in, my details kept per company, and unsent letters redrafted after a move.
 
@@ -26,7 +26,7 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`
 | Stand-ins | Fake mail app, browser, save dialog, and clipboard (R-DR-18, R-DR-70) |
 | Today | `2026-05-14`, `Europe/Berlin`, also run at 23:30 and 00:30 local (R-DR-60) |
 | Markers | `DLCANARY-D24-1` to `-5`, one per letter as sent |
-| Checked in | [send.md](checks.md) |
+| Checked in | [send](checks.md) |
 
 A passing run shows only each company's ways, nothing sent by the plugin, and the sent date and letter kept as they were.
 
