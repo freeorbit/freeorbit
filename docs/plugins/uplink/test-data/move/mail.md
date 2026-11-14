@@ -1,41 +1,14 @@
 # Move: mail copy input classes and edge cases
 
-GM-07 is high risk (outside input). DS-GM-32 to the provider stand-in, unless a row says otherwise. The archive's and messages' classes are in [formats.md](../formats.md); the save path's are in [file](#checks).
+GM-07 is high risk (outside input). DS-GM-32 to the provider stand-in, unless a row says otherwise. The archive's and messages' classes are in [formats.md](../formats.md); the save path's are in [file](#input-classes).
 
-## Checks
+GM-07, high risk (outside input); input classes and edge cases in [mail-faults](#input-classes). DS-GM-32 from `gmail-move-choosing`, unless a row names DS-GM-34.
 
-*Mail.*
+GM-10, low risk. DS-GM-32 from `gmail-move-all-copied`, unless a row says otherwise. The file path is in [file](#input-classes).
 
-GM-07, high risk (outside input); input classes and edge cases in [mail-faults](#checks). DS-GM-32 from `gmail-move-choosing`, unless a row names DS-GM-34.
+GM-07 high risk (outside input), GM-10 low. DS-GM-33, Proton, from `gmail-setup-file-address-set`. Which providers get a file is the `move-provider` classes in [mail-faults](#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-128 | The folder list is the manifest's, with `move-folders`' Archived and unticked Spam and Trash<br>• An excluded label sends none of the messages whose only folder it is | GM-07 | R-GM-117, R-GM-118, R-GM-121 | |
-| C-GM-130 | `gmail-move-label-dropped`, or a folder under `refuse`, is marked failed and the rest copied<br>• Retry APPENDs only the messages the stand-in lacks<br>• It ends with each kept once in each selected folder it is in<br>• Its log shows none sent twice | GM-07 | R-GM-116, R-GM-121, R-GM-152, R-GM-153 | |
-| C-GM-132 | Each kept message matches its manifest Message-ID, body canary, and date<br>• Across the `message` and `mbox` classes<br>• Copied byte for byte, with the Date header unchanged<br>• Kept once per folder, matched by body canary<br>• So under `message` / Message-ID missing or shared too<br>• From all parts, once, under `takeout-parts` / All parts present | GM-07 | R-GM-118, R-GM-121, R-GM-153 | |
-| C-GM-133 | `gmail-move-empty` shows nothing to copy, and nothing reaches the stand-in; in `gmail-move-ines`, it keeps all 7 messages | GM-07 | R-GM-118 | |
-| C-GM-134 | `gmail-move-imap-ready` lists DS-GM-28 `small`'s folders at the manifest's counts; `gmail-move-imap-copied` matches the selected ones.<br>• Before the copy the provider stand-in logs nothing<br>• The Gmail stand-in logs reads only, and changes no flag | GM-07, GM-26 | R-GM-33, R-GM-123 | |
-| C-GM-135 | No log holds a subject, body, or address canary | GM-07 | R-GM-21 | |
-| C-GM-136 | The help says Gmail is not changed, that I can leave the page, and that finished folders stay copied | GM-07 | | walk |
-| C-GM-137 | A turned-away message (`refuse-one`, or `append-size` past the limit) shows in a turned-away count; the rest of its folder is copied | GM-07 | R-GM-152, R-GM-154 | |
-
-*Checking the move.*
-
-GM-10, low risk. DS-GM-32 from `gmail-move-all-copied`, unless a row says otherwise. The file path is in [file](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-115 | In `gmail-move-imap-copied`, mail is counted against DS-GM-28's folders | GM-10, GM-26 | R-GM-97 | |
-| C-GM-116 | The help says what is counted on each side and why the counts can differ | GM-10 | | walk |
-
-*Mail saved as a file.*
-
-GM-07 high risk (outside input), GM-10 low. DS-GM-33, Proton, from `gmail-setup-file-address-set`. Which providers get a file is the `move-provider` classes in [mail-faults](#checks).
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-124 | `gmail-move-file-saved` holds one mbox under the scratch home; with `ines`, 7 messages<br>• It parses back to the manifest's count<br>• It holds exactly the selected messages from all parts<br>• So with `takeout-parts` / All parts present, `mbox`, `message`, and `append-size` | GM-07 | R-GM-60, R-GM-118, R-GM-122 | |
-| C-GM-125 | The step says to import the file on Proton's own page, then say when done<br>• Marking it imported asks for the count Proton shows (`gmail-move-file-imported`)<br>• A difference can be acknowledged, and the journey goes on | GM-07, GM-10 | | |
+*Contacts.* GM-08, low risk. DS-GM-32 from `gmail-move-mail-copied`, unless a row says otherwise. GM-09, low risk. DS-GM-32 from `gmail-move-mail-copied`, unless a row says otherwise.
 
 ## Input classes
 

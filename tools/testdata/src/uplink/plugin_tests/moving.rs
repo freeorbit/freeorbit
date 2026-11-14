@@ -285,7 +285,7 @@ fn a_calendar_left_out_is_not_saved() {
 
 #[test]
 fn the_check_compares_the_saved_count_with_the_typed_one() {
-    // C-GM-125
+    // GM-10.4
     let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(

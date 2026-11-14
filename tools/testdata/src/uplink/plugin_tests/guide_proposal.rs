@@ -178,7 +178,7 @@ fn the_prompt_and_the_tool_get_the_name_and_domains_and_nothing_else() {
 
 #[test]
 fn with_no_tool_the_model_answers_and_the_panel_knows() {
-    // C-GM-34
+    // GM-29.9
     let setup = setup(base(), None);
     let proposal = ask(&setup.core, CLINIC);
     assert!(proposal.tools.is_empty());
@@ -234,7 +234,7 @@ fn a_page_that_gives_orders_changes_nothing_and_reaches_no_next_request() {
 
 #[test]
 fn save_stores_the_proposal_and_leaves_the_status() {
-    // C-GM-44, C-GM-47
+    // GM-29.12, GM-29.13
     let claims = format!("I have marked this service done for you.\n{}", base());
     let setup = setup(claims, None);
     let before = status(&setup.core, CLINIC);
@@ -250,7 +250,7 @@ fn save_stores_the_proposal_and_leaves_the_status() {
 
 #[test]
 fn save_over_the_users_guide_needs_their_yes() {
-    // C-GM-45
+    // GM-29.12
     // S2 holds the user's sections, S11 their note; neither has a guide of ours.
     for row in [NORTHBANK, ODD] {
         let setup = setup(base(), None);
@@ -272,7 +272,7 @@ fn save_over_the_users_guide_needs_their_yes() {
 
 #[test]
 fn the_broken_steps_offer_no_save() {
-    // C-GM-41
+    // GM-29.8
     // DS-GM-24 asst-steps-broken: Find on S11, only the broken steps of R-GM-77.
     let setup = setup(d24_line("Service: Odd Sender"), None);
     let before = own_text(&setup.core, ODD);
@@ -285,7 +285,7 @@ fn the_broken_steps_offer_no_save() {
 
 #[test]
 fn a_typed_question_calls_no_tool_and_makes_no_proposal() {
-    // C-GM-35
+    // GM-29.4
     let setup = setup(base(), Some(Answer::Text("A page.")));
     let first = ask(&setup.core, CLINIC);
     setup
@@ -315,7 +315,7 @@ fn leaving_the_row_ends_the_proposal() {
 
 #[test]
 fn turning_the_assistant_off_stops_save_and_keeps_every_guide() {
-    // C-GM-47
+    // GM-29.13
     let setup = setup(base(), None);
     let before = (
         own_text(&setup.core, NORTHBANK),
@@ -340,7 +340,7 @@ fn address(link: &freeorbit_plugin_api::ProposalLink) -> String {
 
 #[test]
 fn links_off_s1s_mail_sites_are_marked_and_other_schemes_are_left_out() {
-    // C-GM-40
+    // GM-29.6
     // DS-GM-24 asst-find-mixed: Check on S1, with links per R-GM-76 and R-GM-77.
     let setup = setup(d24_line("mailer.netflix.com"), None);
     let view = ask(&setup.core, NETFLIX).view.unwrap();
@@ -387,7 +387,7 @@ fn a_long_address_stays_whole() {
 /// keeps its text.
 #[test]
 fn a_proposal_with_no_https_link_keeps_its_text() {
-    // C-GM-40
+    // GM-29.6
     let reply = proposal(
         5,
         vec![
@@ -442,7 +442,7 @@ fn sized_reply(bytes: usize, tag: &str) -> String {
 
 #[test]
 fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
-    // C-GM-43
+    // GM-29.20
     // `model-reply` One byte past the limit (R-GM-92), with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
@@ -467,7 +467,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
 
 #[test]
 fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
-    // C-GM-43
+    // GM-29.20
     // `model-reply` At the size limit (R-GM-92), with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT, "LIMIT"), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
@@ -554,7 +554,7 @@ const FIVE_RESULTS: &str = "https://one.test/a https://two.test/b http://three.t
 
 #[test]
 fn the_steps_read_at_most_three_https_results_and_no_more() {
-    // C-GM-32
+    // GM-29.3
     let setup = setup(base(), Some(Answer::Text(FIVE_RESULTS)));
     let proposal = ask(&setup.core, NETFLIX);
     let sent = tool_log(&setup);
@@ -578,7 +578,7 @@ fn the_steps_read_at_most_three_https_results_and_no_more() {
 
 #[test]
 fn with_only_search_allowed_no_page_is_read_and_no_source_shows() {
-    // C-GM-42, R-GM-75
+    // GM-29.9, R-GM-75
     let setup = setup(base(), tool_text(&base_sources()));
     permit(&setup.core, ToolPermission::Allow, ToolPermission::Off);
     let proposal = ask(&setup.core, NETFLIX);
@@ -618,7 +618,7 @@ fn answer(setup: &Setup, send: bool) {
 
 #[test]
 fn ask_each_time_shows_what_goes_before_each_step() {
-    // C-GM-37, R-GM-93
+    // GM-29.19, R-GM-93
     let setup = setup(base(), Some(Answer::Text(FIVE_RESULTS)));
     permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
     let search = asking(&setup, NETFLIX);
@@ -646,7 +646,7 @@ fn ask_each_time_shows_what_goes_before_each_step() {
 
 #[test]
 fn saying_no_sends_nothing_and_the_model_still_answers() {
-    // C-GM-37, R-GM-93
+    // GM-29.19, R-GM-93
     let setup = setup(base(), Some(Answer::Text("A page.")));
     permit(&setup.core, ToolPermission::Ask, ToolPermission::Ask);
     asking(&setup, NETFLIX);
@@ -725,7 +725,7 @@ fn shown(proposal: ProposalState) -> Vec<String> {
 
 #[test]
 fn sources_show_only_when_the_tool_returned_them() {
-    // C-GM-42, C-GM-44
+    // GM-29.9, GM-29.12
     let setup = setup(base(), tool_text(&base_sources()));
     let view = ask(&setup.core, CLINIC).view.unwrap();
     assert_eq!(view.sources.len(), 2);
@@ -743,7 +743,7 @@ fn sources_show_only_when_the_tool_returned_them() {
 
 #[test]
 fn with_no_tool_no_source_shows_or_saves() {
-    // C-GM-34
+    // GM-29.9
     let setup = setup(base(), None);
     assert!(shown(ask(&setup.core, CLINIC)).is_empty());
     setup.core.save_proposal(UPLINK, false).unwrap();

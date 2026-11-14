@@ -12,7 +12,7 @@ Starts from: `gmail-assess-summary`
 | In the app | The shipped provider list, read only; states need Fastmail and Proton (R-GM-109, R-GM-110) |
 | Unit runs | Fixture list v1 (P1 to P4), v2 with P5 added (R-GM-110), v3 as v2 without P4 (R-GM-233), and five one-gap lists, v1 with one fact blank in each (R-GM-234) |
 | Markers | `DLPH-D30-` in each fixture provider's privacy text (R-GM-107) |
-| Checked in | [list](checks.md), [setup](checks.md) |
+| Checked in | [list](cases.md), [setup](cases.md) |
 
 | # | Fixture provider | Price | Domain | Encryption | Write flag |
 | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ Starts from: `gmail-provider-writable-picked`, `gmail-imap-at-setup`, `gmail-ass
 | `tomas@okafor.example.org`, by Tomás | Accepted, though it is not on the provider's domain (GM-24) |
 | `ines.varga@newmail.example.net`, by Ines | Accepted |
 
-Its refused and trimmed values are the `new-address` classes in [setup-faults](checks.md).
+Its refused and trimmed values are the `new-address` classes in [setup-faults](cases.md).
 
 ## Journey states
 

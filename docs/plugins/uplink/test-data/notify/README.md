@@ -8,12 +8,11 @@ Choosing who to tell, editing the template, and sending from the new address, or
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-GM-36, the contacts to tell; the `gmail-notify-` states |
-| [checks.md](checks.md) | Choose who to tell (GM-19); edit and send (GM-20): checks, input classes, edge cases |
+| [cases.md](cases.md) | Choose who to tell (GM-19); edit and send (GM-20): input classes, edge cases |
 
 ## Rules
 
 The shared rules are in [core.md](../core.md), [formats.md](../formats.md), and [shared/rules.md](../shared/rules.md).
-
 
 | ID | Category | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- |

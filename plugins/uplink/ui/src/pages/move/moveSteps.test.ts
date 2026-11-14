@@ -37,7 +37,7 @@ test("the steps run in the order of the move", () => {
 });
 
 test("a saved file needs an archive only for mail from Gmail over IMAP, and skipped stays skipped", () => {
-  // C-GM-11
+  // GM-26.5
   const imap = state({ mailFromGmail: true, archive: null });
   assert.equal(needsArchive(imap, imap.mail), true);
   assert.equal(needsArchive(imap, item("skipped") as State["mail"]), false);

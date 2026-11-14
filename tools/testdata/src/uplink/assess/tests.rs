@@ -71,7 +71,7 @@ fn each_profile_has_core_mds_counts() {
 
 #[test]
 fn the_app_reads_each_profile_as_its_manifest_says() {
-    // C-GM-19
+    // R-GM-43
     for profile in [
         Profile::Empty,
         Profile::Tiny,
@@ -91,7 +91,7 @@ fn the_app_reads_each_profile_as_its_manifest_says() {
 
 #[test]
 fn large_comes_in_three_parts_and_any_part_finds_the_others() {
-    // C-GM-17
+    // GM-01.3
     let archive = build(Profile::Large, DEFAULT_SEED);
     assert_eq!(counts(&archive).messages, 60_000);
     let dir = tempfile::tempdir().unwrap();
@@ -235,7 +235,7 @@ fn home_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 #[test]
 fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
-    // C-GM-16, C-GM-18, C-GM-22, C-GM-86
+    // GM-01.2, GM-01.8, GM-01.4, GM-13.7
     let (dir, core) = build_state("gmail-assess-picked");
     let ctx = core.context(UPLINK).unwrap();
     let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();

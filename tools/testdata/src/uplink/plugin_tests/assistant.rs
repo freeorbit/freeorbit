@@ -124,7 +124,7 @@ fn an_answer_naming_another_category_changes_nothing() {
 
 #[test]
 fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
-    // C-GM-58, R-GM-78
+    // GM-30.2, R-GM-78
     let (_dir, core) = ready("gmail-notify-ready");
     let (address, seen) = stub("A draft note.");
     assistant_on(&core, &address);

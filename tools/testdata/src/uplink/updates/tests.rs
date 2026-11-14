@@ -84,7 +84,7 @@ fn midway_counts_seven_to_do_and_one_or_two_of_the_rest() {
 
 #[test]
 fn the_fixture_catalog_suggests_the_tasks_the_list_checks_name() {
-    // C-GM-241, C-GM-249
+    // GM-16.4, GM-16.15
     let (_dir, core) = built("gmail-updates-fresh");
     let ctx = core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
@@ -134,7 +134,7 @@ fn the_fixture_catalog_suggests_the_tasks_the_list_checks_name() {
 
 #[test]
 fn every_service_has_four_tabs_and_each_covered_tab_its_sources_and_date() {
-    // C-GM-241, C-GM-247
+    // GM-16.4, GM-16.11
     // GM-16, ported from DS-GM-20: four tabs, and no shipped tab without a source.
     let (_dir, core) = built("gmail-updates-fresh");
     let ctx = core.context(UPLINK).unwrap();
@@ -273,7 +273,7 @@ fn a_huge_note_is_whole_in_both_exports() {
 
 #[test]
 fn downlink_gets_names_and_domains_once_and_only_new_ones_after() {
-    // C-GM-218, C-GM-219, C-GM-220, R-GM-24, R-GM-73
+    // GM-33.2, GM-33.3, GM-33.4, R-GM-24, R-GM-73
     let (_dir, core) = built("gmail-updates-downlink-on");
     assert_eq!(core.handover_targets(UPLINK).unwrap().len(), 1);
     let offer = core

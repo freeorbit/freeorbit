@@ -1,28 +1,8 @@
-# Notify contacts: checks
+# Notify contacts: cases
 
 GM-19 is high risk (privacy, outside input). Its input classes are the `vcard` classes in [formats.md](../formats.md).
 
-## Checks
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-138 | `gmail-notify-ready` lists DS-GM-36's contacts with nothing selected | GM-19 | R-GM-138 | |
-| C-GM-139 | `gmail-notify-copy-skipped` lists the same contacts, read from the archive | GM-19 | | |
-| C-GM-143 | Help says who can be told, and that nothing is sent until Confirm | GM-19 | | walk |
-| C-GM-144 | The contact canary reaches no request or log | GM-19 | R-GM-144, R-GM-21 | |
-
-*Edit and send.*
-
 GM-20 is high risk (irreversible). Checks, input classes, and edge cases are side by side.
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-147 | The template holds `mara.lindqvist@gmail.test` and `mara.lindqvist@newmail.example.net`, and the subject and body can be edited | GM-20 | R-GM-19 | |
-| C-GM-148 | Before Confirm, the send stand-in logs no connection | GM-20 | R-GM-140 | |
-| C-GM-149 | In `gmail-notify-picked`, the confirmation shows 5 recipients | GM-20 | | |
-| C-GM-150 | C2 is told at its `TYPE=pref` email, C3 at its `PREF=1` email, and C4 at its first | GM-20 | R-GM-50, R-GM-138 | |
-| C-GM-153 | `gmail-notify-some-failed` names C2 and C4 as failed.<br>• Retry sends to those two only; C1, C3, and C7 are never sent again<br>• After Retry, C4 is sent and C2 has failed again with its reason | GM-20 | R-GM-141, R-GM-142 | |
-| C-GM-154 | `gmail-notify-twelve-two-failed` shows 10 sent and C2 and C4 failed, with Retry on. The sign-in is still stored. Nothing is sent before Retry, and the 10 are never sent again | GM-20 | R-GM-141, R-GM-142 | |
 
 ## Input classes
 

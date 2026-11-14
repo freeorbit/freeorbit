@@ -12,7 +12,7 @@ Starts from: `gmail-prepare-started`
 | Profiles | `tiny`: the 12 services below. `small`: those and 28 generated `.test` services, 40 in all. `typical`: 180 |
 | Markers | `DLPH-D23-` only; canaries `DLPH-D23-CANARY-<KIND>-<n>` (R-GM-21, R-GM-29) |
 | Catalog | Fixture catalog v1 and v2 for unit and tool runs (R-GM-41, R-GM-70); the shipped catalog in the app (R-GM-89, R-GM-90, [states](#journey-states)) |
-| Checked in | [service](checks.md), [list](checks.md), [own-guide](checks.md), [export](checks.md) |
+| Checked in | [service](cases.md), [list](cases.md), [own-guide](cases.md), [export](cases.md) |
 
 | # | Service | Mail domains | Category | v1 guide | What it proves |
 | --- | --- | --- | --- | --- | --- |

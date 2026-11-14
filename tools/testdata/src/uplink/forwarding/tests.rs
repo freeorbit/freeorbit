@@ -72,7 +72,7 @@ const FILTER_GAPS: &[&str] = &["L7's size criterion is not shown"];
 
 #[test]
 fn filters_listed_shows_each_filter_and_label_whole() {
-    // C-GM-89, C-GM-91
+    // GM-12.1, R-GM-47
     let (_dir, core) = build("gmail-filters-listed");
     let review = review(&core);
     assert!(review.filter_file);
@@ -125,7 +125,7 @@ fn filters_listed_shows_each_filter_and_label_whole() {
 
 #[test]
 fn filters_marked_keeps_its_marks_after_a_restart() {
-    // C-GM-93
+    // GM-12.2
     let (dir, core) = build("gmail-filters-marked");
     drop(core);
     let core = crate::open(dir.path()).unwrap();
@@ -174,7 +174,7 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
 
 #[test]
 fn nofilters_lists_the_labels_and_says_no_export_was_found() {
-    // C-GM-94
+    // R-GM-63
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     nofilters_listed(&core).unwrap();
@@ -245,7 +245,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
 
 #[test]
 fn small_lists_each_filter_and_label_in_the_manifest_once() {
-    // C-GM-95
+    // GM-12.1
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::uplink::prepared::read_zip(

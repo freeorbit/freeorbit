@@ -1,33 +1,10 @@
-# Set up: checks
+# Set up: cases
 
 GM-06 is high risk (outside input). Classes are typed at `gmail-provider-writable-picked`, enter address. Every row also shows that no stand-in logs a request (R-GM-115).
 
-## Checks
-
-*The list and the pick.*
-
 GM-03 and GM-04, low risk. DS-GM-30, from `gmail-provider-list-open` unless a row says otherwise.
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-157 | Every provider in the shipped list shows, one row each | GM-03 | R-GM-110 | |
-| C-GM-158 | Each row states privacy, price, own domain, encryption, and storage | GM-03 | | |
-| C-GM-163 | The order is the list's, for Mara, for Tomás at `gmail-imap-at-setup`, and after a restart | GM-03 | R-GM-113 | |
-| C-GM-164 | Unit: from v1 to v2, P5 is one more row with the same five facts | GM-03 | R-GM-110 | |
-| C-GM-166 | The help says what each column means, and that nothing is scored or picked for me | GM-03 | | walk |
-| C-GM-167 | Nothing is picked when the list opens | GM-04 | | |
-| C-GM-169 | Unit: P3 picked on v1, then v2 arrives; P3 stays picked | GM-04 | R-GM-110 | |
-| C-GM-170 | Unit: P4 picked on v1, then v3 arrives without P4; the pick reads as none | GM-04 | R-GM-233 | |
-| C-GM-171 | In `gmail-provider-pick-dropped`, the pick reads as none and Set up asks me to pick again | GM-04 | R-GM-233 | |
-
-*# Set up the new account.*
-
-GM-06, high risk (outside input), input classes and edge cases in [setup-faults](#checks); GM-24 is in [Assess's checks](../assess/checks.md). DS-GM-31, from `gmail-provider-writable-picked` unless a row says otherwise.
-
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-GM-180 | A pick changed before the address is entered changes the guide to the new provider | GM-04, GM-06 | | |
-| C-GM-182 | The help says what I do on the provider's site, what the plugin cannot do, and when to come back | GM-06 | | walk |
+GM-06, high risk (outside input), input classes and edge cases in [setup-faults](#input-classes); GM-24 is in [Assess's cases](../assess/cases.md). DS-GM-31, from `gmail-provider-writable-picked` unless a row says otherwise.
 
 ## Input classes
 

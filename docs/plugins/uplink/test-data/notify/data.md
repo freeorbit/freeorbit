@@ -13,7 +13,7 @@ Starts from: `gmail-notify-ready`
 | Profiles | `tiny`: C1 to C12; `small`: DS-GM-27 `small`'s 60 contacts plus C1 to C12, which also gives the 12 of the twelve-picked state; `typical`: its 400 plus C1 to C12 |
 | Sending | DS-GM-39 `ok` unless a state names a script; `proton` for the by-hand path |
 | Markers | `DLPH-D36-`; a contact canary in each card (R-GM-144) |
-| Checked in | [pick](checks.md), [send](checks.md), and formats `vcard` |
+| Checked in | [pick](cases.md), [send](cases.md), and formats `vcard` |
 
 | # | Name | Emails | vCard | Proves |
 | --- | --- | --- | --- | --- |

@@ -350,7 +350,7 @@ fn the_discover_states_hold_what_they_say() {
 /// read and scan are the Assess states' test.
 #[test]
 fn a_stopped_scan_leaves_its_archive_as_written() {
-    // C-GM-86
+    // GM-13.7
     let (dir, _core) = build_state("gmail-discover-paused");
     let bytes = std::fs::read(dir.path().join(states::file_name(Profile::Large))).unwrap();
     let fresh =

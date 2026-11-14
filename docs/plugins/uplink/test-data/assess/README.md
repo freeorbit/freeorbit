@@ -8,7 +8,7 @@ Bringing in a Takeout archive, the summary, the own-domain note, and the IMAP do
 | File | Holds |
 | --- | --- |
 | [data.md](data.md) | DS-GM-27, the Assess archives, and DS-GM-28, the IMAP door; the `gmail-assess-` and `gmail-imap-` states |
-| [checks.md](checks.md) | Bringing in and forgetting an archive, its picked-file classes, and its fixtures (GM-01); the size of the job (GM-02); IMAP and an app password (GM-26); own domain (GM-24) |
+| [cases.md](cases.md) | Bringing in and forgetting an archive, its picked-file classes, and its fixtures (GM-01); the size of the job (GM-02); IMAP and an app password (GM-26); own domain (GM-24) |
 
 ## Rules
 
