@@ -2,7 +2,7 @@
 
 Last reviewed: f421fab on 2026-11-13, diff.
 Deep reviewed: f421fab on 2026-11-13.
-Deferred: 12 times, last at f62fe09d on 2026-11-15.
+Deferred: 13 times, last at 311f4555 on 2026-11-15.
 
 ## Light runs
 
