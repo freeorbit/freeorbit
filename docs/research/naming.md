@@ -1,6 +1,6 @@
 # Naming and branding research
 
-Research for the final app name, the plugin names, and the branding, done 2026-11-03 from [the vision](../app/vision.md). Nothing here is decided. A choice goes to [decisions.md](../log/decisions.md) when Ken makes it. Collision and domain checks are a snapshot from that day. Recheck the shortlist before it is final.
+Research for the final app name, the plugin names, and the branding, done 2026-11-03 from [the vision](../app/vision.md). Nothing here is decided. A choice goes to [the decisions log](../log/decisions/) when Ken makes it. Collision and domain checks are a snapshot from that day. Recheck the shortlist before it is final.
 
 ## How naming works
 
