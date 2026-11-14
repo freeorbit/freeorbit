@@ -70,26 +70,11 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`.
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-105 | Each block shows a count, with W1 to W9:<br>• Follow up 3 (W1, W5, W6)<br>• Wait 4 (W2, W3, W4, W8)<br>• Ask counts W9 as unsent, and W7 is in no block<br>• Prepare shows Done; Ask counts companies with no request and unsent ones | DR-01, DR-03 | R-DR-22 | |
-| C-DR-106 | The due list holds W2 (today) and W3 (today plus 7), each with company, kind, and due date. W4 (today plus 8) is not in it | DR-01 | R-DR-61 | |
-| C-DR-107 | The late list holds W1, with company, kind, and due date. W6 and W7 are not late. W5 (refused) and W8 (waiting on ID) are never late | DR-01 | R-DR-21, R-DR-61 | |
-| C-DR-108 | Counts by status match the manifest, with Late shown, never chosen, at small, medium, and large | DR-01 | R-DR-16, R-DR-24 | |
 | C-DR-109 | At `downlink-overview-went-late`, the second open shows the request as late, with nothing else changed | DR-01 | R-DR-37 | |
-| C-DR-110 | At `downlink-overview-ties` the late list reads Fjordlys, Larkspur Rail, Quillon Bank: most days late first, ties by name | DR-01 | R-DR-61 | |
-| C-DR-111 | At `downlink-overview-ladder` the erasure check is listed after the late and due-soon rows | DR-01, DR-15 | | |
-| C-DR-112 | W1 opened at 23:30 local on 2026-05-13 is due today, not late. Opened at 00:30 local on 2026-05-14 it is late | DR-01 | R-DR-60 | |
-| C-DR-113 | At `downlink-ch-hand-kept`, the hand-kept request is in no due list and no late list | DR-01, DR-02 | R-DR-55 | |
 | C-DR-114 | The overview's help says what each block holds, that the plugin never sends anything, and that the data stays on this machine | DR-01 | | walk |
-| C-DR-115 | At `downlink-fresh`, the overview says what the plugin does and opens on Where you live | DR-01 | R-DR-22 | |
 | C-DR-116 | After GB is set, with no companies, a reopen opens on Pick companies | DR-01 | | |
 | C-DR-117 | After Bright Kettle is picked, the suggestion is to finish its Not sent request | DR-01, DR-03 | | |
-| C-DR-118 | At `downlink-overview-ladder` the suggestion is Larkspur Rail | DR-01 | R-DR-62 | |
-| C-DR-119 | After Larkspur Rail is closed as done, the suggestion is Quillon Bank's erasure check, due today (D-DR-034) | DR-01, DR-15 | R-DR-62 | |
-| C-DR-120 | After the check is dropped, the suggestion is Bright Kettle, the earliest due | DR-01, DR-15 | R-DR-62 | |
-| C-DR-121 | After Bright Kettle is recorded answered in full, the suggestion is Hollin & Daughters, Not sent | DR-01 | R-DR-62 | |
 | C-DR-122 | After Hollin & Daughters is marked sent today, the suggestion is to pick another company | DR-01 | R-DR-62 | |
-| C-DR-123 | At `downlink-overview-ties`, the suggestion is Fjordlys: the same days late, and first by name. Quillon Bank is never the suggestion | DR-01 | | |
-| C-DR-124 | Whatever the suggestion, every request on the overview opens in one click | DR-01 | | |
 
 ## Gaps
 

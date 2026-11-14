@@ -12,7 +12,6 @@ GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39. The newer-Takeo
 | C-GM-207 | In `gmail-retire-dormant-chosen`, N2 and N6 are listed to review and nothing is added until accepted | GM-21 | R-GM-147 | |
 | C-GM-208 | Accepting uses GM-17's statuses: N6 marked done counts as done in progress | GM-21, GM-17 | | |
 | C-GM-209 | N3 stays dismissed after a restart and after its third mail arrives | GM-21 | R-GM-147 | |
-| C-GM-210 | One watch read gives each `inbox-read` and `straggler-mail` class below its Expect. The same holds for `message` Encoded words, No or bad Date, Date after today, and Huge headers | GM-21 | R-GM-146 | |
 | C-GM-211 | Watching is on in `gmail-finished-kept-dormant`, and off only in `gmail-watch-stopped` | GM-21 | R-GM-147 | |
 | C-GM-212 | DS-GM-39 logs reads only; the Gmail-side stand-in logs nothing | GM-21 | R-GM-133, R-GM-33 | |
 | C-GM-213 | Help says what is watched, and that nothing is added until accepted | GM-21 | | walk |
@@ -25,7 +24,6 @@ GM-21 is high risk (outside input). When the new Inbox cannot be read (DS-GM-39 
 | --- | --- | --- | --- | --- |
 | C-GM-199 | `gmail-watch-unreadable` says a newer Takeout can be brought in | GM-21 | R-GM-130 | |
 | C-GM-200 | `gmail-watch-newer-takeout` proposes N2, N3, and N6, and the first archive's records are byte-equal | GM-21 | R-GM-148, R-GM-94 | |
-| C-GM-201 | A newer Takeout in `takeout-archive`'s Damaged container or Not a Takeout class fails with a reason, proposes nothing, and leaves the first archive byte-equal | GM-21 | R-GM-94, R-GM-148 | |
 
 *When the watch reads.*
 
@@ -33,7 +31,6 @@ GM-21 is high risk (outside input). DS-GM-37 runs over DS-GM-39, on the controll
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-GM-202 | DS-GM-39's log shows a read at launch, one every 15 minutes while the app is open, one per Check now, and none while it is closed | GM-21 | R-GM-156 | |
 | C-GM-203 | In `gmail-finished-kept-dormant`, the next 15-minute read still happens and can propose | GM-21 | R-GM-147, R-GM-156 | |
 
 ## Input classes

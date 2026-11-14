@@ -3,7 +3,7 @@
 Flows: Ask
 Covers: DR-06, DR-07, DR-08
 
-DR-07 (privacy) and DR-08 (irreversible) are high risk, so they have edge-case fixtures. DR-06 has no Risk line: checks and rules only. Every dataset here runs with AI off and no model, and the assistant stub records zero calls (R-DR-29).
+DR-07 (privacy) and DR-08 (irreversible) are high risk, so they have edge-case fixtures. DR-06 has no Risk line: datasets and rules only. Every dataset here runs with AI off and no model, and the assistant stub records zero calls (R-DR-29).
 
 | File | Holds |
 | --- | --- |

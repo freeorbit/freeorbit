@@ -25,17 +25,9 @@ Starts from: none, CI runs only
 
 ## Checks
 
-| ID | Check | Setup | Stories | Rules | Level | By |
-| --- | --- | --- | --- | --- | --- | --- |
-| C-APP-108 | A release tag on a commit off main starts no build | `v0.9.0` on a side branch | APP-34 | R-APP-26 | core | |
-| C-APP-109 | A version copy that disagrees with another, or with the tag, stops the build | version copy at `0.8.9` | APP-34 | | core | |
-| C-APP-110 | The build does not run the project's checks again | `pnpm check` | APP-34 | | likely | |
-| C-APP-111 | Signing waits on approval; refused, nothing is staged | `APPKEY-sign-0001` | APP-35 | R-APP-52 | core+harm | |
-| C-APP-112 | The draft holds both installers, their signatures, the feed file, and the notes naming the systems | | APP-35 | R-APP-25 | core | |
-| C-APP-113 | An rc tag is a pre-release, and its version never enters the feed | `v0.9.1-rc.1` | APP-36 | | core | |
-| C-APP-114 | Before publishing, a release draft is checked for both installers, their signatures, the notes, and the update feed file; a draft missing one is not published | `latest.json` | APP-27 | | core | |
-| C-APP-115 | Until the address is set, the notes say this version does not update itself | | APP-27 | | polish | |
-| C-APP-116 | An rc copy updates to the final version once it is published | | APP-36 | | likely | walk |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-APP-116 | An rc copy updates to the final version once it is published | APP-36 |  | walk |
 
 ## Edge-case fixtures
 

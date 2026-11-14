@@ -6,6 +6,6 @@
 //! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules or gaps.
 
 pub const ID: &str = "app";
-pub const SPEC_UPDATED: &str = "2026-11-14";
-pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "3a1cc41d4b9ccfda";
+pub const SPEC_UPDATED: &str = "2026-11-15";
+pub const GENERATOR_UPDATED: &str = "2026-11-15";
+pub const SPEC_FINGERPRINT: &str = "99bad1d18ab5e162";

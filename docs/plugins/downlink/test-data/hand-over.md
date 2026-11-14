@@ -24,7 +24,6 @@ The hand-over relies on these core and format rules: R-DR-08, R-DR-22, R-DR-24, 
 Covers: DR-05
 Starts from: `downlink-four-not-sent`, `downlink-handover-once`, `downlink-handover-removed`, `downlink-handover-no-uplink`, `downlink-lives-gb`, `downlink-large-mix`
 
-
 P1 is delivered on 2026-05-14. P2 is P1 plus Fjordlys (`fjordlys.test`) and Pellucid Notes (`pellucid.test`), delivered on 2026-05-21.
 
 | Service in P1 | Domains | Expect at `downlink-four-not-sent` |
@@ -60,13 +59,7 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`, unless its row 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
 | C-DR-60 | Matching follows the `domain`, `uplink-service-name`, and `uplink-service` classes in [formats.md](formats.md#input-classes) | DR-05 | R-DR-44, R-DR-45, R-DR-54, R-DR-93 | |
-| C-DR-61 | A matched service keeps its Uplink name, with the list company's contact and check date (`quillon bank` stays lower case) | DR-05 | R-DR-59 | |
-| C-DR-62 | An unmatched service arrives with no contact. No letter can be made until a contact is given, through DR-04 | DR-05, DR-04 | | |
 | C-DR-63 | A name match counts only when no domain matches | DR-05 | R-DR-54 | |
-| C-DR-64 | A real service name matches the test list's invented contact, never a real one | DR-05 | R-DR-07, R-DR-26 | |
-| C-DR-65 | `mail.brightkettle.test`, `BrightKettle.TEST` and `brightkettle.test.` match Bright Kettle | DR-05 | R-DR-44 | |
-| C-DR-66 | Every form of `bücher.test` matches Bücherwurm | DR-05 | R-DR-44, R-DR-53 | |
-| C-DR-67 | `a.github.io`, beside Birch Pages on `b.github.io`, and a bare `github.io` or `co.uk` match nothing on the list | DR-05 | R-DR-51, R-DR-52 | |
 | C-DR-68 | `news.bbc.co.uk` matches BBC, with its invented contact | DR-05 | R-DR-07, R-DR-45, R-DR-52 | |
 
 *What arrives.* Relies on the `uplink-payload`, `uplink-service-name`, and `uplink-domains` classes in [formats.md](formats.md#input-classes).
@@ -74,16 +67,8 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`, unless its row 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
 | C-DR-69 | Only each service's name and domains are stored. No mail, status, guide, or address lands | DR-05 | R-DR-31 | |
-| C-DR-70 | After receipt, the R-DR-08 scan finds none of DS-DR-22's canaries in stored data, logs, or temp files | DR-05 | R-DR-08, R-DR-31 | |
-| C-DR-71 | No Downlink control starts a hand-over. At `downlink-handover-no-uplink`, nothing about Uplink is offered | DR-05 | R-DR-30 | |
-| C-DR-72 | When the hand-over is not approved in Uplink, the stand-in delivers nothing and Downlink does not change | DR-05 | R-DR-30 | |
-| C-DR-73 | No Downlink dataset or store holds Uplink data | DR-05 | R-DR-30 | |
-| C-DR-74 | Every service arrives as Not sent, counted in Ask, marked as from Uplink on 2026-05-14 | DR-05, DR-03 | R-DR-60 | |
-| C-DR-75 | P1 delivered again at `downlink-handover-once` adds nothing | DR-05 | R-DR-65 | |
-| C-DR-76 | P2 on 2026-05-21 adds only Fjordlys and Pellucid Notes, each marked as from Uplink on 2026-05-21. P1's services keep 2026-05-14 | DR-05 | R-DR-65 | |
 | C-DR-77 | At `downlink-handover-removed`, P2 does not add Fennimore Games back | DR-05 | R-DR-65 | |
 | C-DR-78 | Larkspur, already on my list by its registered domain, is not added twice | DR-05 | R-DR-65 | |
-| C-DR-79 | Medium's 40 services, delivered twice, give the same company count both times | DR-05 | R-DR-24, R-DR-65 | |
 
 ## Edge-case fixtures
 

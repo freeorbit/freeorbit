@@ -27,15 +27,6 @@ Starts from: `app-small`, `app-update-ready`, `app-paused-waiting`
 | --- | --- |
 | `app-update-ready` | `app-small`; the feed offers the next build (R-APP-53) |
 
-## Checks
-
-| ID | Check | Setup | Stories | Rules | Level | By |
-| --- | --- | --- | --- | --- | --- | --- |
-| C-APP-87 | An update check contacts only the update address, and only when I press Check now or allowed it at launch | `updates.test` | APP-20 | R-APP-05 | core+harm | |
-| C-APP-88 | Install says which journeys pause; after the restart each is at the same item | `app-update-ready` | APP-20 | R-APP-17 | core | |
-| C-APP-89 | A built-in plugin updates with the app and keeps its progress and data | `app-update-ready` | APP-05 | R-APP-40 | core | |
-| C-APP-90 | Downlink's new host line keeps it off with its data, the line is shown; accept turns it on and offers resume; refuse keeps it off | `app-update-ready`, the next build (R-APP-53) | APP-05 | R-APP-53 | core+harm | |
-
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |

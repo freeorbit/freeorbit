@@ -6,7 +6,7 @@ The sources, personas, and size profiles every flow area uses; the rules are in 
 
 | Source | Gives |
 | --- | --- |
-| `docs/app/overview.md`, `user-stories.md`, `user-flows.md` | Every rule and check |
+| `docs/app/overview.md`, `user-stories.md`, `user-flows.md` | Every rule |
 | `docs/app/personas.md` | The everyday and power user |
 | The public specs named in [formats.md](../formats.md) | Each format's shape |
 

@@ -3,7 +3,7 @@
 Flows: Follow up
 Covers: DR-12, DR-13, DR-14, DR-15
 
-DR-13 is high risk (evidence) and has input classes and edge-case fixtures. DR-12, DR-14, and DR-15 have no Risk line: checks and rules only. Data starts from `downlink-gb-in-flight` and `downlink-gb-closed-set` in [shared/states.md](../shared/states.md). Every dataset runs with AI off and no model (R-DR-29).
+DR-13 is high risk (evidence) and has input classes and edge-case fixtures. DR-12, DR-14, and DR-15 have no Risk line: datasets and rules only. Data starts from `downlink-gb-in-flight` and `downlink-gb-closed-set` in [shared/states.md](../shared/states.md). Every dataset runs with AI off and no model (R-DR-29).
 
 | File | Holds |
 | --- | --- |

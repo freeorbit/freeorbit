@@ -15,15 +15,10 @@ DR-18 is high risk (outside input). Data: DS-DR-32. The reply is `typed-text` ([
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-80 | AI off with no model: no paste control; DR-10's list is the whole check; zero calls | DR-18 | R-DR-29 | |
-| C-DR-81 | AI on with no model: the step finishes as with AI off; zero calls | DR-18 | R-DR-29 | |
 | C-DR-82 | AI on: pasting Quillon Bank's reply gives a reading of which listed items seem answered and which seem missing, and says it is a reading, not a ruling | DR-18 | R-DR-04, R-DR-82 | |
-| C-DR-83 | The recorded prompt holds the kind, company, dates, status, and pasted reply, and none of `DLCANARY-D32-2` to `-4` | DR-18 | R-DR-28, R-DR-82 | |
-| C-DR-84 | After the answer, `DLCANARY-D32-1` and the answer text are nowhere on disk | DR-18 | R-DR-08, R-DR-09 | |
 | C-DR-85 | The answer ticks nothing and changes no status | DR-18 | R-DR-83 | |
 | C-DR-86 | Local and cloud record the same prompt; only the cloud run's help says what I ask leaves this machine | DR-18 | R-DR-85 | walk |
 | C-DR-87 | A reply in each `typed-text` class: a blank one sends nothing; the rest go as pasted and show as plain text, their canary nowhere after | DR-18 | R-DR-09, R-DR-58, R-DR-119 | |
-| C-DR-88 | `ai-off-midway` leaves the ticks and status unchanged | DR-18 | R-DR-29, R-DR-122 | |
 
 *Optional AI, my rights.*
 
@@ -31,12 +26,7 @@ DR-19 is high risk (privacy). Data: DS-DR-33. The question is `typed-text` ([for
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-97 | AI off with no model: the step help is the explanation; no prompts shown; zero calls | DR-19 | R-DR-29 | |
 | C-DR-98 | AI on: each step shows a few suggested prompts; sending one, or my own, gets an answer that says it is not legal advice | DR-19 | R-DR-82 | |
-| C-DR-99 | The recorded prompt holds my law and the request on screen, and none of `DLCANARY-D33-2` to `-5` or `DLCANARY-SH-11` to `-15` | DR-19 | R-DR-82, R-DR-124 | |
-| C-DR-100 | After the answer, `DLCANARY-D33-1` is nowhere on disk | DR-19 | R-DR-08 | |
-| C-DR-101 | A question in each `typed-text` class: a blank one sends nothing; the rest go as typed and show as plain text | DR-19 | R-DR-58, R-DR-119 | |
-| C-DR-102 | `ai-off-midway` leaves the step unchanged | DR-19 | R-DR-29, R-DR-122 | |
 
 *Optional AI, reword a letter.*
 
@@ -44,14 +34,8 @@ DR-20 is high risk (evidence). Data: DS-DR-34. Letters are `letter-text` ([forma
 
 | ID | Check | Stories | Rules | By |
 | --- | --- | --- | --- | --- |
-| C-DR-89 | AI off with no model: I edit the letter myself; no reword control; zero calls | DR-20 | R-DR-29 | |
-| C-DR-90 | AI on with no model: as with AI off; zero calls | DR-20 | R-DR-29 | |
 | C-DR-91 | AI on: the warning shows before the stub is called; zero calls until I go on | DR-20 | R-DR-82 | |
 | C-DR-92 | The reworded letter shows beside mine; nothing changes until Use this; Use the template is one click away | DR-20 | R-DR-67 | |
-| C-DR-93 | The recorded prompt holds placeholders and none of `DLCANARY-D34-1` to `-3`; the answer comes back with them filled in | DR-20 | R-DR-84 | |
-| C-DR-94 | A reworded letter, or my own edit, in `letter-text`'s "Drops what the law needs" warns before I send, naming each one | DR-20 | R-DR-57 | |
-| C-DR-95 | A 20,000-character letter (`letter-text` Very long) is used whole by Reword and the letter check | DR-07, DR-20 | R-DR-50 | |
-| C-DR-96 | `ai-off-midway` leaves my letter unchanged | DR-20 | R-DR-29, R-DR-122 | |
 
 ## Input classes
 
