@@ -25,7 +25,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
 | [discover/](discover/README.md) | Discover and categorize | D29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
 | [forwarding/](forwarding/README.md) | Forwarding and filters | D35 | GM-11, GM-12, GM-24 |
-| [guides-tab/](guides-tab/README.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | D32, D33, D34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify/](notify/README.md) | Notify contacts | D36 | GM-19, GM-20, GM-30 |
 | [provider/](provider/README.md) | Choose a provider; Set up the new account | D30, D31 | GM-03, GM-04, GM-06, GM-24 |

@@ -17,6 +17,17 @@ GM-26 is high risk (privacy). D28 `small`, Tomás. Specs: RFC 3501 §5.1.3 (fold
 | C-13 | Each `gmail-imap` class in formats.md gives its Expect at connect or scan | GM-26 | R-98 | |
 | C-14 | Mail comes from one source: connecting Gmail forgets the Takeout's mail; a Takeout brought in after adds contacts, calendars, and filters only | GM-01, GM-26 | | |
 
+*Own domain.*
+
+GM-24, low risk. It joins Set up, whose data is in [provider/](../provider/README.md). Tomás, from `gmail-imap-at-setup`.
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-01 | `tomas@okafor.example.org` and `mail@okafor.example.org` are accepted at Set up | GM-24 | R-19 | |
+| C-02 | The own-domain note shows with the Advanced tag, and says the registrar and the provider handle the domain and DNS | GM-24 | | |
+| C-03 | No stand-in logs a request while the address is entered | GM-24 | R-31, R-32 | |
+| C-04 | Forwarding and the notify template use `tomas@okafor.example.org` | GM-24 | | |
+
 ## Input classes
 
 | Input | Class | Values | Expect | Stories | Rules |

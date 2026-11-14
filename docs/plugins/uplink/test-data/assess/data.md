@@ -14,7 +14,7 @@ Starts from: `gmail-prepare-started`
 | Variant | `ines`: Ines Varga, 7 messages from 2 services, an empty contacts file, no Calendar folder |
 | Forms | ZIP by default; `small` also as `.tgz` |
 | Markers | `DLPH-D27-`; path canary per R-96 |
-| Checked in | [read.md](read.md), [summary.md](summary.md), [formats.md](../formats.md) |
+| Checked in | [read.md](read.md), [summary.md](read.md), [formats.md](../formats.md) |
 
 The manifest gives each profile's counts and service estimate. A passing run shows the summary equals the manifest, and every part's bytes and modified time are unchanged (R-94).
 
@@ -33,6 +33,6 @@ Starts from: `gmail-prepare-started`, as Tomás
 | Folders | INBOX, All Mail (`\All`), Sent, Drafts, Spam (`\Junk`), Trash, Starred, Important, and D23's labels (RFC 6154) |
 | Password | One accepted fake, `DLPH-D28-CANARY-APPPW-1` (R-30, R-98) |
 | Markers | `DLPH-D28-` |
-| Checked in | [imap.md](imap.md), [summary.md](summary.md), [domain.md](domain.md), [formats.md](../formats.md) |
+| Checked in | [imap.md](imap.md), [summary.md](read.md), [domain.md](imap.md), [formats.md](../formats.md) |
 
 No contacts and no calendars: IMAP does not carry them.

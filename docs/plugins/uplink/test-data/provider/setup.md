@@ -1,6 +1,6 @@
 # Set up the new account
 
-GM-06, high risk (outside input), input classes and edge cases in [setup-faults.md](setup-faults.md); GM-24 is in [assess/domain.md](../assess/domain.md). D31, from `gmail-provider-writable-picked` unless a row says otherwise.
+GM-06, high risk (outside input), input classes and edge cases in [setup-faults.md](setup-faults.md); GM-24 is in [assess/domain.md](../assess/imap.md). D31, from `gmail-provider-writable-picked` unless a row says otherwise.
 
 ## Checks
 
