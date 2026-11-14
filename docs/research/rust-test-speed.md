@@ -1,6 +1,6 @@
 # Rust test speed
 
-Why the `rust tests` step of `pnpm check --all` took about 147 s, measured on 2026-11-14, and what to do about it. The machine is the dev VM: 8 cores, 21 GB, rustc 1.99.1, Podman installed. No nextest, sccache, or mold. The first measurements were on the branch before #149 and #150; the last ones are after merging them.
+Why the `rust tests` step of `pnpm check --all` took about 147 s, measured on 2026-11-14, and what to do about it. The machine is the dev VM: 8 cores, 21 GB, rustc 1.99.1, Podman installed. No nextest or mold; sccache 0.19.0 was installed later the same day, measured below. The first measurements were on the branch before #149 and #150; the last ones are after merging them.
 
 ## Where the 147 s goes
 
@@ -73,8 +73,8 @@ Savings are for a warm run unless the row says cold. Done marks what is in this 
 | **Done in #149.** The GreenMail tests on the in-process stand-in | No Podman in `cargo test` | | |
 | **Done.** The chat panel test's address fails at once | 2 s off the core tests | One line | None |
 | **Done.** Fast first: `rust tests (changed)` in `pnpm check` | The per-change check now runs the tests of each touched package; before, it ran no Rust tests | A script, `tools/check/rust-changed.mjs`, with a test | See below |
-| Share one build folder across worktrees: `build.target-dir` in `~/.cargo/config.toml`, or `CARGO_TARGET_DIR` as [development.md](../workflow/development.md) suggests for disk space | Cold build 105 → 4 to 7 s in a new worktree | One line, per machine | Two sessions building at once wait on cargo's lock, and each branch switch rebuilds what differs. Not chosen |
-| sccache, local disk cache | Cold build of dependencies near zero in a new worktree; the workspace crates still build (an estimate: about 40 s, not measured) | Install: `sudo pacman -S sccache`, then `RUSTC_WRAPPER=sccache` | Low. Needs incremental builds off for the workspace crates to cache, which slows rebuilds. Ken's call |
+| sccache, local disk cache (**installed**, `rustc-wrapper` in `~/.cargo/config.toml`) | None for a new worktree: 105 → 107 s. 68 s (105 → 37) only when the same build folder is built again, such as after `cargo clean` | Done | It costs about 790 MB of cache per build folder's set of crates. See [sccache and new worktrees](#sccache-and-new-worktrees) |
+| Share one build folder across worktrees: `build.target-dir` in `~/.cargo/config.toml`, or `CARGO_TARGET_DIR` as [development.md](../workflow/development.md) suggests for disk space | Cold build 105 → 4 to 7 s in a new worktree; the one approach measured here that saves it | One line, per machine | Two sessions building at once wait on cargo's lock, and each branch switch rebuilds what differs. Not chosen |
 | mold as linker | A few seconds per rebuild over 31 test binaries; not measured | Install: `sudo pacman -S mold`, and a `.cargo/config.toml` linker line | Low on Linux; release builds keep the default linker |
 | Fewer test binaries: core's 10 and the catalog's 8 integration test files as one binary each | Less linking on every rebuild, about 1 s each; not measured | Small, moves files | Low; the catalog tool is to be removed (D-GM-064) |
 | Dependencies at `opt-level = 1` in the dev profile | Run 31 → 23 s (testdata 18.6 → 14.7, `data_folder` 2.2 → 0.2), before #149 | One profile line | Cold build 105 → 189 s, and every dev build of the app pays it. Not worth it while most checks start cold. `opt-level` for a few hot crates, such as age's scrypt, could keep most of the gain; not measured |
@@ -93,10 +93,25 @@ Savings are for a warm run unless the row says cold. Done marks what is in this 
 
 It tests only the touched packages, not the packages that depend on them: a change to `core` runs core's tests, and the testdata tests that build on core run in the full check. Measured on this branch (core and testdata touched): `pnpm check` 101 s with a cold lint, `rust tests (changed)` 31 s with 453 tests; `pnpm check --all` 38 s, with `rust tests (changed)` at 0 s and `rust tests` at 33 s.
 
+## sccache and new worktrees
+
+Measured after Ken installed sccache 0.19.0. Each run is a cold `cargo test --workspace --no-run` into an empty build folder, on an sccache server of its own (its own port and cache folder), so the shared cache was not touched:
+
+| Build | Seconds | Cache hits |
+| --- | --- | --- |
+| Empty cache | 105 | 0 of 589 |
+| Warm cache, another build folder in the same worktree | 93 | 31 (5%) |
+| Warm cache, a second worktree at another path, `SCCACHE_BASEDIRS` set to each worktree | 107 | 31 (5%) |
+| Warm cache, the same build folder again | 37 | 589 (all) |
+
+The cache key holds the absolute paths of a crate's dependencies, since rustc is given them as `--extern name=<build folder>/debug/deps/…`. A new worktree's build folder is at a new path, so only the 31 crates with no dependencies hit. `SCCACHE_BASEDIRS` did not change that for Rust. 190 calls per build are never cached (build scripts run, proc macros, binaries), and the 37 s left on a full hit is them, the workspace crates, and linking.
+
+So sccache saves time only when a build folder is rebuilt at the same path. A new worktree pays the full 105 s with or without it. Keeping it costs little; it is Ken's call whether to.
+
 ## Recommended plan
 
 1. Land this change: the `TCP_NODELAY` fix, the chat panel address, and fast first.
-2. For the cold build in a new worktree, two thirds of the 147 s: sccache, if Ken agrees to install it. A shared build folder needs no install, but parallel sessions would wait on each other's builds.
+2. For the cold build in a new worktree, two thirds of the 147 s: sccache does not help (above). The one measured fix is a shared build folder, where parallel sessions wait on each other's builds. Until the cold build is solved, it stays: about 105 s for a worktree's first check.
 3. Then, if the full check is still too slow: share built states between the AI-off walk and the 38e test, or `opt-level` for a few hot dependencies, measured one at a time.
 
 On a worktree that has built before, the full check's Rust tests take about 33 s. A new worktree still pays about 105 s to build.

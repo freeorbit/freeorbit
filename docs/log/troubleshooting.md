@@ -345,6 +345,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Building
 
+### sccache gives a new worktree no cache hits
+
+2026-11-14. Avoid: sccache does not speed up a new worktree's first build.
+
+- **Symptom.** With sccache's cache warm from one worktree, a cold `cargo test --workspace --no-run` in another took 107 s against 105 s with an empty cache, and `sccache --show-stats` showed 31 hits and 558 misses.
+- **Cause.** rustc names each dependency by its absolute path in the build folder (`--extern name=<target>/debug/deps/…`), and sccache keys on those paths, so a build folder at a new path misses for every crate that has dependencies. `SCCACHE_BASEDIRS` did not change that for Rust.
+- **Fix.** None in sccache. It hits only when the same build folder is rebuilt (37 s). [rust-test-speed.md](../research/rust-test-speed.md#sccache-and-new-worktrees) has the runs.
+
 ### The Windows setup fails to build on Ubuntu 22.04
 
 2026-11-03. Avoid: build on Ubuntu 24.04.
