@@ -1,7 +1,6 @@
-//! Records' states of `records/states.md`, on today 2026-05-14. The plugin
-//! keeps one reminder per request, so `downlink-rec-long-letters` holds
-//! Bright Kettle's 20,000-character letter, one reminder of 8,000, and a
-//! complaint of 8,000 in place of the second reminder: 36,000 in all.
+//! Records' states of `records/states.md`, on today 2026-05-14.
+//! `downlink-rec-long-letters` holds Bright Kettle's 20,000-character letter
+//! and two reminders of 8,000 each, the second sent by hand: 36,000 in all.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_downlink as downlink;
@@ -20,7 +19,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "downlink-rec-long-letters",
-            about: "From downlink-gb-in-flight: Bright Kettle's letter as sent is 20,000 characters, with a reminder and a complaint of 8,000 each, 36,000 in all.",
+            about: "From downlink-gb-in-flight: Bright Kettle's letter as sent is 20,000 characters, with two reminders of 8,000 each, 36,000 in all.",
             states: &["downlink-rec-long-letters"],
             build: long_letters,
         },
@@ -48,11 +47,12 @@ fn long_letters(core: &Core) -> Result<(), CoreError> {
         id,
         at(EventKind::ReminderSent, "2026-04-20").letter(reminder),
     )?;
-    let complaint = long_text("SYNTHETIC complaint. DLCANARY-D30-3", 8000);
+    // More reminders go by hand (DR-12).
+    let second = long_text("SYNTHETIC reminder. DLCANARY-D30-3", 8000);
     record(
         core,
         id,
-        at(EventKind::ComplaintSent, "2026-04-27").letter(complaint),
+        at(EventKind::ReminderSent, "2026-04-27").letter(second),
     )?;
     on_requests(core)
 }

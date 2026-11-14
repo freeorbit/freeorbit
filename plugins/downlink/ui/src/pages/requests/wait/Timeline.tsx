@@ -5,10 +5,13 @@ import { today } from "../../../text/today.ts";
 import { nextStep, timeline } from "./progressLines.ts";
 import styles from "./Timeline.module.css";
 
-/** The last change Undo can take back: not a close or reopen, which have their own buttons (DR-10). */
+/**
+ * Whether Undo is offered: the last change is not a close or reopen, which have
+ * their own buttons, and not an undo, since Undo takes back one change (DR-10).
+ */
 export function undoable(view: RequestView): boolean {
-  const last = [...view.events].filter((event) => event.kind !== "undone").sort((a, b) => b.id - a.id)[0];
-  return last != null && last.kind !== "closed" && last.kind !== "reopened";
+  const last = [...view.events].sort((a, b) => b.id - a.id)[0];
+  return last != null && !["closed", "reopened", "undone"].includes(last.kind);
 }
 
 /** A request's progress: a filled dot for each thing that happened, then a hollow dot for what comes next. */

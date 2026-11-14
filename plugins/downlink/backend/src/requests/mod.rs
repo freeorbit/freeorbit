@@ -363,9 +363,14 @@ pub fn undo(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, Pl
     let last = view
         .events
         .iter()
-        .filter(|event| event.kind != EventKind::Undone)
         .max_by_key(|event| event.id)
         .ok_or_else(|| PluginError::Other("There is nothing to undo.".into()))?;
+    // Undo takes back one change; a second undo in a row is not offered.
+    if last.kind == EventKind::Undone {
+        return Err(PluginError::Other(
+            "That change is already undone. Undo takes back one change.".into(),
+        ));
+    }
     if matches!(last.kind, EventKind::Closed | EventKind::Reopened) {
         return Err(PluginError::Other(
             "Use Reopen, or Close, to take that back.".into(),
@@ -1511,6 +1516,7 @@ mod tests {
             assert_eq!(acked.status, Status::Acknowledged);
             let undone = undo(&ctx, id, today).unwrap();
             assert_eq!(undone.status, Status::Sent);
+            assert!(undo(&ctx, id, today).is_err(), "one undo in a row");
             assert_eq!(
                 undone
                     .events

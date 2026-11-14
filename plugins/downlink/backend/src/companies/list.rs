@@ -179,8 +179,11 @@ mod tests {
         load_test_list(&ctx, text).unwrap();
         let found = crate::search_companies(&ctx, "Larkspur Lamps").unwrap();
         assert!(found.matches.iter().any(|m| m.slug == "zz-lantern"));
-        let mine = crate::pick_companies(&ctx, &["zz-lantern".to_owned()], "2026-11-14".parse().unwrap());
+        let mine = crate::pick_companies(
+            &ctx,
+            &["zz-lantern".to_owned()],
+            "2026-11-14".parse().unwrap(),
+        );
         assert_eq!(mine.unwrap().len(), 1);
     }
 }
-

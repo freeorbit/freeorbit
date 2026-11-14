@@ -82,7 +82,9 @@
     "downlink-ask-details-kept": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -98,7 +100,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -106,7 +110,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -164,7 +170,9 @@
     "downlink-ask-hand-edited": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -180,7 +188,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -188,7 +198,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -196,7 +208,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -309,7 +323,9 @@
     "downlink-ask-moved-de-by": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -325,7 +341,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -333,7 +351,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -427,7 +447,9 @@
     "downlink-ch-hand-kept": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -467,7 +489,9 @@
     "downlink-ch-hand-kept-empty": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -507,7 +531,9 @@
     "downlink-four-not-sent": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -523,7 +549,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -531,7 +559,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -552,7 +582,9 @@
     "downlink-gb-closed-set": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -568,7 +600,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -576,7 +610,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -584,7 +620,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "netflix.invalid"
+          ],
           "email": "privacy@netflix.invalid",
           "form": "https://netflix.invalid/privacy",
           "name": "Netflix",
@@ -592,7 +630,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "ostravalamps.test"
+          ],
           "email": "privacy@ostravalamps.test",
           "form": null,
           "name": "Ostrava Lamps",
@@ -600,7 +640,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -608,7 +650,9 @@
           "postal": "Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB"
         },
         {
-          "domains": [],
+          "domains": [
+            "tamarind.test"
+          ],
           "email": "privacy@tamarind.test",
           "form": null,
           "name": "Tamarind Outfitters",
@@ -705,6 +749,12 @@
               "note": "DLCANARY-SH-15",
               "on": "2026-04-22",
               "value": null
+            },
+            {
+              "kind": "Undone",
+              "note": "",
+              "on": "2026-05-02",
+              "value": "5"
             }
           ],
           "late_days": null,
@@ -836,7 +886,9 @@
     "downlink-gb-in-flight": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -852,7 +904,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -860,7 +914,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -868,7 +924,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -965,6 +1023,12 @@
               "note": "DLCANARY-SH-15",
               "on": "2026-04-22",
               "value": null
+            },
+            {
+              "kind": "Undone",
+              "note": "",
+              "on": "2026-05-02",
+              "value": "5"
             }
           ],
           "late_days": null,

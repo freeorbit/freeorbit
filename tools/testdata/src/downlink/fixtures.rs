@@ -19,7 +19,7 @@ An edge-case fixture's file holds the state it is reached from, the action, the 
 
 | File | What it is |
 | --- | --- |
-| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. The plugin has no call to load them in place of the shipped list, so states add these companies by hand. DR-03, R-DR-33, R-DR-59. |
+| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. `downlink-list-v2-arrived` loads them in place of the shipped list (D-DR-060). DR-03, R-DR-33, R-DR-59. |
 | `d22-p1.json`, `d22-p2.json` | Uplink payloads P1 (8 services, each extra field a `DLCANARY-D22-` canary) and P2 (P1 plus Fjordlys and Pellucid Notes, on 2026-05-21). DR-05, R-DR-31. |
 ";
 

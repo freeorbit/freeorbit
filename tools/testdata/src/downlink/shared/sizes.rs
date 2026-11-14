@@ -253,7 +253,7 @@ pub fn plan(profile: Profile, seed: u64) -> Plan {
         );
         let late = can_be_late && rng.chance(0.3);
         let (sent, events) = history(status, late, &mut rng);
-        let close = match status {
+        let mut close = match status {
             Planned::ClosedDone => {
                 let on = sent.map_or(day(TODAY), |s| s.add_days(22));
                 let erasure = KINDS[kinds[n]].contains(&RightId::Erasure);
@@ -276,21 +276,49 @@ pub fn plan(profile: Profile, seed: u64) -> Plan {
         };
         let letter_chars =
             (profile == Profile::Large && n % 100 == 7).then(|| 2000 + rng.below(18_001) as usize);
-        let rights = KINDS[kinds[n]];
+        let mut rights = KINDS[kinds[n]];
         let company = if n < n_companies {
             n
         } else {
-            // One open request per kind per company: try for one not asked this kind yet.
-            let mut pick = rng.below(n_companies as u64) as usize;
-            for _ in 0..10 {
-                if !rights.iter().any(|k| asked[pick].contains(k)) {
-                    break;
-                }
-                pick = rng.below(n_companies as u64) as usize;
+            // One open request per kind per company (DR-06): from a random
+            // start, the first company with no open request of these kinds.
+            let start = rng.below(n_companies as u64) as usize;
+            let free =
+                |pick: usize, rights: &[RightId]| !rights.iter().any(|k| asked[pick].contains(k));
+            match (0..n_companies)
+                .map(|step| (start + step) % n_companies)
+                .find(|&pick| free(pick, rights))
+            {
+                Some(pick) => pick,
+                // None has these kinds free: the first company with any kind
+                // free asks that kind; with none at all, it is given up.
+                None => match (0..n_companies)
+                    .map(|step| (start + step) % n_companies)
+                    .find_map(|pick| {
+                        KINDS
+                            .into_iter()
+                            .find(|kind| free(pick, kind))
+                            .map(|kind| (pick, kind))
+                    }) {
+                    Some((pick, kind)) => {
+                        rights = kind;
+                        pick
+                    }
+                    None => {
+                        close = Some((
+                            CloseOutcome::GivenUp,
+                            sent.map_or(day(TODAY), |s| s.add_days(45)),
+                            None,
+                        ));
+                        start
+                    }
+                },
             }
-            pick
         };
-        asked[company].extend_from_slice(rights);
+        // A closed request frees its kinds for a later one.
+        if close.is_none() {
+            asked[company].extend_from_slice(rights);
+        }
         requests.push(PlanRequest {
             company,
             rights,
@@ -527,7 +555,13 @@ pub fn build(core: &Core, plan: &Plan, persona: &Persona) -> Result<(), CoreErro
                 ticks,
                 letter,
             };
-            downlink::mark(&ctx, id, &mark, today)
+            // An extension as of its own day, as the user entered it then (DR-10).
+            let as_of = if mark.kind == EventKind::Extended {
+                mark.on
+            } else {
+                today
+            };
+            downlink::mark(&ctx, id, &mark, as_of)
                 .map_err(|err| other(format!("request {n}, {:?}: {err}", e.kind)))?;
         }
         if let Some((outcome, on, check)) = r.close {

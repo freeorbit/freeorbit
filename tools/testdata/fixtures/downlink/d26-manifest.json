@@ -9,8 +9,7 @@
     },
     "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-DR-74); named states take -21 and up",
     "moss_and_pike": {
-      "answered_in_part_then_undone": "2026-05-02",
-      "note": "the plugin has no undo yet (38h)"
+      "answered_in_part_then_undone": "2026-05-02"
     },
     "quillon_bank": {
       "answered_in_part": "2026-04-28",
@@ -28,7 +27,9 @@
     "downlink-gb-in-flight": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -44,7 +45,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -52,7 +55,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -60,7 +65,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -157,6 +164,12 @@
               "note": "DLCANARY-SH-15",
               "on": "2026-04-22",
               "value": null
+            },
+            {
+              "kind": "Undone",
+              "note": "",
+              "on": "2026-05-02",
+              "value": "5"
             }
           ],
           "late_days": null,
@@ -204,7 +217,9 @@
     "downlink-wait-form-acked": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -220,7 +235,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -228,7 +245,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -236,7 +255,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
@@ -356,7 +377,9 @@
     "downlink-wait-past-limit": {
       "companies": [
         {
-          "domains": [],
+          "domains": [
+            "brightkettle.test"
+          ],
           "email": "privacy@brightkettle.test",
           "form": null,
           "name": "Bright Kettle",
@@ -372,7 +395,9 @@
           "postal": "Hollin & Daughters, 12 Testing Lane, Leeds ZZ99 4HD"
         },
         {
-          "domains": [],
+          "domains": [
+            "larkspurrail.test"
+          ],
           "email": null,
           "form": "https://larkspurrail.test/privacy/request",
           "name": "Larkspur Rail",
@@ -380,7 +405,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "mosspike.test"
+          ],
           "email": "privacy@mosspike.test",
           "form": null,
           "name": "Moss & Pike",
@@ -388,7 +415,9 @@
           "postal": null
         },
         {
-          "domains": [],
+          "domains": [
+            "quillon.test"
+          ],
           "email": "privacy@quillon.test",
           "form": "https://quillon.test/privacy/request",
           "name": "Quillon Bank",
