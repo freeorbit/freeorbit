@@ -1,0 +1,98 @@
+# App test data: workspace
+
+Flows: none
+Covers: APP-23, APP-24, APP-37
+
+APP-24 and APP-37 are high risk. They rely on the `guide` and `handover-payload` classes in [formats.md](formats.md#input-classes).
+
+Shared rules used here: R-17, R-18, R-19, R-20, R-33, R-34, R-36, R-42.
+
+## Rules
+
+| ID | Category | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- |
+| R-46 | Trust | Link buttons and sources open through a browser stand-in that records each address; no real browser starts | APP-24 | 2026-11-14 |
+| R-47 | Workspaces | Hand-over items carry `APPMARK-uplink-NNNN`; each field the preview does not show carries `APPCANARY-handover-NNNN`; Downlink's store is scanned for both | APP-37 | 2026-11-14 |
+| R-48 | Never sent or stored | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | APP-37 | 2026-11-14 |
+
+## Datasets
+
+### D3. Guides and help
+
+Covers: APP-23, APP-24
+Starts from: `app-small`, `app-guide-open`, `app-help-hidden`
+
+
+The guide is GM-16's guide for one seeded service, its task tabs as Uplink ships them. The canaries sit in a task I add and a pasted note. The canaries sit in seeded Uplink data, never in a build (R-21).
+
+### D4. Hand-over
+
+Covers: APP-37
+Starts from: `app-medium`, `app-handover-preview`
+
+| | |
+| --- | --- |
+| Seed and size | `1114`; 1 item at small, 40 at medium, 400 at large |
+| Stand-ins | The socket watch |
+| Markers | R-47's items and canaries |
+
+| | |
+| --- | --- |
+| Seed and size | `1114`, small |
+| Stand-ins | Uplink's step help and its guide for one seeded service; the next build (R-53); the browser stand-in (R-46) |
+| Markers | Instruction canaries `APPCANARY-guide-0001` to `-0005` in section text |
+
+## Journey states
+
+| State | What is already done |
+| --- | --- |
+| `app-guide-open` | `app-small`, Uplink's guide for one seeded service open on its first-open task |
+| `app-help-hidden` | `app-guide-open`, help hidden on Uplink's second step only |
+| `app-handover-preview` | `app-medium`, Uplink's 40 services in the preview to Downlink |
+
+## Checks
+
+*Guide document.* Relies on the `guide` classes in [formats.md](formats.md#input-classes).
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-30 | Sections in order, heading and text, steps numbered, buttons from the guide; collapsed shows its step and link counts | APP-24 | R-34 | |
+| C-31 | Collapse and the chosen tab are forgotten on leaving the guide | APP-24 | | |
+| C-32 | A button or source opens in the browser stand-in; tab, scroll, and collapse stay | APP-24 | R-46 | |
+| C-33 | Sources sit under the last section with their date; hover and keyboard focus show the whole address; none, no list | APP-24 | R-34 | |
+| C-34 | One tab per task; first-open and suggested as the plugin says; my task is a tab after the plugin's | APP-24 | | |
+| C-35 | A pasted note draws where the sections go, as the plugin chooses | APP-24 | | |
+| C-36 | The next build changes Uplink's shipped guide text; a task I added stays | APP-24 | R-17, R-53 | |
+
+*Hand a list over.* Relies on the `handover-payload` classes in [formats.md](formats.md#input-classes).
+
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-37 | The offer names Downlink, and shows only while Downlink is installed and on | APP-37 | | |
+| C-38 | The preview lists every item and field; items left out are not in the payload | APP-37 | R-36 | |
+| C-39 | Nothing reaches Downlink before approve; cancel passes nothing | APP-37 | R-40 | |
+| C-40 | After approve the app says how many went and offers to open Downlink; Downlink says how many were new | APP-37 | | |
+| C-41 | Downlink's copy is the approved subset, once; no R-47 canary or left-out item is in its store | APP-37 | R-36, R-47 | |
+| C-42 | A hand-over outside the declared send and receive lines is refused, and nothing passes | APP-37 | R-36 | |
+| C-26 | The strip sits under the step title in a step pane, and under the page header elsewhere, the same way in Uplink and Downlink | APP-23 | | |
+| C-27 | Hiding step 2 hides only it, still hidden after a restart; About this step brings it back | APP-23 | R-17 | |
+| C-28 | The app update to the next build changes Uplink's help text and keeps its step 2 hidden | APP-23 | R-53 | |
+| C-29 | With AI on, an assistant answer sits beside the strip, not in its place | APP-23 | | |
+
+## Edge-case fixtures
+
+| Fixture | Varies | Expect | Stories | Rules | Reach |
+| --- | --- | --- | --- | --- | --- |
+| gd-01 | Add a task, leave the guide, quit, relaunch, reopen | My task is a tab after the plugin's, the same text; the first-open tab shows | APP-24 | R-17 | typed at `app-guide-open`, restart |
+| ho-01 | Downlink turned off, or uninstalled, between preview and approve | Refused; nothing passes; Uplink unchanged | APP-37 | R-40 | typed at `app-handover-preview`, approve |
+| ho-02 | Kill after approve, at the first item and before the last; at 40 and 400 | As G-18 settles; never an item twice | APP-37 | R-42 | stored in `app-handover-preview`, approve |
+| ho-03 | Approve pressed twice quickly; the same list approved again later | One delivery for each approve; the second counts 0 new | APP-37 | R-36 | typed at `app-handover-preview`, approve |
+
+## Gaps
+
+| ID | Kind | Category | Question | Stories |
+| --- | --- | --- | --- | --- |
+| G-17 | gap | State | Does a plugin update keep tasks I added to its guide, even one with the same name as a new task? | APP-24 |
+| G-18 | gap | State | If the app quits after approve, before Downlink has every item, is the hand-over finished, undone, or offered again? | APP-37 |
+| G-19 | gap | State | Can I approve a hand-over with every item left out? | APP-37 |
+| G-21 | gap | Input shape | A source's checked date that is not a valid date: is the date hidden, or the source? | APP-24 |

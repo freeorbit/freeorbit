@@ -1,4 +1,27 @@
-# App test data: settings: checks, input classes, and edge cases
+# App test data: settings
+
+Flows: Move the data folder
+Covers: APP-18, high risk, and APP-19.
+Shared rules used: R-06, R-17, R-40, R-42.
+
+## Datasets
+
+### D10. Folders
+
+Covers: APP-18, APP-19
+Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
+
+| | |
+| --- | --- |
+| Seed and size | `1114`; small, and large for the copy |
+| Stand-ins | A second disk stand-in that can be unplugged and filled |
+
+## Journey states
+
+| State | What is already done |
+| --- | --- |
+| `app-moving` | `app-large`, a move to the second disk under way |
+| `app-folder-missing` | `app-small` moved to the second disk, then unplugged |
 
 ## Checks
 
@@ -28,3 +51,9 @@
 | --- | --- | --- | --- | --- | --- |
 | st-01 | Kill during copy: first file, half, last file; small and large | Next launch opens the old folder whole; the partial copy is gone | APP-18 | R-42 | stored in `app-moving`, relaunch |
 | st-02 | Unplug after the move, launch, plug in, Try again | Opens as usual at the same items | APP-18 | R-17 | stored in `app-folder-missing`, Try again |
+
+## Gaps
+
+| ID | Kind | Category | Question | Stories |
+| --- | --- | --- | --- | --- |
+| G-37 | gap | Input shape | Does a folder holding only `lost+found` or a trash folder count as empty? | APP-18 |
