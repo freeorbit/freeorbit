@@ -100,10 +100,12 @@ pub fn fresh(core: &Core) -> Result<(), CoreError> {
     core.accept_privacy()
 }
 
-/// Point the app at a data folder beside this one, then take that folder away (APP-18).
+/// Point the app at another data folder, then take that folder away (APP-18).
+/// The folder sits inside this data folder, so builds running side by side
+/// never share it.
 fn folder_missing(core: &Core) -> Result<(), CoreError> {
     fresh(core)?;
-    let gone = core.data_dir().with_file_name("freeorbit-moved-away");
+    let gone = core.data_dir().join("moved-away");
     std::fs::create_dir_all(&gone)?;
     drop(freeorbit_core::storage::open_app_db(&gone)?);
     freeorbit_core::data_folder::location::use_folder(core.data_dir(), &gone)?;
