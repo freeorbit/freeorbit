@@ -56,6 +56,34 @@ mod tests {
     }
 
     #[test]
+    fn every_downlink_scenario_has_uplink_installed_above_it() {
+        let names: Vec<&str> = all()
+            .into_iter()
+            .map(|s| s.name)
+            .filter(|name| *name != "downlink-large-mix")
+            .collect();
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        std::thread::scope(|scope| {
+            for start in 0..threads {
+                let names = &names;
+                scope.spawn(move || {
+                    for name in names.iter().skip(start).step_by(threads) {
+                        let (_dir, core) = build(name);
+                        let installed: Vec<String> = core
+                            .plugins()
+                            .unwrap()
+                            .into_iter()
+                            .filter(|p| p.installed && p.enabled)
+                            .map(|p| p.manifest.id)
+                            .collect();
+                        assert_eq!(installed, [freeorbit_uplink::ID, DOWNLINK], "{name}");
+                    }
+                });
+            }
+        });
+    }
+
+    #[test]
     fn a_fresh_downlink_has_nowhere_set() {
         let (_dir, core) = build("downlink-fresh");
         let ctx = core.context(DOWNLINK).unwrap();
