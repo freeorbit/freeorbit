@@ -1,6 +1,7 @@
 //! Header scans of D29 (GM-13): `tiny`, the rows of `discover/data.md`, and
-//! `small`, with D23 `small`'s extras. Each leaves the archive as it was
-//! (R-94) and stores no body (R-21).
+//! `small`, with D23 `small`'s extras. Each stores no body (R-21). That a
+//! read and a scan leave the archive as it was (R-94) is the Assess states'
+//! test.
 
 use freeorbit_plugin_api::JobRun;
 use freeorbit_uplink::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
@@ -24,7 +25,6 @@ fn scan(profile: Profile) {
     let ctx = core.context(freeorbit_uplink::ID).unwrap();
     read_takeout(&ctx, &mut || false).unwrap();
     assert_eq!(read_scan(&ctx, &mut || false).unwrap(), JobRun::Finished);
-    assert_eq!(std::fs::read(&path).unwrap(), bytes, "R-94");
 
     let status = scan_status(&ctx, None).unwrap();
     assert_eq!(status.phase, ScanPhase::Done);
