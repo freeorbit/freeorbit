@@ -73,7 +73,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-forward-imap",
-            about: "Tomás: D35 imap, D28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, D39 signed in. Needs Podman to build.",
+            about: "Tomás: D35 imap, D28 small read and scanned over the Gmail stand-in, Fastmail set up at tomas@okafor.example.org, Move done, D39 signed in.",
             states: &["gmail-forward-imap"],
             build: imap,
         },

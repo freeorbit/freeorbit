@@ -122,13 +122,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-imap-copied",
-            about: "D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started. Needs Podman to build.",
+            about: "D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started.",
             states: &["gmail-move-imap-copied"],
             build: imap_copied,
         },
         Scenario {
             name: "gmail-move-imap-ready",
-            about: "From gmail-setup-own-domain-set: Tomás, D28 small read over the Gmail stand-in, nothing copied. Move open on Contacts, which needs a Takeout archive. Needs Podman to build.",
+            about: "From gmail-setup-own-domain-set: Tomás, D28 small read over the Gmail stand-in, nothing copied. Move open on Contacts, which needs a Takeout archive.",
             states: &["gmail-move-imap-ready"],
             build: imap_ready,
         },
@@ -335,7 +335,9 @@ fn file_counts_typed(core: &Core) -> Result<(), CoreError> {
 
 /// D28 small read and scanned over the Gmail stand-in, as Tomás, with
 /// Fastmail set up at his own domain. The stand-in is returned to keep it up.
-pub(crate) fn tomas_read(core: &Core) -> Result<crate::greenmail::Greenmail, CoreError> {
+pub(crate) fn tomas_read(
+    core: &Core,
+) -> Result<crate::stand_in::mailbox::MailboxStandIn, CoreError> {
     let gmail_side = imap::stand_in(assess::Profile::Small)?;
     imap::offered(core)?;
     let ctx = core.context(UPLINK)?;
@@ -343,7 +345,7 @@ pub(crate) fn tomas_read(core: &Core) -> Result<crate::greenmail::Greenmail, Cor
         UPLINK,
         gmail::GMAIL_IMAP_HOST_ID,
         "127.0.0.1",
-        gmail_side.port,
+        gmail_side.imap_port,
     )?;
     if let Some(problem) = gmail::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD)?.problem {
         return Err(other(problem));

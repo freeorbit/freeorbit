@@ -1,16 +1,16 @@
-//! GreenMail in a Podman container, as the fake new mailbox (Gmail chunk
-//! 14b). It serves plain IMAP on a loopback port, which the plugin allows
-//! only for loopback. A small proxy in front of it can drop the connection
-//! partway, for the dropped-connection fault.
+//! GreenMail in a Podman container, as the mail server for app runs and the
+//! live screens (Gmail chunk 14b, 35i). It serves plain IMAP on a loopback
+//! port, which the plugin allows only for loopback. Tests use the in-process
+//! mailbox stand-in instead, so they need no Podman.
 //!
-//! GreenMail cannot fill a quota or turn away one message on its own, so
-//! those faults are not covered here yet.
+//! `DropProxy` drops a connection partway in front of any loopback server;
+//! the tests put it in front of the stand-in.
 
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener, TcpStream};
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
@@ -22,59 +22,23 @@ pub const SCREEN_IMAP: u16 = 11143;
 pub const SCREEN_SMTP: u16 = 11025;
 /// The name `greenmail start` gives its container, so `stop` can find it.
 pub const SHARED_NAME: &str = "freeorbit-greenmail";
-/// Mailbox users the test container has besides `USER`, one per test, so tests
-/// sharing one container do not see each other's mail.
+/// Mailbox users the container has besides `USER`, one per live screen that
+/// signs in, so screens sharing one container do not see each other's mail.
 const TEST_USERS: usize = 32;
-/// A test container stops itself after this long, even if the run is killed.
+/// A container stops itself after this long, even if the run is killed.
 const TEST_TIMEOUT_SECS: &str = "900";
 
-/// The test user for the `n`th test, with `PASSWORD`.
+/// The `n`th mailbox user, with `PASSWORD`.
 pub fn test_user(n: usize) -> String {
     format!("box{n}@newmail.example.net")
 }
 
-/// One GreenMail for every test in this run. None when Podman is missing.
-/// Each test takes its own user with `next_user`.
-pub fn shared() -> Option<&'static Greenmail> {
-    static SHARED: OnceLock<Option<Greenmail>> = OnceLock::new();
-    SHARED
-        .get_or_init(|| {
-            if !podman_available() {
-                return None;
-            }
-            // Earlier runs leave theirs until it times out. Clear them first.
-            if let Ok(out) = Command::new("podman")
-                .args(["ps", "-aq", "--filter", "name=dlph-greenmail-test-"])
-                .output()
-            {
-                for id in String::from_utf8_lossy(&out.stdout).split_whitespace() {
-                    let _ = Command::new("podman")
-                        .args(["rm", "-f", "-t", "0", id])
-                        .output();
-                }
-            }
-            let port = free_port().expect("a free port");
-            let name = format!("dlph-greenmail-test-{}", std::process::id());
-            Some(Greenmail::run(&name, port, true).expect("GreenMail starts"))
-        })
-        .as_ref()
-}
-
-/// A mailbox user no other test in this run has.
-pub fn next_user() -> String {
-    static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let n = NEXT.fetch_add(1, Ordering::SeqCst);
-    assert!(n < TEST_USERS, "add more TEST_USERS in greenmail.rs");
-    test_user(n)
-}
-
-/// One running GreenMail. Stopped when dropped, unless it is the shared one.
+/// One running GreenMail. It runs on when dropped, until `stop_shared`,
+/// `stop_screen`, or its timeout removes it.
 pub struct Greenmail {
     pub port: u16,
     /// Plain SMTP, for sending the notice (GM-20).
     pub smtp_port: u16,
-    name: String,
-    keep: bool,
 }
 
 pub fn podman_available() -> bool {
@@ -85,16 +49,6 @@ pub fn podman_available() -> bool {
 }
 
 impl Greenmail {
-    /// Start a fresh GreenMail with one user. None when Podman is missing.
-    pub fn start() -> Result<Option<Self>, String> {
-        if !podman_available() {
-            return Ok(None);
-        }
-        let port = free_port()?;
-        let name = format!("dlph-greenmail-{}-{port}", std::process::id());
-        Self::run(&name, port, false).map(Some)
-    }
-
     /// Start the shared container for an app-testing run.
     pub fn start_shared() -> Result<Self, String> {
         if !podman_available() {
@@ -103,7 +57,7 @@ impl Greenmail {
         let _ = Command::new("podman")
             .args(["rm", "-f", "-t", "0", SHARED_NAME])
             .output();
-        Self::run(SHARED_NAME, free_port()?, true)
+        Self::run(SHARED_NAME, free_port()?)
     }
 
     pub fn stop_shared() -> Result<(), String> {
@@ -118,13 +72,13 @@ impl Greenmail {
         }
     }
 
-    fn run(name: &str, port: u16, keep: bool) -> Result<Self, String> {
+    fn run(name: &str, port: u16) -> Result<Self, String> {
         // Each free port is let go at once, so two asks can return the same one.
         let mut smtp_port = free_port()?;
         while smtp_port == port {
             smtp_port = free_port()?;
         }
-        Self::run_at(name, port, smtp_port, keep)
+        Self::run_at(name, port, smtp_port)
     }
 
     /// The GreenMail screens read live (chunk 35i), on fixed ports so a
@@ -141,7 +95,7 @@ impl Greenmail {
         let _ = Command::new("podman")
             .args(["rm", "-f", "-t", "0", SCREEN_NAME])
             .output();
-        let server = Self::run_at(SCREEN_NAME, SCREEN_IMAP, SCREEN_SMTP, true)?;
+        let server = Self::run_at(SCREEN_NAME, SCREEN_IMAP, SCREEN_SMTP)?;
         for seed in crate::test_data_plugins()
             .into_iter()
             .filter_map(|plugin| plugin.mail_server_seed)
@@ -169,28 +123,7 @@ impl Greenmail {
         Ok(())
     }
 
-    /// Start a fresh GreenMail whose only users are `users`, each with its
-    /// own password, such as D28's Gmail with its fake app password (R-98).
-    /// None when Podman is missing.
-    pub fn start_with_users(users: &[(&str, &str)]) -> Result<Option<Self>, String> {
-        if !podman_available() {
-            return Ok(None);
-        }
-        let port = free_port()?;
-        let mut smtp_port = free_port()?;
-        while smtp_port == port {
-            smtp_port = free_port()?;
-        }
-        let name = format!("dlph-greenmail-{}-{port}", std::process::id());
-        let users = users
-            .iter()
-            .map(|(address, password)| user_option(address, password))
-            .collect::<Vec<_>>()
-            .join(",");
-        Self::run_users(&name, port, smtp_port, false, &users).map(Some)
-    }
-
-    fn run_at(name: &str, port: u16, smtp_port: u16, keep: bool) -> Result<Self, String> {
+    fn run_at(name: &str, port: u16, smtp_port: u16) -> Result<Self, String> {
         let plugin_users = crate::test_data_plugins()
             .into_iter()
             .filter_map(|plugin| plugin.mail_server_seed)
@@ -201,16 +134,10 @@ impl Greenmail {
             .chain((0..TEST_USERS).map(|n| user_option(&test_user(n), PASSWORD)))
             .collect::<Vec<_>>()
             .join(",");
-        Self::run_users(name, port, smtp_port, keep, &users)
+        Self::run_users(name, port, smtp_port, &users)
     }
 
-    fn run_users(
-        name: &str,
-        port: u16,
-        smtp_port: u16,
-        keep: bool,
-        users: &str,
-    ) -> Result<Self, String> {
+    fn run_users(name: &str, port: u16, smtp_port: u16, users: &str) -> Result<Self, String> {
         let opts = format!(
             "-Dgreenmail.setup.test.imap -Dgreenmail.setup.test.smtp -Dgreenmail.hostname=0.0.0.0 \
              -Dgreenmail.users={users} -Dgreenmail.users.login=email \
@@ -236,12 +163,7 @@ impl Greenmail {
         if !out.status.success() {
             return Err(String::from_utf8_lossy(&out.stderr).into_owned());
         }
-        let started = Self {
-            port,
-            smtp_port,
-            name: name.to_owned(),
-            keep,
-        };
+        let started = Self { port, smtp_port };
         started.wait_ready()?;
         Ok(started)
     }
@@ -261,16 +183,6 @@ impl Greenmail {
             std::thread::sleep(Duration::from_millis(250));
         }
         Err("GreenMail did not answer within 60 seconds".into())
-    }
-}
-
-impl Drop for Greenmail {
-    fn drop(&mut self) {
-        if !self.keep {
-            let _ = Command::new("podman")
-                .args(["rm", "-f", "-t", "0", &self.name])
-                .output();
-        }
     }
 }
 

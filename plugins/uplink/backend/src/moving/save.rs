@@ -78,10 +78,47 @@ fn save_mail(
             )
             .optional()?)
     })?;
+    let done =
+        write_mail(ctx, files, kind, pause, &included, total, start).and_then(|(paused, mark)| {
+            if !paused {
+                ctx.commit_file(MAIL_TARGET)?;
+            }
+            Ok((paused, mark))
+        });
+    match done {
+        Ok((true, _)) => Ok(JobRun::Paused),
+        Ok((false, mark)) => finish(ctx, MoveItem::Mail, mark.written),
+        Err(err) => {
+            // No partial file is left, and the next save starts over (D-GM-102).
+            let _ = ctx.discard_file(MAIL_TARGET);
+            let _ = ctx.with_db(|conn| {
+                conn.execute("DELETE FROM move_mail_progress", [])?;
+                Ok(())
+            });
+            Err(err)
+        }
+    }
+}
+
+/// Copy into the mail file's `.part` from the checkpoint `start`, if any.
+/// Returns whether the job paused, and how far it got.
+fn write_mail(
+    ctx: &PluginContext,
+    files: &mut [std::fs::File],
+    kind: archive::ArchiveKind,
+    pause: &mut dyn FnMut() -> bool,
+    included: &BTreeSet<String>,
+    total: u64,
+    start: Option<CopyMark>,
+) -> Result<(bool, CopyMark), PluginError> {
     let resuming = start.is_some();
     let mut mark = start.unwrap_or_default();
     let mut out = ctx.create_file(MAIL_TARGET, resuming)?;
     if resuming {
+        if out.metadata()?.len() < mark.bytes {
+            // The `.part` is gone or short, so the checkpoint cannot be trusted.
+            mark = CopyMark::default();
+        }
         // A crash after the last checkpoint may have left part of a message.
         out.set_len(mark.bytes)?;
         out.seek(SeekFrom::End(0))?;
@@ -117,10 +154,7 @@ fn save_mail(
     })?;
     out.flush()?;
     save(mark)?;
-    if paused {
-        return Ok(JobRun::Paused);
-    }
-    finish(ctx, MoveItem::Mail, mark.written)
+    Ok((paused, mark))
 }
 
 /// One vCard file. When the archive has an "All Contacts" file, only that is
@@ -136,23 +170,26 @@ fn save_contacts(
         has_all = is_all_contacts(path);
         Ok(has_all)
     })?;
-    let mut out = BufWriter::new(ctx.create_file(CONTACTS_TARGET, false)?);
-    let mut cards = 0u64;
-    archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
-        if has_all && !is_all_contacts(path) {
-            return Ok(false);
-        }
-        let bytes = limits::read_entry(entry, limits::MAX_CONTACTS_FILE)
-            .map_err(io_sentence)?
-            .ok_or_else(|| archive::INCOMPLETE.to_owned())?;
-        cards += count_lines(&bytes, "BEGIN:VCARD");
-        out.write_all(&bytes).map_err(io_sentence)?;
-        if !bytes.ends_with(b"\n") {
-            out.write_all(b"\n").map_err(io_sentence)?;
-        }
-        Ok(false)
+    let cards = ctx.save_file(CONTACTS_TARGET, |file| {
+        let mut out = BufWriter::new(file);
+        let mut cards = 0u64;
+        archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
+            if has_all && !is_all_contacts(path) {
+                return Ok(false);
+            }
+            let bytes = limits::read_entry(entry, limits::MAX_CONTACTS_FILE)
+                .map_err(io_sentence)?
+                .ok_or_else(|| archive::INCOMPLETE.to_owned())?;
+            cards += count_lines(&bytes, "BEGIN:VCARD");
+            out.write_all(&bytes).map_err(io_sentence)?;
+            if !bytes.ends_with(b"\n") {
+                out.write_all(b"\n").map_err(io_sentence)?;
+            }
+            Ok(false)
+        })?;
+        out.flush()?;
+        Ok(cards)
     })?;
-    out.flush()?;
     finish(ctx, MoveItem::Contacts, cards)
 }
 
@@ -191,10 +228,12 @@ fn save_calendars(
             file_name = format!("{} {n}.ics", safe_name(&name));
             n += 1;
         }
-        let mut out = ctx
-            .create_in_folder(CALENDAR_TARGET, &file_name)
-            .map_err(io_sentence)?;
-        out.write_all(&bytes).map_err(io_sentence)?;
+        ctx.save_in_folder(
+            CALENDAR_TARGET,
+            &file_name,
+            |out| Ok(out.write_all(&bytes)?),
+        )
+        .map_err(io_sentence)?;
         written.insert(file_name);
         events += count_lines(&bytes, "BEGIN:VEVENT");
         Ok(false)

@@ -518,8 +518,9 @@ fn a_plugin_writes_only_where_the_user_chose() {
         .unwrap()
         .write_all(b"two\n")
         .unwrap();
+    ctx.commit_file("out").unwrap();
     assert_eq!(std::fs::read_to_string(&out).unwrap(), "one\ntwo\n");
-    assert!(ctx.create_in_folder("out", "x.txt").is_err());
+    assert!(ctx.save_in_folder("out", "x.txt", |_| Ok(())).is_err());
     assert_eq!(
         core.save_target("sample", "out").unwrap(),
         Some(out.canonicalize().unwrap())
@@ -529,10 +530,13 @@ fn a_plugin_writes_only_where_the_user_chose() {
     std::fs::create_dir(&folder).unwrap();
     core.note_save_target("sample", "folder", &folder, true)
         .unwrap();
-    ctx.create_in_folder("folder", "a.ics").unwrap();
+    ctx.save_in_folder("folder", "a.ics", |_| Ok(())).unwrap();
     assert!(folder.join("a.ics").exists());
     for bad in ["../escape.ics", "sub/a.ics", "..", ""] {
-        assert!(ctx.create_in_folder("folder", bad).is_err(), "{bad}");
+        assert!(
+            ctx.save_in_folder("folder", bad, |_| Ok(())).is_err(),
+            "{bad}"
+        );
     }
     assert!(ctx.create_file("folder", false).is_err());
 
@@ -540,6 +544,76 @@ fn a_plugin_writes_only_where_the_user_chose() {
     assert!(core
         .note_save_target("sample", "out", &missing, false)
         .is_err());
+}
+
+/// A save is whole or not at all: the old target stays byte for byte until
+/// a complete write replaces it, and a failed write leaves no `.part`
+/// (R-198, D-GM-102, D-DR-052).
+#[test]
+fn a_save_replaces_the_target_only_when_the_write_completes() {
+    use freeorbit_plugin_api::{PluginContext, PluginError};
+    use std::io::Write;
+    type WriteStep = fn(&PluginContext) -> Result<(), PluginError>;
+    /// Class, the target before, how the write goes, the target after.
+    type Row = (
+        &'static str,
+        Option<&'static [u8]>,
+        WriteStep,
+        Option<&'static [u8]>,
+    );
+    let rows: &[Row] = &[
+        (
+            "A write that completes replaces the old file",
+            Some(b"old"),
+            |ctx| ctx.save_file("out", |out| Ok(out.write_all(b"new")?)),
+            Some(b"new"),
+        ),
+        (
+            "A write that fails partway keeps the old file",
+            Some(b"old"),
+            |ctx| {
+                ctx.save_file("out", |out| {
+                    out.write_all(b"ne")?;
+                    Err(PluginError::Other("the disk is full".into()))
+                })
+            },
+            Some(b"old"),
+        ),
+        (
+            "A write dropped and discarded keeps the old file",
+            Some(b"old"),
+            |ctx| {
+                ctx.create_file("out", false)?.write_all(b"ne")?;
+                ctx.discard_file("out")
+            },
+            Some(b"old"),
+        ),
+        (
+            "A failed write to a new file leaves no file",
+            None,
+            |ctx| {
+                ctx.save_file("out", |out| {
+                    out.write_all(b"ne")?;
+                    Err(PluginError::Other("the disk is full".into()))
+                })
+            },
+            None,
+        ),
+    ];
+    for (class, before, write, after) in rows {
+        let dir = tempfile::tempdir().unwrap();
+        let core = open(dir.path());
+        core.install("sample", &[]).unwrap();
+        let ctx = core.context("sample").unwrap();
+        let out = dir.path().join("saved.txt");
+        if let Some(bytes) = before {
+            std::fs::write(&out, bytes).unwrap();
+        }
+        core.note_save_target("sample", "out", &out, false).unwrap();
+        let _ = write(&ctx);
+        assert_eq!(std::fs::read(&out).ok().as_deref(), *after, "{class}");
+        assert!(!dir.path().join("saved.txt.part").exists(), "{class}");
+    }
 }
 
 #[test]

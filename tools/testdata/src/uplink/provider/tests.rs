@@ -128,14 +128,9 @@ fn the_provider_and_setup_states_hold_what_they_say() {
     assert_eq!(summary.messages, 7, "Ines's D27");
 }
 
-/// Tomás needs D28's GreenMail: `cargo test -p freeorbit-testdata own_domain -- --ignored`
+/// Tomás, read over D28's stand-in.
 #[test]
-#[ignore = "GreenMail for D28"]
 fn the_own_domain_state_keeps_tomas_address() {
-    if !crate::greenmail::podman_available() {
-        eprintln!("skipped: Podman is not installed, so there is no GreenMail");
-        return;
-    }
     let (_dir, core) = build("gmail-setup-own-domain-set");
     let held = setup(&core).unwrap();
     assert_eq!(held.provider_id, "fastmail");

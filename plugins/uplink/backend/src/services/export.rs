@@ -53,9 +53,7 @@ pub const TARGET: &str = "checklist-export-file";
 /// Write the checklist to the file the user picked under [`TARGET`].
 pub fn write_checklist(ctx: &PluginContext, format_id: &str) -> Result<(), PluginError> {
     let text = export_checklist(ctx, format_id)?;
-    let mut out = ctx.create_file(TARGET, false)?;
-    out.write_all(text.as_bytes())?;
-    Ok(())
+    ctx.save_file(TARGET, |out| Ok(out.write_all(text.as_bytes())?))
 }
 
 /// The whole checklist as Markdown or CSV (GM-27).
@@ -548,5 +546,20 @@ mod tests {
         write_checklist(&ctx, "csv").unwrap();
         let written = std::fs::read_to_string(&path).unwrap();
         assert_eq!(written, export_checklist(&ctx, "csv").unwrap());
+    }
+
+    /// An export that fails leaves no file, not even a partial one (R-198).
+    #[test]
+    fn a_failed_export_leaves_no_partial_file() {
+        let (dir, core) = installed();
+        let ctx = core.context(crate::ID).unwrap();
+        // A folder where the file goes makes the last step of the write fail.
+        let path = dir.path().join("checklist.csv");
+        std::fs::create_dir(&path).unwrap();
+        core.note_save_target(crate::ID, TARGET, &path, false)
+            .unwrap();
+        assert!(write_checklist(&ctx, "markdown").is_err());
+        assert!(path.is_dir());
+        assert!(!dir.path().join("checklist.csv.part").exists());
     }
 }
