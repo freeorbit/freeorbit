@@ -21,13 +21,13 @@ import styles from "./Prepare.module.css";
 
 type StepId = "residence" | "companies";
 
-function steps(residence: Residence | null, companies: MyCompany[]): PartStep<StepId>[] {
+function steps(residence: Residence | null, picked: boolean, companies: MyCompany[]): PartStep<StepId>[] {
   return [
     {
       id: "residence",
       title: "Where you live",
       icon: "residence",
-      ...residenceStep(residence),
+      ...residenceStep(residence, picked),
     },
     {
       id: "companies",
@@ -54,6 +54,8 @@ export function Prepare() {
   const [companies, setCompanies] = useState<MyCompany[]>([]);
   const [handover, setHandover] = useState<Handover | null>(null);
   const [step, setStep] = useState<StepId>("residence");
+  // A country picked but not yet saved: the step has started (D-DR-057).
+  const [picked, setPicked] = useState(false);
   const { busy, error, setError, run } = useAction();
 
   useEffect(() => {
@@ -95,10 +97,10 @@ export function Prepare() {
         plugin="Downlink"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Prepare"
-        pill={<Pill tone={residence ? "progress" : "none"}>{residence ? "In progress" : "Not started"}</Pill>}
+        pill={<Pill tone={residence || picked ? "progress" : "none"}>{residence || picked ? "In progress" : "Not started"}</Pill>}
         lead="Say where you live, then pick the companies to ask."
       />
-      <PartLayout steps={steps(residence, companies)} open={step} onOpen={setStep}>
+      <PartLayout steps={steps(residence, picked, companies)} open={step} onOpen={setStep}>
         {step === "residence" && (
           <WhereYouLive
             choices={choices}
@@ -106,6 +108,7 @@ export function Prepare() {
             busy={busy}
             error={error}
             onSave={(country, state) => void save(country, state)}
+            onPicked={setPicked}
           />
         )}
         {step === "companies" &&
