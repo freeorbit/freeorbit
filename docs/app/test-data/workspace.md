@@ -9,11 +9,11 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-19, R-APP-20, R-APP-33, R-APP-
 
 ## Rules
 
-| ID | Category | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- |
-| R-APP-46 | Trust | Link buttons and sources open through a browser stand-in that records each address; no real browser starts | APP-24 | 2026-11-14 |
-| R-APP-47 | Workspaces | Hand-over items carry `APPMARK-uplink-NNNN`; each field the preview does not show carries `APPCANARY-handover-NNNN`; Downlink's store is scanned for both | APP-37 | 2026-11-14 |
-| R-APP-48 | Never sent or stored | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | APP-37 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-APP-46 | Trust | craft | Link buttons and sources open through a browser stand-in that records each address; no real browser starts | APP-24 | 2026-11-14 |
+| R-APP-47 | Workspaces | craft | Hand-over items carry `APPMARK-uplink-NNNN`; each field the preview does not show carries `APPCANARY-handover-NNNN`; Downlink's store is scanned for both | APP-37 | 2026-11-14 |
+| R-APP-48 | Never sent or stored | safety | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | APP-37 | 2026-11-14 |
 
 ## Datasets
 
@@ -53,30 +53,30 @@ Starts from: `app-medium`, `app-handover-preview`
 
 *Guide document.* Relies on the `guide` classes in [formats.md](formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-30 | Sections in order, heading and text, steps numbered, buttons from the guide; collapsed shows its step and link counts | APP-24 | R-APP-34 | |
-| C-APP-31 | Collapse and the chosen tab are forgotten on leaving the guide | APP-24 | | |
-| C-APP-32 | A button or source opens in the browser stand-in; tab, scroll, and collapse stay | APP-24 | R-APP-46 | |
-| C-APP-33 | Sources sit under the last section with their date; hover and keyboard focus show the whole address; none, no list | APP-24 | R-APP-34 | |
-| C-APP-34 | One tab per task; first-open and suggested as the plugin says; my task is a tab after the plugin's | APP-24 | | |
-| C-APP-35 | A pasted note draws where the sections go, as the plugin chooses | APP-24 | | |
-| C-APP-36 | The next build changes Uplink's shipped guide text; a task I added stays | APP-24 | R-APP-17, R-APP-53 | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-30 | Sections in order, heading and text, steps numbered, buttons from the guide; collapsed shows its step and link counts | `guide` Size class, `app-guide-open` | APP-24 | R-APP-34 | core | |
+| C-APP-31 | Collapse and the chosen tab are forgotten on leaving the guide | | APP-24 | | likely | |
+| C-APP-32 | A button or source opens in the browser stand-in; tab, scroll, and collapse stay | browser stand-in (R-APP-46) | APP-24 | R-APP-46 | core | |
+| C-APP-33 | Sources sit under the last section with their date; hover and keyboard focus show the whole address; none, no list | `guide` Checked dates class | APP-24 | R-APP-34 | likely | |
+| C-APP-34 | One tab per task; first-open and suggested as the plugin says; my task is a tab after the plugin's | `app-guide-open` | APP-24 | | core | |
+| C-APP-35 | A pasted note draws where the sections go, as the plugin chooses | | APP-24 | | likely | |
+| C-APP-36 | After the app updates, Uplink's own guide text changes, and a task I added stays | the next build (R-APP-53), `gd-01` | APP-24 | R-APP-17, R-APP-53 | likely+harm | |
 
 *Hand a list over.* Relies on the `handover-payload` classes in [formats.md](formats.md#input-classes).
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-37 | The offer names Downlink, and shows only while Downlink is installed and on | APP-37 | | |
-| C-APP-38 | The preview lists every item and field; items left out are not in the payload | APP-37 | R-APP-36 | |
-| C-APP-39 | Nothing reaches Downlink before approve; cancel passes nothing | APP-37 | R-APP-40 | |
-| C-APP-40 | After approve the app says how many went and offers to open Downlink; Downlink says how many were new | APP-37 | | |
-| C-APP-41 | Downlink's copy is the approved subset, once; no R-APP-47 canary or left-out item is in its store | APP-37 | R-APP-36, R-APP-47 | |
-| C-APP-42 | A hand-over outside the declared send and receive lines is refused, and nothing passes | APP-37 | R-APP-36 | |
-| C-APP-26 | The strip sits under the step title in a step pane, and under the page header elsewhere, the same way in Uplink and Downlink | APP-23 | | |
-| C-APP-27 | Hiding step 2 hides only it, still hidden after a restart; About this step brings it back | APP-23 | R-APP-17 | |
-| C-APP-28 | The app update to the next build changes Uplink's help text and keeps its step 2 hidden | APP-23 | R-APP-53 | |
-| C-APP-29 | With AI on, an assistant answer sits beside the strip, not in its place | APP-23 | | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-37 | The offer names Downlink, and shows only while Downlink is installed and on | | APP-37 | | core | |
+| C-APP-38 | The preview lists every item and field; items left out are not in the payload | `app-handover-preview` | APP-37 | R-APP-36 | core+harm | |
+| C-APP-39 | Nothing reaches Downlink before approve; cancel passes nothing | `app-handover-preview` | APP-37 | R-APP-40 | core+harm | |
+| C-APP-40 | After approve the app says how many went and offers to open Downlink; Downlink says how many were new | | APP-37 | | likely | |
+| C-APP-41 | Downlink keeps exactly the items I approved, once; no left-out item, and no field the preview did not show, is in its store | `APPCANARY-handover-NNNN` (R-APP-47), `app-handover-preview` | APP-37 | R-APP-36, R-APP-47 | core+harm | |
+| C-APP-42 | A hand-over outside the declared send and receive lines is refused, and nothing passes | `handover-payload` Outside what was declared class | APP-37 | R-APP-36 | rare+harm | |
+| C-APP-26 | The strip sits under the step title in a step pane, and under the page header elsewhere, the same way in Uplink and Downlink | | APP-23 | | core | |
+| C-APP-27 | Hiding step 2 hides only it, still hidden after a restart; About this step brings it back | `app-help-hidden` | APP-23 | R-APP-17 | core | |
+| C-APP-28 | The app update to the next build changes Uplink's help text and keeps its step 2 hidden | `app-help-hidden`; the next build (R-APP-53) | APP-23 | R-APP-53 | likely | |
+| C-APP-29 | With AI on, an assistant answer sits beside the strip, not in its place | | APP-23 | | likely | |
 
 ## Edge-case fixtures
 

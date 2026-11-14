@@ -26,21 +26,21 @@ Starts from: `app-ai-on-no-model`, `app-ai-local`, `app-ai-cloud`, `app-two-chat
 
 ## Checks
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-61 | With Uplink open, what is sent holds Uplink's instructions and no `APPMARK-downlink-` value; after a switch, the reverse | APP-16 | R-APP-18, R-APP-44 | |
-| C-APP-62 | Every action the assistant offers has a plugin control that works with AI off | APP-16 | | walk |
-| C-APP-63 | The panel shows the plugin's instructions, read-only | APP-29 | | |
-| C-APP-64 | A typed question or the Explain button is sent after the plugin's instructions | APP-29 | R-APP-44 | |
-| C-APP-65 | A conversation stays with its plugin through closing the panel and switching away and back; quitting ends it | APP-29 | R-APP-03 | |
-| C-APP-66 | The card shows the name, why, size, and Download only with AI on, no model picked, and that model not downloaded | APP-30 | | |
-| C-APP-67 | Nothing downloads until Download; it can be cancelled | APP-30 | | |
-| C-APP-68 | Dismiss hides it; the plugin and other models work | APP-30 | | |
-| C-APP-69 | The panel names the model in use; the list holds only downloaded and configured models | APP-31 | | |
-| C-APP-70 | A change applies to the open plugin; others keep theirs; one with none uses the Settings default | APP-31 | | |
-| C-APP-71 | A first cloud model asks for APP-14's confirmation | APP-31 | | |
-| C-APP-72 | To cloud or another address: messages stay on screen, are not sent, and the panel says so | APP-31 | R-APP-44 | |
-| C-APP-73 | Local to local at one address keeps the conversation in what is sent | APP-31 | R-APP-44 | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-61 | With Uplink open, the assistant is sent Uplink's instructions and none of Downlink's data; after switching to Downlink, the reverse | `APPMARK-downlink-` and `APPMARK-uplink-` markers, `app-two-chats` | APP-16 | R-APP-18, R-APP-44 | core+harm | |
+| C-APP-62 | Every action the assistant offers has a plugin control that works with AI off | | APP-16 | | core | walk |
+| C-APP-63 | The panel shows the plugin's instructions, read-only | | APP-29 | | core | |
+| C-APP-64 | A typed question or the Explain button is sent after the plugin's instructions | | APP-29 | R-APP-44 | core | |
+| C-APP-65 | A conversation stays with its plugin through closing the panel and switching away and back; quitting ends it | `app-two-chats`, `APPCANARY-chat-NNNN` | APP-29 | R-APP-03 | core+harm | |
+| C-APP-66 | The card shows the name, why, size, and Download only with AI on, no model picked, and that model not downloaded | `recommended-model` classes | APP-30 | | core | |
+| C-APP-67 | Nothing downloads until Download; it can be cancelled | | APP-30 | | core | |
+| C-APP-68 | Dismiss hides it; the plugin and other models work | | APP-30 | | likely | |
+| C-APP-69 | The panel names the model in use; the list holds only downloaded and configured models | | APP-31 | | core | |
+| C-APP-70 | A change applies to the open plugin; others keep theirs; one with none uses the Settings default | | APP-31 | | core | |
+| C-APP-71 | Picking a cloud model for the first time from the chat asks the same confirmation as turning cloud on in Settings | `app-ai-local` | APP-31 | | core+harm | |
+| C-APP-72 | To cloud or another address: messages stay on screen, are not sent, and the panel says so | `app-two-chats` | APP-31 | R-APP-44 | core+harm | |
+| C-APP-73 | Local to local at one address keeps the conversation in what is sent | `app-two-chats` | APP-31 | R-APP-44 | likely | |
 
 ## Input classes
 

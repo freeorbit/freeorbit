@@ -25,12 +25,12 @@ Starts from: `app-empty`, `app-medium`, `app-backup-made`
 
 ## Checks
 
-| ID | Check | Stories | Rules | By |
-| --- | --- | --- | --- | --- |
-| C-APP-91 | Restored on `app-empty`, each journey is at the same phase and item, and the settings are back | APP-21 | | |
-| C-APP-92 | After restore, each key is listed by name to reconnect, none restored; the spend record is back | APP-21 | R-APP-37 | |
-| C-APP-93 | Restore is offered after the promise and in Settings; with data here it asks to confirm the replace | APP-21 | | |
-| C-APP-94 | Restore pauses jobs, unpacks, restarts, then offers resume | APP-21 | | |
+| ID | Check | Setup | Stories | Rules | Level | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| C-APP-91 | Restored on a fresh install, each journey is at the same phase and item, and the settings are back | `app-empty`, `app-backup-made` | APP-21 | | core+harm | |
+| C-APP-92 | After restore, each key is listed by name to reconnect, none restored; the spend record is back | `app-backup-made` | APP-21 | R-APP-37 | core+harm | |
+| C-APP-93 | Restore is offered after the promise and in Settings; with data here it asks to confirm the replace | | APP-21 | | likely | |
+| C-APP-94 | Restore pauses jobs, unpacks, restarts, then offers resume | | APP-21 | | likely | |
 
 ## Input classes
 

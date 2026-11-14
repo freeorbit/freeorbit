@@ -84,3 +84,4 @@ What a chunk row in the build order holds, in full.
 - 2026-11-14: 38g started: the App's first test-data folder, rules drafted blind, an overview for the designer, and five story lines and three Risk tags from its gaps (D-APP-049 to D-APP-051).
 - 2026-11-14: 38g done: rules R-APP-01 to R-APP-54 accepted, Lantern out (D-APP-052), the spec refreshed and covered for 35 stories, and an App stamp; each App chunk builds its scenarios (D-APP-057).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
+- 2026-11-15: test data tagged on kit v0.67: each check a Level, each rule a Type, plain Checks with a Setup column, and [a glossary](../../app/test-data/glossary.md); Ken reviewed all 169 rows as Fine.

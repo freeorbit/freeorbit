@@ -8,7 +8,7 @@ Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing 
 
 ## Areas
 
-Each flow area holds its rules, datasets, states, checks, input classes, edge cases, and gaps. The shared rules, personas, and size profiles are in [core.md](core.md). Format input classes are in [formats.md](formats.md).
+Each flow area holds its rules, datasets, states, checks, input classes, edge cases, and gaps. The shared rules, personas, and size profiles are in [core.md](core.md). Format input classes are in [formats.md](formats.md), and the plain meanings of the words the rows use in [glossary.md](glossary.md).
 
 <!-- areas -->
 | File | Flows | Datasets | Stories |
