@@ -105,6 +105,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 | Doc | What it holds |
 | --- | --- |
+| [app/overview.md](app/overview.md) | What the app shell is, who it is for, its parts, and what comes in from outside; the test-data designer reads it. |
 | [app/vision.md](app/vision.md) | Problem, goals, non-goals, principles. |
 | [app/ideas.md](app/ideas.md) | Plugin model, optional AI, privacy, platforms, and the later plugin backlog. |
 | [app/personas.md](app/personas.md) | The everyday user and the power user. |
@@ -114,6 +115,22 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |
 | [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
+| [app/test-data/README.md](app/test-data/README.md) | Step 3: the App test-data folder, written blind from the overview, stories, and flows, with the index of its flow areas. |
+| [app/test-data/core.md](app/test-data/core.md) | App test-data rules every area shares: never sent or stored, data markers, stand-ins, state, time, workspaces, trust, and shipping. |
+| [app/test-data/formats.md](app/test-data/formats.md) | App test-data rules for the input and output formats and the stand-ins' public shapes. |
+| [app/test-data/shared/README.md](app/test-data/shared/README.md) | App test data every flow area shares: sources, personas, and size profiles. |
+| [app/test-data/launch/README.md](app/test-data/launch/README.md) | App test data for first run and resuming a paused journey: D1. |
+| [app/test-data/plugins/README.md](app/test-data/plugins/README.md) | App test data for the plugin catalog: browse, install, turn off, uninstall, delete data: D2. |
+| [app/test-data/workspace/README.md](app/test-data/workspace/README.md) | App test data for the plugin workspace: step help, guides, and hand-overs: D3, D4. |
+| [app/test-data/ai-setup/README.md](app/test-data/ai-setup/README.md) | App test data for turning AI on: local models and cloud models: D5. |
+| [app/test-data/assistant/README.md](app/test-data/assistant/README.md) | App test data for the assistant beside a plugin: context and model choice: D6. |
+| [app/test-data/tools/README.md](app/test-data/tools/README.md) | App test data for tool servers and a plugin's tool lines: D7. |
+| [app/test-data/updates/README.md](app/test-data/updates/README.md) | App test data for app and plugin updates: D8. |
+| [app/test-data/backup/README.md](app/test-data/backup/README.md) | App test data for backup and restore: D9. |
+| [app/test-data/settings/README.md](app/test-data/settings/README.md) | App test data for the storage location and Advanced settings: D10. |
+| [app/test-data/appearance.md](app/test-data/appearance.md) | App test data for appearance and window fit: D11. |
+| [app/test-data/release/README.md](app/test-data/release/README.md) | App test data for building, signing, staging, and publishing a release: D12. |
+| [app/test-data/coverage.toml](app/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 | [app/design/screens.md](app/design/screens.md) | App frames, mapped to `APP-` stories. |
 
 ## Plugins

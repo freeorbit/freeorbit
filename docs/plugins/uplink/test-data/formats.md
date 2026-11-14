@@ -20,7 +20,7 @@ The input and output formats, and the public spec for each. Drawn fresh on 2026-
 | R-54 | Input shape | A checklist export is UTF-8: Markdown per CommonMark 0.31.2, CSV per RFC 4180, and a shape check parses both back | GM-27 | 2026-11-13 |
 | R-55 | Trust | Service names and own guides in an export include text that starts with `=`, `+`, `-`, or `@`, or holds commas, quotes, newlines, or `\|`, and the parsed export gives them back unchanged | GM-27, GM-31, GM-32 | 2026-11-13 |
 | R-56 | Trust | Links are URLs per RFC 3986; "same site" is the registrable domain by the Public Suffix List, and IDN hosts (RFC 5891) appear in both U-label and A-label form | GM-29, GM-31, GM-37 | 2026-11-13 |
-| R-57 | Stand-ins | The Claude stand-in answers in the Messages API shape, with web search and web fetch results, and token usage for spend | GM-29, GM-37, GM-39 | 2026-11-13. Parked until 37a (D-APP-048) |
+| R-57 | Stand-ins | The Claude stand-in follows the App's R-29, plus web search and web fetch results | GM-29, GM-37, GM-39 | 2026-11-13. Parked until 37a (D-APP-048) |
 | R-58 | Stand-ins | The Claude stand-in returns the documented errors (401 authentication_error, 402 billing_error, 429 rate_limit_error, 504 timeout_error, 529 overloaded_error) in the `error` object with a `request_id` | GM-37 | 2026-11-13. Parked until 37a (D-APP-048) |
 | R-59 | Never sent or stored | The Claude stand-in's error messages include the key canary, so a run shows the app removes it before showing the error | GM-37 | 2026-11-13. Parked until 37a (D-APP-048) |
 | R-60 | Input shape | Where the app cannot write to the provider, mail is handed over as the Takeout mbox itself (RFC 4155), for the provider's own importer | GM-07, GM-10 | 2026-11-13 |

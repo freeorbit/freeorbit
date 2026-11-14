@@ -114,10 +114,25 @@ pub fn chunk_stories(build_order: &str, chunks: &[String]) -> Vec<StoryId> {
             continue;
         }
         if chunks.iter().any(|chunk| chunk.eq_ignore_ascii_case(id)) {
-            out.extend(cells[2].split(',').filter_map(StoryId::parse));
+            for item in cells[2].split(',') {
+                out.extend(story_range(item));
+            }
         }
     }
     out
+}
+
+/// One story, or a range such as `APP-01 to APP-44`, as its ids.
+fn story_range(item: &str) -> Vec<StoryId> {
+    let Some((first, last)) = item.split_once(" to ") else {
+        return StoryId::parse(item).into_iter().collect();
+    };
+    match (StoryId::parse(first), StoryId::parse(last)) {
+        (Some(first), Some(last)) if first.prefix == last.prefix => (first.number..=last.number)
+            .map(|number| StoryId::new(&first.prefix, number))
+            .collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// The hashes the spec last covered, from the coverage file.
@@ -193,12 +208,15 @@ pub fn repo_root() -> PathBuf {
     root.canonicalize().unwrap_or(root)
 }
 
-pub fn stories_path(plugin: &str) -> PathBuf {
-    repo_root().join(format!("docs/plugins/{plugin}/user-stories.md"))
+pub fn stories_path(area: &str) -> PathBuf {
+    let root = repo_root();
+    crate::areas::docs(&root, area)
+        .unwrap_or_else(|| root.join(format!("docs/plugins/{area}")))
+        .join("user-stories.md")
 }
 
-pub fn coverage_path(plugin: &str) -> PathBuf {
-    repo_root().join(format!("docs/plugins/{plugin}/test-data/coverage.toml"))
+pub fn coverage_path(area: &str) -> PathBuf {
+    crate::areas::folder(&repo_root(), area).join("coverage.toml")
 }
 
 pub fn build_order_path() -> PathBuf {
@@ -270,7 +288,8 @@ mod tests {
         let order = "| Chunk | Stories | Pieces | Libraries |\n| --- | --- | --- | --- |\n\
             | 1. Skeleton | none | x | None |\n\
             | 13. Gmail: setup | GM-06, GM-24 | x | None |\n\
-            | 14b. Gmail: copy | GM-07, GM-10 | x | y |\n";
+            | 14b. Gmail: copy | GM-07, GM-10 | x | y |\n\
+            | 38g. Test data | APP-01 to APP-03, GM-09 | x | None |\n";
         let ids = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         assert_eq!(
             chunk_stories(order, &ids(&["13"])),
@@ -282,6 +301,10 @@ mod tests {
         );
         assert_eq!(chunk_stories(order, &ids(&["1"])), Vec::<StoryId>::new());
         assert_eq!(chunk_stories(order, &ids(&["14"])), Vec::<StoryId>::new());
+        assert_eq!(
+            chunk_stories(order, &ids(&["38g"])),
+            [id("APP-01"), id("APP-02"), id("APP-03"), id("GM-09")]
+        );
     }
 
     #[test]
@@ -293,17 +316,16 @@ mod tests {
 
     #[test]
     fn every_committed_coverage_file_parses_and_names_real_stories() {
-        for plugin in crate::test_data_plugins() {
-            let Ok(text) = std::fs::read_to_string(coverage_path(plugin.id)) else {
+        for area in crate::areas::spec_areas(&repo_root()) {
+            let Ok(text) = std::fs::read_to_string(coverage_path(&area)) else {
                 continue;
             };
-            let stories = std::fs::read_to_string(stories_path(plugin.id)).unwrap();
+            let stories = std::fs::read_to_string(stories_path(&area)).unwrap();
             let all = acceptance(&stories);
             for id in read_covered(&text).unwrap().keys() {
                 assert!(
                     matches!(all.get(id), Some(Some(_))),
-                    "{}: {id} is not a live story",
-                    plugin.id
+                    "{area}: {id} is not a live story"
                 );
             }
         }

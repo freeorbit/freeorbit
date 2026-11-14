@@ -598,3 +598,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** doc:check lists docs from git's index, then opens each, so a tracked file deleted on disk but not yet staged breaks it.
 - **Fix.** Stage the deletion: `git rm --cached <path>`. The kit should skip a missing path; to raise with the kit.
 - **Check.** `npx wf doc:check` finishes and prints its warnings.
+
+### The test-data designer refuses every file in a chunk's worktree
+
+2026-11-14. Worked around.
+
+- **Symptom.** In 38g, the designer stopped at its first read with "test-data-designer is blind (W-08): …/freeorbit-38g/.workflow/config.json is outside the project."
+- **Cause.** The kit's guard hook takes `CLAUDE_PROJECT_DIR` as the project, before the working directory. That stays the checkout the session started in, so moving the session into the worktree does not help.
+- **Fix.** Copy the changed files (config, stories, overview, the `test-data/` folder) into the main checkout, run the designer, apply its output in the worktree, then restore the main checkout with `git checkout` and `rm`. A kit fix would let the guard take a worktree of the same repo.
+- **Check.** The designer returns a draft, and `git status` in the main checkout is clean afterwards.

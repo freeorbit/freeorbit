@@ -27,6 +27,17 @@ flowchart TD
   c6 --> c21[21 Appearance customization]
 ```
 
+## Chunk notes
+
+What a chunk row in the build order holds, in full.
+
+### 38i
+
+- **Story lines.** What 38a added (D-APP-043 to D-APP-045, D-APP-047): no call before a switch, resume, folder moves, backups, http on my network, downloads, links, and hand-overs.
+- **Test data.** The App scenarios and stand-ins these stories need, from [the App spec](../../app/test-data/README.md) (D-APP-057). `wf testdata journeys app --chunks 38i` lists them.
+- **Starts by** checking which lines already hold.
+- **Elsewhere.** APP-40's and APP-44's lines go with 36 and 37a.
+
 ## History
 
 - 2026-10-27: [architecture](../../app/architecture.md) done.
@@ -70,3 +81,6 @@ flowchart TD
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
 - 2026-11-14: The deep review's fixes changed core: the app lock is dropped before folder listing (ERR-060), and a job stop waits once (MOD-167), in PR #141.
+- 2026-11-14: 38g started: the App's first test-data folder, rules drafted blind, an overview for the designer, and five story lines and three Risk tags from its gaps (D-APP-049 to D-APP-051).
+- 2026-11-14: 38g done: rules R-01 to R-54 accepted, Lantern out (D-APP-052), the spec refreshed and covered for 35 stories, and an App stamp; each App chunk builds its scenarios (D-APP-057).
+- 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.

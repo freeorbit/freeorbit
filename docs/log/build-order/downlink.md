@@ -19,6 +19,20 @@ flowchart TD
   c26 --> c33[33 Downlink assistant]
 ```
 
+## Chunk notes
+
+What a chunk row in the build order holds, in full.
+
+### 38h
+
+- **Story lines.** What 38a and 38f added (D-DR-032 to D-DR-037, D-DR-039 to D-DR-048): late, extensions, statuses, matching, export, removal, what the assistant sees, and Reword's placeholders.
+- **Choices.** 38f's (D-DR-043 to D-DR-048) and the prune's (D-DR-052 to D-DR-054):
+  - company matching, the skip list, moves, proof, undo, and reopen
+  - pasted replies, bracket blanks, kept complaint edits, and no partial export
+  - masked rights questions, and refusing an email with an empty label, such as privacy@mosspike..test
+- **Plugin calls 38f's data lacks.** Load a test company list, undo, a second reminder, and a drafted ID reply kept before sending.
+- **Then** the tests 38f left for these.
+
 ## History
 
 - 2026-11-04: [stories](../../plugins/downlink/user-stories.md) and [flows](../../plugins/downlink/user-flows.md) accepted, with APP-37 and GM-33 for the hand-over from Uplink. [Frames](../../design/frames/downlink) accepted, with `app-handover` and `gm-accounts-send`.
@@ -50,3 +64,4 @@ flowchart TD
 - 2026-11-14: 38f done: D17 to D34 built beside D1 to D16 (39 states, 132 fixtures); 38h gains the plugin calls and behaviour tests the new data waits on.
 - 2026-11-14: 38f2 started: moving Downlink's screens and tests onto D17 to D34, and retiring D1 to D16.
 - 2026-11-14: 38f2 done: every Downlink screen and test on D17 to D34, D1 to D16 retired, 30 frames' sample text redrawn; older drift logged as Q-108 to Q-112 for 38h.
+- 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
