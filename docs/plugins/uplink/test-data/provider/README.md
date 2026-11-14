@@ -3,7 +3,7 @@
 Flows: Choose a provider; Set up the new account
 Covers: GM-03, GM-04, GM-06
 
-The provider list, the pick, and the guided signup, all with AI off and no model. Mara's mail is D27 `small` (D23's mailbox), and Tomás joins from `gmail-imap-at-setup` (D28). Own domain (GM-24) is checked in [assess/domain.md](../assess/domain.md), and GM-05 in [the assistant](../assistant/README.md).
+The provider list, the pick, and the guided signup, all with AI off and no model. Mara's mail is D27 `small` (D23's mailbox), and Tomás joins from `gmail-imap-at-setup` (D28). Own domain (GM-24) is checked in [assess/domain.md](../assess/imap.md), and GM-05 in [the assistant](../assistant/README.md).
 
 | File | Holds |
 | --- | --- |
@@ -13,4 +13,7 @@ The provider list, the pick, and the guided signup, all with AI off and no model
 | [states.md](states.md) | The `gmail-provider-` and `gmail-setup-` states |
 | [list.md](list.md) | The list and the pick (GM-03, GM-04) |
 | [setup.md](setup.md) | The guided setup and the new address (GM-06) |
-| [gaps.md](gaps.md) | Open questions |
+
+## Gaps
+
+No open gaps: the 2026-11-14 refresh's questions are answered in the stories (D-GM-104 or D-DR-051 to D-DR-054).

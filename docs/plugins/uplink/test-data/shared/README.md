@@ -8,5 +8,4 @@ What every flow area shares besides [the rules](../core.md) and [the formats](..
 | [sources.md](sources.md) | The public specs and help pages the data follows |
 | [personas.md](personas.md) | Personas, contact names, and the default seed |
 | [profiles.md](profiles.md) | Size profiles and distributions |
-| [stand-ins.md](stand-ins.md) | D39, the new provider's stand-ins and their scripts |
-| [states.md](states.md) | Shared journey states |
+| [stand-ins.md](stand-ins.md) | D39, the new provider's stand-ins and their scripts; shared journey states |

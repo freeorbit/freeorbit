@@ -12,7 +12,7 @@ pub const SPEC_UPDATED: &str = "2026-11-14";
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and D30's five one-gap
 /// provider lists for the build check (R-234).
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "dbf5ae4c728d3d14";
+pub const SPEC_FINGERPRINT: &str = "0429766430606796";
 
 mod app_states;
 mod ask;
