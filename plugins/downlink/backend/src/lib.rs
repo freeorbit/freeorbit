@@ -26,7 +26,8 @@ pub use assistant::{
 };
 pub use companies::handover::{last as last_handover, Handover};
 pub use companies::list::{
-    parse as parse_company_list, shipped as shipped_companies, CompanyList, ListedCompany,
+    load_test_list, parse as parse_company_list, shipped as shipped_companies, CompanyList,
+    ListedCompany,
 };
 pub use companies::mine::{
     my_companies, pick as pick_companies, save_own, Contact, MyCompany, Origin, OwnSaved,

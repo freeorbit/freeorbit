@@ -7,3 +7,7 @@ CREATE TABLE skipped (
 ALTER TABLE request ADD COLUMN sent_to TEXT;
 ALTER TABLE request ADD COLUMN id_reply_draft TEXT;
 ALTER TABLE request ADD COLUMN complaint_draft TEXT;
+CREATE TABLE test_company_list (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        toml TEXT NOT NULL
+    );

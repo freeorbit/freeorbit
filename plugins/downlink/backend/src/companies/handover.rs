@@ -12,7 +12,7 @@ use freeorbit_plugin_api::{HandoverFields, HandoverReceipt, PluginContext, Plugi
 use serde::Serialize;
 use specta::Type;
 
-use super::list::{shipped, CompanyList, ListedCompany};
+use super::list::{CompanyList, ListedCompany};
 use super::{fold, host, registered, Existing, Skipped};
 use crate::dates::Date;
 
@@ -56,7 +56,8 @@ pub fn receive(
     day: &str,
     items: &[HandoverFields],
 ) -> Result<HandoverReceipt, PluginError> {
-    receive_with(ctx, shipped(), kind, from, day, items)
+    let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
+    receive_with(ctx, &list, kind, from, day, items)
 }
 
 /// Take services from Uplink, against `list`.

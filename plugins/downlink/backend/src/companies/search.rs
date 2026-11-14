@@ -6,7 +6,7 @@ use serde::Serialize;
 use specta::Type;
 
 use super::fold;
-use super::list::{shipped, CompanyList, ListedCompany};
+use super::list::{CompanyList, ListedCompany};
 use super::mine::Contact;
 
 /// At most this many search results are sent; the rest are counted.
@@ -55,7 +55,8 @@ pub fn search(ctx: &PluginContext, query: &str) -> Result<ListSearch, PluginErro
         }
         Ok((slugs, names))
     })?;
-    Ok(search_in(shipped(), query, &country, |company| {
+    let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
+    Ok(search_in(&list, query, &country, |company| {
         slugs.contains(&company.slug) || names.contains(&fold(company.name.trim()))
     }))
 }

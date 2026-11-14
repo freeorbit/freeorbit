@@ -87,6 +87,52 @@ pub fn shipped() -> &'static CompanyList {
     LIST.get_or_init(|| parse(COMPANIES).expect("the shipped company list is valid"))
 }
 
+/// The list a call uses: the shipped one, or in a debug build a test list
+/// the test data loaded into the plugin's database (D-DR-060). A release
+/// build never reads the test table.
+pub(crate) fn current(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+) -> std::borrow::Cow<'static, CompanyList> {
+    use freeorbit_plugin_api::rusqlite::OptionalExtension;
+    if cfg!(debug_assertions) {
+        let text: Option<String> = conn
+            .query_row(
+                "SELECT toml FROM test_company_list WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .ok()
+            .flatten();
+        if let Some(list) = text.and_then(|text| parse(&text).ok()) {
+            return std::borrow::Cow::Owned(list);
+        }
+    }
+    std::borrow::Cow::Borrowed(shipped())
+}
+
+/// Load a test company list, such as a v2 that arrived, for test data only
+/// (D-DR-060). A release build refuses, and never reads it.
+pub fn load_test_list(
+    ctx: &freeorbit_plugin_api::PluginContext,
+    text: &str,
+) -> Result<(), freeorbit_plugin_api::PluginError> {
+    if !cfg!(debug_assertions) {
+        return Err(freeorbit_plugin_api::PluginError::Other(
+            "A test company list loads only in a debug build.".into(),
+        ));
+    }
+    parse(text).map_err(freeorbit_plugin_api::PluginError::Other)?;
+    ctx.with_db(|conn| {
+        conn.execute(
+            "INSERT INTO test_company_list (id, toml) VALUES (1, ?1)
+             ON CONFLICT(id) DO UPDATE SET toml = excluded.toml",
+            [text],
+        )?;
+        Ok(())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -119,4 +165,22 @@ mod tests {
             [[company]]\nslug = \"a\"\nname = \"A\"\ncountries = [\"ALL\"]\n";
         assert!(parse(text).unwrap_err().contains("not in order"));
     }
+
+    /// D-DR-060: a debug build reads a loaded test list in place of the
+    /// shipped one, and a bad list is refused.
+    #[test]
+    fn a_loaded_test_list_is_the_one_searched() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context(crate::ID).unwrap();
+        crate::set_residence(&ctx, "GB", None).unwrap();
+        let text = "source = \"s\"\ncommit = \"c\"\nimported = \"2026-11-05\"\n\
+            [[company]]\nslug = \"zz-lantern\"\nname = \"Larkspur Lamps\"\nemail = \"privacy@larkspur.test\"\ncountries = [\"ALL\"]\n";
+        assert!(load_test_list(&ctx, "not a list").is_err());
+        load_test_list(&ctx, text).unwrap();
+        let found = crate::search_companies(&ctx, "Larkspur Lamps").unwrap();
+        assert!(found.matches.iter().any(|m| m.slug == "zz-lantern"));
+        let mine = crate::pick_companies(&ctx, &["zz-lantern".to_owned()], "2026-11-14".parse().unwrap());
+        assert_eq!(mine.unwrap().len(), 1);
+    }
 }
+

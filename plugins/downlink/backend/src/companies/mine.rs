@@ -6,7 +6,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::list::{shipped, CompanyList, ListedCompany};
+use super::list::{CompanyList, ListedCompany};
 use super::own::{blank_to_none, check_own, OwnCompany, OwnProblems};
 use super::{contact_domains, fold, Existing};
 use crate::dates::Date;
@@ -162,7 +162,7 @@ pub fn pick(
     slugs: &[String],
     today: Date,
 ) -> Result<Vec<MyCompany>, PluginError> {
-    let list = shipped();
+    let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
     ctx.with_db(|conn| {
         let tx = conn.unchecked_transaction()?;
         let mut existing = Existing::read(&tx)?;
@@ -216,7 +216,8 @@ pub fn save_own(
     );
     // Its registered domains, so a later hand-over finds it (DR-04, DR-05).
     let domains = contact_domains(contact.0.as_deref(), contact.1.as_deref()).join("\n");
-    let list = shipped();
+    let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
+    let list = &*list;
     let saved = ctx.with_db(|conn| {
         if let Some(existing) = by_name(conn, &name, id)? {
             return Ok(Err(existing));
@@ -298,6 +299,7 @@ fn company(ctx: &PluginContext, id: u32) -> Result<Option<MyCompany>, PluginErro
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::companies::list::shipped;
     use crate::{installed, ID};
 
     fn today() -> Date {
