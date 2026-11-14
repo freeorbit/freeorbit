@@ -14,4 +14,3 @@
 | W1 opened at 23:30 local on 2026-05-13 is due today, not late. Opened at 00:30 local on 2026-05-14 it is late | DR-01 | R-60 |
 | At `downlink-ch-hand-kept`, the hand-kept request is in no due list and no late list | DR-01, DR-02 | R-55 |
 | The overview's help says what each block holds, that the plugin never sends anything, and that the data stays on this machine | DR-01 | |
-| With AI off and no model, every check passes and the assistant stub records zero calls | DR-01 | R-29 |

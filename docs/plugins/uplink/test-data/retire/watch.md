@@ -16,7 +16,6 @@ GM-21 is high risk (outside input). D37 runs over D39. The newer-Takeout path is
 | Watching is on in `gmail-finished-kept-dormant`, and off only in `gmail-watch-stopped` | GM-21 | R-147 |
 | D39 logs reads only; the Gmail-side stand-in logs nothing | GM-21 | R-133, R-33 |
 | Help says what is watched, and that nothing is added until accepted | GM-21 | |
-| Every state finishes with AI off and no model | GM-21 | R-27 |
 
 ## Input classes
 

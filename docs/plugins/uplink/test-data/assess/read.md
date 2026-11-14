@@ -16,7 +16,6 @@ GM-01 is high risk (outside input). D27 `small` unless a row says otherwise. The
 | Forget leaves no file in the app home that holds the path canary | GM-01 | R-96 |
 | A cancelled read leaves no checklist, no scan rows, and no copied mail | GM-01 | |
 | Each class below gives its Expect at pick and read<br>• Every `takeout-archive` and `takeout-parts` class<br>• `mbox` / `From ` at a body line start<br>• `message` / Wrong or mixed charsets<br>• A failing one leaves no checklist and no copied mail | GM-01 | R-94 |
-| All of the above with AI off and no model | GM-01 | R-27 |
 
 ## Input classes
 

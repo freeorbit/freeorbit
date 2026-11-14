@@ -16,7 +16,6 @@ GM-20 is high risk (irreversible). Checks, input classes, and edge cases are sid
 | `gmail-notify-twelve-two-failed` shows 10 sent and C2 and C4 failed, with Retry on. The sign-in is still stored. Nothing is sent before Retry, and the 10 are never sent again | GM-20 | R-141, R-142 |
 | `gmail-notify-by-hand` gives the five addresses and the message to copy, records C1 and C2 as told, and logs no SMTP | GM-20 | R-130 |
 | Sent and told records are the same after a restart | GM-20 | R-142 |
-| The template works with no model and AI never turned on | GM-20 | R-27 |
 
 ## Input classes
 

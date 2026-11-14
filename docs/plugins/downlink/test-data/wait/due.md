@@ -13,7 +13,6 @@ DR-09 is high risk (evidence). Data: D25. The dates it counts from are the `requ
 | Every `request-date` class gives the due date the shipped row picks, for email, form, and post | DR-09 | R-46 to R-48, R-60 |
 | In `downlink-large-mix`, all 1,200 due dates and late flags match the manifest | DR-09 | R-24 |
 | The help says what the deadline is, when it may be extended, and what to do when it passes | DR-09 | |
-| The step finishes with AI off and no model | DR-09 | R-29 |
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |

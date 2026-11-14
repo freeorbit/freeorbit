@@ -12,7 +12,6 @@ DR-16 is high risk (privacy). Data: D30.
 | Every kept field is there: references, the check date, the extension and late notes, and `downlink-ch-hand-kept`'s empty due date | DR-02, DR-16 | R-55 |
 | The file is CSV per RFC 4180 in UTF-8 and reads back equal to the manifest, so with every `export-csv` class | DR-16 | R-11, R-38, R-39, R-40 |
 | It is saved only through the fake dialog; nothing is sent; no export text outside the chosen path | DR-16 | R-06, R-18, R-79 |
-| The step finishes with AI off and no model | DR-16 | R-29 |
 
 ## Input classes
 

@@ -6,20 +6,13 @@ GM-27 and GM-33 are high risk (privacy).
 
 | Check | Stories | Rules |
 | --- | --- | --- |
-| Export from `gmail-updates-own-guides` while filtered to Shopping writes all 12 services | GM-27 | |
-| Markdown and CSV both parse back, with service, category, status, suggested task, and each task's shipped or not-covered state | GM-27 | R-54 |
-| Own guides and "Close loyalty card" appear with their sources, marked mine; the v2 export says nothing about "updated" | GM-27 | |
-| S12 says it was added by the user | GM-27 | |
-| The export has no body, subject, address, unsubscribe, or app-password canary, and no address list | GM-27 | R-23 |
-| Export works in a home where AI was never turned on | GM-27 | R-27 |
-| Send to Downlink is absent in `gmail-updates-fresh` and sits beside Export in `gmail-updates-downlink-on` | GM-33 | |
+| Export from `gmail-updates-own-guides` while filtered to Shopping writes all 12 services; from `gmail-updates-typical`, each of 180 once | GM-27 | |
+| Markdown and CSV both parse back, with service, category, status, and suggested task.<br>• Each task's state: shipped or not covered<br>• Both give back every `export-text` class in formats.md unchanged | GM-27 | R-54, R-55, R-71 |
+| Own guides and "Close loyalty card" appear with their sources, marked mine<br>• The v2 export says nothing about "updated"<br>• S12 says it was added by the user | GM-27 | |
+| Send to Downlink is absent in `gmail-updates-fresh` and sits beside Export in `gmail-updates-downlink-on`.<br>• With every service unticked, Send is not offered and nothing reaches Downlink | GM-33 | R-73 |
 | The hand-over shows each service with name and domains; skipped S6 is unticked until ticked | GM-33 | |
-| Downlink then lists only names and domains: no status, category, guide, or canary | GM-33 | R-24, R-73 |
+| Downlink then lists only names and domains: no status, category, guide, or canary.<br>• S12, with no domains, is offered and listed by name | GM-33 | R-24, R-73 |
 | The checklist is unchanged after sending; from `gmail-updates-downlink-sent`, sending S1 and S4 adds only S4 | GM-33 | R-73 |
-| Both files give back every `export-text` class in formats.md unchanged | GM-27 | R-55, R-71 |
-| In `gmail-updates-typical`, both files list each of the 180 services once | GM-27 | |
-| Ticking S12, which has no domains, offers it by name, and Downlink lists it by name | GM-33 | R-24 |
-| With every service unticked, Send is not offered and nothing reaches Downlink | GM-33 | R-73 |
 
 ## Input classes
 

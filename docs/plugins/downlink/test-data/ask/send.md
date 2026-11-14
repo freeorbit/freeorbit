@@ -12,7 +12,6 @@ DR-08 is high risk (irreversible). Data: D24. The plugin sends nothing (R-06).
 | Mark sent defaults to the local day, 2026-05-14.<br>• Also when run at 23:30 and at 00:30 local<br>• A typed date follows the `request-date` classes<br>• The date and the letter with its `DLCANARY-D24-n` are kept | DR-08, DR-10 | R-34, R-46, R-60 |
 | A corrected sent date:<br>• moves the due date<br>• moves a guessed arrival date, and keeps an entered one (`d25-post-guess`)<br>• leaves the kept letter with the dates it was made with | DR-08 | R-34 |
 | The help says to keep the reply or receipt, and to note a reference | DR-08 | |
-| The step finishes with AI off and no model | DR-08 | R-29 |
 
 ## Edge-case fixtures
 

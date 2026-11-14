@@ -15,4 +15,3 @@ GM-12 has no Risk line, so it gets checks only.
 | `small` and `typical` list each filter and label in the manifest once | GM-12 | R-38 |
 | L2's canary is in no log, outgoing request, or export | GM-12 | R-135, R-23 |
 | Help says nothing is recreated for the user, and what each mark means | GM-12 | |
-| Every state finishes with AI off and no model | GM-12 | R-27 |

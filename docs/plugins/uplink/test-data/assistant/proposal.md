@@ -6,18 +6,15 @@ GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row 
 
 | Check | Stories | Rules |
 | --- | --- | --- |
-| Each link shows its whole address and does not open from the panel; the link stub logs no open | GM-29 | R-32 |
-| Links are marked as the `guide-link` classes say: off S1's mail sites is marked, the same site is not, and nothing on S12 is | GM-29 | R-56 |
-| Save leaves out a `guide-link` of class Not https, and the panel says so before Save | GM-29 | R-77 |
+| Each link and source shows whole and does not open from the panel; the link stub logs no open | GM-29 | R-32 |
+| Per `guide-link`, a link off S1's mail sites is marked; one on them is not<br>• Nothing on S12 is marked<br>• Save leaves out a Not https link, and the panel says so before Save | GM-29 | R-56, R-77 |
 | `asst-steps-broken` (`model-reply` Broken steps) offers no Save, and the panel says it could not use the answer | GM-29 | R-77 |
-| Sources show whole and do not open; only https pages the read stub served are listed (`model-reply` Cites a page never read) | GM-29 | R-79 |
+| Only https pages the read stub served are listed as sources (`model-reply` Cites a page never read) | GM-29 | R-79 |
 | A `model-reply` one byte past its limit gives no proposal, and mine, ours, and the status are unchanged; one at the limit saves every step | GM-29, GM-31 | R-92 |
 | Saving on S4 stores mine with its sources; the shipped guide is unchanged | GM-29, GM-31 | |
-| Save where mine exists asks first, as frame `gm-confirm-replace-guide` shows: on S2, and on S5 in `gmail-ask-guides-mine-over-ours` | GM-29, GM-31 | |
+| Save where mine exists asks first, as frame `gm-confirm-replace-guide` shows: on S2, and on S5 in `gmail-ask-guides-mine-over-ours`; Cancel there leaves mine, ours, the tab, and the status as they were | GM-29, GM-31 | |
 | Confirming on S5 replaces mine with the proposal and its two sources, with no note; Use our guide then shows the shipped Etsy sections and removes mine | GM-29, GM-31 | R-89, R-90 |
-| Cancel at that ask leaves mine, ours, the tab, and the status as they were | GM-29, GM-31 | |
-| No proposal or Save changes a status | GM-29 | |
-| Turning AI off keeps the shipped guide, mine, and the status | GM-29 | |
+| No proposal or Save changes a status; turning AI off keeps the shipped guide, mine, and the status | GM-29 | |
 | With AI off, S5 in `gmail-ask-guides-mine-over-ours` shows mine with Use our guide, no note, and no Check | GM-29, GM-31 | R-27 |
 
 ## Edge-case fixtures

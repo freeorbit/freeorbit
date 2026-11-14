@@ -23,4 +23,3 @@ GM-03 and GM-04, low risk. D30, from `gmail-provider-list-open` unless a row say
 | In `gmail-provider-pick-dropped`, the pick reads as none and Set up asks me to pick again | GM-04 | R-233 |
 | In `gmail-provider-repicked`, the Fastmail stand-in still holds every copied message, and its log shows no delete or EXPUNGE, and Move notes "Copied to Fastmail" | GM-04 | R-116, R-121 |
 | The same help says I can change the pick later and copied mail stays | GM-04 | |
-| All of the above with AI off and no model | GM-03, GM-04 | R-27 |

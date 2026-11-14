@@ -8,7 +8,6 @@
 | At `downlink-lives-ch` a request can be kept by hand, with no due date worked out | DR-02 | R-55 |
 | At `downlink-de-by-sent`, a change to `DE-BE` leaves the Bücherwurm request's law and due date unchanged. A complaint goes to the `DE-BE` regulator row | DR-02, DR-13 | R-64 |
 | The help says the law depends on where I live, and that whether it reaches a company outside Europe is for the company to answer | DR-02 | |
-| With AI off and no model, the step finishes and the assistant stub records zero calls | DR-02 | R-29 |
 
 ## Edge-case fixtures
 

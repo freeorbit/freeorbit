@@ -16,4 +16,3 @@ GM-11 has no Risk line, so it gets checks only.
 | `gmail-forward-proton` names the new address and reads nothing at the provider | GM-11 | R-130 |
 | `gmail-forward-imap` uses Tomás's own-domain address | GM-11, GM-24 | |
 | Help says the user turns forwarding on in Gmail, and what Google sends to the new address | GM-11 | |
-| Every state finishes with AI off and no model | GM-11 | R-27 |

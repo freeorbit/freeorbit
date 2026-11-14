@@ -21,7 +21,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | --- | --- | --- | --- |
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
-| [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | D27, D28 | GM-01, GM-02, GM-13, GM-24, GM-26 |
+| [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | D27, D28 | GM-01, GM-02, GM-08, GM-09, GM-13, GM-24, GM-26 |
 | [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31, GM-37 |
 | [discover/](discover/README.md) | Discover and categorize | D29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
 | [forwarding/](forwarding/README.md) | Forwarding and filters | D35 | GM-11, GM-12, GM-24 |

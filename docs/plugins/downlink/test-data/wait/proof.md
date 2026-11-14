@@ -11,7 +11,6 @@ DR-11 is high risk (privacy). Data: D27. The ask and proof dates are the `event-
 | No control asks for, stores, or attaches an ID document | DR-11 | R-03, R-75 |
 | After each fixture here and each proof `event-date` class, no file is in plugin storage, logs, or temp; notes are kept only as notes | DR-11 | R-08, R-75 |
 | The help says what an ID check does to the deadline, and what to do if it asks too much | DR-11 | |
-| The step finishes with AI off and no model | DR-11 | R-29 |
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |

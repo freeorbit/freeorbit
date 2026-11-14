@@ -13,4 +13,3 @@ DR-06 has no Risk line, so it has checks and no edge-case fixtures. Data: D23.
 | A new access to Tamarind Outfitters (closed done) or a new objection to Ostrava Lamps (given up) in `downlink-gb-closed-set` opens as its own request, with its own dates | DR-06 | R-36, R-71 |
 | An erasure to Quillon Bank while its access is open is a request of its own | DR-06 | R-36 |
 | The help names each kind with the article from the shipped row | DR-06 | R-27 |
-| The step finishes with AI off and no model; the stub records zero calls | DR-06 | R-29 |

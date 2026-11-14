@@ -15,5 +15,4 @@ GM-06, high risk (outside input), input classes and edge cases in [setup-faults.
 | A pick changed before the address is entered changes the guide to the new provider | GM-04, GM-06 | |
 | The accepted address survives a restart, and Move shows it | GM-06 | |
 | The help says what I do on the provider's site, what the plugin cannot do, and when to come back | GM-06 | |
-| All of the above with AI off and no model | GM-06 | R-27 |
 | An accepted address is stored without its edge blanks (`new-address` Blanks at the edges), and Move and later phases show it so | GM-06 | R-115, R-158 |

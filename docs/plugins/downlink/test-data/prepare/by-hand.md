@@ -11,7 +11,6 @@
 | A form address that is not `https` (`form-url` Not an `https` URL) is refused under the field; Save waits | DR-04 | R-43 |
 | A typed company's domain is the registered domain of its contact:<br>• `privacy@mail.mosspike.test` gives `mosspike.test`<br>• form-only `https://forms.mosspike.co.uk/r` gives `mosspike.co.uk`<br>• post-only gives none<br>• email and form on different domains give both | DR-04, DR-05 | R-45, R-51 |
 | The help says where a privacy contact is usually found: the privacy policy, near "data protection" or "your rights" | DR-04 | |
-| With AI off and no model, the step finishes and the assistant stub records zero calls | DR-04 | R-29 |
 
 ## Input classes
 

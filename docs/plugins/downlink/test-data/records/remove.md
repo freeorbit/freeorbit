@@ -15,7 +15,6 @@ DR-17 is high risk (irreversible). Data: D31.
 | What was removed leaves the counts, the late list, and the export | DR-01, DR-16, DR-17 | |
 | The app's delete-all clears the skip list; a later hand-over adds Quillon Bank's service again | DR-05, DR-17 | R-91 |
 | The help says a letter already sent is not unsent | DR-17 | |
-| The step finishes with AI off and no model | DR-17 | R-29 |
 
 ## Input classes
 

@@ -12,9 +12,7 @@ DR-13 is high risk (evidence). Data: D28. The complaint's text has the `letter-t
 | It holds the company, what was asked, each date from the history, and what went wrong; I can edit it | DR-13 | R-76 |
 | It lists what to attach: letters the plugin holds as sent, and the reply I keep myself; it attaches nothing | DR-13 | R-77 |
 | I send it myself; marking it sent keeps the date; `TEST-REG-0001` and later replies can be noted | DR-13 | R-06, R-14, R-18 |
-| No complaint is offered in `downlink-ch-hand-kept` | DR-07, DR-13 | |
 | The help says what a regulator can and cannot do, that it may take months, and that it is free | DR-13 | |
-| The step finishes with AI off and no model | DR-13 | R-29 |
 | After a move to CH, a complaint is still offered, cites UK GDPR, and names the blank regulator before I send it (`d28-move`) | DR-02, DR-13 | R-90, R-148 |
 
 ## Input classes

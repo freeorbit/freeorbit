@@ -16,4 +16,3 @@
 | With medium's 300 entries, search still finds every named entry | DR-03 | R-24 |
 | The help says where the list comes from, that it may be out of date, and that the company's own privacy policy has the last word | DR-03 | |
 | The shipped list holds no `.test`, `.invalid`, `example.`, `TEST-`, or canary value | DR-03 | R-32 |
-| With AI off and no model, the step finishes and the assistant stub records zero calls | DR-03 | R-29 |

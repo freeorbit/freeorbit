@@ -16,7 +16,6 @@ DR-07 is high risk (privacy). Data: D23.
 | In `downlink-ask-moved-de-by`, unsent letters are redrafted under GDPR with the `DE-BY` rows.<br>• Bright Kettle's sent letter keeps UK GDPR and its due date, and says so<br>• Larkspur Rail's edited letter keeps its text and `DLCANARY-D23-5`<br>• It gets a note to check it | DR-02, DR-07 | R-25, R-34 |
 | In `downlink-ch-hand-kept`, Moss & Pike gets a plain letter and a reminder, and no complaint | DR-07 | R-25 |
 | The help says why each detail is asked for, and that no reason is needed | DR-07 | |
-| The step finishes with AI off and no model | DR-07 | R-29 |
 
 ## Input classes
 

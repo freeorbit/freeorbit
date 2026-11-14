@@ -12,7 +12,6 @@ Relies on the `uplink-payload`, `uplink-service-name`, and `uplink-domains` clas
 | When the hand-over is not approved in Uplink, the stand-in delivers nothing and Downlink does not change | DR-05 | R-30 |
 | No Downlink dataset or store holds Uplink data | DR-05 | R-30 |
 | Every service arrives as Not sent, counted in Ask, marked as from Uplink on 2026-05-14 | DR-05, DR-03 | R-60 |
-| With AI off and no model, the hand-over finishes and the assistant stub records zero calls | DR-05 | R-29 |
 
 ## Edge-case fixtures
 

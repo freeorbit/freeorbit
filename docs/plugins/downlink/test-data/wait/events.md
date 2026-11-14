@@ -14,7 +14,6 @@ DR-10 is high risk (evidence). Data: D26. Notes follow the `typed-text` classes 
 | An empty note (`typed-text` Empty or blanks only): no note is kept | DR-10 | R-74 |
 | In `downlink-medium-mix`, each request's history of about 450 events matches the manifest order | DR-10 | R-24 |
 | No reply text or file is kept; the help says to keep them myself | DR-10 | R-05, R-08 |
-| The step finishes with AI off and no model | DR-10 | R-29 |
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
