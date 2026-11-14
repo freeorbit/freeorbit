@@ -29,7 +29,7 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
     assert_eq!(
         xml.matches(FILTER_CANARY).count(),
         1,
-        "R-135: L2's criterion"
+        "R-GM-135: L2's criterion"
     );
     let labels: Vec<String> = label_counts(Profile::Tiny, DEFAULT_SEED)
         .into_iter()
@@ -42,7 +42,7 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
         let text = String::from_utf8_lossy(bytes);
         if name == assess::MBOX {
             for line in text.lines().filter(|l| l.contains("DLPH-D35-")) {
-                assert!(line.starts_with("X-Gmail-Labels:"), "R-131: {line}");
+                assert!(line.starts_with("X-Gmail-Labels:"), "R-GM-131: {line}");
             }
         }
     }
@@ -54,7 +54,7 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
     assert_eq!(
         files(Profile::Small, DEFAULT_SEED),
         files(Profile::Small, DEFAULT_SEED),
-        "R-38"
+        "R-GM-38"
     );
     let confirm =
         String::from_utf8_lossy(&confirmation(crate::uplink::new_provider::MARA)).into_owned();
@@ -62,7 +62,7 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
         confirm.contains("forwarding-noreply@google.com")
             && confirm.contains(CODE)
             && confirm.contains(".invalid/"),
-        "R-137"
+        "R-GM-137"
     );
 }
 
@@ -75,7 +75,7 @@ fn filters_listed_shows_each_filter_and_label_whole() {
     let (_dir, core) = build("gmail-filters-listed");
     let review = review(&core);
     assert!(review.filter_file);
-    assert_eq!(review.filters.len(), 8, "R-134");
+    assert_eq!(review.filters.len(), 8, "R-GM-134");
     assert!(
         row(&review.filters, "weekly-digest.test")
             .detail
@@ -99,7 +99,10 @@ fn filters_listed_shows_each_filter_and_label_whole() {
     );
     let labels: Vec<&str> = review.labels.iter().map(|r| r.title.as_str()).collect();
     for label in LABELS {
-        assert!(labels.contains(&label), "R-47: {label} whole in {labels:?}");
+        assert!(
+            labels.contains(&label),
+            "R-GM-47: {label} whole in {labels:?}"
+        );
     }
     assert!(
         !labels.contains(&"Big"),
@@ -116,7 +119,7 @@ fn filters_listed_shows_each_filter_and_label_whole() {
         gaps.push("L7's size criterion is not shown");
     }
     assert_eq!(gaps, FILTER_GAPS);
-    assert!(!core.app_state().unwrap().assistant_on, "R-27");
+    assert!(!core.app_state().unwrap().assistant_on, "R-GM-27");
 }
 
 #[test]
@@ -157,7 +160,7 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
         .chain(&review.labels)
         .filter(|r| r.mark.is_some())
         .count();
-    assert_eq!(marked, 5, "R-136: the rest unmarked");
+    assert_eq!(marked, 5, "R-GM-136: the rest unmarked");
     let forward = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .forward;
@@ -173,7 +176,7 @@ fn nofilters_lists_the_labels_and_says_no_export_was_found() {
     let core = crate::open(dir.path()).unwrap();
     nofilters_listed(&core).unwrap();
     let review = review(&core);
-    assert!(!review.filter_file && review.filters.is_empty(), "R-63");
+    assert!(!review.filter_file && review.filters.is_empty(), "R-GM-63");
     assert_eq!(review.labels.len(), LABELS.len());
 }
 
@@ -185,7 +188,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
     assert_eq!(
         d39.folder("INBOX").len(),
         1,
-        "R-137: the confirmation waits in D39's INBOX"
+        "R-GM-137: the confirmation waits in DS-GM-39's INBOX"
     );
     let forward = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
@@ -195,12 +198,12 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
     assert!(
         !log.iter()
             .any(|l| l.command.contains("FETCH") || l.protocol == "SMTP"),
-        "R-32: nothing read or sent: {log:?}"
+        "R-GM-32: nothing read or sent: {log:?}"
     );
     assert!(
         log.iter()
             .all(|l| !l.refused && !l.detail.contains(FILTER_CANARY)),
-        "R-133, R-135"
+        "R-GM-133, R-GM-135"
     );
 
     for (state, on, keep) in [
@@ -214,11 +217,14 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         drop(core);
         let core = crate::open(dir.path()).unwrap();
         let state_now = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
-        assert_eq!(state_now.forward.turned_on, on, "R-136: {state}");
+        assert_eq!(state_now.forward.turned_on, on, "R-GM-136: {state}");
         if on {
             assert_eq!(state_now.forward.keep_copy, keep, "{state}");
         }
-        assert!(state_now.check_done, "R-132: Move held as done in {state}");
+        assert!(
+            state_now.check_done,
+            "R-GM-132: Move held as done in {state}"
+        );
         assert_eq!(
             state_now.address.as_deref(),
             Some(crate::uplink::new_provider::MARA)
@@ -230,7 +236,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         .unwrap();
     assert_eq!(
         setup.provider_id, "proton",
-        "R-130: no port at the provider"
+        "R-GM-130: no port at the provider"
     );
 }
 
@@ -253,5 +259,5 @@ fn small_lists_each_filter_and_label_in_the_manifest_once() {
         .into_iter()
         .map(|(l, _)| l)
         .collect();
-    assert_eq!(shown, manifest, "R-38");
+    assert_eq!(shown, manifest, "R-GM-38");
 }

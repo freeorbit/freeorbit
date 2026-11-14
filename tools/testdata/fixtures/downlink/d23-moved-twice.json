@@ -1,11 +1,11 @@
 {
   "action": "change where I live",
-  "dataset": "D23",
+  "dataset": "DS-DR-23",
   "expect": "Unedited unsent letters end on UK GDPR, or under CH become kept by hand with no due date; the edited one keeps its text and DLCANARY-D23-5, with a note to check it, and under CH also becomes kept by hand; Bright Kettle's sent letter never changes",
   "fixture": "d23-moved-twice",
   "reach": "stored",
   "rules": [
-    "R-88"
+    "R-DR-88"
   ],
   "state": "downlink-ask-moved-de-by",
   "stories": [

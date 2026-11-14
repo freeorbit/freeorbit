@@ -8,7 +8,7 @@ fn small_mbox_is_the_manifests_mailbox() {
     assert_eq!(small_mbox().len() as u64, small.mailbox_bytes);
 }
 
-/// `picked-file` In a read-only folder (R-94): the core opens the parts
+/// `picked-file` In a read-only folder (R-GM-94): the core opens the parts
 /// read-only, so this is the one end-to-end check of it.
 #[test]
 fn a_picked_file_in_a_read_only_folder_reads_and_leaves_the_part_alone() {
@@ -25,7 +25,7 @@ fn a_picked_file_in_a_read_only_folder_reads_and_leaves_the_part_alone() {
         snap.unwrap().messages,
         counts(&build(Profile::Small, DEFAULT_SEED)).messages
     );
-    assert_eq!(std::fs::read(&parts[0]).unwrap(), before, "R-94");
+    assert_eq!(std::fs::read(&parts[0]).unwrap(), before, "R-GM-94");
     assert_eq!(
         std::fs::read_dir(&folder).unwrap().count(),
         1,

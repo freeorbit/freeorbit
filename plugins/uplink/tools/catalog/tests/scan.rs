@@ -32,7 +32,7 @@ fn token_senders() -> String {
     out
 }
 
-/// D29 `tiny` with the token senders, as a Takeout zip and as a bare mbox.
+/// DS-GM-29 `tiny` with the token senders, as a Takeout zip and as a bare mbox.
 fn archives(dir: &Path) -> (PathBuf, PathBuf) {
     let mut files = discover::files(Profile::Tiny, freeorbit_testdata::DEFAULT_SEED);
     files[0].1.extend_from_slice(token_senders().as_bytes());
@@ -90,7 +90,7 @@ fn a_token_address_and_a_person_never_reach_a_candidate() {
     assert!(!addresses.iter().any(|address| address.contains("a1b2")));
     assert!(
         !addresses.iter().any(|address| address.contains("CANARY")),
-        "D29's tagged canary addresses"
+        "DS-GM-29's tagged canary addresses"
     );
     assert!(!addresses.contains(&"ada.brennan@example.com"));
     assert_eq!(row(&candidates, TOKEN_HOST).messages, 3);

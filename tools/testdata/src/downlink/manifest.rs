@@ -1,6 +1,6 @@
 //! The shapes each flow area hands the fixture writer: a dataset, whose
 //! manifest lists each persona, company, request, date, and story it covers
-//! (R-16), read back from the states it starts from; and an edge-case
+//! (R-DR-16), read back from the states it starts from; and an edge-case
 //! fixture, with the values it varies and what a passing run shows.
 
 use serde_json::{json, Value};
@@ -210,8 +210,14 @@ impl Dataset {
         }))
     }
 
-    /// The manifest's file name.
+    /// The manifest's file name. It keeps the dataset's old short name, such
+    /// as `d17-manifest.json` for DS-DR-17, so the committed fixtures and the
+    /// spec's Reach lines keep theirs.
     pub fn file_name(&self) -> String {
-        format!("{}-manifest.json", self.id.to_lowercase())
+        let short = self
+            .id
+            .strip_prefix("DS-DR-")
+            .map_or_else(|| self.id.to_lowercase(), |n| format!("d{n}"));
+        format!("{short}-manifest.json")
     }
 }

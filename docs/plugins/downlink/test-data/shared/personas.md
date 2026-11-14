@@ -1,6 +1,6 @@
 # Downlink test data: personas
 
-Four fixed personas, one per region type (R-23), reused by every dataset. All are invented. Streets are invented, in real towns, with invented postcodes (R-12).
+Four fixed personas, one per region type (R-DR-23), reused by every dataset. All are invented. Streets are invented, in real towns, with invented postcodes (R-DR-12).
 
 | Id | Name | Lives in | Law and regulator, from the shipped rows | Details |
 | --- | --- | --- | --- | --- |
@@ -23,4 +23,4 @@ Fixture `sh-names` supplies values for my name field and for typed company names
 | Combining marks, NFD | `Ku` + U+0308 + `hn` |
 | CJK | 山田 花子 |
 | Emoji | Bright Kettle ☕ |
-| Formula starts (R-39) | `=Moss & Pike`, `+Pike`, `-Pike`, `@Pike` |
+| Formula starts (R-DR-39) | `=Moss & Pike`, `+Pike`, `-Pike`, `@Pike` |

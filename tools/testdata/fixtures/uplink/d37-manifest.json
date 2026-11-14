@@ -1,6 +1,6 @@
 {
-  "checklist": "gmail-updates-midway, D23 tiny, 12 services",
-  "dataset": "D37",
+  "checklist": "gmail-updates-midway, DS-GM-23 tiny, 12 services",
+  "dataset": "DS-GM-37",
   "flood": {
     "messages": 5000,
     "not_on_list": 40,
@@ -9,7 +9,7 @@
   "inbox_later": 1,
   "inbox_now": 12,
   "messages": 13,
-  "newer_takeout": "takeout-20261112T000000Z-001.zip: D27 tiny plus N2, N3, and N6",
+  "newer_takeout": "takeout-20261112T000000Z-001.zip: DS-GM-27 tiny plus N2, N3, and N6",
   "proposed": [
     "N2",
     "N3",

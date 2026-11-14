@@ -38,6 +38,18 @@ pub fn docs(root: &Path, area: &str) -> Option<PathBuf> {
 }
 
 /// The ids of the config's areas that have a test-data folder, by id.
+/// A dataset heading's ID: `DS-GM-27`, the area-qualified form, or an
+/// old `D27`.
+pub fn is_dataset_id(id: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    if let Some(rest) = id.strip_prefix("DS-") {
+        return rest.split_once('-').is_some_and(|(prefix, n)| {
+            !prefix.is_empty() && prefix.chars().all(|c| c.is_ascii_uppercase()) && digits(n)
+        });
+    }
+    id.strip_prefix('D').is_some_and(digits)
+}
+
 pub fn spec_areas(root: &Path) -> Vec<String> {
     let mut ids: Vec<String> = config_areas(root)
         .into_iter()
@@ -368,9 +380,7 @@ pub fn index(files: &[SpecFile]) -> String {
             .flat_map(|file| file.text.lines())
             .filter_map(|line| line.strip_prefix("### "))
             .filter_map(|head| head.split_once(". ").map(|(id, _)| id))
-            .filter(|id| {
-                id.starts_with('D') && id[1..].chars().all(|c| c.is_ascii_digit()) && id.len() > 1
-            })
+            .filter(|id| is_dataset_id(id))
             .collect();
         let stories: BTreeSet<StoryId> = group.iter().flat_map(|file| covered(file)).collect();
         let stories: Vec<String> = stories.iter().map(ToString::to_string).collect();
@@ -437,9 +447,9 @@ mod tests {
             file("core.md", "## Rules\n\n- Seeds are fixed (2026-10-28).\n"),
             file(
                 "guides.md",
-                "## Rules\n\n- Four tabs (GM-16; 2026-11-07).\n\n## Datasets\n\n### D20. Guides\n\nCovers: GM-16, GM-31.\n\n## Gaps\n\n- GM-16 help pages.\n",
+                "## Rules\n\n- Four tabs (GM-16; 2026-11-07).\n\n## Datasets\n\n### DS-GM-20. Guides\n\nCovers: GM-16, GM-31.\n\n## Gaps\n\n- GM-16 help pages.\n",
             ),
-            file("move.md", "## Datasets\n\n### D05. Labels\n\nCovers: GM-07.\n"),
+            file("move.md", "## Datasets\n\n### DS-GM-05. Labels\n\nCovers: GM-07.\n"),
         ];
         let reached = route(&files, &[id("GM-16")]);
         assert_eq!(
@@ -475,11 +485,11 @@ mod tests {
     fn the_index_lists_each_file_with_its_datasets_and_stories() {
         let files = [
             file("README.md", "x"),
-            file("guides.md", "# G\n\nFlows: Guided account updates. Shared rules are in core.md.\n\n## Datasets\n\n### D20. Guides\n\nCovers: GM-16.\n\n## Edge-case fixtures\n\n| Fixture | What | Covers | Reach |\n| --- | --- | --- | --- |\n| `f` | odd | GM-34 | unit |\n"),
+            file("guides.md", "# G\n\nFlows: Guided account updates. Shared rules are in core.md.\n\n## Datasets\n\n### DS-GM-20. Guides\n\nCovers: GM-16.\n\n## Edge-case fixtures\n\n| Fixture | What | Covers | Reach |\n| --- | --- | --- | --- |\n| `f` | odd | GM-34 | unit |\n"),
         ];
         assert_eq!(
             index(&files),
-            "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides.md](guides.md) | Guided account updates | D20 | GM-16, GM-34 |\n"
+            "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides.md](guides.md) | Guided account updates | DS-GM-20 | GM-16, GM-34 |\n"
         );
     }
 
@@ -538,12 +548,12 @@ mod tests {
         let files = [
             file("README.md", "x"),
             file("guides-tab/README.md", "# T\n\nFlows: Find guides in bulk. Shared rules are in core.md.\n\nCovers GM-35.\n"),
-            file("guides-tab/data.md", "## Datasets\n\n### D22. Bulk\n\nCovers: GM-35, GM-36.\n"),
+            file("guides-tab/data.md", "## Datasets\n\n### DS-GM-22. Bulk\n\nCovers: GM-35, GM-36.\n"),
             file("guides-tab/run.md", "## Edge-case fixtures\n\n| Fixture | Varies | Expect | Stories | Rules |\n| --- | --- | --- | --- | --- |\n| `f` | odd | fine | GM-37 | R-09 |\n"),
         ];
         assert_eq!(
             index(&files),
-            "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides-tab/](guides-tab/README.md) | Find guides in bulk | D22 | GM-35, GM-36, GM-37 |\n"
+            "| File | Flows | Datasets | Stories |\n| --- | --- | --- | --- |\n| [guides-tab/](guides-tab/README.md) | Find guides in bulk | DS-GM-22 | GM-35, GM-36, GM-37 |\n"
         );
         let reached = route(&files, &[id("GM-35")]);
         assert_eq!(reached.len(), 1);

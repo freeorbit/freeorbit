@@ -57,7 +57,7 @@ fn long_letters(core: &Core) -> Result<(), CoreError> {
     on_requests(core)
 }
 
-/// Where each `DLCANARY-D31-` canary sits, by field (R-35).
+/// Where each `DLCANARY-D31-` canary sits, by field (R-DR-35).
 pub const D31_CANARIES: [(&str, &str); 12] = [
     ("1", "my name for Quillon Bank"),
     ("2", "my account for Quillon Bank"),

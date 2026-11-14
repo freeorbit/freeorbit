@@ -438,7 +438,7 @@ mod tests {
             // A U-label and its A-label are two rows; the spec makes them one.
             "scan-message / Looks like another service",
             "from-domain / One domain, two forms",
-            // List-Post alone is not read as a list header (R-48).
+            // List-Post alone is not read as a list header (R-GM-48).
             "message / List header forms",
         ];
         type Rows = &'static [(&'static str, &'static [&'static str])];

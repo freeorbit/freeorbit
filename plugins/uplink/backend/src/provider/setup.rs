@@ -255,7 +255,7 @@ mod tests {
     const EX: &str = "name@proton.me";
 
     /// The `new-address` input classes of the test data's
-    /// `provider/setup-faults.md` (GM-06, GM-24, R-19, R-56, R-115, R-158):
+    /// `provider/setup-faults.md` (GM-06, GM-24, R-GM-19, R-GM-56, R-GM-115, R-GM-158):
     /// each row is what is typed and the address kept, or None when it is
     /// refused. The account being moved is Mara's Gmail address.
     #[test]

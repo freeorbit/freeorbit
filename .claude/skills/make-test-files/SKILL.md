@@ -30,4 +30,4 @@ Words typed after `/make-test-files` are the script arguments, in that order. Th
 
 `none` skips that side. Both `none` is an error. Profiles land under `target/`, which is gitignored, and each archive gets a `.manifest.json` beside it. Fixture files under `tools/testdata/fixtures/` are the committed set.
 
-For example, `/make-test-files uplink d27-tiny none` writes only the Uplink D27 tiny archive. D27 `large` is 60,000 messages and `huge` is 250,000. Bodies are one line, so the files stay far under the spec's gigabyte notes, and the run still takes a while. Let the command finish.
+For example, `/make-test-files uplink d27-tiny none` writes only the Uplink DS-GM-27 tiny archive. DS-GM-27 `large` is 60,000 messages and `huge` is 250,000. Bodies are one line, so the files stay far under the spec's gigabyte notes, and the run still takes a while. Let the command finish.

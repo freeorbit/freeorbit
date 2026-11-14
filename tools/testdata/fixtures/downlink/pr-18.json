@@ -1,12 +1,12 @@
 {
   "action": "correct sent date",
-  "dataset": "D19",
+  "dataset": "DS-DR-19",
   "expect": "It stays under UK GDPR and the ICO. The due date follows the UK row from 2026-04-18, and the kept letter is unchanged",
   "fixture": "pr-18",
   "reach": "date",
   "rules": [
-    "R-60",
-    "R-64"
+    "R-DR-60",
+    "R-DR-64"
   ],
   "state": "downlink-where-mixed-letters",
   "stories": [

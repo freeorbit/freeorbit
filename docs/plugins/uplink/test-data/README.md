@@ -21,17 +21,17 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | --- | --- | --- | --- |
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
-| [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | D27, D28 | GM-01, GM-02, GM-08, GM-09, GM-13, GM-24, GM-26 |
-| [assistant/](assistant/README.md) | Optional assistant | D24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
-| [discover/](discover/README.md) | Discover and categorize | D29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
-| [forwarding/](forwarding/README.md) | Forwarding and filters | D35 | GM-11, GM-12, GM-24 |
+| [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | DS-GM-27, DS-GM-28 | GM-01, GM-02, GM-08, GM-09, GM-13, GM-24, GM-26 |
+| [assistant/](assistant/README.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30, GM-31 |
+| [discover/](discover/README.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-26, GM-32 |
+| [forwarding/](forwarding/README.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12, GM-24 |
 | [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
-| [move/](move/README.md) | Move mail, contacts, and calendar | D32, D33, D34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
-| [notify/](notify/README.md) | Notify contacts | D36 | GM-19, GM-20, GM-30 |
-| [provider/](provider/README.md) | Choose a provider; Set up the new account | D30, D31 | GM-03, GM-04, GM-06, GM-24 |
-| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | D37, D38 | GM-11, GM-17, GM-21, GM-22, GM-23 |
-| [shared/](shared/README.md) | Every area | D39 | GM-11, GM-20, GM-21, GM-23 |
-| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | D23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34, GM-39 |
+| [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32, DS-GM-33, DS-GM-34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
+| [notify/](notify/README.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
+| [provider/](provider/README.md) | Choose a provider; Set up the new account | DS-GM-30, DS-GM-31 | GM-03, GM-04, GM-06, GM-24 |
+| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37, DS-GM-38 | GM-11, GM-17, GM-21, GM-22, GM-23 |
+| [shared/](shared/README.md) | Every area | DS-GM-39 | GM-11, GM-20, GM-21, GM-23 |
+| [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34, GM-39 |
 <!-- /areas -->
 
 ## Datasets
@@ -52,39 +52,39 @@ Rules are tables with an ID and a category, in the file they belong to: [core.md
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
-- **2026-11-14.** Guides tab parked until 37b starts (D-APP-048): its 70 checks, 19 input classes, 11 fixtures, 9 `gmail-gtab-` states, and D25 and D26 leave the spec, and its rules stay. R-57 to R-59 are parked until 37a, with the 4 `claude-reply` classes, `catalog-toml`, and the assistant's `gmail-ask-claude` state and its 3 checks. G-01 is Q-113. GM-29, GM-35 to GM-41.
+- **2026-11-14.** Guides tab parked until 37b starts (D-APP-048): its 70 checks, 19 input classes, 11 fixtures, 9 `gmail-gtab-` states, and DS-GM-25 and DS-GM-26 leave the spec, and its rules stay. R-GM-57 to R-GM-59 are parked until 37a, with the 4 `claude-reply` classes, `catalog-toml`, and the assistant's `gmail-ask-claude` state and its 3 checks. G-GM-01 is Q-113. GM-29, GM-35 to GM-41.
 - **2026-11-14.** Fixture prune, second batch: notify, assistant, provider go from 50 fixture rows to 10, their format classes join formats.md, and GM-19 is Risk: high (D-GM-104), for GM-03 to GM-06, GM-19, GM-20, GM-28 to GM-30.
 - **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: guides-tab, retire, assess, move, updates, discover go from 164 fixture rows to 29, formats.md gains one merged Input classes section (D-GM-101 to D-GM-103), for GM-01, GM-07, GM-13, GM-16, GM-21, GM-23, GM-26, GM-27, GM-35 to GM-41.
-- **2026-11-13, 38e3.** Ten states the screens draw (a held copy, Proton's contacts and check, the IMAP door, Retire with proposals, twelve told), R-159 and R-160, three answers from the code. GM-07, GM-08, GM-10 to GM-12, GM-20 to GM-23, GM-26, GM-30.
-- **2026-11-13, 38e2.** Every remaining screen, app scenario, and test moved to D23 to D39; the shared states are redefined on them under their names. D01, D05 to D15, and D17 retired, with their fixtures and about 40 states; the live screens keep the screens' GreenMail, now seeded from D32, D36, and D37. GM-03 to GM-12, GM-19 to GM-23.
-- **2026-11-13, 38e.** Provider, Move, Forwarding, Notify, Monitor, Retire, and the shared spec drawn fresh as `provider/`, `move/`, `forwarding/`, `notify/`, `retire/`, and `shared/`: D30 to D39, R-107 to R-158, 33 answers (D-GM-096 to D-GM-099); GM-06, GM-07, GM-21 tagged high. Built beside D01, D05 to D15, and D17, which 38e2 retires. GM-03, GM-04, GM-06 to GM-12, GM-19 to GM-23.
-- **2026-11-13, 38d2.** The Assess, IMAP-door, and Discover screens and tests moved to D27 to D29, and `gmail-ask-why` to D29. D02 to D04 and D18 retired, with their old fixtures and 13 states. D01, D10, D14, and D17 stay as bases until 38e. GM-01, GM-02, GM-13 to GM-15, GM-26, GM-28, GM-32.
-- **2026-11-13, 38d.** Assess, Advanced options, and Discover and categorize drawn fresh as the `assess/` and `discover/` folders: D27 to D29 over D23, R-94 to R-106, 12 answers (D-GM-093 to D-GM-095). Built beside D01, D17, and D18, which 38d2 and 38e retire. GM-01, GM-02, GM-13 to GM-15, GM-24, GM-26, GM-32.
-- **2026-11-13, 38c2.** The screens and tests moved to D23 and D24, and D16, D19, D20, and D21 retired. Four refreshes added the no-model, ask-each-time, no-tools, and mine-over-ours states; S9 and S10 became Facebook and GitHub; R-89 to R-93 (D-GM-092). GM-05, GM-16, GM-28 to GM-31, GM-39.
-- **2026-11-13, 38c.** Guided account updates, Optional assistant, and Find guides in bulk drawn fresh as the `updates/`, `assistant/`, and `guides-tab/` folders: D23 to D26, R-67 to R-88, and 24 answers (D-GM-087 to D-GM-091). D23 and D24 are built beside D10, D16, and D19 to D21, which 38c2 retires. GM-05, GM-16 to GM-18, GM-27 to GM-31, GM-33 to GM-41.
-- **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-19 to R-66, accepted by Ken by category (D-GM-086). R-01 to R-18 retire as 38c to 38e redraw their files.
-- **2026-11-13.** The Guides tab and Claude. New guides-tab/ folder with D22, one short file per part and topic; D16 gains the Claude path; core.md gains the Claude stub's sources. Rules proposed, waiting for Ken. GM-16, GM-29, GM-35 to GM-41.
+- **2026-11-13, 38e3.** Ten states the screens draw (a held copy, Proton's contacts and check, the IMAP door, Retire with proposals, twelve told), R-GM-159 and R-GM-160, three answers from the code. GM-07, GM-08, GM-10 to GM-12, GM-20 to GM-23, GM-26, GM-30.
+- **2026-11-13, 38e2.** Every remaining screen, app scenario, and test moved to DS-GM-23 to DS-GM-39; the shared states are redefined on them under their names. DS-GM-01, DS-GM-05 to DS-GM-15, and DS-GM-17 retired, with their fixtures and about 40 states; the live screens keep the screens' GreenMail, now seeded from DS-GM-32, DS-GM-36, and DS-GM-37. GM-03 to GM-12, GM-19 to GM-23.
+- **2026-11-13, 38e.** Provider, Move, Forwarding, Notify, Monitor, Retire, and the shared spec drawn fresh as `provider/`, `move/`, `forwarding/`, `notify/`, `retire/`, and `shared/`: DS-GM-30 to DS-GM-39, R-GM-107 to R-GM-158, 33 answers (D-GM-096 to D-GM-099); GM-06, GM-07, GM-21 tagged high. Built beside DS-GM-01, DS-GM-05 to DS-GM-15, and DS-GM-17, which 38e2 retires. GM-03, GM-04, GM-06 to GM-12, GM-19 to GM-23.
+- **2026-11-13, 38d2.** The Assess, IMAP-door, and Discover screens and tests moved to DS-GM-27 to DS-GM-29, and `gmail-ask-why` to DS-GM-29. DS-GM-02 to DS-GM-04 and DS-GM-18 retired, with their old fixtures and 13 states. DS-GM-01, DS-GM-10, DS-GM-14, and DS-GM-17 stay as bases until 38e. GM-01, GM-02, GM-13 to GM-15, GM-26, GM-28, GM-32.
+- **2026-11-13, 38d.** Assess, Advanced options, and Discover and categorize drawn fresh as the `assess/` and `discover/` folders: DS-GM-27 to DS-GM-29 over DS-GM-23, R-GM-94 to R-GM-106, 12 answers (D-GM-093 to D-GM-095). Built beside DS-GM-01, DS-GM-17, and DS-GM-18, which 38d2 and 38e retire. GM-01, GM-02, GM-13 to GM-15, GM-24, GM-26, GM-32.
+- **2026-11-13, 38c2.** The screens and tests moved to DS-GM-23 and DS-GM-24, and DS-GM-16, DS-GM-19, DS-GM-20, and DS-GM-21 retired. Four refreshes added the no-model, ask-each-time, no-tools, and mine-over-ours states; S9 and S10 became Facebook and GitHub; R-GM-89 to R-GM-93 (D-GM-092). GM-05, GM-16, GM-28 to GM-31, GM-39.
+- **2026-11-13, 38c.** Guided account updates, Optional assistant, and Find guides in bulk drawn fresh as the `updates/`, `assistant/`, and `guides-tab/` folders: DS-GM-23 to DS-GM-26, R-GM-67 to R-GM-88, and 24 answers (D-GM-087 to D-GM-091). DS-GM-23 and DS-GM-24 are built beside DS-GM-10, DS-GM-16, and DS-GM-19 to DS-GM-21, which 38c2 retires. GM-05, GM-16 to GM-18, GM-27 to GM-31, GM-33 to GM-41.
+- **2026-11-13, later.** Chunk 38b: core.md's and formats.md's rules drawn fresh as tables, R-GM-19 to R-GM-66, accepted by Ken by category (D-GM-086). R-GM-01 to R-GM-18 retire as 38c to 38e redraw their files.
+- **2026-11-13.** The Guides tab and Claude. New guides-tab/ folder with DS-GM-22, one short file per part and topic; DS-GM-16 gains the Claude path; core.md gains the Claude stub's sources. Rules proposed, waiting for Ken. GM-16, GM-29, GM-35 to GM-41.
 - **2026-11-09.** Seven journey states the frames show and no scenario held: an own guide updated with an added task, an own note, a provider picked, two Move steps, and two Overview states, with four rules. Chunk 35e (GM-02 to GM-04, GM-07 to GM-13, GM-16, GM-31).
 
 - **2026-11-07, later.** For GM-15 and GM-16. Ken accepted its 11 proposed rules.
-  - The order by mail inside a category in D04, D17, D18, and D19, with step 5 of the export script reversed.
-  - D20's guides follow the category rules, with one-line Other emails and no Delete guide.
+  - The order by mail inside a category in DS-GM-04, DS-GM-17, DS-GM-18, and DS-GM-19, with step 5 of the export script reversed.
+  - DS-GM-20's guides follow the category rules, with one-line Other emails and no Delete guide.
   - 8 `unsub-` fixtures for the unsubscribe link from the user's mail, kept out of the export and the hand-over.
-- **2026-11-07.** D10, D16, D19, D20, their fixtures, two journey states, and the gaps, for task tabs and the suggested task (GM-16, GM-27, GM-29, GM-31, GM-34). Ken accepted its proposed rules.
-- **2026-11-06.** D02, D17, and the scan fixtures, for the changed GM-01 and GM-13. D21 was added for GM-33. Ken accepted its proposed rules.
-  - The advanced-mode halves were removed (E2E-048), and D19's and D20's guide lines moved to unit tests on their own catalog (E2E-049).
-  - D09's Monitor states moved to a readable provider (E2E-050), and a contact with two emails uses the preferred one (E2E-051).
+- **2026-11-07.** DS-GM-10, DS-GM-16, DS-GM-19, DS-GM-20, their fixtures, two journey states, and the gaps, for task tabs and the suggested task (GM-16, GM-27, GM-29, GM-31, GM-34). Ken accepted its proposed rules.
+- **2026-11-06.** DS-GM-02, DS-GM-17, and the scan fixtures, for the changed GM-01 and GM-13. DS-GM-21 was added for GM-33. Ken accepted its proposed rules.
+  - The advanced-mode halves were removed (E2E-048), and DS-GM-19's and DS-GM-20's guide lines moved to unit tests on their own catalog (E2E-049).
+  - DS-GM-09's Monitor states moved to a readable provider (E2E-050), and a contact with two emails uses the preferred one (E2E-051).
 - **2026-11-05.** GM-24 and GM-26. Every dataset gained its `Starts from:` line, and every fixture its Reach.
-- **2026-11-03.** `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later, D16, its fixtures, two journey states, and the gaps, for the changed GM-29. Ken accepted its proposed rules.
+- **2026-11-03.** `gmail-advanced-mbox-import` was dropped, since a bare mbox is not a separate door. Later, DS-GM-16, its fixtures, two journey states, and the gaps, for the changed GM-29. Ken accepted its proposed rules.
 - **2026-11-02.** The folder list, the address gap, and Compare two were brought in line with what had been decided.
-- **2026-11-01.** D16, its fixtures, a journey state, and the gaps, twice, for the changed GM-29. Ken accepted the proposed rules of each.
-- **2026-10-30.** D11, its fixtures, a journey state, and the gaps, for the changed GM-20.
+- **2026-11-01.** DS-GM-16, its fixtures, a journey state, and the gaps, twice, for the changed GM-29. Ken accepted the proposed rules of each.
+- **2026-10-30.** DS-GM-11, its fixtures, a journey state, and the gaps, for the changed GM-20.
 - **2026-10-29.** Four refreshes:
-  - The guide lines in D10, D16, and D19, for sections and a pasted note. Ken accepted its proposed rules.
-  - D10, D18, D19, the add fixtures, the checklist states, and the gaps, for the changed GM-18, GM-27, and GM-32.
-  - D19, the export state, and the guide fixtures, with D20 added, for the changed APP-24, GM-16, GM-27, and GM-31.
-  - D13, the address fixtures, `gmail-setup-paused`, and the address gap, for the changed GM-06 and GM-24.
+  - The guide lines in DS-GM-10, DS-GM-16, and DS-GM-19, for sections and a pasted note. Ken accepted its proposed rules.
+  - DS-GM-10, DS-GM-18, DS-GM-19, the add fixtures, the checklist states, and the gaps, for the changed GM-18, GM-27, and GM-32.
+  - DS-GM-19, the export state, and the guide fixtures, with DS-GM-20 added, for the changed APP-24, GM-16, GM-27, and GM-31.
+  - DS-GM-13, the address fixtures, `gmail-setup-paused`, and the address gap, for the changed GM-06 and GM-24.
 - **2026-10-28.** The first draft, and three refreshes:
   - After the rules were reviewed.
-  - D12, D13, D16, and their fixtures, states, and gaps, for the revised GM-03, GM-04, GM-05, and GM-24.
-  - D17, D18, and D19, and the GM-13 lines of D04, D10, and D16, for the accepted GM-13, GM-27, GM-28, and GM-32. A separate categorization mailbox was drafted and left out: it would replace D17, which chunk 9 already builds.
+  - DS-GM-12, DS-GM-13, DS-GM-16, and their fixtures, states, and gaps, for the revised GM-03, GM-04, GM-05, and GM-24.
+  - DS-GM-17, DS-GM-18, and DS-GM-19, and the GM-13 lines of DS-GM-04, DS-GM-10, and DS-GM-16, for the accepted GM-13, GM-27, GM-28, and GM-32. A separate categorization mailbox was drafted and left out: it would replace DS-GM-17, which chunk 9 already builds.

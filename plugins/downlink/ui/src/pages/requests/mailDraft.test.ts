@@ -36,7 +36,7 @@ function bodyFor(to: string, subject: string, length: number, unit: string): str
 }
 
 // The `mailto-draft` input classes of the test data's formats.md (DR-08,
-// R-41, R-69, R-70): each row names its class.
+// R-DR-41, R-DR-69, R-DR-70): each row names its class.
 test("each mailto-draft class opens as its row says", () => {
   const to = "privacy@mosspike.test";
   const subject = "Request for a copy of my personal data";

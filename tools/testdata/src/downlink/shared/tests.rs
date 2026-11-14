@@ -75,14 +75,14 @@ fn the_lists_parse_as_the_shipped_list_does_and_hold_each_shape() {
         Some(companies::BRIGHT_V2_EMAIL)
     );
     assert_eq!(list(2, 300, SEED).companies.len(), 300);
-    // Bücherstube is stored NFD and Bücherwurm NFC (R-53).
+    // Bücherstube is stored NFD and Bücherwurm NFC (R-DR-53).
     assert!(named("c-stube").name.contains('\u{308}'));
     assert!(named("c-wurm").name.contains('ü'));
     for entry in &ENTRIES {
         for contact in [entry.email, entry.form].into_iter().flatten() {
             assert!(
                 contact.contains(".test") || contact.contains(".invalid"),
-                "R-07, R-17: {contact}"
+                "R-DR-07, R-DR-17: {contact}"
             );
         }
     }

@@ -18,7 +18,7 @@ fn every_hand_over_state_opens_and_keeps_no_canary() {
     let ctx = core.context(DOWNLINK).unwrap();
     let mine = downlink::my_companies(&ctx).unwrap();
     assert!(mine.iter().any(|c| c.name == "Fennimore Games"));
-    assert!(!format!("{mine:?}").contains("DLCANARY-D22"), "R-31");
+    assert!(!format!("{mine:?}").contains("DLCANARY-D22"), "R-DR-31");
     let last = downlink::last_handover(&ctx).unwrap().unwrap();
     assert_eq!((last.received.as_str(), last.sent), (super::P1_DAY, 8));
     assert!(!names("downlink-handover-removed").contains(&"Fennimore Games".to_owned()));

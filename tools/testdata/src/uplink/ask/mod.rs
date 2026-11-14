@@ -1,6 +1,6 @@
-//! The `gmail-ask-` states of `assistant/states.md` (D24; GM-05, GM-28,
+//! The `gmail-ask-` states of `assistant/states.md` (DS-GM-24; GM-05, GM-28,
 //! GM-29, GM-30): states that already exist, with AI on and the stand-in
-//! model answering D24's scripts from `models/uplink.toml`, and two with AI
+//! model answering DS-GM-24's scripts from `models/uplink.toml`, and two with AI
 //! on and no model at all. `gmail-ask-guides-ask` and
 //! `gmail-ask-guides-no-tools` are `gmail-ask-guides` with its tools on Ask
 //! each time, and with no tool server. `gmail-ask-guides-mine-over-ours` is
@@ -24,14 +24,14 @@ use crate::uplink::updates::{own_guides, ETSY};
 const UPLINK: &str = freeorbit_uplink::ID;
 /// The line `gmail-ask-notify` adds to the note, which `asst-draft` is keyed on.
 pub const NOTE_EDIT: &str = "Ich bin umgezogen. DLPH-D24-NOTE-1";
-/// The canary in S5's own Change email, which no request may hold (R-21, R-29).
+/// The canary in S5's own Change email, which no request may hold (R-GM-21, R-GM-29).
 pub const OWN_CANARY: &str = "DLPH-D24-CANARY-OWN-1";
 
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-ask-providers",
-            about: "As gmail-provider-file-picked, with AI on and the stand-in model answering D24's scripts. Type \"Which one should I pick?\" for asst-compare.",
+            about: "As gmail-provider-file-picked, with AI on and the stand-in model answering DS-GM-24's scripts. Type \"Which one should I pick?\" for asst-compare.",
             states: &["gmail-ask-providers"],
             build: |core| with_model(core, provider_picked),
         },
@@ -98,7 +98,7 @@ fn without_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Resul
     Ok(())
 }
 
-/// Both tool lines allowed for Uplink, so Find and Check run without asking (R-75).
+/// Both tool lines allowed for Uplink, so Find and Check run without asking (R-GM-75).
 fn ask_guides(core: &Core) -> Result<(), CoreError> {
     with_model(core, own_guides)?;
     stand_in::connect_tools(core)?;
@@ -107,7 +107,7 @@ fn ask_guides(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Both tool lines on Ask each time for Uplink, so each step asks first (R-93).
+/// Both tool lines on Ask each time for Uplink, so each step asks first (R-GM-93).
 fn ask_guides_ask(core: &Core) -> Result<(), CoreError> {
     ask_guides(core)?;
     core.set_tool_use(UPLINK, "search-web", ToolPermission::Ask, None)?;
@@ -149,7 +149,7 @@ fn mine_over_ours(core: &Core) -> Result<(), CoreError> {
     save_etsy_own(core)
 }
 
-/// `gmail-notify-ready` (D36), the base of D24's GM-30 states.
+/// `gmail-notify-ready` (DS-GM-36), the base of DS-GM-24's GM-30 states.
 fn notify_ready(core: &Core) -> Result<(), CoreError> {
     crate::uplink::notify::states::ready(core, Script::Ok).map(drop)
 }
@@ -277,7 +277,7 @@ mod tests {
         assert_eq!(
             tab.ours,
             gmail::OurTask::Covered,
-            "R-90: our Etsy guide ships"
+            "R-GM-90: our Etsy guide ships"
         );
         assert_eq!(tab.own, Some(super::etsy_own()));
         assert!(!tab.ours_updated, "saved over ours as it still is");

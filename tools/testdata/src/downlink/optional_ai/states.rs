@@ -1,7 +1,7 @@
 //! The assistant's states of `optional-ai/states.md`, on today 2026-05-14.
 //! The local and cloud models are both played by the stand-in on this
-//! computer, which reaches no network (R-85). Quillon Bank's details carry
-//! `DLCANARY-D32-2` to `-4`, which no prompt may hold (R-28).
+//! computer, which reaches no network (R-DR-85). Quillon Bank's details carry
+//! `DLCANARY-D32-2` to `-4`, which no prompt may hold (R-DR-28).
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_downlink as downlink;

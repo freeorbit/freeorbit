@@ -133,8 +133,8 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
 }
 
 /// The `typed-text` input classes of formats.md as a pasted reply, and the
-/// `pasted-reply` class Described, not pasted (DR-18, R-09, R-50, R-58,
-/// R-63): a blank or too-long text is refused before the model hears of
+/// `pasted-reply` class Described, not pasted (DR-18, R-DR-09, R-DR-50, R-DR-58,
+/// R-DR-63): a blank or too-long text is refused before the model hears of
 /// it, and any other goes as typed. The rule is core's `send_chat`, which
 /// needs a plugin and a model, so the rows run here.
 #[test]
@@ -351,7 +351,7 @@ fn a_sent_letter_cannot_be_reworded_and_with_ai_off_nothing_is_offered() {
         None
     );
 
-    // D15: with AI off, no action and no topic.
+    // DS-DR-15: with AI off, no action and no topic.
     core.set_assistant_on(false).unwrap();
     assert!(core.assistant_actions(DOWNLINK).unwrap().is_empty());
     assert!(core

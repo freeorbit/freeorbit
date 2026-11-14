@@ -20,7 +20,7 @@ The sources, personas, and size profiles every flow area uses; the rules are in 
 
 ## Size profiles
 
-The default seed is `1114`. Today is 2026-11-14 in UTC (R-13). Each profile is also a journey state.
+The default seed is `1114`. Today is 2026-11-14 in UTC (R-APP-13). Each profile is also a journey state.
 
 | State | Counts | Use |
 | --- | --- | --- |

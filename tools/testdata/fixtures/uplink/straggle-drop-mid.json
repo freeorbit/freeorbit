@@ -1,6 +1,6 @@
 {
-  "data": "D39 inbox-drop on the first read, then ok",
-  "expect": "No proposal doubled; after Check now, the full set (R-147, R-157)",
+  "data": "DS-GM-39 inbox-drop on the first read, then ok",
+  "expect": "No proposal doubled; after Check now, the full set (R-GM-147, R-GM-157)",
   "fixture": "straggle-drop-mid",
   "state": "gmail-watch-ready",
   "steps": [

@@ -1,4 +1,4 @@
-//! D28 reminders and complaints, and D29 close and check again, from
+//! DS-DR-28 reminders and complaints, and DS-DR-29 close and check again, from
 //! `follow-up/` (DR-12 to DR-15), with the `d28-` fixtures. DR-12, DR-14,
 //! and DR-15 are low risk: checks only, no fixtures.
 
@@ -40,7 +40,7 @@ fn d29() -> Value {
 
 pub const DATASETS: [Dataset; 2] = [
     Dataset {
-        id: "D28",
+        id: "DS-DR-28",
         title: "Reminders and complaints",
         covers: &["DR-12", "DR-13"],
         starts_from: &[
@@ -54,7 +54,7 @@ pub const DATASETS: [Dataset; 2] = [
         data: d28,
     },
     Dataset {
-        id: "D29",
+        id: "DS-DR-29",
         title: "Close and check again",
         covers: &["DR-14", "DR-15"],
         starts_from: &[
@@ -77,16 +77,16 @@ pub fn fixtures() -> Vec<Fx> {
         })
         .collect();
     vec![
-        fx("d28-attach", "D28", "stored", flight, "start complaint", "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them")
-            .stories(&["DR-13"]).rules(&["R-74", "R-76", "R-77"])
+        fx("d28-attach", "DS-DR-28", "stored", flight, "start complaint", "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them")
+            .stories(&["DR-13"]).rules(&["R-DR-74", "R-DR-76", "R-DR-77"])
             .values(json!({
                 "company": "Bright Kettle", "pairwise": true,
                 "reminders": [[], ["2026-04-20"], ["2026-04-20", "2026-04-27", "2026-05-04"]],
                 "reply": ["none", "in part", "refused"],
                 "history": [history[..3].to_vec(), history],
             })),
-        fx("d28-move", "D28", "typed", flight, "change where I live", "Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same")
-            .stories(&["DR-02", "DR-13"]).rules(&["R-25", "R-34", "R-148"])
+        fx("d28-move", "DS-DR-28", "typed", flight, "change where I live", "Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same")
+            .stories(&["DR-02", "DR-13"]).rules(&["R-DR-25", "R-DR-34", "R-DR-148"])
             .values(json!({
                 "moves": [["DE", "DE-BY"], ["CH", null]],
                 "when": [

@@ -559,10 +559,10 @@ mod tests {
         )
     }
 
-    /// The `takeout-archive` input classes of `formats.md` (GM-01, R-43,
-    /// R-44, R-94) a zip shows: each fails with its reason, or reads to its
+    /// The `takeout-archive` input classes of `formats.md` (GM-01, R-GM-43,
+    /// R-GM-44, R-GM-94) a zip shows: each fails with its reason, or reads to its
     /// summary. Values are restated here, never stored; the 4 GiB boundary
-    /// is `takeout-zip64.zip` below and an opt-in profile (R-182).
+    /// is `takeout-zip64.zip` below and an opt-in profile (R-GM-182).
     #[test]
     fn each_takeout_archive_class_fails_or_reads_as_its_expect() {
         let whole = zip_of(&[(MBOX, ONE_MESSAGE)], &[]);
@@ -666,7 +666,7 @@ mod tests {
     #[test]
     fn a_zip64_archive_is_read() {
         let snap = read_fixture("takeout-zip64.zip").unwrap();
-        assert_eq!(snap.messages, 157, "D27 tiny");
+        assert_eq!(snap.messages, 157, "DS-GM-27 tiny");
         assert!(snap.domains.contains("netflix.com"));
     }
 

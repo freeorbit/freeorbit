@@ -76,10 +76,10 @@ What a chunk row in the build order holds, in full.
 - 2026-11-02: the [test-data spec](../../plugins/uplink/test-data/README.md) accepted.
 - 2026-11-03: GM-29 and `gm-ai-tool-ask` accepted.
 - 2026-11-04: GM-33 and `gm-accounts-send` accepted.
-- 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The D14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.
+- 2026-11-05: test data refreshed for GM-24 and GM-26 before the first Uplink E2E run. Every journey has its `Starts from:` states and every fixture its Reach, each scenario names its state, and `gmail-notify-ready` and `gmail-imap-copied` were added. The DS-GM-14 `rotated` server mode and the `imap-folder-count-changed` server step are not built yet.
 - 2026-11-06: the first E2E run's findings E2E-022 to E2E-045 and E2E-047 fixed or settled. GM-01, GM-13, and APP-30 changed. The test-data refresh for E2E-048 to E2E-051 and GM-33 is drafted and waits for Ken.
-- 2026-11-06: test data refreshed for GM-01, GM-13, GM-33, and E2E-048 to E2E-051, and its rules accepted. D19's and D20's shipped-guide lines moved to unit tests. A contact's preferred email is the one told (GM-20). Five fixtures added. D21's Downlink states wait for chunk 26, and the D09 provider move waits on a question.
-- 2026-11-06: E2E-050 fixed. D09's Monitor and finished states are at Fastmail, with a GreenMail watch mailbox that `greenmail start` fills, and a Proton variant.
+- 2026-11-06: test data refreshed for GM-01, GM-13, GM-33, and E2E-048 to E2E-051, and its rules accepted. DS-GM-19's and DS-GM-20's shipped-guide lines moved to unit tests. A contact's preferred email is the one told (GM-20). Five fixtures added. DS-GM-21's Downlink states wait for chunk 26, and the DS-GM-09 provider move waits on a question.
+- 2026-11-06: E2E-050 fixed. DS-GM-09's Monitor and finished states are at Fastmail, with a GreenMail watch mailbox that `greenmail start` fills, and a Proton variant.
 - 2026-11-06: chunk 26 done: GM-33, Send to Downlink. Every Uplink chunk is built.
 - 2026-11-06: guide tasks. APP-24, GM-16, GM-27, GM-29, and GM-31 changed for task tabs, and GM-34 added for the suggested task. Chunk 34 added. The frames are next.
 - 2026-11-07: task tab frames accepted: gm-accounts, gm-accounts-no-guide, the new gm-accounts-task-gap, gm-accounts-own-guide, gm-accounts-edit-guide, and gm-accounts-ai-find.
@@ -100,12 +100,12 @@ What a chunk row in the build order holds, in full.
 - 2026-11-13: Guides tab Step 3 done: Claude in core as a fixed web task, one request per service, fetch limited to the service's domains, and chunks 37a to 37d (D-GM-071 to D-GM-077, D-APP-042).
 - 2026-11-13: Test data to be redrawn with kit v0.48.0's designer, fresh, by Risk tier: chunks 38a to 38g, starting with the story check (38a).
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
-- 2026-11-13: 38b done: Uplink's shared rules drawn fresh as R-19 to R-66, accepted by category (D-GM-086). 38c is next.
-- 2026-11-13: 38c done: the guides, assistant, and Guides tab test data drawn fresh, and D23 and D24 built beside the old data. 38c2 moves everything over; 38j builds two gaps the data found.
-- 2026-11-13: 38c2 done: guides and assistant screens and tests on D23 and D24, the old datasets retired, Q-105 to Q-107 for 38j. 38d is next.
-- 2026-11-13: 38d done: Assess, the IMAP door, and Discover test data drawn fresh, and D27 to D29 built beside the old data. 38d2 is next.
-- 2026-11-13: 38d2 done: Assess, IMAP, and Discover screens and tests on D27 to D29, the old variants retired. 38e is next.
-- 2026-11-13: 38e done: provider, move, forwarding, notify, retire, and the shared spec drawn fresh, and D30 to D39 built beside the old data, with a D39 mail stand-in that needs no Podman. 38e2 is next.
+- 2026-11-13: 38b done: Uplink's shared rules drawn fresh as R-GM-19 to R-GM-66, accepted by category (D-GM-086). 38c is next.
+- 2026-11-13: 38c done: the guides, assistant, and Guides tab test data drawn fresh, and DS-GM-23 and DS-GM-24 built beside the old data. 38c2 moves everything over; 38j builds two gaps the data found.
+- 2026-11-13: 38c2 done: guides and assistant screens and tests on DS-GM-23 and DS-GM-24, the old datasets retired, Q-105 to Q-107 for 38j. 38d is next.
+- 2026-11-13: 38d done: Assess, the IMAP door, and Discover test data drawn fresh, and DS-GM-27 to DS-GM-29 built beside the old data. 38d2 is next.
+- 2026-11-13: 38d2 done: Assess, IMAP, and Discover screens and tests on DS-GM-27 to DS-GM-29, the old variants retired. 38e is next.
+- 2026-11-13: 38e done: provider, move, forwarding, notify, retire, and the shared spec drawn fresh, and DS-GM-30 to DS-GM-39 built beside the old data, with a DS-GM-39 mail stand-in that needs no Podman. 38e2 is next.
 - 2026-11-13: 38e2 done: every Uplink screen and test on the new data, and the old datasets retired. 38e3 matches the moved screens' states to their frames.
 - 2026-11-13: 38e3 done: the moved screens open on the states their frames draw; two frames redrawn to what the app does (D-GM-100). Uplink's test-data redo is finished; 38f, Downlink, is next.
 - 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).

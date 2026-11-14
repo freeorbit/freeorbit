@@ -82,5 +82,5 @@ What a chunk row in the build order holds, in full.
 - 2026-11-13: 38a done: the story check's answers are in the stories and decisions, and high-risk stories carry a Risk line.
 - 2026-11-14: The deep review's fixes changed core: the app lock is dropped before folder listing (ERR-060), and a job stop waits once (MOD-167), in PR #141.
 - 2026-11-14: 38g started: the App's first test-data folder, rules drafted blind, an overview for the designer, and five story lines and three Risk tags from its gaps (D-APP-049 to D-APP-051).
-- 2026-11-14: 38g done: rules R-01 to R-54 accepted, Lantern out (D-APP-052), the spec refreshed and covered for 35 stories, and an App stamp; each App chunk builds its scenarios (D-APP-057).
+- 2026-11-14: 38g done: rules R-APP-01 to R-APP-54 accepted, Lantern out (D-APP-052), the spec refreshed and covered for 35 stories, and an App stamp; each App chunk builds its scenarios (D-APP-057).
 - 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.

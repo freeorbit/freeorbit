@@ -82,7 +82,7 @@ What the kit needs for it:
 
 ## How to roll it out
 
-1. Pilot the split, the register, and the tables on Freeorbit's Guides tab spec (D22). Done 2026-11-13, above.
+1. Pilot the split, the register, and the tables on Freeorbit's Guides tab spec (DS-DR-22). Done 2026-11-13, above.
 2. Use Step 0 and packs on Atlas NX's first critical-risk pack when the samples arrive, from the plan in the Atlas NX repo, `docs/research/critical-risk-test-data-plan.md`.
 3. If both cut review time without losing gaps, move them into the kit: the designer agent's prompt, the `design-test-data` skill, `wf testdata`, and the test-data process doc.
 4. Measure: the reviewer's time per refresh, the gaps found, and the defects found later that the spec should have caught.

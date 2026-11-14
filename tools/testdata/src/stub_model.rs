@@ -1,4 +1,4 @@
-//! A stub model for the plugin tests (D16): an Ollama-shaped server on a local
+//! A stub model for the plugin tests (DS-DR-16): an Ollama-shaped server on a local
 //! port that answers one fixed string to every question and keeps each request.
 
 use std::io::Write;

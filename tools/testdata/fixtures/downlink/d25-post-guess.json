@@ -1,11 +1,11 @@
 {
   "action": "mark sent",
-  "dataset": "D25",
+  "dataset": "DS-DR-25",
   "expect": "The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second",
   "fixture": "d25-post-guess",
   "reach": "typed",
   "rules": [
-    "R-25"
+    "R-DR-25"
   ],
   "state": "downlink-ask-four-drafted",
   "stories": [

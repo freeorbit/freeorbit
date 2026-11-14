@@ -1,11 +1,11 @@
-//! What the later phases' states hold as already done (R-132): an archive
+//! What the later phases' states hold as already done (R-GM-132): an archive
 //! picked and read, a provider and new address, Move done, the new mailbox
 //! signed in, and forwarding marked. Shared by the provider, move,
-//! forwarding, notify, and retire states (D30 to D39).
+//! forwarding, notify, and retire states (DS-GM-30 to DS-GM-39).
 //!
 //! The plugin keeps no way to mark an IMAP copy done but the copy itself,
 //! so Move to Fastmail runs it against the provider stand-in. It is quick
-//! at `tiny` and `small`, and leaves D39's own log empty.
+//! at `tiny` and `small`, and leaves DS-GM-39's own log empty.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -102,7 +102,7 @@ pub(crate) fn copy(core: &Core, included: &BTreeSet<String>) -> Result<(), CoreE
     Ok(())
 }
 
-/// A writable provider stand-in for `user`, with no fault (R-116).
+/// A writable provider stand-in for `user`, with no fault (R-GM-116).
 pub(crate) fn provider_stand_in(user: &str) -> Result<MailboxStandIn, CoreError> {
     MailboxStandIn::start(Config::new(user, PASSWORD, Imap::Writable(None))).map_err(other)
 }
@@ -132,7 +132,7 @@ pub(crate) fn people_done(core: &Core, scratch: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Move done as data (R-132). A provider the app writes to gets every
+/// Move done as data (R-GM-132). A provider the app writes to gets every
 /// ticked folder copied and counted; one it cannot gets the file saved,
 /// marked imported, and its count typed. Contacts and calendars as
 /// `people_done`.
@@ -164,7 +164,7 @@ pub(crate) fn move_done(core: &Core, user: &str, scratch: &str) -> Result<(), Co
     people_done(core, scratch)
 }
 
-/// Sign in to D39 as Move's sign-in leaves it, and approve its SMTP for Tell.
+/// Sign in to DS-GM-39 as Move's sign-in leaves it, and approve its SMTP for Tell.
 /// The same mailbox signed in again keeps what was copied.
 pub(crate) fn connect_new_mailbox(
     core: &Core,
@@ -196,7 +196,7 @@ pub(crate) fn forwarding_on(core: &Core, keep_copy: bool) -> Result<(), CoreErro
 
 #[cfg(test)]
 mod tests {
-    /// The 38e state that is slow: the paused copy reads D32 large.
+    /// The 38e state that is slow: the paused copy reads DS-GM-32 large.
     const SLOW: [&str; 1] = ["gmail-move-copy-paused"];
 
     fn new_names() -> Vec<&'static str> {
@@ -216,7 +216,7 @@ mod tests {
             assert_eq!(
                 crate::scenarios::today_for(name),
                 Some("2026-11-13"),
-                "R-37: {name}"
+                "R-GM-37: {name}"
             );
             if SLOW.contains(&name) {
                 continue;
@@ -232,10 +232,10 @@ mod tests {
         );
     }
 
-    /// The paused copy reads D32 large:
+    /// The paused copy reads DS-GM-32 large:
     /// `cargo test -p freeorbit-testdata slow_38e -- --ignored`
     #[test]
-    #[ignore = "D32 large"]
+    #[ignore = "DS-GM-32 large"]
     fn the_slow_38e_state_builds() {
         for name in SLOW {
             let started = std::time::Instant::now();

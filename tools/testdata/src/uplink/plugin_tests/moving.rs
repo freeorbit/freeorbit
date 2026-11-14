@@ -1,4 +1,4 @@
-//! The guided move (GM-07 to GM-10) run on D27, D32, and D35 archives at
+//! The guided move (GM-07 to GM-10) run on DS-GM-27, DS-GM-32, and DS-GM-35 archives at
 //! Proton: the saved files, folders left out, a pause and resume, the check,
 //! filters and labels, and forwarding.
 
@@ -11,7 +11,7 @@ const UPLINK: &str = freeorbit_uplink::ID;
 
 type Files = Vec<(String, Vec<u8>)>;
 
-/// A D27 profile's files.
+/// A DS-GM-27 profile's files.
 fn d27(profile: Profile) -> Files {
     assess::build(profile, crate::DEFAULT_SEED)
         .files()
@@ -19,7 +19,7 @@ fn d27(profile: Profile) -> Files {
         .collect()
 }
 
-/// D27 `profile` read as `Takeout.zip`, with Proton picked.
+/// DS-GM-27 `profile` read as `Takeout.zip`, with Proton picked.
 fn ready(profile: Profile) -> (tempfile::TempDir, Core) {
     ready_with(d27(profile))
 }
@@ -32,7 +32,7 @@ fn ready_with(files: Files) -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-/// D27 `tiny`'s message count.
+/// DS-GM-27 `tiny`'s message count.
 fn tiny_messages() -> u64 {
     assess::counts(&assess::build(Profile::Tiny, crate::DEFAULT_SEED)).messages
 }
@@ -55,7 +55,7 @@ fn vcards(n: u64) -> Vec<u8> {
     out.into_bytes()
 }
 
-/// A contacts file for one group, to add to or replace D27's (GM-08).
+/// A contacts file for one group, to add to or replace DS-GM-27's (GM-08).
 fn contact_group(name: &str, contacts: u64) -> (String, Vec<u8>) {
     (
         format!("Takeout/Contacts/{name}/{name}.vcf"),
@@ -78,7 +78,7 @@ fn add_long_line_message(files: &mut Files, line: usize, open_headers: bool) -> 
     let (_, mbox) = files
         .iter_mut()
         .find(|(name, _)| name == assess::MBOX)
-        .expect("D27 always has an mbox");
+        .expect("DS-GM-27 always has an mbox");
     mbox.extend_from_slice(&message);
     message
 }
@@ -119,7 +119,7 @@ fn the_folder_list_counts_every_message_once_in_the_file() {
     let (_dir, core) = ready(Profile::Tiny);
     let state = state(&core);
     let inbox = state.folders.iter().find(|f| f.name == "Inbox").unwrap();
-    assert_eq!(inbox.count, tiny_messages(), "D27 tiny is all Inbox");
+    assert_eq!(inbox.count, tiny_messages(), "DS-GM-27 tiny is all Inbox");
     assert!(state.folders.iter().all(|f| f.included));
     assert_eq!(state.messages_in_file, tiny_messages());
 }
@@ -154,7 +154,7 @@ fn a_message_stays_while_any_of_its_folders_is_ticked() {
     let labelled = state.messages_in_file;
     assert!(
         labelled > 0 && labelled < before,
-        "D32's user labels keep some"
+        "DS-GM-32's user labels keep some"
     );
     let out = dir.path().join("mail.mbox");
     save(&core, MoveItem::Mail, &out, &mut || false);
@@ -399,7 +399,7 @@ fn an_import_keeps_its_provider_after_a_repick() {
     assert_eq!(after.provider.unwrap().site_name, "Tuta");
 }
 
-/// D35 `tiny`: D27 tiny with four labels and the filters L1 to L8 (GM-12).
+/// DS-GM-35 `tiny`: DS-GM-27 tiny with four labels and the filters L1 to L8 (GM-12).
 fn d35() -> Files {
     crate::uplink::forwarding::files(
         crate::uplink::forwarding::Profile::Tiny,

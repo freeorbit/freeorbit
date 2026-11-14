@@ -1,11 +1,11 @@
-//! The `gmail-updates-` states of `updates/states.md`: D23 scanned, then the
+//! The `gmail-updates-` states of `updates/states.md`: DS-GM-23 scanned, then the
 //! user's statuses, own guides, and hand-overs (GM-16, GM-17, GM-18, GM-27,
 //! GM-31, GM-33, GM-34). Each starts from an empty app home with Mara and AI
-//! off. Own guides are saved against D23's fixture catalog v1; the running
+//! off. Own guides are saved against DS-GM-23's fixture catalog v1; the running
 //! app shows the shipped catalog, so the `.test` guides do not show there.
 //! Netflix's own guide in `gmail-updates-catalog-v2` is saved over an older
 //! copy of the shipped one, and every state checks first that the shipped
-//! catalog holds what the states need (`shipped.rs`, R-90). Collapsed groups
+//! catalog holds what the states need (`shipped.rs`, R-GM-90). Collapsed groups
 //! are the screen's own memory, chosen on screen.
 
 pub mod fixtures;
@@ -25,7 +25,7 @@ use crate::DEFAULT_SEED;
 const UPLINK: &str = freeorbit_uplink::ID;
 const CE: &str = "change-email";
 
-/// The row keys of the D23 services the states touch.
+/// The row keys of the DS-GM-23 services the states touch.
 pub const NETFLIX: &str = "netflix.com";
 pub const NORTHBANK: &str = "northbank.test";
 pub const REVENUE: &str = "revenue-office.test";
@@ -43,7 +43,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-updates-fresh",
-            about: "D23 tiny is scanned and Spotify was added by name: 12 services, all to do, help shown. The app shows the shipped catalog, so the fixture catalog's .test guides do not show.",
+            about: "DS-GM-23 tiny is scanned and Spotify was added by name: 12 services, all to do, help shown. The app shows the shipped catalog, so the fixture catalog's .test guides do not show.",
             states: &["gmail-updates-fresh"],
             build: fresh,
         },
@@ -55,13 +55,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-updates-own-guides",
-            about: "From gmail-updates-midway: own guides on Northbank, Harbour Clinic, Odd Sender, and Etsy's added task Close loyalty card, saved against D23 catalog v1.",
+            about: "From gmail-updates-midway: own guides on Northbank, Harbour Clinic, Odd Sender, and Etsy's added task Close loyalty card, saved against DS-GM-23 catalog v1.",
             states: &["gmail-updates-own-guides"],
             build: own_guides,
         },
         Scenario {
             name: "gmail-updates-catalog-v2",
-            about: "As gmail-updates-own-guides, and Netflix's Change email holds own sections saved over our guide as it was on 2025-01-01, one step unlike the shipped one, so the app shows our guide was updated. Read against D23 catalog v2, Northbank's Change email shows it too.",
+            about: "As gmail-updates-own-guides, and Netflix's Change email holds own sections saved over our guide as it was on 2025-01-01, one step unlike the shipped one, so the app shows our guide was updated. Read against DS-GM-23 catalog v2, Northbank's Change email shows it too.",
             states: &["gmail-updates-catalog-v2"],
             build: catalog_v2,
         },
@@ -79,7 +79,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-updates-typical",
-            about: "D23 typical is scanned and Spotify added: 180 services, 60 handled across every status. Collapse two groups on screen.",
+            about: "DS-GM-23 typical is scanned and Spotify added: 180 services, 60 handled across every status. Collapse two groups on screen.",
             states: &["gmail-updates-typical"],
             build: typical,
         },
@@ -90,7 +90,7 @@ fn other(message: &str) -> CoreError {
     PluginError::Other(message.to_owned()).into()
 }
 
-/// Pick, read, and scan a D23 profile, add S12 by name, and open the checklist.
+/// Pick, read, and scan a DS-GM-23 profile, add S12 by name, and open the checklist.
 fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core
@@ -136,7 +136,7 @@ fn link(label: &str, address: &str) -> GuideLink {
 }
 
 /// S2's own Change email: sections with two link buttons, and the two
-/// sources of a saved proposal. The headings mix the persona scripts (R-71).
+/// sources of a saved proposal. The headings mix the persona scripts (R-GM-71).
 pub fn northbank_own() -> OwnGuide {
     OwnGuide::Sections {
         sections: vec![

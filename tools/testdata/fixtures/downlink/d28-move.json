@@ -1,13 +1,13 @@
 {
   "action": "change where I live",
-  "dataset": "D28",
+  "dataset": "DS-DR-28",
   "expect": "Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same",
   "fixture": "d28-move",
   "reach": "typed",
   "rules": [
-    "R-25",
-    "R-34",
-    "R-148"
+    "R-DR-25",
+    "R-DR-34",
+    "R-DR-148"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

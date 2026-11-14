@@ -32,7 +32,7 @@ fn handover_downlink_off() -> Vec<u8> {
     }))
 }
 
-/// Write the stored D23 fixtures into `dir`.
+/// Write the stored DS-GM-23 fixtures into `dir`.
 pub fn write_fixtures(dir: &Path) -> Result<(), String> {
     let built = optout::newest_pick(DEFAULT_SEED);
     write_file(

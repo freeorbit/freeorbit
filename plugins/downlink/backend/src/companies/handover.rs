@@ -248,7 +248,7 @@ mod tests {
 
     const DAY: &str = "2026-11-04";
 
-    /// A small list with the entries the D5 fixtures need.
+    /// A small list with the entries the DS-DR-5 fixtures need.
     fn list() -> CompanyList {
         let entries = [
             ("amazon", "Amazon", "https://www.amazon.co.uk"),
@@ -296,7 +296,7 @@ mod tests {
     }
 
     /// The `uplink-domains` and `uplink-service-name` input classes of the
-    /// test data's formats.md (DR-05, R-50, R-58, R-66, R-87): each row is one
+    /// test data's formats.md (DR-05, R-DR-50, R-DR-58, R-DR-66, R-DR-87): each row is one
     /// service as it arrives, and the name and domains it is read as. None is
     /// a service that is skipped.
     #[test]

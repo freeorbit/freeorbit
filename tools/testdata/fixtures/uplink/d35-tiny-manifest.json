@@ -1,5 +1,5 @@
 {
-  "dataset": "D35",
+  "dataset": "DS-GM-35",
   "filter_export": true,
   "filters": [
     {
@@ -155,7 +155,7 @@
       "messages": 23
     }
   ],
-  "new_side": "D39 ok, or inbox-confirm once the address is added",
+  "new_side": "DS-GM-39 ok, or inbox-confirm once the address is added",
   "persona": "Mara Lindqvist",
   "profile": "tiny",
   "seed": 20261028,

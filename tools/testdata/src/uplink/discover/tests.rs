@@ -72,7 +72,7 @@ fn the_manifest_has_the_specs_rows() {
     assert_eq!(
         row(&rows, "F1").first_year,
         Some(2010),
-        "R-67: 2010 in Sydney"
+        "R-GM-67: 2010 in Sydney"
     );
     let d23_s5 = crate::uplink::checklist_mailbox::messages(
         crate::uplink::checklist_mailbox::Profile::Tiny,
@@ -160,9 +160,9 @@ fn markers_and_canaries_sit_only_where_allowed() {
         }
         assert!(
             !text.replace("DLPH-D29-", "").contains("DLPH-"),
-            "{tag}: R-29"
+            "{tag}: R-GM-29"
         );
-        // R-103: a kind word in a body stands beside the body canary.
+        // R-GM-103: a kind word in a body stands beside the body canary.
         for line in &mail.body {
             let line = String::from_utf8_lossy(line);
             if line.contains("invoice") {
@@ -192,17 +192,17 @@ fn bulk_mail_names_the_organization_and_the_platform_elsewhere() {
             assert!(from.contains(host) && !from.contains(platform), "{from}");
             for header in ["Return-Path:", "DKIM-Signature:", "Received:"] {
                 let line = text.lines().find(|l| l.starts_with(header)).unwrap();
-                assert!(line.contains(platform), "R-104: {line}");
+                assert!(line.contains(platform), "R-GM-104: {line}");
             }
         }
     }
 }
 
-/// Where the app today differs from D29's manifest, for the app's own chunk.
+/// Where the app today differs from DS-GM-29's manifest, for the app's own chunk.
 /// The test fails when one is fixed, so the list only shrinks.
 const APP_GAPS: &[&str] = &[
     "a row for gmail.test, mail Mara sent herself",
-    "ledgerline.test starts in 2009: years are not read in Sydney (R-67)",
+    "ledgerline.test starts in 2009: years are not read in Sydney (R-GM-67)",
 ];
 
 /// Where `gmail-discover-added` differs from `discover/groups.md` today.
@@ -232,7 +232,7 @@ fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
         let year = |day: &Option<String>| day.as_deref().and_then(|d| d[..4].parse::<i64>().ok());
         if year(&found.earliest) != expected.first_year {
             gaps.push(format!(
-                "{} starts in {}: years are not read in Sydney (R-67)",
+                "{} starts in {}: years are not read in Sydney (R-GM-67)",
                 found.organization,
                 year(&found.earliest).unwrap_or_default()
             ));
@@ -264,7 +264,7 @@ fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
         .unwrap();
     assert!(
         !quietco.kinds.iter().any(|k| k.contains("invoice")),
-        "R-103"
+        "R-GM-103"
     );
     assert!(!hidden(&core, "accounts.scan"));
     assert!(!hidden(&core, "accounts.checklist"));
@@ -345,7 +345,7 @@ fn the_discover_states_hold_what_they_say() {
     assert_eq!(gaps, ADDED_GAPS);
 }
 
-/// R-94 for the one way in Discover adds: a scan stopped part way. A whole
+/// R-GM-94 for the one way in Discover adds: a scan stopped part way. A whole
 /// read and scan are the Assess states' test.
 #[test]
 fn a_stopped_scan_leaves_its_archive_as_written() {
@@ -354,5 +354,5 @@ fn a_stopped_scan_leaves_its_archive_as_written() {
     let fresh =
         crate::uplink::takeout::zip_bytes(&files(Profile::Large, DEFAULT_SEED), DEFAULT_SEED)
             .unwrap();
-    assert!(bytes == fresh, "R-94: gmail-discover-paused");
+    assert!(bytes == fresh, "R-GM-94: gmail-discover-paused");
 }

@@ -1,13 +1,13 @@
-//! D39, the new provider (`shared/stand-ins.md`, R-130, R-133, R-157): the
+//! DS-GM-39, the new provider (`shared/stand-ins.md`, R-GM-130, R-GM-133, R-GM-157): the
 //! mailbox stand-in as `newmail.example.net` on loopback, with one script
 //! per row. It serves a read-only INBOX over IMAP and SMTP submission; its
 //! `proton` variant opens no port. Each script's INBOX is built here from
-//! D35's and D37's data, so it carries their markers (R-131).
+//! DS-GM-35's and DS-GM-37's data, so it carries their markers (R-GM-131).
 //!
 //! The stand-in runs in this process while a state is built, as the
 //! GreenMail-built states do, so an app run shows the new mailbox signed
 //! out. Every script's IMAP is read-only; the provider Move copies into is
-//! D32's own stand-in (`move_mail`). A state signs in before
+//! DS-GM-32's own stand-in (`move_mail`). A state signs in before
 //! `imap-auth-refused` turns LOGIN down, so a run starts from `ok` and calls
 //! `refuse_logins`.
 
@@ -15,14 +15,14 @@ use serde_json::json;
 
 use crate::stand_in::mailbox::{Config, Imap, MailboxStandIn, Smtp};
 
-/// Mara's new mailbox (R-19).
+/// Mara's new mailbox (R-GM-19).
 pub const MARA: &str = "mara.lindqvist@newmail.example.net";
 /// Tomás's own-domain mailbox, in the IMAP-door states (GM-24).
 pub const TOMAS: &str = "tomas@okafor.example.org";
-/// The one fake password, a canary not in a real secret's shape (R-30).
+/// The one fake password, a canary not in a real secret's shape (R-GM-30).
 pub const PASSWORD: &str = "DLPH-D39-CANARY-NEWPW-1";
 
-/// D39's scripts, in `shared/stand-ins.md`'s order, and `proton`.
+/// DS-GM-39's scripts, in `shared/stand-ins.md`'s order, and `proton`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Script {
     Ok,
@@ -74,8 +74,8 @@ impl Script {
     pub fn does(self) -> &'static str {
         match self {
             Script::Ok => "Accepts every allowed command",
-            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation (R-137)",
-            Script::InboxLater => "INBOX holds D37's mail; N3's third mail appears only after N3 is dismissed",
+            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation (R-GM-137)",
+            Script::InboxLater => "INBOX holds DS-GM-37's mail; N3's third mail appears only after N3 is dismissed",
             Script::SmtpMixed => "250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10",
             Script::SmtpDrop => "Closes the connection after the second accepted recipient",
             Script::SmtpCap => "452 4.5.3 past 100 recipients in one transaction",
@@ -117,12 +117,12 @@ pub fn config(script: Script, user: &str) -> Option<Config> {
     Some(config)
 }
 
-/// Start D39 with a script, for `user`. None for `proton`, which opens no port.
+/// Start DS-GM-39 with a script, for `user`. None for `proton`, which opens no port.
 pub fn start(script: Script, user: &str) -> Result<Option<MailboxStandIn>, String> {
     config(script, user).map(MailboxStandIn::start).transpose()
 }
 
-/// D39's manifest: the host, mailboxes, and each script with its INBOX
+/// DS-GM-39's manifest: the host, mailboxes, and each script with its INBOX
 /// count. It names no message, subject, or body.
 pub fn manifest_json() -> String {
     let scripts: Vec<_> = Script::ALL
@@ -139,12 +139,12 @@ pub fn manifest_json() -> String {
         })
         .collect();
     let value = json!({
-        "dataset": "D39",
+        "dataset": "DS-GM-39",
         "seed": crate::DEFAULT_SEED,
         "host": "newmail.example.net",
         "played_on": "127.0.0.1, free ports, in the building process",
         "mailboxes": [MARA, TOMAS],
-        "imap": "INBOX only; read-only select and fetch; every write refused and logged (R-133)",
+        "imap": "INBOX only; read-only select and fetch; every write refused and logged (R-GM-133)",
         "smtp": "Submission with AUTH PLAIN or LOGIN; each envelope and message logged whole",
         "markers": "DLPH-D39-",
         "scripts": scripts,

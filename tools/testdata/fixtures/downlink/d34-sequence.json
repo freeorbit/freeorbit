@@ -1,12 +1,12 @@
 {
   "action": "reword",
-  "dataset": "D34",
+  "dataset": "DS-DR-34",
   "expect": "Declined: zero calls. Template: the template letter exactly. Twice: the second prompt holds only placeholders. Hand edit: warns about the due date. Edited state: my edit -22 and the correction -21 go as written; TEST-RM-0417 does not",
   "fixture": "d34-sequence",
   "reach": "typed",
   "rules": [
-    "R-57",
-    "R-84"
+    "R-DR-57",
+    "R-DR-84"
   ],
   "state": "downlink-ai-on-drafted",
   "stories": [

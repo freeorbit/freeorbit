@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn removing_deletes_the_text_from_the_files_and_leaves_the_rest() {
-        // D14: Bright Kettle has three requests, Lumen Grocer one.
+        // DS-DR-14: Bright Kettle has three requests, Lumen Grocer one.
         let (dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();

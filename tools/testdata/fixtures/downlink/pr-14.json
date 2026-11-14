@@ -1,12 +1,12 @@
 {
   "action": "Remove",
-  "dataset": "D21",
+  "dataset": "DS-DR-21",
   "expect": "It asks first, naming the request. Afterwards no canary from it is on disk",
   "fixture": "pr-14",
   "reach": "stored",
   "rules": [
-    "R-08",
-    "R-35"
+    "R-DR-08",
+    "R-DR-35"
   ],
   "state": "downlink-hand-sent",
   "stories": [

@@ -1,13 +1,13 @@
 {
   "action": "record events, undo",
-  "dataset": "D26",
+  "dataset": "DS-DR-26",
   "expect": "One day's events list in the order entered. Undo takes back the last change entered; a second undo in a row is not offered; after a restart the undo shows in the history, and the change stays undone",
   "fixture": "d26-order-undo",
   "reach": "typed",
   "rules": [
-    "R-56",
-    "R-74",
-    "R-89"
+    "R-DR-56",
+    "R-DR-74",
+    "R-DR-89"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

@@ -1,14 +1,14 @@
 {
   "action": "remove, then hand-over",
-  "dataset": "D22",
-  "expect": "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-91 entry is on the skip list; the R-35 scan finds nothing else of it",
+  "dataset": "DS-DR-22",
+  "expect": "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-DR-91 entry is on the skip list; the R-DR-35 scan finds nothing else of it",
   "fixture": "ho-15",
   "reach": "stored",
   "rules": [
-    "R-35",
-    "R-65",
-    "R-91",
-    "R-92"
+    "R-DR-35",
+    "R-DR-65",
+    "R-DR-91",
+    "R-DR-92"
   ],
   "state": "downlink-handover-once",
   "stories": [

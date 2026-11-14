@@ -1,5 +1,5 @@
-# Downlink test company list v2, 30 entries, seed 4417. Synthetic (R-33).
-source = "synthetic test list (R-33)"
+# Downlink test company list v2, 30 entries, seed 4417. Synthetic (R-DR-33).
+source = "synthetic test list (R-DR-33)"
 commit = "test-list-v2"
 imported = "2026-05-01"
 

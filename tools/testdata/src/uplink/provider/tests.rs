@@ -17,19 +17,22 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
     assert_eq!(
         ids(&v2)[..4],
         ids(&v1)[..],
-        "R-113: the order is the list's"
+        "R-GM-113: the order is the list's"
     );
-    assert_eq!(ids(&v2)[4], "sparrowpost", "R-110: v2 adds one provider");
+    assert_eq!(ids(&v2)[4], "sparrowpost", "R-GM-110: v2 adds one provider");
     for (n, p) in v2.providers.iter().enumerate() {
         for fact in [&p.privacy, &p.price, &p.domain, &p.encryption, &p.storage] {
             assert!(!fact.is_empty(), "{}", p.id);
         }
-        assert!(p.privacy.contains(&format!("DLPH-D30-P{}", n + 1)), "R-107");
+        assert!(
+            p.privacy.contains(&format!("DLPH-D30-P{}", n + 1)),
+            "R-GM-107"
+        );
         assert!(
             !p.price.chars().any(|c| c.is_ascii_digit()),
-            "R-111: no amount"
+            "R-GM-111: no amount"
         );
-        assert!(p.signup.contains(".invalid/"), "R-35");
+        assert!(p.signup.contains(".invalid/"), "R-GM-35");
     }
     assert_eq!(v1.providers[2].privacy.chars().count(), 400);
     let writes: Vec<bool> = v2
@@ -38,7 +41,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         .map(|p| p.mail_copy == MailCopy::Imap)
         .collect();
     assert_eq!(writes, [true, false, true, false, true]);
-    assert_eq!(v1.snapshot, SNAPSHOT, "R-112: the list's own date");
+    assert_eq!(v1.snapshot, SNAPSHOT, "R-GM-112: the list's own date");
 }
 
 #[test]
@@ -46,11 +49,11 @@ fn the_shipped_list_has_every_provider_the_states_need() {
     assert_eq!(
         shipped_list_gaps(),
         Vec::<String>::new(),
-        "R-109, R-155, D-GM-096"
+        "R-GM-109, R-GM-155, D-GM-096"
     );
     let shipped = shipped();
     for p in &shipped.providers {
-        assert!(!format!("{p:?}").contains("DLPH-"), "R-42");
+        assert!(!format!("{p:?}").contains("DLPH-"), "R-GM-42");
     }
 }
 
@@ -61,14 +64,14 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
     gmail::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
     let choice = gmail::provider_choice_with(&ctx, &list(2)).unwrap();
     assert_eq!(choice.providers.len(), 5);
-    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"), "R-110");
+    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"), "R-GM-110");
     let rows: Vec<_> = choice.providers.iter().map(|p| p.id.as_str()).collect();
     assert_eq!(rows.last(), Some(&"sparrowpost"));
 }
 
 #[test]
 fn a_pick_dropped_by_a_later_list_reads_as_none() {
-    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-233).
+    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-GM-233).
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
@@ -125,10 +128,10 @@ fn the_provider_and_setup_states_hold_what_they_say() {
     let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
-    assert_eq!(summary.messages, 7, "Ines's D27");
+    assert_eq!(summary.messages, 7, "Ines's DS-GM-27");
 }
 
-/// Tomás, read over D28's stand-in.
+/// Tomás, read over DS-GM-28's stand-in.
 #[test]
 fn the_own_domain_state_keeps_tomas_address() {
     let (_dir, core) = build("gmail-setup-own-domain-set");
@@ -138,17 +141,17 @@ fn the_own_domain_state_keeps_tomas_address() {
     assert_eq!(kept.address, TOMAS, "GM-24: off the provider's domain");
 }
 
-/// D31 typed at `gmail-provider-writable-picked`, wired through Set up. The
+/// DS-GM-31 typed at `gmail-provider-writable-picked`, wired through Set up. The
 /// `new-address` classes are tested where the check lives, in the plugin's
 /// `provider/setup.rs`; here one refused value and one with edge blanks
-/// show Set up uses it and stores the trimmed address (GM-06, R-115).
+/// show Set up uses it and stores the trimmed address (GM-06, R-GM-115).
 #[test]
 fn d31_is_checked_by_set_up_and_stored_trimmed() {
     let (_dir, core) = build("gmail-provider-writable-picked");
     let ctx = core.context(UPLINK).unwrap();
     let ok = |typed: &str| gmail::use_address(&ctx, typed).unwrap().refused.is_none();
     for (typed, accepted) in D31 {
-        assert_eq!(ok(typed), accepted, "D31: {typed:?}");
+        assert_eq!(ok(typed), accepted, "DS-GM-31: {typed:?}");
     }
     assert!(!ok("mara.lindqvist@"), "new-address Empty or malformed");
     assert!(
@@ -175,7 +178,7 @@ fn newaddr_replace_keeps_only_the_second_address() {
 fn the_manifest_names_no_person_or_canary() {
     let manifest = manifest_json();
     assert!(!manifest.contains("CANARY"));
-    assert_eq!(manifest, manifest_json(), "R-38");
+    assert_eq!(manifest, manifest_json(), "R-GM-38");
     assert_eq!(list_toml(2), list_toml(2));
 }
 
@@ -193,14 +196,14 @@ fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
     assert_eq!(
         server.folder_counts(),
         before,
-        "R-116: every copied message stays"
+        "R-GM-116: every copied message stays"
     );
     assert!(
         server
             .log()
             .iter()
             .all(|l| !matches!(l.command.as_str(), "EXPUNGE" | "STORE" | "DELETE")),
-        "R-121: no delete or EXPUNGE"
+        "R-GM-121: no delete or EXPUNGE"
     );
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
     let state = gmail::move_state(&ctx, &[]).unwrap();

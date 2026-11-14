@@ -1,6 +1,6 @@
-//! Header scans of D29 (GM-13): `tiny`, the rows of `discover/data.md`, and
-//! `small`, with D23 `small`'s extras. Each stores no body (R-21). That a
-//! read and a scan leave the archive as it was (R-94) is the Assess states'
+//! Header scans of DS-GM-29 (GM-13): `tiny`, the rows of `discover/data.md`, and
+//! `small`, with DS-GM-23 `small`'s extras. Each stores no body (R-GM-21). That a
+//! read and a scan leave the archive as it was (R-GM-94) is the Assess states'
 //! test.
 
 use freeorbit_plugin_api::JobRun;
@@ -38,7 +38,10 @@ fn scan(profile: Profile) {
     }
     let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
     let needle = b"DLPH-D29-CANARY-BODY";
-    assert!(!stored.windows(needle.len()).any(|w| w == needle), "R-21");
+    assert!(
+        !stored.windows(needle.len()).any(|w| w == needle),
+        "R-GM-21"
+    );
 }
 
 #[test]

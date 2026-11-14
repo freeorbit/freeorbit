@@ -1,6 +1,6 @@
 //! What each test-data journey can start from, and how each edge-case
 //! fixture is reached (decided 2026-11-05). It reads a plugin's
-//! `test-data.md`: each `### D<n>.` journey's `Covers:` and `Starts from:`
+//! `test-data.md`: each `### DS-<area>-<n>.` journey's `Covers:` and `Starts from:`
 //! lines, the `## Journey states` list, and the fixture table's `Reach`
 //! column. It reports facts for a person or model to judge, and fails nothing.
 
@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::coverage::StoryId;
 
-/// One `### D<n>.` section.
+/// One `### DS-<area>-<n>.` section.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Journey {
     pub id: String,
@@ -87,7 +87,7 @@ pub fn parse(spec: &str) -> Spec {
         }
         if let Some(head) = line.strip_prefix("### ") {
             let (id, title) = head.split_once(". ").unwrap_or((head, ""));
-            if id.starts_with('D') && id[1..].chars().all(|c| c.is_ascii_digit()) && id.len() > 1 {
+            if crate::areas::is_dataset_id(id) {
                 // A folder's `data.md` holds its datasets with no `##` above them.
                 section = "Datasets";
                 out.journeys.push(Journey {
@@ -296,9 +296,9 @@ mod tests {
     use super::*;
 
     const SPEC: &str = "# Spec\n\n## Datasets\n\n\
-        ### D1. Fresh start\nCovers: DR-01 (before), DR-02.\nStarts from: `fresh-install`.\n\n\
-        ### D13. Export\nCovers: DR-16, all lines.\nStarts from: `export-rows`, `gone`.\n\n\
-        ### D14. Remove\nCovers: DR-17.\n\n\
+        ### DS-DR-1. Fresh start\nCovers: DR-01 (before), DR-02.\nStarts from: `fresh-install`.\n\n\
+        ### DS-DR-13. Export\nCovers: DR-16, all lines.\nStarts from: `export-rows`, `gone`.\n\n\
+        ### DS-DR-14. Remove\nCovers: DR-17.\n\n\
         ## Edge-case fixtures\n\n| Fixture | What | Stories | Reach |\n| --- | --- | --- | --- |\n\
         | C14 | A formula name. | DR-04, DR-16 | typed at `fresh-install`, then Add |\n\
         | T1 | A date. | DR-01 | date at `fresh-install` |\n\
@@ -326,7 +326,7 @@ mod tests {
                 Vec::new()
             }
         });
-        assert!(text.contains("D1. Fresh start (DR-01, DR-02)\n  starts from: `fresh-install` -> downlink-fresh\n  fixture T1: date at `fresh-install` -> downlink-fresh\n"));
+        assert!(text.contains("DS-DR-1. Fresh start (DR-01, DR-02)\n  starts from: `fresh-install` -> downlink-fresh\n  fixture T1: date at `fresh-install` -> downlink-fresh\n"));
         assert!(text.contains(
             "starts from: `export-rows` -> no scenario; `gone` -> not in Journey states"
         ));
@@ -334,7 +334,7 @@ mod tests {
         assert!(text.contains("  fixture X11: stored in `export-rows` -> no scenario\n"));
         assert!(text.contains("  fixture X12: unit, named in remove.rs\n"));
         assert!(text.contains(
-            "D14. Remove (DR-17)\n  starts from: not set\n  fixtures, reach not set: S4\n"
+            "DS-DR-14. Remove (DR-17)\n  starts from: not set\n  fixtures, reach not set: S4\n"
         ));
     }
 
@@ -355,8 +355,8 @@ mod tests {
         let spec = parse(SPEC);
         let only = [StoryId::parse("DR-17").unwrap()];
         let text = report(&spec, &scenarios(), Some(&only), &|_| Vec::new());
-        assert!(text.starts_with("D14. Remove"));
-        assert!(!text.contains("D1."));
+        assert!(text.starts_with("DS-DR-14. Remove"));
+        assert!(!text.contains("DS-DR-1."));
     }
 
     #[test]

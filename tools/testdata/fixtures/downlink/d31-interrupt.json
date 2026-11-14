@@ -1,13 +1,13 @@
 {
   "action": "remove",
-  "dataset": "D31",
+  "dataset": "DS-DR-31",
   "expect": "Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half",
   "fixture": "d31-interrupt",
   "reach": "stored",
   "rules": [
-    "R-35",
-    "R-81",
-    "R-91"
+    "R-DR-35",
+    "R-DR-81",
+    "R-DR-91"
   ],
   "state": "downlink-rec-remove-canaries",
   "stories": [

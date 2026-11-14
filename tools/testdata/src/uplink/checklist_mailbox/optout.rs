@@ -1,5 +1,5 @@
 //! `optout-newest-pick`, the stored archive of `updates/service.md` (GM-16):
-//! D23 `tiny` with three fixture lists added, one for each value of its
+//! DS-GM-23 `tiny` with three fixture lists added, one for each value of its
 //! axes. It is picked at `gmail-prepare-started`, scanned, and opened. The
 //! `list-unsubscribe` and `from-domain` input classes are restated in the
 //! plugin's tests and never stored.
@@ -38,7 +38,7 @@ fn listed(host: &str, index: u32, date: Stamp, links: &str) -> Message {
     }
 }
 
-/// `optout-newest-pick`: D23 `tiny` plus the three fixture lists.
+/// `optout-newest-pick`: DS-GM-23 `tiny` plus the three fixture lists.
 pub fn newest_pick(seed: u64) -> Built {
     let https = |host: &str, path: &str| format!("<https://{host}/unsub/{path}>");
     let mailto = |host: &str, day: &str| format!("<mailto:leave@{host}?subject={day}>");

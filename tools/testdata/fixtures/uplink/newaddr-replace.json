@@ -1,5 +1,5 @@
 {
-  "expect": "Only the second is stored, trimmed, and Move shows it; no stand-in logs a request (R-115)",
+  "expect": "Only the second is stored, trimmed, and Move shows it; no stand-in logs a request (R-GM-115)",
   "fixture": "newaddr-replace",
   "state": "gmail-setup-address-set",
   "steps": [

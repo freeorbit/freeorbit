@@ -545,7 +545,7 @@ mod tests {
     }
 
     /// The `straggler-mail` input classes of `retire/watch.md` (GM-21,
-    /// R-146): one watch read's messages, and the names added by hand, give
+    /// R-GM-146): one watch read's messages, and the names added by hand, give
     /// these proposals. The IMAP read itself is the testdata crate's
     /// `inbox-read` test. A row whose Expect the app does not meet yet is
     /// in `GAPS`.

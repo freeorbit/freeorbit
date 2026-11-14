@@ -1,13 +1,13 @@
-//! D27, the Assess archives (GM-01, GM-02), and D28, the IMAP door (GM-26).
-//! D27 is D23's mailbox as a Takeout (R-43, R-44) with core.md's contacts
+//! DS-GM-27, the Assess archives (GM-01, GM-02), and DS-GM-28, the IMAP door (GM-26).
+//! DS-GM-27 is DS-GM-23's mailbox as a Takeout (R-GM-43, R-GM-44) with core.md's contacts
 //! and calendars for each profile, Mara's, seed 20261028, fixed today
-//! 2026-11-13 (R-37, R-67). `large` comes in 3 parts, `small` also as
+//! 2026-11-13 (R-GM-37, R-GM-67). `large` comes in 3 parts, `small` also as
 //! `.tgz`, and the `ines` variant is Ines Varga's nearly empty account.
 //!
-//! D23's mail keeps its `DLPH-D23-` markers; what D27 adds carries
-//! `DLPH-D27-` (R-101). From `small` up, some of the extras' mail sits in
+//! DS-GM-23's mail keeps its `DLPH-D23-` markers; what DS-GM-27 adds carries
+//! `DLPH-D27-` (R-GM-101). From `small` up, some of the extras' mail sits in
 //! Spam, Trash, and Drafts, so the summary counts them too (GM-02). The
-//! same seed and profile give the same bytes (R-38).
+//! same seed and profile give the same bytes (R-GM-38).
 
 pub mod fixtures;
 pub mod imap;
@@ -26,14 +26,14 @@ use people::People;
 pub use states::all;
 pub(crate) use states::PATH_FOLDER;
 
-/// The day the archives were exported, in the R-43 file name.
+/// The day the archives were exported, in the R-GM-43 file name.
 pub const STAMP: &str = "20261028T000000Z";
-/// The fixed today of every D27, D28, and D29 state (R-37).
+/// The fixed today of every DS-GM-27, DS-GM-28, and DS-GM-29 state (R-GM-37).
 pub const TODAY: &str = "2026-11-13";
 pub(crate) const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 const INES: &str = "Ines Varga <ines.varga@gmail.test>";
 
-/// D27's profiles and its `ines` variant.
+/// DS-GM-27's profiles and its `ines` variant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Empty,
@@ -72,7 +72,7 @@ impl Profile {
         }
     }
 
-    /// The D23 profile whose mail it carries.
+    /// The DS-GM-23 profile whose mail it carries.
     pub fn d23(self) -> Option<d23::Profile> {
         match self {
             Self::Tiny | Self::Ines => Some(d23::Profile::Tiny),
@@ -117,7 +117,7 @@ impl Profile {
 pub enum Owner {
     Mara,
     Ines,
-    /// D28's owner. His name is an RFC 2047 word, so the header stays ASCII.
+    /// DS-GM-28's owner. His name is an RFC 2047 word, so the header stays ASCII.
     Tomas,
 }
 
@@ -260,7 +260,7 @@ pub fn build_split(profile: Profile, seed: u64, count: usize) -> Archive {
     }
 }
 
-/// How an archive is packed (R-43).
+/// How an archive is packed (R-GM-43).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Form {
     Zip,
@@ -284,7 +284,7 @@ impl Form {
     }
 }
 
-/// The R-43 name of part `n`, from 1.
+/// The R-GM-43 name of part `n`, from 1.
 pub fn part_name(n: usize, form: Form) -> String {
     format!("takeout-{STAMP}-{n:03}.{}", form.extension())
 }
@@ -294,7 +294,7 @@ pub fn pack(archive: &Archive, form: Form) -> Result<Vec<(String, Vec<u8>)>, Str
     pack_parts(&archive.parts, archive.seed, form)
 }
 
-/// Each of `parts` packed in `form`, with its R-43 name.
+/// Each of `parts` packed in `form`, with its R-GM-43 name.
 pub fn pack_parts(
     parts: &[Vec<(String, Vec<u8>)>],
     seed: u64,
@@ -391,7 +391,7 @@ pub fn manifest_json(archive: &Archive, form: Form) -> Result<String, String> {
         "Mara Lindqvist"
     };
     let value = json!({
-        "dataset": "D27",
+        "dataset": "DS-GM-27",
         "seed": archive.seed,
         "profile": archive.profile.name(),
         "today": TODAY,

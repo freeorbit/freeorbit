@@ -1,11 +1,11 @@
-//! D37, mail after the snapshot (GM-21), and D38, the retire choices
-//! (GM-22, GM-23), from `retire/`. D37's 13 messages reach D39's INBOX
+//! DS-GM-37, mail after the snapshot (GM-21), and DS-GM-38, the retire choices
+//! (GM-22, GM-23), from `retire/`. DS-GM-37's 13 messages reach DS-GM-39's INBOX
 //! (`inbox-later`), most forwarded from Gmail with its forwarding headers,
-//! dated after D27's export stamp but one (R-145). Each sender's expected
-//! outcome is in the manifest (R-146). `newer-takeout` is D27 `tiny`
+//! dated after DS-GM-27's export stamp but one (R-GM-145). Each sender's expected
+//! outcome is in the manifest (R-GM-146). `newer-takeout` is DS-GM-27 `tiny`
 //! exported again on 2026-11-12, with N2, N3, and N6 as Gmail got them.
-//! Everything D37 adds carries `DLPH-D37-` and a canary per subject,
-//! address, and body (R-21).
+//! Everything DS-GM-37 adds carries `DLPH-D37-` and a canary per subject,
+//! address, and body (R-GM-21).
 
 pub(crate) mod fixtures;
 pub(crate) mod states;
@@ -18,7 +18,7 @@ const OLD: &str = "mara.lindqvist@gmail.test";
 /// The newer Takeout's stamp and first part's name.
 pub const NEWER_STAMP: &str = "20261112T000000Z";
 
-/// One message D37 plants.
+/// One message DS-GM-37 plants.
 #[derive(Debug, Clone)]
 pub struct Mail {
     /// Its N number, or a fixture's own.
@@ -131,7 +131,7 @@ fn month_name(month: u32) -> &'static str {
     ["Oct", "Nov"][(month == 11) as usize]
 }
 
-/// D37's thirteen messages, N1 to N9, in arrival order (`retire/data.md`).
+/// DS-GM-37's thirteen messages, N1 to N9, in arrival order (`retire/data.md`).
 pub fn mail() -> Vec<Mail> {
     let dropbox = "Dropbox <no-reply@dropbox.com>";
     let parkwise = "Parkwise <billing@parkwise.test>";
@@ -221,7 +221,7 @@ pub fn mail() -> Vec<Mail> {
     ]
 }
 
-/// D39 `inbox-later`'s INBOX for `to`: the twelve now, and N3's third
+/// DS-GM-39 `inbox-later`'s INBOX for `to`: the twelve now, and N3's third
 /// mail, held back until N3 is dismissed.
 pub fn inbox_later(to: &str) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
     let all = mail();
@@ -232,7 +232,7 @@ pub fn inbox_later(to: &str) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
     )
 }
 
-/// The sender hosts of D23 `tiny`'s services, which are on the checklist.
+/// The sender hosts of DS-GM-23 `tiny`'s services, which are on the checklist.
 const LISTED_HOSTS: [&str; 12] = [
     "netflix.com",
     "mailer.netflix.com",
@@ -251,7 +251,7 @@ const LISTED_HOSTS: [&str; 12] = [
 /// The flood's 40 senders not on the list.
 pub const FLOOD_NEW: usize = 40;
 
-/// D39 `inbox-flood`: 5,000 forwarded messages from 300 senders, 260 at
+/// DS-GM-39 `inbox-flood`: 5,000 forwarded messages from 300 senders, 260 at
 /// services on the list and 40 not. Made when asked, never stored.
 pub fn flood(to: &str) -> Vec<Vec<u8>> {
     (0..5_000u32)
@@ -282,7 +282,7 @@ pub fn flood(to: &str) -> Vec<Vec<u8>> {
         .collect()
 }
 
-/// The newer Takeout: D27 `tiny`'s files, with N2, N3, and N6 as Gmail got them.
+/// The newer Takeout: DS-GM-27 `tiny`'s files, with N2, N3, and N6 as Gmail got them.
 pub fn newer_takeout(seed: u64) -> Vec<(String, Vec<u8>)> {
     let mut files: Vec<_> = assess::build(D27::Tiny, seed).files().cloned().collect();
     if let Some(mbox) = files.iter_mut().find(|(name, _)| name == assess::MBOX) {
@@ -293,7 +293,7 @@ pub fn newer_takeout(seed: u64) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// Each sender's expected outcome (R-146).
+/// Each sender's expected outcome (R-GM-146).
 pub const OUTCOMES: [(&str, &str, &str); 9] = [
     (
         "N1",
@@ -314,28 +314,28 @@ pub const OUTCOMES: [(&str, &str, &str); 9] = [
     ("N9", "google.com", "no proposal from Google's own mail"),
 ];
 
-/// D37's manifest: the senders, their outcomes, and the INBOX counts.
+/// DS-GM-37's manifest: the senders, their outcomes, and the INBOX counts.
 pub fn d37_manifest_json() -> String {
     let (now, later) = inbox_later(super::new_provider::MARA);
     let value = json!({
-        "dataset": "D37",
+        "dataset": "DS-GM-37",
         "seed": crate::DEFAULT_SEED,
         "today": assess::TODAY,
-        "checklist": "gmail-updates-midway, D23 tiny, 12 services",
+        "checklist": "gmail-updates-midway, DS-GM-23 tiny, 12 services",
         "messages": now.len() + later.len(),
         "inbox_now": now.len(),
         "inbox_later": later.len(),
         "senders": OUTCOMES.iter().map(|(n, host, outcome)| json!({ "sender": n, "host": host, "outcome": outcome })).collect::<Vec<_>>(),
         "proposed": ["N2", "N3", "N6"],
         "flood": { "messages": 5000, "senders": 300, "not_on_list": FLOOD_NEW },
-        "newer_takeout": format!("takeout-{NEWER_STAMP}-001.zip: D27 tiny plus N2, N3, and N6"),
+        "newer_takeout": format!("takeout-{NEWER_STAMP}-001.zip: DS-GM-27 tiny plus N2, N3, and N6"),
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');
     text
 }
 
-/// D38's checklists: the services still to do in each variant (R-151).
+/// DS-GM-38's checklists: the services still to do in each variant (R-GM-151).
 pub const D38_TO_DO: [(&str, u64); 6] = [
     ("default", 8),
     ("none-left", 0),
@@ -345,16 +345,16 @@ pub const D38_TO_DO: [(&str, u64); 6] = [
     ("proton", 8),
 ];
 
-/// D38's manifest.
+/// DS-GM-38's manifest.
 pub fn d38_manifest_json() -> String {
     let value = json!({
-        "dataset": "D38",
+        "dataset": "DS-GM-38",
         "seed": crate::DEFAULT_SEED,
         "today": assess::TODAY,
-        "checklist": "gmail-watch-decided: D23 tiny's 12 services and the accepted N2 and N6",
+        "checklist": "gmail-watch-decided: DS-GM-23 tiny's 12 services and the accepted N2 and N6",
         "to_do": ["S1", "S3", "S4", "S8", "S9", "S11", "S12", "N2"],
         "variants": D38_TO_DO.iter().map(|(name, n)| json!({ "variant": name, "to_do": n })).collect::<Vec<_>>(),
-        "pages": "Google's Takeout and delete pages open only through the link stand-in (R-91, R-149)",
+        "pages": "Google's Takeout and delete pages open only through the link stand-in (R-GM-91, R-GM-149)",
         "markers": "DLPH-D38-; no new mail",
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();

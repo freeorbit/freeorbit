@@ -1,11 +1,11 @@
 {
   "action": "Save",
-  "dataset": "D19",
+  "dataset": "DS-DR-19",
   "expect": "Where I live stays GB, never DE without a state. One change, none applied twice",
   "fixture": "pr-17",
   "reach": "typed",
   "rules": [
-    "R-86"
+    "R-DR-86"
   ],
   "state": "downlink-where-mixed-letters",
   "stories": [

@@ -1,8 +1,8 @@
-//! D29's own messages: F1 to F11, the one subscription mail added to S5,
+//! DS-GM-29's own messages: F1 to F11, the one subscription mail added to S5,
 //! and the mail that makes no row (`discover/data.md`). Each carries a
-//! `DLPH-D29-` marker, and a canary in its subject, address, and body (R-21,
-//! R-101). Kind words sit only in subjects, except F7's, which sit beside a
-//! body canary (R-103). F2 and F4 come through bulk platforms (R-104).
+//! `DLPH-D29-` marker, and a canary in its subject, address, and body (R-GM-21,
+//! R-GM-101). Kind words sit only in subjects, except F7's, which sit beside a
+//! body canary (R-GM-103). F2 and F4 come through bulk platforms (R-GM-104).
 
 use crate::uplink::checklist_mailbox::{Stamp, MARA};
 
@@ -31,7 +31,7 @@ pub struct Mail {
 }
 
 impl Mail {
-    /// The marker the manifest cites (R-102).
+    /// The marker the manifest cites (R-GM-102).
     pub fn marker(&self) -> String {
         format!("DLPH-D29-{}", self.tag)
     }
@@ -135,7 +135,7 @@ pub fn listed(mail: &mut Mail, list_id: &str, unsubscribe: &str) {
     mail.header(format!("List-Unsubscribe: {unsubscribe}"));
 }
 
-/// Add the platform's Return-Path, DKIM `d=`, and Received (R-104).
+/// Add the platform's Return-Path, DKIM `d=`, and Received (R-GM-104).
 pub fn via(mail: &mut Mail, platform: &str) {
     let tag = mail.tag.clone();
     let when = mail.date.map(|d| d.header()).unwrap_or_default();
@@ -187,7 +187,7 @@ fn on(year: i64, month: u32, day: u32) -> Stamp {
 
 const INBOX: &str = "All Mail,Inbox,Category Updates";
 
-/// F1: 9 statements; the oldest is 2010 in Sydney, not 2009 (R-67).
+/// F1: 9 statements; the oldest is 2010 in Sydney, not 2009 (R-GM-67).
 fn f1() -> Vec<Mail> {
     let mut out = Vec::new();
     let f1 = [
@@ -216,7 +216,7 @@ fn f1() -> Vec<Mail> {
     out
 }
 
-/// F2: orders and shipping through SendGrid (R-104).
+/// F2: orders and shipping through SendGrid (R-GM-104).
 fn f2() -> Vec<Mail> {
     let mut out = Vec::new();
     for n in 1..=7 {
@@ -346,7 +346,7 @@ fn f6() -> Vec<Mail> {
     out
 }
 
-/// F7: "invoice" only in bodies, beside the body canary (R-103).
+/// F7: "invoice" only in bodies, beside the body canary (R-GM-103).
 fn f7() -> Vec<Mail> {
     let mut out = Vec::new();
     for (n, subject) in ["A note from Quietco", "Following up", "One more thing"]
@@ -481,7 +481,7 @@ pub fn rows() -> Vec<Mail> {
     .concat()
 }
 
-/// The one subscription mail D29 adds to S5, Etsy.
+/// The one subscription mail DS-GM-29 adds to S5, Etsy.
 pub fn etsy_subscription() -> Mail {
     from_org(
         "S5",

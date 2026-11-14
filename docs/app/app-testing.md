@@ -13,7 +13,7 @@ pnpm check          # all but the Rust tests, for while working; output is in .c
 pnpm check --all    # every check, at chunk end and before a pull request
 ```
 
-The paused-copy state reads D32 `large` and takes about a minute, so it is left out of both. Run it after changing the copy:
+The paused-copy state reads DS-APP-32 `large` and takes about a minute, so it is left out of both. Run it after changing the copy:
 
 ```bash
 cargo test -p freeorbit-testdata slow_38e -- --ignored

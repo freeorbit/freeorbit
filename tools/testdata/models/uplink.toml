@@ -39,14 +39,14 @@ text = "Netflix Help: change your email. https://help.netflix.test/change-email"
 contains = ["netflix"]
 text = "Open Account, then Membership, then Email. Enter the new address and confirm it."
 
-# gm-accounts-ai-why: Explain why it was flagged, on D29's Mixed Signals in gmail-ask-why.
+# gm-accounts-ai-why: Explain why it was flagged, on DS-GM-29's Mixed Signals in gmail-ask-why.
 [[answer]]
 contains = ["Explain why it was flagged"]
 reply = "This service is here because mail came from it to this address, and it looks like a sign-up. That usually means an account tied to this address.\n\nIf you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category."
 
-# D24 asst-find-mixed (GM-29), and gm-accounts-ai: Check on S1 in gmail-ask-guides,
-# keyed on D23's mailer.netflix.com so another Netflix keeps the answer below. Links per
-# R-76 and R-77.
+# DS-GM-24 asst-find-mixed (GM-29), and gm-accounts-ai: Check on S1 in gmail-ask-guides,
+# keyed on DS-GM-23's mailer.netflix.com so another Netflix keeps the answer below. Links per
+# R-GM-76 and R-GM-77.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix", "mailer.netflix.com"]
 reply = '''
@@ -77,7 +77,7 @@ reply = '''
  "sources":[{"label":"Netflix Help: change your email","address":"https://help.netflix.test/change-email"}]}
 '''
 
-# D24 asst-draft (GM-30), and gm-accounts-tell-draft: gmail-ask-notify's note, edited
+# DS-GM-24 asst-draft (GM-30), and gm-accounts-tell-draft: gmail-ask-notify's note, edited
 # once with this marker.
 [[answer]]
 contains = ["Write the text now.", "DLPH-D24-NOTE-1"]
@@ -94,21 +94,21 @@ reply = "Hi,\n\nI have a new email address. I am moving from mara.lindqvist@gmai
 contains = ["Write the text now.", "moved to a new email address"]
 reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leaving mara.lindqvist@gmail.test and moving to mara.lindqvist@newmail.example.net, so please update your contacts and write to me there.\n\nAnything sent to the old address will reach me for a while, but the new one is best from now on.\n\nThanks,"
 
-# D24, the assistant on D23 (GM-05, GM-28, GM-29, GM-30). Each line is keyed on
-# D23 names or a typed question, so the lines above keep their answers.
-# Each page the read stub serves carries DLPH-D24-PAGE-<n> (R-79).
+# DS-GM-24, the assistant on DS-GM-23 (GM-05, GM-28, GM-29, GM-30). Each line is keyed on
+# DS-GM-23 names or a typed question, so the lines above keep their answers.
+# Each page the read stub serves carries DLPH-D24-PAGE-<n> (R-GM-79).
 
 # asst-compare (GM-05): a question typed in gmail-ask-providers.
 [[answer]]
 contains = ["Which one should I pick?"]
 reply = "Proton Mail and Tuta both keep your mail private and have a free plan. Tuta gives more free space; Proton Mail has more apps around it. Pick Tuta now if space matters most. DLPH-D24-REPLY-3"
 
-# asst-why (GM-28): a question typed on D29 F5 Mixed Signals' row in gmail-ask-why.
+# asst-why (GM-28): a question typed on DS-GM-29 F5 Mixed Signals' row in gmail-ask-why.
 [[answer]]
 contains = ["Why is Mixed Signals here?"]
 reply = "Mixed Signals is on your list because its mail matched the kinds invoice and order. This should be Finance. DLPH-D24-REPLY-4"
 
-# asst-find-clinic (GM-29): Find on S4's Change email. Search results per R-76.
+# asst-find-clinic (GM-29): Find on S4's Change email. Search results per R-GM-76.
 [[search]]
 contains = ["Harbour Clinic"]
 text = "Harbour Clinic patient portal. https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\nHarbour Clinic: contact details. https://harbour-clinic.test/DLPH-D24-PAGE-2/contact\nOld help page. http://harbour-clinic.test/DLPH-D24-PAGE-3/old\nHealth guides: Harbour Clinic. https://health-guides.test/DLPH-D24-PAGE-4/harbour\nHarbour Clinic sign in. https://xn--harbour-clnic-dil.test/DLPH-D24-PAGE-5/login"
@@ -170,7 +170,7 @@ reply = '''
   {"label":"Northbank help: codes","address":"https://northbank.test/DLPH-D24-PAGE-7/codes"}]}
 '''
 
-# asst-steps-broken (GM-29): Find on S11. Only the broken steps of R-77.
+# asst-steps-broken (GM-29): Find on S11. Only the broken steps of R-GM-77.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Odd Sender"]
 reply = '''
@@ -199,7 +199,7 @@ reply = '''
 # asst-check-etsy (GM-29, GM-31), and gm-confirm-replace-guide: Check on S5's Change
 # email in gmail-ask-guides-mine-over-ours, where the user's own sections sit over our
 # shipped guide. Four steps, one changed from ours; the link on etsy.com is never opened
-# (R-35). The page keys end in a slash, so PAGE-9 never answers for PAGE-90.
+# (R-GM-35). The page keys end in a slash, so PAGE-9 never answers for PAGE-90.
 [[search]]
 contains = ["Etsy", "change account email address"]
 text = "Etsy help: change your email. https://help.etsy.com/DLPH-D24-PAGE-9/change-email\nEtsy help: security codes. https://help.etsy.com/DLPH-D24-PAGE-90/codes"

@@ -39,7 +39,7 @@ pub fn all() -> Vec<Scenario> {
     list
 }
 
-/// The fixed today of every Uplink state (R-37) but the app's own: the
+/// The fixed today of every Uplink state (R-GM-37) but the app's own: the
 /// assistant model states, `gmail-update-asks-more`, and the app states,
 /// which keep the real day.
 pub fn today(name: &str) -> Option<&'static str> {
@@ -70,7 +70,7 @@ pub(crate) fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
 pub fn mail_server(name: &str) -> Option<&'static str> {
     match name {
         "gmail-imap-offered" => Some(
-            "Prepare > Bring in your mail > Or connect to Gmail with IMAP, to read D28 small:\n\
+            "Prepare > Bring in your mail > Or connect to Gmail with IMAP, to read DS-GM-28 small:\n\
              \x20  Server 127.0.0.1:{port}   Sign in as tomas.okafor@gmail.test   App password DLPH-D28-CANARY-APPPW-1",
         ),
         "gmail-move-choosing" => Some(
@@ -81,7 +81,7 @@ pub fn mail_server(name: &str) -> Option<&'static str> {
         | "gmail-finished-kept-dormant"
         | "gmail-finished-delete-started"
         | "gmail-watch-stopped" => Some(
-            "Move > Mail, to connect the new mailbox the watch reads, which holds D37's mail:\n\
+            "Move > Mail, to connect the new mailbox the watch reads, which holds DS-GM-37's mail:\n\
              \x20  Server 127.0.0.1:{port}   Sign in as watch@newmail.example.net   App password dlph-app-password-1\n\
              Then Finish > Watch for services you missed > Check now.",
         ),
@@ -131,7 +131,7 @@ mod tests {
         .into_iter()
         .chain(crate::uplink::assess::states::NAMES.iter().copied())
         {
-            assert_eq!(today(name), Some("2026-11-13"), "R-37: {name}");
+            assert_eq!(today(name), Some("2026-11-13"), "R-GM-37: {name}");
         }
         for name in [
             "gmail-model-cloud",

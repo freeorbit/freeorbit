@@ -17,10 +17,10 @@
       "DLCANARY-D27-8",
       "DLCANARY-D27-9"
     ],
-    "never": "no ID number and no image of an ID (R-03)",
+    "never": "no ID number and no image of an ID (R-DR-03)",
     "proof_sent": "2026-05-04"
   },
-  "dataset": "D27",
+  "dataset": "DS-DR-27",
   "seed": 4417,
   "starts_from": {
     "downlink-wait-proof-asked": {

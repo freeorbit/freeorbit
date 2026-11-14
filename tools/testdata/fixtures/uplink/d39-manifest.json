@@ -1,7 +1,7 @@
 {
-  "dataset": "D39",
+  "dataset": "DS-GM-39",
   "host": "newmail.example.net",
-  "imap": "INBOX only; read-only select and fetch; every write refused and logged (R-133)",
+  "imap": "INBOX only; read-only select and fetch; every write refused and logged (R-GM-133)",
   "mailboxes": [
     "mara.lindqvist@newmail.example.net",
     "tomas@okafor.example.org"
@@ -17,14 +17,14 @@
       "script": "ok"
     },
     {
-      "does": "INBOX holds Google's forwarding confirmation (R-137)",
+      "does": "INBOX holds Google's forwarding confirmation (R-GM-137)",
       "inbox": 1,
       "inbox_later": 0,
       "port_open": true,
       "script": "inbox-confirm"
     },
     {
-      "does": "INBOX holds D37's mail; N3's third mail appears only after N3 is dismissed",
+      "does": "INBOX holds DS-GM-37's mail; N3's third mail appears only after N3 is dismissed",
       "inbox": 12,
       "inbox_later": 1,
       "port_open": true,

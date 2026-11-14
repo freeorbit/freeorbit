@@ -1,6 +1,6 @@
 //! What each Gmail tool shows the assistant (GM-05, GM-28, GM-30), with a
 //! stub model that echoes nothing and answers a fixed string. Each starts
-//! from the AI-off state its D24 state is built on: `gmail-provider-file-picked`,
+//! from the AI-off state its DS-GM-24 state is built on: `gmail-provider-file-picked`,
 //! `gmail-discover-scanned`, or `gmail-notify-ready`.
 
 use freeorbit_core::Core;
@@ -22,7 +22,7 @@ fn assistant_on(core: &Core, address: &str) {
     core.set_default_model("stub:1b").unwrap();
 }
 
-/// D29 F5 Mixed Signals, the row `asst-why` is asked on.
+/// DS-GM-29 F5 Mixed Signals, the row `asst-why` is asked on.
 fn first_row(core: &Core) -> gmail::FoundService {
     let ctx = core.context(UPLINK).unwrap();
     gmail::scan_status(&ctx, None)
@@ -84,7 +84,7 @@ fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
         assert!(topic.context.contains(fact.as_str()), "{fact}");
     }
     assert!(!topic.context.contains('@'));
-    assert!(!topic.context.contains("-CANARY-"), "R-21");
+    assert!(!topic.context.contains("-CANARY-"), "R-GM-21");
     for domain in &row.domains {
         if !row.name.to_lowercase().contains(&domain.to_lowercase()) {
             assert!(!topic.context.contains(domain.as_str()), "{domain}");
@@ -115,7 +115,7 @@ fn an_answer_naming_another_category_changes_nothing() {
         "Mixed Signals matched the kinds invoice and order. This should be Finance."
     );
     assert_eq!(first_row(&core), row);
-    assert!(!seen.lock().unwrap()[0].contains("-CANARY-"), "R-21");
+    assert!(!seen.lock().unwrap()[0].contains("-CANARY-"), "R-GM-21");
 
     core.set_assistant_on(false).unwrap();
     assert_eq!(first_row(&core), row);
@@ -138,7 +138,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     assert!(sent.contains(template.new_address.as_deref().unwrap()));
     assert!(sent.contains(template.old_address.as_deref().unwrap()));
     assert!(!sent.contains("DLPH-CANARY-"));
-    // D36's C10 is Mara's own card, at the old address the note names.
+    // DS-GM-36's C10 is Mara's own card, at the old address the note names.
     for person in template
         .people
         .iter()

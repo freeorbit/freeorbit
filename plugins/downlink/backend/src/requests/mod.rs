@@ -951,7 +951,7 @@ mod tests {
     }
 
     /// The `regulator-reference` input classes of the test data's
-    /// `follow-up/complain.md` (DR-13, R-14, R-58, R-147): the reference noted
+    /// `follow-up/complain.md` (DR-13, R-DR-14, R-DR-58, R-DR-147): the reference noted
     /// with a sent complaint is kept as typed, and the complaint stays sent.
     #[test]
     fn each_regulator_reference_class_is_kept_as_typed() {

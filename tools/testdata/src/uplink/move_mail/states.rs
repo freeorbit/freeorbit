@@ -1,4 +1,4 @@
-//! The `gmail-move-` states of `move/states.md`: Mara with D32 `small` and
+//! The `gmail-move-` states of `move/states.md`: Mara with DS-GM-32 `small` and
 //! Fastmail, from an empty app home, AI off, no model, fixed today
 //! 2026-11-13, unless the row says otherwise. The provider stand-in runs
 //! while a state is built and stops after, so the app shows the copy's
@@ -50,25 +50,25 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-move-choosing",
-            about: "D32 small read and Fastmail set up at mara.lindqvist@newmail.example.net: Move shows the folder list with Spam and Trash unticked, 60 contacts, and 2 calendars. Nothing started.",
+            about: "DS-GM-32 small read and Fastmail set up at mara.lindqvist@newmail.example.net: Move shows the folder list with Spam and Trash unticked, 60 contacts, and 2 calendars. Nothing started.",
             states: &["gmail-move-choosing"],
             build: choosing,
         },
         Scenario {
             name: "gmail-move-copy-paused",
-            about: "D32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build.",
+            about: "DS-GM-32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build.",
             states: &["gmail-move-copy-paused"],
             build: copy_paused,
         },
         Scenario {
             name: "gmail-move-label-dropped",
-            about: "D32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it.",
+            about: "DS-GM-32 small with drop: every ticked folder copied, and Receipts/2026 failed when the connection dropped at 40% of it.",
             states: &["gmail-move-label-dropped"],
             build: label_dropped,
         },
         Scenario {
             name: "gmail-move-copy-frozen",
-            about: "D32 small with hold: contacts written, Inbox copied, and every other selected folder copying until the stand-in held Archived at 62% of the copies; paused there, as the app shows a copy it was running when it starts.",
+            about: "DS-GM-32 small with hold: contacts written, Inbox copied, and every other selected folder copying until the stand-in held Archived at 62% of the copies; paused there, as the app shows a copy it was running when it starts.",
             states: &["gmail-move-copy-frozen"],
             build: |core| super::frozen::copy_frozen(core).map(drop),
         },
@@ -92,19 +92,19 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-counts-off",
-            about: "D32 small with lose: every ticked folder copied, one Inbox message answered OK and not kept. The check is open with mail one short.",
+            about: "DS-GM-32 small with lose: every ticked folder copied, one Inbox message answered OK and not kept. The check is open with mail one short.",
             states: &["gmail-move-counts-off"],
             build: counts_off,
         },
         Scenario {
             name: "gmail-move-file-saved",
-            about: "D33: Proton, D27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started.",
+            about: "DS-GM-33: Proton, DS-GM-27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started.",
             states: &["gmail-move-file-saved"],
             build: file_saved,
         },
         Scenario {
             name: "gmail-move-file-contacts-saved",
-            about: "From gmail-move-file-saved: D27 small's 60 contacts saved as one .vcf under DLPH-D33-SCRATCH, not marked imported. Contacts open.",
+            about: "From gmail-move-file-saved: DS-GM-27 small's 60 contacts saved as one .vcf under DLPH-D33-SCRATCH, not marked imported. Contacts open.",
             states: &["gmail-move-file-contacts-saved"],
             build: file_contacts_saved,
         },
@@ -122,37 +122,37 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-imap-copied",
-            about: "D34: Tomás, D28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started.",
+            about: "DS-GM-34: Tomás, DS-GM-28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started.",
             states: &["gmail-move-imap-copied"],
             build: imap_copied,
         },
         Scenario {
             name: "gmail-move-imap-ready",
-            about: "From gmail-setup-own-domain-set: Tomás, D28 small read over the Gmail stand-in, nothing copied. Move open on Contacts, which needs a Takeout archive.",
+            about: "From gmail-setup-own-domain-set: Tomás, DS-GM-28 small read over the Gmail stand-in, nothing copied. Move open on Contacts, which needs a Takeout archive.",
             states: &["gmail-move-imap-ready"],
             build: imap_ready,
         },
         Scenario {
             name: "gmail-move-empty",
-            about: "D32 empty: an empty Takeout read and Fastmail set up; Move has nothing to copy.",
+            about: "DS-GM-32 empty: an empty Takeout read and Fastmail set up; Move has nothing to copy.",
             states: &["gmail-move-empty"],
             build: empty,
         },
         Scenario {
             name: "gmail-move-ines",
-            about: "D32 ines, from gmail-setup-ines-set: Ines's 7 messages, no contacts, no calendar; on Move.",
+            about: "DS-GM-32 ines, from gmail-setup-ines-set: Ines's 7 messages, no contacts, no calendar; on Move.",
             states: &["gmail-move-ines"],
             build: ines,
         },
     ]
 }
 
-/// The D32 archive's first part's name in the app home.
+/// The DS-GM-32 archive's first part's name in the app home.
 pub fn file_name(profile: Profile) -> String {
     format!("Takeout-d32-{}.zip", profile.name())
 }
 
-/// Read a D32 profile, set up Fastmail with Mara's address, and open Move.
+/// Read a DS-GM-32 profile, set up Fastmail with Mara's address, and open Move.
 pub(crate) fn read_d32(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let archive = build(profile, DEFAULT_SEED);
@@ -200,7 +200,7 @@ fn copy_paused(core: &Core) -> Result<(), CoreError> {
 }
 
 /// Every ticked folder but the fault label copied, then the fault label
-/// alone under `drop`, as R-116's mode does.
+/// alone under `drop`, as R-GM-116's mode does.
 fn label_dropped(core: &Core) -> Result<(), CoreError> {
     label_dropped_kept(core).map(drop)
 }
@@ -246,7 +246,7 @@ fn all_copied(core: &Core) -> Result<(), CoreError> {
     let second = state
         .calendars
         .get(1)
-        .ok_or_else(|| other("D32 small has 2 calendars"))?;
+        .ok_or_else(|| other("DS-GM-32 small has 2 calendars"))?;
     gmail::move_choose(&ctx, "calendar", &second.name, false)?;
     save(core, MoveItem::Calendar, SCRATCH_D32)?;
     core.set_journey_place(UPLINK, "move", "calendar")?;
@@ -333,7 +333,7 @@ fn file_counts_typed(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// D28 small read and scanned over the Gmail stand-in, as Tomás, with
+/// DS-GM-28 small read and scanned over the Gmail stand-in, as Tomás, with
 /// Fastmail set up at his own domain. The stand-in is returned to keep it up.
 pub(crate) fn tomas_read(
     core: &Core,

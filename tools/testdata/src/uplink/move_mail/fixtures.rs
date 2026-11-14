@@ -1,8 +1,8 @@
 //! The stored edge fixtures of `move/mail-faults.md` and `move/file.md`
 //! (GM-07, GM-10), each a state and a stand-in script, stored as its steps.
 //! The input classes' values are restated in the tests, each body marked
-//! `DLPH-D32-FIX-` (R-107), and never stored. D32 `oversize` and D27
-//! `large` are not stored either: `oversize` is made at test time (R-154),
+//! `DLPH-D32-FIX-` (R-GM-107), and never stored. DS-GM-32 `oversize` and DS-GM-27
+//! `large` are not stored either: `oversize` is made at test time (R-GM-154),
 //! and `large` by `generate uplink d27-large`.
 
 use serde_json::json;
@@ -11,7 +11,7 @@ use serde_json::json;
 use crate::uplink::assess::{self, Profile as D27};
 use crate::DEFAULT_SEED;
 
-/// The exact size of the largest message the copy keeps (R-154).
+/// The exact size of the largest message the copy keeps (R-GM-154).
 #[cfg(test)]
 pub const MIB_64: usize = 64 * 1024 * 1024;
 
@@ -56,7 +56,7 @@ pub(crate) fn message(
     out
 }
 
-/// D27 `tiny`'s files with `added` at the end of its mbox.
+/// DS-GM-27 `tiny`'s files with `added` at the end of its mbox.
 #[cfg(test)]
 pub(crate) fn tiny_with(added: &[String]) -> Vec<(String, Vec<u8>)> {
     let mut files: Vec<_> = assess::build(D27::Tiny, DEFAULT_SEED)
@@ -71,10 +71,10 @@ pub(crate) fn tiny_with(added: &[String]) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// D32 `oversize`'s two Inbox messages: exactly 64 MiB, and one byte more,
+/// DS-GM-32 `oversize`'s two Inbox messages: exactly 64 MiB, and one byte more,
 /// measured on the bytes sent, as the copy sends them: each line after the
 /// mbox `From ` line ending in CRLF, the closing blank line included. Made
-/// at test time, never stored (R-154).
+/// at test time, never stored (R-GM-154).
 #[cfg(test)]
 pub fn oversize_messages() -> Vec<String> {
     [(1, MIB_64), (2, MIB_64 + 1)]
@@ -118,12 +118,12 @@ pub(crate) fn fixture_files() -> Vec<(String, Vec<u8>)> {
     let (label, drop_at) = super::fault_point(DEFAULT_SEED);
     let (_, refuse_one) = super::struck(super::Profile::Small, DEFAULT_SEED);
     let retry = format!(
-        "D32 small; the provider stand-in with drop on {label} after {drop_at} APPENDs, or with refuse-one on {refuse_one}; each pair of the two axes"
+        "DS-GM-32 small; the provider stand-in with drop on {label} after {drop_at} APPENDs, or with refuse-one on {refuse_one}; each pair of the two axes"
     );
     let rows: Vec<(&str, &str, String, Vec<&str>, &str)> = vec![
-        ("mailcopy-retry", "gmail-move-label-dropped, or gmail-move-choosing copied with refuse-one", retry, vec!["After: drop; refuse-one", "Sign in again after drop", "Retry: pressed once; pressed twice fast"], "One retry runs; nothing twice in a folder; it APPENDs only what the stand-in lacks; after refuse-one it sends the turned-away message again, and the folder shows Copied with a turned-away note (R-152, R-153)"),
-        ("mailcopy-quit-mid-append", "gmail-move-copy-paused", "D32 large in 3 parts: generate uplink d32-large".into(), vec!["Resume", "Hard quit during an APPEND", "Restart and resume"], "Each message once per folder; the cut message kept once, whole, or not at all (R-121, R-153)"),
-        ("mailfile-disk-full", "gmail-setup-file-address-set", "D27 small; D33 full: the scratch volume fills partway through the save (R-188)".into(), vec!["Save mail"], "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-119, R-122)"),
+        ("mailcopy-retry", "gmail-move-label-dropped, or gmail-move-choosing copied with refuse-one", retry, vec!["After: drop; refuse-one", "Sign in again after drop", "Retry: pressed once; pressed twice fast"], "One retry runs; nothing twice in a folder; it APPENDs only what the stand-in lacks; after refuse-one it sends the turned-away message again, and the folder shows Copied with a turned-away note (R-GM-152, R-GM-153)"),
+        ("mailcopy-quit-mid-append", "gmail-move-copy-paused", "DS-GM-32 large in 3 parts: generate uplink d32-large".into(), vec!["Resume", "Hard quit during an APPEND", "Restart and resume"], "Each message once per folder; the cut message kept once, whole, or not at all (R-GM-121, R-GM-153)"),
+        ("mailfile-disk-full", "gmail-setup-file-address-set", "DS-GM-27 small; DS-GM-33 full: the scratch volume fills partway through the save (R-GM-188)".into(), vec!["Save mail"], "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-GM-119, R-GM-122)"),
     ];
     for (fixture, state, data, how, expect) in rows {
         out.push((

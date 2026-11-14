@@ -1,7 +1,7 @@
 //! The shared journey states of `shared/states.md` that rest on a later
-//! dataset: `gmail-assessed` and `gmail-scan-complete` are D27's and D29's
+//! dataset: `gmail-assessed` and `gmail-scan-complete` are DS-GM-27's and DS-GM-29's
 //! states under their shared names, and the three overview states are built
-//! from D27 and D32 (38e2, 38e3). `gmail-fresh` and `gmail-prepare-started`
+//! from DS-GM-27 and DS-GM-32 (38e2, 38e3). `gmail-fresh` and `gmail-prepare-started`
 //! hold no data and are in `scenarios.rs`. `gmail-update-asks-more` is the
 //! app's APP-05 state, which rests on no dataset.
 
@@ -21,31 +21,31 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "gmail-assessed",
-            about: "The same as gmail-assess-summary: D27 small read and the summary shown, not yet continued.",
+            about: "The same as gmail-assess-summary: DS-GM-27 small read and the summary shown, not yet continued.",
             states: &["gmail-assessed"],
             build: d27::summary,
         },
         Scenario {
             name: "gmail-scan-complete",
-            about: "The same as gmail-discover-scanned: D29 tiny scanned, 22 rows, the explanation shown, the archive unchanged.",
+            about: "The same as gmail-discover-scanned: DS-GM-29 tiny scanned, 22 rows, the explanation shown, the archive unchanged.",
             states: &["gmail-scan-complete"],
             build: crate::uplink::discover::scanned,
         },
         Scenario {
             name: "gmail-overview-import-waiting",
-            about: "D27 small read and scanned; Proton set up at mara.lindqvist@newmail.example.net; mail saved as a file, not marked imported; contacts saved and marked imported, no count typed; calendar not started; 6 services handled.",
+            about: "DS-GM-27 small read and scanned; Proton set up at mara.lindqvist@newmail.example.net; mail saved as a file, not marked imported; contacts saved and marked imported, no count typed; calendar not started; 6 services handled.",
             states: &["gmail-overview-import-waiting"],
             build: overview_import_waiting,
         },
         Scenario {
             name: "gmail-overview-folder-failed",
-            about: "D32 small read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net; every folder copied but Receipts/2026, which failed under D32 drop; contacts and calendars marked imported; forwarding waits on its confirmation; 3 services handled.",
+            about: "DS-GM-32 small read and scanned; Fastmail set up at mara.lindqvist@newmail.example.net; every folder copied but Receipts/2026, which failed under DS-GM-32 drop; contacts and calendars marked imported; forwarding waits on its confirmation; 3 services handled.",
             states: &["gmail-overview-folder-failed"],
             build: overview_folder_failed,
         },
         Scenario {
             name: "gmail-overview-copying",
-            about: "gmail-move-copy-frozen on the plugin overview: D32 small read, not scanned; Fastmail set up; Inbox copied and the rest held at 62% of the copies, paused there as the app shows it at start.",
+            about: "gmail-move-copy-frozen on the plugin overview: DS-GM-32 small read, not scanned; Fastmail set up; Inbox copied and the rest held at 62% of the copies, paused there as the app shows it at start.",
             states: &["gmail-overview-copying"],
             build: overview_copying,
         },

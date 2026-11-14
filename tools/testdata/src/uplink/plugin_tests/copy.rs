@@ -1,4 +1,4 @@
-//! The IMAP copy (GM-07, GM-10) of D35 `tiny` into the provider stand-in,
+//! The IMAP copy (GM-07, GM-10) of DS-GM-35 `tiny` into the provider stand-in,
 //! in process. Each test starts its own.
 
 use std::collections::BTreeSet;
@@ -19,7 +19,7 @@ fn provider() -> (MailboxStandIn, String) {
     (provider_stand_in(MARA).unwrap(), MARA.to_owned())
 }
 
-/// D35 `tiny` (D27 tiny with four user labels) read, Fastmail set up at
+/// DS-GM-35 `tiny` (DS-GM-27 tiny with four user labels) read, Fastmail set up at
 /// `user`, and the server approved at `port`.
 fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();

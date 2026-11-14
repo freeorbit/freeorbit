@@ -15,7 +15,7 @@ fn the_long_letters_pass_the_cell_limit_together() {
         .filter_map(|e| e.letter.as_deref())
         .map(|l| l.chars().count())
         .sum();
-    assert_eq!(view.letter.chars().count() + follow, 36_000, "R-40");
+    assert_eq!(view.letter.chars().count() + follow, 36_000, "R-DR-40");
 }
 
 #[test]

@@ -1,7 +1,7 @@
 //! The `gmail-assess-` states of `assess/states.md` (GM-01, GM-02): Mara
-//! with D27 `small` unless the row says otherwise, from an empty app home,
+//! with DS-GM-27 `small` unless the row says otherwise, from an empty app home,
 //! AI off, no model. Each archive sits in a folder named with the path
-//! canary (R-96) inside the app home, where the file picker finds it.
+//! canary (R-GM-96) inside the app home, where the file picker finds it.
 
 use std::path::PathBuf;
 
@@ -14,10 +14,10 @@ use crate::uplink::scenarios::gmail_prepare_started;
 use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// The folder the archives sit in, named with the path canary (R-96).
+/// The folder the archives sit in, named with the path canary (R-GM-96).
 pub const PATH_FOLDER: &str = "DLPH-D27-CANARY-PATH-1";
 
-/// Every D27, D28, and D29 state, which open on the fixed today.
+/// Every DS-GM-27, DS-GM-28, and DS-GM-29 state, which open on the fixed today.
 #[cfg(test)]
 pub const NAMES: &[&str] = &[
     "gmail-assess-picked",
@@ -43,31 +43,31 @@ pub fn all() -> Vec<Scenario> {
     let mut list = vec![
         Scenario {
             name: "gmail-assess-picked",
-            about: "D27 small is picked from the DLPH-D27-CANARY-PATH-1 folder. Its name and size are shown, and nothing is read.",
+            about: "DS-GM-27 small is picked from the DLPH-D27-CANARY-PATH-1 folder. Its name and size are shown, and nothing is read.",
             states: &["gmail-assess-picked"],
             build: picked,
         },
         Scenario {
             name: "gmail-assess-parts-missing",
-            about: "D27 large's part 002 is picked, with 001 beside it and 003 absent. Only two parts are noted: a missing last part cannot be seen until the read.",
+            about: "DS-GM-27 large's part 002 is picked, with 001 beside it and 003 absent. Only two parts are noted: a missing last part cannot be seen until the read.",
             states: &["gmail-assess-parts-missing"],
             build: parts_missing,
         },
         Scenario {
             name: "gmail-assess-empty",
-            about: "D27 empty is read: the summary of zeros, with continue and stop.",
+            about: "DS-GM-27 empty is read: the summary of zeros, with continue and stop.",
             states: &["gmail-assess-empty"],
             build: empty,
         },
         Scenario {
             name: "gmail-assess-ines",
-            about: "D27 ines is read: Ines Varga's 7 messages from 2 services, no contacts, and no calendar.",
+            about: "DS-GM-27 ines is read: Ines Varga's 7 messages from 2 services, no contacts, and no calendar.",
             states: &["gmail-assess-ines"],
             build: ines,
         },
         Scenario {
             name: "gmail-assess-summary",
-            about: "D27 small is read and the summary is shown, with Spam, Trash, and Drafts counted. The user has not chosen to continue.",
+            about: "DS-GM-27 small is read and the summary is shown, with Spam, Trash, and Drafts counted. The user has not chosen to continue.",
             states: &["gmail-assess-summary"],
             build: summary,
         },
@@ -86,7 +86,7 @@ fn io(err: String) -> CoreError {
     CoreError::Io(std::io::Error::other(err))
 }
 
-/// Write a D27 profile into the canary folder, and return its parts' paths.
+/// Write a DS-GM-27 profile into the canary folder, and return its parts' paths.
 pub(crate) fn write_d27(
     core: &Core,
     profile: Profile,

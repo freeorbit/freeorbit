@@ -86,8 +86,12 @@ fn the_read_only_side_refuses_and_logs_every_write() {
         .filter(|l| l.refused)
         .map(|l| l.command.as_str())
         .collect();
-    assert_eq!(refused, ["APPEND", "STORE", "CREATE", "EXPUNGE"], "R-133");
-    assert!(log.iter().all(|l| !l.detail.contains(PASSWORD)), "R-25");
+    assert_eq!(
+        refused,
+        ["APPEND", "STORE", "CREATE", "EXPUNGE"],
+        "R-GM-133"
+    );
+    assert!(log.iter().all(|l| !l.detail.contains(PASSWORD)), "R-GM-25");
 }
 
 #[test]
@@ -101,7 +105,7 @@ fn the_writable_side_keeps_appends_and_plays_its_faults() {
     imap.ask(&format!("LOGIN \"{USER}\" \"{PASSWORD}\""));
     assert!(imap.ask("LIST \"\" \"*\"").contains("\\Junk"));
     assert!(imap.ask("CREATE \"Travel\"").contains("a OK"));
-    assert!(imap.append("Travel").contains("NO [LIMIT]"), "R-152");
+    assert!(imap.append("Travel").contains("NO [LIMIT]"), "R-GM-152");
     assert!(server.folder("Travel").is_empty());
     let appended = server
         .log()
@@ -121,7 +125,11 @@ fn the_writable_side_keeps_appends_and_plays_its_faults() {
     let mut imap = Client::open(server.imap_port);
     imap.ask(&format!("LOGIN {USER} {PASSWORD}"));
     assert!(imap.append("INBOX").contains("a OK"));
-    assert_eq!(imap.append("INBOX"), "", "R-116: the second APPEND drops");
+    assert_eq!(
+        imap.append("INBOX"),
+        "",
+        "R-GM-116: the second APPEND drops"
+    );
     let mut again = Client::open(server.imap_port);
     again.ask(&format!("LOGIN {USER} {PASSWORD}"));
     assert!(again.append("INBOX").contains("a OK"), "once only");

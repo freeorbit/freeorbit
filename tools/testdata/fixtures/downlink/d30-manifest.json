@@ -3,7 +3,7 @@
     "DR-16"
   ],
   "data": {
-    "every_kept_field": "downlink-gb-closed-set: references, the check dates, the extension and refusal notes (R-55)",
+    "every_kept_field": "downlink-gb-closed-set: references, the check dates, the extension and refusal notes (R-DR-55)",
     "hand_kept": "downlink-ch-hand-kept: an empty due date and its letter as sent",
     "long_letters": {
       "cell_limit": 32767,
@@ -54,7 +54,7 @@
       }
     ]
   },
-  "dataset": "D30",
+  "dataset": "DS-DR-30",
   "seed": 4417,
   "starts_from": {
     "downlink-ch-hand-kept": {

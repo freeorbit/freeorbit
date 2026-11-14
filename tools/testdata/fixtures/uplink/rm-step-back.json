@@ -1,6 +1,6 @@
 {
-  "data": "D38",
-  "expect": "Cancel: not finished, still on Retire. Dormant: finished dormant. Neither logs the delete link (R-149)",
+  "data": "DS-GM-38",
+  "expect": "Cancel: not finished, still on Retire. Dormant: finished dormant. Neither logs the delete link (R-GM-149)",
   "fixture": "rm-step-back",
   "state": "gmail-retire-delete-warned",
   "steps": [

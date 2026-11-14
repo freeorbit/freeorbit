@@ -1,9 +1,9 @@
-//! D36, the contacts to tell (`notify/`, GM-19, GM-20). D27 `tiny` with its
+//! DS-GM-36, the contacts to tell (`notify/`, GM-19, GM-20). DS-GM-27 `tiny` with its
 //! contacts file replaced by the hand-written cards C1 to C12; `small` and
-//! `typical` keep D27's 60 or 400 cards and add C1 to C12. Each card's note
-//! holds its contact canary (R-144), and the cards mix vCard 3.0 and 4.0,
+//! `typical` keep DS-GM-27's 60 or 400 cards and add C1 to C12. Each card's note
+//! holds its contact canary (R-GM-144), and the cards mix vCard 3.0 and 4.0,
 //! preferred emails, a card with none, a malformed one, an IDN domain, a
-//! non-ASCII local part, a case-only twin, and Mara's own (R-138).
+//! non-ASCII local part, a case-only twin, and Mara's own (R-GM-138).
 
 pub(crate) mod fixtures;
 pub(crate) mod states;
@@ -12,7 +12,7 @@ use serde_json::json;
 
 use super::assess::{self, people, Profile as D27};
 
-/// The cards `gmail-notify-twelve-picked` selects, beside 6 of D27's contacts.
+/// The cards `gmail-notify-twelve-picked` selects, beside 6 of DS-GM-27's contacts.
 pub const TWELVE: [u32; 6] = [1, 2, 3, 4, 7, 12];
 pub const TWELVE_FROM_D27: usize = 6;
 /// The edited subject of `gmail-notify-picked`.
@@ -27,7 +27,7 @@ pub struct Card {
     /// Its EMAIL lines, as written.
     pub emails: &'static [&'static str],
     pub four: bool,
-    /// The address it is told at, when it can be told (R-138).
+    /// The address it is told at, when it can be told (R-GM-138).
     pub told_at: Option<&'static str>,
 }
 
@@ -131,7 +131,7 @@ pub const CARDS: [Card; 12] = [
 /// The five `gmail-notify-picked` selects.
 pub const PICKED: [u32; 5] = [1, 2, 3, 4, 7];
 
-/// The card's contact canary (R-144).
+/// The card's contact canary (R-GM-144).
 pub fn canary(number: u32) -> String {
     format!("DLPH-D36-CANARY-CONTACT-{number}")
 }
@@ -171,7 +171,7 @@ pub fn cards() -> String {
     out
 }
 
-/// D36's profiles.
+/// DS-GM-36's profiles.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Tiny,
@@ -198,7 +198,7 @@ impl Profile {
         }
     }
 
-    /// D27's cards it keeps before C1 to C12.
+    /// DS-GM-27's cards it keeps before C1 to C12.
     pub fn kept(self) -> u64 {
         match self {
             Profile::Tiny => 0,
@@ -207,7 +207,7 @@ impl Profile {
     }
 }
 
-/// A profile's Takeout files: D27's, with the contacts file as D36 has it.
+/// A profile's Takeout files: DS-GM-27's, with the contacts file as DS-GM-36 has it.
 pub fn files(profile: Profile, seed: u64) -> Vec<(String, Vec<u8>)> {
     let mut files: Vec<_> = assess::build(profile.d27(), seed)
         .files()
@@ -225,7 +225,7 @@ pub fn files(profile: Profile, seed: u64) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// The SMTP replies of D39's `smtp-mixed`, by recipient (R-141).
+/// The SMTP replies of DS-GM-39's `smtp-mixed`, by recipient (R-GM-141).
 pub fn mixed_replies() -> Vec<(String, Vec<&'static str>)> {
     vec![
         (
@@ -259,7 +259,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
         })
         .collect();
     let mut value = json!({
-        "dataset": "D36",
+        "dataset": "DS-GM-36",
         "seed": seed,
         "profile": profile.name(),
         "today": assess::TODAY,

@@ -1,6 +1,6 @@
 //! Downlink's synthetic data, from docs/plugins/downlink/test-data/. Chunk
-//! 38f built D17 to D34 here, one module per flow area on top of `shared`;
-//! `scenarios.rs` gathers their states. 38f2 retired the old D1 to D16.
+//! 38f built DS-DR-17 to DS-DR-34 here, one module per flow area on top of `shared`;
+//! `scenarios.rs` gathers their states. 38f2 retired the old DS-DR-1 to DS-DR-16.
 //! Downlink reads no archive and no mail server.
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in the spec's README.
@@ -35,7 +35,7 @@ pub const SPEC_UPDATED: &str = "2026-11-14";
 /// built; no undo, so Moss & Pike's part answer is not undone; one reminder
 /// per request, so `downlink-rec-long-letters` has a complaint for the second.
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "2a80d85a097aca97";
+pub const SPEC_FINGERPRINT: &str = "eea3d7fb1e30122e";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

@@ -1,7 +1,7 @@
-//! Gmail over IMAP (GM-26) against D28's stand-in mailbox, `tiny`: the
+//! Gmail over IMAP (GM-26) against DS-GM-28's stand-in mailbox, `tiny`: the
 //! sign-in, the read that stands in for an archive, the scan, the copy into
 //! the new mailbox, an archive beside it for contacts, and a disconnect. Each
-//! test starts its own in-process stand-ins: D28's Gmail, read-only, and the
+//! test starts its own in-process stand-ins: DS-GM-28's Gmail, read-only, and the
 //! new mailbox, writable.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,12 +17,12 @@ use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-/// D27 `tiny`'s counts, which D28 `tiny` gives too (R-97).
+/// DS-GM-27 `tiny`'s counts, which DS-GM-28 `tiny` gives too (R-GM-97).
 fn tiny() -> assess::Counts {
     assess::counts(&assess::build(Profile::Tiny, DEFAULT_SEED))
 }
 
-/// D28's folder counts under the names the app shows.
+/// DS-GM-28's folder counts under the names the app shows.
 fn served() -> BTreeMap<String, u64> {
     imap::folder_counts(Profile::Tiny, DEFAULT_SEED)
         .into_iter()
@@ -36,7 +36,7 @@ fn served() -> BTreeMap<String, u64> {
         .collect()
 }
 
-/// Write the D27 `profile` archive in the app home, pick it, and read it.
+/// Write the DS-GM-27 `profile` archive in the app home, pick it, and read it.
 fn read_archive(core: &Core, profile: Profile) {
     let folder = core.data_dir().join(format!("d27-{}", profile.name()));
     let parts =
@@ -47,7 +47,7 @@ fn read_archive(core: &Core, profile: Profile) {
     gmail::read_takeout(&ctx, &mut || false).unwrap();
 }
 
-/// The scan rows of D27 `tiny` read as an archive, for R-97.
+/// The scan rows of DS-GM-27 `tiny` read as an archive, for R-GM-97.
 fn archive_rows() -> BTreeMap<String, u64> {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
@@ -76,7 +76,7 @@ struct Setup {
     _new: MailboxStandIn,
 }
 
-/// Fastmail picked with a new address, both servers approved, and D28 `tiny`
+/// Fastmail picked with a new address, both servers approved, and DS-GM-28 `tiny`
 /// served. Nothing is brought in yet.
 fn setup() -> Setup {
     let gmail_side = MailboxStandIn::start(imap::stand_in_config(
@@ -158,8 +158,8 @@ fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
     assert!(status.mail_from_gmail);
     assert!(status.gmail.connected);
     let summary = status.summary.expect("the read saved a summary");
-    assert_eq!(summary.messages, tiny().messages, "R-97");
-    assert_eq!(summary.service_estimate, tiny().service_estimate, "R-97");
+    assert_eq!(summary.messages, tiny().messages, "R-GM-97");
+    assert_eq!(summary.service_estimate, tiny().service_estimate, "R-GM-97");
     assert_eq!(summary.contacts, 0);
     assert!(summary.missing.contains(&"contacts".to_owned()));
 
@@ -191,7 +191,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
     assert_eq!(scan.phase, gmail::ScanPhase::Done);
     // Inbox mail is in All Mail too, so this also shows one message in two
     // folders is counted once.
-    assert_eq!(rows(&s.core), archive_rows(), "R-97: the same scan rows");
+    assert_eq!(rows(&s.core), archive_rows(), "R-GM-97: the same scan rows");
 }
 
 #[test]
@@ -264,7 +264,7 @@ fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
     assert!(status.mail_from_gmail);
     assert_eq!(status.summary.unwrap().messages, tiny().messages);
 
-    // D27 `ines` has 7 messages, so the replaced summary is told apart.
+    // DS-GM-27 `ines` has 7 messages, so the replaced summary is told apart.
     read_archive(&s.core, Profile::Ines);
     let status = prepare(&s.core);
     assert!(

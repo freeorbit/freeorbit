@@ -1,4 +1,4 @@
-//! Synthetic data for Uplink: datasets D23 to D39, each in its flow's
+//! Synthetic data for Uplink: datasets DS-GM-23 to DS-GM-39, each in its flow's
 //! module, the Takeout packing they share, and the Gmail journey scenarios.
 //!
 //! `SPEC_UPDATED` is the `Updated:` line in
@@ -9,10 +9,10 @@
 
 pub const SPEC_UPDATED: &str = "2026-11-14";
 /// The day this generator last matched the spec. Known gaps: S12 Spotify's
-/// shipped guide (`updates::shipped::KNOWN_GAPS`), and D30's five one-gap
-/// provider lists for the build check (R-234).
+/// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
+/// provider lists for the build check (R-GM-234).
 pub const GENERATOR_UPDATED: &str = "2026-11-14";
-pub const SPEC_FINGERPRINT: &str = "0429766430606796";
+pub const SPEC_FINGERPRINT: &str = "f7c710cb3fd8d922";
 
 mod app_states;
 mod ask;
@@ -46,123 +46,123 @@ use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {
         name: "d23-tiny",
-        about: "D23 checklist mailbox, 12 services",
+        about: "DS-GM-23 checklist mailbox, 12 services",
         slow: false,
     },
     ProfileInfo {
         name: "d23-small",
-        about: "D23 checklist mailbox, 40 services",
+        about: "DS-GM-23 checklist mailbox, 40 services",
         slow: false,
     },
     ProfileInfo {
         name: "d23-typical",
-        about: "D23 checklist mailbox, 180 services",
+        about: "DS-GM-23 checklist mailbox, 180 services",
         slow: false,
     },
     ProfileInfo {
         name: "d23-large",
-        about: "D23 checklist mailbox, 600 services and 60,000 messages, slow to make",
+        about: "DS-GM-23 checklist mailbox, 600 services and 60,000 messages, slow to make",
         slow: true,
     },
     ProfileInfo {
         name: "d27-empty",
-        about: "D27 Assess archive: an empty Takeout skeleton",
+        about: "DS-GM-27 Assess archive: an empty Takeout skeleton",
         slow: false,
     },
     ProfileInfo {
         name: "d27-tiny",
-        about: "D27 Assess archive: D23 tiny, 6 contacts, 1 calendar",
+        about: "DS-GM-27 Assess archive: DS-GM-23 tiny, 6 contacts, 1 calendar",
         slow: false,
     },
     ProfileInfo {
         name: "d27-small",
-        about: "D27 Assess archive: D23 small, 60 contacts, 2 calendars",
+        about: "DS-GM-27 Assess archive: DS-GM-23 small, 60 contacts, 2 calendars",
         slow: false,
     },
     ProfileInfo {
         name: "d27-typical",
-        about: "D27 Assess archive: D23 typical, 400 contacts, 4 calendars",
+        about: "DS-GM-27 Assess archive: DS-GM-23 typical, 400 contacts, 4 calendars",
         slow: false,
     },
     ProfileInfo {
         name: "d27-large",
-        about: "D27 Assess archive in 3 parts: 60,000 messages, slow to make",
+        about: "DS-GM-27 Assess archive in 3 parts: 60,000 messages, slow to make",
         slow: true,
     },
     ProfileInfo {
         name: "d27-huge",
-        about: "D27 Assess archive in 10 parts: 250,000 messages, opt-in, slow to make",
+        about: "DS-GM-27 Assess archive in 10 parts: 250,000 messages, opt-in, slow to make",
         slow: true,
     },
     ProfileInfo {
         name: "d27-zip64",
-        about: "takeout-archive At the 4 GiB entry boundary: D27 small with its mbox past 4.5 GB, in Zip64, slow to make",
+        about: "takeout-archive At the 4 GiB entry boundary: DS-GM-27 small with its mbox past 4.5 GB, in Zip64, slow to make",
         slow: true,
     },
     ProfileInfo {
         name: "d27-ines",
-        about: "D27 Assess archive: Ines Varga, 7 messages, no contacts or calendar",
+        about: "DS-GM-27 Assess archive: Ines Varga, 7 messages, no contacts or calendar",
         slow: false,
     },
     ProfileInfo {
         name: "d32-small",
-        about: "D32 Move archive: D27 small with 12 user labels",
+        about: "DS-GM-32 Move archive: DS-GM-27 small with 12 user labels",
         slow: false,
     },
     ProfileInfo {
         name: "d32-typical",
-        about: "D32 Move archive: D27 typical with 30 user labels",
+        about: "DS-GM-32 Move archive: DS-GM-27 typical with 30 user labels",
         slow: false,
     },
     ProfileInfo {
         name: "d32-large",
-        about: "D32 Move archive in 3 parts: D27 large with 120 user labels, slow to make",
+        about: "DS-GM-32 Move archive in 3 parts: DS-GM-27 large with 120 user labels, slow to make",
         slow: true,
     },
     ProfileInfo {
         name: "d35-tiny",
-        about: "D35 filters archive: D27 tiny with 4 labels and filters L1 to L8",
+        about: "DS-GM-35 filters archive: DS-GM-27 tiny with 4 labels and filters L1 to L8",
         slow: false,
     },
     ProfileInfo {
         name: "d35-nofilters",
-        about: "D35 filters archive with no filter export",
+        about: "DS-GM-35 filters archive with no filter export",
         slow: false,
     },
     ProfileInfo {
         name: "d36-tiny",
-        about: "D36 contacts to tell: D27 tiny with cards C1 to C12",
+        about: "DS-GM-36 contacts to tell: DS-GM-27 tiny with cards C1 to C12",
         slow: false,
     },
     ProfileInfo {
         name: "d36-typical",
-        about: "D36 contacts to tell: D27 typical's 400 cards and C1 to C12",
+        about: "DS-GM-36 contacts to tell: DS-GM-27 typical's 400 cards and C1 to C12",
         slow: false,
     },
     ProfileInfo {
         name: "d37-newer-takeout",
-        about: "D37 newer Takeout: D27 tiny exported again with N2, N3, and N6",
+        about: "DS-GM-37 newer Takeout: DS-GM-27 tiny exported again with N2, N3, and N6",
         slow: false,
     },
     ProfileInfo {
         name: "d29-tiny",
-        about: "D29 scan-rules mailbox: 22 rows",
+        about: "DS-GM-29 scan-rules mailbox: 22 rows",
         slow: false,
     },
     ProfileInfo {
         name: "d29-small",
-        about: "D29 scan-rules mailbox with D23 small's extras",
+        about: "DS-GM-29 scan-rules mailbox with DS-GM-23 small's extras",
         slow: false,
     },
     ProfileInfo {
         name: "d29-large",
-        about: "D29 scan-rules mailbox with one 20,000-message organization",
+        about: "DS-GM-29 scan-rules mailbox with one 20,000-message organization",
         slow: false,
     },
 ];
 
 /// The new mailbox the watch reads on the shared and screens' GreenMail,
-/// which holds D37's mail (GM-21). It is its own user, so its mail never
+/// which holds DS-GM-37's mail (GM-21). It is its own user, so its mail never
 /// reaches the copy's counts.
 pub const WATCH_USER: &str = "watch@newmail.example.net";
 
@@ -288,7 +288,7 @@ fn shape_check(path: &Path) -> Result<String, String> {
     takeout::shape_report(path)
 }
 
-/// Fill D28's Gmail and the watch mailbox with D37's mail, and say how to connect.
+/// Fill DS-GM-28's Gmail and the watch mailbox with DS-GM-37's mail, and say how to connect.
 fn fill_mail_server(port: u16) -> Result<String, String> {
     assess::imap::seed(port, assess::Profile::Small)?;
     let (now, later) = retire::inbox_later(WATCH_USER);
@@ -296,9 +296,9 @@ fn fill_mail_server(port: u16) -> Result<String, String> {
         greenmail::append(port, WATCH_USER, "INBOX", "", &String::from_utf8_lossy(raw))?;
     }
     Ok(format!(
-        "The Gmail side (GM-26) is D28 small. Connect Gmail on Prepare with:\n  \
+        "The Gmail side (GM-26) is DS-GM-28 small. Connect Gmail on Prepare with:\n  \
          server:   127.0.0.1:{port}\n  sign in:  {}\n  password: {}\n\
-         The watch mailbox holds D37's mail after the snapshot. On the watch and \
+         The watch mailbox holds DS-GM-37's mail after the snapshot. On the watch and \
          finished states, connect on Move with:\n  \
          server:   127.0.0.1:{port}\n  sign in:  {WATCH_USER}\n  password: {}",
         assess::imap::USER,

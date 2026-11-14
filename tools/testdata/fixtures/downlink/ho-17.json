@@ -1,12 +1,12 @@
 {
   "action": "hand-over",
-  "dataset": "D22",
+  "dataset": "DS-DR-22",
   "expect": "Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back",
   "fixture": "ho-17",
   "reach": "stored",
   "rules": [
-    "R-65",
-    "R-91"
+    "R-DR-65",
+    "R-DR-91"
   ],
   "state": "downlink-handover-removed",
   "stories": [
