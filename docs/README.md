@@ -120,17 +120,17 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/test-data/core.md](app/test-data/core.md) | App test-data rules every area shares: never sent or stored, data markers, stand-ins, state, time, workspaces, trust, and shipping. |
 | [app/test-data/formats.md](app/test-data/formats.md) | App test-data rules for the input and output formats and the stand-ins' public shapes. |
 | [app/test-data/shared/README.md](app/test-data/shared/README.md) | App test data every flow area shares: sources, personas, and size profiles. |
-| [app/test-data/launch/README.md](app/test-data/launch/README.md) | App test data for first run and resuming a paused journey: D1. |
-| [app/test-data/plugins/README.md](app/test-data/plugins/README.md) | App test data for the plugin catalog: browse, install, turn off, uninstall, delete data: D2. |
-| [app/test-data/workspace/README.md](app/test-data/workspace/README.md) | App test data for the plugin workspace: step help, guides, and hand-overs: D3, D4. |
-| [app/test-data/ai-setup/README.md](app/test-data/ai-setup/README.md) | App test data for turning AI on: local models and cloud models: D5. |
-| [app/test-data/assistant/README.md](app/test-data/assistant/README.md) | App test data for the assistant beside a plugin: context and model choice: D6. |
-| [app/test-data/tools/README.md](app/test-data/tools/README.md) | App test data for tool servers and a plugin's tool lines: D7. |
-| [app/test-data/updates/README.md](app/test-data/updates/README.md) | App test data for app and plugin updates: D8. |
-| [app/test-data/backup/README.md](app/test-data/backup/README.md) | App test data for backup and restore: D9. |
-| [app/test-data/settings/README.md](app/test-data/settings/README.md) | App test data for the storage location and Advanced settings: D10. |
+| [app/test-data/launch.md](app/test-data/launch.md) | App test data for first run and resuming a paused journey: D1. |
+| [app/test-data/plugins.md](app/test-data/plugins.md) | App test data for the plugin catalog: browse, install, turn off, uninstall, delete data: D2. |
+| [app/test-data/workspace.md](app/test-data/workspace.md) | App test data for the plugin workspace: step help, guides, and hand-overs: D3, D4. |
+| [app/test-data/ai-setup.md](app/test-data/ai-setup.md) | App test data for turning AI on: local models and cloud models: D5. |
+| [app/test-data/assistant.md](app/test-data/assistant.md) | App test data for the assistant beside a plugin: context and model choice: D6. |
+| [app/test-data/tools.md](app/test-data/tools.md) | App test data for tool servers and a plugin's tool lines: D7. |
+| [app/test-data/updates.md](app/test-data/updates.md) | App test data for app and plugin updates: D8. |
+| [app/test-data/backup.md](app/test-data/backup.md) | App test data for backup and restore: D9. |
+| [app/test-data/settings.md](app/test-data/settings.md) | App test data for the storage location and Advanced settings: D10. |
 | [app/test-data/appearance.md](app/test-data/appearance.md) | App test data for appearance and window fit: D11. |
-| [app/test-data/release/README.md](app/test-data/release/README.md) | App test data for building, signing, staging, and publishing a release: D12. |
+| [app/test-data/release.md](app/test-data/release.md) | App test data for building, signing, staging, and publishing a release: D12. |
 | [app/test-data/coverage.toml](app/test-data/coverage.toml) | Each story's acceptance hash when the spec last covered it.<br>• A story that no longer matches is stale until the next chunk start<br>• Written by the tool, not by hand |
 | [app/design/screens.md](app/design/screens.md) | App frames, mapped to `APP-` stories. |
 
@@ -153,7 +153,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/notify/README.md](plugins/uplink/test-data/notify/README.md) | Uplink test data for Notify contacts: D36, a folder of one-screen files. |
 | [plugins/uplink/test-data/forwarding/README.md](plugins/uplink/test-data/forwarding/README.md) | Uplink test data for Forwarding and filters: D35, a folder of one-screen files. |
 | [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (D23), a folder of one-screen files. |
-| [plugins/uplink/test-data/guides-tab/README.md](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk): parked until 37b, its rules only. |
+| [plugins/uplink/test-data/guides-tab.md](plugins/uplink/test-data/guides-tab.md) | Uplink test data for the Guides tab (Find guides in bulk): parked until 37b, its rules only. |
 | [plugins/uplink/test-data/move/README.md](plugins/uplink/test-data/move/README.md) | Uplink test data for Move mail, contacts, and calendar: D32 to D34, a folder of one-screen files. |
 | [plugins/uplink/test-data/provider/README.md](plugins/uplink/test-data/provider/README.md) | Uplink test data for Choose a provider and Set up: D30 and D31, a folder of one-screen files. |
 | [plugins/uplink/test-data/retire/README.md](plugins/uplink/test-data/retire/README.md) | Uplink test data for Monitor stragglers and Retire Gmail, a folder of one-screen files. |
@@ -168,9 +168,9 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/test-data/core.md](plugins/downlink/test-data/core.md) | Downlink test-data rules every area shares: never sent or stored, data markers, stand-ins, and time. |
 | [plugins/downlink/test-data/shared/README.md](plugins/downlink/test-data/shared/README.md) | Downlink test data every flow area shares: the rest of the shared rules, sources, personas, the test company list, size profiles, and shared states. |
 | [plugins/downlink/test-data/formats.md](plugins/downlink/test-data/formats.md) | Downlink test-data rules for the input and output formats. |
-| [plugins/downlink/test-data/overview/README.md](plugins/downlink/test-data/overview/README.md) | Downlink test data for Overview: D17 and D18, a folder of one-screen files. |
+| [plugins/downlink/test-data/overview.md](plugins/downlink/test-data/overview.md) | Downlink test data for Overview: D17 and D18, a folder of one-screen files. |
 | [plugins/downlink/test-data/prepare/README.md](plugins/downlink/test-data/prepare/README.md) | Downlink test data for Prepare: D19 to D21, a folder of one-screen files. |
-| [plugins/downlink/test-data/hand-over/README.md](plugins/downlink/test-data/hand-over/README.md) | Downlink test data for Hand-over from Uplink: D22, a folder of one-screen files. |
+| [plugins/downlink/test-data/hand-over.md](plugins/downlink/test-data/hand-over.md) | Downlink test data for Hand-over from Uplink: D22, a folder of one-screen files. |
 | [plugins/downlink/test-data/ask/README.md](plugins/downlink/test-data/ask/README.md) | Downlink test data for Ask: D23 and D24, a folder of one-screen files. |
 | [plugins/downlink/test-data/wait/README.md](plugins/downlink/test-data/wait/README.md) | Downlink test data for Wait: D25 to D27, a folder of one-screen files. |
 | [plugins/downlink/test-data/follow-up/README.md](plugins/downlink/test-data/follow-up/README.md) | Downlink test data for Follow up: D28 and D29, a folder of one-screen files. |

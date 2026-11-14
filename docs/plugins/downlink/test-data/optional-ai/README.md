@@ -8,10 +8,12 @@ All three are high risk (outside input, privacy, evidence). Every check first ru
 | File | Holds |
 | --- | --- |
 | [rules.md](rules.md) | The assistant's rules |
-| [data.md](data.md) | D32 to D34 |
-| [states.md](states.md) | The assistant's own journey states |
+| [data.md](data.md) | D32 to D34; the assistant's own journey states |
 | [session.md](session.md) | The answer's input classes; a quit, a restart, or AI turned off |
 | [reply.md](reply.md) | Whether a reply is complete |
 | [rights.md](rights.md) | Questions about my rights |
 | [reword.md](reword.md) | Rewording a letter |
-| [gaps.md](gaps.md) | Open questions |
+
+## Gaps
+
+No open gaps: the 2026-11-14 refresh's questions are answered in the stories (D-GM-104 or D-DR-051 to D-DR-054).
