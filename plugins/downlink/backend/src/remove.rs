@@ -232,4 +232,38 @@ mod tests {
         assert!(requests(&ctx, today).unwrap().is_empty());
         assert!(removal(&ctx, only).is_err());
     }
+
+    #[test]
+    fn a_removal_stopped_partway_removes_nothing() {
+        // DR-17, d31-interrupt: never half. The company's row fails to go
+        // after its requests have been deleted in the same transaction.
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        set_residence(&ctx, "GB", None).unwrap();
+        let quillon = add(&ctx, "Quillon Bank");
+        sent(&ctx, quillon, "Letter DLCANARY-D31-1", "DLCANARY-D31-2");
+        sent(&ctx, quillon, "Letter DLCANARY-D31-3", "");
+        ctx.with_db(|conn| {
+            conn.execute_batch(
+                "CREATE TEMP TRIGGER stop_removal BEFORE DELETE ON company \
+                 BEGIN SELECT RAISE(ABORT, 'stopped'); END;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+
+        assert!(remove(&ctx, Target::Company { id: quillon }).is_err());
+
+        ctx.with_db(|conn| {
+            conn.execute_batch("DROP TRIGGER stop_removal;")?;
+            Ok(())
+        })
+        .unwrap();
+        let still = removal(&ctx, Target::Company { id: quillon }).unwrap();
+        assert_eq!(
+            (still.company.as_str(), still.requests),
+            ("Quillon Bank", 2),
+            "the company and both requests are still there"
+        );
+    }
 }

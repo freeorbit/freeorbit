@@ -448,19 +448,19 @@ pub const LETTER_FILE: &str = "letter-file";
 pub fn save_letter_file(ctx: &PluginContext, id: u32, today: Date) -> Result<(), PluginError> {
     use std::io::Write;
     let view = request(ctx, id, today)?;
-    let mut out = ctx.create_file(LETTER_FILE, false)?;
-    out.write_all(view.letter.as_bytes())?;
-    out.write_all(b"\n")?;
-    Ok(())
+    ctx.save_file(LETTER_FILE, |out| {
+        out.write_all(view.letter.as_bytes())?;
+        Ok(out.write_all(b"\n")?)
+    })
 }
 
 /// Write a reminder or complaint, as the user has it, to the file they picked, to print and post (DR-13).
 pub fn save_follow_file(ctx: &PluginContext, text: &str) -> Result<(), PluginError> {
     use std::io::Write;
-    let mut out = ctx.create_file(LETTER_FILE, false)?;
-    out.write_all(text.as_bytes())?;
-    out.write_all(b"\n")?;
-    Ok(())
+    ctx.save_file(LETTER_FILE, |out| {
+        out.write_all(text.as_bytes())?;
+        Ok(out.write_all(b"\n")?)
+    })
 }
 
 #[cfg(test)]
@@ -694,6 +694,21 @@ mod tests {
         let written = std::fs::read_to_string(&path).unwrap();
         assert!(written.starts_with("1 June 2026\n\nDear Upstream Books privacy team,"));
         assert!(written.contains("UK GDPR"));
+    }
+
+    /// A letter save that fails leaves no partial file (D-DR-052).
+    #[test]
+    fn a_failed_letter_save_leaves_no_partial_file() {
+        let (dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        // A folder where the file goes makes the last step of the write fail.
+        let path = dir.path().join("Reminder.txt");
+        std::fs::create_dir(&path).unwrap();
+        core.note_save_target(ID, LETTER_FILE, &path, false)
+            .unwrap();
+        assert!(save_follow_file(&ctx, "Dear privacy team,").is_err());
+        assert!(path.is_dir());
+        assert!(!dir.path().join("Reminder.txt.part").exists());
     }
 
     #[test]

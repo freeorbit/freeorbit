@@ -55,14 +55,65 @@ impl PluginContext {
         self.files.open(&self.plugin_id, key)
     }
 
-    /// Write to the file the user picked in a save dialog under this key.
+    /// Write the file the user picked in a save dialog under this key, whole
+    /// or not at all: `write` fills its `.part`, which replaces the file when
+    /// `write` succeeds and is removed when it fails.
+    pub fn save_file<T>(
+        &self,
+        key: &str,
+        write: impl FnOnce(&mut std::fs::File) -> Result<T, PluginError>,
+    ) -> Result<T, PluginError> {
+        let out = self.files.create(&self.plugin_id, key, false)?;
+        self.whole(key, None, out, write)
+    }
+
+    /// Write one file into the folder the user picked under this key, whole
+    /// or not at all, as [`Self::save_file`] does.
+    pub fn save_in_folder<T>(
+        &self,
+        key: &str,
+        name: &str,
+        write: impl FnOnce(&mut std::fs::File) -> Result<T, PluginError>,
+    ) -> Result<T, PluginError> {
+        let out = self.files.create_in(&self.plugin_id, key, name)?;
+        self.whole(key, Some(name), out, write)
+    }
+
+    /// Run `write` on the `.part`, then commit it, or discard it on any error.
+    fn whole<T>(
+        &self,
+        key: &str,
+        name: Option<&str>,
+        mut out: std::fs::File,
+        write: impl FnOnce(&mut std::fs::File) -> Result<T, PluginError>,
+    ) -> Result<T, PluginError> {
+        let done = write(&mut out).and_then(|value| {
+            drop(out);
+            self.files.commit(&self.plugin_id, key, name)?;
+            Ok(value)
+        });
+        if done.is_err() {
+            // The write's own error is the one to report.
+            let _ = self.files.discard(&self.plugin_id, key, name);
+        }
+        done
+    }
+
+    /// Open the `.part` of the save target under this key, for a write that
+    /// spans calls, such as a resumable save. Finish with
+    /// [`Self::commit_file`] or [`Self::discard_file`].
     pub fn create_file(&self, key: &str, append: bool) -> Result<std::fs::File, PluginError> {
         self.files.create(&self.plugin_id, key, append)
     }
 
-    /// Write one file into the folder the user picked under this key.
-    pub fn create_in_folder(&self, key: &str, name: &str) -> Result<std::fs::File, PluginError> {
-        self.files.create_in(&self.plugin_id, key, name)
+    /// Replace the save target with its complete `.part`.
+    pub fn commit_file(&self, key: &str) -> Result<(), PluginError> {
+        self.files.commit(&self.plugin_id, key, None)
+    }
+
+    /// Remove the save target's `.part`, leaving the target as it was.
+    pub fn discard_file(&self, key: &str) -> Result<(), PluginError> {
+        self.files.discard(&self.plugin_id, key, None)
     }
 
     /// Tell the shell how far the current job has got.

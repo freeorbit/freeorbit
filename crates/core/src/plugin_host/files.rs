@@ -61,34 +61,51 @@ impl ApprovedFiles for FileStore {
     }
 
     fn create(&self, plugin_id: &str, key: &str, append: bool) -> Result<File, PluginError> {
-        let (path, folder) = self.target(plugin_id, key)?;
-        if folder {
-            return Err(PluginError::Other("That save target is a folder.".into()));
-        }
+        let path = self.file_target(plugin_id, key, None)?;
         Ok(private_file()
             .create(true)
             .write(true)
             .append(append)
             .truncate(!append)
-            .open(path)?)
+            .open(part_of(&path))?)
     }
 
     fn create_in(&self, plugin_id: &str, key: &str, name: &str) -> Result<File, PluginError> {
-        let (path, folder) = self.target(plugin_id, key)?;
-        if !folder {
-            return Err(PluginError::Other("That save target is a file.".into()));
-        }
-        if !plain_name(name) {
-            return Err(PluginError::Other(format!(
-                "`{name}` is not a plain file name."
-            )));
-        }
+        let path = self.file_target(plugin_id, key, Some(name))?;
         Ok(private_file()
             .create(true)
             .write(true)
             .truncate(true)
-            .open(path.join(name))?)
+            .open(part_of(&path))?)
     }
+
+    fn commit(&self, plugin_id: &str, key: &str, name: Option<&str>) -> Result<(), PluginError> {
+        let path = self.file_target(plugin_id, key, name)?;
+        let part = part_of(&path);
+        // On disk before the rename, so a power cut cannot leave an empty target.
+        std::fs::OpenOptions::new()
+            .write(true)
+            .open(&part)?
+            .sync_all()?;
+        std::fs::rename(&part, &path)?;
+        Ok(())
+    }
+
+    fn discard(&self, plugin_id: &str, key: &str, name: Option<&str>) -> Result<(), PluginError> {
+        let path = self.file_target(plugin_id, key, name)?;
+        match std::fs::remove_file(part_of(&path)) {
+            Err(err) if err.kind() != std::io::ErrorKind::NotFound => Err(err.into()),
+            _ => Ok(()),
+        }
+    }
+}
+
+/// Where a write to a save target goes until it is committed: beside the
+/// target, so the rename stays on one filesystem.
+fn part_of(path: &Path) -> PathBuf {
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(".part");
+    path.with_file_name(name)
 }
 
 /// How a file with the user's data is opened: a new one is theirs alone
@@ -145,6 +162,26 @@ pub fn approve_host(
 }
 
 impl FileStore {
+    /// The file a save target names: the target itself, or `name` inside a
+    /// folder target. A name the target's kind does not take is refused.
+    fn file_target(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        name: Option<&str>,
+    ) -> Result<PathBuf, PluginError> {
+        let (path, folder) = self.target(plugin_id, key)?;
+        match (folder, name) {
+            (false, None) => Ok(path),
+            (false, Some(_)) => Err(PluginError::Other("That save target is a file.".into())),
+            (true, None) => Err(PluginError::Other("That save target is a folder.".into())),
+            (true, Some(name)) if plain_name(name) => Ok(path.join(name)),
+            (true, Some(name)) => Err(PluginError::Other(format!(
+                "`{name}` is not a plain file name."
+            ))),
+        }
+    }
+
     fn target(&self, plugin_id: &str, key: &str) -> Result<(PathBuf, bool), PluginError> {
         let db = self.lock()?;
         let row: Option<(String, bool)> = db
