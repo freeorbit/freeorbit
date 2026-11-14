@@ -253,6 +253,8 @@ Acceptance:
 - The confirmation comes the first time I choose a model at each address, so a new address asks again.
 - An http address is allowed for a server on this computer or my own network, as for Ollama (APP-17) (added 2026-11-13, D-APP-045).
 - A refusal never shows any part of my key (added 2026-11-13, D-APP-045).
+- A part of a key is any 4 or more of its characters in a row (added 2026-11-14, D-APP-049).
+- The app does not check a key's shape. The service's answer decides (added 2026-11-14, D-APP-049).
 
 ### APP-44. Connect Claude
 
@@ -266,6 +268,7 @@ Acceptance:
 - Choosing it asks the same second confirmation as APP-14, and also says that Claude's web search and page reading run on Anthropic's side, where Claude chooses the searches and pages.
 - I paste my API key. It is kept in the system keychain and never shown again. I can remove it. Connecting sends one fixed test message and nothing I asked.
 - If Claude refuses, I see what it said, without my key.
+- Without my key means no 4 or more of its characters in a row, as in APP-14 (added 2026-11-14, D-APP-049).
 - Settings shows what this app has spent on Claude, by month, counted from Claude's replies, and says the Claude console is the true bill.
 - Claude's web tools are used only by a plugin's fixed request, such as Uplink's Guides tab (GM-37) or Find and Check (GM-29), never by chat. They are an exception to APP-32: Claude chooses what it reads. What a page says is still only text, and cannot change plugin data or start anything.
 - A plugin lists Claude's web search like any tool line (APP-33), with what it sends, so Ask each time, Allow, and Off apply to it.
@@ -289,6 +292,8 @@ Acceptance:
 ### APP-16. Plugin tools stay additive
 
 As an everyday user, I want each plugin's assistant to know about that plugin only, so that help matches the screen I am on.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -316,6 +321,8 @@ Acceptance:
 
 As an everyday user, I want a plugin to tell me which model suits it, so that I do not have to know which one to pick.
 
+Risk: high (outside input)
+
 Acceptance:
 
 - A plugin can name one model from the app's own list. It cannot name a model or an address outside that list.
@@ -328,6 +335,8 @@ Acceptance:
 ### APP-31. Switch models from the chat
 
 As an everyday user, I want to change the model from the assistant panel, so that I can try another without leaving my work.
+
+Risk: high (privacy)
 
 Acceptance:
 
@@ -353,6 +362,7 @@ Acceptance:
 - A reply that used a tool says which, and says when the tool gave back nothing to read.
 - What a tool returns is only text for the assistant. It cannot change plugin data, start a download, or save anything.
 - With no server connected, the assistant says what needs a tool, and everything else works.
+- A tool server speaks MCP over HTTP (added 2026-11-14, D-APP-049).
 
 ### APP-33. Decide what a plugin may use
 
@@ -386,6 +396,7 @@ Acceptance:
 - Changing model does not delete plugin data.
 - The model chosen here is the default. A plugin can use its own (APP-31).
 - Marked Advanced, I can set the address of an Ollama on another computer. The app then says that what I ask goes to that address. Unless the address is on this computer or my own network, it must use https. My own network means the address resolves into a private IPv4, link-local, IPv6 unique-local, or 100.64.0.0/10 range (changed 2026-11-13, D-APP-045).
+- Link-local includes IPv6 fe80::/10, and localhost, 127.0.0.0/8, and ::1 count as this computer (added 2026-11-14, D-APP-049).
 - The step is reachable with a journey already in progress.
 
 ### APP-18. Storage location
@@ -559,6 +570,7 @@ Acceptance:
 - The step finishes with AI off.
 - The backup holds no API keys, and lists each key to reconnect; it holds the Claude spend record (added 2026-11-13, D-APP-044).
 - The passphrase has at least 12 characters, and both entries must match (added 2026-11-13, D-APP-044).
+- The 12 are counted as typed, one per character, and nothing is trimmed from either end (added 2026-11-14, D-APP-049).
 
 ### APP-34. Build a version
 

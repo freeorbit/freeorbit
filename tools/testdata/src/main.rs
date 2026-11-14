@@ -206,6 +206,20 @@ fn run(args: &[String]) -> Result<(), String> {
     }
 }
 
+/// An area the config names, for the commands that read only its spec:
+/// the app as well as each plugin.
+fn spec_area(id: &str) -> Result<(), String> {
+    let root = coverage::repo_root();
+    if freeorbit_testdata::areas::docs(&root, id).is_some() {
+        return Ok(());
+    }
+    let ids = freeorbit_testdata::areas::spec_areas(&root);
+    Err(format!(
+        "no area `{id}` in .workflow/config.json. With a test-data folder: {}",
+        ids.join(", ")
+    ))
+}
+
 fn plugin(id: &str) -> Result<freeorbit_testdata::TestDataPlugin, String> {
     test_data_plugin(id).ok_or_else(|| {
         let ids: Vec<_> = test_data_plugins()
@@ -299,7 +313,7 @@ fn spec_folder(plugin_id: &str) -> Result<String, String> {
 /// The files a refresh for these stories reads and edits (decided 2026-11-07).
 fn route(plugin_id: &str, ids: &str) -> Result<(), String> {
     use freeorbit_testdata::areas;
-    plugin(plugin_id)?;
+    spec_area(plugin_id)?;
     let stories: Vec<_> = areas::ids_in(ids);
     if stories.is_empty() {
         return Err(format!("no story ids in `{ids}`"));
@@ -332,7 +346,7 @@ fn route(plugin_id: &str, ids: &str) -> Result<(), String> {
 /// Print or write the area index in the spec folder's README.md.
 fn index(plugin_id: &str, write: bool) -> Result<(), String> {
     use freeorbit_testdata::areas;
-    plugin(plugin_id)?;
+    spec_area(plugin_id)?;
     let folder = areas::folder(&coverage::repo_root(), plugin_id);
     let files = areas::read(&folder)?;
     let table = areas::index(&files);
@@ -350,7 +364,7 @@ fn index(plugin_id: &str, write: bool) -> Result<(), String> {
 }
 
 fn stale(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
-    plugin(plugin_id)?;
+    spec_area(plugin_id)?;
     let stories = read(&coverage::stories_path(plugin_id))?;
     let covered = match std::fs::read_to_string(coverage::coverage_path(plugin_id)) {
         Ok(text) => coverage::read_covered(&text)?,
@@ -395,10 +409,13 @@ fn e2e_files(plugin_id: &str, out: &std::path::Path, slow: bool) -> Result<(), S
 
 fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     use freeorbit_testdata::journeys;
-    let found = plugin(plugin_id)?;
+    spec_area(plugin_id)?;
     let root = coverage::repo_root();
     let spec = journeys::parse(&spec_folder(plugin_id)?);
-    let list = (found.scenarios)();
+    // The app has a spec and no generator of its own yet: no scenarios.
+    let list = test_data_plugin(plugin_id)
+        .map(|found| (found.scenarios)())
+        .unwrap_or_default();
     let pairs: Vec<(&str, &[&str])> = list
         .iter()
         .map(|scenario| (scenario.name, scenario.states))
@@ -413,14 +430,21 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
         }
         None => None,
     };
-    // The plugin's own code and its test-data module, where a unit test would name a fixture.
+    // The area's own code and its test-data module, where a unit test would name a fixture.
+    // A plugin's code is its backend; the app's is the desktop shell and the shared crates.
     let mut files = Vec::new();
-    let mut stack = vec![
-        root.join(format!("plugins/{plugin_id}/backend/src")),
-        root.join(format!("tools/testdata/src/{plugin_id}")),
-    ];
+    let backend = root.join(format!("plugins/{plugin_id}/backend/src"));
+    let mut stack = if backend.is_dir() {
+        vec![backend]
+    } else {
+        vec![root.join("apps"), root.join("crates")]
+    };
+    stack.push(root.join(format!("tools/testdata/src/{plugin_id}")));
     while let Some(path) = stack.pop() {
-        if path.is_dir() {
+        let skipped = path
+            .file_name()
+            .is_some_and(|name| name == "node_modules" || name == "target" || name == "dist");
+        if path.is_dir() && !skipped {
             for entry in std::fs::read_dir(&path).map_err(|err| err.to_string())? {
                 stack.push(entry.map_err(|err| err.to_string())?.path());
             }
@@ -453,7 +477,7 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
 }
 
 fn covered(plugin_id: &str, ids: &str) -> Result<(), String> {
-    plugin(plugin_id)?;
+    spec_area(plugin_id)?;
     let ids = ids
         .split(|c: char| c == ',' || c.is_whitespace())
         .filter(|id| !id.is_empty())

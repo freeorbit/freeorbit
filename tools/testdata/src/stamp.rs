@@ -1,5 +1,5 @@
-//! The dates that say a generator still matches its plugin's test-data spec.
-//! Each plugin module holds the three records. This check fails when the
+//! The dates that say a generator still matches its area's test-data spec.
+//! Each area's module holds the three records. This check fails when the
 //! spec's `Updated:` line, those records, and the spec folder disagree. The
 //! fingerprint leaves out each file's `## Rules`, so a rule Ken accepts does
 //! not ask for a new generator.
@@ -17,6 +17,12 @@ mod tests {
 
     fn tracked() -> Vec<Tracked> {
         vec![
+            Tracked {
+                plugin: crate::app::ID,
+                spec_updated: crate::app::SPEC_UPDATED,
+                generator_updated: crate::app::GENERATOR_UPDATED,
+                spec_fingerprint: crate::app::SPEC_FINGERPRINT,
+            },
             Tracked {
                 plugin: freeorbit_uplink::ID,
                 spec_updated: crate::uplink::SPEC_UPDATED,
@@ -58,15 +64,14 @@ mod tests {
 
     #[test]
     fn every_spec_matches_the_generator_stamp() {
-        let plugins = repo_root().join("docs/plugins");
-        let mut specs = Vec::new();
-        for entry in std::fs::read_dir(&plugins).unwrap() {
-            let entry = entry.unwrap();
-            let path = entry.path().join("test-data");
-            if path.is_dir() {
-                specs.push((entry.file_name().into_string().unwrap(), path));
-            }
-        }
+        let root = repo_root();
+        let mut specs: Vec<(String, PathBuf)> = crate::areas::spec_areas(&root)
+            .into_iter()
+            .map(|id| {
+                let path = crate::areas::folder(&root, &id);
+                (id, path)
+            })
+            .collect();
         specs.sort();
         let tracked = tracked();
         assert_eq!(

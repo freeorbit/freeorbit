@@ -186,7 +186,8 @@
       "loose": [
         "docs/plugins/uplink/test-data/README.md",
         "docs/plugins/downlink/test-data/formats.md",
-        "docs/plugins/uplink/test-data/formats.md"
+        "docs/plugins/uplink/test-data/formats.md",
+        "docs/app/test-data/formats.md"
       ]
     }
   },

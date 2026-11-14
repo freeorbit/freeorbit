@@ -28,8 +28,52 @@ pub struct SpecFile {
     pub text: String,
 }
 
-pub fn folder(root: &Path, plugin: &str) -> PathBuf {
-    root.join(format!("docs/plugins/{plugin}/test-data"))
+/// An area's docs folder, from `areas` in `.workflow/config.json`, such as
+/// `docs/app` for the app and `docs/plugins/uplink` for a plugin.
+pub fn docs(root: &Path, area: &str) -> Option<PathBuf> {
+    config_areas(root)
+        .into_iter()
+        .find(|(id, _)| id == area)
+        .map(|(_, docs)| root.join(docs))
+}
+
+/// The ids of the config's areas that have a test-data folder, by id.
+pub fn spec_areas(root: &Path) -> Vec<String> {
+    let mut ids: Vec<String> = config_areas(root)
+        .into_iter()
+        .filter(|(_, docs)| root.join(docs).join("test-data").is_dir())
+        .map(|(id, _)| id)
+        .collect();
+    ids.sort();
+    ids
+}
+
+fn config_areas(root: &Path) -> Vec<(String, String)> {
+    let Ok(text) = std::fs::read_to_string(root.join(".workflow/config.json")) else {
+        return Vec::new();
+    };
+    let Ok(config) = serde_json::from_str::<serde_json::Value>(&text) else {
+        return Vec::new();
+    };
+    config["areas"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|area| {
+            Some((
+                area["id"].as_str()?.to_owned(),
+                area["docs"].as_str()?.to_owned(),
+            ))
+        })
+        .collect()
+}
+
+/// An area's test-data folder. An area the config does not name falls back
+/// to `docs/plugins/<area>`, so a scratch root in a test still works.
+pub fn folder(root: &Path, area: &str) -> PathBuf {
+    docs(root, area)
+        .unwrap_or_else(|| root.join(format!("docs/plugins/{area}")))
+        .join("test-data")
 }
 
 /// The Markdown files in a folder, by name.
@@ -521,19 +565,7 @@ mod tests {
     }
 
     fn plugins() -> Vec<String> {
-        let mut out: Vec<String> = std::fs::read_dir(repo_root().join("docs/plugins"))
-            .unwrap()
-            .filter_map(|entry| {
-                let entry = entry.ok()?;
-                entry
-                    .path()
-                    .join("test-data")
-                    .is_dir()
-                    .then(|| entry.file_name().into_string().ok())?
-            })
-            .collect();
-        out.sort();
-        out
+        spec_areas(&repo_root())
     }
 
     #[test]

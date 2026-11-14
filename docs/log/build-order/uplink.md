@@ -37,6 +37,37 @@ flowchart TD
   c12 --> c22[22 Catalog tool]
 ```
 
+## Chunk notes
+
+What a chunk row in the build order holds, in full.
+
+### 38j
+
+- **Story lines.** What 38a and 38c added (D-GM-083, D-GM-087 to D-GM-089, D-GM-102, D-GM-104):
+  - unsubscribe links by instant, and marked off-site
+  - CSV rows, the hand-over, and what the assistant sees
+  - app passwords without white space, no partial mail file, future dates, and no blank Tell message
+- **Six gaps the prune's tests pin as they are**, each fixed with its test:
+  - an IDN and its A-label make two rows
+  - List-Post alone is not a list header
+  - Google's own mail is proposed
+  - a shared Message-ID copies once
+  - an off-site unsubscribe link is refused, not marked
+  - the newest unsubscribe mail is picked by day, not instant
+- **38d adds.** The summary names the parts read, and app passwords lose spaces (D-GM-093, D-GM-095). Its data also shows:
+  - mail to myself makes a row
+  - years are read in UTC, not my zone
+  - added rows sort by name, not last
+  - List-Post and Cc are not read
+  - plaintext IMAP is allowed on loopback
+- **38e adds** D-GM-096 to D-GM-098: re-pick notes, Takeout notes on the IMAP door, Tell's own card and blank refusal, no Google proposals, and Delete warnings. Its data also shows:
+  - turned-away messages are not retried
+  - two messages sharing a Message-ID lose one
+  - a filter's size rule is not shown
+  - backup and retire days come from the clock
+- **38e2 adds.** Folder names with non-ASCII characters are not sent in modified UTF-7, so the copy counts 0 (troubleshooting).
+- **38e3 adds.** Move's Copied status should be the frame's green check, not blue text.
+
 ## History
 
 - 2026-10-29: stories accepted, and [architecture](../../plugins/uplink/architecture.md) done.
@@ -78,3 +109,4 @@ flowchart TD
 - 2026-11-13: 38e2 done: every Uplink screen and test on the new data, and the old datasets retired. 38e3 matches the moved screens' states to their frames.
 - 2026-11-13: 38e3 done: the moved screens open on the states their frames draw; two frames redrawn to what the app does (D-GM-100). Uplink's test-data redo is finished; 38f, Downlink, is next.
 - 2026-11-14: The deep review of the test-data redo found 12 issues, all fixed in PR #141: the Overview takes Move's wording from the Move page (MOD-165), and the shell states that need Uplink's data moved into Uplink's test data (ARCH-010).
+- 2026-11-14: Build order rewritten in build order, rows cut to a line, and their scope lists moved here under Chunk notes; the order is 38h, 38j, 38i, 37a to 37d, then 36 and 19j when unblocked.
