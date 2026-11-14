@@ -60,7 +60,7 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - "Use the United Kingdom"; a letter already sent keeps its law
 4. **dr-prepare-germany** (DR-02). Where you live with Germany picked, for Małgorzata Kühn-Wiśniewska.
    - A State select follows the country
-   - Each German state has its own regulator for companies
+   - Each state in Germany has its own regulator for companies
    - The regulator is Bavaria's, and "Use Germany, Bavaria"
 5. **dr-prepare-country-open** (DR-02). The Country list open, the field reading United Kingdom.
    - "Search countries" at the top
@@ -134,7 +134,6 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - Rhea Marlow, rhea.marlow@example.com, and an optional reference
    - The letter, "Edited by you", with "Use the template"
    - It asks for an answer by 15 June 2026
-   - The customer number is blank, and the user can send without it
    - "Next: send it"
 14. **dr-requests-letter-offer** (DR-07). Larkspur Rail's letter, the first to this company.
    - Name and address are empty
@@ -155,6 +154,7 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - Post: Save the letter
    - To Quillon Bank, Data Protection, 1 Test Square, Leeds ZZ99 1QB
    - "Did you send it?": 14 May, due 15 Jun 2026, "Mark sent"
+   - How it went: By email, Web form, or By post; and Back
    - With several ways, a row asks which, since post moves the due date
 
 ## Wait
@@ -291,6 +291,7 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - The answer uses the UK GDPR and this request, and is not legal advice
 31. **dr-requests-letter-ai** (DR-20). Bright Kettle's letter, for a copy and a correction, reworded.
    - The panel warns rewording can change what the letter asks in law
+   - The name, address, and reference fields above the letters
    - The reworded letter sits above the user's own
    - A line says it still names both requests and the deadline, 15 June 2026
    - "Use this", "Keep mine", and "Use the template"

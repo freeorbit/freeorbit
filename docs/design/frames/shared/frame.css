@@ -378,6 +378,18 @@ body:has(.ai-panel) .statusbar {
   padding-top: var(--space-4);
 }
 
+/* A tight panel's action row pinned at its foot while the body scrolls under
+   it, as the app's request panel does (D-DR-056). */
+.panel.tight.fill > .foot-pinned {
+  position: sticky;
+  bottom: calc(-1 * var(--space-3));
+  z-index: 1;
+  flex: none;
+  margin-bottom: calc(-1 * var(--space-3));
+  padding-bottom: var(--space-3);
+  background: var(--panel-fill, var(--color-surface));
+}
+
 .box {
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
