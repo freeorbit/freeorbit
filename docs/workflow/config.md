@@ -108,6 +108,9 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 - **`testdata.limits.fixtures.story`**, default `5`. Edge-case fixtures naming one story, across its area's folder.
 - **`testdata.limits.fixtures.area`**, default `15`. Edge-case fixtures in one flow area, a file or a folder.
 - **`testdata.limits.fixtures.rule`**, default `4`. Edge-case fixtures naming one rule; past it, most are classes of one input.
+- **`testdata.limits.checks.story`**, default `8`. Checks naming one story, across its area's folder.
+- **`testdata.limits.checks.area`**, default `30`. Checks in one flow area, a file or a folder.
+- **`testdata.limits.checks.repeated`**, default `3`. Files that may hold the same check before doc:check calls it a rule restated.
 - **`testdata.limits.loose`**, default `[]`. Test-data files, as globs, not yet split into one-screen files; their lines are not counted.
 
 ## review
