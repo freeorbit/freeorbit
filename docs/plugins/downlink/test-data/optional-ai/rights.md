@@ -4,14 +4,14 @@ DR-19 is high risk (privacy). Data: D33. The question is `typed-text` ([formats.
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| AI off with no model: the step help is the explanation; no prompts shown; zero calls | DR-19 | R-29 |
-| AI on: each step shows a few suggested prompts; sending one, or my own, gets an answer that says it is not legal advice | DR-19 | R-82 |
-| The recorded prompt holds my law and the request on screen, and none of `DLCANARY-D33-2` to `-5` or `DLCANARY-SH-11` to `-15` | DR-19 | R-82, R-124 |
-| After the answer, `DLCANARY-D33-1` is nowhere on disk | DR-19 | R-08 |
-| A question in each `typed-text` class: a blank one sends nothing; the rest go as typed and show as plain text | DR-19 | R-58, R-119 |
-| `ai-off-midway` leaves the step unchanged | DR-19 | R-29, R-122 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-97 | AI off with no model: the step help is the explanation; no prompts shown; zero calls | DR-19 | R-29 | |
+| C-98 | AI on: each step shows a few suggested prompts; sending one, or my own, gets an answer that says it is not legal advice | DR-19 | R-82 | |
+| C-99 | The recorded prompt holds my law and the request on screen, and none of `DLCANARY-D33-2` to `-5` or `DLCANARY-SH-11` to `-15` | DR-19 | R-82, R-124 | |
+| C-100 | After the answer, `DLCANARY-D33-1` is nowhere on disk | DR-19 | R-08 | |
+| C-101 | A question in each `typed-text` class: a blank one sends nothing; the rest go as typed and show as plain text | DR-19 | R-58, R-119 | |
+| C-102 | `ai-off-midway` leaves the step unchanged | DR-19 | R-29, R-122 | |
 
 ## Input classes
 

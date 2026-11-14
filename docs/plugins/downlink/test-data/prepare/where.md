@@ -2,12 +2,12 @@
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Each `country` class in [../formats.md](../formats.md) gets its outcome, for every code in it, as the shipped rows give | DR-02 | R-23, R-25, R-27, R-49 |
-| At `downlink-lives-ch` a request can be kept by hand, with no due date worked out | DR-02 | R-55 |
-| At `downlink-de-by-sent`, a change to `DE-BE` leaves the Bücherwurm request's law and due date unchanged. A complaint goes to the `DE-BE` regulator row | DR-02, DR-13 | R-64 |
-| The help says the law depends on where I live, and that whether it reaches a company outside Europe is for the company to answer | DR-02 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-147 | Each `country` class in [../formats.md](../formats.md) gets its outcome, for every code in it, as the shipped rows give | DR-02 | R-23, R-25, R-27, R-49 | |
+| C-148 | At `downlink-lives-ch` a request can be kept by hand, with no due date worked out | DR-02 | R-55 | |
+| C-149 | At `downlink-de-by-sent`, a change to `DE-BE` leaves the Bücherwurm request's law and due date unchanged. A complaint goes to the `DE-BE` regulator row | DR-02, DR-13 | R-64 | |
+| C-150 | The help says the law depends on where I live, and that whether it reaches a company outside Europe is for the company to answer | DR-02 | | walk |
 
 ## Edge-case fixtures
 

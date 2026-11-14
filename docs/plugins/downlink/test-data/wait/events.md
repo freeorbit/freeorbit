@@ -2,18 +2,18 @@
 
 DR-10 is high risk (evidence). Data: D26. Notes follow the `typed-text` classes in [formats.md](../formats.md#input-classes).
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| The nine statuses are offered; late is shown, never offered | DR-10 | |
-| Each change keeps its date and an optional note, by the `event-date` and `typed-text` classes; the history lists them in date order | DR-10 | R-74 |
-| Quillon Bank's part answer shows the six access items, with a copy and the purposes ticked; the four others offer a reminder | DR-10, DR-12 | R-25 |
-| Answered in full only once all items are ticked; with one unticked, a reminder is offered | DR-10 | |
-| Refused asks for the reason and offers a complaint | DR-10, DR-13 | R-04 |
-| `TEST-REF-QB-01` appears in the next letter to Quillon Bank | DR-10 | R-14 |
-| Undoing Moss & Pike's part answer returns it to acknowledged, and the history shows the undo | DR-10 | R-56, R-74 |
-| An empty note (`typed-text` Empty or blanks only): no note is kept | DR-10 | R-74 |
-| In `downlink-medium-mix`, each request's history of about 450 events matches the manifest order | DR-10 | R-24 |
-| No reply text or file is kept; the help says to keep them myself | DR-10 | R-05, R-08 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-175 | The nine statuses are offered; late is shown, never offered | DR-10 | | |
+| C-176 | Each change keeps its date and an optional note, by the `event-date` and `typed-text` classes; the history lists them in date order | DR-10 | R-74 | |
+| C-177 | Quillon Bank's part answer shows the six access items, with a copy and the purposes ticked; the four others offer a reminder | DR-10, DR-12 | R-25 | |
+| C-178 | Answered in full only once all items are ticked; with one unticked, a reminder is offered | DR-10 | | |
+| C-179 | Refused asks for the reason and offers a complaint | DR-10, DR-13 | R-04 | |
+| C-180 | `TEST-REF-QB-01` appears in the next letter to Quillon Bank | DR-10 | R-14 | |
+| C-181 | Undoing Moss & Pike's part answer returns it to acknowledged, and the history shows the undo | DR-10 | R-56, R-74 | |
+| C-182 | An empty note (`typed-text` Empty or blanks only): no note is kept | DR-10 | R-74 | |
+| C-183 | In `downlink-medium-mix`, each request's history of about 450 events matches the manifest order | DR-10 | R-24 | |
+| C-184 | No reply text or file is kept; the help says to keep them myself | DR-10 | R-05, R-08 | |
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |

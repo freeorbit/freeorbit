@@ -4,12 +4,12 @@ GM-07 high risk (outside input), GM-10 low. D33, Proton, from `gmail-setup-file-
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| `gmail-move-file-saved` holds one mbox under the scratch home; with `ines`, 7 messages<br>• It parses back to the manifest's count<br>• It holds exactly the selected messages from all parts<br>• So with `takeout-parts` / All parts present, `mbox`, `message`, and `append-size` | GM-07 | R-60, R-118, R-122 |
-| The step says to import the file on Proton's own page, then say when done<br>• Marking it imported asks for the count Proton shows (`gmail-move-file-imported`)<br>• A difference can be acknowledged, and the journey goes on | GM-07, GM-10 | |
-| Typing N shows no difference; N − 3 says plainly that 3 fewer arrived, and N + 3 that 3 more did | GM-10 | R-118 |
-| `gmail-move-file-counts-typed` says 88 fewer arrived, shows no contacts difference, and shows calendars as skipped. Mail's difference offers Back to Mail and Accept and continue | GM-10 | R-118 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-124 | `gmail-move-file-saved` holds one mbox under the scratch home; with `ines`, 7 messages<br>• It parses back to the manifest's count<br>• It holds exactly the selected messages from all parts<br>• So with `takeout-parts` / All parts present, `mbox`, `message`, and `append-size` | GM-07 | R-60, R-118, R-122 | |
+| C-125 | The step says to import the file on Proton's own page, then say when done<br>• Marking it imported asks for the count Proton shows (`gmail-move-file-imported`)<br>• A difference can be acknowledged, and the journey goes on | GM-07, GM-10 | | |
+| C-126 | Typing N shows no difference; N − 3 says plainly that 3 fewer arrived, and N + 3 that 3 more did | GM-10 | R-118 | |
+| C-127 | `gmail-move-file-counts-typed` says 88 fewer arrived, shows no contacts difference, and shows calendars as skipped. Mail's difference offers Back to Mail and Accept and continue | GM-10 | R-118 | |
 
 ## Input classes
 

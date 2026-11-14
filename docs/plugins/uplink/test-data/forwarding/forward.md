@@ -4,15 +4,15 @@ GM-11 has no Risk line, so it gets checks only.
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| In `gmail-forward-ready`, the steps say to add `mara.lindqvist@newmail.example.net` in Gmail, and that Google then sends a confirmation there | GM-11 | |
-| The step says whether forwarding is on is the user's own mark, since a Takeout cannot show Gmail's settings | GM-11 | |
-| Keep a copy in Gmail is chosen by default, and `gmail-forward-on-nocopy` keeps the other choice | GM-11 | |
-| In `gmail-forward-pending`, D39's INBOX holds the confirmation; the app sends nothing and opens no link | GM-11 | R-137, R-32 |
-| Turning off from `gmail-forward-on` gives `gmail-forward-off` | GM-11 | |
-| The mark and the copy choice are the same after a restart | GM-11 | R-136 |
-| The Gmail-side stand-in logs no command in any `gmail-forward-` state, the IMAP door included | GM-11 | R-33, R-100 |
-| `gmail-forward-proton` names the new address and reads nothing at the provider | GM-11 | R-130 |
-| `gmail-forward-imap` uses Tomás's own-domain address | GM-11, GM-24 | |
-| Help says the user turns forwarding on in Gmail, and what Google sends to the new address | GM-11 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-98 | In `gmail-forward-ready`, the steps say to add `mara.lindqvist@newmail.example.net` in Gmail, and that Google then sends a confirmation there | GM-11 | | |
+| C-99 | The step says whether forwarding is on is the user's own mark, since a Takeout cannot show Gmail's settings | GM-11 | | |
+| C-100 | Keep a copy in Gmail is chosen by default, and `gmail-forward-on-nocopy` keeps the other choice | GM-11 | | |
+| C-101 | In `gmail-forward-pending`, D39's INBOX holds the confirmation; the app sends nothing and opens no link | GM-11 | R-137, R-32 | |
+| C-102 | Turning off from `gmail-forward-on` gives `gmail-forward-off` | GM-11 | | |
+| C-103 | The mark and the copy choice are the same after a restart | GM-11 | R-136 | |
+| C-104 | The Gmail-side stand-in logs no command in any `gmail-forward-` state, the IMAP door included | GM-11 | R-33, R-100 | |
+| C-105 | `gmail-forward-proton` names the new address and reads nothing at the provider | GM-11 | R-130 | |
+| C-106 | `gmail-forward-imap` uses Tomás's own-domain address | GM-11, GM-24 | | |
+| C-107 | Help says the user turns forwarding on in Gmail, and what Google sends to the new address | GM-11 | | walk |

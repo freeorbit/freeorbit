@@ -2,15 +2,15 @@
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Moss & Pike, entered with an email, a form, or a postal address, is added as Not sent, and the row says I added it | DR-04 | R-17 |
-| A name with no contact adds nothing. In every field, `typed-text` Empty or blanks only counts as empty, and Zero-width marks count as content | DR-04 | R-63 |
-| Names and addresses in `typed-text` Markup and hidden marks, Mixed scripts, and Long are shown as plain text, as typed | DR-04 | R-50, R-58 |
-| Each `email-address` and `form-url` class gets its outcome under the field, and Save waits on a refused one | DR-04 | R-42, R-43 |
-| A form address that is not `https` (`form-url` Not an `https` URL) is refused under the field; Save waits | DR-04 | R-43 |
-| A typed company's domain is the registered domain of its contact:<br>• `privacy@mail.mosspike.test` gives `mosspike.test`<br>• form-only `https://forms.mosspike.co.uk/r` gives `mosspike.co.uk`<br>• post-only gives none<br>• email and form on different domains give both | DR-04, DR-05 | R-45, R-51 |
-| The help says where a privacy contact is usually found: the privacy policy, near "data protection" or "your rights" | DR-04 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-128 | Moss & Pike, entered with an email, a form, or a postal address, is added as Not sent, and the row says I added it | DR-04 | R-17 | |
+| C-129 | A name with no contact adds nothing. In every field, `typed-text` Empty or blanks only counts as empty, and Zero-width marks count as content | DR-04 | R-63 | |
+| C-130 | Names and addresses in `typed-text` Markup and hidden marks, Mixed scripts, and Long are shown as plain text, as typed | DR-04 | R-50, R-58 | |
+| C-131 | Each `email-address` and `form-url` class gets its outcome under the field, and Save waits on a refused one | DR-04 | R-42, R-43 | |
+| C-132 | A form address that is not `https` (`form-url` Not an `https` URL) is refused under the field; Save waits | DR-04 | R-43 | |
+| C-133 | A typed company's domain is the registered domain of its contact:<br>• `privacy@mail.mosspike.test` gives `mosspike.test`<br>• form-only `https://forms.mosspike.co.uk/r` gives `mosspike.co.uk`<br>• post-only gives none<br>• email and form on different domains give both | DR-04, DR-05 | R-45, R-51 | |
+| C-134 | The help says where a privacy contact is usually found: the privacy policy, near "data protection" or "your rights" | DR-04 | | walk |
 
 ## Input classes
 

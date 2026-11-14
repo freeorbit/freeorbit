@@ -2,20 +2,20 @@
 
 DR-07 is high risk (privacy). Data: D23.
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Bright Kettle's letter is the shipped UK GDPR access template, with the company, 2026-05-14, and the due date filled in | DR-07 | R-25, R-67 |
-| It asks for my name and the address I use with them; a reference is optional, and the hint says to add only what they already hold | DR-07 | R-10, R-14 |
-| In `downlink-ask-details-kept`, Bright Kettle's next letter is filled in; Larkspur Rail's offers the details and stays blank until I pick | DR-07 | R-68 |
-| In `downlink-ask-hand-edited`, Use the template gives the shipped template back, without `DLCANARY-D23-8` | DR-07 | R-15, R-67 |
-| A detail in the `my-details` Blank only class is named, and I can still go on | DR-07 | R-128 |
-| Bright Kettle's letter with `[your name]` left in it names that blank before copy, draft, and form, for each `letter-text` bracket class | DR-07 | R-90 |
-| After a template blank is named, I can still go on to copy, draft, or form | DR-07 | R-90 |
-| A 20,000-character letter (`letter-text` Very long) opens | DR-07 | R-50 |
-| Details in each `my-details` class land in the letter and the draft as their rows say | DR-07 | R-11, R-50, R-58 |
-| In `downlink-ask-moved-de-by`, unsent letters are redrafted under GDPR with the `DE-BY` rows.<br>• Bright Kettle's sent letter keeps UK GDPR and its due date, and says so<br>• Larkspur Rail's edited letter keeps its text and `DLCANARY-D23-5`<br>• It gets a note to check it | DR-02, DR-07 | R-25, R-34 |
-| In `downlink-ch-hand-kept`, Moss & Pike gets a plain letter and a reminder, and no complaint | DR-07 | R-25 |
-| The help says why each detail is asked for, and that no reason is needed | DR-07 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-10 | Bright Kettle's letter is the shipped UK GDPR access template, with the company, 2026-05-14, and the due date filled in | DR-07 | R-25, R-67 | |
+| C-11 | It asks for my name and the address I use with them; a reference is optional, and the hint says to add only what they already hold | DR-07 | R-10, R-14 | |
+| C-12 | In `downlink-ask-details-kept`, Bright Kettle's next letter is filled in; Larkspur Rail's offers the details and stays blank until I pick | DR-07 | R-68 | |
+| C-13 | In `downlink-ask-hand-edited`, Use the template gives the shipped template back, without `DLCANARY-D23-8` | DR-07 | R-15, R-67 | |
+| C-14 | A detail in the `my-details` Blank only class is named, and I can still go on | DR-07 | R-128 | |
+| C-15 | Bright Kettle's letter with `[your name]` left in it names that blank before copy, draft, and form, for each `letter-text` bracket class | DR-07 | R-90 | |
+| C-16 | After a template blank is named, I can still go on to copy, draft, or form | DR-07 | R-90 | |
+| C-17 | A 20,000-character letter (`letter-text` Very long) opens | DR-07 | R-50 | |
+| C-18 | Details in each `my-details` class land in the letter and the draft as their rows say | DR-07 | R-11, R-50, R-58 | |
+| C-19 | In `downlink-ask-moved-de-by`, unsent letters are redrafted under GDPR with the `DE-BY` rows.<br>• Bright Kettle's sent letter keeps UK GDPR and its due date, and says so<br>• Larkspur Rail's edited letter keeps its text and `DLCANARY-D23-5`<br>• It gets a note to check it | DR-02, DR-07 | R-25, R-34 | |
+| C-20 | In `downlink-ch-hand-kept`, Moss & Pike gets a plain letter and a reminder, and no complaint | DR-07 | R-25 | |
+| C-21 | The help says why each detail is asked for, and that no reason is needed | DR-07 | | walk |
 
 ## Input classes
 

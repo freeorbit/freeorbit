@@ -2,16 +2,16 @@
 
 DR-08 is high risk (irreversible). Data: D24. The plugin sends nothing (R-06).
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Only each company's ways show: email for Bright Kettle, form for Larkspur Rail, post for Hollin & Daughters, all three for Quillon Bank | DR-08 | R-59 |
-| The draft reaches the fake mail app as a `mailto:` to the privacy email.<br>• It holds for each `mailto-draft` class<br>• Past the limit, the fake clipboard holds the whole letter before the draft opens<br>• Nothing is sent | DR-08 | R-06, R-18, R-41, R-69, R-70 |
-| The form opens its `https` address in the fake browser | DR-08 | R-18, R-19 |
-| A stored form address that is not `https` (`form-url` Not an `https` URL): the fake browser gets no call | DR-08 | R-43 |
-| Post copies the letter, or saves it through the fake dialog | DR-08 | R-18 |
-| Mark sent defaults to the local day, 2026-05-14.<br>• Also when run at 23:30 and at 00:30 local<br>• A typed date follows the `request-date` classes<br>• The date and the letter with its `DLCANARY-D24-n` are kept | DR-08, DR-10 | R-34, R-46, R-60 |
-| A corrected sent date:<br>• moves the due date<br>• moves a guessed arrival date, and keeps an entered one (`d25-post-guess`)<br>• leaves the kept letter with the dates it was made with | DR-08 | R-34 |
-| The help says to keep the reply or receipt, and to note a reference | DR-08 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-22 | Only each company's ways show: email for Bright Kettle, form for Larkspur Rail, post for Hollin & Daughters, all three for Quillon Bank | DR-08 | R-59 | |
+| C-23 | The draft reaches the fake mail app as a `mailto:` to the privacy email.<br>• It holds for each `mailto-draft` class<br>• Past the limit, the fake clipboard holds the whole letter before the draft opens<br>• Nothing is sent | DR-08 | R-06, R-18, R-41, R-69, R-70 | |
+| C-24 | The form opens its `https` address in the fake browser | DR-08 | R-18, R-19 | |
+| C-25 | A stored form address that is not `https` (`form-url` Not an `https` URL): the fake browser gets no call | DR-08 | R-43 | |
+| C-26 | Post copies the letter, or saves it through the fake dialog | DR-08 | R-18 | |
+| C-27 | Mark sent defaults to the local day, 2026-05-14.<br>• Also when run at 23:30 and at 00:30 local<br>• A typed date follows the `request-date` classes<br>• The date and the letter with its `DLCANARY-D24-n` are kept | DR-08, DR-10 | R-34, R-46, R-60 | |
+| C-28 | A corrected sent date:<br>• moves the due date<br>• moves a guessed arrival date, and keeps an entered one (`d25-post-guess`)<br>• leaves the kept letter with the dates it was made with | DR-08 | R-34 | |
+| C-29 | The help says to keep the reply or receipt, and to note a reference | DR-08 | | walk |
 
 ## Edge-case fixtures
 

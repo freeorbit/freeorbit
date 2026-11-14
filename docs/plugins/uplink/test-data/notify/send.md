@@ -4,18 +4,18 @@ GM-20 is high risk (irreversible). Checks, input classes, and edge cases are sid
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| The template holds `mara.lindqvist@gmail.test` and `mara.lindqvist@newmail.example.net`, and the subject and body can be edited | GM-20 | R-19 |
-| Before Confirm, the send stand-in logs no connection | GM-20 | R-140 |
-| In `gmail-notify-picked`, the confirmation shows 5 recipients | GM-20 | |
-| C2 is told at its `TYPE=pref` email, C3 at its `PREF=1` email, and C4 at its first | GM-20 | R-50, R-138 |
-| Each message is From the new address, with the subject and body as edited, after decoding | GM-20 | R-143 |
-| Each message has one envelope recipient and shows no other recipient's address or name | GM-20 | R-139 |
-| `gmail-notify-some-failed` names C2 and C4 as failed.<br>• Retry sends to those two only; C1, C3, and C7 are never sent again<br>• After Retry, C4 is sent and C2 has failed again with its reason | GM-20 | R-141, R-142 |
-| `gmail-notify-twelve-two-failed` shows 10 sent and C2 and C4 failed, with Retry on. The sign-in is still stored. Nothing is sent before Retry, and the 10 are never sent again | GM-20 | R-141, R-142 |
-| `gmail-notify-by-hand` gives the five addresses and the message to copy, records C1 and C2 as told, and logs no SMTP | GM-20 | R-130 |
-| Sent and told records are the same after a restart | GM-20 | R-142 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-147 | The template holds `mara.lindqvist@gmail.test` and `mara.lindqvist@newmail.example.net`, and the subject and body can be edited | GM-20 | R-19 | |
+| C-148 | Before Confirm, the send stand-in logs no connection | GM-20 | R-140 | |
+| C-149 | In `gmail-notify-picked`, the confirmation shows 5 recipients | GM-20 | | |
+| C-150 | C2 is told at its `TYPE=pref` email, C3 at its `PREF=1` email, and C4 at its first | GM-20 | R-50, R-138 | |
+| C-151 | Each message is From the new address, with the subject and body as edited, after decoding | GM-20 | R-143 | |
+| C-152 | Each message has one envelope recipient and shows no other recipient's address or name | GM-20 | R-139 | |
+| C-153 | `gmail-notify-some-failed` names C2 and C4 as failed.<br>• Retry sends to those two only; C1, C3, and C7 are never sent again<br>• After Retry, C4 is sent and C2 has failed again with its reason | GM-20 | R-141, R-142 | |
+| C-154 | `gmail-notify-twelve-two-failed` shows 10 sent and C2 and C4 failed, with Retry on. The sign-in is still stored. Nothing is sent before Retry, and the 10 are never sent again | GM-20 | R-141, R-142 | |
+| C-155 | `gmail-notify-by-hand` gives the five addresses and the message to copy, records C1 and C2 as told, and logs no SMTP | GM-20 | R-130 | |
+| C-156 | Sent and told records are the same after a restart | GM-20 | R-142 | |
 
 ## Input classes
 

@@ -4,17 +4,17 @@ DR-17 is high risk (irreversible). Data: D31.
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| Removing one of Quillon Bank's requests asks first, and names what goes with it | DR-17 | |
-| After that, its letters, dates, and notes canaries are gone; the company-details and reference canaries stay; the skip list is unchanged | DR-17 | R-08, R-35, R-91 |
-| Removing Quillon Bank asks first and names its requests; after that none of its canaries is found, and only its skip-list entry stays, by `removed-company` | DR-17 | R-08, R-35, R-91 |
-| A removed company from the list can be picked again, as Not sent, with none of its old canaries | DR-05, DR-17 | R-35 |
-| Every other company's canaries are still there | DR-17 | R-81 |
-| After each fixture below, no removed canary is in storage, logs, temp, or a new export | DR-17 | R-08 |
-| What was removed leaves the counts, the late list, and the export | DR-01, DR-16, DR-17 | |
-| The app's delete-all clears the skip list; a later hand-over adds Quillon Bank's service again | DR-05, DR-17 | R-91 |
-| The help says a letter already sent is not unsent | DR-17 | |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-157 | Removing one of Quillon Bank's requests asks first, and names what goes with it | DR-17 | | |
+| C-158 | After that, its letters, dates, and notes canaries are gone; the company-details and reference canaries stay; the skip list is unchanged | DR-17 | R-08, R-35, R-91 | |
+| C-159 | Removing Quillon Bank asks first and names its requests; after that none of its canaries is found, and only its skip-list entry stays, by `removed-company` | DR-17 | R-08, R-35, R-91 | |
+| C-160 | A removed company from the list can be picked again, as Not sent, with none of its old canaries | DR-05, DR-17 | R-35 | |
+| C-161 | Every other company's canaries are still there | DR-17 | R-81 | |
+| C-162 | After each fixture below, no removed canary is in storage, logs, temp, or a new export | DR-17 | R-08 | |
+| C-163 | What was removed leaves the counts, the late list, and the export | DR-01, DR-16, DR-17 | | |
+| C-164 | The app's delete-all clears the skip list; a later hand-over adds Quillon Bank's service again | DR-05, DR-17 | R-91 | |
+| C-165 | The help says a letter already sent is not unsent | DR-17 | | walk |
 
 ## Input classes
 

@@ -4,17 +4,17 @@ DR-18 is high risk (outside input). Data: D32. The reply is `typed-text` ([forma
 
 ## Checks
 
-| Check | Stories | Rules |
-| --- | --- | --- |
-| AI off with no model: no paste control; DR-10's list is the whole check; zero calls | DR-18 | R-29 |
-| AI on with no model: the step finishes as with AI off; zero calls | DR-18 | R-29 |
-| AI on: pasting Quillon Bank's reply gives a reading of which listed items seem answered and which seem missing, and says it is a reading, not a ruling | DR-18 | R-04, R-82 |
-| The recorded prompt holds the kind, company, dates, status, and pasted reply, and none of `DLCANARY-D32-2` to `-4` | DR-18 | R-28, R-82 |
-| After the answer, `DLCANARY-D32-1` and the answer text are nowhere on disk | DR-18 | R-08, R-09 |
-| The answer ticks nothing and changes no status | DR-18 | R-83 |
-| Local and cloud record the same prompt; only the cloud run's help says what I ask leaves this machine | DR-18 | R-85 |
-| A reply in each `typed-text` class: a blank one sends nothing; the rest go as pasted and show as plain text, their canary nowhere after | DR-18 | R-09, R-58, R-119 |
-| `ai-off-midway` leaves the ticks and status unchanged | DR-18 | R-29, R-122 |
+| ID | Check | Stories | Rules | By |
+| --- | --- | --- | --- | --- |
+| C-80 | AI off with no model: no paste control; DR-10's list is the whole check; zero calls | DR-18 | R-29 | |
+| C-81 | AI on with no model: the step finishes as with AI off; zero calls | DR-18 | R-29 | |
+| C-82 | AI on: pasting Quillon Bank's reply gives a reading of which listed items seem answered and which seem missing, and says it is a reading, not a ruling | DR-18 | R-04, R-82 | |
+| C-83 | The recorded prompt holds the kind, company, dates, status, and pasted reply, and none of `DLCANARY-D32-2` to `-4` | DR-18 | R-28, R-82 | |
+| C-84 | After the answer, `DLCANARY-D32-1` and the answer text are nowhere on disk | DR-18 | R-08, R-09 | |
+| C-85 | The answer ticks nothing and changes no status | DR-18 | R-83 | |
+| C-86 | Local and cloud record the same prompt; only the cloud run's help says what I ask leaves this machine | DR-18 | R-85 | walk |
+| C-87 | A reply in each `typed-text` class: a blank one sends nothing; the rest go as pasted and show as plain text, their canary nowhere after | DR-18 | R-09, R-58, R-119 | |
+| C-88 | `ai-off-midway` leaves the ticks and status unchanged | DR-18 | R-29, R-122 | |
 
 ## Input classes
 
