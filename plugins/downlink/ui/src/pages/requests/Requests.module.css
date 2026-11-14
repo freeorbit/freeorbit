@@ -275,6 +275,21 @@ label.choice {
   margin-right: auto;
 }
 
+/* Above the breakpoint the open request scrolls inside its panel, and the
+   step's action row stays pinned at the panel's foot, so Back and Next are
+   always in view at an 800px window (D-DR-056). It covers the panel's
+   padding, so nothing shows through below it. */
+@media (min-width: 1101px) {
+  .panel .actions {
+    position: sticky;
+    bottom: calc(-1 * var(--space-3));
+    z-index: 1;
+    margin-bottom: calc(-1 * var(--space-3));
+    padding-bottom: var(--space-3);
+    background: var(--color-surface);
+  }
+}
+
 .panelBody {
   display: flex;
   flex: 1;
