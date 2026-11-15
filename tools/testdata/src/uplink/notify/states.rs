@@ -126,7 +126,7 @@ pub(crate) fn ready_with(
         &files(profile, crate::DEFAULT_SEED),
     )?;
     let ctx = core.context(UPLINK)?;
-    gmail::read_scan(&ctx, &mut || false)?;
+    crate::uplink::read_scan(&ctx, &mut || false)?;
     let provider = if script == Script::Proton {
         "proton"
     } else {

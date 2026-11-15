@@ -12,6 +12,7 @@ use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginE
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use crate::mail::day::Clock;
 use crate::takeout::archive;
 use crate::takeout::{self, FILE_KEY};
 
@@ -204,6 +205,16 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
 /// Scan the mailbox that was already read, from the Takeout archive or from
 /// Gmail over IMAP, whichever is where mail comes from. A pause keeps the rows so far.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
+    read_in(ctx, &Clock::system(), pause)
+}
+
+/// The scan, with each mail's day read in this clock's zone and today
+/// (D-GM-106), so a test can name its zone and day.
+pub fn read_in(
+    ctx: &PluginContext,
+    clock: &Clock,
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<JobRun, PluginError> {
     if finished(ctx)? {
         return Ok(JobRun::Finished);
     }
@@ -227,7 +238,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     };
     let mut visit = |headers: &[(String, String)]| {
         if failed.borrow().is_none() {
-            absorb(&mut orgs.borrow_mut(), headers);
+            absorb(&mut orgs.borrow_mut(), headers, clock);
         }
     };
     let (end, paused) = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {

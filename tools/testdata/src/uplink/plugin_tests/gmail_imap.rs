@@ -56,7 +56,7 @@ fn archive_rows() -> BTreeMap<String, u64> {
     core.context(UPLINK).unwrap().start_journey().unwrap();
     read_archive(&core, Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::read_scan(&ctx, &mut || false).unwrap();
+    crate::uplink::read_scan(&ctx, &mut || false).unwrap();
     rows(&core)
 }
 
@@ -148,6 +148,26 @@ fn a_wrong_app_password_is_refused_and_not_kept() {
     assert!(!prepare(&s.core).mail_from_gmail);
 }
 
+/// An app password typed in groups signs in, and one of white space alone is
+/// refused before connecting (GM-26.9, GM-26.10).
+// GM-26.9, GM-26.10
+#[test]
+fn a_grouped_app_password_signs_in_and_a_blank_one_is_refused_first() {
+    let s = setup();
+    let ctx = s.core.context(UPLINK).unwrap();
+    let blank = gmail::gmail_imap_connect(&ctx, imap::USER, " \u{a0}\t\n").unwrap();
+    assert_eq!(
+        blank.problem.as_deref(),
+        Some("Type the app password. Spaces alone are not one.")
+    );
+    assert!(!gmail::gmail_imap_view(&ctx).unwrap().connected);
+    let (head, tail) = imap::PASSWORD.split_at(8);
+    let grouped = format!(" {head} \u{a0}{tail}\t");
+    let signed_in = gmail::gmail_imap_connect(&ctx, imap::USER, &grouped).unwrap();
+    assert_eq!(signed_in.problem, None);
+    assert!(gmail::gmail_imap_view(&ctx).unwrap().connected);
+}
+
 #[test]
 fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
     // GM-26.4, GM-13.7
@@ -188,7 +208,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
-    gmail::read_scan(&ctx, &mut || false).unwrap();
+    crate::uplink::read_scan(&ctx, &mut || false).unwrap();
     let scan = gmail::scan_status(&ctx, None).unwrap();
     assert_eq!(scan.phase, gmail::ScanPhase::Done);
     // Inbox mail is in All Mail too, so this also shows one message in two
@@ -257,6 +277,7 @@ fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
     );
 }
 
+// GM-26.7
 #[test]
 fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
     let s = setup();

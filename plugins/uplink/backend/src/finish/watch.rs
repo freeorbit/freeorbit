@@ -12,7 +12,8 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::imap::{self, ImapError};
-use crate::mail::headers::{header, headers_named, mailboxes, parse_date};
+use crate::mail::day::Clock;
+use crate::mail::headers::{header, headers_named, mailboxes};
 use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
 
@@ -259,6 +260,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let old = owner(ctx)?;
+    let clock = Clock::system();
     let mut orgs = BTreeMap::new();
     let mut forwarded = 0;
     let read = rt.block_on(async {
@@ -271,7 +273,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
             &mut |headers| {
                 if was_forwarded(headers, old.as_deref()) {
                     forwarded += 1;
-                    organizations::absorb(&mut orgs, headers);
+                    organizations::absorb(&mut orgs, headers, &clock);
                 }
             },
         )
@@ -305,6 +307,7 @@ pub fn run_takeout(
     let (mut files, kind) =
         crate::takeout::archive::open(ctx, FILE_KEY, "Choose the newer Takeout first.")?;
     let after = scan::newest_scanned(ctx)?;
+    let clock = Clock::system();
     let mut orgs = BTreeMap::new();
     let (_, paused) = crate::takeout::mail_pass::scan_mail(
         &mut files,
@@ -313,14 +316,14 @@ pub fn run_takeout(
         pause,
         &mut |n| ctx.report(n, 0, TAKEOUT_JOB_TITLE),
         &mut |headers| {
-            let date = header(headers, "date").and_then(parse_date);
+            let date = header(headers, "date").and_then(|value| clock.day(value));
             let newer = match (&after, &date) {
                 (Some(after), Some(date)) => date > after,
                 (None, _) => true,
                 (Some(_), None) => false,
             };
             if newer {
-                organizations::absorb(&mut orgs, headers);
+                organizations::absorb(&mut orgs, headers, &clock);
             }
         },
     )?;
@@ -674,7 +677,7 @@ mod tests {
             }
             let mut orgs = BTreeMap::new();
             for headers in messages.iter().filter(|h| was_forwarded(h, Some(OLD))) {
-                organizations::absorb(&mut orgs, headers);
+                organizations::absorb(&mut orgs, headers, &Clock::system());
             }
             propose(&ctx, orgs).unwrap();
             let got: Vec<String> = ctx

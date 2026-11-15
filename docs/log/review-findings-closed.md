@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-031](#test-031) | Info | rejected | A scan-class test restates the spec's values in the test | plugins/uplink/backend/src/services/scan/organizations/tests.rs:89 |
 | [MOD-166](#mod-166) | Low | verified | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
 | [MOD-169](#mod-169) | Info | verified | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
 | [ERR-060](#err-060) | Low | verified | The app database lock is held across a folder listing when a picked file is read or noted | crates/core/src/plugin_host/files.rs:31 |
@@ -322,6 +323,22 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-031
+
+**A scan-class test restates the spec's values in the test**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | Low |
+| Rule | CS-TEST |
+| Found | 2026-11-15 |
+| Evidence | organizations/tests.rs:89-219: the doc comment says values are restated here; the table retypes the headers and expected rows of discover.md's scan-message and formats.md's classes. |
+| Why it matters | A retyped copy can drift from the spec without a check noticing. |
+| Suggestion | Read the class values from a tools/testdata fixture where one exists; else record in the comment why the plugin crate keeps its copy. |
+| Decision | Reject: the plugin crate cannot read the generator; values restated is the plugin's pattern, 2026-11-15. |
 
 ### MOD-166
 

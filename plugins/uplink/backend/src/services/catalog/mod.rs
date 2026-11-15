@@ -91,6 +91,13 @@ impl Catalog {
         self.index.names.get(&wanted).map(|at| &self.services[*at])
     }
 
+    /// The first domain of the service that lists this host or a parent of
+    /// it, so a service's domains are one scan row (D-GM-105).
+    pub fn first_domain(&self, host: &str) -> Option<&str> {
+        let at = with_parents(host).find_map(|host| self.index.domains.get(host))?;
+        self.services[*at].domains.first().map(String::as_str)
+    }
+
     /// The services that could score for this organization.
     fn candidates(
         &self,

@@ -7,8 +7,8 @@ use super::*;
 use crate::uplink::checklist_mailbox::Profile;
 use crate::uplink::local;
 
-/// S9's row key: its mail comes from facebookmail.com only.
-const FACEBOOK: &str = "facebookmail.com";
+/// The Facebook row: its catalog domains are one row, keyed by the first (D-GM-105).
+const FACEBOOK: &str = "facebook.com";
 
 fn built(name: &str) -> (tempfile::TempDir, Core) {
     let scenario = all().into_iter().find(|s| s.name == name).unwrap();

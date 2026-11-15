@@ -241,6 +241,7 @@ mod tests {
         assert_eq!(cards[0].emails[0], "person0@example.test");
     }
 
+    // GM-01.11
     #[test]
     fn contacts_past_the_archive_total_are_refused() {
         let cards = || parse("BEGIN:VCARD\nFN:Ana\nEMAIL:ana@example.test\nEND:VCARD\n");

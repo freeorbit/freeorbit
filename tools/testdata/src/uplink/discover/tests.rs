@@ -127,6 +127,9 @@ fn small_and_large_add_d23s_extras_and_the_big_organization() {
     );
 }
 
+/// The bytes come from the seed alone, so no real archive, mailbox, or
+/// person enters the generator (R-GM-20).
+// R-GM-20
 #[test]
 fn the_same_seed_writes_the_same_bytes() {
     for profile in [Profile::Tiny, Profile::Small] {
@@ -199,45 +202,29 @@ fn bulk_mail_names_the_organization_and_the_platform_elsewhere() {
     }
 }
 
-/// Where the app today differs from DS-GM-29's manifest, for the app's own chunk.
-/// The test fails when one is fixed, so the list only shrinks.
-const APP_GAPS: &[&str] = &[
-    "a row for gmail.test, mail Mara sent herself",
-    "ledgerline.test starts in 2009: years are not read in Sydney (R-GM-67)",
-];
-
-/// Where `gmail-discover-added` differs from `discover/groups.md` today.
-const ADDED_GAPS: &[&str] =
-    &["spotify, not Lumen Credit Union, is last in Unsorted: added rows sort by name"];
-
+/// The scanned state is DS-GM-29's manifest: no row for mail Mara sent
+/// herself (GM-13.4), and years read in Sydney (R-GM-67).
+// GM-13.5
 #[test]
-fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
+fn the_scanned_state_matches_the_manifest() {
     let (_dir, core) = build_state("gmail-discover-scanned");
     let ctx = core.context(UPLINK).unwrap();
     let status = gmail::scan_status(&ctx, None).unwrap();
     let manifest = rows(Profile::Tiny, DEFAULT_SEED);
-    let mut gaps = Vec::new();
     for found in &status.services {
-        let Some(expected) = manifest
+        let expected = manifest
             .iter()
-            .find(|r| r.domains.contains(&found.organization))
-        else {
-            gaps.push(format!(
-                "a row for {}, mail Mara sent herself",
-                found.organization
-            ));
-            continue;
-        };
+            .find(|r| found.domains.iter().any(|d| r.domains.contains(d)))
+            .unwrap_or_else(|| panic!("{} is in the manifest", found.organization));
         assert_eq!(found.count as usize, expected.count, "{}", expected.id);
         assert_eq!(found.category_id, expected.category, "{}", expected.id);
         let year = |day: &Option<String>| day.as_deref().and_then(|d| d[..4].parse::<i64>().ok());
-        if year(&found.earliest) != expected.first_year {
-            gaps.push(format!(
-                "{} starts in {}: years are not read in Sydney (R-GM-67)",
-                found.organization,
-                year(&found.earliest).unwrap_or_default()
-            ));
-        }
+        assert_eq!(
+            year(&found.earliest),
+            expected.first_year,
+            "{}",
+            expected.id
+        );
         assert_eq!(year(&found.latest), expected.last_year, "{}", expected.id);
         assert_eq!(
             found.kinds.is_empty(),
@@ -246,14 +233,12 @@ fn the_scanned_state_matches_the_manifest_but_for_known_app_gaps() {
             expected.id
         );
     }
-    gaps.sort();
-    assert_eq!(gaps, APP_GAPS);
     for expected in &manifest {
         assert!(
             status
                 .services
                 .iter()
-                .any(|s| expected.domains.contains(&s.organization)),
+                .any(|s| s.domains.iter().any(|d| expected.domains.contains(d))),
             "{} has a row",
             expected.id
         );
@@ -292,6 +277,7 @@ fn the_discover_states_hold_what_they_say() {
         .find(|job| job.kind == gmail::SCAN_JOB_KIND)
         .unwrap();
     let status = gmail::scan_status(&ctx, Some(&job)).unwrap();
+    // GM-13.6
     assert!(!status.services.is_empty(), "the rows so far");
     assert!(
         status.done > 0 && status.done < status.total,
@@ -336,14 +322,7 @@ fn the_discover_states_hold_what_they_say() {
         .filter(|s| s.category_id == "unsorted")
         .max_by_key(|s| s.position)
         .unwrap();
-    let mut gaps = Vec::new();
-    if unsorted_last.name != LUMEN {
-        gaps.push(format!(
-            "{}, not Lumen Credit Union, is last in Unsorted: added rows sort by name",
-            unsorted_last.name
-        ));
-    }
-    assert_eq!(gaps, ADDED_GAPS);
+    assert_eq!(unsorted_last.name, LUMEN, "added last, by the order added");
 }
 
 /// R-GM-94 for the one way in Discover adds: a scan stopped part way. A whole

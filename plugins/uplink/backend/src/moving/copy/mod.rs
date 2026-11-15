@@ -170,7 +170,10 @@ pub fn connect(
     password: &str,
     folders: &[String],
 ) -> Result<Option<String>, PluginError> {
-    let account = imap::typed_account(ctx, HOST_ID, user, password)?;
+    let Some(password) = imap::app_password(password) else {
+        return Ok(Some(imap::NO_APP_PASSWORD.into()));
+    };
+    let account = imap::typed_account(ctx, HOST_ID, user, &password)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let result = rt.block_on(async {
         let mut session = imap::sign_in(&account).await?;
@@ -187,7 +190,7 @@ pub fn connect(
             )),
             Err(err) => return Ok(Some(err.to_string())),
         };
-    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
+    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
     ctx.with_db(|conn| {
         // The same mailbox signed in again keeps what was copied and what
         // failed, so a retry copies only what is missing (GM-10).

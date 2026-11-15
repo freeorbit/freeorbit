@@ -155,7 +155,7 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
         &format!("Takeout-d36-{}.zip", profile.name()),
         &super::notify::files(profile, crate::DEFAULT_SEED),
     )?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "fastmail", USER)?;
     move_done(core, USER, super::notify::states::SCRATCH)?;
     core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;

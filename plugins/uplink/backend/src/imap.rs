@@ -40,6 +40,17 @@ impl fmt::Debug for Account {
     }
 }
 
+/// What the sign-in says when a typed app password is only white space.
+pub const NO_APP_PASSWORD: &str = "Type the app password. Spaces alone are not one.";
+
+/// An app password as typed, with white space of every kind removed, since
+/// Google shows it in groups. None when nothing is left, so it is refused
+/// before connecting (GM-26.9, GM-26.10).
+pub fn app_password(typed: &str) -> Option<String> {
+    let kept: String = typed.chars().filter(|c| !c.is_whitespace()).collect();
+    (!kept.is_empty()).then_some(kept)
+}
+
 /// The approved server with the sign-in the user just typed.
 pub fn typed_account(
     ctx: &PluginContext,
@@ -408,6 +419,16 @@ pub fn message_id(header: &[u8]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // GM-26.9, GM-26.10
+    #[test]
+    fn an_app_password_loses_white_space_of_every_kind() {
+        assert_eq!(
+            app_password(" abcd efgh\u{a0}ijkl\tmnop\r\n").as_deref(),
+            Some("abcdefghijklmnop")
+        );
+        assert_eq!(app_password(" \u{3000}\u{2009}\n"), None, "nothing left");
+    }
 
     fn folder(name: &str, special: Option<&'static str>) -> Folder {
         Folder {

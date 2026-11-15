@@ -17,6 +17,14 @@ export function fileSizeLabel(bytes: number, parts: number): string {
   return size;
 }
 
+/** What the sign-in says when a typed app password is only white space. */
+export const NO_APP_PASSWORD = "Type the app password. Spaces alone are not one.";
+
+/** An app password as typed, with white space of every kind removed (GM-26.9, GM-26.10). */
+export function appPassword(typed: string): string {
+  return typed.replace(/\s/gu, "");
+}
+
 /** A job's progress line. */
 export function jobMeta(job: JobSnapshot): string {
   if (job.state === "paused") return "Paused";
@@ -64,7 +72,9 @@ export function savedWhere(path: string): string {
 
 /** The Prepare overview's line about the archive. */
 export function archiveLine(status: PrepareStatus): string {
-  const name = status.fileName ?? "Takeout archive";
+  const first = status.fileName ?? "Takeout archive";
+  // A missing last part cannot be seen, so the parts read are named (GM-01.8).
+  const name = status.fileLastPart ? `${first} to ${status.fileLastPart}` : first;
   const size = fileSizeLabel(status.fileBytes, status.fileParts);
   return `Read-only. ${name}, ${size}. The file is unchanged.`;
 }

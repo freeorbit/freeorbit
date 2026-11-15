@@ -110,7 +110,7 @@ pub(crate) fn ready_with(
         &format!("Takeout-d35-{}.zip", profile.name()),
         &files(profile, crate::DEFAULT_SEED),
     )?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     let provider = if script == Script::Proton {
         "proton"
     } else {

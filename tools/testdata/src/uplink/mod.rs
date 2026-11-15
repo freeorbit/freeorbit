@@ -12,7 +12,7 @@ pub const SPEC_UPDATED: &str = "2026-11-15";
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
 /// provider lists for the build check (R-GM-234).
 pub const GENERATOR_UPDATED: &str = "2026-11-15";
-pub const SPEC_FINGERPRINT: &str = "91c31d7e5a6a60f6";
+pub const SPEC_FINGERPRINT: &str = "b972635d43188644";
 
 mod app_states;
 mod ask;
@@ -42,6 +42,20 @@ use std::path::Path;
 use freeorbit_core::Core;
 
 use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
+
+/// The test states' zone and today (R-GM-67, D-GM-106).
+pub(crate) fn sydney() -> freeorbit_uplink::Clock {
+    freeorbit_uplink::Clock::fixed("Australia/Sydney", checklist_mailbox::TODAY)
+        .expect("the system has the Australia/Sydney zone")
+}
+
+/// The scan as the test states run it, its mail's days read in Sydney.
+pub(crate) fn read_scan(
+    ctx: &freeorbit_plugin_api::PluginContext,
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<freeorbit_plugin_api::JobRun, freeorbit_plugin_api::PluginError> {
+    freeorbit_uplink::read_scan_in(ctx, &sydney(), pause)
+}
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

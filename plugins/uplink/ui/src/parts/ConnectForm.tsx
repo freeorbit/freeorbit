@@ -3,7 +3,7 @@ import { useState } from "react";
 import { openWebAddress } from "@freeorbit/plugin-client";
 import { Button, Icon, Panel, TextField } from "@freeorbit/ui-kit";
 
-import { splitServer } from "../text/format.ts";
+import { appPassword, NO_APP_PASSWORD, splitServer } from "../text/format.ts";
 import styles from "./ConnectForm.module.css";
 
 /**
@@ -43,16 +43,20 @@ export function ConnectForm({
   const [password, setPassword] = useState("");
   const [refused, setRefused] = useState<string | null>(null);
   const { host, port } = splitServer(server);
+  // Google shows an app password in groups, so all white space goes, and
+  // nothing left is refused before connecting (GM-26.9, GM-26.10).
+  const typed = appPassword(password);
+  const problem = refused ?? (password && !typed ? NO_APP_PASSWORD : null);
 
   async function connect() {
-    setRefused(await onConnect(host, port, user, password));
+    setRefused(await onConnect(host, port, user, typed));
   }
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (host && password && !refused && !busy) void connect();
+        if (host && typed && !refused && !busy) void connect();
       }}
     >
       {label && <div className={styles.label}>{label}</div>}
@@ -83,23 +87,23 @@ export function ConnectForm({
         <span className={styles.formLabel}>App password</span>
         <TextField
           className={styles.input}
-          invalid={Boolean(refused)}
+          invalid={Boolean(problem)}
           aria-label="App password"
           type="password"
           value={password}
           placeholder="Paste the app password"
-          aria-invalid={refused ? true : undefined}
+          aria-invalid={problem ? true : undefined}
           onChange={(event) => {
             setPassword(event.target.value);
             setRefused(null);
           }}
         />
-        {refused && (
+        {problem && (
           <p className={`${styles.refusedLine} ${styles.formWide}`} role="alert">
             <span className={styles.mark} aria-hidden="true">
               !
             </span>
-            {refused}
+            {problem}
           </p>
         )}
         {appPasswordPage && (
@@ -122,7 +126,7 @@ export function ConnectForm({
         </div>
         <p className={styles.quiet}>{why}</p>
         <div className={styles.row}>
-          <Button type="submit" variant="primary" disabled={!host || !password || Boolean(refused) || busy}>
+          <Button type="submit" variant="primary" disabled={!host || !typed || Boolean(problem) || busy}>
             Allow and connect
           </Button>
           <span className={styles.quiet}>{after}</span>

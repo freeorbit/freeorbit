@@ -94,7 +94,7 @@ fn paused(core: &Core) -> Result<(), CoreError> {
         .messages
         / 2;
     let mut calls = 0;
-    gmail::read_scan(&ctx, &mut || {
+    crate::uplink::read_scan(&ctx, &mut || {
         calls += 1;
         calls > half + 1
     })?;
@@ -109,7 +109,7 @@ fn paused(core: &Core) -> Result<(), CoreError> {
 
 pub(crate) fn scanned(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Tiny)?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     core.set_help_hidden(UPLINK, CHECKLIST_HELP, false)?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
     Ok(())

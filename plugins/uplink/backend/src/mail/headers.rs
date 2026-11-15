@@ -1,4 +1,5 @@
-//! Mail header decoding: addresses, RFC 2047 encoded words, and dates.
+//! Mail header decoding: addresses and RFC 2047 encoded words. Dates are
+//! read in `day.rs`.
 //! Header values come from anyone who mails the user, so nothing here may
 //! panic on bad input (SEC-PARSE).
 
@@ -130,28 +131,44 @@ fn mail_link(link: &str) -> Option<UnsubscribeLink> {
     })
 }
 
-/// Each address in a header value, with its host.
+/// Each address in a header value, with its host. The value is split at
+/// commas outside quotes and angle brackets, so a list of bare addresses
+/// gives each one.
 pub fn mailboxes(value: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    let mut rest = value;
-    let mut saw_bracket = false;
-    while let Some(start) = rest.find('<') {
-        saw_bracket = true;
-        let after = &rest[start + 1..];
-        let Some(end) = after.find('>') else {
-            break;
+    for part in address_parts(value) {
+        let inside = match part.rfind('<') {
+            Some(start) => match part[start + 1..].find('>') {
+                Some(end) => &part[start + 1..start + 1 + end],
+                None => continue,
+            },
+            None => part,
         };
-        if let Some(pair) = mailbox(&after[..end]) {
-            out.push(pair);
-        }
-        rest = &after[end + 1..];
-    }
-    if !saw_bracket {
-        if let Some(pair) = mailbox(value) {
+        if let Some(pair) = mailbox(inside) {
             out.push(pair);
         }
     }
     out
+}
+
+/// A header value's comma-separated parts, a comma inside quotes or angle
+/// brackets kept in its part.
+fn address_parts(value: &str) -> Vec<&str> {
+    let (mut parts, mut start, mut quoted, mut bracket) = (Vec::new(), 0, false, false);
+    for (at, c) in value.char_indices() {
+        match c {
+            '"' if !bracket => quoted = !quoted,
+            '<' if !quoted => bracket = true,
+            '>' if !quoted => bracket = false,
+            ',' if !quoted && !bracket => {
+                parts.push(&value[start..at]);
+                start = at + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(&value[start..]);
+    parts
 }
 
 /// One address as lower-case `local@host`, with its host.
@@ -345,57 +362,6 @@ fn bytes_as_text(charset: &str, bytes: &[u8]) -> String {
     }
 }
 
-/// The `YYYY-MM-DD` day of a Date header, from ISO or RFC 5322 form.
-pub fn parse_date(value: &str) -> Option<String> {
-    // On bytes, so a non-ASCII time zone name cannot split a character.
-    for window in value.as_bytes().windows(10) {
-        if window[4] != b'-' || window[7] != b'-' {
-            continue;
-        }
-        let (Some(year), Some(month), Some(day)) = (
-            digits(&window[0..4]),
-            digits(&window[5..7]),
-            digits(&window[8..10]),
-        ) else {
-            continue;
-        };
-        if (1970..=2100).contains(&year) && (1..=12).contains(&month) && (1..=31).contains(&day) {
-            return Some(format!("{year:04}-{month:02}-{day:02}"));
-        }
-    }
-    const MONTHS: [&str; 12] = [
-        "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-    ];
-    let lower = value.to_ascii_lowercase();
-    let (month, pos, len) = MONTHS.iter().enumerate().find_map(|(index, month)| {
-        lower
-            .find(month)
-            .map(|pos| (index as u32 + 1, pos, month.len()))
-    })?;
-    let day: u32 = value[..pos]
-        .split(|c: char| !c.is_ascii_digit())
-        .rfind(|part| !part.is_empty())?
-        .parse()
-        .ok()?;
-    let year: u32 = value[pos + len..]
-        .split(|c: char| !c.is_ascii_digit())
-        .find(|part| part.len() == 4)?
-        .parse()
-        .ok()?;
-    if !(1..=31).contains(&day) || !(1970..=2100).contains(&year) {
-        return None;
-    }
-    Some(format!("{year:04}-{month:02}-{day:02}"))
-}
-
-/// The number in a run of ASCII digits.
-fn digits(bytes: &[u8]) -> Option<u32> {
-    bytes.iter().try_fold(0u32, |n, byte| {
-        byte.is_ascii_digit()
-            .then(|| n * 10 + u32::from(byte - b'0'))
-    })
-}
-
 /// The first address in a header value, in lower case.
 pub fn first_address(value: &str) -> Option<String> {
     let first = value.split(',').next()?;
@@ -563,20 +529,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_date_with_a_non_ascii_zone_name_does_not_panic() {
+    fn each_address_in_a_list_is_read() {
+        let hosts = |value: &str| -> Vec<String> {
+            mailboxes(value).into_iter().map(|(_, host)| host).collect()
+        };
         assert_eq!(
-            parse_date("Tue, 28 Oct 2026 09:05:00 +0100 (Mitteleuropäische Zeit)").as_deref(),
-            Some("2026-10-28")
+            hosts("a@one.test, \"Last, First\" <b@two.test>, c@three.test"),
+            ["one.test", "two.test", "three.test"]
         );
-        assert_eq!(
-            parse_date("2026-10-28T09:05:00 (Zeit ä)").as_deref(),
-            Some("2026-10-28")
-        );
-        assert_eq!(parse_date("äääää-ää-äää").as_deref(), None);
-        assert_eq!(
-            parse_date("ab12-34-5678 28 Oct 2026").as_deref(),
-            Some("2026-10-28")
-        );
+        assert_eq!(hosts("\"x@fake.test\" <real@four.test>"), ["four.test"]);
+        assert!(hosts("<broken@five.test").is_empty());
     }
 
     #[test]

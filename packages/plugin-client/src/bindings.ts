@@ -2269,6 +2269,12 @@ export type PrepareStatus_Deserialize = {
 	/**  A JavaScript number holds this size exactly. */
 	fileBytes: number,
 	fileParts: number,
+	/**
+	 *  The last part's name when the archive came in numbered parts, so the
+	 *  summary names the parts it read (GM-01.8). Parts run from 1 with no
+	 *  gap, so the first and last name them all.
+	 */
+	fileLastPart?: string | null,
 	phase: ReadPhase,
 	done: number,
 	total: number,
@@ -2292,6 +2298,12 @@ export type PrepareStatus_Serialize = {
 	/**  A JavaScript number holds this size exactly. */
 	fileBytes: number,
 	fileParts: number,
+	/**
+	 *  The last part's name when the archive came in numbered parts, so the
+	 *  summary names the parts it read (GM-01.8). Parts run from 1 with no
+	 *  gap, so the first and last name them all.
+	 */
+	fileLastPart: string | null,
 	phase: ReadPhase,
 	done: number,
 	total: number,

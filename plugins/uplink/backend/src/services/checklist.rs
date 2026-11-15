@@ -124,6 +124,16 @@ pub fn added(ctx: &PluginContext) -> Result<BTreeMap<String, String>, PluginErro
     })
 }
 
+/// Each added service's place in the order the user added them, first
+/// added lowest (GM-15).
+pub(crate) fn added_order(ctx: &PluginContext) -> Result<BTreeMap<String, i64>, PluginError> {
+    ctx.with_db(|conn| {
+        let mut stmt = conn.prepare("SELECT organization, rowid FROM added_service")?;
+        let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    })
+}
+
 /// Add a service by name. A name already on the checklist, ignoring case
 /// and spaces at either end, adds nothing and returns that row.
 pub fn add_service(ctx: &PluginContext, name: &str) -> Result<AddedService, PluginError> {

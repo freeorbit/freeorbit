@@ -101,7 +101,7 @@ fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
     core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
     let ctx = core.context(UPLINK)?;
     gmail::read_takeout(&ctx, &mut || false)?;
-    gmail::read_scan(&ctx, &mut || false)?;
+    crate::uplink::read_scan(&ctx, &mut || false)?;
     gmail::add_service(&ctx, SPOTIFY)?;
     core.set_help_hidden(UPLINK, "accounts.checklist", false)?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;

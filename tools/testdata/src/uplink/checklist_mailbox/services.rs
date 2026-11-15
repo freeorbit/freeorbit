@@ -175,8 +175,9 @@ pub fn named_services() -> Vec<Service> {
             9,
             "Facebook",
             Some("facebook"),
-            // The spec lists facebook.com too, but the scan keys rows by
-            // registrable domain, so mail from both would be two rows.
+            // The spec lists facebook.com too. Mail comes from
+            // facebookmail.com only, and the scan's row is facebook.com,
+            // the catalog's first domain (D-GM-105).
             &["facebookmail.com"],
             "social",
             true,

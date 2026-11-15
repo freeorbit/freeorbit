@@ -206,7 +206,7 @@ fn connected(core: &Core) -> Result<(), CoreError> {
 
 fn scan(core: &Core) -> Result<MailboxStandIn, CoreError> {
     let server = connect_and_read(core)?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
     Ok(server)
 }
@@ -271,9 +271,9 @@ mod tests {
         assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
     }
 
+    // GM-26.6, GM-26.7, R-GM-99
     #[test]
     fn the_imap_states_hold_what_they_say() {
-        // R-GM-99
         let small = counts(&build_archive(Profile::Small, DEFAULT_SEED));
 
         let (dir, core) = build("gmail-imap-refused");
@@ -301,11 +301,26 @@ mod tests {
         assert_eq!(summary.messages, small.messages, "R-GM-97");
         assert_eq!(summary.service_estimate, small.service_estimate, "R-GM-97");
         no_file_holds_the_password(dir.path());
+        // Once saved, the password is not shown again, nor written into a
+        // checklist export or a backup in plain text (GM-26.6).
+        let shown = format!("{:?}", gmail::prepare_status(&ctx, None, None).unwrap());
+        assert!(!shown.contains(PASSWORD), "shown again");
+        for format in ["markdown", "csv"] {
+            let export = gmail::export_checklist(&ctx, format).unwrap();
+            assert!(!export.contains(PASSWORD), "{format} export");
+        }
+        let backup = dir.path().join("backup.age");
+        core.back_up("a test passphrase", &backup).unwrap();
+        let bytes = std::fs::read(&backup).unwrap();
+        assert!(
+            !String::from_utf8_lossy(&bytes).contains(PASSWORD),
+            "backup"
+        );
 
         let (_dir, core) = build("gmail-imap-scanned");
         let over_imap = rows(&core);
         let (_dir, archive) = build("gmail-assess-summary");
-        gmail::read_scan(&archive.context(UPLINK).unwrap(), &mut || false).unwrap();
+        crate::uplink::read_scan(&archive.context(UPLINK).unwrap(), &mut || false).unwrap();
         assert_eq!(over_imap, rows(&archive), "R-GM-97: the same scan rows");
 
         let (_dir, core) = build("gmail-imap-disconnected");

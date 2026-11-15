@@ -73,7 +73,7 @@ fn mark_first(core: &Core, marks: &[&str]) -> Result<(), CoreError> {
 
 fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
     d27::summary(core)?;
-    gmail::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "proton", MARA)?;
     save(core, MoveItem::Mail, SCRATCH_D33)?;
     save(core, MoveItem::Contacts, SCRATCH_D33)?;
@@ -100,7 +100,7 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
 fn overview_folder_failed(core: &Core) -> Result<(), CoreError> {
     drop(move_mail::states::label_dropped_kept(core)?);
     let ctx = core.context(UPLINK)?;
-    gmail::read_scan(&ctx, &mut || false)?;
+    crate::uplink::read_scan(&ctx, &mut || false)?;
     for item in [MoveItem::Contacts, MoveItem::Calendar] {
         save(core, item, SCRATCH_D32)?;
         gmail::move_mark(&ctx, item, ItemState::Imported)?;

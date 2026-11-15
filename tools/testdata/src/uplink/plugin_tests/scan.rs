@@ -3,8 +3,9 @@
 //! read and a scan leave the archive as it was (R-GM-94) is the Assess states'
 //! test.
 
+use crate::uplink::read_scan;
 use freeorbit_plugin_api::JobRun;
-use freeorbit_uplink::{read_scan, read_takeout, scan_status, ScanPhase, FILE_KEY};
+use freeorbit_uplink::{read_takeout, scan_status, ScanPhase, FILE_KEY};
 
 use crate::open;
 use crate::uplink::discover::{files, rows, Profile};
@@ -32,7 +33,7 @@ fn scan(profile: Profile) {
         let found = status
             .services
             .iter()
-            .find(|row| expected.domains.contains(&row.organization))
+            .find(|row| row.domains.iter().any(|d| expected.domains.contains(d)))
             .unwrap_or_else(|| panic!("{} has a row", expected.id));
         assert_eq!(found.count as usize, expected.count, "{}", expected.id);
     }
