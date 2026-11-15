@@ -58,7 +58,7 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 - **Notes.** The 104 added and changed notes leave the acceptance lines for `docs/plugins/uplink/story-changes.md`, as Downlink's did in 38n (D-WF-097); about ten sit mid-line or name no decision and are moved by hand.
 - **Types.** 147 rows in 13 rules tables; 87 warn today.
 - **Then** set `testdata.untagged` to `"fail"` in `.workflow/config.json`, once no plugin has an untyped rule.
-- `testdata.chunkChecks` stays `"warn"` until a story chunk ends with nothing proven by nothing; Ken picks that chunk at 38j's start, with 38l's numbers.
+- `testdata.chunkChecks` is `"fail"` since 2026-11-15, after 38h2 ended with nothing proven by nothing. With kit v0.76.0 the chunk end holds only high-risk lines and product, safety, and untyped rules.
 
 ### 38j
 
@@ -136,3 +136,4 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 - 2026-11-15: 38o started on `testdata/uplink-risk-types`.
 - 2026-11-15: 38o done. Ken took every row of the review page as Fine; the 31 edited stories are recorded covered with no designer run (D-WF-095), and `testdata.untagged` is `fail`.
 - 2026-11-15: in 38o, the 108 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/uplink/story-changes.md) (D-WF-097), and each step's "finishes with AI off" line is proven by R-GM-27 in the proof table. 38j has 108 lines and rules proven by nothing, where 131 were.
+- 2026-11-15: the chunk gate is on: `testdata.chunkChecks` is `"fail"`, and under kit v0.76.0 it holds high-risk lines and owner rules only. 38j starts with 30 held (23 lines, 7 rules) and 78 low-risk lines counted.
