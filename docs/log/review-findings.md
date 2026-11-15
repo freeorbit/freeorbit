@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: ebe5eb94 on 2026-11-15, diff.
+Last reviewed: e702d5f7 on 2026-11-15, diff.
 Deep reviewed: f421fab on 2026-11-13.
-Deferred: 1 times, last at 2a806d7a on 2026-11-15.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `ebe5eb94..e702d5f7` | 2026-11-15 | diff |
 | `f421fab..ebe5eb94` | 2026-11-15 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-173](#mod-173) | Info | deferred | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
+| [MOD-172](#mod-172) | Low | deferred | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
@@ -228,6 +231,38 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-173
+
+**absorb is 79 lines and updates each organization's fields inline**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-15 |
+| Evidence | organizations/mod.rs:71-150: inside the for-key loop it holds the newest-link choice, the name rank, and the earliest/latest dates, the last two the same is-none-or-compares shape twice. |
+| Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
+| Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
+| Decision | Defer to 38j3, which changes this loop, 2026-11-15. |
+
+### MOD-172
+
+**ConnectForm is a 122-line component that writes the same field three times**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-15 |
+| Evidence | ConnectForm.tsx:15-137 is 122 lines; Server, Sign in as, and App password each repeat label, TextField, and an onChange that sets the value then calls setRefused(null); the problem line, app-password button, and approval panel sit in the same body. |
+| Why it matters | A fourth field, or a change to how a field clears the refusal, means three edits in one long body. |
+| Suggestion | Pull out a small ConnectField (label, value, setter, reset) and move the approval Panel into its own part. |
+| Decision | Defer to 38j2, which shares the form, 2026-11-15. |
 
 ### STD-015
 
