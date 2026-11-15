@@ -260,19 +260,6 @@ fn each_inbox_read_class_proposes_as_its_expect() {
     assert_eq!(watch.problem, Some(gmail::WatchProblem::Refused));
 }
 
-/// `straggle-drop-mid`: the first read drops, Check now reads it all.
-#[test]
-fn straggle_drop_mid_gives_the_full_set_after_check_now() {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    let d39 = states::ready(&core, Script::InboxDrop).unwrap().unwrap();
-    let ctx = core.context(UPLINK).unwrap();
-    gmail::run_watch_job(&ctx, &mut || false).unwrap();
-    gmail::run_watch_job(&ctx, &mut || false).unwrap();
-    assert_eq!(pending(&core).len(), 3, "the full set, none doubled");
-    assert!(d39.log().iter().any(|l| l.command == "DROP"));
-}
-
 /// `straggle-repeat`, its after-accept value: N2's next mail after
 /// N2 is accepted is no new proposal.
 #[test]

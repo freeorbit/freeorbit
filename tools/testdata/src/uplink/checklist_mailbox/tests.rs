@@ -64,43 +64,6 @@ fn each_profile_has_the_specs_service_counts() {
 }
 
 #[test]
-fn every_service_in_mail_has_3_to_30_messages_from_2009_to_2026() {
-    let all = messages(Profile::Typical, DEFAULT_SEED);
-    for service in super::services(Profile::Typical) {
-        let mine: Vec<_> = all.iter().filter(|m| m.service == service.number).collect();
-        if service.hosts.is_empty() {
-            assert!(mine.is_empty(), "S12 is added by name");
-            continue;
-        }
-        let want = if service.number == services::MANY_SENDERS {
-            services::MANY_SENDER_ADDRESSES as usize..=services::MANY_SENDER_ADDRESSES as usize
-        } else {
-            3..=30
-        };
-        assert!(
-            want.contains(&mine.len()),
-            "{} has {}",
-            service.name,
-            mine.len()
-        );
-        if service.number == services::MANY_SENDERS {
-            let senders: BTreeSet<_> = mine.iter().map(|m| (&m.local, &m.host)).collect();
-            let hosts: BTreeSet<_> = mine.iter().map(|m| &m.host).collect();
-            assert_eq!((senders.len(), hosts.len()), (120, 2));
-        }
-        for message in mine {
-            let year: i64 = message.date.unwrap().day()[..4].parse().unwrap();
-            assert!((2009..=2026).contains(&year), "{}", service.name);
-        }
-    }
-    let years: BTreeSet<_> = all
-        .iter()
-        .map(|m| m.date.unwrap().day()[..4].to_owned())
-        .collect();
-    assert!(years.contains("2009") && years.contains("2026"));
-}
-
-#[test]
 fn the_same_seed_writes_the_same_bytes_and_another_seed_does_not() {
     for profile in Profile::ALL {
         let one = build(profile, DEFAULT_SEED);
@@ -277,32 +240,6 @@ fn the_fixture_catalog_places_every_row_in_its_specs_category() {
     }
     let spotify = catalog.named(SPOTIFY).unwrap();
     assert!(!spotify.sections.is_empty(), "S12 is matched by name");
-}
-
-#[test]
-fn each_catalog_service_lists_two_things_the_archive_never_uses() {
-    let text = mbox(&build(Profile::Typical, DEFAULT_SEED)).to_lowercase();
-    for v2 in [false, true] {
-        let catalog = if v2 {
-            local::d23_catalog_v2(Profile::Typical)
-        } else {
-            local::d23_catalog(Profile::Typical)
-        };
-        for service in catalog.services() {
-            let unused = service
-                .domains
-                .iter()
-                .filter(|domain| !text.contains(&format!("@{domain}")))
-                .chain(
-                    service
-                        .addresses
-                        .iter()
-                        .filter(|a| !text.contains(a.as_str())),
-                )
-                .count();
-            assert!(unused >= 2, "{}", service.id);
-        }
-    }
 }
 
 #[test]

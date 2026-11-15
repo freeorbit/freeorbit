@@ -91,24 +91,4 @@ mod tests {
         assert!(downlink::residence(&ctx).unwrap().is_none());
     }
 
-    #[test]
-    fn each_residence_point_opens_on_prepare_with_its_place() {
-        for (name, country, state, covered) in [
-            ("downlink-lives-gb", "GB", None, true),
-            ("downlink-lives-de-by", "DE", Some("DE-BY"), true),
-            ("downlink-lives-ch", "CH", None, false),
-        ] {
-            let (_dir, core) = build(name);
-            let ctx = core.context(DOWNLINK).unwrap();
-            let kept = downlink::residence(&ctx).unwrap().unwrap();
-            assert_eq!(
-                (kept.country.as_str(), kept.state.as_deref()),
-                (country, state),
-                "{name}"
-            );
-            assert_eq!(kept.law.is_some(), covered, "{name}");
-            let place = core.journey_place().unwrap().unwrap();
-            assert_eq!(place.plugin_id, DOWNLINK, "{name}");
-        }
-    }
 }

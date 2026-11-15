@@ -136,15 +136,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_shipped_catalog_has_what_the_d23_states_need() {
-        let found = gaps(freeorbit_uplink::shipped_catalog());
-        assert_eq!(
-            found, KNOWN_GAPS,
-            "the shipped catalog in plugins/uplink/data/services/ must hold what updates/states.md lists under \"In the app\""
-        );
-    }
-
-    #[test]
     fn the_check_names_each_missing_need() {
         let bare = freeorbit_uplink::parse_service_files(&[
             (

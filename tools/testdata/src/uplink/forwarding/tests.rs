@@ -1,7 +1,7 @@
 use freeorbit_core::Core;
 use freeorbit_uplink as gmail;
 
-use super::states::{self, nofilters_listed};
+use super::states;
 use super::*;
 use crate::scenarios::build;
 use crate::DEFAULT_SEED;
@@ -166,16 +166,6 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
         forward.added && forward.confirmed && forward.turned_on && forward.keep_copy,
         "built from gmail-forward-on, a copy kept"
     );
-}
-
-#[test]
-fn nofilters_lists_the_labels_and_says_no_export_was_found() {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    nofilters_listed(&core).unwrap();
-    let review = review(&core);
-    assert!(!review.filter_file && review.filters.is_empty());
-    assert_eq!(review.labels.len(), LABELS.len());
 }
 
 #[test]

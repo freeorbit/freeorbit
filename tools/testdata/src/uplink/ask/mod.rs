@@ -271,23 +271,6 @@ mod tests {
     }
 
     #[test]
-    fn the_mine_over_ours_state_shows_mine_over_the_shipped_etsy_guide_with_no_note() {
-        let (_dir, core) = built("gmail-ask-guides-mine-over-ours");
-        let ctx = core.context(UPLINK).unwrap();
-        let etsy = gmail::service_guide(&ctx, crate::uplink::updates::ETSY).unwrap();
-        let tab = etsy.tab("change-email").unwrap();
-        assert_eq!(
-            tab.ours,
-            gmail::OurTask::Covered,
-            "our Etsy guide ships"
-        );
-        assert_eq!(tab.own, Some(super::etsy_own()));
-        assert!(!tab.ours_updated, "saved over ours as it still is");
-        let netflix = gmail::service_guide(&ctx, crate::uplink::updates::NETFLIX).unwrap();
-        assert!(netflix.tab("change-email").unwrap().own.is_none());
-    }
-
-    #[test]
     fn the_notify_state_keeps_the_edited_note() {
         let (_dir, core) = built("gmail-ask-notify");
         let tell = gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap();

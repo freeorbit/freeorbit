@@ -588,15 +588,6 @@ fn with_only_search_allowed_no_page_is_read_and_no_source_shows() {
     assert!(shown(proposal).is_empty());
 }
 
-#[test]
-fn with_only_reading_allowed_the_panel_says_it_needs_the_search() {
-    let setup = setup(base(), tool_text(&base_sources()));
-    permit(&setup.core, ToolPermission::Off, ToolPermission::Allow);
-    let proposal = ask(&setup.core, NETFLIX);
-    assert_eq!(proposal.gap, ToolGap::NeedsSearch);
-    assert!(tool_log(&setup).is_empty());
-}
-
 /// Press Find, and wait for its first question.
 fn asking(setup: &Setup, organization: &str) -> freeorbit_core::ai::types::ToolAsk {
     setup

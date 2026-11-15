@@ -61,20 +61,20 @@ Rows the owner dropped as not worth testing. The designer never proposes them ag
 
 | ID | What | Why | Dropped |
 | --- | --- | --- | --- |
-| R-APP-05 | With every default left, first launch through the catalog opens no outbound connection; the test watches every socket, loopback stand-ins included | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
-| R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
-| R-APP-22 | The repo never holds a real API key, the real signing key, real mail, or real model weights; a model stand-in is a small file | Ken, 38i2 start, 2026-11-15: gitleaks blocks keys; no weights check wanted. | 2026-11-15 |
-| R-APP-49 | The machine's memory is a value the test sets: above, at, and below the model's need | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-14 | Spend is asserted from the stand-in's usage numbers and a price table fixed in the test, never from today's real prices | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-15 | Monthly spend data puts replies on both sides of a local month boundary, in one zone ahead of UTC and one behind | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-16 | Every step's data runs with AI off and no model downloaded; AI stories get data only for what the assistant is shown | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-19 | Every dataset uses the built-in Uplink and Downlink as its plugins; no test-only or invented plugin | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-24 | Contrast uses the WCAG 2.2 relative-luminance formula (SC 1.4.3, 1.4.11): text 4.5:1, large text and controls 3:1; data sits at each threshold and just under | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-25 | The update feed is static JSON signed with a test key.<br>• It holds `version`, `notes`, and `pub_date` (RFC 3339)<br>• It holds each platform's `url` and `signature` | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-26 | Only a release or release-candidate version tag starts a build | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-28 | The OpenAI-compatible stand-in follows OpenAI's public Chat Completions and Models shapes; a refusal uses the `error.message` body | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-29 | The Claude stand-in follows Anthropic's Messages API: `usage.input_tokens`, `usage.output_tokens`, `usage.server_tool_use.web_search_requests`, `stop_reason`, and the `error` body; one variant ends the stream with no usage | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-30 | The Ollama stand-in follows Ollama's public API (`/api/tags`, `/api/chat`), reached on loopback, private, and public test addresses | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-34 | A help strip, and a guide's tasks, sections, steps, links, sources, and checked dates (ISO 8601 date), carry each field the stories name; a shape check confirms each one | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-39 | Catalog entries for plugins, looks, and themes carry each field the stories name.<br>• Pictures come from the catalog stand-in only<br>• Name, purpose or author, picture, and kind<br>• The looks a theme is for, installed state, and last-checked date | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
-| R-APP-54 | Plugin text the built-ins do not ship is an input class, never a test plugin:<br>• No delete lines<br>• An unknown line kind<br>• Outside text in a line | lean prune: no leak or loss tie (D-WF-101) | 2026-11-15 |
+| R-APP-05 | With every default left, first launch through the catalog opens no… | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from… | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-22 | The repo never holds a real API key, the real signing key, real mail… | Ken, 38i2 start, 2026-11-15: gitleaks blocks keys; no weights check wanted. | 2026-11-15 |
+| R-APP-49 | The machine's memory is a value the test sets: above, at, and below… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-14 | Spend is asserted from the stand-in's usage numbers and a price table… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-15 | Monthly spend data puts replies on both sides of a local month… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-16 | Every step's data runs with AI off and no model downloaded; AI… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-19 | Every dataset uses the built-in Uplink and Downlink as its plugins… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-24 | Contrast uses the WCAG 2.2 relative-luminance formula (SC 1.4.3… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-25 | The update feed is static JSON signed with a test key.; It holds… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-26 | Only a release or release-candidate version tag starts a build | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-28 | The OpenAI-compatible stand-in follows OpenAI's public Chat… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-29 | The Claude stand-in follows Anthropic's Messages API… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-30 | The Ollama stand-in follows Ollama's public API (`/api/tags`… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-34 | A help strip, and a guide's tasks, sections, steps, links, sources… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-39 | Catalog entries for plugins, looks, and themes carry each field the… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-54 | Plugin text the built-ins do not ship is an input class, never a test… | D-WF-101 lean prune | 2026-11-16 |
