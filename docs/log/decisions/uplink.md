@@ -4,6 +4,8 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-106 | 2026-11-15 | The scan reads each mail's Date as an instant and keeps its day in my zone, with the jiff library reading the system zone; tests name Australia/Sydney. | Ken chose the library over page-side dates at 38j's start, 2026-11-15. | active |
+| D-GM-105 | 2026-11-15 | The scan joins a service's catalog domains into its row, such as facebookmail.com with facebook.com; a domain the catalog does not know stays its own row. | Ken answered Q-105 at 38j's start, 2026-11-15: GM-13 says one row is one organization. | active |
 | D-GM-104 | 2026-11-14 | Eleven code answers from the second prune (G-56 to G-59, G-64 to G-68, G-73, G-74) become lines; Tell refuses a blank subject or body; GM-19 is Risk: high. | Ken chose these on the prune-2 page, 2026-11-14; the blank refusal is a 38j app change. | active |
 | D-GM-103 | 2026-11-14 | Input classes for Uplink's formats are merged once in formats.md by the blind designer, and formats.md joins the loose list. | Ken chose this on the prune-1 page, 2026-11-14, so one input has one name. | active |
 | D-GM-102 | 2026-11-14 | App passwords drop all white space and refuse an empty one; a failed mail save removes its partial file; a Date after today in the user's zone adds no year. | Ken chose G-20, G-28, G-47 on the prune-1 page, 2026-11-14; app changes in 38j. | active |

@@ -62,30 +62,50 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 
 ### 38j
 
-- **Story lines.** What 38a and 38c added (D-GM-083, D-GM-087 to D-GM-089, D-GM-102, D-GM-104):
-  - unsubscribe links by instant, and marked off-site
-  - CSV rows, the hand-over, and what the assistant sees
-  - app passwords without white space, no partial mail file, future dates, and no blank Tell message
-- **Six gaps the prune's tests pin as they are**, each fixed with its test:
-  - an IDN and its A-label make two rows
-  - List-Post alone is not a list header
-  - Google's own mail is proposed
-  - a shared Message-ID copies once
-  - an off-site unsubscribe link is refused, not marked
-  - the newest unsubscribe mail is picked by day, not instant
-- **38d adds.** The summary names the parts read, and app passwords lose spaces (D-GM-093, D-GM-095). Its data also shows:
-  - mail to myself makes a row
-  - years are read in UTC, not my zone
-  - added rows sort by name, not last
-  - List-Post and Cc are not read
-  - plaintext IMAP is allowed on loopback
-- **38e adds** D-GM-096 to D-GM-098: re-pick notes, Takeout notes on the IMAP door, Tell's own card and blank refusal, no Google proposals, and Delete warnings. Its data also shows:
-  - turned-away messages are not retried
-  - two messages sharing a Message-ID lose one
-  - a filter's size rule is not shown
-  - backup and retire days come from the clock
-- **38e2 adds.** Folder names with non-ASCII characters are not sent in modified UTF-7, so the copy counts 0 (troubleshooting).
-- **38e3 adds.** Move's Copied status should be the frame's green check, not blue text.
+Assess and Discover. 38j was split in three by flow area at its start, 2026-11-15. Each item says what the app should do, and where the audit found the code.
+
+- **Assess.**
+  - The summary names the parts it read (GM-01.8): today a count and the first part's name, `ui/src/text/format.ts`, `takeout/mod.rs`.
+  - A typed app password loses all white space, and nothing left is refused before connecting (GM-26.9, GM-26.10): `imap.rs` passes it unchanged.
+- **Scan.** All in `services/scan/organizations.rs` and `mail/headers.rs`.
+  - A service's catalog domains are one row (D-GM-105).
+  - An IDN and its A-label are one row.
+  - List-Post alone is a list header, and Cc is read as who I wrote to.
+  - Mail I sent to myself makes no row (GM-13.4).
+  - A future Date adds no year, judged in my zone, and years are read in my zone, not the sender's (GM-13.12, GM-13.13, R-GM-67).
+    - The backend has no zone or today now: `parse_date` keeps the day as written. A Date becomes an instant, then a day in my zone, in one place, with the `jiff` library reading the system zone (D-GM-106). Tests name Australia/Sydney.
+    - Add `jiff` to the workspace dependencies and run the deps scans; say so in the pull request.
+  - Added rows come last in their category, by my order, then name (GM-15).
+- **Each fix moves its pinning test:** the `GAPS` rows in `organizations.rs`, and `APP_GAPS` and `ADDED_GAPS` in `tools/testdata/src/uplink/discover/tests.rs`.
+- **Held at the chunk end.** GM-01.5, GM-01.9, GM-01.11, GM-13.1, GM-13.5, GM-13.12, GM-26.2, GM-26.6, GM-26.7, R-GM-20, R-GM-28, and R-GM-179. A test already shows GM-01.9; GM-13.5, GM-26.2, R-GM-20, and R-GM-28 have none.
+
+### 38j2
+
+Move, Forwarding, and Tell.
+
+- **Provider and Move.**
+  - After a re-pick, an IMAP copy's note names where it went, such as "Copied to Fastmail" (GM-04.7): `moving/view.rs` uses the current pick.
+  - A turned-away message is tried again on Retry (GM-07.10): a Copied folder is never queued again, `moving/copy/mod.rs`.
+  - Two messages sharing a Message-ID both copy: the second is counted and lost, `moving/copy/run.rs`.
+  - Folder names go in modified UTF-7 (RFC 3501 5.1.3): `imap.rs` sends them raw, and the test helper leaves `Receipts ✓` out (troubleshooting).
+  - Move's Copied status is the frame's green check: `Copy.tsx` uses the accent colour, and the kit's `Status` has the state.
+- **Forwarding.** A filter's size rule shows in its row (`takeout/filters.rs`); on the IMAP door, Filters says filters come with a Takeout archive (GM-12.6).
+- **Tell.**
+  - My own card is left out, and the list says why its count differs from the archive's (GM-19.5).
+  - On the IMAP door, Tell says contacts come with a Takeout archive (GM-19.6).
+  - A blank or blanks-only subject or body is refused with the reason (GM-20.8, GM-20.9): `tell.rs` checks neither.
+- **Held at the chunk end.** GM-07.4, GM-07.11, GM-19.5, GM-19.7, GM-20.7, GM-20.11, and R-GM-216. No test covers SMTP's TLS, and none shows R-GM-216.
+
+### 38j3
+
+Accounts, Monitor, Retire, and the assistant.
+
+- **Unsubscribe.** The newest mail is picked by instant, not by day, and its date shows in my zone; a link off the service's site is offered and marked, not dropped (GM-16.23): `organizations.rs` `own_link`, `mail/headers.rs` `parse_date`.
+- **Assistant.** The row the assistant is shown holds its name, category, and kinds, never counts or years (GM-28.5): `assistant.rs` adds status, count, earliest, and latest.
+- **Monitor.** Google's own mail, google.com and its subdomains, is never proposed (GM-21.10, GM-21.12): `finish/watch.rs`.
+- **Retire.** Delete warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in (GM-23.10, GM-23.11); the backup and retire days come from the app's today, not the clock: `finish/mod.rs`, `FinishRetire.tsx`.
+- **Questions.** Q-106, the detail pane with the assistant open, and Q-107, the Tell draft frame's state, are asked at this chunk's start, each with its picture.
+- **Held at the chunk end.** GM-16.9, GM-21.12, GM-23.2, GM-23.3, GM-23.9, GM-23.10, GM-29.7, GM-29.16, R-GM-54, R-GM-149, and R-GM-197. Tests already show GM-16.9 and GM-29.7; GM-29.16 waits on Claude, parked until 37a.
 
 ## History
 
@@ -137,3 +157,4 @@ Uplink's risk, budgets, and Types: the steps of [38n](downlink.md#38n).
 - 2026-11-15: 38o done. Ken took every row of the review page as Fine; the 31 edited stories are recorded covered with no designer run (D-WF-095), and `testdata.untagged` is `fail`.
 - 2026-11-15: in 38o, the 108 added and changed notes left the acceptance lines for [story-changes.md](../../plugins/uplink/story-changes.md) (D-WF-097), and each step's "finishes with AI off" line is proven by R-GM-27 in the proof table. 38j has 108 lines and rules proven by nothing, where 131 were.
 - 2026-11-15: the chunk gate is on: `testdata.chunkChecks` is `"fail"`, and under kit v0.76.0 it holds high-risk lines and owner rules only. 38j starts with 30 held (23 lines, 7 rules) and 78 low-risk lines counted.
+- 2026-11-15: 38j started on `uplink/story-check-answers`, and split in three by flow area, as Ken chose: 38j Assess and Discover, 38j2 Move, Forwarding, and Tell, 38j3 Accounts, Monitor, and Retire. An audit found 7 of its 32 items already built; Q-105 is answered (D-GM-105).

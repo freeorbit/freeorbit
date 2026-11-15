@@ -21,7 +21,9 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 38j. Uplink: Assess and Discover answers | GM-01, GM-13, GM-15, GM-26 | Uplink | The scan and Assess lines 38a added and the gaps the data showed: one row an organization, dates in my zone, parts named, and app passwords without blanks. | None | In progress | Started 2026-11-15. [Scope](build-order/uplink.md#38j). |
 
 ### Waiting
 
@@ -33,8 +35,9 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38j. Uplink: story-check answers | GM-01, GM-03, GM-04, GM-07, GM-12, GM-13, GM-15, GM-16, GM-19 to GM-21, GM-23, GM-26, GM-27 to GM-30, GM-33 | Uplink | The lines 38a and 38c added, and the gaps 38c to 38e3's data showed. | None | Not started | Next. [Scope](build-order/uplink.md#38j). |
-| 38i. App: story-check answers | APP-01, APP-07, APP-11, APP-13, APP-14, APP-18, APP-21, APP-24, APP-37 | App | The lines 38a added, and the App scenarios and stand-ins these stories need. | None | Not started | After 38j. [Scope](build-order/app.md#38i). |
+| 38j2. Uplink: Move, Forwarding, and Tell answers | GM-03, GM-04, GM-07, GM-12, GM-19, GM-20 | Uplink | Re-pick notes, turned-away mail retried, folder names in modified UTF-7, a filter's size rule, Tell's own card and blank refusal, and the Copied check. | None | Not started | Next. [Scope](build-order/uplink.md#38j2). |
+| 38j3. Uplink: Accounts, Monitor, and Retire answers | GM-16, GM-21, GM-23, GM-27 to GM-30, GM-33 | Uplink | Unsubscribe links by instant and marked off-site, what the assistant sees, no Google proposals, and Delete's warnings. | None | Not started | After 38j2. [Scope](build-order/uplink.md#38j3). |
+| 38i. App: story-check answers | APP-01, APP-07, APP-11, APP-13, APP-14, APP-18, APP-21, APP-24, APP-37 | App | The lines 38a added, and the App scenarios and stand-ins these stories need. | None | Not started | After 38j3. [Scope](build-order/app.md#38i). |
 | 38h3. Downlink: assistant placeholders | DR-18 to DR-20 | Downlink | Personal details go to the assistant as placeholders and come back filled in. | None | Not started | After 38i. [Scope](build-order/downlink.md#38h3). |
 | 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the web task plugins call, with a Claude stand-in. | None: plain HTTPS with reqwest | Not started | After 38i. Starts with one real call to check the web tools and the search fee. |
 | 37b. Guides tab | GM-35 to GM-38, GM-40, GM-16, GM-29 | Uplink | The Guides tab: Find new, runs with a cap, found guides, and Review with the editor. | None | Not started | After 37a. GM-29 gains GM-37's domain and drop rules (D-GM-083). |

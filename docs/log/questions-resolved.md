@@ -57,6 +57,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-110 | A picked, unsaved country reads Not started where frames say In progress; Prepare reads In progress where the overview frame says Done. Which wording is right? | designer | developer | DR-01 | 2026-11-14 | 2026-11-14 | D-DR-057 |
 | Q-111 | Downlink's fixed copy differs from its frames on several screens, such as the deadline weekend sentence and the Germany state hint. Redraw the frames or change the copy? | designer | developer | DR-02 | 2026-11-14 | 2026-11-14 | D-DR-057 |
 | Q-112 | The app adds pieces the frames lack: a method choice and Back in Send, Save the letter, and name fields above Reword's letter. Redraw the frames to match? | designer | developer | DR-08 | 2026-11-14 | 2026-11-14 | D-DR-057 |
+| Q-105 | Should the scan merge a service's catalog domains, such as facebookmail.com and facebook.com, into one row? | owner | developer | GM-13 | 2026-11-13 | 2026-11-15 | D-GM-105 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
