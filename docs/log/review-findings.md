@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: e702d5f7 on 2026-11-15, diff.
+Last reviewed: 4ea6a61a on 2026-11-15, diff, plus uncommitted changes.
 Deep reviewed: f421fab on 2026-11-13.
-Deferred: none.
+Deferred: 1 times, last at ac73311b on 2026-11-15.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `e702d5f7..4ea6a61a` and uncommitted | 2026-11-15 | diff |
 | `ebe5eb94..e702d5f7` | 2026-11-15 | diff |
 | `f421fab..ebe5eb94` | 2026-11-15 | diff |
 
@@ -29,6 +30,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-174](#mod-174) | Info | deferred | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
 | [MOD-173](#mod-173) | Info | deferred | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
 | [MOD-172](#mod-172) | Low | deferred | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
@@ -50,6 +52,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-042](#cmt-042) | Info | fixed | The focusVisible cast in Select.close has no comment | packages/ui-kit/src/controls/Select/Select.tsx:78 |
+| [MOD-175](#mod-175) | Info | fixed | SOON_SHOWN is exported but used only in its own file | plugins/downlink/ui/src/pages/overview/overviewParts.ts:70 |
 | [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
 | [MOD-059](#mod-059) | Low | fixed | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
 | [MOD-171](#mod-171) | Low | fixed | Plain::parse repeats the rights-order check from Laws::parse | plugins/downlink/backend/src/laws.rs:287 |
@@ -231,6 +235,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-174
+
+**The same .nowrap rule is written in two modules**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | DialogText.module.css:29 and Downlink Overview.module.css:68 both add `.nowrap { white-space: nowrap; }` with the comment "A date stays on one line." in 38p. |
+| Why it matters | Keeping a date on one line is one decision in two places; the next screen fix may copy it again. |
+| Suggestion | On a third use, add a small shared ui-kit piece and use it from each. |
+| Decision | Defer: a shared piece on a third use, 2026-11-15. |
 
 ### MOD-173
 
@@ -499,6 +519,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-042
+
+**The focusVisible cast in Select.close has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in 38p: a comment says why. |
+| Found | 2026-11-15 |
+| Evidence | Select.tsx:78 calls focus({ focusVisible: false } as FocusOptions); the cast hides that focusVisible is not in the DOM types. |
+| Why it matters | A reader cannot tell whether the cast is a workaround or a mistake, or when it can go. |
+| Suggestion | Add a one-line comment saying why. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-175
+
+**SOON_SHOWN is exported but used only in its own file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in 38p: the export is dropped. |
+| Found | 2026-11-15 |
+| Evidence | overviewParts.ts:70 exports SOON_SHOWN; only lines 74-75 of the same file read it, and LateAndSoon.tsx and the test use soonShown. |
+| Why it matters | The export suggests other code relies on the number when none does. |
+| Suggestion | Drop the export. |
+| Decision | Accept, fix now, 2026-11-15. |
 
 ### MOD-070
 

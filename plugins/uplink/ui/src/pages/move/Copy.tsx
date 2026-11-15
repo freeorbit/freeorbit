@@ -32,7 +32,8 @@ export function CopyMail({
 }) {
   const site = provider.siteName;
   const ticked = copy.folders.filter((f) => f.included);
-  const started = ticked.some((f) => f.state !== "pending");
+  // A copy that is running has started, even before its first folder moves.
+  const started = copy.phase === "running" || ticked.some((f) => f.state !== "pending");
   const help = copy.connected
     ? `Mail is copied into ${address} and nothing in Gmail changes. You can leave this page while it copies. A message with more than one folder is copied into each ticked folder, as Gmail shows it.`
     : `This app signs in to your ${site} mailbox and copies your mail into it. ${site} may want an app password for this, which you make in ${site}'s settings. The password is kept in this computer's keychain. Nothing in Gmail changes.`;

@@ -66,6 +66,15 @@ export function more(rows: RequestRow[], words: string): string | undefined {
   return rows.length > 3 ? `${rows.length - 3} more ${words}` : undefined;
 }
 
+/** Rows Late and due soon shows; the rest are a "more" line that opens Requests. */
+const SOON_SHOWN = 5;
+
+/** The rows Late and due soon shows, and the line for the rest, if any. */
+export function soonShown(rows: RequestRow[]): { shown: RequestRow[]; rest?: string } {
+  const rest = rows.length - SOON_SHOWN;
+  return { shown: rows.slice(0, SOON_SHOWN), rest: rest > 0 ? `${rest} more in Requests` : undefined };
+}
+
 /** Each block's status on its frame line (DR-01). */
 export function blockStatuses(
   residence: Residence | null,

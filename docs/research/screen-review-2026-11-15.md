@@ -103,3 +103,11 @@ None of the flags comes from 38j's change. The main session read in full: gm-pre
 - downlink-fu-reminded-day14 / downlink-rec-long-letters: regulator checklist overlapped by Copy/Open/Save buttons; narrow letter last line clipped
 - downlink-fu-complaint-sent / -erasure-answered / -rec-remove-canaries / -ai-off-no-model: wrong selection/state (Reach)
 - downlink-ai-on-local / -cloud: narrow second sparkle button and stray icon at right edge
+
+## What became of the drift
+
+The 23 frame-or-app pairs were checked against their acceptance lines by the main session and filed as open questions, Q-116 to Q-130, under the chunk that next touches each screen or with a revisit trigger, as Ken chose on 2026-11-15. None was decided in 38p.
+
+## 38p
+
+Chunk 38p fixed the faults it could confirm, corrected the Reaches and rows, and moved the kit to v0.76.2 for the narrow pictures. A second deep run, read in full, found three more, fixed in 38p, and two left as Q-131.

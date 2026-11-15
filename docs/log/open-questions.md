@@ -32,6 +32,15 @@ Every question the app and its plugins have not settled, in one table under the 
 | --- | --- | --- | --- | --- | --- |
 | Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 |
 | Q-107 | gm-accounts-tell-draft shows Connect to your new mailbox first and 0 picked on gmail-ask-notify, where the frame has 12 picked: which state should it start from? | designer | developer | GM-30 | 2026-11-13 |
+| Q-121 | Should Retire's strip start with the final Takeout backup's date, as gm-finish draws, before the count still to do? | designer | developer | GM-22, GM-23 | 2026-11-15 |
+| Q-122 | The open service's guide: the Edit pencil, where the no-guide explainer sits, Edit guide on a task no source covers, and a help-page button. Which way for each? | designer | developer | GM-16, GM-31, GM-34 | 2026-11-15 |
+| Q-123 | The assistant's look: suggested prompts under a reply, the footer and topic words, the replace-guide note's size, and the question as a bubble. Redraw the frames to the app? | designer | developer | GM-05, GM-29, APP-29 | 2026-11-15 |
+| Q-130 | Should the checklist head follow the frame: a Reorder arrows icon, Suggested first on the first group, and Add a service under the last group? | designer | developer | GM-15, GM-18, GM-34, APP-37 | 2026-11-15 |
+
+- **Q-121.** gm-finish. GM-23.4 asks only for the count still to do, with a link, which the app shows; GM-22 marks the backup done but no line puts its date on Retire. 38j3 moves the backup and retire days to the app's today, so ask then.
+- **Q-130.** gm-accounts, and the help line on app-handover-sent. GM-34.7 asks the help to say the suggestion is only a suggestion: the app's "Groups, the order, and the task tags are a suggestion" says so; the frame's older line does not name the tags. GM-15 and GM-18 name no control shape.
+- **Q-122.** gm-accounts-task-gap, -no-guide, -other-emails, -unsubscribe, -help-hidden, -own-guide. The Chase help button shows only when the guide has a help link, so its absence is test data. GM-16 and GM-31 name no layout.
+- **Q-123.** gm-ai-reply, gm-ai-tool-ask, gm-confirm-replace-guide, gm-accounts-ai-why. GM-05.3 asks for a few suggested prompts with AI on, which the app shows and the frames do not; the rest is wording and size. Lean: redraw the frames.
 
 ## 38h
 
@@ -42,6 +51,28 @@ None.
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
+
+## 38j2
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-116 | Move's header pill reads Checked once the copy is checked, while Forward and Filters are still open; the frames keep In progress. Which? | designer | developer | GM-10, GM-11 | 2026-11-15 |
+| Q-117 | On the connect form, should Allow and connect be dimmed with no password, name the provider in a refused line, and bold the sample password, as the frames do? | designer | developer | GM-07, GM-26 | 2026-11-15 |
+| Q-118 | Should Move's folder table be one bordered table with status icons, and the copy box give a time estimate, as gm-move and gm-move-imap-ready draw? | designer | developer | GM-07 | 2026-11-15 |
+| Q-119 | gm-overview-waiting asks for Google's forwarding code in the app; GM-11 says the app never reads it. Redraw the frame to the app's Move block? | designer | developer | GM-11, GM-18 | 2026-11-15 |
+
+- **Q-116.** gm-move-forward, gm-move-forward-on, gm-move-filters, gm-move-filters-none. No acceptance line names the pill; GM-10 makes Check the copy a step of its own. Lean: the frames, In progress until Move's last step, since Forward and Filters are still to do. From [the screen review](../research/screen-review-2026-11-15.md), 2026-11-15.
+- **Q-117.** gm-prepare-imap, gm-move-connect, gm-move-connect-refused, gm-prepare-imap-refused. GM-26.3 asks a refused password to show the app-password shape, which the Gmail line does and the Fastmail line does not; 38j refuses an empty password before connecting, which fits a dimmed button. 38j2 splits ConnectForm (MOD-172), so ask then. The refused field's danger border was a fault, fixed in 38p.
+- **Q-118.** gm-move, gm-move-imap-ready. GM-07.1 and GM-07.2 ask for the folders and folder and overall progress, which both show; no line asks for icons or an estimate. An estimate needs a measured speed, which the app does not keep. gm-move-check-imap's "Archived 1 fewer" box is not in gmail-copied-live either: the screens' GreenMail refuses nothing.
+- **Q-119.** gm-overview-waiting. GM-11.7: forwarding is always my own mark, and the app does not read Google's confirmation mail, so the frame's Enter the code and Retry the folder are older than the story. Lean: redraw the frame.
+
+## 37a
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-129 | Settings' Assistant: Where it runs as plain text when there is one place, and the Updates, Appearance, and Cloud service sections the frames do not draw. Redraw the frames? | designer | developer | APP-12, APP-13, APP-17 | 2026-11-15 |
+
+- **Q-129.** app-settings-ai-none, -ollama, -local, -remote, -cloud. APP-12, APP-13, and APP-17 name no control shape. The Updates, Appearance, and Cloud service sections came after the frames. 37a builds Claude into Settings, so the frames are redrawn then.
 
 ## Not tied to a chunk yet
 
@@ -100,6 +131,13 @@ None.
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
 | Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
 | Q-115 | Which screen faults, Reach fixes, and frame updates from the 2026-11-15 deep screen review go in a screen-fix chunk, and how do screen runs get a keychain? | designer | developer | none | 2026-11-15 |
+| Q-120 | Once Gmail is connected over IMAP, should Bring in your mail offer a Takeout box for contacts and calendars, as the app does, or the frame's After this step note? | designer | developer | GM-01, GM-26 | 2026-11-15 |
+| Q-124 | Downlink's overview: the About text names the four rights in the frame and not the app, and the app gives every block row the tallest row's height. Which? | designer | developer | DR-01 | 2026-11-15 |
+| Q-125 | Adding a company: should a bad email's example line use the company's own domain (privacy@pikeforms.test), as the frame does, or a fixed privacy@company.example? | designer | developer | DR-04 | 2026-11-15 |
+| Q-126 | With Prepare's help hidden, should an About this step link stay above Country, as the app shows, or nothing, as the frame does? | designer | developer | DR-02 | 2026-11-15 |
+| Q-127 | On Ask: should Export show before any request is made, and the pill read the law rather than Not started, as dr-requests-ask draws? | designer | developer | DR-06 | 2026-11-15 |
+| Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
+| Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -217,3 +255,17 @@ None.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
 - **Q-115.** The flags and their kinds are in [screen-review-2026-11-15.md](../research/screen-review-2026-11-15.md). Ken chose a chunk of its own over fixing them in 38j, 2026-11-15. It ends by accepting a deep run.
+- **Q-120.** Revisit when: the next chunk that changes Prepare's Bring in your mail step
+- **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
+- **Q-125.** Revisit when: the next chunk that changes Downlink's Add a company form
+- **Q-126.** Revisit when: the next chunk that changes Downlink's Prepare step
+- **Q-127.** Revisit when: the next chunk that changes Downlink's Ask step or Requests toolbar
+- **Q-128.** Revisit when: the next chunk that changes Downlink's request steps
+- **Q-120.** gm-prepare-imap-connected. GM-26.5 says contacts and calendars need a Takeout archive, and GM-01.12 that a Takeout then adds only contacts, calendars, and filters: the app's box offers just that. Lean: the app.
+- **Q-124.** dr-overview-start, dr-overview. DR-01.7 asks the help to say what each block holds, that the plugin never sends anything, and that data stays here: the app's text says all three. The frame adds the four rights. Row height comes from the shared BlockGrid, so it reaches Uplink's overview too.
+- **Q-125.** dr-prepare-add. DR-04.2 asks only that a bad email says what is wrong under the field, which both do. The red border was a fault, fixed in 38p.
+- **Q-126.** dr-prepare-not-covered. No line names the link; it is how StepHelp brings hidden help back everywhere.
+- **Q-127.** dr-requests-ask. DR-06.2 and DR-06.5 are met by the app: a line each of what a choice gets and does not, and the help names each article. Export before a request has nothing to export.
+- **Q-128.** dr-requests-letter-moved, -dates, -complaint, -answered, -extended, -id-reply, -reminder. DR-07.4 asks for "Use the template", which the app shows faint while the letter is the template. DR-01.3 makes answered in part past its due date late, so "Late 14 days" fits. The rest is colour, width, and wording.
+- **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
+- **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page

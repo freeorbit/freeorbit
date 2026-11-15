@@ -471,7 +471,7 @@ function TabGuide({
             The pages our guide came from say nothing about this task. Check your settings on the service, or write your own steps
             for this tab.
           </span>
-          <span>
+          <span className={styles.buttons}>
             {help && (
               <Button size="small" onClick={() => openLink(help)}>
                 Help on the service
@@ -487,7 +487,7 @@ function TabGuide({
         <div className={styles.none}>
           <strong>No guide yet</strong>
           <span>Write the steps as you go, so they are here next time. They stay on this computer.</span>
-          <span>
+          <span className={styles.buttons}>
             <Button size="small" onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
               Write a guide
             </Button>

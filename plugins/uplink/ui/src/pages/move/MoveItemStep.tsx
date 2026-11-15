@@ -80,9 +80,11 @@ export function MoveItemStep(props: {
         <h2 className={styles.title}>{NAMES[props.item]}</h2>
         <Pill tone={TONE[state]}>{PILL[state]}</Pill>
         {props.canSkip && state !== "imported" && !saving && (
-          <Button variant="plain" size="small" onClick={() => props.onMark("skipped")} disabled={props.busy}>
-            Skip {props.item === "contacts" ? "contacts" : "calendars"}
-          </Button>
+          <span className={styles.headAction}>
+            <Button variant="plain" size="small" onClick={() => props.onMark("skipped")} disabled={props.busy}>
+              Skip {props.item === "contacts" ? "contacts" : "calendars"}
+            </Button>
+          </span>
         )}
       </div>
       <StepHelp stepId={`move.${props.item}`} title={props.helpTitle}>

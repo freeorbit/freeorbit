@@ -109,7 +109,7 @@
 
 .list {
   box-sizing: border-box;
-  max-height: 240px;
+  max-height: 300px;
   margin: 0;
   overflow-y: auto;
   padding: var(--space-1);
