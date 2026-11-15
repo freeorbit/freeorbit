@@ -45,13 +45,7 @@ flowchart LR
 
 ## Budgets
 
-The designer's volume is counted by the tool, not left to its judgement. Freeorbit's spec grew to 560 checks and 308 rules for 105 stories, half of them cited by no code, while every limit was a warning.
-
-- **Before a run**, `npx wf testdata budget <area> <ids>` prints each story's fixtures against its cap, and the skill pastes that block into the designer's prompt.
-- **After it**, `npx wf testdata delta <area> <file>` fails a return over `testdata.limits.questions` questions, over `testdata.limits.propose` proposed lines a story, or with any check row.
-  - What is over is cut from the end, and the designer is not run again for it.
-- **At the close**, `refresh-close` refuses when the refresh took a story over its fixture cap. An overage from before it only warns.
-- **An exception is the owner's**, named in `testdata.limits.allow`.
+The designer's volume is counted by the tool, not left to its judgement: a budget goes into its prompt, its return is held to caps, and a refresh that takes a story over its fixture cap does not close. The `design-test-data` skill has the three commands. An exception is the owner's, named in `testdata.limits.allow`.
 
 An AI does not write the data files itself. Data written by a model cannot be reproduced, goes wrong at scale, and costs a model call every run. The agent writes the spec. Code writes the data.
 
@@ -102,7 +96,7 @@ An area's test data is the `test-data/` folder in its docs folder, one flow area
 The rules are never written from scratch by hand:
 
 1. The data designer drafts `core.md` and `formats.md` once, in rules mode, from the overview and stories. The owner reviews the product and safety rules, and the team the craft rules, a category at a time.
-2. When the data designer writes or refreshes the spec, any rule it had to assume goes in the area's `## Proposed rules`. At review, the owner accepts or drops the product and safety ones, and the team the craft ones. Accepted rows move into that file's rules table, or `core.md`.
+2. When the data designer writes or refreshes the spec, any rule it had to assume goes in the area's `## Proposed rules`. At review, the owner accepts or drops the safety ones, with any product rule from an older spec, and the team the craft ones. Accepted rows move into that file's rules table, or `core.md`.
 3. The owner can drop a rule at any review, as not worth testing: the Drop verdict, applied with `npx wf testdata drop`. It needs no proposal, since the owner decides it.
    - It goes in the area's `## Dropped` table.
    - The code that cited it loses the citation, or the test when proving that row was all it did.
