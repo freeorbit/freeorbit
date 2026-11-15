@@ -413,7 +413,7 @@
     },
     "testdata": {
       "type": "object",
-      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}}.",
+      "description": "The synthetic test data: its tool, its doc, and the steps the testdata plugin runs. Default: {\"dir\":\"tools/testdata\",\"processDoc\":\"docs/workflow/test-data-process.md\",\"reads\":[],\"mustCover\":\"\",\"commands\":{},\"categories\":[],\"chunkChecks\":\"fail\",\"chunkScope\":\"high\",\"untagged\":\"warn\",\"limits\":{\"lines\":100,\"small\":15,\"folder\":150,\"areaKB\":40,\"fixtures\":{\"story\":5,\"line\":2,\"area\":15,\"rule\":4},\"questions\":5,\"propose\":2,\"highShare\":0.34,\"allow\":{},\"loose\":[]}}.",
       "default": {
         "dir": "tools/testdata",
         "processDoc": "docs/workflow/test-data-process.md",
@@ -422,6 +422,7 @@
         "commands": {},
         "categories": [],
         "chunkChecks": "fail",
+        "chunkScope": "high",
         "untagged": "warn",
         "limits": {
           "lines": 100,
@@ -475,8 +476,13 @@
         },
         "chunkChecks": {
           "type": "string",
-          "description": "At wf done chunk, what an acceptance line of the chunk's stories, or a product, safety, or untyped rule, that no test proves does: fail the chunk end, warn, or nothing. Craft rules are not gated, nor are check rows from before v0.69.0. Default: \"fail\". Why: An acceptance line no test proves is a promise nobody kept. Check rows held that job until Freeorbit had 560 for 105 stories, half cited by no code (2026-11-15); a story's own lines are a bounded list with one author. Warn eases in a project whose tests cite check IDs.",
+          "description": "At wf done chunk, what an acceptance line the chunk end holds (testdata.chunkScope says which), or a product, safety, or untyped rule, that no test proves does: fail the chunk end, warn, or nothing. Craft rules are not gated, nor are check rows from before v0.69.0. Default: \"fail\". Why: An acceptance line no test proves is a promise nobody kept. Check rows held that job until Freeorbit had 560 for 105 stories, half cited by no code (2026-11-15); a story's own lines are a bounded list with one author. Warn eases in a project whose tests cite check IDs.",
           "default": "fail"
+        },
+        "chunkScope": {
+          "type": "string",
+          "description": "Which acceptance lines wf done chunk holds to a proof: high, for those tagged Risk: high or in a story tagged high as a whole, with unproven low-risk lines only counted; or all, for every line. Default: \"high\". Why: Gating every line made the risk tags buy nothing: Freeorbit's open chunks had 363 unproven lines, 272 of them low-risk, and closing one chunk's 8 took 7 new tests (2026-11-15). A low-risk line is still counted, and still walked when its proof row says so.",
+          "default": "high"
         },
         "untagged": {
           "type": "string",
