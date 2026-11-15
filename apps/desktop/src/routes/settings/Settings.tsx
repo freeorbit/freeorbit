@@ -9,6 +9,7 @@ import {
   unwrap,
   useAction,
   type Accent,
+  type MoveTarget,
   type AppState,
   type Appearance,
   type DataFolder,
@@ -95,7 +96,8 @@ export function Settings() {
   const [folder, setFolder] = useState<DataFolder | null>(null);
   const { busy, error, setError, run } = useAction();
   const [dialog, setDialog] = useState<"backup" | "restore" | null>(null);
-  const [moveTo, setMoveTo] = useState<string | null>(null);
+  const [moveTo, setMoveTo] = useState<{ path: string; target: MoveTarget } | null>(null);
+  const [folderError, setFolderError] = useState<string | null>(null);
 
   const loadFolder = useCallback(() => {
     unwrap(commands.dataFolder())
@@ -107,7 +109,12 @@ export function Settings() {
 
   async function chooseFolder() {
     const picked = await pickFolder({ title: "Choose a new data folder" });
-    if (picked) setMoveTo(picked);
+    if (!picked) return;
+    setFolderError(null);
+    // APP-18.7: checked before anything is copied.
+    unwrap(commands.checkMoveTarget(picked))
+      .then((target) => setMoveTo({ path: picked, target }))
+      .catch((err: unknown) => setFolderError(errorText(err)));
   }
 
   // One change at a time. The new state applies to the whole app at once.
@@ -146,6 +153,7 @@ export function Settings() {
                 Change
               </Button>
             </div>
+            <ErrorLine text={folderError} />
           </FormRow>
           <FormRow
             label="Backup"
@@ -242,7 +250,8 @@ export function Settings() {
       {folder && moveTo && (
         <MoveFolderDialog
           from={folder.path}
-          to={moveTo}
+          to={moveTo.path}
+          freeorbit={moveTo.target === "freeorbit"}
           usedLabel={folder.usedLabel}
           onCancel={() => setMoveTo(null)}
         />

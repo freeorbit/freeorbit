@@ -30,18 +30,14 @@ Starts from: `app-empty`, `app-medium`, `app-backup-made`
 | `backup-passphrase` | Under 12 | empty; 11 characters | Refused, with why | APP-21 | |
 | `backup-passphrase` | 12 as typed | 12 letters; 11 and a trailing space; a leading tab and 11 | Accepted, nothing trimmed | APP-21 | |
 | `backup-passphrase` | Entries differ | one character apart | Refused, says they differ | APP-21 | |
-| `backup-passphrase` | Several code points | `e` + U+0301 six times; 12 family emoji; NFC against NFD | As G-APP-34 settles | APP-21 | |
+| `backup-passphrase` | Several code points | `e` + U+0301 six times; 12 family emoji; NFC against NFD | NFC first, then code points: e + U+0301 is one; NFC and NFD match (D-APP-064) | APP-21 | |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| bk-01 | Restore over data here; kill during unpack, at first and last file | As G-APP-35 settles; never a mix of the two | APP-21 | R-APP-42 | stored in `app-backup-made`, restore |
+| bk-01 | Restore over data here; kill during unpack, at first and last file | The old data whole; the partial unpack removed (D-APP-065); never a mix of the two | APP-21 | R-APP-42 | stored in `app-backup-made`, restore |
 
 ## Gaps
 
-| ID | Kind | Category | Question | Stories |
-| --- | --- | --- | --- | --- |
-| G-APP-34 | gap | Input shape | Does e plus a combining mark count as one character or two, and an emoji of several code points? Do NFC and NFD of the same text match? | APP-21 |
-| G-APP-35 | gap | State | If the app quits during a restore that replaces data, which data opens next? | APP-21 |
-| G-APP-36 | gap | State | Does a restore bring back the old data folder location, or keep the current one? | APP-18, APP-21 |
+None.

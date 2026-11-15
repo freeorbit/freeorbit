@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#assistant) (14) · [Data and updates](#data-and-updates) (7) · [Hand-over](#hand-over) (2)
+Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#assistant) (14) · [Data and updates](#data-and-updates) (8) · [Hand-over](#hand-over) (2)
 
 ## Catalog
 
@@ -159,11 +159,12 @@ Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#a
 <td width="50%" valign="top"><a href="data-and-updates/app-move-folder.png"><img src="data-and-updates/app-move-folder.png" alt="app-move-folder" width="100%"></a><br><b>29. app-move-folder</b><br>APP-18</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>30. app-folder-missing</b><br>APP-18</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>31. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-use-folder.png"><img src="data-and-updates/app-use-folder.png" alt="app-use-folder" width="100%"></a><br><b>30. app-use-folder</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>31. app-folder-missing</b><br>APP-18</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>32. app-confirm-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>32. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>33. app-confirm-update</b><br>APP-20</td>
 </tr>
 </table>
 
@@ -171,9 +172,10 @@ Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#a
 27. **app-restore** (APP-21). Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out.
 28. **app-restore-done** (APP-21). Dialog after the restart. The journey is back, and which accounts to reconnect.
 29. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
-30. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
-31. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
-32. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
+30. **app-use-folder** (APP-18). Dialog over settings when the picked folder already holds Freeorbit data (APP-18.7): nothing is copied over it; Use this folder restarts on it. Drawn from the app (D-APP-062).
+31. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
+32. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
+33. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
    - What pauses, the signature check, the restart, and a plugin needing an answer
    - "Running now" lists every running job's title, from any plugin
    - The app names no plugin itself
@@ -184,19 +186,19 @@ Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#a
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>33. app-handover</b><br>APP-37, GM-33, DR-05</td>
-<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>34. app-handover-sent</b><br>APP-37, GM-33</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>34. app-handover</b><br>APP-37, GM-33, DR-05</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>35. app-handover-sent</b><br>APP-37, GM-33</td>
 </tr>
 </table>
 
-33. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
+34. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
    - Send services to Downlink: a copy of what is ticked, once
    - Neither plugin reads the other
    - Every service in a scrolling list: name, domains, checkbox, and a ticked count
    - Two skipped in Uplink are unticked; one the user added has no domain
    - Only what is shown goes, and nothing leaves the computer
    - Cancel and "Send 11 services"
-34. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
+35. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
    - Under the tabs: 11 services sent to Downlink on 4 Nov
    - Names and domains only; Downlink shows which were new
    - Open Downlink, and the checklist unchanged

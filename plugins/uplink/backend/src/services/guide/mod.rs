@@ -649,7 +649,7 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         let ctx = core.context(crate::ID).unwrap();
         for address in [
             "javascript:alert(1)",
-            "mailto:a@b.test",
+            "mailto:",
             "file:///etc/passwd",
             "a b",
         ] {
@@ -667,11 +667,53 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
                 sources: Vec::new(),
             };
             let err = save_guide_with(&ctx, ORG, CE, guide, &v1()).unwrap_err();
-            assert!(err.to_string().contains("Use a web address"), "{address}");
+            assert!(
+                err.to_string().contains("Use a web or mailto address"),
+                "{address}"
+            );
         }
         assert!(ce(service_guide_with(&ctx, ORG, &v1()).unwrap())
             .own
             .is_none());
+    }
+
+    #[test]
+    fn a_mailto_button_is_kept_as_typed() {
+        // APP-24.10, D-APP-058: a help mailbox is a button; http saves and shows as text.
+        let (_dir, core) = installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let guide = OwnGuide::Sections {
+            sections: vec![GuideSection {
+                heading: "Ask them".into(),
+                body: GuideBody::Paragraph {
+                    text: "Write to support.".into(),
+                },
+                links: vec![
+                    GuideLink {
+                        label: "Support".into(),
+                        address: " mailto:help@lumen.test ".into(),
+                    },
+                    GuideLink {
+                        label: "Old page".into(),
+                        address: "http://lumen.test/old".into(),
+                    },
+                ],
+            }],
+            sources: Vec::new(),
+        };
+        let saved = ce(save_guide_with(&ctx, ORG, CE, guide, &v1()).unwrap()).own;
+        let Some(OwnGuide::Sections { sections, .. }) = saved else {
+            panic!("{saved:?}");
+        };
+        let addresses: Vec<&str> = sections[0]
+            .links
+            .iter()
+            .map(|link| link.address.as_str())
+            .collect();
+        assert_eq!(
+            addresses,
+            ["mailto:help@lumen.test", "http://lumen.test/old"]
+        );
     }
 
     #[test]

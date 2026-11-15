@@ -143,8 +143,19 @@ pub(super) fn serve_model_file(stream: &mut TcpStream, path: &str) -> bool {
     );
     let _ = stream.write_all(head.as_bytes());
     if served == Served::Held {
-        let _ = stream.write_all(&bytes[..HELD_SENT]);
-        let _ = stream.flush();
+        // Sent in slices over about two seconds, so the app is still reading
+        // when a pause comes; a reader that has drained the socket waits on
+        // the held rest, and a pause cannot reach it (troubleshooting.md).
+        for slice in bytes[..HELD_SENT].chunks(HELD_SENT / 42) {
+            if stream
+                .write_all(slice)
+                .and_then(|()| stream.flush())
+                .is_err()
+            {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
         // Hold the rest back until the app gives up or is closed.
         std::thread::sleep(Duration::from_secs(3600));
     } else {

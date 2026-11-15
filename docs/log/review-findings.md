@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 445de6e8 on 2026-11-15, diff, plus uncommitted changes.
+Last reviewed: f85b090d on 2026-11-15, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `445de6e8..f85b090d` and uncommitted | 2026-11-15 | diff |
 | `729bf912..445de6e8` and uncommitted | 2026-11-15 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -53,6 +54,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-049](#cmt-049) | Info | fixed | medium in the App test data has no comment | tools/testdata/src/app/models.rs:121 |
+| [MOD-189](#mod-189) | Low | fixed | take_restored reads plugin_secret outside the secrets module, and mixes four jobs | crates/core/src/data_folder/backup.rs:146 |
+| [MOD-188](#mod-188) | Low | fixed | The backup passphrase rule is written in Rust and again in TypeScript | apps/desktop/src/parts/passphrase.ts:10 |
 | [MOD-187](#mod-187) | Info | fixed | Memory and disk are read again on every model_status poll | crates/core/src/ai/models.rs:305 |
 | [TEST-035](#test-035) | Info | fixed | scrub_key's test is a second test module with a duplicate case | crates/core/src/ai/cloud.rs:353 |
 | [CMT-048](#cmt-048) | Low | fixed | scrub_key's comment took service_problem's line, which now has none | crates/core/src/ai/cloud.rs:86 |
@@ -570,6 +574,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-049
+
+**medium in the App test data has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in 38i3, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | pub(crate) fn medium has no doc comment; the structure scan lists it. |
+| Why it matters | A reader cannot tell what the medium state holds without reading its body. |
+| Suggestion | One line on what it holds. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-189
+
+**take_restored reads plugin_secret outside the secrets module, and mixes four jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in 38i3, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | take_restored selects plugin_id, key FROM plugin_secret, as backup.rs keep_secret_list and lifecycle.rs do; secrets.rs owns the writes. It also opens app_db three times. |
+| Why it matters | Readers outside secrets.rs must know the table's shape; one function reads settings, finds missing keys, names plugins, and checks the cloud. |
+| Suggestion | One secrets function listing saved keys; the reconnect list in its own function. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-188
+
+**The backup passphrase rule is written in Rust and again in TypeScript**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 38i3, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | backup.rs has MIN_PASSPHRASE and backup_passphrase (NFC, code points); passphrase.ts repeats both with the same message; stage_restore normalizes inline a third time. |
+| Why it matters | D-APP-064 lives in two languages with separate tests, so a change to it must be made twice and can drift. |
+| Suggestion | Let core own the rule: a command returning the problem, and one NFC helper in Rust. |
+| Decision | Accept, fix now, 2026-11-15. |
 
 ### MOD-187
 

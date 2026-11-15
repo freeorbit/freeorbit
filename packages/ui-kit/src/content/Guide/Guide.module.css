@@ -180,3 +180,9 @@
   margin-left: auto;
   color: var(--color-text-faint);
 }
+
+/* An address that does not open, such as http: its label and address as text (APP-24.10). */
+.plainLink {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}

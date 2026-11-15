@@ -42,6 +42,15 @@ pub fn choose_data_folder(
     restart(&app);
 }
 
+/// Whether a passphrase can lock a backup, before the user picks where to save
+/// it. The core owns the rule (APP-21.5, D-APP-064).
+#[tauri::command]
+#[specta::specta]
+pub fn check_passphrase(passphrase: String) -> Result<(), CommandError> {
+    freeorbit_core::data_folder::backup::backup_passphrase(&passphrase)?;
+    Ok(())
+}
+
 /// Write an encrypted backup to the file the user picked (APP-21).
 #[tauri::command]
 #[specta::specta]
@@ -74,11 +83,25 @@ pub async fn restore_backup(
     restart(&app);
 }
 
-/// When the backup just restored was made, once, for the dialog after the restart.
+/// The restore that just finished, once, for the dialog after the restart.
 #[tauri::command]
 #[specta::specta]
-pub fn take_restored_from(core: State<'_, Core>) -> Result<Option<u32>, CommandError> {
-    Ok(core.take_restored_from()?)
+pub fn take_restored(
+    core: State<'_, Core>,
+) -> Result<Option<freeorbit_core::data_folder::backup::Restored>, CommandError> {
+    Ok(core.take_restored()?)
+}
+
+/// Whether the data can move to the folder the user picked, before anything
+/// is copied: refused with why, ready, or a Freeorbit folder to use (APP-18.7).
+#[tauri::command]
+#[specta::specta]
+pub fn check_move_target(
+    core: State<'_, Core>,
+    startup: State<'_, Startup>,
+    path: String,
+) -> Result<location::MoveTarget, CommandError> {
+    Ok(core.move_target(&startup.default_dir, Path::new(&path))?)
 }
 
 /// Move the data to the folder the user picked, then restart (APP-18).

@@ -12,7 +12,7 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, Segmented, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
-import { webAddress } from "./webAddress.ts";
+import { buttonAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
 
 export type EditMode = "sections" | "note";
@@ -41,9 +41,9 @@ function blankLink(link: DraftLink): boolean {
   return link.label.trim() === "" && link.address.trim() === "";
 }
 
-/** True when a link button has an address that is not a web address. */
+/** True when a link button has an address that is neither a web nor a mailto address. */
 function badAddress(link: DraftLink): boolean {
-  return !blankLink(link) && webAddress(link.address) === null;
+  return !blankLink(link) && buttonAddress(link.address) === null;
 }
 
 /** A guide section as the editor holds it. */
@@ -82,7 +82,7 @@ function toGuide(mode: EditMode, sections: DraftSection[], sources: GuideSource[
       body: section.form === "steps" ? { form: "steps", steps: section.steps } : { form: "paragraph", text: section.text },
       links: section.links
         .filter((link) => !blankLink(link))
-        .map((link) => ({ label: link.label, address: webAddress(link.address) ?? link.address })),
+        .map((link) => ({ label: link.label, address: buttonAddress(link.address) ?? link.address })),
     })),
   };
 }
@@ -476,7 +476,7 @@ function StepRows({ steps, onChange }: { steps: string[]; onChange: SectionUpdat
   );
 }
 
-/** A section's link buttons, each a label and a web address, and Add a link button. */
+/** A section's link buttons, each a label and a web or mailto address, and Add a link button. */
 function LinkRows({ links, tried, onChange }: { links: DraftLink[]; tried: boolean; onChange: SectionUpdate }) {
   function setLink(n: number, update: Partial<DraftLink>) {
     onChange((s) => ({ ...s, links: s.links.map((link, i) => (i === n ? { ...link, ...update } : link)) }));
@@ -504,7 +504,7 @@ function LinkRows({ links, tried, onChange }: { links: DraftLink[]; tried: boole
                 value={link.address}
                 onChange={(event) => setLink(n, { address: event.target.value })}
               />
-              {wrong && <span className={styles.fieldError}>Use a web address</span>}
+              {wrong && <span className={styles.fieldError}>Use a web or mailto address</span>}
             </span>
             <Button variant="plain" size="small"
               aria-label={`Remove the button ${link.label.trim() || n + 1}`}

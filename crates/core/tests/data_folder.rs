@@ -100,8 +100,11 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
     let place = core.journey_place().unwrap().unwrap();
     assert_eq!((place.part.as_str(), place.item.as_str()), ("move", "mail"));
     assert!(core.last_backup().unwrap().is_some(), "that backup exists");
-    assert!(core.take_restored_from().unwrap().is_some());
-    assert!(core.take_restored_from().unwrap().is_none(), "said once");
+    // APP-21.4: the backup holds no key, and lists each one to connect again.
+    let restored = core.take_restored().unwrap().unwrap();
+    assert_eq!(restored.plugins, ["Sample"]);
+    assert_eq!(restored.cloud_host, None);
+    assert!(core.take_restored().unwrap().is_none(), "said once");
     assert_eq!(
         fs::read_to_string(storage::paths::plugin_dir(new.path(), "sample").join("index.txt"))
             .unwrap(),
@@ -116,7 +119,60 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
 }
 
 #[test]
+fn a_passphrase_has_12_characters_as_typed_in_nfc() {
+    // APP-21.5, APP-21.6, D-APP-064: 12 code points of the NFC form, nothing
+    // trimmed, and NFD of the same text opens the backup.
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let core = open(dir.path(), &Arc::new(MemorySecrets::default()));
+    for short in [
+        "",
+        "elevenchars",
+        "e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}e\u{301}",
+    ] {
+        assert_eq!(
+            refused(core.back_up(short, &backup)),
+            "Use at least 12 characters.",
+            "{short:?}"
+        );
+    }
+    assert!(!backup.exists());
+    core.back_up("elevenchars ", &backup).unwrap();
+    refused(core.stage_restore(&backup, "elevenchars"));
+    let composed = "\u{e9}".repeat(12);
+    core.back_up(&composed, &backup).unwrap();
+    core.stage_restore(&backup, &"e\u{301}".repeat(12)).unwrap();
+}
+
+#[test]
+fn a_restore_cut_off_while_unpacking_leaves_the_old_data_and_its_place() {
+    // APP-21.2, D-APP-065, D-APP-066: a restore stopped before its unpack is
+    // complete leaves the live data whole; the data folder stays where it is.
+    let dir = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(dir.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    let pending = dir.path().join(".pending-restore");
+    fs::remove_file(pending.join("READY")).unwrap();
+    fs::write(storage::paths::app_db_path(&pending), "half").unwrap();
+
+    assert_eq!(ready(dir.path()), dir.path());
+    assert!(!pending.exists(), "the partial unpack is removed");
+    assert_eq!(note_count(dir.path()), 1);
+    let core = open(dir.path(), &secrets);
+    assert!(core.take_restored().unwrap().is_none());
+}
+
+#[test]
 fn a_backup_holds_no_password_and_shows_nothing_without_the_passphrase() {
+    // APP-21.1, R-APP-37: no password or canary in the backup's bytes, and
+    // nothing opens without the passphrase. Keys are listed by name only in
+    // take_restored; the spend record is 37a's (D-APP-060).
     let dir = tempfile::tempdir().unwrap();
     let files = tempfile::tempdir().unwrap();
     let backup = files.path().join("backup.age");
@@ -574,6 +630,71 @@ fn a_move_refuses_a_folder_it_should_not_use_and_stays_put() {
     );
     drop(core);
     assert_eq!(ready(&default_dir), default_dir);
+}
+
+#[test]
+fn a_move_checks_the_folder_and_the_disk_before_copying() {
+    // APP-18.7, D-APP-067, D-APP-068: a Freeorbit folder is offered and
+    // nothing copies over it; the system's own entries count as empty; a
+    // disk without room is refused.
+    use freeorbit_core::data_folder::location::{MoveTarget, TEST_FREE_SPACE_FILE};
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(&default_dir, &secrets);
+
+    let other = home.path().join("other");
+    drop(seeded(&other, &Arc::new(MemorySecrets::default())));
+    assert_eq!(
+        core.move_target(&default_dir, &other).unwrap(),
+        MoveTarget::Freeorbit
+    );
+    refused(core.move_folder(&default_dir, &other));
+    assert_eq!(note_count(&other), 1, "nothing copied over it");
+
+    let disk = home.path().join("disk");
+    fs::create_dir_all(disk.join("lost+found")).unwrap();
+    fs::create_dir_all(disk.join(".Trash-1000")).unwrap();
+    assert_eq!(
+        core.move_target(&default_dir, &disk).unwrap(),
+        MoveTarget::Ready
+    );
+
+    let full = home.path().join("full");
+    fs::create_dir(&full).unwrap();
+    fs::write(full.join(TEST_FREE_SPACE_FILE), "10").unwrap();
+    let text = refused(
+        core.move_folder(&default_dir, &full.join("Freeorbit"))
+            .map(|_| ()),
+    );
+    assert!(text.contains("less free space"), "{text}");
+    assert!(!full.join("Freeorbit").exists());
+}
+
+#[test]
+fn a_move_cut_off_mid_copy_leaves_the_old_folder_and_removes_the_copy() {
+    // APP-18.6, R-APP-42: the app quit during the copy, so the next launch
+    // opens the old folder whole and removes the partial copy.
+    let home = tempfile::tempdir().unwrap();
+    let default_dir = home.path().join("default");
+    let target = home.path().join("disk/Freeorbit");
+    let secrets = Arc::new(MemorySecrets::default());
+    drop(seeded(&default_dir, &secrets));
+    fs::create_dir_all(target.join("plugins")).unwrap();
+    fs::write(target.join("app.sqlite"), "half").unwrap();
+    fs::write(target.join("mine.txt"), "kept").unwrap();
+    fs::write(
+        default_dir.join("moving-to.txt"),
+        target.display().to_string(),
+    )
+    .unwrap();
+
+    assert_eq!(ready(&default_dir), default_dir);
+    assert!(!target.join("app.sqlite").exists());
+    assert!(!target.join("plugins").exists());
+    assert_eq!(fs::read_to_string(target.join("mine.txt")).unwrap(), "kept");
+    assert!(!default_dir.join("moving-to.txt").exists());
+    assert_eq!(note_count(&default_dir), 1);
 }
 
 #[test]

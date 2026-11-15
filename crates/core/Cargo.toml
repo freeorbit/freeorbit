@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 sysinfo.workspace = true
+unicode-normalization.workspace = true
 age.workspace = true
 flate2.workspace = true
 reqwest.workspace = true

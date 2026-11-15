@@ -118,7 +118,9 @@ fn ollama_remote(core: &Core) -> Result<(), CoreError> {
     stand_in::use_test_hosts(core)
 }
 
-fn medium(core: &Core) -> Result<(), CoreError> {
+/// `app-medium`: `app-ai-cloud` with 300 more services and 60 more companies,
+/// Ollama on models.lan, two tool servers, and Downlink used last.
+pub(crate) fn medium(core: &Core) -> Result<(), CoreError> {
     ai_cloud(core)?;
     let uplink = core.context(UPLINK)?;
     for n in 1..=MEDIUM_SERVICES {

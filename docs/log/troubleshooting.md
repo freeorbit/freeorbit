@@ -644,3 +644,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** During `wf screens --chunk 38j3` with 8 jobs, one job never finished. `coredumpctl list` showed `WebKitWebProcess` SIGSEGV, and once `freeorbit-desktop` too; the app stayed up with no web process, so its screens waited until stopped, then failed with "could not start".
 - **Cause.** The stack is in `libnvidia-eglcore.so.580` under `libwebkit2gtk-4.1`: the NVIDIA EGL driver crashes while WebKit composites on a virtual display. Not our code. It came with 8 apps at once and not with 4, so it looks like load on the driver.
 - **Fix.** `screens.jobsMax` is 4 in `.workflow/config.json` (Ken, 2026-11-15). A hung job is cleared by stopping its `target/debug/freeorbit-desktop` and shooting its screens again by name. If it comes back at 4, try `WEBKIT_DISABLE_DMABUF_RENDERER=1` for screen runs.
+
+### app-model-partial fails with "A job is still stopping"
+
+2026-11-15. Worked around, open.
+
+- **Symptom.** In 38i3, `cargo test -p freeorbit-testdata --lib app::models` failed every time after 30 seconds: "app-model-partial: A job is still stopping. Try again in a moment." It failed on `main` too, which had passed at 38i2's chunk end.
+- **Cause.** The stand-in sent the held file's first 42% in one write, then held the rest. When the socket buffers take it all at once, the app's download reads every byte before the pause comes, and then waits in a read that never returns. A pause is checked between reads, so it cannot reach that one, and `pause_all_jobs` gives up after 30 seconds. Whether the buffers take it all is the machine's, so the test passed one day and failed the next.
+- **Fix.** The stand-in sends the 42% in 42 slices over about two seconds, so a pause lands while the app is still reading (`tools/testdata/src/stand_in/files.rs`). Open: a real server that stalls mid-download blocks a pause the same way, and with it a folder move or a backup, for 30 seconds (Q-135).
+- **Check.** `cargo test -p freeorbit-testdata --lib app::models` passes three times in a row.

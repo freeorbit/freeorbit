@@ -15,6 +15,9 @@ pub(crate) const REPLACED: &str = ".replaced";
 /// Names the default folder after a move, so this stays outside the data.
 pub(crate) const LOCATION_FILE: &str = "location.txt";
 pub(crate) const MOVE_DONE_FILE: &str = "move-done.txt";
+/// Names a move's target while it copies, so a launch after a crash removes
+/// the partial copy (APP-18.6).
+pub const MOVING_FILE: &str = "moving-to.txt";
 
 /// What a backup holds. The default folder also holds WebKit's own files, which
 /// are in use while the app runs, so nothing here treats the folder as a whole.

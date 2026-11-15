@@ -28,9 +28,10 @@ import styles from "./ServiceGuide.module.css";
 
 const EXPLAIN_LABEL = "Explain why it was flagged";
 
-/** Open a guide link. openWebAddress lets only http and https leave the app. */
+/** Open a guide link: https in the browser, mailto as a draft the user sends. The guide draws any other address as text (D-APP-058). */
 function openLink(address: string) {
-  void openWebAddress(address);
+  if (address.toLowerCase().startsWith("mailto:")) void openMailDraft(address);
+  else void openWebAddress(address);
 }
 
 /**

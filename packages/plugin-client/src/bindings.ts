@@ -42,8 +42,18 @@ export const commands = {
 	 *  wrong passphrase or a bad file comes back here with nothing changed.
 	 */
 	restoreBackup: (path: string, passphrase: string) => typedError<null, CommandError>(__TAURI_INVOKE("restore_backup", { path, passphrase })),
-	/**  When the backup just restored was made, once, for the dialog after the restart. */
-	takeRestoredFrom: () => typedError<number | null, CommandError>(__TAURI_INVOKE("take_restored_from")),
+	/**  The restore that just finished, once, for the dialog after the restart. */
+	takeRestored: () => typedError<Restored_Serialize | null, CommandError>(__TAURI_INVOKE("take_restored")),
+	/**
+	 *  Whether the data can move to the folder the user picked, before anything
+	 *  is copied: refused with why, ready, or a Freeorbit folder to use (APP-18.7).
+	 */
+	checkMoveTarget: (path: string) => typedError<MoveTarget, CommandError>(__TAURI_INVOKE("check_move_target", { path })),
+	/**
+	 *  Whether a passphrase can lock a backup, before the user picks where to save
+	 *  it. The core owns the rule (APP-21.5, D-APP-064).
+	 */
+	checkPassphrase: (passphrase: string) => typedError<null, CommandError>(__TAURI_INVOKE("check_passphrase", { passphrase })),
 	/**  Move the data to the folder the user picked, then restart (APP-18). */
 	moveDataFolder: (path: string) => typedError<null, CommandError>(__TAURI_INVOKE("move_data_folder", { path })),
 	/**  The assistant setting, where Ollama is, and the default model (APP-17). */
@@ -2039,6 +2049,16 @@ export type MoveState_Serialize = {
 	review: Review_Serialize,
 };
 
+/**  A folder the user picked to move the data to (APP-18.7). */
+export type MoveTarget = 
+/**  Empty, or new, with room for the data: the move can go ahead. */
+"ready" | 
+/**
+ *  It already holds Freeorbit data, which is offered to use instead.
+ *  Nothing is copied over it.
+ */
+"freeorbit";
+
 /**
  *  The move page, with where each file was saved. The plugin never sees
  *  these paths and never opens them: the shell looks each save target up in
@@ -2813,6 +2833,38 @@ export type Residence_Serialize = {
 	/**  None when the country is not covered: records by hand, no due date. */
 	law: LawView | null,
 	regulator: RegulatorView_Serialize | null,
+};
+
+/**
+ *  A restore just finished: when its backup was made, and what to connect
+ *  again, since a backup holds no key or password (APP-21).
+ */
+export type Restored = Restored_Serialize | Restored_Deserialize;
+
+/**
+ *  A restore just finished: when its backup was made, and what to connect
+ *  again, since a backup holds no key or password (APP-21).
+ */
+export type Restored_Deserialize = {
+	/**  When the backup was made, as Unix seconds. */
+	made: number,
+	/**  Each plugin with a password or key this computer does not have, by name. */
+	plugins: string[],
+	/**  The cloud service's host, when its key is not on this computer. */
+	cloudHost?: string | null,
+};
+
+/**
+ *  A restore just finished: when its backup was made, and what to connect
+ *  again, since a backup holds no key or password (APP-21).
+ */
+export type Restored_Serialize = {
+	/**  When the backup was made, as Unix seconds. */
+	made: number,
+	/**  Each plugin with a password or key this computer does not have, by name. */
+	plugins: string[],
+	/**  The cloud service's host, when its key is not on this computer. */
+	cloudHost: string | null,
 };
 
 export type RetireChoice = "dormant" | "deleted";
