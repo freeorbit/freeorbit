@@ -17,7 +17,7 @@ import {
   useAction,
   useAssistantActions,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon, Inset } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon, Inset, Status } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../../plugin.ts";
@@ -64,6 +64,12 @@ function FromMail({
         <strong>{parts.host}</strong>
         {parts.after}
       </span>
+      {/* Off the service's site, marked as the assistant marks a link (GM-16.17, D-GM-110). */}
+      {mail.offSite && (
+        <span>
+          <Status state="waiting">Not a domain from your mail</Status>
+        </span>
+      )}
       <span className={styles.mailActions}>
         <Button size="small" variant="primary" onClick={open} disabled={busy}>
           <Icon name="external" />
@@ -282,10 +288,12 @@ export function TaskTabs({ state, onAdded, children }: { state: GuideState; onAd
 
 /** Edit, Use our guide, or Clear, on the right of the detail header, for the tab on screen. */
 export function GuideActions({ state, onEdit }: { state: GuideState; onEdit?: (mode: EditMode) => void }) {
-  const { tab, viewingOurs, busy } = state;
+  const { loaded, tab, viewingOurs, busy } = state;
   if (!tab || viewingOurs) return null;
   const own = tab.own;
-  const ours = tab.ours === "covered";
+  // Every tab of a service we have a guide for, a task our sources do not
+  // cover included; a service with no guide offers Write my own instead (D-GM-116).
+  const ours = loaded?.tabs.some((each) => each.ours === "covered") ?? false;
   if (!own) {
     if (!ours) return null;
     return (

@@ -35,6 +35,8 @@ mod released_migrations {
         "b3c6dd59aba583de",
         // Chunk 38j2: the provider an IMAP copy went to, for after a re-pick (GM-04.7).
         "3d3bf0182f673bd0",
+        // Chunk 38j3: the unsubscribe mail's instant, and an off-site mark (GM-16.17).
+        "a5d9a180d3e81a24",
     ];
 
     #[test]

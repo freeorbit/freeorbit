@@ -125,6 +125,9 @@ pub struct MailUnsubscribe {
     pub link: String,
     /// The date of the mail it came from, as the scan read it.
     pub date: String,
+    /// True when the link is off the service's site, so the tab marks it as
+    /// the assistant marks a link (GM-16.17).
+    pub off_site: bool,
 }
 
 /// The kept unsubscribe link for one organization, as the guide shows it.
@@ -136,6 +139,7 @@ fn mail_unsubscribe(
         crate::services::scan::unsubscribe_for(ctx, organization)?.map(|kept| MailUnsubscribe {
             link: kept.link,
             date: kept.date,
+            off_site: kept.off_site,
         }),
     )
 }

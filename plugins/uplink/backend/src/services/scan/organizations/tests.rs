@@ -47,14 +47,18 @@ fn the_newest_dated_mail_with_a_link_gives_the_unsubscribe_link() {
     assert_eq!(kept.date, "2030-01-01");
 }
 
+// GM-16.17, SEC-052
 #[test]
-fn a_link_to_another_site_or_from_spam_is_not_the_services_own() {
+fn a_link_to_another_site_is_offered_marked_and_spam_gives_none() {
     let mut orgs = BTreeMap::new();
     absorb(
         &mut orgs,
         &listed(Some("2030-01-01"), Some("https://evil.test/u")),
     );
-    assert!(orgs["list.test"].unsubscribe.is_none(), "another host");
+    let kept = orgs["list.test"].unsubscribe.clone().unwrap();
+    assert_eq!(kept.link, "https://evil.test/u");
+    assert!(kept.off_site, "another host is marked");
+    let mut orgs = BTreeMap::new();
     let mut spam = listed(Some("2030-01-02"), Some("https://list.test/u/spam"));
     spam.push(("x-gmail-labels".to_owned(), "All Mail,Spam".to_owned()));
     absorb(&mut orgs, &spam);
@@ -68,6 +72,7 @@ fn a_link_to_another_site_or_from_spam_is_not_the_services_own() {
     );
     let kept = |orgs: &BTreeMap<String, Org>| orgs["list.test"].unsubscribe.clone().unwrap().link;
     assert_eq!(kept(&orgs), "https://news.list.test/u");
+    assert!(!orgs["list.test"].unsubscribe.clone().unwrap().off_site);
     absorb(
         &mut orgs,
         &listed(Some("2030-01-04"), Some("https://us1.list-manage.com/u")),
@@ -325,4 +330,57 @@ fn a_long_list_name_is_cut() {
     absorb(&mut orgs, &headers);
     let org = orgs.values().next().unwrap();
     assert_eq!(org.name.chars().count(), MAX_NAME);
+}
+
+// GM-16.17, GM-16.19
+#[test]
+fn the_newest_by_instant_wins_and_an_own_https_link_comes_first() {
+    let mut orgs = BTreeMap::new();
+    // Both are 2 November in Sydney; the second was sent later that day.
+    absorb(
+        &mut orgs,
+        &listed(
+            Some("Mon, 2 Nov 2026 09:30:00 +0000"),
+            Some("https://list.test/u/evening"),
+        ),
+    );
+    absorb(
+        &mut orgs,
+        &listed(
+            Some("Mon, 2 Nov 2026 09:00:00 +1100"),
+            Some("https://list.test/u/morning"),
+        ),
+    );
+    let kept = orgs["list.test"].unsubscribe.clone().unwrap();
+    assert_eq!(kept.link, "https://list.test/u/evening");
+    assert_eq!(kept.date, "2026-11-02", "the day in my zone");
+
+    let mut orgs = BTreeMap::new();
+    let mut headers = listed(Some("2026-11-03"), None);
+    headers.push((
+        "list-unsubscribe".to_owned(),
+        "<mailto:leave@list.test>, <https://other.test/u>".to_owned(),
+    ));
+    headers.push((
+        "list-unsubscribe".to_owned(),
+        "<https://list.test/u/own>".to_owned(),
+    ));
+    absorb(&mut orgs, &headers);
+    let kept = orgs["list.test"].unsubscribe.clone().unwrap();
+    assert_eq!(kept.link, "https://list.test/u/own", "own https first");
+    assert!(!kept.off_site);
+
+    let mut orgs = BTreeMap::new();
+    let mut headers = listed(Some("2026-11-03"), None);
+    headers.push((
+        "list-unsubscribe".to_owned(),
+        "<mailto:leave@list.test>, <https://other.test/u>".to_owned(),
+    ));
+    absorb(&mut orgs, &headers);
+    let kept = orgs["list.test"].unsubscribe.clone().unwrap();
+    assert_eq!(
+        kept.link, "https://other.test/u",
+        "a web link before a mailto"
+    );
+    assert!(kept.off_site);
 }

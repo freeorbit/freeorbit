@@ -65,7 +65,8 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `list-unsubscribe` | Empty | Header present but blank; `<>`; a comment only | No link from this mail | GM-16 | R-GM-48 |
 | `list-unsubscribe` | Folded or commented | Folded over 3 lines; an RFC 2047 encoded comment between links | The https link, whole | GM-16 | R-GM-48 |
 | `list-unsubscribe` | Huge | 64 KB with 200 links | The first https link, without a stall | GM-16 | R-GM-48 |
-| `list-unsubscribe` | Off the service's site | `https://weekly-digest.test@evil.invalid/x`; an https host on another registrable domain | Offered, marked off-site | GM-16 | R-GM-56 |
+| `list-unsubscribe` | Off the service's site | `https://unsub.evil.invalid/x`, an https host on another registrable domain | Offered, marked off-site | GM-16 | R-GM-56 |
+| `list-unsubscribe` | User part before the host | `https://weekly-digest.test@evil.invalid/x` | Refused: no link from that header (D-GM-117) | GM-16 | R-GM-56 |
 | `from-domain` | One domain, two forms | `bücher.test` and `xn--bcher-kva.test`; `NETFLIX.COM` and `netflix.com` | One service; the domain shown once | GM-16 | R-GM-56 |
 | `gmail-imap` | No trusted TLS | Untrusted certificate; a plain port with no TLS | No connection; the log shows no LOGIN or AUTHENTICATE | GM-26 | R-GM-98 |
 | `gmail-imap` | Refusal echoing the password | `NO [AUTHENTICATIONFAILED]` whose text holds the typed password | Refusal shown without the canary; the canary is in no log | GM-26 | R-GM-25, R-GM-53, R-GM-98 |

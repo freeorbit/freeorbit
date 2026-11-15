@@ -65,9 +65,13 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-12.3 | walked 38j2 |
 | GM-19.3 | walked 38j2 |
 | GM-20.11 | walked 38j2 |
-| GM-21.8 | walk |
+| GM-21.8 | walked 38j3 |
 | GM-22.3 | walk |
-| GM-23.7 | walk |
+| GM-23.7 | walked 38j3 |
+| GM-23.2 | walked 38j3 |
+| GM-23.3 | walked 38j3 |
+| GM-23.9 | walked 38j3 |
+| GM-29.16 | 37a |
 | GM-01.7 | R-GM-27 |
 | GM-02.6 | R-GM-27 |
 | GM-03.6 | R-GM-27 |
@@ -137,3 +141,11 @@ Newest first. One line per refresh: the day, what changed, and the stories it wa
   - After the rules were reviewed.
   - DS-GM-12, DS-GM-13, DS-GM-16, and their fixtures, states, and gaps, for the revised GM-03, GM-04, GM-05, and GM-24.
   - DS-GM-17, DS-GM-18, and DS-GM-19, and the GM-13 lines of DS-GM-04, DS-GM-10, and DS-GM-16, for the accepted GM-13, GM-27, GM-28, and GM-32. A separate categorization mailbox was drafted and left out: it would replace DS-GM-17, which chunk 9 already builds.
+
+## Dropped
+
+Rows the owner dropped as not worth testing. The designer never proposes them again, and their IDs are never reused.
+
+| ID | What | Why | Dropped |
+| --- | --- | --- | --- |
+| R-GM-149 | No run changes anything at Google: Takeout and the delete page go to the link stand-in, and the Gmail-side stand-in logs no write in any retire or finished state | Ken, 38j3 chunk end, 2026-11-15: hard to test and prove; Finish has no network code. | 2026-11-15 |

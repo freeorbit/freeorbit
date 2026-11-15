@@ -1124,6 +1124,16 @@ export type Finish_Deserialize = {
 	toDo: number,
 	gmail?: string | null,
 	deletePage: string,
+	/**
+	 *  Forwarding is on in Gmail, so Delete warns that mail sent there stops
+	 *  reaching the user (GM-23.10).
+	 */
+	forwardingOn: boolean,
+	/**
+	 *  Move's Check the copy is settled, an accepted count difference
+	 *  included (GM-23.11). When not, Delete warns (GM-23.10).
+	 */
+	moveChecked: boolean,
 };
 
 export type Finish_Serialize = {
@@ -1137,6 +1147,16 @@ export type Finish_Serialize = {
 	toDo: number,
 	gmail: string | null,
 	deletePage: string,
+	/**
+	 *  Forwarding is on in Gmail, so Delete warns that mail sent there stops
+	 *  reaching the user (GM-23.10).
+	 */
+	forwardingOn: boolean,
+	/**
+	 *  Move's Check the copy is settled, an accepted count difference
+	 *  included (GM-23.11). When not, Delete warns (GM-23.10).
+	 */
+	moveChecked: boolean,
 };
 
 export type FolderState = "left-out" | "pending" | "copying" | "copied" | "failed";
@@ -1781,6 +1801,11 @@ export type MailUnsubscribe = {
 	link: string,
 	/**  The date of the mail it came from, as the scan read it. */
 	date: string,
+	/**
+	 *  True when the link is off the service's site, so the tab marks it as
+	 *  the assistant marks a link (GM-16.17).
+	 */
+	offSite: boolean,
 };
 
 /**  What a plugin declares in `manifest.toml`. The user approves it at install. */

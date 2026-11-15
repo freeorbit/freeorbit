@@ -15,15 +15,15 @@ The checklist, one service's task tabs, the user's own guides, the export, and S
 The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 
 
-| ID | Category | Type | Rule | Stories | Accepted |
-| --- | --- | --- | --- | --- | --- |
-| R-GM-68 | Trust | craft | A list-header service plants unsubscribe links of several schemes over several dates, and its newest message has none | GM-16 | 2026-11-13 |
-| R-GM-69 | Trust | craft | Each fixture-catalog service lists at least two domains or addresses the archive never uses, so "seen in this archive" can be checked | GM-16 | 2026-11-13 |
-| R-GM-70 | Shipping | craft | The fixture catalog has a v1 and a v2; v2 changes a tab the user rewrote, changes one named suggestion, and adds a guide v1 lacked | GM-16, GM-31, GM-34 | 2026-11-13 |
-| R-GM-72 | State | craft | Statuses, own guides, added tasks, and hidden help are checked again after a restart and after the v1 to v2 update, in the same app home | GM-16, GM-17, GM-31, GM-34 | 2026-11-13 |
-| R-GM-73 | Stand-ins | craft | Downlink is the built-in plugin in the same app home, not a stub; the hand-over is checked by what Downlink lists afterwards | GM-33 | 2026-11-13 |
-| R-GM-197 | Trust | safety | Guide text, from a catalog or from the user, shows as plain text: no markup renders and no script runs | GM-16, GM-31 | 2026-11-14 |
-| R-GM-198 | State | product | An export that is cancelled or fails, before or during the write, leaves no file, not even a partial one | GM-27 | 2026-11-14 |
+| ID | Category | Type | Rule | Stories | Accepted | By |
+| --- | --- | --- | --- | --- | --- | --- |
+| R-GM-68 | Trust | craft | A list-header service plants unsubscribe links of several schemes over several dates, and its newest message has none | GM-16 | 2026-11-13 |  |
+| R-GM-69 | Trust | craft | Each fixture-catalog service lists at least two domains or addresses the archive never uses, so "seen in this archive" can be checked | GM-16 | 2026-11-13 |  |
+| R-GM-70 | Shipping | craft | The fixture catalog has a v1 and a v2; v2 changes a tab the user rewrote, changes one named suggestion, and adds a guide v1 lacked | GM-16, GM-31, GM-34 | 2026-11-13 |  |
+| R-GM-72 | State | craft | Statuses, own guides, added tasks, and hidden help are checked again after a restart and after the v1 to v2 update, in the same app home | GM-16, GM-17, GM-31, GM-34 | 2026-11-13 |  |
+| R-GM-73 | Stand-ins | craft | Downlink is the built-in plugin in the same app home, not a stub; the hand-over is checked by what Downlink lists afterwards | GM-33 | 2026-11-13 |  |
+| R-GM-197 | Trust | safety | Guide text, from a catalog or from the user, shows as plain text: no markup renders and no script runs | GM-16, GM-31 | 2026-11-14 | walked 38j3 |
+| R-GM-198 | State | product | An export that is cancelled or fails, before or during the write, leaves no file, not even a partial one | GM-27 | 2026-11-14 |  |
 
 ## Gaps
 

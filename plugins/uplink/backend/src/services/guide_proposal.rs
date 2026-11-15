@@ -511,6 +511,7 @@ mod tests {
     /// whether Save leaves it out.
     #[test]
     fn each_guide_link_class_is_marked_and_saved_as_its_row_says() {
+        // GM-29.7: a Not https link is shown left out before Save, and Save leaves it out.
         /// Class, the row's sites, the link, marked, and left out on Save.
         type Row<'a> = (&'a str, &'a [&'a str], &'a str, Option<bool>, bool);
         let clinic = ["harbour-clinic.test"];

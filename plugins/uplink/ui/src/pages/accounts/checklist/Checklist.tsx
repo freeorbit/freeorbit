@@ -207,12 +207,15 @@ function ChecklistToolbar({
           options={[{ id: "all", label: "All statuses" }, ...STATUS_COUNTS]}
           onChange={onStatus}
         />
-      </div>
-      <div className={styles.orderRow}>
-        <span className={styles.orderLabel}>{orderLabel}</span>
-        <Button size="small" onClick={() => onReordering(true)}>
+        {/* The arrows icon on the filter row, as gm-accounts draws it (D-GM-109). */}
+        <Button
+          size="square"
+          className={styles.reorder}
+          aria-label={`Reorder, ${orderLabel.toLowerCase()}`}
+          title={`Reorder (${orderLabel.toLowerCase()})`}
+          onClick={() => onReordering(true)}
+        >
           <Icon name="reorder" size="small" />
-          Reorder
         </Button>
       </div>
     </div>

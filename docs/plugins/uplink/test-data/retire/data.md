@@ -35,7 +35,7 @@ Starts from: `gmail-watch-decided`
 | --- | --- |
 | Checklist | 13 services, 8 to do: S1, S3, S4, S8, S9, S11, S12, and N2 |
 | Variants | `none-left`: every service handled; `one-left`: only S11 to do<br>• `typical`: DS-GM-23 `typical` with 120 to do; `proton`<br>• `two-new`: built from `gmail-watch-proposals` with only N3 dismissed<br>• It has 12 services, 7 to do: S1, S3, S4, S8, S9, S11, S12 |
-| Pages | Google's Takeout and delete pages open only through the link stand-in (R-GM-91, R-GM-149) |
+| Pages | Google's Takeout and delete pages open only through the link stand-in (R-GM-91) |
 | Markers | `DLPH-D38-`; no new mail |
 
 ## Journey states

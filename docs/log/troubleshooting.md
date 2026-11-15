@@ -636,3 +636,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `target/debug/freeorbit-desktop` was built before migration 0021 was added. The scenario is built by the testdata binary, which knew 21 migrations, so the old app found its plugin database ahead of its own migrations and refused it. `cargo test` had not rebuilt the desktop binary.
 - **Fix.** `cargo build -p freeorbit-desktop`, then run the screens again. After adding a migration, build the desktop binary before a screen run.
 - **Check.** `pnpm -s app db uplink "PRAGMA user_version"` matches the count in `plugins/uplink/backend/migrations/`, and the screens reach their state.
+
+### A screen run hangs after WebKitWebProcess segfaults in the NVIDIA driver
+
+2026-11-15. Worked around, open.
+
+- **Symptom.** During `wf screens --chunk 38j3` with 8 jobs, one job never finished. `coredumpctl list` showed `WebKitWebProcess` SIGSEGV, and once `freeorbit-desktop` too; the app stayed up with no web process, so its screens waited until stopped, then failed with "could not start".
+- **Cause.** The stack is in `libnvidia-eglcore.so.580` under `libwebkit2gtk-4.1`: the NVIDIA EGL driver crashes while WebKit composites on a virtual display. Not our code. It came with 8 apps at once and not with 4, so it looks like load on the driver.
+- **Fix.** `screens.jobsMax` is 4 in `.workflow/config.json` (Ken, 2026-11-15). A hung job is cleared by stopping its `target/debug/freeorbit-desktop` and shooting its screens again by name. If it comes back at 4, try `WEBKIT_DISABLE_DMABUF_RENDERER=1` for screen runs.

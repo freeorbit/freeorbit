@@ -7,7 +7,6 @@ use freeorbit_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, Plugin
 
 use crate::provider::choice::{provider_choice_with, ProviderChoice};
 use crate::provider::providers::{self, Catalog};
-use crate::services::checklist::ServiceStatus;
 use crate::services::guide_proposal::{cut_name, guide_row, guide_topic, GUIDE_ACTION};
 use crate::services::scan::{self, FoundService};
 use crate::tell;
@@ -93,28 +92,18 @@ fn sender_topic(
     }))
 }
 
-/// One sender's row, as text for the model.
+/// One sender's row, as text for the model: its name, category, and the
+/// kinds that matched, never counts, years, status, or addresses (GM-28.5).
 fn sender_context(row: &FoundService) -> String {
-    let status = match row.status {
-        ServiceStatus::Todo => "To do",
-        ServiceStatus::Done => "Changed",
-        ServiceStatus::Skipped => "Skipped",
-        ServiceStatus::DeleteAccount => "Delete",
-        ServiceStatus::Unsubscribe => "Unsubscribed",
-    };
     let kinds = if row.kinds.is_empty() {
         "none named".to_owned()
     } else {
         row.kinds.join(", ")
     };
     format!(
-        "One row of the checklist. It is on the list because of mail headers.\nOrganization: {}\nCategory: {}\nStatus: {}\nMessages: {}\nEarliest: {}\nLatest: {}\nKinds found: {}",
+        "One row of the checklist. It is on the list because of mail headers.\nOrganization: {}\nCategory: {}\nKinds found: {}",
         cut_name(&row.name),
         row.category,
-        status,
-        row.count,
-        row.earliest.as_deref().unwrap_or("unknown"),
-        row.latest.as_deref().unwrap_or("unknown"),
         kinds,
     )
 }

@@ -137,6 +137,15 @@ export function FinishRetire({
             Google deletes {gmail} and all of its mail. Google may not let you undo it. You finish this on Google's own
             page.
           </p>
+          {/* GM-23.10: forwarding and Move only when they hold; the sign-in always. */}
+          <p className={styles.dangerLabel}>Before you delete</p>
+          <div className={styles.dialogList}>
+            {finish.forwardingOn && <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>}
+            {!finish.moveChecked && <span>The copy in Move is not checked yet.</span>}
+            <span>
+              Google asks for a sign-in address that is not Gmail and checks it first. It can be {newAddress}.
+            </span>
+          </div>
           <p className={styles.dangerLabel}>Still in your Google account. This plugin does not remove it.</p>
           <div className={styles.dialogList}>
             <span>Drive and Photos</span>

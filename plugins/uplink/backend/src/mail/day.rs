@@ -34,7 +34,15 @@ impl Clock {
     /// The `YYYY-MM-DD` day a Date header gives, in this zone. None for a
     /// Date that cannot be read.
     pub fn day(&self, value: &str) -> Option<String> {
-        mail_day(value, &self.zone).map(|day| day.to_string())
+        self.sent(value).map(|(day, _)| day)
+    }
+
+    /// The day a Date header gives, with the second it was sent, so two mails
+    /// on one day are ordered by instant (GM-16.17). A Date with no time is
+    /// placed at the start of its day here.
+    pub fn sent(&self, value: &str) -> Option<(String, i64)> {
+        let (day, second) = mail_time(value, &self.zone)?;
+        Some((day.to_string(), second))
     }
 
     /// True when a day from [`Clock::day`] is after today here, so it adds
@@ -57,10 +65,11 @@ fn debug_today() -> Option<Date> {
 /// Years a Date may name. Earlier or later is a broken clock, not a mail.
 const YEARS: std::ops::RangeInclusive<i16> = 1970..=2100;
 
-/// A Date header's day in `zone`: its instant when it has one (RFC 5322, or
-/// ISO 8601 with an offset), else the day as written. A Date is a stranger's
-/// text, so a bad one is none and never a panic (SEC-PARSE).
-fn mail_day(value: &str, zone: &TimeZone) -> Option<Date> {
+/// A Date header's day in `zone` and its instant in Unix seconds: the instant
+/// when it has one (RFC 5322, or ISO 8601 with an offset), else the day as
+/// written, from its start in `zone`. A Date is a stranger's text, so a bad
+/// one is none and never a panic (SEC-PARSE).
+fn mail_time(value: &str, zone: &TimeZone) -> Option<(Date, i64)> {
     let value = value.trim();
     let instant = jiff::fmt::rfc2822::DateTimeParser::new()
         .parse_zoned(value)
@@ -75,11 +84,14 @@ fn mail_day(value: &str, zone: &TimeZone) -> Option<Date> {
     if let Some(sent) = instant {
         // The year as the sender wrote it decides whether it is a real date,
         // so 1 January 1970 is one in every zone (GM-13.13).
+        let at = sent.timestamp();
         return YEARS
             .contains(&sent.year())
-            .then(|| sent.timestamp().to_zoned(zone.clone()).date());
+            .then(|| (at.to_zoned(zone.clone()).date(), at.as_second()));
     }
-    written_day(value)
+    let day = written_day(value)?;
+    let start = day.to_zoned(zone.clone()).ok()?.timestamp().as_second();
+    Some((day, start))
 }
 
 /// The day a Date shows when it has no readable instant, from ISO or
@@ -186,6 +198,22 @@ mod tests {
             Some("2026-10-28")
         );
         assert_eq!(clock.day("31 Feb 2026"), None, "no such day");
+    }
+
+    // GM-16.17: two mails on one day in my zone are ordered by instant.
+    #[test]
+    fn two_mails_on_one_day_are_ordered_by_instant() {
+        let clock = sydney();
+        let (morning_day, morning) = clock.sent("Mon, 2 Nov 2026 09:00:00 +1100").unwrap();
+        let (evening_day, evening) = clock.sent("Mon, 2 Nov 2026 09:30:00 +0000").unwrap();
+        assert_eq!(morning_day, "2026-11-02");
+        assert_eq!(evening_day, "2026-11-02", "20:30 in Sydney");
+        assert!(evening > morning);
+        let (_, undated) = clock.sent("2 Nov 2026").unwrap();
+        assert!(
+            undated <= morning,
+            "a day with no time starts at midnight here"
+        );
     }
 
     // GM-13.12, GM-13.13

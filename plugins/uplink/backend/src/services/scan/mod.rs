@@ -113,7 +113,13 @@ pub(crate) struct Org {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Unsubscribe {
     pub(crate) link: String,
+    /// The mail's day in the user's zone.
     pub(crate) date: String,
+    /// When the mail was sent, in Unix seconds, so the newest wins by instant
+    /// (GM-16.17). None for a link kept before chunk 38j3.
+    pub(crate) at: Option<i64>,
+    /// True when the link is off the service's site, so it is marked (GM-16.17).
+    pub(crate) off_site: bool,
 }
 
 impl Org {
@@ -312,8 +318,8 @@ fn save(
             tx.execute(
                 "INSERT INTO found_service
                     (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                     unsubscribe, unsubscribe_date)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                     unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
                 params![
                     organization,
                     org.name,
@@ -326,6 +332,8 @@ fn save(
                     crate::services::placement::join_list(&org.addresses),
                     org.unsubscribe.as_ref().map(|u| u.link.as_str()),
                     org.unsubscribe.as_ref().map(|u| u.date.as_str()),
+                    org.unsubscribe.as_ref().and_then(|u| u.at),
+                    org.unsubscribe.as_ref().is_some_and(|u| u.off_site),
                 ],
             )?;
         }
@@ -343,19 +351,37 @@ pub(crate) fn unsubscribe_for(
     ctx.with_db(|conn| {
         let found = conn
             .query_row(
-                "SELECT unsubscribe, unsubscribe_date FROM found_service WHERE organization = ?1",
+                "SELECT unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site
+                 FROM found_service WHERE organization = ?1",
                 [organization],
-                |row| Ok(kept_link(row.get(0)?, row.get(1)?)),
+                |row| {
+                    Ok(kept_link(
+                        row.get(0)?,
+                        row.get(1)?,
+                        row.get(2)?,
+                        row.get(3)?,
+                    ))
+                },
             )
             .optional()?;
         Ok(found.flatten())
     })
 }
 
-/// A stored link and its date, kept only together.
-fn kept_link(link: Option<String>, date: Option<String>) -> Option<Unsubscribe> {
+/// A stored link and its date, kept only together, with its instant and mark.
+fn kept_link(
+    link: Option<String>,
+    date: Option<String>,
+    at: Option<i64>,
+    off_site: bool,
+) -> Option<Unsubscribe> {
     match (link, date) {
-        (Some(link), Some(date)) => Some(Unsubscribe { link, date }),
+        (Some(link), Some(date)) => Some(Unsubscribe {
+            link,
+            date,
+            at,
+            off_site,
+        }),
         _ => None,
     }
 }
@@ -364,7 +390,7 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
     ctx.with_db(|conn| {
         let mut stmt = conn.prepare(
             "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                    unsubscribe, unsubscribe_date
+                    unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site
              FROM found_service",
         )?;
         let rows = stmt.query_map([], |row| {
@@ -379,7 +405,7 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
                     kinds: crate::services::placement::split_list(&row.get::<_, String>(6)?),
                     domains: crate::services::placement::split_list(&row.get::<_, String>(7)?),
                     addresses: crate::services::placement::split_list(&row.get::<_, String>(8)?),
-                    unsubscribe: kept_link(row.get(9)?, row.get(10)?),
+                    unsubscribe: kept_link(row.get(9)?, row.get(10)?, row.get(11)?, row.get(12)?),
                 },
             ))
         })?;

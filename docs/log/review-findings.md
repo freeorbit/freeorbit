@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 38aefab9 on 2026-11-15, diff.
+Last reviewed: ce3598d3 on 2026-11-15, diff, plus uncommitted changes.
 Deep reviewed: f421fab on 2026-11-13.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `38aefab9..ce3598d3` and uncommitted | 2026-11-15 | diff |
 | `4ea6a61a..38aefab9` | 2026-11-15 | diff |
 | `e702d5f7..4ea6a61a` and uncommitted | 2026-11-15 | diff |
 | `ebe5eb94..e702d5f7` | 2026-11-15 | diff |
@@ -53,6 +54,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-181](#mod-181) | Info | fixed | Migration 0022's second statement is indented | plugins/uplink/backend/migrations/0022-unsubscribe-instant.sql:2 |
+| [TEST-032](#test-032) | Info | fixed | The unchecked-Move warning has no test on its true branch | tools/testdata/src/uplink/plugin_tests/finish.rs:348 |
+| [MOD-180](#mod-180) | Low | fixed | Finish's view builds the whole Move state to read one flag | plugins/uplink/backend/src/finish/mod.rs:59 |
 | [MOD-172](#mod-172) | Low | fixed | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
 | [CMT-043](#cmt-043) | Low | fixed | Public functions with no comment above them | plugins/uplink/backend/src/imap.rs:369 |
 | [MOD-178](#mod-178) | Low | fixed | moving/view.rs state grew to 110 lines with the re-pick block inline | plugins/uplink/backend/src/moving/view.rs:68 |
@@ -525,6 +529,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-181
+
+**Migration 0022's second statement is indented**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 38j3: indent removed, hash a5d9a180d3e81a24. 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | The second ALTER TABLE line starts with four spaces; the file is hashed in migrations.rs. |
+| Why it matters | A later tidy-up changes the released hash. |
+| Suggestion | Fix the indent now, before release, and update the hash. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### TEST-032
+
+**The unchecked-Move warning has no test on its true branch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 38j3: the_check_compares_the_saved_count_with_the_typed_one asserts Finish's move_checked open and after accept. 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `delete_knows_when_forwarding_is_on_and_move_is_not_checked` asserts `!move_checked` only, with nothing copied; never a settled check or an accepted difference (GM-23.11). |
+| Why it matters | `move_checked` could be stuck at either value and the test would pass. |
+| Suggestion | Add a case that settles the Move check, an accepted count difference included, and assert `move_checked` is true. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-180
+
+**Finish's view builds the whole Move state to read one flag**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD, CS-LIST |
+| Note | Fixed in 38j3: moving::view::is_checked reads only the check; state shares the_check. 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `crate::moving::view::state(ctx, jobs)?.check_done` builds the archive summary, folders, review, copy view, and item statuses (moving/view.rs:68-165) to read one bool. |
+| Why it matters | Every Finish read runs the full Move read, and Finish now depends on how Move builds its page. |
+| Suggestion | Expose a small `moving::check_done(ctx, jobs)` that computes only what check_done needs. |
+| Decision | Accept, fix now, 2026-11-15. |
 
 ### MOD-172
 
