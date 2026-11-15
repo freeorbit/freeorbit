@@ -1355,13 +1355,13 @@
     },
     "screens": {
       "type": "object",
-      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"800x560\",\"jobsMax\":8,\"display\":\"kwin\",\"readerModel\":\"sonnet\",\"headless\":{\"review\":null,\"build\":null}}.",
+      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"\",\"jobsMax\":8,\"display\":\"kwin\",\"readerModel\":\"sonnet\",\"headless\":{\"review\":null,\"build\":null}}.",
       "default": {
         "scope": "",
         "scenarios": "",
         "build": "",
         "stress": {},
-        "narrow": "800x560",
+        "narrow": "",
         "jobsMax": 8,
         "display": "kwin",
         "readerModel": "sonnet",
@@ -1388,14 +1388,14 @@
         },
         "stress": {
           "type": "object",
-          "description": "The stress look: data attributes put on the page's root element, such as { \"appearance\": \"light\" }. Default: {}.",
+          "description": "The stress look: data attributes put on the page's root element, such as { \"appearance\": \"light\" }. Empty: no stress look, and --stress stops. Default: {}.",
           "default": {},
           "additionalProperties": true
         },
         "narrow": {
           "type": "string",
-          "description": "The narrow viewport, shot as the whole page. Default: \"800x560\".",
-          "default": "800x560"
+          "description": "The narrow viewport, shot as the whole page, such as \"800x560\". Empty: no narrow picture, and --narrow stops. Default: \"\".",
+          "default": ""
         },
         "jobsMax": {
           "type": "number",

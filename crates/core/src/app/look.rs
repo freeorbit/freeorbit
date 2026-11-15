@@ -42,23 +42,40 @@ macro_rules! choice {
 
 choice!(
     /// The greys behind everything. Breeze is neutral, Sage is tinted green.
-    Scheme, "scheme", Breeze = "breeze", Sage = "sage"
+    Scheme,
+    "scheme",
+    Breeze = "breeze",
+    Sage = "sage"
 );
 choice!(
     /// Compact puts more rows on a screen.
-    Density, "density", Comfortable = "comfortable", Compact = "compact"
+    Density,
+    "density",
+    Comfortable = "comfortable",
+    Compact = "compact"
 );
 choice!(
     /// The bundled Noto Sans, or the desktop's own font.
-    Font, "font", Noto = "noto", System = "system"
+    Font,
+    "font",
+    Noto = "noto",
+    System = "system"
 );
 choice!(
     /// The text size. Normal is the default.
-    TextSize, "text_size", Normal = "normal", Small = "small", Large = "large"
+    TextSize,
+    "text_size",
+    Normal = "normal",
+    Small = "small",
+    Large = "large"
 );
 choice!(
     /// Corner roundness. Breeze is the default.
-    Corners, "corners", Breeze = "breeze", Square = "square", Round = "round"
+    Corners,
+    "corners",
+    Breeze = "breeze",
+    Square = "square",
+    Round = "round"
 );
 
 /// Every APP-26 choice together.

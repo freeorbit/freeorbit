@@ -617,3 +617,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The kit's guard hook takes `CLAUDE_PROJECT_DIR` as the project, before the working directory. That stays the checkout the session started in, so moving the session into the worktree does not help.
 - **Fix.** Kit v0.64.1: the guard's root is the nearest folder up from the call's cwd that is the project or a worktree of the same repo, with a `.workflow/config.json`. Run the designer from a session in the chunk's worktree. Before it, 38g copied the files into the main checkout and restored it after.
 - **Check.** Fed a designer's Read with the worktree as cwd, the 0.64.1 guard allows `docs/app/user-stories.md` there and still refuses `tools/testdata/src/main.rs`.
+
+### The format check fails on files nobody changed
+
+2026-11-15. Fixed by reformatting.
+
+- **Symptom.** On the kit v0.80.0 move, `pnpm check` failed format on `crates/core/src/app/look.rs`, which the branch did not touch and which passed hours before.
+- **Cause.** The system Rust moved from 1.99.1 to 1.100.0 that afternoon (pacman), and the new rustfmt lays out the `choice!` macro calls one argument a line.
+- **Fix.** `cargo fmt`, committed with the change that met it. Check `/var/log/pacman.log` for a rust upgrade before looking further.
+- **Check.** `cargo fmt --check` passes.
