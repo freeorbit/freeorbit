@@ -1,4 +1,4 @@
-//! Finish (GM-21, GM-22, GM-23) on DS-GM-37 and DS-GM-38: DS-GM-37's mail forwarded into
+//! Finish (GM-21, GM-22, GM-23) on DS-GM-37: DS-GM-37's mail forwarded into
 //! the provider stand-in, its newer Takeout, an unreadable new mailbox, and
 //! retiring, all from `gmail-updates-midway` (DS-GM-23 `tiny`).
 

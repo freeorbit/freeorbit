@@ -16,10 +16,12 @@ The core rules apply, chiefly R-DR-04, R-DR-06, R-DR-18, R-DR-19, and R-DR-34. A
 
 ## Datasets
 
-### DS-DR-23. Kinds and the letter
+### DS-DR-23. Kinds, the letter, and sending
 
-Covers: DR-06, DR-07
-Starts from: `downlink-four-not-sent`, `downlink-gb-in-flight`, `downlink-gb-closed-set`, `downlink-ask-details-kept`, `downlink-ask-moved-de-by`, `downlink-ch-hand-kept`, `downlink-ask-hand-edited`, `downlink-ch-hand-kept-empty`
+Covers: DR-06, DR-07, DR-08
+Starts from: `downlink-four-not-sent`, `downlink-gb-in-flight`, `downlink-gb-closed-set`, `downlink-ask-details-kept`, `downlink-ask-moved-de-by`, `downlink-ch-hand-kept`, `downlink-ask-hand-edited`, `downlink-ch-hand-kept-empty`, `downlink-ask-four-drafted`
+
+**Kinds and the letter.**
 
 | Field | Value |
 | --- | --- |
@@ -30,10 +32,7 @@ Starts from: `downlink-four-not-sent`, `downlink-gb-in-flight`, `downlink-gb-clo
 
 It holds every kind, one letter for several kinds, and the same details offered to a second company. A passing run shows the shipped template filled in, my details kept per company, and unsent letters redrafted after a move.
 
-### DS-DR-24. Send and mark sent
-
-Covers: DR-08
-Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`
+**Send and mark sent.**
 
 | Field | Value |
 | --- | --- |
@@ -41,7 +40,7 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`
 | Data | One letter per way:<br>• Bright Kettle by email, Larkspur Rail by form, Hollin & Daughters by post<br>• Quillon Bank with all three<br>• Moss & Pike's letter padded with `sh-names` text past the draft limit, for pasting |
 | Stand-ins | Fake mail app, browser, save dialog, and clipboard (R-DR-18) |
 | Today | `2026-05-14`, `Europe/Berlin`, also run at 23:30 and 00:30 local |
-| Markers | `DLCANARY-D24-1` to `-5`, one per letter as sent |
+| Markers | `DLCANARY-D23-101` to `-105`, one per letter as sent |
 | Checked in | [send](#input-classes) |
 
 A passing run shows only each company's ways, nothing sent by the plugin, and the sent date and letter kept as they were.
@@ -52,9 +51,6 @@ A passing run shows only each company's ways, nothing sent by the plugin, and th
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
-| `my-details` | Any script | Each `sh-names` variant: NFC and NFD accents, non-Latin, right-to-left | Kept and shown as typed; NFD not folded; right-to-left text keeps its own run | DR-07 | none |
-| `my-details` | Blank only | Empty; spaces; a tab; U+00A0; U+3000 | Counts as blank; the letter names it; I can go on | DR-07 | none |
-| `my-details` | Very long | An account of 5,000 characters | Kept whole; the letter opens | DR-07 | none |
 | `my-details` | Markup and links | A reference with `<b>`, a U+202E bidi override, and a `javascript:` link | Plain text in the letter and the draft | DR-07 | R-DR-58 |
 
 ## Edge-case fixtures
@@ -63,8 +59,8 @@ A passing run shows only each company's ways, nothing sent by the plugin, and th
 | --- | --- | --- | --- | --- | --- |
 | `d23-not-picked` | Larkspur Rail's letter with each detail picked, or none | Only a picked detail lands; an unpicked one reaches neither the letter nor a draft | DR-07 | R-DR-68 | stored in `downlink-ask-details-kept`, open draft |
 | `d23-moved-twice` | From `DE-BY`: back to GB, or on to `CH`; Larkspur Rail's letter edited with `DLCANARY-D23-5`, the others unedited | Unedited unsent letters end on UK GDPR.<br>• Under `CH` they become kept by hand, with no due date<br>• The edited one keeps its text and canary, with a note to check it<br>• Under `CH` it also becomes kept by hand<br>• Bright Kettle's sent letter never changes | DR-02, DR-07 | R-DR-88 | stored in `downlink-ask-moved-de-by`, change where I live |
-| `d24-after-event` | Moss & Pike's sent date corrected to 2026-04-19, 2026-04-22, and 2026-04-23 | The first two kept; 2026-04-23, after the acknowledgement, refused with the reason | DR-08, DR-10 | R-DR-34 | typed at `downlink-gb-in-flight`, correct sent date |
-| `d24-twice` | Mark sent twice, or quit between the dialog and its save | One sent event; after a restart, sent or not sent, never half | DR-08 | none | stored in `downlink-ask-four-drafted`, mark sent |
+| `d23-after-event` | Moss & Pike's sent date corrected to 2026-04-19, 2026-04-22, and 2026-04-23 | The first two kept; 2026-04-23, after the acknowledgement, refused with the reason | DR-08, DR-10 | R-DR-34 | typed at `downlink-gb-in-flight`, correct sent date |
+| `d23-twice` | Mark sent twice, or quit between the dialog and its save | One sent event; after a restart, sent or not sent, never half | DR-08 | none | stored in `downlink-ask-four-drafted`, mark sent |
 
 ## Journey states
 

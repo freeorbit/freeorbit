@@ -6,7 +6,7 @@ GM-02, low risk. DS-GM-27 unless a row says DS-GM-28.
 
 GM-26 is high risk (privacy). DS-GM-28 `small`, Tomás. Specs: RFC 3501 §5.1.3 (folder names), RFC 6154, RFC 8314 (TLS), RFC 5530.
 
-GM-24, low risk. It joins Set up, whose data is in [provider/](../provider/README.md). Tomás, from `gmail-imap-at-setup`.
+GM-24, low risk. It joins Set up, whose data is in [provider/](../provider.md). Tomás, from `gmail-imap-at-setup`.
 
 ## Input classes
 
@@ -24,4 +24,3 @@ GM-24, low risk. It joins Set up, whose data is in [provider/](../provider/READM
 | --- | --- | --- | --- | --- | --- |
 | `arc-stop` | How the read ends early × profile {`small`, `large` in 3 parts}<br>• Cancel at 90% of the last part<br>• The last part damaged after the others are read<br>• App closed at 50%, then started again | No checklist, scan rows, or copied mail<br>• Every part hashes the same, with the same modified time<br>• After the restart it opens paused, with Resume and no archive name | GM-01 | R-GM-94 | stored in `gmail-prepare-started`, pick and read |
 | `arc-pick-again` | The second pick {the same archive again; the same archive after Forget; after 003 is placed beside, from `gmail-assess-parts-missing`} | One summary; no count doubled; with 003 added, the summary equals the manifest | GM-01 | R-GM-96 | stored in `gmail-assess-summary` or `gmail-assess-parts-missing`, pick and read |
-| `imapgate-resume` | How the scan breaks at 40% of `large` {BYE; `NO [UNAVAILABLE]`; pause and resume; disconnect, then reconnect with the password} × one folder's UIDVALIDITY {same, changed}, pairwise | Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled | GM-13, GM-26 | none | stored in `gmail-imap-connected`, scan, break, resume |

@@ -130,8 +130,8 @@ pub const DATASETS: [Dataset; 1] = [Dataset {
 }];
 
 /// ho-06, ho-14, ho-15, and ho-17. The one-input cases are the
-/// `uplink-payload`, `uplink-service-name`, `uplink-domains`,
-/// `uplink-service`, and `domain` input classes, tested where each rule lives.
+/// uplink-payload, uplink-service-name, uplink-domains,
+/// `uplink-service`, and domain input classes, tested where each rule lives.
 pub fn fixtures() -> Vec<Fx> {
     let removed = "downlink-handover-removed";
     let once = "downlink-handover-once";

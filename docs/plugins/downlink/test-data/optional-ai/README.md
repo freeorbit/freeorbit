@@ -7,7 +7,7 @@ All three are high risk (outside input, privacy, evidence). Every check first ru
 
 | File | Holds |
 | --- | --- |
-| [data.md](data.md) | DS-DR-32 to DS-DR-34; the assistant's own journey states |
+| [data.md](data.md) | DS-DR-32; the assistant's own journey states |
 | [cases.md](cases.md) | The answer's input classes; a quit, a restart, or AI turned off; whether a reply is complete; questions about my rights; rewording a letter |
 
 ## Rules

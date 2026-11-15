@@ -134,17 +134,17 @@ fn the_own_domain_state_keeps_tomas_address() {
     assert_eq!(kept.address, TOMAS, "GM-24: off the provider's domain");
 }
 
-/// DS-GM-31 typed at `gmail-provider-writable-picked`, wired through Set up. The
-/// `new-address` classes are tested where the check lives, in the plugin's
+/// DS-GM-30 typed at `gmail-provider-writable-picked`, wired through Set up. The
+/// new-address classes are tested where the check lives, in the plugin's
 /// `provider/setup.rs`; here one refused value and one with edge blanks
 /// show Set up uses it and stores the trimmed address (GM-06, R-GM-115).
 #[test]
-fn d31_is_checked_by_set_up_and_stored_trimmed() {
+fn d30_is_checked_by_set_up_and_stored_trimmed() {
     let (_dir, core) = build("gmail-provider-writable-picked");
     let ctx = core.context(UPLINK).unwrap();
     let ok = |typed: &str| gmail::use_address(&ctx, typed).unwrap().refused.is_none();
-    for (typed, accepted) in D31 {
-        assert_eq!(ok(typed), accepted, "DS-GM-31: {typed:?}");
+    for (typed, accepted) in TYPED_ADDRESSES {
+        assert_eq!(ok(typed), accepted, "DS-GM-30: {typed:?}");
     }
     assert!(!ok("mara.lindqvist@"), "new-address Empty or malformed");
     assert!(

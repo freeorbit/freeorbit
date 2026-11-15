@@ -383,7 +383,7 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
     );
 }
 
-/// The `move-folders` and `message` input classes of `move/mail-faults.md`
+/// The `move-folders` and message cases
 /// and `formats.md` that the copy shows (R-GM-121, R-GM-153): each row's
 /// messages, added to DS-GM-27 `tiny` and copied, are kept once in each ticked
 /// folder with their Date unchanged. The copy needs an IMAP stand-in, so
@@ -578,7 +578,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     let (_dir, core) = build_state("gmail-setup-file-address-set");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider(&ctx, "tuta").unwrap();
-    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
     let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
     assert_eq!(
         gmail::move_state(&ctx, &[]).unwrap().mail.saved,
@@ -600,7 +600,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     let ctx = core.context(UPLINK).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
     crate::uplink::prepared::set_up(&core, "proton", MARA).unwrap();
-    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
     let text = std::fs::read_to_string(target).unwrap();
     assert_eq!(
         text.lines().filter(|l| l.starts_with("From ")).count() as u64,
@@ -631,7 +631,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
         .unwrap();
     crate::uplink::prepared::set_up(&core, "proton", MARA).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    let target = save(&core, MoveItem::Mail, SCRATCH_D33).unwrap();
+    let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
     let saved = gmail::move_state(&ctx, &[]).unwrap().mail.saved;
     let text = std::fs::read_to_string(target).unwrap();
     assert_eq!(
@@ -695,7 +695,7 @@ fn the_oversize_messages_are_copied_or_turned_away_at_64_mib() {
     assert_eq!(copy_folders(&core)["Inbox"].turned_away, 1);
 }
 
-/// DS-GM-34, Tomás over DS-GM-28's stand-in.
+/// DS-GM-32, Tomás over DS-GM-28's stand-in.
 #[test]
 fn imap_copied_matches_d28s_folders() {
     // GM-10.1, GM-26.4

@@ -37,7 +37,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "downlink-fu-closed-full-note",
-            about: "From downlink-gb-closed-set: Tamarind Outfitters answered in full on 1 Feb 2026, every item ticked, with a note carrying DLCANARY-D29-21; closed done 3 Feb, check 3 Aug, 81 days ahead.",
+            about: "From downlink-gb-closed-set: Tamarind Outfitters answered in full on 1 Feb 2026, every item ticked, with a note carrying DLCANARY-D28-121; closed done 3 Feb, check 3 Aug, 81 days ahead.",
             states: &["downlink-fu-closed-full-note"],
             build: closed_full_note,
         },
@@ -92,6 +92,6 @@ fn erasure_answered(core: &Core) -> Result<(), CoreError> {
 fn closed_full_note(core: &Core) -> Result<(), CoreError> {
     closed_set_with(
         core,
-        "SYNTHETIC: copy, purposes, and deletion confirmed DLCANARY-D29-21",
+        "SYNTHETIC: copy, purposes, and deletion confirmed DLCANARY-D28-121",
     )
 }

@@ -118,3 +118,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38i3 started on `app/38i3-folder-backup-links`. D-APP-064 to D-APP-068 settle G-APP-34 to G-APP-37 and add app-empty and app-large.
 - 2026-11-15: 38i3 done. Light review, three findings fixed; deep screen run accepted with the gm-move pair left open; Q-135 raised.
 - 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
+- 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.

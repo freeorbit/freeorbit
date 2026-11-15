@@ -14,10 +14,12 @@ The overview relies on these core rules: R-DR-29.
 
 ## Datasets
 
-### DS-DR-17. First open
+### DS-DR-17. The overview
 
 Covers: DR-01, DR-02
-Starts from: `downlink-fresh`
+Starts from: `downlink-fresh`, `downlink-overview-window`, `downlink-overview-ladder`, `downlink-overview-ties`, `downlink-overview-went-late`, `downlink-ch-hand-kept`, `downlink-small-mix`, `downlink-medium-mix`, `downlink-large-mix`
+
+**First open.**
 
 | | |
 | --- | --- |
@@ -27,10 +29,7 @@ Starts from: `downlink-fresh`
 
 It shows that the plugin explains itself before any company is picked, and moves its suggestion on as the user sets where they live and picks a company.
 
-### DS-DR-18. Overview mix
-
-Covers: DR-01
-Starts from: `downlink-overview-window`, `downlink-overview-ladder`, `downlink-overview-ties`, `downlink-overview-went-late`, `downlink-ch-hand-kept`, `downlink-small-mix`, `downlink-medium-mix`, `downlink-large-mix`
+**Overview mix.**
 
 These are the window requests, all `p-uk`, all access requests by email unless the row says otherwise.
 
@@ -59,7 +58,7 @@ Each state is for `p-uk` on today `2026-05-14`, `Europe/Berlin`.
 
 | State | What is already done |
 | --- | --- |
-| `downlink-overview-window` | Requests W1 to W9 in DS-DR-18 |
+| `downlink-overview-window` | Requests W1 to W9 in DS-DR-17 |
 | `downlink-overview-ladder` | Four candidates:<br>• Larkspur Rail access sent 2026-04-08, due 2026-05-08, late<br>• a Quillon Bank erasure closed done 2025-11-14, its check due 2026-05-14<br>• a Bright Kettle access sent 2026-04-20, due 2026-05-20<br>• Hollin & Daughters Not sent |
 | `downlink-overview-ties` | Three late requests: Larkspur Rail and Fjordlys both due 2026-05-08, and Quillon Bank due 2026-05-11 |
 | `downlink-overview-went-late` | One Bright Kettle access request sent 2026-04-20, due 2026-05-20, nothing since. Opened on 2026-05-14, closed, then opened on 2026-05-21 |

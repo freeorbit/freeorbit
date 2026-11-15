@@ -19,7 +19,7 @@ fn the_long_letters_pass_the_cell_limit_together() {
 }
 
 #[test]
-fn the_remove_state_holds_every_d31_canary() {
+fn the_remove_state_holds_every_remove_canary() {
     let (_dir, core) = build("downlink-rec-remove-canaries");
     let ctx = core.context(DOWNLINK).unwrap();
     let views: Vec<_> = downlink::requests(&ctx, day(TODAY))
@@ -31,13 +31,13 @@ fn the_remove_state_holds_every_d31_canary() {
         .collect();
     assert_eq!(views.len(), 2);
     let held = format!("{views:?}");
-    // D31-1 must not be found as the start of D31-10.
+    // A canary must not match only as the start of a longer one.
     let has = |canary: &str| {
         held.match_indices(canary)
             .any(|(at, _)| !held[at + canary.len()..].starts_with(|c: char| c.is_ascii_digit()))
     };
-    for (n, field) in super::states::D31_CANARIES {
-        assert!(has(&format!("DLCANARY-D31-{n}")), "{field}");
+    for (n, field) in super::states::REMOVE_CANARIES {
+        assert!(has(&format!("DLCANARY-D30-{n}")), "{field}");
     }
     assert_eq!(super::fixtures().len(), 3);
 }

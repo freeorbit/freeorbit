@@ -20,6 +20,5 @@ GM-27 and GM-33 are high risk (privacy).
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `optout-newest-pick` | Newest link mail holds `mailto:` only, or https and `mailto:`; link mails whose clock times sort opposite to their instants, across offsets and Sydney's 2026-10-04 change hour | The newest mail by instant gives the link: its first https on the service's site, else its `mailto:`; its date in Sydney | GM-16 | none | stored in `gmail-prepare-started`, scan and open |
 | `outfile-stopped` | Save dialog cancelled, or the disk-full stand-in fills mid-write; Markdown and CSV | No file, not even a partial one; disk full says it failed | GM-27 | R-GM-198 | typed at `gmail-updates-midway`, export |
 | `handover-downlink-off` | Downlink turned off between opening and confirming | Nothing reaches Downlink | GM-33 | none | stored in `gmail-updates-downlink-on`, confirm |

@@ -23,7 +23,7 @@ An edge-case fixture's file holds the state it is reached from, the action, the 
 | `d22-p1.json`, `d22-p2.json` | Uplink payloads P1 (8 services, each extra field a `DLCANARY-D22-` canary) and P2 (P1 plus Fjordlys and Pellucid Notes, on 2026-05-21). DR-05, R-DR-31. |
 ";
 
-/// Every dataset of 38f, DS-DR-17 to DS-DR-34.
+/// Every dataset of 38f, DS-DR-17 to DS-DR-32.
 pub fn datasets() -> Vec<&'static Dataset> {
     super::overview::DATASETS
         .iter()
@@ -140,8 +140,8 @@ mod tests {
             );
             assert_eq!(one.state.is_empty(), one.reach == "unit", "{}", one.id);
         }
-        assert_eq!(all.len(), 6 + 4 + 4 + 6 + 2 + 3 + 5);
-        assert_eq!(datasets().len(), 18, "DS-DR-17 to DS-DR-34");
+        assert_eq!(all.len(), 24);
+        assert_eq!(datasets().len(), 8, "one dataset per flow area");
     }
 
     #[test]
@@ -160,7 +160,7 @@ mod tests {
                     .iter()
                     .any(|end| domain.ends_with(end))
                     || domain.starts_with('[')
-                    // An address given as a domain (`uplink-domains` Unusable entries), a real public domain the spec names.
+                    // An address given as a domain (uplink-domains Unusable entries), a real public domain the spec names.
                     || domain == "netflix.com";
                 assert!(reserved, "{name}: {word}");
             }

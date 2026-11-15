@@ -1,4 +1,4 @@
-//! The `gmail-provider-` and `gmail-setup-` states of `provider/states.md`:
+//! The `gmail-provider-` and `gmail-setup-` states of `provider.md`:
 //! Mara with DS-GM-27 `small` unless the row says otherwise, from an empty app
 //! home, AI off, no model, fixed today 2026-11-13. The app reads the shipped
 //! list, which has Fastmail and Proton.
@@ -12,7 +12,7 @@ use crate::uplink::new_provider::{MARA, TOMAS};
 use crate::uplink::prepared::other;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// Ines's new address (DS-GM-31).
+/// Ines's new address (DS-GM-30).
 pub const INES: &str = "ines.varga@newmail.example.net";
 
 /// Every state here, which open on the fixed today.

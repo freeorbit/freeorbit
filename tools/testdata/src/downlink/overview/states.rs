@@ -17,7 +17,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "downlink-overview-window",
-            about: "W1 to W9 of DS-DR-18: one late, two due within seven days, one just outside, refused, answered in full, closed, waiting on ID, and one Not sent.",
+            about: "W1 to W9 of DS-DR-17: one late, two due within seven days, one just outside, refused, answered in full, closed, waiting on ID, and one Not sent.",
             states: &["downlink-overview-window"],
             build: window,
         },

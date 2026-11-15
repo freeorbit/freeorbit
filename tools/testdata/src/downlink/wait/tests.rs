@@ -19,7 +19,7 @@ fn every_wait_state_opens_where_its_row_says() {
     assert_eq!(asked.status, downlink::Status::WaitingOnId);
     assert_eq!(asked.deadline.unwrap().due, None, "paused");
     let pushback = view("downlink-wait-proof-pushback", "Bright Kettle");
-    assert!(pushback.events[0].note.contains("DLCANARY-D27-1"));
+    assert!(pushback.events[0].note.contains("DLCANARY-D25-201"));
     let wurm = view("downlink-wait-de-by-sent", "Bücherwurm");
     let fjord = view("downlink-wait-no-sent", "Fjordlys");
     assert_eq!(wurm.law.as_deref(), Some("GDPR"));

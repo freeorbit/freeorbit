@@ -16,10 +16,12 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-20, R-APP-33, R-APP-36, R-APP-
 
 ## Datasets
 
-### DS-APP-3. Guides and help
+### DS-APP-3. Step help, guides, and hand-over
 
-Covers: APP-23, APP-24
-Starts from: `app-small`, `app-guide-open`, `app-help-hidden`
+Covers: APP-23, APP-24, APP-37
+Starts from: `app-small`, `app-guide-open`, `app-help-hidden`, `app-medium`, `app-handover-preview`
+
+**Guides and help.**
 
 | | |
 | --- | --- |
@@ -29,10 +31,7 @@ Starts from: `app-small`, `app-guide-open`, `app-help-hidden`
 
 The guide is GM-16's guide for one seeded service, its task tabs as Uplink ships them. The canaries sit in a task I add and a pasted note. The canaries sit in seeded Uplink data, never in a build (R-APP-21).
 
-### DS-APP-4. Hand-over
-
-Covers: APP-37
-Starts from: `app-medium`, `app-handover-preview`
+**Hand-over.**
 
 | | |
 | --- | --- |

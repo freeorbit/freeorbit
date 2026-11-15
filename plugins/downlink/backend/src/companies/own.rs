@@ -196,7 +196,7 @@ mod tests {
             .starts_with("This name is too long."));
     }
 
-    /// The `typed-text`, `company-name`, `email-address`, and `form-url`
+    /// The typed-text, company-name, email-address, and form-url
     /// input classes of the test data's formats.md and `prepare/by-hand.md`
     /// that the check alone decides (DR-04): each row
     /// is the field it is typed in, its value, and whether the check finds a

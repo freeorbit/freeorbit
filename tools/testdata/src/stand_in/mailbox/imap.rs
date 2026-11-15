@@ -371,17 +371,6 @@ impl Session {
             false,
         );
         for n in wanted {
-            if folder == "INBOX" && self.config.inbox_drop && n > mail.len() / 2 {
-                let first = {
-                    let mut shared = lock(&self.shared);
-                    !std::mem::replace(&mut shared.dropped_inbox, true)
-                };
-                if first {
-                    self.log("DROP", format!("{folder} at {n}"), false);
-                    let _ = self.writer.shutdown(Shutdown::Both);
-                    return Ok(false);
-                }
-            }
             let message = &mail[n - 1];
             let mut parts: Vec<Vec<u8>> = Vec::new();
             if items.contains("UID") || command == "UID FETCH" {

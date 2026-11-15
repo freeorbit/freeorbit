@@ -11,7 +11,7 @@ use freeorbit_uplink as gmail;
 use gmail::{ItemState, MoveItem};
 
 use super::{
-    build, fault_point, struck, Profile, LEFT_OUT, SCRATCH_D32, SCRATCH_D33, SCRATCH_D34,
+    build, fault_point, struck, Profile, LEFT_OUT, SCRATCH_D32, SCRATCH_FILE, SCRATCH_IMAP,
     TYPED_FEWER,
 };
 use crate::scenarios::Scenario;
@@ -99,13 +99,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-file-saved",
-            about: "DS-GM-33: Proton, DS-GM-27 small saved as one mbox under DLPH-D33-SCRATCH, not marked imported. Contacts and calendars not started.",
+            about: "DS-GM-32: Proton, DS-GM-27 small saved as one mbox under DLPH-D32-SCRATCH, not marked imported. Contacts and calendars not started.",
             states: &["gmail-move-file-saved"],
             build: file_saved,
         },
         Scenario {
             name: "gmail-move-file-contacts-saved",
-            about: "From gmail-move-file-saved: DS-GM-27 small's 60 contacts saved as one .vcf under DLPH-D33-SCRATCH, not marked imported. Contacts open.",
+            about: "From gmail-move-file-saved: DS-GM-27 small's 60 contacts saved as one .vcf under DLPH-D32-SCRATCH, not marked imported. Contacts open.",
             states: &["gmail-move-file-contacts-saved"],
             build: file_contacts_saved,
         },
@@ -123,7 +123,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-imap-copied",
-            about: "DS-GM-34: Tomás, DS-GM-28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started.",
+            about: "DS-GM-32: Tomás, DS-GM-28 small read over the Gmail stand-in and copied to the provider stand-in as tomas@okafor.example.org. Contacts and calendars not started.",
             states: &["gmail-move-imap-copied"],
             build: imap_copied,
         },
@@ -286,12 +286,12 @@ pub(crate) fn counts_off_kept(core: &Core) -> Result<MailboxStandIn, CoreError> 
 /// The mail file `gmail-move-file-saved` holds.
 #[cfg(test)]
 pub fn saved_file(home: &std::path::Path) -> std::path::PathBuf {
-    home.join(SCRATCH_D33).join("mail.mbox")
+    home.join(SCRATCH_FILE).join("mail.mbox")
 }
 
 pub(crate) fn file_saved(core: &Core) -> Result<(), CoreError> {
     crate::uplink::provider::states::file_address_set(core)?;
-    save(core, MoveItem::Mail, SCRATCH_D33)?;
+    save(core, MoveItem::Mail, SCRATCH_FILE)?;
     core.set_journey_place(UPLINK, "move", "")?;
     Ok(())
 }
@@ -299,12 +299,12 @@ pub(crate) fn file_saved(core: &Core) -> Result<(), CoreError> {
 /// The contacts file `gmail-move-file-contacts-saved` holds.
 #[cfg(test)]
 pub fn saved_contacts(home: &std::path::Path) -> std::path::PathBuf {
-    home.join(SCRATCH_D33).join("contacts.vcf")
+    home.join(SCRATCH_FILE).join("contacts.vcf")
 }
 
 fn file_contacts_saved(core: &Core) -> Result<(), CoreError> {
     file_saved(core)?;
-    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    save(core, MoveItem::Contacts, SCRATCH_FILE)?;
     core.set_journey_place(UPLINK, "move", "contacts")?;
     Ok(())
 }
@@ -325,7 +325,7 @@ fn file_counts_typed(core: &Core) -> Result<(), CoreError> {
         MoveItem::Mail,
         Some(saved.saturating_sub(TYPED_FEWER)),
     )?;
-    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    save(core, MoveItem::Contacts, SCRATCH_FILE)?;
     gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported)?;
     let contacts = gmail::move_state(&ctx, &[])?.contacts_item.saved;
     gmail::move_set_count(&ctx, MoveItem::Contacts, Some(contacts))?;
@@ -359,7 +359,7 @@ pub(crate) fn tomas_read(
 
 fn imap_copied(core: &Core) -> Result<(), CoreError> {
     let _gmail_side = tomas_read(core)?;
-    std::fs::create_dir_all(core.data_dir().join(SCRATCH_D34))?;
+    std::fs::create_dir_all(core.data_dir().join(SCRATCH_IMAP))?;
     let server = provider_stand_in(TOMAS)?;
     sign_in(core, server.imap_port, TOMAS)?;
     copy(core, &folders(core)?.1)?;

@@ -429,7 +429,7 @@ mod tests {
         );
     }
 
-    /// The `mcp-search-reply` input classes of Uplink's test data (GM-29):
+    /// The mcp-search-reply input classes of Uplink's test data (GM-29):
     /// the pages a search reply offers to read, in result order. The
     /// proposal reads the first of them up to the plugin's limit, 3.
     #[test]

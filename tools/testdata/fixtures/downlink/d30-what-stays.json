@@ -1,8 +1,8 @@
 {
   "action": "remove",
-  "dataset": "DS-DR-31",
+  "dataset": "DS-DR-30",
   "expect": "The check leaves the overview. TEST-REF-QB-01 stays on Quillon Bank and is in its next letter",
-  "fixture": "d31-what-stays",
+  "fixture": "d30-what-stays",
   "reach": "stored",
   "rules": [
     "R-DR-35"

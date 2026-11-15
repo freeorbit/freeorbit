@@ -15,10 +15,12 @@ The core rules apply, chiefly R-DR-06, R-DR-14, R-DR-18, R-DR-19, and R-DR-34. R
 
 ## Datasets
 
-### DS-DR-28. Reminders and complaints
+### DS-DR-28. Reminders, complaints, and closing
 
-Covers: DR-12, DR-13
-Starts from: `downlink-gb-in-flight`, `downlink-fu-reminded-day14`, `downlink-fu-complaint-sent`, `downlink-wait-de-by-sent`, `downlink-wait-no-sent`, `downlink-ch-hand-kept`
+Covers: DR-12, DR-13, DR-14, DR-15
+Starts from: `downlink-gb-in-flight`, `downlink-fu-reminded-day14`, `downlink-fu-complaint-sent`, `downlink-wait-de-by-sent`, `downlink-wait-no-sent`, `downlink-ch-hand-kept`, `downlink-gb-closed-set`, `downlink-fu-erasure-answered`, `downlink-fu-closed-full-note`
+
+**Reminders and complaints.**
 
 | Field | Value |
 | --- | --- |
@@ -28,15 +30,12 @@ Starts from: `downlink-gb-in-flight`, `downlink-fu-reminded-day14`, `downlink-fu
 | Markers | `DLCANARY-D28-1` and up, in reminder and complaint edits |
 | Checked in | [remind](#input-classes), [complain](#input-classes) |
 
-### DS-DR-29. Close and check again
-
-Covers: DR-14, DR-15
-Starts from: `downlink-gb-closed-set`, `downlink-fu-erasure-answered`, `downlink-fu-closed-full-note`
+**Close and check again.**
 
 | Field | Value |
 | --- | --- |
 | Data | Netflix's check due today; Tamarind Outfitters' check on 2026-08-03; Ostrava Lamps given up while sent; Fjordlys' erasure closed done today for the default check date |
-| Markers | `DLCANARY-D29-1` to `-20` in generated close notes; named states take `-21` and up |
+| Markers | `DLCANARY-D28-101` to `-120` in generated close notes; named states take `-121` and up |
 | Checked in | [close](#input-classes) |
 
 A passing run shows reminders and complaints filled from the history, nothing sent, closed requests out of the counts, and the check due only from its date.
@@ -49,7 +48,7 @@ DR-12 has no Risk line, so it has no edge-case fixtures. Data: DS-DR-28.
 
 DR-13 is high risk (evidence). Data: DS-DR-28. The complaint's text has the `letter-text` classes and its regulator the `regulator-row` classes, in [formats.md](formats.md#input-classes).
 
-DR-14 and DR-15 have no Risk line, so they have no edge-case fixtures. Data: DS-DR-29.
+DR-14 and DR-15 have no Risk line, so they have no edge-case fixtures. Data: DS-DR-28.
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
@@ -62,7 +61,6 @@ DR-14 and DR-15 have no Risk line, so they have no edge-case fixtures. Data: DS-
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `d28-attach` | On Bright Kettle, pairwise: reminders held none, one, or three × reply none, in part, or refused × history of 3 events, or 40 with undos and canary notes | The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them | DR-13 | none | stored in `downlink-gb-in-flight`, start complaint |
 | `d28-move` | Move to `DE-BY` or to CH × before starting the complaint, or after marking it sent | Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same | DR-02, DR-13 | R-DR-34 | typed at `downlink-gb-in-flight` or `downlink-fu-complaint-sent`, change where I live |
 
 ## Journey states
@@ -74,7 +72,7 @@ On today `2026-05-14`, `Europe/Berlin`.
 | `downlink-fu-reminded-day14` | From `downlink-gb-in-flight`:<br>• a reminder to Bright Kettle sent on 2026-04-30, so today is day 14<br>• a reminder to Quillon Bank naming its four missing items, sent 2026-05-01<br>• … so today is day 13 for Quillon Bank |
 | `downlink-fu-complaint-sent` | From `downlink-gb-in-flight`: a complaint about Hollin & Daughters sent to the ICO on 2026-05-06, reference `TEST-REG-0001` |
 | `downlink-fu-erasure-answered` | From `downlink-gb-in-flight`: Fjordlys picked; an erasure sent by email on 2026-04-01 and answered in full on 2026-05-12, not closed |
-| `downlink-fu-closed-full-note` | From `downlink-gb-closed-set`: Tamarind Outfitters answered in full on 2026-02-01:<br>• every access item and the erasure ticked, note `SYNTHETIC: copy, purposes, and deletion confirmed DLCANARY-D29-21`<br>• closed done 2026-02-03, check 2026-08-03, 81 days ahead<br>• Netflix (check due today) and Ostrava Lamps (given up) closed beside it |
+| `downlink-fu-closed-full-note` | From `downlink-gb-closed-set`: Tamarind Outfitters answered in full on 2026-02-01:<br>• every access item and the erasure ticked, note `SYNTHETIC: copy, purposes, and deletion confirmed DLCANARY-D28-121`<br>• closed done 2026-02-03, check 2026-08-03, 81 days ahead<br>• Netflix (check due today) and Ostrava Lamps (given up) closed beside it |
 
 ## Gaps
 

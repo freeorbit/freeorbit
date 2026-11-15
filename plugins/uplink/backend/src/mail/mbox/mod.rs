@@ -487,7 +487,7 @@ mod tests {
         )
     }
 
-    /// The `mbox` and `message` input classes of `formats.md` that the count
+    /// The `mbox` and message cases that the count
     /// rests on (R-GM-45, R-GM-46): each stored message is counted once, whatever
     /// its headers hold. Values are restated here, never stored.
     #[test]

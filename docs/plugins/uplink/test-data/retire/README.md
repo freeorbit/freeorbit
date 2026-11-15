@@ -3,11 +3,11 @@
 Flows: Monitor stragglers; Retire Gmail
 Covers: GM-21, GM-22, GM-23
 
-The Finish block: watching the new mailbox for services the snapshot missed, the final Takeout backup, and keeping Gmail dormant or deleting it. Everything runs with AI off and no model. DS-GM-37 builds on `gmail-updates-midway` (DS-GM-23), and DS-GM-38 on DS-GM-37's decisions.
+The Finish block: watching the new mailbox for services the snapshot missed, the final Takeout backup, and keeping Gmail dormant or deleting it. Everything runs with AI off and no model. DS-GM-37 builds on `gmail-updates-midway` (DS-GM-23), and DS-GM-37 on DS-GM-37's decisions.
 
 | File | Holds |
 | --- | --- |
-| [data.md](data.md) | DS-GM-37, mail after the snapshot; DS-GM-38, retire choices; the `gmail-watch-`, `gmail-retire-`, and `gmail-finished-` states |
+| [data.md](data.md) | DS-GM-37, mail after the snapshot and the retire choices; the `gmail-watch-`, `gmail-retire-`, and `gmail-finished-` states |
 | [watch.md](watch.md) | Its parts:<br>• Add services the snapshot missed, with its input classes (GM-21)<br>• A newer Takeout where the Inbox cannot be read (GM-21)<br>• When the watch reads, with its timing and repeat edge cases (GM-21) |
 | [choice.md](choice.md) | Dormant or delete, with its input classes and edge cases (GM-23); the final backup (GM-22) |
 

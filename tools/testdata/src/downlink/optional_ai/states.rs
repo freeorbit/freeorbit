@@ -40,13 +40,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "downlink-ai-on-drafted",
-            about: "From downlink-ask-four-drafted with the assistant on: Bright Kettle's details read Rhea Marlow DLCANARY-D34-1, rhea.marlow+DLCANARY-D34-2@example.com, and TEST-REF-DLCANARY-D34-3.",
+            about: "From downlink-ask-four-drafted with the assistant on: Bright Kettle's details read Rhea Marlow DLCANARY-D32-201, rhea.marlow+DLCANARY-D32-202@example.com, and TEST-REF-DLCANARY-D32-203.",
             states: &["downlink-ai-on-drafted"],
             build: ai_on_drafted,
         },
         Scenario {
             name: "downlink-ai-on-local-edited",
-            about: "From downlink-ask-four-drafted with the assistant on: Bright Kettle's letter, with Rhea Marlow's plain details, asks for a copy and a correction of SYNTHETIC: DLCANARY-D34-21, with a hand edit carrying DLCANARY-D34-22. Not sent.",
+            about: "From downlink-ask-four-drafted with the assistant on: Bright Kettle's letter, with Rhea Marlow's plain details, asks for a copy and a correction of SYNTHETIC: DLCANARY-D32-221, with a hand edit carrying DLCANARY-D32-222. Not sent.",
             states: &["downlink-ai-on-local-edited"],
             build: ai_on_local_edited,
         },
@@ -119,21 +119,21 @@ fn plain_details() -> Details {
     }
 }
 
-/// Bright Kettle's details in `downlink-ai-on-drafted`, carrying DLCANARY-D34-1 to -3.
-fn d34_details(mut ask: Ask) -> Ask {
+/// Bright Kettle's details in `downlink-ai-on-drafted`, carrying DLCANARY-D32-201 to -203.
+fn d32_details(mut ask: Ask) -> Ask {
     ask.details = Some(Details {
-        name: format!("{} DLCANARY-D34-1", P_UK.name),
-        account: "rhea.marlow+DLCANARY-D34-2@example.com".into(),
-        reference: "TEST-REF-DLCANARY-D34-3".into(),
+        name: format!("{} DLCANARY-D32-201", P_UK.name),
+        account: "rhea.marlow+DLCANARY-D32-202@example.com".into(),
+        reference: "TEST-REF-DLCANARY-D32-203".into(),
     });
     ask
 }
 
-/// `downlink-ai-on-drafted`: the assistant on, Bright Kettle's details carrying DLCANARY-D34-1 to -3.
+/// `downlink-ai-on-drafted`: the assistant on, Bright Kettle's details carrying DLCANARY-D32-201 to -203.
 pub(crate) fn ai_on_drafted(core: &Core) -> Result<(), CoreError> {
     four_drafted_with(core, |name, ask| {
         if name == "Bright Kettle" {
-            d34_details(ask)
+            d32_details(ask)
         } else {
             ask
         }
@@ -149,7 +149,7 @@ pub(crate) fn ai_on_local_edited(core: &Core) -> Result<(), CoreError> {
                 details: Some(plain_details()),
                 ..ask
             };
-            hand_edited_letter(ask, "DLCANARY-D34-21", "DLCANARY-D34-22")
+            hand_edited_letter(ask, "DLCANARY-D32-221", "DLCANARY-D32-222")
         } else {
             ask
         }

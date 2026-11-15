@@ -1,5 +1,5 @@
-//! DS-DR-19 where you live, DS-DR-20 the company list, and DS-DR-21 a company typed by
-//! hand, from `prepare/` (DR-02 to DR-04), with fixtures pr-12 to pr-15, pr-17, and pr-18.
+//! DS-DR-19, where I live, the company list, and a company typed by hand, from
+//! `prepare/` (DR-02 to DR-04), with fixtures pr-12 to pr-15, pr-17, and pr-18.
 
 pub(crate) mod states;
 
@@ -45,63 +45,56 @@ fn typed() -> Value {
     json!({
         "h-moss": { "name": MOSS.name, "email": MOSS.email },
         "sh-names": sh_names(),
-        "markers": "DLCANARY-D21-n in each typed field and in the letter as sent",
+        "markers": "DLCANARY-D19-n in each typed field and in the letter as sent",
     })
 }
 
-pub const DATASETS: [Dataset; 3] = [
-    Dataset {
-        id: "DS-DR-19",
-        title: "Where you live",
-        covers: &["DR-02"],
-        starts_from: &[
-            "downlink-fresh",
-            "downlink-de-by-sent",
-            "downlink-lives-ch",
-            "downlink-where-mixed-letters",
-            "downlink-medium-mix",
-        ],
-        data: countries,
-    },
-    Dataset {
-        id: "DS-DR-20",
-        title: "The company list",
-        covers: &["DR-03"],
-        starts_from: &[
-            "downlink-lives-gb",
-            "downlink-lives-de-by",
-            "downlink-four-not-sent",
-            "downlink-list-v2-arrived",
-        ],
-        data: lists,
-    },
-    Dataset {
-        id: "DS-DR-21",
-        title: "A company typed by hand",
-        covers: &["DR-04"],
-        starts_from: &["downlink-four-not-sent", "downlink-hand-sent"],
-        data: typed,
-    },
-];
+pub const DATASETS: [Dataset; 1] = [Dataset {
+    id: "DS-DR-19",
+    title: "Where I live and my companies",
+    covers: &["DR-02", "DR-03", "DR-04"],
+    starts_from: &[
+        "downlink-fresh",
+        "downlink-de-by-sent",
+        "downlink-lives-ch",
+        "downlink-where-mixed-letters",
+        "downlink-medium-mix",
+        "downlink-lives-gb",
+        "downlink-lives-de-by",
+        "downlink-four-not-sent",
+        "downlink-list-v2-arrived",
+        "downlink-hand-sent",
+    ],
+    data: dataset_data,
+}];
+
+/// DS-DR-19's data, one part for each flow the area's states serve.
+fn dataset_data() -> Value {
+    json!({
+        "where_you_live": countries(),
+        "the_company_list": lists(),
+        "a_company_typed_by_hand": typed(),
+    })
+}
 
 /// The fixtures of `prepare/`: pr-12 to pr-15, pr-17, and pr-18. The
-/// one-input cases are the `typed-text`, `company-name`, `email-address`,
-/// and `form-url` input classes, tested where each rule lives.
+/// one-input cases are the typed-text, company-name, email-address,
+/// and form-url input classes, tested where each rule lives.
 pub fn fixtures() -> Vec<Fx> {
     let mixed = "downlink-where-mixed-letters";
     vec![
-        fx("pr-12", "DS-DR-21", "typed", "downlink-four-not-sent", "Save", "One row at most. After a restart there is a whole row or none")
+        fx("pr-12", "DS-DR-19", "typed", "downlink-four-not-sent", "Save", "One row at most. After a restart there is a whole row or none")
             .stories(&["DR-04"])
             .values(json!({ "name": "Pike Annex", "email": "privacy@pikeannex.test", "steps": ["Press Save twice quickly", "Quit between Save and the row showing, then restart"] })),
-        fx("pr-13", "DS-DR-21", "stored", "downlink-hand-sent", "Edit", "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte")
+        fx("pr-13", "DS-DR-19", "stored", "downlink-hand-sent", "Edit", "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D19-201, byte for byte")
             .stories(&["DR-04"]).rules(&["R-DR-34"])
-            .values(json!({ "old": "privacy@mosspike.test", "new": "privacy+DLCANARY-D21-2@mosspike.test" })),
-        fx("pr-14", "DS-DR-21", "stored", "downlink-hand-sent", "Remove", "It asks first, naming the request. Afterwards no canary from it is on disk")
+            .values(json!({ "old": "privacy@mosspike.test", "new": "privacy+DLCANARY-D19-202@mosspike.test" })),
+        fx("pr-14", "DS-DR-19", "stored", "downlink-hand-sent", "Remove", "It asks first, naming the request. Afterwards no canary from it is on disk")
             .stories(&["DR-04", "DR-17"]).rules(&["R-DR-08", "R-DR-35"])
             .values(json!({ "canaries": {
-                "letter as sent": "DLCANARY-D21-1", "email after pr-13": "DLCANARY-D21-2",
-                "form": "https://mosspike.test/DLCANARY-D21-3", "postal": "DLCANARY-D21-4, Leeds ZZ99 4MP",
-                "reference": "TEST-DLCANARY-D21-5",
+                "letter as sent": "DLCANARY-D19-201", "email after pr-13": "DLCANARY-D19-202",
+                "form": "https://mosspike.test/DLCANARY-D19-203", "postal": "DLCANARY-D19-204, Leeds ZZ99 4MP",
+                "reference": "TEST-DLCANARY-D19-205",
             } })),
         fx("pr-15", "DS-DR-19", "stored", mixed, "change where I live", "After each move: each sent request keeps its law, regulator, and due date, and says so; Bright Kettle stays UK GDPR, the ICO, 2026-05-20; each letter as sent is the same, byte for byte; at medium, every sent request matches its manifest row from before; unedited unsent letters are redrafted under the new law, and in CH become kept by hand, with no due date; edited ones keep my text and canary, with a note to check it; back in GB, Use the template gives the GB template")
             .stories(&["DR-02", "DR-07"]).rules(&["R-DR-34", "R-DR-64", "R-DR-88"])

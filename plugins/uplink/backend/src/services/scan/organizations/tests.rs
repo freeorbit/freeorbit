@@ -91,8 +91,8 @@ fn mail(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The scan's input classes, `scan-message` in `discover/scan.md` and
-/// `from-domain`, `message` Origin missing or odd, and List header forms
+/// The scan's input classes, scan-message in `discover/scan.md` and
+/// from-domain, message Origin missing or odd, and List header forms
 /// in `formats.md` (GM-13, GM-16): each row's messages give these rows,
 /// each with these kinds. Values are restated here, never stored.
 // GM-13.1, GM-13.14

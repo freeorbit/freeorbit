@@ -23,7 +23,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "downlink-hand-sent",
-            about: "From downlink-four-not-sent: an access request to Moss & Pike, typed by hand, sent by email on 20 Apr 2026, its letter as sent carrying DLCANARY-D21-1.",
+            about: "From downlink-four-not-sent: an access request to Moss & Pike, typed by hand, sent by email on 20 Apr 2026, its letter as sent carrying DLCANARY-D19-201.",
             states: &["downlink-hand-sent"],
             build: hand_sent,
         },
@@ -80,7 +80,7 @@ fn list_v2_arrived(core: &Core) -> Result<(), CoreError> {
 
 pub(crate) fn hand_sent(core: &Core) -> Result<(), CoreError> {
     four_not_sent(core)?;
-    let request = sent(&P_UK, "2026-04-20", SentBy::Email).added("DLCANARY-D21-1");
+    let request = sent(&P_UK, "2026-04-20", SentBy::Email).added("DLCANARY-D19-201");
     ask(core, company_id(core, MOSS.name)?, request)?;
     on_requests(core)
 }

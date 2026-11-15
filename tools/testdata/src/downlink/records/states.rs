@@ -26,7 +26,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "downlink-rec-remove-canaries",
-            about: "From downlink-medium-mix: Quillon Bank holds an access answered in part and an erasure sent, with DLCANARY-D31-1 to -12 in its details, reference, letters, and notes.",
+            about: "From downlink-medium-mix: Quillon Bank holds an access answered in part and an erasure sent, with DLCANARY-D30-101 to -112 in its details, reference, letters, and notes.",
             states: &["downlink-rec-remove-canaries"],
             build: remove_canaries,
         },
@@ -58,24 +58,24 @@ fn long_letters(core: &Core) -> Result<(), CoreError> {
     on_requests(core)
 }
 
-/// Where each `DLCANARY-D31-` canary sits, by field (R-DR-35).
-pub const D31_CANARIES: [(&str, &str); 12] = [
-    ("1", "my name for Quillon Bank"),
-    ("2", "my account for Quillon Bank"),
-    ("3", "Quillon Bank's reference"),
-    ("4", "the access letter as sent"),
-    ("5", "the access acknowledgement's note"),
-    ("6", "the access extension's note"),
-    ("7", "the access part answer's note"),
-    ("8", "the access reminder as sent"),
-    ("9", "the access reminder's note"),
-    ("10", "the erasure letter as sent"),
-    ("11", "the erasure acknowledgement's note"),
-    ("12", "the erasure extension's note"),
+/// Where each `DLCANARY-D30-` canary sits, by field (R-DR-35).
+pub const REMOVE_CANARIES: [(&str, &str); 12] = [
+    ("101", "my name for Quillon Bank"),
+    ("102", "my account for Quillon Bank"),
+    ("103", "Quillon Bank's reference"),
+    ("104", "the access letter as sent"),
+    ("105", "the access acknowledgement's note"),
+    ("106", "the access extension's note"),
+    ("107", "the access part answer's note"),
+    ("108", "the access reminder as sent"),
+    ("109", "the access reminder's note"),
+    ("110", "the erasure letter as sent"),
+    ("111", "the erasure acknowledgement's note"),
+    ("112", "the erasure extension's note"),
 ];
 
 fn canary(n: u32) -> String {
-    format!("DLCANARY-D31-{n}")
+    format!("DLCANARY-D30-{}", 100 + n)
 }
 
 fn remove_canaries(core: &Core) -> Result<(), CoreError> {

@@ -1,8 +1,8 @@
 {
   "action": "drop a file",
-  "dataset": "DS-DR-27",
+  "dataset": "DS-DR-25",
   "expect": "Nothing is kept; the scan finds the name nowhere",
-  "fixture": "d27-drop-file",
+  "fixture": "d25-drop-file",
   "reach": "typed",
   "rules": [
     "R-DR-08",
@@ -16,6 +16,6 @@
   "today": "2026-05-14",
   "values": {
     "bytes": "a 1x1 PNG made at test time; never an ID image (R-DR-03)",
-    "file_name": "DLCANARY-D27-9.png"
+    "file_name": "DLCANARY-D25-209.png"
   }
 }

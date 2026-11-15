@@ -27,20 +27,6 @@ fn every_follow_up_state_opens_with_its_letters() {
 }
 
 #[test]
-fn d28_attach_holds_each_history_axis() {
-    let all = super::fixtures();
-    assert_eq!(all.len(), 2);
-    let attach = &all.iter().find(|f| f.id == "d28-attach").unwrap().values;
-    let lengths: Vec<usize> = attach["history"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|events| events.as_array().unwrap().len())
-        .collect();
-    assert_eq!(lengths, [3, 40]);
-}
-
-#[test]
 fn the_closed_full_note_state_quotes_tamarinds_answer() {
     let (_dir, core) = build("downlink-fu-closed-full-note");
     let tamarind = view(&core, "Tamarind Outfitters");
@@ -50,7 +36,7 @@ fn the_closed_full_note_state_quotes_tamarinds_answer() {
         .iter()
         .find(|e| e.kind == downlink::EventKind::Answered)
         .unwrap();
-    assert!(answer.note.contains("DLCANARY-D29-21"));
+    assert!(answer.note.contains("DLCANARY-D28-121"));
     let last = tamarind.last_answer.unwrap();
     assert_eq!(last.missing, 0, "every item ticked");
     let rows = downlink::requests(&core.context(DOWNLINK).unwrap(), day(TODAY)).unwrap();

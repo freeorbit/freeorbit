@@ -201,7 +201,6 @@ impl Session {
         }
         let to = address(line);
         let reply = match &self.config.smtp {
-            Smtp::Cap(limit) if self.to.len() >= *limit => "452 4.5.3 Too many recipients",
             Smtp::Mixed(script) => {
                 match script.iter().find(|(who, _)| who.eq_ignore_ascii_case(&to)) {
                     Some((who, replies)) => {

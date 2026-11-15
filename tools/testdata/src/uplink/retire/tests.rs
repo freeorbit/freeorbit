@@ -6,9 +6,7 @@ use freeorbit_uplink as gmail;
 use super::states::{self, N2, N3, N6};
 use super::*;
 use crate::scenarios::build;
-use crate::stand_in::mailbox::{Config, Imap, MailboxStandIn};
-use crate::uplink::new_provider::{Script, MARA, PASSWORD};
-use crate::uplink::prepared::connect_new_mailbox;
+use crate::uplink::new_provider::MARA;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
@@ -47,8 +45,7 @@ fn d37_has_thirteen_messages_dated_after_the_stamp_but_one() {
             "R-GM-21"
         );
     }
-    assert_eq!(flood(MARA).len(), 5_000);
-    assert_eq!(d37_manifest_json(), d37_manifest_json());
+    assert!(d37_manifest_json().contains("\"retire\""));
 }
 
 #[test]
@@ -207,74 +204,6 @@ fn the_watch_and_retire_states_hold_what_they_say() {
         gmail::WatchMode::Takeout,
         "gmail-finished-dormant-proton"
     );
-}
-
-/// Run the watch from `gmail-watch-ready` against a DS-GM-39 whose INBOX is `mail`.
-fn proposals_from(mail: Vec<Vec<u8>>, setup: impl Fn(&Core)) -> BTreeSet<String> {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    states::ready(&core, Script::Ok).unwrap();
-    setup(&core);
-    let mut config = Config::new(MARA, PASSWORD, Imap::ReadOnly);
-    config.inbox = mail;
-    let d39 = MailboxStandIn::start(config).unwrap();
-    connect_new_mailbox(&core, &d39, MARA).unwrap();
-    gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
-    pending(&core)
-}
-
-/// The `inbox-read` input classes of `retire/watch.md` (GM-21): the
-/// watch's IMAP read of DS-GM-39, each from `gmail-watch-ready`. What the read's
-/// messages propose is `straggler-mail`, tested in the plugin's watch.
-#[test]
-fn each_inbox_read_class_proposes_as_its_expect() {
-    let empty = proposals_from(Vec::new(), |_| {});
-    assert!(empty.is_empty(), "Empty: no proposal");
-
-    let flooded = proposals_from(flood(MARA), |_| {});
-    assert_eq!(flooded.len(), FLOOD_NEW, "Huge: exactly the manifest's 40");
-
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    // The sign-in Move kept, then every LOGIN turned down.
-    let refusing = states::ready(&core, Script::Ok).unwrap().unwrap();
-    refusing.refuse_logins();
-    gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
-    let watch = gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
-        .unwrap()
-        .watch;
-    assert!(
-        pending(&core).is_empty() && !watch.stopped,
-        "Sign-in refused: no proposal, watching stays on"
-    );
-    assert!(
-        refusing.log().iter().any(|l| l.command == "LOGIN"),
-        "{:?} {:?}",
-        watch.problem,
-        refusing.log()
-    );
-    assert_eq!(watch.problem, Some(gmail::WatchProblem::Refused));
-}
-
-/// `straggle-repeat`, its after-accept value: N2's next mail after
-/// N2 is accepted is no new proposal.
-#[test]
-fn straggle_repeat_after_accept_makes_no_new_proposal() {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    states::decided(&core).unwrap();
-    let mut again = mail()
-        .into_iter()
-        .find(|m| m.n == 2)
-        .expect("DS-GM-37 has N2");
-    again.k = 3;
-    again.subject = "Another receipt from Dropbox".into();
-    let mut config = Config::new(MARA, PASSWORD, Imap::ReadOnly);
-    config.inbox = vec![again.raw(MARA)];
-    let d39 = MailboxStandIn::start(config).unwrap();
-    connect_new_mailbox(&core, &d39, MARA).unwrap();
-    gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
-    assert!(!pending(&core).contains(N2));
 }
 
 #[test]

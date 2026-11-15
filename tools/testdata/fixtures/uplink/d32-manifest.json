@@ -1,0 +1,74 @@
+{
+  "dataset": "DS-GM-32",
+  "file": {
+    "contacts_typed": 60,
+    "output": "one mbox and the contacts .vcf under the scratch home (R-GM-60, R-GM-120, R-GM-122)",
+    "profiles": [
+      {
+        "profile": "small",
+        "selected": 586,
+        "typed": [
+          586,
+          583,
+          589,
+          498
+        ]
+      },
+      {
+        "profile": "ines",
+        "selected": 7,
+        "typed": [
+          7,
+          4,
+          10,
+          0
+        ]
+      }
+    ],
+    "provider": "proton",
+    "scratch": "DLPH-D32-SCRATCH-FILE"
+  },
+  "imap": {
+    "calendars": 0,
+    "contacts": 0,
+    "folders": [
+      {
+        "folder": "INBOX",
+        "messages": 583
+      },
+      {
+        "folder": "[Gmail]/All Mail",
+        "messages": 586
+      },
+      {
+        "folder": "[Gmail]/Sent Mail",
+        "messages": 0
+      },
+      {
+        "folder": "[Gmail]/Drafts",
+        "messages": 3
+      },
+      {
+        "folder": "[Gmail]/Spam",
+        "messages": 14
+      },
+      {
+        "folder": "[Gmail]/Trash",
+        "messages": 19
+      },
+      {
+        "folder": "[Gmail]/Starred",
+        "messages": 0
+      },
+      {
+        "folder": "[Gmail]/Important",
+        "messages": 0
+      }
+    ],
+    "persona": "Tomás Okafor",
+    "provider": "fastmail",
+    "scratch": "DLPH-D32-SCRATCH-IMAP",
+    "source": "DS-GM-28 small over the Gmail stand-in"
+  },
+  "seed": 20261028
+}

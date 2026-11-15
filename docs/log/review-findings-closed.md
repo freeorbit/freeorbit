@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-037](#test-037) | Info | rejected | Merged datasets' marker blocks are hand-kept and unchecked | tools/testdata/src/downlink/optional_ai/mod.rs:23 |
 | [TEST-036](#test-036) | Low | rejected | The ERR-065 turn-off guard in send_chat has no test | crates/core/src/ai/chat.rs:434 |
 | [ERR-064](#err-064) | Low | verified | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
 | [TEST-033](#test-033) | Low | verified | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
@@ -357,6 +358,22 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-037
+
+**Merged datasets' marker blocks are hand-kept and unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Found | 2026-11-16 |
+| Evidence | Hundreds blocks (D32-101, D32-201, D28-101) are written by hand in each Markers row and manifest string; no test checks they never overlap. |
+| Why it matters | Two parts could reuse one marker number unnoticed. |
+| Suggestion | Derive markers from one constant per part, or test that no marker is used by two parts. |
+| Decision | Reject: each dataset keeps its own prefix and its blocks are spelled out in its Markers row; a checker is more guard than the risk (D-WF-101), 2026-11-16. |
 
 ### TEST-036
 

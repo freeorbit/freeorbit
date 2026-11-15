@@ -380,7 +380,7 @@ mod tests {
         assert!(my_companies(&ctx).unwrap().is_empty());
     }
 
-    /// The `company-name` classes of the test data's `prepare/by-hand.md`
+    /// The company-name cases
     /// that matching on my list decides (DR-04): typed with Moss
     /// & Pike on my list, the name opens it, or is added as a new company.
     #[test]

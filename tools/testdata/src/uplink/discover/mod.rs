@@ -3,13 +3,12 @@
 //! makes no row, in one Takeout. Mara, seed 20261028, fixed today
 //! 2026-11-13 in Australia/Sydney. `small` adds DS-GM-23 `small`'s
 //! extras; `large` adds one organization with 20,000 messages to `small`,
-//! for progress, pause, and `sweep-kill-resume`'s quit points.
+//! for progress and pause.
 //!
 //! DS-GM-23's mail keeps `DLPH-D23-`; DS-GM-29's own carries `DLPH-D29-` (R-GM-101).
 //! The manifest gives each row's count, years, kinds, and category, with
 //! the markers behind each kind.
 
-pub mod fixtures;
 pub(crate) mod mail;
 mod states;
 

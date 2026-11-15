@@ -448,7 +448,7 @@ mod tests {
         assert!(links(&long).is_empty(), "past MAX_LINK");
     }
 
-    /// The `list-unsubscribe` input classes of `formats.md` (GM-16),
+    /// The list-unsubscribe cases (GM-16),
     /// each header as its folded lines, unfolded as the mbox reader does.
     /// A row whose Expect the app does not meet yet is in `GAPS`.
     #[test]

@@ -32,7 +32,7 @@ After the questions it prints the command that opens the same thing again with n
 
 Hot reload works as usual. Close the window to stop. Each run starts from a fresh copy unless you add `--keep`.
 
-`--archive` takes a profile name (`d27-tiny`, `d27-small`, `d27-empty`, and the others `pnpm try --files` lists), a fixture name (`takeout-long-name`, `optout-newest-pick`, and the others `pnpm try --files` lists), or a path to any archive.
+`--archive` takes a profile name (`d27-tiny`, `d27-small`, `d27-empty`, and the others `pnpm try --files` lists), a fixture name (`takeout-long-name` and the others `pnpm try --files` lists), or a path to any archive.
 
 Because that folder is not your real one, the app also keeps its keychain entries apart: test folders use `freeorbit-test-<hash>` names (see [decisions](../log/decisions/)).
 

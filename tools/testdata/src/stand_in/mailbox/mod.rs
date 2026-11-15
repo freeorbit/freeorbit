@@ -68,8 +68,6 @@ pub enum Smtp {
     /// Close the connection when a transaction starts after `after`
     /// messages were accepted, once.
     DropAfter(usize),
-    /// 452 4.5.3 past this many recipients in one transaction.
-    Cap(usize),
     /// 535 5.7.8 to every AUTH.
     AuthRefused,
 }
@@ -81,8 +79,6 @@ pub struct Config {
     pub imap: Imap,
     /// `NO [AUTHENTICATIONFAILED]` to every LOGIN.
     pub imap_auth_refused: bool,
-    /// Close the connection halfway through the first INBOX FETCH.
-    pub inbox_drop: bool,
     /// What INBOX holds at the start, as raw messages.
     pub inbox: Vec<Vec<u8>>,
     /// Other folders and what each holds at the start, such as DS-GM-28's
@@ -105,7 +101,6 @@ impl Config {
             }],
             imap,
             imap_auth_refused: false,
-            inbox_drop: false,
             inbox: Vec::new(),
             folders: Vec::new(),
             later: Vec::new(),
@@ -135,7 +130,6 @@ pub(crate) struct Shared {
     pub log: Vec<Logged>,
     pub later: Vec<Vec<u8>>,
     pub dropped_append: bool,
-    pub dropped_inbox: bool,
     pub dropped_smtp: bool,
     pub delivered: usize,
     /// `NO [AUTHENTICATIONFAILED]` to every LOGIN from now on.

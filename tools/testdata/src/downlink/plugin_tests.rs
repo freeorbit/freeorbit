@@ -19,7 +19,7 @@ type Build = fn(&Core) -> Result<(), freeorbit_core::CoreError>;
 
 const DOWNLINK: &str = downlink::ID;
 const REPLY_CANARY: &str = "DLCANARY-D32-14";
-const REWORD_CANARY: &str = "DLCANARY-D34-6";
+const REWORD_CANARY: &str = "DLCANARY-D32-206";
 const BRIGHT: &str = "Bright Kettle";
 const QUESTION_CANARY: &str = "DLCANARY-D38H3-1";
 const READING: &str = "answered: copy, purposes, retention. Missing: recipients, source, rights. This is a reading, not a ruling.";
@@ -136,7 +136,7 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
     nowhere_on_disk(dir.path(), REPLY_CANARY);
 }
 
-/// The `typed-text` input classes of formats.md as a pasted reply, and the
+/// The typed-text cases as a pasted reply, and the
 /// `pasted-reply` class Described, not pasted (DR-18, R-DR-09, R-DR-58):
 /// a blank or too-long text is refused before the model hears of
 /// it, and any other goes as typed. The rule is core's `send_chat`, which
@@ -479,7 +479,7 @@ fn my_details_in_a_question_go_as_placeholders_and_the_answer_comes_back_filled_
 
     for sent in seen.lock().unwrap().iter() {
         assert!(
-            !sent.contains("DLCANARY-D34"),
+            !sent.contains("DLCANARY-D32-20"),
             "no canary reaches the model"
         );
         assert!(sent.contains("[MY NAME]") && sent.contains("[REFERENCE 1]"));

@@ -1,5 +1,5 @@
 //! Downlink's synthetic data, from docs/plugins/downlink/test-data/. Chunk
-//! 38f built DS-DR-17 to DS-DR-34 here, one module per flow area on top of `shared`;
+//! 38f built DS-DR-17 to DS-DR-32 here, one module per flow area on top of `shared`;
 //! `scenarios.rs` gathers their states. 38f2 retired the old DS-DR-1 to DS-DR-16.
 //! Downlink reads no archive and no mail server.
 //!
@@ -32,7 +32,7 @@ use shared::sizes::{self, Profile};
 pub const SPEC_UPDATED: &str = "2026-11-16";
 /// The day this generator last matched the spec.
 pub const GENERATOR_UPDATED: &str = "2026-11-16";
-pub const SPEC_FINGERPRINT: &str = "19fbb1d104e5bcdc";
+pub const SPEC_FINGERPRINT: &str = "2aa0b0d6ad58b326";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

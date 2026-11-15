@@ -1,4 +1,4 @@
-//! DS-DR-17, first open, and DS-DR-18, the overview mix, from `overview/` (DR-01).
+//! DS-DR-17, the overview: first open and the overview mix, from `overview/` (DR-01).
 //! DR-01 is low risk, so the area has checks and no edge-case fixtures.
 //! The window requests W1 to W9 sit on weekdays, so no weekend moves them.
 
@@ -69,31 +69,31 @@ fn first_open() -> Value {
     json!({ "run": ["p-uk sets GB", "p-uk picks Bright Kettle"], "list": "companies-v1.toml" })
 }
 
-pub const DATASETS: [Dataset; 2] = [
-    Dataset {
-        id: "DS-DR-17",
-        title: "First open",
-        covers: &["DR-01", "DR-02"],
-        starts_from: &["downlink-fresh"],
-        data: first_open,
-    },
-    Dataset {
-        id: "DS-DR-18",
-        title: "Overview mix",
-        covers: &["DR-01"],
-        starts_from: &[
-            "downlink-overview-window",
-            "downlink-overview-ladder",
-            "downlink-overview-ties",
-            "downlink-overview-went-late",
-            "downlink-ch-hand-kept",
-            "downlink-small-mix",
-            "downlink-medium-mix",
-            "downlink-large-mix",
-        ],
-        data: window,
-    },
-];
+pub const DATASETS: [Dataset; 1] = [Dataset {
+    id: "DS-DR-17",
+    title: "The overview",
+    covers: &["DR-01", "DR-02"],
+    starts_from: &[
+        "downlink-fresh",
+        "downlink-overview-window",
+        "downlink-overview-ladder",
+        "downlink-overview-ties",
+        "downlink-overview-went-late",
+        "downlink-ch-hand-kept",
+        "downlink-small-mix",
+        "downlink-medium-mix",
+        "downlink-large-mix",
+    ],
+    data: dataset_data,
+}];
+
+/// DS-DR-17's data, one part for each flow the area's states serve.
+fn dataset_data() -> Value {
+    json!({
+        "first_open": first_open(),
+        "overview_mix": window(),
+    })
+}
 
 #[cfg(test)]
 mod tests;

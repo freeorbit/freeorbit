@@ -58,7 +58,6 @@ GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row 
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
-| `find-request` | Name in another script | S4 renamed in Cyrillic; in CJK; Latin mixed with CJK | The search sends the name as given | GM-29 | none |
 | `find-request` | No domains | Find on S12 | The prompt holds the name and task only | GM-29 | R-GM-22 |
 
 ## Edge-case fixtures

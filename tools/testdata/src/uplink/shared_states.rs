@@ -11,7 +11,7 @@ use gmail::{ItemState, MoveItem};
 
 use crate::scenarios::Scenario;
 use crate::uplink::assess::states as d27;
-use crate::uplink::move_mail::{self, SCRATCH_D32, SCRATCH_D33};
+use crate::uplink::move_mail::{self, SCRATCH_D32, SCRATCH_FILE};
 use crate::uplink::new_provider::MARA;
 use crate::uplink::prepared::{other, save, set_up};
 
@@ -76,8 +76,8 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
     d27::summary(core)?;
     crate::uplink::read_scan(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "proton", MARA)?;
-    save(core, MoveItem::Mail, SCRATCH_D33)?;
-    save(core, MoveItem::Contacts, SCRATCH_D33)?;
+    save(core, MoveItem::Mail, SCRATCH_FILE)?;
+    save(core, MoveItem::Contacts, SCRATCH_FILE)?;
     gmail::move_mark(
         &core.context(UPLINK)?,
         MoveItem::Contacts,

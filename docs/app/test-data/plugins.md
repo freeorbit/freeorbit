@@ -45,8 +45,6 @@ Uplink and Downlink as shipped; cases they do not ship are input classes.
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
-| `delete-lines` | Supplied | Uplink's and Downlink's own | Shown as given | APP-08 | none |
-| `delete-lines` | None | an empty list; the field absent | The app's lines: saved data and progress go, nothing outside this computer changes | APP-08 | none |
 | `delete-lines` | Outside text | 2,000 characters; RTL; an instruction canary | Plain text, wrapped | APP-08 | R-APP-20 |
 
 ## Edge-case fixtures

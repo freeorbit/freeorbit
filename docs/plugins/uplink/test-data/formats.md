@@ -40,20 +40,8 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `message` | Encoded words | RFC 2047 B and Q words in UTF-8 and ISO-8859-1, folded across lines; the only kind word in an encoded Subject; a From name in ISO-2022-JP; raw UTF-8 headers (RFC 6532) | Decoded before matching; same outcome as the plain text | GM-13, GM-21 | R-GM-46 |
 | `message` | Wrong or mixed charsets | Raw 8-bit in Subject and From; a declared charset that does not match the bytes; each profile's charset and transfer-encoding mix, 1% labelled wrong | Read without failing; count equals the manifest; ASCII words still match | GM-01, GM-07, GM-13 | R-GM-46 |
 | `message` | Origin missing or odd | No From; a group-syntax From; obsolete forms (RFC 5322 §4); Sender only | Read without failing; no From falls back to Reply-To, then List-Id; a Sender alone names no organization | GM-13 | R-GM-46 |
-| `message` | No or bad Date | No Date; empty `Date:`; `Date: someday`; `Date: soon` | Read and still counted; gives no date and no year | GM-13, GM-16, GM-21 | none |
-| `message` | Date after today | `Fri, 13 Nov 2026 23:59:59 +1100`; `Sat, 14 Nov 2026 00:00:00 +1100`; `Fri, 13 Nov 2026 01:00:00 -1200`, after today in Sydney; 2031-01-01 | Still counted; the first adds 2026; the rest add no year | GM-07, GM-13, GM-21 | none |
-| `message` | Earliest real date | `Thu, 01 Jan 1970 00:00:00 +0000` | A real date; adds 1970 | GM-07, GM-13 | none |
-| `message` | Zones and the local-year edge | `-1200`, `+1400`, `-0000`, `EST` and other obsolete names; 02:30 in Sydney's skipped hour on 2026-10-04; 2009-12-31T13:00:00Z and 12:59:59Z, each also at +1400 and -1200 | Each read as its instant; date and year as in Sydney: 13:00:00Z gives 2010, 12:59:59Z gives 2009 | GM-07, GM-13, GM-16 | none |
 | `message` | Huge headers | 1 MB of headers; 5,000 Received lines; a 64 KB Subject | Read without a stall; still counted | GM-13, GM-21 | R-GM-21, R-GM-46 |
 | `message` | Message-ID missing or shared | None; one message stored twice with one Message-ID; two different messages sharing one | From a Takeout each stored message stands alone; over IMAP a message in two labels is one (DS-GM-28) | GM-07, GM-13 | R-GM-45 |
-| `message` | List header forms | List-Id only; List-Unsubscribe only; List-Post only | Each counts as list headers | GM-13, GM-14 | none |
-| `list-unsubscribe` | A kind never offered | `http://`, `javascript:`, `data:`, `ftp:`, `file:`, alone in the header | No link from this mail | GM-16 | none |
-| `list-unsubscribe` | Empty | Header present but blank; `<>`; a comment only | No link from this mail | GM-16 | none |
-| `list-unsubscribe` | Folded or commented | Folded over 3 lines; an RFC 2047 encoded comment between links | The https link, whole | GM-16 | none |
-| `list-unsubscribe` | Huge | 64 KB with 200 links | The first https link, without a stall | GM-16 | none |
-| `list-unsubscribe` | Off the service's site | `https://unsub.evil.invalid/x`, an https host on another registrable domain | Offered, marked off-site | GM-16 | none |
-| `list-unsubscribe` | User part before the host | `https://weekly-digest.test@evil.invalid/x` | Refused: no link from that header (D-GM-117) | GM-16 | none |
-| `from-domain` | One domain, two forms | `bücher.test` and `xn--bcher-kva.test`; `NETFLIX.COM` and `netflix.com` | One service; the domain shown once | GM-16 | none |
 | `gmail-imap` | No trusted TLS | Untrusted certificate; a plain port with no TLS | No connection; the log shows no LOGIN or AUTHENTICATE | GM-26 | none |
 | `gmail-imap` | Refusal echoing the password | `NO [AUTHENTICATIONFAILED]` whose text holds the typed password | Refusal shown without the canary; the canary is in no log | GM-26 | R-GM-25 |
 | `gmail-imap` | Folder names | Labels in modified UTF-7; nested with `/`; `[Google Mail]` in place of `[Gmail]` | Names decoded; special folders found by flags, not names | GM-26 | none |
@@ -67,20 +55,10 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `vcard` | Odd but valid lines | Folded lines; a quoted-printable name (3.0); line ends that are LF only | Read the same as the plain card | GM-19, GM-20 | R-GM-50 |
 | `vcard` | Name with markup or controls | `<b>Ada</b>`; `<script>`; U+202E; a 300-character name | Shown as plain text, never cut mid-character | GM-19, GM-20 | R-GM-216 |
 | `smtp-reply` | Refused for good | `550 5.1.1`; `553 5.1.3`; `554 5.7.1`; reply text holding HTML and a `javascript:` link | That recipient fails, with the reason shown as plain text; the rest go on | GM-20 | R-GM-216 |
-| `smtp-reply` | Refused for now | `451 4.3.0`; `450 4.2.1`; `452 4.5.3` | That recipient fails and is offered for Retry; the rest go on | GM-20 | none |
-| `smtp-reply` | Session lost mid-send | `421 4.7.0` after 2 are accepted; the connection closed after a 250; no reply before the stand-in's timeout | The accepted stay sent; the rest are offered for Retry | GM-20 | none |
 | `smtp-reply` | Sign-in refused | `535 5.7.8` whose text holds the sign-in canary; `530 5.7.0` | Nothing sent and nothing recorded as told.<br>• The reason is shown without the canary<br>• The canary is in no log | GM-20 | R-GM-25, R-GM-215 |
 | `model-reply` | Broken steps | Punctuation alone; stray code; HTML and `<script>`; empty steps | No Save; the panel says it could not use the answer | GM-29 | R-GM-77 |
-| `model-reply` | Cites a page never read | A source the read stub never served; one it serves but did not read this run; a non-https source | Not listed as a source | GM-29 | none |
-| `model-reply` | At the size limit | 262,144 bytes as the stub sends them, with 500 steps | A proposal; Save keeps every step | GM-29 | none |
-| `model-reply` | One byte past the limit | 262,145 bytes | Refused with a message; no proposal; nothing saved | GM-29 | none |
-| `mcp-search-reply` | Three or more https results | 3; 4; 7 https results | The first 3 in result order are read; the read stub logs 3 | GM-29 | none |
-| `mcp-search-reply` | Non-https results | `http:` and `ftp:` results beside 2 https ones | Not read; the 2 https ones are | GM-29 | none |
-| `guide-link` | Same site | `help.harbour-clinic.test`; `harbour-clinic.test:8443`; another address on `netflix.com` for S1 | Not marked | GM-29 | none |
 | `guide-link` | Userinfo before the host | `https://harbour-clinic.test@evil.invalid/x` | Marked; the host shown is `evil.invalid` | GM-29 | R-GM-77 |
-| `guide-link` | Lookalike host | `harbour-cIinic.test`; a form with a Cyrillic letter, and its `xn--` A-label | Marked | GM-29 | none |
 | `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29 | R-GM-77 |
-| `guide-link` | Service has no domains | Any https link, on S12 | Not marked | GM-29 | none |
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-GM-197 |
 | `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-GM-55 |
 | `export-text` | Huge, any script | A 5 MB note in each persona script; U+00A0 and U+3000 at the edges | Whole and unchanged in both files | GM-27 | none |

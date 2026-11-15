@@ -45,27 +45,6 @@
       "script": "smtp-drop"
     },
     {
-      "does": "452 4.5.3 past 100 recipients in one transaction",
-      "inbox": 0,
-      "inbox_later": 0,
-      "port_open": true,
-      "script": "smtp-cap"
-    },
-    {
-      "does": "Closes IMAP halfway through the first INBOX FETCH",
-      "inbox": 12,
-      "inbox_later": 0,
-      "port_open": true,
-      "script": "inbox-drop"
-    },
-    {
-      "does": "INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list",
-      "inbox": 5000,
-      "inbox_later": 0,
-      "port_open": true,
-      "script": "inbox-flood"
-    },
-    {
       "does": "NO [AUTHENTICATIONFAILED] to every LOGIN",
       "inbox": 12,
       "inbox_later": 0,

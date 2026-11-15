@@ -1,5 +1,5 @@
-//! DS-GM-37, mail after the snapshot (GM-21), and DS-GM-38, the retire choices
-//! (GM-22, GM-23), from `retire/`. DS-GM-37's 13 messages reach DS-GM-39's INBOX
+//! DS-GM-37, mail after the snapshot (GM-21) and the retire choices (GM-22,
+//! GM-23), from `retire/`. Its 13 messages reach DS-GM-39's INBOX
 //! (`inbox-later`), most forwarded from Gmail with its forwarding headers,
 //! dated after DS-GM-27's export stamp but one. Each sender's expected
 //! outcome is in the manifest. `newer-takeout` is DS-GM-27 `tiny`
@@ -10,7 +10,7 @@
 pub(crate) mod fixtures;
 pub(crate) mod states;
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::assess::{self, Profile as D27};
 
@@ -232,56 +232,6 @@ pub fn inbox_later(to: &str) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
     )
 }
 
-/// The sender hosts of DS-GM-23 `tiny`'s services, which are on the checklist.
-const LISTED_HOSTS: [&str; 12] = [
-    "netflix.com",
-    "mailer.netflix.com",
-    "northbank.test",
-    "revenue-office.test",
-    "harbour-clinic.test",
-    "etsy.com",
-    "corner-shop.test",
-    "weekly-digest.test",
-    "club-news.test",
-    "facebookmail.com",
-    "github.com",
-    "odd-sender.test",
-];
-
-/// The flood's 40 senders not on the list.
-pub const FLOOD_NEW: usize = 40;
-
-/// DS-GM-39 `inbox-flood`: 5,000 forwarded messages from 300 senders, 260 at
-/// services on the list and 40 not. Made when asked, never stored.
-pub fn flood(to: &str) -> Vec<Vec<u8>> {
-    (0..5_000u32)
-        .map(|i| {
-            let sender = i % 300;
-            let from = if (sender as usize) < 300 - FLOOD_NEW {
-                let host = LISTED_HOSTS[sender as usize % LISTED_HOSTS.len()];
-                format!("Listed <user{sender}@{host}>")
-            } else {
-                let j = sender as usize - (300 - FLOOD_NEW);
-                format!("Flood Org {j} <billing@flood-org-{j}.test>")
-            };
-            let mut mail = Mail::new(
-                100 + sender,
-                1 + i / 300,
-                &from,
-                "Your receipt",
-                1 + i % 12,
-                11,
-            );
-            mail.date = Some(format!(
-                "{:02} Nov 2026 10:{:02}:00 +1100",
-                1 + i % 12,
-                i % 60
-            ));
-            mail.raw(to)
-        })
-        .collect()
-}
-
 /// The newer Takeout: DS-GM-27 `tiny`'s files, with N2, N3, and N6 as Gmail got them.
 pub fn newer_takeout(seed: u64) -> Vec<(String, Vec<u8>)> {
     let mut files: Vec<_> = assess::build(D27::Tiny, seed).files().cloned().collect();
@@ -314,29 +264,23 @@ pub const OUTCOMES: [(&str, &str, &str); 9] = [
     ("N9", "google.com", "no proposal from Google's own mail"),
 ];
 
-/// DS-GM-37's manifest: the senders, their outcomes, and the INBOX counts.
-pub fn d37_manifest_json() -> String {
+/// DS-GM-37's mail after the snapshot: the senders, their outcomes, and the
+/// INBOX counts.
+fn mail_part() -> Value {
     let (now, later) = inbox_later(super::new_provider::MARA);
-    let value = json!({
-        "dataset": "DS-GM-37",
-        "seed": crate::DEFAULT_SEED,
-        "today": assess::TODAY,
+    json!({
         "checklist": "gmail-updates-midway, DS-GM-23 tiny, 12 services",
         "messages": now.len() + later.len(),
         "inbox_now": now.len(),
         "inbox_later": later.len(),
         "senders": OUTCOMES.iter().map(|(n, host, outcome)| json!({ "sender": n, "host": host, "outcome": outcome })).collect::<Vec<_>>(),
         "proposed": ["N2", "N3", "N6"],
-        "flood": { "messages": 5000, "senders": 300, "not_on_list": FLOOD_NEW },
         "newer_takeout": format!("takeout-{NEWER_STAMP}-001.zip: DS-GM-27 tiny plus N2, N3, and N6"),
-    });
-    let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
-    text.push('\n');
-    text
+    })
 }
 
-/// DS-GM-38's checklists: the services still to do in each variant.
-pub const D38_TO_DO: [(&str, u64); 6] = [
+/// DS-GM-37's checklists: the services still to do in each variant.
+pub const TO_DO_VARIANTS: [(&str, u64); 6] = [
     ("default", 8),
     ("none-left", 0),
     ("one-left", 1),
@@ -345,17 +289,24 @@ pub const D38_TO_DO: [(&str, u64); 6] = [
     ("proton", 8),
 ];
 
-/// DS-GM-38's manifest.
-pub fn d38_manifest_json() -> String {
-    let value = json!({
-        "dataset": "DS-GM-38",
-        "seed": crate::DEFAULT_SEED,
-        "today": assess::TODAY,
+/// DS-GM-37's retire choices: the checklist and its variants.
+fn retire_part() -> Value {
+    json!({
         "checklist": "gmail-watch-decided: DS-GM-23 tiny's 12 services and the accepted N2 and N6",
         "to_do": ["S1", "S3", "S4", "S8", "S9", "S11", "S12", "N2"],
-        "variants": D38_TO_DO.iter().map(|(name, n)| json!({ "variant": name, "to_do": n })).collect::<Vec<_>>(),
+        "variants": TO_DO_VARIANTS.iter().map(|(name, n)| json!({ "variant": name, "to_do": n })).collect::<Vec<_>>(),
         "pages": "Google's Takeout and delete pages open only through the link stand-in (R-GM-91)",
-        "markers": "DLPH-D38-; no new mail",
+    })
+}
+
+/// DS-GM-37's manifest: the mail after the snapshot, and the retire choices.
+pub fn d37_manifest_json() -> String {
+    let value = json!({
+        "dataset": "DS-GM-37",
+        "seed": crate::DEFAULT_SEED,
+        "today": assess::TODAY,
+        "mail": mail_part(),
+        "retire": retire_part(),
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');

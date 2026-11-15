@@ -30,7 +30,6 @@ Each input and output format, the public spec it follows, what a shape check con
 | `api-key` | Any shape | 1 character; 4,096 characters; spaces inside; `ключ-APPCANARY-key-0002` | Sent as typed; the service decides | APP-14 | R-APP-02 |
 | `openai-reply` | Refusal echoing the key | whole key; key split by a newline; a 4-run at start, middle, end; a 3-run | Message shown with no run of 4 or more | APP-14 | R-APP-04 |
 | `openai-reply` | Refusal of another shape | HTTP 500 with HTML; non-JSON; empty body; no answer | Says it refused or did not answer; no key part | APP-14 | R-APP-04 |
-| `ollama-tags` | Model lists | 0 models; 1; 50; names with `:` tags and non-ASCII | Listed as given; 0 as G-APP-27 settles | APP-17 | none |
 | `model-file` | Matches | exact bytes and SHA-256 | Listed after it answers | APP-13 | R-APP-27 |
 | `model-file` | Does not match | one byte off; one byte short; one byte long; empty | Refused, deleted, retry offered | APP-13 | R-APP-27 |
 | `model-file` | A bad resume | a 206 from the wrong offset; a 200 to a range request | Refused by its hash, or as G-APP-22 settles | APP-13 | R-APP-27 |
@@ -39,17 +38,13 @@ Each input and output format, the public spec it follows, what a shape check con
 | `install-lines` | Unknown kind | a line of kind `camera` | As G-APP-16 settles | APP-04, APP-05 | R-APP-35 |
 | `guide` | Link schemes | `https://help.uplink.test/a`, `mailto:help@uplink.test?subject=x` | Buttons and source links | APP-24 | R-APP-33 |
 | `guide` | Any other address | `http:`, `javascript:`, `file:///etc/passwd`, `data:`, `ftp:`, bare `help.uplink.test`, `/relative` | Plain text, not a button | APP-24 | R-APP-33 |
-| `guide` | Size | 0, 1, 40 sections; 60 steps in one; 0 and 8 buttons on one; 8 tasks with long names | Drawn and fits; collapsed counts match | APP-24 | none |
 | `guide` | Outside text | `<script>`, raw HTML, Markdown, an instruction canary, RTL and NFD | Shown as text; nothing runs | APP-24 | R-APP-20 |
-| `guide` | Checked dates | `2026-11-14`; `2026-02-30`; `14/11/2026`; none | The first shown; the rest as G-APP-21 settles | APP-24 | none |
 | `handover-payload` | Sizes | 1 item; 40; 400 | All in the preview | APP-37 | R-APP-36 |
 | `handover-payload` | Outside what was declared | a field Downlink does not receive; an undeclared kind | Refused; nothing passes | APP-37 | R-APP-36 |
 | `handover-payload` | Duplicated | one service twice; two sharing a domain | Passed as previewed; Downlink counts new | APP-37 | R-APP-36 |
 | `handover-payload` | Text | emoji, RTL, NFD, 500 characters, a leading `=` | Preview and copy as given | APP-37 | R-APP-36 |
 | `update-feed` | Newer, signed | one patch up, good signature | Offered | APP-20 | R-APP-51 |
 | `update-feed` | Bad signature | signed with `APPKEY-update-0002`; installer one byte off; no signature | Refused, nothing changes | APP-20 | R-APP-40 |
-| `update-feed` | Malformed | non-JSON; no `version`; `pub_date` not RFC 3339; no entry for this platform | No update offered, nothing changes | APP-20 | none |
-| `update-feed` | Not newer | same version; one older; a `-rc.1` | As G-APP-32 settles | APP-20, APP-36 | none |
 | `update-feed` | Missing file | `url` at `.invalid`; a 404 | Install fails, nothing changes | APP-20 | R-APP-40 |
 | `tool-reply` | Text | empty; 1 MB; an instruction canary; Markdown with a link | Empty says nothing to read; text only, inert | APP-32 | R-APP-20, R-APP-31 |
 | `tool-reply` | Not text | an image part; a resource link | As G-APP-31 settles | APP-32 | R-APP-31 |

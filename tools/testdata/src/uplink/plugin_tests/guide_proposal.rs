@@ -382,7 +382,7 @@ fn a_long_address_stays_whole() {
     assert!(links[1].after.contains("%28c%29%23d"));
 }
 
-/// Save's use of the `guide-link` Not https rule, whose cases are in the
+/// Save's use of the guide-link Not https rule, whose cases are in the
 /// plugin's `guide_proposal` tests: a section whose links are all left out
 /// keeps its text.
 #[test]
@@ -409,7 +409,7 @@ const REPLY_LIMIT: usize = 256 * 1024;
 
 /// A proposal for S4 of exactly `bytes` bytes: 500 steps marked `tag`, in
 /// ten sections of 50, which the plugin keeps whole. The last step is padded
-/// to the size (`model-reply` At the size limit, and One byte past it).
+/// to the size (model-reply At the size limit, and One byte past it).
 fn sized_reply(bytes: usize, tag: &str) -> String {
     let filler = "Read the portal page and follow it. ".repeat(13);
     let source = ",\"sources\":[{\"label\":\"Patient portal help\",\"address\":\"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\"}]}";
@@ -443,7 +443,7 @@ fn sized_reply(bytes: usize, tag: &str) -> String {
 #[test]
 fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
     // GM-29.20
-    // `model-reply` One byte past the limit, with 500 steps.
+    // model-reply One byte past the limit, with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
     let ours = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
@@ -468,7 +468,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
 #[test]
 fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
     // GM-29.20
-    // `model-reply` At the size limit, with 500 steps.
+    // model-reply At the size limit, with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT, "LIMIT"), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
     let steps: usize = view

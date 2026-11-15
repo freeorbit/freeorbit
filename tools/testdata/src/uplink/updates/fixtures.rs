@@ -7,9 +7,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::CORNER;
-use crate::uplink::checklist_mailbox::optout;
-use crate::uplink::takeout::{write_file, zip_bytes};
-use crate::DEFAULT_SEED;
+use crate::uplink::takeout::write_file;
 
 fn pretty(value: &serde_json::Value) -> Vec<u8> {
     let mut text = serde_json::to_string_pretty(value).unwrap_or_default();
@@ -34,11 +32,6 @@ fn handover_downlink_off() -> Vec<u8> {
 
 /// Write the stored DS-GM-23 fixtures into `dir`.
 pub fn write_fixtures(dir: &Path) -> Result<(), String> {
-    let built = optout::newest_pick(DEFAULT_SEED);
-    write_file(
-        &dir.join("optout-newest-pick.zip"),
-        &zip_bytes(&built.files, DEFAULT_SEED)?,
-    )?;
     write_file(
         &dir.join("handover-downlink-off.json"),
         &handover_downlink_off(),
@@ -48,4 +41,4 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
 
 /// The files `write_fixtures` writes, for the drift test.
 #[cfg(test)]
-pub const FILES: &[&str] = &["optout-newest-pick.zip", "handover-downlink-off.json"];
+pub const FILES: &[&str] = &["handover-downlink-off.json"];

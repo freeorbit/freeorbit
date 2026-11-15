@@ -166,3 +166,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-15: 38j3 done: unsubscribe links by instant and marked off-site (D-GM-117), the assistant row without counts, no Google proposals, Delete's warnings, the app's today, Edit guide and the Reorder icon. MOD-180, MOD-181, and TEST-032 fixed; R-GM-149 dropped; six lines walked. Screen runs use 4 jobs after a WebKit crash in the NVIDIA driver.
 - 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.
 - 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
+- 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.

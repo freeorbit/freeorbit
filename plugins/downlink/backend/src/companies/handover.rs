@@ -278,7 +278,7 @@ mod tests {
         .unwrap()
     }
 
-    /// The `uplink-domains` and `uplink-service-name` input classes of the
+    /// The uplink-domains and uplink-service-name input classes of the
     /// test data's formats.md (DR-05, R-DR-58): each row is one
     /// service as it arrives, and the name and domains it is read as. None is
     /// a service that is skipped.

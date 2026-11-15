@@ -1,11 +1,10 @@
-//! The stored stand-in script and steps of `assess/`: `imapgate-resume`
-//! for DS-GM-28's stand-in, DS-GM-28's folders, and the steps of the fixtures whose
+//! The stored steps of `assess/`: DS-GM-28's folders, and the steps of the fixtures whose
 //! data is DS-GM-27 itself.
 
 use serde_json::json;
 
 use super::pretty;
-use crate::uplink::assess::imap::{folder_counts, FOLDERS, PASSWORD, USER};
+use crate::uplink::assess::imap::{folder_counts, FOLDERS, USER};
 use crate::uplink::assess::Profile;
 use crate::DEFAULT_SEED;
 
@@ -50,52 +49,6 @@ pub(super) fn procedures() -> Vec<(&'static str, Vec<u8>)> {
             })),
         ),
     ]
-}
-
-/// The stand-in script of `imapgate-resume`: each break, paired
-/// with one folder's UIDVALIDITY kept or changed. GreenMail plays only the
-/// disconnect today; the rest wait for a scripted IMAP stand-in.
-pub(super) fn imapgate() -> Vec<(&'static str, Vec<u8>)> {
-    let breaks = [
-        (
-            "BYE",
-            json!({ "send": "* BYE [UNAVAILABLE] DLPH-D28-FIX-DROP", "then": "close the connection" }),
-        ),
-        (
-            "NO [UNAVAILABLE]",
-            json!({ "send": "a1 NO [UNAVAILABLE] [ALERT] Try later DLPH-D28-FIX-UNAVAILABLE" }),
-        ),
-        ("pause and resume", json!({ "press": "Pause, then Resume" })),
-        (
-            "disconnect, then reconnect with the password",
-            json!({ "close": "the connection", "then": "sign in again with the password" }),
-        ),
-    ];
-    // Pairwise over two axes is every pair of their values: 4 breaks by 2.
-    let runs: Vec<_> = breaks
-        .iter()
-        .flat_map(|(name, play)| {
-            [
-                "same",
-                "INBOX's goes from 1 to 2 between sessions; UIDs renumber from 1",
-            ]
-            .map(|uidvalidity| json!({ "break": name, "stand_in": play, "uidvalidity": uidvalidity }))
-        })
-        .collect();
-    vec![(
-        "imapgate-resume.json",
-        pretty(&json!({
-            "fixture": "imapgate-resume",
-            "state": "gmail-imap-connected",
-            "dataset": "DS-GM-28 large",
-            "user": USER,
-            "password": PASSWORD,
-            "at": "40% of the scan's header fetches",
-            "runs": runs,
-            "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled",
-            "greenmail_today": "close to the disconnect: crate::greenmail::DropProxy drops after a byte count, without the BYE; the rest are not played",
-        })),
-    )]
 }
 
 /// The DS-GM-28 folders and counts the stand-in serves, for a run to compare.

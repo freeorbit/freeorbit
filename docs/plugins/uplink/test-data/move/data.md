@@ -1,9 +1,11 @@
 # Move: data
 
-### DS-GM-32. Move to Fastmail
+### DS-GM-32. Move
 
-Covers: GM-07, GM-08, GM-09, GM-10
-Starts from: `gmail-setup-address-set`, `gmail-setup-ines-set`
+Covers: GM-07, GM-08, GM-09, GM-10, GM-26's Move lines
+Starts from: `gmail-setup-address-set`, `gmail-setup-ines-set`, `gmail-setup-file-address-set`, `gmail-setup-own-domain-set`
+
+**Move to Fastmail.**
 
 | Item | Value |
 | --- | --- |
@@ -18,10 +20,7 @@ Starts from: `gmail-setup-address-set`, `gmail-setup-ines-set`
 
 For each profile, the manifest gives the folder list (R-GM-117), the messages per folder and selected in all, the contacts, and the events per calendar. A passing run shows the stand-in keeps each selected message once (R-GM-121), and the archive is unchanged (R-GM-119).
 
-### DS-GM-33. Mail saved as a file, for Proton
-
-Covers: GM-07, GM-08, GM-10
-Starts from: `gmail-setup-file-address-set`
+**Mail saved as a file, for Proton.**
 
 | Item | Value |
 | --- | --- |
@@ -29,24 +28,19 @@ Starts from: `gmail-setup-file-address-set`
 | Provider | Proton; no provider stand-in (R-GM-122) |
 | Output | One mbox (R-GM-60) under the scratch home, for [Proton's Import-Export app](https://proton.me/support/import-emails-import-export-app)<br>• The contacts `.vcf` beside it (R-GM-120) |
 | Typed counts | N, N − 3, N + 3, and N − 88, where N is the manifest's selected count; 60 for contacts |
-| Markers | `DLPH-D33-` in the scratch path |
+| Markers | `DLPH-D32-SCRATCH-FILE`, the scratch path |
 | Faults | `ro` makes the save folder read-only; `full` fills it partway through the save (R-GM-188) |
 
-DS-GM-34, the move from IMAP, is below.
+DS-GM-32, the move from IMAP, is below.
 
-## Datasets
-
-### DS-GM-34. Move from IMAP
-
-Covers: GM-07, GM-08, GM-09, GM-10; GM-26's Move lines
-Starts from: `gmail-setup-own-domain-set`
+**Move from IMAP.**
 
 | Item | Value |
 | --- | --- |
 | Persona | Tomás, AI off, no model, fixed today 2026-11-13 in Europe/Berlin |
 | Source | DS-GM-28 `small` over the Gmail IMAP stand-in; `large` for progress |
 | Provider | Fastmail stand-in, for `tomas@okafor.example.org` |
-| Markers | `DLPH-D34-` in the scratch path; no contacts or calendars, since IMAP has none |
+| Markers | `DLPH-D32-SCRATCH-IMAP`, the scratch path; no contacts or calendars, since IMAP has none |
 
 ## Journey states
 
@@ -62,11 +56,11 @@ Each starts from an empty app home with DS-GM-32 `small`, Mara, Fastmail, AI off
 | `gmail-move-all-copied` | From mail-copied: contacts written, and one of the 2 calendars; the check not opened |
 | `gmail-move-skipped-both` | From mail-copied: contacts and calendars skipped |
 | `gmail-move-counts-off` | DS-GM-32 with `lose`, all copied; the check open, with mail one short |
-| `gmail-move-file-saved` | DS-GM-33: mail saved as one file, not marked imported; contacts and calendars not started |
-| `gmail-move-file-contacts-saved` | From file-saved: 60 contacts saved as one `.vcf` under DS-GM-33's scratch home.<br>• Not marked imported<br>• The step shows the folder, 60, Save again, and "I imported them"<br>• Save again asks where to save, `contacts.vcf` by default<br>• It clears the saved and imported marks<br>• The same path replaces the `.vcf`<br>• Another path writes a second file beside it<br>• Move then names only the new one |
+| `gmail-move-file-saved` | DS-GM-32: mail saved as one file, not marked imported; contacts and calendars not started |
+| `gmail-move-file-contacts-saved` | From file-saved: 60 contacts saved as one `.vcf` under DS-GM-32's scratch home.<br>• Not marked imported<br>• The step shows the folder, 60, Save again, and "I imported them"<br>• Save again asks where to save, `contacts.vcf` by default<br>• It clears the saved and imported marks<br>• The same path replaces the `.vcf`<br>• Another path writes a second file beside it<br>• Move then names only the new one |
 | `gmail-move-file-imported` | From file-saved: marked imported; no count typed yet |
 | `gmail-move-file-counts-typed` | From file-imported: mail count typed as N − 88.<br>• Contacts saved, marked imported, count typed as 60. Calendars skipped<br>• The check open<br>• Mail's difference offers "Back to Mail" and "Accept and continue"<br>• It offers no Retry<br>• Back to Mail only opens the Mail step<br>• Save again there clears the import mark and the typed count<br>• So the count is asked again after the next import<br>• The count can also be typed again on the check |
-| `gmail-move-imap-copied` | DS-GM-34 `small`, Tomás: mail copied over IMAP; contacts and calendars not started |
-| `gmail-move-imap-ready` | DS-GM-34 `small`, Tomás, from `gmail-setup-own-domain-set`.<br>• Move open with DS-GM-28's folders and their counts as read, nothing copied<br>• Contacts open, saying they need a Takeout archive, with Skip |
+| `gmail-move-imap-copied` | DS-GM-32 `small`, Tomás: mail copied over IMAP; contacts and calendars not started |
+| `gmail-move-imap-ready` | DS-GM-32 `small`, Tomás, from `gmail-setup-own-domain-set`.<br>• Move open with DS-GM-28's folders and their counts as read, nothing copied<br>• Contacts open, saying they need a Takeout archive, with Skip |
 | `gmail-move-empty` | DS-GM-32 `empty`, from an accepted address; on Move |
 | `gmail-move-ines` | DS-GM-32 `ines`, from `gmail-setup-ines-set`; on Move |

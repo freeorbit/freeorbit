@@ -63,16 +63,12 @@ The template comes from the app, and the data plants nothing in it. In `gmail-no
 | `notify-message` | Lines SMTP or mbox treat specially | A body line that is `.` alone; one starting `..`; one starting `From ` | Each arrives whole after dot-stuffing | GM-20 | R-GM-143 |
 | `notify-message` | Every script | Subject and body in each persona script; an emoji; Arabic with U+202E; combining marks | Decoded text equals what was typed | GM-20 | R-GM-143 |
 | `notify-message` | Long | A 1 MB body with one 5,000-character line; a 2,000-character subject | Arrives intact; no line on the wire over 998 octets | GM-20 | R-GM-143 |
-| `send-clock` | Local day edge | Sent at 2026-11-13T12:59:59Z and at 13:00:00Z, which are 23:59:59 and 00:00 on 14 November in Sydney | The Date header is valid RFC 5322 and names that instant | GM-20 | none |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
 | `tell-cancel` | Cancel at the confirmation | No connection logged; the edits stay | GM-20 | R-GM-140 | typed at `gmail-notify-picked`, confirm |
-| `tell-double-confirm` | Confirm pressed twice fast, and Enter held | Each recipient is sent once | GM-20 | none | typed at `gmail-notify-picked`, confirm |
-| `tell-many` | About 400 recipients under `smtp-cap` | Each recipient logged once; no 452 left as a failure | GM-20 | none | stored in `gmail-notify-typical`, send |
-| `tell-quit-mid` | Hard quit after 2 are accepted, then restart | Those 2 are never sent again; the rest are offered | GM-20 | none | stored in `gmail-notify-picked`, send and quit |
 | `tell-by-hand-edit` | Told marks changed, then the app restarted | The marks stay; nothing is sent | GM-20 | R-GM-140 | typed at `gmail-notify-by-hand`, mark |
 
 ## Journey states

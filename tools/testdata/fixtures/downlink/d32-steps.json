@@ -1,8 +1,8 @@
 {
   "action": "ask",
-  "dataset": "DS-DR-33",
+  "dataset": "DS-DR-32",
   "expect": "Each persona's own law row, and only the request on screen, or none; p-eea: the NO row; p-eu: GDPR with DE-BY; p-uk: UK GDPR; p-out: the answer names no law, and the request is kept by hand",
-  "fixture": "d33-steps",
+  "fixture": "d32-steps",
   "reach": "stored",
   "rules": [
     "R-DR-82"

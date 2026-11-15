@@ -197,7 +197,7 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     }
 }
 
-/// The `smtp-reply` input classes of formats.md that end a send early
+/// The smtp-reply cases that end a send early
 /// (GM-20, R-GM-25, R-GM-215): each row is the DS-GM-39 script that plays the
 /// class against `gmail-notify-picked`'s 5, how many stay sent, and how many
 /// are offered for Retry. The send needs the SMTP stand-in, so the rows run

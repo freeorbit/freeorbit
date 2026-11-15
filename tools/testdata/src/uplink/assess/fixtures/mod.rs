@@ -13,7 +13,7 @@ use zip::ZipWriter;
 use super::{build, Profile, MBOX};
 use crate::uplink::takeout::{write_file, zip_options};
 use crate::DEFAULT_SEED;
-use scripts::{d28_folders, imapgate, procedures};
+use scripts::{d28_folders, procedures};
 
 mod scripts;
 
@@ -32,7 +32,7 @@ fn pretty(value: &serde_json::Value) -> Vec<u8> {
 
 /// Write the stored DS-GM-27 and DS-GM-28 fixtures into `dir`.
 pub fn write_fixtures(dir: &Path) -> Result<(), String> {
-    for (name, bytes) in procedures().into_iter().chain(imapgate()) {
+    for (name, bytes) in procedures() {
         write_file(&dir.join(name), &bytes)?;
     }
     write_file(&dir.join("d28-folders.json"), &d28_folders())?;
@@ -41,12 +41,7 @@ pub fn write_fixtures(dir: &Path) -> Result<(), String> {
 
 /// The files `write_fixtures` writes, for the drift test.
 #[cfg(test)]
-pub const FILES: &[&str] = &[
-    "arc-stop.json",
-    "arc-pick-again.json",
-    "imapgate-resume.json",
-    "d28-folders.json",
-];
+pub const FILES: &[&str] = &["arc-stop.json", "arc-pick-again.json", "d28-folders.json"];
 
 /// How many 1 MB padding messages take the 4 GiB boundary's mbox past 4.5 GB.
 pub const ZIP64_PADDING: usize = 4_608;

@@ -1,5 +1,5 @@
-//! DS-GM-30, the provider lists (GM-03, GM-04), and DS-GM-31, the new addresses
-//! (GM-06, GM-24), from `provider/`. The app reads the shipped list;
+//! DS-GM-30, the provider lists (GM-03, GM-04) and the new addresses (GM-06,
+//! GM-24), from `provider/`. The app reads the shipped list;
 //! fixture lists v1 (P1 to P4) and v2 (P5 added) serve unit runs only, each
 //! provider's privacy text holding its `DLPH-D30-` marker (R-GM-107). The
 //! states that need a provider name it and its write flag, and the build
@@ -35,7 +35,7 @@ fn long_privacy() -> String {
     text
 }
 
-/// One fixture provider's TOML, P1 to P5 of `provider/data.md`.
+/// One fixture provider's TOML, P1 to P5 of `provider.md`.
 fn provider(n: usize) -> String {
     let (id, name, host, price, domain, encryption, writes, privacy) = match n {
         1 => (
@@ -162,9 +162,9 @@ pub fn shipped() -> ProviderCatalog {
     parse_providers(SHIPPED).expect("the shipped provider list parses")
 }
 
-/// DS-GM-31's typed addresses (`provider/data.md`), each with whether it is
-/// accepted. Its refused and trimmed values are the `new-address` classes.
-pub const D31: [(&str, bool); 3] = [
+/// DS-GM-30's typed addresses (`provider.md`), each with whether it is
+/// accepted. Its refused and trimmed values are the new-address classes.
+pub const TYPED_ADDRESSES: [(&str, bool); 3] = [
     ("mara.lindqvist@newmail.example.net", true),
     ("tomas@okafor.example.org", true),
     ("ines.varga@newmail.example.net", true),
@@ -178,8 +178,8 @@ pub fn replacement_typed() -> String {
 /// The address `newaddr-replace` accepts after Mara's.
 pub const REPLACEMENT: &str = "mara.l@newmail.example.net";
 
-/// DS-GM-30's and DS-GM-31's manifest: the lists' providers and five facts, the
-/// states' needs, and DS-GM-31's table. It names no person.
+/// DS-GM-30's manifest: the lists' providers and five facts, the
+/// states' needs, and the typed-address table. It names no person.
 pub fn manifest_json() -> String {
     let rows = |version: u8| {
         list(version)
@@ -196,13 +196,13 @@ pub fn manifest_json() -> String {
             .collect::<Vec<_>>()
     };
     let value = json!({
-        "dataset": "DS-GM-30, DS-GM-31",
+        "dataset": "DS-GM-30",
         "seed": crate::DEFAULT_SEED,
         "snapshot": SNAPSHOT,
         "v1": rows(1),
         "v2": rows(2),
         "shipped_needs": NEEDED.iter().map(|(id, writes)| json!({ "id": id, "writes": writes })).collect::<Vec<_>>(),
-        "d31": D31.iter().map(|(typed, ok)| json!({ "typed": typed, "accepted": ok })).collect::<Vec<_>>(),
+        "typed_addresses": TYPED_ADDRESSES.iter().map(|(typed, ok)| json!({ "typed": typed, "accepted": ok })).collect::<Vec<_>>(),
         "replacement": REPLACEMENT,
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
@@ -225,7 +225,7 @@ pub(crate) fn fixture_files() -> Vec<(&'static str, Vec<u8>)> {
     vec![
         ("provider-list-v1.toml", list_toml(1).into_bytes()),
         ("provider-list-v2.toml", list_toml(2).into_bytes()),
-        ("d30-d31-manifest.json", manifest_json().into_bytes()),
+        ("d30-manifest.json", manifest_json().into_bytes()),
         ("newaddr-replace.json", replace.into_bytes()),
     ]
 }

@@ -1,5 +1,5 @@
 {
-  "data": "DS-GM-27 small; DS-GM-33 full: the scratch volume fills partway through the save (R-GM-188)",
+  "data": "DS-GM-27 small; DS-GM-32 full: the scratch volume fills partway through the save (R-GM-188)",
   "expect": "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-GM-119, R-GM-122)",
   "fixture": "mailfile-disk-full",
   "state": "gmail-setup-file-address-set",

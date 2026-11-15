@@ -357,7 +357,7 @@ mod tests {
         }
     }
 
-    /// `scan-message` Catalog service address in `discover/scan.md` (R-GM-41):
+    /// scan-message Catalog service address in `discover/scan.md` (R-GM-41):
     /// an address the catalog lists on a shared domain joins its service;
     /// another address there stays apart.
     #[test]

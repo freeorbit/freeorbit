@@ -9,7 +9,6 @@
 //! the scan never reads; S7's is also in its offered link's path.
 
 mod messages;
-pub mod optout;
 pub mod services;
 mod stamp;
 

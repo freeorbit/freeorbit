@@ -4,7 +4,7 @@
 //! Uplink paused in Accounts on item 0007 of 24 services, and Downlink paused
 //! in Requests on 12 companies, used last.
 //!
-//! `app-medium` and the hand-over preview (DS-APP-4) come with the model
+//! `app-medium` and the hand-over preview (DS-APP-3) come with the model
 //! stand-ins in 38i2, which `app-medium` also holds.
 
 use std::sync::Arc;

@@ -1,8 +1,8 @@
 {
   "action": "mark sent",
-  "dataset": "DS-DR-24",
+  "dataset": "DS-DR-23",
   "expect": "One sent event; after a restart, sent or not sent, never half",
-  "fixture": "d24-twice",
+  "fixture": "d23-twice",
   "reach": "stored",
   "rules": [],
   "state": "downlink-ask-four-drafted",

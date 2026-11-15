@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 8305e31e on 2026-11-16, diff, plus uncommitted changes.
+Last reviewed: 795826d8 on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `795826d8` and uncommitted | 2026-11-16 | diff |
 | `890af6ae..8305e31e` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3..890af6ae` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3` and uncommitted | 2026-11-16 | diff |
@@ -58,6 +59,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-015](#name-015) | Low | fixed | Stale dataset IDs left in names and prose after the dataset merge | tools/testdata/src/downlink/optional_ai/mod.rs:99 |
 | [CMT-051](#cmt-051) | Info | fixed | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
 | [ERR-065](#err-065) | Low | fixed | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
 | [SEC-093](#sec-093) | Medium | fixed | Chat on a rewriting topic sends the letter's details unmasked | crates/core/src/ai/chat.rs:438 |
@@ -596,6 +598,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### NAME-015
+
+**Stale dataset IDs left in names and prose after the dataset merge**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed on testdata/datasets, 2026-11-16: canary list, test name, comment, and TYPED_ADDRESSES renamed. |
+| Found | 2026-11-16 |
+| Evidence | ai-session-end's expect listed -D33-1 and -D34-4; records test named every_d31_canary with a D31 comment; Uplink's provider const D31. |
+| Why it matters | A reader or a canary scan looks for markers that no longer exist. |
+| Suggestion | Rename to the D32-101/204 and D30 markers and plain names. |
+| Decision |  |
 
 ### CMT-051
 
