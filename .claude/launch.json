@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "question-pictures",
+      "name": "ask-pages",
       "runtimeExecutable": "npx",
       "runtimeArgs": [
         "wf",
