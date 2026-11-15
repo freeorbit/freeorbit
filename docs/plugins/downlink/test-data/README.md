@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and the rules in [core.md](core.md) and [formats.md](formats.md). Redrawn in chunk 38f as one folder per flow area, on top of [shared/](shared/README.md). Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-15
+Updated: 2026-11-16
 
 Status: drawn fresh in 38f; DS-DR-17 to DS-DR-34 are built, and 38f2 retired the old DS-DR-1 to DS-DR-16.
 
@@ -47,7 +47,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | DR-12.5 | walk |
 | DR-13.6 | walk |
 | DR-15.5 | walk |
-| DR-18.6 | walk |
+| DR-18.6 | walked 38h3 |
 
 ## Refresh history
 

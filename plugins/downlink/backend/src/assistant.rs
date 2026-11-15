@@ -5,7 +5,7 @@
 //! A subject is the request id and the day the page works from, "12/2026-05-14".
 //! The rights action adds the step on screen, "12/wait/2026-05-14".
 
-use freeorbit_plugin_api::{AssistantDraft, AssistantTopic, PluginContext, PluginError};
+use freeorbit_plugin_api::{AssistantDraft, AssistantTopic, Masked, PluginContext, PluginError};
 
 use crate::dates::Date;
 use crate::laws::{Law, Right};
@@ -62,6 +62,42 @@ pub fn draft(
         instructions: REWORD_INSTRUCTIONS.to_owned(),
         request: format!("The letter as it stands:\n{}", view.letter),
     }))
+}
+
+/// The details every action sends as placeholders: my name, account, and
+/// reference, in a letter, a pasted reply, or a question (D-DR-039, D-DR-045,
+/// D-DR-053, D-DR-065).
+pub fn masked(
+    ctx: &PluginContext,
+    action_id: &str,
+    subject: &str,
+) -> Result<Vec<Masked>, PluginError> {
+    let Some(subject) = Subject::parse(action_id, subject) else {
+        return Ok(Vec::new());
+    };
+    let Some(view) = view(ctx, &subject)? else {
+        return Ok(Vec::new());
+    };
+    let d = &view.details;
+    // A name's words are masked on their own too, as "Dear Rhea" (SEC-091).
+    Ok([
+        ("[MY NAME]", &d.name, "your name", true),
+        (
+            "[MY ACCOUNT]",
+            &d.account,
+            "the address you use with them",
+            false,
+        ),
+        ("[REFERENCE 1]", &d.reference, "your reference", false),
+    ]
+    .into_iter()
+    .map(|(token, value, detail, words)| Masked {
+        token: token.to_owned(),
+        value: value.clone(),
+        detail: detail.to_owned(),
+        words,
+    })
+    .collect())
 }
 
 /// The request and day a subject names, and the step for the rights action.
@@ -306,14 +342,10 @@ fn event_line(event: &Event) -> String {
     format!("{} on {}.", what, event.on)
 }
 
-/// Only an unsent letter under a law can be reworded: "Use the template" needs one.
-/// Until 38h3 masks them (D-DR-039), Reword waits while the name, account, or
-/// reference is filled in, so none of them goes to the model (SEC-086).
+/// Only an unsent letter under a law can be reworded: "Use the template" needs
+/// one. Its name, account, and reference go as placeholders (`masked`).
 fn rewordable(view: &RequestView, law: Option<&Law>) -> bool {
-    let d = &view.details;
-    let unmasked =
-        !d.name.trim().is_empty() || !d.account.trim().is_empty() || !d.reference.trim().is_empty();
-    law.is_some() && view.sent_on.is_none() && !view.template.is_empty() && !unmasked
+    law.is_some() && view.sent_on.is_none() && !view.template.is_empty()
 }
 
 /// DR-20: the warning before it runs, and the letter as it stands.

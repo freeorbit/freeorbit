@@ -78,6 +78,7 @@ fn the_hand_edited_letter_asks_for_a_copy_and_a_correction_and_keeps_its_edit() 
         bright.rights,
         [downlink::RightId::Access, downlink::RightId::Correction]
     );
+    // R-DR-04: invented sensitive text starts with SYNTHETIC:.
     assert_eq!(bright.correction, "SYNTHETIC: DLCANARY-D23-7");
     assert!(bright.edited && bright.letter.contains("DLCANARY-D23-8"));
     assert!(bright.sent_on.is_none() && bright.details.name == "Rhea Marlow");

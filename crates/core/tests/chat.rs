@@ -169,6 +169,8 @@ fn contains(folder: &Path, needle: &[u8]) -> bool {
 
 #[test]
 fn a_conversation_is_never_written_to_disk_and_ends_with_the_app() {
+    // R-DR-120: after a restart nothing of the conversation is anywhere in the
+    // data folder; the app writes no crash reports to scan.
     let dir = tempfile::tempdir().unwrap();
     let (address, _) = model_server("200 OK", &["Hi"]);
     let core = ready(dir.path(), &address);
@@ -219,6 +221,7 @@ fn it_needs_the_assistant_on_a_model_and_a_question() {
 
 #[test]
 fn a_server_that_fails_says_so_and_leaves_no_empty_line() {
+    // R-DR-121: a failed answer says so, and leaves nothing from it.
     let dir = tempfile::tempdir().unwrap();
     let (address, _) = model_server("500 Oops", &[]);
     let core = ready(dir.path(), &address);
@@ -227,6 +230,57 @@ fn a_server_that_fails_says_so_and_leaves_no_empty_line() {
     let state = settled(&core, "sample");
     assert_eq!(state.lines.len(), 1, "the question stays");
     assert!(state.problem.unwrap().contains("did not answer"));
+}
+
+#[test]
+fn an_answer_still_coming_when_the_assistant_is_turned_off_shows_nowhere() {
+    // R-DR-122, APP-12: turning the assistant off drops a pending answer; one
+    // that arrives later is not added when it is turned on again.
+    let dir = tempfile::tempdir().unwrap();
+    let asked = Arc::new(Mutex::new(false));
+    let (release, held) = std::sync::mpsc::channel::<()>();
+    let held = Mutex::new(held);
+    let flag = asked.clone();
+    let address = serve_connections(move |mut stream| {
+        let mut request = vec![0u8; 64 * 1024];
+        let read = stream.read(&mut request).unwrap_or(0);
+        let text = String::from_utf8_lossy(&request[..read]).into_owned();
+        if !text.starts_with("POST") {
+            let models = r#"{"models":[{"name":"model-a:1b"}]}"#;
+            return send_reply(&mut stream, "200 OK", models);
+        }
+        *flag.lock().unwrap() = true;
+        let _ = held.lock().unwrap().recv_timeout(Duration::from_secs(10));
+        let chunk = r#"{"choices":[{"delta":{"content":"Late words"}}]}"#;
+        send_reply(
+            &mut stream,
+            "200 OK",
+            &format!("data: {chunk}\n\ndata: [DONE]\n\n"),
+        );
+    });
+    let core = ready(dir.path(), &address);
+    core.send_chat("sample", "Hello").unwrap();
+    let started = Instant::now();
+    while !*asked.lock().unwrap() {
+        assert!(started.elapsed() < Duration::from_secs(10), "never asked");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+
+    core.set_assistant_on(false).unwrap();
+    let off = core.chat_state("sample").unwrap();
+    assert!(!off.replying);
+    assert_eq!(off.lines.len(), 1, "the pending answer's line is gone");
+    release.send(()).unwrap();
+    std::thread::sleep(Duration::from_millis(300));
+
+    core.set_assistant_on(true).unwrap();
+    let on = core.chat_state("sample").unwrap();
+    assert_eq!(on.lines.len(), 1, "the late answer shows nowhere");
+    assert!(on
+        .lines
+        .iter()
+        .all(|line| !line.text.contains("Late words")));
+    assert_eq!(on.problem, None);
 }
 
 #[test]

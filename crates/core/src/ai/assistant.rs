@@ -193,6 +193,7 @@ impl Core {
         drop(db);
         if !on {
             self.chats.end_proposals();
+            self.chats.end_replies();
         }
         Ok(state)
     }

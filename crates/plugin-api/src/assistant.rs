@@ -26,6 +26,20 @@ pub struct AssistantTopic {
     pub rewrites: bool,
 }
 
+/// A personal detail an action's text may hold. The app sends `token` to the
+/// model in its place, and fills the value back into what comes back.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Masked {
+    /// Plain words in square brackets, such as `[MY NAME]` (D-DR-065).
+    pub token: String,
+    pub value: String,
+    /// What it is, in the plugin's words, such as "your name".
+    pub detail: String,
+    /// Each word also goes as a placeholder of its own, as a first name
+    /// written alone would (SEC-091).
+    pub words: bool,
+}
+
 /// A one-off piece of text to write, kept out of the conversation.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AssistantDraft {

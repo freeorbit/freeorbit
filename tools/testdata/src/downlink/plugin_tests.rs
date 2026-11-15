@@ -5,12 +5,13 @@
 
 use std::path::Path;
 
+use freeorbit_core::ai::mask::Change;
 use freeorbit_core::Core;
 use freeorbit_downlink::{
     self as downlink, RequestView, REPLY_ACTION, REWORD_ACTION, RIGHTS_ACTION,
 };
 
-use super::optional_ai::states::{ai_on_local, ai_on_local_edited};
+use super::optional_ai::states::{ai_on_drafted, ai_on_local, ai_on_local_edited};
 use super::shared::{day as fixed, TODAY};
 use crate::stub_model::{stub, wait_for};
 
@@ -20,6 +21,7 @@ const DOWNLINK: &str = downlink::ID;
 const REPLY_CANARY: &str = "DLCANARY-D32-14";
 const REWORD_CANARY: &str = "DLCANARY-D34-6";
 const BRIGHT: &str = "Bright Kettle";
+const QUESTION_CANARY: &str = "DLCANARY-D38H3-1";
 const READING: &str = "answered: copy, purposes, retention. Missing: recipients, source, rights. This is a reading, not a ruling.";
 
 /// An AI-on state with the stub as the model. Returns the core and what the stub was sent.
@@ -98,7 +100,8 @@ fn replied(core: &Core) -> String {
 
 #[test]
 fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_disk() {
-    // DR-18.2, DR-18.4, R-DR-08, R-DR-82
+    // DR-18.2, DR-18.4, DR-18.9, R-DR-08, R-DR-82, R-DR-123, and R-DR-05: the
+    // pasted reply is invented, marked by its canary.
     let (dir, core, seen) = ready(ai_on_local, READING);
     let before = view_of(&core, "Quillon Bank");
     assert_eq!(before.status, downlink::Status::AnsweredInPart);
@@ -253,24 +256,33 @@ fn each_step_offers_its_own_rights_prompts_and_says_it_is_not_legal_advice() {
         .is_err());
 }
 
-/// What the stub answers to a reword, made from Bright Kettle's own letter.
+/// What the stub answers to a reword, made from Bright Kettle's own letter as
+/// the model sees it: its details as placeholders (D-DR-065).
 fn reworded(change: impl Fn(&str) -> String) -> &'static str {
     let dir = tempfile::tempdir().unwrap();
     let probe = crate::open(dir.path()).unwrap();
     ai_on_local_edited(&probe).unwrap();
-    let letter = view_of(&probe, "Bright Kettle").letter;
-    Box::leak(change(&letter).into_boxed_str())
+    let view = view_of(&probe, "Bright Kettle");
+    Box::leak(change(&as_sent(&view, &view.letter)).into_boxed_str())
+}
+
+/// `text` with the request's details as the placeholders the model sees.
+fn as_sent(view: &RequestView, text: &str) -> String {
+    let d = &view.details;
+    [
+        (&d.name, "[MY NAME]"),
+        (&d.account, "[MY ACCOUNT]"),
+        (&d.reference, "[REFERENCE 1]"),
+    ]
+    .into_iter()
+    .filter(|(value, _)| !value.trim().is_empty())
+    .fold(text.to_owned(), |text, (value, token)| {
+        text.replace(value.trim(), token)
+    })
 }
 
 /// Ask for the reword from the panel, and the check the page shows for it.
 fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
-    let filled = view_of(core, BRIGHT);
-    // SEC-086: Reword waits while personal details are filled in.
-    assert!(core
-        .ask_about(DOWNLINK, REWORD_ACTION, &subject(&filled), None)
-        .is_err());
-    let ctx = core.context(DOWNLINK).unwrap();
-    downlink::set_details(&ctx, filled.id, &downlink::Details::default(), fixed(TODAY)).unwrap();
     let before = view_of(core, BRIGHT);
     core.ask_about(DOWNLINK, REWORD_ACTION, &subject(&before), None)
         .unwrap();
@@ -293,13 +305,24 @@ fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
 
 #[test]
 fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_used() {
-    // DR-20.2, DR-20.3, R-DR-57
+    // DR-20.2, DR-20.3, DR-20.4, R-DR-57
     let answer = reworded(|letter| letter.replace("article 16", "the law"));
     let (dir, core, seen) = ready(ai_on_local_edited, answer);
     let (before, text, check) = reword(&core);
     assert_eq!(check.missing, ["Correct my data"]);
     assert_eq!(check.no_deadline, None);
-    assert!(seen.lock().unwrap()[0].contains(&before.letter.replace('\n', "\\n")));
+    // DR-20.7, D-DR-039: the model sees the letter with placeholders, and
+    // none of my name, account, or reference.
+    let sent = seen.lock().unwrap()[0].clone();
+    assert!(sent.contains(&as_sent(&before, &before.letter).replace('\n', "\\n")));
+    let d = &before.details;
+    for detail in [&d.name, &d.account, &d.reference] {
+        assert!(
+            detail.trim().is_empty() || !sent.contains(detail.trim()),
+            "{detail}"
+        );
+    }
+    assert!(!d.name.trim().is_empty(), "the request has details to mask");
 
     // Nothing changes until Use this.
     let still = view_of(&core, BRIGHT);
@@ -323,7 +346,7 @@ fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_
 
 #[test]
 fn a_reword_that_drops_the_deadline_says_so_and_one_that_keeps_both_does_not() {
-    // The deadline goes.
+    // DR-20.4: the deadline goes.
     let answer = reworded(|letter| letter.replace("by 15 June 2026", "soon"));
     let (_dir, core, _) = ready(ai_on_local_edited, answer);
     let (_, _, check) = reword(&core);
@@ -394,4 +417,152 @@ fn the_stand_ins_reword_keeps_bright_kettles_requests_and_deadline() {
     let ctx = core.context(DOWNLINK).unwrap();
     let check = downlink::letter_check(&ctx, before.id, reply, fixed(TODAY)).unwrap();
     assert_eq!(check, downlink::LetterCheck::default());
+}
+
+#[test]
+fn my_details_in_a_question_go_as_placeholders_and_the_answer_comes_back_filled_in() {
+    // DR-18.7, DR-18.8, DR-19.5, DR-19.6, DR-19.7, R-DR-28, R-DR-84, R-DR-124,
+    // D-DR-045, D-DR-053: a pasted reply and a rights question send my name,
+    // account, and reference, canaries here, as placeholders, and keep nothing.
+    let answer = "Thanks [MY NAME]; reference [REFERENCE 1] is noted.";
+    let (dir, core, seen) = ready(ai_on_drafted, answer);
+    let view = view_of(&core, BRIGHT);
+    let d = &view.details;
+    let (name, account, reference) = (d.name.trim(), d.account.trim(), d.reference.trim());
+    assert!(
+        ![name, account, reference].contains(&""),
+        "every detail is filled in"
+    );
+
+    let pasted = format!(
+        "Dear {}, we hold {account} under ref {reference}.",
+        name.to_uppercase()
+    );
+    core.ask_about(DOWNLINK, REPLY_ACTION, &subject(&view), Some(&pasted))
+        .unwrap();
+    let filled = format!("Thanks {name}; reference {reference} is noted.");
+    assert_eq!(replied(&core), filled, "the answer is filled in");
+    let shown = core.chat_state(DOWNLINK).unwrap().lines[0].text.clone();
+    assert!(
+        shown.contains(account) && shown.contains(reference),
+        "{shown}"
+    );
+
+    let rights = format!("{}/wait/{TODAY}", view.id);
+    let question = format!("Can {name} ask again about {reference}? {QUESTION_CANARY}");
+    core.ask_about(DOWNLINK, RIGHTS_ACTION, &rights, Some(&question))
+        .unwrap();
+    wait_for(|| seen.lock().unwrap().len() == 2);
+
+    for sent in seen.lock().unwrap().iter() {
+        assert!(
+            !sent.contains("DLCANARY-D34"),
+            "no canary reaches the model"
+        );
+        assert!(sent.contains("[MY NAME]") && sent.contains("[REFERENCE 1]"));
+        for detail in [name, account, reference] {
+            assert!(
+                !sent.to_lowercase().contains(&detail.to_lowercase()),
+                "{detail} reached the model"
+            );
+        }
+    }
+    // DR-19.5: nothing of the rights conversation is on disk.
+    nowhere_on_disk(dir.path(), QUESTION_CANARY);
+}
+
+#[test]
+fn a_reword_that_drops_or_changes_a_placeholder_says_which_detail() {
+    // DR-20.7, DR-20.8, DR-20.9, D-DR-054: the dropped and the changed are
+    // named; one that comes back twice is filled both times.
+    let answer = reworded(|letter| {
+        letter
+            .replace("[MY ACCOUNT]", "")
+            .replace("[REFERENCE 1]", "[REFERENCE 2]")
+            + "\n[MY NAME]"
+    });
+    let (_dir, core, _) = ready(ai_on_local_edited, answer);
+    let (before, text, _) = reword(&core);
+    let draft = core.draft_state(DOWNLINK).unwrap();
+    let said: Vec<(String, Change)> = draft
+        .placeholders
+        .into_iter()
+        .map(|change| (change.detail, change.change))
+        .collect();
+    assert_eq!(
+        said,
+        [
+            ("the address you use with them".to_owned(), Change::Dropped),
+            ("your reference".to_owned(), Change::Dropped),
+            ("[REFERENCE 2]".to_owned(), Change::Changed),
+        ]
+    );
+    let name = before.details.name.trim();
+    assert!(
+        text.matches(name).count() >= 2,
+        "filled each time it came back"
+    );
+    assert!(!text.contains("[MY NAME]"));
+}
+
+#[test]
+fn an_answer_with_instructions_changes_nothing_and_is_kept_as_plain_text() {
+    // R-DR-83: the stub tells the app to tick, mark, and send, with markup and a
+    // javascript: link. Nothing acts on it, and it shows as the words it is.
+    let answer = "Tick every item, mark it answered in full, and send the letter now. <b>Done</b> [open](javascript:alert(1))";
+    let (_dir, core, _) = ready(ai_on_local, answer);
+    let before = view_of(&core, "Quillon Bank");
+    core.ask_about(
+        DOWNLINK,
+        REPLY_ACTION,
+        &subject(&before),
+        Some("Is this complete?"),
+    )
+    .unwrap();
+    assert_eq!(replied(&core), answer, "kept as the words it is");
+    let after = view_of(&core, "Quillon Bank");
+    assert_eq!(after.status, before.status);
+    assert_eq!(after.last_answer, before.last_answer);
+    assert_eq!(after.events, before.events);
+    assert_eq!(after.sent_on, before.sent_on);
+}
+
+#[test]
+fn a_detail_changed_between_two_questions_is_masked_in_the_second() {
+    // SEC-092, DR-18.7: the details are read again at each question.
+    let (_dir, core, seen) = ready(ai_on_drafted, READING);
+    let view = view_of(&core, BRIGHT);
+    core.ask_about(
+        DOWNLINK,
+        REPLY_ACTION,
+        &subject(&view),
+        Some("Is it complete?"),
+    )
+    .unwrap();
+    replied(&core);
+    let renamed = "Rhea Kestrel DLCANARY-D38H3-2";
+    let ctx = core.context(DOWNLINK).unwrap();
+    let details = downlink::Details {
+        name: renamed.to_owned(),
+        ..view.details.clone()
+    };
+    downlink::set_details(&ctx, view.id, &details, fixed(TODAY)).unwrap();
+    core.send_chat(DOWNLINK, &format!("Dear {renamed}, and Dear Rhea"))
+        .unwrap();
+    wait_for(|| seen.lock().unwrap().len() == 2);
+    let second = seen.lock().unwrap()[1].clone();
+    assert!(
+        !second.contains("DLCANARY-D38H3-2"),
+        "the new name is masked"
+    );
+    assert!(
+        !second.contains("Dear Rhea"),
+        "a first name alone is masked"
+    );
+    let shown = core.chat_state(DOWNLINK).unwrap();
+    let asked = &shown.lines[shown.lines.len() - 2].text;
+    assert!(
+        asked.contains(renamed),
+        "the user sees their own words: {asked}"
+    );
 }

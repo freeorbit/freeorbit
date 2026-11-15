@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-086](#sec-086) | Medium | verified | Reword sends the user's name, account, and reference to the model | plugins/downlink/backend/src/assistant.rs:63 |
 | [STD-016](#std-016) | Low | verified | Changing one tool-use line asks every saved tool server twice | crates/core/src/ai/tool_uses.rs:275 |
 | [ARCH-010](#arch-010) | Medium | verified | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
 | [MOD-164](#mod-164) | Low | verified | Archive-and-manifest writing is written five times in Uplink's test data | tools/testdata/src/uplink/mod.rs:293 |
@@ -349,6 +350,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### SEC-086
+
+**Reword sends the user's name, account, and reference to the model**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-MIN |
+| Note | Fixed in 38q, 2026-11-15. Verified 2026-11-16: 38h3 masks the details; Reword runs with them filled in. |
+| Found | 2026-11-15 |
+| Evidence | draft() sends the whole letter, filled from Details, and the topic context holds it too; nothing masks name, account, or reference; D-DR-039's masking is chunk 38h3, not started. |
+| Why it matters | With a cloud model, Reword sends real personal details the task does not need, against D-DR-039. |
+| Suggestion | Ship 38h3's masking before Reword is offered, or turn reword-letter off until then; test that no Details value is sent. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
 ### STD-016
 

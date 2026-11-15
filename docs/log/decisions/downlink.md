@@ -4,6 +4,7 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-065 | 2026-11-15 | Placeholders are bracketed words: [MY NAME], [MY ACCOUNT], [REFERENCE 1]. 38h3 tests against the stand-in only, Q-064 and Q-065 stay parked; the efficiency check follows 38h3. | A model reads bracketed words as slots and keeps them; a user knows what one is. Ken, 38h3 start, 2026-11-15. | active |
 | D-DR-064 | 2026-11-15 | Downlink's overview follows its frame: the About names the rights, Follow up shows Reminders and complaints; an answer in part shows Answered in part, with its Next line. | Ken, 38q start, 2026-11-15. | active |
 | D-DR-063 | 2026-11-15 | Downlink's letter follows the frames: the address placeholder names the company, the template-wording note sits under the letter, and a letter by hand says no due date is worked out. | Ken, 38q start, 2026-11-15. | active |
 | D-DR-062 | 2026-11-15 | 38h2: by-hand requests get a plain letter and reminder from a data file, offered once sent, never suggested; an edited letter after a move carries a note naming it. | Ken chose each at 38h2's start, 2026-11-15. | active |

@@ -14,6 +14,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::ai::cloud::{chat_url, service_problem, APP_NAME, SESSION_HEADER};
+use crate::ai::mask::Masks;
 use crate::ai::runner::Runner;
 use crate::ai::types::{ChatLine, ChatState, DraftState, Held, Speaker, Target};
 use crate::net::{no_redirect_client, random_key};
@@ -60,6 +61,24 @@ impl Chats {
         }
     }
 
+    /// The assistant was turned off: every answer still coming is dropped,
+    /// its empty line and any draft with it, and shows nowhere (R-DR-122).
+    pub(crate) fn end_replies(&self) {
+        if let Ok(mut all) = self.0.lock() {
+            for held in all.values_mut() {
+                held.turn += 1;
+                if held.chat.replying {
+                    held.chat.replying = false;
+                    held.chat.lines.pop();
+                }
+                if held.draft.running {
+                    held.draft = DraftState::default();
+                    held.draft_run = None;
+                }
+            }
+        }
+    }
+
     /// Drop every proposal waiting for the user's yes.
     pub(crate) fn end_proposals(&self) {
         if let Ok(mut all) = self.0.lock() {
@@ -72,17 +91,31 @@ impl Chats {
     }
 
     /// Add words to the reply being written.
-    fn append(&self, plugin_id: &str, text: &str) {
+    fn append(&self, plugin_id: &str, turn: u64, text: &str) {
         let _ = self.with(plugin_id, |held| {
+            if held.turn != turn {
+                return;
+            }
+            let masks = &held.masks;
             if let Some(line) = held.chat.lines.last_mut() {
-                line.text.push_str(text);
+                match &mut line.sent {
+                    // The model writes placeholders; the user reads the details.
+                    Some(sent) => {
+                        sent.push_str(text);
+                        line.text = masks.fill(sent);
+                    }
+                    None => line.text.push_str(text),
+                }
             }
         });
     }
 
     /// End a reply. A reply that said nothing leaves no empty line behind.
-    fn finish(&self, plugin_id: &str, problem: Option<String>) {
+    fn finish(&self, plugin_id: &str, turn: u64, problem: Option<String>) {
         let _ = self.with(plugin_id, |held| {
+            if held.turn != turn {
+                return;
+            }
             let chat = &mut held.chat;
             chat.replying = false;
             if chat.lines.last().is_some_and(|line| line.text.is_empty()) {
@@ -113,15 +146,26 @@ impl Chats {
     }
 
     /// End a draft. Only a whole, non-empty reply counts as one.
-    fn finish_draft(&self, plugin_id: &str, text: String, problem: Option<String>) {
+    fn finish_draft(&self, plugin_id: &str, turn: u64, text: String, problem: Option<String>) {
         let _ = self.with(plugin_id, |held| {
+            if held.turn != turn {
+                return;
+            }
             let text = text.trim();
+            let whole = problem.is_none() && !text.is_empty();
+            let run = held.draft_run.take().unwrap_or_default();
+            let (masks, sent) = (run.masks, run.sent);
             held.draft = DraftState {
                 running: false,
                 subject: std::mem::take(&mut held.draft.subject),
                 asked: held.draft.asked.take(),
-                text: (problem.is_none() && !text.is_empty()).then(|| text.to_owned()),
+                text: whole.then(|| masks.fill(text)),
                 problem: problem.or_else(|| text.is_empty().then(|| SILENT.to_owned())),
+                placeholders: if whole {
+                    masks.changes(&sent, text)
+                } else {
+                    Vec::new()
+                },
             };
         });
     }
@@ -136,6 +180,8 @@ pub(crate) struct ModelRequest {
     pub(crate) json_reply: bool,
     pub(crate) chats: Arc<Chats>,
     pub(crate) runner: Arc<Runner>,
+    /// The turn it was asked in; a reply from an earlier one is dropped.
+    pub(crate) turn: u64,
 }
 
 impl ModelRequest {
@@ -154,16 +200,17 @@ impl ModelRequest {
     /// Get a reply, adding its words to the conversation as they arrive.
     fn run(self) {
         let problem = self
-            .stream(&mut |words| self.chats.append(&self.plugin_id, words))
+            .stream(&mut |words| self.chats.append(&self.plugin_id, self.turn, words))
             .err();
-        self.chats.finish(&self.plugin_id, problem);
+        self.chats.finish(&self.plugin_id, self.turn, problem);
     }
 
     /// Get a draft, which is kept apart from the conversation.
     pub(crate) fn run_draft(self) {
         let mut text = String::new();
         let problem = self.stream(&mut |words| text.push_str(words)).err();
-        self.chats.finish_draft(&self.plugin_id, text, problem);
+        self.chats
+            .finish_draft(&self.plugin_id, self.turn, text, problem);
     }
 
     /// Get a whole reply, kept out of the conversation.
@@ -317,7 +364,7 @@ fn messages(instructions: Option<&str>, context: Option<&str>, lines: &[ChatLine
     let mut kept = Vec::new();
     let mut size = 0;
     for line in lines.iter().rev() {
-        size += line.text.chars().count();
+        size += line.sent.as_deref().unwrap_or(&line.text).chars().count();
         if size > MAX_SENT_CHARS && !kept.is_empty() {
             break;
         }
@@ -325,7 +372,8 @@ fn messages(instructions: Option<&str>, context: Option<&str>, lines: &[ChatLine
             Speaker::You => "user",
             Speaker::Assistant => "assistant",
         };
-        kept.push(json!({ "role": role, "content": line.text }));
+        let content = line.sent.as_deref().unwrap_or(&line.text);
+        kept.push(json!({ "role": role, "content": content }));
     }
     if let Some(text) = context {
         let data = marked_data(text);
@@ -389,6 +437,8 @@ impl Core {
         };
         let context = self.topic_context(plugin_id)?;
         let instructions = self.plugin(plugin_id)?.instructions();
+        let masks = self.question_masks(plugin_id, text, context.as_deref())?;
+        let masked = (!masks.is_empty()).then(|| masks.mask(text));
         self.mark_fresh_start(plugin_id)?;
         let cloud = self.cloud_address(plugin_id)?;
         let lines = self.chats.with(plugin_id, |held| {
@@ -396,27 +446,52 @@ impl Core {
                 return None;
             }
             held.sent_to = cloud;
+            let reply_sent = masked.as_ref().map(|_| String::new());
+            held.masks = masks;
             let chat = &mut held.chat;
             chat.problem = None;
-            chat.lines.push(ChatLine {
-                speaker: Speaker::You,
-                text: text.to_owned(),
-            });
+            let mut question = ChatLine::new(Speaker::You, text.to_owned());
+            question.sent = masked;
+            chat.lines.push(question);
             chat.replying = true;
             let start = chat.fresh_from.unwrap_or(0) as usize;
             let sent = chat.lines[start..].to_vec();
-            chat.lines.push(ChatLine {
-                speaker: Speaker::Assistant,
-                text: String::new(),
-            });
-            Some(sent)
+            let mut reply = ChatLine::new(Speaker::Assistant, String::new());
+            reply.sent = reply_sent;
+            chat.lines.push(reply);
+            // Read with the reply marked, so turning off cannot slip between (ERR-064).
+            Some((sent, held.turn))
         })?;
-        let Some(lines) = lines else {
+        let Some((lines, turn)) = lines else {
             return Err(CoreError::Refused("Wait for this reply to finish.".into()));
         };
         let messages = messages(instructions, context.as_deref(), &lines);
-        self.model_request(plugin_id, target, messages, false)
+        self.model_request(plugin_id, target, messages, false, turn)
             .start("freeorbit-chat", ModelRequest::run)
+    }
+
+    /// The topic's placeholders for this question, read afresh so a detail
+    /// changed on the page is masked too. A value asked about before keeps its
+    /// token (SEC-092).
+    fn question_masks(
+        &self,
+        plugin_id: &str,
+        text: &str,
+        context: Option<&str>,
+    ) -> Result<Masks, CoreError> {
+        let (keep, source) = self.chats.with(plugin_id, |held| {
+            (held.masks.clone(), held.topic_source.clone())
+        })?;
+        let Some((action_id, subject)) = source else {
+            return Ok(Masks::default());
+        };
+        self.read_masks(
+            plugin_id,
+            &action_id,
+            &subject,
+            &[text, context.unwrap_or_default()],
+            &keep,
+        )
     }
 
     /// One request to a model, ready to start.
@@ -426,6 +501,7 @@ impl Core {
         target: Target,
         messages: Vec<Value>,
         json_reply: bool,
+        turn: u64,
     ) -> ModelRequest {
         ModelRequest {
             plugin_id: plugin_id.to_owned(),
@@ -434,6 +510,7 @@ impl Core {
             json_reply,
             chats: self.chats.clone(),
             runner: self.runner.clone(),
+            turn,
         }
     }
 }
@@ -479,6 +556,7 @@ mod tests {
             json_reply: true,
             chats: Arc::default(),
             runner: Arc::default(),
+            turn: 0,
         };
 
         assert_eq!(ask.whole_reply(), ("{}".to_owned(), None));

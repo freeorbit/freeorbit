@@ -6,7 +6,8 @@ use freeorbit_plugin_api::AssistantTopic;
 use serde_json::json;
 
 use crate::ai::chat::{marked_data, MAX_QUESTION_CHARS};
-use crate::ai::types::DraftState;
+use crate::ai::mask::Masks;
+use crate::ai::types::{DraftRun, DraftState};
 use crate::{Core, CoreError};
 
 impl Core {
@@ -67,11 +68,28 @@ impl Core {
         self.chats.with(plugin_id, |held| {
             held.chat.topic = Some(topic);
             held.topic_source = Some((action_id.to_owned(), subject.to_owned()));
+            held.masks = Masks::default();
         })?;
         match question {
             Some(text) if self.chat_target(plugin_id)?.is_some() => self.send_chat(plugin_id, text),
             _ => Ok(()),
         }
+    }
+
+    /// The details an action sends as placeholders, none already in `texts`.
+    pub(crate) fn read_masks(
+        &self,
+        plugin_id: &str,
+        action_id: &str,
+        subject: &str,
+        texts: &[&str],
+        keep: &Masks,
+    ) -> Result<Masks, CoreError> {
+        let ctx = self.context(plugin_id)?;
+        let details = self
+            .plugin(plugin_id)?
+            .assistant_masked(&ctx, action_id, subject)?;
+        Ok(Masks::new(details, texts, keep))
     }
 
     /// The user left what the topic was about.
@@ -80,6 +98,7 @@ impl Core {
         self.chats.with(plugin_id, |held| {
             held.chat.topic = None;
             held.topic_source = None;
+            held.masks = Masks::default();
             held.end_proposal();
         })
     }
@@ -154,9 +173,18 @@ impl Core {
         else {
             return Err(CoreError::Refused("This helper cannot do that.".into()));
         };
+        let masks = self.read_masks(
+            plugin_id,
+            action_id,
+            subject,
+            &[&draft.request, ask.unwrap_or_default()],
+            &Masks::default(),
+        )?;
+        let request = masks.mask(&draft.request);
+        let masked_ask = ask.map(|ask| masks.mask(ask));
         let started = self.chats.with(plugin_id, |held| {
             if held.draft.running {
-                return false;
+                return None;
             }
             held.draft = DraftState {
                 running: true,
@@ -164,17 +192,22 @@ impl Core {
                 asked: ask.map(str::to_owned),
                 ..DraftState::default()
             };
-            true
+            held.draft_run = Some(DraftRun {
+                masks,
+                sent: request.clone(),
+            });
+            // Read with the draft marked, so turning off cannot slip between (ERR-064).
+            Some(held.turn)
         })?;
-        if !started {
+        let Some(turn) = started else {
             return Err(CoreError::Refused("Wait for this draft to finish.".into()));
-        }
+        };
         let messages = vec![
             json!({ "role": "system", "content": draft.instructions }),
-            json!({ "role": "system", "content": marked_data(&draft.request) }),
-            json!({ "role": "user", "content": ask.unwrap_or("Write the text now.") }),
+            json!({ "role": "system", "content": marked_data(&request) }),
+            json!({ "role": "user", "content": masked_ask.as_deref().unwrap_or("Write the text now.") }),
         ];
-        self.model_request(plugin_id, target, messages, false)
+        self.model_request(plugin_id, target, messages, false, turn)
             .start("freeorbit-draft", |ask| ask.run_draft())
     }
 

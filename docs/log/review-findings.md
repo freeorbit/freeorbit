@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: f85b090d on 2026-11-15, diff, plus uncommitted changes.
+Last reviewed: 9d1fa2b3 on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9d1fa2b3` and uncommitted | 2026-11-16 | diff |
 | `445de6e8..f85b090d` and uncommitted | 2026-11-15 | diff |
 | `729bf912..445de6e8` and uncommitted | 2026-11-15 | diff |
 
@@ -54,6 +55,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-050](#cmt-050) | Info | fixed | Two Downlink AI states now shared with the plugin tests have no comment | tools/testdata/src/downlink/optional_ai/states.rs:131 |
+| [ERR-064](#err-064) | Low | fixed | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
+| [ERR-063](#err-063) | Low | fixed | The draft's masks and sent text live beside the draft and are reset in four places | crates/core/src/ai/types.rs:95 |
+| [SEC-092](#sec-092) | Low | fixed | A topic's masks are made at its first question and never re-read | crates/core/src/ai/chat.rs:478 |
+| [SEC-091](#sec-091) | Medium | fixed | Masking matches the exact text only, so other spellings of a detail reach the model | crates/core/src/ai/mask.rs:120 |
 | [CMT-049](#cmt-049) | Info | fixed | medium in the App test data has no comment | tools/testdata/src/app/models.rs:121 |
 | [MOD-189](#mod-189) | Low | fixed | take_restored reads plugin_secret outside the secrets module, and mixes four jobs | crates/core/src/data_folder/backup.rs:146 |
 | [MOD-188](#mod-188) | Low | fixed | The backup passphrase rule is written in Rust and again in TypeScript | apps/desktop/src/parts/passphrase.ts:10 |
@@ -71,7 +77,6 @@ Three groups, by what is left to do:
 | [SEC-089](#sec-089) | Info | fixed | The GreenMail test image is pinned by tag, not digest | tools/testdata/src/greenmail.rs:16 |
 | [SEC-088](#sec-088) | Low | fixed | Default save names are built from company names that keep / and .. | plugins/downlink/ui/src/parts/exportRequests.ts:9 |
 | [SEC-087](#sec-087) | Low | fixed | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
-| [SEC-086](#sec-086) | Medium | fixed | Reword sends the user's name, account, and reference to the model | plugins/downlink/backend/src/assistant.rs:63 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -575,6 +580,91 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### CMT-050
+
+**Two Downlink AI states now shared with the plugin tests have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in 38h3, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | ai_on_drafted, now pub(crate), and ai_on_local_edited have no doc line; the structure scan lists both. |
+| Why it matters | A reader of the tests cannot see which state each builds. |
+| Suggestion | One line on each naming the state. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### ERR-064
+
+**A request can take a turn already raised by turning the assistant off**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-STATE |
+| Note | Fixed in 38h3, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | model_request reads chats.turn() in its own lock, after send_chat or start_draft marked the reply or draft running in another. |
+| Why it matters | If the assistant is turned off between the two, the answer is not dropped (R-DR-122); the window is narrow. |
+| Suggestion | Read the turn in the same lock that marks the reply or draft running, and pass it on. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### ERR-063
+
+**The draft's masks and sent text live beside the draft and are reset in four places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in 38h3, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | Held gains draft_masks and draft_sent beside draft; they are set in actions.rs, cleared in end_replies, and taken in finish_draft; masks is reset separately in two places. |
+| Why it matters | Fields that change together are held apart, so a new way to end a draft must remember all three. |
+| Suggestion | Hold masks and sent text in one running-draft struct, and give the topic masks one reset. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### SEC-092
+
+**A topic's masks are made at its first question and never re-read**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-MIN |
+| Note | Fixed in 38h3, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | question_masks returns held.masks when non-empty; it re-reads only when empty or on a new topic. A detail edited, or first filled in, between two questions goes as typed; a later literal [MY NAME] is filled in; an all-blank topic re-reads every time. |
+| Why it matters | A corrected name asked about on the same topic reaches the model, and the user's own placeholder-shaped text is changed in later lines. |
+| Suggestion | Re-read the details and pick tokens against each new question, keeping earlier tokens' values for filling old lines. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### SEC-091
+
+**Masking matches the exact text only, so other spellings of a detail reach the model**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-MIN |
+| Note | Fixed in 38h3, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | mask() finds each value by case-folded substring; it falls back to exact case when folding changes byte length (İ, ẞ). No NFC/NFD folding, no collapsed white space, and a first name alone or a name split across a line is not masked. |
+| Why it matters | D-DR-039 promises the model never sees my name, account, or references; a pasted reply or question in these forms sends them silently. |
+| Suggestion | Fold both to NFC with collapsed spaces, match case-insensitively by chars, and mask each word of a name; tests for İ, NFD, a wrapped name, and a first name. |
+| Decision | Accept, fix now, 2026-11-16. |
+
 ### CMT-049
 
 **medium in the App test data has no comment**
@@ -862,23 +952,6 @@ Three groups, by what is left to do:
 | Evidence | create and create_in open part_of(path) with create(true) and truncate/append; 0o600 applies only to a new file; no create_new or O_NOFOLLOW; commit renames over the target. |
 | Why it matters | Another account that can write the chosen folder can plant the .part and read the letter, export, or mail file. |
 | Suggestion | Open a fresh .part with create_new and O_NOFOLLOW; on resume check owner and mode 0600 before appending. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### SEC-086
-
-**Reword sends the user's name, account, and reference to the model**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | SEC-MIN |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | draft() sends the whole letter, filled from Details, and the topic context holds it too; nothing masks name, account, or reference; D-DR-039's masking is chunk 38h3, not started. |
-| Why it matters | With a cloud model, Reword sends real personal details the task does not need, against D-DR-039. |
-| Suggestion | Ship 38h3's masking before Reword is offered, or turn reword-letter off until then; test that no Details value is sent. |
 | Decision | Accept, fix now in 38q, 2026-11-15. |
 
 ### SEC-084

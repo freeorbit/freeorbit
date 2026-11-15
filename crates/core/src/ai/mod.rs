@@ -8,6 +8,7 @@ pub mod chat;
 pub mod cloud;
 mod fetch;
 pub(crate) mod machine;
+pub mod mask;
 pub mod models;
 pub mod panel;
 pub mod proposal;

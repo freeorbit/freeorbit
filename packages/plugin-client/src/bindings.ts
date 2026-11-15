@@ -616,8 +616,12 @@ export type CategoryOption = {
 	label: string,
 };
 
+/**  What happened to one placeholder in a model's answer. */
+export type Change = "dropped" | "added" | "changed";
+
 export type ChatLine = {
 	speaker: Speaker,
+	/**  As the user sees it: their own words, and an answer filled in. */
 	text: string,
 };
 
@@ -1050,6 +1054,8 @@ export type DraftState_Deserialize = {
 	/**  The whole text, once it has finished. A reply cut short leaves none. */
 	text?: string | null,
 	problem?: string | null,
+	/**  The placeholders the text did not keep as they were sent (DR-20.8). */
+	placeholders: PlaceholderChange[],
 };
 
 /**  A piece of text being written, apart from the conversation. */
@@ -1062,6 +1068,8 @@ export type DraftState_Serialize = {
 	/**  The whole text, once it has finished. A reply cut short leaves none. */
 	text: string | null,
 	problem: string | null,
+	/**  The placeholders the text did not keep as they were sent (DR-20.8). */
+	placeholders: PlaceholderChange[],
 };
 
 /**  When a sent letter is due, and whether the day the company got it is a guess. */
@@ -2295,6 +2303,13 @@ export type Person_Serialize = {
 	outcome: Outcome | null,
 	/**  Why sending failed, when it did. */
 	message: string,
+};
+
+/**  One placeholder the answer did not keep as it was sent. */
+export type PlaceholderChange = {
+	/**  The detail in the plugin's words, or the changed token as it came back. */
+	detail: string,
+	change: Change,
 };
 
 /**  Whether a paused journey's plugin can open now (APP-11.5). */

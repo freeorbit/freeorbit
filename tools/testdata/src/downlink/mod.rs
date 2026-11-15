@@ -29,10 +29,10 @@ use freeorbit_core::Core;
 use crate::{ProfileInfo, TestDataPlugin};
 use shared::sizes::{self, Profile};
 
-pub const SPEC_UPDATED: &str = "2026-11-15";
+pub const SPEC_UPDATED: &str = "2026-11-16";
 /// The day this generator last matched the spec.
-pub const GENERATOR_UPDATED: &str = "2026-11-15";
-pub const SPEC_FINGERPRINT: &str = "1ace4ba18810964f";
+pub const GENERATOR_UPDATED: &str = "2026-11-16";
+pub const SPEC_FINGERPRINT: &str = "11c7748e2494a6dd";
 
 const PROFILES: &[ProfileInfo] = &[
     ProfileInfo {

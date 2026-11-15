@@ -192,6 +192,7 @@ impl Core {
             }
             held.chat.problem = None;
             held.chat.lines.push(ChatLine {
+                sent: None,
                 speaker: Speaker::You,
                 text: ask.asked.clone(),
             });
@@ -224,7 +225,8 @@ impl Core {
             addresses: Vec::new(),
             data: Vec::new(),
         };
-        self.model_request(plugin_id, target, messages, true)
+        let turn = self.chats.with(plugin_id, |held| held.turn)?;
+        self.model_request(plugin_id, target, messages, true, turn)
             .start("freeorbit-proposal", move |work| run_proposal(work, steps))
     }
 

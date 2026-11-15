@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use crate::ai::chat::ModelRequest;
+use crate::ai::mask::{Masks, PlaceholderChange};
 use crate::ai::proposal::Steps;
 use crate::ai::tool_uses::ToolGap;
 use freeorbit_plugin_api::{AssistantProposal, AssistantTopic};
@@ -20,7 +21,22 @@ pub enum Speaker {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct ChatLine {
     pub speaker: Speaker,
+    /// As the user sees it: their own words, and an answer filled in.
     pub text: String,
+    /// As the model sees it, with the details as placeholders, when any were
+    /// masked. Never shown, and gone with the conversation.
+    #[serde(skip)]
+    pub(crate) sent: Option<String>,
+}
+
+impl ChatLine {
+    pub(crate) fn new(speaker: Speaker, text: String) -> Self {
+        Self {
+            speaker,
+            text,
+            sent: None,
+        }
+    }
 }
 
 /// A plugin's conversation, as the panel shows it.
@@ -83,6 +99,15 @@ pub struct DraftState {
     /// The whole text, once it has finished. A reply cut short leaves none.
     pub text: Option<String>,
     pub problem: Option<String>,
+    /// The placeholders the text did not keep as they were sent (DR-20.8).
+    pub placeholders: Vec<PlaceholderChange>,
+}
+
+/// A draft being written: its details as placeholders, and the text sent.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct DraftRun {
+    pub(crate) masks: Masks,
+    pub(crate) sent: String,
 }
 
 /// One plugin's assistant state, held in memory only.
@@ -92,6 +117,14 @@ pub(crate) struct Held {
     /// The action and subject behind the topic, to read it afresh for each question.
     pub(crate) topic_source: Option<(String, String)>,
     pub(crate) draft: DraftState,
+    /// The topic's details as placeholders, made again at each question and
+    /// kept to fill in the answer to it (SEC-092).
+    pub(crate) masks: Masks,
+    /// What a running draft sent, to fill in and check its text (ERR-063).
+    pub(crate) draft_run: Option<DraftRun>,
+    /// Counts the times the assistant was turned off. A reply asked for
+    /// before the last one is dropped when it comes (R-DR-122).
+    pub(crate) turn: u64,
     /// The mark a move replaced, put back if the chat moves back.
     pub(crate) earlier_fresh: Option<u32>,
     pub(crate) proposal: HeldProposal,
