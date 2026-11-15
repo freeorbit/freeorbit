@@ -44,11 +44,19 @@ pub struct Finish {
     pub to_do: u64,
     pub gmail: Option<String>,
     pub delete_page: String,
+    /// Forwarding is on in Gmail, so Delete warns that mail sent there stops
+    /// reaching the user (GM-23.10).
+    pub forwarding_on: bool,
+    /// Move's Check the copy is settled, an accepted count difference
+    /// included (GM-23.11). When not, Delete warns (GM-23.10).
+    pub move_checked: bool,
 }
 
 /// The Finish page: the backup, the watch, and retiring.
 pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Finish, PluginError> {
     let watch = watch::view(ctx, jobs)?;
+    let forwarding_on = crate::moving::review::forward(ctx)?.turned_on;
+    let move_checked = crate::moving::view::is_checked(ctx, jobs)?;
     let (rows, _) = crate::services::scan::load_visible(ctx)?;
     let to_do = rows
         .iter()
@@ -97,6 +105,8 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Finish, PluginE
         to_do,
         gmail,
         delete_page: DELETE_PAGE.to_owned(),
+        forwarding_on,
+        move_checked,
     })
 }
 
@@ -114,10 +124,9 @@ pub fn set_backup(ctx: &PluginContext, state: BackupState) -> Result<(), PluginE
                     "skipped"
                 };
                 conn.execute(
-                    "INSERT INTO finish_backup (id, state, day)
-                     VALUES (1, ?1, strftime('%Y-%m-%d', 'now', 'localtime'))
+                    "INSERT INTO finish_backup (id, state, day) VALUES (1, ?1, ?2)
                      ON CONFLICT(id) DO UPDATE SET state = excluded.state, day = excluded.day",
-                    params![text],
+                    params![text, today()],
                 )?;
             }
         }
@@ -139,10 +148,9 @@ pub fn retire(ctx: &PluginContext, choice: RetireChoice) -> Result<(), PluginErr
             RetireChoice::Deleted => "deleted",
         };
         conn.execute(
-            "INSERT INTO finish_retire (id, choice, day)
-             VALUES (1, ?1, strftime('%Y-%m-%d', 'now', 'localtime'))
+            "INSERT INTO finish_retire (id, choice, day) VALUES (1, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET choice = excluded.choice, day = excluded.day",
-            params![text],
+            params![text, today()],
         )?;
         conn.execute(
             "INSERT INTO journey (id, status) VALUES (1, 'finished')
@@ -151,6 +159,12 @@ pub fn retire(ctx: &PluginContext, choice: RetireChoice) -> Result<(), PluginErr
         )?;
         Ok(())
     })
+}
+
+/// The app's today, `YYYY-MM-DD`, so a test state's backup and retire days
+/// match the page's today (D-WF-045), not the computer's clock.
+fn today() -> String {
+    crate::mail::day::Clock::system().today.to_string()
 }
 
 fn backup_set(conn: &Connection) -> Result<bool, PluginError> {

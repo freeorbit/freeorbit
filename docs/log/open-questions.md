@@ -26,22 +26,6 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
-## 38j3
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 |
-| Q-107 | gm-accounts-tell-draft shows Connect to your new mailbox first and 0 picked on gmail-ask-notify, where the frame has 12 picked: which state should it start from? | designer | developer | GM-30 | 2026-11-13 |
-| Q-121 | Should Retire's strip start with the final Takeout backup's date, as gm-finish draws, before the count still to do? | designer | developer | GM-22, GM-23 | 2026-11-15 |
-| Q-122 | The open service's guide: the Edit pencil, where the no-guide explainer sits, Edit guide on a task no source covers, and a help-page button. Which way for each? | designer | developer | GM-16, GM-31, GM-34 | 2026-11-15 |
-| Q-123 | The assistant's look: suggested prompts under a reply, the footer and topic words, the replace-guide note's size, and the question as a bubble. Redraw the frames to the app? | designer | developer | GM-05, GM-29, APP-29 | 2026-11-15 |
-| Q-130 | Should the checklist head follow the frame: a Reorder arrows icon, Suggested first on the first group, and Add a service under the last group? | designer | developer | GM-15, GM-18, GM-34, APP-37 | 2026-11-15 |
-
-- **Q-121.** gm-finish. GM-23.4 asks only for the count still to do, with a link, which the app shows; GM-22 marks the backup done but no line puts its date on Retire. 38j3 moves the backup and retire days to the app's today, so ask then.
-- **Q-130.** gm-accounts, and the help line on app-handover-sent. GM-34.7 asks the help to say the suggestion is only a suggestion: the app's "Groups, the order, and the task tags are a suggestion" says so; the frame's older line does not name the tags. GM-15 and GM-18 name no control shape.
-- **Q-122.** gm-accounts-task-gap, -no-guide, -other-emails, -unsubscribe, -help-hidden, -own-guide. The Chase help button shows only when the guide has a help link, so its absence is test data. GM-16 and GM-31 name no layout.
-- **Q-123.** gm-ai-reply, gm-ai-tool-ask, gm-confirm-replace-guide, gm-accounts-ai-why. GM-05.3 asks for a few suggested prompts with AI on, which the app shows and the frames do not; the rest is wording and size. Lean: redraw the frames.
-
 ## 38h
 
 None.
@@ -126,6 +110,7 @@ None.
 | Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-133 | Should Tell's Send and Finish buttons share one row, and the guided steps fit at 1280x800, as the frames draw them? | designer | developer | GM-20 | 2026-11-15 |
+| Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -242,7 +227,7 @@ None.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
-- **Q-115.** The flags and their kinds are in [screen-review-2026-11-15.md](../research/screen-review-2026-11-15.md). Ken chose a chunk of its own over fixing them in 38j, 2026-11-15. It ends by accepting a deep run.
+- **Q-115.** Revisit when: the deep screen run is accepted from main (D-GM-115). The flags and their kinds are in [screen-review-2026-11-15.md](../research/screen-review-2026-11-15.md). Ken chose a chunk of its own over fixing them in 38j, 2026-11-15. It ends by accepting a deep run.
 - **Q-120.** Revisit when: the next chunk that changes Prepare's Bring in your mail step
 - **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
 - **Q-125.** Revisit when: the next chunk that changes Downlink's Add a company form
@@ -259,3 +244,4 @@ None.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
 - **Q-133.** Revisit when: the next chunk that changes Tell's message panel
+- **Q-106.** Revisit when: a chunk changes the assistant panel's width or the open service's layout. Ken left it for later at 38j3's start, 2026-11-15: not a big issue, the space is limited.

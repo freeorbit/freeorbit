@@ -344,3 +344,17 @@ fn still_to_do_counts_only_to_do_rows_including_added_names() {
     gmail::set_backup(&ctx, BackupState::Done).unwrap();
     gmail::retire(&ctx, RetireChoice::Dormant).unwrap();
 }
+
+#[test]
+fn delete_knows_when_forwarding_is_on_and_move_is_not_checked() {
+    // GM-23.10, GM-23.11
+    let (_dir, core) = proton();
+    let ctx = core.context(UPLINK).unwrap();
+    let view = finish(&core);
+    assert!(!view.forwarding_on);
+    assert!(!view.move_checked, "nothing copied, so nothing checked");
+    gmail::forward_step(&ctx, gmail::ForwardStep::OnKeepingCopy).unwrap();
+    assert!(finish(&core).forwarding_on);
+    gmail::forward_step(&ctx, gmail::ForwardStep::Off).unwrap();
+    assert!(!finish(&core).forwarding_on);
+}

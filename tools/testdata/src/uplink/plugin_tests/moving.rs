@@ -285,7 +285,7 @@ fn a_calendar_left_out_is_not_saved() {
 
 #[test]
 fn the_check_compares_the_saved_count_with_the_typed_one() {
-    // GM-10.4
+    // GM-10.4, GM-23.10, GM-23.11: Finish's Delete warning reads the same check.
     let (dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
     save(
@@ -302,8 +302,11 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
     let after = state(&core);
     assert_eq!(after.check[0].result, CheckResult::Differs);
     assert!(!after.check_done);
+    let move_checked = || gmail::finish_view(&ctx, &[]).unwrap().move_checked;
+    assert!(!move_checked(), "Delete warns while the difference is open");
     gmail::move_accept(&ctx, MoveItem::Mail).unwrap();
     assert!(state(&core).check_done);
+    assert!(move_checked(), "an accepted difference counts as checked");
     gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
     let same = state(&core);
     assert_eq!(same.check[0].result, CheckResult::Same);

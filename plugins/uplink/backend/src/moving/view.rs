@@ -68,16 +68,15 @@ fn folder_choices(
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, PluginError> {
     let summary = crate::takeout::summary(ctx)?;
     let (provider, address) = move_provider(ctx)?;
-    let (sets, calendars_raw, choices, items, checks) = ctx.with_db(|conn| {
+    let (sets, calendars_raw, choices) = ctx.with_db(|conn| {
         Ok((
             crate::takeout::load_folder_sets(conn)?,
             crate::takeout::load_calendars(conn)?,
             load_choices(conn)?,
-            load_items(conn)?,
-            load_checks(conn)?,
         ))
     })?;
-    let folders = folder_choices(&sets, &choices);
+    let checked = the_check(ctx, jobs, provider.as_ref(), &sets, &choices)?;
+    let folders = checked.folders;
     let review = crate::moving::review::review(
         ctx,
         &folders
@@ -85,12 +84,6 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             .map(|f| (f.name.clone(), f.count))
             .collect::<Vec<_>>(),
     )?;
-    let copy = match &provider {
-        Some(p) if p.mail_copy == MailCopy::Imap => {
-            Some(crate::moving::copy::view(ctx, &folders, jobs)?)
-        }
-        _ => None,
-    };
     let messages_in_file = sets
         .iter()
         .filter(|(key, _)| {
@@ -111,28 +104,6 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
             count,
         })
         .collect();
-
-    let status = |item: MoveItem| item_status(item, &items, jobs);
-    let (mut mail, contacts_item, calendar) = (
-        status(MoveItem::Mail),
-        status(MoveItem::Contacts),
-        status(MoveItem::Calendar),
-    );
-    if let (Some(copy), Some(p)) = (&copy, &provider) {
-        mail = copy_status(copy, &p.site_name);
-    }
-    if let Some(elsewhere) = copied_elsewhere_status(ctx)? {
-        mail = elsewhere;
-    }
-    let check: Vec<CheckRow> = [
-        (MoveItem::Mail, &mail),
-        (MoveItem::Contacts, &contacts_item),
-        (MoveItem::Calendar, &calendar),
-    ]
-    .into_iter()
-    .map(|(item, status)| check_row(item, status, checks.get(item.id())))
-    .collect();
-    let check_done = check_done(copy.as_ref(), &mail, &contacts_item, &calendar, &check);
     let (mail_from_gmail, extras) = ctx.with_db(|conn| {
         Ok((
             crate::gmail_imap::mail_is_from_gmail(conn)?,
@@ -153,14 +124,81 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
         folders,
         messages_in_file,
         calendars,
-        mail,
-        contacts_item,
-        calendar,
-        check,
-        check_done,
-        copy,
+        mail: checked.mail,
+        contacts_item: checked.contacts,
+        calendar: checked.calendar,
+        check: checked.check,
+        check_done: checked.done,
+        copy: checked.copy,
         forward: crate::moving::review::forward(ctx)?,
         review,
+    })
+}
+
+/// Whether Move's Check the copy is settled, an accepted difference included
+/// (GM-23.11), without building the rest of the Move page (MOD-180).
+pub(crate) fn is_checked(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<bool, PluginError> {
+    let (provider, _) = move_provider(ctx)?;
+    let (sets, choices) =
+        ctx.with_db(|conn| Ok((crate::takeout::load_folder_sets(conn)?, load_choices(conn)?)))?;
+    Ok(the_check(ctx, jobs, provider.as_ref(), &sets, &choices)?.done)
+}
+
+/// Each item's status and the check, which both the Move page and Finish read.
+struct Checked {
+    folders: Vec<Choice>,
+    copy: Option<crate::moving::copy::CopyView>,
+    mail: ItemStatus,
+    contacts: ItemStatus,
+    calendar: ItemStatus,
+    check: Vec<CheckRow>,
+    done: bool,
+}
+
+fn the_check(
+    ctx: &PluginContext,
+    jobs: &[JobSnapshot],
+    provider: Option<&MoveProvider>,
+    sets: &BTreeMap<String, u64>,
+    choices: &BTreeMap<(String, String), bool>,
+) -> Result<Checked, PluginError> {
+    let (items, checks) = ctx.with_db(|conn| Ok((load_items(conn)?, load_checks(conn)?)))?;
+    let folders = folder_choices(sets, choices);
+    let copy = match provider {
+        Some(p) if p.mail_copy == MailCopy::Imap => {
+            Some(crate::moving::copy::view(ctx, &folders, jobs)?)
+        }
+        _ => None,
+    };
+    let status = |item: MoveItem| item_status(item, &items, jobs);
+    let (mut mail, contacts, calendar) = (
+        status(MoveItem::Mail),
+        status(MoveItem::Contacts),
+        status(MoveItem::Calendar),
+    );
+    if let (Some(copy), Some(p)) = (&copy, provider) {
+        mail = copy_status(copy, &p.site_name);
+    }
+    if let Some(elsewhere) = copied_elsewhere_status(ctx)? {
+        mail = elsewhere;
+    }
+    let check: Vec<CheckRow> = [
+        (MoveItem::Mail, &mail),
+        (MoveItem::Contacts, &contacts),
+        (MoveItem::Calendar, &calendar),
+    ]
+    .into_iter()
+    .map(|(item, status)| check_row(item, status, checks.get(item.id())))
+    .collect();
+    let done = check_done(copy.as_ref(), &mail, &contacts, &calendar, &check);
+    Ok(Checked {
+        folders,
+        copy,
+        mail,
+        contacts,
+        calendar,
+        check,
+        done,
     })
 }
 

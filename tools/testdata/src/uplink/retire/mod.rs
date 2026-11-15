@@ -354,7 +354,7 @@ pub fn d38_manifest_json() -> String {
         "checklist": "gmail-watch-decided: DS-GM-23 tiny's 12 services and the accepted N2 and N6",
         "to_do": ["S1", "S3", "S4", "S8", "S9", "S11", "S12", "N2"],
         "variants": D38_TO_DO.iter().map(|(name, n)| json!({ "variant": name, "to_do": n })).collect::<Vec<_>>(),
-        "pages": "Google's Takeout and delete pages open only through the link stand-in (R-GM-91, R-GM-149)",
+        "pages": "Google's Takeout and delete pages open only through the link stand-in (R-GM-91)",
         "markers": "DLPH-D38-; no new mail",
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();

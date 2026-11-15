@@ -359,8 +359,14 @@ fn was_forwarded(headers: &[(String, String)], old: Option<&str>) -> bool {
         })
 }
 
-/// Add a sender for each shown organization the checklist does not have.
-/// A known sender keeps its state and gets the new counts.
+/// Google's own mail: google.com and its subdomains (GM-21.12). Gmail sends
+/// it to every account, so it is never a service to move (GM-21.10).
+fn is_google(organization: &str) -> bool {
+    organization == "google.com" || organization.ends_with(".google.com")
+}
+
+/// Add a sender for each shown organization the checklist does not have,
+/// never Google's own. A known sender keeps its state and gets the new counts.
 fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), PluginError> {
     let known = scan::scanned_keys(ctx)?;
     let added: BTreeSet<String> = crate::services::checklist::added(ctx)?
@@ -370,7 +376,11 @@ fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), Plugi
     ctx.with_db(|conn| {
         for (organization, org) in orgs {
             let named = added.contains(&org.name.to_lowercase());
-            if known.contains(&organization) || named || !scan::is_visible(&org) {
+            if known.contains(&organization)
+                || named
+                || is_google(&organization)
+                || !scan::is_visible(&org)
+            {
                 continue;
             }
             conn.execute(
@@ -551,13 +561,10 @@ mod tests {
     /// R-GM-146): one watch read's messages, and the names added by hand, give
     /// these proposals. The IMAP read itself is the testdata crate's
     /// `inbox-read` test. A row whose Expect the app does not meet yet is
-    /// in `GAPS`.
+    /// in `GAPS`. GM-21.10, GM-21.12
     #[test]
     fn each_straggler_mail_class_proposes_as_its_expect() {
-        const GAPS: &[&str] = &[
-            // Google's own mail is proposed as google.com.
-            "Google's own",
-        ];
+        const GAPS: &[&str] = &[];
         let receipt = |from: &str| forwarded(from, "Your receipt", &[]);
         let id = |n: &'static str| [("message-id", n)];
         /// A class, its messages, the names added by hand, and what is proposed.

@@ -28,13 +28,6 @@
 }
 
 /* gm-accounts: the order's name, with Reorder at the end of its row. */
-.orderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -53,9 +46,8 @@
   white-space: nowrap;
 }
 
-.orderLabel {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
+.reorder {
+  margin-left: auto;
 }
 
 .orderStrong {

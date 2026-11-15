@@ -214,7 +214,7 @@ fn own_guides_sit_on_their_tabs_and_v2_marks_northbank_updated() {
 
 #[test]
 fn the_export_holds_every_service_and_no_mail_canary() {
-    // R-GM-23
+    // R-GM-23, GM-16.9: the unsubscribe link is never in an export.
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
     for format in ["markdown", "csv"] {
@@ -273,12 +273,21 @@ fn a_huge_note_is_whole_in_both_exports() {
 
 #[test]
 fn downlink_gets_names_and_domains_once_and_only_new_ones_after() {
-    // GM-33.2, GM-33.3, GM-33.4, R-GM-24, R-GM-73
+    // GM-33.2, GM-33.3, GM-33.4, R-GM-24, R-GM-73, GM-16.9
     let (_dir, core) = built("gmail-updates-downlink-on");
     assert_eq!(core.handover_targets(UPLINK).unwrap().len(), 1);
     let offer = core
         .handover_offer(UPLINK, freeorbit_downlink::ID, "services")
         .unwrap();
+    let offered = format!("{offer:?}").to_uppercase();
+    assert!(
+        !offered.contains("CANARY-UNSUBSCRIBE"),
+        "no unsubscribe link in a hand-over"
+    );
+    assert!(
+        !offered.contains("/UNSUB"),
+        "no unsubscribe link in a hand-over"
+    );
     assert_eq!(offer.items.len(), 12);
     let skipped = offer.items.iter().find(|item| item.key == CORNER).unwrap();
     assert!(!skipped.ticked);
@@ -377,4 +386,85 @@ fn facebook_and_github_show_their_shipped_other_emails_in_the_app() {
             "{row}"
         );
     }
+}
+
+/// One RFC 4180 record per row: quoted fields may hold commas, quotes as
+/// `""`, and line breaks. None for a field that does not parse.
+fn csv_records(text: &str) -> Option<Vec<Vec<String>>> {
+    let mut records = Vec::new();
+    let mut record = Vec::new();
+    let mut field = String::new();
+    let mut chars = text.chars().peekable();
+    let mut quoted = false;
+    while let Some(c) = chars.next() {
+        match (quoted, c) {
+            (true, '"') if chars.peek() == Some(&'"') => {
+                chars.next();
+                field.push('"');
+            }
+            (true, '"') => quoted = false,
+            (true, c) => field.push(c),
+            (false, '"') if field.is_empty() => quoted = true,
+            (false, '"') => return None,
+            (false, ',') => record.push(std::mem::take(&mut field)),
+            (false, '\r') if chars.peek() == Some(&'\n') => {}
+            (false, '\n') => {
+                record.push(std::mem::take(&mut field));
+                records.push(std::mem::take(&mut record));
+            }
+            (false, c) => field.push(c),
+        }
+    }
+    if quoted {
+        return None;
+    }
+    if !field.is_empty() || !record.is_empty() {
+        record.push(field);
+        records.push(record);
+    }
+    Some(records)
+}
+
+/// The cells of a Markdown table row, by its unescaped pipes.
+fn markdown_cells(line: &str) -> usize {
+    let mut cells = 0;
+    let mut escaped = false;
+    for c in line.chars() {
+        match c {
+            '\\' if !escaped => escaped = true,
+            '|' if !escaped => cells += 1,
+            _ => escaped = false,
+        }
+    }
+    cells
+}
+
+#[test]
+fn each_export_reads_back_in_its_own_shape() {
+    // R-GM-54: CSV per RFC 4180 and Markdown tables with even rows, both UTF-8.
+    let (_dir, core) = built("gmail-updates-own-guides");
+    let ctx = core.context(UPLINK).unwrap();
+
+    let csv = gmail::export_checklist(&ctx, "csv").unwrap();
+    let records = csv_records(&csv).expect("the CSV parses");
+    let width = records[0].len();
+    assert!(width > 1);
+    assert!(records.len() > 10, "a row per service");
+    for record in &records {
+        assert_eq!(record.len(), width, "{record:?}");
+    }
+    assert!(records.iter().flatten().any(|cell| cell == "Netflix"));
+
+    let markdown = gmail::export_checklist(&ctx, "markdown").unwrap();
+    let mut header: Option<usize> = None;
+    for line in markdown.lines() {
+        if line.starts_with('|') {
+            let cells = markdown_cells(line);
+            let width = *header.get_or_insert(cells);
+            assert_eq!(cells, width, "{line}");
+        } else {
+            header = None;
+        }
+    }
+    assert!(markdown.contains("Netflix"));
 }

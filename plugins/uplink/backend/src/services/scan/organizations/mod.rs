@@ -78,7 +78,8 @@ pub(crate) fn absorb(
         return;
     }
     let (name, rank) = display_name(headers);
-    let date = header(headers, "date").and_then(|value| clock.day(value));
+    let sent = header(headers, "date").and_then(|value| clock.sent(value));
+    let date = sent.as_ref().map(|(day, _)| day.clone());
     // A Date after today still counts the mail, and adds no year (GM-13.12).
     let year_date = date.clone().filter(|day| !clock.is_future(day));
     let mut kinds = BTreeSet::new();
@@ -99,18 +100,19 @@ pub(crate) fn absorb(
             .entry(key.clone())
             .or_insert_with(|| Org::named(domain_name(&key)));
         org.count += 1;
-        // The newest dated mail with a link gives it (GM-16). Mail with no
-        // Date is never the newest.
-        let unsubscribe = own_link(&links, &key);
-        if let (Some(link), Some(date)) = (unsubscribe.as_ref(), date.as_ref()) {
+        // The newest dated mail with a link gives it, by instant (GM-16.17).
+        // Mail with no or a bad Date is never the newest (GM-16.20).
+        if let (Some((link, off_site)), Some((day, at))) = (own_link(&links, &key), sent.as_ref()) {
             let newer = org
                 .unsubscribe
                 .as_ref()
-                .is_none_or(|kept| date.as_str() > kept.date.as_str());
+                .is_none_or(|kept| kept.at.is_none_or(|kept_at| *at > kept_at));
             if newer {
                 org.unsubscribe = Some(Unsubscribe {
-                    link: link.clone(),
-                    date: date.clone(),
+                    link,
+                    date: day.clone(),
+                    at: Some(*at),
+                    off_site,
                 });
             }
         }
@@ -158,11 +160,13 @@ fn in_spam(headers: &[(String, String)]) -> bool {
     })
 }
 
-/// The link to keep for this organization: an https link first, then a
-/// mailto, and only one that leads to the organization's own site or to a
-/// mailing platform that sends for it (SEC-052). A link a stranger put on
-/// another host is not offered as the service's own.
-fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<String> {
+/// The link to keep for this organization, and whether it is off the
+/// service's site. A web link comes before a mailto (GM-16.8), and within
+/// each, one on the organization's own site or a mailing platform that sends
+/// for it comes first (GM-16.19). A link on another host is still offered,
+/// marked as the assistant marks a link (GM-16.17, D-GM-110), so a stranger's
+/// link is never shown as the service's own (SEC-052).
+fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<(String, bool)> {
     let under = |host: &str, site: &str| host == site || host.ends_with(&format!(".{site}"));
     let on_site = |host: &str| {
         under(host, key)
@@ -171,13 +175,16 @@ fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<String> {
                 .chain(UNSUBSCRIBE_PLATFORMS)
                 .any(|platform| under(host, platform))
     };
-    let pick = |web: bool| {
+    let pick = |web: bool, own: bool| {
         links
             .iter()
-            .find(|link| link.web == web && on_site(&link.host))
-            .map(|link| link.link.clone())
+            .find(|link| link.web == web && on_site(&link.host) == own)
+            .map(|link| (link.link.clone(), !own))
     };
-    pick(true).or_else(|| pick(false))
+    pick(true, true)
+        .or_else(|| pick(true, false))
+        .or_else(|| pick(false, true))
+        .or_else(|| pick(false, false))
 }
 
 fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {

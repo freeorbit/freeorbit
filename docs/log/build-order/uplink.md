@@ -100,11 +100,11 @@ Move, Forwarding, and Tell.
 
 Accounts, Monitor, Retire, and the assistant.
 
-- **Unsubscribe.** The newest mail is picked by instant, not by day, and its date shows in my zone; a link off the service's site is offered and marked, not dropped (GM-16.23): `organizations.rs` `own_link`, `mail/headers.rs` `parse_date`.
+- **Unsubscribe.** The newest mail is picked by instant, not by day, and its date shows in my zone; a link off the service's site is offered and marked with the assistant's mark, not dropped (GM-16.17, D-GM-110): `organizations.rs` `own_link`, `mail/headers.rs` `parse_date`.
 - **Assistant.** The row the assistant is shown holds its name, category, and kinds, never counts or years (GM-28.5): `assistant.rs` adds status, count, earliest, and latest.
 - **Monitor.** Google's own mail, google.com and its subdomains, is never proposed (GM-21.10, GM-21.12): `finish/watch.rs`.
 - **Retire.** Delete warns when forwarding is on or Move is not checked, and says removing Gmail needs a non-Gmail sign-in (GM-23.10, GM-23.11); the backup and retire days come from the app's today, not the clock: `finish/mod.rs`, `FinishRetire.tsx`.
-- **Questions.** Q-106, the detail pane with the assistant open, and Q-107, the Tell draft frame's state, are asked at this chunk's start, each with its picture.
+- **Answers at the start.** The Delete dialog's frame is redrawn with GM-23.10's warnings before the code (D-GM-114). The app follows the frames for the open guide's Edit guide (D-GM-116) and the checklist head (D-GM-109). Frames are redrawn to the app for the assistant's look (D-GM-111) and Retire's strip (D-GM-113). Q-106 waits, untied.
 - **Held at the chunk end.** GM-16.9, GM-21.12, GM-23.2, GM-23.3, GM-23.9, GM-23.10, GM-29.7, GM-29.16, R-GM-54, R-GM-149, and R-GM-197. Tests already show GM-16.9 and GM-29.7; GM-29.16 waits on Claude, parked until 37a.
 
 ## History
@@ -162,3 +162,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-15: 38p done on `design/q-115-screen-fixes`: the deep screen review's faults fixed, its Reaches and rows corrected, and its frame-or-app pairs filed as Q-116 to Q-131.
 - 2026-11-15: 38j2 started on `uplink/38j2-move-forward-tell`. Ken kept the app over its Move frames (D-GM-107), and the frames are redrawn; Q-118's folder table waits as Q-132.
 - 2026-11-15: 38j2 done: folder names in modified UTF-7, the re-pick note, turned-away retry, the size rule, the IMAP-door notes, and Tell's own card, count line, and blank refusal. MOD-172 fixed; the gate holds nothing; five lines walked by Ken. Screen calls in D-GM-108, Q-133 filed. 38j3 is next.
+- 2026-11-15: 38j3 started on `uplink/38j3-accounts-monitor-retire`. Ken answered the start page (D-GM-109 to D-GM-116): the Delete dialog is redrawn first, Q-106 is left for later, and Q-115 waits on the deep screen run.
+- 2026-11-15: 38j3 done: unsubscribe links by instant and marked off-site (D-GM-117), the assistant row without counts, no Google proposals, Delete's warnings, the app's today, Edit guide and the Reorder icon. MOD-180, MOD-181, and TEST-032 fixed; R-GM-149 dropped; six lines walked. Screen runs use 4 jobs after a WebKit crash in the NVIDIA driver.

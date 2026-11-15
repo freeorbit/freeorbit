@@ -76,14 +76,24 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
 
 #[test]
 fn the_sender_prompt_is_the_visible_row_with_no_address_or_canary() {
-    // R-GM-78
+    // R-GM-78, GM-28.5
     let (_dir, core) = ready("gmail-discover-scanned");
     let row = first_row(&core);
     let topic = sender_topic(&core, &row);
 
-    for fact in [&row.name, &row.category, &row.count.to_string()] {
+    for fact in [&row.name, &row.category] {
         assert!(topic.context.contains(fact.as_str()), "{fact}");
     }
+    for kind in &row.kinds {
+        assert!(topic.context.contains(kind.as_str()), "{kind}");
+    }
+    // Never counts, years, or status: no digit at all past the name.
+    let after_name = topic.context.replacen(row.name.as_str(), "", 1);
+    assert!(
+        !after_name.chars().any(|c| c.is_ascii_digit()),
+        "no count or year: {after_name}"
+    );
+    assert!(!topic.context.contains("Status"));
     assert!(!topic.context.contains('@'));
     assert!(!topic.context.contains("-CANARY-"), "R-GM-21");
     for domain in &row.domains {
