@@ -54,7 +54,6 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
     assert_eq!(
         files(Profile::Small, DEFAULT_SEED),
         files(Profile::Small, DEFAULT_SEED),
-        
     );
     let confirm =
         String::from_utf8_lossy(&confirmation(crate::uplink::new_provider::MARA)).into_owned();
@@ -62,7 +61,6 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
         confirm.contains("forwarding-noreply@google.com")
             && confirm.contains(CODE)
             && confirm.contains(".invalid/"),
-        
     );
 }
 
@@ -96,10 +94,7 @@ fn filters_listed_shows_each_filter_and_label_whole() {
     );
     let labels: Vec<&str> = review.labels.iter().map(|r| r.title.as_str()).collect();
     for label in LABELS {
-        assert!(
-            labels.contains(&label),
-            "{label} whole in {labels:?}"
-        );
+        assert!(labels.contains(&label), "{label} whole in {labels:?}");
     }
     assert!(
         !labels.contains(&"Big"),
@@ -209,10 +204,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         if on {
             assert_eq!(state_now.forward.keep_copy, keep, "{state}");
         }
-        assert!(
-            state_now.check_done,
-            "Move held as done in {state}"
-        );
+        assert!(state_now.check_done, "Move held as done in {state}");
         assert_eq!(
             state_now.address.as_deref(),
             Some(crate::uplink::new_provider::MARA)
@@ -222,10 +214,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
     let setup = gmail::setup(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
-    assert_eq!(
-        setup.provider_id, "proton",
-        "no port at the provider"
-    );
+    assert_eq!(setup.provider_id, "proton", "no port at the provider");
 }
 
 #[test]

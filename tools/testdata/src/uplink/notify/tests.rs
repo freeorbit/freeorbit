@@ -36,7 +36,6 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert!(
         text.contains("TYPE=INTERNET,pref:zoe.nunez@example.org")
             && text.contains("PREF=1:anna@example.net"),
-        
     );
     let small = files(Profile::Small, DEFAULT_SEED);
     let contacts = small
@@ -52,7 +51,6 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert_eq!(
         manifest_json(Profile::Tiny, DEFAULT_SEED),
         manifest_json(Profile::Tiny, DEFAULT_SEED),
-        
     );
     assert!(!manifest_json(Profile::Tiny, DEFAULT_SEED).contains("CANARY"));
 }
@@ -325,10 +323,7 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
         .iter()
         .filter(|l| l.command == "RCPT")
         .count();
-    assert_eq!(
-        retried, 2,
-        "the 10 are never sent again"
-    );
+    assert_eq!(retried, 2, "the 10 are never sent again");
 
     let (_dir, core) = build("gmail-notify-twelve-two-failed");
     let held = tell(&core);

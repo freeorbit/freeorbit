@@ -90,5 +90,4 @@ mod tests {
         let ctx = core.context(DOWNLINK).unwrap();
         assert!(downlink::residence(&ctx).unwrap().is_none());
     }
-
 }

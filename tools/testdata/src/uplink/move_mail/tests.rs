@@ -144,10 +144,7 @@ fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
     assert_eq!(state.contacts, 60);
     assert_eq!(state.calendars.len(), 2);
     assert_eq!(state.address.as_deref(), Some(MARA));
-    assert!(
-        state.copy.is_some(),
-        "Fastmail takes the IMAP copy"
-    );
+    assert!(state.copy.is_some(), "Fastmail takes the IMAP copy");
     let archive = std::fs::read(dir.path().join(file_name(Profile::Small))).unwrap();
     let files: Vec<_> = build(Profile::Small, DEFAULT_SEED)
         .files()

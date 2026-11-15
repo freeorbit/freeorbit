@@ -15,11 +15,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         ids(&v1),
         ["lanternmail", "quillbox", "nandu-mail", "harbor-post"]
     );
-    assert_eq!(
-        ids(&v2)[..4],
-        ids(&v1)[..],
-        "the order is the list's"
-    );
+    assert_eq!(ids(&v2)[..4], ids(&v1)[..], "the order is the list's");
     assert_eq!(ids(&v2)[4], "sparrowpost", "v2 adds one provider");
     for (n, p) in v2.providers.iter().enumerate() {
         for fact in [&p.privacy, &p.price, &p.domain, &p.encryption, &p.storage] {
@@ -29,10 +25,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
             p.privacy.contains(&format!("DLPH-D30-P{}", n + 1)),
             "R-GM-107"
         );
-        assert!(
-            !p.price.chars().any(|c| c.is_ascii_digit()),
-            "no amount"
-        );
+        assert!(!p.price.chars().any(|c| c.is_ascii_digit()), "no amount");
         assert!(p.signup.contains(".invalid/"), "R-GM-35");
     }
     assert_eq!(v1.providers[2].privacy.chars().count(), 400);
@@ -47,11 +40,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
 
 #[test]
 fn the_shipped_list_has_every_provider_the_states_need() {
-    assert_eq!(
-        shipped_list_gaps(),
-        Vec::<String>::new(),
-        "D-GM-096"
-    );
+    assert_eq!(shipped_list_gaps(), Vec::<String>::new(), "D-GM-096");
     let shipped = shipped();
     for p in &shipped.providers {
         assert!(!format!("{p:?}").contains("DLPH-"), "R-GM-42");

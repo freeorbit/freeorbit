@@ -23,11 +23,7 @@ fn every_follow_up_state_opens_with_its_letters() {
     let (_dir, core) = build("downlink-fu-erasure-answered");
     let fjord = view(&core, "Fjordlys");
     assert_eq!(fjord.status, downlink::Status::AnsweredInFull);
-    assert_eq!(
-        downlink::default_check(day(TODAY)),
-        day("2026-11-14"),
-        
-    );
+    assert_eq!(downlink::default_check(day(TODAY)), day("2026-11-14"),);
 }
 
 #[test]

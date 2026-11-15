@@ -345,6 +345,29 @@ fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_
 }
 
 #[test]
+fn a_question_on_the_reword_topic_sends_the_letter_with_placeholders() {
+    // SEC-093, DR-20.7: a chat question carries the letter as the topic's
+    // data, masked as the reword's own request is.
+    let (_dir, core, seen) = ready(ai_on_local_edited, READING);
+    let before = view_of(&core, BRIGHT);
+    core.ask_about(DOWNLINK, REWORD_ACTION, &subject(&before), None)
+        .unwrap();
+    core.send_chat(DOWNLINK, "Is this letter polite enough?")
+        .unwrap();
+    wait_for(|| !core.chat_state(DOWNLINK).unwrap().replying);
+    let sent = seen.lock().unwrap()[0].clone();
+    let d = &before.details;
+    assert!(!d.name.trim().is_empty(), "the request has details to mask");
+    for detail in [&d.name, &d.account, &d.reference] {
+        assert!(
+            detail.trim().is_empty() || !sent.contains(detail.trim()),
+            "{detail}"
+        );
+    }
+    assert!(sent.contains("[MY NAME]"));
+}
+
+#[test]
 fn a_reword_that_drops_the_deadline_says_so_and_one_that_keeps_both_does_not() {
     // DR-20.4: the deadline goes.
     let answer = reworded(|letter| letter.replace("by 15 June 2026", "soon"));

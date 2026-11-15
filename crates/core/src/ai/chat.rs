@@ -429,6 +429,9 @@ impl Core {
         if text.chars().count() > MAX_QUESTION_CHARS {
             return Err(CoreError::Refused("That question is too long.".into()));
         }
+        // Read before the on check: a turn-off after it raises the count, and
+        // the marking lock below refuses then (ERR-065).
+        let turn_before = self.chats.with(plugin_id, |held| held.turn)?;
         if !self.assistant_settings()?.on {
             return Err(CoreError::Refused("Turn the assistant on first.".into()));
         }
@@ -439,11 +442,16 @@ impl Core {
         let instructions = self.plugin(plugin_id)?.instructions();
         let masks = self.question_masks(plugin_id, text, context.as_deref())?;
         let masked = (!masks.is_empty()).then(|| masks.mask(text));
+        // The topic's data holds the same details, so it goes masked too (SEC-093).
+        let context = context.map(|data| masks.mask(&data));
         self.mark_fresh_start(plugin_id)?;
         let cloud = self.cloud_address(plugin_id)?;
         let lines = self.chats.with(plugin_id, |held| {
             if held.chat.replying {
                 return None;
+            }
+            if held.turn != turn_before {
+                return Some(None);
             }
             held.sent_to = cloud;
             let reply_sent = masked.as_ref().map(|_| String::new());
@@ -460,10 +468,13 @@ impl Core {
             reply.sent = reply_sent;
             chat.lines.push(reply);
             // Read with the reply marked, so turning off cannot slip between (ERR-064).
-            Some((sent, held.turn))
+            Some(Some((sent, held.turn)))
         })?;
-        let Some((lines, turn)) = lines else {
+        let Some(lines) = lines else {
             return Err(CoreError::Refused("Wait for this reply to finish.".into()));
+        };
+        let Some((lines, turn)) = lines else {
+            return Err(CoreError::Refused("Turn the assistant on first.".into()));
         };
         let messages = messages(instructions, context.as_deref(), &lines);
         self.model_request(plugin_id, target, messages, false, turn)

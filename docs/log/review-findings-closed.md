@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-036](#test-036) | Low | rejected | The ERR-065 turn-off guard in send_chat has no test | crates/core/src/ai/chat.rs:434 |
 | [ERR-064](#err-064) | Low | verified | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
 | [TEST-033](#test-033) | Low | verified | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
 | [CMT-050](#cmt-050) | Info | verified | Two Downlink AI states now shared with the plugin tests have no comment | tools/testdata/src/downlink/optional_ai/states.rs:131 |
@@ -356,6 +357,22 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-036
+
+**The ERR-065 turn-off guard in send_chat has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Found | 2026-11-16 |
+| Evidence | turn_before and the held.turn != turn_before refusal appear only in chat.rs; no test reaches the new refusal. |
+| Why it matters | The refusal could be removed with no test failing. |
+| Suggestion | A test that raises the turn between the read and the lock, or say why not in ERR-065's decision. |
+| Decision | Reject: not hit deterministically without a test-only hook; the guard matches ERR-064's, 2026-11-16. |
 
 ### ERR-064
 

@@ -60,7 +60,6 @@ fn proposals_name_n2_n3_and_n6_only() {
     assert_eq!(
         pending(&core),
         BTreeSet::from([N2.to_owned(), N3.to_owned(), N6.to_owned()]),
-        
     );
     let log = d39.log();
     assert!(
@@ -101,10 +100,7 @@ fn the_watch_and_retire_states_hold_what_they_say() {
     let (_dir, core) = build("gmail-watch-decided");
     let ctx = core.context(UPLINK).unwrap();
     let finish = gmail::finish_view(&ctx, &[]).unwrap();
-    assert_eq!(
-        finish.to_do, 8,
-        "S1, S3, S4, S8, S9, S11, S12, and N2"
-    );
+    assert_eq!(finish.to_do, 8, "S1, S3, S4, S8, S9, S11, S12, and N2");
     let rows = gmail::scan_status(&ctx, None).unwrap().services;
     assert!(rows
         .iter()
@@ -294,11 +290,7 @@ fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
         let rows = gmail::scan_status(&core.context(UPLINK).unwrap(), None)
             .unwrap()
             .services;
-        assert_eq!(
-            rows.len(),
-            12,
-            "nothing added until accepted in {state}"
-        );
+        assert_eq!(rows.len(), 12, "nothing added until accepted in {state}");
         assert_eq!(core.journey_place().unwrap().unwrap().item, "retire");
     }
     let (_dir, core) = build("gmail-finished-delete-started");

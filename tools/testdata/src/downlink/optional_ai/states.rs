@@ -85,6 +85,7 @@ fn ai_off(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// `downlink-ai-on-local`: downlink-gb-in-flight with the assistant on and the local model stand-in.
 pub(crate) fn ai_on_local(core: &Core) -> Result<(), CoreError> {
     in_flight(core)?;
     stand_in::point_at(core)

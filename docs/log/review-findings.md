@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 890af6ae on 2026-11-16, diff, plus uncommitted changes.
+Last reviewed: 8305e31e on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
-Deferred: 1 times, last at 8a18beeb on 2026-11-16.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `890af6ae..8305e31e` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3..890af6ae` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3` and uncommitted | 2026-11-16 | diff |
 | `445de6e8..f85b090d` and uncommitted | 2026-11-15 | diff |
@@ -31,10 +32,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-051](#cmt-051) | Info | accepted | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
 | [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
-| [ERR-065](#err-065) | Low | accepted | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
-| [SEC-093](#sec-093) | Medium | accepted | Chat on a rewriting topic sends the letter's details unmasked | crates/core/src/ai/chat.rs:438 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
 | [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
@@ -60,6 +58,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-051](#cmt-051) | Info | fixed | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
+| [ERR-065](#err-065) | Low | fixed | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
+| [SEC-093](#sec-093) | Medium | fixed | Chat on a rewriting topic sends the letter's details unmasked | crates/core/src/ai/chat.rs:438 |
+| [MOD-191](#mod-191) | Low | fixed | Stripping rule IDs left a broken comment and empty assert tails | tools/testdata/src/downlink/manifest.rs:3 |
 | [CMT-049](#cmt-049) | Info | fixed | medium in the App test data has no comment | tools/testdata/src/app/models.rs:121 |
 | [MOD-189](#mod-189) | Low | fixed | take_restored reads plugin_secret outside the secrets module, and mixes four jobs | crates/core/src/data_folder/backup.rs:146 |
 | [MOD-188](#mod-188) | Low | fixed | The backup passphrase rule is written in Rust and again in TypeScript | apps/desktop/src/parts/passphrase.ts:10 |
@@ -247,22 +249,6 @@ Three groups, by what is left to do:
 
 ## Open
 
-### CMT-051
-
-**Two crate-visible functions have no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-16 |
-| Evidence | ChatLine::new (types.rs:33) and pub(crate) ai_on_local (tools/testdata/src/downlink/optional_ai/states.rs:88) have no comment, while ai_on_drafted and ai_on_no_model do. |
-| Why it matters | The rule asks one line saying what each public function is for. |
-| Suggestion | Add a one-line comment to each. |
-| Decision | Accept, fix with SEC-093, 2026-11-16. |
-
 ### MOD-190
 
 **LetterStep is over 100 lines again**
@@ -278,38 +264,6 @@ Three groups, by what is left to do:
 | Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
 | Suggestion | Move the two StepHelp variants and the below-the-area part (RewordChoice or faint line, ErrorLine, LetterActions) into small components beside LetterHead and LetterActions. |
 | Decision | Defer to the next chunk that touches the letter step, 2026-11-16. |
-
-### ERR-065
-
-**send_chat checks the assistant is on before the lock that marks the reply**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | low |
-| Rule | SEC-FAIL |
-| Found | 2026-11-16 |
-| Evidence | assistant_settings()?.on is read at chat.rs:432; the lock that sets replying and reads held.turn is at :444-463; turning off runs end_replies after saving (assistant.rs:193-194). Also topic_context, question_masks, and read_masks run before the lock. |
-| Why it matters | Turned off between the check and the lock, end_replies finds nothing running, and the send takes the new turn and reaches the model with the assistant off. ERR-064 closed the gap after marking, not this one. |
-| Suggestion | Capture the turn before the on check and refuse in the marking lock if it changed, or re-check on inside the chats.with closure; test turning off between check and marking. |
-| Decision | Accept, fix with SEC-093, 2026-11-16. |
-
-### SEC-093
-
-**Chat on a rewriting topic sends the letter's details unmasked**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-MIN |
-| Found | 2026-11-16 |
-| Evidence | send_chat (chat.rs:438-464) masks only the question; messages() (:363-381) sends marked_data(context) unmasked. Downlink reword_topic (assistant.rs:359) puts the letter, with name, account, and reference, in the context. Only rewrite_topic checks rewrites; start_draft masks (actions.rs:183). |
-| Why it matters | The reword action promises details go to the model as placeholders. The desktop panel keeps to rewrite_topic, but core and the webview command do not enforce it, and the removed SEC-086 wait now relies on masking on every path. |
-| Suggestion | Mask the topic context with the same Masks before messages(), or refuse send_chat on a topic that rewrites; add a core test with a stand-in plugin whose rewriting topic holds a detail. |
-| Decision | Accept, fix in its own chunk after testdata/lean, 2026-11-16. |
 
 ### NAME-014
 
@@ -642,6 +596,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-051
+
+**Two crate-visible functions have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
+| Found | 2026-11-16 |
+| Evidence | ChatLine::new (types.rs:33) and pub(crate) ai_on_local (tools/testdata/src/downlink/optional_ai/states.rs:88) have no comment, while ai_on_drafted and ai_on_no_model do. |
+| Why it matters | The rule asks one line saying what each public function is for. |
+| Suggestion | Add a one-line comment to each. |
+| Decision | Accept, fix with SEC-093, 2026-11-16. |
+
+### ERR-065
+
+**send_chat checks the assistant is on before the lock that marks the reply**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | low |
+| Rule | SEC-FAIL |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
+| Found | 2026-11-16 |
+| Evidence | assistant_settings()?.on is read at chat.rs:432; the lock that sets replying and reads held.turn is at :444-463; turning off runs end_replies after saving (assistant.rs:193-194). Also topic_context, question_masks, and read_masks run before the lock. |
+| Why it matters | Turned off between the check and the lock, end_replies finds nothing running, and the send takes the new turn and reaches the model with the assistant off. ERR-064 closed the gap after marking, not this one. |
+| Suggestion | Capture the turn before the on check and refuse in the marking lock if it changed, or re-check on inside the chats.with closure; test turning off between check and marking. |
+| Decision | Accept, fix with SEC-093, 2026-11-16. |
+
+### SEC-093
+
+**Chat on a rewriting topic sends the letter's details unmasked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-MIN |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
+| Found | 2026-11-16 |
+| Evidence | send_chat (chat.rs:438-464) masks only the question; messages() (:363-381) sends marked_data(context) unmasked. Downlink reword_topic (assistant.rs:359) puts the letter, with name, account, and reference, in the context. Only rewrite_topic checks rewrites; start_draft masks (actions.rs:183). |
+| Why it matters | The reword action promises details go to the model as placeholders. The desktop panel keeps to rewrite_topic, but core and the webview command do not enforce it, and the removed SEC-086 wait now relies on masking on every path. |
+| Suggestion | Mask the topic context with the same Masks before messages(), or refuse send_chat on a topic that rewrites; add a core test with a stand-in plugin whose rewriting topic holds a detail. |
+| Decision | Accept, fix in its own chunk after testdata/lean, 2026-11-16. |
+
+### MOD-191
+
+**Stripping rule IDs left a broken comment and empty assert tails**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed on app/sec-093-mask-topic: sentence rewritten, cargo fmt run, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | manifest.rs:3 read '//!, read back...'; follow_up, forwarding, and notify tests had whitespace-only assert tails after the lean prune removed their messages. |
+| Why it matters | A comment that no longer reads as a sentence, and noisy diffs. |
+| Suggestion | Rewrite the sentence and run cargo fmt. |
+| Decision |  |
 
 ### CMT-049
 

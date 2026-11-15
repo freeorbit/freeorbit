@@ -30,6 +30,7 @@ pub struct ChatLine {
 }
 
 impl ChatLine {
+    /// A line said by one side, not yet sent masked.
     pub(crate) fn new(speaker: Speaker, text: String) -> Self {
         Self {
             speaker,
