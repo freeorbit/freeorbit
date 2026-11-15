@@ -4,9 +4,7 @@
   "expect": "One sent event; after a restart, sent or not sent, never half",
   "fixture": "d24-twice",
   "reach": "stored",
-  "rules": [
-    "R-DR-22"
-  ],
+  "rules": [],
   "state": "downlink-ask-four-drafted",
   "stories": [
     "DR-08"

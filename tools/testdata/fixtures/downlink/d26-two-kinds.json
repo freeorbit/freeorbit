@@ -4,9 +4,7 @@
   "expect": "The list holds each kind's items; answered in full needs every item of both kinds ticked",
   "fixture": "d26-two-kinds",
   "reach": "typed",
-  "rules": [
-    "R-DR-25"
-  ],
+  "rules": [],
   "state": "downlink-gb-closed-set",
   "stories": [
     "DR-10"

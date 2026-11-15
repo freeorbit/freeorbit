@@ -333,7 +333,7 @@ mod tests {
 
     #[test]
     fn a_request_for_proof_pauses_the_clock_and_proof_starts_it_again() {
-        // DR-11.8, R-DR-73, R-DR-102
+        // DR-11.8
         // R2 and R3: sent 2 Mar, ID asked 9 Mar, proof sent 20 Mar.
         let asked = [event(1, EventKind::IdAsked, "2026-03-09", None)];
         let paused = deadline(law(), day("2026-03-02"), SentBy::Email, None, &asked);

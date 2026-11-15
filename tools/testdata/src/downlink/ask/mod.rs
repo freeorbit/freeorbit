@@ -78,7 +78,7 @@ pub fn fixtures() -> Vec<Fx> {
             .stories(&["DR-08", "DR-10"]).rules(&["R-DR-34"])
             .values(json!({ "company": MOSS.name, "kept": ["2026-04-19", "2026-04-22"], "refused": ["2026-04-23"], "acknowledged": "2026-04-22" })),
         fx("d24-twice", "DS-DR-24", "stored", drafted, "mark sent", "One sent event; after a restart, sent or not sent, never half")
-            .stories(&["DR-08"]).rules(&["R-DR-22"])
+            .stories(&["DR-08"])
             .values(json!({ "steps": ["Mark Bright Kettle sent twice", "Quit between the dialog and its save, then restart"] })),
     ]
 }

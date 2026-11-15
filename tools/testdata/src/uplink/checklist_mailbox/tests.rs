@@ -86,7 +86,7 @@ fn every_service_in_mail_has_3_to_30_messages_from_2009_to_2026() {
         if service.number == services::MANY_SENDERS {
             let senders: BTreeSet<_> = mine.iter().map(|m| (&m.local, &m.host)).collect();
             let hosts: BTreeSet<_> = mine.iter().map(|m| &m.host).collect();
-            assert_eq!((senders.len(), hosts.len()), (120, 2), "R-GM-69");
+            assert_eq!((senders.len(), hosts.len()), (120, 2));
         }
         for message in mine {
             let year: i64 = message.date.unwrap().day()[..4].parse().unwrap();
@@ -300,14 +300,13 @@ fn each_catalog_service_lists_two_things_the_archive_never_uses() {
                         .filter(|a| !text.contains(a.as_str())),
                 )
                 .count();
-            assert!(unused >= 2, "{} (R-GM-69)", service.id);
+            assert!(unused >= 2, "{}", service.id);
         }
     }
 }
 
 #[test]
 fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
-    // R-GM-70
     let v1 = local::d23_catalog(Profile::Typical);
     let v2 = local::d23_catalog_v2(Profile::Typical);
     for service in v1.services() {
@@ -406,7 +405,7 @@ fn the_extras_spread_over_nine_categories_and_a_third_have_a_guide() {
     }
 }
 
-/// `optout-newest-pick` (R-GM-49, R-GM-67, R-GM-68): the newest link mail by instant
+/// `optout-newest-pick`: the newest link mail by instant
 /// gives the link, its https first, else its `mailto:`, dated in Sydney. The
 /// scan's `list-unsubscribe` classes are the plugin's header tests.
 #[test]

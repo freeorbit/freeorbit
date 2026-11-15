@@ -1,9 +1,9 @@
 //! DS-GM-30, the provider lists (GM-03, GM-04), and DS-GM-31, the new addresses
-//! (GM-06, GM-24), from `provider/`. The app reads the shipped list (R-GM-110);
+//! (GM-06, GM-24), from `provider/`. The app reads the shipped list;
 //! fixture lists v1 (P1 to P4) and v2 (P5 added) serve unit runs only, each
 //! provider's privacy text holding its `DLPH-D30-` marker (R-GM-107). The
 //! states that need a provider name it and its write flag, and the build
-//! fails when the shipped list lacks one (R-GM-109, R-GM-155).
+//! fails when the shipped list lacks one.
 
 pub(crate) mod states;
 
@@ -17,7 +17,7 @@ pub(crate) use states::all;
 #[cfg(test)]
 pub(crate) use states::NAMES;
 
-/// The fixture lists' own date, never the fixed today (R-GM-112).
+/// The fixture lists' own date, never the fixed today.
 pub const SNAPSHOT: &str = "2026-10-01";
 
 /// P3's privacy text: exactly 400 characters, marker included.
@@ -105,11 +105,11 @@ fn provider(n: usize) -> String {
 }
 
 /// Fixture list v1 (P1 to P4), v2 (P5 added), or v3 (v2 without P4, for a
-/// dropped pick, R-GM-233), in the shipped file's shape.
+/// dropped pick), in the shipped file's shape.
 pub fn list_toml(version: u8) -> String {
     let count = if version >= 2 { 5 } else { 4 };
     let mut text = format!(
-        "# DS-GM-30 fixture provider list v{version}, for unit runs only (R-GM-110).\n\
+        "# DS-GM-30 fixture provider list v{version}, for unit runs only.\n\
          snapshot = \"{SNAPSHOT}\"\nnote = \"Check prices on the provider's own site.\"\n"
     );
     for n in (1..=count).filter(|n| version < 3 || *n != 4) {
@@ -125,7 +125,7 @@ pub fn list(version: u8) -> ProviderCatalog {
 }
 
 /// The shipped providers each state needs, with the write flag each must
-/// have (R-GM-109, R-GM-155): true when the app copies mail over IMAP.
+/// have: true when the app copies mail over IMAP.
 pub const NEEDED: [(&str, bool); 5] = [
     ("fastmail", true),
     ("zoho", true),

@@ -1,7 +1,7 @@
 //! DS-DR-25 due dates, DS-DR-26 what happened, and DS-DR-27 proof of who I am, from
 //! `wait/` (DR-09 to DR-11), with the `d25-` to `d27-` fixtures. DS-DR-25's
 //! manifest holds both readings of each edge day's due date and the one the
-//! shipped row picks (R-DR-47); DS-DR-27's the due date after proof (R-DR-73).
+//! shipped row picks; DS-DR-27's the due date after proof.
 
 pub(crate) mod states;
 
@@ -14,7 +14,7 @@ use super::shared::day;
 
 pub(crate) use states::all;
 
-/// UK bank holidays in England and Wales, as GOV.UK publishes them (R-DR-48).
+/// UK bank holidays in England and Wales, as GOV.UK publishes them.
 pub const UK_HOLIDAYS: [&str; 10] = [
     "2025-12-25",
     "2025-12-26",
@@ -82,7 +82,7 @@ fn d26() -> Value {
         "quillon_bank": { "answered_in_part": "2026-04-28", "ticked": [0, 1], "of": 6, "reference": "TEST-REF-QB-01" },
         "moss_and_pike": { "answered_in_part_then_undone": "2026-05-02" },
         "hollin_and_daughters": { "refused": "2026-04-30", "reason": "SYNTHETIC: they say they must keep everything" },
-        "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-DR-74); named states take -21 and up",
+        "markers": "DLCANARY-D26-1 to -20, one per event note, in date order; named states take -21 and up",
     })
 }
 
@@ -143,20 +143,20 @@ pub fn fixtures() -> Vec<Fx> {
     let flight = "downlink-gb-in-flight";
     vec![
         fx("d25-late-edge", "DS-DR-25", "date", flight, "open overview", "Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late")
-            .stories(&["DR-01", "DR-09", "DR-11"]).rules(&["R-DR-37", "R-DR-72"])
+            .stories(&["DR-01", "DR-09", "DR-11"])
             .values(json!({
                 "company": "Moss & Pike", "due": "2026-05-20", "pairwise": true,
                 "todays": ["2026-05-20", "2026-05-21", "2026-06-30"], "reopen": "the app each time",
                 "moss": ["untouched", "refused", "waiting on my ID", "answered in full", "closed"],
             })),
         fx("d25-post-guess", "DS-DR-25", "typed", drafted, "mark sent", "The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second")
-            .stories(&["DR-08", "DR-09"]).rules(&["R-DR-25"])
+            .stories(&["DR-08", "DR-09"])
             .values(json!({ "company": "Hollin & Daughters", "steps": [
                 { "mark_sent": "2026-05-11", "by": "post" }, { "correct_sent": "2026-05-08" },
                 { "arrival": "2026-05-13" }, { "correct_sent": "2026-05-09" },
             ] })),
         fx("d26-order-undo", "DS-DR-26", "typed", flight, "record events, undo", "One day's events list in the order entered. Undo takes back the last change entered; a second undo in a row is not offered; after a restart the undo shows in the history, and the change stays undone")
-            .stories(&["DR-10"]).rules(&["R-DR-56", "R-DR-74", "R-DR-89"])
+            .stories(&["DR-10"])
             .values(json!({
                 "company": "Moss & Pike",
                 "same_day": { "on": "2026-05-12", "notes": ["DLCANARY-D26-1", "DLCANARY-D26-2", "DLCANARY-D26-3"] },
@@ -164,10 +164,10 @@ pub fn fixtures() -> Vec<Fx> {
                 "undo": ["once", "twice in a row", "after a restart"],
             })),
         fx("d26-two-kinds", "DS-DR-26", "typed", "downlink-gb-closed-set", "reopen and record", "The list holds each kind's items; answered in full needs every item of both kinds ticked")
-            .stories(&["DR-10"]).rules(&["R-DR-25"])
+            .stories(&["DR-10"])
             .values(json!({ "company": "Tamarind Outfitters", "rights": ["access", "erasure"], "items": 9, "ticks": [0, 1, 6] })),
         fx("d27-pause-order", "DS-DR-27", "typed", flight, "record ID asked, then proof sent", "After proof, a whole new period from the proof date. An earlier extension is dropped, and no extension note decides late; the history shows each pause; the status goes back to the one before this ask; an extended one goes back to extended, with the new period's due date")
-            .stories(&["DR-09", "DR-11"]).rules(&["R-DR-73", "R-DR-102"])
+            .stories(&["DR-09", "DR-11"])
             .values(json!({
                 "company": "Larkspur Rail", "pairwise": true,
                 "before": ["nothing", "the extension to 2026-06-02", "an earlier ask and proof"],

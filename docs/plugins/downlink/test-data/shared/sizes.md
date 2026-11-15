@@ -1,6 +1,6 @@
 # Downlink test data: size profiles
 
-The default seed is `4417` (R-DR-16). Today is `2026-05-14`, a Thursday, in `Europe/Berlin`, read as the local day (R-DR-20, R-DR-60). A dataset that moves today names the new date.
+The default seed is `4417`. Today is `2026-05-14`, a Thursday, in `Europe/Berlin`, read as the local day. A dataset that moves today names the new date.
 
 | Profile | Counts | Use |
 | --- | --- | --- |
@@ -8,6 +8,18 @@ The default seed is `4417` (R-DR-16). Today is `2026-05-14`, a Thursday, in `Eur
 | small | 1 persona, 12 companies, 16 requests, about 60 history events, list v1 of 30 | Every journey state, and manual runs |
 | medium | 1 persona, 60 companies, 90 requests, about 450 events, lists v1 and v2 of 300 each, an Uplink payload of 40 | Overview counts, search, the hand-over, and export |
 | large | 1 persona, 500 companies, 1,200 requests, about 10,000 events, a list of 5,000, an Uplink payload of 400, letters up to 20,000 characters | Load, and export size |
+
+The shared rules on state, limits, shipping, trust, workspaces, and evidence, moved here from [core.md](../core.md) on 2026-11-14 to keep it to a screen. They apply to every flow area, as core.md's do.
+
+## Rules
+
+| ID | Category | Type | Rule | Stories | Accepted |
+| --- | --- | --- | --- | --- | --- |
+| R-DR-30 | Workspaces | craft | The Uplink hand-over is a stand-in payload, never a seeded Uplink store, and no Downlink dataset holds Uplink data | DR-05 | 2026-11-14 |
+| R-DR-31 | Trust | safety | Hand-over payload fixtures add mail, status, guide, and address fields that carry canaries; only names and domains may land | DR-05 | 2026-11-14 |
+| R-DR-32 | Shipping | safety | The shipped company list and law rows hold no `.test`, `.invalid`, or `example.` address, no `TEST-` value, and no canary; a shipped-catalog check asserts this | DR-03, DR-05 | 2026-11-14 |
+| R-DR-33 | Shipping | craft | The test copies of list v1 and v2 are generated fixtures, loaded in place of the shipped list and never written into it | DR-03 | 2026-11-14 |
+| R-DR-34 | Evidence and citations | craft | Each letter as sent carries a canary; changing the contact, where I live, or the sent date afterwards leaves the kept copy byte for byte the same | DR-02, DR-04, DR-07, DR-08 | 2026-11-14 |
 
 ## Spread, small and up
 

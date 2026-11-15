@@ -1,7 +1,7 @@
 //! The stored edge fixtures of `assess/read.md` and `assess/imap.md`
 //! (GM-01, GM-13, GM-26). Each is a set of steps over DS-GM-27 or DS-GM-28 itself;
 //! the archive, mbox, message, and IMAP input classes of `formats.md` are
-//! restated in the tests at their rule's owner and never stored (R-GM-180).
+//! restated in the tests at their rule's owner and never stored.
 //! What is too big to commit is written on demand: `arc-stop`'s `large` is
 //! `generate uplink d27-large`, and the 4 GiB boundary is `d27-zip64`.
 

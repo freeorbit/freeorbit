@@ -5,7 +5,7 @@
 //! app shows the shipped catalog, so the `.test` guides do not show there.
 //! Netflix's own guide in `gmail-updates-catalog-v2` is saved over an older
 //! copy of the shipped one, and every state checks first that the shipped
-//! catalog holds what the states need (`shipped.rs`, R-GM-90). Collapsed groups
+//! catalog holds what the states need (`shipped.rs`). Collapsed groups
 //! are the screen's own memory, chosen on screen.
 
 pub mod fixtures;
@@ -137,7 +137,7 @@ fn link(label: &str, address: &str) -> GuideLink {
 }
 
 /// S2's own Change email: sections with two link buttons, and the two
-/// sources of a saved proposal. The headings mix the persona scripts (R-GM-71).
+/// sources of a saved proposal. The headings mix the persona scripts.
 pub fn northbank_own() -> OwnGuide {
     OwnGuide::Sections {
         sections: vec![

@@ -5,7 +5,6 @@
   "fixture": "d33-steps",
   "reach": "stored",
   "rules": [
-    "R-DR-25",
     "R-DR-82"
   ],
   "state": "downlink-lives-no",

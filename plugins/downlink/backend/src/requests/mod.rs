@@ -973,7 +973,7 @@ mod tests {
 
     #[test]
     fn a_late_request_gets_a_reminder_that_keeps_the_due_date() {
-        // DR-12.2, DR-12.3, DR-12.7, R-DR-76
+        // DR-12.2, DR-12.3, DR-12.7
         // F1, then a reminder (DR-12).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1027,7 +1027,7 @@ mod tests {
 
     #[test]
     fn a_complaint_holds_the_history_and_keeps_the_regulators_reference() {
-        // DR-13.3, DR-13.5, DR-12.2, DR-10.4, DR-10.10, R-DR-76
+        // DR-13.3, DR-13.5, DR-12.2, DR-10.4, DR-10.10
         // F2, then the complaint (DR-13).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
@@ -1108,7 +1108,7 @@ mod tests {
     }
 
     /// The `regulator-reference` input classes of the test data's
-    /// `follow-up/complain.md` (DR-13, R-DR-14, R-DR-58, R-DR-147): the reference noted
+    /// `follow-up/complain.md` (DR-13, R-DR-14, R-DR-58): the reference noted
     /// with a sent complaint is kept as typed, and the complaint stays sent.
     #[test]
     fn each_regulator_reference_class_is_kept_as_typed() {
@@ -1570,7 +1570,7 @@ mod tests {
         /// starts a new period that drops the time claimed before it.
         #[test]
         fn extensions_need_a_later_day_and_proof_drops_them() {
-            // DR-11.8, R-DR-73, R-DR-102
+            // DR-11.8
             let (_dir, core) = ready();
             let ctx = core.context(ID).unwrap();
             let kettle = add(&ctx, "Bright Kettle");

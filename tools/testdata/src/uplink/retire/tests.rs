@@ -37,7 +37,7 @@ fn d37_has_thirteen_messages_dated_after_the_stamp_but_one() {
             })
         })
         .count();
-    assert_eq!(before, 1, "R-GM-145: one Date before 2026-10-28");
+    assert_eq!(before, 1, "one Date before 2026-10-28");
     let (now, later) = inbox_later(MARA);
     assert_eq!((now.len(), later.len()), (12, 1));
     for raw in now.iter().chain(&later) {
@@ -48,19 +48,19 @@ fn d37_has_thirteen_messages_dated_after_the_stamp_but_one() {
         );
     }
     assert_eq!(flood(MARA).len(), 5_000);
-    assert_eq!(d37_manifest_json(), d37_manifest_json(), "R-GM-38");
+    assert_eq!(d37_manifest_json(), d37_manifest_json());
 }
 
 #[test]
 fn proposals_name_n2_n3_and_n6_only() {
-    // GM-21.10, GM-21.5, R-GM-133, R-GM-62
+    // GM-21.10, GM-21.5, R-GM-133
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::proposals(&core).unwrap().unwrap();
     assert_eq!(
         pending(&core),
         BTreeSet::from([N2.to_owned(), N3.to_owned(), N6.to_owned()]),
-        "R-GM-146"
+        
     );
     let log = d39.log();
     assert!(
@@ -80,11 +80,11 @@ fn proposals_name_n2_n3_and_n6_only() {
         .unwrap();
     assert!(
         !tidewater.name.to_lowercase().contains("sendgrid"),
-        "R-GM-104: {}",
+        "{}",
         tidewater.name
     );
 
-    // N3 stays dismissed after its third mail and a restart (R-GM-147).
+    // N3 stays dismissed after its third mail and a restart.
     let ctx = core.context(UPLINK).unwrap();
     gmail::watch_decide(&ctx, N3, false).unwrap();
     d39.release_later();
@@ -103,7 +103,7 @@ fn the_watch_and_retire_states_hold_what_they_say() {
     let finish = gmail::finish_view(&ctx, &[]).unwrap();
     assert_eq!(
         finish.to_do, 8,
-        "R-GM-151: S1, S3, S4, S8, S9, S11, S12, and N2"
+        "S1, S3, S4, S8, S9, S11, S12, and N2"
     );
     let rows = gmail::scan_status(&ctx, None).unwrap().services;
     assert!(rows
@@ -117,7 +117,7 @@ fn the_watch_and_retire_states_hold_what_they_say() {
     let watch = gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .watch;
-    assert_eq!(watch.mode, gmail::WatchMode::Takeout, "R-GM-130");
+    assert_eq!(watch.mode, gmail::WatchMode::Takeout);
 
     let (_dir, core) = build("gmail-watch-newer-takeout");
     let got = pending(&core);
@@ -191,10 +191,10 @@ fn the_watch_and_retire_states_hold_what_they_say() {
         let core = crate::open(dir.path()).unwrap();
         let ctx = core.context(UPLINK).unwrap();
         let finish = gmail::finish_view(&ctx, &[]).unwrap();
-        assert_eq!(finish.backup, backup, "R-GM-150: {state}");
+        assert_eq!(finish.backup, backup, "{state}");
         assert_eq!(finish.retired, retired, "{state}");
-        assert_eq!(finish.to_do, to_do, "R-GM-151: {state}");
-        assert!(!finish.watch.stopped, "R-GM-147: watching on in {state}");
+        assert_eq!(finish.to_do, to_do, "{state}");
+        assert!(!finish.watch.stopped, "watching on in {state}");
         let forward = gmail::move_state(&ctx, &[]).unwrap().forward;
         assert!(forward.turned_on, "forwarding still on in {state}");
         let finished = ctx.journey_status().unwrap() == gmail::JourneyStatus::Finished;
@@ -227,7 +227,7 @@ fn proposals_from(mail: Vec<Vec<u8>>, setup: impl Fn(&Core)) -> BTreeSet<String>
     pending(&core)
 }
 
-/// The `inbox-read` input classes of `retire/watch.md` (GM-21, R-GM-157): the
+/// The `inbox-read` input classes of `retire/watch.md` (GM-21): the
 /// watch's IMAP read of DS-GM-39, each from `gmail-watch-ready`. What the read's
 /// messages propose is `straggler-mail`, tested in the plugin's watch.
 #[test]
@@ -260,7 +260,7 @@ fn each_inbox_read_class_proposes_as_its_expect() {
     assert_eq!(watch.problem, Some(gmail::WatchProblem::Refused));
 }
 
-/// `straggle-drop-mid` (R-GM-147, R-GM-157): the first read drops, Check now reads it all.
+/// `straggle-drop-mid`: the first read drops, Check now reads it all.
 #[test]
 fn straggle_drop_mid_gives_the_full_set_after_check_now() {
     let dir = tempfile::tempdir().unwrap();
@@ -273,7 +273,7 @@ fn straggle_drop_mid_gives_the_full_set_after_check_now() {
     assert!(d39.log().iter().any(|l| l.command == "DROP"));
 }
 
-/// `straggle-repeat`, its after-accept value (R-GM-147): N2's next mail after
+/// `straggle-repeat`, its after-accept value: N2's next mail after
 /// N2 is accepted is no new proposal.
 #[test]
 fn straggle_repeat_after_accept_makes_no_new_proposal() {
@@ -291,7 +291,7 @@ fn straggle_repeat_after_accept_makes_no_new_proposal() {
     let d39 = MailboxStandIn::start(config).unwrap();
     connect_new_mailbox(&core, &d39, MARA).unwrap();
     gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
-    assert!(!pending(&core).contains(N2), "R-GM-147");
+    assert!(!pending(&core).contains(N2));
 }
 
 #[test]
@@ -302,7 +302,7 @@ fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
         assert_eq!(
             pending(&core),
             BTreeSet::from([N2.to_owned(), N6.to_owned()]),
-            "R-GM-147: {state}"
+            "{state}"
         );
         let rows = gmail::scan_status(&core.context(UPLINK).unwrap(), None)
             .unwrap()
@@ -310,7 +310,7 @@ fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
         assert_eq!(
             rows.len(),
             12,
-            "R-GM-151: nothing added until accepted in {state}"
+            "nothing added until accepted in {state}"
         );
         assert_eq!(core.journey_place().unwrap().unwrap().item, "retire");
     }

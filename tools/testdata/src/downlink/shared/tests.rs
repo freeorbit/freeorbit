@@ -76,7 +76,7 @@ fn the_lists_parse_as_the_shipped_list_does_and_hold_each_shape() {
         Some(companies::BRIGHT_V2_EMAIL)
     );
     assert_eq!(list(2, 300, SEED).companies.len(), 300);
-    // Bücherstube is stored NFD and Bücherwurm NFC (R-DR-53).
+    // Bücherstube is stored NFD and Bücherwurm NFC.
     assert!(named("c-stube").name.contains('\u{308}'));
     assert!(named("c-wurm").name.contains('ü'));
     for entry in &ENTRIES {

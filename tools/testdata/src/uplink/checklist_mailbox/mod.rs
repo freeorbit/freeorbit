@@ -1,7 +1,7 @@
 //! DS-GM-23, the checklist mailbox (GM-16, GM-17, GM-18, GM-27, GM-31, GM-33,
 //! GM-34). Mara's Takeout with S1 to S11 in mail, S12 added by name, and in
 //! `small` and `typical` the generated `.test` extras. Seed 20261028, fixed
-//! today 2026-11-13 (R-GM-67). The same seed and profile give the same bytes.
+//! today 2026-11-13. The same seed and profile give the same bytes.
 //!
 //! Every message carries a `DLPH-D23-` marker. Each service plants a body,
 //! subject, address, and unsubscribe canary, `DLPH-D23-CANARY-<KIND>-<n>`
@@ -21,7 +21,7 @@ pub(crate) use messages::{render, Message};
 pub use services::{Service, Style, EXTRA_TASK, LOYALTY_TASK, SPOTIFY};
 pub(crate) use stamp::Stamp;
 
-/// DS-GM-23's fixed today (R-GM-67).
+/// DS-GM-23's fixed today.
 pub const TODAY: &str = "2026-11-13";
 pub(crate) const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 pub(crate) const MARA: &str = "Mara Lindqvist <mara.lindqvist@gmail.test>";
@@ -196,7 +196,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
     text
 }
 
-/// The fixture catalog's generated files for a profile's extras (R-GM-41, R-GM-65).
+/// The fixture catalog's generated files for a profile's extras (R-GM-41).
 pub fn extra_catalog_files(profile: Profile) -> Vec<(String, String)> {
     let extras = services::extras(profile.extras());
     let only = services::change_email_only(&extras);

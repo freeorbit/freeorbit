@@ -188,7 +188,7 @@ fn tomas_gets_d27s_mail_over_imap_in_each_folder() {
     assert_eq!(
         unique.len() as u64,
         small.messages,
-        "R-GM-97: the same mail"
+        "the same mail"
     );
     let folders = imap::folder_counts(Profile::Small, DEFAULT_SEED);
     let count = |name: &str| folders.iter().find(|(f, _)| *f == name).unwrap().1;

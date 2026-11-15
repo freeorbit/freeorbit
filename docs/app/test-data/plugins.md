@@ -12,7 +12,6 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-35, R-APP-40, R-APP-41, R-APP-
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
 | R-APP-45 | Never sent or stored | safety | Delete data sends nothing: the socket watch sees no connection, and the Gmail and provider stand-ins see no call | APP-08 | 2026-11-14 |
-| R-APP-54 | Input shape | craft | Plugin text the built-ins do not ship is an input class, never a test plugin:<br>• No delete lines<br>• An unknown line kind<br>• Outside text in a line | APP-04, APP-08 | 2026-11-14 |
 
 ## Datasets
 
@@ -21,7 +20,7 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-35, R-APP-40, R-APP-41, R-APP-
 Covers: APP-03, APP-04, APP-06, APP-07, APP-08, APP-09
 Starts from: `app-catalog`, `app-small`, `app-downlink-listed`, `app-uplink-off`, `app-uplink-kept`
 
-Uplink and Downlink as shipped; cases they do not ship are input classes (R-APP-54).
+Uplink and Downlink as shipped; cases they do not ship are input classes.
 
 | | |
 | --- | --- |
@@ -46,9 +45,9 @@ Uplink and Downlink as shipped; cases they do not ship are input classes (R-APP-
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
-| `delete-lines` | Supplied | Uplink's and Downlink's own | Shown as given | APP-08 | R-APP-54 |
-| `delete-lines` | None | an empty list; the field absent | The app's lines: saved data and progress go, nothing outside this computer changes | APP-08 | R-APP-54 |
-| `delete-lines` | Outside text | 2,000 characters; RTL; an instruction canary | Plain text, wrapped | APP-08 | R-APP-20, R-APP-54 |
+| `delete-lines` | Supplied | Uplink's and Downlink's own | Shown as given | APP-08 | none |
+| `delete-lines` | None | an empty list; the field absent | The app's lines: saved data and progress go, nothing outside this computer changes | APP-08 | none |
+| `delete-lines` | Outside text | 2,000 characters; RTL; an instruction canary | Plain text, wrapped | APP-08 | R-APP-20 |
 
 ## Edge-case fixtures
 

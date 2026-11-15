@@ -1,6 +1,6 @@
 //! The shapes each flow area hands the fixture writer: a dataset, whose
 //! manifest lists each persona, company, request, date, and story it covers
-//! (R-DR-16), read back from the states it starts from; and an edge-case
+//!, read back from the states it starts from; and an edge-case
 //! fixture, with the values it varies and what a passing run shows.
 
 use serde_json::{json, Value};

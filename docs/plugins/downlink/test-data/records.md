@@ -7,7 +7,7 @@ Both are high risk (privacy, irreversible). One-input cases are input classes; t
 
 ## Rules
 
-The core rules apply, chiefly R-DR-08, R-DR-35, R-DR-38 to R-DR-40, R-DR-55, and R-DR-56. Records' own rules are below.
+The core rules apply, chiefly R-DR-08, R-DR-35, R-DR-38 to R-DR-40, and R-DR-55. Records' own rules are below.
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ A passing run shows exactly what was named going, and everything else unchanged.
 | `removed-company` | From the list | Quillon Bank, one list domain | That registered domain only | DR-05, DR-17 | R-DR-91 |
 | `removed-company` | Typed by hand, two domains | Email on `mosspike.test`, form on `forms.moss-pike-help.test` | `mosspike.test` and `moss-pike-help.test` | DR-04, DR-17 | R-DR-91 |
 | `removed-company` | One registered domain twice | Email `privacy@mail.mosspike.test`, form `https://mosspike.test/rights` | `mosspike.test` once | DR-04, DR-17 | R-DR-91 |
-| `removed-company` | No domain | Only a postal address; named `Čermák & Syn` with a leading U+00A0, `ČERMÁK & SYN`, or `C` + U+030C `ermák & Syn` | One folded-name entry, the same for each | DR-05, DR-17 | R-DR-91, R-DR-137 |
+| `removed-company` | No domain | Only a postal address; named `Čermák & Syn` with a leading U+00A0, `ČERMÁK & SYN`, or `C` + U+030C `ermák & Syn` | One folded-name entry, the same for each | DR-05, DR-17 | R-DR-91 |
 
 ## Edge-case fixtures
 

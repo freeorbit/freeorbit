@@ -5,7 +5,6 @@
   "fixture": "d34-sequence",
   "reach": "typed",
   "rules": [
-    "R-DR-57",
     "R-DR-84"
   ],
   "state": "downlink-ai-on-drafted",

@@ -5,7 +5,6 @@
   "fixture": "pr-18",
   "reach": "date",
   "rules": [
-    "R-DR-60",
     "R-DR-64"
   ],
   "state": "downlink-where-mixed-letters",

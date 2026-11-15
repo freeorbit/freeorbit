@@ -4,10 +4,7 @@
   "expect": "Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late",
   "fixture": "d25-late-edge",
   "reach": "date",
-  "rules": [
-    "R-DR-37",
-    "R-DR-72"
-  ],
+  "rules": [],
   "state": "downlink-gb-in-flight",
   "stories": [
     "DR-01",

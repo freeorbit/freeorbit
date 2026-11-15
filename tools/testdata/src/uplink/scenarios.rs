@@ -40,7 +40,7 @@ pub fn all() -> Vec<Scenario> {
     list
 }
 
-/// The fixed today of every Uplink state (R-GM-37) but the app's own: the
+/// The fixed today of every Uplink state but the app's own: the
 /// assistant model states, `gmail-update-asks-more`, and the app states,
 /// which keep the real day.
 pub fn today(name: &str) -> Option<&'static str> {
@@ -132,7 +132,7 @@ mod tests {
         .into_iter()
         .chain(crate::uplink::assess::states::NAMES.iter().copied())
         {
-            assert_eq!(today(name), Some("2026-11-13"), "R-GM-37: {name}");
+            assert_eq!(today(name), Some("2026-11-13"), "{name}");
         }
         for name in [
             "gmail-model-cloud",

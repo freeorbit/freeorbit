@@ -14,10 +14,10 @@ GM-06, high risk (outside input), input classes and edge cases in [setup-faults]
 | `new-address` | Blanks at the edges | Two leading spaces; a trailing tab; a trailing newline; U+00A0 and U+3000 around it | Trimmed, then accepted; stored without them | GM-06 | R-GM-115 |
 | `new-address` | Empty or malformed | Empty; blanks only; `mara.lindqvist`; `mara.lindqvist@`; `@newmail.example.net`; `mara@@newmail.example.net`; two addresses joined by a comma | Refused | GM-06 | R-GM-115 |
 | `new-address` | Inner space | `mara lindqvist@newmail.example.net`; `mara.lindqvist@newmail .example.net`; `"mara lindqvist"@newmail.example.net` | Refused | GM-06 | R-GM-115 |
-| `new-address` | Not ASCII | `mara.lindqvist@bücher.example.net`; `märta@newmail.example.net`; a local part holding U+200B | Refused: the address must be ASCII | GM-06 | R-GM-56, R-GM-115 |
-| `new-address` | A-label domain | `mara.lindqvist@xn--bcher-kva.example.net` | Accepted | GM-06 | R-GM-56 |
-| `new-address` | At and past RFC 5321 lengths | Local part of 64 octets, then 65, at `newmail.example.net`; whole address of 254 octets, then 255, from 63-octet labels under `example.net` | At the limit accepted; one past refused | GM-06 | R-GM-158 |
-| `new-address` | Huge paste | 1 MB of text | Refused without the screen freezing; nothing stored | GM-06 | R-GM-158 |
+| `new-address` | Not ASCII | `mara.lindqvist@bücher.example.net`; `märta@newmail.example.net`; a local part holding U+200B | Refused: the address must be ASCII | GM-06 | R-GM-115 |
+| `new-address` | A-label domain | `mara.lindqvist@xn--bcher-kva.example.net` | Accepted | GM-06 | none |
+| `new-address` | At and past RFC 5321 lengths | Local part of 64 octets, then 65, at `newmail.example.net`; whole address of 254 octets, then 255, from 63-octet labels under `example.net` | At the limit accepted; one past refused | GM-06 | none |
+| `new-address` | Huge paste | 1 MB of text | Refused without the screen freezing; nothing stored | GM-06 | none |
 | `new-address` | The old address | `mara.lindqvist@gmail.test`; `mara.lindqvist@GMAIL.test` | Refused as the old address | GM-06 | R-GM-115 |
 | `new-address` | Gmail's own domains | `mara.new@gmail.com`; `mara.new@Gmail.COM`; `mara.new@googlemail.com` | Refused | GM-06 | R-GM-115 |
 | `new-address` | A domain no mail reaches | `mara@192.0.2.10`; `mara@[192.0.2.10]`; `mara@[IPv6:2001:db8::1]`; `mara@localhost`; `mara@box.local`; `mara@box.localhost`; `mara@new.invalid` | Refused | GM-06 | R-GM-115 |

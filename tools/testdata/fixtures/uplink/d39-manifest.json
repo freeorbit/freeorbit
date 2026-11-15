@@ -17,7 +17,7 @@
       "script": "ok"
     },
     {
-      "does": "INBOX holds Google's forwarding confirmation (R-GM-137)",
+      "does": "INBOX holds Google's forwarding confirmation",
       "inbox": 1,
       "inbox_later": 0,
       "port_open": true,

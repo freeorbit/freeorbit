@@ -34,6 +34,7 @@
       "docs/plugins/downlink/overview.md",
       "docs/plugins/uplink/catalog-tool.md",
       "docs/plugins/uplink/test-data/README.md",
+      "docs/plugins/downlink/test-data/README.md",
       "docs/plugins/uplink/test-data/core.md",
       "docs/plugins/uplink/test-data/formats.md",
       "docs/plugins/uplink/user-flows.md",
@@ -157,7 +158,8 @@
   ],
   "testdata": {
     "reads": [
-      "docs/app/personas.md"
+      "docs/app/personas.md",
+      "docs/workflow/test-data-lean.md"
     ],
     "mustCover": "the path with the AI assistant off and no model downloaded; AI stories get data only for what the assistant would be shown",
     "commands": {
@@ -185,6 +187,7 @@
     "limits": {
       "loose": [
         "docs/plugins/uplink/test-data/README.md",
+        "docs/plugins/downlink/test-data/README.md",
         "docs/plugins/downlink/test-data/formats.md",
         "docs/plugins/uplink/test-data/formats.md",
         "docs/app/test-data/formats.md"

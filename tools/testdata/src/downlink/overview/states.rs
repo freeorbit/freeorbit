@@ -1,6 +1,6 @@
 //! The overview's states of `overview/states.md`, each for `p-uk` on
 //! today 2026-05-14. `downlink-overview-went-late` holds the data of its
-//! first open; its second open moves only today, to 2026-05-21 (R-DR-37).
+//! first open; its second open moves only today, to 2026-05-21.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_downlink as downlink;

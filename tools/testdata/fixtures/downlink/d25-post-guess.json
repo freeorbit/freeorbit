@@ -4,9 +4,7 @@
   "expect": "The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second",
   "fixture": "d25-post-guess",
   "reach": "typed",
-  "rules": [
-    "R-DR-25"
-  ],
+  "rules": [],
   "state": "downlink-ask-four-drafted",
   "stories": [
     "DR-08",

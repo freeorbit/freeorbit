@@ -6,7 +6,7 @@
 //!
 //! The filter export follows Gmail's Atom shape with the property names
 //! the plugin already reads; the size criterion's names wait for Ken's shape
-//! check (R-GM-134). The archive has no forwarding setting: whether forwarding
+//! check. The archive has no forwarding setting: whether forwarding
 //! is on is only ever the user's mark.
 
 pub(crate) mod states;
@@ -25,7 +25,7 @@ pub const CLUB_LABEL: &str = "Club news DLPH-D35-CANARY-FILTER-2";
 /// `tiny`'s four user labels: two named by filters, one in its own script,
 /// and the club label.
 pub const LABELS: [&str; 4] = ["Money/Bank", "Shopping", "Receipts ✓", CLUB_LABEL];
-/// The fake code in Google's confirmation (R-GM-137).
+/// The fake code in Google's confirmation.
 pub const CODE: &str = "DLPH-D35-CODE-1";
 
 /// DS-GM-35's profiles and variants.
@@ -206,7 +206,7 @@ pub fn label_counts(profile: Profile, seed: u64) -> Vec<(String, u64)> {
     counts.into_iter().collect()
 }
 
-/// Google's forwarding confirmation in DS-GM-39's INBOX (R-GM-137): from Google's
+/// Google's forwarding confirmation in DS-GM-39's INBOX: from Google's
 /// own address, a fake code, and a link to `.invalid`.
 pub fn confirmation(to: &str) -> Vec<u8> {
     format!(

@@ -93,10 +93,10 @@ pub fn fixtures() -> Vec<Fx> {
     let drafted = "downlink-ai-on-drafted";
     vec![
         fx("d32-then-tick", "DS-DR-32", "stored", local, "ask, then tick", "The ticks are mine; the reminder names what I left unticked and holds no answer text")
-            .stories(&["DR-18"]).rules(&["R-DR-83", "R-DR-123"])
+            .stories(&["DR-18"]).rules(&["R-DR-83"])
             .values(json!({ "company": "Quillon Bank", "reply": REPLY, "after_answer": ["Tick one item it called missing", "Leave one it called answered unticked", "Keep answered in part"] })),
         fx("d33-steps", "DS-DR-33", "stored", "downlink-lives-no", "ask", "Each persona's own law row, and only the request on screen, or none; p-eea: the NO row; p-eu: GDPR with DE-BY; p-uk: UK GDPR; p-out: the answer names no law, and the request is kept by hand")
-            .stories(&["DR-19"]).rules(&["R-DR-25", "R-DR-82"])
+            .stories(&["DR-19"]).rules(&["R-DR-82"])
             .values(json!({ "ai": "on", "states": [
                 { "state": "downlink-lives-no", "step": "Pick companies", "persona": "p-eea" },
                 { "state": "downlink-wait-de-by-sent", "persona": "p-eu" },
@@ -105,7 +105,7 @@ pub fn fixtures() -> Vec<Fx> {
                 { "state": "downlink-lives-ch", "persona": "p-out" },
             ] })),
         fx("d34-sequence", "DS-DR-34", "typed", drafted, "reword", "Declined: zero calls. Template: the template letter exactly. Twice: the second prompt holds only placeholders. Hand edit: warns about the due date. Edited state: my edit -22 and the correction -21 go as written; TEST-RM-0417 does not")
-            .stories(&["DR-20"]).rules(&["R-DR-57", "R-DR-84"])
+            .stories(&["DR-20"]).rules(&["R-DR-84"])
             .values(json!({ "states": [drafted, "downlink-ai-on-local-edited"], "orders": [
                 ["Decline the warning"],
                 ["Reword", "Use the template"],

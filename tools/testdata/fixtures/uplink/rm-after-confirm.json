@@ -1,6 +1,6 @@
 {
   "data": "DS-GM-38; for the last value the link stand-in reports nothing could open",
-  "expect": "One delete record and one finish, at most one link logged; never deleted; after a restart: finished, deletion was started, and the app cannot see whether Google finished; after a failed open, Open Google's delete page shows again (R-GM-150, R-GM-91)",
+  "expect": "One delete record and one finish, at most one link logged; never deleted; after a restart: finished, deletion was started, and the app cannot see whether Google finished; after a failed open, Open Google's delete page shows again (R-GM-91)",
   "fixture": "rm-after-confirm",
   "state": "gmail-retire-delete-warned",
   "steps": [

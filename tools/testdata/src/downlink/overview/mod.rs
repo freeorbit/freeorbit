@@ -1,6 +1,6 @@
 //! DS-DR-17, first open, and DS-DR-18, the overview mix, from `overview/` (DR-01).
 //! DR-01 is low risk, so the area has checks and no edge-case fixtures.
-//! The window requests W1 to W9 sit on weekdays, so no weekend moves them (R-DR-61).
+//! The window requests W1 to W9 sit on weekdays, so no weekend moves them.
 
 pub(crate) mod states;
 

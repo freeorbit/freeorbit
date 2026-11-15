@@ -1,4 +1,4 @@
-//! What the `gmail-updates-` states need from the shipped catalog (R-GM-90,
+//! What the `gmail-updates-` states need from the shipped catalog (
 //! `updates/states.md` "In the app"). The app reads the shipped catalog
 //! (R-GM-89), so a frame on S1, S5, S9, S10, or S12 shows only what ships. The check
 //! reads the catalog and never writes it (R-GM-41).
@@ -108,14 +108,14 @@ pub fn gaps(catalog: &Catalog) -> Vec<String> {
 /// Gaps the shipped catalog has today, which the owner is to decide on.
 /// The check fails on any other gap, and its test on one of these once it is
 /// fixed, so this list only shrinks. S12 Spotify's is the one `discover/`
-/// adds (`gmail-discover-added`, R-GM-90), kept beside Netflix's as the owner
+/// adds (`gmail-discover-added`), kept beside Netflix's as the owner
 /// chose for that one.
 pub const KNOWN_GAPS: &[&str] = &[
     "S1 Netflix: Change email with steps",
     "S12 Spotify: any guide, matched by name",
 ];
 
-/// Refuse to build a state when the shipped catalog lacks a need (R-GM-90).
+/// Refuse to build a state when the shipped catalog lacks a need.
 pub fn check() -> Result<(), CoreError> {
     let new: Vec<String> = gaps(freeorbit_uplink::shipped_catalog())
         .into_iter()
@@ -125,7 +125,7 @@ pub fn check() -> Result<(), CoreError> {
         return Ok(());
     }
     Err(PluginError::Other(format!(
-        "R-GM-90: plugins/uplink/data/services/ lacks what updates/states.md needs: {}",
+        "plugins/uplink/data/services/ lacks what updates/states.md needs: {}",
         new.join("; ")
     ))
     .into())
@@ -140,7 +140,7 @@ mod tests {
         let found = gaps(freeorbit_uplink::shipped_catalog());
         assert_eq!(
             found, KNOWN_GAPS,
-            "R-GM-90: the shipped catalog in plugins/uplink/data/services/ must hold what updates/states.md lists under \"In the app\""
+            "the shipped catalog in plugins/uplink/data/services/ must hold what updates/states.md lists under \"In the app\""
         );
     }
 

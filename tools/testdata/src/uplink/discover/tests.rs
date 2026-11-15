@@ -25,7 +25,6 @@ fn kinds(row: &Row) -> Vec<&str> {
 
 #[test]
 fn the_manifest_has_the_specs_rows() {
-    // R-GM-102
     let rows = rows(Profile::Tiny, DEFAULT_SEED);
     assert_eq!(rows.len(), 22, "S1 to S11 and F1 to F11");
     for (id, count, category, kind_list) in [
@@ -73,7 +72,7 @@ fn the_manifest_has_the_specs_rows() {
     assert_eq!(
         row(&rows, "F1").first_year,
         Some(2010),
-        "R-GM-67: 2010 in Sydney"
+        "2010 in Sydney"
     );
     let d23_s5 = crate::uplink::checklist_mailbox::messages(
         crate::uplink::checklist_mailbox::Profile::Tiny,
@@ -196,14 +195,14 @@ fn bulk_mail_names_the_organization_and_the_platform_elsewhere() {
             assert!(from.contains(host) && !from.contains(platform), "{from}");
             for header in ["Return-Path:", "DKIM-Signature:", "Received:"] {
                 let line = text.lines().find(|l| l.starts_with(header)).unwrap();
-                assert!(line.contains(platform), "R-GM-104: {line}");
+                assert!(line.contains(platform), "{line}");
             }
         }
     }
 }
 
 /// The scanned state is DS-GM-29's manifest: no row for mail Mara sent
-/// herself (GM-13.4), and years read in Sydney (R-GM-67).
+/// herself (GM-13.4), and years read in Sydney.
 // GM-13.5
 #[test]
 fn the_scanned_state_matches_the_manifest() {

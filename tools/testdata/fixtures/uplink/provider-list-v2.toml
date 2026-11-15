@@ -1,4 +1,4 @@
-# DS-GM-30 fixture provider list v2, for unit runs only (R-GM-110).
+# DS-GM-30 fixture provider list v2, for unit runs only.
 snapshot = "2026-10-01"
 note = "Check prices on the provider's own site."
 

@@ -2,7 +2,7 @@
 //! and the mail that makes no row (`discover/data.md`). Each carries a
 //! `DLPH-D29-` marker, and a canary in its subject, address, and body (R-GM-21,
 //! R-GM-101). Kind words sit only in subjects, except F7's, which sit beside a
-//! body canary (R-GM-103). F2 and F4 come through bulk platforms (R-GM-104).
+//! body canary (R-GM-103). F2 and F4 come through bulk platforms.
 
 use crate::uplink::checklist_mailbox::{Stamp, MARA};
 
@@ -31,7 +31,7 @@ pub struct Mail {
 }
 
 impl Mail {
-    /// The marker the manifest cites (R-GM-102).
+    /// The marker the manifest cites.
     pub fn marker(&self) -> String {
         format!("DLPH-D29-{}", self.tag)
     }
@@ -135,7 +135,7 @@ pub fn listed(mail: &mut Mail, list_id: &str, unsubscribe: &str) {
     mail.header(format!("List-Unsubscribe: {unsubscribe}"));
 }
 
-/// Add the platform's Return-Path, DKIM `d=`, and Received (R-GM-104).
+/// Add the platform's Return-Path, DKIM `d=`, and Received.
 pub fn via(mail: &mut Mail, platform: &str) {
     let tag = mail.tag.clone();
     let when = mail.date.map(|d| d.header()).unwrap_or_default();
@@ -187,7 +187,7 @@ fn on(year: i64, month: u32, day: u32) -> Stamp {
 
 const INBOX: &str = "All Mail,Inbox,Category Updates";
 
-/// F1: 9 statements; the oldest is 2010 in Sydney, not 2009 (R-GM-67).
+/// F1: 9 statements; the oldest is 2010 in Sydney, not 2009.
 fn f1() -> Vec<Mail> {
     let mut out = Vec::new();
     let f1 = [
@@ -216,7 +216,7 @@ fn f1() -> Vec<Mail> {
     out
 }
 
-/// F2: orders and shipping through SendGrid (R-GM-104).
+/// F2: orders and shipping through SendGrid.
 fn f2() -> Vec<Mail> {
     let mut out = Vec::new();
     for n in 1..=7 {

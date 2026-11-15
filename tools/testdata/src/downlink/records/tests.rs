@@ -5,7 +5,6 @@ use crate::scenarios::build;
 
 #[test]
 fn the_long_letters_pass_the_cell_limit_together() {
-    // R-DR-50
     let (_dir, core) = build("downlink-rec-long-letters");
     let ctx = core.context(DOWNLINK).unwrap();
     let id = crate::downlink::shared::request_of(&core, "Bright Kettle").unwrap();

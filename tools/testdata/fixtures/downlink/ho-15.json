@@ -7,8 +7,7 @@
   "rules": [
     "R-DR-35",
     "R-DR-65",
-    "R-DR-91",
-    "R-DR-92"
+    "R-DR-91"
   ],
   "state": "downlink-handover-once",
   "stories": [

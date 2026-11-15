@@ -91,7 +91,7 @@ pub fn fixtures() -> Vec<Fx> {
     let mixed = "downlink-where-mixed-letters";
     vec![
         fx("pr-12", "DS-DR-21", "typed", "downlink-four-not-sent", "Save", "One row at most. After a restart there is a whole row or none")
-            .stories(&["DR-04"]).rules(&["R-DR-22"])
+            .stories(&["DR-04"])
             .values(json!({ "name": "Pike Annex", "email": "privacy@pikeannex.test", "steps": ["Press Save twice quickly", "Quit between Save and the row showing, then restart"] })),
         fx("pr-13", "DS-DR-21", "stored", "downlink-hand-sent", "Edit", "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte")
             .stories(&["DR-04"]).rules(&["R-DR-34"])
@@ -104,7 +104,7 @@ pub fn fixtures() -> Vec<Fx> {
                 "reference": "TEST-DLCANARY-D21-5",
             } })),
         fx("pr-15", "DS-DR-19", "stored", mixed, "change where I live", "After each move: each sent request keeps its law, regulator, and due date, and says so; Bright Kettle stays UK GDPR, the ICO, 2026-05-20; each letter as sent is the same, byte for byte; at medium, every sent request matches its manifest row from before; unedited unsent letters are redrafted under the new law, and in CH become kept by hand, with no due date; edited ones keep my text and canary, with a note to check it; back in GB, Use the template gives the GB template")
-            .stories(&["DR-02", "DR-07"]).rules(&["R-DR-24", "R-DR-34", "R-DR-64", "R-DR-88"])
+            .stories(&["DR-02", "DR-07"]).rules(&["R-DR-34", "R-DR-64", "R-DR-88"])
             .values(json!({
                 "pairwise": true,
                 "moves": [[["DE", "DE-BY"]], [["NO", null]], [["CH", null]], [["DE", "DE-BY"], ["GB", null]]],
@@ -118,7 +118,7 @@ pub fn fixtures() -> Vec<Fx> {
             .stories(&["DR-02"]).rules(&["R-DR-86"])
             .values(json!({ "steps": ["Pick DE with no state, then quit", "Pick DE-BY and press Save twice"] })),
         fx("pr-18", "DS-DR-19", "date", mixed, "correct sent date", "It stays under UK GDPR and the ICO. The due date follows the UK row from 2026-04-18, and the kept letter is unchanged")
-            .stories(&["DR-02", "DR-08"]).rules(&["R-DR-60", "R-DR-64"])
+            .stories(&["DR-02", "DR-08"]).rules(&["R-DR-64"])
             .values(json!({ "move": ["DE", "DE-BY"], "sent": "2026-04-18", "local_times": ["23:30", "00:30"], "due_uk": "2026-05-18" })),
     ]
 }

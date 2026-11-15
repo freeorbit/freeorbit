@@ -25,7 +25,7 @@ fn kill_resume() -> Vec<u8> {
             ],
         },
         "steps": ["Resume the scan", "Quit the app hard at the quit point", "Start it again", "Resume"],
-        "expect": "Rows found before the quit are kept; after restart and resume each count equals DS-GM-29 large's manifest, the big one in one row, none doubled (R-GM-38, R-GM-102)",
+        "expect": "Rows found before the quit are kept; after restart and resume each count equals DS-GM-29 large's manifest, the big one in one row, none doubled",
     }))
     .unwrap_or_default();
     text.push('\n');

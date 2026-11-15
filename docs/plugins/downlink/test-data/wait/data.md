@@ -9,7 +9,7 @@ Starts from: `downlink-ask-four-drafted`, `downlink-gb-in-flight`, `downlink-wai
 | --- | --- |
 | Seed | `4417`, small profile; large for load |
 | Data | The requests at the late edge, Moss & Pike in five states.<br>• Untouched, refused, waiting on my ID, answered in full, and closed<br>• One post letter with and without an arrival date<br>• The edge days are the `request-date` classes in [formats.md](../formats.md#input-classes) |
-| Manifest | Both readings of each due date, and the one the shipped row picks (R-DR-47) |
+| Manifest | Both readings of each due date, and the one the shipped row picks |
 | Checked in | [due](cases.md), [formats.md](../formats.md#input-classes) |
 
 ### DS-DR-26. What happened
@@ -20,7 +20,7 @@ Starts from: `downlink-gb-in-flight`, `downlink-medium-mix`, `downlink-wait-form
 | Field | Value |
 | --- | --- |
 | Data | Quillon Bank answered in part, with two of six items ticked; Moss & Pike's part answer undone; Hollin & Daughters refused with a `SYNTHETIC:` reason; reference `TEST-REF-QB-01` |
-| Markers | `DLCANARY-D26-1` to `-20`, one per event note, in date order (R-DR-74); named states take `-21` and up |
+| Markers | `DLCANARY-D26-1` to `-20`, one per event note, in date order; named states take `-21` and up |
 | Checked in | [events](cases.md) |
 
 ### DS-DR-27. Proof of who I am

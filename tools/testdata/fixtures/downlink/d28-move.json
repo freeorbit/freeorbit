@@ -5,9 +5,7 @@
   "fixture": "d28-move",
   "reach": "typed",
   "rules": [
-    "R-DR-25",
-    "R-DR-34",
-    "R-DR-148"
+    "R-DR-34"
   ],
   "state": "downlink-gb-in-flight",
   "stories": [

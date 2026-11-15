@@ -5,7 +5,7 @@ Covers: APP-23, APP-24, APP-37
 
 APP-24 and APP-37 are high risk. They rely on the `guide` and `handover-payload` classes in [formats.md](formats.md#input-classes).
 
-Shared rules used here: R-APP-17, R-APP-18, R-APP-19, R-APP-20, R-APP-33, R-APP-34, R-APP-36, R-APP-42.
+Shared rules used here: R-APP-17, R-APP-18, R-APP-20, R-APP-33, R-APP-36, R-APP-42.
 
 ## Rules
 

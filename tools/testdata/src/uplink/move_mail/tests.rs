@@ -101,7 +101,7 @@ fn each_profile_carries_core_mds_labels_and_the_fault_label_is_the_largest_neste
 fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
     let one = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
     let two = assess::pack(&build(Profile::Small, DEFAULT_SEED), assess::Form::Zip).unwrap();
-    assert_eq!(one, two, "R-GM-38");
+    assert_eq!(one, two);
     assert_eq!(
         manifest_json(Profile::Small, DEFAULT_SEED),
         manifest_json(Profile::Small, DEFAULT_SEED)
@@ -146,7 +146,7 @@ fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
     assert_eq!(state.address.as_deref(), Some(MARA));
     assert!(
         state.copy.is_some(),
-        "R-GM-108: Fastmail takes the IMAP copy"
+        "Fastmail takes the IMAP copy"
     );
     let archive = std::fs::read(dir.path().join(file_name(Profile::Small))).unwrap();
     let files: Vec<_> = build(Profile::Small, DEFAULT_SEED)
@@ -387,7 +387,7 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
 }
 
 /// The `move-folders` and `message` input classes of `move/mail-faults.md`
-/// and `formats.md` that the copy shows (R-GM-49, R-GM-121, R-GM-153): each row's
+/// and `formats.md` that the copy shows (R-GM-121, R-GM-153): each row's
 /// messages, added to DS-GM-27 `tiny` and copied, are kept once in each ticked
 /// folder with their Date unchanged. The copy needs an IMAP stand-in, so
 /// the rows run here, not in the plugin. Two messages sharing a Message-ID
@@ -532,7 +532,7 @@ fn each_move_message_class_is_copied_as_its_expect() {
                 if let Some(date) = text.lines().find(|l| l.starts_with("Date:")) {
                     assert!(
                         String::from_utf8_lossy(raw).contains(date),
-                        "R-GM-49 {class}: {date}"
+                        "{class}: {date}"
                     );
                 }
             }
@@ -541,7 +541,7 @@ fn each_move_message_class_is_copied_as_its_expect() {
 }
 
 /// `move-provider` Writable and Not writable: the shipped write flag routes
-/// each provider, and Zoho copies over IMAP with no file saved (R-GM-108, R-GM-155).
+/// each provider, and Zoho copies over IMAP with no file saved.
 #[test]
 fn the_shipped_write_flag_sends_each_provider_to_its_path() {
     let (_dir, core) = build_state("gmail-setup-address-set");
@@ -713,7 +713,7 @@ fn imap_copied_matches_d28s_folders() {
         .find(|(f, _)| *f == "INBOX")
         .unwrap()
         .1;
-    assert_eq!(server.folder("INBOX").len() as u64, inbox, "R-GM-97");
+    assert_eq!(server.folder("INBOX").len() as u64, inbox);
     let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
     assert!(
@@ -727,14 +727,14 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let server = super::frozen::copy_frozen(&core).unwrap();
-    // R-GM-160: the rows as the paused copy shows them.
+    // The rows as the paused copy shows them.
     for (name, folder) in copy_folders(&core) {
         let want = match name.as_str() {
             "Inbox" => FolderState::Copied,
             "Spam" | "Trash" => FolderState::LeftOut,
             _ => FolderState::Copying,
         };
-        assert_eq!(folder.state, want, "R-GM-160: {name}");
+        assert_eq!(folder.state, want, "{name}");
     }
     assert_eq!(super::frozen::frozen_share(&core).unwrap(), HOLD_PERCENT);
     let held = server.log();
@@ -743,10 +743,10 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
             .filter(|l| l.detail.ends_with("-> held"))
             .count(),
         1,
-        "R-GM-159: one APPEND held, no sleep"
+        "one APPEND held, no sleep"
     );
     let kept: usize = server.folder_counts().values().sum();
-    assert!(kept >= hold_at(DEFAULT_SEED), "R-GM-159: held at the share");
+    assert!(kept >= hold_at(DEFAULT_SEED), "held at the share");
     let jobs = core.jobs().unwrap();
     let job = jobs
         .iter()

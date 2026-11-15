@@ -8,10 +8,10 @@ Starts from: `gmail-setup-address-set`, `gmail-setup-ines-set`
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-GM-37, R-GM-67) |
+| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney |
 | Source | DS-GM-27 `small` (default); `typical` for 4 calendars<br>• `large` in 3 parts for progress, pause, and `drop`; `empty`; `ines`<br>• `oversize`: `small` plus Inbox messages at 64 MiB and one byte more<br>• Made at run time (R-GM-154) |
-| Provider | Fastmail (R-GM-109), played by the provider stand-in, empty at the start (R-GM-31, R-GM-116) |
-| Faults | `drop` at 40% of the manifest's largest nested user label; `refuse` on that label<br>• `lose` on one Inbox message; `refuse-one` on one Inbox message (R-GM-152)<br>• `hold` on Archived's APPEND at 62% of the selected copies (R-GM-159) |
+| Provider | Fastmail, played by the provider stand-in, empty at the start (R-GM-31, R-GM-116) |
+| Faults | `drop` at 40% of the manifest's largest nested user label; `refuse` on that label<br>• `lose` on one Inbox message; `refuse-one` on one Inbox message (R-GM-152)<br>• `hold` on Archived's APPEND at 62% of the selected copies |
 | Files | The contacts `.vcf` and calendar `.ics` go under the scratch home (R-GM-61, R-GM-120); `ro` makes that folder read-only |
 | Markers | `DLPH-D32-` in the fault label's name and the scratch path (R-GM-107) |
 | Checked in | [mail.md](mail.md), [contacts.md](mail.md), [calendar](mail.md), [check](mail.md) |
@@ -26,7 +26,7 @@ Starts from: `gmail-setup-file-address-set`
 | Item | Value |
 | --- | --- |
 | Source | DS-GM-27 `small`; `ines` |
-| Provider | Proton (R-GM-109); no provider stand-in (R-GM-122) |
+| Provider | Proton; no provider stand-in (R-GM-122) |
 | Output | One mbox (R-GM-60) under the scratch home, for [Proton's Import-Export app](https://proton.me/support/import-emails-import-export-app)<br>• The contacts `.vcf` beside it (R-GM-120) |
 | Typed counts | N, N − 3, N + 3, and N − 88, where N is the manifest's selected count; 60 for contacts |
 | Markers | `DLPH-D33-` in the scratch path |
@@ -44,7 +44,7 @@ Starts from: `gmail-setup-own-domain-set`
 | Item | Value |
 | --- | --- |
 | Persona | Tomás, AI off, no model, fixed today 2026-11-13 in Europe/Berlin |
-| Source | DS-GM-28 `small` over the Gmail IMAP stand-in (R-GM-97); `large` for progress |
+| Source | DS-GM-28 `small` over the Gmail IMAP stand-in; `large` for progress |
 | Provider | Fastmail stand-in, for `tomas@okafor.example.org` |
 | Markers | `DLPH-D34-` in the scratch path; no contacts or calendars, since IMAP has none |
 
@@ -57,7 +57,7 @@ Each starts from an empty app home with DS-GM-32 `small`, Mara, Fastmail, AI off
 | `gmail-move-choosing` | From `gmail-setup-address-set`: the folder list, 60 contacts, and 2 calendars shown; nothing started |
 | `gmail-move-copy-paused` | DS-GM-32 `large`: mail paused at about half, two folders done and one partway; the app restarted |
 | `gmail-move-label-dropped` | DS-GM-32 with `drop`: the fault label failed; every other selected folder copied |
-| `gmail-move-copy-frozen` | From choosing, DS-GM-32 `small` with `hold` (R-GM-159, R-GM-160).<br>• Spam and Trash left unticked (R-GM-117), shown excluded with Include<br>• Contacts written<br>• Inbox copied in a first run<br>• Every other selected folder copying in a second run<br>• Held on Archived's APPEND at 62% of the selected copies<br>• Then paused there<br>• No folder failed: a drop fails every folder in its run<br>• And a retry resets a failed folder<br>• The app pauses a running job at its start<br>• So the screen shows it paused |
+| `gmail-move-copy-frozen` | From choosing, DS-GM-32 `small` with `hold`.<br>• Spam and Trash left unticked (R-GM-117), shown excluded with Include<br>• Contacts written<br>• Inbox copied in a first run<br>• Every other selected folder copying in a second run<br>• Held on Archived's APPEND at 62% of the selected copies<br>• Then paused there<br>• No folder failed: a drop fails every folder in its run<br>• And a retry resets a failed folder<br>• The app pauses a running job at its start<br>• So the screen shows it paused |
 | `gmail-move-mail-copied` | From choosing: Spam, Trash, and one more user label excluded; the rest copied; contacts and calendars not started |
 | `gmail-move-all-copied` | From mail-copied: contacts written, and one of the 2 calendars; the check not opened |
 | `gmail-move-skipped-both` | From mail-copied: contacts and calendars skipped |

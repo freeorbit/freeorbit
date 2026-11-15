@@ -1,7 +1,7 @@
 //! The `gmail-watch-`, `gmail-retire-`, and `gmail-finished-` states of
 //! `retire/states.md`: Mara on `gmail-updates-midway` (DS-GM-23 `tiny`) with DS-GM-39
 //! `inbox-later`, from an empty app home, AI off, no model, fixed today
-//! 2026-11-13. Prepare, Move, and forwarding are held as done (R-GM-132).
+//! 2026-11-13. Prepare, Move, and forwarding are held as done.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;

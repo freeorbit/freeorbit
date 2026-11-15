@@ -1,6 +1,6 @@
 # Downlink test data: companies
 
-The test copies of the company list (R-DR-33, R-DR-59). Every profile holds the named entries below. The seed generates the rest: invented `.test` names that spread across the regions and contact shapes. A real name gets an invented `.invalid` contact (R-DR-07, R-DR-26).
+The test copies of the company list (R-DR-33). Every profile holds the named entries below. The seed generates the rest: invented `.test` names that spread across the regions and contact shapes. A real name gets an invented `.invalid` contact (R-DR-07).
 
 | Key | Name | Domain | Contact | Region | Note |
 | --- | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ The test copies of the company list (R-DR-33, R-DR-59). Every profile holds the 
 | `c-fjord` | Fjordlys | `fjordlys.test` | email `personvern@fjordlys.test` | NO | |
 | `c-tamarind` | Tamarind Outfitters | `tamarind.test` | email `privacy@tamarind.test` | everywhere | Says the law may not reach it |
 | `c-ostrava` | Ostrava Lamps | `ostravalamps.test` | email `privacy@ostravalamps.test` | everywhere | Gone in v2 |
-| `c-birch` | Birch Pages | `b.github.io` | email `privacy@birchpages.invalid` | everywhere | Public Suffix List private-section trap (R-DR-51) |
+| `c-birch` | Birch Pages | `b.github.io` | email `privacy@birchpages.invalid` | everywhere | Public Suffix List private-section trap |
 | `c-bbc` | BBC | `bbc.co.uk` | email `privacy@bbc.invalid` | GB | Real name, `co.uk` trap |
 | `c-wren` | Wrenfield Post | `wrenfield.test` | email `privacy@wrenfield.test` | everywhere | New in v2 |
 

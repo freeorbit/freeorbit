@@ -123,7 +123,7 @@ fn add_label(message: &mut Message, label: &str) {
     }
 }
 
-/// A profile's mail with its user labels, in mbox order (R-GM-38).
+/// A profile's mail with its user labels, in mbox order.
 pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
     let mut mail = assess::messages(profile.d27(), seed);
     let labels = profile.labels();
@@ -265,12 +265,12 @@ pub fn fault_point(seed: u64) -> (String, usize) {
 }
 
 /// The folder `hold` holds, and the share of the selected copies the
-/// stand-in keeps before it holds it (R-GM-159).
+/// stand-in keeps before it holds it.
 pub const HOLD_FOLDER: &str = "Archived";
 pub const HOLD_PERCENT: u64 = 62;
 
 /// How many copies `small`'s provider stand-in keeps before `hold` holds
-/// Archived's next APPEND: 62% of the selected copies, rounded up (R-GM-159).
+/// Archived's next APPEND: 62% of the selected copies, rounded up.
 pub fn hold_at(seed: u64) -> usize {
     let (_, copies) = selected(Profile::Small, seed, &UNTICKED);
     (copies * HOLD_PERCENT).div_ceil(100) as usize
@@ -357,7 +357,7 @@ pub fn d34_manifest_json(seed: u64) -> String {
         "dataset": "DS-GM-34",
         "seed": seed,
         "persona": "Tomás Okafor",
-        "source": "DS-GM-28 small over the Gmail stand-in (R-GM-97)",
+        "source": "DS-GM-28 small over the Gmail stand-in",
         "provider": "fastmail",
         "folders": folders,
         "contacts": 0,

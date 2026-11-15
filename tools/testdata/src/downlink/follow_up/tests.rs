@@ -26,7 +26,7 @@ fn every_follow_up_state_opens_with_its_letters() {
     assert_eq!(
         downlink::default_check(day(TODAY)),
         day("2026-11-14"),
-        "R-DR-78"
+        
     );
 }
 

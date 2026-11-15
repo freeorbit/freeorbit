@@ -100,7 +100,7 @@ fn replied(core: &Core) -> String {
 
 #[test]
 fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_disk() {
-    // DR-18.2, DR-18.4, DR-18.9, R-DR-08, R-DR-82, R-DR-123, and R-DR-05: the
+    // DR-18.2, DR-18.4, DR-18.9, R-DR-08, R-DR-82, and R-DR-05: the
     // pasted reply is invented, marked by its canary.
     let (dir, core, seen) = ready(ai_on_local, READING);
     let before = view_of(&core, "Quillon Bank");
@@ -137,13 +137,13 @@ fn a_pasted_reply_gets_a_reading_and_changes_no_tick_no_status_and_nothing_on_di
 }
 
 /// The `typed-text` input classes of formats.md as a pasted reply, and the
-/// `pasted-reply` class Described, not pasted (DR-18, R-DR-09, R-DR-50, R-DR-58,
-/// R-DR-63): a blank or too-long text is refused before the model hears of
+/// `pasted-reply` class Described, not pasted (DR-18, R-DR-09, R-DR-58):
+/// a blank or too-long text is refused before the model hears of
 /// it, and any other goes as typed. The rule is core's `send_chat`, which
 /// needs a plugin and a model, so the rows run here.
 #[test]
 fn each_typed_text_class_is_sent_or_refused_as_its_row_says() {
-    // DR-18.3, R-DR-119, R-DR-11
+    // DR-18.3, R-DR-119
     const DESCRIBED: &str = "A copy, but no purposes. DLCANARY-D32-5";
     let latin1 = String::from_utf8_lossy(b"SYNTHETIC: Caf\xe9 K\xfchn").into_owned();
     let mut rows: Vec<(&str, String, bool)> = [
@@ -305,7 +305,7 @@ fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
 
 #[test]
 fn a_reword_that_drops_the_correction_request_says_so_and_changes_nothing_until_used() {
-    // DR-20.2, DR-20.3, DR-20.4, R-DR-57
+    // DR-20.2, DR-20.3, DR-20.4
     let answer = reworded(|letter| letter.replace("article 16", "the law"));
     let (dir, core, seen) = ready(ai_on_local_edited, answer);
     let (before, text, check) = reword(&core);

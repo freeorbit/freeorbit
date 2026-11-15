@@ -5,8 +5,7 @@
   "fixture": "d32-then-tick",
   "reach": "stored",
   "rules": [
-    "R-DR-83",
-    "R-DR-123"
+    "R-DR-83"
   ],
   "state": "downlink-ai-on-local",
   "stories": [

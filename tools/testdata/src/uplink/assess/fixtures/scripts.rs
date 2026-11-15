@@ -52,7 +52,7 @@ pub(super) fn procedures() -> Vec<(&'static str, Vec<u8>)> {
     ]
 }
 
-/// The stand-in script of `imapgate-resume` (R-GM-181): each break, paired
+/// The stand-in script of `imapgate-resume`: each break, paired
 /// with one folder's UIDVALIDITY kept or changed. GreenMail plays only the
 /// disconnect today; the rest wait for a scripted IMAP stand-in.
 pub(super) fn imapgate() -> Vec<(&'static str, Vec<u8>)> {
@@ -92,7 +92,7 @@ pub(super) fn imapgate() -> Vec<(&'static str, Vec<u8>)> {
             "password": PASSWORD,
             "at": "40% of the scan's header fetches",
             "runs": runs,
-            "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled (R-GM-97)",
+            "expect": "Rows so far kept; after reconnecting, counts equal the manifest; a changed folder is read again, and no count is doubled",
             "greenmail_today": "close to the disconnect: crate::greenmail::DropProxy drops after a byte count, without the BYE; the rest are not played",
         })),
     )]

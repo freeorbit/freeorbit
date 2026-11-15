@@ -17,7 +17,7 @@ use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-/// DS-GM-27 `tiny`'s counts, which DS-GM-28 `tiny` gives too (R-GM-97).
+/// DS-GM-27 `tiny`'s counts, which DS-GM-28 `tiny` gives too.
 fn tiny() -> assess::Counts {
     assess::counts(&assess::build(Profile::Tiny, DEFAULT_SEED))
 }
@@ -47,7 +47,7 @@ fn read_archive(core: &Core, profile: Profile) {
     gmail::read_takeout(&ctx, &mut || false).unwrap();
 }
 
-/// The scan rows of DS-GM-27 `tiny` read as an archive, for R-GM-97.
+/// The scan rows of DS-GM-27 `tiny` read as an archive.
 fn archive_rows() -> BTreeMap<String, u64> {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
@@ -179,8 +179,8 @@ fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
     assert!(status.mail_from_gmail);
     assert!(status.gmail.connected);
     let summary = status.summary.expect("the read saved a summary");
-    assert_eq!(summary.messages, tiny().messages, "R-GM-97");
-    assert_eq!(summary.service_estimate, tiny().service_estimate, "R-GM-97");
+    assert_eq!(summary.messages, tiny().messages);
+    assert_eq!(summary.service_estimate, tiny().service_estimate);
     assert_eq!(summary.contacts, 0);
     assert!(summary.missing.contains(&"contacts".to_owned()));
     // Tell says contacts come with a Takeout archive (GM-19.6).
@@ -217,7 +217,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
     assert_eq!(scan.phase, gmail::ScanPhase::Done);
     // Inbox mail is in All Mail too, so this also shows one message in two
     // folders is counted once.
-    assert_eq!(rows(&s.core), archive_rows(), "R-GM-97: the same scan rows");
+    assert_eq!(rows(&s.core), archive_rows(), "the same scan rows");
 }
 
 #[test]

@@ -78,7 +78,7 @@ pub fn fixtures() -> Vec<Fx> {
         .collect();
     vec![
         fx("d28-attach", "DS-DR-28", "stored", flight, "start complaint", "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them")
-            .stories(&["DR-13"]).rules(&["R-DR-74", "R-DR-76", "R-DR-77"])
+            .stories(&["DR-13"])
             .values(json!({
                 "company": "Bright Kettle", "pairwise": true,
                 "reminders": [[], ["2026-04-20"], ["2026-04-20", "2026-04-27", "2026-05-04"]],
@@ -86,7 +86,7 @@ pub fn fixtures() -> Vec<Fx> {
                 "history": [history[..3].to_vec(), history],
             })),
         fx("d28-move", "DS-DR-28", "typed", flight, "change where I live", "Before: the new place's regulator, or for CH a blank regulator named before sending; the complaint cites UK GDPR. After: the kept complaint is byte for byte the same")
-            .stories(&["DR-02", "DR-13"]).rules(&["R-DR-25", "R-DR-34", "R-DR-148"])
+            .stories(&["DR-02", "DR-13"]).rules(&["R-DR-34"])
             .values(json!({
                 "moves": [["DE", "DE-BY"], ["CH", null]],
                 "when": [

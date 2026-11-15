@@ -5,7 +5,6 @@
   "fixture": "ho-14",
   "reach": "date",
   "rules": [
-    "R-DR-60",
     "R-DR-65"
   ],
   "state": "downlink-handover-once",

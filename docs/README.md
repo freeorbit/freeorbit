@@ -53,6 +53,7 @@ This project's own:
 | --- | --- |
 | [workflow/development.md](workflow/development.md) | Step 4: prerequisites, running the app, the checks, agent testing, generated bindings, and adding a built-in plugin. |
 | [workflow/testing-by-hand.md](workflow/testing-by-hand.md) | How to open the app yourself at a test scenario with `pnpm try`, and where the test archives and fixtures are. |
+| [workflow/test-data-lean.md](workflow/test-data-lean.md) | How much test data Freeorbit keeps and why (D-WF-101): guards only against a leak or a loss; the test-data designer reads it on every run. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, the rendered PNGs, and each area's storyboard. |
 | [design/design-system.md](design/design-system.md) | The rules for every look: how screens are organized, every window size, tokens, type and color rules, the contrast bar, icons, what each piece holds, states, motion, and accessibility. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
@@ -154,7 +155,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/assess/README.md](plugins/uplink/test-data/assess/README.md) | Uplink test data for Assess and Advanced options (own domain, the IMAP door): DS-GM-27 and DS-GM-28, a folder of one-screen files. |
 | [plugins/uplink/test-data/assistant.md](plugins/uplink/test-data/assistant.md) | Uplink test data for Optional assistant: DS-GM-24 and the Claude path, one file. |
 | [plugins/uplink/test-data/discover.md](plugins/uplink/test-data/discover.md) | Uplink test data for Discover and categorize: DS-GM-29, one file. |
-| [plugins/uplink/test-data/notify/README.md](plugins/uplink/test-data/notify/README.md) | Uplink test data for Notify contacts: DS-GM-36, a folder of one-screen files. |
+| [plugins/uplink/test-data/notify.md](plugins/uplink/test-data/notify.md) | Uplink test data for Notify contacts: DS-GM-36 and its states. |
 | [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters: DS-GM-35, a folder of one-screen files. |
 | [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (DS-GM-23), a folder of one-screen files. |
 | [plugins/uplink/test-data/guides-tab.md](plugins/uplink/test-data/guides-tab.md) | Uplink test data for the Guides tab (Find guides in bulk): parked until 37b, its rules only. |

@@ -1,5 +1,5 @@
 //! The stand-in's SMTP side: submission with AUTH (RFC 6409, RFC 4954),
-//! scripted per-recipient replies with RFC 5321 and RFC 3463 codes (R-GM-141),
+//! scripted per-recipient replies with RFC 5321 and RFC 3463 codes,
 //! and each envelope and message logged whole (R-GM-133).
 
 use std::io::{BufRead, BufReader, Write};

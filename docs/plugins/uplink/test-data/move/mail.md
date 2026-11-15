@@ -20,8 +20,8 @@ GM-07 high risk (outside input), GM-10 low. DS-GM-33, Proton, from `gmail-setup-
 | `append-size` | At the limit | 67,108,864 bytes sent | Copied | GM-07 | R-GM-154 |
 | `append-size` | Past the limit | 67,108,865 bytes sent | Counted turned away; no APPEND logged for it; the rest of its folder copied | GM-07 | R-GM-152, R-GM-154 |
 | `append-size` | Either, to a saved file | Both sizes, Proton | Both in the file, which still parses | GM-07 | R-GM-60, R-GM-154 |
-| `move-provider` | Writable | Fastmail, Zoho, Mailfence | IMAP copy to the provider stand-in; no file saved | GM-07 | R-GM-108, R-GM-155 |
-| `move-provider` | Not writable | Proton, Tuta | One saved mbox; no provider stand-in starts | GM-07 | R-GM-122, R-GM-155 |
+| `move-provider` | Writable | Fastmail, Zoho, Mailfence | IMAP copy to the provider stand-in; no file saved | GM-07 | none |
+| `move-provider` | Not writable | Proton, Tuta | One saved mbox; no provider stand-in starts | GM-07 | R-GM-122 |
 | `save-path` | Unusual names | A folder under the scratch home with spaces; `Mära 山田`, in NFC and NFD; a 200-byte name | Saved there; the path shown whole, as plain text | GM-07 | R-GM-122 |
 | `save-path` | None chosen | The save dialog cancelled | Nothing written; not marked saved | GM-07 | R-GM-122 |
 | `save-path` | Read-only folder | DS-GM-33's `ro` folder | Says it could not save; not marked saved; the archive unchanged | GM-07 | R-GM-119, R-GM-122 |

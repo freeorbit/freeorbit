@@ -4,11 +4,7 @@
   "expect": "The attach list names the request and each reminder as held, and the reply as mine; every date by value, in history order; undos shown as the request shows them",
   "fixture": "d28-attach",
   "reach": "stored",
-  "rules": [
-    "R-DR-74",
-    "R-DR-76",
-    "R-DR-77"
-  ],
+  "rules": [],
   "state": "downlink-gb-in-flight",
   "stories": [
     "DR-13"

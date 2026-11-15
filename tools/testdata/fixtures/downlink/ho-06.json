@@ -4,9 +4,7 @@
   "expect": "After a restart nothing from it has landed. Delivered again, all 400 land once",
   "fixture": "ho-06",
   "reach": "stored",
-  "rules": [
-    "R-DR-22"
-  ],
+  "rules": [],
   "state": "downlink-large-mix",
   "stories": [
     "DR-05"

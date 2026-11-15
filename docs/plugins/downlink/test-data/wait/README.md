@@ -12,15 +12,12 @@ All three are high risk (evidence, evidence, privacy), so each has input classes
 
 ## Rules
 
-The core rules apply, chiefly R-DR-03, R-DR-08, R-DR-21, R-DR-25, R-DR-36, R-DR-37, and R-DR-46 to R-DR-48. Wait's own rules are below.
+The core rules apply, chiefly R-DR-03, and R-DR-08. Wait's own rules are below.
 
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
-| R-DR-73 | Time | craft | Pause fixtures record in the manifest the due date after proof: a whole new period from the proof date, by the shipped row, with any earlier extension dropped | DR-11 | 2026-11-14 |
 | R-DR-75 | Never sent or stored | safety | No Wait screen has a file input; after each proof fixture the canary scan finds no file and no ID-like value in plugin storage | DR-11 | 2026-11-14 |
-| R-DR-89 | State | product | Undo goes back one change only. A second undo in a row is not offered until a new change is recorded | DR-10 | 2026-11-14 |
-| R-DR-102 | State | craft | Pause fixtures record in the manifest the status before the ID ask, and assert the request returns to it after proof | DR-11 | 2026-11-14 |
 
 ## Gaps
 

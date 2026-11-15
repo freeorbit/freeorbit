@@ -93,7 +93,6 @@ mod tests {
 
     #[test]
     fn each_residence_point_opens_on_prepare_with_its_place() {
-        // R-DR-23
         for (name, country, state, covered) in [
             ("downlink-lives-gb", "GB", None, true),
             ("downlink-lives-de-by", "DE", Some("DE-BY"), true),

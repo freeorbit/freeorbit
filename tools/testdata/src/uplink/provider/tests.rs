@@ -18,9 +18,9 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
     assert_eq!(
         ids(&v2)[..4],
         ids(&v1)[..],
-        "R-GM-113: the order is the list's"
+        "the order is the list's"
     );
-    assert_eq!(ids(&v2)[4], "sparrowpost", "R-GM-110: v2 adds one provider");
+    assert_eq!(ids(&v2)[4], "sparrowpost", "v2 adds one provider");
     for (n, p) in v2.providers.iter().enumerate() {
         for fact in [&p.privacy, &p.price, &p.domain, &p.encryption, &p.storage] {
             assert!(!fact.is_empty(), "{}", p.id);
@@ -31,7 +31,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         );
         assert!(
             !p.price.chars().any(|c| c.is_ascii_digit()),
-            "R-GM-111: no amount"
+            "no amount"
         );
         assert!(p.signup.contains(".invalid/"), "R-GM-35");
     }
@@ -42,7 +42,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         .map(|p| p.mail_copy == MailCopy::Imap)
         .collect();
     assert_eq!(writes, [true, false, true, false, true]);
-    assert_eq!(v1.snapshot, SNAPSHOT, "R-GM-112: the list's own date");
+    assert_eq!(v1.snapshot, SNAPSHOT, "the list's own date");
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn the_shipped_list_has_every_provider_the_states_need() {
     assert_eq!(
         shipped_list_gaps(),
         Vec::<String>::new(),
-        "R-GM-109, R-GM-155, D-GM-096"
+        "D-GM-096"
     );
     let shipped = shipped();
     for p in &shipped.providers {
@@ -66,7 +66,7 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
     gmail::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
     let choice = gmail::provider_choice_with(&ctx, &list(2)).unwrap();
     assert_eq!(choice.providers.len(), 5);
-    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"), "R-GM-110");
+    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"));
     let rows: Vec<_> = choice.providers.iter().map(|p| p.id.as_str()).collect();
     assert_eq!(rows.last(), Some(&"sparrowpost"));
 }
@@ -74,7 +74,7 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
 #[test]
 fn a_pick_dropped_by_a_later_list_reads_as_none() {
     // GM-04.6
-    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-GM-233).
+    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04).
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
@@ -182,7 +182,7 @@ fn newaddr_replace_keeps_only_the_second_address() {
 fn the_manifest_names_no_person_or_canary() {
     let manifest = manifest_json();
     assert!(!manifest.contains("CANARY"));
-    assert_eq!(manifest, manifest_json(), "R-GM-38");
+    assert_eq!(manifest, manifest_json());
     assert_eq!(list_toml(2), list_toml(2));
 }
 

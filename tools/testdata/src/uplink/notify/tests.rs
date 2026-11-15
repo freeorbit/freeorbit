@@ -36,7 +36,7 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert!(
         text.contains("TYPE=INTERNET,pref:zoe.nunez@example.org")
             && text.contains("PREF=1:anna@example.net"),
-        "R-GM-138"
+        
     );
     let small = files(Profile::Small, DEFAULT_SEED);
     let contacts = small
@@ -52,7 +52,7 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert_eq!(
         manifest_json(Profile::Tiny, DEFAULT_SEED),
         manifest_json(Profile::Tiny, DEFAULT_SEED),
-        "R-GM-38"
+        
     );
     assert!(!manifest_json(Profile::Tiny, DEFAULT_SEED).contains("CANARY"));
 }
@@ -113,7 +113,7 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
 
 #[test]
 fn the_picked_states_send_each_person_once_from_the_new_address() {
-    // GM-30.3, R-GM-144, GM-20.2, GM-20.4, GM-20.7, R-GM-62, R-GM-216
+    // GM-30.3, R-GM-144, GM-20.2, GM-20.4, GM-20.7, R-GM-216
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::picked(&core, Script::SmtpMixed).unwrap().unwrap();
@@ -169,7 +169,7 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     assert_eq!(
         retried.len(),
         2,
-        "R-GM-142: Retry sends to C2 and C4 only: {retried:?}"
+        "Retry sends to C2 and C4 only: {retried:?}"
     );
     let after = tell(&core);
     assert_eq!(
@@ -195,12 +195,12 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
             .iter()
             .filter(|p| p.outcome == Some(TellOutcome::Sent))
             .count();
-        assert_eq!(held, sent, "R-GM-142: {state} after a restart");
+        assert_eq!(held, sent, "{state} after a restart");
     }
 }
 
 /// The `smtp-reply` input classes of formats.md that end a send early
-/// (GM-20, R-GM-25, R-GM-142, R-GM-215): each row is the DS-GM-39 script that plays the
+/// (GM-20, R-GM-25, R-GM-215): each row is the DS-GM-39 script that plays the
 /// class against `gmail-notify-picked`'s 5, how many stay sent, and how many
 /// are offered for Retry. The send needs the SMTP stand-in, so the rows run
 /// here, not in the plugin. Refused for good and Refused for now are
@@ -318,7 +318,7 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
         .unwrap()
         .copy
         .is_some_and(|c| c.connected);
-    assert!(connected, "R-GM-132: DS-GM-39's sign-in still stored");
+    assert!(connected, "DS-GM-39's sign-in still stored");
     let before = d39.log().len();
     gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let retried = d39.log()[before..]
@@ -327,7 +327,7 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
         .count();
     assert_eq!(
         retried, 2,
-        "R-GM-141, R-GM-142: the 10 are never sent again"
+        "the 10 are never sent again"
     );
 
     let (_dir, core) = build("gmail-notify-twelve-two-failed");

@@ -2,7 +2,7 @@
 
 Flows: First run, Resume a paused journey
 Covers: APP-01, APP-02, APP-10, APP-11.
-The flow's rules: R-APP-05, R-APP-16, R-APP-17.
+The flow's rules: R-APP-05, R-APP-17.
 
 ## Datasets
 

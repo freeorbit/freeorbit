@@ -1,4 +1,4 @@
-//! DS-GM-39, the new provider (`shared/stand-ins.md`, R-GM-130, R-GM-133, R-GM-157): the
+//! DS-GM-39, the new provider (`shared/stand-ins.md`, R-GM-133): the
 //! mailbox stand-in as `newmail.example.net` on loopback, with one script
 //! per row. It serves a read-only INBOX over IMAP and SMTP submission; its
 //! `proton` variant opens no port. Each script's INBOX is built here from
@@ -74,7 +74,7 @@ impl Script {
     pub fn does(self) -> &'static str {
         match self {
             Script::Ok => "Accepts every allowed command",
-            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation (R-GM-137)",
+            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation",
             Script::InboxLater => "INBOX holds DS-GM-37's mail; N3's third mail appears only after N3 is dismissed",
             Script::SmtpMixed => "250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10",
             Script::SmtpDrop => "Closes the connection after the second accepted recipient",

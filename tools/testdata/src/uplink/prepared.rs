@@ -1,4 +1,4 @@
-//! What the later phases' states hold as already done (R-GM-132): an archive
+//! What the later phases' states hold as already done: an archive
 //! picked and read, a provider and new address, Move done, the new mailbox
 //! signed in, and forwarding marked. Shared by the provider, move,
 //! forwarding, notify, and retire states (DS-GM-30 to DS-GM-39).
@@ -132,7 +132,7 @@ pub(crate) fn people_done(core: &Core, scratch: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Move done as data (R-GM-132). A provider the app writes to gets every
+/// Move done as data. A provider the app writes to gets every
 /// ticked folder copied and counted; one it cannot gets the file saved,
 /// marked imported, and its count typed. Contacts and calendars as
 /// `people_done`.
@@ -216,7 +216,7 @@ mod tests {
             assert_eq!(
                 crate::scenarios::today_for(name),
                 Some("2026-11-13"),
-                "R-GM-37: {name}"
+                "{name}"
             );
             if SLOW.contains(&name) {
                 continue;

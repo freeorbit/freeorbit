@@ -28,7 +28,6 @@ fn every_wait_state_opens_where_its_row_says() {
 
 #[test]
 fn the_edge_days_record_both_readings_and_the_shipped_pick() {
-    // R-DR-47, R-DR-48
     let jan = super::readings("2026-01-31");
     assert_eq!(jan["calendar_month"], "2026-02-28");
     let holiday = super::readings("2026-04-25");
@@ -47,7 +46,6 @@ fn the_edge_days_record_both_readings_and_the_shipped_pick() {
 
 #[test]
 fn the_form_acked_and_past_limit_states_hold_their_dates() {
-    // R-DR-21
     let acked = view("downlink-wait-form-acked", "Larkspur Rail");
     assert_eq!(acked.sent_by, Some(downlink::SentBy::Form));
     assert_eq!(

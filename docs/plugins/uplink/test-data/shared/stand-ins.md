@@ -8,9 +8,9 @@ Starts from: the states that name it, first `gmail-forward-ready`, `gmail-notify
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Host | `newmail.example.net`, played on loopback (R-GM-31, R-GM-130) |
+| Host | `newmail.example.net`, played on loopback (R-GM-31) |
 | Mailboxes | `mara.lindqvist@newmail.example.net`; `tomas@okafor.example.org` in the IMAP-door states |
-| Sign-in | One fake password, `DLPH-D39-CANARY-NEWPW-1`, stored as Setup leaves it (R-GM-30, R-GM-132) |
+| Sign-in | One fake password, `DLPH-D39-CANARY-NEWPW-1`, stored as Setup leaves it (R-GM-30) |
 | IMAP | INBOX only; read-only select and fetch; every write refused and logged (R-GM-133) |
 | SMTP | Submission per RFC 6409 with AUTH; each envelope and message logged whole |
 | Variant | `proton`: Proton, which the app can neither write to, read, nor send from; no port is open |
@@ -19,7 +19,7 @@ Starts from: the states that name it, first `gmail-forward-ready`, `gmail-notify
 | Script | What the stand-in does | Used by |
 | --- | --- | --- |
 | `ok` | Accepts every allowed command | The default |
-| `inbox-confirm` | INBOX holds Google's forwarding confirmation (R-GM-137) | `gmail-forward-pending` |
+| `inbox-confirm` | INBOX holds Google's forwarding confirmation | `gmail-forward-pending` |
 | `inbox-later` | INBOX holds DS-GM-37's mail; N3's third mail appears only after N3 is dismissed | The `gmail-watch-` states |
 | `smtp-mixed` | 250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10 (no SMTPUTF8) | `gmail-notify-some-failed`, `smtp-reply` Refused for good and Refused for now classes |
 | `smtp-drop` | Closes the connection after the second accepted recipient | `smtp-reply` Session lost mid-send class |
@@ -33,7 +33,7 @@ No script ever opens a real connection. Google's pages are the link stand-in (R-
 
 ## Journey states
 
-Each starts from an empty app home with Mara, AI off, no model, and a fixed today of 2026-11-13 in Australia/Sydney, unless the row says otherwise. A state that needs Prepare or Move stores them as data (R-GM-132).
+Each starts from an empty app home with Mara, AI off, no model, and a fixed today of 2026-11-13 in Australia/Sydney, unless the row says otherwise. A state that needs Prepare or Move stores them as data.
 
 | State | What is already done |
 | --- | --- |
@@ -42,5 +42,5 @@ Each starts from an empty app home with Mara, AI off, no model, and a fixed toda
 | `gmail-assessed` | The same as `gmail-assess-summary`: DS-GM-27 `small` read and the summary shown, not yet continued |
 | `gmail-scan-complete` | The same as `gmail-discover-scanned`: DS-GM-29 `tiny` scanned, 22 rows, the explanation shown, archive unchanged (R-GM-94) |
 | `gmail-overview-import-waiting` | DS-GM-27 `small` read and scanned (40 rows), so Move and Accounts count one mailbox.<br>• Prepare done with DS-GM-39 `proton` and Mara's new address.<br>• Move waits: mail saved as a file, not marked imported.<br>• Contacts saved and marked imported, no count typed.<br>• Calendar not started. The check waits on the mail import.<br>• Accounts: 6 handled (3 done, 1 skipped, 1 unsubscribe, 1 delete account instead).<br>• Finish not started. The overview suggests Move next |
-| `gmail-overview-folder-failed` | DS-GM-27 `small` read and scanned.<br>• Prepare done with Fastmail (R-GM-109) and Mara's new address.<br>• Move: every folder copied but the fault label, failed under DS-GM-32 `drop`.<br>• Contacts and calendar marked imported; no check yet.<br>• Forwarding as in `gmail-forward-pending`.<br>• Accounts: 3 handled (2 done, 1 unsubscribe).<br>• The Gmail stand-in logged no write. The overview suggests Move next |
+| `gmail-overview-folder-failed` | DS-GM-27 `small` read and scanned.<br>• Prepare done with Fastmail and Mara's new address.<br>• Move: every folder copied but the fault label, failed under DS-GM-32 `drop`.<br>• Contacts and calendar marked imported; no check yet.<br>• Forwarding as in `gmail-forward-pending`.<br>• Accounts: 3 handled (2 done, 1 unsubscribe).<br>• The Gmail stand-in logged no write. The overview suggests Move next |
 | `gmail-overview-copying` | `gmail-move-copy-frozen` held at 62%, seen on the plugin overview.<br>• DS-GM-27 `small` read, not scanned. Prepare done with Fastmail<br>• Accounts and Finish not started<br>• The overview suggests Move next<br>• It suggests Prepare until Prepare is done, then Move until Move's check is done<br>• It never suggests Accounts or Finish |

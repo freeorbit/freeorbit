@@ -26,6 +26,14 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
+## testdata/datasets
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-136 | How deep does the merge to one dataset per flow area go: docs only, keeping the old IDs as named parts, or a renumber through the generator, fixtures, and markers? | owner | developer | none | 2026-11-16 |
+
+- **Q-136.** D-WF-101's "one dataset per flow area": 12 flow areas hold 27 datasets, and about 20 are scenarios on the same seed. Real differences are DS-GM-27/28 (source), DS-GM-37 (new mail), and maybe DS-APP-4. Dataset IDs and markers have 1,471 references in 203 code files. Ken, 2026-11-16: its own chunk, after testdata/lean.
+
 ## 38q
 
 None.

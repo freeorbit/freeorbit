@@ -1,6 +1,6 @@
 {
   "data": "A controlled clock; every combination of the three axes",
-  "expect": "A read at launch and one per 15 elapsed minutes; none at 14:59 or while closed; none skipped or doubled at the change (R-GM-156)",
+  "expect": "A read at launch and one per 15 elapsed minutes; none at 14:59 or while closed; none skipped or doubled at the change",
   "fixture": "straggle-clock",
   "state": "gmail-watch-ready, or gmail-finished-kept-dormant",
   "steps": [

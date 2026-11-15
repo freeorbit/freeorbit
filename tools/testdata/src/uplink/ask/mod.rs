@@ -99,7 +99,7 @@ fn without_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Resul
     Ok(())
 }
 
-/// Both tool lines allowed for Uplink, so Find and Check run without asking (R-GM-75).
+/// Both tool lines allowed for Uplink, so Find and Check run without asking.
 fn ask_guides(core: &Core) -> Result<(), CoreError> {
     with_model(core, own_guides)?;
     stand_in::connect_tools(core)?;
@@ -279,7 +279,7 @@ mod tests {
         assert_eq!(
             tab.ours,
             gmail::OurTask::Covered,
-            "R-GM-90: our Etsy guide ships"
+            "our Etsy guide ships"
         );
         assert_eq!(tab.own, Some(super::etsy_own()));
         assert!(!tab.ours_updated, "saved over ours as it still is");

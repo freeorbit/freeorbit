@@ -4,9 +4,7 @@
   "expect": "One row at most. After a restart there is a whole row or none",
   "fixture": "pr-12",
   "reach": "typed",
-  "rules": [
-    "R-DR-22"
-  ],
+  "rules": [],
   "state": "downlink-four-not-sent",
   "stories": [
     "DR-04"

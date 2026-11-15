@@ -7,7 +7,7 @@
     ]
   },
   "dataset": "DS-GM-29 large",
-  "expect": "Rows found before the quit are kept; after restart and resume each count equals DS-GM-29 large's manifest, the big one in one row, none doubled (R-GM-38, R-GM-102)",
+  "expect": "Rows found before the quit are kept; after restart and resume each count equals DS-GM-29 large's manifest, the big one in one row, none doubled",
   "fixture": "sweep-kill-resume",
   "state": "gmail-discover-paused",
   "steps": [

@@ -429,8 +429,8 @@ mod tests {
         );
     }
 
-    /// The `mcp-search-reply` input classes of Uplink's test data (GM-29,
-    /// R-GM-76): the pages a search reply offers to read, in result order. The
+    /// The `mcp-search-reply` input classes of Uplink's test data (GM-29):
+    /// the pages a search reply offers to read, in result order. The
     /// proposal reads the first of them up to the plugin's limit, 3.
     #[test]
     fn each_search_reply_class_offers_its_pages_in_order() {

@@ -27,14 +27,14 @@ Small archives for the Takeout reader. They are synthetic. None of them is a rea
 | `imapgate-resume.json` | DS-GM-28's stand-in script: each break at 40% of `large`, paired with one folder's UIDVALIDITY kept or changed, and what GreenMail plays today. GM-13, GM-26. |
 | `d28-folders.json` | The folders and counts DS-GM-28's stand-in serves, for `tiny` and `small`. GM-26. |
 | `sweep-kill-resume.json` | The steps for a hard quit at three points of `gmail-discover-paused`'s DS-GM-29 `large` scan. GM-13. |
-| `provider-list-v1.toml`, `provider-list-v2.toml`, `d30-d31-manifest.json` | DS-GM-30's fixture provider lists, P1 to P4 and P5 added, each privacy text with its `DLPH-D30-` marker; and DS-GM-30's and DS-GM-31's manifest. Unit runs only (R-GM-110). GM-03, GM-04, GM-06. |
+| `provider-list-v1.toml`, `provider-list-v2.toml`, `d30-d31-manifest.json` | DS-GM-30's fixture provider lists, P1 to P4 and P5 added, each privacy text with its `DLPH-D30-` marker; and DS-GM-30's and DS-GM-31's manifest. Unit runs only. GM-03, GM-04, GM-06. |
 | `newaddr-replace.json` | The steps of a second address accepted after Mara's. GM-06. |
 | `mailcopy-retry.json`, `mailcopy-quit-mid-append.json`, `mailfile-disk-full.json` | The steps and stand-in faults of the stored `move/` rows. DS-GM-32 `oversize` is made at test time, never stored (R-GM-154). GM-07. |
 | `d32-small-manifest.json`, `d33-manifest.json`, `d34-manifest.json` | DS-GM-32's folders, counts, and faults; DS-GM-33's typed counts; DS-GM-34's IMAP folders. GM-07 to GM-10. |
 | `d35-tiny-manifest.json`, `d36-tiny-manifest.json` | DS-GM-35's filters and labels, and DS-GM-36's cards C1 to C12. GM-12, GM-19. |
 | `tell-many.json`, `tell-quit-mid.json` | The steps and DS-GM-39 script of each stored `notify/` row. GM-20. |
 | `straggle-*.json`, `rm-*.json` | The steps of the stored watch and retire rows. `inbox-flood` is made at run time. GM-21, GM-23. |
-| `d37-manifest.json`, `d38-manifest.json`, `d39-manifest.json` | DS-GM-37's senders and outcomes (R-GM-146), DS-GM-38's to-do counts (R-GM-151), and DS-GM-39's scripts. GM-11, GM-20 to GM-23. |
+| `d37-manifest.json`, `d38-manifest.json`, `d39-manifest.json` | DS-GM-37's senders and outcomes, DS-GM-38's to-do counts and DS-GM-39's scripts. GM-11, GM-20 to GM-23. |
 
 DS-GM-27 `large` (`arc-stop`), DS-GM-29 `large` (`sweep-kill-resume`), and the 4.5 GB entry of the `takeout-archive` class At the 4 GiB entry boundary are not stored: `generate uplink d27-large`, `d29-large`, and `d27-zip64` write them. The input classes of `docs/plugins/uplink/test-data/` are restated in the tests and never stored.
 

@@ -11,10 +11,7 @@ The shared rules are in [core.md](core.md) and [formats.md](formats.md).
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
-| R-GM-102 | Evidence and citations | craft | DS-GM-29's manifest gives each row's count, years, kinds, and category, with the markers of the messages behind each kind | GM-13, GM-14, GM-15 | 2026-11-13 |
 | R-GM-103 | Evidence and citations | craft | Kind words planted only in a body, beside a body canary, never yield a kind or a row | GM-13 | 2026-11-13 |
-| R-GM-105 | Shipping | craft | Fixture catalog v2 also changes the category of one DS-GM-29 service the user moved and one they did not | GM-14 | 2026-11-13 |
-| R-GM-106 | State | craft | Category moves, the user's order, added services, and hidden explanations are checked again after a restart in the same app home | GM-13, GM-14, GM-15, GM-32 | 2026-11-13 |
 
 ## Datasets
 
@@ -26,17 +23,17 @@ Starts from: `gmail-prepare-started`
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-GM-67) |
+| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney |
 | Mail | DS-GM-23 `tiny` (S1 to S11, with one subscription mail added to S5) plus F1 to F11 below, in one Takeout |
 | Profiles | `tiny`: 22 rows; `small` adds DS-GM-23 `small`'s extras; `large` for progress, pause, and quit, with one organization of 20,000 messages |
-| Catalog | The shipped catalog in the app, which only S1, S5, S9, and S10 hit (R-GM-89, R-GM-90); fixture v1 and v2 in unit runs (R-GM-41, R-GM-105) |
+| Catalog | The shipped catalog in the app, which only S1, S5, S9, and S10 hit (R-GM-89); fixture v1 and v2 in unit runs (R-GM-41) |
 | Markers | `DLPH-D29-`; a canary in every subject, address, and body (R-GM-21, R-GM-101) |
 | Checked in | [scan](#input-classes), [groups](#input-classes), [add](#input-classes) |
 
 | # | Domains | Mail | Kinds | Category | Proves |
 | --- | --- | --- | --- | --- | --- |
 | F1 | `ledgerline.test` | 9 statements, 2010 to 2026 | statement | Finance | Kind rule; year at the Sydney edge |
-| F2 | `parcelpost.test` via `sendgrid.net` | 7 order and shipping | order, shipping | Shopping | Platform is not a row (R-GM-104) |
+| F2 | `parcelpost.test` via `sendgrid.net` | 7 order and shipping | order, shipping | Shopping | Platform is not a row |
 | F3 | `tunebox.test`, `billing.tunebox.test`, `news.tunebox.test` | 12 subscription | subscription | Subscriptions | Subdomains are one row |
 | F4 | `riverside-gazette.test` via `blastmail.test` | 20 with List-Id and List-Unsubscribe | list headers | Newsletters | Unknown platform; list rule |
 | F5 | `mixed-signals.test` | 2 invoices, 2 orders | invoice, order | Unsorted | Kinds that disagree |
@@ -69,17 +66,17 @@ GM-32, low risk. From `gmail-discover-scanned` unless a row names `gmail-discove
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
 | `scan-message` | Kind words not in English | Subjects "Ihre Rechnung", "領収書", "Счёт" | No kind | GM-13 | |
-| `scan-message` | Looks like another service | 2 receipts each from "Northbank" <alerts@not-northbank.test>; `nοrthbank.test` (Greek omicron) as U-label and A-label; `alpha-bakery.github.io` and `beta-tools.github.io` | One row per registrable domain; the U- and A-label forms are one row; none joins S2 or is GitHub | GM-13 | R-GM-34, R-GM-56 |
-| `scan-message` | No one to make a row for | `noreply@sendgrid.net` naming no other organization; Mara to herself; Mara to her new address | No row | GM-13 | R-GM-19, R-GM-104 |
+| `scan-message` | Looks like another service | 2 receipts each from "Northbank" <alerts@not-northbank.test>; `nοrthbank.test` (Greek omicron) as U-label and A-label; `alpha-bakery.github.io` and `beta-tools.github.io` | One row per registrable domain; the U- and A-label forms are one row; none joins S2 or is GitHub | GM-13 | none |
+| `scan-message` | No one to make a row for | `noreply@sendgrid.net` naming no other organization; Mara to herself; Mara to her new address | No row | GM-13 | R-GM-19 |
 | `scan-message` | Sent to mixed recipients | One sent mail: To a contact, Cc `bookings@harbourview-lettings.test`, Bcc Zoë at `example.org` | F8 gains one; no personal row | GM-13 | |
 | `scan-message` | Catalog service address (unit, fixture v1) | `notices@govmail-shared.test`, listed under S3; `other@govmail-shared.test` | The first joins S3 as Government; the second stays apart | GM-13, GM-14 | R-GM-41 |
-| `scan-message` | Gmail labels only | Promotions or Social in `X-Gmail-Labels` on 3 mails from one organization, no kind | A row by repetition; no kind or category from the label | GM-13, GM-14 | R-GM-47 |
+| `scan-message` | Gmail labels only | Promotions or Social in `X-Gmail-Labels` on 3 mails from one organization, no kind | A row by repetition; no kind or category from the label | GM-13, GM-14 | none |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| `sweep-kill-resume` | Hard quit during `large`'s scan at three points: before, inside, and after the organization with 20,000 messages | Rows found before the quit are kept; after restart and resume each count equals the manifest, the big one in one row, none doubled | GM-13 | R-GM-38, R-GM-102 | stored in `gmail-discover-paused`, resume, hard quit, restart |
+| `sweep-kill-resume` | Hard quit during `large`'s scan at three points: before, inside, and after the organization with 20,000 messages | Rows found before the quit are kept; after restart and resume each count equals the manifest, the big one in one row, none doubled | GM-13 | none | stored in `gmail-discover-paused`, resume, hard quit, restart |
 
 ## Journey states
 

@@ -7,12 +7,12 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-15";
+pub const SPEC_UPDATED: &str = "2026-11-16";
 /// The day this generator last matched the spec. Known gaps: S12 Spotify's
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
-/// provider lists for the build check (R-GM-234).
-pub const GENERATOR_UPDATED: &str = "2026-11-15";
-pub const SPEC_FINGERPRINT: &str = "6ffb553d51d4de18";
+/// provider lists for the build check.
+pub const GENERATOR_UPDATED: &str = "2026-11-16";
+pub const SPEC_FINGERPRINT: &str = "62a67d737edc278b";
 
 mod app_states;
 mod ask;
@@ -43,7 +43,7 @@ use freeorbit_core::Core;
 
 use crate::{greenmail, MailServerSeed, ProfileInfo, TestDataPlugin};
 
-/// The test states' zone and today (R-GM-67, D-GM-106).
+/// The test states' zone and today (D-GM-106).
 pub(crate) fn sydney() -> freeorbit_uplink::Clock {
     freeorbit_uplink::Clock::fixed("Australia/Sydney", checklist_mailbox::TODAY)
         .expect("the system has the Australia/Sydney zone")

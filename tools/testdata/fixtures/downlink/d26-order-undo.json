@@ -4,11 +4,7 @@
   "expect": "One day's events list in the order entered. Undo takes back the last change entered; a second undo in a row is not offered; after a restart the undo shows in the history, and the change stays undone",
   "fixture": "d26-order-undo",
   "reach": "typed",
-  "rules": [
-    "R-DR-56",
-    "R-DR-74",
-    "R-DR-89"
-  ],
+  "rules": [],
   "state": "downlink-gb-in-flight",
   "stories": [
     "DR-10"

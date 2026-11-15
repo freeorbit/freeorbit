@@ -232,7 +232,7 @@ fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
 /// The headers that name who a sent mail went to.
 const RECIPIENTS: [&str; 3] = ["to", "cc", "bcc"];
 
-/// List headers (RFC 2369, RFC 2919): any one of them marks a list (R-GM-48).
+/// List headers (RFC 2369, RFC 2919): any one of them marks a list.
 const LIST_HEADERS: [&str; 3] = ["list-id", "list-unsubscribe", "list-post"];
 
 fn add_kinds(kinds: &mut BTreeSet<String>, headers: &[(String, String)], wrote: bool) {

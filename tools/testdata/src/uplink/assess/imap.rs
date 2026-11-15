@@ -1,8 +1,8 @@
 //! DS-GM-28, the IMAP door (GM-26), and its `gmail-imap-` states. The Gmail
 //! IMAP stand-in is the in-process mailbox stand-in, read-only, started for
 //! the state with one user, Tomás, whose one accepted password is the fake
-//! app password (R-GM-30, R-GM-98). It serves DS-GM-27's mail for the same profile,
-//! addressed to Tomás, so both doors give the same counts and scan rows (R-GM-97).
+//! app password (R-GM-30). It serves DS-GM-27's mail for the same profile,
+//! addressed to Tomás, so both doors give the same counts and scan rows.
 //!
 //! The stand-in gives these folders no special-use flags and has no
 //! `X-GM-EXT-1`, so the folders carry Gmail's own `[Gmail]/` names, which
@@ -28,7 +28,7 @@ use crate::DEFAULT_SEED;
 const UPLINK: &str = freeorbit_uplink::ID;
 /// Tomás's Gmail, the one user of DS-GM-28's stand-in.
 pub const USER: &str = "tomas.okafor@gmail.test";
-/// The one app password the stand-in accepts (R-GM-98). A fake not in a real
+/// The one app password the stand-in accepts. A fake not in a real
 /// secret's shape (R-GM-30), and the app-password canary (R-GM-21, R-GM-99).
 pub const PASSWORD: &str = "DLPH-D28-CANARY-APPPW-1";
 /// The wrong password `gmail-imap-refused` tries.
@@ -299,8 +299,8 @@ mod tests {
             assert_eq!(shown.get(name), Some(&count), "{name} in {shown:?}");
         }
         let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
-        assert_eq!(summary.messages, small.messages, "R-GM-97");
-        assert_eq!(summary.service_estimate, small.service_estimate, "R-GM-97");
+        assert_eq!(summary.messages, small.messages);
+        assert_eq!(summary.service_estimate, small.service_estimate);
         no_file_holds_the_password(dir.path());
         // Once saved, the password is not shown again, nor written into a
         // checklist export or a backup in plain text (GM-26.6).
@@ -322,7 +322,7 @@ mod tests {
         let over_imap = rows(&core);
         let (_dir, archive) = build("gmail-assess-summary");
         crate::uplink::read_scan(&archive.context(UPLINK).unwrap(), &mut || false).unwrap();
-        assert_eq!(over_imap, rows(&archive), "R-GM-97: the same scan rows");
+        assert_eq!(over_imap, rows(&archive), "the same scan rows");
 
         let (_dir, core) = build("gmail-imap-disconnected");
         let ctx = core.context(UPLINK).unwrap();

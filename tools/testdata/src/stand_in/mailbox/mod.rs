@@ -1,12 +1,12 @@
 //! The mailbox stand-in: IMAP and SMTP on loopback, in this process, for
-//! the new provider (DS-GM-39, R-GM-130, R-GM-133, R-GM-157) and for the provider Move
+//! the new provider (DS-GM-39, R-GM-133) and for the provider Move
 //! copies into (R-GM-116, R-GM-152). It reaches no network (R-GM-31), logs every
 //! request it gets (R-GM-32), and keeps nothing when it stops.
 //!
 //! As DS-GM-39, the IMAP side is a read-only Inbox: every write is refused and
 //! logged. As DS-GM-28's Gmail, it is read-only too, with Gmail's folders filled
 //! at the start (`folders`). As the provider Move copies into, it takes CREATE and APPEND, with
-//! the fault modes of R-GM-116 and R-GM-152, and `hold` (R-GM-159). SMTP takes submission with AUTH and
+//! the fault modes of R-GM-116 and R-GM-152, and `hold`. SMTP takes submission with AUTH and
 //! logs each envelope and message whole.
 
 mod imap;
@@ -48,7 +48,7 @@ pub enum Fault {
     RefuseOne { message_id: String },
 }
 
-/// `hold` (R-GM-159): once the stand-in keeps `at` messages in all, the reply
+/// `hold`: once the stand-in keeps `at` messages in all, the reply
 /// to each APPEND into `folder` waits until `release` is called. A held
 /// message is kept only when it is answered.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -57,7 +57,7 @@ pub struct Hold {
     pub at: usize,
 }
 
-/// How SMTP answers (R-GM-141).
+/// How SMTP answers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Smtp {
     /// 250 to everything allowed.
@@ -79,9 +79,9 @@ pub enum Smtp {
 pub struct Config {
     pub accounts: Vec<Account>,
     pub imap: Imap,
-    /// `NO [AUTHENTICATIONFAILED]` to every LOGIN (R-GM-157).
+    /// `NO [AUTHENTICATIONFAILED]` to every LOGIN.
     pub imap_auth_refused: bool,
-    /// Close the connection halfway through the first INBOX FETCH (R-GM-157).
+    /// Close the connection halfway through the first INBOX FETCH.
     pub inbox_drop: bool,
     /// What INBOX holds at the start, as raw messages.
     pub inbox: Vec<Vec<u8>>,
@@ -91,7 +91,7 @@ pub struct Config {
     /// Mail that reaches INBOX only when `release_later` is called.
     pub later: Vec<Vec<u8>>,
     pub smtp: Smtp,
-    /// Hold an APPEND until the test releases it (R-GM-159); writable only.
+    /// Hold an APPEND until the test releases it; writable only.
     pub hold: Option<Hold>,
 }
 
@@ -233,7 +233,7 @@ impl MailboxStandIn {
     }
 
     /// Turn every later LOGIN down, as `imap-auth-refused` does once a
-    /// sign-in is kept (R-GM-157).
+    /// sign-in is kept.
     pub fn refuse_logins(&self) {
         lock(&self.shared).refuse_logins = true;
     }
@@ -249,7 +249,7 @@ impl MailboxStandIn {
         shared.holding > 0
     }
 
-    /// Answer every held APPEND, and hold no more (R-GM-159).
+    /// Answer every held APPEND, and hold no more.
     pub fn release(&self) {
         let mut shared = lock(&self.shared);
         shared.released = true;

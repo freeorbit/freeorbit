@@ -1,8 +1,8 @@
 //! DS-GM-37, mail after the snapshot (GM-21), and DS-GM-38, the retire choices
 //! (GM-22, GM-23), from `retire/`. DS-GM-37's 13 messages reach DS-GM-39's INBOX
 //! (`inbox-later`), most forwarded from Gmail with its forwarding headers,
-//! dated after DS-GM-27's export stamp but one (R-GM-145). Each sender's expected
-//! outcome is in the manifest (R-GM-146). `newer-takeout` is DS-GM-27 `tiny`
+//! dated after DS-GM-27's export stamp but one. Each sender's expected
+//! outcome is in the manifest. `newer-takeout` is DS-GM-27 `tiny`
 //! exported again on 2026-11-12, with N2, N3, and N6 as Gmail got them.
 //! Everything DS-GM-37 adds carries `DLPH-D37-` and a canary per subject,
 //! address, and body (R-GM-21).
@@ -293,7 +293,7 @@ pub fn newer_takeout(seed: u64) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// Each sender's expected outcome (R-GM-146).
+/// Each sender's expected outcome.
 pub const OUTCOMES: [(&str, &str, &str); 9] = [
     (
         "N1",
@@ -335,7 +335,7 @@ pub fn d37_manifest_json() -> String {
     text
 }
 
-/// DS-GM-38's checklists: the services still to do in each variant (R-GM-151).
+/// DS-GM-38's checklists: the services still to do in each variant.
 pub const D38_TO_DO: [(&str, u64); 6] = [
     ("default", 8),
     ("none-left", 0),
