@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-15
+Updated: 2026-11-16
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -27,7 +27,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [shared/](shared/README.md) | Every area | none | none |
 | [tools.md](tools.md) | none | DS-APP-7 | APP-32, APP-33 |
 | [updates.md](updates.md) | Update the app | DS-APP-8 | APP-05, APP-20 |
-| [workspace.md](workspace.md) | none | DS-APP-3, DS-APP-4 | APP-23, APP-24, APP-37 |
+| [workspace.md](workspace.md) | none | DS-APP-3 | APP-23, APP-24, APP-37 |
 <!-- /areas -->
 
 Waiting for their chunks (36, 37a, 19j): APP-26, APP-28, APP-38, and APP-39 to APP-44.
@@ -51,6 +51,8 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-16: one dataset per flow area under D-WF-102: DS-APP-4 joins DS-APP-3; ruleless rows pruned (D-WF-101). No story changed.
+- 2026-11-16: lean prune under D-WF-101: 14 rules with no leak or loss tie dropped, with their citations; G-APP-39 closed by the drop of R-APP-16. No story changed.
 - 2026-11-15: 38m, kit v0.69: the seven check rows leave, four walks become proof rows, and `up-02` no longer names APP-11. R-APP-26 reads plainly, in the words Ken chose, which closes G-APP-40. APP-01, APP-04, APP-11, APP-16, APP-19, APP-25, APP-36.
 - 2026-11-14: Lantern out (D-APP-052); the built-ins and the next build (R-APP-53) in its place, and plugin text they do not ship as input classes (R-APP-54). APP-04, APP-05, APP-08, APP-11, APP-20, APP-23, APP-24, APP-33.
 
@@ -60,6 +62,20 @@ Rows the owner dropped as not worth testing. The designer never proposes them ag
 
 | ID | What | Why | Dropped |
 | --- | --- | --- | --- |
-| R-APP-05 | With every default left, first launch through the catalog opens no outbound connection; the test watches every socket, loopback stand-ins included | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
-| R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
-| R-APP-22 | The repo never holds a real API key, the real signing key, real mail, or real model weights; a model stand-in is a small file | Ken, 38i2 start, 2026-11-15: gitleaks blocks keys; no weights check wanted. | 2026-11-15 |
+| R-APP-05 | With every default left, first launch through the catalog opens no… | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from… | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-22 | The repo never holds a real API key, the real signing key, real mail… | Ken, 38i2 start, 2026-11-15: gitleaks blocks keys; no weights check wanted. | 2026-11-15 |
+| R-APP-49 | The machine's memory is a value the test sets: above, at, and below… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-14 | Spend is asserted from the stand-in's usage numbers and a price table… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-15 | Monthly spend data puts replies on both sides of a local month… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-16 | Every step's data runs with AI off and no model downloaded; AI… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-19 | Every dataset uses the built-in Uplink and Downlink as its plugins… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-24 | Contrast uses the WCAG 2.2 relative-luminance formula (SC 1.4.3… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-25 | The update feed is static JSON signed with a test key.; It holds… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-26 | Only a release or release-candidate version tag starts a build | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-28 | The OpenAI-compatible stand-in follows OpenAI's public Chat… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-29 | The Claude stand-in follows Anthropic's Messages API… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-30 | The Ollama stand-in follows Ollama's public API (`/api/tags`… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-34 | A help strip, and a guide's tasks, sections, steps, links, sources… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-39 | Catalog entries for plugins, looks, and themes carry each field the… | D-WF-101 lean prune | 2026-11-16 |
+| R-APP-54 | Plugin text the built-ins do not ship is an input class, never a test… | D-WF-101 lean prune | 2026-11-16 |

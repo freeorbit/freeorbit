@@ -114,3 +114,5 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.
 - 2026-11-15: 38h3 started on `downlink/38h3-assistant-placeholders`. D-DR-065 sets the placeholder shape; Q-064 and Q-065 stay parked.
 - 2026-11-16: 38h3 done. Light review, five findings fixed and SEC-086 verified; DR-18.6 walked; screen run deferred.
+- 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
+- 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.

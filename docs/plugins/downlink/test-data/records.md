@@ -7,7 +7,7 @@ Both are high risk (privacy, irreversible). One-input cases are input classes; t
 
 ## Rules
 
-The core rules apply, chiefly R-DR-08, R-DR-35, R-DR-38 to R-DR-40, R-DR-55, and R-DR-56. Records' own rules are below.
+The core rules apply, chiefly R-DR-08, R-DR-35, R-DR-38 to R-DR-40, and R-DR-55. Records' own rules are below.
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
@@ -18,10 +18,12 @@ The core rules apply, chiefly R-DR-08, R-DR-35, R-DR-38 to R-DR-40, R-DR-55, and
 
 ## Datasets
 
-### DS-DR-30. Export
+### DS-DR-30. Export and remove
 
-Covers: DR-16
-Starts from: `downlink-gb-closed-set`, `downlink-rec-long-letters`, `downlink-ch-hand-kept`, `downlink-large-mix`
+Covers: DR-16, DR-17
+Starts from: `downlink-gb-closed-set`, `downlink-rec-long-letters`, `downlink-ch-hand-kept`, `downlink-large-mix`, `downlink-rec-remove-canaries`, `downlink-gb-in-flight`
+
+**Export.**
 
 | Field | Value |
 | --- | --- |
@@ -33,23 +35,20 @@ Starts from: `downlink-gb-closed-set`, `downlink-rec-long-letters`, `downlink-ch
 
 A passing run reads the file back equal to the manifest, with nothing written anywhere else.
 
-### DS-DR-31. Remove
-
-Covers: DR-17
-Starts from: `downlink-rec-remove-canaries`, `downlink-gb-closed-set`, `downlink-gb-in-flight`
+**Remove.**
 
 | Field | Value |
 | --- | --- |
 | Seed | `4417`, medium profile |
 | Data | Quillon Bank with two requests, a canary in each removable field |
-| Markers | `DLCANARY-D31-1` to `-12`, listed by field in the manifest |
+| Markers | `DLCANARY-D30-101` to `-112`, listed by field in the manifest |
 | Checked in | [remove](#input-classes) |
 
 A passing run shows exactly what was named going, and everything else unchanged.
 
 ## Input classes
 
-*Cases.* DR-16 is high risk (privacy). Data: DS-DR-30. DR-17 is high risk (irreversible). Data: DS-DR-31.
+*Cases.* DR-16 is high risk (privacy). Data: DS-DR-30. DR-17 is high risk (irreversible). Data: DS-DR-30.
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |
@@ -61,15 +60,15 @@ A passing run shows exactly what was named going, and everything else unchanged.
 | `removed-company` | From the list | Quillon Bank, one list domain | That registered domain only | DR-05, DR-17 | R-DR-91 |
 | `removed-company` | Typed by hand, two domains | Email on `mosspike.test`, form on `forms.moss-pike-help.test` | `mosspike.test` and `moss-pike-help.test` | DR-04, DR-17 | R-DR-91 |
 | `removed-company` | One registered domain twice | Email `privacy@mail.mosspike.test`, form `https://mosspike.test/rights` | `mosspike.test` once | DR-04, DR-17 | R-DR-91 |
-| `removed-company` | No domain | Only a postal address; named `Čermák & Syn` with a leading U+00A0, `ČERMÁK & SYN`, or `C` + U+030C `ermák & Syn` | One folded-name entry, the same for each | DR-05, DR-17 | R-DR-91, R-DR-137 |
+| `removed-company` | No domain | Only a postal address; named `Čermák & Syn` with a leading U+00A0, `ČERMÁK & SYN`, or `C` + U+030C `ermák & Syn` | One folded-name entry, the same for each | DR-05, DR-17 | R-DR-91 |
 
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
 | `d30-cut-off` | Export all; the fake volume fills after 1 KB | The failure is said; no export text outside the chosen path; the part-written file is removed | DR-16 | R-DR-79, R-DR-138 | stored in `downlink-large-mix`, export |
-| `d31-interrupt` | When: cancel at the question, or the app stopped before the end, then a restart. What: one of Quillon Bank's requests, or Quillon Bank | Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half | DR-17 | R-DR-35, R-DR-81, R-DR-91 | stored in `downlink-rec-remove-canaries`, remove |
-| `d31-what-stays` | Remove Netflix's closed erasure with its check due, or the request where `TEST-REF-QB-01` was noted | The check leaves the overview.<br>• `TEST-REF-QB-01` stays on Quillon Bank and is in its next letter | DR-10, DR-17 | R-DR-35 | stored in `downlink-gb-closed-set` or `downlink-gb-in-flight`, remove |
+| `d30-interrupt` | When: cancel at the question, or the app stopped before the end, then a restart. What: one of Quillon Bank's requests, or Quillon Bank | Cancel: nothing removed, every canary there. Stopped: all of what was named is gone, with the company's skip-list entry, or nothing is; never half | DR-17 | R-DR-35, R-DR-81, R-DR-91 | stored in `downlink-rec-remove-canaries`, remove |
+| `d30-what-stays` | Remove Netflix's closed erasure with its check due, or the request where `TEST-REF-QB-01` was noted | The check leaves the overview.<br>• `TEST-REF-QB-01` stays on Quillon Bank and is in its next letter | DR-10, DR-17 | R-DR-35 | stored in `downlink-gb-closed-set` or `downlink-gb-in-flight`, remove |
 
 ## Journey states
 

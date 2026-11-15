@@ -1,8 +1,8 @@
 {
   "action": "correct sent date",
-  "dataset": "DS-DR-24",
+  "dataset": "DS-DR-23",
   "expect": "The first two kept; 2026-04-23, after the acknowledgement, refused with the reason",
-  "fixture": "d24-after-event",
+  "fixture": "d23-after-event",
   "reach": "typed",
   "rules": [
     "R-DR-34"

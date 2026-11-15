@@ -278,8 +278,8 @@ mod tests {
         .unwrap()
     }
 
-    /// The `uplink-domains` and `uplink-service-name` input classes of the
-    /// test data's formats.md (DR-05, R-DR-50, R-DR-58, R-DR-66, R-DR-87): each row is one
+    /// The uplink-domains and uplink-service-name input classes of the
+    /// test data's formats.md (DR-05, R-DR-58): each row is one
     /// service as it arrives, and the name and domains it is read as. None is
     /// a service that is skipped.
     #[test]
@@ -416,7 +416,7 @@ mod tests {
 
     #[test]
     fn each_service_matches_by_registered_domain_then_by_name() {
-        // DR-05.4, DR-05.5, R-DR-44, R-DR-45
+        // DR-05.4, DR-05.5
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         let items = [

@@ -5,7 +5,6 @@
   "fixture": "pr-15",
   "reach": "stored",
   "rules": [
-    "R-DR-24",
     "R-DR-34",
     "R-DR-64",
     "R-DR-88"

@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn a_date_is_kept_as_its_day_in_my_zone() {
-        // R-GM-67: late on New Year's Eve in London is New Year's Day in Sydney.
+        // Late on New Year's Eve in London is New Year's Day in Sydney.
         let clock = sydney();
         assert_eq!(
             clock.day("Thu, 31 Dec 2009 22:30:00 +0000").as_deref(),

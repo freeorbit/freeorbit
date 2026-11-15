@@ -8,6 +8,14 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-037](#test-037) | Info | rejected | Merged datasets' marker blocks are hand-kept and unchecked | tools/testdata/src/downlink/optional_ai/mod.rs:23 |
+| [TEST-036](#test-036) | Low | rejected | The ERR-065 turn-off guard in send_chat has no test | crates/core/src/ai/chat.rs:434 |
+| [ERR-064](#err-064) | Low | verified | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
+| [TEST-033](#test-033) | Low | verified | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
+| [CMT-050](#cmt-050) | Info | verified | Two Downlink AI states now shared with the plugin tests have no comment | tools/testdata/src/downlink/optional_ai/states.rs:131 |
+| [SEC-092](#sec-092) | Low | verified | A topic's masks are made at its first question and never re-read | crates/core/src/ai/chat.rs:478 |
+| [SEC-091](#sec-091) | Medium | verified | Masking matches the exact text only, so other spellings of a detail reach the model | crates/core/src/ai/mask.rs:120 |
+| [ERR-063](#err-063) | Low | verified | The draft's masks and sent text live beside the draft and are reset in four places | crates/core/src/ai/types.rs:95 |
 | [SEC-086](#sec-086) | Medium | verified | Reword sends the user's name, account, and reference to the model | plugins/downlink/backend/src/assistant.rs:63 |
 | [STD-016](#std-016) | Low | verified | Changing one tool-use line asks every saved tool server twice | crates/core/src/ai/tool_uses.rs:275 |
 | [ARCH-010](#arch-010) | Medium | verified | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
@@ -350,6 +358,140 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-037
+
+**Merged datasets' marker blocks are hand-kept and unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Found | 2026-11-16 |
+| Evidence | Hundreds blocks (D32-101, D32-201, D28-101) are written by hand in each Markers row and manifest string; no test checks they never overlap. |
+| Why it matters | Two parts could reuse one marker number unnoticed. |
+| Suggestion | Derive markers from one constant per part, or test that no marker is used by two parts. |
+| Decision | Reject: each dataset keeps its own prefix and its blocks are spelled out in its Markers row; a checker is more guard than the risk (D-WF-101), 2026-11-16. |
+
+### TEST-036
+
+**The ERR-065 turn-off guard in send_chat has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | rejected |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Found | 2026-11-16 |
+| Evidence | turn_before and the held.turn != turn_before refusal appear only in chat.rs; no test reaches the new refusal. |
+| Why it matters | The refusal could be removed with no test failing. |
+| Suggestion | A test that raises the turn between the read and the lock, or say why not in ERR-065's decision. |
+| Decision | Reject: not hit deterministically without a test-only hook; the guard matches ERR-064's, 2026-11-16. |
+
+### ERR-064
+
+**A request can take a turn already raised by turning the assistant off**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Low |
+| Rule | CS-STATE |
+| Note | Fixed in 38h3, 2026-11-16. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | model_request reads chats.turn() in its own lock, after send_chat or start_draft marked the reply or draft running in another. |
+| Why it matters | If the assistant is turned off between the two, the answer is not dropped (R-DR-122); the window is narrow. |
+| Suggestion | Read the turn in the same lock that marks the reply or draft running, and pass it on. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### TEST-033
+
+**EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 38q, 2026-11-15. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-15 |
+| Evidence | as_str is an exhaustive match; parse searches a hand-written array; event_row skips kinds parse cannot read; CloseOutcome has the same shape. |
+| Why it matters | A kind added to the enum and as_str but not the array is saved and then vanishes with no error. |
+| Suggestion | Test parse(as_str(k)) == Some(k) for every variant, or build both from one list. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### CMT-050
+
+**Two Downlink AI states now shared with the plugin tests have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in 38h3, 2026-11-16. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | ai_on_drafted, now pub(crate), and ai_on_local_edited have no doc line; the structure scan lists both. |
+| Why it matters | A reader of the tests cannot see which state each builds. |
+| Suggestion | One line on each naming the state. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### SEC-092
+
+**A topic's masks are made at its first question and never re-read**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-MIN |
+| Note | Fixed in 38h3, 2026-11-16. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | question_masks returns held.masks when non-empty; it re-reads only when empty or on a new topic. A detail edited, or first filled in, between two questions goes as typed; a later literal [MY NAME] is filled in; an all-blank topic re-reads every time. |
+| Why it matters | A corrected name asked about on the same topic reaches the model, and the user's own placeholder-shaped text is changed in later lines. |
+| Suggestion | Re-read the details and pick tokens against each new question, keeping earlier tokens' values for filling old lines. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### SEC-091
+
+**Masking matches the exact text only, so other spellings of a detail reach the model**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-MIN |
+| Note | Fixed in 38h3, 2026-11-16. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | mask() finds each value by case-folded substring; it falls back to exact case when folding changes byte length (İ, ẞ). No NFC/NFD folding, no collapsed white space, and a first name alone or a name split across a line is not masked. |
+| Why it matters | D-DR-039 promises the model never sees my name, account, or references; a pasted reply or question in these forms sends them silently. |
+| Suggestion | Fold both to NFC with collapsed spaces, match case-insensitively by chars, and mask each word of a name; tests for İ, NFD, a wrapped name, and a first name. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### ERR-063
+
+**The draft's masks and sent text live beside the draft and are reset in four places**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATE |
+| Note | Fixed in 38h3, 2026-11-16. Verified in the light run on testdata/lean, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | Held gains draft_masks and draft_sent beside draft; they are set in actions.rs, cleared in end_replies, and taken in finish_draft; masks is reset separately in two places. |
+| Why it matters | Fields that change together are held apart, so a new way to end a draft must remember all three. |
+| Suggestion | Hold masks and sent text in one running-draft struct, and give the topic masks one reset. |
+| Decision | Accept, fix now, 2026-11-16. |
 
 ### SEC-086
 

@@ -252,24 +252,6 @@ text = "https://help.lumen-ferry.test/email"
     }
 
     #[test]
-    fn the_tool_server_lists_and_answers() {
-        // R-GM-64
-        let script = Script::parse(SCRIPT).unwrap();
-        let call = |body: Value| {
-            let request = format!("POST /mcp HTTP/1.1\r\n\r\n{body}");
-            serde_json::from_str::<Value>(&respond(&script, &request).2).unwrap()
-        };
-        let list = call(json!({ "id": 1, "method": "tools/list" }));
-        assert_eq!(list["result"]["tools"].as_array().unwrap().len(), 2);
-        let found = call(json!({ "id": 2, "method": "tools/call", "params": {
-            "name": "web_search", "arguments": { "query": "Lumen Ferry change email" } } }));
-        assert_eq!(
-            found["result"]["content"][0]["text"],
-            "https://help.lumen-ferry.test/email"
-        );
-    }
-
-    #[test]
     fn the_update_feed_offers_a_newer_version_for_linux() {
         let body = respond(
             &Script::default(),

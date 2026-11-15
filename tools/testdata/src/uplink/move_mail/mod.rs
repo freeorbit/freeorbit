@@ -1,7 +1,7 @@
-//! DS-GM-32, the move to Fastmail; DS-GM-33, mail saved as a file for Proton; and
-//! DS-GM-34, the move from IMAP (`move/`, GM-07 to GM-10).
+//! DS-GM-32, Move (`move/`, GM-07 to GM-10): the move to Fastmail, mail saved as
+//! a file for Proton, and the move from IMAP.
 //!
-//! DS-GM-32 is DS-GM-27's archive with core.md's user labels on its mail: DS-GM-27 as
+//! The Fastmail part is DS-GM-27's archive with core.md's user labels on its mail: DS-GM-27 as
 //! built carries none, and Move's folders are those labels (R-GM-117). Each
 //! profile's messages keep DS-GM-23's mail and markers; what DS-GM-32 adds, the
 //! fault label's name and the scratch path, carries `DLPH-D32-` (R-GM-107).
@@ -9,8 +9,9 @@
 //! Inbox, so it counts as Archived. The largest nested label is the fault
 //! label, where `drop` cuts the copy at 40% (R-GM-116).
 //!
-//! DS-GM-33 is DS-GM-27 `small` or `ines` as it is, saved as one mbox; DS-GM-34 is DS-GM-28
-//! `small` over the Gmail stand-in. Both have their own scratch path.
+//! The file part is DS-GM-27 `small` or `ines` as it is, saved as one mbox; the
+//! IMAP part is DS-GM-28 `small` over the Gmail stand-in. Each part has its own
+//! scratch path.
 
 pub(crate) mod fixtures;
 pub(crate) mod frozen;
@@ -18,7 +19,7 @@ pub(crate) mod states;
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::assess::{self, Archive, Owner, Place};
 use super::checklist_mailbox::Message;
@@ -26,8 +27,8 @@ use crate::Rng;
 
 /// Where Move saves files under the app home, one per dataset (R-GM-107, R-GM-122).
 pub const SCRATCH_D32: &str = "DLPH-D32-SCRATCH";
-pub const SCRATCH_D33: &str = "DLPH-D33-SCRATCH";
-pub const SCRATCH_D34: &str = "DLPH-D34-SCRATCH";
+pub const SCRATCH_FILE: &str = "DLPH-D32-SCRATCH-FILE";
+pub const SCRATCH_IMAP: &str = "DLPH-D32-SCRATCH-IMAP";
 /// The largest nested user label, where the faults strike (R-GM-116).
 pub const FAULT_LABEL: &str = "Receipts/2026 DLPH-D32-FAULT-1";
 /// How many fewer messages `gmail-move-file-counts-typed` types than it saved.
@@ -123,7 +124,7 @@ fn add_label(message: &mut Message, label: &str) {
     }
 }
 
-/// A profile's mail with its user labels, in mbox order (R-GM-38).
+/// A profile's mail with its user labels, in mbox order.
 pub(crate) fn messages(profile: Profile, seed: u64) -> Vec<Message> {
     let mut mail = assess::messages(profile.d27(), seed);
     let labels = profile.labels();
@@ -265,12 +266,12 @@ pub fn fault_point(seed: u64) -> (String, usize) {
 }
 
 /// The folder `hold` holds, and the share of the selected copies the
-/// stand-in keeps before it holds it (R-GM-159).
+/// stand-in keeps before it holds it.
 pub const HOLD_FOLDER: &str = "Archived";
 pub const HOLD_PERCENT: u64 = 62;
 
 /// How many copies `small`'s provider stand-in keeps before `hold` holds
-/// Archived's next APPEND: 62% of the selected copies, rounded up (R-GM-159).
+/// Archived's next APPEND: 62% of the selected copies, rounded up.
 pub fn hold_at(seed: u64) -> usize {
     let (_, copies) = selected(Profile::Small, seed, &UNTICKED);
     (copies * HOLD_PERCENT).div_ceil(100) as usize
@@ -322,9 +323,9 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
     text
 }
 
-/// DS-GM-33's manifest: the selected count N and the typed counts, for `small`
-/// and `ines`.
-pub fn d33_manifest_json(seed: u64) -> String {
+/// DS-GM-32's mail saved as a file, for Proton: the selected count N and the
+/// typed counts, for `small` and `ines`.
+fn file_part(seed: u64) -> Value {
     let row = |profile: Profile| {
         let n = selected(profile, seed, &UNTICKED).0;
         json!({
@@ -333,36 +334,40 @@ pub fn d33_manifest_json(seed: u64) -> String {
             "typed": [n, n - 3, n + 3, n.saturating_sub(TYPED_FEWER)],
         })
     };
-    let value = json!({
-        "dataset": "DS-GM-33",
-        "seed": seed,
+    json!({
         "provider": "proton",
         "output": "one mbox and the contacts .vcf under the scratch home (R-GM-60, R-GM-120, R-GM-122)",
         "contacts_typed": assess::Profile::Small.people().contacts,
-        "scratch": SCRATCH_D33,
+        "scratch": SCRATCH_FILE,
         "profiles": [row(Profile::Small), row(Profile::Ines)],
-    });
-    let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
-    text.push('\n');
-    text
+    })
 }
 
-/// DS-GM-34's manifest: DS-GM-28 `small`'s folders and counts, copied to Fastmail as Tomás.
-pub fn d34_manifest_json(seed: u64) -> String {
+/// DS-GM-32's move from IMAP: DS-GM-28 `small`'s folders and counts, copied to
+/// Fastmail as Tomás.
+fn imap_part(seed: u64) -> Value {
     let folders: Vec<_> = assess::imap::folder_counts(assess::Profile::Small, seed)
         .into_iter()
         .map(|(folder, n)| json!({ "folder": folder, "messages": n }))
         .collect();
-    let value = json!({
-        "dataset": "DS-GM-34",
-        "seed": seed,
+    json!({
         "persona": "Tomás Okafor",
-        "source": "DS-GM-28 small over the Gmail stand-in (R-GM-97)",
+        "source": "DS-GM-28 small over the Gmail stand-in",
         "provider": "fastmail",
         "folders": folders,
         "contacts": 0,
         "calendars": 0,
-        "scratch": SCRATCH_D34,
+        "scratch": SCRATCH_IMAP,
+    })
+}
+
+/// DS-GM-32's manifest beyond its profiles: the file and IMAP parts.
+pub fn d32_manifest_json(seed: u64) -> String {
+    let value = json!({
+        "dataset": "DS-GM-32",
+        "seed": seed,
+        "file": file_part(seed),
+        "imap": imap_part(seed),
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();
     text.push('\n');

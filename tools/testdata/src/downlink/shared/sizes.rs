@@ -411,7 +411,7 @@ fn status_name(status: Planned) -> &'static str {
 }
 
 /// The profile's manifest: the persona, each company and request with its
-/// dates, due date, and history, and the counts (R-DR-16, R-DR-24, R-DR-47).
+/// dates, due date, and history, and the counts.
 pub fn manifest(plan: &Plan) -> Value {
     let (_, _, _, list, payload) = plan.profile.counts();
     let mut by_status = BTreeMap::new();

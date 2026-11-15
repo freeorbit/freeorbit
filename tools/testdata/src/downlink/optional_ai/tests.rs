@@ -21,7 +21,7 @@ fn every_assistant_state_opens_with_its_setting() {
     let (_dir, core) = build("downlink-ai-on-drafted");
     let id = request_of(&core, "Bright Kettle").unwrap();
     let view = downlink::request(&core.context(DOWNLINK).unwrap(), id, day(TODAY)).unwrap();
-    assert_eq!(view.details.reference, "TEST-REF-DLCANARY-D34-3");
+    assert_eq!(view.details.reference, "TEST-REF-DLCANARY-D32-203");
 }
 
 #[test]
@@ -31,8 +31,8 @@ fn the_assistant_fixtures_are_the_flows_alone() {
         ids,
         [
             "d32-then-tick",
-            "d33-steps",
-            "d34-sequence",
+            "d32-steps",
+            "d32-sequence",
             "ai-session-end",
             "ai-off-midway"
         ]
@@ -53,8 +53,8 @@ fn the_named_assistant_states_hold_their_letters_and_settings() {
         bright.rights,
         [downlink::RightId::Access, downlink::RightId::Correction]
     );
-    assert!(bright.correction.contains("DLCANARY-D34-21"));
-    assert!(bright.edited && bright.letter.contains("DLCANARY-D34-22"));
+    assert!(bright.correction.contains("DLCANARY-D32-221"));
+    assert!(bright.edited && bright.letter.contains("DLCANARY-D32-222"));
     assert_eq!(
         (
             bright.details.name.as_str(),

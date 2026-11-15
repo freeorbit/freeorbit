@@ -19,81 +19,6 @@ fn hidden(core: &freeorbit_core::Core, step: &str) -> bool {
     core.hidden_help(UPLINK).unwrap().iter().any(|s| s == step)
 }
 
-fn kinds(row: &Row) -> Vec<&str> {
-    row.kinds.keys().copied().collect()
-}
-
-#[test]
-fn the_manifest_has_the_specs_rows() {
-    // R-GM-102
-    let rows = rows(Profile::Tiny, DEFAULT_SEED);
-    assert_eq!(rows.len(), 22, "S1 to S11 and F1 to F11");
-    for (id, count, category, kind_list) in [
-        ("F1", 9, "finance", vec!["statement"]),
-        ("F2", 7, "shopping", vec!["order", "shipping"]),
-        ("F3", 12, "subscriptions", vec!["subscription"]),
-        ("F4", 20, "newsletters", vec!["list headers"]),
-        ("F5", 4, "unsorted", vec!["invoice", "order"]),
-        (
-            "F6",
-            6,
-            "unsorted",
-            vec!["password", "sign-up", "verify", "welcome"],
-        ),
-        ("F7", 3, "unsorted", vec![]),
-        ("F8", 1, "unsorted", vec!["you wrote"]),
-        ("F9", 6, "finance", vec!["password", "statement", "welcome"]),
-        ("F10", 5, "unsorted", vec![]),
-        ("F11", 2, "unsorted", vec!["list headers", "receipt"]),
-    ] {
-        let got = row(&rows, id);
-        assert_eq!(
-            (got.count, got.category, kinds(got)),
-            (count, category, kind_list),
-            "{id}"
-        );
-    }
-    for (id, category) in [
-        ("S1", "subscriptions"),
-        ("S5", "shopping"),
-        ("S9", "social"),
-        ("S10", "work"),
-    ] {
-        assert_eq!(row(&rows, id).category, category, "{id}");
-    }
-    assert_eq!(row(&rows, "S2").category_v1, Some("finance"));
-    assert_eq!(row(&rows, "S3").category_v1, Some("government"));
-    assert_eq!(row(&rows, "S4").category_v1, Some("health"));
-    assert_eq!(
-        row(&rows, "F3").domains.len(),
-        3,
-        "F3's domains are one row"
-    );
-    assert_eq!(row(&rows, "S1").domains.len(), 2, "S1's two are one row");
-    assert_eq!(
-        row(&rows, "F1").first_year,
-        Some(2010),
-        "R-GM-67: 2010 in Sydney"
-    );
-    let d23_s5 = crate::uplink::checklist_mailbox::messages(
-        crate::uplink::checklist_mailbox::Profile::Tiny,
-        DEFAULT_SEED,
-    )
-    .iter()
-    .filter(|m| m.service == 5)
-    .count();
-    let etsy = row(&rows, "S5");
-    assert_eq!(etsy.count, d23_s5 + 1);
-    assert_eq!(etsy.kinds["subscription"], ["DLPH-D29-S5-1"]);
-    for r in &rows {
-        assert!(!r
-            .domains
-            .iter()
-            .any(|d| d == "sendgrid.net" || d == "blastmail.test"));
-        assert!(r.category != "social" || !r.domains.iter().any(|d| d.ends_with(".test")));
-    }
-}
-
 #[test]
 fn the_suggested_order_is_the_specs() {
     let rows = rows(Profile::Tiny, DEFAULT_SEED);
@@ -120,11 +45,7 @@ fn small_and_large_add_d23s_extras_and_the_big_organization() {
     assert_eq!(big_org().len(), BIG_ORG_MESSAGES);
     let large = rows(Profile::Large, DEFAULT_SEED);
     assert_eq!(large.len(), 22 + 28 + 1);
-    assert_eq!(
-        row(&large, "B1").count,
-        20_000,
-        "sweep-kill-resume's big organization"
-    );
+    assert_eq!(row(&large, "B1").count, 20_000, "the big organization");
 }
 
 /// The bytes come from the seed alone, so no real archive, mailbox, or
@@ -182,28 +103,8 @@ fn markers_and_canaries_sit_only_where_allowed() {
     }
 }
 
-#[test]
-fn bulk_mail_names_the_organization_and_the_platform_elsewhere() {
-    let all = own_mail(Profile::Tiny);
-    for (row_id, host, platform) in [
-        ("F2", "parcelpost.test", "sendgrid.net"),
-        ("F4", "riverside-gazette.test", "blastmail.test"),
-    ] {
-        for mail in all.iter().filter(|m| m.row.as_deref() == Some(row_id)) {
-            let text =
-                String::from_utf8_lossy(&mail::render(std::slice::from_ref(mail))).into_owned();
-            let from = text.lines().find(|l| l.starts_with("From: ")).unwrap();
-            assert!(from.contains(host) && !from.contains(platform), "{from}");
-            for header in ["Return-Path:", "DKIM-Signature:", "Received:"] {
-                let line = text.lines().find(|l| l.starts_with(header)).unwrap();
-                assert!(line.contains(platform), "R-GM-104: {line}");
-            }
-        }
-    }
-}
-
 /// The scanned state is DS-GM-29's manifest: no row for mail Mara sent
-/// herself (GM-13.4), and years read in Sydney (R-GM-67).
+/// herself (GM-13.4), and years read in Sydney.
 // GM-13.5
 #[test]
 fn the_scanned_state_matches_the_manifest() {

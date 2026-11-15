@@ -15,12 +15,8 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         ids(&v1),
         ["lanternmail", "quillbox", "nandu-mail", "harbor-post"]
     );
-    assert_eq!(
-        ids(&v2)[..4],
-        ids(&v1)[..],
-        "R-GM-113: the order is the list's"
-    );
-    assert_eq!(ids(&v2)[4], "sparrowpost", "R-GM-110: v2 adds one provider");
+    assert_eq!(ids(&v2)[..4], ids(&v1)[..], "the order is the list's");
+    assert_eq!(ids(&v2)[4], "sparrowpost", "v2 adds one provider");
     for (n, p) in v2.providers.iter().enumerate() {
         for fact in [&p.privacy, &p.price, &p.domain, &p.encryption, &p.storage] {
             assert!(!fact.is_empty(), "{}", p.id);
@@ -29,10 +25,7 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
             p.privacy.contains(&format!("DLPH-D30-P{}", n + 1)),
             "R-GM-107"
         );
-        assert!(
-            !p.price.chars().any(|c| c.is_ascii_digit()),
-            "R-GM-111: no amount"
-        );
+        assert!(!p.price.chars().any(|c| c.is_ascii_digit()), "no amount");
         assert!(p.signup.contains(".invalid/"), "R-GM-35");
     }
     assert_eq!(v1.providers[2].privacy.chars().count(), 400);
@@ -42,16 +35,12 @@ fn the_fixture_lists_hold_p1_to_p4_then_p5_with_every_fact() {
         .map(|p| p.mail_copy == MailCopy::Imap)
         .collect();
     assert_eq!(writes, [true, false, true, false, true]);
-    assert_eq!(v1.snapshot, SNAPSHOT, "R-GM-112: the list's own date");
+    assert_eq!(v1.snapshot, SNAPSHOT, "the list's own date");
 }
 
 #[test]
 fn the_shipped_list_has_every_provider_the_states_need() {
-    assert_eq!(
-        shipped_list_gaps(),
-        Vec::<String>::new(),
-        "R-GM-109, R-GM-155, D-GM-096"
-    );
+    assert_eq!(shipped_list_gaps(), Vec::<String>::new(), "D-GM-096");
     let shipped = shipped();
     for p in &shipped.providers {
         assert!(!format!("{p:?}").contains("DLPH-"), "R-GM-42");
@@ -66,7 +55,7 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
     gmail::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
     let choice = gmail::provider_choice_with(&ctx, &list(2)).unwrap();
     assert_eq!(choice.providers.len(), 5);
-    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"), "R-GM-110");
+    assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"));
     let rows: Vec<_> = choice.providers.iter().map(|p| p.id.as_str()).collect();
     assert_eq!(rows.last(), Some(&"sparrowpost"));
 }
@@ -74,7 +63,7 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
 #[test]
 fn a_pick_dropped_by_a_later_list_reads_as_none() {
     // GM-04.6
-    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04, R-GM-233).
+    // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04).
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
     gmail::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
@@ -145,17 +134,17 @@ fn the_own_domain_state_keeps_tomas_address() {
     assert_eq!(kept.address, TOMAS, "GM-24: off the provider's domain");
 }
 
-/// DS-GM-31 typed at `gmail-provider-writable-picked`, wired through Set up. The
-/// `new-address` classes are tested where the check lives, in the plugin's
+/// DS-GM-30 typed at `gmail-provider-writable-picked`, wired through Set up. The
+/// new-address classes are tested where the check lives, in the plugin's
 /// `provider/setup.rs`; here one refused value and one with edge blanks
 /// show Set up uses it and stores the trimmed address (GM-06, R-GM-115).
 #[test]
-fn d31_is_checked_by_set_up_and_stored_trimmed() {
+fn d30_is_checked_by_set_up_and_stored_trimmed() {
     let (_dir, core) = build("gmail-provider-writable-picked");
     let ctx = core.context(UPLINK).unwrap();
     let ok = |typed: &str| gmail::use_address(&ctx, typed).unwrap().refused.is_none();
-    for (typed, accepted) in D31 {
-        assert_eq!(ok(typed), accepted, "DS-GM-31: {typed:?}");
+    for (typed, accepted) in TYPED_ADDRESSES {
+        assert_eq!(ok(typed), accepted, "DS-GM-30: {typed:?}");
     }
     assert!(!ok("mara.lindqvist@"), "new-address Empty or malformed");
     assert!(
@@ -182,7 +171,7 @@ fn newaddr_replace_keeps_only_the_second_address() {
 fn the_manifest_names_no_person_or_canary() {
     let manifest = manifest_json();
     assert!(!manifest.contains("CANARY"));
-    assert_eq!(manifest, manifest_json(), "R-GM-38");
+    assert_eq!(manifest, manifest_json());
     assert_eq!(list_toml(2), list_toml(2));
 }
 

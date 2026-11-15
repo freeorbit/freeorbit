@@ -11,10 +11,7 @@ The shared rules are in [core.md](core.md), [formats.md](formats.md), and [share
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
-| R-GM-134 | Input shape | craft | DS-GM-35's filter export follows Gmail's Export on Filters (Google's "Create rules to filter your emails")<br>• it uses every criterion and action Ken's shape check finds<br>• and never guesses a property name (R-GM-47, R-GM-63) | GM-12 | 2026-11-13 |
 | R-GM-135 | Never sent or stored | safety | Filter criteria, a filter's forward-to address, and label names carry `DLPH-D35-CANARY-FILTER-<n>`; none reaches a request, a log, or an export | GM-12 | 2026-11-13 |
-| R-GM-136 | State | craft | The forwarding mark, the keep-a-copy choice, and each filter and label mark are checked again after a restart in the same app home | GM-11, GM-12 | 2026-11-13 |
-| R-GM-137 | Stand-ins | craft | Google's forwarding confirmation is planted in DS-GM-39's INBOX, from `forwarding-noreply@google.com`, with a fake code `DLPH-D35-CODE-<n>` and a link to `.invalid` | GM-11 | 2026-11-13 |
 
 ## Datasets
 
@@ -39,7 +36,7 @@ The archive has no forwarding setting, because a Takeout does not show Gmail's s
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney (R-GM-67) |
+| Persona | Mara, AI off, no model, fixed today 2026-11-13 in Australia/Sydney |
 | Mail | DS-GM-27 `tiny` (DS-GM-23's mailbox) and its 4 user labels, with the filter export replaced by L1 to L8 |
 | Profiles | `tiny`; `small`: DS-GM-27 `small`'s 12 labels and 5 filters plus L1 to L8; `typical`: DS-GM-27 `typical`'s 30 labels and 15 filters plus L1 to L8 |
 | Variants | `nofilters`: no filter export in the archive; `imap`: Tomás on DS-GM-28 `small`, labels as folders, no filter export |
@@ -53,7 +50,7 @@ Each starts from an empty app home with DS-GM-35 `tiny`, Mara, AI off, no model,
 
 | State | What is already done |
 | --- | --- |
-| `gmail-forward-ready` | DS-GM-35 read and scanned. Prepare done with DS-GM-39 and Mara's new address, and Move marked done (R-GM-132). Forwarding is open with nothing marked |
+| `gmail-forward-ready` | DS-GM-35 read and scanned. Prepare done with DS-GM-39 and Mara's new address, and Move marked done. Forwarding is open with nothing marked |
 | `gmail-forward-pending` | From ready: the user said the address is added in Gmail. DS-GM-39 `inbox-confirm` holds Google's confirmation. Not yet confirmed |
 | `gmail-forward-on` | From pending: steps 1 (address added) and 2 (confirmed) done, forwarding marked on, keep a copy left at its default (on) |
 | `gmail-forward-on-nocopy` | As on, with keep a copy turned off |

@@ -1,6 +1,6 @@
 use super::*;
 
-/// Sydney on the test states' today (R-GM-67).
+/// Sydney on the test states' today.
 fn sydney() -> Clock {
     Clock::fixed("Australia/Sydney", "2026-11-13").unwrap()
 }
@@ -91,11 +91,11 @@ fn mail(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The scan's input classes, `scan-message` in `discover/scan.md` and
-/// `from-domain`, `message` Origin missing or odd, and List header forms
+/// The scan's input classes, scan-message in `discover/scan.md` and
+/// from-domain, message Origin missing or odd, and List header forms
 /// in `formats.md` (GM-13, GM-16): each row's messages give these rows,
 /// each with these kinds. Values are restated here, never stored.
-// GM-13.1, GM-13.14, R-GM-48
+// GM-13.1, GM-13.14
 #[test]
 fn each_scan_class_gives_its_rows() {
     type Rows = &'static [(&'static str, &'static [&'static str])];

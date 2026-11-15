@@ -1,7 +1,7 @@
-//! The `gmail-provider-` and `gmail-setup-` states of `provider/states.md`:
+//! The `gmail-provider-` and `gmail-setup-` states of `provider.md`:
 //! Mara with DS-GM-27 `small` unless the row says otherwise, from an empty app
 //! home, AI off, no model, fixed today 2026-11-13. The app reads the shipped
-//! list, which has Fastmail and Proton (R-GM-109).
+//! list, which has Fastmail and Proton.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -12,7 +12,7 @@ use crate::uplink::new_provider::{MARA, TOMAS};
 use crate::uplink::prepared::other;
 
 const UPLINK: &str = freeorbit_uplink::ID;
-/// Ines's new address (DS-GM-31).
+/// Ines's new address (DS-GM-30).
 pub const INES: &str = "ines.varga@newmail.example.net";
 
 /// Every state here, which open on the fixed today.
@@ -47,7 +47,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-provider-pick-dropped",
-            about: "From gmail-provider-writable-picked: the stored pick names Lanternmail, lanternmail.test, which the shipped list lacks, so it reads as no pick (R-GM-233).",
+            about: "From gmail-provider-writable-picked: the stored pick names Lanternmail, lanternmail.test, which the shipped list lacks, so it reads as no pick.",
             states: &["gmail-provider-pick-dropped"],
             build: pick_dropped,
         },
@@ -122,7 +122,7 @@ pub(crate) fn writable_picked(core: &Core) -> Result<(), CoreError> {
 }
 
 /// The pick stored as data: Lanternmail, P1 of fixture list v1, which the
-/// shipped list never ships (R-GM-233). The shipped list is never edited for it.
+/// shipped list never ships. The shipped list is never edited for it.
 fn pick_dropped(core: &Core) -> Result<(), CoreError> {
     writable_picked(core)?;
     gmail::pick_provider_with(&core.context(UPLINK)?, "lanternmail", &super::list(1))?;

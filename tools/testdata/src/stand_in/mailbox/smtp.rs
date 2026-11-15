@@ -1,5 +1,5 @@
 //! The stand-in's SMTP side: submission with AUTH (RFC 6409, RFC 4954),
-//! scripted per-recipient replies with RFC 5321 and RFC 3463 codes (R-GM-141),
+//! scripted per-recipient replies with RFC 5321 and RFC 3463 codes,
 //! and each envelope and message logged whole (R-GM-133).
 
 use std::io::{BufRead, BufReader, Write};
@@ -201,7 +201,6 @@ impl Session {
         }
         let to = address(line);
         let reply = match &self.config.smtp {
-            Smtp::Cap(limit) if self.to.len() >= *limit => "452 4.5.3 Too many recipients",
             Smtp::Mixed(script) => {
                 match script.iter().find(|(who, _)| who.eq_ignore_ascii_case(&to)) {
                     Some((who, replies)) => {

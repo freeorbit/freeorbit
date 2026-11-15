@@ -1,5 +1,5 @@
 //! The App's model states, DS-APP-5 in docs/app/test-data/ai-setup.md, and
-//! `app-medium` with the hand-over preview that starts from it (DS-APP-4).
+//! `app-medium` with the hand-over preview that starts from it (DS-APP-3).
 //! Each builds on `app-small` and points the assistant at the stand-in model,
 //! as Uplink's model states do.
 

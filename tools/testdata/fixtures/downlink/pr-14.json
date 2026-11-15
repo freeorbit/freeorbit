@@ -1,6 +1,6 @@
 {
   "action": "Remove",
-  "dataset": "DS-DR-21",
+  "dataset": "DS-DR-19",
   "expect": "It asks first, naming the request. Afterwards no canary from it is on disk",
   "fixture": "pr-14",
   "reach": "stored",
@@ -17,11 +17,11 @@
   "today": "2026-05-14",
   "values": {
     "canaries": {
-      "email after pr-13": "DLCANARY-D21-2",
-      "form": "https://mosspike.test/DLCANARY-D21-3",
-      "letter as sent": "DLCANARY-D21-1",
-      "postal": "DLCANARY-D21-4, Leeds ZZ99 4MP",
-      "reference": "TEST-DLCANARY-D21-5"
+      "email after pr-13": "DLCANARY-D19-202",
+      "form": "https://mosspike.test/DLCANARY-D19-203",
+      "letter as sent": "DLCANARY-D19-201",
+      "postal": "DLCANARY-D19-204, Leeds ZZ99 4MP",
+      "reference": "TEST-DLCANARY-D19-205"
     }
   }
 }

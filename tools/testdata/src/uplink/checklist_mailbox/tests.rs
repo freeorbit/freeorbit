@@ -64,43 +64,6 @@ fn each_profile_has_the_specs_service_counts() {
 }
 
 #[test]
-fn every_service_in_mail_has_3_to_30_messages_from_2009_to_2026() {
-    let all = messages(Profile::Typical, DEFAULT_SEED);
-    for service in super::services(Profile::Typical) {
-        let mine: Vec<_> = all.iter().filter(|m| m.service == service.number).collect();
-        if service.hosts.is_empty() {
-            assert!(mine.is_empty(), "S12 is added by name");
-            continue;
-        }
-        let want = if service.number == services::MANY_SENDERS {
-            services::MANY_SENDER_ADDRESSES as usize..=services::MANY_SENDER_ADDRESSES as usize
-        } else {
-            3..=30
-        };
-        assert!(
-            want.contains(&mine.len()),
-            "{} has {}",
-            service.name,
-            mine.len()
-        );
-        if service.number == services::MANY_SENDERS {
-            let senders: BTreeSet<_> = mine.iter().map(|m| (&m.local, &m.host)).collect();
-            let hosts: BTreeSet<_> = mine.iter().map(|m| &m.host).collect();
-            assert_eq!((senders.len(), hosts.len()), (120, 2), "R-GM-69");
-        }
-        for message in mine {
-            let year: i64 = message.date.unwrap().day()[..4].parse().unwrap();
-            assert!((2009..=2026).contains(&year), "{}", service.name);
-        }
-    }
-    let years: BTreeSet<_> = all
-        .iter()
-        .map(|m| m.date.unwrap().day()[..4].to_owned())
-        .collect();
-    assert!(years.contains("2009") && years.contains("2026"));
-}
-
-#[test]
 fn the_same_seed_writes_the_same_bytes_and_another_seed_does_not() {
     for profile in Profile::ALL {
         let one = build(profile, DEFAULT_SEED);
@@ -280,34 +243,7 @@ fn the_fixture_catalog_places_every_row_in_its_specs_category() {
 }
 
 #[test]
-fn each_catalog_service_lists_two_things_the_archive_never_uses() {
-    let text = mbox(&build(Profile::Typical, DEFAULT_SEED)).to_lowercase();
-    for v2 in [false, true] {
-        let catalog = if v2 {
-            local::d23_catalog_v2(Profile::Typical)
-        } else {
-            local::d23_catalog(Profile::Typical)
-        };
-        for service in catalog.services() {
-            let unused = service
-                .domains
-                .iter()
-                .filter(|domain| !text.contains(&format!("@{domain}")))
-                .chain(
-                    service
-                        .addresses
-                        .iter()
-                        .filter(|a| !text.contains(a.as_str())),
-                )
-                .count();
-            assert!(unused >= 2, "{} (R-GM-69)", service.id);
-        }
-    }
-}
-
-#[test]
 fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
-    // R-GM-70
     let v1 = local::d23_catalog(Profile::Typical);
     let v2 = local::d23_catalog_v2(Profile::Typical);
     for service in v1.services() {
@@ -406,41 +342,6 @@ fn the_extras_spread_over_nine_categories_and_a_third_have_a_guide() {
     }
 }
 
-/// `optout-newest-pick` (R-GM-49, R-GM-67, R-GM-68): the newest link mail by instant
-/// gives the link, its https first, else its `mailto:`, dated in Sydney. The
-/// scan's `list-unsubscribe` classes are the plugin's header tests.
-#[test]
-fn optout_newest_pick_offers_the_newest_mails_link() {
-    // GM-16.8
-    let built = optout::newest_pick(DEFAULT_SEED);
-    let (_dir, core) = scanned(&built);
-    let link = |org: &str| from_mail(&core, org);
-    let (mailto, day) = link(optout::MAILTO_HOST).unwrap();
-    assert!(
-        mailto.starts_with("mailto:") && day == "2026-10-01",
-        "mailto only: {mailto} {day}"
-    );
-    let (both, _) = link(optout::BOTH_HOST).unwrap();
-    assert_eq!(
-        both,
-        format!("https://{}/unsub/2026-10-01", optout::BOTH_HOST),
-        "https and mailto"
-    );
-    // The newest by instant is dst-b. The scan keeps a day, not an instant,
-    // so today it keeps dst-a: the fixture asserts its data, not the app.
-    let text = mbox(&built);
-    let newest = text
-        .split("\nFrom ")
-        .filter(|m| m.contains("dst-"))
-        .max_by_key(|m| {
-            let date = m.lines().find_map(|l| l.strip_prefix("Date: ")).unwrap();
-            stamp_epoch(date)
-        })
-        .unwrap();
-    assert!(newest.contains("/dst-b>"), "{newest}");
-    assert!(link(optout::DST_HOST).is_some());
-}
-
 /// DS-GM-23's S7 carries its unsubscribe canary in the 2026-09-14 link's path,
 /// which only its Unsubscribe tab shows (R-GM-21).
 #[test]
@@ -454,33 +355,4 @@ fn s7s_offered_link_carries_its_unsubscribe_canary() {
     let (link, day) = from_mail(&core, "weekly-digest.test").unwrap();
     assert!(link.contains("DLPH-D23-CANARY-UNSUBSCRIBE-7"), "{link}");
     assert_eq!(day, "2026-09-14");
-}
-
-/// Seconds since the epoch of a `Date` header this module wrote.
-fn stamp_epoch(date: &str) -> i64 {
-    let parts: Vec<&str> = date.split_whitespace().collect();
-    let month = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ]
-    .iter()
-    .position(|m| *m == parts[2])
-    .unwrap() as u32
-        + 1;
-    let time: Vec<u32> = parts[4].split(':').map(|p| p.parse().unwrap()).collect();
-    let zone = parts[5];
-    let minutes = zone[1..3].parse::<i32>().unwrap() * 60 + zone[3..5].parse::<i32>().unwrap();
-    let offset = if zone.starts_with('-') {
-        -minutes
-    } else {
-        minutes
-    };
-    Stamp::new(
-        parts[3].parse().unwrap(),
-        month,
-        parts[1].parse().unwrap(),
-        time[0],
-        time[1],
-        offset,
-    )
-    .epoch()
 }

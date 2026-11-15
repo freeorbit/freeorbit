@@ -233,7 +233,7 @@ fn the_export_holds_every_service_and_no_mail_canary() {
     }
 }
 
-/// `export-text` Huge, any script (GM-27, R-GM-71): a 5 MB note in every persona script.
+/// `export-text` Huge, any script (GM-27): a 5 MB note in every persona script.
 fn huge_note() -> String {
     let scripts = "Mara Lindqvist, Ольга, 李雷, ليلى, Ngozi\u{a0}Okafor\u{3000}";
     let mut note = String::from("DLPH-D23-NOTE-HUGE-START ");
@@ -273,7 +273,7 @@ fn a_huge_note_is_whole_in_both_exports() {
 
 #[test]
 fn downlink_gets_names_and_domains_once_and_only_new_ones_after() {
-    // GM-33.2, GM-33.3, GM-33.4, R-GM-24, R-GM-73, GM-16.9
+    // GM-33.2, GM-33.3, GM-33.4, R-GM-24, GM-16.9
     let (_dir, core) = built("gmail-updates-downlink-on");
     assert_eq!(core.handover_targets(UPLINK).unwrap().len(), 1);
     let offer = core
@@ -329,7 +329,7 @@ fn typical_has_180_services_and_60_handled_in_every_status() {
 
 #[test]
 fn catalog_v2_shows_our_netflix_guide_was_updated_in_the_app() {
-    // R-GM-89, R-GM-90: the app reads the shipped catalog.
+    // R-GM-89: the app reads the shipped catalog.
     let (_dir, core) = built("gmail-updates-catalog-v2");
     let ctx = core.context(UPLINK).unwrap();
     let netflix = gmail::service_guide(&ctx, NETFLIX).unwrap();
@@ -441,7 +441,7 @@ fn markdown_cells(line: &str) -> usize {
 
 #[test]
 fn each_export_reads_back_in_its_own_shape() {
-    // R-GM-54: CSV per RFC 4180 and Markdown tables with even rows, both UTF-8.
+    // CSV per RFC 4180 and Markdown tables with even rows, both UTF-8.
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
 

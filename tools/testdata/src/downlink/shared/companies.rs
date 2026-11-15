@@ -1,5 +1,5 @@
 //! The test company list of `shared/companies.md`: the named entries, list
-//! v1 and v2 written in the shipped list's shape (R-DR-33, R-DR-59), and the
+//! v1 and v2 written in the shipped list's shape (R-DR-33), and the
 //! company typed by hand. The plugin has no call that loads a list in place
 //! of the shipped one, so a state puts a named entry on my list as a company
 //! of my own with the test list's contact, and the lists are fixtures.

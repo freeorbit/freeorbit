@@ -5,17 +5,13 @@ Covers: DR-05, and DR-17's skip-list lines. GM-33 and APP-37 are covered only as
 
 DR-05 is high risk (outside input). Its input classes are in [formats.md](formats.md#input-classes). The fixtures here are only for a restart, the order of deliveries, and what a remove leaves behind. No dataset seeds an Uplink store (R-DR-30). The app stand-in delivers a payload as if Uplink had approved it.
 
-The hand-over relies on these core and format rules: R-DR-08, R-DR-22, R-DR-24, R-DR-26, R-DR-30, R-DR-31, R-DR-32, R-DR-35, R-DR-44, R-DR-45, R-DR-51, R-DR-52, R-DR-54, R-DR-58, R-DR-59, R-DR-60, R-DR-63, and R-DR-91.
+The hand-over relies on these core and format rules: R-DR-08, R-DR-30, R-DR-31, R-DR-32, R-DR-35, R-DR-58, and R-DR-91.
 
 ## Rules
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
 | R-DR-65 | State | craft | Hand-over fixtures deliver a payload, the same one again, a larger one, and one after a remove, and count the companies and their from-Uplink marks after each | DR-05 | 2026-11-14 |
-| R-DR-66 | Trust | craft | Payload fixtures hold malformed services: no name, no domain, a blank domain, a URL, an IP address, a trailing dot, and a duplicated domain | DR-05 | 2026-11-14 |
-| R-DR-87 | Input shape | product | A service keeps its first 20 usable domains, in payload order, after the dropped ones go and trailing dots are removed | DR-05 | 2026-11-14 |
-| R-DR-92 | State | craft | Remove-then-hand-over fixtures remove a company from each origin.<br>• Uplink, the list, typed with domains, and typed with no domain | DR-05, DR-17 | 2026-11-14 |
-| R-DR-93 | Input shape | craft | Hand-over input classes run against the shipped test list with my list empty (`downlink-lives-gb`).<br>• One test walks the rows, with no stored state | DR-05 | 2026-11-14 |
 
 ## Datasets
 
@@ -60,9 +56,9 @@ What arrives relies on the `uplink-payload`, `uplink-service-name`, and `uplink-
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |
 | --- | --- | --- | --- | --- | --- |
-| ho-06 | The app quits while receiving the 400: after the first service, and before the last | After a restart nothing from it has landed. Delivered again, all 400 land once | DR-05 | R-DR-22 | stored in `downlink-large-mix`, hand-over |
-| ho-14 | P1 again {within one second, after a restart}; then P2 at {23:30, 00:30} local on 2026-05-21 | A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times | DR-05 | R-DR-60, R-DR-65 | date at `downlink-handover-once`, hand-over |
-| ho-15 | Pairwise, the removed company's origin × the later service.<br>• Origin: Fennimore Games from Uplink, or Larkspur from the list<br>• Or one typed by hand, as `removed-company` Typed by hand, two domains<br>• Or `Hollowmere Books`, typed with a postal address only<br>• Later service: on one of its registered domains, or a subdomain<br>• Such as `play.fennimore.test`<br>• Or its name on a new domain, or its name with no domain | Skipped when its domain, a subdomain, or its folded name matches the removed company.<br>• Only the R-DR-91 entry is on the skip list<br>• The R-DR-35 scan finds nothing else of it | DR-05, DR-17 | R-DR-35, R-DR-65, R-DR-91, R-DR-92 | stored in `downlink-handover-once`, remove, then hand-over |
+| ho-06 | The app quits while receiving the 400: after the first service, and before the last | After a restart nothing from it has landed. Delivered again, all 400 land once | DR-05 | none | stored in `downlink-large-mix`, hand-over |
+| ho-14 | P1 again {within one second, after a restart}; then P2 at {23:30, 00:30} local on 2026-05-21 | A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times | DR-05 | R-DR-65 | date at `downlink-handover-once`, hand-over |
+| ho-15 | Pairwise, the removed company's origin × the later service.<br>• Origin: Fennimore Games from Uplink, or Larkspur from the list<br>• Or one typed by hand, as `removed-company` Typed by hand, two domains<br>• Or `Hollowmere Books`, typed with a postal address only<br>• Later service: on one of its registered domains, or a subdomain<br>• Such as `play.fennimore.test`<br>• Or its name on a new domain, or its name with no domain | Skipped when its domain, a subdomain, or its folded name matches the removed company.<br>• Only the R-DR-91 entry is on the skip list<br>• The R-DR-35 scan finds nothing else of it | DR-05, DR-17 | R-DR-35, R-DR-65, R-DR-91 | stored in `downlink-handover-once`, remove, then hand-over |
 | ho-17 | Between the remove and P2: {Fennimore Games added again by hand from the list, Remove everything (APP-08)} | Added again: one Fennimore Games row. Remove everything: the skip list is empty, and P2 brings Fennimore Games back | DR-05, DR-17 | R-DR-65, R-DR-91 | stored in `downlink-handover-removed`, then hand-over |
 
 ## Gaps

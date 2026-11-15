@@ -320,7 +320,6 @@ mod tests {
 
     #[test]
     fn every_eu_and_eea_country_and_the_uk_has_a_law_and_a_regulator() {
-        // R-DR-49
         let laws = shipped();
         for code in EU {
             assert_eq!(
@@ -355,7 +354,6 @@ mod tests {
 
     #[test]
     fn a_country_with_no_law_is_listed_but_not_covered() {
-        // R-DR-49
         let laws = shipped();
         assert_eq!(laws.countries.len(), 249);
         for code in ["CA", "CH", "US"] {

@@ -26,7 +26,7 @@ fn every_prepare_state_opens_with_its_requests() {
     assert_eq!(wurm.sent_on, Some(day("2026-04-20")));
     assert!(of(&de, "Bright Kettle").sent_on.is_none());
     let hand = views("downlink-hand-sent");
-    assert!(of(&hand, "Moss & Pike").letter.contains("DLCANARY-D21-1"));
+    assert!(of(&hand, "Moss & Pike").letter.contains("DLCANARY-D19-201"));
     let mixed = views("downlink-where-mixed-letters");
     assert_eq!(mixed.len(), 3);
     assert!(!of(&mixed, "Larkspur Rail").edited);
@@ -52,7 +52,7 @@ fn the_prepare_fixtures_are_the_flows_alone() {
 #[test]
 fn the_d19_countries_are_the_shipped_rows() {
     let data = (super::DATASETS[0].data)();
-    let rows = data["countries"].as_array().unwrap();
+    let rows = data["where_you_live"]["countries"].as_array().unwrap();
     let covered = rows.iter().filter(|r| !r["law"].is_null()).count();
     assert_eq!(covered, 31, "27 EU, IS, LI, NO, and GB");
     let de = rows.iter().find(|r| r["code"] == "DE").unwrap();

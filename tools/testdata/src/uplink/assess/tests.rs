@@ -180,29 +180,6 @@ fn markers_and_canaries_sit_only_where_allowed() {
     }
 }
 
-#[test]
-fn tomas_gets_d27s_mail_over_imap_in_each_folder() {
-    let filled = imap::mailbox(Profile::Small, DEFAULT_SEED);
-    let small = counts(&build(Profile::Small, DEFAULT_SEED));
-    let unique: std::collections::BTreeSet<_> = filled.iter().map(|(_, _, raw)| raw).collect();
-    assert_eq!(
-        unique.len() as u64,
-        small.messages,
-        "R-GM-97: the same mail"
-    );
-    let folders = imap::folder_counts(Profile::Small, DEFAULT_SEED);
-    let count = |name: &str| folders.iter().find(|(f, _)| *f == name).unwrap().1;
-    assert_eq!(count("[Gmail]/Spam"), small.spam);
-    assert_eq!(count("[Gmail]/Trash"), small.trash);
-    assert_eq!(count("[Gmail]/Drafts"), small.drafts);
-    assert_eq!(count("INBOX") + small.drafts, count("[Gmail]/All Mail"));
-    for (_, _, raw) in &filled {
-        assert!(raw.contains("To: =?UTF-8?Q?Tom=C3=A1s_Okafor?= <tomas.okafor@gmail.test>"));
-        assert!(!raw.starts_with("From "), "no mbox line");
-        assert!(!raw.contains(imap::PASSWORD));
-    }
-}
-
 /// Each part's bytes and modified time (R-GM-94).
 fn hashes(folder: &Path) -> Vec<(String, String, std::time::SystemTime)> {
     let mut out: Vec<_> = std::fs::read_dir(folder)

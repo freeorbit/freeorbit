@@ -1,7 +1,7 @@
-//! DS-DR-25 due dates, DS-DR-26 what happened, and DS-DR-27 proof of who I am, from
-//! `wait/` (DR-09 to DR-11), with the `d25-` to `d27-` fixtures. DS-DR-25's
-//! manifest holds both readings of each edge day's due date and the one the
-//! shipped row picks (R-DR-47); DS-DR-27's the due date after proof (R-DR-73).
+//! DS-DR-25, waiting for a reply: due dates, what happened, and proof of who I
+//! am, from `wait/` (DR-09 to DR-11), with the `d25-` fixtures. Its manifest
+//! holds both readings of each edge day's due date and the one the shipped row
+//! picks, and the due date after proof.
 
 pub(crate) mod states;
 
@@ -14,7 +14,7 @@ use super::shared::day;
 
 pub(crate) use states::all;
 
-/// UK bank holidays in England and Wales, as GOV.UK publishes them (R-DR-48).
+/// UK bank holidays in England and Wales, as GOV.UK publishes them.
 pub const UK_HOLIDAYS: [&str; 10] = [
     "2025-12-25",
     "2025-12-26",
@@ -65,7 +65,7 @@ pub fn readings(sent: &str) -> Value {
     })
 }
 
-fn d25() -> Value {
+fn due_dates() -> Value {
     json!({
         "edge_days": EDGE_SENDS.iter().map(|(sent, today)| {
             let mut row = readings(sent);
@@ -77,105 +77,63 @@ fn d25() -> Value {
     })
 }
 
-fn d26() -> Value {
+fn what_happened() -> Value {
     json!({
         "quillon_bank": { "answered_in_part": "2026-04-28", "ticked": [0, 1], "of": 6, "reference": "TEST-REF-QB-01" },
         "moss_and_pike": { "answered_in_part_then_undone": "2026-05-02" },
         "hollin_and_daughters": { "refused": "2026-04-30", "reason": "SYNTHETIC: they say they must keep everything" },
-        "markers": "DLCANARY-D26-1 to -20, one per event note, in date order (R-DR-74); named states take -21 and up",
+        "markers": "DLCANARY-D25-101 to -120, one per event note, in date order; named states take -121 and up",
     })
 }
 
-fn d27() -> Value {
+fn proof_of_who_i_am() -> Value {
     let proof = day("2026-05-04");
     let due = downlink::shipped_laws()
         .law_for("GB")
         .map(|law| downlink::due_date(proof, law.rule.months).to_string());
     json!({
         "id_asked": "2026-04-27", "proof_sent": "2026-05-04", "due_after_proof": due,
-        "markers": (1..=9).map(|n| format!("DLCANARY-D27-{n}")).collect::<Vec<_>>(),
-        "dropped_file": "DLCANARY-D27-9.png",
+        "markers": (201..=209).map(|n| format!("DLCANARY-D25-{n}")).collect::<Vec<_>>(),
+        "dropped_file": "DLCANARY-D25-209.png",
         "never": "no ID number and no image of an ID (R-DR-03)",
     })
 }
 
-pub const DATASETS: [Dataset; 3] = [
-    Dataset {
-        id: "DS-DR-25",
-        title: "Due dates",
-        covers: &["DR-09"],
-        starts_from: &[
-            "downlink-ask-four-drafted",
-            "downlink-gb-in-flight",
-            "downlink-wait-larkspur-sent",
-            "downlink-wait-de-by-sent",
-            "downlink-wait-no-sent",
-            "downlink-large-mix",
-            "downlink-wait-form-acked",
-            "downlink-wait-past-limit",
-        ],
-        data: d25,
-    },
-    Dataset {
-        id: "DS-DR-26",
-        title: "What happened",
-        covers: &["DR-10"],
-        starts_from: &[
-            "downlink-gb-in-flight",
-            "downlink-medium-mix",
-            "downlink-wait-form-acked",
-            "downlink-wait-past-limit",
-        ],
-        data: d26,
-    },
-    Dataset {
-        id: "DS-DR-27",
-        title: "Proof of who I am",
-        covers: &["DR-11"],
-        starts_from: &["downlink-wait-proof-asked", "downlink-wait-proof-pushback"],
-        data: d27,
-    },
-];
+pub const DATASETS: [Dataset; 1] = [Dataset {
+    id: "DS-DR-25",
+    title: "Waiting for a reply",
+    covers: &["DR-09", "DR-10", "DR-11"],
+    starts_from: &[
+        "downlink-ask-four-drafted",
+        "downlink-gb-in-flight",
+        "downlink-wait-larkspur-sent",
+        "downlink-wait-de-by-sent",
+        "downlink-wait-no-sent",
+        "downlink-large-mix",
+        "downlink-wait-form-acked",
+        "downlink-wait-past-limit",
+        "downlink-medium-mix",
+        "downlink-wait-proof-asked",
+        "downlink-wait-proof-pushback",
+    ],
+    data: dataset_data,
+}];
 
-/// The `d25-`, `d26-`, and `d27-` fixtures.
+/// DS-DR-25's data, one part for each flow the area's states serve.
+fn dataset_data() -> Value {
+    json!({
+        "due_dates": due_dates(),
+        "what_happened": what_happened(),
+        "proof_of_who_i_am": proof_of_who_i_am(),
+    })
+}
+
+/// The `d25-` fixtures.
 pub fn fixtures() -> Vec<Fx> {
-    let drafted = "downlink-ask-four-drafted";
-    let flight = "downlink-gb-in-flight";
     vec![
-        fx("d25-late-edge", "DS-DR-25", "date", flight, "open overview", "Untouched: not late on the due day, with 0 days left; late from the day after, on the request and the overview. The other four are never late")
-            .stories(&["DR-01", "DR-09", "DR-11"]).rules(&["R-DR-37", "R-DR-72"])
-            .values(json!({
-                "company": "Moss & Pike", "due": "2026-05-20", "pairwise": true,
-                "todays": ["2026-05-20", "2026-05-21", "2026-06-30"], "reopen": "the app each time",
-                "moss": ["untouched", "refused", "waiting on my ID", "answered in full", "closed"],
-            })),
-        fx("d25-post-guess", "DS-DR-25", "typed", drafted, "mark sent", "The guess uses the shipped days, is marked as a guess, and moves with the first correction. The entered 2026-05-13 stays through the second")
-            .stories(&["DR-08", "DR-09"]).rules(&["R-DR-25"])
-            .values(json!({ "company": "Hollin & Daughters", "steps": [
-                { "mark_sent": "2026-05-11", "by": "post" }, { "correct_sent": "2026-05-08" },
-                { "arrival": "2026-05-13" }, { "correct_sent": "2026-05-09" },
-            ] })),
-        fx("d26-order-undo", "DS-DR-26", "typed", flight, "record events, undo", "One day's events list in the order entered. Undo takes back the last change entered; a second undo in a row is not offered; after a restart the undo shows in the history, and the change stays undone")
-            .stories(&["DR-10"]).rules(&["R-DR-56", "R-DR-74", "R-DR-89"])
-            .values(json!({
-                "company": "Moss & Pike",
-                "same_day": { "on": "2026-05-12", "notes": ["DLCANARY-D26-1", "DLCANARY-D26-2", "DLCANARY-D26-3"] },
-                "later": ["2026-05-13", "2026-05-14"],
-                "undo": ["once", "twice in a row", "after a restart"],
-            })),
-        fx("d26-two-kinds", "DS-DR-26", "typed", "downlink-gb-closed-set", "reopen and record", "The list holds each kind's items; answered in full needs every item of both kinds ticked")
-            .stories(&["DR-10"]).rules(&["R-DR-25"])
-            .values(json!({ "company": "Tamarind Outfitters", "rights": ["access", "erasure"], "items": 9, "ticks": [0, 1, 6] })),
-        fx("d27-pause-order", "DS-DR-27", "typed", flight, "record ID asked, then proof sent", "After proof, a whole new period from the proof date. An earlier extension is dropped, and no extension note decides late; the history shows each pause; the status goes back to the one before this ask; an extended one goes back to extended, with the new period's due date")
-            .stories(&["DR-09", "DR-11"]).rules(&["R-DR-73", "R-DR-102"])
-            .values(json!({
-                "company": "Larkspur Rail", "pairwise": true,
-                "before": ["nothing", "the extension to 2026-06-02", "an earlier ask and proof"],
-                "status": ["sent", "acknowledged", "extended"],
-            })),
-        fx("d27-drop-file", "DS-DR-27", "typed", "downlink-wait-proof-pushback", "drop a file", "Nothing is kept; the scan finds the name nowhere")
+        fx("d25-drop-file", "DS-DR-25", "typed", "downlink-wait-proof-pushback", "drop a file", "Nothing is kept; the scan finds the name nowhere")
             .stories(&["DR-11"]).rules(&["R-DR-08", "R-DR-75"])
-            .values(json!({ "file_name": "DLCANARY-D27-9.png", "bytes": "a 1x1 PNG made at test time; never an ID image (R-DR-03)" })),
+            .values(json!({ "file_name": "DLCANARY-D25-209.png", "bytes": "a 1x1 PNG made at test time; never an ID image (R-DR-03)" })),
     ]
 }
 

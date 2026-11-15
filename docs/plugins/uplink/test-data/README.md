@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-15
+Updated: 2026-11-16
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -26,10 +26,10 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [discover.md](discover.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
 | [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
-| [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32, DS-GM-33, DS-GM-34 | GM-07, GM-08, GM-09, GM-10, GM-26 |
-| [notify/](notify/README.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
-| [provider/](provider/README.md) | Choose a provider; Set up the new account | DS-GM-30, DS-GM-31 | GM-03, GM-04, GM-06, GM-24 |
-| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37, DS-GM-38 | GM-21, GM-22, GM-23 |
+| [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32 | GM-07, GM-08, GM-09, GM-10, GM-26 |
+| [notify.md](notify.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
+| [provider.md](provider.md) | Choose a provider; Set up the new account | DS-GM-30 | GM-03, GM-04, GM-06, GM-24 |
+| [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37 | GM-21, GM-22, GM-23 |
 | [shared/](shared/README.md) | Every area | DS-GM-39 | GM-11, GM-20, GM-21, GM-23 |
 | [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
 <!-- /areas -->
@@ -105,6 +105,8 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-16.** One dataset per flow area under D-WF-102: DS-GM-31 joins DS-GM-30, DS-GM-33 and DS-GM-34 join DS-GM-32, DS-GM-38 joins DS-GM-37, with their markers renumbered; DS-GM-27 and DS-GM-28 stay apart. Ruleless rows and their fixtures pruned (D-WF-101). No story changed.
+- **2026-11-16.** Lean prune under D-WF-101: 75 rules with no leak or loss tie dropped, with their citations; R-GM-27 kept for the AI-off proof rows; G-GM-04 closed by the drop of R-GM-52. No story changed.
 - **2026-11-14.** Guides tab parked until 37b starts (D-APP-048): its 70 checks, 19 input classes, 11 fixtures, 9 `gmail-gtab-` states, and DS-GM-25 and DS-GM-26 leave the spec, and its rules stay. R-GM-57 to R-GM-59 are parked until 37a, with the 4 `claude-reply` classes, `catalog-toml`, and the assistant's `gmail-ask-claude` state and its 3 checks. G-GM-01 is Q-113. GM-29, GM-35 to GM-41.
 - **2026-11-14.** Fixture prune, second batch: notify, assistant, provider go from 50 fixture rows to 10, their format classes join formats.md, and GM-19 is Risk: high (D-GM-104), for GM-03 to GM-06, GM-19, GM-20, GM-28 to GM-30.
 - **2026-11-14.** Fixture prune to kit v0.58's input classes and budget: guides-tab, retire, assess, move, updates, discover go from 164 fixture rows to 29, formats.md gains one merged Input classes section (D-GM-101 to D-GM-103), for GM-01, GM-07, GM-13, GM-16, GM-21, GM-23, GM-26, GM-27, GM-35 to GM-41.
@@ -148,4 +150,79 @@ Rows the owner dropped as not worth testing. The designer never proposes them ag
 
 | ID | What | Why | Dropped |
 | --- | --- | --- | --- |
-| R-GM-149 | No run changes anything at Google: Takeout and the delete page go to the link stand-in, and the Gmail-side stand-in logs no write in any retire or finished state | Ken, 38j3 chunk end, 2026-11-15: hard to test and prove; Finish has no network code. | 2026-11-15 |
+| R-GM-149 | No run changes anything at Google: Takeout and the delete page go to… | Ken, 38j3 chunk end, 2026-11-15: hard to test and prove; Finish has no network code. | 2026-11-15 |
+| R-GM-98 | The IMAP stand-in accepts one fake app password and refuses any other… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-180 | Values for the `takeout-*`, `mbox`, and `message` classes are built… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-181 | The IMAP stand-in can send BYE, or reply `NO [UNAVAILABLE]` with… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-74 | A non-Claude model is a loopback stub that plays scripted replies by… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-75 | The MCP search and read stubs (R-GM-64) are connected and allowed one… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-76 | A search reply mixes https on the service's site, https elsewhere… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-79 | Each stub page carries `DLPH-D24-PAGE-<n>`, so a source counts only… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-92 | The model-reply limit is tested at exactly 256 KB and one byte over.… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-224 | The model stub and the MCP search and read stubs each send, by script… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-34 | Services may use their real public domain, such as netflix.com, for… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-37 | Every dataset names a fixed today; neither the generator nor the app… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-38 | A dataset comes from a fixed default seed; the same seed and size… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-39 | Each dataset starts in its own empty app home, and nothing carries… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-97 | The Gmail IMAP stand-in serves DS-GM-23's mailbox for the same seed… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-104 | Bulk-platform mail names the organization in From, and the platform… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-67 | DS-GM-23's fixed today is 2026-11-13 in Australia/Sydney; mail dates… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-71 | Own guides, notes, and added-task names mix the persona name scripts… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-102 | DS-GM-29's manifest gives each row's count, years, kinds, and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-105 | Fixture catalog v2 also changes the category of one DS-GM-29 service… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-106 | Category moves, the user's order, added services, and hidden… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-47 | Labels and Gmail categories sit in `X-Gmail-Labels`, comma-separated… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-48 | List headers follow RFC 2369 and RFC 2919, one-click unsubscribe RFC… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-49 | `Date` headers span offsets from -1200 to +1400, plus `-0000` and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-52 | The Gmail IMAP stand-in speaks IMAP4rev1 (RFC 3501), with Gmail's… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-53 | A refused app password gets `NO [AUTHENTICATIONFAILED]` (RFC 5530) | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-54 | A checklist export is UTF-8: Markdown per CommonMark 0.31.2, CSV per… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-56 | Links are URLs per RFC 3986; "same site" is the registrable domain by… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-57 | The Claude stand-in follows the App's R-APP-29, plus web search and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-58 | The Claude stand-in returns the documented errors (401… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-62 | GM-20 sends by SMTP submission (RFC 6409) from the new address, or… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-63 | Filters come from Gmail's filter export, an XML file in the archive's… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-64 | The user's own web tools are MCP servers over HTTP | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-65 | The shipped catalog is one TOML file per service, and the shape check… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-66 | One small Takeout has its folder and file names in another language… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-134 | DS-GM-35's filter export follows Gmail's Export on Filters (Google's… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-136 | The forwarding mark, the keep-a-copy choice, and each filter and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-137 | Google's forwarding confirmation is planted in DS-GM-39's INBOX, from… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-80 | Spend and estimates are asserted by how they relate.; Estimate to… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-81 | Each Claude-stub script returns fixed token usage, so the same run… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-82 | Cap classes sit on the edges: a total equal to the cap, one cent… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-84 | Checked dates sit around the 12-month line, 2025-11-13, in Sydney and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-85 | Stop, app close, AI off, and Claude disconnect are triggered at a… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-87 | Guides written to the scratch catalog are for real-domain DS-GM-23… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-88 | `typical` gives Find new about 150 rows and Review 120 found guides… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-155 | A build check finds the shipped list's write flag set for Fastmail… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-159 | The provider stand-in gains `hold`.; It delays its reply to the… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-160 | A held state is frozen by the stand-in, never by a sleep.; Its build… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-138 | DS-GM-36's cards mix vCard 3.0 `TYPE=pref` and 4.0 `PREF=1`.; Two… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-141 | The SMTP stand-in plays scripted per-recipient replies with RFC 5321… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-142 | A recipient the stand-in accepted (250) is never sent to again… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-110 | App runs read the shipped provider list without writing to it… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-111 | Price checks assert that the cell names the free tier, or that there… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-112 | The snapshot date shown is the list's own date, never the fixed today… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-113 | The list's order is the list's own, the same for every persona… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-114 | Every provider link, on the list or in a setup guide, opens the link… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-158 | Address lengths follow RFC 5321 §4.5.3.1: a 64-octet local part… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-233 | A dropped pick is a stored pick of a `.test` provider no list ships.… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-234 | The build check reads five one-gap lists, each v1 with one of the… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-145 | DS-GM-37's new mail is dated 2026-10-29 to 2026-11-12, after… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-146 | DS-GM-37's manifest says, for each new sender, whether it is… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-147 | Accepted and dismissed proposals, and whether watching is on, are… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-150 | The backup mark, the choice, and finished are checked again after a… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-151 | The to-do count on Retire equals the checklist's to-do count in the… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-156 | Watch timing runs on a controlled clock the test advances; no run… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-90 | A state that needs a shipped guide names the real-domain service and… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-108 | Whether the app writes mail to a provider is the shipped list's flag… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-109 | A state that needs a provider names it and its write flag (Fastmail… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-130 | The new provider is DS-GM-39's loopback stand-in at… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-132 | A state that needs Prepare or Move done stores the provider, the new… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-157 | DS-GM-39 gains `inbox-drop`, `inbox-flood`, and `imap-auth-refused`… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-68 | A list-header service plants unsubscribe links of several schemes… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-69 | Each fixture-catalog service lists at least two domains or addresses… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-70 | The fixture catalog has a v1 and a v2; v2 changes a tab the user… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-72 | Statuses, own guides, added tasks, and hidden help are checked again… | D-WF-101 lean prune | 2026-11-16 |
+| R-GM-73 | Downlink is the built-in plugin in the same app home, not a stub; the… | D-WF-101 lean prune | 2026-11-16 |

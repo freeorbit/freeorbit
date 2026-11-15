@@ -1,7 +1,7 @@
 {
   "action": "Edit",
-  "dataset": "DS-DR-21",
-  "expect": "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D21-1, byte for byte",
+  "dataset": "DS-DR-19",
+  "expect": "The sent request keeps the old address. Its letter as sent still holds the old value and DLCANARY-D19-201, byte for byte",
   "fixture": "pr-13",
   "reach": "stored",
   "rules": [
@@ -14,7 +14,7 @@
   "time_zone": "Europe/Berlin",
   "today": "2026-05-14",
   "values": {
-    "new": "privacy+DLCANARY-D21-2@mosspike.test",
+    "new": "privacy+DLCANARY-D19-202@mosspike.test",
     "old": "privacy@mosspike.test"
   }
 }

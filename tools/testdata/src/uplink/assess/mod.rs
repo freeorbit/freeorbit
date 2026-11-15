@@ -1,13 +1,13 @@
 //! DS-GM-27, the Assess archives (GM-01, GM-02), and DS-GM-28, the IMAP door (GM-26).
 //! DS-GM-27 is DS-GM-23's mailbox as a Takeout (R-GM-43, R-GM-44) with core.md's contacts
 //! and calendars for each profile, Mara's, seed 20261028, fixed today
-//! 2026-11-13 (R-GM-37, R-GM-67). `large` comes in 3 parts, `small` also as
+//! 2026-11-13. `large` comes in 3 parts, `small` also as
 //! `.tgz`, and the `ines` variant is Ines Varga's nearly empty account.
 //!
 //! DS-GM-23's mail keeps its `DLPH-D23-` markers; what DS-GM-27 adds carries
 //! `DLPH-D27-` (R-GM-101). From `small` up, some of the extras' mail sits in
 //! Spam, Trash, and Drafts, so the summary counts them too (GM-02). The
-//! same seed and profile give the same bytes (R-GM-38).
+//! same seed and profile give the same bytes.
 
 pub mod fixtures;
 pub mod imap;
@@ -28,7 +28,7 @@ pub(crate) use states::PATH_FOLDER;
 
 /// The day the archives were exported, in the R-GM-43 file name.
 pub const STAMP: &str = "20261028T000000Z";
-/// The fixed today of every DS-GM-27, DS-GM-28, and DS-GM-29 state (R-GM-37).
+/// The fixed today of every DS-GM-27, DS-GM-28, and DS-GM-29 state.
 pub const TODAY: &str = "2026-11-13";
 pub(crate) const MBOX: &str = "Takeout/Mail/All mail Including Spam and Trash.mbox";
 const INES: &str = "Ines Varga <ines.varga@gmail.test>";

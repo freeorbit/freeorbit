@@ -1,6 +1,6 @@
 # Downlink test data: personas
 
-Four fixed personas, one per region type (R-DR-23), reused by every dataset. All are invented. Streets are invented, in real towns, with invented postcodes (R-DR-12).
+Four fixed personas, one per region type, reused by every dataset. All are invented. Streets are invented, in real towns, with invented postcodes (R-DR-12).
 
 | Id | Name | Lives in | Law and regulator, from the shipped rows | Details |
 | --- | --- | --- | --- | --- |

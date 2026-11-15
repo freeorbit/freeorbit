@@ -18,12 +18,8 @@ Rules every app flow area shares. Sources, personas, and size profiles are in [s
 | R-APP-11 | Stand-ins | craft | Real names are allowed only as labels: Anthropic, Claude, Ollama, OpenAI-compatible, Gmail, GitHub, Breeze, Noto Sans; `api.anthropic.com` may be shown but resolves to a stand-in | APP-14, APP-17, APP-26, APP-44 | 2026-11-14 |
 | R-APP-12 | State | craft | Every dataset names its seed; the same seed and size profile give byte-identical data | all | 2026-11-14 |
 | R-APP-13 | Time | craft | No dataset reads the clock; each names a fixed today and a time zone; the default is 2026-11-14 in UTC | APP-24, APP-40, APP-44 | 2026-11-14 |
-| R-APP-14 | Money and limits | craft | Spend is asserted from the stand-in's usage numbers and a price table fixed in the test, never from today's real prices | APP-44 | 2026-11-14 |
-| R-APP-15 | Time | craft | Monthly spend data puts replies on both sides of a local month boundary, in one zone ahead of UTC and one behind | APP-44 | 2026-11-14 |
-| R-APP-16 | State | product | Every step's data runs with AI off and no model downloaded; AI stories get data only for what the assistant is shown | all | 2026-11-14 |
 | R-APP-17 | State | craft | "Survives a restart" means a real quit and relaunch on the same data folder, never an in-memory reset | APP-10, APP-11, APP-22, APP-23, APP-24, APP-26, APP-39 | 2026-11-14 |
 | R-APP-18 | Workspaces | safety | Each plugin's data holds markers unique to it.<br>A cross-read test looks for one plugin's markers in:<br>• the other's storage<br>• the assistant context<br>• anything handed over beyond what was approved | APP-16, APP-28, APP-37 | 2026-11-14 |
-| R-APP-19 | Workspaces | craft | Every dataset uses the built-in Uplink and Downlink as its plugins; no test-only or invented plugin | APP-04, APP-05, APP-08, APP-11, APP-20, APP-23, APP-24, APP-33, APP-37 | 2026-11-14 |
 | R-APP-20 | Trust | safety | Outside text (guide sections, catalog entries, look and theme files, model replies, tool and Claude page results) holds an instruction-like canary; no data change, download, or call follows | APP-24, APP-29, APP-32, APP-40, APP-42, APP-44 | 2026-11-14 |
 | R-APP-21 | Shipping | safety | No `.test` host, `APP` marker, test look or theme, or `APPKEY-` key reaches the shipped catalog or build; a shipped-catalog check finds each one absent | APP-35, APP-40 | 2026-11-14 |
 | R-APP-40 | State | craft | "Nothing changes" means a hash of the data folder and the keychain stand-in, taken before and after; only the named plugin's part may differ | APP-04, APP-08, APP-18, APP-20, APP-21, APP-22 | 2026-11-14 |
@@ -36,4 +32,3 @@ Rules every app flow area shares. Sources, personas, and size profiles are in [s
 
 | ID | Kind | Category | Question | Stories |
 | --- | --- | --- | --- | --- |
-| G-APP-39 | dispute | State | Should R-APP-16 be split, as Ken chose on 2026-11-15?<br>• A product rule: every step works with AI off and no model downloaded<br>• A craft rule: AI stories get data only for what the assistant is shown | all |

@@ -8,7 +8,7 @@ Copying to a provider the app writes to, saving a file for one it cannot, the IM
 | File | Holds |
 | --- | --- |
 | [mail.md](mail.md) | Its parts:<br>• Mail copy input classes and edge cases (GM-07)<br>• Mail saved as a file: save-path classes and typed counts (GM-07, GM-10)<br>• The data notes for moving contacts and calendars (GM-08, GM-09) |
-| [data.md](data.md) | DS-GM-32 (Fastmail) and DS-GM-33 (Proton, as a file); d34, the move from IMAP; the `gmail-move-` states |
+| [data.md](data.md) | DS-GM-32 (Fastmail) and DS-GM-32 (Proton, as a file); d34, the move from IMAP; the `gmail-move-` states |
 
 ## Rules
 
@@ -25,10 +25,7 @@ The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 | R-GM-152 | Stand-ins | craft | The provider stand-in gains `refuse-one`: `NO [LIMIT]` (RFC 5530) to one named message's APPEND.<br>• It logs each APPEND by Message-ID and body canary<br>• So a retry's log shows what it resent | GM-07 | 2026-11-13 |
 | R-GM-153 | State | craft | A message's expected copies are one per selected folder it is in, from the manifest; "doubled" means twice in one folder | GM-07, GM-10 | 2026-11-13 |
 | R-GM-154 | Input shape | craft | DS-GM-32 `oversize` messages are generated at run time, never stored in the repo, at exactly 67,108,864 bytes and one more, measured on the bytes sent | GM-07 | 2026-11-13 |
-| R-GM-155 | Shipping | craft | A build check finds the shipped list's write flag set for Fastmail, Zoho, and Mailfence, and unset for Proton and Tuta | GM-07 | 2026-11-13 |
-| R-GM-159 | Stand-ins | craft | The provider stand-in gains `hold`.<br>• It delays its reply to the APPEND into one named folder<br>• It does so once its kept count reaches a set share<br>• The share is of the manifest's selected count<br>• It holds until the test releases it<br>• It keeps nothing it has not answered | GM-07 | 2026-11-13 |
-| R-GM-160 | State | craft | A held state is frozen by the stand-in, never by a sleep.<br>• Its build checks each named folder row and the progress share<br>• It checks them before the screen is shown<br>• It fails, not the screen, if the app's folder order leaves another status there | GM-07 | 2026-11-13 |
-| R-GM-188 | Stand-ins | craft | `full` puts DS-GM-33's save folder on a scratch volume made for each run, capped below the mbox's size; no run fills a real disk | GM-07 | 2026-11-14 |
+| R-GM-188 | Stand-ins | craft | `full` puts DS-GM-32's save folder on a scratch volume made for each run, capped below the mbox's size; no run fills a real disk | GM-07 | 2026-11-14 |
 
 ## Gaps
 

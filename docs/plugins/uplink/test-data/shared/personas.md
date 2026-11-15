@@ -1,6 +1,6 @@
 # Shared: personas
 
-All names are invented, and every address is on a reserved domain (R-GM-19). The default seed is `20261028`. Every dataset and profile uses it unless its own table says otherwise, and the same seed and profile give the same bytes, archive timestamps included (R-GM-38).
+All names are invented, and every address is on a reserved domain (R-GM-19). The default seed is `20261028`. Every dataset and profile uses it unless its own table says otherwise, and the same seed and profile give the same bytes, archive timestamps included.
 
 | Persona | Role | Zone | Old address | New address | Settings |
 | --- | --- | --- | --- | --- | --- |

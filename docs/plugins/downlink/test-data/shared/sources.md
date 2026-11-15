@@ -8,7 +8,7 @@ The public specs and guidance the data follows. A rule names the spec; this file
 | EDPB Guidelines 01/2022, right of access | What a full access answer holds | https://www.edpb.europa.eu/our-work-tools/documents/public-consultations/2022/guidelines-012022-data-subject-rights-right_en |
 | ICO, right of access | UK rule: the day received is day one; due on the matching date next month, or that month's last day | https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-of-access/ |
 | Fieldfisher, A&L Goodbody, RPC summaries | The ICO rule, as the ICO page returned 403 to a fetch; a weekend or bank holiday moves it to the next working day | https://www.fieldfisher.com/en/services/privacy-security-and-information/privacy-security-and-information-law-blog/whatadifferenceadaymakes, https://www.algoodbody.com/insights-publications/ico-clarifies-time-limit-for-responding-to-subject-access-requests, https://www.rpc.co.uk/snapshots/data-protection/ico-revises-guidance-on-timescales-for-responding-to-subject-access-requests |
-| GOV.UK bank holidays | Published UK holidays for 2026 (R-DR-48) | https://www.gov.uk/bank-holidays |
+| GOV.UK bank holidays | Published UK holidays for 2026 | https://www.gov.uk/bank-holidays |
 | RFC 4180 | CSV export | https://www.rfc-editor.org/rfc/rfc4180 |
 | OWASP, CSV injection | Formula cells in the export | https://owasp.org/www-community/attacks/CSV_Injection |
 | RFC 6068 | `mailto:` drafts | https://www.rfc-editor.org/rfc/rfc6068 |

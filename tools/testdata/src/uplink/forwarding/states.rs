@@ -1,7 +1,7 @@
 //! The `gmail-forward-` and `gmail-filters-` states of
 //! `forwarding/states.md`: Mara with DS-GM-35 `tiny` and DS-GM-39 `ok`, from an empty
 //! app home, AI off, no model, fixed today 2026-11-13. Prepare and Move are
-//! held as done (R-GM-132).
+//! held as done.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;

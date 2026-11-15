@@ -7,7 +7,7 @@ Each dataset says which profiles it builds. Its manifest gives the exact counts,
 | `empty` | A valid Takeout skeleton: empty mbox, empty contacts file, no calendar files, 0 services | DS-GM-27 `empty`: the zero summary, and Move and the scan with nothing to do |
 | `tiny` | The dataset's hand-written services and mail only (DS-GM-23: 12 services); 4 user labels, 6 contacts, 1 calendar with 12 events, 1 filter | DS-GM-23, DS-GM-27, DS-GM-29, DS-GM-35, DS-GM-36, DS-GM-37; unit and fast runs |
 | `small` | 600 messages in 280 threads, 12 user labels, 40 services, 60 contacts in 3 groups, 2 calendars with 150 events, 5 filters; mbox about 40 MB | Default for app runs (DS-GM-27, DS-GM-28) |
-| `typical` | 9,000 messages in 3,800 threads, 30 user labels (5 nested), 180 services.<br>• 400 contacts in 8 groups, 4 calendars (own, shared, subscribed, birthdays) with 1,500 events<br>• 15 filters; about 1.2 GB in one part | DS-GM-23, DS-GM-35, DS-GM-36, and DS-GM-38 `typical`: long lists and counts |
+| `typical` | 9,000 messages in 3,800 threads, 30 user labels (5 nested), 180 services.<br>• 400 contacts in 8 groups, 4 calendars (own, shared, subscribed, birthdays) with 1,500 events<br>• 15 filters; about 1.2 GB in one part | DS-GM-23, DS-GM-35, DS-GM-36, and DS-GM-37 `typical`: long lists and counts |
 | `large` | 60,000 messages, 120 user labels, 600 services, 2,500 contacts, 8 calendars with 10,000 events, 60 filters; about 5 GB in 3 parts of 2 GB or less | DS-GM-27 parts; DS-GM-28 and DS-GM-29 progress and pause |
 | `huge` | 250,000 messages, 400 user labels, 1,500 services, 10,000 contacts, 20 calendars with 40,000 events, 200 filters; about 20 GB in 2 GB parts | Opt-in stress with Dariusz; never in the default run |
 

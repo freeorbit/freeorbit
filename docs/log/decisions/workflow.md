@@ -4,6 +4,8 @@ Decisions in workflow that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-WF-102 | 2026-11-16 | Each flow area keeps one test-data dataset; absorbed dataset IDs and markers are renumbered into it, and only Uplink's Takeout and IMAP sources stay apart. | Scenarios on one seed are states, not datasets (D-WF-101); a full renumber so names never point at a gone dataset. Ken, Q-136, 2026-11-16. | active |
+| D-WF-101 | 2026-11-16 | Test data stays lean: a rule, fixture, or acceptance line is kept only where it guards against a leak or a loss; the rest is pruned. | Guards grew until they were the work (308 rules, 91 uncited); see test-data-lean.md. After Atlas NX's D-WF-012. Ken, 2026-11-16. | active |
 | D-WF-100 | 2026-11-16 | Freeorbit's efficiency check no longer counts tokens per chunk; cost is judged by rework and review findings. | No check measured tokens in three tries. Ken, efficiency check, 2026-11-16. | active |
 | D-WF-099 | 2026-11-15 | 38i splits in three by flow area: 38i launch, plugins, and hand-over with the App generator; 38i2 models; 38i3 folders, backup, and guide links. | Each part has its own scenarios and stand-ins. Ken, 38i start, 2026-11-15. | active |
 | D-WF-098 | 2026-11-15 | The chunk gate is on: testdata.chunkChecks is fail, holding high-risk lines and product, safety, and untyped rules; low-risk lines with no test are counted, not held. | 38h2 ended with nothing proven by nothing; Ken chose the risk-aware scope in kit v0.76.0, 2026-11-15. | active |

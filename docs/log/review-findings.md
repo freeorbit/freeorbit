@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9d1fa2b3 on 2026-11-16, diff, plus uncommitted changes.
+Last reviewed: 795826d8 on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,9 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `795826d8` and uncommitted | 2026-11-16 | diff |
+| `890af6ae..8305e31e` and uncommitted | 2026-11-16 | diff |
+| `9d1fa2b3..890af6ae` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3` and uncommitted | 2026-11-16 | diff |
 | `445de6e8..f85b090d` and uncommitted | 2026-11-15 | diff |
 | `729bf912..445de6e8` and uncommitted | 2026-11-15 | diff |
@@ -30,6 +33,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
 | [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
@@ -55,11 +59,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-050](#cmt-050) | Info | fixed | Two Downlink AI states now shared with the plugin tests have no comment | tools/testdata/src/downlink/optional_ai/states.rs:131 |
-| [ERR-064](#err-064) | Low | fixed | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
-| [ERR-063](#err-063) | Low | fixed | The draft's masks and sent text live beside the draft and are reset in four places | crates/core/src/ai/types.rs:95 |
-| [SEC-092](#sec-092) | Low | fixed | A topic's masks are made at its first question and never re-read | crates/core/src/ai/chat.rs:478 |
-| [SEC-091](#sec-091) | Medium | fixed | Masking matches the exact text only, so other spellings of a detail reach the model | crates/core/src/ai/mask.rs:120 |
+| [NAME-015](#name-015) | Low | fixed | Stale dataset IDs left in names and prose after the dataset merge | tools/testdata/src/downlink/optional_ai/mod.rs:99 |
+| [CMT-051](#cmt-051) | Info | fixed | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
+| [ERR-065](#err-065) | Low | fixed | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
+| [SEC-093](#sec-093) | Medium | fixed | Chat on a rewriting topic sends the letter's details unmasked | crates/core/src/ai/chat.rs:438 |
+| [MOD-191](#mod-191) | Low | fixed | Stripping rule IDs left a broken comment and empty assert tails | tools/testdata/src/downlink/manifest.rs:3 |
 | [CMT-049](#cmt-049) | Info | fixed | medium in the App test data has no comment | tools/testdata/src/app/models.rs:121 |
 | [MOD-189](#mod-189) | Low | fixed | take_restored reads plugin_secret outside the secrets module, and mixes four jobs | crates/core/src/data_folder/backup.rs:146 |
 | [MOD-188](#mod-188) | Low | fixed | The backup passphrase rule is written in Rust and again in TypeScript | apps/desktop/src/parts/passphrase.ts:10 |
@@ -67,7 +71,6 @@ Three groups, by what is left to do:
 | [TEST-035](#test-035) | Info | fixed | scrub_key's test is a second test module with a duplicate case | crates/core/src/ai/cloud.rs:353 |
 | [CMT-048](#cmt-048) | Low | fixed | scrub_key's comment took service_problem's line, which now has none | crates/core/src/ai/cloud.rs:86 |
 | [MOD-184](#mod-184) | Low | fixed | Check again skips the one-open-request-per-kind rule | plugins/downlink/backend/src/requests/follow.rs:341 |
-| [TEST-033](#test-033) | Low | fixed | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
 | [CMT-046](#cmt-046) | Low | fixed | A comment left on the wrong function, and functions with no comment | plugins/downlink/backend/src/requests/view.rs:335 |
 | [CMT-047](#cmt-047) | Info | fixed | project-structure.md lists only one ui-kit hook | docs/app/project-structure.md:150 |
 | [TEST-034](#test-034) | Low | fixed | The scroll fade's more-below rule has no test | packages/ui-kit/src/hooks/useScrollFade.ts:15 |
@@ -247,6 +250,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-190
+
+**LetterStep is over 100 lines again**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-16 |
+| Evidence | The render (LetterStep.tsx:16-129, 113 lines) holds both help variants, the rights ask, details form, move note, letter area, reword choice, and foot; the reword wiring regrew it after MOD-058 and MOD-085. |
+| Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
+| Suggestion | Move the two StepHelp variants and the below-the-area part (RewordChoice or faint line, ErrorLine, LetterActions) into small components beside LetterHead and LetterActions. |
+| Decision | Defer to the next chunk that touches the letter step, 2026-11-16. |
 
 ### NAME-014
 
@@ -580,90 +599,90 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-050
+### NAME-015
 
-**Two Downlink AI states now shared with the plugin tests have no comment**
+**Stale dataset IDs left in names and prose after the dataset merge**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed on testdata/datasets, 2026-11-16: canary list, test name, comment, and TYPED_ADDRESSES renamed. |
+| Found | 2026-11-16 |
+| Evidence | ai-session-end's expect listed -D33-1 and -D34-4; records test named every_d31_canary with a D31 comment; Uplink's provider const D31. |
+| Why it matters | A reader or a canary scan looks for markers that no longer exist. |
+| Suggestion | Rename to the D32-101/204 and D30 markers and plain names. |
+| Decision |  |
+
+### CMT-051
+
+**Two crate-visible functions have no comment**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
-| Confidence | High |
+| Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 38h3, 2026-11-16. |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
 | Found | 2026-11-16 |
-| Evidence | ai_on_drafted, now pub(crate), and ai_on_local_edited have no doc line; the structure scan lists both. |
-| Why it matters | A reader of the tests cannot see which state each builds. |
-| Suggestion | One line on each naming the state. |
-| Decision | Accept, fix now, 2026-11-16. |
+| Evidence | ChatLine::new (types.rs:33) and pub(crate) ai_on_local (tools/testdata/src/downlink/optional_ai/states.rs:88) have no comment, while ai_on_drafted and ai_on_no_model do. |
+| Why it matters | The rule asks one line saying what each public function is for. |
+| Suggestion | Add a one-line comment to each. |
+| Decision | Accept, fix with SEC-093, 2026-11-16. |
 
-### ERR-064
+### ERR-065
 
-**A request can take a turn already raised by turning the assistant off**
+**send_chat checks the assistant is on before the lock that marks the reply**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | Low |
-| Rule | CS-STATE |
-| Note | Fixed in 38h3, 2026-11-16. |
+| Confidence | low |
+| Rule | SEC-FAIL |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
 | Found | 2026-11-16 |
-| Evidence | model_request reads chats.turn() in its own lock, after send_chat or start_draft marked the reply or draft running in another. |
-| Why it matters | If the assistant is turned off between the two, the answer is not dropped (R-DR-122); the window is narrow. |
-| Suggestion | Read the turn in the same lock that marks the reply or draft running, and pass it on. |
-| Decision | Accept, fix now, 2026-11-16. |
+| Evidence | assistant_settings()?.on is read at chat.rs:432; the lock that sets replying and reads held.turn is at :444-463; turning off runs end_replies after saving (assistant.rs:193-194). Also topic_context, question_masks, and read_masks run before the lock. |
+| Why it matters | Turned off between the check and the lock, end_replies finds nothing running, and the send takes the new turn and reaches the model with the assistant off. ERR-064 closed the gap after marking, not this one. |
+| Suggestion | Capture the turn before the on check and refuse in the marking lock if it changed, or re-check on inside the chats.with closure; test turning off between check and marking. |
+| Decision | Accept, fix with SEC-093, 2026-11-16. |
 
-### ERR-063
+### SEC-093
 
-**The draft's masks and sent text live beside the draft and are reset in four places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-STATE |
-| Note | Fixed in 38h3, 2026-11-16. |
-| Found | 2026-11-16 |
-| Evidence | Held gains draft_masks and draft_sent beside draft; they are set in actions.rs, cleared in end_replies, and taken in finish_draft; masks is reset separately in two places. |
-| Why it matters | Fields that change together are held apart, so a new way to end a draft must remember all three. |
-| Suggestion | Hold masks and sent text in one running-draft struct, and give the topic masks one reset. |
-| Decision | Accept, fix now, 2026-11-16. |
-
-### SEC-092
-
-**A topic's masks are made at its first question and never re-read**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | SEC-MIN |
-| Note | Fixed in 38h3, 2026-11-16. |
-| Found | 2026-11-16 |
-| Evidence | question_masks returns held.masks when non-empty; it re-reads only when empty or on a new topic. A detail edited, or first filled in, between two questions goes as typed; a later literal [MY NAME] is filled in; an all-blank topic re-reads every time. |
-| Why it matters | A corrected name asked about on the same topic reaches the model, and the user's own placeholder-shaped text is changed in later lines. |
-| Suggestion | Re-read the details and pick tokens against each new question, keeping earlier tokens' values for filling old lines. |
-| Decision | Accept, fix now, 2026-11-16. |
-
-### SEC-091
-
-**Masking matches the exact text only, so other spellings of a detail reach the model**
+**Chat on a rewriting topic sends the letter's details unmasked**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
-| Confidence | Medium |
+| Confidence | medium |
 | Rule | SEC-MIN |
-| Note | Fixed in 38h3, 2026-11-16. |
+| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
 | Found | 2026-11-16 |
-| Evidence | mask() finds each value by case-folded substring; it falls back to exact case when folding changes byte length (İ, ẞ). No NFC/NFD folding, no collapsed white space, and a first name alone or a name split across a line is not masked. |
-| Why it matters | D-DR-039 promises the model never sees my name, account, or references; a pasted reply or question in these forms sends them silently. |
-| Suggestion | Fold both to NFC with collapsed spaces, match case-insensitively by chars, and mask each word of a name; tests for İ, NFD, a wrapped name, and a first name. |
-| Decision | Accept, fix now, 2026-11-16. |
+| Evidence | send_chat (chat.rs:438-464) masks only the question; messages() (:363-381) sends marked_data(context) unmasked. Downlink reword_topic (assistant.rs:359) puts the letter, with name, account, and reference, in the context. Only rewrite_topic checks rewrites; start_draft masks (actions.rs:183). |
+| Why it matters | The reword action promises details go to the model as placeholders. The desktop panel keeps to rewrite_topic, but core and the webview command do not enforce it, and the removed SEC-086 wait now relies on masking on every path. |
+| Suggestion | Mask the topic context with the same Masks before messages(), or refuse send_chat on a topic that rewrites; add a core test with a stand-in plugin whose rewriting topic holds a detail. |
+| Decision | Accept, fix in its own chunk after testdata/lean, 2026-11-16. |
+
+### MOD-191
+
+**Stripping rule IDs left a broken comment and empty assert tails**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed on app/sec-093-mask-topic: sentence rewritten, cargo fmt run, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | manifest.rs:3 read '//!, read back...'; follow_up, forwarding, and notify tests had whitespace-only assert tails after the lean prune removed their messages. |
+| Why it matters | A comment that no longer reads as a sentence, and noisy diffs. |
+| Suggestion | Rewrite the sentence and run cargo fmt. |
+| Decision |  |
 
 ### CMT-049
 
@@ -782,23 +801,6 @@ Three groups, by what is left to do:
 | Evidence | check_again inserts a request and writes rights directly; set_rights (mod.rs:138) and reopen (follow.rs:301) call open_of_kind first. |
 | Why it matters | With an open access request already, Check again makes a second one that set_rights would refuse. |
 | Suggestion | Call open_of_kind in check_again, or move it into the one helper that writes rights; test with an open access request then Check again. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### TEST-033
-
-**EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | as_str is an exhaustive match; parse searches a hand-written array; event_row skips kinds parse cannot read; CloseOutcome has the same shape. |
-| Why it matters | A kind added to the enum and as_str but not the array is saved and then vanishes with no error. |
-| Suggestion | Test parse(as_str(k)) == Some(k) for every variant, or build both from one list. |
 | Decision | Accept, fix now in 38q, 2026-11-15. |
 
 ### CMT-046

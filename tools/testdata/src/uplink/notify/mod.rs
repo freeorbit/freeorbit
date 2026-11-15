@@ -3,7 +3,7 @@
 //! `typical` keep DS-GM-27's 60 or 400 cards and add C1 to C12. Each card's note
 //! holds its contact canary (R-GM-144), and the cards mix vCard 3.0 and 4.0,
 //! preferred emails, a card with none, a malformed one, an IDN domain, a
-//! non-ASCII local part, a case-only twin, and Mara's own (R-GM-138).
+//! non-ASCII local part, a case-only twin, and Mara's own.
 
 pub(crate) mod fixtures;
 pub(crate) mod states;
@@ -20,14 +20,14 @@ pub const SUBJECT: &str = "New address · 新しいアドレス";
 /// The edited body: a line holding only `.`, a line starting `From `, and both addresses.
 pub const BODY: &str = "Hi,\n\nI have moved from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net.\n.\nFrom now on, please write to the new one.\n\nMara";
 
-/// One card of `notify/data.md`.
+/// One card of `notify.md`.
 pub struct Card {
     pub number: u32,
     pub name: &'static str,
     /// Its EMAIL lines, as written.
     pub emails: &'static [&'static str],
     pub four: bool,
-    /// The address it is told at, when it can be told (R-GM-138).
+    /// The address it is told at, when it can be told.
     pub told_at: Option<&'static str>,
 }
 
@@ -225,7 +225,7 @@ pub fn files(profile: Profile, seed: u64) -> Vec<(String, Vec<u8>)> {
     files
 }
 
-/// The SMTP replies of DS-GM-39's `smtp-mixed`, by recipient (R-GM-141).
+/// The SMTP replies of DS-GM-39's `smtp-mixed`, by recipient.
 pub fn mixed_replies() -> Vec<(String, Vec<&'static str>)> {
     vec![
         (

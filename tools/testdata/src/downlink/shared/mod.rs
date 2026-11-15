@@ -17,11 +17,11 @@ use self::companies::Entry;
 
 pub(crate) const DOWNLINK: &str = downlink::ID;
 
-/// The spec's default seed (R-DR-16).
+/// The spec's default seed.
 pub const SEED: u64 = 4417;
-/// Today in every dataset unless a state names another (R-DR-20).
+/// Today in every dataset unless a state names another.
 pub const TODAY: &str = "2026-05-14";
-/// The time zone today is read in (R-DR-60).
+/// The time zone today is read in.
 pub const TIME_ZONE: &str = "Europe/Berlin";
 
 /// The spec's seed when the caller gives the crate's default.

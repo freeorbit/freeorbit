@@ -1,7 +1,7 @@
 //! The `gmail-watch-`, `gmail-retire-`, and `gmail-finished-` states of
 //! `retire/states.md`: Mara on `gmail-updates-midway` (DS-GM-23 `tiny`) with DS-GM-39
 //! `inbox-later`, from an empty app home, AI off, no model, fixed today
-//! 2026-11-13. Prepare, Move, and forwarding are held as done (R-GM-132).
+//! 2026-11-13. Prepare, Move, and forwarding are held as done.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_uplink as gmail;
@@ -84,13 +84,13 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-retire-start",
-            about: "DS-GM-38 from gmail-watch-decided: Retire open, backup not marked, 8 services to do, forwarding on.",
+            about: "DS-GM-37 from gmail-watch-decided: Retire open, backup not marked, 8 services to do, forwarding on.",
             states: &["gmail-retire-start"],
             build: start,
         },
         Scenario {
             name: "gmail-retire-start-two-new",
-            about: "DS-GM-38 two-new, from gmail-watch-proposals with only Parkwise dismissed: Retire open, backup not marked, 7 services to do, forwarding on. The watch shows Dropbox and Tidewater to review.",
+            about: "DS-GM-37 two-new, from gmail-watch-proposals with only Parkwise dismissed: Retire open, backup not marked, 7 services to do, forwarding on. The watch shows Dropbox and Tidewater to review.",
             states: &["gmail-retire-start-two-new"],
             build: |core| start_two_new(core).map(drop),
         },
@@ -120,7 +120,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-retire-nothing-left",
-            about: "DS-GM-38 none-left: every service handled, the backup done, 0 to do.",
+            about: "DS-GM-37 none-left: every service handled, the backup done, 0 to do.",
             states: &["gmail-retire-nothing-left"],
             build: nothing_left,
         },
@@ -216,7 +216,7 @@ pub(crate) fn start(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// DS-GM-38 `two-new`: the proposals with only N3 dismissed, and Retire open.
+/// DS-GM-37 `two-new`: the proposals with only N3 dismissed, and Retire open.
 pub(crate) fn start_two_new(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = proposals(core)?;
     gmail::watch_decide(&core.context(UPLINK)?, N3, false)?;
@@ -246,7 +246,7 @@ fn backup_skipped(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Every row still to do marked done, as DS-GM-38 `none-left` has it.
+/// Every row still to do marked done, as DS-GM-37 `none-left` has it.
 pub(crate) fn handle_all(core: &Core, leave: &[&str]) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     for row in gmail::scan_status(&ctx, None)?.services {
@@ -276,7 +276,7 @@ fn delete_started(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// DS-GM-38 `proton` kept dormant: `gmail-finished-dormant-proton`.
+/// DS-GM-37 `proton` kept dormant: `gmail-finished-dormant-proton`.
 pub(crate) fn dormant_proton(core: &Core) -> Result<(), CoreError> {
     unreadable(core)?;
     let ctx = core.context(UPLINK)?;

@@ -2,7 +2,7 @@
 
 Flows: Release a version
 Covers: APP-27, APP-34, APP-35, APP-36. APP-35 is high risk; APP-38 waits for chunk 19j.
-Shared rules used: R-APP-02, R-APP-10, R-APP-21, R-APP-22, R-APP-25, R-APP-26.
+Shared rules used: R-APP-02, R-APP-10, R-APP-21, R-APP-22.
 
 ## Rules
 

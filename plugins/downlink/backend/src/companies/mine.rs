@@ -380,8 +380,8 @@ mod tests {
         assert!(my_companies(&ctx).unwrap().is_empty());
     }
 
-    /// The `company-name` classes of the test data's `prepare/by-hand.md`
-    /// that matching on my list decides (DR-04, R-DR-54, R-DR-63): typed with Moss
+    /// The company-name cases
+    /// that matching on my list decides (DR-04): typed with Moss
     /// & Pike on my list, the name opens it, or is added as a new company.
     #[test]
     fn each_company_name_class_opens_or_adds_as_its_row_says() {

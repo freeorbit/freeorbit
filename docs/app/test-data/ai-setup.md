@@ -5,13 +5,12 @@ Covers: APP-12, APP-13, APP-14, APP-15, APP-17. APP-44 waits for its chunk.
 
 APP-13, APP-14, and APP-17 are high risk. They rely on the `service-address`, `api-key`, `openai-reply`, `ollama-tags`, and `model-file` classes in [formats.md](formats.md#input-classes).
 
-Shared rules used here: R-APP-02, R-APP-04, R-APP-08, R-APP-09, R-APP-16, R-APP-27, R-APP-28, R-APP-30, R-APP-32, R-APP-41, R-APP-42, R-APP-44.
+Shared rules used here: R-APP-02, R-APP-04, R-APP-08, R-APP-09, R-APP-27, R-APP-32, R-APP-41, R-APP-42, R-APP-44.
 
 ## Rules
 
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
-| R-APP-49 | Stand-ins | craft | The machine's memory is a value the test sets: above, at, and below the model's need | APP-13 | 2026-11-14 |
 
 ## Datasets
 
@@ -23,7 +22,7 @@ Starts from: `app-small`, `app-ai-on-no-model`, `app-model-partial`, `app-ai-loc
 | | |
 | --- | --- |
 | Seed and size | `1114`; model stand-in of 2 MiB at small, 48 MiB at large |
-| Stand-ins | `models.test` (R-APP-27); `llm.test` (R-APP-28); `ollama.test` (R-APP-30) with 3 models; the keychain stand-in (R-APP-41) |
+| Stand-ins | `models.test` (R-APP-27); `llm.test`; `ollama.test` with 3 models; the keychain stand-in (R-APP-41) |
 | Markers | Keys `APPCANARY-key-0001` and `-0002`; plugin data markers must not reach any stand-in except the fixed test message's record |
 
 ## Journey states

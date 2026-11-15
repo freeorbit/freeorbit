@@ -1,4 +1,4 @@
-//! Finish (GM-21, GM-22, GM-23) on DS-GM-37 and DS-GM-38: DS-GM-37's mail forwarded into
+//! Finish (GM-21, GM-22, GM-23) on DS-GM-37: DS-GM-37's mail forwarded into
 //! the provider stand-in, its newer Takeout, an unreadable new mailbox, and
 //! retiring, all from `gmail-updates-midway` (DS-GM-23 `tiny`).
 
@@ -92,8 +92,8 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     check(&core);
     let view = finish(&core);
     assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
-    assert_eq!(view.watch.forwarded, 9, "R-GM-145: N8 and N9 came straight");
-    assert_eq!(pending(&core), names(&[N2, N3, N6]), "R-GM-146");
+    assert_eq!(view.watch.forwarded, 9, "N8 and N9 came straight");
+    assert_eq!(pending(&core), names(&[N2, N3, N6]));
     assert_eq!(
         checklist(&core).len(),
         rows_before,
@@ -316,7 +316,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
         .iter()
         .filter(|row| row.status == ServiceStatus::Todo)
         .count();
-    assert_eq!(view.to_do as usize, to_do, "R-GM-151: the to-do rows");
+    assert_eq!(view.to_do as usize, to_do, "the to-do rows");
 
     gmail::retire(&ctx, RetireChoice::Deleted).unwrap();
     let view = finish(&core);

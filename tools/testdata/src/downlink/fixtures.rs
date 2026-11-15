@@ -19,11 +19,11 @@ An edge-case fixture's file holds the state it is reached from, the action, the 
 
 | File | What it is |
 | --- | --- |
-| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. `downlink-list-v2-arrived` loads them in place of the shipped list (D-DR-060). DR-03, R-DR-33, R-DR-59. |
+| `companies-v1.toml`, `companies-v2.toml` | The test company list v1 and v2 at 30 entries, in the shipped list's shape: every named entry and contact shape; v2 drops Ostrava Lamps, adds Wrenfield Post, and changes Bright Kettle's email. `downlink-list-v2-arrived` loads them in place of the shipped list (D-DR-060). DR-03, R-DR-33. |
 | `d22-p1.json`, `d22-p2.json` | Uplink payloads P1 (8 services, each extra field a `DLCANARY-D22-` canary) and P2 (P1 plus Fjordlys and Pellucid Notes, on 2026-05-21). DR-05, R-DR-31. |
 ";
 
-/// Every dataset of 38f, DS-DR-17 to DS-DR-34.
+/// Every dataset of 38f, DS-DR-17 to DS-DR-32.
 pub fn datasets() -> Vec<&'static Dataset> {
     super::overview::DATASETS
         .iter()
@@ -140,8 +140,8 @@ mod tests {
             );
             assert_eq!(one.state.is_empty(), one.reach == "unit", "{}", one.id);
         }
-        assert_eq!(all.len(), 6 + 4 + 4 + 6 + 2 + 3 + 5);
-        assert_eq!(datasets().len(), 18, "DS-DR-17 to DS-DR-34");
+        assert_eq!(all.len(), 24);
+        assert_eq!(datasets().len(), 8, "one dataset per flow area");
     }
 
     #[test]
@@ -160,7 +160,7 @@ mod tests {
                     .iter()
                     .any(|end| domain.ends_with(end))
                     || domain.starts_with('[')
-                    // An address given as a domain (`uplink-domains` Unusable entries), a real public domain the spec names (R-DR-26).
+                    // An address given as a domain (uplink-domains Unusable entries), a real public domain the spec names.
                     || domain == "netflix.com";
                 assert!(reserved, "{name}: {word}");
             }

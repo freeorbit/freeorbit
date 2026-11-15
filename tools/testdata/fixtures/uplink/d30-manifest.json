@@ -1,19 +1,5 @@
 {
-  "d31": [
-    {
-      "accepted": true,
-      "typed": "mara.lindqvist@newmail.example.net"
-    },
-    {
-      "accepted": true,
-      "typed": "tomas@okafor.example.org"
-    },
-    {
-      "accepted": true,
-      "typed": "ines.varga@newmail.example.net"
-    }
-  ],
-  "dataset": "DS-GM-30, DS-GM-31",
+  "dataset": "DS-GM-30",
   "replacement": "mara.l@newmail.example.net",
   "seed": 20261028,
   "shipped_needs": [
@@ -39,6 +25,20 @@
     }
   ],
   "snapshot": "2026-10-01",
+  "typed_addresses": [
+    {
+      "accepted": true,
+      "typed": "mara.lindqvist@newmail.example.net"
+    },
+    {
+      "accepted": true,
+      "typed": "tomas@okafor.example.org"
+    },
+    {
+      "accepted": true,
+      "typed": "ines.varga@newmail.example.net"
+    }
+  ],
   "v1": [
     {
       "domain": "Paid only",

@@ -1,10 +1,10 @@
-//! DS-GM-23's fixture catalogs, v1 and v2 (R-GM-41, R-GM-69). Real public domains use
+//! DS-GM-23's fixture catalogs, v1 and v2 (R-GM-41). Real public domains use
 //! the catalog that ships with the plugin.
 
 use freeorbit_uplink::{parse_service_files, Catalog};
 
 /// DS-GM-23 fixture catalog v1: S1 to S10 and S12. S11 is Unsorted, which no
-/// catalog file holds (R-GM-41, R-GM-69).
+/// catalog file holds (R-GM-41).
 const D23: &[(&str, &str)] = &[
     (
         "netflix.toml",
@@ -46,7 +46,7 @@ const D23: &[(&str, &str)] = &[
     ),
 ];
 
-/// DS-GM-23 catalog v2 (R-GM-70): S2's Change email rewritten, S9 naming
+/// DS-GM-23 catalog v2: S2's Change email rewritten, S9 naming
 /// Unsubscribe, and S4's new Change email. The rest are v1, byte for byte.
 const D23_V2: &[(&str, &str)] = &[
     (

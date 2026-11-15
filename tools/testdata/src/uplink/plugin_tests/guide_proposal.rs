@@ -341,7 +341,7 @@ fn address(link: &freeorbit_plugin_api::ProposalLink) -> String {
 #[test]
 fn links_off_s1s_mail_sites_are_marked_and_other_schemes_are_left_out() {
     // GM-29.6
-    // DS-GM-24 asst-find-mixed: Check on S1, with links per R-GM-76 and R-GM-77.
+    // DS-GM-24 asst-find-mixed: Check on S1, with links per R-GM-77.
     let setup = setup(d24_line("mailer.netflix.com"), None);
     let view = ask(&setup.core, NETFLIX).view.unwrap();
     let links: Vec<_> = view.sections.iter().flat_map(|s| s.links.iter()).collect();
@@ -382,7 +382,7 @@ fn a_long_address_stays_whole() {
     assert!(links[1].after.contains("%28c%29%23d"));
 }
 
-/// Save's use of the `guide-link` Not https rule, whose cases are in the
+/// Save's use of the guide-link Not https rule, whose cases are in the
 /// plugin's `guide_proposal` tests: a section whose links are all left out
 /// keeps its text.
 #[test]
@@ -403,13 +403,13 @@ fn a_proposal_with_no_https_link_keeps_its_text() {
     assert!(!saved.contains("Left one"));
 }
 
-/// The model-reply limit (R-GM-92), as core's `MAX_REPLY_BYTES` in
+/// The model-reply limit, as core's `MAX_REPLY_BYTES` in
 /// `crates/core/src/ai/chat.rs`: the bytes of reply text the stub sends.
 const REPLY_LIMIT: usize = 256 * 1024;
 
 /// A proposal for S4 of exactly `bytes` bytes: 500 steps marked `tag`, in
 /// ten sections of 50, which the plugin keeps whole. The last step is padded
-/// to the size (`model-reply` At the size limit, and One byte past it).
+/// to the size (model-reply At the size limit, and One byte past it).
 fn sized_reply(bytes: usize, tag: &str) -> String {
     let filler = "Read the portal page and follow it. ".repeat(13);
     let source = ",\"sources\":[{\"label\":\"Patient portal help\",\"address\":\"https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\"}]}";
@@ -443,7 +443,7 @@ fn sized_reply(bytes: usize, tag: &str) -> String {
 #[test]
 fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
     // GM-29.20
-    // `model-reply` One byte past the limit (R-GM-92), with 500 steps.
+    // model-reply One byte past the limit, with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
     let ours = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
@@ -468,7 +468,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
 #[test]
 fn a_reply_at_the_limit_is_shown_and_save_keeps_every_step() {
     // GM-29.20
-    // `model-reply` At the size limit (R-GM-92), with 500 steps.
+    // model-reply At the size limit, with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT, "LIMIT"), None);
     let view = ask(&setup.core, CLINIC).view.unwrap();
     let steps: usize = view
@@ -578,7 +578,7 @@ fn the_steps_read_at_most_three_https_results_and_no_more() {
 
 #[test]
 fn with_only_search_allowed_no_page_is_read_and_no_source_shows() {
-    // GM-29.9, R-GM-75
+    // GM-29.9
     let setup = setup(base(), tool_text(&base_sources()));
     permit(&setup.core, ToolPermission::Allow, ToolPermission::Off);
     let proposal = ask(&setup.core, NETFLIX);
@@ -586,16 +586,6 @@ fn with_only_search_allowed_no_page_is_read_and_no_source_shows() {
     assert_eq!(proposal.pages_read, 0);
     assert_eq!(proposal.gap, ToolGap::None);
     assert!(shown(proposal).is_empty());
-}
-
-#[test]
-fn with_only_reading_allowed_the_panel_says_it_needs_the_search() {
-    // R-GM-75
-    let setup = setup(base(), tool_text(&base_sources()));
-    permit(&setup.core, ToolPermission::Off, ToolPermission::Allow);
-    let proposal = ask(&setup.core, NETFLIX);
-    assert_eq!(proposal.gap, ToolGap::NeedsSearch);
-    assert!(tool_log(&setup).is_empty());
 }
 
 /// Press Find, and wait for its first question.

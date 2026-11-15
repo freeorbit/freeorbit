@@ -371,7 +371,7 @@ mod tests {
         assert!(letter
             .text
             .contains("[what is wrong, and what it should say]"));
-        // R-DR-128: only white space is blank, the no-break and ideographic
+        // Only white space is blank, the no-break and ideographic
         // spaces too; a zero-width mark is not.
         let spaces = Details {
             name: "\u{a0}\u{3000} ".into(),
@@ -440,7 +440,7 @@ mod tests {
 
     #[test]
     fn a_letter_that_drops_a_right_or_the_deadline_says_which() {
-        // DR-06.1, R-DR-57, DR-07.13
+        // DR-06.1, DR-07.13
         let rights = [RightId::Access, RightId::Erasure];
         let written = day("2026-11-04");
         let text = streamly("2026-11-04");

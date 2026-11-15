@@ -1,4 +1,4 @@
-//! DS-GM-39, the new provider (`shared/stand-ins.md`, R-GM-130, R-GM-133, R-GM-157): the
+//! DS-GM-39, the new provider (`shared/stand-ins.md`, R-GM-133): the
 //! mailbox stand-in as `newmail.example.net` on loopback, with one script
 //! per row. It serves a read-only INBOX over IMAP and SMTP submission; its
 //! `proton` variant opens no port. Each script's INBOX is built here from
@@ -30,9 +30,6 @@ pub enum Script {
     InboxLater,
     SmtpMixed,
     SmtpDrop,
-    SmtpCap,
-    InboxDrop,
-    InboxFlood,
     ImapAuthRefused,
     SmtpAuthRefused,
     /// Proton: no port is open; only files and the user's word.
@@ -40,15 +37,12 @@ pub enum Script {
 }
 
 impl Script {
-    pub const ALL: [Script; 11] = [
+    pub const ALL: [Script; 8] = [
         Script::Ok,
         Script::InboxConfirm,
         Script::InboxLater,
         Script::SmtpMixed,
         Script::SmtpDrop,
-        Script::SmtpCap,
-        Script::InboxDrop,
-        Script::InboxFlood,
         Script::ImapAuthRefused,
         Script::SmtpAuthRefused,
         Script::Proton,
@@ -61,9 +55,6 @@ impl Script {
             Script::InboxLater => "inbox-later",
             Script::SmtpMixed => "smtp-mixed",
             Script::SmtpDrop => "smtp-drop",
-            Script::SmtpCap => "smtp-cap",
-            Script::InboxDrop => "inbox-drop",
-            Script::InboxFlood => "inbox-flood",
             Script::ImapAuthRefused => "imap-auth-refused",
             Script::SmtpAuthRefused => "smtp-auth-refused",
             Script::Proton => "proton",
@@ -74,13 +65,10 @@ impl Script {
     pub fn does(self) -> &'static str {
         match self {
             Script::Ok => "Accepts every allowed command",
-            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation (R-GM-137)",
+            Script::InboxConfirm => "INBOX holds Google's forwarding confirmation",
             Script::InboxLater => "INBOX holds DS-GM-37's mail; N3's third mail appears only after N3 is dismissed",
             Script::SmtpMixed => "250 for most; 550 5.1.1 for C2 every time; 451 4.3.0 for C4, then 250; 553 5.6.7 for C10",
             Script::SmtpDrop => "Closes the connection after the second accepted recipient",
-            Script::SmtpCap => "452 4.5.3 past 100 recipients in one transaction",
-            Script::InboxDrop => "Closes IMAP halfway through the first INBOX FETCH",
-            Script::InboxFlood => "INBOX of 5,000 forwarded messages from 300 senders, 40 not on the list",
             Script::ImapAuthRefused => "NO [AUTHENTICATIONFAILED] to every LOGIN",
             Script::SmtpAuthRefused => "535 5.7.8 to every AUTH",
             Script::Proton => "No port is open",
@@ -102,12 +90,6 @@ pub fn config(script: Script, user: &str) -> Option<Config> {
         }
         Script::SmtpMixed => config.smtp = Smtp::Mixed(super::notify::mixed_replies()),
         Script::SmtpDrop => config.smtp = Smtp::DropAfter(2),
-        Script::SmtpCap => config.smtp = Smtp::Cap(100),
-        Script::InboxDrop => {
-            config.inbox = super::retire::inbox_later(user).0;
-            config.inbox_drop = true;
-        }
-        Script::InboxFlood => config.inbox = super::retire::flood(user),
         Script::ImapAuthRefused => {
             config.inbox = super::retire::inbox_later(user).0;
             config.imap_auth_refused = true;

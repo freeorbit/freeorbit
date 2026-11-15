@@ -1,6 +1,6 @@
 //! The overview's states of `overview/states.md`, each for `p-uk` on
 //! today 2026-05-14. `downlink-overview-went-late` holds the data of its
-//! first open; its second open moves only today, to 2026-05-21 (R-DR-37).
+//! first open; its second open moves only today, to 2026-05-21.
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_downlink as downlink;
@@ -17,7 +17,7 @@ pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
             name: "downlink-overview-window",
-            about: "W1 to W9 of DS-DR-18: one late, two due within seven days, one just outside, refused, answered in full, closed, waiting on ID, and one Not sent.",
+            about: "W1 to W9 of DS-DR-17: one late, two due within seven days, one just outside, refused, answered in full, closed, waiting on ID, and one Not sent.",
             states: &["downlink-overview-window"],
             build: window,
         },

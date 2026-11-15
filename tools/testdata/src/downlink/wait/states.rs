@@ -1,4 +1,4 @@
-//! Wait's states of `wait/states.md`, on today 2026-05-14. In
+//! Wait's states of `wait.md`, on today 2026-05-14. In
 //! `downlink-wait-proof-pushback` the ask is recorded with its note; the
 //! reply that it goes too far is drafted on screen and not kept, as the
 //! plugin keeps a reply only once it is marked sent.
@@ -32,7 +32,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "downlink-wait-proof-pushback",
-            about: "As downlink-wait-proof-asked, the ask noted as SYNTHETIC: asked for a passport scan DLCANARY-D27-1, so the reply that it goes too far is offered.",
+            about: "As downlink-wait-proof-asked, the ask noted as SYNTHETIC: asked for a passport scan DLCANARY-D25-201, so the reply that it goes too far is offered.",
             states: &["downlink-wait-proof-pushback"],
             build: proof_pushback,
         },
@@ -85,7 +85,10 @@ fn proof_asked(core: &Core) -> Result<(), CoreError> {
 }
 
 fn proof_pushback(core: &Core) -> Result<(), CoreError> {
-    asked_with(core, "SYNTHETIC: asked for a passport scan DLCANARY-D27-1")
+    asked_with(
+        core,
+        "SYNTHETIC: asked for a passport scan DLCANARY-D25-201",
+    )
 }
 
 fn no_sent(core: &Core) -> Result<(), CoreError> {
@@ -113,7 +116,7 @@ pub(crate) fn form_acked_with(core: &Core, larkspur: Details) -> Result<(), Core
             .mark(
                 at(EventKind::Acknowledged, "2026-04-30")
                     .value(reference.clone())
-                    .note("DLCANARY-D26-21"),
+                    .note("DLCANARY-D25-121"),
             );
         acked.details = Some(larkspur.clone());
         acked
@@ -129,7 +132,7 @@ fn past_limit(core: &Core) -> Result<(), CoreError> {
     let id = request_of(core, "Larkspur Rail")?;
     let claim = at(EventKind::Extended, "2026-05-12")
         .value("2026-08-28")
-        .note("DLCANARY-D26-22");
+        .note("DLCANARY-D25-122");
     record(core, id, claim)?;
     on_requests(core)
 }

@@ -46,7 +46,7 @@ reply = "This service is here because mail came from it to this address, and it 
 
 # DS-GM-24 asst-find-mixed (GM-29), and gm-accounts-ai: Check on S1 in gmail-ask-guides,
 # keyed on DS-GM-23's mailer.netflix.com so another Netflix keeps the answer below. Links per
-# R-GM-76 and R-GM-77.
+# R-GM-77.
 [[answer]]
 contains = ["Reply with one JSON object", "Service: Netflix", "mailer.netflix.com"]
 reply = '''
@@ -96,7 +96,7 @@ reply = "Hi,\n\nJust a quick note to say I have a new email address. I am leavin
 
 # DS-GM-24, the assistant on DS-GM-23 (GM-05, GM-28, GM-29, GM-30). Each line is keyed on
 # DS-GM-23 names or a typed question, so the lines above keep their answers.
-# Each page the read stub serves carries DLPH-D24-PAGE-<n> (R-GM-79).
+# Each page the read stub serves carries DLPH-D24-PAGE-<n>.
 
 # asst-compare (GM-05): a question typed in gmail-ask-providers.
 [[answer]]
@@ -108,7 +108,7 @@ reply = "Proton Mail and Tuta both keep your mail private and have a free plan. 
 contains = ["Why is Mixed Signals here?"]
 reply = "Mixed Signals is on your list because its mail matched the kinds invoice and order. This should be Finance. DLPH-D24-REPLY-4"
 
-# asst-find-clinic (GM-29): Find on S4's Change email. Search results per R-GM-76.
+# asst-find-clinic (GM-29): Find on S4's Change email.
 [[search]]
 contains = ["Harbour Clinic"]
 text = "Harbour Clinic patient portal. https://help.harbour-clinic.test/DLPH-D24-PAGE-1/portal\nHarbour Clinic: contact details. https://harbour-clinic.test/DLPH-D24-PAGE-2/contact\nOld help page. http://harbour-clinic.test/DLPH-D24-PAGE-3/old\nHealth guides: Harbour Clinic. https://health-guides.test/DLPH-D24-PAGE-4/harbour\nHarbour Clinic sign in. https://xn--harbour-clnic-dil.test/DLPH-D24-PAGE-5/login"

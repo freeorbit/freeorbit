@@ -161,7 +161,7 @@ fn arranged(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Spotify's shipped guide is a need of this state (R-GM-90, `updates/shipped.rs`).
+/// Spotify's shipped guide is a need of this state (`updates/shipped.rs`).
 fn added(core: &Core) -> Result<(), CoreError> {
     crate::uplink::updates::shipped::check()?;
     scanned(core)?;

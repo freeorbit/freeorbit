@@ -130,23 +130,23 @@ pub const DATASETS: [Dataset; 1] = [Dataset {
 }];
 
 /// ho-06, ho-14, ho-15, and ho-17. The one-input cases are the
-/// `uplink-payload`, `uplink-service-name`, `uplink-domains`,
-/// `uplink-service`, and `domain` input classes, tested where each rule lives.
+/// uplink-payload, uplink-service-name, uplink-domains,
+/// `uplink-service`, and domain input classes, tested where each rule lives.
 pub fn fixtures() -> Vec<Fx> {
     let removed = "downlink-handover-removed";
     let once = "downlink-handover-once";
     vec![
         fx("ho-06", "DS-DR-22", "stored", "downlink-large-mix", "hand-over", "After a restart nothing from it has landed. Delivered again, all 400 land once")
-            .stories(&["DR-05"]).rules(&["R-DR-22"])
+            .stories(&["DR-05"])
             .values(json!({ "payload": "generate downlink large writes a payload of 400", "quit": ["after the first service", "before the last"], "steps": ["Quit while receiving", "Restart", "Deliver again"] })),
         fx("ho-14", "DS-DR-22", "date", once, "hand-over", "A repeat adds nothing. P2 adds only its two new services, marked 2026-05-21 at both times")
-            .stories(&["DR-05"]).rules(&["R-DR-60", "R-DR-65"])
+            .stories(&["DR-05"]).rules(&["R-DR-65"])
             .values(json!({
                 "again": [{ "payload": "d22-p1.json", "within_ms": 1000 }, { "payload": "d22-p1.json", "after": "restart" }],
                 "then": { "payload": p2(), "local": ["2026-05-21T23:30", "2026-05-21T00:30"] },
             })),
         fx("ho-15", "DS-DR-22", "stored", once, "remove, then hand-over", "Skipped when its domain, a subdomain, or its folded name matches the removed company; only the R-DR-91 entry is on the skip list; the R-DR-35 scan finds nothing else of it")
-            .stories(&["DR-05", "DR-17"]).rules(&["R-DR-35", "R-DR-65", "R-DR-91", "R-DR-92"])
+            .stories(&["DR-05", "DR-17"]).rules(&["R-DR-35", "R-DR-65", "R-DR-91"])
             .values(json!({
                 "pairwise": true,
                 "origin": [

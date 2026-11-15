@@ -1,15 +1,14 @@
 //! DS-GM-29, the scan-rules mailbox (GM-13, GM-14, GM-15, GM-32): DS-GM-23 `tiny`
 //! with one subscription mail added to S5, plus F1 to F11 and the mail that
 //! makes no row, in one Takeout. Mara, seed 20261028, fixed today
-//! 2026-11-13 in Australia/Sydney (R-GM-67). `small` adds DS-GM-23 `small`'s
+//! 2026-11-13 in Australia/Sydney. `small` adds DS-GM-23 `small`'s
 //! extras; `large` adds one organization with 20,000 messages to `small`,
-//! for progress, pause, and `sweep-kill-resume`'s quit points.
+//! for progress and pause.
 //!
 //! DS-GM-23's mail keeps `DLPH-D23-`; DS-GM-29's own carries `DLPH-D29-` (R-GM-101).
 //! The manifest gives each row's count, years, kinds, and category, with
-//! the markers behind each kind (R-GM-102).
+//! the markers behind each kind.
 
-pub mod fixtures;
 pub(crate) mod mail;
 mod states;
 
@@ -178,7 +177,7 @@ fn category_by_kind(kinds: &BTreeSet<&str>) -> &'static str {
 }
 
 /// The shipped catalog's category for the four real-domain services it
-/// names (R-GM-89, R-GM-90); every other row takes the kind rule in the app.
+/// names (R-GM-89); every other row takes the kind rule in the app.
 fn shipped_category(row: &str) -> Option<&'static str> {
     match row {
         "S1" => Some("subscriptions"),
@@ -338,7 +337,7 @@ pub fn rows(profile: Profile, seed: u64) -> Vec<Row> {
     rows
 }
 
-/// The ground-truth manifest (R-GM-102). It names domains, never an address,
+/// The ground-truth manifest. It names domains, never an address,
 /// subject, body, or canary.
 pub fn manifest_json(profile: Profile, seed: u64) -> String {
     let rows: Vec<_> = rows(profile, seed)
@@ -382,7 +381,7 @@ pub fn manifest_json(profile: Profile, seed: u64) -> String {
             { "who": "Zoë, written to by Mara", "domain": "example.org", "messages": 3, "why": "personal mailbox host" },
             { "who": "Moonbeam", "domain": "example.net", "messages": 1, "why": "personal mailbox host" },
             { "who": "Mara to herself", "domain": "gmail.test", "messages": 1, "why": "her own address" },
-            { "who": "the platforms behind F2 and F4", "domain": "sendgrid.net, blastmail.test", "messages": 0, "why": "a platform is not a row (R-GM-104)" },
+            { "who": "the platforms behind F2 and F4", "domain": "sendgrid.net, blastmail.test", "messages": 0, "why": "a platform is not a row" },
         ],
     });
     let mut text = serde_json::to_string_pretty(&value).unwrap_or_default();

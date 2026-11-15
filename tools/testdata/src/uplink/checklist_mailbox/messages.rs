@@ -1,5 +1,5 @@
 //! DS-GM-23's messages: each service's mail, seeded, and the mbox they are written
-//! to (RFC 4155, RFC 5322, R-GM-48, R-GM-49).
+//! to (RFC 4155, RFC 5322).
 
 use super::services::{Service, Style};
 use super::{Stamp, MARA};
@@ -23,7 +23,7 @@ pub(crate) struct Message {
     pub labels: String,
 }
 
-/// Offsets in minutes east of UTC, from -1200 to +1400 (R-GM-49).
+/// Offsets in minutes east of UTC, from -1200 to +1400.
 const OFFSETS: [i32; 10] = [0, 600, 660, -300, -480, 330, 60, 840, -720, 345];
 const LOCALS: [&str; 4] = ["hello", "no-reply", "news", "info"];
 
@@ -48,7 +48,7 @@ fn list_id(service: &Service, host: &str) -> String {
     format!("List-Id: \"{}\" <{label}.{host}>", service.name)
 }
 
-/// S7's five dated list mails (R-GM-68): the newest has no link, the
+/// S7's five dated list mails: the newest has no link, the
 /// 2026-09-14 one has https, with the unsubscribe canary in its path, and
 /// `mailto:`, the older ones other links.
 fn link_dates(host: &str) -> Vec<(Stamp, Option<String>)> {

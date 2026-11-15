@@ -1,6 +1,6 @@
-//! The new `gmail-notify-` states of `notify/states.md`: Mara with DS-GM-36
+//! The new `gmail-notify-` states of `notify.md`: Mara with DS-GM-36
 //! `tiny` and DS-GM-39 `ok`, from an empty app home, AI off, no model, fixed
-//! today 2026-11-13. Prepare and Move are held as done (R-GM-132), contacts
+//! today 2026-11-13. Prepare and Move are held as done, contacts
 //! copied. `gmail-notify-ready`, the shared state, is DS-GM-36's ready point,
 //! `ready`, which the others build from.
 
@@ -114,7 +114,7 @@ pub fn all() -> Vec<Scenario> {
 }
 
 /// DS-GM-36 read and scanned, Fastmail (or Proton) set up, Move done with
-/// contacts copied or skipped, DS-GM-39 signed in, and Tell open (R-GM-132).
+/// contacts copied or skipped, DS-GM-39 signed in, and Tell open.
 pub(crate) fn ready_with(
     core: &Core,
     profile: Profile,

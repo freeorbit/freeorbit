@@ -454,7 +454,7 @@ mod tests {
         }
     }
 
-    /// Only the host's registrable domain decides the mark (GM-29, R-GM-76):
+    /// Only the host's registrable domain decides the mark (GM-29):
     /// each row is the row's sites, a link, and whether it is marked.
     #[test]
     fn each_host_is_marked_as_its_row_says() {
@@ -505,8 +505,8 @@ mod tests {
         assert_eq!(parts("javascript:void(0)").0, "javascript:void(0)");
     }
 
-    /// The `guide-link` input classes of the test data's formats.md (GM-29,
-    /// R-GM-56, R-GM-76, R-GM-77): each row is the sites of the row asked about, a
+    /// The guide-link cases (GM-29,
+    /// R-GM-77): each row is the sites of the row asked about, a
     /// link, whether it is marked (None where the class does not say), and
     /// whether Save leaves it out.
     #[test]
@@ -625,8 +625,8 @@ mod tests {
         assert_eq!(userinfo.host, "evil.invalid", "Userinfo before the host");
     }
 
-    /// The `find-request` input classes of the test data's
-    /// `assistant/find.md` (GM-29, R-GM-22, R-GM-71): what the prompt says of the row.
+    /// The find-request input classes of the test data's
+    /// `assistant/find.md` (GM-29, R-GM-22): what the prompt says of the row.
     #[test]
     fn each_find_request_class_gives_its_prompt() {
         let row = |name: &str, domains: &[&str]| GuideRow {
@@ -749,8 +749,8 @@ mod tests {
         !kept_sources(vec![link(address)], &read).is_empty()
     }
 
-    /// The `model-reply` class Cites a page never read of the test data's
-    /// formats.md (GM-29, R-GM-79), with the read page's own forms: a source
+    /// The model-reply class Cites a page never read of the test data's
+    /// formats.md (GM-29), with the read page's own forms: a source
     /// is listed only when its page was read this run.
     #[test]
     fn each_cited_source_class_is_listed_only_when_read() {

@@ -99,7 +99,7 @@ fn without_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Resul
     Ok(())
 }
 
-/// Both tool lines allowed for Uplink, so Find and Check run without asking (R-GM-75).
+/// Both tool lines allowed for Uplink, so Find and Check run without asking.
 fn ask_guides(core: &Core) -> Result<(), CoreError> {
     with_model(core, own_guides)?;
     stand_in::connect_tools(core)?;
@@ -268,23 +268,6 @@ mod tests {
         let (_dir, core) = built("gmail-ask-providers-no-model");
         let choice = gmail::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
         assert_eq!(choice.picked_id.as_deref(), Some("proton"));
-    }
-
-    #[test]
-    fn the_mine_over_ours_state_shows_mine_over_the_shipped_etsy_guide_with_no_note() {
-        let (_dir, core) = built("gmail-ask-guides-mine-over-ours");
-        let ctx = core.context(UPLINK).unwrap();
-        let etsy = gmail::service_guide(&ctx, crate::uplink::updates::ETSY).unwrap();
-        let tab = etsy.tab("change-email").unwrap();
-        assert_eq!(
-            tab.ours,
-            gmail::OurTask::Covered,
-            "R-GM-90: our Etsy guide ships"
-        );
-        assert_eq!(tab.own, Some(super::etsy_own()));
-        assert!(!tab.ours_updated, "saved over ours as it still is");
-        let netflix = gmail::service_guide(&ctx, crate::uplink::updates::NETFLIX).unwrap();
-        assert!(netflix.tab("change-email").unwrap().own.is_none());
     }
 
     #[test]

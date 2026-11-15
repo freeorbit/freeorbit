@@ -2,8 +2,8 @@
 //! `asst-page-injection`: a stand-in script, in the shape of
 //! `models/uplink.toml`, to load in `gmail-ask-guides` in place of the DS-GM-24
 //! lines it names. `asst-ask-persist` and `asst-save-quit` are typed, so
-//! they have no file; the one-input cases are the `find-request`,
-//! `guide-link`, `model-reply`, and `mcp-search-reply` input classes.
+//! they have no file; the one-input cases are the find-request,
+//! guide-link, model-reply, and mcp-search-reply input classes.
 
 use std::path::Path;
 

@@ -22,7 +22,7 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-/// Mara's new address (DS-GM-31).
+/// Mara's new address (DS-GM-30).
 const NEW: &str = crate::uplink::new_provider::MARA;
 
 fn tell(core: &Core) -> gmail::Tell {
