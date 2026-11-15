@@ -121,6 +121,9 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<MoveState, Plu
     if let (Some(copy), Some(p)) = (&copy, &provider) {
         mail = copy_status(copy, &p.site_name);
     }
+    if let Some(elsewhere) = copied_elsewhere_status(ctx)? {
+        mail = elsewhere;
+    }
     let check: Vec<CheckRow> = [
         (MoveItem::Mail, &mail),
         (MoveItem::Contacts, &contacts_item),
@@ -186,6 +189,26 @@ fn check_done(
 }
 
 /// Mail's status when this app copies it: from the copy job and the folders.
+/// Mail copied before a re-pick stays where it went, and says so (GM-04.7).
+fn copied_elsewhere_status(ctx: &PluginContext) -> Result<Option<ItemStatus>, PluginError> {
+    let picked = crate::provider::setup::setup(ctx)?.map(|setup| setup.provider_id);
+    let Some((id, copied)) = crate::moving::copy::copied_elsewhere(ctx, picked.as_deref())? else {
+        return Ok(None);
+    };
+    let site = providers::get_in(providers::catalog(), &id)
+        .map(|p| p.site_name.clone())
+        .unwrap_or(id);
+    Ok(Some(ItemStatus {
+        state: ItemState::Imported,
+        saved: copied,
+        done: 0,
+        total: 0,
+        message: String::new(),
+        imported_into: Some(site),
+        copied: true,
+    }))
+}
+
 fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
     use crate::moving::copy::{CopyPhase, FolderState};
     let ticked: Vec<_> = copy.folders.iter().filter(|f| f.included).collect();
@@ -205,6 +228,7 @@ fn copy_status(copy: &crate::moving::copy::CopyView, site: &str) -> ItemStatus {
         total: copy.total,
         message: failed.map(|f| f.message.clone()).unwrap_or_default(),
         imported_into: (state == ItemState::Imported).then(|| site.to_owned()),
+        copied: false,
     }
 }
 
@@ -239,6 +263,7 @@ fn item_status(
         total: 0,
         message: String::new(),
         imported_into,
+        copied: false,
     };
     if let Some(job) = job {
         let state = match job.state {
@@ -255,6 +280,7 @@ fn item_status(
                 total: job.total,
                 message: job.message.clone(),
                 imported_into: None,
+                copied: false,
             };
         }
     }
@@ -372,6 +398,7 @@ mod tests {
             total: 0,
             message: String::new(),
             imported_into: Some("Proton".into()),
+            copied: false,
         };
         let row = check_row(MoveItem::Mail, &saved, Some(&(Some(9), false)));
         assert_eq!(row.result, CheckResult::Differs);

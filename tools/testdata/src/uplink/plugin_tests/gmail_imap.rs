@@ -170,7 +170,7 @@ fn a_grouped_app_password_signs_in_and_a_blank_one_is_refused_first() {
 
 #[test]
 fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
-    // GM-26.4, GM-13.7
+    // GM-26.4, GM-13.7, GM-19.6
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
@@ -183,6 +183,10 @@ fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
     assert_eq!(summary.service_estimate, tiny().service_estimate, "R-GM-97");
     assert_eq!(summary.contacts, 0);
     assert!(summary.missing.contains(&"contacts".to_owned()));
+    // Tell says contacts come with a Takeout archive (GM-19.6).
+    let tell = gmail::tell_state(&ctx, &[]).unwrap();
+    assert!(tell.contacts_need_archive && tell.people.is_empty());
+    assert!(!tell.needs_reread);
 
     let state = moving(&s.core);
     assert!(state.ready && state.mail_from_gmail && !state.archive);
@@ -218,7 +222,7 @@ fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
 
 #[test]
 fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
-    // R-GM-61
+    // R-GM-61, GM-07.4
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
@@ -252,11 +256,36 @@ fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
     gmail::copy_count(&ctx).unwrap();
     let copy = moving(&s.core).copy.unwrap();
     assert!(copy.checked);
+    // The copy deletes nothing in Gmail: no write is sent, and every folder
+    // still holds what it held (GM-07.4).
+    const WRITES: [&str; 8] = [
+        "STORE", "EXPUNGE", "DELETE", "MOVE", "APPEND", "CREATE", "RENAME", "COPY",
+    ];
+    let log = s._gmail.log();
+    assert!(
+        log.iter().any(|l| l.command.eq_ignore_ascii_case("FETCH")),
+        "the copy read Gmail"
+    );
+    let writes: Vec<_> = log
+        .iter()
+        .filter(|l| l.refused || WRITES.iter().any(|w| l.command.eq_ignore_ascii_case(w)))
+        .collect();
+    assert!(writes.is_empty(), "{writes:?}");
+    gmail::gmail_imap_recount(&ctx).unwrap();
+    let counted: BTreeMap<String, u64> = gmail::gmail_imap_view(&ctx)
+        .unwrap()
+        .folders
+        .into_iter()
+        .map(|f| (f.name, f.count))
+        .collect();
+    for (folder, n) in served() {
+        assert_eq!(counted.get(&folder), Some(&n), "{folder} in {counted:?}");
+    }
 }
 
 #[test]
 fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
-    // GM-01.12
+    // GM-01.12, GM-19.6
     let s = setup();
     connect(&s);
     read_archive(&s.core, Profile::Tiny);
@@ -268,6 +297,8 @@ fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
     assert!(summary.contacts > 0);
     assert!(!summary.missing.contains(&"contacts".to_owned()));
     assert_eq!(status.extras, Some(gmail::ReadPhase::Ready));
+    let tell = gmail::tell_state(&s.core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(!tell.contacts_need_archive && !tell.people.is_empty());
     let state = moving(&s.core);
     assert!(state.archive);
     assert_eq!(

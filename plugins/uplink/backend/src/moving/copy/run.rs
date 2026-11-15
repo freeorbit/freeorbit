@@ -1,7 +1,7 @@
 //! The copy job: one pass over where mail comes from, from the archive or from
 //! Gmail, that puts each message into each ticked folder it is in.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
@@ -99,9 +99,14 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                 if item.failed.is_some() {
                     continue;
                 }
-                if id.as_ref().is_some_and(|id| item.present.contains(id)) {
-                    item.copied += 1;
-                    continue;
+                // One already on the server stands for one message here, so a
+                // second message with the same ID is still sent.
+                if let Some(left) = id.as_ref().and_then(|id| item.present.get_mut(id)) {
+                    if *left > 0 {
+                        *left -= 1;
+                        item.copied += 1;
+                        continue;
+                    }
                 }
                 let sent = rt.block_on(imap::append(
                     &mut session,
@@ -111,12 +116,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                     message.bytes,
                 ));
                 match sent {
-                    Ok(()) => {
-                        item.copied += 1;
-                        if let Some(id) = &id {
-                            item.present.insert(id.clone());
-                        }
-                    }
+                    Ok(()) => item.copied += 1,
                     Err(ImapError::No(_)) => item.turned_away += 1,
                     Err(err) => {
                         stop = Some(err);
@@ -203,7 +203,7 @@ fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), Plugi
                     new_folder: row.new_folder,
                     copied: row.copied,
                     turned_away: row.turned_away,
-                    present: BTreeSet::new(),
+                    present: BTreeMap::new(),
                     failed: None,
                 },
             )
@@ -261,7 +261,7 @@ struct Work {
     new_folder: bool,
     copied: u64,
     turned_away: u64,
-    present: BTreeSet<String>,
+    present: BTreeMap<String, u64>,
     failed: Option<String>,
 }
 

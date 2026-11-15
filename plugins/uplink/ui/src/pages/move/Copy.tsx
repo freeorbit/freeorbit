@@ -224,7 +224,11 @@ function Progress({
           <div key={folder.name} className={folder.included ? styles.folderRow : `${styles.folderRow} ${styles.off}`}>
             <span className={styles.choiceName}>{folder.name}</span>
             <span>{folder.count.toLocaleString()}</span>
-            <span className={folder.state === "copied" ? styles.same : undefined}>{status(folder)}</span>
+            {folder.state === "copied" ? (
+              <Status state="done">{status(folder)}</Status>
+            ) : (
+              <span>{status(folder)}</span>
+            )}
             <span>
               {folder.state === "failed" && (
                 <Button disabled={idle} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>

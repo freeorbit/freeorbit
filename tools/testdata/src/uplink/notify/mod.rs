@@ -230,7 +230,9 @@ pub fn mixed_replies() -> Vec<(String, Vec<&'static str>)> {
     vec![
         (
             "zoe.nunez@example.org".into(),
-            vec!["550 5.1.1 No such user"],
+            // Reply text is outside text: it holds markup and a link that
+            // must never reach the screen (formats.md smtp-reply, R-GM-216).
+            vec!["550 5.1.1 <b>No such user</b> <a href=\"javascript:alert(1)\">help</a>"],
         ),
         (
             "hanako@example.com".into(),

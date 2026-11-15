@@ -57,13 +57,9 @@ fn the_cards_carry_their_canaries_and_mix_versions() {
     assert!(!manifest_json(Profile::Tiny, DEFAULT_SEED).contains("CANARY"));
 }
 
-/// Where the app today differs from `notify/`'s checks. The test fails when
-/// one is fixed, so the list only shrinks.
-const APP_GAPS: &[&str] = &["Mara's own card C11 is listed"];
-
 #[test]
 fn ready_lists_d36s_contacts_with_nothing_selected() {
-    // GM-19.1, R-GM-144, GM-20.3, R-GM-50
+    // GM-19.1, GM-19.5, GM-19.7, R-GM-144, GM-20.3, R-GM-50
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     states::ready(&core, Script::Ok).unwrap();
@@ -102,7 +98,13 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
     let text = format!("{tell:?}");
     assert!(!text.contains("CANARY-CONTACT"), "R-GM-144");
     gaps.sort();
-    assert_eq!(gaps, APP_GAPS);
+    assert!(gaps.is_empty(), "{gaps:?}");
+    // The list says why it is shorter than the archive (GM-19.5).
+    let note = tell.count_note.as_deref().unwrap_or_default();
+    assert!(
+        note.contains("1 twin card is listed once") && note.contains("your own card is left out"),
+        "{note}"
+    );
     assert!(
         tell.body.contains("mara.lindqvist@gmail.test") && tell.body.contains(MARA),
         "the template"
@@ -111,7 +113,7 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
 
 #[test]
 fn the_picked_states_send_each_person_once_from_the_new_address() {
-    // GM-30.3, R-GM-144, GM-20.2, GM-20.4, R-GM-62
+    // GM-30.3, R-GM-144, GM-20.2, GM-20.4, GM-20.7, R-GM-62, R-GM-216
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::picked(&core, Script::SmtpMixed).unwrap().unwrap();
@@ -131,6 +133,19 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     ] {
         assert_eq!(outcome(&after, CARDS[n - 1].name), Some(want), "C{n}");
     }
+    // The server's reply text never reaches the screen: the app says it in
+    // its own words (R-GM-216).
+    let c2 = after
+        .people
+        .iter()
+        .find(|p| p.name == CARDS[1].name)
+        .unwrap();
+    assert_eq!(c2.message, "The server said the address does not exist.");
+    let shown = format!("{after:?}");
+    assert!(
+        !shown.contains("<b>") && !shown.contains("javascript:"),
+        "R-GM-216"
+    );
     let data: Vec<String> = d39
         .log()
         .into_iter()

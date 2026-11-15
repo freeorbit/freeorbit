@@ -144,7 +144,9 @@ export function Move() {
           {step === "forward" && (
             <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />
           )}
-          {step === "filters" && <FiltersAndLabels review={state.review} site={site} busy={busy} run={run} />}
+          {step === "filters" && (
+            <FiltersAndLabels review={state.review} site={site} fromGmail={state.mailFromGmail} busy={busy} run={run} />
+          )}
           <ErrorLine text={error} className={styles.error} />
       </PartLayout>
     </div>

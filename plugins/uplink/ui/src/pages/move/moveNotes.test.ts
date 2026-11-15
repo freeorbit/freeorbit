@@ -49,6 +49,9 @@ test("a saved item's note follows its state", () => {
   assert.equal(itemNote(item("saving"), "Fastmail", "2 MB").note, "Saving, 25%");
   assert.equal(itemNote(item("imported"), "Fastmail", "2 MB").note, "Done. Imported in Fastmail.");
   assert.equal(itemNote(item("notStarted"), "Fastmail", "2 MB").note, "Not started. 2 MB.");
+  // GM-04.7: mail copied before a re-pick names where it went.
+  const copied = { state: "imported", importedInto: "Fastmail", copied: true } as unknown as ItemStatus;
+  assert.equal(itemNote(copied, "Proton", "2 MB").note, "Done. Copied to Fastmail.");
 });
 
 test("the page polls fast only while something runs", () => {

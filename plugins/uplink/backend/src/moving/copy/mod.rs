@@ -195,10 +195,14 @@ pub fn connect(
         // The same mailbox signed in again keeps what was copied and what
         // failed, so a retry copies only what is missing (GM-10).
         let same = load_user(conn)?.is_some_and(|before| before.eq_ignore_ascii_case(&account.user));
+        // The copy keeps the provider it went to, for after a re-pick (GM-04.7).
+        let picked: Option<String> = conn
+            .query_row("SELECT provider_id FROM provider_pick WHERE id = 1", [], |row| row.get(0))
+            .optional()?;
         conn.execute(
-            "INSERT INTO imap_account (id, user) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET user = ?1",
-            params![account.user],
+            "INSERT INTO imap_account (id, user, provider_id) VALUES (1, ?1, ?2)
+             ON CONFLICT(id) DO UPDATE SET user = ?1, provider_id = ?2",
+            params![account.user, picked],
         )?;
         if !same {
             conn.execute("DELETE FROM imap_folder", [])?;
@@ -236,12 +240,16 @@ pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
 pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
         conn.execute("DELETE FROM imap_progress", [])?;
-        let mut stmt = conn.prepare("SELECT gmail, state FROM imap_folder")?;
+        let mut stmt = conn.prepare("SELECT gmail, state, turned_away FROM imap_folder")?;
         let rows = stmt
-            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)))?
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?))
+            })?
             .collect::<Result<Vec<_>, _>>()?;
-        for (name, state) in rows {
-            let next = if state == "copied" {
+        for (name, state, turned_away) in rows {
+            // A copied folder with turned-away mail is tried again: the pass
+            // skips what the server already holds (GM-07.10).
+            let next = if state == "copied" && !(turned_away > 0 && included.contains(&name)) {
                 "copied"
             } else if included.contains(&name) {
                 "pending"
@@ -349,6 +357,32 @@ fn parse_state(text: &str) -> FolderState {
         "failed" => FolderState::Failed,
         _ => FolderState::Pending,
     }
+}
+
+/// Where an earlier copy went, when the provider picked now is another one:
+/// that provider's id and the messages copied there (GM-04.7).
+pub(crate) fn copied_elsewhere(
+    ctx: &PluginContext,
+    picked: Option<&str>,
+) -> Result<Option<(String, u64)>, PluginError> {
+    ctx.with_db(|conn| {
+        let copied_to: Option<String> = conn
+            .query_row(
+                "SELECT provider_id FROM imap_account WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?
+            .flatten();
+        let copied: i64 = conn.query_row(
+            "SELECT COALESCE(SUM(copied), 0) FROM imap_folder",
+            [],
+            |row| row.get(0),
+        )?;
+        Ok(copied_to
+            .filter(|id| Some(id.as_str()) != picked && copied > 0)
+            .map(|id| (id, copied as u64)))
+    })
 }
 
 fn load_user(

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Person, Tell } from "@freeorbit/plugin-client";
 
-import { draftLine, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
+import { draftLine, messageRefused, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 
 const person = (name: string, email: string | null, picked = false, outcome: string | null = null) =>
   ({ name, email, picked, outcome }) as unknown as Person;
@@ -39,4 +39,12 @@ test("someone already sent to is no longer pending", () => {
 test("the help names the site when the user sends, and the address when the app does", () => {
   assert.match(tellHelp(true, "Proton", "me@new.example"), /cannot send from Proton/);
   assert.match(tellHelp(false, "Proton", "me@new.example"), /from me@new\.example/);
+});
+
+// GM-20.8, GM-20.9
+test("a blank or blanks-only subject or message is refused, with the reason", () => {
+  assert.equal(messageRefused("New address", "Hi"), null);
+  assert.equal(messageRefused("", "Hi"), "Write a subject before sending.");
+  assert.equal(messageRefused("New address", " \n\t "), "Write a message before sending.");
+  assert.equal(messageRefused("   ", ""), "Write a subject and a message before sending.");
 });

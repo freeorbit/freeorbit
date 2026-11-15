@@ -234,11 +234,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### A copied folder with a non-ASCII name counts 0 on the new provider
 
-2026-11-13. Open; the fix is in chunk 38j.
+2026-11-13. Fixed in 38j2.
 
 - **Symptom.** DS-GM-35's label `Receipts ✓` copies over IMAP to GreenMail without an error, but the count check then reads 0 messages in that folder.
 - **Cause.** The app sends folder names as UTF-8, not in IMAP's modified UTF-7 (RFC 3501 §5.1.3), so the server files the mail under another name than the one the count asks for.
-- **Workaround.** The ported copy tests leave that label out (`tools/testdata/src/uplink/plugin_tests/copy.rs`). A real provider likely fails the same way.
+- **Fix.** `plugins/uplink/backend/src/mailbox_name.rs` encodes each name the app sends (CREATE, EXAMINE, STATUS, APPEND) and decodes each name LIST returns, so the app keeps UTF-8 names. Until then the copy tests left that label out.
+- **Check.** The copy test sees `Receipts &JxM-` created on the stand-in, with its mail in it.
 
 ## Design frames
 
@@ -626,3 +627,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The system Rust moved from 1.99.1 to 1.100.0 that afternoon (pacman), and the new rustfmt lays out the `choice!` macro calls one argument a line.
 - **Fix.** `cargo fmt`, committed with the change that met it. Check `/var/log/pacman.log` for a rust upgrade before looking further.
 - **Check.** `cargo fmt --check` passes.
+
+### Screens fail with "The app could not update its saved data"
+
+2026-11-15. Worked around.
+
+- **Symptom.** In 38j2, 13 of 20 named `npx wf screens` runs failed at their second step ("no field labelled Server", "nothing clickable with text Pick all"). The page under the scenario showed "The app could not update its saved data. Restore a backup, or install the version you had."
+- **Cause.** `target/debug/freeorbit-desktop` was built before migration 0021 was added. The scenario is built by the testdata binary, which knew 21 migrations, so the old app found its plugin database ahead of its own migrations and refused it. `cargo test` had not rebuilt the desktop binary.
+- **Fix.** `cargo build -p freeorbit-desktop`, then run the screens again. After adding a migration, build the desktop binary before a screen run.
+- **Check.** `pnpm -s app db uplink "PRAGMA user_version"` matches the count in `plugins/uplink/backend/migrations/`, and the screens reach their state.

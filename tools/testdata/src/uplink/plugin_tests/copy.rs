@@ -30,16 +30,7 @@ fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     );
     crate::uplink::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
     crate::uplink::prepared::set_up(&core, "fastmail", user).unwrap();
-    // `Receipts ✓` is left out: its non-ASCII name copies, but GreenMail then
-    // counts it as empty, a gap the main session follows up (38e2). The
-    // stand-in takes any name, so it cannot show whether the name is sent right.
-    gmail::move_choose(
-        &core.context(UPLINK).unwrap(),
-        "folder",
-        "Receipts ✓",
-        false,
-    )
-    .unwrap();
+    // `Receipts ✓` copies too: its name goes in modified UTF-7 (38j2).
     core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)
         .unwrap();
     (dir, core)
@@ -116,6 +107,23 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
         );
         assert_eq!(folder.copied, folder.count, "{}", folder.name);
     }
+    // A label's name goes on the wire in modified UTF-7 (RFC 3501 5.1.3), so
+    // the server files `Receipts ✓` where the count looks for it.
+    let created: Vec<String> = server
+        .log()
+        .into_iter()
+        .filter(|entry| entry.command == "CREATE")
+        .map(|entry| entry.detail)
+        .collect();
+    assert!(
+        created.iter().any(|name| name.contains("Receipts &JxM-")),
+        "{created:?}"
+    );
+    assert!(
+        !created.iter().any(|name| name.contains('✓')),
+        "{created:?}"
+    );
+    assert!(!server.folder("Receipts &JxM-").is_empty());
     assert_eq!(gmail::copy_count(&ctx).unwrap(), None);
     let counted = copy(&core);
     for folder in counted.folders.iter().filter(|f| f.included) {

@@ -116,6 +116,9 @@ pub struct ItemStatus {
     /// The short name of the provider the user imported into, such as
     /// "Proton". It stays after a re-pick.
     pub imported_into: Option<String>,
+    /// The mail went in by this app's IMAP copy, to a provider picked
+    /// before the one now set up (GM-04.7).
+    pub copied: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]

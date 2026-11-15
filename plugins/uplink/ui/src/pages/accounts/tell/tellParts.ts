@@ -33,3 +33,13 @@ export function tellHelp(guided: boolean, site: string, from: string): string {
     ? `This app cannot send from ${site}. Pick who to tell and edit the message, then copy both into a new message at ${site} and send it there. Nothing is sent from here.`
     : `Pick who to tell, and edit the message. This app sends one message to each person from ${from}, and only after you confirm. You can tell nobody and still finish.`;
 }
+
+/** Why the message cannot be sent as typed, as the backend refuses it (GM-20.8, GM-20.9). */
+export function messageRefused(subject: string, body: string): string | null {
+  const noSubject = subject.trim() === "";
+  const noBody = body.trim() === "";
+  if (noSubject && noBody) return "Write a subject and a message before sending.";
+  if (noSubject) return "Write a subject before sending.";
+  if (noBody) return "Write a message before sending.";
+  return null;
+}

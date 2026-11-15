@@ -12,7 +12,7 @@ import { Button, Checkbox, ErrorLine, Icon, Rows, StepNumber, TextArea, TextFiel
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
-import { searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
+import { messageRefused, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";
 import styles from "./TellContacts.module.css";
@@ -36,6 +36,20 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
         <div className={styles.strong}>Read the archive again to list your contacts</div>
         <p className={styles.quiet}>
           This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
+        </p>
+        <div className={styles.row}>
+          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (tell.contactsNeedArchive) {
+    return (
+      <div className={styles.box}>
+        <div className={styles.strong}>Contacts come with a Takeout archive</div>
+        <p className={styles.quiet}>
+          Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list your contacts here.
         </p>
         <div className={styles.row}>
           <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
@@ -173,6 +187,7 @@ function PickList({
         </Button>
         <span className={styles.hint}>From the contacts in your archive</span>
       </div>
+      {tell.countNote && <p className={styles.quiet}>{tell.countNote}</p>}
       <Rows className={styles.rows}>
         {shown.length === 0 && <p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
         {shown.map((person, n) => (
@@ -339,12 +354,16 @@ function SendActions({
       </div>
     );
   }
+  const refused = messageRefused(subject, body);
   return (
-    <div className={styles.row}>
-      <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0} onClick={onConfirm}>
-        {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
-      </Button>
-    </div>
+    <>
+      <div className={styles.row}>
+        <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0 || refused !== null} onClick={onConfirm}>
+          {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
+        </Button>
+      </div>
+      {refused && <p className={styles.quiet}>{refused}</p>}
+    </>
   );
 }
 

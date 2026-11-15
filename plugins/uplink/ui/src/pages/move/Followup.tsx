@@ -231,11 +231,14 @@ function OpenGmail({ label, url }: { label: string; url: string }) {
 export function FiltersAndLabels({
   review,
   site,
+  fromGmail,
   busy,
   run,
 }: {
   review: Review;
   site: string;
+  /** Mail came over IMAP, which carries no filters (GM-12.6). */
+  fromGmail: boolean;
   busy: boolean;
   run: Run;
 }) {
@@ -262,9 +265,13 @@ export function FiltersAndLabels({
         />
       ) : (
         <Panel inner className={styles.approve}>
-          <div className={styles.strong}>This archive has no filters file</div>
+          <div className={styles.strong}>
+            {fromGmail ? "Filters come with a Takeout archive" : "This archive has no filters file"}
+          </div>
           <p className={styles.quiet}>
-            Read them in Gmail instead: Settings, then Filters and Blocked Addresses. Labels are below, from your mail.
+            {fromGmail
+              ? "Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list them here, or read them in Gmail: Settings, then Filters and Blocked Addresses. Labels are below, from your mail."
+              : "Read them in Gmail instead: Settings, then Filters and Blocked Addresses. Labels are below, from your mail."}
           </p>
           <div className={styles.row}>
             <OpenGmail label="Open Gmail's filter settings" url={GMAIL_FILTERS} />

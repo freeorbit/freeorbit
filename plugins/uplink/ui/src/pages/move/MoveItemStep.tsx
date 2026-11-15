@@ -153,7 +153,9 @@ export function MoveItemStep(props: {
           <div className={styles.row}>
             {state === "imported" ? (
               <span className={styles.done}>
-                Done. You said the import into {props.status.importedInto ?? props.site} finished.
+                {props.status.copied
+                  ? `Done. Copied to ${props.status.importedInto} before you changed provider.`
+                  : `Done. You said the import into ${props.status.importedInto ?? props.site} finished.`}
               </span>
             ) : (
               <Button

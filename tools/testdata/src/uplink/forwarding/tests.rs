@@ -66,10 +66,6 @@ fn the_archive_holds_l1_to_l8_and_four_labels_with_markers_where_allowed() {
     );
 }
 
-/// Where the app today differs from `forwarding/filters.md`. The test fails
-/// when one is fixed, so the list only shrinks.
-const FILTER_GAPS: &[&str] = &["L7's size criterion is not shown"];
-
 #[test]
 fn filters_listed_shows_each_filter_and_label_whole() {
     // GM-12.1, R-GM-47
@@ -114,12 +110,12 @@ fn filters_listed_shows_each_filter_and_label_whole() {
         .iter()
         .chain(&review.labels)
         .all(|r| r.mark.is_none()));
-    let mut gaps = Vec::new();
+    // L7's size rule shows in its row.
     let l7 = row(&review.filters, "Has an attachment");
-    if !format!("{} {}", l7.title, l7.detail).contains("10") {
-        gaps.push("L7's size criterion is not shown");
-    }
-    assert_eq!(gaps, FILTER_GAPS);
+    assert!(
+        format!("{} {}", l7.title, l7.detail).contains("Larger than 10 MB"),
+        "{l7:?}"
+    );
     assert!(!core.app_state().unwrap().assistant_on, "R-GM-27");
 }
 

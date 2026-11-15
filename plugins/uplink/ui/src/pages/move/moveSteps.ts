@@ -43,6 +43,7 @@ function awaitingCount(rows: CheckRow[], copy: CopyView | null): boolean {
 
 /** What the check waits for next: the copy until every folder is settled, then the imports. */
 export function checkWaitsFor(copy: CopyView | null): string {
+  if (copy?.folders.some((folder) => folder.included && folder.state === "failed")) return "the retry";
   return copy && !copy.checked ? "the copy" : "an import";
 }
 
@@ -55,6 +56,8 @@ export function checkNote(state: MoveState): Note {
   if (state.checkDone) return { note: "Done", state: "done" };
   if (copyDiff) return { note: `${copyDiff.name} differs. Waiting on you.`, state: "waiting" };
   if (firstDiff) return { note: `${NAMES[firstDiff.item]} differs. Waiting on you.`, state: "waiting" };
+  // A failed folder holds the check until it is retried (gm-overview-waiting).
+  if (checkWaitsFor(copy) === "the retry") return { note: "Ready after the retry.", state: "none" };
   if (awaitingCount(state.check, copy)) return { note: "Waiting on you", state: "waiting" };
   return { note: `Ready after ${checkWaitsFor(copy)}.`, state: "none" };
 }

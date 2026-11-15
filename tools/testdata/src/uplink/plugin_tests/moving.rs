@@ -182,7 +182,7 @@ fn a_paused_save_resumes_to_the_same_file() {
 }
 
 /// A save that fails leaves no partial file and is not marked saved
-/// (D-GM-102). A folder where a file goes makes the write's last step fail.
+/// (D-GM-102, GM-07.11). A folder where a file goes makes the write's last step fail.
 #[test]
 fn a_failed_save_leaves_no_partial_file() {
     for item in MoveItem::ALL {

@@ -33,6 +33,8 @@ mod released_migrations {
         "16de6f259bcb8f85",
         // Chunk 35: the unsubscribe link from the newest mail (GM-16).
         "b3c6dd59aba583de",
+        // Chunk 38j2: the provider an IMAP copy went to, for after a re-pick (GM-04.7).
+        "3d3bf0182f673bd0",
     ];
 
     #[test]
