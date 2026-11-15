@@ -193,7 +193,7 @@
         "R-APP-42": 7
       }
     },
-    "chunkChecks": "warn",
+    "chunkChecks": "fail",
     "untagged": "fail"
   },
   "app": {
