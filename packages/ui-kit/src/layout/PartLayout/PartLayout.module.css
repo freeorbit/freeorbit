@@ -56,6 +56,8 @@
 .stepNote {
   display: block;
   margin-top: var(--space-1);
+  /* A long address in a note wraps rather than running past the step. */
+  overflow-wrap: anywhere;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }

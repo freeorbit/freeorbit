@@ -304,7 +304,11 @@ function Providers({
     <div className={styles.choose}>
       <div className={styles.titleRow}>
         <h2 className={styles.detailTitle}>Choose a provider</h2>
-        {canAsk && <Button onClick={ask}>Ask about these providers</Button>}
+        {canAsk && (
+          <Button size="small" onClick={ask}>
+            Ask about these providers
+          </Button>
+        )}
       </div>
       <StepHelp stepId="prepare.choose" title="About choosing a provider">
         Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and

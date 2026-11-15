@@ -87,7 +87,7 @@ impl Cards {
                 self.inside = false;
                 self.finish_card();
             }
-            "FN" if self.inside => self.name = unescape(value),
+            "FN" if self.inside => self.name = unescape(&decoded(key, value)),
             "EMAIL" if self.inside => self.add_email(value, preference(key)),
             _ => {}
         }
@@ -184,6 +184,51 @@ fn kept_bytes(card: &Contact) -> u64 {
     (card.name.len() + text + 64) as u64
 }
 
+/// A value as text, with a vCard 2.1 or 3.0 `ENCODING=QUOTED-PRINTABLE`
+/// undone, in its CHARSET (Latin-1, or else UTF-8). `=` with no two hex
+/// digits after it is kept, so a bad value is text, never a panic.
+fn decoded(key: &str, value: &str) -> String {
+    let param = |name: &str| {
+        key.split(';').skip(1).find_map(|p| {
+            let (k, v) = p.split_once('=')?;
+            k.trim()
+                .eq_ignore_ascii_case(name)
+                .then(|| v.trim().to_owned())
+        })
+    };
+    let quoted = param("ENCODING").is_some_and(|e| e.eq_ignore_ascii_case("QUOTED-PRINTABLE"));
+    if !quoted {
+        return value.to_owned();
+    }
+    let bytes = value.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
+        match (
+            bytes[i],
+            bytes.get(i + 1).copied().and_then(hex),
+            bytes.get(i + 2).copied().and_then(hex),
+        ) {
+            (b'=', Some(high), Some(low)) => {
+                out.push((high << 4) | low);
+                i += 3;
+            }
+            (byte, _, _) => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    let latin1 = param("CHARSET")
+        .is_some_and(|c| c.eq_ignore_ascii_case("ISO-8859-1") || c.eq_ignore_ascii_case("LATIN1"));
+    if latin1 {
+        out.iter().map(|b| char::from(*b)).collect()
+    } else {
+        String::from_utf8_lossy(&out).into_owned()
+    }
+}
+
 fn unescape(value: &str) -> String {
     value
         .replace("\\,", ",")
@@ -196,6 +241,18 @@ fn unescape(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An older export's quoted-printable name reads as the name (notify
+    /// data C12).
+    #[test]
+    fn a_quoted_printable_name_is_decoded() {
+        let cards = parse(
+            "BEGIN:VCARD\nVERSION:3.0\nFN;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:=4F=6C=61 Brandt\nEMAIL:ola@example.test\nEND:VCARD\n\
+             BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE;CHARSET=ISO-8859-1:Ren=E9 =ZZ\nEMAIL:rene@example.test\nEND:VCARD\n",
+        );
+        let names: Vec<&str> = cards.iter().map(|c| c.name.as_str()).collect();
+        assert_eq!(names, ["Ola Brandt", "René =ZZ"]);
+    }
 
     #[test]
     fn cards_give_names_and_addresses() {

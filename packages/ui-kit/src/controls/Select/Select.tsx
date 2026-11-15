@@ -75,7 +75,8 @@ export function Select({
 
   function close() {
     setOpen(false);
-    trigger.current?.focus();
+    // Focus goes back with no ring after a mouse pick; the DOM types lack focusVisible.
+    trigger.current?.focus({ focusVisible: false } as FocusOptions);
   }
 
   function choose(option: SelectOption | undefined) {

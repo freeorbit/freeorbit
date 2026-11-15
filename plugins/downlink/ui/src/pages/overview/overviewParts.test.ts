@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { RequestRow, Residence } from "@freeorbit/plugin-client";
 
-import { blocks, blockStatuses, blockSteps, more, suggest } from "./overviewParts.ts";
+import { blocks, blockStatuses, blockSteps, more, soonShown, suggest } from "./overviewParts.ts";
 
 const lives = { country: "NL", countryName: "Netherlands" } as Residence;
 const row = (name: string, over: object) =>
@@ -62,4 +62,13 @@ test("block steps and statuses use the list's own words, so the two pages agree 
   assert.equal(blockStatuses(null, []).prepare.text, "Not started");
   assert.equal(more(all, "due later"), "1 more due later");
   assert.equal(more(all.slice(0, 3), "due later"), undefined);
+});
+
+// A long late list keeps the overview short: five rows, then the rest by count (Q-115).
+test("late and due soon shows five rows, then how many more", () => {
+  const many = Array.from({ length: 7 }, (_, n) => row(`C${n}`, { lateDays: 10 - n }));
+  const { shown, rest } = soonShown(many);
+  assert.equal(shown.length, 5);
+  assert.equal(rest, "2 more in Requests");
+  assert.equal(soonShown(many.slice(0, 5)).rest, undefined);
 });

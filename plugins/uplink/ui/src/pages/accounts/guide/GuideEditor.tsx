@@ -437,7 +437,7 @@ function SectionHead({
       <Button size="square" aria-label={`Move ${name} down`} disabled={last} onClick={() => onMove(1)}>
         ↓
       </Button>
-      <Button variant="plain" size="small" onClick={onRemove}>
+      <Button variant="plain" size="small" className={styles.centred} onClick={onRemove}>
         Remove
       </Button>
     </div>

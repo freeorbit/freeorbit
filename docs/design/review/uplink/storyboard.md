@@ -141,6 +141,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - Contacts open: IMAP carries mail only, so contacts need a Takeout
    - Bring in a Takeout on Prepare, or Skip contacts
    - Calendar says the same in the step list
+   - Signed out in a screen run (D-DS-036)
 13. **gm-move** (GM-07, GM-08, GM-09). Chunk 14b: the IMAP copy to mara.lindqvist@newmail.example.net.
    - Mail open, copying, with Pause
    - Folders: copied, copying, failed with Retry, excluded with Include
@@ -281,6 +282,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - More people can be told later; those told show as sent
    - Known drift (D-GM-100): the app offers Go to Move
    - The mail stand-in is gone when the app runs
+   - Signed out in a screen run (D-DS-036)
 31. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton: the same list and message.
    - Help: the app cannot send from Proton; nothing is sent here
    - Open Proton's new message, and copy the addresses for Bcc
@@ -455,6 +457,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - Keep dormant (selected), or delete the mailbox
    - The watch step shows 2 new services to review
    - "About retiring Gmail" at the top
+   - Signed out in a screen run (D-DS-036)
 56. **gm-confirm-retire** (GM-23). Dialog over Finish.
    - What stays in the Google account, and what is kept
    - Keep Gmail dormant, or Continue to Google to delete there
@@ -482,11 +485,13 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - Retire waits for the backup, with Go to the backup
    - The still-to-do count with Go to Accounts
    - Both choices dimmed, and Finish disabled
+   - Signed out in a screen run (D-DS-036)
 62. **gm-finish-done** (GM-21, GM-23). Chunk 17: finished after Continue to Google, with a Done pill.
    - The deletion was started on Google's page on a date
    - The app cannot see whether Google finished it
    - The still-to-do count with Go to Accounts
    - Open Google's delete page again; watching goes on until stopped
+   - Signed out in a screen run (D-DS-036)
 
 ## Assistant
 
@@ -565,7 +570,9 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - "Draft with the assistant" beside the Message label
    - A draft uses only the two addresses and this message
    - The line says where it runs, naming another computer if used
+   - Signed out in a screen run (D-DS-036)
 76. **gm-accounts-tell-draft** (GM-30). Chunk 20d: the draft in the message box.
    - "Back to the template" replaces the button
    - The assistant drafted it; check both addresses
    - Nothing is sent until the user confirms
+   - Signed out in a screen run (D-DS-036)

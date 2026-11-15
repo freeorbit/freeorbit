@@ -174,7 +174,7 @@ function PickList({
         <span className={styles.hint}>From the contacts in your archive</span>
       </div>
       <Rows className={styles.rows}>
-        {shown.length === 0 && <p className={styles.quiet}>No contacts match.</p>}
+        {shown.length === 0 && <p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
         {shown.map((person, n) => (
           <PersonRow
             key={`${person.email ?? person.name}-${n}`}

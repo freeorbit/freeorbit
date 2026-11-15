@@ -100,3 +100,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38m added for kit v0.69: proof rows for the walks, risk on the line, and budgets (D-WF-093 to D-WF-096).
 - 2026-11-15: 38m started on `testdata/app-lines-risk`.
 - 2026-11-15: 38m done. Ken took every row of the review page as Fine; the 25 edited stories that were covered are recorded covered with no designer run (D-WF-095). APP-26, APP-28, and APP-38 to APP-44 have never been covered and stay stale for their chunks. G-APP-39, the split of R-APP-16, stays open.
+- 2026-11-15: 38p done on `design/q-115-screen-fixes`: the deep screen review's faults fixed, its Reaches and rows corrected, and its frame-or-app pairs filed as Q-116 to Q-131.

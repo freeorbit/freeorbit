@@ -64,7 +64,7 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
         </Panel>
       )}
       {field("name", "Your name", "Your full name")}
-      {field("account", "Address you use with them", `The email or account ${name} knows you by`)}
+      {field("account", "Address you use with them", "Your email or account name")}
       {field("reference", "Reference", "Optional, such as a customer number", `Add only what ${name} already has.`)}
       <ErrorLine text={error} />
     </div>

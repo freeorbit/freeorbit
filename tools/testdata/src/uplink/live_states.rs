@@ -8,7 +8,7 @@ use freeorbit_plugin_api::PluginError;
 use freeorbit_uplink as gmail;
 
 use super::move_mail::{self, states::read_d32};
-use super::prepared::{copy, folders, forwarding_on, move_done, read_zip, set_up};
+use super::prepared::{copy, folders, forwarding_on, move_done, read_zip, save, set_up};
 use crate::greenmail::{test_user, Greenmail, PASSWORD, SCREEN_IMAP, SCREEN_SMTP, USER};
 use crate::scenarios::Scenario;
 
@@ -41,7 +41,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-copied-live",
-            about: "DS-GM-32 small: every ticked folder copied to its own GreenMail user, ready to check the copy live. Needs Podman.",
+            about: "DS-GM-32 small: every ticked folder copied to its own GreenMail user; contacts saved, imported, and their count typed; calendars skipped. Ready to check the copy live. Needs Podman.",
             states: &[],
             build: copied_live,
         },
@@ -117,10 +117,19 @@ fn signed_in_as(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// The check as gm-move-check-imap draws it: mail copied, contacts imported
+/// with their count typed, and calendars skipped (Q-115).
 fn copied_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
     signed_in_as(core, &test_user(COPIED_USER), SCREEN_IMAP)?;
-    copy(core, &folders(core)?.1)
+    copy(core, &folders(core)?.1)?;
+    save(core, gmail::MoveItem::Contacts, move_mail::SCRATCH_D32)?;
+    let ctx = core.context(UPLINK)?;
+    gmail::move_mark(&ctx, gmail::MoveItem::Contacts, gmail::ItemState::Imported)?;
+    let contacts = gmail::move_state(&ctx, &[])?.contacts_item.saved;
+    gmail::move_set_count(&ctx, gmail::MoveItem::Contacts, Some(contacts))?;
+    gmail::move_mark(&ctx, gmail::MoveItem::Calendar, gmail::ItemState::Skipped)?;
+    Ok(())
 }
 
 fn copy_running_live(core: &Core) -> Result<(), CoreError> {

@@ -24,3 +24,8 @@
 .error {
   composes: error from "../routes/catalog/Catalog.module.css";
 }
+
+/* A date stays on one line. */
+.nowrap {
+  white-space: nowrap;
+}

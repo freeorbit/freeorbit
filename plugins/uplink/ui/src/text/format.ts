@@ -146,7 +146,7 @@ function kindsLine(row: FoundService): string {
   const sentences: string[] = [];
   if (words.length > 0) sentences.push(`${capitalize(joinAnd(words))} mail.`);
   if (row.kinds.includes(WROTE)) sentences.push("You wrote to them.");
-  if (sentences.length === 0) return counted(row.count, "message", "messages");
+  if (sentences.length === 0) return `${counted(row.count, "message", "messages")}.`;
   return sentences.join(" ");
 }
 

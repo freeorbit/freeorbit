@@ -198,7 +198,7 @@ export function RestoredNote() {
   const close = () => setMade(null);
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
-      <p className={text.lead}>Your settings and your progress are as they were on {longDate(made)}.</p>
+      <p className={text.lead}>Your settings and your progress are as they were on <span className={text.nowrap}>{longDate(made)}</span>.</p>
       <p className={text.plainLabel}>Still to do</p>
       <ul className={text.consequence}>
         <li>Sign in again. Passwords are not in a backup, so each plugin asks when it needs one.</li>

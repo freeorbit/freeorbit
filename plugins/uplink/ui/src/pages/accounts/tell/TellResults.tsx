@@ -115,7 +115,7 @@ export function Results({
                 <tr key={p.email}>
                   <td className={styles.strong}>{p.name}</td>
                   <td>{p.email}</td>
-                  <td>
+                  <td className={styles.result}>
                     {p.outcome === "failed" ? (
                       <span className={styles.refused}>
                         <span className={styles.mark} aria-hidden="true">

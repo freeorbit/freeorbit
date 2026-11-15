@@ -45,6 +45,7 @@
   resize: vertical;
 }
 
+/* A refused value gets a stronger border; the "!" line says why (design-system.md). */
 .invalid {
-  border-color: var(--color-danger);
+  border-color: var(--color-text-secondary);
 }

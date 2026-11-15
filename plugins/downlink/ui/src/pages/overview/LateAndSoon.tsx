@@ -6,11 +6,13 @@ import { dayMonth, shortDate } from "../../text/dates.ts";
 import { openRequests } from "../requests/opening.ts";
 import { inDaysLine, lateLine } from "../requests/wait/progressLines.ts";
 import { rowKey } from "../requests/rows.ts";
+import { soonShown } from "./overviewParts.ts";
 import styles from "./Overview.module.css";
 
-/** "Late and due soon" above the blocks: each late request, each due within a week, then each check due, with Open (DR-01, DR-15). */
+/** "Late and due soon" above the blocks: the late requests, those due within a week, then the checks due, with Open; past five, a line opens Requests (DR-01, DR-15, Q-115). */
 export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string }) {
   if (rows.length === 0) return null;
+  const { shown, rest } = soonShown(rows);
   return (
     <section className={styles.soon} aria-label="Late and due soon">
       <div className={styles.soonHead}>
@@ -18,7 +20,7 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
         <span className={styles.muted}>Today, {shortDate(today)}</span>
       </div>
       <Rows className={styles.soonRows}>
-        {rows.map((row) => (
+        {shown.map((row) => (
           <div key={row.request} className={styles.soonRow}>
             <span className={styles.soonWhen}>
               {row.closed ? (
@@ -33,8 +35,9 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
               <span className={styles.soonName}>{row.company.name}</span>{" "}
               <span className={styles.secondary}>
                 {row.closed
-                  ? `· ask again what it still holds · from ${dayMonth(row.checkOn ?? today)}`
-                  : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} ${dayMonth(row.due ?? today)}`}
+                  ? `· ask again what it still holds · from `
+                  : `· ${row.asked.join(", ").toLowerCase()} · ${row.lateDays ? "was due" : "due"} `}
+                <span className={styles.nowrap}>{dayMonth((row.closed ? row.checkOn : row.due) ?? today)}</span>
               </span>
             </span>
             <Button variant="text" size="small" onClick={() => openRequests(PLUGIN, rowKey(row))}>
@@ -43,6 +46,11 @@ export function LateAndSoon({ rows, today }: { rows: RequestRow[]; today: string
           </div>
         ))}
       </Rows>
+      {rest && (
+        <Button variant="text" size="small" onClick={() => openRequests(PLUGIN)}>
+          {rest}
+        </Button>
+      )}
     </section>
   );
 }

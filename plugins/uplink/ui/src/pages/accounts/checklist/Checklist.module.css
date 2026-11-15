@@ -4,6 +4,8 @@
   height: 100%;
   overflow: auto;
   padding: var(--space-3);
+  /* A row or the add field scrolled into view keeps its border and focus ring. */
+  scroll-padding-block: var(--space-3);
   background: var(--color-surface);
   border-radius: var(--radius-large);
 }

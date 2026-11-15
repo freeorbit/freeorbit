@@ -41,6 +41,9 @@ test("a row says its kinds, then which guide it has", () => {
   const row = (guide: string, kinds: string[]) => ({ kinds, guide, added: false }) as unknown as FoundService;
   assert.match(rowLine(row("yours", ["receipt"])), /Your own guide\./);
   assert.match(rowLine(row("none", ["receipt"])), /No guide yet\./);
+  // A row with no kinds ends its count with a full stop (Q-115).
+  const counted = { kinds: [], guide: "none", added: false, count: 24 } as unknown as FoundService;
+  assert.equal(rowLine(counted), "24 messages. No guide yet.");
 });
 
 const summary = (missing: string[]): TakeoutSummary => ({

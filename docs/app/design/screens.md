@@ -28,7 +28,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
-| `app-settings-ai-none` | APP-12, APP-13, APP-17 | `gmail-ask-why-no-model › go #/settings` | Assistant on, and no model found.<br>• Ollama is not answering at the address, with Check again<br>• The Download row picks a size<br>• It says the memory needed and where the files come from |
+| `app-settings-ai-none` | APP-12, APP-13, APP-17 | `gmail-ask-why-no-model › go #/settings › show Assistant` | Assistant on, and no model found.<br>• Ollama is not answering at the address, with Check again<br>• The Download row picks a size<br>• It says the memory needed and where the files come from |
 | `app-settings-ai-download` | APP-13 | `gmail-model-download-ready › go #/settings › show Assistant › click Download › until 42%` | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
 | `app-settings-ai-local` | APP-13, APP-17 | `gmail-model-local › go #/settings › show Assistant` | The downloaded model in the Model list, answering on this computer, with Remove. |
 | `app-settings-ai-ollama` | APP-12, APP-17 | `gmail-ask-providers › go #/settings › show Assistant` | Assistant on, with Ollama found on this computer.<br>• The Model list shows its models<br>• The choice is the default for every plugin<br>• Check again, and the Ollama address marked Advanced |

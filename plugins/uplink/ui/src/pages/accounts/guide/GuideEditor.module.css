@@ -197,3 +197,7 @@
   max-width: 100%;
 }
 
+/* A plain button in a row of controls sits on the row's middle, not its top. */
+.centred {
+  align-self: center;
+}
