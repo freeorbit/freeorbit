@@ -142,6 +142,7 @@ pub(crate) struct ContactFiles {
 }
 
 impl ContactFiles {
+    /// An empty pick that keeps at most `max_kept` cards.
     pub(crate) fn new(max_kept: u64) -> Self {
         Self {
             files: Vec::new(),

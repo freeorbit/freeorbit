@@ -96,6 +96,9 @@ fn describe(props: &[(String, String)]) -> Option<Filter> {
     if yes("hasAttachment") {
         criteria.push("Has an attachment".to_owned());
     }
+    if let Some(rule) = size_rule(get("size"), get("sizeOperator"), get("sizeUnit")) {
+        criteria.push(rule);
+    }
     let mut action = Vec::new();
     if yes("shouldArchive") {
         action.push("Skip the Inbox".to_owned());
@@ -159,6 +162,30 @@ fn describe(props: &[(String, String)]) -> Option<Filter> {
 }
 
 /// Folders that are Gmail's own, so not labels the user made.
+/// A filter's size rule as words, such as "Larger than 10 MB". Gmail keeps
+/// the size in bytes and the unit it was typed in; an odd value is no rule.
+fn size_rule(size: Option<&str>, operator: Option<&str>, unit: Option<&str>) -> Option<String> {
+    let bytes: u64 = size?.trim().parse().ok()?;
+    let side = match operator? {
+        "s_sl" => "Larger than",
+        "s_ss" => "Smaller than",
+        _ => return None,
+    };
+    let (per, name) = match unit.unwrap_or("s_sb") {
+        "s_smb" => (1024 * 1024, "MB"),
+        "s_skb" => (1024, "KB"),
+        _ => (1, "bytes"),
+    };
+    let amount = bytes as f64 / per as f64;
+    let shown = if amount.fract() == 0.0 {
+        format!("{amount:.0}")
+    } else {
+        format!("{amount:.1}")
+    };
+    Some(format!("{side} {shown} {name}"))
+}
+
+/// A Gmail system label, such as INBOX or SENT, which is no folder to list.
 pub fn is_system(folder: &str) -> bool {
     matches!(
         folder,
@@ -190,12 +217,19 @@ mod tests {
   <entry>
     <apps:property name='sizeOperator' value='s_sl'/>
   </entry>
+  <entry>
+    <apps:property name='hasAttachment' value='true'/>
+    <apps:property name='size' value='10485760'/>
+    <apps:property name='sizeOperator' value='s_sl'/>
+    <apps:property name='sizeUnit' value='s_smb'/>
+    <apps:property name='label' value='Big'/>
+  </entry>
 </feed>"#;
 
     #[test]
     fn each_entry_becomes_two_lines() {
         let filters = parse(FEED).unwrap();
-        assert_eq!(filters.len(), 3);
+        assert_eq!(filters.len(), 4);
         assert_eq!(filters[0].criteria, "From newsletter@harborweekly.test");
         assert_eq!(filters[0].action, "Skip the Inbox, label News");
         assert_eq!(filters[1].criteria, "Has the words \"invoice & receipt\"");
@@ -203,6 +237,8 @@ mod tests {
         assert!(filters[2]
             .action
             .starts_with("Forwards to old.forward@example.org"));
+        // A size rule shows in its row, as Gmail's own filter list says it.
+        assert_eq!(filters[3].criteria, "Has an attachment, Larger than 10 MB");
     }
 
     #[test]

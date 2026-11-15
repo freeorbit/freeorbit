@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 4ea6a61a on 2026-11-15, diff, plus uncommitted changes.
+Last reviewed: 38aefab9 on 2026-11-15, diff.
 Deep reviewed: f421fab on 2026-11-13.
-Deferred: 1 times, last at ac73311b on 2026-11-15.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `4ea6a61a..38aefab9` | 2026-11-15 | diff |
 | `e702d5f7..4ea6a61a` and uncommitted | 2026-11-15 | diff |
 | `ebe5eb94..e702d5f7` | 2026-11-15 | diff |
 | `f421fab..ebe5eb94` | 2026-11-15 | diff |
@@ -30,21 +31,21 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
+| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
+| [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
+| [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
 | [MOD-174](#mod-174) | Info | deferred | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
 | [MOD-173](#mod-173) | Info | deferred | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
-| [MOD-172](#mod-172) | Low | deferred | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
-| [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
-| [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
@@ -52,6 +53,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-172](#mod-172) | Low | fixed | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
+| [CMT-043](#cmt-043) | Low | fixed | Public functions with no comment above them | plugins/uplink/backend/src/imap.rs:369 |
+| [MOD-178](#mod-178) | Low | fixed | moving/view.rs state grew to 110 lines with the re-pick block inline | plugins/uplink/backend/src/moving/view.rs:68 |
+| [MOD-177](#mod-177) | Low | fixed | tell.rs is 617 lines before its tests | plugins/uplink/backend/src/tell/mod.rs:1 |
+| [MOD-176](#mod-176) | Low | fixed | The message-refused rule is written in Rust and again in TypeScript, and the UI never reads the backend's | plugins/uplink/backend/src/tell.rs:115 |
 | [CMT-042](#cmt-042) | Info | fixed | The focusVisible cast in Select.close has no comment | packages/ui-kit/src/controls/Select/Select.tsx:78 |
 | [MOD-175](#mod-175) | Info | fixed | SOON_SHOWN is exported but used only in its own file | plugins/downlink/ui/src/pages/overview/overviewParts.ts:70 |
 | [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
@@ -236,6 +242,73 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-179
+
+**Mailbox-name encoding is applied at each IMAP call site**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
+| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
+| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
+| Decision | Defer to the next IMAP change, 2026-11-15 |
+
+### MOD-042
+
+**Prepare and Move are over the line**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. 2026-11-15: Move is 125 lines, up 2. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
+| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
+| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
+### MOD-110
+
+**Long hooks and components mix state, pollers, and handlers in one body**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. 2026-11-15: TellContacts is 118 lines, with the no-archive return and the refused line. |
+| Found | 2026-11-08 |
+| Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
+| Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
+| Suggestion | Split useTell into useTellDraft and the message and send part. Look at ForwardMail, MoveItemStep, and GuideEditor the same way when they next change. |
+| Decision | Defer: split useTell when the Tell tab next changes, 2026-11-08. |
+
+### MOD-041
+
+**copy_pass is 136 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. 2026-11-15: copy_pass is 135 lines; the present set became a count map. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
+| Why it matters | A reader has to hold every closure capture at once. |
+| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
+
 ### MOD-174
 
 **The same .nowrap rule is written in two modules**
@@ -267,22 +340,6 @@ Three groups, by what is left to do:
 | Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
 | Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
 | Decision | Defer to 38j3, which changes this loop, 2026-11-15. |
-
-### MOD-172
-
-**ConnectForm is a 122-line component that writes the same field three times**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-15 |
-| Evidence | ConnectForm.tsx:15-137 is 122 lines; Server, Sign in as, and App password each repeat label, TextField, and an onChange that sets the value then calls setRefused(null); the problem line, app-password button, and approval panel sit in the same body. |
-| Why it matters | A fourth field, or a change to how a field clears the refusal, means three edits in one long body. |
-| Suggestion | Pull out a small ConnectField (label, value, setter, reset) and move the approval Panel into its own part. |
-| Decision | Defer to 38j2, which shares the form, 2026-11-15. |
 
 ### STD-015
 
@@ -332,23 +389,6 @@ Three groups, by what is left to do:
 | Why it matters | A reader cannot tell a command from shared plumbing. |
 | Suggestion | Group the commands in a commands folder. |
 | Decision | Defer, 2026-11-03: do when those files next change. |
-
-### MOD-110
-
-**Long hooks and components mix state, pollers, and handlers in one body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. |
-| Found | 2026-11-08 |
-| Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
-| Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
-| Suggestion | Split useTell into useTellDraft and the message and send part. Look at ForwardMail, MoveItemStep, and GuideEditor the same way when they next change. |
-| Decision | Defer: split useTell when the Tell tab next changes, 2026-11-08. |
 
 ### DEP-010
 
@@ -401,23 +441,6 @@ Three groups, by what is left to do:
 | Suggestion | Name the request ModelRequest, and add a line to the word list. |
 | Decision | Accept, fix now in chunk 27, 2026-11-05 |
 
-### MOD-042
-
-**Prepare and Move are over the line**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
-| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
-| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
 ### E2E-046
 
 **A localized Takeout is read as having no mail**
@@ -468,23 +491,6 @@ Three groups, by what is left to do:
 | Suggestion | Move Appearance to AppearanceGroup.tsx, with its constants and Segmented, and optionally Storage to StorageGroup.tsx. |
 | Decision | Defer, split when Settings next changes for its own reason, 2026-11-03. |
 
-### MOD-041
-
-**copy_pass is 136 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
-| Why it matters | A reader has to hold every closure capture at once. |
-| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
 ### ARCH-008
 
 **The shell and core carry the Gmail plugin's guide wording**
@@ -519,6 +525,91 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-172
+
+**ConnectForm is a 122-line component that writes the same field three times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-15: 38j2 split ConnectForm into ConnectField and Approve; 95 lines, one field writer. |
+| Found | 2026-11-15 |
+| Evidence | ConnectForm.tsx:15-137 is 122 lines; Server, Sign in as, and App password each repeat label, TextField, and an onChange that sets the value then calls setRefused(null); the problem line, app-password button, and approval panel sit in the same body. |
+| Why it matters | A fourth field, or a change to how a field clears the refusal, means three edits in one long body. |
+| Suggestion | Pull out a small ConnectField (label, value, setter, reset) and move the approval Panel into its own part. |
+| Decision | Fixed in 38j2, 2026-11-15 |
+
+### CMT-043
+
+**Public functions with no comment above them**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-11-15: a purpose line on each of the four. |
+| Found | 2026-11-15 |
+| Evidence | imap.rs:369 count (edited here), takeout/filters.rs:188 is_system, takeout/contacts.rs:145 new, testdata live_states.rs:22 all. |
+| Why it matters | Purpose is not stated at the definition. |
+| Suggestion | Add a one-line purpose comment to each. |
+| Decision | Accept, fixed in 38j2, 2026-11-15 |
+
+### MOD-178
+
+**moving/view.rs state grew to 110 lines with the re-pick block inline**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | 2026-11-15: copied_elsewhere_status() beside copy_status. |
+| Found | 2026-11-15 |
+| Evidence | A 16-line block (124-138) looks up the pick, calls copied_elsewhere, and builds an ItemStatus by hand, a third hand-built copy. |
+| Why it matters | Over 100 lines, and the ItemStatus shape is written in three places. |
+| Suggestion | Extract copied_elsewhere_status(ctx, picked) -> Option<ItemStatus> beside copy_status. |
+| Decision | Accept, fixed in 38j2, 2026-11-15 |
+
+### MOD-177
+
+**tell.rs is 617 lines before its tests**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | 2026-11-15: the send job moved to tell/send.rs (201 lines); tell/mod.rs is 465. |
+| Found | 2026-11-15 |
+| Evidence | Tests start at line 618; the file holds the Tell tab state and commands (1-460) and the send job (465-617). |
+| Why it matters | Past the 600-line flag, with two jobs that share little. |
+| Suggestion | Move the send job into tell/send.rs. |
+| Decision | Accept, fixed in 38j2, 2026-11-15 |
+
+### MOD-176
+
+**The message-refused rule is written in Rust and again in TypeScript, and the UI never reads the backend's**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | 2026-11-15: the unread Tell.message_refused field is gone; run() checks with message_refused, the UI checks the unsaved draft. |
+| Found | 2026-11-15 |
+| Evidence | tell.rs message_refused and tellParts.ts:38 messageRefused hold the same four-way match and sentences; Tell.message_refused is not read by the UI, only by run() and a test. |
+| Why it matters | A wording or blank-rule change needs two edits with nothing tying them. |
+| Suggestion | Keep the TS check for the unsaved draft and drop the field, or pin the TS sentences to the backend's with a test. |
+| Decision | Accept, fixed in 38j2, 2026-11-15 |
 
 ### CMT-042
 

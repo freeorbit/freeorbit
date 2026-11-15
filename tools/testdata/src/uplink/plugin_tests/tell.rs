@@ -45,8 +45,8 @@ fn the_list_comes_from_the_archive_and_the_template_names_both_addresses() {
     let tell = tell(&core);
     assert_eq!(
         tell.people.len(),
-        409,
-        "DS-GM-36 typical, as the app lists its cards"
+        408,
+        "DS-GM-36 typical, as the app lists its cards, with Mara's own card left out (GM-19.5)"
     );
     let without = tell.people.iter().filter(|p| p.email.is_none()).count();
     assert_eq!(without, 2, "C6 and C8 have no email");
@@ -157,4 +157,29 @@ fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
         .count();
     assert_eq!(sent_now, 8);
     assert!(gmail::tell_to_send(&second).is_empty());
+}
+
+#[test]
+fn a_blank_or_blanks_only_subject_or_message_is_refused_with_the_reason() {
+    // GM-20.8, GM-20.9
+    let (_dir, core) = ready("fastmail", NEW);
+    let ctx = core.context(UPLINK).unwrap();
+    let two = first_emails(&core, 2);
+    gmail::tell_pick(&ctx, &two, true).unwrap();
+    for (subject, body, why) in [
+        ("", "Hi", "Write a subject before sending."),
+        ("New address", " \n\t ", "Write a message before sending."),
+        ("  ", "", "Write a subject and a message before sending."),
+    ] {
+        gmail::tell_set_message(&ctx, subject, body).unwrap();
+        assert_eq!(
+            gmail::tell_message_refused(subject, body).as_deref(),
+            Some(why)
+        );
+        let err = gmail::run_tell_job(&ctx, &mut || false).unwrap_err();
+        assert!(err.to_string().contains(why), "{err}");
+        assert!(tell(&core).people.iter().all(|p| p.outcome.is_none()));
+    }
+    gmail::tell_set_message(&ctx, "New address", "Hi").unwrap();
+    assert_eq!(gmail::tell_message_refused("New address", "Hi"), None);
 }

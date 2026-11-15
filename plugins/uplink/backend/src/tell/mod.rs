@@ -10,17 +10,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
-use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
-use lettre::message::{header::ContentType, Mailbox};
-use lettre::transport::smtp::authentication::Credentials;
-use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::provider::providers::{self, MailCopy};
 
+mod send;
+pub use send::run;
+
 /// SMTP with implicit TLS, which every listed provider takes.
-const SMTP_PORT: u16 = 465;
+pub(crate) const SMTP_PORT: u16 = 465;
 
 pub const JOB_KIND: &str = "tell-send";
 pub const JOB_TITLE: &str = "Telling your contacts";
@@ -29,11 +29,6 @@ pub const JOB_PART: &str = "accounts";
 pub const HOST_ID: &str = "new-mailbox-smtp";
 
 pub const SUBJECT: &str = "My new email address";
-
-/// What a user reads when TLS cannot be set up for the approved server.
-const NO_TLS: &str = "This app could not set up a secure connection to the mail server. Try again.";
-/// What a user reads when a message cannot be put together for one person.
-const NOT_BUILT: &str = "This message could not be put together. Check the subject and try again.";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "kebab-case")]
@@ -99,6 +94,23 @@ pub struct Tell {
     /// The archive has contacts, but was read before they were kept, so it
     /// has to be read again to list them.
     pub needs_reread: bool,
+    /// Why the list holds fewer cards than the archive, when it does
+    /// (GM-19.5).
+    pub count_note: Option<String>,
+    /// Mail came over Gmail's IMAP and no archive was read, so there are no
+    /// contacts to list (GM-19.6).
+    pub contacts_need_archive: bool,
+}
+
+/// Why a subject and body cannot be sent, if they cannot. Only blanks
+/// count as empty.
+pub fn message_refused(subject: &str, body: &str) -> Option<String> {
+    match (subject.trim().is_empty(), body.trim().is_empty()) {
+        (true, true) => Some("Write a subject and a message before sending.".to_owned()),
+        (true, false) => Some("Write a subject before sending.".to_owned()),
+        (false, true) => Some("Write a message before sending.".to_owned()),
+        (false, false) => None,
+    }
 }
 
 /// The message with both addresses filled in. Used until the user edits it.
@@ -194,8 +206,19 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         owner,
         nobody,
     } = saved;
+    // My own card, under my old or new address, is no one to tell (GM-19.5).
+    let mine = |emails: &str| {
+        emails.split('\n').any(|e| {
+            [owner.as_deref(), new_address.as_deref()]
+                .into_iter()
+                .flatten()
+                .any(|own| e.eq_ignore_ascii_case(own))
+        })
+    };
+    let kept = contacts.len() as u64;
     let people: Vec<Person> = contacts
         .into_iter()
+        .filter(|(_, emails)| !mine(emails))
         .map(|(name, emails)| {
             let email = emails
                 .split('\n')
@@ -224,6 +247,15 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         .map(|s| s.contacts)
         .unwrap_or(0);
     let needs_reread = archive_contacts > 0 && people.is_empty();
+    let count_note = (!needs_reread)
+        .then(|| count_note(archive_contacts, kept, people.len() as u64))
+        .flatten();
+    let contacts_need_archive = archive_contacts == 0
+        && ctx.with_db(|conn| {
+            Ok(crate::gmail_imap::mail_is_from_gmail(conn)?
+                && !crate::takeout::archive_extras_read(conn)?)
+        })?;
+
     let problem = job
         .filter(|j| j.state == JobState::Failed)
         .map(|j| j.message.clone());
@@ -235,6 +267,8 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         site_name: provider.map(|p| p.site_name.clone()),
         compose_url: provider.map(|p| p.mail_import.clone()),
         needs_reread,
+        count_note,
+        contacts_need_archive,
         people,
         subject,
         body,
@@ -247,6 +281,32 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         sending: job.is_some_and(|j| matches!(j.state, JobState::Running)),
         nobody,
     })
+}
+
+/// Why the list is shorter than the archive's card count, naming only what
+/// happened: twin cards merged on their first address, and the user's own
+/// card left out (GM-19.5).
+fn count_note(archive: u64, kept: u64, listed: u64) -> Option<String> {
+    if archive <= listed {
+        return None;
+    }
+    let twins = archive.saturating_sub(kept);
+    let own = kept.saturating_sub(listed);
+    let mut why = Vec::new();
+    if twins > 0 {
+        why.push(if twins == 1 {
+            "1 twin card is listed once".to_owned()
+        } else {
+            format!("{twins} twin cards are listed once")
+        });
+    }
+    if own > 0 {
+        why.push("your own card is left out".to_owned());
+    }
+    Some(format!(
+        "{archive} contacts in the archive, {listed} listed: {}.",
+        why.join(", and ")
+    ))
 }
 
 fn parse_outcome(state: &str) -> Outcome {
@@ -392,135 +452,6 @@ pub fn to_send(tell: &Tell) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The send job: one message to each person, from the new address.
-pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    let tell = state(ctx, &[])?;
-    let from = tell
-        .new_address
-        .clone()
-        .ok_or_else(|| PluginError::Other("Set up the new address first.".into()))?;
-    let (user, password) = crate::moving::copy::credentials(ctx)?
-        .ok_or_else(|| PluginError::Other("Connect to the new mailbox on Move first.".into()))?;
-    let server = ctx
-        .host(HOST_ID)?
-        .ok_or_else(|| PluginError::Other("Confirm the send first.".into()))?;
-    let recipients = to_send(&tell);
-    let total = recipients.len() as u64;
-    let from: Mailbox = from
-        .parse()
-        .map_err(|_| PluginError::Other("The new address is not usable.".into()))?;
-    let rt = crate::imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let transport = smtp_transport(&server.host, server.port, Credentials::new(user, password))?;
-    let mut done = 0u64;
-    let mut stop: Option<String> = None;
-    for (name, email) in recipients {
-        if pause() {
-            return Ok(JobRun::Paused);
-        }
-        let outcome = if let Some(why) = &stop {
-            Err(why.clone())
-        } else {
-            match build(&from, &name, &email, &tell.subject, &tell.body) {
-                Err(why) => Err(why),
-                Ok(message) => match rt.block_on(transport.send(message)) {
-                    Ok(_) => Ok(()),
-                    Err(err) => {
-                        let why = describe(&err);
-                        if !err.is_permanent() && !err.is_transient() {
-                            stop = Some(format!("Not sent: {why}"));
-                        }
-                        Err(why)
-                    }
-                },
-            }
-        };
-        record(ctx, &email, &name, outcome)?;
-        done += 1;
-        ctx.report(done, total, JOB_TITLE);
-    }
-    Ok(JobRun::Finished)
-}
-
-/// The connection to the approved server: TLS, or plain only on this computer.
-fn smtp_transport(
-    host: &str,
-    port: u16,
-    credentials: Credentials,
-) -> Result<AsyncSmtpTransport<Tokio1Executor>, PluginError> {
-    let no_tls = |_| PluginError::Other(NO_TLS.to_owned());
-    let builder = if crate::imap::is_loopback(host) {
-        AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(host)
-    } else if port == SMTP_PORT {
-        AsyncSmtpTransport::<Tokio1Executor>::relay(host).map_err(no_tls)?
-    } else {
-        AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(host).map_err(no_tls)?
-    };
-    Ok(builder
-        .port(port)
-        .credentials(credentials)
-        .timeout(Some(std::time::Duration::from_secs(30)))
-        .build())
-}
-
-fn build(
-    from: &Mailbox,
-    name: &str,
-    email: &str,
-    subject: &str,
-    body: &str,
-) -> Result<Message, String> {
-    let address = email
-        .parse()
-        .map_err(|_| "That is not a usable address.".to_owned())?;
-    let to = Mailbox::new(
-        (!name.is_empty() && name != email).then(|| name.to_owned()),
-        address,
-    );
-    Message::builder()
-        .from(from.clone())
-        .to(to)
-        .subject(subject)
-        .header(ContentType::TEXT_PLAIN)
-        .body(body.to_owned())
-        .map_err(|_| NOT_BUILT.to_owned())
-}
-
-fn describe(err: &lettre::transport::smtp::Error) -> String {
-    if err.is_permanent() {
-        match err.status() {
-            Some(code) if code.to_string().starts_with("55") => {
-                "The server said the address does not exist.".to_owned()
-            }
-            Some(code) => format!("The server turned it down ({code})."),
-            None => "The server turned it down.".to_owned(),
-        }
-    } else if err.is_transient() {
-        "The server asked to try again later.".to_owned()
-    } else {
-        crate::imap::CONNECTION_LOST.to_owned()
-    }
-}
-
-fn record(
-    ctx: &PluginContext,
-    email: &str,
-    name: &str,
-    outcome: Result<(), String>,
-) -> Result<(), PluginError> {
-    let (state, message) = match outcome {
-        Ok(()) => ("sent", String::new()),
-        Err(why) => ("failed", why),
-    };
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO tell_result (email, name, state, message) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(email) DO UPDATE SET state = ?3, message = ?4, name = ?2",
-            params![email.to_ascii_lowercase(), name, state, message],
-        )?;
-        Ok(())
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -530,12 +461,5 @@ mod tests {
         let body = template(Some("mara@gmail.test"), Some("mara@newmail.example.net"));
         assert!(body.contains("from mara@gmail.test to mara@newmail.example.net"));
         assert!(template(None, None).contains("my Gmail address"));
-    }
-
-    #[test]
-    fn a_bad_address_fails_before_sending() {
-        let from: Mailbox = "me@example.net".parse().unwrap();
-        assert!(build(&from, "X", "not an address", "s", "b").is_err());
-        assert!(build(&from, "Lena", "lena@example.org", "Héllo 👋", "مرحبا\nline").is_ok());
     }
 }

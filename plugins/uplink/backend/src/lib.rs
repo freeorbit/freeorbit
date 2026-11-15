@@ -7,6 +7,7 @@ pub mod fuzz;
 mod gmail_imap;
 mod imap;
 mod mail;
+mod mailbox_name;
 mod migrations;
 mod moving;
 mod provider;
@@ -104,12 +105,12 @@ pub use takeout::{
     FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
 };
 pub use tell::{
-    finish_without as tell_finish_without, mark_told as tell_mark_told, pick as tell_pick,
-    pick_all as tell_pick_all, run as run_tell_job, set_message as tell_set_message,
-    state as tell_state, to_send as tell_to_send, use_draft as tell_use_draft,
-    use_template as tell_use_template, Outcome as TellOutcome, Person as TellPerson, Tell,
-    HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
-    JOB_TITLE as TELL_JOB_TITLE,
+    finish_without as tell_finish_without, mark_told as tell_mark_told,
+    message_refused as tell_message_refused, pick as tell_pick, pick_all as tell_pick_all,
+    run as run_tell_job, set_message as tell_set_message, state as tell_state,
+    to_send as tell_to_send, use_draft as tell_use_draft, use_template as tell_use_template,
+    Outcome as TellOutcome, Person as TellPerson, Tell, HOST_ID as TELL_HOST_ID,
+    JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART, JOB_TITLE as TELL_JOB_TITLE,
 };
 
 /// This plugin's id, as in its manifest.toml. Everything that names the plugin uses it.

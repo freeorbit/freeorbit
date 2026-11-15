@@ -4,6 +4,8 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-108 | 2026-11-15 | Tell frames show the count line; Allow and connect is regular size in the frames; Overview's Check the copy says After the retry while a folder failed. | Ken on the 38j2 screen ask page, 2026-11-15: GM-19.5 needs the line, D-GM-107 kept the app's button, and Waiting on you points at a check that cannot pass yet. | active |
+| D-GM-107 | 2026-11-15 | Move's pill, connect form, refused line, copy box, and the overview's Move block keep the app's behaviour and words; their frames are redrawn to match (38j2). | Ken chose the app on 38j2's start page, 2026-11-15, for Q-116, Q-117, Q-118's estimate, and Q-119. | active |
 | D-GM-106 | 2026-11-15 | The scan reads each mail's Date as an instant and keeps its day in my zone, with the jiff library reading the system zone; tests name Australia/Sydney. | Ken chose the library over page-side dates at 38j's start, 2026-11-15. | active |
 | D-GM-105 | 2026-11-15 | The scan joins a service's catalog domains into its row, such as facebookmail.com with facebook.com; a domain the catalog does not know stays its own row. | Ken answered Q-105 at 38j's start, 2026-11-15: GM-13 says one row is one organization. | active |
 | D-GM-104 | 2026-11-14 | Eleven code answers from the second prune (G-56 to G-59, G-64 to G-68, G-73, G-74) become lines; Tell refuses a blank subject or body; GM-19 is Risk: high. | Ken chose these on the prune-2 page, 2026-11-14; the blank refusal is a 38j app change. | active |

@@ -169,6 +169,8 @@ test("with mail over IMAP and no archive, a moved item needs a Takeout archive, 
 test("the check line names the copy for an IMAP provider, and reads what is open", () => {
   assert.deepEqual(checkStep(moveState()), { status: "After an import", state: "none" });
   assert.deepEqual(checkStep(moveState({ copy: copyView({}) })), { status: "After the copy", state: "none" });
+  const retry = copyView({ folders: [{ name: "Travel", included: true, state: "failed" }] });
+  assert.deepEqual(checkStep(moveState({ copy: retry })), { status: "After the retry", state: "none" });
   assert.deepEqual(checkStep(moveState({ checkDone: true })), { status: "Done", state: "done" });
   const differs = { item: "contacts", result: "differs", accepted: false };
   assert.deepEqual(checkStep(moveState({ check: [differs] })), { status: "Contacts differs. Waiting on you.", state: "waiting" });

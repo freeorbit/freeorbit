@@ -6,7 +6,7 @@
 //! The calls are async (async-imap on tokio) and run on a small runtime
 //! inside the calling thread, so the plugin's jobs stay synchronous.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::fmt;
 use std::net::IpAddr;
 use std::sync::Arc;
@@ -254,7 +254,7 @@ pub async fn folders(imap: &mut Imap) -> Result<(Vec<Folder>, String), ImapError
             _ => None,
         });
         out.push(Folder {
-            name: name.name().to_owned(),
+            name: crate::mailbox_name::decode(name.name()),
             special,
         });
     }
@@ -291,7 +291,7 @@ pub fn destination(gmail: &str, existing: &[Folder], delimiter: &str) -> (String
 
 /// Make a folder. One that exists already is fine.
 pub async fn create(imap: &mut Imap, name: &str) -> Result<(), ImapError> {
-    match imap.create(name).await {
+    match imap.create(&crate::mailbox_name::encode(name)).await {
         Ok(()) => Ok(()),
         // Another client may have made it meanwhile.
         Err(async_imap::error::Error::No(why))
@@ -313,7 +313,7 @@ pub async fn each_header(
     pause: &mut dyn FnMut() -> bool,
     visit: &mut HeaderVisit<'_>,
 ) -> Result<bool, ImapError> {
-    let mailbox = imap.examine(folder).await?;
+    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
     let mut start = 1;
     while start <= mailbox.exists {
         if pause() {
@@ -340,11 +340,15 @@ pub async fn each_header(
     Ok(false)
 }
 
-/// The Message-IDs already in a folder, so a retry or resume adds only what
-/// is missing.
-pub async fn message_ids(imap: &mut Imap, folder: &str) -> Result<BTreeSet<String>, ImapError> {
-    let mailbox = imap.examine(folder).await?;
-    let mut ids = BTreeSet::new();
+/// How many messages already in a folder carry each Message-ID, so a retry
+/// or resume adds only what is missing, and two messages sharing an ID both
+/// go (GM-07).
+pub async fn message_ids(
+    imap: &mut Imap,
+    folder: &str,
+) -> Result<BTreeMap<String, u64>, ImapError> {
+    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
+    let mut ids = BTreeMap::new();
     if mailbox.exists == 0 {
         return Ok(ids);
     }
@@ -355,15 +359,20 @@ pub async fn message_ids(imap: &mut Imap, folder: &str) -> Result<BTreeSet<Strin
         let item = item?;
         if let Some(header) = item.header() {
             if let Some(id) = message_id(header) {
-                ids.insert(id);
+                *ids.entry(id).or_insert(0) += 1;
             }
         }
     }
     Ok(ids)
 }
 
+/// How many messages a folder holds, by the server's STATUS.
 pub async fn count(imap: &mut Imap, folder: &str) -> Result<u64, ImapError> {
-    Ok(u64::from(imap.status(folder, "(MESSAGES)").await?.exists))
+    Ok(u64::from(
+        imap.status(&crate::mailbox_name::encode(folder), "(MESSAGES)")
+            .await?
+            .exists,
+    ))
 }
 
 /// Add one message to a folder, with its flags and date.
@@ -375,9 +384,14 @@ pub async fn append(
     message: &[u8],
 ) -> Result<(), ImapError> {
     let date = date.map(|d| format!("\"{d}\""));
-    imap.append(folder, Some(flags), date.as_deref(), message)
-        .await
-        .map_err(ImapError::from)
+    imap.append(
+        &crate::mailbox_name::encode(folder),
+        Some(flags),
+        date.as_deref(),
+        message,
+    )
+    .await
+    .map_err(ImapError::from)
 }
 
 pub async fn sign_out(mut imap: Imap) {

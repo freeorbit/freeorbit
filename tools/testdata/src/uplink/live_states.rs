@@ -19,6 +19,7 @@ const WATCH_USER: usize = 29;
 const RUNNING_USER: usize = 30;
 const OVERVIEW_RUNNING_USER: usize = 31;
 
+/// Every live Uplink scenario, in the order the screen list names them.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

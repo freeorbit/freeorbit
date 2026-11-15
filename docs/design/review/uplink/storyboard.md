@@ -29,7 +29,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - "About this plugin" under the header
 3. **gm-overview-waiting** (GM-07, GM-11, GM-18). Chunk 14b, for Fastmail.
    - Prepare done, with the same Takeout line
-   - Move waits on the forwarding code and has a failed folder
+   - Move waits on forwarding being confirmed in Fastmail, and has a failed folder (D-GM-107)
    - Move is suggested next; Accounts shows 90 of 142 handled
    - "About this plugin" under the header
 4. **gm-overview-guided** (GM-07, GM-08, GM-09, GM-10). Chunk 14, for Proton; nothing runs, since Proton does the import.
@@ -183,7 +183,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - Folders: checkbox, count, and target (Inbox, Sent, Archive, or new)
    - Spam left out
    - An existing folder gets mail added; nothing there is deleted
-   - A box with the copy count and time estimate; "Start copying"
+   - A box with the copy count; "Start copying" (no estimate, D-GM-107)
 21. **gm-move-check-imap** (GM-10). The check over IMAP, with "Count again".
    - One row per folder: archive against Fastmail's count
    - Contacts with a typed count; the calendar skipped

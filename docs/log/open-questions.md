@@ -52,20 +52,6 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
 
-## 38j2
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-116 | Move's header pill reads Checked once the copy is checked, while Forward and Filters are still open; the frames keep In progress. Which? | designer | developer | GM-10, GM-11 | 2026-11-15 |
-| Q-117 | On the connect form, should Allow and connect be dimmed with no password, name the provider in a refused line, and bold the sample password, as the frames do? | designer | developer | GM-07, GM-26 | 2026-11-15 |
-| Q-118 | Should Move's folder table be one bordered table with status icons, and the copy box give a time estimate, as gm-move and gm-move-imap-ready draw? | designer | developer | GM-07 | 2026-11-15 |
-| Q-119 | gm-overview-waiting asks for Google's forwarding code in the app; GM-11 says the app never reads it. Redraw the frame to the app's Move block? | designer | developer | GM-11, GM-18 | 2026-11-15 |
-
-- **Q-116.** gm-move-forward, gm-move-forward-on, gm-move-filters, gm-move-filters-none. No acceptance line names the pill; GM-10 makes Check the copy a step of its own. Lean: the frames, In progress until Move's last step, since Forward and Filters are still to do. From [the screen review](../research/screen-review-2026-11-15.md), 2026-11-15.
-- **Q-117.** gm-prepare-imap, gm-move-connect, gm-move-connect-refused, gm-prepare-imap-refused. GM-26.3 asks a refused password to show the app-password shape, which the Gmail line does and the Fastmail line does not; 38j refuses an empty password before connecting, which fits a dimmed button. 38j2 splits ConnectForm (MOD-172), so ask then. The refused field's danger border was a fault, fixed in 38p.
-- **Q-118.** gm-move, gm-move-imap-ready. GM-07.1 and GM-07.2 ask for the folders and folder and overall progress, which both show; no line asks for icons or an estimate. An estimate needs a measured speed, which the app does not keep. gm-move-check-imap's "Archived 1 fewer" box is not in gmail-copied-live either: the screens' GreenMail refuses nothing.
-- **Q-119.** gm-overview-waiting. GM-11.7: forwarding is always my own mark, and the app does not read Google's confirmation mail, so the frame's Enter the code and Retry the folder are older than the story. Lean: redraw the frame.
-
 ## 37a
 
 | ID | Question | Needs | From | Story | Raised |
@@ -78,6 +64,7 @@ None.
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
+| Q-132 | Should Move's folder table be one bordered table with status icons, as gm-move draws, or keep the app's separate rows? | designer | developer | GM-07 | 2026-11-15 |
 | Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
 | Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
 | Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 |
@@ -138,6 +125,7 @@ None.
 | Q-127 | On Ask: should Export show before any request is made, and the pill read the law rather than Not started, as dr-requests-ask draws? | designer | developer | DR-06 | 2026-11-15 |
 | Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
+| Q-133 | Should Tell's Send and Finish buttons share one row, and the guided steps fit at 1280x800, as the frames draw them? | designer | developer | GM-20 | 2026-11-15 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -269,3 +257,5 @@ None.
 - **Q-128.** dr-requests-letter-moved, -dates, -complaint, -answered, -extended, -id-reply, -reminder. DR-07.4 asks for "Use the template", which the app shows faint while the letter is the template. DR-01.3 makes answered in part past its due date late, so "Late 14 days" fits. The rest is colour, width, and wording.
 - **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
+- **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
+- **Q-133.** Revisit when: the next chunk that changes Tell's message panel

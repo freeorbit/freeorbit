@@ -67,7 +67,10 @@ export function itemNote(status: ItemStatus, site: string, size: string): { note
     case "saved":
       return { note: "File saved. Waiting on you.", state: "waiting" };
     case "imported":
-      return { note: `Done. Imported in ${status.importedInto ?? site}.`, state: "done" };
+      return {
+        note: status.copied ? `Done. Copied to ${status.importedInto}.` : `Done. Imported in ${status.importedInto ?? site}.`,
+        state: "done",
+      };
     case "skipped":
       return { note: "Skipped", state: "skipped" };
     default:

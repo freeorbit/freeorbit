@@ -123,10 +123,6 @@ fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
     assert!(!manifest.contains("CANARY") && !manifest.contains("gmail.test"));
 }
 
-/// Where the app today differs from `move/`'s checks. Each line is found by
-/// a test below, which fails when the app is fixed, so the list only shrinks.
-const APP_GAPS: &[&str] = &["a turned-away message is not tried again on retry"];
-
 #[test]
 fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
     // GM-07.1
@@ -358,7 +354,7 @@ fn empty_and_ines_hold_what_they_say() {
 /// count (R-GM-152).
 #[test]
 fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
-    // GM-07.9
+    // GM-07.9, GM-07.10
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     states::choosing(&core).unwrap();
@@ -380,23 +376,22 @@ fn a_refused_message_is_turned_away_and_tried_again_on_retry() {
         .filter(|l| l.command == "APPEND")
         .map(|l| l.detail.clone())
         .collect();
-    let mut gaps = Vec::new();
-    if !retried.iter().any(|d| d.contains(&refused)) {
-        gaps.push("a turned-away message is not tried again on retry");
-    }
+    assert!(
+        retried.iter().any(|d| d.contains(&refused)),
+        "the turned-away message is tried again: {retried:?}"
+    );
     assert!(
         retried.iter().all(|d| d.contains(&refused)),
         "R-GM-153: nothing kept is sent again: {retried:?}"
     );
-    assert_eq!(gaps, APP_GAPS);
 }
 
 /// The `move-folders` and `message` input classes of `move/mail-faults.md`
 /// and `formats.md` that the copy shows (R-GM-49, R-GM-121, R-GM-153): each row's
 /// messages, added to DS-GM-27 `tiny` and copied, are kept once in each ticked
 /// folder with their Date unchanged. The copy needs an IMAP stand-in, so
-/// the rows run here, not in the plugin. A row whose Expect the app does
-/// not meet yet is in `MAIL_CLASS_GAPS`.
+/// the rows run here, not in the plugin. Two messages sharing a Message-ID
+/// are both kept (GM-07).
 #[test]
 fn each_move_message_class_is_copied_as_its_expect() {
     // GM-07.9
@@ -508,7 +503,6 @@ fn each_move_message_class_is_copied_as_its_expect() {
             &[("INBOX", 4)],
         ),
     ];
-    let mut gaps = Vec::new();
     for (class, rows, want) in ROWS {
         let added: Vec<String> = rows
             .iter()
@@ -527,14 +521,13 @@ fn each_move_message_class_is_copied_as_its_expect() {
         let server = provider_stand_in(MARA).unwrap();
         sign_in(&core, server.imap_port, MARA).unwrap();
         copy(&core, &folders(&core).unwrap().1).unwrap();
-        let mut met = true;
         for (folder, count) in *want {
             let kept: Vec<Vec<u8>> = server
                 .folder(folder)
                 .into_iter()
                 .filter(|m| mailbox::body_marker(m).is_some_and(|k| k.contains("FIX")))
                 .collect();
-            met &= kept.len() == *count;
+            assert_eq!(kept.len(), *count, "{class}: {folder}");
             for (raw, text) in kept.iter().zip(&added) {
                 if let Some(date) = text.lines().find(|l| l.starts_with("Date:")) {
                     assert!(
@@ -544,18 +537,8 @@ fn each_move_message_class_is_copied_as_its_expect() {
                 }
             }
         }
-        if !met {
-            gaps.push(*class);
-        }
     }
-    assert_eq!(gaps, MAIL_CLASS_GAPS);
 }
-
-/// Where the app today differs from the classes above.
-const MAIL_CLASS_GAPS: &[&str] = &[
-    // Two different messages sharing a Message-ID are copied once.
-    "message / Message-ID missing or shared",
-];
 
 /// `move-provider` Writable and Not writable: the shipped write flag routes
 /// each provider, and Zoho copies over IMAP with no file saved (R-GM-108, R-GM-155).

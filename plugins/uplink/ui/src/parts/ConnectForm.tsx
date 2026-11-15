@@ -48,6 +48,12 @@ export function ConnectForm({
   const typed = appPassword(password);
   const problem = refused ?? (password && !typed ? NO_APP_PASSWORD : null);
 
+  // Any change to a field clears the server's last refusal.
+  const edited = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    setRefused(null);
+  };
+
   async function connect() {
     setRefused(await onConnect(host, port, user, typed));
   }
@@ -61,42 +67,15 @@ export function ConnectForm({
     >
       {label && <div className={styles.label}>{label}</div>}
       <div className={styles.form}>
-        <span className={styles.formLabel}>Server</span>
-        <TextField
-          className={styles.input}
-          aria-label="Server"
-          value={server}
-          spellCheck={false}
-          placeholder="imap.example.com"
-          onChange={(event) => {
-            setServer(event.target.value);
-            setRefused(null);
-          }}
-        />
-        <span className={styles.formLabel}>Sign in as</span>
-        <TextField
-          className={styles.input}
-          aria-label="Sign in as"
-          value={user}
-          spellCheck={false}
-          onChange={(event) => {
-            setUser(event.target.value);
-            setRefused(null);
-          }}
-        />
-        <span className={styles.formLabel}>App password</span>
-        <TextField
-          className={styles.input}
-          invalid={Boolean(problem)}
-          aria-label="App password"
-          type="password"
+        <ConnectField label="Server" value={server} placeholder="imap.example.com" onChange={edited(setServer)} />
+        <ConnectField label="Sign in as" value={user} onChange={edited(setUser)} />
+        <ConnectField
+          label="App password"
           value={password}
+          password
           placeholder="Paste the app password"
-          aria-invalid={problem ? true : undefined}
-          onChange={(event) => {
-            setPassword(event.target.value);
-            setRefused(null);
-          }}
+          invalid={Boolean(problem)}
+          onChange={edited(setPassword)}
         />
         {problem && (
           <p className={`${styles.refusedLine} ${styles.formWide}`} role="alert">
@@ -119,19 +98,78 @@ export function ConnectForm({
           </div>
         )}
       </div>
-      <Panel inner className={styles.approve}>
-        <div className={styles.strong}>
-          This app will connect to {host || "the server above"}
-          {example}
-        </div>
-        <p className={styles.quiet}>{why}</p>
-        <div className={styles.row}>
-          <Button type="submit" variant="primary" disabled={!host || !typed || Boolean(problem) || busy}>
-            Allow and connect
-          </Button>
-          <span className={styles.quiet}>{after}</span>
-        </div>
-      </Panel>
+      <Approve
+        host={host}
+        example={example}
+        why={why}
+        after={after}
+        disabled={!host || !typed || Boolean(problem) || busy}
+      />
     </form>
+  );
+}
+
+/** One labelled field of the form. */
+function ConnectField({
+  label,
+  value,
+  placeholder,
+  password = false,
+  invalid = false,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  placeholder?: string;
+  password?: boolean;
+  invalid?: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <>
+      <span className={styles.formLabel}>{label}</span>
+      <TextField
+        className={styles.input}
+        aria-label={label}
+        value={value}
+        type={password ? "password" : undefined}
+        spellCheck={password ? undefined : false}
+        placeholder={placeholder}
+        invalid={invalid}
+        aria-invalid={invalid ? true : undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </>
+  );
+}
+
+/** The box that names the server before anything connects. */
+function Approve({
+  host,
+  example,
+  why,
+  after,
+  disabled,
+}: {
+  host: string;
+  example?: string;
+  why: string;
+  after: string;
+  disabled: boolean;
+}) {
+  return (
+    <Panel inner className={styles.approve}>
+      <div className={styles.strong}>
+        This app will connect to {host || "the server above"}
+        {example}
+      </div>
+      <p className={styles.quiet}>{why}</p>
+      <div className={styles.row}>
+        <Button type="submit" variant="primary" disabled={disabled}>
+          Allow and connect
+        </Button>
+        <span className={styles.quiet}>{after}</span>
+      </div>
+    </Panel>
   );
 }

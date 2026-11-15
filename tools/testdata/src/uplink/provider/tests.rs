@@ -186,9 +186,7 @@ fn the_manifest_names_no_person_or_canary() {
     assert_eq!(list_toml(2), list_toml(2));
 }
 
-/// Where `gmail-provider-repicked` differs from GM-04 today (D-GM-096).
-const REPICK_GAPS: &[&str] = &["Move does not note mail copied to Fastmail before the re-pick"];
-
+// GM-04.7
 #[test]
 fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
     let dir = tempfile::tempdir().unwrap();
@@ -211,11 +209,9 @@ fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
     );
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
     let state = gmail::move_state(&ctx, &[]).unwrap();
-    let mut gaps = Vec::new();
-    if state.mail.imported_into.as_deref() != Some("Fastmail") {
-        gaps.push("Move does not note mail copied to Fastmail before the re-pick");
-    }
-    assert_eq!(gaps, REPICK_GAPS);
+    assert_eq!(state.mail.imported_into.as_deref(), Some("Fastmail"));
+    assert!(state.mail.copied, "Move notes it was copied there");
+    assert_eq!(state.mail.state, gmail::ItemState::Imported);
     let (_dir, core) = build("gmail-provider-repicked");
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
 }

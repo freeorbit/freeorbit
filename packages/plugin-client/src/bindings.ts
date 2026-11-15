@@ -1619,6 +1619,11 @@ export type ItemStatus_Deserialize = {
 	 *  "Proton". It stays after a re-pick.
 	 */
 	importedInto?: string | null,
+	/**
+	 *  The mail went in by this app's IMAP copy, to a provider picked
+	 *  before the one now set up (GM-04.7).
+	 */
+	copied: boolean,
 };
 
 export type ItemStatus_Serialize = {
@@ -1634,6 +1639,11 @@ export type ItemStatus_Serialize = {
 	 *  "Proton". It stays after a re-pick.
 	 */
 	importedInto: string | null,
+	/**
+	 *  The mail went in by this app's IMAP copy, to a provider picked
+	 *  before the one now set up (GM-04.7).
+	 */
+	copied: boolean,
 };
 
 /**  One job as the shell's status bar shows it. */
@@ -3012,6 +3022,16 @@ export type Tell_Deserialize = {
 	 *  has to be read again to list them.
 	 */
 	needsReread: boolean,
+	/**
+	 *  Why the list holds fewer cards than the archive, when it does
+	 *  (GM-19.5).
+	 */
+	countNote?: string | null,
+	/**
+	 *  Mail came over Gmail's IMAP and no archive was read, so there are no
+	 *  contacts to list (GM-19.6).
+	 */
+	contactsNeedArchive: boolean,
 };
 
 export type Tell_Serialize = {
@@ -3051,6 +3071,16 @@ export type Tell_Serialize = {
 	 *  has to be read again to list them.
 	 */
 	needsReread: boolean,
+	/**
+	 *  Why the list holds fewer cards than the archive, when it does
+	 *  (GM-19.5).
+	 */
+	countNote: string | null,
+	/**
+	 *  Mail came over Gmail's IMAP and no archive was read, so there are no
+	 *  contacts to list (GM-19.6).
+	 */
+	contactsNeedArchive: boolean,
 };
 
 /**  The text size. Normal is the default. */

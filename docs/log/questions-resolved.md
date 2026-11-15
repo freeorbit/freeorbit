@@ -58,6 +58,10 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-111 | Downlink's fixed copy differs from its frames on several screens, such as the deadline weekend sentence and the Germany state hint. Redraw the frames or change the copy? | designer | developer | DR-02 | 2026-11-14 | 2026-11-14 | D-DR-057 |
 | Q-112 | The app adds pieces the frames lack: a method choice and Back in Send, Save the letter, and name fields above Reword's letter. Redraw the frames to match? | designer | developer | DR-08 | 2026-11-14 | 2026-11-14 | D-DR-057 |
 | Q-105 | Should the scan merge a service's catalog domains, such as facebookmail.com and facebook.com, into one row? | owner | developer | GM-13 | 2026-11-13 | 2026-11-15 | D-GM-105 |
+| Q-116 | Move's header pill reads Checked once the copy is checked, while Forward and Filters are still open; the frames keep In progress. Which? | designer | developer | GM-10, GM-11 | 2026-11-15 | 2026-11-15 | D-GM-107 |
+| Q-117 | On the connect form, should Allow and connect be dimmed with no password, name the provider in a refused line, and bold the sample password, as the frames do? | designer | developer | GM-07, GM-26 | 2026-11-15 | 2026-11-15 | D-GM-107 |
+| Q-119 | gm-overview-waiting asks for Google's forwarding code in the app; GM-11 says the app never reads it. Redraw the frame to the app's Move block? | designer | developer | GM-11, GM-18 | 2026-11-15 | 2026-11-15 | D-GM-107 |
+| Q-118 | Should Move's folder table be one bordered table with status icons, and the copy box give a time estimate, as gm-move and gm-move-imap-ready draw? | designer | developer | GM-07 | 2026-11-15 | 2026-11-15 | D-GM-107 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

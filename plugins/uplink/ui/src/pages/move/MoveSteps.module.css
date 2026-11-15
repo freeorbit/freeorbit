@@ -203,10 +203,6 @@
   font-weight: var(--font-weight-strong);
 }
 
-.same {
-  color: var(--color-accent);
-}
-
 .count {
   width: 120px;
 }

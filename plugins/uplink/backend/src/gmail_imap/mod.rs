@@ -346,7 +346,9 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
                     break;
                 }
                 let label = label_of(folder);
-                let mailbox = session.examine(&folder.name).await?;
+                let mailbox = session
+                    .examine(&crate::mailbox_name::encode(&folder.name))
+                    .await?;
                 if mailbox.exists == 0 {
                     continue;
                 }
