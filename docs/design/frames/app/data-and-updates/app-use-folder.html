@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-use-folder</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="settings">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+  </header>
+  <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
+    <div class="ghost" style="height: 96px"></div>
+    <div class="ghost" style="height: 140px"></div>
+    <div class="ghost" style="height: 240px"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog">
+    <h2 class="h2">Use the Freeorbit data in that folder?</h2>
+    <p class="secondary">That folder already holds Freeorbit data. Nothing is copied over it.</p>
+
+    <div class="form mt-3">
+      <div class="form-row"><span class="form-label">Folder:</span><div><span class="field" style="display: block">/mnt/data/Freeorbit</span></div></div>
+    </div>
+
+    <div class="label mt-4">What happens</div>
+    <ul class="inset vstack tight">
+      <li>The app restarts on the data in that folder.</li>
+      <li>Your data in ~/.local/share/org.freeorbit.desktop stays where it is, and is not shown.</li>
+    </ul>
+
+    <div class="dialog-actions">
+      <span class="btn">Cancel</span>
+      <span class="btn primary">Use this folder</span>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

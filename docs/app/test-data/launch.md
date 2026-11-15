@@ -21,6 +21,7 @@ Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `ap
 
 | State | What is already done |
 | --- | --- |
+| `app-empty` | A new data folder: nothing accepted or installed (D-APP-068) |
 | `app-catalog` | Promise passed, nothing installed, AI off |
 | `app-uplink-mid-step` | `app-small`, Uplink last used, 6 items committed, the 7th edited, not committed |
 | `app-paused-off` | `app-small`, Uplink last used, then turned off |

@@ -26,6 +26,21 @@ pub fn web_address(value: &str) -> Option<String> {
     is_web_address(&address).then_some(address)
 }
 
+/// A button's address: a web address, or a `mailto:` one as typed. The guide
+/// opens https and mailto, and shows any other address as text (D-APP-058).
+fn button_address(value: &str) -> Option<String> {
+    let value = value.trim();
+    let mail = value
+        .get(..7)
+        .is_some_and(|scheme| scheme.eq_ignore_ascii_case("mailto:"));
+    if mail {
+        let rest = &value[7..];
+        return (!rest.is_empty() && !rest.starts_with('?') && !rest.contains(char::is_whitespace))
+            .then(|| value.to_owned());
+    }
+    web_address(value)
+}
+
 /// `mailto:` and `javascript:` have a scheme. `chase.com:443/x` does not,
 /// because a scheme has no dot.
 pub(super) fn has_scheme(value: &str) -> bool {
@@ -81,8 +96,10 @@ pub(super) fn tidy_section(section: GuideSection) -> Result<Option<GuideSection>
         if label.is_empty() && typed.is_empty() {
             continue;
         }
-        let address = web_address(typed).ok_or_else(|| {
-            PluginError::Other(format!("Use a web address for the button `{label}`."))
+        let address = button_address(typed).ok_or_else(|| {
+            PluginError::Other(format!(
+                "Use a web or mailto address for the button `{label}`."
+            ))
         })?;
         let label = label_or_address(label, &address);
         links.push(GuideLink { label, address });

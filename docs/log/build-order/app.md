@@ -115,3 +115,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.
 - 2026-11-15: 38i2 started on `app/38i2-model-answers`. R-APP-22 dropped, Q-073 closed at its start.
 - 2026-11-15: 38i2 done. Light review, three findings fixed; screen run deferred; APP-14.2 walked; 38i3 next.
+- 2026-11-15: 38i3 started on `app/38i3-folder-backup-links`. D-APP-064 to D-APP-068 settle G-APP-34 to G-APP-37 and add app-empty and app-large.
+- 2026-11-15: 38i3 done. Light review, three findings fixed; deep screen run accepted with the gm-move pair left open; Q-135 raised.

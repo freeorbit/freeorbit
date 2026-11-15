@@ -12,6 +12,14 @@ pub use freeorbit_plugin_api::{SecretError, SecretStore};
 use keyring::v1::{Entry, Error as KeyringError};
 use rusqlite::{params, Connection};
 
+/// Every key a plugin saved, as `(plugin_id, key)`, from the list
+/// [`TrackedSecrets`] keeps in `db`. Never a value.
+pub(crate) fn saved_keys(db: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
+    db.prepare("SELECT plugin_id, key FROM plugin_secret ORDER BY plugin_id, key")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect()
+}
+
 /// The service [`freeorbit_plugin_api::PluginContext`] uses for one plugin.
 pub fn service_name(plugin_id: &str) -> String {
     format!("freeorbit.{plugin_id}")

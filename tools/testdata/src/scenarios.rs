@@ -21,7 +21,7 @@ fn shell() -> Vec<Scenario> {
         Scenario {
             name: "first-run",
             about: "A new data folder: nothing accepted or installed. Opens on the privacy promise.",
-            states: &[],
+            states: &["app-empty"],
             build: |_| Ok(()),
         },
         Scenario {
@@ -45,6 +45,8 @@ pub fn app() -> Vec<Scenario> {
     let mut list = shell();
     list.extend(crate::app::states::all());
     list.extend(crate::app::models::all());
+    list.extend(crate::app::folders::all());
+    list.extend(crate::app::guides::all());
     list
 }
 
@@ -87,6 +89,8 @@ pub fn listed() -> Vec<Listed> {
             crate::app::states::all()
                 .into_iter()
                 .chain(crate::app::models::all())
+                .chain(crate::app::folders::all())
+                .chain(crate::app::guides::all())
                 .map(|s| app_listed(s, "The app, with Uplink and Downlink")),
         )
         .collect();
@@ -183,6 +187,7 @@ mod ai_off {
     /// AI off with no model (Uplink R-GM-27, Downlink R-DR-29).
     fn ai_on(name: &str) -> bool {
         crate::app::models::ai_on(name)
+            || crate::app::folders::ai_on(name)
             || crate::test_data_plugins()
                 .iter()
                 .any(|plugin| (plugin.scenario_ai_on)(name))

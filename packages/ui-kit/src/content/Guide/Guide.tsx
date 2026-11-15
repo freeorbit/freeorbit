@@ -5,6 +5,7 @@ import { Button } from "../../controls/Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./Guide.module.css";
 import { StepNumber } from "../StepNumber/StepNumber.tsx";
+import { guideLinkOpens } from "./guideLink.ts";
 
 export interface GuideLinkItem {
   label: string;
@@ -29,6 +30,15 @@ export interface GuideProps {
   stepsAction?: ReactNode;
   /** Sits under the last section, such as `GuideSources`. */
   footer?: ReactNode;
+}
+
+/** A guide address that does not open, as plain text after its label. */
+function PlainLink({ link }: { link: GuideLinkItem }) {
+  return (
+    <span className={styles.plainLink}>
+      {link.label}: {link.address}
+    </span>
+  );
 }
 
 /** What a section still says it holds: "2 steps · 1 link". `steps` is null for a paragraph. */
@@ -99,12 +109,16 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }:
                 )}
                 {section.links.length > 0 && !renderLink && (
                   <div className={styles.links}>
-                    {section.links.map((link, n) => (
-                      <Button key={n} size="small" wrap title={link.address} onClick={() => onOpenLink?.(link.address)}>
-                        {link.label}
-                        <Icon name="external" size="small" />
-                      </Button>
-                    ))}
+                    {section.links.map((link, n) =>
+                      guideLinkOpens(link.address) ? (
+                        <Button key={n} size="small" wrap title={link.address} onClick={() => onOpenLink?.(link.address)}>
+                          {link.label}
+                          <Icon name="external" size="small" />
+                        </Button>
+                      ) : (
+                        <PlainLink key={n} link={link} />
+                      ),
+                    )}
                   </div>
                 )}
               </div>
@@ -136,7 +150,10 @@ export function GuideSources({ sources, title = "Sources", checked, onOpen }: Gu
   return (
     <div className={styles.sources}>
       <span className={styles.sourcesTitle}>{title}</span>
-      {sources.map((source) => (
+      {sources.map((source) =>
+        !guideLinkOpens(source.address) ? (
+          <PlainLink key={source.address} link={source} />
+        ) : (
         <span key={source.address} className={styles.source}>
           <button type="button" className={styles.sourceLink} onClick={() => onOpen(source.address)}>
             {source.label}
@@ -145,7 +162,8 @@ export function GuideSources({ sources, title = "Sources", checked, onOpen }: Gu
             {source.address}
           </span>
         </span>
-      ))}
+        ),
+      )}
       {checked && <span className={styles.checked}>Checked {shortDate(checked)}</span>}
     </div>
   );

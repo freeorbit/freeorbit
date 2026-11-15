@@ -18,6 +18,7 @@ use freeorbit_plugin_api::cap_tar_records;
 use reqwest::Url;
 use rusqlite::{params, Connection, OpenFlags};
 use tar::{Archive, EntryType};
+use unicode_normalization::UnicodeNormalization;
 
 use crate::ai::assistant::is_this_computer;
 
@@ -29,12 +30,26 @@ const TEST_WORK_FACTOR: u8 = 10;
 #[cfg(all(feature = "fast-backup-tests", not(debug_assertions)))]
 compile_error!("fast-backup-tests weakens backup passphrases and is for debug test builds only");
 
+use crate::app::secrets::{saved_keys, service_name};
 use crate::data_folder::copy::{
     copy_backed_up, is_backed_up_entry, is_sqlite_journal, schema_version, PENDING_RESTORE,
     REPLACED, STAGING,
 };
 use crate::error::CoreError;
 use crate::{app::settings, storage, Core};
+
+/// A restore just finished: when its backup was made, and what to connect
+/// again, since a backup holds no key or password (APP-21).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, specta::Type)]
+#[serde(rename_all = "camelCase")]
+pub struct Restored {
+    /// When the backup was made, as Unix seconds.
+    pub made: u32,
+    /// Each plugin with a password or key this computer does not have, by name.
+    pub plugins: Vec<String>,
+    /// The cloud service's host, when its key is not on this computer.
+    pub cloud_host: Option<String>,
+}
 
 /// Holds when the backup was made, as Unix seconds.
 const STAMP_FILE: &str = "backup-made.txt";
@@ -46,6 +61,27 @@ const APPLYING: &str = "APPLYING";
 const MAX_UNPACKED_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_ENTRIES: u64 = 200_000;
 
+/// The fewest characters a passphrase may have (APP-21).
+pub const MIN_PASSPHRASE: usize = 12;
+
+/// The passphrase a backup is locked with: in NFC, so the same text typed on
+/// another system opens it, and with nothing trimmed. It must have at least
+/// 12 characters, counted in code points (D-APP-064).
+pub fn backup_passphrase(typed: &str) -> Result<String, CoreError> {
+    let passphrase = nfc(typed);
+    if passphrase.chars().count() < MIN_PASSPHRASE {
+        return Err(CoreError::Refused(format!(
+            "Use at least {MIN_PASSPHRASE} characters."
+        )));
+    }
+    Ok(passphrase)
+}
+
+/// A passphrase in NFC, the form a backup is locked and opened with.
+fn nfc(text: &str) -> String {
+    text.nfc().collect()
+}
+
 fn not_a_backup() -> CoreError {
     CoreError::Refused("This file is not a Freeorbit backup, or it is damaged.".into())
 }
@@ -54,12 +90,10 @@ impl Core {
     /// Write an encrypted backup to `dest`. The file appears only when it is
     /// complete. A job left running comes back from its last checkpoint.
     pub fn back_up(&self, passphrase: &str, dest: &Path) -> Result<(), CoreError> {
-        if passphrase.is_empty() {
-            return Err(CoreError::Refused("Choose a passphrase.".into()));
-        }
+        let passphrase = backup_passphrase(passphrase)?;
         let staging = self.data_dir.join(STAGING);
         let part = dest.with_extension("part");
-        let result = write_archive(&self.data_dir, &staging, passphrase, &part)
+        let result = write_archive(&self.data_dir, &staging, &passphrase, &part)
             .and_then(|()| Ok(fs::rename(&part, dest)?));
         let _ = fs::remove_dir_all(&staging);
         if result.is_err() {
@@ -80,7 +114,8 @@ impl Core {
         if pending.exists() {
             fs::remove_dir_all(&pending)?;
         }
-        let result = unpack_archive(backup, passphrase, &pending)
+        let passphrase = nfc(passphrase);
+        let result = unpack_archive(backup, &passphrase, &pending)
             .and_then(|()| self.check_versions(&pending))
             .and_then(|()| Ok(File::create(pending.join(READY)).map(|_| ())?));
         if result.is_err() {
@@ -105,12 +140,54 @@ impl Core {
         Ok(())
     }
 
-    /// When a restore finished, once, for the dialog after the restart.
-    pub fn take_restored_from(&self) -> Result<Option<u32>, CoreError> {
+    /// A restore that finished, once, for the dialog after the restart.
+    pub fn take_restored(&self) -> Result<Option<Restored>, CoreError> {
         let db = self.app_db()?;
         let made = settings::get(&db, settings::RESTORED_FROM)?;
-        settings::clear(&db, settings::RESTORED_FROM)?;
-        Ok(made.and_then(|text| text.parse().ok()))
+        let Some(made) = made.and_then(|text| text.parse().ok()) else {
+            settings::clear(&db, settings::RESTORED_FROM)?;
+            return Ok(None);
+        };
+        let saved = saved_keys(&db)?;
+        let cloud_address = settings::get(&db, settings::CLOUD_ADDRESS)?;
+        drop(db);
+        let restored = Restored {
+            made,
+            plugins: self.plugins_to_sign_in(saved),
+            cloud_host: self.cloud_to_connect(cloud_address.as_deref()),
+        };
+        settings::clear(&*self.app_db()?, settings::RESTORED_FROM)?;
+        Ok(Some(restored))
+    }
+
+    /// Each plugin, by name, with a saved key this computer's keychain does not
+    /// have. A keychain that cannot be read counts as missing: ask again.
+    fn plugins_to_sign_in(&self, saved: Vec<(String, String)>) -> Vec<String> {
+        let mut plugins = Vec::new();
+        for (plugin_id, key) in saved {
+            let here = self
+                .secrets
+                .get(&service_name(&plugin_id), &key)
+                .is_ok_and(|value| value.is_some());
+            let name = self
+                .plugins
+                .iter()
+                .find(|plugin| plugin.manifest().id == plugin_id)
+                .map_or(plugin_id, |plugin| plugin.manifest().name.clone());
+            if !here && !plugins.contains(&name) {
+                plugins.push(name);
+            }
+        }
+        plugins
+    }
+
+    /// The cloud service's host when its key is not here, read the same way.
+    fn cloud_to_connect(&self, address: Option<&str>) -> Option<String> {
+        match self.cloud_service() {
+            Ok(cloud) if cloud.connected => None,
+            Ok(cloud) => cloud.host,
+            Err(_) => address.and_then(crate::ai::assistant::address_host),
+        }
     }
 
     /// When the last backup was made, as Unix seconds.
@@ -317,12 +394,7 @@ fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError>
         return Ok(());
     }
     let old = Connection::open_with_flags(old, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-    let mut rows = old.prepare("SELECT plugin_id, key FROM plugin_secret")?;
-    let keys = rows.query_map([], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-    })?;
-    for key in keys {
-        let (plugin_id, key) = key?;
+    for (plugin_id, key) in saved_keys(&old)? {
         conn.execute(
             "INSERT OR IGNORE INTO plugin_secret (plugin_id, key) VALUES (?1, ?2)",
             params![plugin_id, key],

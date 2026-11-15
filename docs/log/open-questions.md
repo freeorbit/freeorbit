@@ -111,6 +111,7 @@ None.
 | Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
+| Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -239,3 +240,4 @@ None.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
 - **Q-134.** Revisit when: a chunk touches the IMAP copy stand-in or GreenMail
+- **Q-135.** Revisit when: a chunk touches the model download or pause_all_jobs, or a user reports a move refused while downloading

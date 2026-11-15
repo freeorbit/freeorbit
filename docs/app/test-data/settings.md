@@ -14,12 +14,13 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 | | |
 | --- | --- |
 | Seed and size | `1114`; small, and large for the copy |
-| Stand-ins | A second disk stand-in that can be unplugged and filled |
+| Stand-ins | A second disk: a folder, unplugged by renaming it away, filled by a debug-only free-space reading (D-APP-068) |
 
 ## Journey states
 
 | State | What is already done |
 | --- | --- |
+| `app-large` | `app-medium` at large size, for the copy (D-APP-068) |
 | `app-moving` | `app-large`, a move to the second disk under way |
 | `app-folder-missing` | `app-small` moved to the second disk, then unplugged |
 
@@ -32,7 +33,7 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 | `data-folder` | A Freeorbit data folder | an earlier `app-small` folder | Offered to use; nothing copied over it | APP-18 | |
 | `data-folder` | Space | free space one byte short of the data; exactly enough | Refused; accepted | APP-18 | |
 | `data-folder` | Names | spaces and `#`; `Hëlga Ørn`; `山田 花子`; RTL; a 250-character path | Shown as given; moves | APP-18 | R-APP-06 |
-| `data-folder` | Hidden files only | `lost+found`; `.Trash-1000` | As G-APP-37 settles | APP-18 | |
+| `data-folder` | Hidden files only | `lost+found`; `.Trash-1000` | Accepted as empty; left alone (D-APP-067) | APP-18 | |
 
 ## Edge-case fixtures
 
@@ -43,6 +44,4 @@ Starts from: `app-small`, `app-large`, `app-moving`, `app-folder-missing`
 
 ## Gaps
 
-| ID | Kind | Category | Question | Stories |
-| --- | --- | --- | --- | --- |
-| G-APP-37 | gap | Input shape | Does a folder holding only `lost+found` or a trash folder count as empty? | APP-18 |
+None.

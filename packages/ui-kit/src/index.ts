@@ -18,6 +18,7 @@ export {
   type GuideSectionItem,
   type GuideSourcesProps,
 } from "./content/Guide/Guide.tsx";
+export { guideLinkOpens } from "./content/Guide/guideLink.ts";
 export { InfoList, InfoRow } from "./content/InfoList/InfoList.tsx";
 export { BlockGrid } from "./layout/BlockGrid/BlockGrid.tsx";
 export { ListDetail } from "./layout/ListDetail/ListDetail.tsx";

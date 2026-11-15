@@ -5,10 +5,12 @@
 //! `GENERATOR_UPDATED` is the day this code was brought in line with it.
 //! `SPEC_FINGERPRINT` is a hash of the spec folder without its rules or gaps.
 
+pub mod folders;
+pub mod guides;
 pub mod models;
 pub mod states;
 
 pub const ID: &str = "app";
 pub const SPEC_UPDATED: &str = "2026-11-15";
 pub const GENERATOR_UPDATED: &str = "2026-11-15";
-pub const SPEC_FINGERPRINT: &str = "bbd90744468235a0";
+pub const SPEC_FINGERPRINT: &str = "0dcb646d94fff973";

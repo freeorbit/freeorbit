@@ -4,6 +4,11 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-068 | 2026-11-15 | app-empty and app-large are App journey states; DS-APP-10's second disk is a folder, unplugged by renaming it away, filled by a debug-only free-space reading. Q-077 stays parked. | No root or set-up step; app-large makes a copy's middle real. Ken, 38i3 start, 2026-11-15. | active |
+| D-APP-067 | 2026-11-15 | A folder holding only lost+found or .Trash-<uid> counts as empty for a move, and the move leaves them alone (G-APP-37). | A new disk's top folder holds them; refusing it would read as a bug. Ken, 38i3 start, 2026-11-15. | active |
+| D-APP-066 | 2026-11-15 | A restore keeps this computer's data folder location; the backup holds the data, not where it lived (G-APP-36). | Restore is for a new computer, where the old path is most likely wrong. Ken, 38i3 start, 2026-11-15. | active |
+| D-APP-065 | 2026-11-15 | A restore cut off before its unpack is complete leaves the old data whole, and the next launch removes the partial unpack (G-APP-35). | It is what a cut-off move does (R-APP-42), and keeps no passphrase. Ken, 38i3 start, 2026-11-15. | active |
+| D-APP-064 | 2026-11-15 | A backup passphrase is put in NFC before it is counted or used; its 12 are counted in code points, as typed, nothing trimmed (G-APP-34). | The same text typed on another system still opens the backup. Ken, 38i3 start, 2026-11-15. | active |
 | D-APP-063 | 2026-11-15 | The app-settings-ai-* frames follow the app: Where it runs is text, and the Cloud service group is drawn. | APP-14's cloud opt-in is only in the app. Ken, 38q start, 2026-11-15. | active |
 | D-APP-062 | 2026-11-15 | 38i's six story lines with no frame are built from the stories, and each chunk draws their frames from the app for review before its screen run. | The words are in the stories; most are a line or a button on an existing screen. Ken, 38i start, 2026-11-15. | active |
 | D-APP-061 | 2026-11-15 | Before a model download the app compares free disk space with the model's size and warns, never blocks (Q-061). | Same shape as the memory warning (APP-13.11); the user may free space meanwhile. Ken, 38i start, 2026-11-15. | active |

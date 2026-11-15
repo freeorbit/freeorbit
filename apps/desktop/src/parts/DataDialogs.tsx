@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { commands, longDate, pickedName, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
+import { commands, longDate, type Restored, pickedName, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, FormRow, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
+import { entriesDiffer, reconnectLines } from "./passphrase.ts";
 import text from "./DialogText.module.css";
 
 const BACKUP_FILTER = [{ name: "Freeorbit backup", extensions: ["age"] }];
@@ -39,8 +40,9 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
   const { busy, error, setError, run } = useAction();
 
   async function chooseAndSave() {
-    if (!passphrase) return setError("Choose a passphrase.");
-    if (passphrase !== again) return setError("The two passphrases do not match.");
+    const problem = entriesDiffer(passphrase, again);
+    if (problem) return setError(problem);
+    if (!(await run(() => unwrap(commands.checkPassphrase(passphrase))))) return;
     const path = await pickSaveTarget({
       title: "Save the backup",
       defaultPath: "freeorbit-backup.age",
@@ -67,7 +69,9 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
       onConfirm={() => void chooseAndSave()}
       onCancel={onCancel}
     >
-      <p className={text.lead}>Choose a passphrase. It locks the backup file, and you need it to restore.</p>
+      <p className={text.lead}>
+        Choose a passphrase of at least 12 characters. It locks the backup file, and you need it to restore.
+      </p>
       <div className={styles.fields}>
         <PassphraseRow label="Passphrase" value={passphrase} onChange={setPassphrase} />
         <PassphraseRow label="Again" value={again} onChange={setAgain} />
@@ -79,7 +83,7 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
       </ul>
       <p className={text.plainLabel}>Not in the backup</p>
       <ul className={text.consequence}>
-        <li>Your passwords. You sign in again after a restore.</li>
+        <li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
       </ul>
       <p className={styles.note}>The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
       <ErrorLine text={error} className={text.error} />
@@ -141,18 +145,48 @@ export function RestoreDialog({ fresh = false, onCancel }: { fresh?: boolean; on
 }
 
 // app-move-folder. APP-18: a failed copy leaves everything where it was.
+// A folder that already holds Freeorbit data is offered to use instead, and
+// nothing is copied over it (APP-18.7).
 export function MoveFolderDialog({
   from,
   to,
   usedLabel,
+  freeorbit,
   onCancel,
 }: {
   from: string;
   to: string;
   usedLabel: string;
+  freeorbit: boolean;
   onCancel: () => void;
 }) {
   const { busy, error, run } = useAction();
+
+  if (freeorbit) {
+    return (
+      <ConfirmDialog
+        title="Use the Freeorbit data in that folder?"
+        tone="primary"
+        busy={busy}
+        confirmLabel="Use this folder"
+        onConfirm={() => void run(() => unwrap(commands.chooseDataFolder(to)))}
+        onCancel={onCancel}
+      >
+        <p className={text.lead}>That folder already holds Freeorbit data. Nothing is copied over it.</p>
+        <div className={styles.fields}>
+          <FormRow label="Folder">
+            <span className={styles.value}>{to}</span>
+          </FormRow>
+        </div>
+        <p className={text.plainLabel}>What happens</p>
+        <ul className={text.consequence}>
+          <li>The app restarts on the data in that folder.</li>
+          <li>Your data in {from} stays where it is, and is not shown.</li>
+        </ul>
+        <ErrorLine text={error} className={text.error} />
+      </ConfirmDialog>
+    );
+  }
 
   return (
     <ConfirmDialog
@@ -186,22 +220,25 @@ export function MoveFolderDialog({
 
 // app-restore-done. Shown once, the first time the shell opens after a restore.
 export function RestoredNote() {
-  const [made, setMade] = useState<number | null>(null);
+  const [restored, setRestored] = useState<Restored | null>(null);
 
   useEffect(() => {
-    void unwrap(commands.takeRestoredFrom()).then((seconds) => {
-      if (seconds !== null) setMade(seconds);
+    // Said once: a second call, as React's dev mode makes, gets null and keeps the first.
+    void unwrap(commands.takeRestored()).then((found) => {
+      if (found !== null) setRestored(found);
     });
   }, []);
 
-  if (made === null) return null;
-  const close = () => setMade(null);
+  if (restored === null) return null;
+  const close = () => setRestored(null);
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
-      <p className={text.lead}>Your settings and your progress are as they were on <span className={text.nowrap}>{longDate(made)}</span>.</p>
+      <p className={text.lead}>Your settings and your progress are as they were on <span className={text.nowrap}>{longDate(restored.made)}</span>.</p>
       <p className={text.plainLabel}>Still to do</p>
       <ul className={text.consequence}>
-        <li>Sign in again. Passwords are not in a backup, so each plugin asks when it needs one.</li>
+        {reconnectLines(restored).map((line) => (
+          <li key={line}>{line}</li>
+        ))}
         <li>Pick your files again if they are not where they were.</li>
       </ul>
     </ConfirmDialog>
