@@ -128,7 +128,8 @@ fn d34_details(mut ask: Ask) -> Ask {
     ask
 }
 
-fn ai_on_drafted(core: &Core) -> Result<(), CoreError> {
+/// `downlink-ai-on-drafted`: the assistant on, Bright Kettle's details carrying DLCANARY-D34-1 to -3.
+pub(crate) fn ai_on_drafted(core: &Core) -> Result<(), CoreError> {
     four_drafted_with(core, |name, ask| {
         if name == "Bright Kettle" {
             d34_details(ask)
@@ -139,6 +140,7 @@ fn ai_on_drafted(core: &Core) -> Result<(), CoreError> {
     stand_in::point_at(core)
 }
 
+/// `downlink-ai-on-local-edited`: Bright Kettle's letter hand-edited, plain details, not sent.
 pub(crate) fn ai_on_local_edited(core: &Core) -> Result<(), CoreError> {
     four_drafted_with(core, |name, ask| {
         if name == "Bright Kettle" {

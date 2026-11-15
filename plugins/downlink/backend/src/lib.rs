@@ -15,8 +15,8 @@ mod residence;
 use std::sync::OnceLock;
 
 use freeorbit_plugin_api::{
-    AssistantDraft, AssistantTopic, HandoverFields, HandoverReceipt, Manifest, Migration, Plugin,
-    PluginContext, PluginError,
+    AssistantDraft, AssistantTopic, HandoverFields, HandoverReceipt, Manifest, Masked, Migration,
+    Plugin, PluginContext, PluginError,
 };
 use serde::Serialize;
 use specta::Type;
@@ -110,6 +110,15 @@ impl Plugin for Downlink {
         subject: &str,
     ) -> Result<Option<AssistantDraft>, PluginError> {
         assistant::draft(ctx, action_id, subject)
+    }
+
+    fn assistant_masked(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Vec<Masked>, PluginError> {
+        assistant::masked(ctx, action_id, subject)
     }
 
     fn handover_receive(

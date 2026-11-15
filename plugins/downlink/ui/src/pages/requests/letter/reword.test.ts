@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { checkLine, draftFor } from "./reword.ts";
+import { checkLine, draftFor, placeholderLine } from "./reword.ts";
 
 test("a letter that keeps everything says so (DR-20)", () => {
   assert.deepEqual(checkLine({ missing: [], noDeadline: null }), {
@@ -29,4 +29,17 @@ test("only a reword of this request's letter is shown on it", () => {
   // A draft with no words from the user is not a reword.
   assert.equal(draftFor({ ...draft, asked: null }, 12), null);
   assert.equal(draftFor(null, 12), null);
+});
+
+test("a reword that drops, adds, or changes a detail says which (DR-20.8)", () => {
+  assert.equal(placeholderLine([]), null);
+  assert.equal(
+    placeholderLine([
+      { detail: "your name", change: "dropped" },
+      { detail: "your reference", change: "dropped" },
+      { detail: "the address you use with them", change: "added" },
+      { detail: "[MY NAM]", change: "changed" },
+    ]),
+    "It left out your name and your reference. It added the address you use with them, which your letter did not have. It changed a detail into “[MY NAM]”, which is not filled in.",
+  );
 });

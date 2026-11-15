@@ -5,6 +5,7 @@ import {
   type DraftState,
   errorText,
   type LetterCheck,
+  type PlaceholderChange,
   type RequestView,
   REWORD_ACTION,
   unwrap,
@@ -26,6 +27,8 @@ export type Reword = {
   text: string | null;
   /** What the reworded letter no longer names, once checked. */
   check: LetterCheck | null;
+  /** The details it dropped, added, or changed (DR-20.8). */
+  placeholders: PlaceholderChange[];
   problem: string | null;
   /** Forget the reworded letter, once it is taken or turned down. */
   end: () => Promise<void>;
@@ -33,9 +36,8 @@ export type Reword = {
 
 /** Follow this request's reword, and check it against the template's required lines before the user takes it. */
 export function useReword(view: RequestView, onError: (text: string) => void): Reword {
-  // Until 38h3 masks them, Reword waits while personal details are filled in (SEC-086).
-  const blank = [view.details.name, view.details.account, view.details.reference].every((v) => v.trim() === "");
-  const can = useAssistantActions(PLUGIN).includes(REWORD_ACTION) && view.law !== null && blank;
+  // Personal details go to the assistant as placeholders (D-DR-039), so Reword is offered with them filled in.
+  const can = useAssistantActions(PLUGIN).includes(REWORD_ACTION) && view.law !== null;
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [check, setCheck] = useState<LetterCheck | null>(null);
   usePolled(
@@ -64,5 +66,6 @@ export function useReword(view: RequestView, onError: (text: string) => void): R
     setDraft(null);
   }
 
-  return { can, running: Boolean(draft?.running), text, check, problem: draft?.problem ?? null, end };
+  const placeholders = text ? (draft?.placeholders ?? []) : [];
+  return { can, running: Boolean(draft?.running), text, check, placeholders, problem: draft?.problem ?? null, end };
 }

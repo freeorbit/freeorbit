@@ -21,7 +21,8 @@ mod tar_records;
 use std::time::Duration;
 
 pub use assistant::{
-    AssistantDraft, AssistantProposal, AssistantTopic, ProposalAsk, ProposalLink, ProposalSection,
+    AssistantDraft, AssistantProposal, AssistantTopic, Masked, ProposalAsk, ProposalLink,
+    ProposalSection,
 };
 pub use context::PluginContext;
 pub use error::{ManifestError, PluginError};
@@ -98,6 +99,18 @@ pub trait Plugin: Send + Sync {
     ) -> Result<Option<AssistantDraft>, PluginError> {
         let _ = (ctx, action_id, subject);
         Ok(None)
+    }
+
+    /// The personal details one of this plugin's actions may send, to go to the
+    /// model as placeholders and come back filled in. Empty sends text as typed.
+    fn assistant_masked(
+        &self,
+        ctx: &PluginContext,
+        action_id: &str,
+        subject: &str,
+    ) -> Result<Vec<Masked>, PluginError> {
+        let _ = (ctx, action_id, subject);
+        Ok(Vec::new())
     }
 
     /// The proposal one of this plugin's actions asks for. None when the action

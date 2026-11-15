@@ -99,6 +99,7 @@ export function LetterStep({
       {reworded ? (
         <RewordChoice
           check={reword.check}
+          placeholders={reword.placeholders}
           busy={busy}
           onUse={() => void useReworded(reworded)}
           onKeep={() => void run(reword.end)}
