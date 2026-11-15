@@ -253,8 +253,8 @@ The screen review: which screens a change reaches, and how they are shot.
 - **`screens.scope`**, default `""`. The project's module whose lists({ root, config, state, screens }) gives the light and deep lists.
 - **`screens.scenarios`**, default `""`. A shell command that prints the test-data scenario names, one a line.
 - **`screens.build`**, default `""`. A shell command run once before a run shoots, such as building the test-data tool.
-- **`screens.stress`**, default `{}`. The stress look: data attributes put on the page's root element, such as { "appearance": "light" }.
-- **`screens.narrow`**, default `"800x560"`. The narrow viewport, shot as the whole page.
+- **`screens.stress`**, default `{}`. The stress look: data attributes put on the page's root element, such as { "appearance": "light" }. Empty: no stress look, and --stress stops.
+- **`screens.narrow`**, default `""`. The narrow viewport, shot as the whole page, such as "800x560". Empty: no narrow picture, and --narrow stops.
 - **`screens.jobsMax`**, default `8`. At most this many apps shoot at once.
   - Why: Eight apps at once measured fastest on an 8-core machine (2026-11-09: 8 and 10 tied); more only adds memory.
 - **`screens.display`**, default `"kwin"`. Parallel apps each get a virtual display: "kwin" (kwin_wayland --virtual), or "none" for one app on the person's screen.
