@@ -147,7 +147,7 @@ Shared React components that match the frames. The shell and every plugin UI use
   | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, Icon |
   | `feedback/` | State and answers: Status, Pill, Progress, ErrorLine, HelpStrip, ConfirmDialog |
   | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |
-  | `hooks/` | Shared React hooks: `useCloseOnOutside` |
+  | `hooks/` | Shared React hooks: `useCloseOnOutside`, and `useScrollFade`, which fades a scroll area with more below |
 
 ### `packages/plugin-client`
 
@@ -198,6 +198,8 @@ Synthetic test data, so development never uses real personal data. The process i
   - `app-hooks.mjs` is the workflow kit's `wf app` and `wf try` hooks: it builds a scenario before a start and stops the stand-in and GreenMail after, as in [app-testing.md](app-testing.md).
   - `try-hooks.mjs` is what `wf try` adds: the scenarios from `list --tsv`, grouped by `picker.mjs` like the storyboard, and each plugin's archive question from `profiles <plugin> --tsv` and its fixtures.
 - Scenarios: a data folder set to a journey point, built through core and plugin calls. The CLI writes one for the app-testing skill. Shell states that need no plugin are in `scenarios.rs`. Plugin states, and app states built on a plugin's data, are in that plugin's folder, and the list in `scenarios.rs` takes them from the registry.
+  - The App spec's own states install both built-ins (D-APP-052). They are in `app/`, listed as "The app, with Uplink and Downlink".
+  - Each registry row says which of its scenarios turn the assistant on.
 
 - **Dependencies.** The app never depends on this crate. This crate depends on `core` and on the plugin backends, like `src-tauri` does, so a plugin does not depend on it.
 - **Tests.** Plugin tests open the fixture files. Tests that build a profile live here.

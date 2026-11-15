@@ -30,6 +30,7 @@ pub const NAMES: &[&str] = &[
     "gmail-setup-ines-set",
 ];
 
+/// Uplink's provider scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

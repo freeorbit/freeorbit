@@ -12,6 +12,7 @@ use crate::downlink::shared::states::{four_not_sent, lives_de_by, one_sent_gb};
 use crate::downlink::shared::{add, ask, company_id, drafted, on_requests, sent, P_EU, P_UK};
 use crate::scenarios::Scenario;
 
+/// Downlink's prepare scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

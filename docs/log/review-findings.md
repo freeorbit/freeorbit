@@ -1,21 +1,14 @@
 # Review findings
 
-Last reviewed: 46e2ea4f on 2026-11-15, diff, plus uncommitted changes.
-Deep reviewed: f421fab on 2026-11-13.
+Last reviewed: 729bf912 on 2026-11-15, full deep from f421fab, plus uncommitted changes.
+Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `ce3598d3..46e2ea4f` and uncommitted | 2026-11-15 | diff |
-| `38aefab9..ce3598d3` and uncommitted | 2026-11-15 | diff |
-| `4ea6a61a..38aefab9` | 2026-11-15 | diff |
-| `e702d5f7..4ea6a61a` and uncommitted | 2026-11-15 | diff |
-| `ebe5eb94..e702d5f7` | 2026-11-15 | diff |
-| `f421fab..ebe5eb94` | 2026-11-15 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -33,6 +26,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
+| [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
+| [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
@@ -55,28 +51,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-183](#mod-183) | Info | fixed | Resume resolves a plugin's name in two places | apps/desktop/src/routes/resume/Resume.tsx:44 |
-| [CMT-045](#cmt-045) | Info | fixed | seed_uplink's comment says it installs nothing it does | tools/testdata/src/app/states.rs:87 |
-| [CMT-044](#cmt-044) | Info | fixed | Two public scenario `all` functions have no comment | tools/testdata/src/scenarios.rs:50 |
-| [MOD-182](#mod-182) | Low | fixed | Two queries decide the same launch journey | crates/core/src/plugin_host/journey.rs:75 |
-| [MOD-172](#mod-172) | Low | fixed | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
-| [CMT-043](#cmt-043) | Low | fixed | Public functions with no comment above them | plugins/uplink/backend/src/imap.rs:369 |
-| [MOD-178](#mod-178) | Low | fixed | moving/view.rs state grew to 110 lines with the re-pick block inline | plugins/uplink/backend/src/moving/view.rs:68 |
-| [MOD-177](#mod-177) | Low | fixed | tell.rs is 617 lines before its tests | plugins/uplink/backend/src/tell/mod.rs:1 |
-| [MOD-176](#mod-176) | Low | fixed | The message-refused rule is written in Rust and again in TypeScript, and the UI never reads the backend's | plugins/uplink/backend/src/tell.rs:115 |
-| [CMT-042](#cmt-042) | Info | fixed | The focusVisible cast in Select.close has no comment | packages/ui-kit/src/controls/Select/Select.tsx:78 |
-| [MOD-175](#mod-175) | Info | fixed | SOON_SHOWN is exported but used only in its own file | plugins/downlink/ui/src/pages/overview/overviewParts.ts:70 |
-| [MOD-070](#mod-070) | Low | fixed | view::request and mark are over the function limit | plugins/downlink/backend/src/requests/view.rs:343 |
-| [MOD-059](#mod-059) | Low | fixed | requests/mod.rs is 783 lines, with types, storage, views, and the save file | plugins/downlink/backend/src/requests/mod.rs:1 |
-| [MOD-171](#mod-171) | Low | fixed | Plain::parse repeats the rights-order check from Laws::parse | plugins/downlink/backend/src/laws.rs:287 |
-| [MOD-170](#mod-170) | Low | fixed | The moved-from state is an empty string for "was kept by hand" | plugins/downlink/backend/src/requests/mod.rs:124 |
-| [NAME-010](#name-010) | Info | fixed | The Uplink plugin id is held in a variable named gmail | tools/testdata/src/uplink/takeout.rs:58 |
-| [MOD-168](#mod-168) | Low | fixed | overallStatus is used only by its test | plugins/uplink/ui/src/pages/overview/overviewParts.ts:32 |
-| [CMT-041](#cmt-041) | Low | fixed | GENERATOR_UPDATED's comment is a 25-line chunk history | tools/testdata/src/uplink/mod.rs:11 |
-| [MOD-167](#mod-167) | Low | fixed | Core waits for a job to stop in three different loops | crates/core/src/jobs/control.rs:136 |
-| [MOD-165](#mod-165) | Low | fixed | The Overview words a moved item's status in its own copy of the Move page's logic | plugins/uplink/ui/src/pages/overview/overviewParts.ts:177 |
-| [MOD-164](#mod-164) | Low | fixed | Archive-and-manifest writing is written five times in Uplink's test data | tools/testdata/src/uplink/mod.rs:293 |
-| [ARCH-010](#arch-010) | Medium | fixed | Shell scenarios are built on Uplink, yet listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:49 |
+| [MOD-184](#mod-184) | Low | fixed | Check again skips the one-open-request-per-kind rule | plugins/downlink/backend/src/requests/follow.rs:341 |
+| [TEST-033](#test-033) | Low | fixed | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
+| [CMT-046](#cmt-046) | Low | fixed | A comment left on the wrong function, and functions with no comment | plugins/downlink/backend/src/requests/view.rs:335 |
+| [CMT-047](#cmt-047) | Info | fixed | project-structure.md lists only one ui-kit hook | docs/app/project-structure.md:150 |
+| [TEST-034](#test-034) | Low | fixed | The scroll fade's more-below rule has no test | packages/ui-kit/src/hooks/useScrollFade.ts:15 |
+| [ERR-062](#err-062) | Low | fixed | A paused journey whose plugin this build does not ship stops the app from opening | crates/core/src/plugin_host/journey.rs:115 |
+| [ARCH-011](#arch-011) | Medium | fixed | The App's launch states install both plugins, yet are listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:44 |
+| [SEC-090](#sec-090) | Info | fixed | The fast Rust test step treats a failed git diff as nothing changed | tools/check/rust-changed.mjs:69 |
+| [SEC-089](#sec-089) | Info | fixed | The GreenMail test image is pinned by tag, not digest | tools/testdata/src/greenmail.rs:16 |
+| [SEC-088](#sec-088) | Low | fixed | Default save names are built from company names that keep / and .. | plugins/downlink/ui/src/parts/exportRequests.ts:9 |
+| [SEC-087](#sec-087) | Low | fixed | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
+| [SEC-086](#sec-086) | Medium | fixed | Reword sends the user's name, account, and reference to the model | plugins/downlink/backend/src/assistant.rs:63 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -247,6 +233,54 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### NAME-014
+
+**Test data imports the Uplink crate as gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Found | 2026-11-15 |
+| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
+| Why it matters | The alias keeps the old word across Uplink's test data. |
+| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
+| Decision | Defer, when those files next change, 2026-11-15. |
+
+### MOD-186
+
+**Downlink's backend test helpers are copied, and the shared ones sit in the export module**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | day written 5 times, add 3 times, marked twice with different parameters; mod.rs imports export::tests helpers. |
+| Why it matters | Two marked functions of one name; a change to adding a test company in three places. |
+| Suggestion | One #[cfg(test)] test_support module at the crate root. |
+| Decision | Defer, when those files next change, 2026-11-15. |
+
+### MOD-185
+
+**A request's history is worded in Rust for the export and again in TypeScript, and they differ**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | export.rs status/event_words vs progressLines.ts STATUS_LABEL/eventLine; "Undid: id asked." vs "Undid: asked for my ID."; "Waiting on ID" vs "Waiting on your ID"; a new mark kind takes 7 edits. |
+| Why it matters | A wording fix or new event kind must be made twice with nothing tying them. |
+| Suggestion | Send each event's line from Rust in RequestView, or pin the TS lines to the export's with a test. |
+| Decision | Accept, a chunk of its own, 2026-11-15. |
 
 ### MOD-054
 
@@ -532,60 +566,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-183
+### MOD-184
 
-**Resume resolves a plugin's name in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in 38i, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | `name` and `where` both do findPlugin(...)?.name ?? "this plugin". |
-| Why it matters | The fallback wording is written twice. |
-| Suggestion | One pluginName helper. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### CMT-045
-
-**seed_uplink's comment says it installs nothing it does**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-CMT |
-| Note | Fixed in 38i, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | "Uplink installed elsewhere is seeded here" while seed_downlink installs Downlink itself. |
-| Why it matters | The two seed functions differ, and the comment hides it. |
-| Suggestion | Say Uplink is already installed, and the caller installs it. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### CMT-044
-
-**Two public scenario `all` functions have no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38i, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | `pub fn all()` in scenarios.rs, uplink/shared_states.rs:20, and app/states.rs:26 have no doc line. |
-| Why it matters | The name does not say which scenarios each list holds. |
-| Suggestion | One line on each saying which scenarios it lists. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-182
-
-**Two queries decide the same launch journey**
+**Check again skips the one-open-request-per-kind rule**
 
 | Field | Value |
 | --- | --- |
@@ -593,318 +576,199 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-MOD |
-| Note | Fixed in 38i, 2026-11-15. |
+| Note | Fixed in 38q, 2026-11-15. |
 | Found | 2026-11-15 |
-| Evidence | `journey_place` (ORDER BY used DESC LIMIT 1, on) and `paused_journeys` both read journey_place JOIN plugin_state ordered by used; appState.tsx loads both into two refs. |
-| Why it matters | Which journey comes first is decided twice; a change to the order or to what counts as on must be made in both. |
-| Suggestion | Derive `journey_place` from `paused_journeys`: the first row whose state is On. |
-| Decision | Accept, fix now, 2026-11-15. |
+| Evidence | check_again inserts a request and writes rights directly; set_rights (mod.rs:138) and reopen (follow.rs:301) call open_of_kind first. |
+| Why it matters | With an open access request already, Check again makes a second one that set_rights would refuse. |
+| Suggestion | Call open_of_kind in check_again, or move it into the one helper that writes rights; test with an open access request then Check again. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### MOD-172
+### TEST-033
 
-**ConnectForm is a 122-line component that writes the same field three times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-15: 38j2 split ConnectForm into ConnectField and Approve; 95 lines, one field writer. |
-| Found | 2026-11-15 |
-| Evidence | ConnectForm.tsx:15-137 is 122 lines; Server, Sign in as, and App password each repeat label, TextField, and an onChange that sets the value then calls setRefused(null); the problem line, app-password button, and approval panel sit in the same body. |
-| Why it matters | A fourth field, or a change to how a field clears the refusal, means three edits in one long body. |
-| Suggestion | Pull out a small ConnectField (label, value, setter, reset) and move the approval Panel into its own part. |
-| Decision | Fixed in 38j2, 2026-11-15 |
-
-### CMT-043
-
-**Public functions with no comment above them**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | 2026-11-15: a purpose line on each of the four. |
-| Found | 2026-11-15 |
-| Evidence | imap.rs:369 count (edited here), takeout/filters.rs:188 is_system, takeout/contacts.rs:145 new, testdata live_states.rs:22 all. |
-| Why it matters | Purpose is not stated at the definition. |
-| Suggestion | Add a one-line purpose comment to each. |
-| Decision | Accept, fixed in 38j2, 2026-11-15 |
-
-### MOD-178
-
-**moving/view.rs state grew to 110 lines with the re-pick block inline**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | 2026-11-15: copied_elsewhere_status() beside copy_status. |
-| Found | 2026-11-15 |
-| Evidence | A 16-line block (124-138) looks up the pick, calls copied_elsewhere, and builds an ItemStatus by hand, a third hand-built copy. |
-| Why it matters | Over 100 lines, and the ItemStatus shape is written in three places. |
-| Suggestion | Extract copied_elsewhere_status(ctx, picked) -> Option<ItemStatus> beside copy_status. |
-| Decision | Accept, fixed in 38j2, 2026-11-15 |
-
-### MOD-177
-
-**tell.rs is 617 lines before its tests**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-SIZE |
-| Note | 2026-11-15: the send job moved to tell/send.rs (201 lines); tell/mod.rs is 465. |
-| Found | 2026-11-15 |
-| Evidence | Tests start at line 618; the file holds the Tell tab state and commands (1-460) and the send job (465-617). |
-| Why it matters | Past the 600-line flag, with two jobs that share little. |
-| Suggestion | Move the send job into tell/send.rs. |
-| Decision | Accept, fixed in 38j2, 2026-11-15 |
-
-### MOD-176
-
-**The message-refused rule is written in Rust and again in TypeScript, and the UI never reads the backend's**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | 2026-11-15: the unread Tell.message_refused field is gone; run() checks with message_refused, the UI checks the unsaved draft. |
-| Found | 2026-11-15 |
-| Evidence | tell.rs message_refused and tellParts.ts:38 messageRefused hold the same four-way match and sentences; Tell.message_refused is not read by the UI, only by run() and a test. |
-| Why it matters | A wording or blank-rule change needs two edits with nothing tying them. |
-| Suggestion | Keep the TS check for the unsaved draft and drop the field, or pin the TS sentences to the backend's with a test. |
-| Decision | Accept, fixed in 38j2, 2026-11-15 |
-
-### CMT-042
-
-**The focusVisible cast in Select.close has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | Fixed in 38p: a comment says why. |
-| Found | 2026-11-15 |
-| Evidence | Select.tsx:78 calls focus({ focusVisible: false } as FocusOptions); the cast hides that focusVisible is not in the DOM types. |
-| Why it matters | A reader cannot tell whether the cast is a workaround or a mistake, or when it can go. |
-| Suggestion | Add a one-line comment saying why. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-175
-
-**SOON_SHOWN is exported but used only in its own file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in 38p: the export is dropped. |
-| Found | 2026-11-15 |
-| Evidence | overviewParts.ts:70 exports SOON_SHOWN; only lines 74-75 of the same file read it, and LateAndSoon.tsx and the test use soonShown. |
-| Why it matters | The export suggests other code relies on the number when none does. |
-| Suggestion | Drop the export. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-070
-
-**view::request and mark are over the function limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in f8bf0e1. Verified in the deep review of 2026-11-06. Back 2026-11-15: view::request is 120 lines, over 100, with 38h2's move note and by-hand follow. Fixed in 38h2: follow_of and move_note pulled out; request is 78 lines. |
-| Found | 2026-11-05 |
-| Evidence | `view.rs:343-482` `request` is 139 lines: load, template, letter and blanks (re-deriving blanks that `letter_ready` and `compose` also decide), ID reply, follow-up source, assembly. `mod.rs:226-339` `mark` is 113 lines with a 65-line guard-and-value match (`:250-315`). |
-| Why it matters | Changing how blanks are counted or what a mark accepts means reading the whole function, and the blanks rule is in three places. |
-| Suggestion | Split `request` into `letter_of(...)` and `id_reply_of(...)`. Move `mark`'s match into `mark_value(view, mark)`. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-059
-
-**requests/mod.rs is 783 lines, with types, storage, views, and the save file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 29's commit on downlink/chunk-29-ask-send, 2026-11-05. Verified by the deep review of chunk 30, 2026-11-05. Back 2026-11-15: requests/mod.rs is 644 lines and view.rs 653, over 600, after 38h2's move work. Fixed in 38h2: moves.rs, files.rs, and rows.rs split out; mod.rs is 589 lines and view.rs 532. |
-| Found | 2026-11-05 |
-| Evidence | 595 lines of code before the inline tests at 596, and 783 in all. |
-| Why it matters | Past the 600-line flag, and chunks 30 to 32 add to this module. |
-| Suggestion | Split into `requests/store.rs` (the stored row and SQL) and `requests/view.rs` (RequestView and request). |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-171
-
-**Plain::parse repeats the rights-order check from Laws::parse**
+**EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38h2: laws.rs check_rights serves both. |
+| Rule | CS-TEST |
+| Note | Fixed in 38q, 2026-11-15. |
 | Found | 2026-11-15 |
-| Evidence | laws.rs:189-195 and laws.rs:287-292 both build ids from rights, compare to RightId::ALL, and return the same message. |
-| Why it matters | A fifth right needs two edits, and the two messages can drift. |
-| Suggestion | One helper both call. |
-| Decision | Accept, fix now, 2026-11-15. |
+| Evidence | as_str is an exhaustive match; parse searches a hand-written array; event_row skips kinds parse cannot read; CloseOutcome has the same shape. |
+| Why it matters | A kind added to the enum and as_str but not the array is saved and then vanishes with no error. |
+| Suggestion | Test parse(as_str(k)) == Some(k) for every variant, or build both from one list. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### MOD-170
+### CMT-046
 
-**The moved-from state is an empty string for "was kept by hand"**
+**A comment left on the wrong function, and functions with no comment**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-TYPES |
-| Note | Fixed in 38h2: store.rs has WrittenUnder, mapped once at the column. |
+| Rule | CS-CMT |
+| Note | Fixed in 38q, 2026-11-15. |
 | Found | 2026-11-15 |
-| Evidence | `moved_from` holds three states in one Option<String>: None, Some("") for a letter written while kept by hand, and Some(law name). follow_move writes unwrap_or_default() and view.rs:544 turns "" into from_law None. |
-| Why it matters | Two files must agree on a sentinel no type names, and migration 0007 has no comment. |
-| Suggestion | Name the three states with a small enum mapped once in the store layer. |
-| Decision | Accept, fix now, 2026-11-15. |
+| Evidence | "A request, with its letter as the user sees it now." sits above letter_check; PluginContext::new, Skipped::read, Existing::read, checklist id, FileStore and new have none; 58 test-data public functions too. |
+| Why it matters | A reader takes letter_check for the request view; the rest do not say what they are for. |
+| Suggestion | Drop view.rs:335; add a line to each; say FileStore holds hosts too. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### NAME-010
+### CMT-047
 
-**The Uplink plugin id is held in a variable named gmail**
+**project-structure.md lists only one ui-kit hook**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
-| Confidence | High |
-| Rule | CS-NAME |
-| Note | Fixed in chunk 35j, 2026-11-08. Deep review 2026-11-13: fixed in uplink/mod.rs, but takeout.rs:58 still names the Uplink id gmail. Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-08 |
-| Evidence | let gmail = plugin().id; passed as the plugin id. |
-| Why it matters | Gmail names the mail Uplink moves from, as NAME-009 kept it. |
-| Suggestion | Rename it uplink. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-168
-
-**overallStatus is used only by its test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | overviewParts.ts:32 exports overallStatus; its only caller is overviewParts.test.ts:114-117; Overview.tsx:114 uses overallLine. |
-| Why it matters | A reader takes it for the Overview's status logic, and its test proves nothing the screen shows. |
-| Suggestion | Delete it and its test lines. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### CMT-041
-
-**GENERATOR_UPDATED's comment is a 25-line chunk history**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
+| Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | uplink/mod.rs:11-35 lists what chunks 38c2 to 38e3 added and retired; Downlink's GENERATOR_UPDATED (downlink/mod.rs:17) has none; the live gap is also at uplink/ask/mod.rs:9. |
-| Why it matters | It retells history git and chunks-done.md hold, and grows each chunk. |
-| Suggestion | Cut it to one line on what the date means, plus any gap that still holds. |
-| Decision | Accept, fix now, 2026-11-13. |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | hooks/ row names useCloseOnOutside only; useScrollFade is new and exported. |
+| Why it matters | The folder table no longer says what the folder holds. |
+| Suggestion | Add useScrollFade to the row. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### MOD-167
+### TEST-034
 
-**Core waits for a job to stop in three different loops**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | Gate::wait_idle (jobs/mod.rs:104-113) returns false on timeout; wait_until_idle (control.rs:136-143) polls 200x10ms and gives up silently; pause_all_jobs (:112-120) has its own 50ms loop after calling pause_plugin_jobs per plugin, each able to wait 2 s; stop_plugin_jobs (:91-98) waits again. |
-| Why it matters | Three timeouts and two failure behaviours for one question; a backup with busy plugins can wait 2 s per plugin first. |
-| Suggestion | Keep Gate::wait_idle; pause_plugin_jobs only signals; each caller waits once with its own limit. |
-| Decision | Accept, fix now, 2026-11-13. |
-
-### MOD-165
-
-**The Overview words a moved item's status in its own copy of the Move page's logic**
+**The scroll fade's more-below rule has no test**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | itemState and moveNote (overviewParts.ts:177-213) repeat moveNotes.ts itemNote (:59-76) with drift ("Saving the file" vs "Saving, N%"); used at Overview.tsx:252-253 and overviewParts.ts:77; moveSteps.ts:84-85 applies needsArchive, which the copy lacks. |
-| Why it matters | On IMAP mail with no archive the Overview says Not started where Move says Needs a Takeout archive, and each new state is added twice. |
-| Suggestion | Build the Overview's item rows from moveSteps by id, as stepById does, and delete itemState and moveNote. |
-| Decision | Accept, fix now, 2026-11-13. |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | scrollTop + clientHeight < scrollHeight - 2 decides data-more; used by ListDetail, PartLayout, ScanTab, Checklist; no ui-kit test covers it. |
+| Why it matters | The rule and its tolerance are UI logic that shows only on screen. |
+| Suggestion | A pure hasMoreBelow(top, height, scrollHeight) tested in node. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### MOD-164
+### ERR-062
 
-**Archive-and-manifest writing is written five times in Uplink's test data**
+**A paused journey whose plugin this build does not ship stops the app from opening**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | assess/mod.rs:413-441 repeats uplink/mod.rs:345-370; uplink/mod.rs:293-319 and :322-341 are two writers for one job; move_mail/mod.rs:373-392 and discover/mod.rs:396-413 add two more; the manifest path is built five ways; write_files makes a placeholder assess::Archive (:330-334). |
-| Why it matters | Each new dataset copies the writer; a naming change e2e_files.rs depends on lands in five places. |
-| Suggestion | One write_archive(parts, form, out, label, manifest_text); each generate returns its parts and manifest text. |
-| Decision | Accept, fix now, 2026-11-13. |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | For an off plugin, self.plugin(id)? returns UnknownPlugin; plugin_state rows are never pruned; appState loads paused journeys in one Promise.all, so the app shows "could not read its data folder". |
+| Why it matters | A folder restored from a build with another plugin opens to a dead end. |
+| Suggestion | Skip rows whose plugin is not built in, in Rust, with a test. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
-### ARCH-010
+### ARCH-011
 
-**Shell scenarios are built on Uplink, yet listed as "The app, no plugin"**
+**The App's launch states install both plugins, yet are listed as "The app, no plugin"**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
-| Confidence | High |
-| Rule | ARCH dependency rule (project-structure.md, tools/testdata level) |
-| Note | Fixed in 91c492c, 2026-11-13. |
-| Found | 2026-11-13 |
-| Evidence | project-structure.md:196 says scenarios.rs stays free of plugin names. update-ready (:48-51) and restored (:135-141) call uplink::scenarios::gmail_fresh; backup-to-restore (:128-132) calls uplink::updates::midway. listed() (:85-93) labels them plugin "app", "The app, no plugin". |
-| Why it matters | A second plugin or retiring D23 means editing the shared file, and pnpm try labels Uplink states as having no plugin. |
-| Suggestion | Put shell states that need plugin data behind the registry, or move them into uplink/, or record the exception in project-structure.md. |
-| Decision | Accept, fix now, 2026-11-13. |
+| Confidence | high |
+| Rule | ARCH (project-structure.md test-data level) |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `app()` includes app::states::all(), which installs and seeds Uplink and Downlink; listed() labels them plugin "app", "The app, no plugin"; the ai_off test lists plugin prefixes by hand. |
+| Why it matters | The ARCH-010 pattern returns through app/: pnpm try shows plugin states under no plugin, and the AI-off list needs a hand edit per plugin. |
+| Suggestion | Record in project-structure.md that app/ holds App-spec states on the built-ins and label them by what they install; replace the prefix list with an ai_on flag on Scenario. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### SEC-090
+
+**The fast Rust test step treats a failed git diff as nothing changed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-FAIL |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | splits git diff stdout without checking status; an empty list prints "No Rust package changed" and returns 0. |
+| Why it matters | The check passes when it cannot do its work; only --all catches it. |
+| Suggestion | On a non-zero git status, return null so every package runs. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### SEC-089
+
+**The GreenMail test image is pinned by tag, not digest**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | IMAGE = docker.io/greenmail/standalone:2.1.3, run with podman. |
+| Why it matters | A moved tag runs another image on developer machines and CI. |
+| Suggestion | Pin to greenmail/standalone:2.1.3@sha256:<digest>. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### SEC-088
+
+**Default save names are built from company names that keep / and ..**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PATH |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | defaultPath uses company names (export, RemoveDialog, Ways, FollowStep); hand-over names drop only control characters. |
+| Why it matters | A sender's display name can pick the dialog's starting folder or name. |
+| Suggestion | Replace / \ : and trim leading dots before defaultPath, as safe_name does. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### SEC-087
+
+**A save target's .part opens an existing file or link, skipping the private mode**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-STORE |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | create and create_in open part_of(path) with create(true) and truncate/append; 0o600 applies only to a new file; no create_new or O_NOFOLLOW; commit renames over the target. |
+| Why it matters | Another account that can write the chosen folder can plant the .part and read the letter, export, or mail file. |
+| Suggestion | Open a fresh .part with create_new and O_NOFOLLOW; on resume check owner and mode 0600 before appending. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
+
+### SEC-086
+
+**Reword sends the user's name, account, and reference to the model**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-MIN |
+| Note | Fixed in 38q, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | draft() sends the whole letter, filled from Details, and the topic context holds it too; nothing masks name, account, or reference; D-DR-039's masking is chunk 38h3, not started. |
+| Why it matters | With a cloud model, Reword sends real personal details the task does not need, against D-DR-039. |
+| Suggestion | Ship 38h3's masking before Reword is offered, or turn reword-letter off until then; test that no Details value is sent. |
+| Decision | Accept, fix now in 38q, 2026-11-15. |
 
 ### SEC-084
 

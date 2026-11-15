@@ -48,6 +48,7 @@ impl ServiceStatus {
         }
     }
 
+    /// The status as stored and as the UI names it, the reverse of `parse`.
     pub fn id(self) -> &'static str {
         match self {
             Self::Todo => "todo",

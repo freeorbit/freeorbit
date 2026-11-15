@@ -117,8 +117,9 @@ function StatusChoice({
   onPick: (statusId: string) => void;
   onNext: () => void;
 }) {
+  // Compact in a narrow pane, such as beside the assistant, so the buttons stay in view (Q-106).
   return (
-    <div>
+    <div className={styles.statusBox}>
       <SectionLabel>What did you do?</SectionLabel>
       <Choices label={`What did you do with ${name}?`}>
         {STATUS_BUTTONS.map((status) => (

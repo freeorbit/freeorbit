@@ -33,7 +33,9 @@ export type Reword = {
 
 /** Follow this request's reword, and check it against the template's required lines before the user takes it. */
 export function useReword(view: RequestView, onError: (text: string) => void): Reword {
-  const can = useAssistantActions(PLUGIN).includes(REWORD_ACTION) && view.law !== null;
+  // Until 38h3 masks them, Reword waits while personal details are filled in (SEC-086).
+  const blank = [view.details.name, view.details.account, view.details.reference].every((v) => v.trim() === "");
+  const can = useAssistantActions(PLUGIN).includes(REWORD_ACTION) && view.law !== null && blank;
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [check, setCheck] = useState<LetterCheck | null>(null);
   usePolled(

@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-118 | 2026-11-15 | Forward's done steps shrink to one line with Done, keeping the While forwarding is on note in view; gm-prepare-imap-connected follows the app's Takeout group. | Ken, 38q start, 2026-11-15. | active |
 | D-GM-117 | 2026-11-15 | An unsubscribe link off the service's site is offered with its whole address and the mark, reversing SEC-052's drop; a link with a user part before the host stays refused. | D-GM-110 and GM-16.17; a browser reads a user-part link's host differently (SEC-055). Ken, 38j3's review, 2026-11-15. | active |
 | D-GM-116 | 2026-11-15 | The open guide follows gm-accounts-task-gap: Edit guide shows on every guide, shipped or the user's own; the help button shows only when the guide has a help link. | GM-31 lets me write my own steps on any tab, and a missing pencil hides that. Q-122, Ken, 2026-11-15. | active |
 | D-GM-115 | 2026-11-15 | Q-115 (the screen-fix chunk from the 2026-11-15 deep review) has no revisit trigger. Which one? When the deep screen run is accepted from main | Its flags decide the chunk's contents. | active |

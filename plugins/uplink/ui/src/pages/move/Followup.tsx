@@ -74,8 +74,11 @@ export function ForwardMail({
         <li className={styles.step}>
           <StepNumber>1</StepNumber>
           <div className={styles.body}>
+            {/* Once the address is confirmed, the done steps shrink to one line, as gm-move-forward-on draws it (D-GM-118). */}
             <p className={styles.line}>
-              In Gmail, open Settings, then Forwarding and POP/IMAP, and add {address} as a forwarding address.
+              {forward.confirmed
+                ? `Add ${address} as a forwarding address in Gmail.`
+                : `In Gmail, open Settings, then Forwarding and POP/IMAP, and add ${address} as a forwarding address.`}
             </p>
             {forward.added ? (
               <>
@@ -101,7 +104,9 @@ export function ForwardMail({
           <StepNumber>2</StepNumber>
           <div className={styles.body}>
             <p className={forward.added ? styles.line : `${styles.line} ${styles.waiting}`}>
-              Google sends a confirmation to {address}. Open it in {site} and follow its link.
+              {forward.confirmed
+                ? `Confirm Google's mail in ${site}.`
+                : `Google sends a confirmation to ${address}. Open it in ${site} and follow its link.`}
             </p>
             {forward.confirmed ? (
               <p className={styles.done}>Done.</p>

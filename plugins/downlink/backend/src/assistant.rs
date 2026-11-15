@@ -307,8 +307,13 @@ fn event_line(event: &Event) -> String {
 }
 
 /// Only an unsent letter under a law can be reworded: "Use the template" needs one.
+/// Until 38h3 masks them (D-DR-039), Reword waits while the name, account, or
+/// reference is filled in, so none of them goes to the model (SEC-086).
 fn rewordable(view: &RequestView, law: Option<&Law>) -> bool {
-    law.is_some() && view.sent_on.is_none() && !view.template.is_empty()
+    let d = &view.details;
+    let unmasked =
+        !d.name.trim().is_empty() || !d.account.trim().is_empty() || !d.reference.trim().is_empty();
+    law.is_some() && view.sent_on.is_none() && !view.template.is_empty() && !unmasked
 }
 
 /// DR-20: the warning before it runs, and the letter as it stands.

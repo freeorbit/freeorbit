@@ -264,7 +264,11 @@ function Size({
               Stop
             </Button>
           </div>
-          <p className={styles.snapshot}>Stop forgets this archive and the summary. The file stays where it is.</p>
+          <p className={styles.snapshot}>
+            {live
+              ? "Stop forgets this summary. Gmail is not changed."
+              : "Stop forgets this archive and the summary. The file stays where it is."}
+          </p>
         </>
       )}
     </div>

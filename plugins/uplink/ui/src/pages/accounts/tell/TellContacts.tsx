@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 
 import {
   commands,
@@ -125,13 +125,15 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             onTold={flow.markTold}
             onConfirm={() => flow.setConfirming(true)}
             onResults={() => flow.setShowResults(true)}
+            finish={
+              <>
+                <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
+                  Finish without telling anyone
+                </Button>
+                {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
+              </>
+            }
           />
-          <div className={styles.row}>
-            <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
-              Finish without telling anyone
-            </Button>
-            {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
-          </div>
           <ErrorLine text={error} className={styles.error} />
         </section>
       </div>
@@ -305,6 +307,7 @@ function SendActions({
   onTold,
   onConfirm,
   onResults,
+  finish,
 }: {
   tell: Tell;
   guided: boolean;
@@ -320,18 +323,25 @@ function SendActions({
   onTold: () => void;
   onConfirm: () => void;
   onResults: () => void;
+  /** Finish without telling anyone, beside Send as the frames draw it (Q-133). */
+  finish: ReactNode;
 }) {
   const noneLeft = pending.length === 0 && picked > 0;
+  const finishRow = <div className={styles.row}>{finish}</div>;
   if (guided && noneLeft) {
     return (
-      <p className={styles.done}>
-        Done. You said you told {picked} {picked === 1 ? "person" : "people"}. Pick more to tell them too.
-      </p>
+      <>
+        <p className={styles.done}>
+          Done. You said you told {picked} {picked === 1 ? "person" : "people"}. Pick more to tell them too.
+        </p>
+        {finishRow}
+      </>
     );
   }
   if (guided) {
     return (
-      <GuidedSteps
+      <>
+        <GuidedSteps
         tell={tell}
         site={site}
         pending={pending}
@@ -341,7 +351,9 @@ function SendActions({
         busy={busy}
         onCopy={onCopy}
         onTold={onTold}
-      />
+        />
+        {finishRow}
+      </>
     );
   }
   if (noneLeft && !tell.sending) {
@@ -351,6 +363,7 @@ function SendActions({
           Done. Sent to {picked} {picked === 1 ? "person" : "people"} from {from}. Pick more to tell them too.
         </span>
         <Button onClick={onResults}>See who was sent</Button>
+        {finish}
       </div>
     );
   }
@@ -361,6 +374,7 @@ function SendActions({
         <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0 || refused !== null} onClick={onConfirm}>
           {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
         </Button>
+        {finish}
       </div>
       {refused && <p className={styles.quiet}>{refused}</p>}
     </>

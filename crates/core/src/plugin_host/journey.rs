@@ -109,6 +109,8 @@ impl Core {
             rows.collect::<Result<_, _>>()?
         };
         rows.into_iter()
+            // A plugin this build does not ship has nothing to resume into (ERR-062).
+            .filter(|(place, _)| self.plugin(&place.plugin_id).is_ok())
             .map(|(place, enabled)| {
                 let state = if enabled {
                     PluginReady::On

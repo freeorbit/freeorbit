@@ -83,8 +83,10 @@ export function Overview() {
     <div className={styles.page}>
       <PageHeader path={[{ label: "Downlink" }]} title="Downlink" lead={lead} />
       <StepHelp stepId="overview" title="About this plugin">
-        Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it
-        sent. What you enter stays on this computer.
+        {/* Before any request, the rights; once there are some, what the blocks hold (dr-overview-start, dr-overview). */}
+        {rows.length === 0
+          ? "The law gives you the right to a copy of your data, to have it deleted, to stop marketing, and to correct it. Downlink writes each request and keeps its dates. You send each letter yourself, and what you enter stays on this computer."
+          : "Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it sent. What you enter stays on this computer."}
       </StepHelp>
       <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now), ...checksDue(rows, now)]} today={now} />
       <BlockGrid>
@@ -138,7 +140,7 @@ export function Overview() {
           status={status.wait.text}
           state={status.wait.state}
           suggested={next.block === "wait"}
-          summary="Each company has until its due date to answer. Mark what they do as it happens."
+          summary="Each company has a legal deadline to answer, usually one month. Mark what they do as it happens."
           steps={wait.length ? blockSteps(wait) : [{ label: "Answers due", status: "Nothing sent yet", state: "none" }]}
           action={blockAction("wait", next, wait[0])}
           aside={more(wait, "due later")}
@@ -150,8 +152,11 @@ export function Overview() {
           status={status.follow.text}
           state={status.follow.state}
           suggested={next.block === "follow"}
-          summary="Remind a late company, complain to the regulator, or close a request."
-          steps={[...followSteps(follow, now), { label: "Closed", status: closed.text, state: closed.state }]}
+          summary="Remind a late company, complain to the regulator, close a request, or check again months later."
+          steps={[
+            ...(follow.length ? followSteps(follow, now) : [{ label: "Reminders and complaints", status: "Nothing late", state: "none" as const }]),
+            { label: "Closed", status: closed.text, state: closed.state },
+          ]}
           action={blockAction("follow", next, follow[0])}
           aside={more(follow, "need you")}
           note={

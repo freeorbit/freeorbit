@@ -27,6 +27,7 @@ pub const NOTE_EDIT: &str = "Ich bin umgezogen. DLPH-D24-NOTE-1";
 /// The canary in S5's own Change email, which no request may hold (R-GM-21, R-GM-29).
 pub const OWN_CANARY: &str = "DLPH-D24-CANARY-OWN-1";
 
+/// Uplink's ask scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

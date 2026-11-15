@@ -1,4 +1,4 @@
-import type { CopyFolder, CopyView, Forward, ItemStatus, MoveItem, MoveState, Review } from "@freeorbit/plugin-client";
+import type { CopyFolder, CopyPhase, CopyView, Forward, ItemStatus, MoveItem, MoveState, Review } from "@freeorbit/plugin-client";
 import { percent } from "@freeorbit/plugin-client/format";
 import { counted } from "@freeorbit/ui-kit/format";
 import type { StatusState } from "@freeorbit/ui-kit";
@@ -114,4 +114,15 @@ export function reviewNote(review: Review): { note: string; state?: StatusState 
     return { note: `Not started. ${filters}${counted(review.labels.length, "label", "labels")}.`, state: "none" };
   }
   return { note: `${marked} of ${rows.length} marked`, state: "progress" };
+}
+
+/** The line over the progress: what the copy is doing, never "Copied" for folders still to go. */
+export function leadLine(phase: CopyPhase, ticked: CopyFolder[], address: string): string {
+  const folders = (n: number) => `${n} ${n === 1 ? "folder" : "folders"}`;
+  const done = ticked.filter((f) => f.state === "copied").length;
+  const failed = ticked.filter((f) => f.state === "failed").length;
+  if (phase === "running") return `Copying ${folders(ticked.length)} to ${address}.`;
+  if (phase === "paused") return `Copying ${folders(ticked.length)} to ${address} is paused. ${done} done so far.`;
+  if (failed > 0) return `Copied ${done} of ${folders(ticked.length)} to ${address}. ${failed} failed.`;
+  return `Copied ${folders(ticked.length)} to ${address}.`;
 }

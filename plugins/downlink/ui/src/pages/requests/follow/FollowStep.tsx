@@ -12,6 +12,7 @@ import { Timeline } from "../wait/Timeline.tsx";
 import styles from "../Requests.module.css";
 import followStyles from "./Follow.module.css";
 import type { FollowMode } from "./followLines.ts";
+import { safeFileName } from "../../../text/fileName.ts";
 
 
 /** "Information Commissioner's Office", without a leading "The", after "To the". */
@@ -69,7 +70,7 @@ function useFollowLetter(
     await run(async () => {
       const path = await pickSaveTarget({
         title: "Save the letter",
-        defaultPath: `Complaint about ${name}.txt`,
+        defaultPath: `Complaint about ${safeFileName(name)}.txt`,
         filters: [{ name: "Text", extensions: ["txt"] }],
       });
       if (!path) return;

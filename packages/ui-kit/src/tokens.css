@@ -166,3 +166,9 @@ body {
   margin-left: 6px;
   vertical-align: -2px;
 }
+
+/* A scroll area with more below fades at its cut (D-DS-038, useScrollFade). */
+[data-more="true"] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}

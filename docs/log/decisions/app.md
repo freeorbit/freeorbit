@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-063 | 2026-11-15 | The app-settings-ai-* frames follow the app: Where it runs is text, and the Cloud service group is drawn. | APP-14's cloud opt-in is only in the app. Ken, 38q start, 2026-11-15. | active |
 | D-APP-062 | 2026-11-15 | 38i's six story lines with no frame are built from the stories, and each chunk draws their frames from the app for review before its screen run. | The words are in the stories; most are a line or a button on an existing screen. Ken, 38i start, 2026-11-15. | active |
 | D-APP-061 | 2026-11-15 | Before a model download the app compares free disk space with the model's size and warns, never blocks (Q-061). | Same shape as the memory warning (APP-13.11); the user may free space meanwhile. Ken, 38i start, 2026-11-15. | active |
 | D-APP-060 | 2026-11-15 | The backup's Claude spend record (APP-21.4) is built and tested in 37a with Claude; 38i proves no keys in the backup and the reconnect list. | A record with no writer cannot be tested now. Ken, 38i start, 2026-11-15. | active |

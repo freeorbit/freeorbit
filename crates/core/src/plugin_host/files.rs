@@ -12,11 +12,14 @@ use rusqlite::{params, OptionalExtension};
 use crate::error::CoreError;
 use crate::Core;
 
+/// Where plugins' save targets are written, and the hosts each plugin has
+/// approved: the two app-database records a plugin's files and network use read.
 pub struct FileStore {
     app_db: std::sync::Arc<std::sync::Mutex<rusqlite::Connection>>,
 }
 
 impl FileStore {
+    /// A store over the app database, which core shares with every plugin's context.
     pub fn new(app_db: std::sync::Arc<std::sync::Mutex<rusqlite::Connection>>) -> Self {
         Self { app_db }
     }
@@ -62,21 +65,16 @@ impl ApprovedFiles for FileStore {
 
     fn create(&self, plugin_id: &str, key: &str, append: bool) -> Result<File, PluginError> {
         let path = self.file_target(plugin_id, key, None)?;
-        Ok(private_file()
-            .create(true)
-            .write(true)
-            .append(append)
-            .truncate(!append)
-            .open(part_of(&path))?)
+        if append {
+            resumed_part(&part_of(&path))
+        } else {
+            fresh_part(&part_of(&path))
+        }
     }
 
     fn create_in(&self, plugin_id: &str, key: &str, name: &str) -> Result<File, PluginError> {
         let path = self.file_target(plugin_id, key, Some(name))?;
-        Ok(private_file()
-            .create(true)
-            .write(true)
-            .truncate(true)
-            .open(part_of(&path))?)
+        fresh_part(&part_of(&path))
     }
 
     fn commit(&self, plugin_id: &str, key: &str, name: Option<&str>) -> Result<(), PluginError> {
@@ -106,6 +104,61 @@ fn part_of(path: &Path) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(".part");
     path.with_file_name(name)
+}
+
+/// A new `.part`, the user's alone (SEC-087). Whatever is at that name is
+/// removed first (a link itself, never what it points to), and `create_new`
+/// refuses anything that appears there before the open.
+fn fresh_part(part: &Path) -> Result<File, PluginError> {
+    match std::fs::remove_file(part) {
+        Err(err) if err.kind() != std::io::ErrorKind::NotFound => return Err(err.into()),
+        _ => {}
+    }
+    Ok(private_file().write(true).create_new(true).open(part)?)
+}
+
+/// A `.part` to carry on writing, only if it is the plain, private file this
+/// app made: not a link, not shared, and the same file once opened (SEC-087).
+fn resumed_part(part: &Path) -> Result<File, PluginError> {
+    let before = match std::fs::symlink_metadata(part) {
+        Ok(meta) => meta,
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return fresh_part(part),
+        Err(err) => return Err(err.into()),
+    };
+    if !before.file_type().is_file() || !private_mode(&before) {
+        return Err(PluginError::Other(
+            "The half-saved file is not one this app made. Save again to start over.".into(),
+        ));
+    }
+    let file = std::fs::OpenOptions::new().append(true).open(part)?;
+    if !same_file(&before, &file.metadata()?) {
+        return Err(PluginError::Other(
+            "The half-saved file changed. Save again to start over.".into(),
+        ));
+    }
+    Ok(file)
+}
+
+#[cfg(unix)]
+fn private_mode(meta: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    meta.mode() & 0o077 == 0 && meta.nlink() == 1
+}
+
+#[cfg(not(unix))]
+fn private_mode(_meta: &std::fs::Metadata) -> bool {
+    true
+}
+
+#[cfg(unix)]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    a.dev() == b.dev() && a.ino() == b.ino()
+}
+
+#[cfg(not(unix))]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    a.len() == b.len()
 }
 
 /// How a file with the user's data is opened: a new one is theirs alone
@@ -569,5 +622,40 @@ mod tests {
                 (got, want) => panic!("{class}: got {got:?}, want {want:?}"),
             }
         }
+    }
+}
+
+#[cfg(all(test, unix))]
+mod part_tests {
+    use super::*;
+    use std::io::Write;
+    use std::os::unix::fs::PermissionsExt;
+
+    // SEC-087: a planted .part, file or link, never receives the user's data.
+    #[test]
+    fn a_planted_part_is_replaced_and_a_shared_one_is_not_resumed() {
+        let dir = tempfile::tempdir().unwrap();
+        let elsewhere = dir.path().join("elsewhere.txt");
+        std::fs::write(&elsewhere, "theirs").unwrap();
+        let part = dir.path().join("letter.txt.part");
+        std::os::unix::fs::symlink(&elsewhere, &part).unwrap();
+        fresh_part(&part).unwrap().write_all(b"mine").unwrap();
+        assert_eq!(std::fs::read_to_string(&elsewhere).unwrap(), "theirs");
+        let meta = std::fs::symlink_metadata(&part).unwrap();
+        assert!(meta.file_type().is_file());
+        assert_eq!(meta.permissions().mode() & 0o777, 0o600);
+
+        std::fs::set_permissions(&part, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert!(
+            resumed_part(&part).is_err(),
+            "a shared .part is not resumed"
+        );
+        std::fs::set_permissions(&part, std::fs::Permissions::from_mode(0o600)).unwrap();
+        resumed_part(&part).unwrap().write_all(b" more").unwrap();
+        assert_eq!(std::fs::read_to_string(&part).unwrap(), "mine more");
+
+        std::fs::remove_file(&part).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, &part).unwrap();
+        assert!(resumed_part(&part).is_err(), "a link is not resumed");
     }
 }

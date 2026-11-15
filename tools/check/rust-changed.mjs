@@ -65,10 +65,12 @@ export function changedFiles(root, base) {
   const remote = git(root, "rev-parse", "--verify", "--quiet", `origin/${base}`).status === 0;
   const mergeBase = git(root, "merge-base", "HEAD", remote ? `origin/${base}` : base).stdout.trim();
   if (!mergeBase) return null;
+  // A git call that fails means "not known", so every package runs (SEC-090).
+  const diff = git(root, "diff", "--name-only", mergeBase);
+  const others = git(root, "ls-files", "--others", "--exclude-standard");
+  if (diff.status !== 0 || others.status !== 0) return null;
   const list = (out) => out.split("\n").filter(Boolean);
-  const committed = list(git(root, "diff", "--name-only", mergeBase).stdout);
-  const untracked = list(git(root, "ls-files", "--others", "--exclude-standard").stdout);
-  return [...new Set([...committed, ...untracked])];
+  return [...new Set([...list(diff.stdout), ...list(others.stdout)])];
 }
 
 /** The workspace's packages, and the test binaries the build made, from cargo's JSON. */

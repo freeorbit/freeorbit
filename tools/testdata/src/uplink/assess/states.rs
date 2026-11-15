@@ -39,6 +39,7 @@ pub const NAMES: &[&str] = &[
     "gmail-discover-added",
 ];
 
+/// Uplink's assess scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     let mut list = vec![
         Scenario {

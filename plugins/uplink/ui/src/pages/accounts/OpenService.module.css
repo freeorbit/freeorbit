@@ -38,3 +38,28 @@
   font-size: var(--font-size-small);
 }
 
+
+/* The status block measures its own width, so a narrow pane gets compact buttons (Q-106). */
+.statusBox {
+  container-type: inline-size;
+}
+
+@container (max-width: 420px) {
+  .statusBox [role="group"] {
+    gap: var(--space-1);
+  }
+
+  .statusBox > :first-child {
+    margin-bottom: var(--space-1);
+  }
+
+  .statusBox button {
+    min-height: 28px;
+    padding-block: var(--space-1);
+    font-size: var(--font-size-small);
+  }
+
+  .statusFoot {
+    margin-top: var(--space-2);
+  }
+}

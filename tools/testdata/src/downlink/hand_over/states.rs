@@ -12,6 +12,7 @@ use crate::scenarios::Scenario;
 
 use super::{items, p1, P1_DAY};
 
+/// Downlink's hand over scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

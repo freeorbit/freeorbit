@@ -1230,6 +1230,9 @@ mod tests {
         assert_ne!(fresh.id, id);
         assert_eq!(fresh.rights, [RightId::Access]);
         assert_eq!(fresh.company.name, "Orbit Mobile");
+        // MOD-184: with that access request open, a second check makes no second one.
+        set_check(&ctx, id, Some(day("2026-08-27")), today).unwrap();
+        assert!(check_again(&ctx, id, today).is_err());
     }
 
     #[test]

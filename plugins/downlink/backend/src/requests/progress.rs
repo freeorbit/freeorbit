@@ -56,24 +56,25 @@ impl EventKind {
         }
     }
 
+    /// Every kind, the one list `parse` reads from (TEST-033).
+    pub(super) const ALL: [EventKind; 13] = [
+        EventKind::Acknowledged,
+        EventKind::IdAsked,
+        EventKind::ProofSent,
+        EventKind::IdReplySent,
+        EventKind::Extended,
+        EventKind::Answered,
+        EventKind::Refused,
+        EventKind::ReminderSent,
+        EventKind::ComplaintSent,
+        EventKind::RegulatorReplied,
+        EventKind::Closed,
+        EventKind::Reopened,
+        EventKind::Undone,
+    ];
+
     pub(super) fn parse(text: &str) -> Option<Self> {
-        [
-            EventKind::Acknowledged,
-            EventKind::IdAsked,
-            EventKind::ProofSent,
-            EventKind::IdReplySent,
-            EventKind::Extended,
-            EventKind::Answered,
-            EventKind::Refused,
-            EventKind::ReminderSent,
-            EventKind::ComplaintSent,
-            EventKind::RegulatorReplied,
-            EventKind::Closed,
-            EventKind::Reopened,
-            EventKind::Undone,
-        ]
-        .into_iter()
-        .find(|kind| kind.as_str() == text)
+        Self::ALL.into_iter().find(|kind| kind.as_str() == text)
     }
 }
 
@@ -279,6 +280,35 @@ pub(super) fn days_late(status: Status, deadline: Option<&Deadline>, today: Date
 
 #[cfg(test)]
 mod tests {
+    // TEST-033: every kind is in ALL and reads back from its stored name. A new
+    // kind fails to compile here until it has an index, and then fails the
+    // length check until ALL holds it.
+    #[test]
+    fn every_event_kind_reads_back_from_its_stored_name() {
+        fn index(kind: EventKind) -> usize {
+            match kind {
+                EventKind::Acknowledged => 0,
+                EventKind::IdAsked => 1,
+                EventKind::ProofSent => 2,
+                EventKind::IdReplySent => 3,
+                EventKind::Extended => 4,
+                EventKind::Answered => 5,
+                EventKind::Refused => 6,
+                EventKind::ReminderSent => 7,
+                EventKind::ComplaintSent => 8,
+                EventKind::RegulatorReplied => 9,
+                EventKind::Closed => 10,
+                EventKind::Reopened => 11,
+                EventKind::Undone => 12,
+            }
+        }
+        assert_eq!(EventKind::ALL.len(), index(EventKind::Undone) + 1);
+        for (at, kind) in EventKind::ALL.into_iter().enumerate() {
+            assert_eq!(index(kind), at);
+            assert_eq!(EventKind::parse(kind.as_str()), Some(kind));
+        }
+    }
+
     use super::*;
     use crate::laws::shipped;
 

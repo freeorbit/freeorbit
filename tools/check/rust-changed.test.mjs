@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { touchedPackages, underFullCheck } from "./rust-changed.mjs";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { changedFiles, touchedPackages, underFullCheck } from "./rust-changed.mjs";
 
 const packages = [
   { name: "freeorbit-core", dir: "crates/core" },
@@ -38,4 +42,9 @@ test("a full check above this run is found among the parents", () => {
   tree[10].cmdline = ["node", "wf", "check"];
   assert.equal(underFullCheck(30, (pid) => tree[pid] ?? null), false);
   assert.equal(underFullCheck(30, () => null), false);
+});
+
+test("outside a git repository, the changed list is unknown, so every package runs (SEC-090)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "rust-changed-"));
+  assert.equal(changedFiles(dir, "main"), null);
 });

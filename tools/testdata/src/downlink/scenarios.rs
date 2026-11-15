@@ -16,6 +16,7 @@ pub fn today(name: &str) -> &'static str {
     }
 }
 
+/// Every Downlink scenario, gathered from its flow areas' state lists.
 pub fn all() -> Vec<Scenario> {
     let mut list = vec![Scenario {
         name: "downlink-fresh",

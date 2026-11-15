@@ -68,6 +68,9 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-130 | Should the checklist head follow the frame: a Reorder arrows icon, Suggested first on the first group, and Add a service under the last group? | designer | developer | GM-15, GM-18, GM-34, APP-37 | 2026-11-15 | 2026-11-15 | D-GM-109 |
 | Q-122 | The open service's guide: the Edit pencil, where the no-guide explainer sits, Edit guide on a task no source covers, and a help-page button. Which way for each? | designer | developer | GM-16, GM-31, GM-34 | 2026-11-15 | 2026-11-15 | D-GM-116 |
 | Q-061 | Should the app check disk space before a model download? | owner | developer | none | 2026-10-31 | 2026-11-15 | D-APP-061 |
+| Q-133 | Should Tell's Send and Finish buttons share one row, and the guided steps fit at 1280x800, as the frames draw them? | designer | developer | GM-20 | 2026-11-15 | 2026-11-15 | none: Finish sits beside Send in every Tell state, as the frames draw it; 38q |
+| Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 | 2026-11-15 | D-DS-038 |
+| Q-115 | Which screen faults, Reach fixes, and frame updates from the 2026-11-15 deep screen review go in a screen-fix chunk, and how do screen runs get a keychain? | designer | developer | none | 2026-11-15 | 2026-11-15 | D-APP-063, D-DR-063, D-DR-064, D-GM-118, D-DS-038 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

@@ -80,6 +80,7 @@ pub(crate) struct Skipped {
 }
 
 impl Skipped {
+    /// The domains and names the user removed, so a hand-over does not bring them back.
     pub(crate) fn read(
         conn: &freeorbit_plugin_api::rusqlite::Connection,
     ) -> freeorbit_plugin_api::rusqlite::Result<Self> {
@@ -142,6 +143,7 @@ pub(crate) struct Existing {
 }
 
 impl Existing {
+    /// The companies already on the list, by slug, folded name, and domain, to match against.
     pub(crate) fn read(
         conn: &freeorbit_plugin_api::rusqlite::Connection,
     ) -> freeorbit_plugin_api::rusqlite::Result<Self> {

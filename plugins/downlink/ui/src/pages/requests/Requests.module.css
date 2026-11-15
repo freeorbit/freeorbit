@@ -249,9 +249,12 @@ label.choice {
   font-size: var(--font-size-small);
 }
 
+/* The letter takes the room left, down to a few lines, so the note under it and
+   the pinned actions stay in view (D-DR-063). */
 .letter {
+  flex: 1 1 200px;
   width: 100%;
-  min-height: 200px;
+  min-height: 120px;
   resize: vertical;
 }
 
@@ -301,6 +304,7 @@ label.choice {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-height: 0;
   gap: var(--space-3);
 }
 

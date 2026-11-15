@@ -193,6 +193,12 @@ pub fn plugin() -> TestDataPlugin {
         scenarios: scenarios::all,
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,
+        scenario_ai_on: |name| {
+            ["gmail-model-", "gmail-ask-"]
+                .iter()
+                .any(|prefix| name.starts_with(prefix))
+                || name == "gmail-notify-twelve-ai"
+        },
         mail_server_seed: Some(MailServerSeed {
             users: &[
                 (assess::imap::USER, assess::imap::PASSWORD),

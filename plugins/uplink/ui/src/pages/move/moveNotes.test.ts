@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { CopyFolder, CopyView, ItemStatus, MoveState } from "@freeorbit/plugin-client";
 
-import { copyMatches, copyNote, copyPill, copyResult, itemNote, moveRunning } from "./moveNotes.ts";
+import { copyMatches, copyNote, copyPill, copyResult, itemNote, leadLine, moveRunning } from "./moveNotes.ts";
 
 const folder = (fields: Partial<CopyFolder>) =>
   ({ included: true, state: "pending", copied: 0, count: 0, counted: null, accepted: false, ...fields }) as CopyFolder;
@@ -61,4 +61,14 @@ test("the page polls fast only while something runs", () => {
   assert.equal(moveRunning(state("paused", "saved", "failed")), false);
   assert.equal(moveRunning(state("saving", "saved", "not-started")), true);
   assert.equal(moveRunning(state("imported", "not-started", "saving")), true);
+});
+
+test("the copy's lead line never says Copied for folders still to go", () => {
+  const folder = (state: CopyFolder["state"]) => ({ included: true, state }) as CopyFolder;
+  const three = [folder("copied"), folder("copying"), folder("pending")];
+  assert.equal(leadLine("running", three, "a@b.test"), "Copying 3 folders to a@b.test.");
+  assert.equal(leadLine("paused", three, "a@b.test"), "Copying 3 folders to a@b.test is paused. 1 done so far.");
+  const failed = [folder("copied"), folder("failed")];
+  assert.equal(leadLine("failed", failed, "a@b.test"), "Copied 1 of 2 folders to a@b.test. 1 failed.");
+  assert.equal(leadLine("done", [folder("copied")], "a@b.test"), "Copied 1 folder to a@b.test.");
 });

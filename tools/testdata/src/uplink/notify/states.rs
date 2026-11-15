@@ -35,6 +35,7 @@ pub const NAMES: &[&str] = &[
     "gmail-notify-twelve-two-failed",
 ];
 
+/// Uplink's notify scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

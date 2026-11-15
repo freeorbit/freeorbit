@@ -339,6 +339,13 @@ pub fn set_check(
 /// The check's new access request to the same company, with the details
 /// filled in. The check is done, so it is dropped (DR-15).
 pub fn check_again(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestView, PluginError> {
+    // One open request of each kind to a company, as set_rights and reopen keep (MOD-184).
+    let view = request(ctx, id, today)?;
+    if super::open_of_kind(ctx, view.company.id, id, &[RightId::Access], today)?.is_some() {
+        return Err(PluginError::Other(
+            "An open request for a copy of your data is already with this company. Open that one instead.".into(),
+        ));
+    }
     let lives = crate::residence(ctx)?;
     // The new request, what it asks, and dropping the check go in together (ERR-012).
     let fresh = ctx.with_db(|conn| {

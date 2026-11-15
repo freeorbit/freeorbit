@@ -9,6 +9,7 @@ use crate::downlink::shared::{add, ask, company_id, drafted, on_requests, Ask, P
 use crate::scenarios::Scenario;
 use downlink::RightId;
 
+/// Downlink's ask scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

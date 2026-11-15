@@ -33,6 +33,7 @@ pub const NAMES: &[&str] = &[
     "gmail-filters-none",
 ];
 
+/// Uplink's forwarding scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
@@ -91,7 +92,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-filters-none",
-            about: "DS-GM-35 nofilters read and scanned, Prepare and Move done: Filters and labels open with DS-GM-35's four labels and no filter export.",
+            about: "DS-GM-35 nofilters read and scanned, Prepare and Move done, forwarding on with a copy kept: Filters and labels open with DS-GM-35's four labels and no filter export.",
             states: &["gmail-filters-none"],
             build: nofilters_listed,
         },
@@ -197,8 +198,10 @@ fn marked(core: &Core) -> Result<(), CoreError> {
 }
 
 /// DS-GM-35 `nofilters` listed: `gmail-filters-none`.
+/// Forwarding is on with a copy kept, as gm-move-filters-none draws it.
 pub(crate) fn nofilters_listed(core: &Core) -> Result<(), CoreError> {
     ready_with(core, Profile::NoFilters, Script::Ok)?;
+    gmail::forward_step(&core.context(UPLINK)?, gmail::ForwardStep::OnKeepingCopy)?;
     core.set_journey_place(UPLINK, "move", "filters")?;
     Ok(())
 }

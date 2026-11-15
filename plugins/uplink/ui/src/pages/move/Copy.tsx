@@ -12,7 +12,7 @@ import { Button, Checkbox, Icon, Pill, Progress as ProgressBar, Status } from "@
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
-import { copyMatches, copyPill, copyResult } from "./moveNotes.ts";
+import { copyMatches, copyPill, copyResult, leadLine } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
 // gm-move-connect, gm-move-connect-refused, gm-move-imap-ready, gm-move
@@ -201,9 +201,7 @@ function Progress({
   const idle = busy || copy.phase === "running" || !copy.connected;
   return (
     <>
-      <p className={styles.lead}>
-        {copy.phase === "running" ? "Copying" : "Copied"} {ticked.length} {ticked.length === 1 ? "folder" : "folders"} to {address}.
-      </p>
+      <p className={styles.lead}>{leadLine(copy.phase, ticked, address)}</p>
       <div className={styles.progressBox}>
         <div className={styles.progressHead}>
           <span className={styles.strong}>
@@ -225,9 +223,9 @@ function Progress({
             <span className={styles.choiceName}>{folder.name}</span>
             <span>{folder.count.toLocaleString()}</span>
             {folder.state === "copied" ? (
-              <Status state="done">{status(folder)}</Status>
+              <Status state="done">{status(folder, copy.phase === "paused")}</Status>
             ) : (
-              <span>{status(folder)}</span>
+              <span>{status(folder, copy.phase === "paused")}</span>
             )}
             <span>
               {folder.state === "failed" && (
@@ -272,12 +270,12 @@ function Progress({
   );
 }
 
-function status(folder: CopyFolder) {
+function status(folder: CopyFolder, paused: boolean) {
   switch (folder.state) {
     case "copied":
       return folder.turnedAway > 0 ? `Copied. ${folder.message}` : "Copied";
     case "copying":
-      return `Copying, ${folder.copied.toLocaleString()} so far`;
+      return `${paused ? "Paused" : "Copying"}, ${folder.copied.toLocaleString()} so far`;
     case "failed":
       return `Failed. ${folder.message}`;
     case "left-out":
