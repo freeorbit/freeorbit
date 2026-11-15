@@ -44,6 +44,7 @@ fn shell() -> Vec<Scenario> {
 pub fn app() -> Vec<Scenario> {
     let mut list = shell();
     list.extend(crate::app::states::all());
+    list.extend(crate::app::models::all());
     list
 }
 
@@ -85,6 +86,7 @@ pub fn listed() -> Vec<Listed> {
         .chain(
             crate::app::states::all()
                 .into_iter()
+                .chain(crate::app::models::all())
                 .map(|s| app_listed(s, "The app, with Uplink and Downlink")),
         )
         .collect();
@@ -180,9 +182,10 @@ mod ai_off {
     /// The states that turn the assistant on, by name. Every other state is
     /// AI off with no model (Uplink R-GM-27, Downlink R-DR-29).
     fn ai_on(name: &str) -> bool {
-        crate::test_data_plugins()
-            .iter()
-            .any(|plugin| (plugin.scenario_ai_on)(name))
+        crate::app::models::ai_on(name)
+            || crate::test_data_plugins()
+                .iter()
+                .any(|plugin| (plugin.scenario_ai_on)(name))
     }
 
     #[test]

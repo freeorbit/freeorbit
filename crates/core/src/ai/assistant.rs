@@ -44,8 +44,12 @@ struct Tag {
     name: String,
 }
 
+/// This computer, a private range, link-local, or the shared range
+/// 100.64.0.0/10 that Tailscale and carrier networks use (D-APP-059).
 fn is_private_v4(ip: Ipv4Addr) -> bool {
-    ip.is_loopback() || ip.is_private() || ip.is_link_local()
+    let [a, b, ..] = ip.octets();
+    let shared = a == 100 && (b & 0xc0) == 64;
+    ip.is_loopback() || ip.is_private() || ip.is_link_local() || shared
 }
 
 fn is_private_v6(ip: Ipv6Addr) -> bool {

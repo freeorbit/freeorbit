@@ -4,6 +4,7 @@ Decisions in stack that are in force, newest on top. Cite one by its ID, and fin
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-ST-088 | 2026-11-15 | Core reads the machine's total memory and the data folder's free disk space with the sysinfo crate, only for the model download's warnings (APP-13.11, D-APP-061). | std has no portable reading; Ken, 38i2, 2026-11-15. | active |
 | D-ST-075 | 2026-11-06 | Hand-over manifests use hands_over and takes (with optional from); one core rule matches a pair on a shared field, and core refuses a send whose items changed. | From the chunk 26 deep review (NAME-007, MOD-078, MOD-079, SEC-049, SEC-051): sends already meant a tool server's input. | active |
 | D-ST-072 | 2026-11-05 | Core opens every database with secure_delete, Downlink empties the write-ahead log after a removal, and its export puts each letter in its own column. | Removed text must not stay on disk (DR-17), and three long letters stay under a spreadsheet's cell limit. | active |
 | D-ST-087 | 2026-11-04 | Publishing is a hand-started publish.yml with a tag input; staging adds a fixed footer with the supported systems and, until the host exists, that it does not self-update. | Pressing Run stays the approval for every release step. | active |

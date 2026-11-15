@@ -38,6 +38,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 | Line | By |
 | --- | --- |
+| APP-14.2 | walked 38i2 |
 | APP-01.1 | walked 38i |
 | APP-07.1 | walked 38i |
 | APP-07.4 | walked 38i |
@@ -61,3 +62,4 @@ Rows the owner dropped as not worth testing. The designer never proposes them ag
 | --- | --- | --- | --- |
 | R-APP-05 | With every default left, first launch through the catalog opens no outbound connection; the test watches every socket, loopback stand-ins included | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
 | R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-22 | The repo never holds a real API key, the real signing key, real mail, or real model weights; a model stand-in is a small file | Ken, 38i2 start, 2026-11-15: gitleaks blocks keys; no weights check wanted. | 2026-11-15 |

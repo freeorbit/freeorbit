@@ -163,6 +163,7 @@ fn a_redirect_is_not_followed() {
 
 #[test]
 fn plain_http_is_only_for_this_computer_and_the_users_network() {
+    // APP-14.10, R-APP-32, D-APP-059
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
     for good in [
@@ -173,6 +174,10 @@ fn plain_http_is_only_for_this_computer_and_the_users_network() {
         "http://10.0.0.5:11434",
         "http://172.16.0.9:11434",
         "http://[fd00::1]:11434",
+        "http://169.254.10.2:11434",
+        "http://[fe80::1]:11434",
+        "http://100.64.0.1:11434",
+        "http://100.127.255.254:11434",
         "http://gpu-box:11434",
         "http://gpu-box.local:11434",
         "https://ollama.example.test",
@@ -182,6 +187,8 @@ fn plain_http_is_only_for_this_computer_and_the_users_network() {
     for bad in [
         "http://8.8.8.8:11434",
         "http://172.32.0.1:11434",
+        "http://100.128.0.1:11434",
+        "http://100.63.255.255:11434",
         "http://ollama.example.test",
         "http://[2001:db8::1]:11434",
     ] {

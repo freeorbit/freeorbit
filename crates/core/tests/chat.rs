@@ -512,6 +512,7 @@ fn with_cloud(dir: &Path, local: &str, cloud: &str) -> Core {
 
 #[test]
 fn connecting_a_cloud_service_changes_no_model_and_sends_no_question() {
+    // APP-14.1: cloud is never picked for the user.
     let dir = tempfile::tempdir().unwrap();
     let (local, _) = model_server("200 OK", &["Local"]);
     let (cloud, seen) = model_server("200 OK", &["Cloud"]);
@@ -531,6 +532,7 @@ fn connecting_a_cloud_service_changes_no_model_and_sends_no_question() {
 
 #[test]
 fn a_cloud_model_needs_the_confirmation_for_its_address() {
+    // APP-14.1
     let dir = tempfile::tempdir().unwrap();
     let (local, _) = model_server("200 OK", &["Local"]);
     let (cloud, _) = model_server("200 OK", &["Cloud"]);
@@ -729,6 +731,7 @@ fn refusing_service(words: &'static str) -> String {
 
 #[test]
 fn connect_shows_what_the_service_said_without_the_key() {
+    // APP-14.7, R-APP-04
     let dir = tempfile::tempdir().unwrap();
     let (local, _) = model_server("200 OK", &["Local"]);
     let core = ready(dir.path(), &local);
@@ -758,10 +761,22 @@ fn a_refused_key_is_not_saved() {
 
 #[test]
 fn the_key_is_kept_out_of_the_data_folder() {
+    // APP-14.5, R-APP-02
     let dir = tempfile::tempdir().unwrap();
     let (local, _) = model_server("200 OK", &["Local"]);
     let (cloud, _) = model_server("200 OK", &["Cloud"]);
     let core = with_cloud(dir.path(), &local, &cloud);
+    // Never shown again: nothing the screen reads holds it.
+    let shown = format!(
+        "{:?}{:?}",
+        core.cloud_service().unwrap(),
+        core.find_models().unwrap()
+    );
+    assert!(!shown.contains(CLOUD_KEY));
+    assert!(
+        core.cloud_service().unwrap().connected,
+        "it is kept, in the keychain"
+    );
     drop(core);
 
     for entry in walkdir(dir.path()) {
@@ -787,6 +802,7 @@ fn walkdir(dir: &Path) -> Vec<std::path::PathBuf> {
 
 #[test]
 fn removing_the_key_goes_back_to_a_local_model() {
+    // APP-14.5: I can remove the key.
     let dir = tempfile::tempdir().unwrap();
     let (local, _) = model_server("200 OK", &["Local"]);
     let (cloud, _) = model_server("200 OK", &["Cloud"]);
