@@ -111,6 +111,9 @@ fn large_comes_in_three_parts_and_any_part_finds_the_others() {
     assert_summary_is_the_manifest(Profile::Large, &parts[1]);
 }
 
+/// The bytes come from the seed alone, so no real archive, mailbox, or
+/// person enters the generator (R-GM-20).
+// R-GM-20
 #[test]
 fn the_same_seed_writes_the_same_bytes() {
     for profile in [Profile::Empty, Profile::Small, Profile::Ines] {
@@ -248,7 +251,7 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
     let before = hashes(&folder);
     gmail::read_takeout(&ctx, &mut || false).unwrap();
-    gmail::read_scan(&ctx, &mut || false).unwrap();
+    crate::uplink::read_scan(&ctx, &mut || false).unwrap();
     assert_eq!(
         hashes(&folder),
         before,
@@ -261,6 +264,12 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     // Picking 002 finds 001 beside it; the app names an archive by its first part.
     assert_eq!(file.name, "takeout-20261028T000000Z-001.zip");
     assert_eq!(file.parts, 2, "001 and 002 are found; 003 is absent");
+    // GM-01.8: a missing last part cannot be seen, so the parts read are named.
+    let status = gmail::prepare_status(&ctx, None, None).unwrap();
+    assert_eq!(
+        status.file_last_part.as_deref(),
+        Some("takeout-20261028T000000Z-002.zip")
+    );
     assert!(!dir
         .path()
         .join(PATH_FOLDER)
@@ -338,6 +347,58 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
             path.display()
         );
     }
+}
+
+/// Every phone number the contacts carry is in NANP's fictional range,
+/// 555-0100 to 555-0199 (R-GM-28).
+// R-GM-28
+#[test]
+fn every_phone_number_is_in_a_fictional_range() {
+    let mut cards = crate::uplink::notify::cards();
+    for profile in Profile::EVERY {
+        cards.push_str(&String::from_utf8_lossy(&people::contacts(
+            profile.people(),
+        )));
+    }
+    let phones: Vec<&str> = cards
+        .lines()
+        .filter_map(|line| line.strip_prefix("TEL"))
+        .filter_map(|line| line.split_once(':').map(|(_, number)| number))
+        .collect();
+    assert!(!phones.is_empty());
+    for phone in phones {
+        let line = phone
+            .strip_prefix("+1-")
+            .and_then(|rest| rest.split_once("-555-01"))
+            .map(|(_, last)| last);
+        assert!(
+            line.is_some_and(|last| last.len() == 2 && last.chars().all(|c| c.is_ascii_digit())),
+            "{phone}"
+        );
+    }
+}
+
+/// A read cut short leaves no summary and no checklist, so nothing can be
+/// scanned or copied from it. A failed read is `a_failed_read_leaves_no_summary`
+/// in the plugin.
+// GM-01.5
+#[test]
+fn a_read_cut_short_leaves_no_summary_and_no_checklist() {
+    let (_dir, core) = build_state("gmail-assess-picked");
+    let ctx = core.context(UPLINK).unwrap();
+    let mut calls = 0;
+    let run = gmail::read_takeout(&ctx, &mut || {
+        calls += 1;
+        calls > 1
+    })
+    .unwrap();
+    assert_eq!(run, freeorbit_plugin_api::JobRun::Paused);
+    assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+    assert!(gmail::scan_status(&ctx, None).unwrap().services.is_empty());
+    assert!(
+        crate::uplink::read_scan(&ctx, &mut || false).is_err(),
+        "no scan without a summary"
+    );
 }
 
 /// R-GM-94 once for each way Assess reaches the archive that the read and scan

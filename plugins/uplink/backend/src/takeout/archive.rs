@@ -562,7 +562,9 @@ mod tests {
     /// The `takeout-archive` input classes of `formats.md` (GM-01, R-GM-43,
     /// R-GM-44, R-GM-94) a zip shows: each fails with its reason, or reads to its
     /// summary. Values are restated here, never stored; the 4 GiB boundary
-    /// is `takeout-zip64.zip` below and an opt-in profile (R-GM-182).
+    /// is `takeout-zip64.zip` below and an opt-in profile (R-GM-182). Each
+    /// escaping entry names a canary, searched for after the reads.
+    // GM-01.9, R-GM-179
     #[test]
     fn each_takeout_archive_class_fails_or_reads_as_its_expect() {
         let whole = zip_of(&[(MBOX, ONE_MESSAGE)], &[]);
@@ -595,7 +597,10 @@ mod tests {
             (
                 "Entry paths leaving the folder: ..",
                 zip_of(
-                    &[(MBOX, ONE_MESSAGE), ("../../escape.mbox", ONE_MESSAGE)],
+                    &[
+                        (MBOX, ONE_MESSAGE),
+                        ("../../DLPH-D27-CANARY-ESCAPE-1.mbox", ONE_MESSAGE),
+                    ],
                     &[],
                 ),
                 Err(ESCAPES),
@@ -603,10 +608,24 @@ mod tests {
             (
                 "Entry paths leaving the folder: absolute",
                 zip_of(
-                    &[(MBOX, ONE_MESSAGE), ("/tmp/escape.mbox", ONE_MESSAGE)],
+                    &[
+                        (MBOX, ONE_MESSAGE),
+                        ("/tmp/DLPH-D27-CANARY-ESCAPE-2.mbox", ONE_MESSAGE),
+                    ],
                     &[],
                 ),
                 Err(ESCAPES),
+            ),
+            (
+                "Entry paths leaving the folder: a symlink entry",
+                zip_of(
+                    &[(MBOX, ONE_MESSAGE)],
+                    &[(
+                        "Takeout/Mail/linked.mbox",
+                        "../../DLPH-D27-CANARY-ESCAPE-3.mbox",
+                    )],
+                ),
+                Ok(1),
             ),
             ("A Takeout with no Mail", no_mail, Ok(0)),
             ("Whole", whole, Ok(1)),
@@ -624,6 +643,22 @@ mod tests {
                 }
                 (Err(err), Err(reason)) => assert_eq!(err.to_string(), reason, "{class}"),
                 (got, want) => panic!("{class}: got {got:?}, want {want:?}"),
+            }
+        }
+        // Nothing was written outside the app home (R-GM-179).
+        let temp = std::env::temp_dir();
+        for folder in [
+            temp.clone(),
+            temp.join(".."),
+            std::env::current_dir().unwrap(),
+        ] {
+            for entry in std::fs::read_dir(&folder).into_iter().flatten().flatten() {
+                let name = entry.file_name().to_string_lossy().into_owned();
+                assert!(
+                    !name.contains("DLPH-D27-CANARY-ESCAPE"),
+                    "{}",
+                    entry.path().display()
+                );
             }
         }
         // `takeout-parts` A part of 0 bytes: the parts join (the core's
@@ -670,6 +705,7 @@ mod tests {
         assert!(snap.domains.contains("netflix.com"));
     }
 
+    // GM-01.11
     #[test]
     fn a_long_name_past_the_cap_is_refused_and_one_inside_it_is_read() {
         let refused = read_tgz("takeout-long-name.tgz");
@@ -678,6 +714,7 @@ mod tests {
         assert_eq!(snap.messages, 1);
     }
 
+    // GM-01.11
     #[test]
     fn filter_text_past_its_total_is_refused() {
         let mut filters = None;

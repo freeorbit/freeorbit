@@ -23,7 +23,7 @@ fn scanned(built: &Built) -> (tempfile::TempDir, freeorbit_core::Core) {
     let ctx = core.context(gmail::ID).unwrap();
     gmail::read_takeout(&ctx, &mut || false).unwrap();
     assert_eq!(
-        gmail::read_scan(&ctx, &mut || false).unwrap(),
+        crate::uplink::read_scan(&ctx, &mut || false).unwrap(),
         JobRun::Finished
     );
     (dir, core)

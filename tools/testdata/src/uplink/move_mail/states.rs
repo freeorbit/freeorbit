@@ -351,7 +351,7 @@ pub(crate) fn tomas_read(
         return Err(other(problem));
     }
     gmail::gmail_imap_read(&ctx, &mut || false)?;
-    gmail::read_scan(&ctx, &mut || false)?;
+    crate::uplink::read_scan(&ctx, &mut || false)?;
     set_up(core, "fastmail", TOMAS)?;
     Ok(gmail_side)
 }

@@ -54,6 +54,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 | Line | By |
 | --- | --- |
+| GM-26.2 | walked 38j |
 | GM-03.5 | walk |
 | GM-06.4 | walk |
 | GM-07.5 | walk |

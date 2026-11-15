@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | Not started 2026-11-15: 38g done, test data tagged (#167); 38m done: risk is on the line, walks are proof rows; 38i is after 38j; 19j waits on the update host |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38l and 38o done: tests cite lines, risk is on the line, rules are typed; 38j after 38m, then 37a to 37d |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38j done: one row an organization, days in my zone, parts named, app passwords without blanks; 38j2 next, then 38j3 and 37a to 37d |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | Not started 2026-11-15: 38k and 38n done: tests cite lines, risk is on the line, rules are typed; 38h2 done: letters follow a move, and a plain letter by hand; 38h3 after 38i |
 
 ## Chunks
@@ -23,7 +23,6 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38j. Uplink: Assess and Discover answers | GM-01, GM-13, GM-15, GM-26 | Uplink | The scan and Assess lines 38a added and the gaps the data showed: one row an organization, dates in my zone, parts named, and app passwords without blanks. | None | In progress | Started 2026-11-15. [Scope](build-order/uplink.md#38j). |
 
 ### Waiting
 

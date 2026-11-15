@@ -59,6 +59,10 @@ pub struct PrepareStatus {
     #[specta(type = specta_typescript::Number)]
     pub file_bytes: u64,
     pub file_parts: u32,
+    /// The last part's name when the archive came in numbered parts, so the
+    /// summary names the parts it read (GM-01.8). Parts run from 1 with no
+    /// gap, so the first and last name them all.
+    pub file_last_part: Option<String>,
     pub phase: ReadPhase,
     #[specta(type = specta_typescript::Number)]
     pub done: u64,
@@ -75,6 +79,22 @@ pub struct PrepareStatus {
     pub extras: Option<ReadPhase>,
     /// Why reading the archive stopped, beside mail from Gmail.
     pub extras_problem: Option<String>,
+}
+
+/// The name of part `parts` of an archive whose first part is `first`, such
+/// as `takeout-003.zip` for `takeout-001.zip`. None for a single archive.
+fn last_part(first: &str, parts: u32) -> Option<String> {
+    if parts < 2 {
+        return None;
+    }
+    let lower = first.to_ascii_lowercase();
+    let ext = [".tar.gz", ".tgz", ".zip"]
+        .into_iter()
+        .find(|ext| lower.ends_with(ext))?;
+    let stem = &first[..first.len() - ext.len()];
+    let (head, number) = stem.rsplit_once('-')?;
+    (number.len() == 3 && number.chars().all(|c| c.is_ascii_digit()))
+        .then(|| format!("{head}-{parts:03}{}", &first[stem.len()..]))
 }
 
 /// Forget the archive. While Gmail over IMAP is connected, only what the
@@ -187,6 +207,9 @@ pub fn status(
         file_name: file.as_ref().map(|file| file.name.clone()),
         file_bytes: file.as_ref().map(|file| file.bytes).unwrap_or(0),
         file_parts: file.as_ref().map(|file| file.parts).unwrap_or(0),
+        file_last_part: file
+            .as_ref()
+            .and_then(|file| last_part(&file.name, file.parts)),
         phase,
         done,
         total,
@@ -477,4 +500,22 @@ pub(crate) fn write_folder_sets(
         )?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    // GM-01.8
+    #[test]
+    fn the_last_part_is_named_beside_the_first() {
+        assert_eq!(
+            super::last_part("takeout-20261028T000000Z-001.zip", 3).as_deref(),
+            Some("takeout-20261028T000000Z-003.zip")
+        );
+        assert_eq!(
+            super::last_part("Takeout-001.TAR.GZ", 12).as_deref(),
+            Some("Takeout-012.TAR.GZ")
+        );
+        assert_eq!(super::last_part("takeout-001.zip", 1), None, "one archive");
+        assert_eq!(super::last_part("takeout.zip", 2), None, "not numbered");
+    }
 }

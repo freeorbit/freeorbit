@@ -1,9 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { FoundService, TakeoutSummary } from "@freeorbit/plugin-client";
+import type { FoundService, PrepareStatus, TakeoutSummary } from "@freeorbit/plugin-client";
 
-import { dayLabel, rowLine, savedWhere, sizeLines, sizeNote, splitServer } from "./format.ts";
+import {
+  appPassword,
+  archiveLine,
+  dayLabel,
+  rowLine,
+  savedWhere,
+  sizeLines,
+  sizeNote,
+  splitServer,
+} from "./format.ts";
 
 test("a day reads as a day and a month", () => {
   assert.equal(dayLabel("2026-11-02"), "2 November");
@@ -12,6 +21,20 @@ test("a day reads as a day and a month", () => {
 test("a typed server keeps its port", () => {
   assert.deepEqual(splitServer("imap.example.test:1143"), { host: "imap.example.test", port: 1143 });
   assert.equal(splitServer("imap.example.test").host, "imap.example.test");
+});
+
+// GM-26.9, GM-26.10
+test("an app password loses white space of every kind", () => {
+  assert.equal(appPassword(" abcd efgh\u00a0ijkl\tmnop\n"), "abcdefghijklmnop");
+  assert.equal(appPassword(" \u3000\u2009 "), "", "nothing left");
+});
+
+// GM-01.8
+test("the summary names the parts it read", () => {
+  const status = (fileLastPart: string | null) =>
+    ({ fileName: "takeout-001.zip", fileBytes: 2048, fileParts: 3, fileLastPart }) as PrepareStatus;
+  assert.match(archiveLine(status("takeout-003.zip")), /takeout-001\.zip to takeout-003\.zip, 3 parts/);
+  assert.equal(archiveLine({ ...status(null), fileParts: 1 }), "Read-only. takeout-001.zip, 2 KB. The file is unchanged.");
 });
 
 test("a row says its kinds, then which guide it has", () => {

@@ -138,7 +138,10 @@ fn after_sign_in(was_origin: bool) -> Vec<CoreStep> {
 /// is forgotten, and Gmail becomes where mail comes from. A refusal is returned as
 /// the line to show, and the password is not kept.
 pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn, PluginError> {
-    let account = imap::typed_account(ctx, HOST_ID, user, password)?;
+    let Some(password) = imap::app_password(password) else {
+        return Ok(SignIn::refused(imap::NO_APP_PASSWORD.into()));
+    };
+    let account = imap::typed_account(ctx, HOST_ID, user, &password)?;
     let counted = count_folders(&account);
     let folders = match counted {
         Ok(folders) => folders,
@@ -149,7 +152,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     if !was_origin {
         crate::takeout::clear_all(ctx)?;
     }
-    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, password)?;
+    ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
     ctx.with_db(|conn| {
         conn.execute(
             "INSERT INTO gmail_imap_account (id, user) VALUES (1, ?1)

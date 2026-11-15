@@ -90,6 +90,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | Doc | What it holds |
 | --- | --- |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
+| [research/screen-review-2026-11-15.md](research/screen-review-2026-11-15.md) | The deep screen review at 38j's end: about 90 flags by kind, for Q-115's screen-fix chunk. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/structure-audit.md](research/structure-audit.md) | The 2026-11-11 audit of the repo layout: problems ranked, the target tree, and the steps to move, migrations first. |

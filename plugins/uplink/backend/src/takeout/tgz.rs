@@ -73,6 +73,7 @@ fn list_tgz_up_to(
 mod tests {
     use super::*;
 
+    // GM-01.11
     #[test]
     fn a_tgz_with_too_many_entries_is_refused() {
         let dir = tempfile::tempdir().unwrap();
@@ -96,6 +97,7 @@ mod tests {
         assert!(list_tgz_up_to(&mut File::open(&path).unwrap(), 11, usize::MAX).is_ok());
     }
 
+    // GM-01.11
     #[test]
     fn listed_paths_past_their_total_are_refused() {
         let fixture = crate::fixture("takeout-deep-path.tgz");

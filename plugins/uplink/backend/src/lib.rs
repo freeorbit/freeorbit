@@ -40,6 +40,7 @@ pub use gmail_imap::{
     recount as gmail_imap_recount, view as gmail_imap_view, GmailFolder, GmailImap,
     SignIn as GmailSignIn, HOST_ID as GMAIL_IMAP_HOST_ID, JOB_KIND as GMAIL_IMAP_JOB_KIND,
 };
+pub use mail::day::Clock;
 pub use moving::copy::run::run as run_copy_job;
 pub use moving::copy::{
     accept as copy_accept, begin as copy_begin, connect as copy_connect, count as copy_count,
@@ -88,8 +89,9 @@ pub use services::placement::{
 };
 pub use services::scan::senders::{group_senders, SenderGroup};
 pub use services::scan::{
-    clear as clear_scan, read as read_scan, status as scan_status, FoundService, ScanPhase,
-    ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
+    clear as clear_scan, read as read_scan, read_in as read_scan_in, status as scan_status,
+    FoundService, ScanPhase, ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART,
+    JOB_TITLE as SCAN_JOB_TITLE,
 };
 pub use shell::{
     copy_folders, copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps,
@@ -352,6 +354,7 @@ mod tests {
         assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
     }
 
+    // GM-01.5
     #[test]
     fn a_failed_read_leaves_no_summary() {
         let (dir, core) = installed();

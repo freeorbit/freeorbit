@@ -99,6 +99,7 @@ None.
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
 | Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
+| Q-115 | Which screen faults, Reach fixes, and frame updates from the 2026-11-15 deep screen review go in a screen-fix chunk, and how do screen runs get a keychain? | designer | developer | none | 2026-11-15 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -215,3 +216,4 @@ None.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
+- **Q-115.** The flags and their kinds are in [screen-review-2026-11-15.md](../research/screen-review-2026-11-15.md). Ken chose a chunk of its own over fixing them in 38j, 2026-11-15. It ends by accepting a deep run.

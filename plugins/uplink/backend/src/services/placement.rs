@@ -207,7 +207,14 @@ pub fn decorate(
         .iter()
         .map(|row| (row.organization.as_str(), row.count))
         .collect();
-    let positions = layout(&classified, &counts, &stored.categories, &stored.services);
+    let added = crate::services::checklist::added_order(ctx)?;
+    let positions = layout(
+        &classified,
+        &counts,
+        &added,
+        &stored.categories,
+        &stored.services,
+    );
     let decorations = classified
         .into_iter()
         .map(|(organization, class)| {
@@ -226,10 +233,13 @@ pub fn decorate(
 }
 
 /// Each row's group and place. A place the user gave comes first; then, as
-/// GM-15 suggests, the service with the most mail; then the name.
+/// GM-15 suggests, the service with the most mail; then the name. A service
+/// added by name has no mail, so it comes last, in the order it was added,
+/// then by name.
 fn layout(
     classified: &[(String, Classified)],
     counts: &BTreeMap<&str, u64>,
+    added: &BTreeMap<String, i64>,
     category_ranks: &BTreeMap<String, i64>,
     service_ranks: &BTreeMap<String, i64>,
 ) -> BTreeMap<String, (u32, u32)> {
@@ -254,7 +264,14 @@ fn layout(
             let rank = service_ranks.get(org).copied().unwrap_or(i64::MAX);
             let mail = counts.get(org.as_str()).copied().unwrap_or(0);
             let name = names.get(org.as_str()).copied().unwrap_or("");
-            (rank, std::cmp::Reverse(mail), name.to_owned(), org.clone())
+            let added = added.get(org).map_or((false, 0), |at| (true, *at));
+            (
+                rank,
+                added,
+                std::cmp::Reverse(mail),
+                name.to_owned(),
+                org.clone(),
+            )
         });
         for (position, organization) in orgs.into_iter().enumerate() {
             out.insert(organization, (group_position, position as u32));
@@ -648,6 +665,7 @@ mod tests {
         assert_eq!(status.services[0].category, "Finance");
     }
 
+    // GM-15.2
     #[test]
     fn reordering_is_kept_and_the_suggestion_can_come_back() {
         let (_dir, core) = installed();
@@ -735,6 +753,7 @@ mod tests {
         );
     }
 
+    // GM-15.1, GM-15.5
     #[test]
     fn within_a_category_the_most_mail_comes_first_and_a_move_wins() {
         let row = |org: &str| {
@@ -746,15 +765,27 @@ mod tests {
                 },
             )
         };
-        let classified = vec![row("a.test"), row("b.test"), row("added")];
+        let classified = vec![
+            row("a.test"),
+            row("b.test"),
+            row("added"),
+            row("added-first"),
+            row("zero.test"),
+        ];
         let counts: BTreeMap<&str, u64> = [("a.test", 1), ("b.test", 5), ("added", 0)].into();
+        // Added by name: "added-first", then "added", whose name sorts first.
+        let added: BTreeMap<String, i64> =
+            [("added-first".to_owned(), 1), ("added".to_owned(), 2)].into();
         let order = |ranks: &BTreeMap<String, i64>| {
-            let places = layout(&classified, &counts, &BTreeMap::new(), ranks);
+            let places = layout(&classified, &counts, &added, &BTreeMap::new(), ranks);
             let mut orgs: Vec<_> = places.into_iter().collect();
             orgs.sort_by_key(|(_, place)| *place);
             orgs.into_iter().map(|(org, _)| org).collect::<Vec<_>>()
         };
-        assert_eq!(order(&BTreeMap::new()), ["b.test", "a.test", "added"]);
+        assert_eq!(
+            order(&BTreeMap::new()),
+            ["b.test", "a.test", "zero.test", "added-first", "added"]
+        );
         let moved: BTreeMap<String, i64> = [("added".to_owned(), 0)].into();
         assert_eq!(
             order(&moved)[0],

@@ -25,6 +25,7 @@ quick-xml.workspace = true
 lettre.workspace = true
 psl.workspace = true
 url.workspace = true
+jiff.workspace = true
 
 [dev-dependencies]
 freeorbit-core.workspace = true
