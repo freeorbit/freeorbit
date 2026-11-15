@@ -73,6 +73,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
 <!-- wf:local errors -->
   - Across a module's public functions, an error is the crate's error type, not a bare `String`.
   - `panic`, `unwrap`, and `expect` are for a programmer's mistake, such as a bad shipped file, never for input.
+- **CS-ONCE.** A command does its slow work once (added 2026-11-15, STD-016). It reuses what it already read from the network or the disk, rather than asking again to build its answer.
 <!-- /wf:local errors -->
 
 - **CS-STATE.** A piece of state has one owner (added 2026-11-02). Fields that change together are held together and reset in one place. A lock is not held across slow work: the network, a sweep of the disk, or a model starting.

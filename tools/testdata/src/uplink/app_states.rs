@@ -14,6 +14,7 @@ pub const BACKUP_FILE: &str = "test-backup.age";
 /// The names of these states, which keep the real day.
 pub const NAMES: &[&str] = &["backup-to-restore", "restored", "update-ready"];
 
+/// Uplink's app scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

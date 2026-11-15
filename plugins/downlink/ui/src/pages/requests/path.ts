@@ -31,6 +31,8 @@ export function stageStatus(id: string, view: RequestView | null, stage: Stage, 
   if (id === "wait") {
     if (view.follow.closed) return closedWait(view);
     if (view.status === "waiting-on-id") return { text: "Paused for ID", state: "waiting" };
+    // The Wait step says what they did; the list row says late first (D-DR-064).
+    if (view.status === "answered-in-part") return { text: "Answered in part", state: "waiting" };
     return rowStatus(view.status, view.deadline?.due ?? null, view.lateDays);
   }
   const closed = view.follow.closed;

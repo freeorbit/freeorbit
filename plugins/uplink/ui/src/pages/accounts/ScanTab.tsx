@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, SectionLabel, useScrollFade } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../text/format.ts";
@@ -118,8 +118,9 @@ export function ScanTab({
 
 /** The services found, each with its counts and category. */
 function ServiceList({ rows }: { rows: FoundService[] }) {
+  const fade = useScrollFade<HTMLUListElement>();
   return (
-    <ul className={styles.list}>
+    <ul ref={fade} className={styles.list}>
       {rows.map((row) => (
         <li key={row.organization}>
           <div>

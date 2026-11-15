@@ -264,6 +264,13 @@ fn reworded(change: impl Fn(&str) -> String) -> &'static str {
 
 /// Ask for the reword from the panel, and the check the page shows for it.
 fn reword(core: &Core) -> (RequestView, String, downlink::LetterCheck) {
+    let filled = view_of(core, BRIGHT);
+    // SEC-086: Reword waits while personal details are filled in.
+    assert!(core
+        .ask_about(DOWNLINK, REWORD_ACTION, &subject(&filled), None)
+        .is_err());
+    let ctx = core.context(DOWNLINK).unwrap();
+    downlink::set_details(&ctx, filled.id, &downlink::Details::default(), fixed(TODAY)).unwrap();
     let before = view_of(core, BRIGHT);
     core.ask_about(DOWNLINK, REWORD_ACTION, &subject(&before), None)
         .unwrap();

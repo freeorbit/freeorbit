@@ -14,6 +14,7 @@ use crate::downlink::shared::{
 };
 use crate::scenarios::Scenario;
 
+/// Downlink's follow up scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

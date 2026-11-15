@@ -332,7 +332,6 @@ fn id_reply_of(law: Option<&Law>, company: &str, row: &Stored, details: &Details
     }
 }
 
-/// A request, with its letter as the user sees it now.
 /// Check a letter the user has not taken yet, such as a reworded one, against
 /// this request's required lines (DR-20). A request by hand has none.
 pub fn letter_check(

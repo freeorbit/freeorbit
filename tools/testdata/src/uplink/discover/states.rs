@@ -25,6 +25,7 @@ pub const F10: &str = "chorus.test";
 pub const SPOTIFY_TYPED: &str = "  spotify ";
 pub const LUMEN: &str = "Lumen Credit Union";
 
+/// Uplink's discover scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

@@ -97,6 +97,7 @@ pub fn seed(port: u16, profile: Profile) -> Result<(), String> {
     )
 }
 
+/// Uplink's assess scenarios over IMAP, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

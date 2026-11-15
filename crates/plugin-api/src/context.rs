@@ -22,6 +22,8 @@ pub struct PluginContext {
 }
 
 impl PluginContext {
+    /// A plugin's handle to its own database, files, jobs, and keychain
+    /// entries, made by core for one plugin and nothing wider.
     pub fn new(
         plugin_id: String,
         db: Arc<Mutex<Connection>>,

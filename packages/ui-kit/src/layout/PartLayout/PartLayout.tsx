@@ -1,5 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { useScrollFade } from "../../hooks/useScrollFade.ts";
+
 import { Icon, type IconName } from "../../content/Icon/Icon.tsx";
 import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
 import styles from "./PartLayout.module.css";
@@ -34,6 +36,7 @@ export function PartLayout<Id extends string>({
 }) {
   // In the scrolling row, the open step may start out of view.
   const openStep = useRef<HTMLButtonElement>(null);
+  const detailFade = useScrollFade<HTMLElement>();
   useEffect(() => {
     openStep.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [open]);
@@ -61,7 +64,9 @@ export function PartLayout<Id extends string>({
         ))}
         {aside && <div className={styles.aside}>{aside}</div>}
       </div>
-      <section className={styles.detail}>{children}</section>
+      <section ref={detailFade} className={styles.detail}>
+        {children}
+      </section>
     </div>
   );
 }

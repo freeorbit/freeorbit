@@ -61,9 +61,18 @@ test("the next step is the due date, a pause, the missing things, or how late it
     what: "Late 6 days · no answer since 29 Oct 2026",
     late: true,
   });
-  assert.equal(
-    nextStep(view({ status: "answered-in-part", lateDays: 6, deadline: { due: "2026-10-29" } }), "2026-11-04").what,
-    "Late 6 days · the rest was due 29 Oct 2026",
+  // D-DR-064: a late part answer still says what is missing; its row says how late.
+  assert.deepEqual(
+    nextStep(
+      view({
+        status: "answered-in-part",
+        lateDays: 6,
+        deadline: { due: "2026-10-29" },
+        lastAnswer: { on: "2026-10-27", ticks: [0, 1], missing: 4, late: false },
+      }),
+      "2026-11-04",
+    ),
+    { what: "Next: ask for the 4 missing things, or complain", late: true },
   );
   const part = view({
     status: "answered-in-part",

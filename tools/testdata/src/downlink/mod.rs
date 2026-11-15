@@ -70,6 +70,7 @@ pub fn plugin() -> TestDataPlugin {
         scenarios: scenarios::all,
         scenario_hint: |_| None,
         scenario_today: |name| Some(scenarios::today(name)),
+        scenario_ai_on: |name| name.starts_with("downlink-ai-on-"),
         mail_server_seed: None,
         model_script: Some(include_str!("../../models/downlink.toml")),
     }

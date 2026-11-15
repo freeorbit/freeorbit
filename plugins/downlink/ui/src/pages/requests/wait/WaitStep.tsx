@@ -137,7 +137,7 @@ export function WaitStep({
     return (
       <div className={styles.panelBody}>
         <StepHelp stepId="wait-answer" title="About checking an answer">
-          {`A full answer has the things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
+          {`A full answer has the six things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
         </StepHelp>
         <RightsAsk id={view.id} step="wait" />
         <Timeline view={view} onView={onView} />

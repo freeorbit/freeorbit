@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SelectableRow, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
@@ -61,6 +61,7 @@ export function Checklist({
     toggle,
     reveal,
   } = useChecklistView(rows, order, categories);
+  const listFade = useScrollFade<HTMLDivElement>();
 
   return (
     <>
@@ -68,7 +69,13 @@ export function Checklist({
       <ListDetail
         tight
         list={
-          <div className={styles.listPanel} ref={panel}>
+          <div
+            className={styles.listPanel}
+            ref={(node) => {
+              panel.current = node;
+              listFade(node);
+            }}
+          >
             <ChecklistToolbar
               order={order}
               reordering={reordering}

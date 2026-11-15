@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { commands, type EventKind, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, Checkbox, DateField, ErrorLine, Panel, TextField } from "@freeorbit/ui-kit";
@@ -36,6 +36,11 @@ export function MarkForm({
   const [ticks, setTicks] = useState<number[]>([]);
   const { busy, error, run } = useAction();
   const name = view.company.name;
+  // A mark's form opens under the buttons, which can be below the fold: bring it into view.
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (kind) box.current?.scrollIntoView({ block: "nearest" });
+  }, [kind]);
   // While paused for proof, a new request for it is "They asked again" (E2E-011).
   const marks = view.status === "waiting-on-id" ? MARKS.map((mark) => (mark.kind === "id-asked" ? AGAIN : mark)) : MARKS;
   const shown = kinds.flatMap((kind) => marks.filter((mark) => mark.kind === kind));
@@ -80,6 +85,7 @@ export function MarkForm({
         ))}
       </div>
       {open && kind && (
+        <div ref={box}>
         <Panel inner className={styles.box}>
           <div className={styles.boxTitle}>{open.title(name)}</div>
           {field("mark-on", "On", <DateField id="mark-on" value={on} min={view.sentOn ?? undefined} max={today()} onChange={(day) => setOn(day)} />)}
@@ -119,6 +125,7 @@ export function MarkForm({
           </div>
           <ErrorLine text={error} />
         </Panel>
+        </div>
       )}
     </div>
   );

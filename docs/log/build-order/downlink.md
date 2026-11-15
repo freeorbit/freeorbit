@@ -111,3 +111,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-15: 38h2 started on `downlink/redraft-after-move`, ahead of 38j and 38i: Ken chose it as the small chunk that proves the every-line gate before `testdata.chunkChecks` goes to fail.
 - 2026-11-15: 38h2 done, the first chunk to end with nothing proven by nothing: 23 lines and the product and safety rules of DR-02 and DR-07 are proven by a test or walked by Ken. The light code review covered f421fab to ebe5eb94; the deep screen review is deferred a third time.
 - 2026-11-15: 38p done on `design/q-115-screen-fixes`: the deep screen review's faults fixed, its Reaches and rows corrected, and its frame-or-app pairs filed as Q-116 to Q-131.
+- 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.

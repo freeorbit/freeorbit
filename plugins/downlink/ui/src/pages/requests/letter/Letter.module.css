@@ -2,6 +2,7 @@
 
 .offer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   margin-left: 192px;
@@ -26,4 +27,11 @@
 /* The note after a move sits between the details and the letter, clear of both. */
 .moveNote {
   margin-bottom: var(--space-2);
+}
+
+/* Beside the assistant the form's labels stack, so the offer starts at the edge. */
+@container (max-width: 800px) {
+  .offer {
+    margin-left: 0;
+  }
 }

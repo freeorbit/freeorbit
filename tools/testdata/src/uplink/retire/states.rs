@@ -43,6 +43,7 @@ pub const NAMES: &[&str] = &[
     "gmail-finished-dormant-proton",
 ];
 
+/// Uplink's retire scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

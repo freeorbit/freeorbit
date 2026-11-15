@@ -218,3 +218,21 @@ fn launch_offers_the_last_used_journey_first_and_lists_the_other() {
     core.uninstall("sample", false).unwrap();
     assert_eq!(order(&core), [("other".into(), PluginReady::On)]);
 }
+
+#[test]
+fn a_journey_of_a_plugin_this_build_does_not_ship_is_skipped() {
+    // ERR-062: a folder from a build with another plugin still opens.
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_two(dir.path(), BASE);
+    core.install("sample", &[]).unwrap();
+    core.install("other", &[]).unwrap();
+    core.set_journey_place("other", "ask", "").unwrap();
+    core.set_enabled("other", false).unwrap();
+    core.set_journey_place("sample", "prepare", "").unwrap();
+    drop(core);
+    let core = open_with(dir.path(), BASE);
+    let paused = core.paused_journeys().unwrap();
+    assert_eq!(paused.len(), 1);
+    assert_eq!(paused[0].place.plugin_id, "sample");
+    assert_eq!(core.journey_place().unwrap().unwrap().plugin_id, "sample");
+}

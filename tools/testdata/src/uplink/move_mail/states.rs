@@ -46,6 +46,7 @@ pub const NAMES: &[&str] = &[
     "gmail-move-ines",
 ];
 
+/// Uplink's move mail scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

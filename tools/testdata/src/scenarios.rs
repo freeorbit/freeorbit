@@ -70,15 +70,23 @@ pub struct Listed {
 
 /// Every scenario with its plugin, app ones first.
 pub fn listed() -> Vec<Listed> {
-    let mut list: Vec<Listed> = app()
+    // The App spec's own states install both built-ins (D-APP-052), so they
+    // say so, apart from the shell's (ARCH-011).
+    let app_listed = |s: Scenario, plugin_name: &'static str| Listed {
+        plugin: "app",
+        plugin_name,
+        name: s.name,
+        about: s.about,
+        mail_server: None,
+    };
+    let mut list: Vec<Listed> = shell()
         .into_iter()
-        .map(|s| Listed {
-            plugin: "app",
-            plugin_name: "The app, no plugin",
-            name: s.name,
-            about: s.about,
-            mail_server: None,
-        })
+        .map(|s| app_listed(s, "The app, no plugin"))
+        .chain(
+            crate::app::states::all()
+                .into_iter()
+                .map(|s| app_listed(s, "The app, with Uplink and Downlink")),
+        )
         .collect();
     for plugin in test_data_plugins() {
         list.extend((plugin.scenarios)().into_iter().map(|s| Listed {
@@ -172,10 +180,9 @@ mod ai_off {
     /// The states that turn the assistant on, by name. Every other state is
     /// AI off with no model (Uplink R-GM-27, Downlink R-DR-29).
     fn ai_on(name: &str) -> bool {
-        ["gmail-model-", "gmail-ask-", "downlink-ai-on-"]
+        crate::test_data_plugins()
             .iter()
-            .any(|prefix| name.starts_with(prefix))
-            || name == "gmail-notify-twelve-ai"
+            .any(|plugin| (plugin.scenario_ai_on)(name))
     }
 
     #[test]

@@ -71,6 +71,9 @@ pub struct TestDataPlugin {
     /// around, by scenario name. app-testing opens the app on that day, so
     /// due dates read as the spec means them. None means the real day.
     pub scenario_today: fn(&str) -> Option<&'static str>,
+    /// True for a scenario of this plugin that turns the assistant on, so the
+    /// AI-off check in scenarios.rs names no plugin (ARCH-011).
+    pub scenario_ai_on: fn(&str) -> bool,
     /// None when this plugin puts nothing on the mail server.
     pub mail_server_seed: Option<MailServerSeed>,
     /// What the stand-in model answers for this plugin's screens, as TOML

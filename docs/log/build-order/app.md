@@ -112,3 +112,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38p done on `design/q-115-screen-fixes`: the deep screen review's faults fixed, its Reaches and rows corrected, and its frame-or-app pairs filed as Q-116 to Q-131.
 - 2026-11-15: 38i started on `app/38i-story-check-answers` and split in three by flow area (D-WF-099); answers D-APP-058 to D-APP-062; R-APP-05 and R-APP-48 dropped.
 - 2026-11-15: 38i done: resume offers the last-used journey and lists the others, turn-on and review for a plugin off or waiting, the receiver-gone test, and the App generator's first 8 scenarios. MOD-182, MOD-183, CMT-044, CMT-045 fixed; APP-01.1, APP-07.1, APP-07.4 walked; app-handover-sent's help line follows the app (D-DS-037).
+- 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.

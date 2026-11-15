@@ -39,6 +39,7 @@ pub const ODD: &str = "odd-sender.test";
 #[cfg(test)]
 pub const SPOTIFY_ROW: &str = "added:spotify";
 
+/// Uplink's updates scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

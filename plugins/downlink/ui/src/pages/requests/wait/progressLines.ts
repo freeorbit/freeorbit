@@ -133,17 +133,17 @@ export function nextStep(view: RequestView, today: string): { what: string; late
       ? { what: `Next: if nothing comes by ${shortDate(follow.complainFrom)}, complain`, late: Boolean(view.lateDays) }
       : { what: "Next: two weeks since the reminder, so complain", late: Boolean(view.lateDays) };
   }
-  if (view.lateDays) {
-    // A part answer that is late still owes the rest (E2E-004).
-    const since = view.status === "answered-in-part" ? "the rest was due" : "no answer since";
-    return { what: `${lateLine(view.lateDays)} · ${since} ${shortDate(due ?? today)}`, late: true };
+  // A part answer says what is missing and what to do, late or not (D-DR-064); its
+  // list row still says how late (E2E-004).
+  if (view.lateDays && view.status !== "answered-in-part") {
+    return { what: `${lateLine(view.lateDays)} · no answer since ${shortDate(due ?? today)}`, late: true };
   }
   switch (view.status) {
     case "waiting-on-id":
       return { what: "Next: paused until you send proof", late: false };
     case "answered-in-part": {
       const missing = missingCount(view);
-      return { what: `Next: ask for the ${missing} missing ${missing === 1 ? "thing" : "things"}, or complain`, late: false };
+      return { what: `Next: ask for the ${missing} missing ${missing === 1 ? "thing" : "things"}, or complain`, late: Boolean(view.lateDays) };
     }
     case "refused":
       return { what: "Next: you can complain to the regulator", late: false };

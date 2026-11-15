@@ -17,6 +17,7 @@ use crate::downlink::wait::states::form_acked_with;
 use crate::scenarios::Scenario;
 use crate::stand_in;
 
+/// Downlink's optional ai scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

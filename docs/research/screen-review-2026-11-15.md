@@ -111,3 +111,22 @@ The 23 frame-or-app pairs were checked against their acceptance lines by the mai
 ## 38p
 
 Chunk 38p fixed the faults it could confirm, corrected the Reaches and rows, and moved the kit to v0.76.2 for the narrow pictures. A second deep run, read in full, found three more, fixed in 38p, and two left as Q-131.
+
+## Deep run after 38i
+
+Run on main at 729bf912, 2026-11-15, Default only, 4 jobs: 281 screens shot, none failed, no WebKit crash. 244 were listed (135 new with no frame, 81 frame and app changed, 21 app changed, 4 no-frame app changed, 2 new, 1 frame changed), read by 31 blind readers. Partly accepted on 2026-11-15 with kit v0.85.0: the 119 screens every reader called the same, and 23 unchanged ones; the other 125 stay open on the deep list (`wf screens scope --names open`) for the screen-fix chunk, 38q.
+
+- **Same:** about 150 screens, among them every app-* launch and plugin state, the retire and finish states, and most Downlink sizes.
+- **Scroll areas, not faults:** a list or detail box with a pinned footer, cut at a part-row: gm-accounts-scan, gm-accounts-own-guide, gmail-updates-catalog-v2, the Move folder lists, the provider list, downlink-overview-window and -ties. Read in full on gm-accounts-scan and gm-accounts-own-guide.
+- **Fault, confirmed:** dr-requests-mark opens the "claimed more time" form below the fold, only its title in view. The lone "." line in the Tell message is test data on purpose (R-GM-143, dot-stuffing), not a fault.
+- **Faults, open questions already:** the guide box clipped with the assistant open (Q-106: gm-accounts-ai, -ai-find, -ai-why, gm-ai-tool-ask); Tell's Finish button cut (Q-133: gm-accounts-tell, -tell-draft).
+- **Faults to read in full in the fix chunk:** Downlink letters and reply boxes cut with their notes and buttons (dr-requests-letter, -letter-offer, -letter-by-hand, -letter-moved, -id-reply, -extended, -reminder, -complaint, -letter-ai; downlink-fu-reminded-day14, -rec-long-letters, -fu-complaint-sent), dr-prepare-from-uplink's list, gm-accounts-tell-guided and gmail-notify-by-hand's steps cut after step 2, gmail-move-file-saved's button at the panel edge, gm-accounts-reorder's menu over the detail.
+- **Reach in the wrong state:** gm-overview-running, gm-move, gm-move-imap-contacts, gm-move-check-imap, gm-move-filters-none, gm-prepare, gm-accounts-help-hidden (a no-guide service), gm-accounts-edit-guide, gm-accounts-reorder, dr-prepare-country-open and -country-search (Not started), dr-prepare-companies and -add (In progress), dr-requests-ask, dr-requests-answered, dr-requests-reply-ai and -rights-ai.
+- **Wording drift from older frames:** app-settings-ai-* ("Where it runs" is text, not a menu; the Cloud service group is app-only), dr-overview-start, dr-requests-letter* notes and placeholder, gm-move-forward-on's shortened steps, gm-move-connect's dimmed Allow (D-GM-107 keeps the app).
+- **To check:** gmail-move-copy-paused and -label-dropped say "Copied N folders" while paused or with one failed; gmail-imap-connected's Stop note names an archive on an IMAP read; gmail-watch-stopped shows nothing stopped; downlink-ask-details-kept carries no reference.
+
+## 38q
+
+Fixed: dr-requests-mark's form scrolls into view; Move says "Copying … is paused" and "Copied 1 of 2 … 1 failed" instead of "Copied N folders"; the IMAP Stop note; a fade on scroll areas with more below (D-DS-038); compact status buttons beside the assistant (Q-106); Tell's Finish beside Send (Q-133); Downlink's letter shrinks so its note shows, and its placeholder names the company (D-DR-063); Downlink's overview words and "Answered in part" (D-DR-064); Forward's done steps on one line (D-GM-118); the app-settings-ai-* and gm-prepare-imap-connected frames follow the app (D-APP-063, D-GM-118); twelve Reaches, and gmail-filters-none with forwarding on.
+
+Left open, since no stand-in holds the state: gm-move needs a frozen IMAP copy that is still signed in, and gm-move-check-imap a server that turns one Archived message away.

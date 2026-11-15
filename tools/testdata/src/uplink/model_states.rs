@@ -9,6 +9,7 @@ use super::provider::states::file_picked as provider_picked;
 use crate::scenarios::Scenario;
 use crate::stand_in;
 
+/// Uplink's model scenarios, each a state its test-data spec names.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {

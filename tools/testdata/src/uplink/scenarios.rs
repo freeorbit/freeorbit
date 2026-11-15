@@ -8,6 +8,7 @@ use crate::scenarios::Scenario;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
+/// Every Uplink scenario, gathered from its flow areas' state lists.
 pub fn all() -> Vec<Scenario> {
     let mut list = vec![
         Scenario {

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { useScrollFade } from "../../hooks/useScrollFade.ts";
 import styles from "./ListDetail.module.css";
 
 /**
@@ -7,10 +8,16 @@ import styles from "./ListDetail.module.css";
  * the frames' "panel tight": less padding, for a detail that holds a long form.
  */
 export function ListDetail({ list, detail, tight = false }: { list: ReactNode; detail: ReactNode; tight?: boolean }) {
+  const listFade = useScrollFade<HTMLDivElement>();
+  const detailFade = useScrollFade<HTMLDivElement>();
   return (
     <div className={styles.split}>
-      <div className={styles.list}>{list}</div>
-      <div className={tight ? `${styles.detail} ${styles.tight}` : styles.detail}>{detail}</div>
+      <div ref={listFade} className={styles.list}>
+        {list}
+      </div>
+      <div ref={detailFade} className={tight ? `${styles.detail} ${styles.tight}` : styles.detail}>
+        {detail}
+      </div>
     </div>
   );
 }

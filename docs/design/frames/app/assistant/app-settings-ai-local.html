@@ -33,16 +33,25 @@
       <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
       <div class="form">
         <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch on"></span><span class="small secondary">On</span></div><div class="form-note">Plugins work the same without it. Your progress is not reset.</div></div></div>
-        <div class="form-row"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="select">On this computer</span></div><div class="form-note">Nothing leaves this computer.</div></div></div>
+        <div class="form-row"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span>On this computer</span></div><div class="form-note">Nothing leaves this computer.</div></div></div>
         <div class="form-row"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="select">Gemma 4 E4B</span><span class="btn small">Check again</span><span class="btn small danger">Remove</span></div><div class="form-note">Downloaded, and answering on this computer. Every plugin uses this one unless you pick another. Remove frees 5.2 GB.</div></div></div>
         <div class="form-row"><span class="form-label">Ollama address:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">http://127.0.0.1:11434</span><span class="pill">Advanced</span></div><div class="form-note">Change this if Ollama runs on another computer.</div></div></div>
       </div>
     </section>
 
     <section class="block">
+      <div class="hstack tight"><h2 class="h3"><span class="i md i-server"></span>Cloud service</h2><span class="pill">Advanced</span></div>
+      <div class="form">
+        <div class="form-row"><span class="form-label">Service address:</span><div><div class="hstack tight"><span class="field faint" style="min-width: 260px">https://api.example.com</span></div><div class="form-note">An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.</div></div></div>
+        <div class="form-row"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px"></span></div><div class="form-note">The model name your service gives you.</div></div></div>
+        <div class="form-row"><span class="form-label">API key:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px"></span><span class="btn small">Connect</span></div><div class="form-note">Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are.</div></div></div>
+      </div>
+    </section>
+
+    <section class="block">
       <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
       <div class="form">
-        <p class="small muted">No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options where they belong, marked Advanced.</p>
+        <div class="form-row"><span class="form-label">Tool servers:</span><div><div class="hstack tight"><span class="field faint" style="min-width: 260px">http://127.0.0.1:8931/mcp</span><span class="btn small">Connect</span></div><div class="form-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div></div></div>
       </div>
     </section>
   </div>

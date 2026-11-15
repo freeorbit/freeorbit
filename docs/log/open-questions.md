@@ -26,6 +26,10 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
+## 38q
+
+None.
+
 ## 38h
 
 None.
@@ -100,7 +104,6 @@ None.
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
 | Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
-| Q-115 | Which screen faults, Reach fixes, and frame updates from the 2026-11-15 deep screen review go in a screen-fix chunk, and how do screen runs get a keychain? | designer | developer | none | 2026-11-15 |
 | Q-120 | Once Gmail is connected over IMAP, should Bring in your mail offer a Takeout box for contacts and calendars, as the app does, or the frame's After this step note? | designer | developer | GM-01, GM-26 | 2026-11-15 |
 | Q-124 | Downlink's overview: the About text names the four rights in the frame and not the app, and the app gives every block row the tallest row's height. Which? | designer | developer | DR-01 | 2026-11-15 |
 | Q-125 | Adding a company: should a bad email's example line use the company's own domain (privacy@pikeforms.test), as the frame does, or a fixed privacy@company.example? | designer | developer | DR-04 | 2026-11-15 |
@@ -108,8 +111,7 @@ None.
 | Q-127 | On Ask: should Export show before any request is made, and the pill read the law rather than Not started, as dr-requests-ask draws? | designer | developer | DR-06 | 2026-11-15 |
 | Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
-| Q-133 | Should Tell's Send and Finish buttons share one row, and the guided steps fit at 1280x800, as the frames draw them? | designer | developer | GM-20 | 2026-11-15 |
-| Q-106 | With the assistant panel open on a scanned service, should the detail pane scroll or reflow, so No guide yet and the status buttons are not cut off? | designer | developer | GM-29 | 2026-11-13 |
+| Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -224,7 +226,6 @@ None.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
-- **Q-115.** Revisit when: the deep screen run is accepted from main (D-GM-115). The flags and their kinds are in [screen-review-2026-11-15.md](../research/screen-review-2026-11-15.md). Ken chose a chunk of its own over fixing them in 38j, 2026-11-15. It ends by accepting a deep run.
 - **Q-120.** Revisit when: the next chunk that changes Prepare's Bring in your mail step
 - **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
 - **Q-125.** Revisit when: the next chunk that changes Downlink's Add a company form
@@ -240,5 +241,4 @@ None.
 - **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
-- **Q-133.** Revisit when: the next chunk that changes Tell's message panel
-- **Q-106.** Revisit when: a chunk changes the assistant panel's width or the open service's layout. Ken left it for later at 38j3's start, 2026-11-15: not a big issue, the space is limited.
+- **Q-134.** Revisit when: a chunk touches the IMAP copy stand-in or GreenMail

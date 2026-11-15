@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3";
+pub const IMAGE: &str = "docker.io/greenmail/standalone:2.1.3@sha256:beb3cfe6ec697592164a60515d7bd9164f3f29170b02e83e8defabdfe3da2c1d";
 pub const USER: &str = "mara.lindqvist@newmail.example.net";
 pub const PASSWORD: &str = "dlph-app-password-1";
 /// The screens' GreenMail: its container and fixed ports (IMAP, SMTP).

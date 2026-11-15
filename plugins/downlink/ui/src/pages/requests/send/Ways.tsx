@@ -9,6 +9,7 @@ import { draftSubject, mailDraft } from "../mailDraft.ts";
 import { WAY_LABEL } from "./sendLines.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Send.module.css";
+import { safeFileName } from "../../../text/fileName.ts";
 
 const WAY_ICON: Record<SentBy, IconName> = { email: "mail", form: "external", post: "print" };
 
@@ -69,7 +70,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
     await run(async () => {
       const path = await pickSaveTarget({
         title: "Save the letter",
-        defaultPath: `Letter to ${name}.txt`,
+        defaultPath: `Letter to ${safeFileName(name)}.txt`,
         filters: [{ name: "Text", extensions: ["txt"] }],
       });
       if (!path) return;

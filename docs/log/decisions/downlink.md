@@ -4,6 +4,8 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-064 | 2026-11-15 | Downlink's overview follows its frame: the About names the rights, Follow up shows Reminders and complaints; an answer in part shows Answered in part, with its Next line. | Ken, 38q start, 2026-11-15. | active |
+| D-DR-063 | 2026-11-15 | Downlink's letter follows the frames: the address placeholder names the company, the template-wording note sits under the letter, and a letter by hand says no due date is worked out. | Ken, 38q start, 2026-11-15. | active |
 | D-DR-062 | 2026-11-15 | 38h2: by-hand requests get a plain letter and reminder from a data file, offered once sent, never suggested; an edited letter after a move carries a note naming it. | Ken chose each at 38h2's start, 2026-11-15. | active |
 | D-DR-061 | 2026-11-14 | DR-10's undo is an "Undo the last change" link under the progress list; the request page's Remove removes one request, and dr-confirm-remove is redrawn to match. | Undo sits by the history it takes back; the old dialog showed the rule D-DR-059 replaced. | active |
 | D-DR-060 | 2026-11-14 | Test data loads a test company list into a table in Downlink's database; only a debug build reads it, and a release build ignores it. | A plugin gets no raw path; this follows D-APP-054's debug-only stand-in, and the table stays empty in real installs. | active |
