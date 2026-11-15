@@ -6,7 +6,7 @@ use freeorbit_core::ai::models::ModelStatus;
 use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
     HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, Look,
-    PluginSummary,
+    PausedJourney, PluginSummary,
 };
 use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -272,6 +272,14 @@ pub fn delete_plugin_data(core: State<'_, Core>, plugin_id: String) -> Result<()
 #[specta::specta]
 pub fn journey_place(core: State<'_, Core>) -> Result<Option<JourneyPlace>, CommandError> {
     Ok(core.journey_place()?)
+}
+
+/// Every journey launch can offer, the last used first, with whether its
+/// plugin is on, off, or waiting on a new line (APP-11.4, APP-11.5).
+#[tauri::command]
+#[specta::specta]
+pub fn paused_journeys(core: State<'_, Core>) -> Result<Vec<PausedJourney>, CommandError> {
+    Ok(core.paused_journeys()?)
 }
 
 /// Save where the user is, as they move (APP-09, APP-10). Quitting leaves it.

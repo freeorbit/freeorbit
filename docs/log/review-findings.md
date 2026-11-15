@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: ce3598d3 on 2026-11-15, diff, plus uncommitted changes.
+Last reviewed: 46e2ea4f on 2026-11-15, diff, plus uncommitted changes.
 Deep reviewed: f421fab on 2026-11-13.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `ce3598d3..46e2ea4f` and uncommitted | 2026-11-15 | diff |
 | `38aefab9..ce3598d3` and uncommitted | 2026-11-15 | diff |
 | `4ea6a61a..38aefab9` | 2026-11-15 | diff |
 | `e702d5f7..4ea6a61a` and uncommitted | 2026-11-15 | diff |
@@ -32,6 +33,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
@@ -42,7 +44,6 @@ Three groups, by what is left to do:
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
-| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -54,9 +55,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-181](#mod-181) | Info | fixed | Migration 0022's second statement is indented | plugins/uplink/backend/migrations/0022-unsubscribe-instant.sql:2 |
-| [TEST-032](#test-032) | Info | fixed | The unchecked-Move warning has no test on its true branch | tools/testdata/src/uplink/plugin_tests/finish.rs:348 |
-| [MOD-180](#mod-180) | Low | fixed | Finish's view builds the whole Move state to read one flag | plugins/uplink/backend/src/finish/mod.rs:59 |
+| [MOD-183](#mod-183) | Info | fixed | Resume resolves a plugin's name in two places | apps/desktop/src/routes/resume/Resume.tsx:44 |
+| [CMT-045](#cmt-045) | Info | fixed | seed_uplink's comment says it installs nothing it does | tools/testdata/src/app/states.rs:87 |
+| [CMT-044](#cmt-044) | Info | fixed | Two public scenario `all` functions have no comment | tools/testdata/src/scenarios.rs:50 |
+| [MOD-182](#mod-182) | Low | fixed | Two queries decide the same launch journey | crates/core/src/plugin_host/journey.rs:75 |
 | [MOD-172](#mod-172) | Low | fixed | ConnectForm is a 122-line component that writes the same field three times | plugins/uplink/ui/src/parts/ConnectForm.tsx:15 |
 | [CMT-043](#cmt-043) | Low | fixed | Public functions with no comment above them | plugins/uplink/backend/src/imap.rs:369 |
 | [MOD-178](#mod-178) | Low | fixed | moving/view.rs state grew to 110 lines with the re-pick block inline | plugins/uplink/backend/src/moving/view.rs:68 |
@@ -246,6 +248,23 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-054
+
+**FinishRetire holds three screens in one 142-line body**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. 2026-11-15: FinishRetire is 153 lines after 38j3. |
+| Found | 2026-11-04 |
+| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
+| Why it matters | A reader has to hold three states at once to change one. |
+| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
+| Decision | Defer, 2026-11-05 |
+
 ### MOD-179
 
 **Mailbox-name encoding is applied at each IMAP call site**
@@ -411,23 +430,6 @@ Three groups, by what is left to do:
 | Suggestion | None required. Take them at the next dependency pass. |
 | Decision | Defer to the next dependency pass, 2026-11-02. |
 
-### MOD-054
-
-**FinishRetire holds three screens in one 142-line body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. |
-| Found | 2026-11-04 |
-| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
-| Why it matters | A reader has to hold three states at once to change one. |
-| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
-| Decision | Defer, 2026-11-05 |
-
 ### NAME-004
 
 **Ask has four meanings in the assistant code**
@@ -530,55 +532,72 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-181
+### MOD-183
 
-**Migration 0022's second statement is indented**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38j3: indent removed, hash a5d9a180d3e81a24. 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | The second ALTER TABLE line starts with four spaces; the file is hashed in migrations.rs. |
-| Why it matters | A later tidy-up changes the released hash. |
-| Suggestion | Fix the indent now, before release, and update the hash. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### TEST-032
-
-**The unchecked-Move warning has no test on its true branch**
+**Resume resolves a plugin's name in two places**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
 | Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 38j3: the_check_compares_the_saved_count_with_the_typed_one asserts Finish's move_checked open and after accept. 2026-11-15. |
+| Rule | CS-MOD |
+| Note | Fixed in 38i, 2026-11-15. |
 | Found | 2026-11-15 |
-| Evidence | `delete_knows_when_forwarding_is_on_and_move_is_not_checked` asserts `!move_checked` only, with nothing copied; never a settled check or an accepted difference (GM-23.11). |
-| Why it matters | `move_checked` could be stuck at either value and the test would pass. |
-| Suggestion | Add a case that settles the Move check, an accepted count difference included, and assert `move_checked` is true. |
+| Evidence | `name` and `where` both do findPlugin(...)?.name ?? "this plugin". |
+| Why it matters | The fallback wording is written twice. |
+| Suggestion | One pluginName helper. |
 | Decision | Accept, fix now, 2026-11-15. |
 
-### MOD-180
+### CMT-045
 
-**Finish's view builds the whole Move state to read one flag**
+**seed_uplink's comment says it installs nothing it does**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-CMT |
+| Note | Fixed in 38i, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | "Uplink installed elsewhere is seeded here" while seed_downlink installs Downlink itself. |
+| Why it matters | The two seed functions differ, and the comment hides it. |
+| Suggestion | Say Uplink is already installed, and the caller installs it. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### CMT-044
+
+**Two public scenario `all` functions have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 38i, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `pub fn all()` in scenarios.rs, uplink/shared_states.rs:20, and app/states.rs:26 have no doc line. |
+| Why it matters | The name does not say which scenarios each list holds. |
+| Suggestion | One line on each saying which scenarios it lists. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-182
+
+**Two queries decide the same launch journey**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD, CS-LIST |
-| Note | Fixed in 38j3: moving::view::is_checked reads only the check; state shares the_check. 2026-11-15. |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 38i, 2026-11-15. |
 | Found | 2026-11-15 |
-| Evidence | `crate::moving::view::state(ctx, jobs)?.check_done` builds the archive summary, folders, review, copy view, and item statuses (moving/view.rs:68-165) to read one bool. |
-| Why it matters | Every Finish read runs the full Move read, and Finish now depends on how Move builds its page. |
-| Suggestion | Expose a small `moving::check_done(ctx, jobs)` that computes only what check_done needs. |
+| Evidence | `journey_place` (ORDER BY used DESC LIMIT 1, on) and `paused_journeys` both read journey_place JOIN plugin_state ordered by used; appState.tsx loads both into two refs. |
+| Why it matters | Which journey comes first is decided twice; a change to the order or to what counts as on must be made in both. |
+| Suggestion | Derive `journey_place` from `paused_journeys`: the first row whose state is On. |
 | Decision | Accept, fix now, 2026-11-15. |
 
 ### MOD-172

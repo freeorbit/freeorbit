@@ -96,6 +96,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::uninstall_plugin,
         commands::app::delete_plugin_data,
         commands::app::journey_place,
+        commands::app::paused_journeys,
         commands::app::set_journey_place,
         commands::downlink::downlink_start_journey,
         commands::downlink::downlink_overview,

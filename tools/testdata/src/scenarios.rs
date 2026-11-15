@@ -34,14 +34,22 @@ fn shell() -> Vec<Scenario> {
             name: "fresh",
             about:
                 "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
-            states: &[],
+            states: &["app-catalog"],
             build: fresh,
         },
     ]
 }
 
-pub fn all() -> Vec<Scenario> {
+/// The app's own scenarios: the shell's, and the App spec's states.
+pub fn app() -> Vec<Scenario> {
     let mut list = shell();
+    list.extend(crate::app::states::all());
+    list
+}
+
+/// Every scenario: the app's, then each plugin's.
+pub fn all() -> Vec<Scenario> {
+    let mut list = app();
     for plugin in test_data_plugins() {
         list.extend((plugin.scenarios)());
     }
@@ -62,7 +70,7 @@ pub struct Listed {
 
 /// Every scenario with its plugin, app ones first.
 pub fn listed() -> Vec<Listed> {
-    let mut list: Vec<Listed> = shell()
+    let mut list: Vec<Listed> = app()
         .into_iter()
         .map(|s| Listed {
             plugin: "app",

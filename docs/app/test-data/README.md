@@ -38,6 +38,9 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 | Line | By |
 | --- | --- |
+| APP-01.1 | walked 38i |
+| APP-07.1 | walked 38i |
+| APP-07.4 | walked 38i |
 | APP-16.2 | walk |
 | APP-19.2 | walk |
 | APP-25.6 | walk |
@@ -49,3 +52,12 @@ Newest first. One line per refresh: the day, what changed, and the stories it wa
 
 - 2026-11-15: 38m, kit v0.69: the seven check rows leave, four walks become proof rows, and `up-02` no longer names APP-11. R-APP-26 reads plainly, in the words Ken chose, which closes G-APP-40. APP-01, APP-04, APP-11, APP-16, APP-19, APP-25, APP-36.
 - 2026-11-14: Lantern out (D-APP-052); the built-ins and the next build (R-APP-53) in its place, and plugin text they do not ship as input classes (R-APP-54). APP-04, APP-05, APP-08, APP-11, APP-20, APP-23, APP-24, APP-33.
+
+## Dropped
+
+Rows the owner dropped as not worth testing. The designer never proposes them again, and their IDs are never reused.
+
+| ID | What | Why | Dropped |
+| --- | --- | --- | --- |
+| R-APP-05 | With every default left, first launch through the catalog opens no outbound connection; the test watches every socket, loopback stand-ins included | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |
+| R-APP-48 | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | Ken, 38i start, 2026-11-15: no network watch; the update check off by default is the test. | 2026-11-15 |

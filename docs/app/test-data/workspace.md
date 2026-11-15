@@ -13,7 +13,6 @@ Shared rules used here: R-APP-17, R-APP-18, R-APP-19, R-APP-20, R-APP-33, R-APP-
 | --- | --- | --- | --- | --- | --- |
 | R-APP-46 | Trust | craft | Link buttons and sources open through a browser stand-in that records each address; no real browser starts | APP-24 | 2026-11-14 |
 | R-APP-47 | Workspaces | craft | Hand-over items carry `APPMARK-uplink-NNNN`; each field the preview does not show carries `APPCANARY-handover-NNNN`; Downlink's store is scanned for both | APP-37 | 2026-11-14 |
-| R-APP-48 | Never sent or stored | safety | A hand-over opens no outbound connection; the socket watch runs from the preview to Downlink's count | APP-37 | 2026-11-14 |
 
 ## Datasets
 

@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-037 | 2026-11-15 | app-handover-sent's checklist help line follows the app and GM-34.7: groups, the order, and the task tags are a suggestion. | Ken, 38i sign-off, 2026-11-15. | active |
 | D-DS-036 | 2026-11-15 | Screen runs keep a sign-in only for the -live scenarios, on the screens' GreenMail; every other signed-in state shows signed out in a screen run, and its row says so. | Ken chose live twins over moving every signed-in scenario to GreenMail, which would make their builds and pnpm check need Podman (38p, 2026-11-15). | active |
 | D-DS-033 | 2026-11-08 | Of chunk 35i's three frame differences, two follow the app (cloud address as text, the download row beside a model in use); Check copy keeps the frames' Same. | The app's way was in use and reads well, except where Ken preferred the frame. | active |
 | D-DS-032 | 2026-11-08 | Small spacing snaps to 4px steps, each control gets component tokens, Breeze's values live in looks/breeze.css, and `pnpm design:looks` fails a raw look value. | A few knobs per piece reach what a look changes, and a look as one file keeps the next look to one file. | active |

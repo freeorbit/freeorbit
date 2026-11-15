@@ -17,6 +17,7 @@ use crate::uplink::prepared::{other, save, set_up};
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
+/// Uplink's shared states: assessed, scan complete, the overview's three, and the update that asks for more.
 pub fn all() -> Vec<Scenario> {
     vec![
         Scenario {
@@ -136,21 +137,27 @@ impl freeorbit_plugin_api::Plugin for OlderUplink {
 /// Installed through the older version, so this one shows its new line in the catalog (APP-05).
 fn update_asks_more(core: &Core) -> Result<(), CoreError> {
     core.accept_privacy()?;
+    let then = Core::open(
+        core.data_dir(),
+        vec![older_uplink()?],
+        std::sync::Arc::new(freeorbit_core::MemorySecrets::default()),
+    )?;
+    then.install(UPLINK, &[])?;
+    Ok(())
+}
+
+/// Uplink as the version before its last network line, so a core opened
+/// later on the same folder shows that line as new and keeps Uplink off
+/// until it is accepted (APP-05).
+pub(crate) fn older_uplink() -> Result<std::sync::Arc<dyn freeorbit_plugin_api::Plugin>, CoreError>
+{
     let inner = gmail::Uplink::new();
     let mut manifest = freeorbit_plugin_api::Plugin::manifest(&inner).clone();
     manifest
         .hosts
         .pop()
         .ok_or_else(|| other("Uplink asks for a network line"))?;
-    let older: std::sync::Arc<dyn freeorbit_plugin_api::Plugin> =
-        std::sync::Arc::new(OlderUplink { inner, manifest });
-    let then = Core::open(
-        core.data_dir(),
-        vec![older],
-        std::sync::Arc::new(freeorbit_core::MemorySecrets::default()),
-    )?;
-    then.install(UPLINK, &[])?;
-    Ok(())
+    Ok(std::sync::Arc::new(OlderUplink { inner, manifest }))
 }
 
 #[cfg(test)]

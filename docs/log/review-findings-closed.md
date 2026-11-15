@@ -8,6 +8,9 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-032](#test-032) | Info | verified | The unchecked-Move warning has no test on its true branch | tools/testdata/src/uplink/plugin_tests/finish.rs:348 |
+| [MOD-181](#mod-181) | Info | verified | Migration 0022's second statement is indented | plugins/uplink/backend/migrations/0022-unsubscribe-instant.sql:2 |
+| [MOD-180](#mod-180) | Low | verified | Finish's view builds the whole Move state to read one flag | plugins/uplink/backend/src/finish/mod.rs:59 |
 | [TEST-031](#test-031) | Info | rejected | A scan-class test restates the spec's values in the test | plugins/uplink/backend/src/services/scan/organizations/tests.rs:89 |
 | [MOD-166](#mod-166) | Low | verified | Downlink's export helper sits in the Requests page folder while a shared part imports it | plugins/downlink/ui/src/parts/RemoveDialog.tsx:6 |
 | [MOD-169](#mod-169) | Info | verified | The file name of a picked path is worked out twice | apps/desktop/src/parts/DataDialogs.tsx:144 |
@@ -323,6 +326,57 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### TEST-032
+
+**The unchecked-Move warning has no test on its true branch**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 38j3: the_check_compares_the_saved_count_with_the_typed_one asserts Finish's move_checked open and after accept. 2026-11-15. Verified by 38i's light review, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `delete_knows_when_forwarding_is_on_and_move_is_not_checked` asserts `!move_checked` only, with nothing copied; never a settled check or an accepted difference (GM-23.11). |
+| Why it matters | `move_checked` could be stuck at either value and the test would pass. |
+| Suggestion | Add a case that settles the Move check, an accepted count difference included, and assert `move_checked` is true. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-181
+
+**Migration 0022's second statement is indented**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 38j3: indent removed, hash a5d9a180d3e81a24. 2026-11-15. Verified by 38i's light review, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | The second ALTER TABLE line starts with four spaces; the file is hashed in migrations.rs. |
+| Why it matters | A later tidy-up changes the released hash. |
+| Suggestion | Fix the indent now, before release, and update the hash. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### MOD-180
+
+**Finish's view builds the whole Move state to read one flag**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD, CS-LIST |
+| Note | Fixed in 38j3: moving::view::is_checked reads only the check; state shares the_check. 2026-11-15. Verified by 38i's light review, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | `crate::moving::view::state(ctx, jobs)?.check_done` builds the archive summary, folders, review, copy view, and item statuses (moving/view.rs:68-165) to read one bool. |
+| Why it matters | Every Finish read runs the full Move read, and Finish now depends on how Move builds its page. |
+| Suggestion | Expose a small `moving::check_done(ctx, jobs)` that computes only what check_done needs. |
+| Decision | Accept, fix now, 2026-11-15. |
 
 ### TEST-031
 

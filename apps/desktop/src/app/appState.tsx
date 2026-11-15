@@ -14,6 +14,7 @@ import {
   unwrap,
   type AppState,
   type JourneyPlace,
+  type PausedJourney,
   type PluginSummary_Serialize as PluginSummary,
 } from "@freeorbit/plugin-client";
 
@@ -23,13 +24,17 @@ interface Loaded {
   state: AppState;
   plugins: PluginSummary[];
   place: JourneyPlace | null;
+  /** Every journey launch can offer, the last used first (APP-11.4). */
+  paused: PausedJourney[];
 }
 
 interface AppStateValue extends Loaded {
   /** The latest state, readable outside React (the router's guards). */
   getState: () => AppState;
-  /** The journey to offer at launch, or null. */
+  /** The journey Resume opens, or null. */
   getPlace: () => JourneyPlace | null;
+  /** The journeys launch offers; empty when none (APP-11). */
+  getPaused: () => PausedJourney[];
   /** Replace the state with what a command returned. */
   setState: (state: AppState) => void;
   /** Remember a place the page just saved, so the next guard sees it. */
@@ -40,12 +45,13 @@ interface AppStateValue extends Loaded {
 const Context = createContext<AppStateValue | null>(null);
 
 async function load(): Promise<Loaded> {
-  const [state, plugins, place] = await Promise.all([
+  const [state, plugins, place, paused] = await Promise.all([
     unwrap(commands.appState()),
     unwrap(commands.listPlugins()),
     unwrap(commands.journeyPlace()),
+    unwrap(commands.pausedJourneys()),
   ]);
-  return { state, plugins, place };
+  return { state, plugins, place, paused };
 }
 
 /** Loads the app state once at launch. Children render only after it is known. */
@@ -54,12 +60,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const latest = useRef<AppState | null>(null);
   const placeRef = useRef<JourneyPlace | null>(null);
+  const pausedRef = useRef<PausedJourney[]>([]);
 
   const refresh = useCallback(async () => {
     try {
       const next = await load();
       latest.current = next.state;
       placeRef.current = next.place;
+      pausedRef.current = next.paused;
       setLoaded(next);
     } catch (err) {
       setError(errorText(err));
@@ -86,6 +94,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const getPlace = useCallback(() => placeRef.current, []);
+  const getPaused = useCallback(() => pausedRef.current, []);
 
   if (error) return <p role="alert">Freeorbit could not read its data folder: {error}</p>;
   if (!loaded) return <p className={styles.opening}>Opening Freeorbit…</p>;
@@ -101,7 +110,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   root.corners = loaded.state.look.corners;
 
   return (
-    <Context.Provider value={{ ...loaded, getState, getPlace, setState, notePlace, refresh }}>
+    <Context.Provider value={{ ...loaded, getState, getPlace, getPaused, setState, notePlace, refresh }}>
       {children}
     </Context.Provider>
   );

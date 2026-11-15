@@ -412,10 +412,12 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     spec_area(plugin_id)?;
     let root = coverage::repo_root();
     let spec = journeys::parse(&spec_folder(plugin_id)?);
-    // The app has a spec and no generator of its own yet: no scenarios.
-    let list = test_data_plugin(plugin_id)
-        .map(|found| (found.scenarios)())
-        .unwrap_or_default();
+    // The app is no plugin: its scenarios are the shell's and its own states.
+    let list = match test_data_plugin(plugin_id) {
+        Some(found) => (found.scenarios)(),
+        None if plugin_id == freeorbit_testdata::app::ID => freeorbit_testdata::scenarios::app(),
+        None => Vec::new(),
+    };
     let pairs: Vec<(&str, &[&str])> = list
         .iter()
         .map(|scenario| (scenario.name, scenario.states))

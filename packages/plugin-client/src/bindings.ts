@@ -145,6 +145,11 @@ export const commands = {
 	deletePluginData: (pluginId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_plugin_data", { pluginId })),
 	/**  Where the user left a journey, if one is on and installed (APP-11). */
 	journeyPlace: () => typedError<JourneyPlace | null, CommandError>(__TAURI_INVOKE("journey_place")),
+	/**
+	 *  Every journey launch can offer, the last used first, with whether its
+	 *  plugin is on, off, or waiting on a new line (APP-11.4, APP-11.5).
+	 */
+	pausedJourneys: () => typedError<PausedJourney[], CommandError>(__TAURI_INVOKE("paused_journeys")),
 	/**  Save where the user is, as they move (APP-09, APP-10). Quitting leaves it. */
 	setJourneyPlace: (pluginId: string, part: string, item: string) => typedError<JourneyPlace, CommandError>(__TAURI_INVOKE("set_journey_place", { pluginId, part, item })),
 	/**  Record the Downlink journey as in progress (APP-09). */
@@ -2221,6 +2226,12 @@ export type OwnSaved_Serialize =
 /**  Something needs fixing first. */
 { kind: "problems"; problems: OwnProblems_Serialize };
 
+/**  One journey launch can offer, with whether its plugin can open now. */
+export type PausedJourney = {
+	place: JourneyPlace,
+	state: PluginReady,
+};
+
 /**  How long the law gives, in months, and its extension rule in words (DR-09). */
 export type Periods = {
 	months: number,
@@ -2255,6 +2266,15 @@ export type Person_Serialize = {
 	/**  Why sending failed, when it did. */
 	message: string,
 };
+
+/**  Whether a paused journey's plugin can open now (APP-11.5). */
+export type PluginReady = 
+/**  Installed and on: Resume opens it. */
+"on" | 
+/**  Turned off: launch offers to turn it on. */
+"off" | 
+/**  Off and waiting on a new permission line: launch offers to approve it. */
+"waiting";
 
 /**  A plugin as the catalog shows it. */
 export type PluginSummary = PluginSummary_Serialize | PluginSummary_Deserialize;

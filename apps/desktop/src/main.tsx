@@ -14,8 +14,8 @@ import { DataFolderGate } from "./routes/folder-missing/FolderMissing.tsx";
 import { router } from "./router.tsx";
 
 function App() {
-  const { getState, getPlace } = useAppState();
-  return <RouterProvider router={router} context={{ getState, getPlace }} />;
+  const { getState, getPlace, getPaused } = useAppState();
+  return <RouterProvider router={router} context={{ getState, getPlace, getPaused }} />;
 }
 
 const root = document.getElementById("root");

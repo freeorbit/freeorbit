@@ -106,6 +106,8 @@ mod released_migrations {
         "aa11a43854badd31",
         "0eb130e828a6b26b",
         "341b584356166144",
+        // Chunk 38i: the order journeys were last used in (APP-11.4).
+        "ee1f49160188efe9",
     ];
 
     #[test]
