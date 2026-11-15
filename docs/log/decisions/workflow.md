@@ -4,6 +4,7 @@ Decisions in workflow that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-WF-100 | 2026-11-16 | Freeorbit's efficiency check no longer counts tokens per chunk; cost is judged by rework and review findings. | No check measured tokens in three tries. Ken, efficiency check, 2026-11-16. | active |
 | D-WF-099 | 2026-11-15 | 38i splits in three by flow area: 38i launch, plugins, and hand-over with the App generator; 38i2 models; 38i3 folders, backup, and guide links. | Each part has its own scenarios and stand-ins. Ken, 38i start, 2026-11-15. | active |
 | D-WF-098 | 2026-11-15 | The chunk gate is on: testdata.chunkChecks is fail, holding high-risk lines and product, safety, and untyped rules; low-risk lines with no test are counted, not held. | 38h2 ended with nothing proven by nothing; Ken chose the risk-aware scope in kit v0.76.0, 2026-11-15. | active |
 | D-WF-097 | 2026-11-15 | An acceptance line carries no added or changed note; its date and decision go in the area's story-changes.md, one row a line. | Acceptance lines go to the client, to whom a date and a decision ID are jargon. | active |
