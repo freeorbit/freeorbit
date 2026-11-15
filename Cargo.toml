@@ -27,6 +27,7 @@ unsafe_code = "forbid"
 self_named_module_files = "warn"
 
 [workspace.dependencies]
+sysinfo = { version = "0.40", default-features = false, features = ["system", "disk"] }
 freeorbit-build-lists = { path = "crates/build-lists" }
 freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }

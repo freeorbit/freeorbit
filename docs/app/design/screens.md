@@ -31,6 +31,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | --- | --- | --- | --- |
 | `app-settings-ai-none` | APP-12, APP-13, APP-17 | `gmail-ask-why-no-model › go #/settings › show Assistant` | Assistant on, and no model found.<br>• Ollama is not answering at the address, with Check again<br>• The Download row picks a size<br>• It says the memory needed and where the files come from |
 | `app-settings-ai-download` | APP-13 | `gmail-model-download-ready › go #/settings › show Assistant › click Download › until 42%` | Assistant turned on, model download at 42% with Cancel. The status bar shows the download. |
+| `app-settings-ai-retry` | APP-13 | `cannot: a failed check, and memory and disk short of the model, come from the machine, not a scenario` | The Download row after a file failed its check (APP-13.10): Try again, the refusal in red, and both warnings, memory and disk, in its note. Drawn from the app (D-APP-062). |
 | `app-settings-ai-local` | APP-13, APP-17 | `gmail-model-local › go #/settings › show Assistant` | The downloaded model in the Model list, answering on this computer, with Remove. |
 | `app-settings-ai-ollama` | APP-12, APP-17 | `gmail-ask-providers › go #/settings › show Assistant` | Assistant on, with Ollama found on this computer.<br>• The Model list shows its models<br>• The choice is the default for every plugin<br>• Check again, and the Ollama address marked Advanced |
 | `app-settings-ai-remote` | APP-17 | `gmail-model-remote › go #/settings › show Assistant` | Ollama at another address. Where it runs says Another computer, and says what goes there. |
@@ -75,3 +76,10 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `app-downlink-listed` | `app-downlink-listed › go #/catalog` | The catalog with Downlink listed, not installed, after its data was deleted. |
 | `app-uplink-off` | `app-uplink-off › go #/catalog` | The catalog with Uplink turned off and its data kept. |
 | `app-uplink-kept` | `app-uplink-kept › go #/catalog` | The catalog with Uplink uninstalled and its data kept. |
+| `app-ai-on-no-model` | `app-ai-on-no-model › go #/settings › show Assistant` | Settings with the assistant on and no model: the Download row for the stand-in's models, and Ollama not answering. |
+| `app-model-partial` | `app-model-partial › go #/settings › show Assistant` | Settings after a model download was paused partway: the Download row offers it again, carrying on from the part. |
+| `app-ai-local` | `app-ai-local › go #/settings › show Assistant` | Settings with the stand-in's model downloaded and in use on this computer. |
+| `app-ai-cloud` | `app-ai-cloud › go #/settings › show Assistant` | Settings with a cloud service connected beside the local model, not yet confirmed; the key never shown. |
+| `app-ollama-remote` | `app-ollama-remote › go #/settings › show Assistant` | Settings with Ollama on models.lan, another computer on my network, over plain http (D-APP-059). |
+| `app-medium` | `app-medium › go #/catalog` | The catalog at app-medium's size: both plugins with their data, three models, and two tool servers. |
+| `app-handover-preview` | `app-handover-preview › go #/plugins/uplink/accounts › click "Send to Downlink"` | The hand-over preview from Uplink's 324 services to Downlink: each item and field, ticked to send (APP-37.2). |

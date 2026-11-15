@@ -78,7 +78,7 @@ pub fn all() -> Vec<Scenario> {
 }
 
 /// `app-small`, on `core`.
-fn small(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn small(core: &Core) -> Result<(), CoreError> {
     core.accept_privacy()?;
     core.install(UPLINK, &[])?;
     seed_uplink(core)?;
@@ -96,7 +96,7 @@ fn seed_uplink(core: &Core) -> Result<(), CoreError> {
 }
 
 /// Downlink installed with 12 companies, and its journey used last.
-fn seed_downlink(core: &Core) -> Result<(), CoreError> {
+pub(crate) fn seed_downlink(core: &Core) -> Result<(), CoreError> {
     core.install(DOWNLINK, &[])?;
     for n in 1..=COMPANIES {
         let name = format!("APPMARK-downlink-{n:04}");

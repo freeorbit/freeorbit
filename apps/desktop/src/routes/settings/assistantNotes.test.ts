@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { AssistantSettings, FoundModels, ModelStatus } from "@freeorbit/plugin-client";
+import type { AssistantSettings, FoundModels, ModelOption, ModelStatus } from "@freeorbit/plugin-client";
 
-import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
+import { downloadNote, modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 
 const settings = (over: object = {}) =>
   ({ on: true, onThisComputer: true, cloudHost: null, defaultModel: null, ...over }) as unknown as AssistantSettings;
@@ -52,4 +52,20 @@ test("only the chosen downloaded model can be removed, and it says what that fre
   assert.equal(plan.canRemove, true);
   assert.equal(plan.freed, "3 GB");
   assert.equal(modelPlan(choices, settings(), status, null).canRemove, false);
+});
+
+test("the Download note warns, never blocks, when memory or disk is short (APP-13.11, D-APP-061)", () => {
+  const option = {
+    id: "m",
+    label: "Model",
+    sizeLabel: "5.2 GB",
+    memoryLabel: "about 8 GB",
+    recommended: true,
+    downloaded: false,
+    shortOfMemory: false,
+    shortOfDisk: false,
+  } as ModelOption;
+  assert.ok(!downloadNote(option).includes("less"));
+  assert.match(downloadNote({ ...option, shortOfMemory: true }), /less memory than that/);
+  assert.match(downloadNote({ ...option, shortOfDisk: true }), /less free space than the 5\.2 GB download/);
 });

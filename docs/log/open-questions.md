@@ -78,7 +78,6 @@ None.
 | Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
 | Q-071 | When are the test-data slips the area split found fixed? | developer | reviewer | none | 2026-11-07 |
 | Q-072 | Should the reminder, complaint, and ID reply be rewordable too? | owner | developer | DR-20 | 2026-11-06 |
-| Q-073 | How does the Settings Reach scroll to the Assistant group? | developer | developer | none | 2026-11-06 |
 | Q-074 | Which of the 87 unbuilt Gmail edge fixtures get built? | owner | developer | GM-31 | 2026-11-02 |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
 | Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
@@ -174,8 +173,6 @@ None.
   - Revisit when: the next test-data refresh of Downlink or Uplink.
 - **Q-072.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
   - Revisit when: a user or reviewer needs to reword the reminder, complaint, or ID reply.
-- **Q-073.** `app-settings-tool-empty` and `app-settings-ai-none` open Settings at the top, where their frames show the Assistant group. The Reach needs a step that scrolls to it. Found 2026-11-06.
-  - Revisit when: a chunk touches Settings' Reaches, or screens --gate lists those two frames.
 - **Q-074.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names.
   - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The DS-APP-12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
   - Revisit when: a chunk touches GM-31 or the Gmail generator.

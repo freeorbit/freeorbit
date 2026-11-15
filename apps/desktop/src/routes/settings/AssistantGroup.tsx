@@ -1,7 +1,7 @@
 import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Progress, Select, Switch, TextField } from "@freeorbit/ui-kit";
 
-import { modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
+import { downloadNote, modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
 import { CloudGroup } from "./CloudGroup.tsx";
 import { useAssistantModels } from "./useAssistantModels.ts";
 import styles from "./Settings.module.css";
@@ -80,6 +80,7 @@ export function AssistantGroup() {
           option={plan.option}
           options={plan.toFetch}
           onPick={models.setPicked}
+          failed={download?.failed === true && download.modelId === plan.option.id}
           onDownload={(id) => void act(() => unwrap(commands.startModelDownload(id)))}
         />
       )}
@@ -161,19 +162,19 @@ function ModelRow({
 function DownloadRow({
   option,
   options,
+  failed,
   onPick,
   onDownload,
 }: {
   option: ModelOption;
   options: ModelOption[];
+  /** The last download of this model failed its check; it was deleted, and this tries again (APP-13.10). */
+  failed: boolean;
   onPick: (id: string) => void;
   onDownload: (id: string) => void;
 }) {
   return (
-    <FormRow
-      label="Download"
-      note={`Needs ${option.memoryLabel} of memory. Comes from Hugging Face and GitHub, which see your internet address. Saved in your data folder, not in backups.`}
-    >
+    <FormRow label="Download" note={downloadNote(option)}>
       <div className={styles.buttons}>
         <Select
           label="Model to download"
@@ -183,8 +184,14 @@ function DownloadRow({
         />
         {option.recommended && <Pill tone="accent">Recommended</Pill>}
         <Button onClick={() => onDownload(option.id)}>
-          <Icon name="download" />
-          Download
+          {failed ? (
+            "Try again"
+          ) : (
+            <>
+              <Icon name="download" />
+              Download
+            </>
+          )}
         </Button>
       </div>
     </FormRow>

@@ -83,6 +83,22 @@ pub(crate) fn chat_url(address: &str) -> String {
     }
 }
 
+/// `text` with every run of 4 or more of the key's characters hidden, so a
+/// service that echoes the key, or a part of it, shows none of it (R-APP-04).
+pub(crate) fn scrub_key(text: &str, key: &str) -> String {
+    let key: Vec<char> = key.chars().collect();
+    let mut out = text.to_owned();
+    for len in (4..=key.len()).rev() {
+        for start in 0..=key.len() - len {
+            let run: String = key[start..start + len].iter().collect();
+            if out.contains(&run) {
+                out = out.replace(&run, "…");
+            }
+        }
+    }
+    out
+}
+
 /// What a service said when it refused something, short, without the key.
 pub(crate) fn service_problem(reply: Response, key: &str) -> String {
     let status = reply.status().as_u16();
@@ -95,8 +111,7 @@ pub(crate) fn service_problem(reply: Response, key: &str) -> String {
         .or(parsed["error"].as_str())
         .map(str::to_owned)
         .unwrap_or_else(|| format!("status {status}."));
-    let said: String = said
-        .replace(key, "…")
+    let said: String = scrub_key(&said, key)
         .chars()
         .take(MAX_ERROR_CHARS)
         .collect();
@@ -331,5 +346,24 @@ mod tests {
             url("https://a.example/v1beta/openai/"),
             "https://a.example/v1beta/openai/chat/completions"
         );
+    }
+
+    // R-APP-04: no run of 4 or more of the key's characters is shown.
+    #[test]
+    fn no_run_of_four_key_characters_survives() {
+        let key = "APPCANARY-key-0001";
+        for echoed in [
+            format!("Bad key {key}."),
+            "Key ending 0001 refused.".to_owned(),
+            "Key APPCANA\nRY-key-0001 refused.".to_owned(),
+        ] {
+            let shown = scrub_key(&echoed, key);
+            let chars: Vec<char> = key.chars().collect();
+            for window in chars.windows(4) {
+                let run: String = window.iter().collect();
+                assert!(!shown.contains(&run), "{shown} holds {run}");
+            }
+        }
+        assert_eq!(scrub_key("No model big-model.", key), "No model big-model.");
     }
 }

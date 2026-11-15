@@ -1882,6 +1882,16 @@ export type ModelOption = {
 	memoryLabel: string,
 	recommended: boolean,
 	downloaded: boolean,
+	/**
+	 *  This computer has less memory than the model needs: warned, never
+	 *  blocked (APP-13.11).
+	 */
+	shortOfMemory: boolean,
+	/**
+	 *  The data folder's disk has less free space than the download: warned,
+	 *  never blocked (D-APP-061).
+	 */
+	shortOfDisk: boolean,
 };
 
 export type ModelStatus = ModelStatus_Serialize | ModelStatus_Deserialize;

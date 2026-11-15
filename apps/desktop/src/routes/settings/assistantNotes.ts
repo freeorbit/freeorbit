@@ -1,4 +1,4 @@
-import type { AssistantSettings, FoundModels, ModelStatus } from "@freeorbit/plugin-client";
+import type { AssistantSettings, FoundModels, ModelOption, ModelStatus } from "@freeorbit/plugin-client";
 
 /** What the Model row says under the list. */
 export function modelNote(found: FoundModels, settings: AssistantSettings, freed: string | null, looking: boolean): string {
@@ -40,4 +40,18 @@ export function modelPlan(found: FoundModels, settings: AssistantSettings, statu
   const downloaded = found.choices.find((choice) => choice.id === chosen && choice.downloaded);
   const freed = downloaded ? (status.options.find((item) => item.id === chosen)?.sizeLabel ?? null) : null;
   return { chosen, toFetch, option, canRemove: Boolean(downloaded), freed };
+}
+
+/**
+ * The Download row's note: what the model needs and where it comes from, and
+ * a warning, never a block, when this computer is short of memory (APP-13.11)
+ * or the data folder's disk is short of room (D-APP-061).
+ */
+export function downloadNote(option: ModelOption): string {
+  const warnings = [
+    option.shortOfMemory && `This computer has less memory than that, so the model may run slowly or not start.`,
+    option.shortOfDisk && `The disk with your data folder has less free space than the ${option.sizeLabel} download. Free some space first.`,
+  ].filter(Boolean);
+  const base = `Needs ${option.memoryLabel} of memory. Comes from Hugging Face and GitHub, which see your internet address. Saved in your data folder, not in backups.`;
+  return [base, ...warnings].join(" ");
 }

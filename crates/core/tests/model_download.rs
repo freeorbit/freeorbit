@@ -117,6 +117,7 @@ fn a_download_lands_is_checked_and_becomes_the_default() {
 
 #[test]
 fn a_file_that_does_not_match_is_refused() {
+    // APP-13.6, APP-13.10: refused and deleted, and Download tries again.
     let dir = tempfile::tempdir().unwrap();
     let (runner, model) = (runner_archive(GOOD_RUNNER), model_bytes());
     let files = serve_files(runner.clone(), model.clone());
@@ -130,6 +131,18 @@ fn a_file_that_does_not_match_is_refused() {
     assert!(!model_file(dir.path()).exists());
     assert!(!model_file(dir.path()).with_extension("part").exists());
     assert!(!core.model_status().unwrap().options[0].downloaded);
+    assert!(core
+        .model_status()
+        .unwrap()
+        .download
+        .is_some_and(|d| d.failed));
+
+    // The retry: the same Download, now with a file that matches.
+    core.use_catalog(catalog(&files, &runner, &model, sha(&model)))
+        .unwrap();
+    core.start_model_download("small").unwrap();
+    assert_eq!(settle(&core), None);
+    assert!(core.model_status().unwrap().options[0].downloaded);
 }
 
 #[test]

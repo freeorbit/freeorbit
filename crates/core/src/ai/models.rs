@@ -33,6 +33,12 @@ pub struct ModelOption {
     pub memory_label: String,
     pub recommended: bool,
     pub downloaded: bool,
+    /// This computer has less memory than the model needs: warned, never
+    /// blocked (APP-13.11).
+    pub short_of_memory: bool,
+    /// The data folder's disk has less free space than the download: warned,
+    /// never blocked (D-APP-061).
+    pub short_of_disk: bool,
 }
 
 /// A download under way, or one that stopped with a reason.
@@ -296,10 +302,26 @@ impl Core {
     pub fn model_status(&self) -> Result<ModelStatus, CoreError> {
         let catalog = self.catalog()?;
         let ready = self.ready_models()?;
+        // The warnings matter before a download starts, so a download under
+        // way, polled each second, skips reading the machine.
+        let (memory, disk) = if self.download.is_running() {
+            (None, None)
+        } else {
+            (
+                super::machine::total_memory(),
+                super::machine::free_space(&self.data_dir),
+            )
+        };
         let options = catalog
             .models
             .iter()
             .map(|model| ModelOption {
+                short_of_memory: super::machine::short_of(
+                    super::machine::memory_needed(&model.memory_label),
+                    memory,
+                ),
+                short_of_disk: !ready.iter().any(|(id, _)| id == &model.id)
+                    && super::machine::short_of(Some(model.file.bytes), disk),
                 id: model.id.clone(),
                 label: model.label.clone(),
                 size_label: format_bytes(model.file.bytes),

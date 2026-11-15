@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 729bf912 on 2026-11-15, full deep from f421fab, plus uncommitted changes.
+Last reviewed: 445de6e8 on 2026-11-15, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `729bf912..445de6e8` and uncommitted | 2026-11-15 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -51,6 +53,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-187](#mod-187) | Info | fixed | Memory and disk are read again on every model_status poll | crates/core/src/ai/models.rs:305 |
+| [TEST-035](#test-035) | Info | fixed | scrub_key's test is a second test module with a duplicate case | crates/core/src/ai/cloud.rs:353 |
+| [CMT-048](#cmt-048) | Low | fixed | scrub_key's comment took service_problem's line, which now has none | crates/core/src/ai/cloud.rs:86 |
 | [MOD-184](#mod-184) | Low | fixed | Check again skips the one-open-request-per-kind rule | plugins/downlink/backend/src/requests/follow.rs:341 |
 | [TEST-033](#test-033) | Low | fixed | EventKind's stored names are listed twice with no round-trip test; a missed kind vanishes | plugins/downlink/backend/src/requests/progress.rs:41 |
 | [CMT-046](#cmt-046) | Low | fixed | A comment left on the wrong function, and functions with no comment | plugins/downlink/backend/src/requests/view.rs:335 |
@@ -565,6 +570,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-187
+
+**Memory and disk are read again on every model_status poll**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-LIST |
+| Note | Fixed in 38i2, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | model_status calls machine::total_memory and free_space each time; useAssistantModels.ts:57 polls modelStatus every second during a download, and free_space builds a fresh Disks list. |
+| Why it matters | A disk and memory scan each second, for numbers that only matter before a download starts. |
+| Suggestion | Skip the reading while a download runs, or read once when the row shows. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### TEST-035
+
+**scrub_key's test is a second test module with a duplicate case**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in 38i2, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | cloud.rs has mod tests; the diff adds mod scrub_tests. Cases 3 and 4 are the same key split by a line break, once escaped and once literal. |
+| Why it matters | Two test modules in one file, and a case that adds nothing. |
+| Suggestion | Move the test into mod tests and keep one split-key case. |
+| Decision | Accept, fix now, 2026-11-15. |
+
+### CMT-048
+
+**scrub_key's comment took service_problem's line, which now has none**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in 38i2, 2026-11-15. |
+| Found | 2026-11-15 |
+| Evidence | The line 'What a service said when it refused something, short, without the key.' sits above scrub_key's doc, and service_problem at line 103 has no comment; the structure scan lists it. |
+| Why it matters | One merged comment on scrub_key, and service_problem undocumented. |
+| Suggestion | Move that line back onto service_problem. |
+| Decision | Accept, fix now, 2026-11-15. |
 
 ### MOD-184
 
