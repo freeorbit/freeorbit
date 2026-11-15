@@ -63,7 +63,6 @@ None.
 | Q-058 | Do a first install, an update, and the restart work on a real Windows? | developer | developer | none | 2026-11-03 |
 | Q-059 | When is `main` protected, and with which rules? | owner | developer | none | 2026-11-03 |
 | Q-060 | Does the assistant work in the Windows build and on a graphics card? | developer | developer | none | 2026-10-31 |
-| Q-061 | Should the app check disk space before a model download? | owner | developer | none | 2026-10-31 |
 | Q-062 | Which model file formats may a user bring? | developer | developer | none | 2026-10-30 |
 | Q-063 | What may the assistant see beyond what a pressed control adds? | owner | developer | none | 2026-10-30 |
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
@@ -142,8 +141,6 @@ None.
   - Revisit when: the first collaborator joins.
 - **Q-060.** The Linux build ran here on the processor, since the VM's card is too small. From chunk 20.
   - Revisit when: a Windows machine or a capable graphics card is available, or a chunk changes the runner.
-- **Q-061.** A full disk stops a download with a plain save error. The app does not check the space first.
-  - Revisit when: a chunk touches the model download, or a user hits a full disk.
 - **Q-062.** The runner is answered (an Ollama already on the computer, or a downloaded llama.cpp server). Bringing your own model file depends on which formats the runner is set up for.
   - Revisit when: bring-your-own-model is designed, or the runner changes.
 - **Q-063.** Chunk 20d shows only what a pressed control adds (D-ST-045). Checklist-wide questions and message contents stay undecided.

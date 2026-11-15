@@ -5,6 +5,7 @@ import type { Manifest_Serialize } from "@freeorbit/plugin-client";
 
 import { permissionLines } from "./permissionLines.ts";
 
+// R-APP-35: each kind of install line is its own line, marked required or optional.
 test("only an AI action or a tool line is optional", () => {
   const manifest = {
     accounts: [{ id: "source", label: "Source mailbox", access: "read-only", reason: "Read it." }],

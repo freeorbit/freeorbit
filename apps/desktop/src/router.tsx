@@ -7,7 +7,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 
-import type { AppState, JourneyPlace } from "@freeorbit/plugin-client";
+import type { AppState, JourneyPlace, PausedJourney } from "@freeorbit/plugin-client";
 
 import { Catalog } from "./routes/catalog/Catalog.tsx";
 import { FirstRun } from "./routes/first-run/FirstRun.tsx";
@@ -21,6 +21,7 @@ import { resumeDismissed } from "./app/resumeOffer.ts";
 export interface RouterContext {
   getState: () => AppState;
   getPlace: () => JourneyPlace | null;
+  getPaused: () => PausedJourney[];
 }
 
 // Redirects happen here, before a route loads, never while a component renders.
@@ -39,7 +40,7 @@ const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   beforeLoad: ({ context }) => {
-    if (context.getPlace() && !resumeDismissed()) {
+    if (context.getPaused().length > 0 && !resumeDismissed()) {
       throw redirect({ to: "/resume", replace: true });
     }
     throw redirect({ to: "/catalog", replace: true });
@@ -69,7 +70,7 @@ const resumeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/resume",
   beforeLoad: ({ context }) => {
-    if (!context.getPlace()) throw redirect({ to: "/catalog", replace: true });
+    if (context.getPaused().length === 0) throw redirect({ to: "/catalog", replace: true });
   },
   component: Resume,
 });

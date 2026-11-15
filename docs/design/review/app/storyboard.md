@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#assistant) (13) · [Data and updates](#data-and-updates) (7) · [Hand-over](#hand-over) (2)
+Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#assistant) (13) · [Data and updates](#data-and-updates) (7) · [Hand-over](#hand-over) (2)
 
 ## Catalog
 
@@ -16,12 +16,15 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 <td width="50%" valign="top"><a href="catalog/app-catalog-off.png"><img src="catalog/app-catalog-off.png" alt="app-catalog-off" width="100%"></a><br><b>4. app-catalog-off</b><br>APP-06</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="catalog/app-confirm-uninstall.png"><img src="catalog/app-confirm-uninstall.png" alt="app-confirm-uninstall" width="100%"></a><br><b>5. app-confirm-uninstall</b><br>APP-07</td>
-<td width="50%" valign="top"><a href="catalog/app-confirm-delete-data.png"><img src="catalog/app-confirm-delete-data.png" alt="app-confirm-delete-data" width="100%"></a><br><b>6. app-confirm-delete-data</b><br>APP-08</td>
+<td width="50%" valign="top"><a href="catalog/app-resume.png"><img src="catalog/app-resume.png" alt="app-resume" width="100%"></a><br><b>5. app-resume</b><br>APP-11</td>
+<td width="50%" valign="top"><a href="catalog/app-confirm-uninstall.png"><img src="catalog/app-confirm-uninstall.png" alt="app-confirm-uninstall" width="100%"></a><br><b>6. app-confirm-uninstall</b><br>APP-07</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="catalog/app-catalog-tools.png"><img src="catalog/app-catalog-tools.png" alt="app-catalog-tools" width="100%"></a><br><b>7. app-catalog-tools</b><br>APP-33</td>
-<td width="50%" valign="top"><a href="catalog/app-catalog-new-permission.png"><img src="catalog/app-catalog-new-permission.png" alt="app-catalog-new-permission" width="100%"></a><br><b>8. app-catalog-new-permission</b><br>APP-05</td>
+<td width="50%" valign="top"><a href="catalog/app-confirm-delete-data.png"><img src="catalog/app-confirm-delete-data.png" alt="app-confirm-delete-data" width="100%"></a><br><b>7. app-confirm-delete-data</b><br>APP-08</td>
+<td width="50%" valign="top"><a href="catalog/app-catalog-tools.png"><img src="catalog/app-catalog-tools.png" alt="app-catalog-tools" width="100%"></a><br><b>8. app-catalog-tools</b><br>APP-33</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="catalog/app-catalog-new-permission.png"><img src="catalog/app-catalog-new-permission.png" alt="app-catalog-new-permission" width="100%"></a><br><b>9. app-catalog-new-permission</b><br>APP-05</td>
 </tr>
 </table>
 
@@ -45,93 +48,99 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
    - The row says turned off and the data is kept, with an Off pill
    - "Your data is kept" with Turn on, then "While it is off"
    - Delete data and Uninstall; deleting does not touch Gmail
-5. **app-confirm-uninstall** (APP-07). Dialog over the catalog. Keep my data (default) or Delete my data too. Cancel, or Uninstall.
-6. **app-confirm-delete-data** (APP-08). Dialog over the catalog: what is deleted from this computer, and what is not.
+5. **app-resume** (APP-11). Launch with two journeys paused (APP-11.4).
+   - "Continue your move?" for Uplink, used last, with where it was left
+   - Resume and Not now
+   - Also paused: Downlink, with Resume this instead
+   - A plugin that is off: Turn on and resume (APP-11.5)
+   - One waiting on a new line: Review in the catalog
+6. **app-confirm-uninstall** (APP-07). Dialog over the catalog. Keep my data (default) or Delete my data too. Cancel, or Uninstall.
+7. **app-confirm-delete-data** (APP-08). Dialog over the catalog: what is deleted from this computer, and what is not.
    - The plugin supplies the lines; this frame shows Uplink's
    - The checklist, mail headers, Gmail itself, the new provider, backup files
    - Cancel, or Delete data
-7. **app-catalog-tools** (APP-33). Chunk 25: `app-catalog` with the assistant on.
+8. **app-catalog-tools** (APP-33). Chunk 25: `app-catalog` with the assistant on.
    - "Tools it can use": Search the web on Ask each time
    - Read a web page on Allow
    - Each says which tool it uses and where
-8. **app-catalog-new-permission** (APP-05). After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off.
+9. **app-catalog-new-permission** (APP-05). After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off.
 
 ## Settings
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="settings/app-settings.png"><img src="settings/app-settings.png" alt="app-settings" width="100%"></a><br><b>9. app-settings</b><br>APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26</td>
-<td width="50%" valign="top"><a href="settings/app-settings-custom.png"><img src="settings/app-settings-custom.png" alt="app-settings-custom" width="100%"></a><br><b>10. app-settings-custom</b><br>APP-26</td>
+<td width="50%" valign="top"><a href="settings/app-settings.png"><img src="settings/app-settings.png" alt="app-settings" width="100%"></a><br><b>10. app-settings</b><br>APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26</td>
+<td width="50%" valign="top"><a href="settings/app-settings-custom.png"><img src="settings/app-settings-custom.png" alt="app-settings-custom" width="100%"></a><br><b>11. app-settings-custom</b><br>APP-26</td>
 </tr>
 </table>
 
-9. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26). One centered column of group boxes, in the System Settings form layout.
+10. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26). One centered column of group boxes, in the System Settings form layout.
    - Privacy, Storage and backup, Updates, Appearance, Assistant (off), Advanced
    - Appearance: Theme (Light, Dark) and the named accent swatches
    - APP-26: Scheme, Density, Font, Text size, and Corners, as segmented buttons
    - Each with its default selected, and Reset to defaults
    - Advanced says there are no advanced settings yet; drawn for chunk 21
-10. **app-settings-custom** (APP-26). The same page with Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.
+11. **app-settings-custom** (APP-26). The same page with Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.
 
 ## Assistant
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-none.png"><img src="assistant/app-settings-ai-none.png" alt="app-settings-ai-none" width="100%"></a><br><b>11. app-settings-ai-none</b><br>APP-12, APP-13, APP-17</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-download.png"><img src="assistant/app-settings-ai-download.png" alt="app-settings-ai-download" width="100%"></a><br><b>12. app-settings-ai-download</b><br>APP-13</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-none.png"><img src="assistant/app-settings-ai-none.png" alt="app-settings-ai-none" width="100%"></a><br><b>12. app-settings-ai-none</b><br>APP-12, APP-13, APP-17</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-download.png"><img src="assistant/app-settings-ai-download.png" alt="app-settings-ai-download" width="100%"></a><br><b>13. app-settings-ai-download</b><br>APP-13</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-local.png"><img src="assistant/app-settings-ai-local.png" alt="app-settings-ai-local" width="100%"></a><br><b>13. app-settings-ai-local</b><br>APP-13, APP-17</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-ollama.png"><img src="assistant/app-settings-ai-ollama.png" alt="app-settings-ai-ollama" width="100%"></a><br><b>14. app-settings-ai-ollama</b><br>APP-12, APP-17</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-local.png"><img src="assistant/app-settings-ai-local.png" alt="app-settings-ai-local" width="100%"></a><br><b>14. app-settings-ai-local</b><br>APP-13, APP-17</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-ollama.png"><img src="assistant/app-settings-ai-ollama.png" alt="app-settings-ai-ollama" width="100%"></a><br><b>15. app-settings-ai-ollama</b><br>APP-12, APP-17</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-remote.png"><img src="assistant/app-settings-ai-remote.png" alt="app-settings-ai-remote" width="100%"></a><br><b>15. app-settings-ai-remote</b><br>APP-17</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud-setup.png"><img src="assistant/app-settings-ai-cloud-setup.png" alt="app-settings-ai-cloud-setup" width="100%"></a><br><b>16. app-settings-ai-cloud-setup</b><br>APP-14</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-remote.png"><img src="assistant/app-settings-ai-remote.png" alt="app-settings-ai-remote" width="100%"></a><br><b>16. app-settings-ai-remote</b><br>APP-17</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud-setup.png"><img src="assistant/app-settings-ai-cloud-setup.png" alt="app-settings-ai-cloud-setup" width="100%"></a><br><b>17. app-settings-ai-cloud-setup</b><br>APP-14</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud.png"><img src="assistant/app-settings-ai-cloud.png" alt="app-settings-ai-cloud" width="100%"></a><br><b>17. app-settings-ai-cloud</b><br>APP-14</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud-default.png"><img src="assistant/app-settings-ai-cloud-default.png" alt="app-settings-ai-cloud-default" width="100%"></a><br><b>18. app-settings-ai-cloud-default</b><br>APP-14, APP-17</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud.png"><img src="assistant/app-settings-ai-cloud.png" alt="app-settings-ai-cloud" width="100%"></a><br><b>18. app-settings-ai-cloud</b><br>APP-14</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-cloud-default.png"><img src="assistant/app-settings-ai-cloud-default.png" alt="app-settings-ai-cloud-default" width="100%"></a><br><b>19. app-settings-ai-cloud-default</b><br>APP-14, APP-17</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-confirm-cloud.png"><img src="assistant/app-confirm-cloud.png" alt="app-confirm-cloud" width="100%"></a><br><b>19. app-confirm-cloud</b><br>APP-14</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-ai-claude.png"><img src="assistant/app-settings-ai-claude.png" alt="app-settings-ai-claude" width="100%"></a><br><b>20. app-settings-ai-claude</b><br>APP-44</td>
+<td width="50%" valign="top"><a href="assistant/app-confirm-cloud.png"><img src="assistant/app-confirm-cloud.png" alt="app-confirm-cloud" width="100%"></a><br><b>20. app-confirm-cloud</b><br>APP-14</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-ai-claude.png"><img src="assistant/app-settings-ai-claude.png" alt="app-settings-ai-claude" width="100%"></a><br><b>21. app-settings-ai-claude</b><br>APP-44</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-confirm-claude.png"><img src="assistant/app-confirm-claude.png" alt="app-confirm-claude" width="100%"></a><br><b>21. app-confirm-claude</b><br>APP-44, APP-14</td>
-<td width="50%" valign="top"><a href="assistant/app-settings-tool-empty.png"><img src="assistant/app-settings-tool-empty.png" alt="app-settings-tool-empty" width="100%"></a><br><b>22. app-settings-tool-empty</b><br>APP-32</td>
+<td width="50%" valign="top"><a href="assistant/app-confirm-claude.png"><img src="assistant/app-confirm-claude.png" alt="app-confirm-claude" width="100%"></a><br><b>22. app-confirm-claude</b><br>APP-44, APP-14</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-tool-empty.png"><img src="assistant/app-settings-tool-empty.png" alt="app-settings-tool-empty" width="100%"></a><br><b>23. app-settings-tool-empty</b><br>APP-32</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/app-settings-tool.png"><img src="assistant/app-settings-tool.png" alt="app-settings-tool" width="100%"></a><br><b>23. app-settings-tool</b><br>APP-32</td>
+<td width="50%" valign="top"><a href="assistant/app-settings-tool.png"><img src="assistant/app-settings-tool.png" alt="app-settings-tool" width="100%"></a><br><b>24. app-settings-tool</b><br>APP-32</td>
 </tr>
 </table>
 
-11. **app-settings-ai-none** (APP-12, APP-13, APP-17). Assistant on, and no model found.
+12. **app-settings-ai-none** (APP-12, APP-13, APP-17). Assistant on, and no model found.
    - Ollama is not answering at the address, with Check again
    - The Download row picks a size
    - It says the memory needed and where the files come from
-12. **app-settings-ai-download** (APP-13). Assistant turned on, model download at 42% with Cancel. The status bar shows the download.
-13. **app-settings-ai-local** (APP-13, APP-17). The downloaded model in the Model list, answering on this computer, with Remove.
-14. **app-settings-ai-ollama** (APP-12, APP-17). Assistant on, with Ollama found on this computer.
+13. **app-settings-ai-download** (APP-13). Assistant turned on, model download at 42% with Cancel. The status bar shows the download.
+14. **app-settings-ai-local** (APP-13, APP-17). The downloaded model in the Model list, answering on this computer, with Remove.
+15. **app-settings-ai-ollama** (APP-12, APP-17). Assistant on, with Ollama found on this computer.
    - The Model list shows its models
    - The choice is the default for every plugin
    - Check again, and the Ollama address marked Advanced
-15. **app-settings-ai-remote** (APP-17). Ollama at another address. Where it runs says Another computer, and says what goes there.
-16. **app-settings-ai-cloud-setup** (APP-14). The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show.
-17. **app-settings-ai-cloud** (APP-14). Connected beside local. The local model is still in use, and the key is in the keychain, with Remove.
-18. **app-settings-ai-cloud-default** (APP-14, APP-17). The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there.
-19. **app-confirm-cloud** (APP-14). Dialog over settings or the panel, when a model at an address is first chosen.
+16. **app-settings-ai-remote** (APP-17). Ollama at another address. Where it runs says Another computer, and says what goes there.
+17. **app-settings-ai-cloud-setup** (APP-14). The local assistant as it was, and a Cloud service group with the address, model, API key, and Connect. Other groups are left out, so the two show.
+18. **app-settings-ai-cloud** (APP-14). Connected beside local. The local model is still in use, and the key is in the keychain, with Remove.
+19. **app-settings-ai-cloud-default** (APP-14, APP-17). The cloud model chosen as the default. Where it runs says In the cloud, and says what goes there.
+20. **app-confirm-cloud** (APP-14). Dialog over settings or the panel, when a model at an address is first chosen.
    - What is asked, and what a button adds, leaves for that address
    - Stay on this computer is the main action
-20. **app-settings-ai-claude** (APP-44). Claude connected, between Assistant and Cloud service.
+21. **app-settings-ai-claude** (APP-44). Claude connected, between Assistant and Cloud service.
    - The key is in the keychain, with Remove
    - Web tools run at Anthropic, for a plugin's buttons only
    - Spend by month, and the Claude console is the true bill
-21. **app-confirm-claude** (APP-44, APP-14). Connect Claude: the confirmation with the key field.
+22. **app-confirm-claude** (APP-44, APP-14). Connect Claude: the confirmation with the key field.
    - What leaves the computer, and that Claude picks its pages
    - One test message; the cost is on the Claude account
    - Not now, and Connect Claude
-22. **app-settings-tool-empty** (APP-32). Advanced with nothing connected, and Connect.
-23. **app-settings-tool** (APP-32). Chunk 25: Advanced with two tool servers connected, one on another computer.
+23. **app-settings-tool-empty** (APP-32). Advanced with nothing connected, and Connect.
+24. **app-settings-tool** (APP-32). Chunk 25: Advanced with two tool servers connected, one on another computer.
    - Each has its address, its tool count, Check again, and Remove
    - A field to add another
    - Other groups are left out, so the group shows
@@ -140,29 +149,29 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-backup.png"><img src="data-and-updates/app-backup.png" alt="app-backup" width="100%"></a><br><b>24. app-backup</b><br>APP-21</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-restore.png"><img src="data-and-updates/app-restore.png" alt="app-restore" width="100%"></a><br><b>25. app-restore</b><br>APP-21</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-backup.png"><img src="data-and-updates/app-backup.png" alt="app-backup" width="100%"></a><br><b>25. app-backup</b><br>APP-21</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-restore.png"><img src="data-and-updates/app-restore.png" alt="app-restore" width="100%"></a><br><b>26. app-restore</b><br>APP-21</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-restore-done.png"><img src="data-and-updates/app-restore-done.png" alt="app-restore-done" width="100%"></a><br><b>26. app-restore-done</b><br>APP-21</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-move-folder.png"><img src="data-and-updates/app-move-folder.png" alt="app-move-folder" width="100%"></a><br><b>27. app-move-folder</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-restore-done.png"><img src="data-and-updates/app-restore-done.png" alt="app-restore-done" width="100%"></a><br><b>27. app-restore-done</b><br>APP-21</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-move-folder.png"><img src="data-and-updates/app-move-folder.png" alt="app-move-folder" width="100%"></a><br><b>28. app-move-folder</b><br>APP-18</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>28. app-folder-missing</b><br>APP-18</td>
-<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>29. app-settings-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-folder-missing.png"><img src="data-and-updates/app-folder-missing.png" alt="app-folder-missing" width="100%"></a><br><b>29. app-folder-missing</b><br>APP-18</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-settings-update.png"><img src="data-and-updates/app-settings-update.png" alt="app-settings-update" width="100%"></a><br><b>30. app-settings-update</b><br>APP-20</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>30. app-confirm-update</b><br>APP-20</td>
+<td width="50%" valign="top"><a href="data-and-updates/app-confirm-update.png"><img src="data-and-updates/app-confirm-update.png" alt="app-confirm-update" width="100%"></a><br><b>31. app-confirm-update</b><br>APP-20</td>
 </tr>
 </table>
 
-24. **app-backup** (APP-21). Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save.
-25. **app-restore** (APP-21). Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out.
-26. **app-restore-done** (APP-21). Dialog after the restart. The journey is back, and which accounts to reconnect.
-27. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
-28. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
-29. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
-30. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
+25. **app-backup** (APP-21). Dialog over settings. A passphrase entered twice, what the backup holds and leaves out, and that a lost passphrase cannot be recovered. Cancel, or Choose where to save.
+26. **app-restore** (APP-21). Dialog over settings, also opened from first run. The picked file, its passphrase, and what it replaces. Cancel, or Restore. On a fresh install the replace warning is left out.
+27. **app-restore-done** (APP-21). Dialog after the restart. The journey is back, and which accounts to reconnect.
+28. **app-move-folder** (APP-18). Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move.
+29. **app-folder-missing** (APP-18). Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder.
+30. **app-settings-update** (APP-20). The Updates group with a version ready, what it changes, and Install.
+31. **app-confirm-update** (APP-20). Dialog over settings, with a job running.
    - What pauses, the signature check, the restart, and a plugin needing an answer
    - "Running now" lists every running job's title, from any plugin
    - The app names no plugin itself
@@ -173,19 +182,19 @@ Contents: [Catalog](#catalog) (8) · [Settings](#settings) (2) · [Assistant](#a
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>31. app-handover</b><br>APP-37, GM-33, DR-05</td>
-<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>32. app-handover-sent</b><br>APP-37, GM-33</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover.png"><img src="hand-over/app-handover.png" alt="app-handover" width="100%"></a><br><b>32. app-handover</b><br>APP-37, GM-33, DR-05</td>
+<td width="50%" valign="top"><a href="hand-over/app-handover-sent.png"><img src="hand-over/app-handover-sent.png" alt="app-handover-sent" width="100%"></a><br><b>33. app-handover-sent</b><br>APP-37, GM-33</td>
 </tr>
 </table>
 
-31. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
+32. **app-handover** (APP-37, GM-33, DR-05). Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.
    - Send services to Downlink: a copy of what is ticked, once
    - Neither plugin reads the other
    - Every service in a scrolling list: name, domains, checkbox, and a ticked count
    - Two skipped in Uplink are unticked; one the user added has no domain
    - Only what is shown goes, and nothing leaves the computer
    - Cancel and "Send 11 services"
-32. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
+33. **app-handover-sent** (APP-37, GM-33). Uplink's Accounts after a send.
    - Under the tabs: 11 services sent to Downlink on 4 Nov
    - Names and domains only; Downlink shows which were new
    - Open Downlink, and the checklist unchanged

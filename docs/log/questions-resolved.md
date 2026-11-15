@@ -67,6 +67,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-123 | The assistant's look: suggested prompts under a reply, the footer and topic words, the replace-guide note's size, and the question as a bubble. Redraw the frames to the app? | designer | developer | GM-05, GM-29, APP-29 | 2026-11-15 | 2026-11-15 | D-GM-111 |
 | Q-130 | Should the checklist head follow the frame: a Reorder arrows icon, Suggested first on the first group, and Add a service under the last group? | designer | developer | GM-15, GM-18, GM-34, APP-37 | 2026-11-15 | 2026-11-15 | D-GM-109 |
 | Q-122 | The open service's guide: the Edit pencil, where the no-guide explainer sits, Edit guide on a task no source covers, and a help-page button. Which way for each? | designer | developer | GM-16, GM-31, GM-34 | 2026-11-15 | 2026-11-15 | D-GM-116 |
+| Q-061 | Should the app check disk space before a model download? | owner | developer | none | 2026-10-31 | 2026-11-15 | D-APP-061 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

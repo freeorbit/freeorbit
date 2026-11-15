@@ -33,7 +33,7 @@ mod prepared;
 pub mod provider;
 pub mod retire;
 pub mod scenarios;
-mod shared_states;
+pub(crate) mod shared_states;
 pub mod takeout;
 pub(crate) mod updates;
 

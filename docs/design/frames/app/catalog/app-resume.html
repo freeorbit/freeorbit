@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-resume</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<style>
+  .narrow { max-width: 640px; }
+  .other { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+</style>
+</head>
+<body data-plugins="both">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Continue</div>
+    <h1 class="title">Continue your move?</h1>
+    <p class="lead">You left Uplink on Accounts, at Chase.</p>
+  </header>
+
+  <div class="hstack narrow">
+    <span class="btn primary">Resume</span>
+    <span class="btn">Not now</span>
+  </div>
+
+  <div class="vstack narrow mt-5" style="gap: var(--space-2)">
+    <div class="label">Also paused</div>
+    <div class="other">
+      <span>You left Downlink on Requests.</span>
+      <span class="btn small text">Resume this instead</span>
+    </div>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

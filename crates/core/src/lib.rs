@@ -37,7 +37,7 @@ pub use app::secrets::{
 pub use app::settings::{Accent, AppState, Appearance};
 pub use error::{CoreError, PermissionError};
 pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
-pub use plugin_host::journey::JourneyPlace;
+pub use plugin_host::journey::{JourneyPlace, PausedJourney, PluginReady};
 use plugin_host::permissions::PluginFlags;
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).

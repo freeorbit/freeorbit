@@ -123,6 +123,7 @@ fn a_plugin_that_is_not_installed_shows_no_new_lines() {
 
 #[test]
 fn the_update_check_is_off_until_the_user_allows_it() {
+    // APP-01.4: with every default left, nothing calls out until the user turns it on.
     let dir = tempfile::tempdir().unwrap();
     let core = open_with(dir.path(), BASE);
     assert!(!core.update_check_allowed().unwrap());
@@ -151,4 +152,69 @@ fn a_new_hand_over_line_holds_the_plugin_until_it_is_accepted() {
     assert_eq!(plugin.new_lines, ["Takes: Services from Uplink"]);
     core.accept_new_lines("sample").unwrap();
     assert!(summary(&core).enabled);
+}
+
+/// `sample` with `toml`, beside a second plugin `other` that never changes.
+fn open_two(dir: &Path, toml: &str) -> Core {
+    let other = BASE
+        .replace("\"sample\"", "\"other\"")
+        .replace("\"Sample\"", "\"Other\"");
+    let plugins: Vec<Arc<dyn freeorbit_plugin_api::Plugin>> =
+        vec![Arc::new(Sample::new(toml)), Arc::new(Sample::new(&other))];
+    Core::open(dir, plugins, Arc::new(MemorySecrets::default())).unwrap()
+}
+
+#[test]
+fn launch_offers_the_last_used_journey_first_and_lists_the_other() {
+    // APP-11.4, APP-11.5
+    use freeorbit_core::PluginReady;
+    let dir = tempfile::tempdir().unwrap();
+    let core = open_two(dir.path(), BASE);
+    core.install("sample", &[]).unwrap();
+    core.install("other", &[]).unwrap();
+    core.set_journey_place("sample", "prepare", "connect")
+        .unwrap();
+    core.set_journey_place("other", "ask", "").unwrap();
+    let order = |core: &Core| -> Vec<(String, PluginReady)> {
+        core.paused_journeys()
+            .unwrap()
+            .into_iter()
+            .map(|j| (j.place.plugin_id, j.state))
+            .collect()
+    };
+    assert_eq!(
+        order(&core),
+        [
+            ("other".into(), PluginReady::On),
+            ("sample".into(), PluginReady::On)
+        ]
+    );
+    core.set_journey_place("sample", "prepare", "mail").unwrap();
+    assert_eq!(
+        order(&core)[0].0,
+        "sample",
+        "the last used is offered first"
+    );
+    assert_eq!(core.journey_place().unwrap().unwrap().item, "mail");
+
+    core.set_enabled("sample", false).unwrap();
+    assert_eq!(
+        order(&core),
+        [
+            ("sample".into(), PluginReady::Off),
+            ("other".into(), PluginReady::On)
+        ]
+    );
+    assert_eq!(
+        core.journey_place().unwrap().unwrap().plugin_id,
+        "other",
+        "Resume opens only a plugin that is on"
+    );
+
+    drop(core);
+    let core = open_two(dir.path(), &updated());
+    assert_eq!(order(&core)[0], ("sample".into(), PluginReady::Waiting));
+
+    core.uninstall("sample", false).unwrap();
+    assert_eq!(order(&core), [("other".into(), PluginReady::On)]);
 }

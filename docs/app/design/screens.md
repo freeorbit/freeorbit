@@ -12,6 +12,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-catalog-install` | APP-03, APP-04 | `fresh › go #/catalog` | Catalog with nothing installed.<br>• Built in: Uplink, selected, and Downlink, each "Not installed"; then Coming later<br>• Detail: description, and the Built in, version, and Works without AI pills<br>• "What it will use": each line's reach, a Decline button, and its word<br>• Install and Not now; installing does not turn the assistant on |
 | `app-catalog` | APP-09, APP-11 | `gmail-fresh › go #/catalog` | Catalog with Uplink installed.<br>• Installed lists Uplink, then Built in lists Downlink<br>• Detail: description and pills, a "Your move" row with Open<br>• "What it will use" with its words and no Decline<br>• "Tools it can use" with Ask each time<br>• Turn off, which hides it and keeps the data, and Uninstall |
 | `app-catalog-off` | APP-06 | `gmail-fresh › go #/catalog › click "Turn off"` | Plugin turned off.<br>• The sidebar says none turned on<br>• The row says turned off and the data is kept, with an Off pill<br>• "Your data is kept" with Turn on, then "While it is off"<br>• Delete data and Uninstall; deleting does not touch Gmail |
+| `app-resume` | APP-11 | `app-uplink-mid-step` | Launch with two journeys paused (APP-11.4).<br>• "Continue your move?" for Uplink, used last, with where it was left<br>• Resume and Not now<br>• Also paused: Downlink, with Resume this instead<br>• A plugin that is off: Turn on and resume (APP-11.5)<br>• One waiting on a new line: Review in the catalog |
 | `app-confirm-uninstall` | APP-07 | `gmail-fresh › go #/catalog › click Uninstall` | Dialog over the catalog. Keep my data (default) or Delete my data too. Cancel, or Uninstall. |
 | `app-confirm-delete-data` | APP-08 | `gmail-fresh › go #/catalog › click "Turn off" › click "Delete data"` | Dialog over the catalog: what is deleted from this computer, and what is not.<br>• The plugin supplies the lines; this frame shows Uplink's<br>• The checklist, mail headers, Gmail itself, the new provider, backup files<br>• Cancel, or Delete data |
 | `app-catalog-tools` | APP-33 | `gmail-ask-why-no-model › go #/catalog` | Chunk 25: `app-catalog` with the assistant on.<br>• "Tools it can use": Search the web on Ask each time<br>• Read a web page on Allow<br>• Each says which tool it uses and where |
@@ -60,3 +61,17 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | --- | --- | --- | --- |
 | `app-handover` | APP-37, GM-33, DR-05 | `gmail-updates-downlink-on › go #/plugins/uplink/accounts › click "Send to Downlink"` | Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.<br>• Send services to Downlink: a copy of what is ticked, once<br>• Neither plugin reads the other<br>• Every service in a scrolling list: name, domains, checkbox, and a ticked count<br>• Two skipped in Uplink are unticked; one the user added has no domain<br>• Only what is shown goes, and nothing leaves the computer<br>• Cancel and "Send 11 services" |
 | `app-handover-sent` | APP-37, GM-33 | `gmail-updates-downlink-on › go #/plugins/uplink/accounts › click "Send to Downlink" › click "Send 11 services"` | Uplink's Accounts after a send.<br>• Under the tabs: 11 services sent to Downlink on 4 Nov<br>• Names and domains only; Downlink shows which were new<br>• Open Downlink, and the checklist unchanged |
+
+## Screens with no frame
+
+Test states that no frame draws, checked for faults: anything cut off, squeezed, or out of view. Each is compared with its last accepted pictures, since there is no frame to compare with. 38i draws the resume offer from the app (D-APP-062).
+
+| Screen | Reach | What it shows |
+| --- | --- | --- |
+| `app-small` | `app-small` | Launch with two paused journeys: the resume offer for Downlink, used last, with Uplink listed under Also paused (APP-11.4). |
+| `app-paused-off` | `app-paused-off` | The resume offer for Uplink, turned off: Turn on and resume, with Downlink listed (APP-11.5). |
+| `app-paused-waiting` | `app-paused-waiting` | The resume offer for Uplink, waiting on a new line: Review in the catalog (APP-11.5). |
+| `app-paused-uninstalled` | `app-paused-uninstalled` | Uplink uninstalled with its data kept: the resume offer is for Downlink only (APP-11.5). |
+| `app-downlink-listed` | `app-downlink-listed › go #/catalog` | The catalog with Downlink listed, not installed, after its data was deleted. |
+| `app-uplink-off` | `app-uplink-off › go #/catalog` | The catalog with Uplink turned off and its data kept. |
+| `app-uplink-kept` | `app-uplink-kept › go #/catalog` | The catalog with Uplink uninstalled and its data kept. |

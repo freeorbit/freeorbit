@@ -33,10 +33,19 @@ What a chunk row in the build order holds, in full.
 
 ### 38i
 
-- **Story lines.** What 38a added (D-APP-043 to D-APP-045, D-APP-047): no call before a switch, resume, folder moves, backups, http on my network, downloads, links, and hand-overs.
-- **Test data.** The App scenarios and stand-ins these stories need, from [the App spec](../../app/test-data/README.md) (D-APP-057). `wf testdata journeys app --chunks 38i` lists them.
-- **Starts by** checking which lines already hold.
-- **Elsewhere.** APP-40's and APP-44's lines go with 36 and 37a.
+Launch, plugins, and hand-over. 38i was split in three by flow area at its start (D-WF-099).
+
+- **Story lines.** APP-01's Restore after the promise and no call before a switch, APP-07's delete confirm, APP-11's resume with two journeys or a plugin off, APP-37's receiver gone between preview and approve.
+- **Test data.** The App generator, and the launch, plugin, and hand-over scenarios (DS-APP-1, DS-APP-2, DS-APP-4), as D-APP-057 says. R-APP-05 and R-APP-48 are dropped: no network watch.
+- **Frames.** The resume offer and the receiver-gone state are drawn from the app before the screen run (D-APP-062).
+
+### 38i2
+
+Models (APP-13, APP-14): a failed check deleted and retried, the memory warning, the disk warning (D-APP-061), and own-network http to every model server, never with a key (D-APP-059). The model scenarios and stand-ins (DS-APP-5), with `app-medium` and the hand-over preview (DS-APP-4), which 38i left since `app-medium` holds the models.
+
+### 38i3
+
+Folders, backup, and guide links (APP-18, APP-21, APP-24): a move cut off mid-copy, a non-empty folder or a Freeorbit one offered, the backup's reconnect list and passphrase rules, and guide buttons as https or mailto, others as text, in Uplink too (D-APP-058). The spend record waits on 37a (D-APP-060). DS-APP-3, DS-APP-9, DS-APP-10.
 
 ### 38m
 
@@ -101,3 +110,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38m started on `testdata/app-lines-risk`.
 - 2026-11-15: 38m done. Ken took every row of the review page as Fine; the 25 edited stories that were covered are recorded covered with no designer run (D-WF-095). APP-26, APP-28, and APP-38 to APP-44 have never been covered and stay stale for their chunks. G-APP-39, the split of R-APP-16, stays open.
 - 2026-11-15: 38p done on `design/q-115-screen-fixes`: the deep screen review's faults fixed, its Reaches and rows corrected, and its frame-or-app pairs filed as Q-116 to Q-131.
+- 2026-11-15: 38i started on `app/38i-story-check-answers` and split in three by flow area (D-WF-099); answers D-APP-058 to D-APP-062; R-APP-05 and R-APP-48 dropped.
+- 2026-11-15: 38i done: resume offers the last-used journey and lists the others, turn-on and review for a plugin off or waiting, the receiver-gone test, and the App generator's first 8 scenarios. MOD-182, MOD-183, CMT-044, CMT-045 fixed; APP-01.1, APP-07.1, APP-07.4 walked; app-handover-sent's help line follows the app (D-DS-037).

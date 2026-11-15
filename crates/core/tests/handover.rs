@@ -130,6 +130,7 @@ fn open(dir: &std::path::Path, receives: &str) -> (Core, Arc<Receiver>) {
 
 #[test]
 fn the_receiver_gets_only_ticked_items_and_shared_fields_once() {
+    // APP-37.4, R-APP-36: one copy, only what was ticked and shown.
     let dir = tempfile::tempdir().unwrap();
     let (core, receiver) = open(dir.path(), RECEIVES);
     core.install("from", &[]).unwrap();
@@ -187,7 +188,31 @@ fn a_receiver_that_is_off_or_missing_is_no_target() {
 }
 
 #[test]
+fn a_receiver_turned_off_or_uninstalled_after_the_preview_gets_nothing() {
+    // APP-37.8
+    for uninstall in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let (core, receiver) = open(dir.path(), RECEIVES);
+        core.install("from", &[]).unwrap();
+        core.install("to", &[]).unwrap();
+        let approved = approve(&core, &["a"]);
+        if uninstall {
+            core.uninstall("to", false).unwrap();
+        } else {
+            core.set_enabled("to", false).unwrap();
+        }
+        assert!(
+            core.handover_send("from", "to", "services", &approved, DAY)
+                .is_err(),
+            "uninstalled: {uninstall}"
+        );
+        assert!(receiver.1.lock().unwrap().is_empty(), "nothing passes");
+    }
+}
+
+#[test]
 fn a_kind_outside_both_declarations_is_refused() {
+    // APP-37.5
     let dir = tempfile::tempdir().unwrap();
     let (core, receiver) = open(dir.path(), "");
     core.install("from", &[]).unwrap();
@@ -239,6 +264,7 @@ fn a_key_the_sender_does_not_offer_refuses_the_whole_send() {
 
 #[test]
 fn fields_other_than_the_user_saw_refuse_the_send() {
+    // APP-37.2, R-APP-36: nothing passes but what was shown and approved.
     let dir = tempfile::tempdir().unwrap();
     let (core, receiver) = open(dir.path(), RECEIVES);
     core.install("from", &[]).unwrap();
