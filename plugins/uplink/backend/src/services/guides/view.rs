@@ -229,7 +229,7 @@ fn keys(picks: &[GuidePick]) -> Vec<(String, String)> {
 
 /// Mark found guides checked today (GM-38.2, GM-40.3).
 pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
-    let today = store::today();
+    let today = store::today(ctx);
     ctx.with_db(|conn| store::mark_checked(conn, &keys(picks), &today))?;
     guides(ctx)
 }

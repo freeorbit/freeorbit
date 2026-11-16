@@ -16,8 +16,8 @@ const MAX_GUIDE_BYTES: usize = 262_144;
 
 /// The app's today, `YYYY-MM-DD` in the user's zone, as found and checked
 /// dates are kept (GM-38.11).
-pub fn today() -> String {
-    crate::mail::day::Clock::system().today.to_string()
+pub fn today(ctx: &PluginContext) -> String {
+    crate::mail::day::Clock::today_text(ctx)
 }
 
 /// One found guide, as stored.

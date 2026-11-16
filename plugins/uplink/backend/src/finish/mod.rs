@@ -126,7 +126,7 @@ pub fn set_backup(ctx: &PluginContext, state: BackupState) -> Result<(), PluginE
                 conn.execute(
                     "INSERT INTO finish_backup (id, state, day) VALUES (1, ?1, ?2)
                      ON CONFLICT(id) DO UPDATE SET state = excluded.state, day = excluded.day",
-                    params![text, today()],
+                    params![text, today(ctx)],
                 )?;
             }
         }
@@ -150,7 +150,7 @@ pub fn retire(ctx: &PluginContext, choice: RetireChoice) -> Result<(), PluginErr
         conn.execute(
             "INSERT INTO finish_retire (id, choice, day) VALUES (1, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET choice = excluded.choice, day = excluded.day",
-            params![text, today()],
+            params![text, today(ctx)],
         )?;
         conn.execute(
             "INSERT INTO journey (id, status) VALUES (1, 'finished')
@@ -163,8 +163,8 @@ pub fn retire(ctx: &PluginContext, choice: RetireChoice) -> Result<(), PluginErr
 
 /// The app's today, `YYYY-MM-DD`, so a test state's backup and retire days
 /// match the page's today (D-WF-045), not the computer's clock.
-fn today() -> String {
-    crate::mail::day::Clock::system().today.to_string()
+fn today(ctx: &PluginContext) -> String {
+    crate::mail::day::Clock::today_text(ctx)
 }
 
 fn backup_set(conn: &Connection) -> Result<bool, PluginError> {

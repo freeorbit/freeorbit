@@ -82,6 +82,39 @@ pub struct Core {
     chats: Arc<ai::chat::Chats>,
     claude_tasks: Arc<ai::claude::ClaudeTasks>,
     ticked: Mutex<HashMap<String, Instant>>,
+    today: AppDay,
+}
+
+use freeorbit_plugin_api::AppDay;
+
+/// In a debug build, `FREEORBIT_TODAY` starts the app on that day, as it
+/// does for the page (D-WF-045). It is read once, when the app opens.
+fn start_day() -> Option<String> {
+    if !cfg!(debug_assertions) {
+        return None;
+    }
+    let day = std::env::var("FREEORBIT_TODAY").ok()?;
+    if is_day(&day) {
+        return Some(day);
+    }
+    eprintln!("FREEORBIT_TODAY={day} is not a YYYY-MM-DD day, so the app runs on the clock's day.");
+    None
+}
+
+/// A `YYYY-MM-DD` day with a month 1 to 12 and a day 1 to 31 (ERR-072).
+fn is_day(day: &str) -> bool {
+    let parts: Vec<&str> = day.split('-').collect();
+    let number = |part: &str, len: usize| {
+        (part.len() == len && part.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| part.parse::<u32>().ok())
+            .flatten()
+    };
+    matches!(
+        parts.as_slice(),
+        [y, m, d] if number(y, 4).is_some()
+            && number(m, 2).is_some_and(|m| (1..=12).contains(&m))
+            && number(d, 2).is_some_and(|d| (1..=31).contains(&d))
+    )
 }
 
 impl Core {
@@ -115,6 +148,8 @@ impl Core {
                 (manifest.id.clone(), manifest.tool_uses.clone())
             }),
         ));
+        let today = AppDay::default();
+        today.set(start_day());
         let job_thread = jobs::spawn(jobs::JobEnv {
             app_db: app_db.clone(),
             plugins: plugins.clone(),
@@ -124,6 +159,7 @@ impl Core {
             data_dir: data_dir.to_owned(),
             gate: gate.clone(),
             claude_tasks: claude_tasks.clone(),
+            today: today.clone(),
         });
         let core = Self {
             data_dir: data_dir.to_owned(),
@@ -140,6 +176,7 @@ impl Core {
             chats: Arc::default(),
             claude_tasks,
             ticked: Mutex::new(HashMap::new()),
+            today,
         };
         core.hold_plugins_with_new_lines()?;
         core.resume_model_download()?;
@@ -268,7 +305,25 @@ impl Core {
             self.files.clone(),
             Arc::new(SilentProgress),
             self.claude_tasks.clone(),
-        ))
+        )
+        .with_today(self.today.clone()))
+    }
+
+    /// Run this app on a fixed day, `YYYY-MM-DD`, or on the clock's with
+    /// None. Test data uses it in place of a process-wide setting (37g).
+    pub fn set_today(&self, day: Option<&str>) -> Result<(), CoreError> {
+        if let Some(bad) = day.filter(|day| !is_day(day)) {
+            return Err(CoreError::Plugin(freeorbit_plugin_api::PluginError::Other(
+                format!("{bad} is not a YYYY-MM-DD day."),
+            )));
+        }
+        self.today.set(day.map(str::to_owned));
+        Ok(())
+    }
+
+    /// The fixed day this app runs on, when it has one.
+    pub fn today(&self) -> Option<String> {
+        self.today.get()
     }
 
     fn require_on(&self, plugin_id: &str) -> Result<(), CoreError> {

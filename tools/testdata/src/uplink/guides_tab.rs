@@ -1,7 +1,8 @@
 //! The `gmail-gtab-` states of `guides-tab.md`, DS-GM-40: DS-GM-23's `small`
 //! archive scanned, the assistant on, and Claude connected to the stand-in,
 //! with runs made through the plugin's own job against it (GM-35 to GM-38,
-//! GM-40). Dates come from `FREEORBIT_TODAY`, as the page's do (D-WF-045).
+//! GM-40). Dates come from each app's own day (37g); the app opened on a
+//! state starts on its day through `FREEORBIT_TODAY` (D-WF-045).
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::{Plugin, PluginError};
@@ -44,19 +45,8 @@ fn other(err: impl std::fmt::Display) -> CoreError {
     PluginError::Other(err.to_string()).into()
 }
 
-/// Today is read from the environment, which every thread shares, so every
-/// change to it takes turns behind this lock.
-static TODAY: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-fn set_today(day: &str) {
-    let _today = TODAY
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    std::env::set_var("FREEORBIT_TODAY", day);
-}
-
 fn base(core: &Core, key: Option<&str>) -> Result<(), CoreError> {
-    set_today("2026-11-13");
+    core.set_today(Some("2026-11-13"))?;
     scanned(core, Profile::Small)?;
     core.set_assistant_on(true)?;
     if let Some(key) = key {
@@ -69,7 +59,7 @@ fn base(core: &Core, key: Option<&str>) -> Result<(), CoreError> {
 /// One run of the ticked services within `cap_cents`, through the plugin's
 /// own job, on the day `today`.
 fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
-    on_day(today, || {
+    on_day(core, today, || {
         let ctx = core.context(UPLINK)?;
         let started = gmail::start_guides_run(&ctx, cap_cents)?;
         core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
@@ -78,18 +68,14 @@ fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     })
 }
 
-/// Run `f` with today set to `day`, taking turns as `run` does.
-fn on_day<T>(day: &str, f: impl FnOnce() -> T) -> T {
-    let _today = TODAY
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let before = std::env::var("FREEORBIT_TODAY").ok();
-    std::env::set_var("FREEORBIT_TODAY", day);
+/// Run `f` on `day` in this app, then go back to the day it was on. Each
+/// test's app has its own day, so tests run side by side (37g).
+fn on_day<T>(core: &Core, day: &str, f: impl FnOnce() -> T) -> T {
+    let before = core.today();
+    core.set_today(Some(day)).expect("a YYYY-MM-DD day");
     let out = f();
-    match before {
-        Some(day) => std::env::set_var("FREEORBIT_TODAY", day),
-        None => std::env::remove_var("FREEORBIT_TODAY"),
-    }
+    core.set_today(before.as_deref())
+        .expect("the day it was on");
     out
 }
 
@@ -108,7 +94,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
     };
     // GT14: checked more than a year back; GT13: the same day a year back.
     let (old, boundary, unchecked) = (pick(0)?, pick(1)?, pick(2)?);
-    on_day("2026-11-12", || {
+    on_day(core, "2026-11-12", || {
         gmail::mark_guides_checked(&ctx, std::slice::from_ref(&old))
     })?;
     // GT13: flagged with no reason.
@@ -119,7 +105,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
         gmail::GuideWhich::Found,
         None,
     )?;
-    on_day("2026-11-13", || {
+    on_day(core, "2026-11-13", || {
         gmail::mark_guides_checked(&ctx, &[boundary])
     })?;
     // GT17: a found guide not checked yet, flagged; it stays in Review.
@@ -154,7 +140,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
             sources: Vec::new(),
         },
     )?;
-    set_today(CHECK_TODAY);
+    core.set_today(Some(CHECK_TODAY))?;
     Ok(())
 }
 
@@ -231,31 +217,12 @@ mod tests {
     use super::*;
     use freeorbit_uplink::{GuidesRunState, GuidesServiceState};
 
-    /// These tests read and set the process's today, so they take turns,
-    /// each holding this for its whole build and run (ERR-070).
-    static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
-    fn built(name: &str) -> (Turn, Core) {
-        let turn = SERIAL
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+    fn built(name: &str) -> (tempfile::TempDir, Core) {
         let scenario = all().into_iter().find(|s| s.name == name).unwrap();
         let dir = tempfile::tempdir().unwrap();
         let core = crate::open(dir.path()).unwrap();
         (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
-        (Turn { dir, _turn: turn }, core)
-    }
-
-    /// A test's data folder, and its turn at today.
-    struct Turn {
-        dir: tempfile::TempDir,
-        _turn: std::sync::MutexGuard<'static, ()>,
-    }
-
-    impl Turn {
-        fn path(&self) -> &std::path::Path {
-            self.dir.path()
-        }
+        (dir, core)
     }
 
     fn walkdir(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
@@ -352,7 +319,7 @@ mod tests {
     fn check_existing_lists_stale_and_flagged_guides() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let view = on_day(CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
+        let view = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
         let found = view.lists.review.clone();
         let rows = &view.check;
         let netflix = rows
@@ -393,7 +360,7 @@ mod tests {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
         let before = gmail::service_guide(&ctx, "netflix.com").unwrap();
-        on_day(CHECK_TODAY, || {
+        on_day(&core, CHECK_TODAY, || {
             let started = gmail::start_guide_check(&ctx, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
@@ -402,7 +369,7 @@ mod tests {
         let after = gmail::service_guide(&ctx, "netflix.com").unwrap();
         assert_eq!(after.tab("change-email"), before.tab("change-email"));
         assert!(after.tab("change-email").unwrap().flag.is_some());
-        let run = on_day(CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
+        let run = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
             .run
             .unwrap();
         assert_eq!(run.state, GuidesRunState::Stopped);
@@ -414,7 +381,7 @@ mod tests {
     fn removing_a_flag_leaves_only_stale_guides() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let stale = on_day(CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
+        let stale = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
             .check
             .into_iter()
             .flat_map(|r| {
@@ -426,7 +393,7 @@ mod tests {
             .unwrap();
         gmail::unflag_guide(&ctx, &stale.0, stale.1.task).unwrap();
         gmail::unflag_guide(&ctx, "netflix.com", gmail::TaskId::ChangeEmail).unwrap();
-        let rows = on_day(CHECK_TODAY, || gmail::guides_view(&ctx).unwrap()).check;
+        let rows = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap()).check;
         let still = rows
             .iter()
             .find(|r| r.organization == stale.0)
@@ -446,7 +413,7 @@ mod tests {
         let ctx = core.context(UPLINK).unwrap();
         let before = gmail::service_guide(&ctx, "netflix.com").unwrap();
         let ours_before = before.tab("change-email").unwrap().clone();
-        on_day(CHECK_TODAY, || {
+        on_day(&core, CHECK_TODAY, || {
             let started = gmail::start_guide_check(&ctx, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
@@ -466,7 +433,7 @@ mod tests {
             ours_after.found.is_none(),
             "no new found guide when it still matches"
         );
-        let view = on_day(CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
+        let view = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
         assert_eq!(view.run.unwrap().kind, gmail::GuidesRunKind::Check);
         assert!(
             view.lists.review.iter().any(|r| r.found == CHECK_TODAY),
@@ -522,7 +489,7 @@ mod tests {
             })
             .collect();
         gmail::set_guide_ticks(&ctx, &ticks.into_iter().collect()).unwrap();
-        on_day("2026-11-13", || {
+        on_day(&core, "2026-11-13", || {
             let started = gmail::start_guides_run(&ctx, 500).unwrap();
             assert_eq!(started.tasks, 2);
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
@@ -578,7 +545,7 @@ mod tests {
             .map(|r| (r.organization.clone(), r.organization == "netflix.com"))
             .collect();
         gmail::set_guide_ticks(&ctx, &ticks).unwrap();
-        on_day("2026-11-13", || {
+        on_day(&core, "2026-11-13", || {
             let started = gmail::start_guides_run(&ctx, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();

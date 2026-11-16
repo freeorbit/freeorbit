@@ -14,13 +14,22 @@ pub struct Clock {
 }
 
 impl Clock {
-    /// The system's zone and today. In a debug build, `FREEORBIT_TODAY` sets
-    /// today, as it does for the page (D-WF-045).
+    /// The system's zone and the real today, for tools with no app around
+    /// them, such as the catalog tool.
     pub fn system() -> Self {
         let zone = TimeZone::system();
-        let today =
-            debug_today().unwrap_or_else(|| jiff::Timestamp::now().to_zoned(zone.clone()).date());
+        let today = jiff::Timestamp::now().to_zoned(zone.clone()).date();
         Self { zone, today }
+    }
+
+    /// The system's zone and the app's today: its fixed day when it has one,
+    /// as tests and a debug app's start day set (D-WF-045, 37g).
+    pub fn of(ctx: &freeorbit_plugin_api::PluginContext) -> Self {
+        let mut clock = Self::system();
+        if let Some(day) = ctx.today().and_then(|day| day.parse().ok()) {
+            clock.today = day;
+        }
+        clock
     }
 
     /// A clock in a named zone on a fixed day, as tests and test states use.
@@ -29,6 +38,11 @@ impl Clock {
             zone: TimeZone::get(zone).ok()?,
             today: today.parse().ok()?,
         })
+    }
+
+    /// The app's today as `YYYY-MM-DD`, as dates are kept (MOD-210).
+    pub fn today_text(ctx: &freeorbit_plugin_api::PluginContext) -> String {
+        Self::of(ctx).today.to_string()
     }
 
     /// The `YYYY-MM-DD` day a Date header gives, in this zone. None for a
@@ -50,16 +64,6 @@ impl Clock {
     pub fn is_future(&self, day: &str) -> bool {
         day.parse::<Date>().is_ok_and(|day| day > self.today)
     }
-}
-
-#[cfg(debug_assertions)]
-fn debug_today() -> Option<Date> {
-    std::env::var("FREEORBIT_TODAY").ok()?.parse().ok()
-}
-
-#[cfg(not(debug_assertions))]
-fn debug_today() -> Option<Date> {
-    None
 }
 
 /// Years a Date may name. Earlier or later is a broken clock, not a mail.

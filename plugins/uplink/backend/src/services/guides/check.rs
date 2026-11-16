@@ -189,7 +189,7 @@ pub fn check_rows(
     let flags = flags::flags(ctx)?;
     let checked = flags::checked_ours(ctx)?;
     let ticks = ctx.with_db(|conn| store::ticks(conn, store::RunKind::Check))?;
-    let today = today();
+    let today = today(ctx);
     let mut rows = Vec::new();
     for row in &services {
         let stale = stale_tasks(

@@ -21,6 +21,28 @@ pub struct PluginContext {
     hosts: Arc<dyn ApprovedHosts>,
     progress: Arc<dyn JobProgress>,
     web: Arc<dyn WebTasks>,
+    /// The day this app runs on, shared with the app that made the context.
+    today: AppDay,
+}
+
+/// The fixed day one app runs on, `YYYY-MM-DD`, or None for the clock's.
+/// Each app holds its own, and every context it makes shares it, so apps in
+/// one process never share a day (37g).
+#[derive(Debug, Clone, Default)]
+pub struct AppDay(Arc<Mutex<Option<String>>>);
+
+impl AppDay {
+    /// The day, or None for the clock's.
+    pub fn get(&self) -> Option<String> {
+        self.0.lock().ok().and_then(|day| day.clone())
+    }
+
+    /// Run on a fixed day, or on the clock's with None.
+    pub fn set(&self, day: Option<String>) {
+        if let Ok(mut held) = self.0.lock() {
+            *held = day;
+        }
+    }
 }
 
 impl PluginContext {
@@ -43,7 +65,20 @@ impl PluginContext {
             hosts,
             progress,
             web,
+            today: AppDay::default(),
         }
+    }
+
+    /// The same context on its app's day, as core gives one (37g).
+    pub fn with_today(mut self, today: AppDay) -> Self {
+        self.today = today;
+        self
+    }
+
+    /// The fixed day this app runs on, `YYYY-MM-DD`, when it has one, as
+    /// tests and a debug app's start day set (D-WF-045, 37g).
+    pub fn today(&self) -> Option<String> {
+        self.today.get()
     }
 
     /// The server the user approved for a `user_entered` host line, if any.

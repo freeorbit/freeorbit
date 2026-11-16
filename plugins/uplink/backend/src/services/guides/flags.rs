@@ -112,7 +112,7 @@ pub fn flag(
              VALUES (?1, ?2, ?3, ?4, ?5)
              ON CONFLICT (organization, task) DO UPDATE SET
                which = excluded.which, reason = excluded.reason, flagged = excluded.flagged",
-            params![organization, task.id(), which.id(), reason, today()],
+            params![organization, task.id(), which.id(), reason, today(ctx)],
         )?;
         Ok(())
     })
