@@ -88,6 +88,8 @@ struct Next {
     organization: String,
     request: Request,
     asked: Vec<TaskId>,
+    /// Tasks the user added that are asked, as (tab id, name) (GM-36.4).
+    own: Vec<(String, String)>,
     /// For a check: the guides asked about, and which each is.
     checking: Vec<(TaskId, GuideWhich)>,
     estimate_cents: u32,
@@ -155,8 +157,15 @@ fn queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, PluginError
                     std::slice::from_ref(&row.organization),
                     &row.category,
                     &find.tasks,
-                ),
+                )
+                .with_own(find.added.iter().map(|t| t.name.clone()).collect()),
                 asked: find.tasks.clone(),
+                // Matched in the reply by the name as sent (STD-017).
+                own: find
+                    .added
+                    .iter()
+                    .map(|t| (t.id.clone(), super::request::sent_name(&t.name)))
+                    .collect(),
                 checking: Vec::new(),
                 estimate_cents: service.estimate_cents,
             }),
@@ -197,6 +206,7 @@ fn check_queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, Plugi
                     current,
                 ),
                 asked: current.iter().map(|c| c.task).collect(),
+                own: Vec::new(),
                 checking: current
                     .iter()
                     .map(|c: &Current| (c.task, c.which))
@@ -394,6 +404,7 @@ fn keep(
         asked: &item.asked,
         fetched: &reply.fetched,
         checking: &checking,
+        own: &item.own,
     };
     let found = match check_reply(&reply.reply, subject) {
         Ok(found) => found,
@@ -401,16 +412,23 @@ fn keep(
     };
     let today = today();
     ctx.with_db(|conn| {
-        for (task, guide) in &found {
+        for (tab, guide) in &found {
+            let builtin = TaskId::parse(tab);
             let which = item
                 .checking
                 .iter()
-                .find(|(t, _)| t == task)
+                .find(|(t, _)| Some(*t) == builtin)
                 .map(|(_, w)| *w);
-            if which.is_some() {
+            if let (Some(task), Some(_)) = (builtin, which) {
                 // Either answer clears the flag (GM-39.6).
-                flags::unflag(conn, &item.organization, *task)?;
+                flags::unflag(conn, &item.organization, task)?;
             }
+            let label = builtin.map(|t| t.label().to_owned()).unwrap_or_else(|| {
+                item.own
+                    .iter()
+                    .find(|(id, _)| id == tab)
+                    .map_or_else(|| tab.clone(), |(_, name)| name.clone())
+            });
             let guide = match guide {
                 FoundTask::Covered { sections, sources } => StoredGuide::Covered {
                     sections: sections.clone(),
@@ -418,7 +436,7 @@ fn keep(
                 },
                 FoundTask::NotCovered => StoredGuide::NotCovered,
                 FoundTask::Matches { sources } => {
-                    still_matches(conn, &item.organization, *task, which, sources, &today)?;
+                    still_matches(conn, &item.organization, builtin, which, sources, &today)?;
                     continue;
                 }
             };
@@ -426,7 +444,8 @@ fn keep(
                 conn,
                 &FoundGuide {
                     organization: item.organization.clone(),
-                    task: *task,
+                    task: tab.clone(),
+                    label,
                     guide,
                     run,
                     found: today.clone(),
@@ -444,16 +463,21 @@ fn keep(
 fn still_matches(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
     organization: &str,
-    task: TaskId,
+    task: Option<TaskId>,
     which: Option<GuideWhich>,
     sources: &[crate::services::catalog::GuideSource],
     today: &str,
 ) -> Result<(), PluginError> {
+    let Some(task) = task else {
+        return Ok(());
+    };
     match which {
         Some(GuideWhich::Ours) => {
             flags::keep_checked_ours(conn, organization, task, sources, today)
         }
-        Some(GuideWhich::Found) => store::recheck_found(conn, organization, task, sources, today),
+        Some(GuideWhich::Found) => {
+            store::recheck_found(conn, organization, task.id(), sources, today)
+        }
         None => Ok(()),
     }
 }

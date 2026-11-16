@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { commands, unwrap, type GuideTab, type OwnGuide, type ServiceGuide as Loaded, type TaskId } from "@freeorbit/plugin-client";
+import { commands, unwrap, type GuideTab, type OwnGuide, type ServiceGuide as Loaded } from "@freeorbit/plugin-client";
 import { ConfirmDialog } from "@freeorbit/ui-kit";
 
 /** A tab as the editor takes it, its found guide in place of the user's own (GM-38.2). */
@@ -17,7 +17,8 @@ export function seededFromFound(tab: GuideTab): GuideTab | undefined {
  */
 export function useReplaceFound(
   organization: string,
-  task: TaskId,
+  /** The tab's id: a built-in task's, or one the user added. */
+  task: string,
   hasOwn: boolean,
   title: string,
 ): { saveTo: (guide: OwnGuide) => Promise<Loaded>; dialog: ReactNode } {

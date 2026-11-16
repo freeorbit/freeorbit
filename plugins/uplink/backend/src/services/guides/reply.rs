@@ -72,6 +72,19 @@ struct Reply {
     /// A check's tasks whose guide still matches the pages (GM-39.4).
     #[serde(default)]
     still_matches: Vec<String>,
+    /// The tasks the user added, each by the name the request gave (GM-36.4).
+    #[serde(default)]
+    own_tasks: Vec<WireOwnTask>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct WireOwnTask {
+    name: String,
+    coverage: Coverage,
+    #[serde(default)]
+    sections: Vec<WireSection>,
+    #[serde(default)]
+    sources: Vec<WireLink>,
 }
 
 /// One task's guide as found: its sections and the pages behind them, or a
@@ -100,6 +113,8 @@ pub struct Subject<'a> {
     pub fetched: &'a [String],
     /// The tasks a check asked about; empty for a run that finds guides.
     pub checking: &'a [TaskId],
+    /// The tasks the user added that were asked, as (tab id, name).
+    pub own: &'a [(String, String)],
 }
 
 /// The JSON Schema the reply must follow, sent with every request.
@@ -121,14 +136,24 @@ pub fn schema() -> Value {
     });
     json!({
         "type": "object", "additionalProperties": false,
-        "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks", "still_matches"],
+        "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks", "still_matches", "own_tasks"],
         "properties": {
             "sections": { "type": "array", "items": section },
             "sources": { "type": "array", "items": link },
             "sign_in_email": { "type": "string", "enum": ["covered", "no-setting", "not-in-sources"] },
             "notes": { "type": "string" },
             "help": { "type": ["string", "null"] },
-    "still_matches": { "type": "array", "items": { "type": "string", "enum": ["change-email", "other-emails", "unsubscribe", "delete-account"] } },
+    "own_tasks": { "type": "array", "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["name", "coverage", "sections", "sources"],
+                "properties": {
+                    "name": { "type": "string" },
+                    "coverage": { "type": "string", "enum": ["covered", "not-in-sources"] },
+                    "sections": { "type": "array", "items": section },
+                    "sources": { "type": "array", "items": link },
+                },
+            } },
+            "still_matches": { "type": "array", "items": { "type": "string", "enum": ["change-email", "other-emails", "unsubscribe", "delete-account"] } },
             "other_tasks": { "type": "array", "items": {
                 "type": "object", "additionalProperties": false,
                 "required": ["task", "coverage", "sections", "sources"],
@@ -148,7 +173,7 @@ pub type NotKept = String;
 
 /// Check one reply and give each task asked its guide. The first failure
 /// keeps nothing, and says why (GM-37.11, GM-37.15).
-pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, FoundTask)>, NotKept> {
+pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(String, FoundTask)>, NotKept> {
     let reply: Reply = serde_json::from_str(json)
         .map_err(|_| "The reply was not in the shape asked.".to_owned())?;
     let matches: Vec<TaskId> = reply
@@ -160,13 +185,16 @@ pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, Foun
     let mut found = Vec::new();
     if matches.contains(&TaskId::ChangeEmail) {
         let sources = sources(&reply.sources, subject, "Change email")?;
-        found.push((TaskId::ChangeEmail, FoundTask::Matches { sources }));
+        found.push((
+            TaskId::ChangeEmail.id().to_owned(),
+            FoundTask::Matches { sources },
+        ));
     } else if subject.asked.contains(&TaskId::ChangeEmail) {
         let sections = sections(&reply.sections, subject)?;
         check_sign_in_email(&reply, &sections)?;
         let sources = sources(&reply.sources, subject, "Change email")?;
         found.push((
-            TaskId::ChangeEmail,
+            TaskId::ChangeEmail.id().to_owned(),
             FoundTask::Covered { sections, sources },
         ));
     }
@@ -186,10 +214,28 @@ pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, Foun
         };
         if matches.contains(&task) {
             let sources = sources(&answer.sources, subject, task.label())?;
-            found.push((task, FoundTask::Matches { sources }));
+            found.push((task.id().to_owned(), FoundTask::Matches { sources }));
             continue;
         }
-        found.push((task, one_task(task, answer, subject)?));
+        found.push((task.id().to_owned(), one_task(task, answer, subject)?));
+    }
+    // GM-36.4: each task the user added is answered once, by its name.
+    for (id, name) in subject.own {
+        let answers: Vec<&WireOwnTask> = reply
+            .own_tasks
+            .iter()
+            .filter(|a| a.name.trim().eq_ignore_ascii_case(name.trim()))
+            .collect();
+        let [answer] = answers.as_slice() else {
+            return Err(format!("The reply did not answer {name} once."));
+        };
+        let wire = WireTask {
+            task: id.clone(),
+            coverage: answer.coverage,
+            sections: answer.sections.clone(),
+            sources: answer.sources.clone(),
+        };
+        found.push((id.clone(), own_task(name, &wire, subject)?));
     }
     if let Some(help) = reply
         .help
@@ -218,6 +264,22 @@ fn one_task(task: TaskId, answer: &WireTask, subject: Subject<'_>) -> Result<Fou
                 one_line(&sections)?;
             }
             let sources = sources(&answer.sources, subject, task.label())?;
+            Ok(FoundTask::Covered { sections, sources })
+        }
+    }
+}
+
+/// A task the user added, checked as any other task is, without the one-line
+/// rule Other emails has.
+fn own_task(name: &str, answer: &WireTask, subject: Subject<'_>) -> Result<FoundTask, NotKept> {
+    match answer.coverage {
+        Coverage::NotInSources if answer.sections.is_empty() && answer.sources.is_empty() => {
+            Ok(FoundTask::NotCovered)
+        }
+        Coverage::NotInSources => Err(format!("{name} is not covered, yet has sections.")),
+        Coverage::Covered => {
+            let sections = sections(&answer.sections, subject)?;
+            let sources = sources(&answer.sources, subject, name)?;
             Ok(FoundTask::Covered { sections, sources })
         }
     }
@@ -379,6 +441,7 @@ mod tests {
             asked,
             fetched,
             checking: &[],
+            own: &[],
         }
     }
 
@@ -452,5 +515,60 @@ mod tests {
                 .unwrap_err()
                 .contains("Other emails")
         );
+    }
+
+    // GM-36.4, TEST-040: each added task is answered once by its name, any
+    // case; a missing or doubled answer, or one not covered yet with
+    // sections, keeps nothing.
+    #[test]
+    fn an_added_task_is_answered_once_by_name() {
+        let domains = vec!["northbank.test".to_owned()];
+        let read = vec!["https://help.northbank.test/email".to_owned()];
+        let own = [("own-1".to_owned(), "Close my card".to_owned())];
+        let check = |answers: Value| {
+            let mut reply = good();
+            reply["sections"] = json!([]);
+            reply["sources"] = json!([]);
+            reply["other_tasks"] = json!([]);
+            reply["own_tasks"] = answers;
+            check_reply(
+                &reply.to_string(),
+                Subject {
+                    domains: &domains,
+                    asked: &[],
+                    fetched: &read,
+                    checking: &[],
+                    own: &own,
+                },
+            )
+        };
+        let answer = |name: &str, coverage: &str, sections: Value| {
+            json!({ "name": name, "coverage": coverage, "sections": sections,
+                "sources": if coverage == "covered" { json!([{ "label": "Help", "address": "https://help.northbank.test/email" }]) } else { json!([]) } })
+        };
+        let steps = json!([{ "heading": "Close it", "text": "Open Cards and choose Close.", "steps": null, "links": [] }]);
+        let found = check(json!([answer("close MY card", "covered", steps.clone())])).unwrap();
+        assert_eq!(found[0].0, "own-1");
+        assert!(matches!(found[0].1, FoundTask::Covered { .. }));
+        assert!(matches!(
+            check(json!([answer(
+                "Close my card",
+                "not-in-sources",
+                json!([])
+            )]))
+            .unwrap()[0]
+                .1,
+            FoundTask::NotCovered
+        ));
+        for bad in [
+            json!([]),
+            json!([
+                answer("Close my card", "covered", steps.clone()),
+                answer("Close my card", "covered", steps.clone())
+            ]),
+            json!([answer("Close my card", "not-in-sources", steps.clone())]),
+        ] {
+            assert!(check(bad).is_err());
+        }
     }
 }

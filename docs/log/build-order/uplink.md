@@ -178,3 +178,7 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-16: 37c started.
 - 2026-11-16: 37c built: Check existing (stale and flagged guides, check run with still-matches, a check's date for ours), Flag as wrong and Remove the flag, migration 0024, the stand-in's check replies, and gmail-gtab-check-open; flag frames accepted (D-GM-131), G-GM-08 to 11 answered (D-GM-128 to 130, 132).
 - 2026-11-17: 37c done: deep review with SEC-098 (the cap now holds against each task's worst case), SEC-099, MOD-200 and 9 more fixed, 7 deferred; the 15 Guides screens accepted; the deep screen run deferred to 37f.
+- 2026-11-17: 37e started.
+- 2026-11-17: 37e built: added tasks asked by name in a Guides run and listed in Find new, a Newsletters service for its added task only; Delete account added from a row (migration 0025); found guides keyed by tab id, so an added task's guide is kept, reviewed, and saved (D-GM-133).
+- 2026-11-17: 37e done: light review with ERR-071, SEC-100, STD-017 (CS-SAME-LIMIT) and 3 more fixed, MOD-209 deferred; the 15 Guides screens accepted; the deep screen run deferred again to 37f.
+- 2026-11-17: 37g added to the build order, after 37e: today from each app's own clock, so the Guides scenario tests run in parallel again (ERR-070).

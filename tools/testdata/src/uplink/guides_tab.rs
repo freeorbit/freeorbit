@@ -103,7 +103,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
         let row = found.get(at).ok_or_else(|| other("too few found guides"))?;
         Ok(gmail::GuidePick {
             organization: row.organization.clone(),
-            task: row.task,
+            task: row.task.clone(),
         })
     };
     // GT14: checked more than a year back; GT13: the same day a year back.
@@ -115,7 +115,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
     gmail::flag_guide(
         &ctx,
         &old.organization,
-        old.task,
+        gmail::TaskId::parse(&old.task).ok_or_else(|| other("not a built-in task"))?,
         gmail::GuideWhich::Found,
         None,
     )?;
@@ -126,7 +126,7 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
     gmail::flag_guide(
         &ctx,
         &unchecked.organization,
-        unchecked.task,
+        gmail::TaskId::parse(&unchecked.task).ok_or_else(|| other("not a built-in task"))?,
         gmail::GuideWhich::Found,
         Some(FLAG_REASON),
     )?;
@@ -198,7 +198,7 @@ fn review(core: &Core) -> Result<(), CoreError> {
         &ctx,
         &[gmail::GuidePick {
             organization: first.organization.clone(),
-            task: first.task,
+            task: first.task.clone(),
         }],
     )?;
     // GT1's Amber Anchor: the screen list opens it (gm-accounts-found-mine).
@@ -206,12 +206,12 @@ fn review(core: &Core) -> Result<(), CoreError> {
         .lists
         .review
         .iter()
-        .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail)
+        .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail.id())
         .ok_or_else(|| other("no found guide on Amber Anchor"))?;
     gmail::save_guide(
         &ctx,
         &own.organization,
-        own.task.id(),
+        &own.task,
         OwnGuide::Sections {
             sections: vec![GuideSection {
                 heading: "My steps".into(),
@@ -377,12 +377,12 @@ mod tests {
             "the found guide checked a year to the day is not stale"
         );
         for unchecked in &found {
-            assert!(
-                !rows.iter().any(|r| r.organization == unchecked.organization
-                    && r.tasks
-                        .iter()
-                        .any(|t| t.task == unchecked.task && t.which == gmail::GuideWhich::Found))
-            );
+            assert!(!rows.iter().any(|r| {
+                r.organization == unchecked.organization
+                    && r.tasks.iter().any(|t| {
+                        t.task.id() == unchecked.task && t.which == gmail::GuideWhich::Found
+                    })
+            }));
         }
     }
 
@@ -474,6 +474,137 @@ mod tests {
         );
     }
 
+    // GM-36.4, GM-36.9, R-GM-22: a task I added is listed and asked by its
+    // name, a Newsletters service for that task only; Delete account can be
+    // added from the row; the guides found sit on their tabs and in Review.
+    #[test]
+    fn added_tasks_and_delete_account_are_asked() {
+        use crate::uplink::checklist_mailbox::{EXTRA_TASK, LOYALTY_TASK};
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let ctx = core.context(UPLINK).unwrap();
+        let news = gmail::scan_status(&ctx, None)
+            .unwrap()
+            .services
+            .into_iter()
+            .find(|s| s.category_id == "newsletters")
+            .unwrap()
+            .organization;
+        gmail::add_task(&ctx, &news, EXTRA_TASK).unwrap();
+        gmail::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
+        gmail::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
+        let view = gmail::guides_view(&ctx).unwrap();
+        let row = |org: &str| {
+            view.lists
+                .find_new
+                .iter()
+                .find(|r| r.organization == org)
+                .unwrap()
+                .clone()
+        };
+        let newsletter = row(&news);
+        assert!(
+            newsletter.tasks.is_empty(),
+            "a Newsletter asks its added task only"
+        );
+        assert_eq!(newsletter.added[0].name, EXTRA_TASK);
+        let netflix = row("netflix.com");
+        assert!(netflix.tasks.contains(&gmail::TaskId::DeleteAccount));
+        assert!(netflix.added.iter().any(|t| t.name == LOYALTY_TASK));
+        let ticks: Vec<_> = view
+            .lists
+            .find_new
+            .iter()
+            .map(|r| {
+                (
+                    r.organization.clone(),
+                    r.organization == news || r.organization == "netflix.com",
+                )
+            })
+            .collect();
+        gmail::set_guide_ticks(&ctx, &ticks.into_iter().collect()).unwrap();
+        on_day("2026-11-13", || {
+            let started = gmail::start_guides_run(&ctx, 500).unwrap();
+            assert_eq!(started.tasks, 2);
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+                .unwrap();
+            Uplink
+                .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
+                .unwrap();
+        });
+        let guide = gmail::service_guide(&ctx, &news).unwrap();
+        let tab = guide
+            .tabs
+            .iter()
+            .find(|t| t.added && t.label == EXTRA_TASK)
+            .unwrap();
+        assert!(
+            tab.found.is_some(),
+            "the found guide sits on the added task's tab"
+        );
+        let review = gmail::guides_view(&ctx).unwrap().lists.review;
+        assert!(review.iter().any(|r| r.label == EXTRA_TASK));
+        assert!(review
+            .iter()
+            .any(|r| r.organization == "netflix.com" && r.label == LOYALTY_TASK));
+        assert!(review
+            .iter()
+            .any(|r| r.organization == "netflix.com" && r.task == "delete-account"));
+    }
+
+    // ERR-071, SEC-100: removing an added task takes its found guide with it,
+    // so a task added in its place starts with none; Delete account asked
+    // from a row can be taken back (TEST-040).
+    #[test]
+    fn a_removed_task_takes_its_found_guide() {
+        use crate::uplink::checklist_mailbox::LOYALTY_TASK;
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let ctx = core.context(UPLINK).unwrap();
+        let added = gmail::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
+        let id = added.tabs.iter().find(|t| t.added).unwrap().id.clone();
+        gmail::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
+        gmail::ask_guide_delete_account(&ctx, "netflix.com", false).unwrap();
+        let view = gmail::guides_view(&ctx).unwrap();
+        let row = view
+            .lists
+            .find_new
+            .iter()
+            .find(|r| r.organization == "netflix.com")
+            .unwrap();
+        assert!(!row.delete_asked && row.delete_offered);
+        let ticks = view
+            .lists
+            .find_new
+            .iter()
+            .map(|r| (r.organization.clone(), r.organization == "netflix.com"))
+            .collect();
+        gmail::set_guide_ticks(&ctx, &ticks).unwrap();
+        on_day("2026-11-13", || {
+            let started = gmail::start_guides_run(&ctx, 500).unwrap();
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+                .unwrap();
+            Uplink
+                .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
+                .unwrap();
+        });
+        let found = |ctx: &freeorbit_plugin_api::PluginContext| {
+            gmail::guides_view(ctx)
+                .unwrap()
+                .lists
+                .review
+                .into_iter()
+                .any(|r| r.organization == "netflix.com" && r.task == id)
+        };
+        assert!(found(&ctx));
+        gmail::remove_task(&ctx, "netflix.com", &id).unwrap();
+        let again = gmail::add_task(&ctx, "netflix.com", "Another task").unwrap();
+        let new = again.tabs.iter().find(|t| t.added).unwrap();
+        assert!(
+            new.found.is_none(),
+            "a new task does not inherit the old guide"
+        );
+        assert!(!found(&ctx));
+    }
+
     // GM-36.8: with Claude connected and the top services ticked, nothing is
     // sent and nothing spent until Fetch starts a run.
     #[test]
@@ -533,12 +664,12 @@ mod tests {
             .lists
             .review
             .into_iter()
-            .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail)
+            .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail.id())
             .unwrap();
         let before = gmail::service_guide(&ctx, &own.organization).unwrap();
         let pick = gmail::GuidePick {
             organization: own.organization.clone(),
-            task: own.task,
+            task: own.task.clone(),
         };
         let view = gmail::discard_found_guides(&ctx, &[pick]).unwrap();
         assert!(!view
@@ -548,9 +679,9 @@ mod tests {
             .any(|r| r.organization == own.organization && r.task == own.task));
         let after = gmail::service_guide(&ctx, &own.organization).unwrap();
         assert_eq!(
-            after.tab(own.task.id()).unwrap().own,
-            before.tab(own.task.id()).unwrap().own
+            after.tab(&own.task).unwrap().own,
+            before.tab(&own.task).unwrap().own
         );
-        assert!(after.tab(own.task.id()).unwrap().own.is_some());
+        assert!(after.tab(&own.task).unwrap().own.is_some());
     }
 }

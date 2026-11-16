@@ -160,6 +160,7 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
           firstOpen={!last}
           busy={busy}
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
+          onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
           onFetch={() => setAsking("find")}
         />
       )}

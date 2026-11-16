@@ -99,11 +99,25 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
             task
         })
         .collect();
+    // Tasks the user added (GM-36.4), answered by the names the request gave.
+    let own: Vec<Value> = asked["own_tasks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .map(|name| json!({
+            "name": name, "coverage": "covered",
+            "sections": [{ "heading": name, "text": null,
+                "steps": [format!("Sign in to {}.", asked["service"].as_str().unwrap_or("the service")), "Open Settings and follow the page."],
+                "links": [] }],
+            "sources": [{ "label": "Help", "address": page }],
+        }))
+        .collect();
     let reply = json!({
         "sections": sections,
         "sources": if change { json!([{ "label": "Email help", "address": source }]) } else { json!([]) },
         "sign_in_email": "covered", "notes": "", "help": null, "other_tasks": other,
-        "still_matches": matches,
+        "still_matches": matches, "own_tasks": own,
     });
     Some((read, reply))
 }

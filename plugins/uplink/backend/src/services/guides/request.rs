@@ -18,6 +18,12 @@ const MAX_NAME_CHARS: usize = 80;
 const MAX_SEARCHES: u32 = 3;
 const MAX_FETCHES: u32 = 4;
 
+/// A name as the request sends it, within its limit. The reply is matched
+/// against this same form (STD-017).
+pub fn sent_name(name: &str) -> String {
+    name.chars().take(MAX_NAME_CHARS).collect()
+}
+
 /// What Claude is told about one service.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Request {
@@ -29,6 +35,10 @@ pub struct Request {
     /// (GM-39.4). A flag's reason is never here (GM-39.2).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub check: Option<Vec<CheckWire>>,
+    /// Tasks the user added, by the names they gave them (GM-36.4,
+    /// D-GM-133). Never their guides.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub own_tasks: Vec<String>,
 }
 
 /// One guide a check sends.
@@ -48,7 +58,14 @@ impl Request {
             category: category.to_owned(),
             tasks: tasks.iter().map(|t| t.id().to_owned()).collect(),
             check: None,
+            own_tasks: Vec::new(),
         }
+    }
+
+    /// Ask the tasks the user added too, by name, each within the name limit.
+    pub fn with_own(mut self, names: Vec<String>) -> Self {
+        self.own_tasks = names.iter().map(|n| sent_name(n)).collect();
+        self
     }
 
     /// The request for a check of these guides.
@@ -122,6 +139,20 @@ mod tests {
         );
         assert_eq!(task.fetch_domains, ["northbank.test"]);
         assert_eq!(task.tool_use, TOOL_LINE);
+    }
+
+    // GM-36.4, D-GM-133: a task the user added is asked by its name, held
+    // to the name limit; with none, the request has no such field.
+    #[test]
+    fn an_added_task_is_asked_by_name() {
+        let request = Request::new("Northbank", &["northbank.test".to_owned()], "Finance", &[])
+            .with_own(vec!["Close my loyalty card".into(), "B".repeat(200)]);
+        let data: serde_json::Value = serde_json::from_str(&request.task().data).unwrap();
+        assert_eq!(data["own_tasks"][0], "Close my loyalty card");
+        assert_eq!(
+            data["own_tasks"][1].as_str().unwrap().chars().count(),
+            MAX_NAME_CHARS
+        );
     }
 
     // GM-39.2, GM-39.4, R-GM-22: a check adds the current sections and why

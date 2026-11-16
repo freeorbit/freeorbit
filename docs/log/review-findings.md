@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c318b08e on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: 9dee8982 on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `9dee8982` and uncommitted | 2026-11-17 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-209](#mod-209) | Low | deferred | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
 | [MOD-207](#mod-207) | Low | deferred | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
 | [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
 | [MOD-205](#mod-205) | Low | deferred | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
@@ -60,6 +63,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-015](#ui-015) | Info | fixed | Delete account asked is read from the task list, not from the backend | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:84 |
+| [CMT-054](#cmt-054) | Low | fixed | Comments that no longer hold after found guides moved to tab ids | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:52 |
+| [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
+| [SEC-100](#sec-100) | Low | fixed | Removing a service leaves its found guides and its Delete account ask in the database | plugins/uplink/backend/src/services/checklist.rs:179 |
+| [ERR-071](#err-071) | Medium | fixed | Removing an added task leaves its found guide, and a new task can inherit it | plugins/uplink/backend/src/services/guide/tasks.rs:93 |
 | [MOD-208](#mod-208) | Info | fixed | recheck_found reads every found guide to update one | plugins/uplink/backend/src/services/guides/store.rs:423 |
 | [CMT-053](#cmt-053) | Low | fixed | Comments that no longer hold, and a shared function with none | plugins/uplink/backend/src/services/guides/flags.rs:19 |
 | [TEST-039](#test-039) | Low | fixed | The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:27 |
@@ -242,6 +250,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-209
+
+**The own-task query and the found-guide label are each written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | own_tasks and all_own_tasks run the same query; the label is worked out in read_found and again in run::keep; list.rs matches 'written' by name while found is by id. |
+| Why it matters | Changing how an added task is identified touches four places. |
+| Suggestion | Share one query and one label function; match by id. |
+| Decision | Defer to the Guides tidy-up, 2026-11-17. |
 
 ### MOD-207
 
@@ -718,6 +742,91 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### UI-015
+
+**Delete account asked is read from the task list, not from the backend**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-STATUS |
+| Note | Fixed in 37e, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | deleteAsked comes from row.tasks.includes('delete-account'); the backend sends delete_offered only. |
+| Why it matters | The button's state is a side effect of tasks. |
+| Suggestion | Send delete_asked in FindRow. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### CMT-054
+
+**Comments that no longer hold after found guides moved to tab ids**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37e, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | FoundGuide says a found guide is only on a built-in task tab; store.rs says a removed task takes its found guide with it, which it does not. |
+| Why it matters | The next reader assumes a found guide always has a TaskId. |
+| Suggestion | Reword both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### TEST-040
+
+**The own-task reply rules and the Delete ask toggle have no unit tests**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 37e, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | check_reply's own-task branch (one answer per name, case-insensitive, covered-without-sections refused) and set_delete_asked(false) have no tests; the one new test always answers covered. |
+| Why it matters | The refusal paths that keep a bad reply from being stored never run. |
+| Suggestion | A table test in reply.rs for own-task answers, and one for the Delete ask toggle. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### SEC-100
+
+**Removing a service leaves its found guides and its Delete account ask in the database**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-STORE |
+| Note | Fixed in 37e, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | remove_service clears own_guide, own_task and others, but not found_guide or the new guide_delete_ask table. |
+| Why it matters | The service's domain and found steps stay in the file and its backups after the user removed it. |
+| Suggestion | Add found_guide and guide_delete_ask to remove_service's table list. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-071
+
+**Removing an added task leaves its found guide, and a new task can inherit it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | Fixed in 37e, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | remove_task_with deletes own_task and own_guide, not found_guide; add_task_with reuses own-<MAX(position)+1>, so removing the last task and adding another gets the same id, and read_found's join shows the old guide on the new tab. |
+| Why it matters | A guide found for one task reappears, unchecked, under a different task's name in the tab, Review and the export. |
+| Suggestion | Delete the found_guide row in remove_task_with, with a test: add, find, remove, add again. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### MOD-208
 

@@ -35,7 +35,11 @@ pub enum StoredGuide {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundGuide {
     pub organization: String,
-    pub task: TaskId,
+    /// The tab's id: a built-in task's, or `own-<n>` for one the user added
+    /// (GM-36.4).
+    pub task: String,
+    /// The task's name: a built-in task's label, or the name the user gave it.
+    pub label: String,
     pub guide: StoredGuide,
     pub run: i64,
     pub found: String,
@@ -349,7 +353,7 @@ pub fn keep_found(conn: &Connection, found: &FoundGuide) -> Result<(), PluginErr
            guide = excluded.guide, run = excluded.run, found = excluded.found, checked = NULL",
         params![
             found.organization,
-            found.task.id(),
+            found.task,
             guide,
             found.run,
             found.found
@@ -358,18 +362,58 @@ pub fn keep_found(conn: &Connection, found: &FoundGuide) -> Result<(), PluginErr
     Ok(())
 }
 
+/// The services whose Find new row asks Delete account too (GM-36.4).
+pub fn delete_asked(conn: &Connection) -> Result<std::collections::BTreeSet<String>, PluginError> {
+    Ok(conn
+        .prepare("SELECT organization FROM guide_delete_ask")?
+        .query_map([], |row| row.get(0))?
+        .collect::<Result<_, _>>()?)
+}
+
+/// Ask Delete account for a service from its row, or stop asking it.
+pub fn set_delete_asked(
+    conn: &Connection,
+    organization: &str,
+    on: bool,
+) -> Result<(), PluginError> {
+    match on {
+        true => conn.execute(
+            "INSERT OR IGNORE INTO guide_delete_ask (organization) VALUES (?1)",
+            params![organization],
+        )?,
+        false => conn.execute(
+            "DELETE FROM guide_delete_ask WHERE organization = ?1",
+            params![organization],
+        )?,
+    };
+    Ok(())
+}
+
 /// Every found guide, by service and task.
 pub fn found_guides(
     ctx: &PluginContext,
-) -> Result<BTreeMap<(String, TaskId), FoundGuide>, PluginError> {
+) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
     ctx.with_db(read_found)
 }
 
 /// Every found guide in the database. One too large or not in its shape is
 /// left out (GM-37.18).
-fn read_found(conn: &Connection) -> Result<BTreeMap<(String, TaskId), FoundGuide>, PluginError> {
-    let rows: Vec<(String, String, String, i64, String, Option<String>)> = conn
-        .prepare("SELECT organization, task, guide, run, found, checked FROM found_guide")?
+fn read_found(conn: &Connection) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
+    type Row = (
+        String,
+        String,
+        String,
+        i64,
+        String,
+        Option<String>,
+        Option<String>,
+    );
+    let rows: Vec<Row> = conn
+        .prepare(
+            "SELECT f.organization, f.task, f.guide, f.run, f.found, f.checked, t.name
+             FROM found_guide f
+             LEFT JOIN own_task t ON t.organization = f.organization AND t.id = f.task",
+        )?
         .query_map([], |row| {
             Ok((
                 row.get(0)?,
@@ -378,22 +422,32 @@ fn read_found(conn: &Connection) -> Result<BTreeMap<(String, TaskId), FoundGuide
                 row.get(3)?,
                 row.get(4)?,
                 row.get(5)?,
+                row.get(6)?,
             ))
         })?
         .collect::<Result<_, _>>()?;
     let mut map = BTreeMap::new();
-    for (organization, task, json, run, found, checked) in rows {
-        let (Some(task), true) = (TaskId::parse(&task), json.len() <= MAX_GUIDE_BYTES) else {
+    for (organization, task, json, run, found, checked, own_name) in rows {
+        // A found guide whose added task is gone is not shown; removing the
+        // task also deletes it (ERR-071).
+        let Some(label) = TaskId::parse(&task)
+            .map(|t| t.label().to_owned())
+            .or(own_name)
+        else {
             continue;
         };
+        if json.len() > MAX_GUIDE_BYTES {
+            continue;
+        }
         let Ok(guide) = serde_json::from_str(&json) else {
             continue;
         };
         map.insert(
-            (organization.clone(), task),
+            (organization.clone(), task.clone()),
             FoundGuide {
                 organization,
                 task,
+                label,
                 guide,
                 run,
                 found,
@@ -407,13 +461,13 @@ fn read_found(conn: &Connection) -> Result<BTreeMap<(String, TaskId), FoundGuide
 /// Mark found guides checked on `today` (GM-38.2, GM-40.3).
 pub fn mark_checked(
     conn: &Connection,
-    guides: &[(String, TaskId)],
+    guides: &[(String, String)],
     today: &str,
 ) -> Result<(), PluginError> {
     for (organization, task) in guides {
         conn.execute(
             "UPDATE found_guide SET checked = ?3 WHERE organization = ?1 AND task = ?2",
-            params![organization, task.id(), today],
+            params![organization, task, today],
         )?;
     }
     Ok(())
@@ -424,14 +478,14 @@ pub fn mark_checked(
 pub fn recheck_found(
     conn: &Connection,
     organization: &str,
-    task: TaskId,
+    task: &str,
     sources: &[GuideSource],
     today: &str,
 ) -> Result<(), PluginError> {
     let json: Option<String> = conn
         .query_row(
             "SELECT guide FROM found_guide WHERE organization = ?1 AND task = ?2",
-            params![organization, task.id()],
+            params![organization, task],
             |row| row.get(0),
         )
         .optional()?;
@@ -447,18 +501,18 @@ pub fn recheck_found(
     let guide = serde_json::to_string(&guide).map_err(|err| PluginError::Other(err.to_string()))?;
     conn.execute(
         "UPDATE found_guide SET guide = ?3, checked = ?4 WHERE organization = ?1 AND task = ?2",
-        params![organization, task.id(), guide, today],
+        params![organization, task, guide, today],
     )?;
     Ok(())
 }
 
 /// Remove found guides, and nothing else (GM-38.12).
-pub fn discard(conn: &Connection, guides: &[(String, TaskId)]) -> Result<usize, PluginError> {
+pub fn discard(conn: &Connection, guides: &[(String, String)]) -> Result<usize, PluginError> {
     let mut gone = 0;
     for (organization, task) in guides {
         gone += conn.execute(
             "DELETE FROM found_guide WHERE organization = ?1 AND task = ?2",
-            params![organization, task.id()],
+            params![organization, task],
         )?;
     }
     Ok(gone)
@@ -513,11 +567,15 @@ mod tests {
     #[test]
     fn a_found_guide_past_the_size_is_not_read_back() {
         let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(include_str!("../../../migrations/0023-guides.sql"))
-            .unwrap();
+        conn.execute_batch(concat!(
+            "CREATE TABLE own_task (organization TEXT, id TEXT, name TEXT, position INTEGER);",
+            include_str!("../../../migrations/0023-guides.sql")
+        ))
+        .unwrap();
         let small = FoundGuide {
             organization: "northbank.test".into(),
-            task: TaskId::ChangeEmail,
+            task: "change-email".into(),
+            label: "Change email".into(),
             guide: StoredGuide::NotCovered,
             run: 1,
             found: "2026-11-13".into(),
@@ -532,6 +590,6 @@ mod tests {
         .unwrap();
         let read = read_found(&conn).unwrap();
         assert_eq!(read.len(), 1);
-        assert!(read.contains_key(&("northbank.test".to_owned(), TaskId::ChangeEmail)));
+        assert!(read.contains_key(&("northbank.test".to_owned(), "change-email".to_owned())));
     }
 }

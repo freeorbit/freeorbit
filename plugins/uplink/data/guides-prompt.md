@@ -13,6 +13,7 @@ You write the guide for one service: how to change the email address on the acco
 - When your pages do not cover a task, say so: `not-in-sources` for an other task, with no sections or sources, and `sign_in_email` `not-in-sources` with a line in `notes` for Change email. A gap is a fine answer, and a guess is not.
 - Add a "Good to know" section only for a limit or a catch a page states, in at most two sentences.
 - `help` is the service's own help page, or null.
+- `own_tasks` in the request are tasks the user named. Answer each once in `own_tasks`, by the same name, as a task in full steps, or `not-in-sources` with no sections or sources. Leave it empty when the request has none.
 - `still_matches` is empty unless the request has `check`.
 - Reply with the JSON the schema asks, and nothing else.
 

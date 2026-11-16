@@ -179,6 +179,17 @@ pub fn set_check_ticks(
     guides(ctx)
 }
 
+/// Ask Delete account for one service from its Find new row, or stop asking
+/// it (GM-36.4).
+pub fn ask_delete_account(
+    ctx: &PluginContext,
+    organization: &str,
+    on: bool,
+) -> Result<GuidesView, PluginError> {
+    ctx.with_db(|conn| store::set_delete_asked(conn, organization, on))?;
+    guides(ctx)
+}
+
 /// Flag our guide or a found guide on a task as wrong, with an optional
 /// reason that stays on this machine (GM-39.2, GM-39.10).
 pub fn flag_guide(
@@ -205,13 +216,14 @@ pub fn unflag_guide(
 #[serde(rename_all = "camelCase")]
 pub struct GuidePick {
     pub organization: String,
-    pub task: TaskId,
+    /// The tab's id: a built-in task's, or `own-<n>` (GM-36.4).
+    pub task: String,
 }
 
-fn keys(picks: &[GuidePick]) -> Vec<(String, TaskId)> {
+fn keys(picks: &[GuidePick]) -> Vec<(String, String)> {
     picks
         .iter()
-        .map(|p| (p.organization.clone(), p.task))
+        .map(|p| (p.organization.clone(), p.task.clone()))
         .collect()
 }
 
@@ -227,7 +239,11 @@ pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesVi
 pub fn discard(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
     let flagged = flags::flags(ctx)?;
     ctx.with_db(|conn| {
-        for key in keys(picks) {
+        for (organization, task) in keys(picks) {
+            let Some(task) = TaskId::parse(&task) else {
+                continue;
+            };
+            let key = (organization, task);
             if flagged
                 .get(&key)
                 .is_some_and(|f| f.which == GuideWhich::Found)
@@ -259,11 +275,11 @@ pub fn stop(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
 pub fn save_found_as_own(
     ctx: &PluginContext,
     organization: &str,
-    task: TaskId,
+    task: &str,
     guide: crate::services::guide::OwnGuide,
 ) -> Result<GuidesView, PluginError> {
-    crate::services::guide::save_guide(ctx, organization, task.id(), guide)?;
-    ctx.with_db(|conn| store::discard(conn, &[(organization.to_owned(), task)]))?;
+    crate::services::guide::save_guide(ctx, organization, task, guide)?;
+    ctx.with_db(|conn| store::discard(conn, &[(organization.to_owned(), task.to_owned())]))?;
     guides(ctx)
 }
 

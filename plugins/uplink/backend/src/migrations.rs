@@ -41,6 +41,8 @@ mod released_migrations {
         "2d089553d6ffe097",
         // Chunk 37c: run kinds, checked dates for ours, flags, and check ticks.
         "fc911909cd5b16fe",
+        // Chunk 37e: Delete account asked from a Find new row (GM-36.4).
+        "5b92e4ca3689500a",
     ];
 
     #[test]

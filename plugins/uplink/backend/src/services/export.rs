@@ -183,7 +183,7 @@ fn markdown(lines: &[Line]) -> String {
             for guide in &line.found {
                 out.push_str(&format!(
                     "\n#### {}\n\n{}\n",
-                    guide.task.label(),
+                    markdown_text(&guide.label),
                     found_mark(guide)
                 ));
                 match &guide.guide {
@@ -330,7 +330,7 @@ fn csv(lines: &[Line]) -> String {
         let found = line
             .found
             .iter()
-            .map(|guide| format!("{}: {}", guide.task.label(), found_mark(guide)))
+            .map(|guide| format!("{}: {}", guide.label, found_mark(guide)))
             .collect::<Vec<_>>()
             .join("\n");
         out.push_str(&format!(

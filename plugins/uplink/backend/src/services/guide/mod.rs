@@ -26,6 +26,7 @@ use stored::load_all;
 #[cfg(test)]
 use stored::parse;
 pub(crate) use stored::{own_guides, OwnTab};
+pub(crate) use tasks::all_own_tasks;
 pub use tasks::{
     add_task, add_task_with, remove_task, remove_task_with, rename_task, rename_task_with,
 };
@@ -344,12 +345,13 @@ pub fn service_guide_with(
             checked,
             own: saved.map(|(guide, _)| guide.clone()),
             found: found
-                .get(&key)
+                .get(&(organization.to_owned(), task.id().to_owned()))
                 .map(|guide| found_tab(guide, ours_day.clone())),
             flag: flags.get(&key).cloned(),
         });
     }
     for (id, name) in own_tasks(ctx, organization)? {
+        let id_for_found = id.clone();
         tabs.push(GuideTab {
             own: stored.get(&id).map(|(guide, _)| guide.clone()),
             id,
@@ -361,7 +363,11 @@ pub fn service_guide_with(
             shipped_sources: Vec::new(),
             checked: None,
             ours_updated: false,
-            found: None,
+            // A guide found for a task the user added (GM-36.4); it has no
+            // guide of ours to be newer than.
+            found: found
+                .get(&(organization.to_owned(), id_for_found.clone()))
+                .map(|guide| found_tab(guide, None)),
             flag: None,
         });
     }
@@ -563,7 +569,8 @@ mod tests {
         use crate::services::guides::store::{FoundGuide, StoredGuide};
         let guide = |checked: Option<&str>| FoundGuide {
             organization: "northbank.test".into(),
-            task: TaskId::ChangeEmail,
+            task: "change-email".into(),
+            label: "Change email".into(),
             guide: StoredGuide::NotCovered,
             run: 1,
             found: "2026-11-10".into(),

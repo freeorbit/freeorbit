@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-017](#std-017) | Low | verified | A task name over 80 characters is cut in the request, then fails the reply match, so the paid run is wasted | plugins/uplink/backend/src/services/guides/request.rs:62 |
 | [SEC-087](#sec-087) | Low | verified | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
 | [SEC-088](#sec-088) | Low | verified | Default save names are built from company names that keep / and .. | plugins/downlink/ui/src/parts/exportRequests.ts:9 |
 | [SEC-089](#sec-089) | Info | verified | The GreenMail test image is pinned by tag, not digest | tools/testdata/src/greenmail.rs:16 |
@@ -395,6 +396,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### STD-017
+
+**A task name over 80 characters is cut in the request, then fails the reply match, so the paid run is wasted**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | none |
+| Note | Fixed in 37e; CS-SAME-LIMIT added, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | Names may be 300 characters (MAX_TASK_NAME) but the request cuts them to 80; check_reply matches the full stored name. |
+| Why it matters | A long-named task can never get a guide, and each run for it costs money. |
+| Suggestion | Match the reply against the same cut name that was sent; propose a rule that a limit applied before a model call is applied the same way to its reply. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### SEC-087
 
