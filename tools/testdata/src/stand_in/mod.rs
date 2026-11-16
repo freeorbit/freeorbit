@@ -7,6 +7,7 @@
 //! `freeorbit-testdata model start` runs it as a user unit, and a scenario
 //! that points the assistant at it starts it too.
 
+mod claude;
 mod files;
 pub mod mailbox;
 mod script;
@@ -22,6 +23,7 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
 use serde_json::Value;
 
+pub use claude::REFUSED_KEY_MARK;
 pub use files::{catalog, use_test_catalog, CATALOG_FILE, HELD_MODEL, LOCAL_MODEL};
 pub use script::{last_user_text, reply, Line, Script, UNSCRIPTED};
 #[cfg(test)]
@@ -181,6 +183,19 @@ pub fn point_at(core: &Core) -> Result<(), CoreError> {
 /// Have the app's start bring the stand-in up, from a cached copy too (MOD-113).
 pub fn use_stand_in(core: &Core) -> Result<(), CoreError> {
     set_test_env(core.data_dir(), "FREEORBIT_TEST_STAND_IN", "1")
+}
+
+/// Send Claude's requests to the stand-in, in this process and at the app's
+/// start. Only a debug build reads the address, so a release build refuses
+/// here rather than send a test key to Anthropic.
+pub fn use_claude(core: &Core) -> Result<(), CoreError> {
+    if !cfg!(debug_assertions) {
+        return Err(refused("Claude's stand-in needs a debug build.".into()));
+    }
+    start().map_err(refused)?;
+    std::env::set_var("FREEORBIT_CLAUDE_ADDRESS", ADDRESS);
+    set_test_env(core.data_dir(), "FREEORBIT_CLAUDE_ADDRESS", ADDRESS)?;
+    use_stand_in(core)
 }
 
 /// Name the test hosts for the app's start, so it reaches the stand-in by them.

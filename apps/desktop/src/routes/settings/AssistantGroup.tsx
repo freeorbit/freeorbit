@@ -2,6 +2,7 @@ import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelO
 import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Progress, Select, Switch, TextField } from "@freeorbit/ui-kit";
 
 import { downloadNote, modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
+import { ClaudeGroup } from "./ClaudeGroup.tsx";
 import { CloudGroup } from "./CloudGroup.tsx";
 import { useAssistantModels } from "./useAssistantModels.ts";
 import styles from "./Settings.module.css";
@@ -95,6 +96,7 @@ export function AssistantGroup() {
       )}
       <ErrorLine text={error} />
     </GroupBox>
+    {settings.on && <ClaudeGroup />}
     {settings.on && <CloudGroup isDefault={settings.cloudHost !== null} onChange={() => void models.load()} />}
     {models.dialog}
     </>

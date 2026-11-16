@@ -249,19 +249,25 @@ A cloud model is a second opt-in with its own confirmation for each address (APP
 - **Confirmed only.** Core refuses a cloud model the user has not confirmed.
 - **Switching.** A chat moved to a cloud model, or to another address, sends none of its earlier lines.
 
-Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/claude.rs` (D-APP-042), beside the OpenAI-compatible one. Settings > Assistant has its own group. Added 2026-11-13, built in chunk 37a.
+Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/claude/` (D-APP-042), beside the OpenAI-compatible one: the request and reply in `messages.rs`, HTTPS in `client.rs`, the price table in `price.rs`, the spend record in `spend.rs`, and the web task in `task.rs`. Settings > Assistant has its own group. Added 2026-11-13, built in chunk 37a.
 
-- **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`tools/testdata`).
-- **Key.** In the keychain under core's own entry, as the cloud key is. A plugin never sees it. Connect asks the APP-14 confirmation plus a line on web tools, then sends one fixed test message.
+- **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id, `claude-sonnet-5-5` (D-APP-069), and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`tools/testdata`).
+- **Key.** In the keychain under core's own entry, as the cloud key is. A plugin never sees it. Connect asks the APP-14 confirmation plus a line on web tools, then sends one fixed test message, and keeps the key only if Claude took it (D-APP-070). A debug build alone reads the stand-in's loopback address from `FREEORBIT_CLAUDE_ADDRESS`.
 - **Chat.** Claude can be the model in the panel, like any cloud model, with no tools.
 - **Web task.** A plugin asks core for one fixed request through the plugin API (`WebTask` in `crates/plugin-api`). D-APP-041 allows it only here.
   - The plugin gives a fixed system prompt, its data as one marked block, a reply schema, and the web limits: how many searches and fetches, and the domains a fetch may reach.
   - Core adds Claude's `web_search` and `web_fetch` server tools with those limits, asks for the schema with structured outputs, and caches the fixed system prompt.
   - Core returns the reply, the addresses Claude fetched, and the usage. The plugin checks the reply; core never stores it.
-  - A task runs as a job with its own cancel. Core runs at most 3 at once for a plugin.
+  - The task names the plugin's `claude-web` tool line (`ToolKind::ClaudeWeb`). Off refuses it, and nothing is sent. On Ask each time, the shell's yes lets one task run (`allow_claude_task_once`).
+  - A task runs inside a plugin job, through `PluginContext::web_task`. Core runs at most 3 at once for a plugin, and sends a paused tool turn back at most 4 times.
   - A refusal, an API error, or a usage limit ends the task with Claude's own words, without the key. Core retries nothing that costs money. The server-side fallback (`fallbacks: "default"`) is on, so a refused request is answered by the fallback model, and the task says which model answered.
 - **Spend.** Core works out each task's cost from Claude's usage numbers and the price table in `claude.rs`, the web search fee included, and keeps a total per month in the app database. Settings shows it and says the Claude console is the true bill. The table changes only with an app update.
-- **To check at 37a's start, with one real call:** that structured outputs and the web tools work in one request on the pinned model, the web search fee, and that the fetched addresses can be read from the reply.
+- **Checked with one real call, 2026-11-16** (37a start, `anthropic-version: 2023-06-01`, `fallbacks: "default"` accepted):
+  - Structured outputs and both web tools work in one request on `claude-sonnet-5-5`; the last `text` block is the schema's JSON.
+  - The `_20260209` tools filter through code: `server_tool_use` blocks named `code_execution` call search and fetch, and `code_execution_tool_result` blocks come back beside `web_search_tool_result` and `web_fetch_tool_result`. The stand-in sends the same blocks.
+  - Fetched addresses are read from each `web_fetch_tool_result`'s `content.url`; `allowed_domains` held.
+  - Top-level `usage` is the sum of `usage.iterations` (6 here), with `server_tool_use.web_search_requests` and `web_fetch_requests`. Search is $10 per 1,000; fetch and the filtering code cost only tokens.
+  - Sonnet 5.5's price table: $2 input, $2.50 5-minute cache write, $0.10 cache read, $10 output, per million tokens. The call cost about $0.05, $0.01 of it the search.
 
 A plugin's AI actions are declared in its manifest and built through the plugin API. The assistant only sees the active plugin's context (APP-16). Every tool matches a control that already works with AI off.
 

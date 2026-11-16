@@ -17,6 +17,7 @@ mod migrations;
 mod secrets;
 mod steps;
 mod tar_records;
+mod web_task;
 
 use std::time::Duration;
 
@@ -41,6 +42,7 @@ pub use rusqlite;
 pub use secrets::{SecretError, SecretStore};
 pub use steps::CoreStep;
 pub use tar_records::{cap_tar_records, TarCap, TarReader, MAX_TAR_RECORDS};
+pub use web_task::{NoWebTasks, WebTask, WebTaskReply, WebTasks};
 
 /// A built-in plugin.
 pub trait Plugin: Send + Sync {

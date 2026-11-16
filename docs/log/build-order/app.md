@@ -119,3 +119,8 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-15: 38i3 done. Light review, three findings fixed; deep screen run accepted with the gm-move pair left open; Q-135 raised.
 - 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
 - 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.
+- 2026-11-16: 37a started. APP-44's test data refreshed (fixtures ai-03 to ai-05, state `app-claude`); Ken pinned Claude Sonnet 5.5 (D-APP-069), answered G-APP-41 to G-APP-43 (D-APP-070), closed Q-067 and Q-129 (D-APP-071, D-APP-072); Assistant frames redrawn in this chunk.
+- 2026-11-16: 37a's real call made by Ken: structured outputs with web search and fetch work on Sonnet 5.5, about $0.05 a task; findings in the architecture's Claude section.
+- 2026-11-16: 37a frames accepted by Ken: app-settings-ai-claude redrawn (Where it runs as text, fixed model, spend estimate), app-settings-ai-claude-setup and app-confirm-claude-refused added (D-APP-072).
+- 2026-11-16: 37a core built: Claude client in `crates/core/src/ai/claude/`, Connect keeping only an accepted key, spend by local month, the web task through `PluginContext::web_task` with its `claude-web` line, the stand-in's `/v1/messages`, and scenario `app-claude`. Settings UI and Claude chat still to come.
+- 2026-11-16: 37a Settings UI built: Claude's group (connected, not connected with kept spend) and the Connect dialog with its refusal, all four Claude frames reached from `app-claude`. Claude chat in the panel still to come.

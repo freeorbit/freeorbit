@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-15: 38i3 done; 37a, 36, and 19j still to come |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-16: 37a started; 36 and 19j still to come |
 | [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38j3 done: Accounts, Monitor, and Retire answers; 37a to 37d next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-16: 38h3 done: assistant placeholders |
 
@@ -23,6 +23,7 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
+| 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the web task plugins call, with a Claude stand-in. | None: plain HTTPS with reqwest | In progress | After 38i3. Starts with one real call to check the web tools and the search fee. |
 
 ### Waiting
 
@@ -34,7 +35,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the web task plugins call, with a Claude stand-in. | None: plain HTTPS with reqwest | Not started | After 38i3. Starts with one real call to check the web tools and the search fee. |
 | 37b. Guides tab | GM-35 to GM-38, GM-40, GM-16, GM-29 | Uplink | The Guides tab: Find new, runs with a cap, found guides, and Review with the editor. | None | Not started | After 37a. GM-29 gains GM-37's domain and drop rules (D-GM-083). |
 | 37c. Check existing | GM-39 | Uplink | Check existing: stale and flagged guides. | None | Not started | After 37b. |
 | 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog, the catalog tool's removal, and the Reorder icon. | None | Not started | After 37b. |

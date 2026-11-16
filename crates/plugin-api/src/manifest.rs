@@ -103,6 +103,8 @@ pub struct ToolUse {
 pub enum ToolKind {
     Search,
     ReadPage,
+    /// Claude's own web search and page reading, for a fixed request (APP-44).
+    ClaudeWeb,
 }
 
 /// Something a plugin call needs. Core checks it against the approved manifest.

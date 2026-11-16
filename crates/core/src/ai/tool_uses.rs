@@ -111,6 +111,8 @@ fn fits(kind: ToolKind, tool: &str) -> bool {
     let words: &[&str] = match kind {
         ToolKind::Search => &["search"],
         ToolKind::ReadPage => &["fetch", "read", "scrape", "extract", "get_page"],
+        // Claude's web tools run at Anthropic, never on a tool server.
+        ToolKind::ClaudeWeb => &[],
     };
     words.iter().any(|word| name.contains(word))
 }
@@ -142,7 +144,7 @@ fn resolve(
     (chosen, options)
 }
 
-fn saved_use(
+pub(crate) fn saved_use(
     db: &Connection,
     plugin_id: &str,
     use_id: &str,

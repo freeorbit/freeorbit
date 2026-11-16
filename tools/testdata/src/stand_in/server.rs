@@ -100,6 +100,10 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
             },
             None => ("400 Bad Request", "text/plain", String::new()),
         },
+        (true, "/v1/messages") => {
+            let (status, answer) = super::claude::messages(script, head, body);
+            (status, "application/json", answer)
+        }
         (true, "/v1/chat/completions") => {
             let request = json_body().unwrap_or_default();
             let text = reply(script, &request);

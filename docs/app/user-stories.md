@@ -259,6 +259,9 @@ Acceptance:
 - A cut-off reply with no usage adds its estimate, marked as an estimate.
 - Claude is one fixed model; removing the key keeps the spend history.
 - Ask each time covers the plugin's fixed request; the run's cap, not the line, limits Claude's own searches.
+- A key Claude refuses is not kept. Risk: high (privacy)
+- Ask each time for a request to Claude also says that Claude may search the web and read pages with words from it. Risk: high (privacy)
+- With Claude's key removed, a plugin's request to Claude says Claude is not connected, and goes to no other model. Risk: high (privacy)
 
 ### APP-15. Close the assistant panel
 

@@ -51,6 +51,8 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-16: APP-44 first covered at 37a's start: the `claude-reply` classes, the `app-claude` state, fixtures ai-03 to ai-05, and gaps G-APP-41 to G-APP-43, closed the same day by APP-44.14 to .16 (D-APP-070) (APP-44).
+
 - 2026-11-16: one dataset per flow area under D-WF-102: DS-APP-4 joins DS-APP-3; ruleless rows pruned (D-WF-101). No story changed.
 - 2026-11-16: lean prune under D-WF-101: 14 rules with no leak or loss tie dropped, with their citations; G-APP-39 closed by the drop of R-APP-16. No story changed.
 - 2026-11-15: 38m, kit v0.69: the seven check rows leave, four walks become proof rows, and `up-02` no longer names APP-11. R-APP-26 reads plainly, in the words Ken chose, which closes G-APP-40. APP-01, APP-04, APP-11, APP-16, APP-19, APP-25, APP-36.

@@ -4,6 +4,7 @@
 
 pub mod app;
 pub mod assistant;
+pub mod claude;
 pub mod data;
 pub mod downlink;
 pub mod update;

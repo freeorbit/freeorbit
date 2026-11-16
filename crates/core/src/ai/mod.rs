@@ -5,6 +5,7 @@ pub mod actions;
 pub mod assistant;
 pub mod catalog;
 pub mod chat;
+pub mod claude;
 pub mod cloud;
 mod fetch;
 pub(crate) mod machine;

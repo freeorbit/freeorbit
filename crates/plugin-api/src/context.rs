@@ -7,6 +7,7 @@ use crate::files::{ApprovedFile, ApprovedFiles};
 use crate::hosts::{ApprovedHost, ApprovedHosts};
 use crate::jobs::JobProgress;
 use crate::secrets::SecretStore;
+use crate::web_task::{WebTask, WebTaskReply, WebTasks};
 
 /// What core hands a plugin for one call: its own database, its own secrets,
 /// and files the user picked. A plugin never gets a raw path or another
@@ -19,6 +20,7 @@ pub struct PluginContext {
     files: Arc<dyn ApprovedFiles>,
     hosts: Arc<dyn ApprovedHosts>,
     progress: Arc<dyn JobProgress>,
+    web: Arc<dyn WebTasks>,
 }
 
 impl PluginContext {
@@ -31,6 +33,7 @@ impl PluginContext {
         files: Arc<dyn ApprovedFiles>,
         hosts: Arc<dyn ApprovedHosts>,
         progress: Arc<dyn JobProgress>,
+        web: Arc<dyn WebTasks>,
     ) -> Self {
         Self {
             plugin_id,
@@ -39,6 +42,7 @@ impl PluginContext {
             files,
             hosts,
             progress,
+            web,
         }
     }
 
@@ -121,6 +125,12 @@ impl PluginContext {
     /// Tell the shell how far the current job has got.
     pub fn report(&self, done: u64, total: u64, message: &str) {
         self.progress.report(done, total, message);
+    }
+
+    /// Run one fixed request to Claude with its web tools (APP-44). Core checks
+    /// the task's tool line, holds the key, and counts the spend.
+    pub fn web_task(&self, task: &WebTask) -> Result<WebTaskReply, PluginError> {
+        self.web.run(&self.plugin_id, task)
     }
 
     pub fn plugin_id(&self) -> &str {

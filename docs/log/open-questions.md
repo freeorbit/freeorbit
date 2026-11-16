@@ -40,14 +40,6 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
 
-## 37a
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-129 | Settings' Assistant: Where it runs as plain text when there is one place, and the Updates, Appearance, and Cloud service sections the frames do not draw. Redraw the frames? | designer | developer | APP-12, APP-13, APP-17 | 2026-11-15 |
-
-- **Q-129.** app-settings-ai-none, -ollama, -local, -remote, -cloud. APP-12, APP-13, and APP-17 name no control shape. The Updates, Appearance, and Cloud service sections came after the frames. 37a builds Claude into Settings, so the frames are redrawn then.
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
@@ -72,7 +64,6 @@ None.
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
 | Q-065 | Do real models and tools give proposals reliably? | developer | developer | none | 2026-11-01 |
 | Q-066 | Which search server do the user docs suggest? | owner | developer | none | 2026-11-03 |
-| Q-067 | Should one plugin use a local model for one control and a cloud one for another? | owner | owner | none | 2026-11-02 |
 | Q-068 | Are chunk 20e's assumptions right? | owner | developer | none | 2026-11-01 |
 | Q-069 | When, and with what budget, do the kit evals run? | owner | owner | none | 2026-11-08 |
 | Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
@@ -159,8 +150,6 @@ None.
   - In the app, Find on Spotify with `llama3.2` gave a proposal in about 10 seconds, citing the help page but holding one step of several. The app now passes over picture and video addresses (D-GM-062). Run again, three Finds gave an unreadable reply, one step, and 7 steps close to the help page.
   - So the server works for chunk 25, and the guide's quality still depends on the model.
   - Revisit when: user docs first say which tool server to run.
-- **Q-067.** Not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
-  - Revisit when: a plugin needs a second model.
 - **Q-068.** For correction: no sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
   - Revisit when: a chunk touches the correction panel or the tool panel.
 - **Q-069.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run: by hand before a kit release, or in CI with an Anthropic API key and a budget per run.
