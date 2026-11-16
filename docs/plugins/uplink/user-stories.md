@@ -612,6 +612,7 @@ Acceptance:
 - A run is either Find new or Check existing, never both.
 - A service's own domains include their subdomains, never catalog domains my mail never used. Risk: high (outside input)
 - A found guide over 262,144 bytes is refused when it is read back. Risk: high (outside input)
+- If Claude refuses my account during a run, every guide already found is kept, as when I press Stop. Risk: high (loss)
 
 ### GM-38. See and check a fetched guide
 
@@ -630,6 +631,8 @@ Acceptance:
 - Found opens first while the found guide's checked date is later than ours; on the same day, Ours opens.
 - With AI off, a found guide keeps Mark checked, Edit, Discard, and flag as wrong.
 - Newer and same day compare calendar days in my zone.
+- Discard removes only the found guide; our guide and my own guide for that tab stay. Risk: high (irreversible)
+- Saving an edited found guide on a tab where I already wrote my own guide asks first, then replaces mine.
 
 ### GM-39. Check existing guides for newer steps
 
@@ -663,6 +666,7 @@ Acceptance:
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.
 - After I discard a found guide, its service is back in Find new.
+- Back or Stop editing with edits not saved asks first: save them, discard them, or stay.
 
 ### GM-41. Add a checked guide to the shipped catalog
 

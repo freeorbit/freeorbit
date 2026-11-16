@@ -29,6 +29,7 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::model_states::all());
     list.extend(super::live_states::all());
     list.extend(super::updates::all());
+    list.extend(super::guides_tab::all());
     list.extend(super::ask::all());
     list.extend(super::assess::all());
     list.extend(super::discover::all());
@@ -59,6 +60,7 @@ pub(crate) fn gmail_fresh(core: &Core) -> Result<(), CoreError> {
     core.install(UPLINK, &[])
 }
 
+/// `gmail-prepare-started`: a fresh app with the journey started.
 pub(crate) fn gmail_prepare_started(core: &Core) -> Result<(), CoreError> {
     gmail_fresh(core)?;
     core.context(UPLINK)?.start_journey()?;

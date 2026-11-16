@@ -6,6 +6,7 @@ pub(crate) mod checklist;
 pub(crate) mod export;
 pub(crate) mod guide;
 pub(crate) mod guide_proposal;
+pub(crate) mod guides;
 pub(crate) mod handover;
 pub(crate) mod placement;
 pub(crate) mod scan;

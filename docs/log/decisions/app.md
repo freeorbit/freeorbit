@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-073 | 2026-11-16 | Q-074 is closed: lean test data (D-WF-101, D-WF-102) settled which fixtures stay. | Ken, 37b start, 2026-11-16. | active |
 | D-APP-072 | 2026-11-16 | 37a redraws Settings > Assistant with Q-129's fixes, and draws Claude's not-connected group, refused Connect, and spend estimate, before the UI. | Q-129 is tied to 37a; the states carry high-risk lines. Ken as designer, 37a start, 2026-11-16. | active |
 | D-APP-071 | 2026-11-16 | Q-067 is answered by D-APP-041: a plugin's fixed web task may use Claude beside the chat model; wider second-model use waits for a story. | Ken, 37a start, 2026-11-16. | active |
 | D-APP-070 | 2026-11-16 | APP-44 gaps: a refused key is not kept; Ask each time says Claude may search with words from the request; with no key, a Claude request says not connected. | G-APP-41 to G-APP-43; Ken also left out a line for web tools under Off. 37a start, 2026-11-16. | active |

@@ -7,7 +7,7 @@ use crate::files::{ApprovedFile, ApprovedFiles};
 use crate::hosts::{ApprovedHost, ApprovedHosts};
 use crate::jobs::JobProgress;
 use crate::secrets::SecretStore;
-use crate::web_task::{WebTask, WebTaskReply, WebTasks};
+use crate::web_task::{WebTask, WebTaskFailed, WebTaskReply, WebTasks};
 
 /// What core hands a plugin for one call: its own database, its own secrets,
 /// and files the user picked. A plugin never gets a raw path or another
@@ -129,7 +129,7 @@ impl PluginContext {
 
     /// Run one fixed request to Claude with its web tools (APP-44). Core checks
     /// the task's tool line, holds the key, and counts the spend.
-    pub fn web_task(&self, task: &WebTask) -> Result<WebTaskReply, PluginError> {
+    pub fn web_task(&self, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed> {
         self.web.run(&self.plugin_id, task)
     }
 

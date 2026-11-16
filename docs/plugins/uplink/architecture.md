@@ -161,12 +161,13 @@ GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many servi
   - It never holds mail, subjects, counts, kinds, dates, or addresses (SEC-MIN).
   - The system prompt is `data/guides-prompt.md`, carried over from the catalog tool's `prompt.md`.
 - **Web limits.** Search is open. A fetch may reach only the service's domains and their subdomains (D-GM-072). A service with no domains, such as one added by name, has no fetch and is left out with the reason.
-- **Model.** `claude-sonnet-5-5` with adaptive thinking at its default effort (D-GM-067), pinned in the plugin, and changed only by a plugin update.
+- **Model.** `claude-sonnet-5-5` with adaptive thinking at its default effort (D-GM-067), pinned in core (D-APP-069), and changed only by an app update.
 - **Run.** A run is a plugin job, 3 services at a time.
   - It starts the next service only while spend plus that service's estimate stays within the cap (D-GM-068).
   - Stop lets what started finish, and starts nothing more.
   - A run the app's exit cut short is marked stopped at the next start, and keeps what it found.
-- **Estimate.** Fixed figures per task and kind (new or check), set from 37a's real call, until the user's own runs hold 10 services. Then the average of those, per kind (D-GM-073).
+- **Estimate.** Fixed figures per task and kind until the user's own runs hold 10 services, then the average of those, per kind (D-GM-073). A Find new service starts at $0.06, plus $0.02 a task past one (D-GM-121).
+- **Ask and cap.** The Fetch confirmation is the run's Ask each time prompt: one yes covers that run's services (D-GM-119). The cap takes $0.10 to $100, rounded to cents (D-GM-120).
 - **Checks.** The catalog tool's `apply` checks move here: the reply matches the schema, every link and source is https and on the service's domains, every source is a page Claude fetched, and the steps are not junk (D-GM-063). A reply that fails is not kept, and its service says why.
 - **Found guides.** One row per service and task in `found_guide`: the sections as JSON, the sources, the run, the date found, and the date checked, empty until the user checks it.
   - A check that still matches updates the date and sources of the guide it checked. For ours, that is a `checked_guide` row, shown in place of the shipped date.

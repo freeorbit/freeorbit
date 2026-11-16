@@ -1,0 +1,185 @@
+//! What the Guides tab shows and what its controls do, for the shell's
+//! commands (GM-35 to GM-38, GM-40).
+
+use std::collections::BTreeMap;
+
+use freeorbit_plugin_api::{PluginContext, PluginError};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+use super::list::{lists, GuideLists};
+use super::store::{self, RunState, ServiceState};
+use crate::services::catalog::{shipped, TaskId};
+use crate::services::scan::load_visible;
+
+/// One service in the latest run.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RunRow {
+    pub organization: String,
+    pub name: String,
+    pub state: ServiceState,
+    pub reason: Option<String>,
+    #[specta(type = specta_typescript::Number)]
+    pub cost_cents: u32,
+}
+
+/// The latest run, for its progress and summary.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RunView {
+    #[specta(type = specta_typescript::Number)]
+    pub id: i64,
+    pub started: String,
+    #[specta(type = specta_typescript::Number)]
+    pub cap_cents: u32,
+    #[specta(type = specta_typescript::Number)]
+    pub spent_cents: u32,
+    pub state: RunState,
+    /// Claude's words when it refused the account, without the key.
+    pub said: Option<String>,
+    pub services: Vec<RunRow>,
+}
+
+/// Everything the tab draws.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GuidesView {
+    pub lists: GuideLists,
+    pub run: Option<RunView>,
+}
+
+fn cents(micros: u64) -> u32 {
+    u32::try_from(micros.div_ceil(10_000)).unwrap_or(u32::MAX)
+}
+
+/// The tab's lists and its latest run.
+pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
+    let lists = lists(ctx, shipped())?;
+    let (rows, _) = load_visible(ctx)?;
+    let names: BTreeMap<&str, &str> = rows
+        .iter()
+        .map(|r| (r.organization.as_str(), r.name.as_str()))
+        .collect();
+    let run = ctx
+        .with_db(|conn| store::run(conn, None))?
+        .map(|run| RunView {
+            id: run.id,
+            started: run.started,
+            cap_cents: run.cap_cents,
+            spent_cents: cents(run.spent_micros),
+            state: run.state,
+            said: run.said,
+            services: run
+                .services
+                .into_iter()
+                .map(|s| RunRow {
+                    name: names
+                        .get(s.organization.as_str())
+                        .copied()
+                        .unwrap_or(&s.organization)
+                        .to_owned(),
+                    organization: s.organization,
+                    state: s.state,
+                    reason: s.reason,
+                    cost_cents: cents(s.cost_micros),
+                })
+                .collect(),
+        });
+    Ok(GuidesView { lists, run })
+}
+
+/// Tick or untick services in Find new. The first change keeps the default
+/// ticks it started from, and from then on the user's ticks stay (GM-36.3).
+pub fn set_ticks(
+    ctx: &PluginContext,
+    changes: &BTreeMap<String, bool>,
+) -> Result<GuidesView, PluginError> {
+    let current = lists(ctx, shipped())?.find_new;
+    let mut ticks: BTreeMap<String, bool> = current
+        .iter()
+        .filter(|row| row.held.is_none())
+        .map(|row| (row.organization.clone(), row.ticked))
+        .collect();
+    for (organization, ticked) in changes {
+        if let Some(tick) = ticks.get_mut(organization) {
+            *tick = *ticked;
+        }
+    }
+    ctx.with_db(|conn| store::set_ticks(conn, &ticks))?;
+    guides(ctx)
+}
+
+/// One found guide, by service and task.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GuidePick {
+    pub organization: String,
+    pub task: TaskId,
+}
+
+fn keys(picks: &[GuidePick]) -> Vec<(String, TaskId)> {
+    picks
+        .iter()
+        .map(|p| (p.organization.clone(), p.task))
+        .collect()
+}
+
+/// Mark found guides checked today (GM-38.2, GM-40.3).
+pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
+    let today = store::today();
+    ctx.with_db(|conn| store::mark_checked(conn, &keys(picks), &today))?;
+    guides(ctx)
+}
+
+/// Discard found guides, and only them (GM-38.12, GM-40.3). Their services
+/// are back in Find new (GM-40.7).
+pub fn discard(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
+    ctx.with_db(|conn| store::discard(conn, &keys(picks)))?;
+    guides(ctx)
+}
+
+/// A run the app's exit cut short is marked stopped, and keeps what it
+/// found (GM-37.12). The shell calls this when no Guides job is running.
+pub fn stop_cut_run(ctx: &PluginContext) -> Result<(), PluginError> {
+    ctx.with_db(store::stop_cut_runs)
+}
+
+/// Stop the run: start nothing more, and let what started finish (GM-37).
+pub fn stop(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
+    if let Some(run) = ctx.with_db(|conn| store::run(conn, None))? {
+        ctx.with_db(|conn| store::ask_stop(conn, run.id))?;
+    }
+    guides(ctx)
+}
+
+/// Whether a run is going, so Fetch is not offered twice (GM-37.13).
+pub fn running(ctx: &PluginContext) -> Result<bool, PluginError> {
+    Ok(ctx
+        .with_db(|conn| store::run(conn, None))?
+        .is_some_and(|run| run.state == RunState::Running))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn spend_rounds_up_to_a_cent() {
+        assert_eq!(cents(0), 0);
+        assert_eq!(cents(1), 1);
+        assert_eq!(cents(45_724), 5);
+    }
+
+    #[test]
+    fn a_run_state_reads_as_the_tab_names_it() {
+        assert_eq!(
+            serde_json::to_string(&ServiceState::LeftOut).unwrap(),
+            "\"left-out\""
+        );
+        assert_eq!(
+            serde_json::to_string(&RunState::AtCap).unwrap(),
+            "\"at-cap\""
+        );
+    }
+}

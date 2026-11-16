@@ -1,0 +1,431 @@
+//! What Claude returns for one service, and the checks it must pass before any
+//! of it is kept (GM-37, D-GM-063). Carried over from the catalog tool's
+//! `response` and `checks`, which leave with it in 37d. A page is never read
+//! here: a source must be a page Claude itself fetched.
+
+use serde::Deserialize;
+use serde_json::{json, Value};
+use url::Url;
+
+use crate::services::catalog::{GuideBody, GuideLink, GuideSection, GuideSource, TaskId};
+
+const MAX_SECTIONS: usize = 12;
+const MAX_STEPS: usize = 20;
+const MAX_LINKS: usize = 6;
+const MAX_SOURCES: usize = 10;
+const MAX_TEXT: usize = 2_000;
+/// The longest Other emails line.
+const MAX_LINE: usize = 300;
+
+#[derive(Debug, Clone, Deserialize)]
+struct WireLink {
+    label: String,
+    address: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct WireSection {
+    heading: String,
+    text: Option<String>,
+    steps: Option<Vec<String>>,
+    #[serde(default)]
+    links: Vec<WireLink>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum SignInEmail {
+    Covered,
+    NoSetting,
+    NotInSources,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum Coverage {
+    Covered,
+    NotInSources,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct WireTask {
+    task: String,
+    coverage: Coverage,
+    #[serde(default)]
+    sections: Vec<WireSection>,
+    #[serde(default)]
+    sources: Vec<WireLink>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reply {
+    sections: Vec<WireSection>,
+    sources: Vec<WireLink>,
+    sign_in_email: SignInEmail,
+    #[serde(default)]
+    notes: String,
+    #[serde(default)]
+    help: Option<String>,
+    #[serde(default)]
+    other_tasks: Vec<WireTask>,
+}
+
+/// One task's guide as found: its sections and the pages behind them, or a
+/// task the pages do not cover.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FoundTask {
+    Covered {
+        sections: Vec<GuideSection>,
+        sources: Vec<GuideSource>,
+    },
+    NotCovered,
+}
+
+/// What one reply is checked against.
+#[derive(Debug, Clone, Copy)]
+pub struct Subject<'a> {
+    /// The service's own domains; a subdomain counts (D-GM-072).
+    pub domains: &'a [String],
+    /// The tasks the request asked.
+    pub asked: &'a [TaskId],
+    /// Every address Claude read in this task.
+    pub fetched: &'a [String],
+}
+
+/// The JSON Schema the reply must follow, sent with every request.
+pub fn schema() -> Value {
+    let link = json!({
+        "type": "object", "additionalProperties": false,
+        "required": ["label", "address"],
+        "properties": { "label": { "type": "string" }, "address": { "type": "string" } },
+    });
+    let section = json!({
+        "type": "object", "additionalProperties": false,
+        "required": ["heading", "text", "steps", "links"],
+        "properties": {
+            "heading": { "type": "string" },
+            "text": { "type": ["string", "null"] },
+            "steps": { "type": ["array", "null"], "items": { "type": "string" } },
+            "links": { "type": "array", "items": link },
+        },
+    });
+    json!({
+        "type": "object", "additionalProperties": false,
+        "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks"],
+        "properties": {
+            "sections": { "type": "array", "items": section },
+            "sources": { "type": "array", "items": link },
+            "sign_in_email": { "type": "string", "enum": ["covered", "no-setting", "not-in-sources"] },
+            "notes": { "type": "string" },
+            "help": { "type": ["string", "null"] },
+            "other_tasks": { "type": "array", "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["task", "coverage", "sections", "sources"],
+                "properties": {
+                    "task": { "type": "string", "enum": ["other-emails", "unsubscribe", "delete-account"] },
+                    "coverage": { "type": "string", "enum": ["covered", "not-in-sources"] },
+                    "sections": { "type": "array", "items": section },
+                    "sources": { "type": "array", "items": link },
+                },
+            } },
+        },
+    })
+}
+
+/// Why a reply was not kept, in words the service's row shows.
+pub type NotKept = String;
+
+/// Check one reply and give each task asked its guide. The first failure
+/// keeps nothing, and says why (GM-37.11, GM-37.15).
+pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, FoundTask)>, NotKept> {
+    let reply: Reply = serde_json::from_str(json)
+        .map_err(|_| "The reply was not in the shape asked.".to_owned())?;
+    let mut found = Vec::new();
+    if subject.asked.contains(&TaskId::ChangeEmail) {
+        let sections = sections(&reply.sections, subject)?;
+        check_sign_in_email(&reply, &sections)?;
+        let sources = sources(&reply.sources, subject, "Change email")?;
+        found.push((
+            TaskId::ChangeEmail,
+            FoundTask::Covered { sections, sources },
+        ));
+    }
+    for task in subject
+        .asked
+        .iter()
+        .copied()
+        .filter(|t| *t != TaskId::ChangeEmail)
+    {
+        let answers: Vec<&WireTask> = reply
+            .other_tasks
+            .iter()
+            .filter(|a| a.task == task.id())
+            .collect();
+        let [answer] = answers.as_slice() else {
+            return Err(format!("The reply did not answer {} once.", task.label()));
+        };
+        found.push((task, one_task(task, answer, subject)?));
+    }
+    if let Some(help) = reply
+        .help
+        .as_deref()
+        .map(str::trim)
+        .filter(|h| !h.is_empty())
+    {
+        on_domains(help, subject.domains)
+            .ok_or_else(|| "Its help page is not on the service's domains.".to_owned())?;
+    }
+    Ok(found)
+}
+
+fn one_task(task: TaskId, answer: &WireTask, subject: Subject<'_>) -> Result<FoundTask, NotKept> {
+    match answer.coverage {
+        Coverage::NotInSources if answer.sections.is_empty() && answer.sources.is_empty() => {
+            Ok(FoundTask::NotCovered)
+        }
+        Coverage::NotInSources => Err(format!(
+            "{} is not covered, yet has sections.",
+            task.label()
+        )),
+        Coverage::Covered => {
+            let sections = sections(&answer.sections, subject)?;
+            if task == TaskId::OtherEmails {
+                one_line(&sections)?;
+            }
+            let sources = sources(&answer.sources, subject, task.label())?;
+            Ok(FoundTask::Covered { sections, sources })
+        }
+    }
+}
+
+/// Other emails is one line with at most one link (decided 2026-11-07).
+fn one_line(sections: &[GuideSection]) -> Result<(), NotKept> {
+    match sections {
+        [GuideSection {
+            body: GuideBody::Paragraph { text },
+            links,
+            ..
+        }] if text.chars().count() <= MAX_LINE && links.len() <= 1 => Ok(()),
+        _ => Err("Other emails is one line, with at most one link.".to_owned()),
+    }
+}
+
+fn sections(wire: &[WireSection], subject: Subject<'_>) -> Result<Vec<GuideSection>, NotKept> {
+    if wire.is_empty() || wire.len() > MAX_SECTIONS {
+        return Err(format!("A guide needs 1 to {MAX_SECTIONS} sections."));
+    }
+    wire.iter()
+        .map(|section| one_section(section, subject))
+        .collect()
+}
+
+fn one_section(section: &WireSection, subject: Subject<'_>) -> Result<GuideSection, NotKept> {
+    let heading = section.heading.trim();
+    let filled = |text: &str| !text.trim().is_empty() && text.len() <= MAX_TEXT;
+    if !filled(heading) {
+        return Err("Every section needs a heading.".to_owned());
+    }
+    let body = match (&section.text, &section.steps) {
+        (Some(text), None) if filled(text) => GuideBody::Paragraph {
+            text: text.trim().to_owned(),
+        },
+        (None, Some(steps))
+            if !steps.is_empty() && steps.len() <= MAX_STEPS && steps.iter().all(|s| filled(s)) =>
+        {
+            GuideBody::Steps {
+                steps: steps.iter().map(|s| s.trim().to_owned()).collect(),
+            }
+        }
+        _ => return Err(format!("Section {heading} needs text or steps, not both.")),
+    };
+    if section.links.len() > MAX_LINKS {
+        return Err(format!("Section {heading} has too many links."));
+    }
+    let links = section
+        .links
+        .iter()
+        .map(|link| {
+            let address = on_domains(&link.address, subject.domains)
+                .ok_or_else(|| "A link is not https on the service's domains.".to_owned())?;
+            Ok(GuideLink {
+                label: label(&link.label)?,
+                address,
+            })
+        })
+        .collect::<Result<_, NotKept>>()?;
+    Ok(GuideSection {
+        heading: heading.to_owned(),
+        body,
+        links,
+    })
+}
+
+/// A task's sources: 1 to the limit, each https on the service's domains and
+/// a page Claude fetched in this task.
+fn sources(
+    wire: &[WireLink],
+    subject: Subject<'_>,
+    task: &str,
+) -> Result<Vec<GuideSource>, NotKept> {
+    if wire.is_empty() || wire.len() > MAX_SOURCES {
+        return Err(format!("{task} needs 1 to {MAX_SOURCES} sources."));
+    }
+    wire.iter()
+        .map(|source| {
+            let address = on_domains(&source.address, subject.domains)
+                .ok_or_else(|| "A source is not https on the service's domains.".to_owned())?;
+            if !subject.fetched.iter().any(|read| same_page(read, &address)) {
+                return Err("A source is not a page Claude read.".to_owned());
+            }
+            Ok(GuideSource {
+                label: label(&source.label)?,
+                address,
+            })
+        })
+        .collect()
+}
+
+fn label(text: &str) -> Result<String, NotKept> {
+    let text = text.trim();
+    match !text.is_empty() && text.len() <= MAX_TEXT {
+        true => Ok(text.to_owned()),
+        false => Err("A link needs a label.".to_owned()),
+    }
+}
+
+/// The address, when it is https on a named host of the service's domains or
+/// their subdomains, with no user part to hide the real host.
+fn on_domains(address: &str, domains: &[String]) -> Option<String> {
+    let url = Url::parse(address.trim()).ok()?;
+    let host = url.domain()?.to_ascii_lowercase();
+    let plain = url.username().is_empty() && url.password().is_none();
+    let ours = domains.iter().any(|domain| {
+        let domain = domain.to_ascii_lowercase();
+        host == domain || host.ends_with(&format!(".{domain}"))
+    });
+    (url.scheme() == "https" && plain && ours).then(|| url.to_string())
+}
+
+/// Two addresses name one page when only a trailing slash or a fragment differs.
+fn same_page(a: &str, b: &str) -> bool {
+    let norm = |s: &str| {
+        Url::parse(s.trim()).ok().map(|mut url| {
+            url.set_fragment(None);
+            url.to_string().trim_end_matches('/').to_owned()
+        })
+    };
+    norm(a).is_some() && norm(a) == norm(b)
+}
+
+fn check_sign_in_email(reply: &Reply, sections: &[GuideSection]) -> Result<(), NotKept> {
+    let names = |text: &str| {
+        let lower = text.to_lowercase();
+        lower.contains("email") || lower.contains("e-mail")
+    };
+    let named = sections.iter().any(|section| {
+        names(&section.heading)
+            || match &section.body {
+                GuideBody::Paragraph { text } => names(text),
+                GuideBody::Steps { steps } => steps.iter().any(|step| names(step)),
+            }
+    });
+    match reply.sign_in_email {
+        SignInEmail::Covered if !named => {
+            Err("The guide does not say how to change the sign-in email.".to_owned())
+        }
+        SignInEmail::NotInSources if reply.notes.trim().is_empty() => {
+            Err("The reply did not say its pages miss the sign-in email.".to_owned())
+        }
+        _ => Ok(()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn subject<'a>(
+        fetched: &'a [String],
+        asked: &'a [TaskId],
+        domains: &'a [String],
+    ) -> Subject<'a> {
+        Subject {
+            domains,
+            asked,
+            fetched,
+        }
+    }
+
+    fn good() -> Value {
+        json!({
+            "sections": [{ "heading": "Change your email", "text": null,
+                "steps": ["Open Settings.", "Choose Email, and enter the new one."],
+                "links": [{ "label": "Settings", "address": "https://help.northbank.test/settings" }] }],
+            "sources": [{ "label": "Help", "address": "https://help.northbank.test/email" }],
+            "sign_in_email": "covered", "notes": "", "help": null,
+            "other_tasks": [{ "task": "other-emails", "coverage": "covered",
+                "sections": [{ "heading": "Alerts", "text": "Alert addresses are under Alerts.", "steps": null, "links": [] }],
+                "sources": [{ "label": "Alerts", "address": "https://northbank.test/alerts" }] }],
+        })
+    }
+
+    // GM-37.10, GM-37.11, GM-37.17: links and sources on the service's domains or
+    // subdomains, each source a page Claude read; else nothing is kept.
+    #[test]
+    fn a_reply_is_kept_only_within_its_domains_and_reads() {
+        let domains = vec!["northbank.test".to_owned()];
+        let read = vec![
+            "https://help.northbank.test/email".to_owned(),
+            "https://northbank.test/alerts/".to_owned(),
+        ];
+        let asked = [TaskId::ChangeEmail, TaskId::OtherEmails];
+        let found = check_reply(&good().to_string(), subject(&read, &asked, &domains)).unwrap();
+        assert_eq!(found.len(), 2);
+
+        for (path, value, why) in [
+            (
+                "/sections/0/links/0/address",
+                json!("https://elsewhere.test/settings"),
+                "link",
+            ),
+            (
+                "/sources/0/address",
+                json!("http://help.northbank.test/email"),
+                "source",
+            ),
+            (
+                "/sources/0/address",
+                json!("https://help.northbank.test/other"),
+                "read",
+            ),
+            (
+                "/sources/0/address",
+                json!("https://user@help.northbank.test/email"),
+                "source",
+            ),
+        ] {
+            let mut reply = good();
+            *reply.pointer_mut(path).unwrap() = value;
+            let said =
+                check_reply(&reply.to_string(), subject(&read, &asked, &domains)).unwrap_err();
+            assert!(said.contains(why), "{path}: {said}");
+        }
+    }
+
+    // GM-37.15: a reply not in the shape fails, and says so.
+    #[test]
+    fn a_reply_out_of_shape_or_unanswered_is_not_kept() {
+        let domains = vec!["northbank.test".to_owned()];
+        let read = vec!["https://help.northbank.test/email".to_owned()];
+        assert!(check_reply("not json", subject(&read, &[TaskId::ChangeEmail], &domains)).is_err());
+        let mut reply = good();
+        reply["other_tasks"] = json!([]);
+        let asked = [TaskId::ChangeEmail, TaskId::OtherEmails];
+        assert!(
+            check_reply(&reply.to_string(), subject(&read, &asked, &domains))
+                .unwrap_err()
+                .contains("Other emails")
+        );
+    }
+}

@@ -10,6 +10,71 @@ use super::script::{first, last_user_text, Script};
 /// A key holding this is refused, with the key echoed back, so the app's
 /// scrubbing shows (R-APP-04).
 pub const REFUSED_KEY_MARK: &str = "wrong";
+/// A key holding this is refused for no credit, as Anthropic says it with a
+/// 400, with the key echoed back (GM-37.6).
+pub const NO_CREDIT_KEY_MARK: &str = "nofunds";
+
+/// The Guides tab's request, from the data block its system prompt carries.
+fn guides_request(request: &Value) -> Option<Value> {
+    let system = request["system"][0]["text"].as_str()?;
+    if !system.starts_with("# Find one service's guide") {
+        return None;
+    }
+    let text = last_user_text(request);
+    let start = text.find('{')?;
+    serde_json::from_str(&text[start..]).ok()
+}
+
+/// A Guides reply built from the request, and the pages it says were read.
+/// Most services get a guide on their own domain (DS-GM-40's GT1); a few
+/// domains stand for the roles that must not be kept (GT3, GT11).
+fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
+    let asked = guides_request(request)?;
+    let name = asked["service"].as_str().unwrap_or("the service");
+    let domain = asked["domains"][0].as_str().unwrap_or("example.test");
+    let tasks: Vec<&str> = asked["tasks"]
+        .as_array()
+        .map(|t| t.iter().filter_map(Value::as_str).collect())
+        .unwrap_or_default();
+    let page = format!("https://help.{domain}/email");
+    // GT3: help only on another site. GT11: a link not https, or a source not read.
+    let (source, link, read) = match domain {
+        "harbour-clinic.test" => (
+            "https://help-desk.example/harbour".to_owned(),
+            page.clone(),
+            vec!["https://help-desk.example/harbour".to_owned()],
+        ),
+        "corner-shop.test" => (
+            page.clone(),
+            format!("http://{domain}/account"),
+            vec![page.clone()],
+        ),
+        "odd-sender.test" => (
+            format!("https://{domain}/unread"),
+            page.clone(),
+            vec![page.clone()],
+        ),
+        _ => (page.clone(), page.clone(), vec![page.clone()]),
+    };
+    let change = tasks.contains(&"change-email");
+    let sections = match change {
+        true => json!([{ "heading": "Change your email", "text": null,
+            "steps": [format!("Sign in to {name} and open Settings."), "Choose Email, enter the new address, and confirm it."],
+            "links": [{ "label": "Settings", "address": link }] }]),
+        false => json!([]),
+    };
+    let other: Vec<Value> = tasks.iter().filter(|t| **t != "change-email").map(|task| json!({
+        "task": task, "coverage": "covered",
+        "sections": [{ "heading": "Other addresses", "text": format!("Alert and billing addresses are under Settings at {name}."), "steps": null, "links": [] }],
+        "sources": [{ "label": "Help", "address": page }],
+    })).collect();
+    let reply = json!({
+        "sections": sections,
+        "sources": if change { json!([{ "label": "Email help", "address": source }]) } else { json!([]) },
+        "sign_in_email": "covered", "notes": "", "help": null, "other_tasks": other,
+    });
+    Some((read, reply))
+}
 
 /// The value of one request header, by its lowercase name.
 fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
@@ -37,6 +102,16 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "request_id": "req_stand_in",
         });
         return ("401 Unauthorized", error.to_string());
+    }
+    // Connect's test message passes, so a state can hold the key; a task is
+    // refused, as a balance spent since would be.
+    if key.contains(NO_CREDIT_KEY_MARK) && request["tools"].is_array() {
+        let error = json!({
+            "type": "error",
+            "error": { "type": "invalid_request_error", "message": format!("Your credit balance is too low to access the Claude API. Key {key}") },
+            "request_id": "req_stand_in",
+        });
+        return ("400 Bad Request", error.to_string());
     }
     let tools = request["tools"].as_array().cloned().unwrap_or_default();
     let mut content = Vec::new();
@@ -67,9 +142,20 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
         let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
         return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"));
     }
-    let text = match tools.is_empty() {
-        true => "OK",
-        false => first(&script.answers, &last_user_text(&request), "{}"),
+    let guide = guide_reply(&request);
+    if let Some((read, _)) = &guide {
+        content.retain(|block| block["type"] != "web_fetch_tool_result");
+        content.extend(read.iter().map(|url| {
+            json!({
+                "type": "web_fetch_tool_result",
+                "content": { "type": "web_fetch_result", "url": url },
+            })
+        }));
+    }
+    let text = match (&guide, tools.is_empty()) {
+        (Some((_, reply)), _) => reply.to_string(),
+        (None, true) => "OK".to_owned(),
+        (None, false) => first(&script.answers, &last_user_text(&request), "{}").to_owned(),
     };
     content.push(json!({ "type": "text", "text": text }));
     let reply = json!({

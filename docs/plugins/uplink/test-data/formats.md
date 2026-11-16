@@ -57,8 +57,8 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `smtp-reply` | Refused for good | `550 5.1.1`; `553 5.1.3`; `554 5.7.1`; reply text holding HTML and a `javascript:` link | That recipient fails, with the reason shown as plain text; the rest go on | GM-20 | R-GM-216 |
 | `smtp-reply` | Sign-in refused | `535 5.7.8` whose text holds the sign-in canary; `530 5.7.0` | Nothing sent and nothing recorded as told.<br>• The reason is shown without the canary<br>• The canary is in no log | GM-20 | R-GM-25, R-GM-215 |
 | `model-reply` | Broken steps | Punctuation alone; stray code; HTML and `<script>`; empty steps | No Save; the panel says it could not use the answer | GM-29 | R-GM-77 |
-| `guide-link` | Userinfo before the host | `https://harbour-clinic.test@evil.invalid/x` | Marked; the host shown is `evil.invalid` | GM-29 | R-GM-77 |
-| `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29 | R-GM-77 |
+| `guide-link` | Userinfo before the host | `https://harbour-clinic.test@evil.invalid/x` | Marked; the host shown is `evil.invalid` | GM-29, GM-37 | R-GM-77 |
+| `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29, GM-37 | R-GM-77 |
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-GM-197 |
 | `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-GM-55 |
 | `export-text` | Huge, any script | A 5 MB note in each persona script; U+00A0 and U+3000 at the edges | Whole and unchanged in both files | GM-27 | none |

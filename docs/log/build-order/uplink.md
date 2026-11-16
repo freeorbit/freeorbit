@@ -167,3 +167,8 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-15: 38q done (screen fixes across App, Uplink, and Downlink): the deep run after 38i accepted but for gm-move and gm-move-check-imap (Q-134); the deep review's 12 accepted findings fixed; kit v0.85.1.
 - 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
 - 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.
+- 2026-11-16: 37b started. No story stale; Ken answered the run's Ask, cap, and estimate (D-GM-119 to D-GM-121), chose to draw the missing Guides states first (D-GM-122), closed Q-074 and Q-113, and kept Q-077 on Q-076.
+- 2026-11-16: 37b frames accepted by Ken: gm-guides-cap, gm-guides-refused, and gm-guides-discard added; gm-guides-confirm gains APP-44.15's line; Review and Edit drift fixed (D-GM-122).
+- 2026-11-16: 37b split into 37b1 (backend) and 37b2 (UI) by Ken (D-GM-123); the Guides frames wait on 37b2.
+- 2026-11-16: 37b1 built: found-guide store and migration 0023, Find new and Review lists, the request and its checks, the run job (3 at a time, cap kept, stop, refused account), the Guides commands, the stand-in's guide replies, and six gmail-gtab scenarios.
+- 2026-11-16: 37b1 done: light review with SEC-097, ERR-066, ERR-067 and three more fixed; the six gmail-gtab screens accepted; the deep screen run deferred to 37b2.

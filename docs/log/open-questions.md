@@ -34,12 +34,6 @@ None.
 
 None.
 
-## 37b
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
@@ -70,7 +64,6 @@ None.
 | Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
 | Q-071 | When are the test-data slips the area split found fixed? | developer | reviewer | none | 2026-11-07 |
 | Q-072 | Should the reminder, complaint, and ID reply be rewordable too? | owner | developer | DR-20 | 2026-11-06 |
-| Q-074 | Which of the 87 unbuilt Gmail edge fixtures get built? | owner | developer | GM-31 | 2026-11-02 |
 | Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
 | Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
 | Q-077 | Where can a user send a found link for review? | owner | developer | GM-31 | 2026-10-30 |
@@ -167,15 +160,12 @@ None.
   - Revisit when: the next test-data refresh of Downlink or Uplink.
 - **Q-072.** Chunk 33 rewords only the request letter (DR-20, D-DR-001). The reminder, complaint, and ID reply each have their own required lines, and wait for a real need.
   - Revisit when: a user or reviewer needs to reword the reminder, complaint, or ID reply.
-- **Q-074.** On 2026-11-03, 87 edge-case fixtures the Gmail spec names were not in the generator or its fixtures. Every profile and journey state is built. That is a match by name, so some cases may be tested under other names.
-  - They include `own-link-address`, `own-save-blanks`, `own-save-nothing-left`, `own-cancel`, and `update-note-cancel` for GM-31. The DS-APP-12 Many and Single snapshots are unbuilt too. No chunk holds any of this, and Ken decides what to build.
-  - Revisit when: a chunk touches GM-31 or the Gmail generator.
 - **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
   - Revisit when: open sourcing is planned, or a chunk takes up APP-28.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
   - Revisit when: Q-075 is resolved.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
-  - Revisit when: Q-076 is resolved, or a chunk touches GM-31's guide.
+  - Revisit when: Q-076 is resolved.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
   - Revisit when: chunk 36 (community themes) starts.
 - **Q-079.** The request, reminder, and complaint letters, and each law's deadline rule, need a careful reading against the law text and the regulators' guidance before they ship. The research is in [data-requests.md](../research/data-requests.md).

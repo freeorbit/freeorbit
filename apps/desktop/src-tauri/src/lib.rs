@@ -201,6 +201,12 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::accounts::uplink_rename_task,
         commands::uplink::accounts::uplink_remove_task,
         commands::uplink::accounts::uplink_guide_subject,
+        commands::uplink::guides::uplink_guides,
+        commands::uplink::guides::uplink_set_guide_ticks,
+        commands::uplink::guides::uplink_fetch_guides,
+        commands::uplink::guides::uplink_stop_guides,
+        commands::uplink::guides::uplink_mark_guides_checked,
+        commands::uplink::guides::uplink_discard_found_guides,
     ])
 }
 
