@@ -37,6 +37,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | 37c. Check existing | GM-39 | Uplink | Check existing: stale and flagged guides. | None | Not started | After 37b2. |
 | 37e. Own tasks in a Guides run | GM-36 | Uplink | Tasks the user added themselves, asked in a Guides run and listed in Find new. | None | Not started | After 37b2 (D-GM-126). |
 | 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog, the catalog tool's removal, and the Reorder icon. | None | Not started | After 37b2. |
+| 37f. Screen fixes | none | App, Uplink, Downlink | Fixes the 28 screens left open by 37a's deep run: clipped panel bottoms on Downlink requests, Uplink Move and Finish states and wording, Settings groups and Updates, and model-partial (Q-137). `wf screens scope --names open` lists them. | None | Not started | After 37d. The designer settles each drift first; ends with a deep screen run. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |
 
