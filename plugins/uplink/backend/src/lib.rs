@@ -84,6 +84,18 @@ pub use services::guide::{
 pub use services::guide_proposal::{
     ask_with as guide_proposal_ask_with, subject_for as guide_subject, GUIDE_ACTION,
 };
+pub use services::guides::list::{FindRow, FoundReviewRow, GuideLists};
+pub use services::guides::request::TOOL_LINE as GUIDES_TOOL_LINE;
+pub use services::guides::run::{
+    start as start_guides_run, Started as GuidesStarted, JOB_KIND as GUIDES_JOB_KIND,
+};
+pub use services::guides::store::{RunState as GuidesRunState, ServiceState as GuidesServiceState};
+pub use services::guides::view::{
+    discard as discard_found_guides, guides as guides_view, mark_checked as mark_guides_checked,
+    running as guides_running, set_ticks as set_guide_ticks, stop as stop_guides_run,
+    stop_cut_run as stop_cut_guides_run, GuidePick, GuidesView, RunRow as GuidesRunRow,
+    RunView as GuidesRunView,
+};
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,
     CategoryOption, Classified, ListOrder,
@@ -230,6 +242,9 @@ impl Plugin for Uplink {
         }
         if kind == finish::watch::TAKEOUT_JOB_KIND {
             return finish::watch::run_takeout(ctx, pause);
+        }
+        if kind == services::guides::run::JOB_KIND {
+            return services::guides::run::run(ctx, pause);
         }
         if kind.starts_with("move-") {
             return moving::run(ctx, kind, pause);

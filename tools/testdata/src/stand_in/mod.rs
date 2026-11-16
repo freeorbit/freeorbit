@@ -23,7 +23,7 @@ use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
 use serde_json::Value;
 
-pub use claude::REFUSED_KEY_MARK;
+pub use claude::{NO_CREDIT_KEY_MARK, REFUSED_KEY_MARK};
 pub use files::{catalog, use_test_catalog, CATALOG_FILE, HELD_MODEL, LOCAL_MODEL};
 pub use script::{last_user_text, reply, Line, Script, UNSCRIPTED};
 #[cfg(test)]

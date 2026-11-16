@@ -2,6 +2,7 @@
 
 pub mod accounts;
 pub mod finish;
+pub mod guides;
 pub mod moving;
 pub mod prepare;
 pub mod tell;

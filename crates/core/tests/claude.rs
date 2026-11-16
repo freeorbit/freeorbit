@@ -56,6 +56,12 @@ fn stand_in() -> &'static Seen {
                 return send_reply(&mut stream, "401 Unauthorized", &error.to_string());
             }
             let request: Value = serde_json::from_str(body).unwrap_or_default();
+            if body.contains("DECLINE-THIS") {
+                let reply = json!({ "stop_reason": "refusal", "content": [],
+                    "stop_details": { "explanation": "Not this one." },
+                    "usage": { "input_tokens": 1000, "output_tokens": 100 } });
+                return send_reply(&mut stream, "200 OK", &reply.to_string());
+            }
             if request["stream"] == true {
                 let events = concat!(
                     "data: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":500,\"output_tokens\":1}}}\n\n",
@@ -149,12 +155,13 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
     let _serial = serial();
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
     core.connect_claude(KEY).unwrap();
     let ctx = core.context("sample").unwrap();
 
     // Ask each time (the default): refused until the user says yes, once.
     assert!(ctx.web_task(&task()).is_err());
-    core.allow_claude_task_once("sample", LINE).unwrap();
+    core.allow_claude_tasks("sample", LINE, 1).unwrap();
     let reply = ctx.web_task(&task()).unwrap();
     assert_eq!(reply.reply, r#"{"found":true}"#);
     assert_eq!(reply.fetched, ["https://help.example.test/a"]);
@@ -190,7 +197,7 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
     assert_eq!(after.spend, before);
     core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
         .unwrap();
-    let said = ctx.web_task(&task()).unwrap_err().to_string();
+    let said = ctx.web_task(&task()).unwrap_err().error.to_string();
     assert!(said.contains("not connected"), "{said}");
 }
 
@@ -244,4 +251,25 @@ fn claude_answers_in_the_panel_once_connected_and_leaves_with_its_key() {
         .choices
         .iter()
         .any(|c| c.id == "claude"));
+}
+
+#[test]
+fn a_task_that_fails_after_a_paid_round_reports_its_cost() {
+    // SEC-097: the run's cap counts what a failed task already cost.
+    let _serial = serial();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
+    core.connect_claude(KEY).unwrap();
+    core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
+        .unwrap();
+    let mut declined = task();
+    declined.data = "DECLINE-THIS".into();
+    let failed = core
+        .context("sample")
+        .unwrap()
+        .web_task(&declined)
+        .unwrap_err();
+    assert!(failed.cost_micros > 0);
+    assert!(failed.error.to_string().contains("Not this one."));
 }

@@ -91,6 +91,7 @@ impl Core {
             Err(Failure::Said {
                 status: 401 | 403,
                 words,
+                ..
             }) => {
                 return Err(CoreError::Refused(format!(
                     "Claude refused the key: \u{201c}{words}\u{201d}. Nothing was saved."
@@ -146,11 +147,16 @@ impl Core {
         })
     }
 
-    /// The user said yes on Ask each time for a plugin's Claude line: its next
-    /// web task may run.
-    pub fn allow_claude_task_once(&self, plugin_id: &str, line: &str) -> Result<(), CoreError> {
+    /// The user said yes on Ask each time for a plugin's Claude line, for one
+    /// run of this many tasks (D-GM-119).
+    pub fn allow_claude_tasks(
+        &self,
+        plugin_id: &str,
+        line: &str,
+        tasks: u32,
+    ) -> Result<(), CoreError> {
         self.plugin(plugin_id)?;
-        self.claude_tasks.allow_once(plugin_id, line);
+        self.claude_tasks.allow(plugin_id, line, tasks);
         Ok(())
     }
 }

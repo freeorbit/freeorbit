@@ -25,7 +25,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30 |
 | [discover.md](discover.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
-| [guides-tab.md](guides-tab.md) | Find guides in bulk | none | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab.md](guides-tab.md) | Find guides in bulk | DS-GM-40 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify.md](notify.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
 | [provider.md](provider.md) | Choose a provider; Set up the new account | DS-GM-30 | GM-03, GM-04, GM-06, GM-24 |
@@ -71,7 +71,12 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-23.2 | walked 38j3 |
 | GM-23.3 | walked 38j3 |
 | GM-23.9 | walked 38j3 |
-| GM-29.16 | 37a |
+| GM-29.16 | 37b2 |
+| GM-36.6 | 37b2 |
+| GM-36.8 | 37b2 |
+| GM-37.2 | 37b2 |
+| GM-38.5 | 37b2 |
+| GM-40.3 | 37b2 |
 | GM-01.7 | R-GM-27 |
 | GM-02.6 | R-GM-27 |
 | GM-03.6 | R-GM-27 |
@@ -105,6 +110,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-16, 37b1.** Guides tab redrawn lean: DS-GM-40 over DS-GM-23's archive, 8 `gmail-gtab-` states, 6 fixtures, the `claude-reply` refusal class, R-GM-235 proposed, G-GM-06 and G-GM-07. GM-35 to GM-38, GM-40.
 - **2026-11-16.** One dataset per flow area under D-WF-102: DS-GM-31 joins DS-GM-30, DS-GM-33 and DS-GM-34 join DS-GM-32, DS-GM-38 joins DS-GM-37, with their markers renumbered; DS-GM-27 and DS-GM-28 stay apart. Ruleless rows and their fixtures pruned (D-WF-101). No story changed.
 - **2026-11-16.** Lean prune under D-WF-101: 75 rules with no leak or loss tie dropped, with their citations; R-GM-27 kept for the AI-off proof rows; G-GM-04 closed by the drop of R-GM-52. No story changed.
 - **2026-11-14.** Guides tab parked until 37b starts (D-APP-048): its 70 checks, 19 input classes, 11 fixtures, 9 `gmail-gtab-` states, and DS-GM-25 and DS-GM-26 leave the spec, and its rules stay. R-GM-57 to R-GM-59 are parked until 37a, with the 4 `claude-reply` classes, `catalog-toml`, and the assistant's `gmail-ask-claude` state and its 3 checks. G-GM-01 is Q-113. GM-29, GM-35 to GM-41.

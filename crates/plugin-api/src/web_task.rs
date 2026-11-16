@@ -3,7 +3,7 @@
 //! adds the tools within these limits, and returns what Claude said. A plugin
 //! never sees the key, and nothing it gets back is stored by core.
 
-use crate::error::PluginError;
+use std::fmt;
 
 /// One fixed request. Every field but `data` is the plugin's own, never typed
 /// by the user, so the request stays what the plugin's tool line says it sends.
@@ -38,18 +38,48 @@ pub struct WebTaskReply {
     pub cost_micros: u64,
 }
 
-/// Core's side of a web task.
-pub trait WebTasks: Send + Sync {
-    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, PluginError>;
+/// Why a web task gave no reply, so a run of many knows whether to go on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WebTaskError {
+    /// Claude cannot be used now: not connected, the assistant off, or the
+    /// plugin's line Off or not said yes to. No task can run; the run ends.
+    Unavailable(String),
+    /// Claude refused the account, such as a wrong key or no credit left. The
+    /// run ends, with Claude's words and no part of the key (GM-37.8).
+    Account(String),
+    /// This one task failed: a timeout, an overload, a refusal of the request,
+    /// or a reply cut off. The next may still run (GM-37.9).
+    Service(String),
 }
 
-/// For a context with no Claude, such as a test: every task is refused.
-pub struct NoWebTasks;
-
-impl WebTasks for NoWebTasks {
-    fn run(&self, _plugin_id: &str, _task: &WebTask) -> Result<WebTaskReply, PluginError> {
-        Err(PluginError::Other(
-            "Claude is not connected. Connect it in Settings.".into(),
-        ))
+impl fmt::Display for WebTaskError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (Self::Unavailable(text) | Self::Account(text) | Self::Service(text)) = self;
+        f.write_str(text)
     }
+}
+
+impl std::error::Error for WebTaskError {}
+
+/// A task that gave no reply, and what it cost before it stopped, so a run's
+/// cap counts money already spent (SEC-097).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WebTaskFailed {
+    pub error: WebTaskError,
+    /// In millionths of a dollar, an estimate included when no usage came.
+    pub cost_micros: u64,
+}
+
+impl From<WebTaskError> for WebTaskFailed {
+    fn from(error: WebTaskError) -> Self {
+        Self {
+            error,
+            cost_micros: 0,
+        }
+    }
+}
+
+/// Core's side of a web task.
+pub trait WebTasks: Send + Sync {
+    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed>;
 }

@@ -3,12 +3,12 @@
 //! and counts what it cost. It retries nothing that costs money, and keeps no
 //! part of the reply.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use freeorbit_plugin_api::{
-    PluginError, SecretStore, ToolKind, ToolUse, WebTask, WebTaskReply, WebTasks,
+    SecretStore, ToolKind, ToolUse, WebTask, WebTaskError, WebTaskFailed, WebTaskReply, WebTasks,
 };
 use rusqlite::Connection;
 use serde_json::{json, Value};
@@ -40,8 +40,9 @@ pub struct ClaudeTasks {
     /// Each plugin's tool lines for Claude's web tools, from its manifest.
     lines: HashMap<String, Vec<String>>,
     running: Mutex<HashMap<String, u32>>,
-    /// Tool lines on Ask each time that the user just said yes to, once each.
-    asked: Mutex<HashSet<(String, String)>>,
+    /// Tasks left on a line on Ask each time, from the user's last yes, which
+    /// covers one run of tasks (D-GM-119).
+    asked: Mutex<HashMap<(String, String), u32>>,
 }
 
 /// Frees a plugin's place among its running tasks when a task ends.
@@ -60,8 +61,25 @@ impl Drop for Running<'_> {
     }
 }
 
-fn refused(text: &str) -> PluginError {
-    PluginError::Other(text.to_owned())
+fn unavailable(text: &str) -> WebTaskError {
+    WebTaskError::Unavailable(text.to_owned())
+}
+
+fn failed(text: &str) -> WebTaskError {
+    WebTaskError::Service(text.to_owned())
+}
+
+const LOCKED: &str = "The app could not reach its saved data. Restart it and try again.";
+
+/// Claude's error as the run should take it: the account refused, or this one
+/// task failed (GM-37.8, GM-37.9).
+fn said(account: bool, words: String) -> WebTaskError {
+    match account {
+        true => WebTaskError::Account(format!(
+            "Claude refused your account: \u{201c}{words}\u{201d}"
+        )),
+        false => WebTaskError::Service(format!("Claude said: {words}")),
+    }
 }
 
 impl ClaudeTasks {
@@ -87,66 +105,77 @@ impl ClaudeTasks {
             secrets,
             lines,
             running: Mutex::new(HashMap::new()),
-            asked: Mutex::new(HashSet::new()),
+            asked: Mutex::new(HashMap::new()),
         }
     }
 
-    /// The user said yes on Ask each time: the next task on this line may run.
-    pub(crate) fn allow_once(&self, plugin_id: &str, line: &str) {
+    /// The user said yes on Ask each time: this many tasks on the line may run,
+    /// one run's worth, and no more (D-GM-119).
+    pub(crate) fn allow(&self, plugin_id: &str, line: &str, tasks: u32) {
         if let Ok(mut asked) = self.asked.lock() {
-            asked.insert((plugin_id.to_owned(), line.to_owned()));
+            asked.insert((plugin_id.to_owned(), line.to_owned()), tasks);
         }
     }
 
     /// Whether the plugin's line lets this task run now.
-    fn line_allows(&self, plugin_id: &str, line: &str) -> Result<(), PluginError> {
+    /// With `take`, a yes on Ask each time is used up; without, it is only
+    /// checked, so a task refused later does not waste one (ERR-067).
+    fn line_allows(&self, plugin_id: &str, line: &str, take: bool) -> Result<(), WebTaskError> {
         let declared = self
             .lines
             .get(plugin_id)
             .is_some_and(|lines| lines.iter().any(|l| l == line));
         if !declared {
-            return Err(refused("This plugin does not list Claude's web search."));
+            return Err(unavailable(
+                "This plugin does not list Claude's web search.",
+            ));
         }
-        let db = self.app_db.lock().map_err(|_| PluginError::StorageLock)?;
-        let (permission, _) =
-            saved_use(&db, plugin_id, line).map_err(|err| refused(&err.to_string()))?;
+        let db = self.app_db.lock().map_err(|_| unavailable(LOCKED))?;
+        if !settings::get_flag(&db, settings::ASSISTANT_ON).map_err(|_| unavailable(LOCKED))? {
+            return Err(unavailable("The assistant is off. Turn it on in Settings."));
+        }
+        let (permission, _) = saved_use(&db, plugin_id, line).map_err(|_| unavailable(LOCKED))?;
         drop(db);
         match permission {
             ToolPermission::Allow => Ok(()),
-            ToolPermission::Off => Err(refused(
+            ToolPermission::Off => Err(unavailable(
                 "Claude's web search is Off for this plugin. Change it on its page in the Catalog.",
             )),
             ToolPermission::Ask => {
-                let mut asked = self.asked.lock().map_err(|_| PluginError::StorageLock)?;
-                match asked.remove(&(plugin_id.to_owned(), line.to_owned())) {
-                    true => Ok(()),
-                    false => Err(refused("Say yes to Claude's web search first.")),
+                let mut asked = self.asked.lock().map_err(|_| unavailable(LOCKED))?;
+                match asked.get_mut(&(plugin_id.to_owned(), line.to_owned())) {
+                    Some(left) if *left > 0 => {
+                        if take {
+                            *left -= 1;
+                        }
+                        Ok(())
+                    }
+                    _ => Err(unavailable("Say yes to Claude's web search first.")),
                 }
             }
         }
     }
 
     /// The saved key, once the user has confirmed Claude.
-    fn key(&self) -> Result<String, PluginError> {
-        let not_connected = || refused("Claude is not connected. Connect it in Settings.");
-        let db = self.app_db.lock().map_err(|_| PluginError::StorageLock)?;
-        let confirmed =
-            settings::get_flag(&db, CONFIRMED).map_err(|err| refused(&err.to_string()))?;
+    fn key(&self) -> Result<String, WebTaskError> {
+        let not_connected = || unavailable("Claude is not connected. Connect it in Settings.");
+        let db = self.app_db.lock().map_err(|_| unavailable(LOCKED))?;
+        let confirmed = settings::get_flag(&db, CONFIRMED).map_err(|_| unavailable(LOCKED))?;
         drop(db);
         if !confirmed {
             return Err(not_connected());
         }
         saved_key(self.secrets.as_ref())
-            .map_err(|_| refused("The system keychain could not be reached."))?
+            .map_err(|_| unavailable("The system keychain could not be reached."))?
             .ok_or_else(not_connected)
     }
 
     /// Take a place among the plugin's running tasks, or refuse.
-    fn start(&self, plugin_id: &str) -> Result<Running<'_>, PluginError> {
-        let mut running = self.running.lock().map_err(|_| PluginError::StorageLock)?;
+    fn start(&self, plugin_id: &str) -> Result<Running<'_>, WebTaskError> {
+        let mut running = self.running.lock().map_err(|_| unavailable(LOCKED))?;
         let count = running.entry(plugin_id.to_owned()).or_default();
         if *count >= MAX_RUNNING {
-            return Err(refused(
+            return Err(failed(
                 "Three Claude tasks are already running. Try again when one ends.",
             ));
         }
@@ -168,28 +197,47 @@ impl ClaudeTasks {
 }
 
 impl WebTasks for ClaudeTasks {
-    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, PluginError> {
-        self.line_allows(plugin_id, &task.tool_use)?;
+    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed> {
+        self.line_allows(plugin_id, &task.tool_use, false)?;
         let key = self.key()?;
         let _running = self.start(plugin_id)?;
+        self.line_allows(plugin_id, &task.tool_use, true)?;
+        let mut cost = 0;
+        self.send_rounds(task, &key, &mut cost)
+            .map_err(|error| WebTaskFailed {
+                error,
+                cost_micros: cost,
+            })
+    }
+}
+
+impl ClaudeTasks {
+    /// Send the task, and its paused rounds, adding each round's cost to `cost`.
+    fn send_rounds(
+        &self,
+        task: &WebTask,
+        key: &str,
+        cost: &mut u64,
+    ) -> Result<WebTaskReply, WebTaskError> {
         let schema: Value = serde_json::from_str(&task.schema)
-            .map_err(|_| refused("The plugin's reply shape could not be read."))?;
+            .map_err(|_| failed("The plugin's reply shape could not be read."))?;
         let mut body = task_body(task, &marked_data(&task.data), &schema);
         let mut usage = Usage::default();
         for _ in 0..MAX_ROUNDS {
-            let reply = match send(&key, &body, true, TASK_LIMIT) {
+            let reply = match send(key, &body, true, TASK_LIMIT) {
                 Ok(reply) => reply,
                 Err(Failure::NoReply) => {
                     let sent = body.to_string().chars().count();
-                    self.count(estimate_micros(sent, task.max_searches, MAX_TOKENS), true);
-                    return Err(refused("Claude did not answer. Try again later."));
+                    let estimate = estimate_micros(sent, task.max_searches, MAX_TOKENS);
+                    self.count(estimate, true);
+                    *cost += estimate;
+                    return Err(failed("Claude did not answer. Try again later."));
                 }
-                Err(Failure::Said { words, .. }) => {
-                    return Err(PluginError::Other(format!("Claude said: {words}")));
-                }
+                Err(Failure::Said { words, account, .. }) => return Err(said(account, words)),
             };
             let round = read_usage(&reply).unwrap_or_default();
             self.count(cost_micros(&round), false);
+            *cost += cost_micros(&round);
             usage = usage.add(round);
             match read_reply(&reply) {
                 Reply::Done {
@@ -202,7 +250,7 @@ impl WebTasks for ClaudeTasks {
                         fetched,
                         model,
                         searches: usage.server_tool_use.web_search_requests,
-                        cost_micros: cost_micros(&usage),
+                        cost_micros: *cost,
                     })
                 }
                 Reply::Paused { content } => {
@@ -216,17 +264,15 @@ impl WebTasks for ClaudeTasks {
                     let fetches = left(task.max_fetches, used.web_fetch_requests);
                     cap_web_tools(&mut body, task, searches, fetches);
                     let Some(messages) = body["messages"].as_array_mut() else {
-                        return Err(refused("Claude's task could not go on."));
+                        return Err(failed("Claude's task could not go on."));
                     };
                     messages.push(json!({ "role": "assistant", "content": content }));
                 }
-                Reply::Refused(words) => {
-                    return Err(PluginError::Other(format!("Claude said: {words}")))
-                }
-                Reply::Unfinished(why) => return Err(PluginError::Other(why)),
+                Reply::Refused(words) => return Err(failed(&format!("Claude said: {words}"))),
+                Reply::Unfinished(why) => return Err(failed(&why)),
             }
         }
-        Err(refused(
+        Err(failed(
             "Claude's task took too many steps. Try again with fewer services.",
         ))
     }

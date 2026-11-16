@@ -12,7 +12,7 @@ pub const SPEC_UPDATED: &str = "2026-11-16";
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
 /// provider lists for the build check.
 pub const GENERATOR_UPDATED: &str = "2026-11-16";
-pub const SPEC_FINGERPRINT: &str = "5d75cbce3bb4c5db";
+pub const SPEC_FINGERPRINT: &str = "ca5dfa33774c4f14";
 
 mod app_states;
 mod ask;
@@ -21,6 +21,7 @@ pub mod checklist_mailbox;
 pub mod discover;
 pub mod fixtures;
 pub mod forwarding;
+pub(crate) mod guides_tab;
 mod live_states;
 pub mod local;
 mod model_states;
@@ -194,7 +195,7 @@ pub fn plugin() -> TestDataPlugin {
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,
         scenario_ai_on: |name| {
-            ["gmail-model-", "gmail-ask-"]
+            ["gmail-model-", "gmail-ask-", "gmail-gtab-"]
                 .iter()
                 .any(|prefix| name.starts_with(prefix))
                 || name == "gmail-notify-twelve-ai"

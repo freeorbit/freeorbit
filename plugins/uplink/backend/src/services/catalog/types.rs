@@ -43,6 +43,7 @@ impl Category {
             .find(|category| category.id() == value)
     }
 
+    /// The category's id, as files and settings name it.
     pub fn id(self) -> &'static str {
         match self {
             Self::Finance => "finance",
@@ -57,6 +58,7 @@ impl Category {
         }
     }
 
+    /// The category's name, as the checklist shows it.
     pub fn label(self) -> &'static str {
         match self {
             Self::Finance => "Finance",
@@ -71,6 +73,7 @@ impl Category {
         }
     }
 
+    /// The category's place in the suggested order, Finance first.
     pub fn position(self) -> u32 {
         Self::SUGGESTED
             .iter()
@@ -113,7 +116,9 @@ pub struct GuideSource {
 }
 
 /// One of a guide's four tasks, shown as a tab in this order (GM-16).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, Type,
+)]
 #[serde(rename_all = "kebab-case")]
 pub enum TaskId {
     ChangeEmail,
@@ -130,6 +135,7 @@ impl TaskId {
         TaskId::DeleteAccount,
     ];
 
+    /// The task's id, as files and settings name it.
     pub fn id(self) -> &'static str {
         match self {
             Self::ChangeEmail => "change-email",
@@ -139,6 +145,7 @@ impl TaskId {
         }
     }
 
+    /// The task's name, as its tab shows it.
     pub fn label(self) -> &'static str {
         match self {
             Self::ChangeEmail => "Change email",

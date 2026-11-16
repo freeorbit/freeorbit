@@ -1,0 +1,268 @@
+//! The Guides tab's lists, read afresh each time so a new scan or an added
+//! service shows at once: Find new, in the checklist's order with the default
+//! ticks, and Review (GM-35, GM-36, GM-40).
+
+use std::collections::BTreeMap;
+
+use freeorbit_plugin_api::{PluginContext, PluginError};
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
+use super::store::{self, FoundGuide, StoredGuide};
+use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
+use crate::services::catalog::{Catalog, Category, TaskGuide, TaskId};
+use crate::services::checklist::ServiceStatus;
+use crate::services::guide::{own_guides, shipped_for, OwnTab};
+use crate::services::scan::{load_visible, FoundService};
+
+/// The cap a first run starts with, in cents (D-GM-068).
+pub const FIRST_CAP_CENTS: u32 = 500;
+
+/// One row of Find new.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct FindRow {
+    pub organization: String,
+    pub name: String,
+    pub category: String,
+    pub category_id: String,
+    /// The tasks a run would ask, by id.
+    pub tasks: Vec<TaskId>,
+    /// Why it is listed: no guide, or which tasks are missing.
+    pub why: String,
+    #[specta(type = specta_typescript::Number)]
+    pub estimate_cents: u32,
+    pub ticked: bool,
+    /// Why it cannot be ticked, such as a service marked done (GM-36.2).
+    pub held: Option<String>,
+}
+
+/// One found guide in Review.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct FoundReviewRow {
+    pub organization: String,
+    pub name: String,
+    pub task: TaskId,
+    #[specta(type = specta_typescript::Number)]
+    pub run: i64,
+    pub found: String,
+    #[specta(type = specta_typescript::Number)]
+    pub steps: u32,
+    #[specta(type = specta_typescript::Number)]
+    pub sources: u32,
+    /// Such as a task the sources did not cover.
+    pub warning: Option<String>,
+}
+
+/// The tab's lists and counts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct GuideLists {
+    pub find_new: Vec<FindRow>,
+    pub review: Vec<FoundReviewRow>,
+    /// The cap the next run starts with (GM-37.2).
+    #[specta(type = specta_typescript::Number)]
+    pub cap_cents: u32,
+}
+
+/// Whether a task already has a guide: mine, ours that covers it, or one found.
+fn has_guide(
+    task: TaskId,
+    row: &FoundService,
+    catalog: &Catalog,
+    own: Option<&Vec<OwnTab>>,
+    found: &BTreeMap<(String, TaskId), FoundGuide>,
+) -> bool {
+    let mine = own.is_some_and(|tabs| {
+        tabs.iter()
+            .any(|tab| !tab.added && tab.label == task.label() && tab.guide.is_some())
+    });
+    let ours = shipped_for(row, catalog).is_some_and(|service| match task {
+        TaskId::ChangeEmail => !service.sections.is_empty(),
+        other => matches!(service.task(other), Some(TaskGuide::Covered { .. })),
+    });
+    mine || ours || found.contains_key(&(row.organization.clone(), task))
+}
+
+/// Why a row's status keeps it unticked (GM-36.2).
+fn held(status: ServiceStatus) -> Option<String> {
+    match status {
+        ServiceStatus::Done => Some("Marked done".into()),
+        ServiceStatus::Skipped => Some("Skipped".into()),
+        ServiceStatus::DeleteAccount => Some("Delete account instead".into()),
+        ServiceStatus::Todo | ServiceStatus::Unsubscribe => None,
+    }
+}
+
+/// A service's estimate: the fixed figures, or the user's own average once
+/// their runs hold enough services (D-GM-073).
+fn estimate(tasks: usize, own_costs: &[u64]) -> u32 {
+    if own_costs.len() < OWN_AVERAGE_AFTER {
+        return fixed_estimate_cents(tasks);
+    }
+    let average = own_costs.iter().sum::<u64>() / own_costs.len() as u64;
+    u32::try_from(average.div_ceil(10_000))
+        .unwrap_or(u32::MAX)
+        .max(1)
+}
+
+/// Tick down the order while the total stays within the cap, stopping at the
+/// first that would pass it (GM-36.3, GM-36.10).
+fn default_ticks(rows: &mut [FindRow], cap_cents: u32) {
+    let mut total = 0u32;
+    let mut full = false;
+    for row in rows.iter_mut().filter(|row| row.held.is_none()) {
+        full |= total + row.estimate_cents > cap_cents;
+        row.ticked = !full;
+        if row.ticked {
+            total += row.estimate_cents;
+        }
+    }
+}
+
+/// The tab's lists, read afresh.
+pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, PluginError> {
+    let (mut services, _) = load_visible(ctx)?;
+    // The checklist's order: its category groups, then each row's place (GM-36.1).
+    services.sort_by_key(|row| (row.group_position, row.position));
+    let own = own_guides(ctx)?;
+    let found = store::found_guides(ctx)?;
+    let (ticks, cap_cents, own_costs) = ctx.with_db(|conn| {
+        Ok((
+            store::ticks(conn)?,
+            store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS),
+            store::finished_costs(conn)?,
+        ))
+    })?;
+    let mut find_new = Vec::new();
+    for row in &services {
+        let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
+        let asked = tasks_for(category);
+        let missing: Vec<TaskId> = asked
+            .iter()
+            .copied()
+            .filter(|task| !has_guide(*task, row, catalog, own.get(&row.organization), &found))
+            .collect();
+        if missing.is_empty() {
+            continue;
+        }
+        let why = match missing.len() == asked.len() {
+            true => "No guide".to_owned(),
+            false => format!(
+                "Missing {}",
+                missing
+                    .iter()
+                    .map(|t| t.label())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        };
+        find_new.push(FindRow {
+            organization: row.organization.clone(),
+            name: row.name.clone(),
+            category: row.category.clone(),
+            category_id: row.category_id.clone(),
+            estimate_cents: estimate(missing.len(), &own_costs),
+            tasks: missing,
+            why,
+            ticked: false,
+            held: held(row.status),
+        });
+    }
+    match &ticks {
+        Some(saved) => {
+            for row in find_new.iter_mut().filter(|row| row.held.is_none()) {
+                row.ticked = saved.get(&row.organization).copied().unwrap_or(false);
+            }
+        }
+        None => default_ticks(&mut find_new, cap_cents),
+    }
+    let names: BTreeMap<&str, &str> = services
+        .iter()
+        .map(|s| (s.organization.as_str(), s.name.as_str()))
+        .collect();
+    let mut review: Vec<FoundReviewRow> = found
+        .values()
+        .filter(|guide| guide.checked.is_none())
+        .map(|guide| review_row(guide, names.get(guide.organization.as_str()).copied()))
+        .collect();
+    review.sort_by(|a, b| b.run.cmp(&a.run).then(a.found.cmp(&b.found)));
+    Ok(GuideLists {
+        find_new,
+        review,
+        cap_cents,
+    })
+}
+
+fn review_row(guide: &FoundGuide, name: Option<&str>) -> FoundReviewRow {
+    let (steps, sources, warning) = match &guide.guide {
+        StoredGuide::Covered { sections, sources } => {
+            let steps = sections
+                .iter()
+                .map(|s| match &s.body {
+                    crate::services::catalog::GuideBody::Steps { steps } => steps.len(),
+                    crate::services::catalog::GuideBody::Paragraph { .. } => 1,
+                })
+                .sum::<usize>();
+            (steps as u32, sources.len() as u32, None)
+        }
+        StoredGuide::NotCovered => (
+            0,
+            0,
+            Some(format!("{}: not in its sources", guide.task.label())),
+        ),
+    };
+    FoundReviewRow {
+        organization: guide.organization.clone(),
+        name: name.unwrap_or(&guide.organization).to_owned(),
+        task: guide.task,
+        run: guide.run,
+        found: guide.found.clone(),
+        steps,
+        sources,
+        warning,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(estimate: u32, held: Option<&str>) -> FindRow {
+        FindRow {
+            organization: format!("o{estimate}"),
+            name: String::new(),
+            category: String::new(),
+            category_id: String::new(),
+            tasks: vec![TaskId::ChangeEmail],
+            why: String::new(),
+            estimate_cents: estimate,
+            ticked: false,
+            held: held.map(str::to_owned),
+        }
+    }
+
+    // GM-36.3, GM-36.10: tick in order up to the cap, stop at the first that
+    // would pass it, never skip to a cheaper one; held rows stay unticked.
+    #[test]
+    fn default_ticks_stop_at_the_first_past_the_cap() {
+        let mut rows = vec![
+            row(6, None),
+            row(8, Some("Marked done")),
+            row(8, None),
+            row(10, None),
+            row(1, None),
+        ];
+        default_ticks(&mut rows, 15);
+        let ticked: Vec<bool> = rows.iter().map(|r| r.ticked).collect();
+        assert_eq!(ticked, [true, false, true, false, false]);
+    }
+
+    // D-GM-073: the user's own average after 10 services.
+    #[test]
+    fn the_estimate_learns_after_ten_services() {
+        assert_eq!(estimate(2, &[50_000; 9]), 8);
+        assert_eq!(estimate(2, &[50_000; 10]), 5);
+    }
+}

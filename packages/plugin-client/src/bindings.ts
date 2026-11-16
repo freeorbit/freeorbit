@@ -397,6 +397,24 @@ export const commands = {
 	uplinkRemoveTask: (organization: string, tab: string) => typedError<ServiceGuide_Serialize, CommandError>(__TAURI_INVOKE("uplink_remove_task", { organization, tab })),
 	/**  The subject the assistant gets for a tab of a row (GM-29). */
 	uplinkGuideSubject: (organization: string, tab: string) => __TAURI_INVOKE<string>("uplink_guide_subject", { organization, tab }),
+	/**  Find new, Review, and the latest run (GM-35). */
+	uplinkGuides: () => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_guides")),
+	/**  Tick or untick services in Find new; the user's ticks stay (GM-36.3). */
+	uplinkSetGuideTicks: (ticks: GuideTick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_guide_ticks", { ticks })),
+	/**
+	 *  Fetch, after the confirmation: the user's one yes covers this run's
+	 *  services (D-GM-119), and the run is a plugin job (GM-37).
+	 */
+	uplinkFetchGuides: (capCents: number) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_fetch_guides", { capCents })),
+	/**  Stop the run: start nothing more, and let what started finish. */
+	uplinkStopGuides: () => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_stop_guides")),
+	/**  Mark found guides checked (GM-38.2, GM-40.3). */
+	uplinkMarkGuidesChecked: (picks: GuidePick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_mark_guides_checked", { picks })),
+	/**
+	 *  Discard found guides, after the confirmation; ours and the user's own stay
+	 *  (GM-38.12, GM-40.3).
+	 */
+	uplinkDiscardFoundGuides: (picks: GuidePick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_discard_found_guides", { picks })),
 };
 
 /* Constants */
@@ -1149,6 +1167,41 @@ export type Event_Serialize = {
 	letter: string | null,
 };
 
+/**  One row of Find new. */
+export type FindRow = FindRow_Serialize | FindRow_Deserialize;
+
+/**  One row of Find new. */
+export type FindRow_Deserialize = {
+	organization: string,
+	name: string,
+	category: string,
+	categoryId: string,
+	/**  The tasks a run would ask, by id. */
+	tasks: TaskId[],
+	/**  Why it is listed: no guide, or which tasks are missing. */
+	why: string,
+	estimateCents: number,
+	ticked: boolean,
+	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
+	held?: string | null,
+};
+
+/**  One row of Find new. */
+export type FindRow_Serialize = {
+	organization: string,
+	name: string,
+	category: string,
+	categoryId: string,
+	/**  The tasks a run would ask, by id. */
+	tasks: TaskId[],
+	/**  Why it is listed: no guide, or which tasks are missing. */
+	why: string,
+	estimateCents: number,
+	ticked: boolean,
+	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
+	held: string | null,
+};
+
 export type Finish = Finish_Serialize | Finish_Deserialize;
 
 export type Finish_Deserialize = {
@@ -1301,6 +1354,35 @@ export type FoundModels = {
 	choices: ModelChoice[],
 };
 
+/**  One found guide in Review. */
+export type FoundReviewRow = FoundReviewRow_Serialize | FoundReviewRow_Deserialize;
+
+/**  One found guide in Review. */
+export type FoundReviewRow_Deserialize = {
+	organization: string,
+	name: string,
+	task: TaskId,
+	run: number,
+	found: string,
+	steps: number,
+	sources: number,
+	/**  Such as a task the sources did not cover. */
+	warning?: string | null,
+};
+
+/**  One found guide in Review. */
+export type FoundReviewRow_Serialize = {
+	organization: string,
+	name: string,
+	task: TaskId,
+	run: number,
+	found: string,
+	steps: number,
+	sources: number,
+	/**  Such as a task the sources did not cover. */
+	warning: string | null,
+};
+
 export type FoundService = FoundService_Serialize | FoundService_Deserialize;
 
 export type FoundService_Deserialize = {
@@ -1423,6 +1505,31 @@ export type GuideLink = {
 	address: string,
 };
 
+/**  The tab's lists and counts. */
+export type GuideLists = GuideLists_Serialize | GuideLists_Deserialize;
+
+/**  The tab's lists and counts. */
+export type GuideLists_Deserialize = {
+	findNew: FindRow_Deserialize[],
+	review: FoundReviewRow_Deserialize[],
+	/**  The cap the next run starts with (GM-37.2). */
+	capCents: number,
+};
+
+/**  The tab's lists and counts. */
+export type GuideLists_Serialize = {
+	findNew: FindRow_Serialize[],
+	review: FoundReviewRow_Serialize[],
+	/**  The cap the next run starts with (GM-37.2). */
+	capCents: number,
+};
+
+/**  One found guide, by service and task. */
+export type GuidePick = {
+	organization: string,
+	task: TaskId,
+};
+
 export type GuideSection = {
 	heading: string,
 	body: GuideBody,
@@ -1491,6 +1598,27 @@ export type GuideTab_Serialize = {
 	own: OwnGuide_Serialize | null,
 	/**  Our sections on this tab changed since the user saved theirs. */
 	oursUpdated: boolean,
+};
+
+/**  One tick changed in Find new. */
+export type GuideTick = {
+	organization: string,
+	ticked: boolean,
+};
+
+/**  Everything the tab draws. */
+export type GuidesView = GuidesView_Serialize | GuidesView_Deserialize;
+
+/**  Everything the tab draws. */
+export type GuidesView_Deserialize = {
+	lists: GuideLists_Deserialize,
+	run?: RunView_Deserialize | null,
+};
+
+/**  Everything the tab draws. */
+export type GuidesView_Serialize = {
+	lists: GuideLists_Serialize,
+	run: RunView_Serialize | null,
 };
 
 /**  The last hand-over, for the line on the companies page (DR-05). */
@@ -2979,6 +3107,63 @@ export type RightChoice_Serialize = {
 /**  What a request asks for (DR-06). */
 export type RightId = "access" | "erasure" | "objection" | "correction";
 
+/**  One service in the latest run. */
+export type RunRow = RunRow_Serialize | RunRow_Deserialize;
+
+/**  One service in the latest run. */
+export type RunRow_Deserialize = {
+	organization: string,
+	name: string,
+	state: ServiceState,
+	reason?: string | null,
+	costCents: number,
+};
+
+/**  One service in the latest run. */
+export type RunRow_Serialize = {
+	organization: string,
+	name: string,
+	state: ServiceState,
+	reason: string | null,
+	costCents: number,
+};
+
+/**  How a run ended, or that it still goes. */
+export type RunState = "running" | "finished" | 
+/**  The next service's estimate would have passed the cap (GM-37.13). */
+"at-cap" | 
+/**  Stop, closing the app, AI off, or Claude disconnected (GM-37.4, GM-37.12, GM-37.14). */
+"stopped" | 
+/**  Claude refused the account (GM-37.8). */
+"refused";
+
+/**  The latest run, for its progress and summary. */
+export type RunView = RunView_Serialize | RunView_Deserialize;
+
+/**  The latest run, for its progress and summary. */
+export type RunView_Deserialize = {
+	id: number,
+	started: string,
+	capCents: number,
+	spentCents: number,
+	state: RunState,
+	/**  Claude's words when it refused the account, without the key. */
+	said?: string | null,
+	services: RunRow_Deserialize[],
+};
+
+/**  The latest run, for its progress and summary. */
+export type RunView_Serialize = {
+	id: number,
+	started: string,
+	capCents: number,
+	spentCents: number,
+	state: RunState,
+	/**  Claude's words when it refused the account, without the key. */
+	said: string | null,
+	services: RunRow_Serialize[],
+};
+
 export type ScanPhase = 
 /**  No Takeout summary yet. */
 "need-archive" | "idle" | "running" | "paused" | "failed" | "done";
@@ -3060,6 +3245,9 @@ export type ServiceGuide_Serialize = {
 	 */
 	fromMail: MailUnsubscribe | null,
 };
+
+/**  How one service's part in a run stands. */
+export type ServiceState = "waiting" | "searching" | "done" | "left-out" | "failed";
 
 /**  The five statuses in GM-17. A service with no row is to do. */
 export type ServiceStatus = "todo" | "done" | "skipped" | 

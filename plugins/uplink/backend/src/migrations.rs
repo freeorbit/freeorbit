@@ -37,6 +37,8 @@ mod released_migrations {
         "3d3bf0182f673bd0",
         // Chunk 38j3: the unsubscribe mail's instant, and an off-site mark (GM-16.17).
         "a5d9a180d3e81a24",
+        // Chunk 37b1: the Guides tab's runs, found guides, and ticks.
+        "2d089553d6ffe097",
     ];
 
     #[test]

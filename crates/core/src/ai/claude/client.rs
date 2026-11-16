@@ -24,7 +24,13 @@ const CONNECT_LIMIT: Duration = Duration::from_secs(15);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Failure {
     /// Claude answered with an error, in its own words, without the key.
-    Said { status: u16, words: String },
+    /// `account` is a refusal of the account itself: a wrong key, no access,
+    /// or no credit left, read before the key is hidden (GM-37.8).
+    Said {
+        status: u16,
+        words: String,
+        account: bool,
+    },
     /// No reply came, or it could not be read, so nothing says what it cost.
     NoReply,
 }
@@ -77,8 +83,10 @@ pub(crate) fn post(
         .as_ref()
         .and_then(error_words)
         .unwrap_or_else(|| format!("status {status}"));
+    let account = matches!(status, 401 | 403) || words.contains("credit balance");
     Err(Failure::Said {
         status,
+        account,
         words: scrub_key(&words, key)
             .chars()
             .take(MAX_WORDS_CHARS)

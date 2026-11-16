@@ -92,7 +92,7 @@ fn other(message: &str) -> CoreError {
 }
 
 /// Pick, read, and scan a DS-GM-23 profile, add S12 by name, and open the checklist.
-fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
+pub(crate) fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let path = core
         .data_dir()
