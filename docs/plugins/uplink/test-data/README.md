@@ -105,6 +105,8 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-16, 37c, again.** GM-39.14 added (D-GM-131): GT13's first flagged with no reason, GT13 and GT15 checked after their flag is removed; G-GM-11 answered (D-GM-132). Held back: GT17's second, GT18, and the `gmail-gtab-check-unflagged` and `-check-then-update` states; GM-39.9 is shown by a unit test instead, since no generator plays a plugin update now. (GM-39)
+- **2026-11-16, 37c.** GM-39's data drawn in DS-GM-40: roles GT12 to GT17, `gmail-gtab-check-open` and `-check-confirm`, fixtures `gmail-gtab-check-sent` and `-check-answer`, and `gmail-gtab-interrupt` gains a check run; G-GM-08 to G-GM-10 answered (D-GM-128 to D-GM-130); GM-39 gains its failed-check line. (GM-39)
 - **2026-11-16, 37b1.** Guides tab redrawn lean: DS-GM-40 over DS-GM-23's archive, 8 `gmail-gtab-` states, 6 fixtures, the `claude-reply` refusal class, R-GM-235 proposed, G-GM-06 and G-GM-07. GM-35 to GM-38, GM-40.
 - **2026-11-16.** One dataset per flow area under D-WF-102: DS-GM-31 joins DS-GM-30, DS-GM-33 and DS-GM-34 join DS-GM-32, DS-GM-38 joins DS-GM-37, with their markers renumbered; DS-GM-27 and DS-GM-28 stay apart. Ruleless rows and their fixtures pruned (D-WF-101). No story changed.
 - **2026-11-16.** Lean prune under D-WF-101: 75 rules with no leak or loss tie dropped, with their citations; R-GM-27 kept for the AI-off proof rows; G-GM-04 closed by the drop of R-GM-52. No story changed.

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { FindRow } from "@freeorbit/plugin-client";
 
-import { capCents, dollars, ticked } from "./guidesText.ts";
+import { capCents, checkRow, dollars, ticked } from "./guidesText.ts";
 
 // D-GM-120: $0.10 to $100, rounded to cents; outside is refused.
 // GM-37.2: the cap the confirmation takes.
@@ -30,7 +30,7 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
     name: "",
     category: "",
     categoryId: "",
-    tasks: [],
+    tasks: ["change-email", "other-emails"],
     why: "",
     estimateCents,
     ticked: isTicked,
@@ -40,10 +40,32 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
 
 // GM-36.6: the total counts the ticked rows only.
 // GM-37.2: the estimated total the confirmation shows.
+// UI-014: guides counts each ticked service's tasks.
 test("the total counts ticked rows that are not held", () => {
   assert.deepEqual(ticked([row(6, true), row(8, false), row(8, true), row(9, true, "Marked done")]), {
     count: 2,
+    guides: 4,
     cents: 14,
   });
   assert.equal(dollars(93), "$0.93");
+});
+
+// GM-39.1: a Check existing row says which guide and why, once per reason.
+test("a check row names its tasks when they share a reason", () => {
+  const why = "Ours, checked Nov 2026 · older than 12 months";
+  const row = checkRow({
+    organization: "facebook.com",
+    name: "Facebook",
+    category: "Social",
+    categoryId: "social",
+    tasks: [
+      { task: "change-email", which: "ours", why },
+      { task: "other-emails", which: "ours", why },
+    ],
+    estimateCents: 5,
+    ticked: true,
+    held: null,
+  });
+  assert.equal(row.line, `Change email, Other emails: ${why}`);
+  assert.deepEqual(row.tasks, ["change-email", "other-emails"]);
 });

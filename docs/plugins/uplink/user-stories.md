@@ -652,6 +652,8 @@ Acceptance:
 - I can flag our guides and found guides, never my own.
 - Checked on the same calendar day 12 months back, in my zone, is not stale yet.
 - A flagged found guide I have not checked yet stays in Review.
+- If a check fails, is stopped, or its answer is not kept, the guide stays as it was, with its date, its sources, and my flag. Risk: high (loss)
+- I can remove my flag from a guide. It then leaves Check existing unless it is stale.
 
 ### GM-40. Review found guides in bulk
 

@@ -417,6 +417,22 @@ export const commands = {
 	uplinkDiscardFoundGuides: (picks: GuidePick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_discard_found_guides", { picks })),
 	/**  Save an edited found guide as the user's own; the found copy goes (GM-38.2). */
 	uplinkSaveFoundGuide: (organization: string, task: TaskId, guide: OwnGuide_Deserialize) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_found_guide", { organization, task, guide })),
+	/**  Tick or untick services in Check existing (GM-39.3). */
+	uplinkSetGuideCheckTicks: (ticks: GuideTick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_guide_check_ticks", { ticks })),
+	/**
+	 *  Check, after the confirmation: as Fetch, for Check existing's ticked
+	 *  guides (GM-39.3, D-GM-119).
+	 */
+	uplinkCheckGuides: (capCents: number) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_check_guides", { capCents })),
+	/**
+	 *  Flag our guide or a found guide on a task as wrong; the reason stays on
+	 *  this machine (GM-39.2).
+	 */
+	uplinkFlagGuide: (organization: string, task: TaskId, which: GuideWhich, reason: string | null) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_flag_guide", { organization, task, which, reason })),
+	/**  Take a flag off a task's guide. */
+	uplinkUnflagGuide: (organization: string, task: TaskId) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_unflag_guide", { organization, task })),
+	/**  The user saw how the run ended and went back to the list (ERR-069). */
+	uplinkGuidesRunSeen: (run: number) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_guides_run_seen", { run })),
 };
 
 /* Constants */
@@ -1536,6 +1552,64 @@ export type GmailImap_Serialize = {
 /**  A section's text: one paragraph, or steps shown numbered (APP-24). */
 export type GuideBody = { form: "paragraph"; text: string } | { form: "steps"; steps: string[] };
 
+/**  One row of Check existing: a service and its stale guides. */
+export type GuideCheckRow = GuideCheckRow_Serialize | GuideCheckRow_Deserialize;
+
+/**  One row of Check existing: a service and its stale guides. */
+export type GuideCheckRow_Deserialize = {
+	organization: string,
+	name: string,
+	category: string,
+	categoryId: string,
+	tasks: GuideCheckTask[],
+	estimateCents: number,
+	ticked: boolean,
+	/**  Why it cannot be ticked, such as a service marked done. */
+	held?: string | null,
+};
+
+/**  One row of Check existing: a service and its stale guides. */
+export type GuideCheckRow_Serialize = {
+	organization: string,
+	name: string,
+	category: string,
+	categoryId: string,
+	tasks: GuideCheckTask[],
+	estimateCents: number,
+	ticked: boolean,
+	/**  Why it cannot be ticked, such as a service marked done. */
+	held: string | null,
+};
+
+/**  One guide a check would ask about. */
+export type GuideCheckTask = {
+	task: TaskId,
+	which: GuideWhich,
+	/**  Such as "Ours, checked Nov 2025 · older than 12 months". */
+	why: string,
+};
+
+/**  A flag on one task's guide. */
+export type GuideFlag = GuideFlag_Serialize | GuideFlag_Deserialize;
+
+/**  A flag on one task's guide. */
+export type GuideFlag_Deserialize = {
+	which: GuideWhich,
+	/**  The user's words, if any. Shown on its guide only. */
+	reason?: string | null,
+	/**  `YYYY-MM-DD`, when it was flagged. */
+	flagged: string,
+};
+
+/**  A flag on one task's guide. */
+export type GuideFlag_Serialize = {
+	which: GuideWhich,
+	/**  The user's words, if any. Shown on its guide only. */
+	reason: string | null,
+	/**  `YYYY-MM-DD`, when it was flagged. */
+	flagged: string,
+};
+
 /**  A link button. The address is `http` or `https`. */
 export type GuideLink = {
 	label: string,
@@ -1601,7 +1675,9 @@ export type GuideState = "ours" | "yours" |
  *  The assistant found one that is not checked yet, and there is no own
  *  guide (GM-38).
  */
-"found" | "none";
+"found" | 
+/**  The user flagged one of its guides as wrong (GM-39.2). */
+"flagged" | "none";
 
 /**  One task tab of an open service (GM-16). */
 export type GuideTab = GuideTab_Serialize | GuideTab_Deserialize;
@@ -1629,6 +1705,8 @@ export type GuideTab_Deserialize = {
 	oursUpdated: boolean,
 	/**  A guide the assistant found for this tab (GM-38). */
 	found?: FoundTab_Deserialize | null,
+	/**  The user's flag on our guide or the found guide (GM-39.2). */
+	flag?: GuideFlag_Deserialize | null,
 };
 
 /**  One task tab of an open service (GM-16). */
@@ -1654,6 +1732,8 @@ export type GuideTab_Serialize = {
 	oursUpdated: boolean,
 	/**  A guide the assistant found for this tab (GM-38). */
 	found: FoundTab_Serialize | null,
+	/**  The user's flag on our guide or the found guide (GM-39.2). */
+	flag: GuideFlag_Serialize | null,
 };
 
 /**  One tick changed in Find new. */
@@ -1662,18 +1742,28 @@ export type GuideTick = {
 	ticked: boolean,
 };
 
+/**
+ *  Which guide on a task a flag or a check is about. Never the user's own
+ *  (GM-39.10).
+ */
+export type GuideWhich = "ours" | "found";
+
 /**  Everything the tab draws. */
 export type GuidesView = GuidesView_Serialize | GuidesView_Deserialize;
 
 /**  Everything the tab draws. */
 export type GuidesView_Deserialize = {
 	lists: GuideLists_Deserialize,
+	/**  Check existing's rows, in the checklist's order (GM-39). */
+	check: GuideCheckRow_Deserialize[],
 	run?: RunView_Deserialize | null,
 };
 
 /**  Everything the tab draws. */
 export type GuidesView_Serialize = {
 	lists: GuideLists_Serialize,
+	/**  Check existing's rows, in the checklist's order (GM-39). */
+	check: GuideCheckRow_Serialize[],
 	run: RunView_Serialize | null,
 };
 
@@ -3163,6 +3253,12 @@ export type RightChoice_Serialize = {
 /**  What a request asks for (DR-06). */
 export type RightId = "access" | "erasure" | "objection" | "correction";
 
+/**
+ *  What a run does: find guides for services with none, or check existing
+ *  ones for newer steps (GM-39).
+ */
+export type RunKind = "find" | "check";
+
 /**  One service in the latest run. */
 export type RunRow = RunRow_Serialize | RunRow_Deserialize;
 
@@ -3207,6 +3303,9 @@ export type RunView = RunView_Serialize | RunView_Deserialize;
 /**  The latest run, for its progress and summary. */
 export type RunView_Deserialize = {
 	id: number,
+	kind: RunKind,
+	/**  The user saw its summary and went back to the list. */
+	seen: boolean,
 	started: string,
 	capCents: number,
 	spentCents: number,
@@ -3219,6 +3318,9 @@ export type RunView_Deserialize = {
 /**  The latest run, for its progress and summary. */
 export type RunView_Serialize = {
 	id: number,
+	kind: RunKind,
+	/**  The user saw its summary and went back to the list. */
+	seen: boolean,
 	started: string,
 	capCents: number,
 	spentCents: number,

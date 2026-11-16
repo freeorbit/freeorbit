@@ -68,7 +68,7 @@ sends = "Sends up to 3 addresses from that search."
 id = "claude-web"
 kind = "claude-web"
 label = "Claude's web search"
-sends = "Sends each ticked service's name, its domains, and its task names, for a Guides run. Claude picks its own searches and pages."
+sends = "Sends each ticked service's name, its domains, and its task names, for a Guides run, and for a check each guide's current steps and whether it is old or flagged. Claude picks its own searches and pages."
 
 [[hands_over]]
 kind = "services"

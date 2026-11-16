@@ -144,6 +144,7 @@ fn resolve(
     (chosen, options)
 }
 
+/// The saved permission and choice for one plugin's tool line.
 pub(crate) fn saved_use(
     db: &Connection,
     plugin_id: &str,

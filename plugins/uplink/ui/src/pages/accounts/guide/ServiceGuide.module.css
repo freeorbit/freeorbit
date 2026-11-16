@@ -186,3 +186,13 @@
 .switchTitle {
   font-weight: var(--font-weight-strong);
 }
+
+/* gm-accounts-flagged: Remove the flag at the mark's end. */
+.flagEnd {
+  margin-left: auto;
+}
+
+/* gm-accounts-flag: the reason takes the dialog's width. */
+.flagReason {
+  width: 100%;
+}

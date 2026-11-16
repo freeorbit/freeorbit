@@ -1,24 +1,14 @@
 # Review findings
 
-Last reviewed: 5f57aeb8 on 2026-11-16, diff, plus uncommitted changes.
-Deep reviewed: 729bf912 on 2026-11-15.
+Last reviewed: c318b08e on 2026-11-17, diff, plus uncommitted changes.
+Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `5f57aeb8..5f57aeb8` and uncommitted | 2026-11-16 | diff |
-| `514f6e6d` and uncommitted | 2026-11-16 | diff |
-| `795826d8..3ce0afa1` and uncommitted | 2026-11-16 | diff |
-| `795826d8` and uncommitted | 2026-11-16 | diff |
-| `890af6ae..8305e31e` and uncommitted | 2026-11-16 | diff |
-| `9d1fa2b3..890af6ae` and uncommitted | 2026-11-16 | diff |
-| `9d1fa2b3` and uncommitted | 2026-11-16 | diff |
-| `445de6e8..f85b090d` and uncommitted | 2026-11-15 | diff |
-| `729bf912..445de6e8` and uncommitted | 2026-11-15 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -36,6 +26,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-207](#mod-207) | Low | deferred | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
+| [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
+| [MOD-205](#mod-205) | Low | deferred | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
+| [MOD-204](#mod-204) | Low | deferred | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
+| [NAME-016](#name-016) | Low | deferred | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
+| [MOD-202](#mod-202) | Low | deferred | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
+| [MOD-201](#mod-201) | Low | deferred | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
 | [MOD-194](#mod-194) | Low | deferred | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
 | [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
@@ -63,39 +60,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-199](#mod-199) | Low | fixed | guides::run::send_all is 109 lines | plugins/uplink/backend/src/services/guides/run.rs:143 |
-| [MOD-198](#mod-198) | Info | fixed | The plural helper is written three times in the Guides UI | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:37 |
-| [MOD-197](#mod-197) | Low | fixed | The replace-your-guide flow for a found guide is written twice | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:84 |
-| [CMT-052](#cmt-052) | Info | fixed | Public functions in changed files have no comment | plugins/uplink/backend/src/services/catalog/types.rs:46 |
-| [ERR-067](#err-067) | Low | fixed | A task's yes is spent before the key and running-place checks | crates/core/src/ai/claude/task.rs:146 |
-| [TEST-038](#test-038) | Low | fixed | Claude chat's reply cap and streamed error event have no test | crates/core/src/ai/claude/chat.rs:95 |
-| [ARCH-012](#arch-012) | Low | fixed | ai::chat and ai::claude import each other, and chat holds the web-task type to count spend | crates/core/src/ai/types.rs:174 |
-| [MOD-193](#mod-193) | Low | fixed | Claude's chat reader repeats chat.rs's stream reader with different limits | crates/core/src/ai/claude/chat.rs:59 |
-| [MOD-192](#mod-192) | Low | fixed | ModelRequest::stream dispatches Claude by an early return and an unreachable arm | crates/core/src/ai/chat.rs:236 |
-| [SEC-096](#sec-096) | Info | fixed | gitleaks flags the stand-in's synthetic test key header | tools/testdata/src/stand_in/claude.rs:83 |
-| [SEC-095](#sec-095) | Medium | fixed | A paused task may reset its search and fetch caps each round | crates/core/src/ai/claude/task.rs |
-| [SEC-094](#sec-094) | Medium | fixed | An empty fetch-domain list lets Claude read any page | crates/core/src/ai/claude/messages.rs:31 |
-| [NAME-015](#name-015) | Low | fixed | Stale dataset IDs left in names and prose after the dataset merge | tools/testdata/src/downlink/optional_ai/mod.rs:99 |
-| [CMT-051](#cmt-051) | Info | fixed | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
-| [ERR-065](#err-065) | Low | fixed | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
-| [SEC-093](#sec-093) | Medium | fixed | Chat on a rewriting topic sends the letter's details unmasked | crates/core/src/ai/chat.rs:438 |
-| [MOD-191](#mod-191) | Low | fixed | Stripping rule IDs left a broken comment and empty assert tails | tools/testdata/src/downlink/manifest.rs:3 |
-| [CMT-049](#cmt-049) | Info | fixed | medium in the App test data has no comment | tools/testdata/src/app/models.rs:121 |
-| [MOD-189](#mod-189) | Low | fixed | take_restored reads plugin_secret outside the secrets module, and mixes four jobs | crates/core/src/data_folder/backup.rs:146 |
-| [MOD-188](#mod-188) | Low | fixed | The backup passphrase rule is written in Rust and again in TypeScript | apps/desktop/src/parts/passphrase.ts:10 |
-| [MOD-187](#mod-187) | Info | fixed | Memory and disk are read again on every model_status poll | crates/core/src/ai/models.rs:305 |
-| [TEST-035](#test-035) | Info | fixed | scrub_key's test is a second test module with a duplicate case | crates/core/src/ai/cloud.rs:353 |
-| [CMT-048](#cmt-048) | Low | fixed | scrub_key's comment took service_problem's line, which now has none | crates/core/src/ai/cloud.rs:86 |
-| [MOD-184](#mod-184) | Low | fixed | Check again skips the one-open-request-per-kind rule | plugins/downlink/backend/src/requests/follow.rs:341 |
-| [CMT-046](#cmt-046) | Low | fixed | A comment left on the wrong function, and functions with no comment | plugins/downlink/backend/src/requests/view.rs:335 |
-| [CMT-047](#cmt-047) | Info | fixed | project-structure.md lists only one ui-kit hook | docs/app/project-structure.md:150 |
-| [TEST-034](#test-034) | Low | fixed | The scroll fade's more-below rule has no test | packages/ui-kit/src/hooks/useScrollFade.ts:15 |
-| [ERR-062](#err-062) | Low | fixed | A paused journey whose plugin this build does not ship stops the app from opening | crates/core/src/plugin_host/journey.rs:115 |
-| [ARCH-011](#arch-011) | Medium | fixed | The App's launch states install both plugins, yet are listed as "The app, no plugin" | tools/testdata/src/scenarios.rs:44 |
-| [SEC-090](#sec-090) | Info | fixed | The fast Rust test step treats a failed git diff as nothing changed | tools/check/rust-changed.mjs:69 |
-| [SEC-089](#sec-089) | Info | fixed | The GreenMail test image is pinned by tag, not digest | tools/testdata/src/greenmail.rs:16 |
-| [SEC-088](#sec-088) | Low | fixed | Default save names are built from company names that keep / and .. | plugins/downlink/ui/src/parts/exportRequests.ts:9 |
-| [SEC-087](#sec-087) | Low | fixed | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
+| [MOD-208](#mod-208) | Info | fixed | recheck_found reads every found guide to update one | plugins/uplink/backend/src/services/guides/store.rs:423 |
+| [CMT-053](#cmt-053) | Low | fixed | Comments that no longer hold, and a shared function with none | plugins/uplink/backend/src/services/guides/flags.rs:19 |
+| [TEST-039](#test-039) | Low | fixed | The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:27 |
+| [ERR-070](#err-070) | Low | fixed | Guides test data keeps today in a process-wide setting, written outside its lock | tools/testdata/src/uplink/guides_tab.rs:47 |
+| [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
+| [UI-014](#ui-014) | Low | fixed | Counts say guides but count services | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:64 |
+| [UI-013](#ui-013) | Low | fixed | The flag mark says a guide is listed in Check existing when it is not | plugins/uplink/ui/src/pages/accounts/guide/Flag.tsx:48 |
+| [ERR-069](#err-069) | Low | fixed | Whether the last run's summary was seen is reset on every mount | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:48 |
+| [ERR-068](#err-068) | Low | fixed | Accounts and the Guides tab each poll and hold their own Guides view | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:49 |
+| [MOD-200](#mod-200) | Medium | fixed | Four places decide what our guide holds for a task and its checked date, and they disagree | plugins/uplink/backend/src/services/guide/mod.rs:226 |
+| [SEC-099](#sec-099) | Low | fixed | The manifest's Claude line says what Find sends, not what Check sends | plugins/uplink/manifest.toml:71 |
+| [SEC-098](#sec-098) | Medium | fixed | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -266,6 +242,118 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-207
+
+**crates/core/src/ai has five files about the downloaded model with no group**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-17 |
+| Evidence | catalog, fetch, machine, models and runner share one job beside claude/. |
+| Why it matters | CS-FOLDER asks for a subfolder at three files. |
+| Suggestion | Move them into ai/local/ in their own commit. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### MOD-206
+
+**Other components over 100 lines that the ledger does not hold**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
+| Why it matters | Over the function rule. |
+| Suggestion | Move the checklist section into its own component; look at the others when they next change. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### MOD-205
+
+**Guides tab components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | GuidesTab 168, FindNew 129, Review 115, FoundGuide 113, TabGuide 125 lines, each holding several screens. |
+| Why it matters | New code over the function rule. |
+| Suggestion | Split NoClaude, the pick list's group and foot, ReviewList and its discard dialog, FoundActions. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### MOD-204
+
+**The URL checks are written in several places**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | same page is in guide_proposal.rs:278 and reply.rs:335; host-under-domain is in reply.rs, scan/organizations and catalog. |
+| Why it matters | A fix to one copy, such as reply.rs's user-part check, misses the others. |
+| Suggestion | One small module with same_page and under_domain, tested once. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### NAME-016
+
+**Module and component names no longer say what they hold**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Found | 2026-11-17 |
+| Evidence | services::guide and services::guides import each other; flags.rs holds flags, checked dates and check ticks; FindNew also draws Check existing. |
+| Why it matters | A reader cannot tell which module owns a found guide's state; the two-way import is the shape ARCH-012 removed. |
+| Suggestion | Move per-task stored state into one module both use; rename guides and FindNew for what they are. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### MOD-202
+
+**The Guides UI repeats backend wording and rules**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | TASK_LABELS repeats TaskId::label at 9 sites; findRow compares row.why === 'No guide' with list.rs's string; the cap range is in TS and Rust. |
+| Why it matters | A label, reason or cap change needs two languages, and the string compare breaks silently. |
+| Suggestion | Send each task's label and a typed reason in FindRow; take the cap range from the backend. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
+
+### MOD-201
+
+**One Guides view reads the checklist three times and the found guides three times**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ONCE |
+| Found | 2026-11-17 |
+| Evidence | guides() calls lists(), then load_visible and found_guides again, then check_rows, which reads them a third time; set_ticks and set_check_ticks rebuild more. |
+| Why it matters | The tab polls this every second during a run, twice over. |
+| Suggestion | Read once into one value passed to lists and check_rows; read the cap with store::last_cap. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
 
 ### MOD-194
 
@@ -631,566 +719,209 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-199
+### MOD-208
 
-**guides::run::send_all is 109 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed 2026-11-16: outcome() and progress() split out of send_all. |
-| Found | 2026-11-16 |
-| Evidence | send_all holds the spawn loop, the cap check, the reply-to-state match (about lines 205-225), and the progress report (236-247); MOD-195's split moved the weight here and 37b2's progress line pushed it past 100. |
-| Why it matters | Over the function length rule; the cap logic is the riskiest part and is hardest to read here. |
-| Suggestion | Pull the match on the answer into outcome(ctx, run, item, answer) and the progress line into its own function. |
-| Decision | Accept, fix now, 2026-11-16. |
-
-### MOD-198
-
-**The plural helper is written three times in the Guides UI**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-16: plural(n, noun) in guidesText.ts; services, guides and Review call it. |
-| Found | 2026-11-16 |
-| Evidence | guidesText.ts services and guides, and Review.tsx count, each build `${n} word${n === 1 ? "" : "s"}`. |
-| Why it matters | Small, but each new noun adds a copy. |
-| Suggestion | One plural(n, noun) in guidesText.ts that services, guides, and Review's count call. |
-| Decision | Accept, fix now, 2026-11-16. |
-
-### MOD-197
-
-**The replace-your-guide flow for a found guide is written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-16: guide/useReplaceFound.tsx holds the seed, saveTo and Replace dialog; FoundGuide and BulkEdit use it. |
-| Found | 2026-11-16 |
-| Evidence | FoundGuide.tsx and Review.tsx BulkEdit each seed the tab from the found guide, build the same saveTo (uplinkSaveFoundGuide then reload), hold the write behind setReplace until confirmed, and show the same Replace / Keep mine dialog with identical text. |
-| Why it matters | GM-38.13's rule and wording sit in two places; a change to one misses the other. |
-| Suggestion | One hook, such as useReplaceFound(organization, tab), returning saveTo and the dialog, used by FoundGuide and BulkEdit. |
-| Decision | Accept, fix now, 2026-11-16. |
-
-### CMT-052
-
-**Public functions in changed files have no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in 37b1: one-line comments on the five catalog type functions and gmail_prepare_started. |
-| Found | 2026-11-16 |
-| Evidence | types.rs:46, 60, 74, 135, 144 and testdata scenarios.rs:63 gmail_prepare_started. |
-| Why it matters | CS-CMT asks one line on each public function. |
-| Suggestion | Add one line each. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
-### ERR-067
-
-**A task's yes is spent before the key and running-place checks**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATE |
-| Note | Fixed in 37b1: the Ask-each-time count is checked first and taken only after the key and a running place are held. |
-| Found | 2026-11-16 |
-| Evidence | line_allows decrements the Ask-each-time count before key() and start() can refuse. |
-| Why it matters | A task refused for no key or three running uses up one of the run's allowed tasks. |
-| Suggestion | Take the allowance last, once the key and place are held. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
-### TEST-038
-
-**Claude chat's reply cap and streamed error event have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in 37a: read_events tests an error event and a reply past the limit. |
-| Found | 2026-11-16 |
-| Evidence | read_events' MAX_REPLY_BYTES cut-off and its 'error' event branch are untested. |
-| Why it matters | A limit and a failure path in new code are unproven. |
-| Suggestion | Add one read_events case with an error event and one past the cap. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### ARCH-012
-
-**ai::chat and ai::claude import each other, and chat holds the web-task type to count spend**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in 37a: marked_data moved to ai/marked.rs; chat holds a SpendLog, not ClaudeTasks. |
-| Found | 2026-11-16 |
-| Evidence | chat.rs calls claude::chat::stream; claude/task.rs imports chat::marked_data; Target::Claude holds Arc<ClaudeTasks> only for count. |
-| Why it matters | Chat needs the whole web-task object to add a cost, and the modules depend both ways. |
-| Suggestion | Give chat a small spend handle shared with ClaudeTasks, and move marked_data to a module neither owns. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### MOD-193
-
-**Claude's chat reader repeats chat.rs's stream reader with different limits**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 37a: ai/stream.rs holds the limits and the bounded data-line reader both formats use; a bad line ends either reply. |
-| Found | 2026-11-16 |
-| Evidence | Both read capped data: lines with a running reply cap; caps are 512 KiB vs 256 KiB, line 256 KiB vs 1 MiB, time 300 s vs 600 s; a bad line is skipped in one and ends the reply in the other. |
-| Why it matters | One bound written twice with different numbers; a fix to one misses the other. |
-| Suggestion | Share one bounded data:-line reader or its constants, keeping only the event-to-words step per format. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### MOD-192
-
-**ModelRequest::stream dispatches Claude by an early return and an unreachable arm**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 37a: one match picks every target; the unreachable arm is gone. |
-| Found | 2026-11-16 |
-| Evidence | An early return for Target::Claude, then 'Target::Claude { .. } => unreachable!' in the match below. |
-| Why it matters | The compiler no longer proves every target is handled; a new target is added in two places. |
-| Suggestion | Match once at the top: Claude to claude::chat::stream, the rest to a private stream_openai. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### SEC-096
-
-**gitleaks flags the stand-in's synthetic test key header**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | SEC-SECRET |
-| Note | Fixed in 37a: .gitleaks.toml allowlists APPCANARY-<word>-<4 digits>; gitleaks clean over the range. |
-| Found | 2026-11-16 |
-| Evidence | gitleaks generic-api-key on 'x-api-key: APPCANARY-wrong-0001', a synthetic canary (R-APP-10). |
-| Why it matters | Not a real credential, but a noisy scan hides a later real hit. |
-| Suggestion | Add an APPCANARY allowlist regex to .gitleaks.toml beside the DLPH one, or build the header at run time. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### SEC-095
-
-**A paused task may reset its search and fetch caps each round**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | Medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in 37a: each paused round gets only the searches and fetches left (cap_web_tools); tested at the tool level. |
-| Found | 2026-11-16 |
-| Evidence | The pause_turn loop resends the same body, with the same max_uses, up to 4 times. |
-| Why it matters | If max_uses is per request, one task can run up to 4x the searches the plugin asked for, so the capped-count and spend promises hold only per round. |
-| Suggestion | Subtract the searches counted so far from the next round's max_uses, stop at none left, and test with a stand-in that pauses twice. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### SEC-094
-
-**An empty fetch-domain list lets Claude read any page**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-FAIL |
-| Note | Fixed in 37a: no web_fetch tool without domains; plugin-api says empty means no page is read; tested. |
-| Found | 2026-11-16 |
-| Evidence | task_body adds allowed_domains only when fetch_domains is non-empty; web_task.rs documents empty as any; ClaudeTasks::run refuses nothing. |
-| Why it matters | The threat model's web-page-to-Claude row says a fetch reaches only the plugin's domains (D-GM-072); an empty list fails open to the whole web. |
-| Suggestion | Send no web_fetch tool when fetch_domains is empty (or refuse when max_fetches > 0), and drop 'Empty means any' from the plugin-api contract. |
-| Decision | Accept, fix in 37a, 2026-11-16. |
-
-### NAME-015
-
-**Stale dataset IDs left in names and prose after the dataset merge**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed on testdata/datasets, 2026-11-16: canary list, test name, comment, and TYPED_ADDRESSES renamed. |
-| Found | 2026-11-16 |
-| Evidence | ai-session-end's expect listed -D33-1 and -D34-4; records test named every_d31_canary with a D31 comment; Uplink's provider const D31. |
-| Why it matters | A reader or a canary scan looks for markers that no longer exist. |
-| Suggestion | Rename to the D32-101/204 and D30 markers and plain names. |
-| Decision |  |
-
-### CMT-051
-
-**Two crate-visible functions have no comment**
+**recheck_found reads every found guide to update one**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
 | Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
-| Found | 2026-11-16 |
-| Evidence | ChatLine::new (types.rs:33) and pub(crate) ai_on_local (tools/testdata/src/downlink/optional_ai/states.rs:88) have no comment, while ai_on_drafted and ai_on_no_model do. |
-| Why it matters | The rule asks one line saying what each public function is for. |
-| Suggestion | Add a one-line comment to each. |
-| Decision | Accept, fix with SEC-093, 2026-11-16. |
-
-### ERR-065
-
-**send_chat checks the assistant is on before the lock that marks the reply**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | SEC-FAIL |
-| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
-| Found | 2026-11-16 |
-| Evidence | assistant_settings()?.on is read at chat.rs:432; the lock that sets replying and reads held.turn is at :444-463; turning off runs end_replies after saving (assistant.rs:193-194). Also topic_context, question_masks, and read_masks run before the lock. |
-| Why it matters | Turned off between the check and the lock, end_replies finds nothing running, and the send takes the new turn and reaches the model with the assistant off. ERR-064 closed the gap after marking, not this one. |
-| Suggestion | Capture the turn before the on check and refuse in the marking lock if it changed, or re-check on inside the chats.with closure; test turning off between check and marking. |
-| Decision | Accept, fix with SEC-093, 2026-11-16. |
-
-### SEC-093
-
-**Chat on a rewriting topic sends the letter's details unmasked**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-MIN |
-| Note | Fixed on app/sec-093-mask-topic, 2026-11-16: topic context masked with the question's masks and tested; turn read before the on check and compared in the marking lock; two comments added. |
-| Found | 2026-11-16 |
-| Evidence | send_chat (chat.rs:438-464) masks only the question; messages() (:363-381) sends marked_data(context) unmasked. Downlink reword_topic (assistant.rs:359) puts the letter, with name, account, and reference, in the context. Only rewrite_topic checks rewrites; start_draft masks (actions.rs:183). |
-| Why it matters | The reword action promises details go to the model as placeholders. The desktop panel keeps to rewrite_topic, but core and the webview command do not enforce it, and the removed SEC-086 wait now relies on masking on every path. |
-| Suggestion | Mask the topic context with the same Masks before messages(), or refuse send_chat on a topic that rewrites; add a core test with a stand-in plugin whose rewriting topic holds a detail. |
-| Decision | Accept, fix in its own chunk after testdata/lean, 2026-11-16. |
-
-### MOD-191
-
-**Stripping rule IDs left a broken comment and empty assert tails**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed on app/sec-093-mask-topic: sentence rewritten, cargo fmt run, 2026-11-16. |
-| Found | 2026-11-16 |
-| Evidence | manifest.rs:3 read '//!, read back...'; follow_up, forwarding, and notify tests had whitespace-only assert tails after the lean prune removed their messages. |
-| Why it matters | A comment that no longer reads as a sentence, and noisy diffs. |
-| Suggestion | Rewrite the sentence and run cargo fmt. |
-| Decision |  |
-
-### CMT-049
-
-**medium in the App test data has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in 38i3, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | pub(crate) fn medium has no doc comment; the structure scan lists it. |
-| Why it matters | A reader cannot tell what the medium state holds without reading its body. |
-| Suggestion | One line on what it holds. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-189
-
-**take_restored reads plugin_secret outside the secrets module, and mixes four jobs**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in 38i3, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | take_restored selects plugin_id, key FROM plugin_secret, as backup.rs keep_secret_list and lifecycle.rs do; secrets.rs owns the writes. It also opens app_db three times. |
-| Why it matters | Readers outside secrets.rs must know the table's shape; one function reads settings, finds missing keys, names plugins, and checks the cloud. |
-| Suggestion | One secrets function listing saved keys; the reconnect list in its own function. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-188
-
-**The backup passphrase rule is written in Rust and again in TypeScript**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 38i3, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | backup.rs has MIN_PASSPHRASE and backup_passphrase (NFC, code points); passphrase.ts repeats both with the same message; stage_restore normalizes inline a third time. |
-| Why it matters | D-APP-064 lives in two languages with separate tests, so a change to it must be made twice and can drift. |
-| Suggestion | Let core own the rule: a command returning the problem, and one NFC helper in Rust. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### MOD-187
-
-**Memory and disk are read again on every model_status poll**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
 | Rule | CS-LIST |
-| Note | Fixed in 38i2, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | model_status calls machine::total_memory and free_space each time; useAssistantModels.ts:57 polls modelStatus every second during a download, and free_space builds a fresh Disks list. |
-| Why it matters | A disk and memory scan each second, for numbers that only matter before a download starts. |
-| Suggestion | Skip the reading while a download runs, or read once when the row shows. |
-| Decision | Accept, fix now, 2026-11-15. |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | read_found loads and parses every row to update one, per matched task; read_found has a stray inner block. |
+| Why it matters | Work grows with every found guide. |
+| Suggestion | Select the one row; drop the block. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### TEST-035
+### CMT-053
 
-**scrub_key's test is a second test module with a duplicate case**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in 38i2, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | cloud.rs has mod tests; the diff adds mod scrub_tests. Cases 3 and 4 are the same key split by a line break, once escaped and once literal. |
-| Why it matters | Two test modules in one file, and a case that adds nothing. |
-| Suggestion | Move the test into mod tests and keep one split-key case. |
-| Decision | Accept, fix now, 2026-11-15. |
-
-### CMT-048
-
-**scrub_key's comment took service_problem's line, which now has none**
+**Comments that no longer hold, and a shared function with none**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
+| Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 38i2, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | The line 'What a service said when it refused something, short, without the key.' sits above scrub_key's doc, and service_problem at line 103 has no comment; the structure scan lists it. |
-| Why it matters | One merged comment on scrub_key, and service_problem undocumented. |
-| Suggestion | Move that line back onto service_problem. |
-| Decision | Accept, fix now, 2026-11-15. |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | flags.rs:19 'GuideWhich guide on a task'; ai/mod.rs's list is old; scenarios.rs today() omits the check day; FoundGuide.tsx:146's comment; saved_use has none. |
+| Why it matters | A reader is misled. |
+| Suggestion | Reword each and add a line to saved_use. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### MOD-184
+### TEST-039
 
-**Check again skips the one-open-request-per-kind rule**
+**The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | opensOn, newer_than_ours and findRow have no test; guides_tab.rs asserts estimate < 6, retyped from D-GM-121. |
+| Why it matters | UI logic with no test; a caller re-proving a rule with a copied value. |
+| Suggestion | Move opensOn to a .ts with a test table, add a newer_than_ours case, drop the < 6 assert. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-070
+
+**Guides test data keeps today in a process-wide setting, written outside its lock**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | set_today locks only the write; on_day resets to a fixed day; plugin calls read today outside the lock while tests run in parallel; the check day is also set by name prefix in scenarios.rs. |
+| Why it matters | A test can read another test's day. |
+| Suggestion | Pass a fixed day into the plugin calls, or hold the lock for a whole build and test; put the day on Scenario. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-203
+
+**Find and Check repeat the same start, queue, and tick code**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | check_again inserts a request and writes rights directly; set_rights (mod.rs:138) and reopen (follow.rs:301) call open_of_kind first. |
-| Why it matters | With an open access request already, Check again makes a second one that set_rights would refuse. |
-| Suggestion | Call open_of_kind in check_again, or move it into the one helper that writes rights; test with an open access request then Check again. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
+| Why it matters | Each Guides change touches both halves, and they have drifted. |
+| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### CMT-046
+### UI-014
 
-**A comment left on the wrong function, and functions with no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | "A request, with its letter as the user sees it now." sits above letter_check; PluginContext::new, Skipped::read, Existing::read, checklist id, FileStore and new have none; 58 test-data public functions too. |
-| Why it matters | A reader takes letter_check for the request view; the rest do not say what they are for. |
-| Suggestion | Drop view.rs:335; add a line to each; say FileStore holds hosts too. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### CMT-047
-
-**project-structure.md lists only one ui-kit hook**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | hooks/ row names useCloseOnOutside only; useScrollFade is new and exported. |
-| Why it matters | The folder table no longer says what the folder holds. |
-| Suggestion | Add useScrollFade to the row. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### TEST-034
-
-**The scroll fade's more-below rule has no test**
+**Counts say guides but count services**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | scrollTop + clientHeight < scrollHeight - 2 decides data-more; used by ListDetail, PartLayout, ScanTab, Checklist; no ui-kit test covers it. |
-| Why it matters | The rule and its tolerance are UI logic that shows only on screen. |
-| Suggestion | A pure hasMoreBelow(top, height, scrollHeight) tested in node. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Rule | CS-STATUS |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | ticked counts rows, each a service with one or more tasks, and FindNew, FetchDialog and RunPanel show it as guides; Review counts one row per task. |
+| Why it matters | A service with two stale guides reads Check 1 guide; Review 3 guides can open 5 rows. |
+| Suggestion | Count tasks where the word is guides, or say services. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### ERR-062
+### UI-013
 
-**A paused journey whose plugin this build does not ship stops the app from opening**
+**The flag mark says a guide is listed in Check existing when it is not**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | An unchecked found guide stays in Review (check.rs:181), but the mark and dialog say it is listed in Check existing; ours behind my own guide is left out too (D-GM-129). |
+| Why it matters | The screen promises a listing the state does not hold. |
+| Suggestion | Send whether the flagged guide is listed, and word the mark from it, such as It stays in Review. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-069
+
+**Whether the last run's summary was seen is reset on every mount**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | For an off plugin, self.plugin(id)? returns UnknownPlugin; plugin_state rows are never pruned; appState loads paused journeys in one Promise.all, so the app shows "could not read its data folder". |
-| Why it matters | A folder restored from a build with another plugin opens to a dead end. |
-| Suggestion | Skip rows whose plugin is not built in, in Rust, with a test. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Rule | CS-STATE |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | seenRun is component state, so a remount shows an old run's summary in place of the list until Back. |
+| Why it matters | A run that ended days ago hides Find new or Check existing on each open. |
+| Suggestion | Keep seen with the run in the plugin, or show the summary only for a run that ended while the tab was open. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### ARCH-011
+### ERR-068
 
-**The App's launch states install both plugins, yet are listed as "The app, no plugin"**
+**Accounts and the Guides tab each poll and hold their own Guides view**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | Accounts fetches uplinkGuides and polls it every second in a run; GuidesTab fetches and polls its own copy; each holds STARTING for the whole build. |
+| Why it matters | Two owners of one state and two full builds a second; Fetch waits behind both for the lock. |
+| Suggestion | Let Accounts own the view and pass it down, and release STARTING right after the cut-off check. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-200
+
+**Four places decide what our guide holds for a task and its checked date, and they disagree**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
-| Confidence | high |
-| Rule | ARCH (project-structure.md test-data level) |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | `app()` includes app::states::all(), which installs and seeds Uplink and Downlink; listed() labels them plugin "app", "The app, no plugin"; the ai_off test lists plugin prefixes by hand. |
-| Why it matters | The ARCH-010 pattern returns through app/: pnpm try shows plugin states under no plugin, and the AI-off list needs a hand edit per plugin. |
-| Suggestion | Record in project-structure.md that app/ holds App-spec states on the built-ins and label them by what they install; replace the prefix list with an ai_on flag on Scenario. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | ours_for, checked_of, check::ours and list::has_guide each decide ours and its date; fallbacks differ, so the open service and Check existing can show different dates after an update. |
+| Why it matters | GM-39.9's newer-date rule is applied to different dates in two places; any change needs four edits. |
+| Suggestion | One our_guide(service, task, recheck) and one has_own(tabs, task), used by the list, the check and service_guide_with, with a test for a task guide with no date of its own. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### SEC-090
+### SEC-099
 
-**The fast Rust test step treats a failed git diff as nothing changed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | SEC-FAIL |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | splits git diff stdout without checking status; an empty list prints "No Rust package changed" and returns 0. |
-| Why it matters | The check passes when it cannot do its work; only --all catches it. |
-| Suggestion | On a non-zero git status, return null so every package runs. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### SEC-089
-
-**The GreenMail test image is pinned by tag, not digest**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | SEC-SUPPLY |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | IMAGE = docker.io/greenmail/standalone:2.1.3, run with podman. |
-| Why it matters | A moved tag runs another image on developer machines and CI. |
-| Suggestion | Pin to greenmail/standalone:2.1.3@sha256:<digest>. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
-
-### SEC-088
-
-**Default save names are built from company names that keep / and ..**
+**The manifest's Claude line says what Find sends, not what Check sends**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
-| Rule | SEC-PATH |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | defaultPath uses company names (export, RemoveDialog, Ways, FollowStep); hand-over names drop only control characters. |
-| Why it matters | A sender's display name can pick the dialog's starting folder or name. |
-| Suggestion | Replace / \ : and trim leading dots before defaultPath, as safe_name does. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | sends names only names, domains and task names; a Check also sends each guide's current sections and why it may be stale (request.rs:55-72). |
+| Why it matters | The Catalog shows this text for the permission, so guide contents leaving the computer is not said. |
+| Suggestion | Add 'and, for a Check, each guide's current steps and whether it is old or flagged'. |
+| Decision | Accept, fix now, 2026-11-17. |
 
-### SEC-087
+### SEC-098
 
-**A save target's .part opens an existing file or link, skipping the private mode**
+**A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
+| Severity | Medium |
 | Confidence | medium |
-| Rule | SEC-STORE |
-| Note | Fixed in 38q, 2026-11-15. |
-| Found | 2026-11-15 |
-| Evidence | create and create_in open part_of(path) with create(true) and truncate/append; 0o600 applies only to a new file; no create_new or O_NOFOLLOW; commit renames over the target. |
-| Why it matters | Another account that can write the chosen folder can plant the .part and read the letter, export, or mail file. |
-| Suggestion | Open a fresh .part with create_new and O_NOFOLLOW; on resume check owner and mode 0600 before appending. |
-| Decision | Accept, fix now in 38q, 2026-11-15. |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37c, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
+| Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
+| Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### SEC-084
 

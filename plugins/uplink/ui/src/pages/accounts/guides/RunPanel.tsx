@@ -1,11 +1,11 @@
 import type { RunView, RunRow } from "@freeorbit/plugin-client";
 import { Button, Progress, Status, type StatusState, Panel } from "@freeorbit/ui-kit";
 
-import { dollars, finishedCount, guides, notReached } from "./guidesText.ts";
+import { dollars, finishedCount, guides, notReached, services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 /** A service's state, as its row says it (GM-37.3). */
-function serviceStatus(row: RunRow): { state: StatusState; text: string } {
+function serviceStatus(row: RunRow, check: boolean): { state: StatusState; text: string } {
   switch (row.state) {
     case "waiting":
       return { state: "waiting", text: "Waiting" };
@@ -14,7 +14,8 @@ function serviceStatus(row: RunRow): { state: StatusState; text: string } {
     case "done":
       return {
         state: "done",
-        text: row.found ? `Found · ${row.found}` : "Found",
+        // A check that found nothing new means the guide still matches (GM-39.4).
+        text: row.found ? `${check ? "New steps" : "Found"} · ${row.found}` : check ? "Still matches" : "Found",
       };
     case "left-out":
       return { state: "skipped", text: `Left out · ${row.reason ?? ""}` };
@@ -23,11 +24,11 @@ function serviceStatus(row: RunRow): { state: StatusState; text: string } {
   }
 }
 
-function Rows({ rows }: { rows: RunRow[] }) {
+function Rows({ rows, check }: { rows: RunRow[]; check: boolean }) {
   return (
     <div className={styles.runRows}>
       {rows.map((row) => {
-        const status = serviceStatus(row);
+        const status = serviceStatus(row, check);
         return (
           <div key={row.organization} className={styles.runRow}>
             <span>
@@ -52,7 +53,7 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
     <Panel className={styles.listPanel}>
       <div className={styles.runHead}>
         <span className={styles.strong}>
-          Fetching guides · {done} of {run.services.length} done
+          {run.kind === "check" ? "Checking guides" : "Fetching guides"} · {done} of {run.services.length} done
         </span>
         <Progress className={styles.runBar} label="Services done" value={done} max={Math.max(run.services.length, 1)} />
         <span className={styles.secondary}>
@@ -67,7 +68,7 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
         keeps every guide found.
       </p>
       <div className={styles.scroll}>
-        <Rows rows={run.services.filter((row) => row.state !== "waiting")} />
+        <Rows rows={run.services.filter((row) => row.state !== "waiting")} check={run.kind === "check"} />
       </div>
       {notReached(run) > 0 && <p className={styles.muted}>{notReached(run)} more waiting</p>}
     </Panel>
@@ -79,11 +80,14 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
 // GM-37.8, GM-37.13, GM-37.19).
 export function RunSummary({
   run,
+  newGuides,
   onReview,
   onSettings,
   onBack,
 }: {
   run: RunView;
+  /** Guides this run found that wait in Review: for a check, those whose steps changed (UI-014). */
+  newGuides: number;
   onReview: () => void;
   onSettings: () => void;
   onBack: () => void;
@@ -101,14 +105,14 @@ export function RunSummary({
         ? { state: "waiting", text: "Stopped at the cap" }
         : run.state === "stopped"
           ? { state: "waiting", text: "Run stopped" }
-          : { state: "done", text: "Run finished" };
+          : { state: "done", text: run.kind === "check" ? "Check finished" : "Run finished" };
   return (
     <>
       <Panel className={styles.panel}>
         <div className={styles.runHead}>
           <Status state={head.state}>{head.text}</Status>
           <span className={styles.secondary}>
-            {guides(found)} found
+            {run.kind === "check" ? `${services(found)} checked` : `${guides(newGuides)} found`}
             {out.length > 0 ? ` · ${out.length} left out` : ""} · spent {dollars(run.spentCents)} of{" "}
             {dollars(run.capCents)}
           </span>
@@ -125,12 +129,14 @@ export function RunSummary({
               ? `The next service could have passed your cap, so nothing more started. The ${left} not reached stay ticked in Find new, for a run with a higher cap.`
               : run.state === "stopped"
                 ? `Nothing more started. ${run.said ?? `The ${left} not reached stay ticked in Find new.`}`
-                : "Each guide is already on its service in the checklist, marked Not checked yet. Check them now, or when you get to each service."}
+                : run.kind === "check"
+                  ? "A guide that still matches has its new checked date. New steps are on their services, marked Not checked yet, and in Review."
+                  : "Each guide is already on its service in the checklist, marked Not checked yet. Check them now, or when you get to each service."}
         </p>
         <div className={styles.buttons}>
-          {found > 0 && (
+          {newGuides > 0 && (
             <Button variant="primary" onClick={onReview}>
-              Review {guides(found)}
+              Review {guides(newGuides)}
             </Button>
           )}
           {run.state === "refused" && <Button onClick={onSettings}>Open Settings</Button>}
@@ -141,7 +147,7 @@ export function RunSummary({
         <>
           <p className={styles.label}>Left out, with the reason</p>
           <Panel className={styles.panel}>
-            <Rows rows={out} />
+            <Rows rows={out} check={run.kind === "check"} />
           </Panel>
           <p className={styles.muted}>
             These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.

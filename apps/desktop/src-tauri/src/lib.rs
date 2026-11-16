@@ -208,6 +208,11 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::guides::uplink_mark_guides_checked,
         commands::uplink::guides::uplink_discard_found_guides,
         commands::uplink::guides::uplink_save_found_guide,
+        commands::uplink::guides::uplink_set_guide_check_ticks,
+        commands::uplink::guides::uplink_check_guides,
+        commands::uplink::guides::uplink_flag_guide,
+        commands::uplink::guides::uplink_unflag_guide,
+        commands::uplink::guides::uplink_guides_run_seen,
     ])
 }
 

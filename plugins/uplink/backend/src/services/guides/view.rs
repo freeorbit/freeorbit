@@ -7,8 +7,10 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+use super::check::{check_rows, GuideCheckRow};
+use super::flags::{self, GuideWhich};
 use super::list::{lists, GuideLists};
-use super::store::{self, RunState, ServiceState};
+use super::store::{self, RunKind, RunState, ServiceState};
 use crate::services::catalog::{shipped, TaskId};
 use crate::services::scan::load_visible;
 
@@ -34,6 +36,9 @@ pub struct RunRow {
 pub struct RunView {
     #[specta(type = specta_typescript::Number)]
     pub id: i64,
+    pub kind: RunKind,
+    /// The user saw its summary and went back to the list.
+    pub seen: bool,
     pub started: String,
     #[specta(type = specta_typescript::Number)]
     pub cap_cents: u32,
@@ -50,6 +55,8 @@ pub struct RunView {
 #[serde(rename_all = "camelCase")]
 pub struct GuidesView {
     pub lists: GuideLists,
+    /// Check existing's rows, in the checklist's order (GM-39).
+    pub check: Vec<GuideCheckRow>,
     pub run: Option<RunView>,
 }
 
@@ -97,6 +104,8 @@ pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
         .with_db(|conn| store::run(conn, None))?
         .map(|run| RunView {
             id: run.id,
+            kind: run.kind,
+            seen: run.seen,
             started: run.started,
             cap_cents: run.cap_cents,
             spent_cents: cents(run.spent_micros),
@@ -122,7 +131,11 @@ pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
                 })
                 .collect(),
         });
-    Ok(GuidesView { lists, run })
+    let check = check_rows(ctx, shipped(), lists.cap_cents)?
+        .into_iter()
+        .map(|(row, _)| row)
+        .collect();
+    Ok(GuidesView { lists, check, run })
 }
 
 /// Tick or untick services in Find new. The first change keeps the default
@@ -142,8 +155,49 @@ pub fn set_ticks(
             *tick = *ticked;
         }
     }
-    ctx.with_db(|conn| store::set_ticks(conn, &ticks))?;
+    ctx.with_db(|conn| store::set_ticks(conn, RunKind::Find, &ticks))?;
     guides(ctx)
+}
+
+/// Tick or untick services in Check existing, as Find new's ticks go.
+pub fn set_check_ticks(
+    ctx: &PluginContext,
+    changes: &BTreeMap<String, bool>,
+) -> Result<GuidesView, PluginError> {
+    let cap = lists(ctx, shipped())?.cap_cents;
+    let mut ticks: BTreeMap<String, bool> = check_rows(ctx, shipped(), cap)?
+        .into_iter()
+        .filter(|(row, _)| row.held.is_none())
+        .map(|(row, _)| (row.organization, row.ticked))
+        .collect();
+    for (organization, ticked) in changes {
+        if let Some(tick) = ticks.get_mut(organization) {
+            *tick = *ticked;
+        }
+    }
+    ctx.with_db(|conn| store::set_ticks(conn, RunKind::Check, &ticks))?;
+    guides(ctx)
+}
+
+/// Flag our guide or a found guide on a task as wrong, with an optional
+/// reason that stays on this machine (GM-39.2, GM-39.10).
+pub fn flag_guide(
+    ctx: &PluginContext,
+    organization: &str,
+    task: TaskId,
+    which: GuideWhich,
+    reason: Option<&str>,
+) -> Result<(), PluginError> {
+    flags::flag(ctx, organization, task, which, reason)
+}
+
+/// Take a flag off a task's guide.
+pub fn unflag_guide(
+    ctx: &PluginContext,
+    organization: &str,
+    task: TaskId,
+) -> Result<(), PluginError> {
+    ctx.with_db(|conn| flags::unflag(conn, organization, task))
 }
 
 /// One found guide, by service and task.
@@ -171,7 +225,18 @@ pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesVi
 /// Discard found guides, and only them (GM-38.12, GM-40.3). Their services
 /// are back in Find new (GM-40.7).
 pub fn discard(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
-    ctx.with_db(|conn| store::discard(conn, &keys(picks)))?;
+    let flagged = flags::flags(ctx)?;
+    ctx.with_db(|conn| {
+        for key in keys(picks) {
+            if flagged
+                .get(&key)
+                .is_some_and(|f| f.which == GuideWhich::Found)
+            {
+                flags::unflag(conn, &key.0, key.1)?;
+            }
+        }
+        store::discard(conn, &keys(picks))
+    })?;
     guides(ctx)
 }
 
@@ -199,6 +264,12 @@ pub fn save_found_as_own(
 ) -> Result<GuidesView, PluginError> {
     crate::services::guide::save_guide(ctx, organization, task.id(), guide)?;
     ctx.with_db(|conn| store::discard(conn, &[(organization.to_owned(), task)]))?;
+    guides(ctx)
+}
+
+/// The user saw how the run ended and went back to the list (ERR-069).
+pub fn mark_run_seen(ctx: &PluginContext, run: i64) -> Result<GuidesView, PluginError> {
+    ctx.with_db(|conn| store::mark_seen(conn, run))?;
     guides(ctx)
 }
 

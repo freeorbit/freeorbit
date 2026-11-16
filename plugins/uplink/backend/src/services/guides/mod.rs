@@ -2,6 +2,8 @@
 //! fetches them through core's Claude web task within a cap, and the guides it
 //! found. See the Uplink architecture, "Guides tab".
 
+pub(crate) mod check;
+pub(crate) mod flags;
 pub(crate) mod list;
 pub(crate) mod reply;
 pub(crate) mod request;

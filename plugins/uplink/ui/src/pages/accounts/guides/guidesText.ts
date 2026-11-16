@@ -1,4 +1,4 @@
-import type { FindRow, RunView } from "@freeorbit/plugin-client";
+import type { FindRow, GuideCheckRow, RunView, TaskId } from "@freeorbit/plugin-client";
 
 /** The built-in tasks' names, by id. */
 export const TASK_LABELS: Record<string, string> = {
@@ -7,6 +7,42 @@ export const TASK_LABELS: Record<string, string> = {
   unsubscribe: "Unsubscribe",
   "delete-account": "Delete account",
 };
+
+/** A row Find new or Check existing lists: a service, its line, and its tick. */
+export type PickRow = {
+  organization: string;
+  name: string;
+  category: string;
+  categoryId: string;
+  /** The tasks a run would ask, by id. */
+  tasks: TaskId[];
+  /** Why it is listed. */
+  line: string;
+  estimateCents: number;
+  ticked: boolean;
+  held: string | null;
+};
+
+/** A Find new row's line: why it is listed, then the tasks a run would ask. */
+export function findRow(row: FindRow): PickRow {
+  const tasks = row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ");
+  const line = row.held
+    ? `${row.held} · not listed for fetching`
+    : row.why === "No guide"
+      ? `No guide · ${tasks}`
+      : row.why;
+  return { ...row, held: row.held ?? null, line };
+}
+
+/** A Check existing row: its line says which guide and why (GM-39.1). */
+export function checkRow(row: GuideCheckRow): PickRow {
+  // Tasks with the same reason share it, named before it when there are several.
+  const reasons = new Map<string, string[]>();
+  for (const task of row.tasks) reasons.set(task.why, [...(reasons.get(task.why) ?? []), TASK_LABELS[task.task] ?? task.task]);
+  const parts = [...reasons].map(([why, tasks]) => (row.tasks.length > 1 ? `${tasks.join(", ")}: ${why}` : why));
+  const line = row.held ? `${row.held} · not listed for checking` : parts.join(" · ");
+  return { ...row, held: row.held ?? null, tasks: row.tasks.map((task) => task.task), line };
+}
 
 /** Cents as dollars, such as "$0.93". */
 export function dollars(cents: number): string {
@@ -25,10 +61,16 @@ export function capCents(typed: string): number | null {
 }
 
 /** Ticked rows, and their estimated total in cents (GM-36.6). */
-export function ticked(rows: FindRow[]): { count: number; cents: number } {
+export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" | "tasks">[]): {
+  count: number;
+  guides: number;
+  cents: number;
+} {
   const on = rows.filter((row) => row.ticked && row.held === null);
   return {
     count: on.length,
+    // A service can hold several guides, one a task; "guides" counts those (UI-014).
+    guides: on.reduce((sum, row) => sum + Math.max(row.tasks.length, 1), 0),
     cents: on.reduce((sum, row) => sum + row.estimateCents, 0),
   };
 }

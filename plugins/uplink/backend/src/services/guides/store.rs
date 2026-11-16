@@ -111,6 +111,31 @@ impl RunState {
     }
 }
 
+/// What a run does: find guides for services with none, or check existing
+/// ones for newer steps (GM-39).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum RunKind {
+    Find,
+    Check,
+}
+
+impl RunKind {
+    fn id(self) -> &'static str {
+        match self {
+            Self::Find => "find",
+            Self::Check => "check",
+        }
+    }
+
+    fn parse(id: &str) -> Self {
+        match id {
+            "check" => Self::Check,
+            _ => Self::Find,
+        }
+    }
+}
+
 /// One service in a run.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RunService {
@@ -125,6 +150,9 @@ pub struct RunService {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Run {
     pub id: i64,
+    pub kind: RunKind,
+    /// The user saw how it ended and went back to the list.
+    pub seen: bool,
     pub started: String,
     pub cap_cents: u32,
     pub spent_micros: u64,
@@ -137,13 +165,14 @@ pub struct Run {
 /// Start a run of these services, each with its estimate, in order.
 pub fn start_run(
     conn: &Connection,
+    kind: RunKind,
     started: &str,
     cap_cents: u32,
     services: &[(String, u32)],
 ) -> Result<i64, PluginError> {
     conn.execute(
-        "INSERT INTO guide_run (started, cap_cents, state) VALUES (?1, ?2, 'running')",
-        params![started, cap_cents],
+        "INSERT INTO guide_run (kind, started, cap_cents, state) VALUES (?1, ?2, ?3, 'running')",
+        params![kind.id(), started, cap_cents],
     )?;
     let run = conn.last_insert_rowid();
     for (position, (organization, estimate)) in services.iter().enumerate() {
@@ -209,6 +238,12 @@ pub fn stop_cut_runs(conn: &Connection) -> Result<(), PluginError> {
     Ok(())
 }
 
+/// The user saw how a run ended, so its summary is not shown again (ERR-069).
+pub fn mark_seen(conn: &Connection, run: i64) -> Result<(), PluginError> {
+    conn.execute("UPDATE guide_run SET seen = 1 WHERE id = ?1", params![run])?;
+    Ok(())
+}
+
 /// Ask a run to start nothing more; what started finishes (GM-37).
 pub fn ask_stop(conn: &Connection, run: i64) -> Result<(), PluginError> {
     conn.execute(
@@ -234,7 +269,7 @@ pub fn stop_asked(conn: &Connection, run: i64) -> Result<bool, PluginError> {
 pub fn run(conn: &Connection, id: Option<i64>) -> Result<Option<Run>, PluginError> {
     let head = conn
         .query_row(
-            "SELECT id, started, cap_cents, spent_micros, state, said FROM guide_run
+            "SELECT id, started, cap_cents, spent_micros, state, said, kind, seen FROM guide_run
              WHERE (?1 IS NULL OR id = ?1) ORDER BY id DESC LIMIT 1",
             params![id],
             |row| {
@@ -245,11 +280,13 @@ pub fn run(conn: &Connection, id: Option<i64>) -> Result<Option<Run>, PluginErro
                     row.get::<_, i64>(3)?,
                     row.get::<_, String>(4)?,
                     row.get::<_, Option<String>>(5)?,
+                    row.get::<_, String>(6)?,
+                    row.get::<_, i64>(7)? != 0,
                 ))
             },
         )
         .optional()?;
-    let Some((id, started, cap, spent, state, said)) = head else {
+    let Some((id, started, cap, spent, state, said, kind, seen)) = head else {
         return Ok(None);
     };
     let services = conn
@@ -269,6 +306,8 @@ pub fn run(conn: &Connection, id: Option<i64>) -> Result<Option<Run>, PluginErro
         .collect::<Result<_, _>>()?;
     Ok(Some(Run {
         id,
+        kind: RunKind::parse(&kind),
+        seen,
         started,
         cap_cents: cap.clamp(0, i64::from(u32::MAX)) as u32,
         spent_micros: spent.max(0) as u64,
@@ -329,42 +368,40 @@ pub fn found_guides(
 /// Every found guide in the database. One too large or not in its shape is
 /// left out (GM-37.18).
 fn read_found(conn: &Connection) -> Result<BTreeMap<(String, TaskId), FoundGuide>, PluginError> {
-    {
-        let rows: Vec<(String, String, String, i64, String, Option<String>)> = conn
-            .prepare("SELECT organization, task, guide, run, found, checked FROM found_guide")?
-            .query_map([], |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                    row.get(5)?,
-                ))
-            })?
-            .collect::<Result<_, _>>()?;
-        let mut map = BTreeMap::new();
-        for (organization, task, json, run, found, checked) in rows {
-            let (Some(task), true) = (TaskId::parse(&task), json.len() <= MAX_GUIDE_BYTES) else {
-                continue;
-            };
-            let Ok(guide) = serde_json::from_str(&json) else {
-                continue;
-            };
-            map.insert(
-                (organization.clone(), task),
-                FoundGuide {
-                    organization,
-                    task,
-                    guide,
-                    run,
-                    found,
-                    checked,
-                },
-            );
-        }
-        Ok(map)
+    let rows: Vec<(String, String, String, i64, String, Option<String>)> = conn
+        .prepare("SELECT organization, task, guide, run, found, checked FROM found_guide")?
+        .query_map([], |row| {
+            Ok((
+                row.get(0)?,
+                row.get(1)?,
+                row.get(2)?,
+                row.get(3)?,
+                row.get(4)?,
+                row.get(5)?,
+            ))
+        })?
+        .collect::<Result<_, _>>()?;
+    let mut map = BTreeMap::new();
+    for (organization, task, json, run, found, checked) in rows {
+        let (Some(task), true) = (TaskId::parse(&task), json.len() <= MAX_GUIDE_BYTES) else {
+            continue;
+        };
+        let Ok(guide) = serde_json::from_str(&json) else {
+            continue;
+        };
+        map.insert(
+            (organization.clone(), task),
+            FoundGuide {
+                organization,
+                task,
+                guide,
+                run,
+                found,
+                checked,
+            },
+        );
     }
+    Ok(map)
 }
 
 /// Mark found guides checked on `today` (GM-38.2, GM-40.3).
@@ -382,6 +419,39 @@ pub fn mark_checked(
     Ok(())
 }
 
+/// A check found a found guide still matches: date it, with the pages read
+/// now; its sections stay (GM-39.4).
+pub fn recheck_found(
+    conn: &Connection,
+    organization: &str,
+    task: TaskId,
+    sources: &[GuideSource],
+    today: &str,
+) -> Result<(), PluginError> {
+    let json: Option<String> = conn
+        .query_row(
+            "SELECT guide FROM found_guide WHERE organization = ?1 AND task = ?2",
+            params![organization, task.id()],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let Some(mut guide) = json
+        .filter(|json| json.len() <= MAX_GUIDE_BYTES)
+        .and_then(|json| serde_json::from_str::<StoredGuide>(&json).ok())
+    else {
+        return Ok(());
+    };
+    if let StoredGuide::Covered { sources: kept, .. } = &mut guide {
+        *kept = sources.to_vec();
+    }
+    let guide = serde_json::to_string(&guide).map_err(|err| PluginError::Other(err.to_string()))?;
+    conn.execute(
+        "UPDATE found_guide SET guide = ?3, checked = ?4 WHERE organization = ?1 AND task = ?2",
+        params![organization, task.id(), guide, today],
+    )?;
+    Ok(())
+}
+
 /// Remove found guides, and nothing else (GM-38.12).
 pub fn discard(conn: &Connection, guides: &[(String, TaskId)]) -> Result<usize, PluginError> {
     let mut gone = 0;
@@ -394,30 +464,44 @@ pub fn discard(conn: &Connection, guides: &[(String, TaskId)]) -> Result<usize, 
     Ok(gone)
 }
 
-/// The user's ticks, once they changed one; None until then (GM-36.3).
-pub fn ticks(conn: &Connection) -> Result<Option<BTreeMap<String, bool>>, PluginError> {
+/// The table that keeps a list's ticks: Find new's or Check existing's.
+fn tick_table(kind: RunKind) -> &'static str {
+    match kind {
+        RunKind::Find => "guide_tick",
+        RunKind::Check => "guide_check_tick",
+    }
+}
+
+/// A list's ticks, once the user changed one; None until then (GM-36.3).
+pub fn ticks(
+    conn: &Connection,
+    kind: RunKind,
+) -> Result<Option<BTreeMap<String, bool>>, PluginError> {
     let rows: Vec<(String, bool)> = conn
-        .prepare("SELECT organization, ticked FROM guide_tick")?
+        .prepare(&format!(
+            "SELECT organization, ticked FROM {}",
+            tick_table(kind)
+        ))?
         .query_map([], |row| Ok((row.get(0)?, row.get::<_, i64>(1)? != 0)))?
         .collect::<Result<_, _>>()?;
     Ok((!rows.is_empty()).then(|| rows.into_iter().collect()))
 }
 
-/// Save the ticks as the user left them.
-pub fn set_ticks(conn: &Connection, ticks: &BTreeMap<String, bool>) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM guide_tick", [])?;
+/// Save a list's ticks as the user left them; empty, the next list ticks
+/// afresh.
+pub fn set_ticks(
+    conn: &Connection,
+    kind: RunKind,
+    ticks: &BTreeMap<String, bool>,
+) -> Result<(), PluginError> {
+    let table = tick_table(kind);
+    conn.execute(&format!("DELETE FROM {table}"), [])?;
     for (organization, ticked) in ticks {
         conn.execute(
-            "INSERT INTO guide_tick (organization, ticked) VALUES (?1, ?2)",
+            &format!("INSERT INTO {table} (organization, ticked) VALUES (?1, ?2)"),
             params![organization, i64::from(*ticked)],
         )?;
     }
-    Ok(())
-}
-
-/// A run used the ticks, so the next Find new ticks afresh (GM-36.3).
-pub fn clear_ticks(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM guide_tick", [])?;
     Ok(())
 }
 

@@ -8,10 +8,12 @@ use freeorbit_plugin_api::{
     JobRun, PluginContext, PluginError, WebTaskError, WebTaskFailed, WebTaskReply,
 };
 
+use super::check::{check_rows, Current};
+use super::flags::{self, GuideWhich};
 use super::list::{lists, FindRow};
 use super::reply::{check_reply, FoundTask, Subject};
 use super::request::Request;
-use super::store::{self, today, FoundGuide, RunState, ServiceState, StoredGuide};
+use super::store::{self, today, FoundGuide, RunKind, RunState, ServiceState, StoredGuide};
 use crate::services::catalog::{shipped, TaskId};
 use crate::services::scan::load_visible;
 
@@ -20,6 +22,10 @@ pub const JOB_KIND: &str = "guides-run";
 pub const MIN_CAP_CENTS: u32 = 10;
 pub const MAX_CAP_CENTS: u32 = 10_000;
 const AT_ONCE: usize = 3;
+/// The most one service's task may cost, in millionths of a dollar. Each
+/// running task holds its limit against the cap, so a run never passes it
+/// (SEC-098).
+const TASK_LIMIT_MICROS: u64 = 500_000;
 
 /// A run started, for the shell to say yes for and queue.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -29,28 +35,46 @@ pub struct Started {
     pub tasks: u32,
 }
 
-/// Start a run of the ticked services within `cap_cents`. Nothing is sent
-/// until the job runs.
+/// Start a run of Find new's ticked services within `cap_cents`. Nothing is
+/// sent until the job runs.
 pub fn start(ctx: &PluginContext, cap_cents: u32) -> Result<Started, PluginError> {
+    begin(ctx, RunKind::Find, cap_cents)
+}
+
+/// Start a check of Check existing's ticked rows within `cap_cents` (GM-39.3).
+pub fn start_check(ctx: &PluginContext, cap_cents: u32) -> Result<Started, PluginError> {
+    begin(ctx, RunKind::Check, cap_cents)
+}
+
+/// Start a run of either kind: its ticked rows, each with its estimate, and
+/// the ticks reset so the next list ticks afresh (GM-36.3).
+fn begin(ctx: &PluginContext, kind: RunKind, cap_cents: u32) -> Result<Started, PluginError> {
     if !(MIN_CAP_CENTS..=MAX_CAP_CENTS).contains(&cap_cents) {
         return Err(PluginError::Other("The cap takes $0.10 to $100.".into()));
     }
-    let ticked: Vec<FindRow> = lists(ctx, shipped())?
-        .find_new
-        .into_iter()
-        .filter(|r| r.ticked)
-        .collect();
-    if ticked.is_empty() {
-        return Err(PluginError::Other("Tick a service to fetch first.".into()));
+    let services: Vec<(String, u32)> = match kind {
+        RunKind::Find => lists(ctx, shipped())?
+            .find_new
+            .into_iter()
+            .filter(|r: &FindRow| r.ticked && r.held.is_none())
+            .map(|r| (r.organization, r.estimate_cents))
+            .collect(),
+        RunKind::Check => check_rows(ctx, shipped(), cap_cents)?
+            .into_iter()
+            .filter(|(row, _)| row.ticked && row.held.is_none())
+            .map(|(row, _)| (row.organization, row.estimate_cents))
+            .collect(),
+    };
+    if services.is_empty() {
+        return Err(PluginError::Other(match kind {
+            RunKind::Find => "Tick a service to fetch first.".into(),
+            RunKind::Check => "Tick a guide to check first.".into(),
+        }));
     }
-    let services: Vec<(String, u32)> = ticked
-        .iter()
-        .map(|r| (r.organization.clone(), r.estimate_cents))
-        .collect();
     let run = ctx.with_db(|conn| {
         store::stop_cut_runs(conn)?;
-        let run = store::start_run(conn, &today(), cap_cents, &services)?;
-        store::clear_ticks(conn)?;
+        let run = store::start_run(conn, kind, &today(), cap_cents, &services)?;
+        store::set_ticks(conn, kind, &Default::default())?;
         Ok(run)
     })?;
     Ok(Started {
@@ -64,6 +88,8 @@ struct Next {
     organization: String,
     request: Request,
     asked: Vec<TaskId>,
+    /// For a check: the guides asked about, and which each is.
+    checking: Vec<(TaskId, GuideWhich)>,
     estimate_cents: u32,
 }
 
@@ -81,7 +107,10 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     if run.state != RunState::Running {
         return Ok(JobRun::Finished);
     }
-    let queue = queue(ctx, &run)?;
+    let queue = match run.kind {
+        RunKind::Find => queue(ctx, &run)?,
+        RunKind::Check => check_queue(ctx, &run)?,
+    };
     let (ending, at_cap) = send_all(ctx, &run, &queue, pause)?;
     finish(ctx, run.id, ending, at_cap)?;
     Ok(JobRun::Finished)
@@ -128,9 +157,53 @@ fn queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, PluginError
                     &find.tasks,
                 ),
                 asked: find.tasks.clone(),
+                checking: Vec::new(),
                 estimate_cents: service.estimate_cents,
             }),
             _ => left_out(ctx, run.id, &service.organization, "It has a guide now.")?,
+        }
+    }
+    Ok(queue)
+}
+
+/// A check's waiting services as they will be sent. One no longer stale, or
+/// with no domains, is left out with the reason.
+fn check_queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, PluginError> {
+    let listed = check_rows(ctx, shipped(), run.cap_cents)?;
+    let (rows, _) = load_visible(ctx)?;
+    let mut queue = Vec::new();
+    for service in run
+        .services
+        .iter()
+        .filter(|s| s.state == ServiceState::Waiting)
+    {
+        let row = rows.iter().find(|r| r.organization == service.organization);
+        let check = listed
+            .iter()
+            .find(|(r, _)| r.organization == service.organization);
+        match (row, check) {
+            (Some(row), Some(_)) if row.added => left_out(
+                ctx,
+                run.id,
+                &service.organization,
+                "It has no domains to read help pages on.",
+            )?,
+            (Some(row), Some((_, current))) => queue.push(Next {
+                organization: row.organization.clone(),
+                request: Request::check(
+                    &row.name,
+                    std::slice::from_ref(&row.organization),
+                    &row.category,
+                    current,
+                ),
+                asked: current.iter().map(|c| c.task).collect(),
+                checking: current
+                    .iter()
+                    .map(|c: &Current| (c.task, c.which))
+                    .collect(),
+                estimate_cents: service.estimate_cents,
+            }),
+            _ => left_out(ctx, run.id, &service.organization, "It is not stale now.")?,
         }
     }
     Ok(queue)
@@ -155,21 +228,23 @@ fn send_all(
     std::thread::scope(|scope| -> Result<(), PluginError> {
         let (send, receive) = mpsc::channel::<(usize, Result<WebTaskReply, WebTaskFailed>)>();
         let mut next = 0;
-        let mut flying: Vec<usize> = Vec::new();
+        // Each running task, with the limit it holds against the cap.
+        let mut flying: Vec<(usize, u64)> = Vec::new();
         loop {
             while ending.is_none() && !at_cap && flying.len() < AT_ONCE && next < queue.len() {
                 if pause() || ctx.with_db(|c| store::stop_asked(c, run.id))? {
                     ending = Some(Ending::Stopped(None));
                     break;
                 }
-                let in_flight: u64 = flying
-                    .iter()
-                    .map(|i| u64::from(queue[*i].estimate_cents) * 10_000)
-                    .sum();
-                if spent + in_flight + u64::from(queue[next].estimate_cents) * 10_000 > cap_micros {
-                    at_cap = true;
+                let held: u64 = flying.iter().map(|(_, limit)| limit).sum();
+                let left = cap_micros.saturating_sub(spent + held);
+                if left < u64::from(queue[next].estimate_cents) * 10_000 {
+                    // Wait for a running task to give back what it did not use;
+                    // with none running, the next would pass the cap (GM-37.5).
+                    at_cap = flying.is_empty();
                     break;
                 }
+                let limit = left.min(TASK_LIMIT_MICROS);
                 let item = &queue[next];
                 ctx.with_db(|c| {
                     store::set_service(
@@ -181,11 +256,13 @@ fn send_all(
                         0,
                     )
                 })?;
-                let (send, task, index) = (send.clone(), item.request.task(), next);
+                let mut task = item.request.task();
+                task.max_cost_micros = limit;
+                let (send, index) = (send.clone(), next);
                 scope.spawn(move || {
                     let _ = send.send((index, ctx.web_task(&task)));
                 });
-                flying.push(next);
+                flying.push((next, limit));
                 next += 1;
             }
             if flying.is_empty() {
@@ -194,7 +271,7 @@ fn send_all(
             let Ok((index, answer)) = receive.recv() else {
                 break;
             };
-            flying.retain(|i| *i != index);
+            flying.retain(|(i, _)| *i != index);
             done += 1;
             let item = &queue[index];
             let cost = match &answer {
@@ -291,13 +368,15 @@ fn finish(
     };
     ctx.with_db(|conn| {
         store::end_run(conn, run, state, said.as_deref())?;
-        let ticks: std::collections::BTreeMap<String, bool> = store::run(conn, Some(run))?
+        let ended = store::run(conn, Some(run))?;
+        let kind = ended.as_ref().map_or(RunKind::Find, |r| r.kind);
+        let ticks: std::collections::BTreeMap<String, bool> = ended
             .map(|r| r.services)
             .unwrap_or_default()
             .into_iter()
             .map(|s| (s.organization, s.state == ServiceState::Waiting))
             .collect();
-        store::set_ticks(conn, &ticks)
+        store::set_ticks(conn, kind, &ticks)
     })
 }
 
@@ -309,10 +388,12 @@ fn keep(
     reply: &WebTaskReply,
 ) -> Result<(ServiceState, Option<String>), PluginError> {
     let domains = item.request.domains.clone();
+    let checking: Vec<TaskId> = item.checking.iter().map(|(t, _)| *t).collect();
     let subject = Subject {
         domains: &domains,
         asked: &item.asked,
         fetched: &reply.fetched,
+        checking: &checking,
     };
     let found = match check_reply(&reply.reply, subject) {
         Ok(found) => found,
@@ -321,12 +402,25 @@ fn keep(
     let today = today();
     ctx.with_db(|conn| {
         for (task, guide) in &found {
+            let which = item
+                .checking
+                .iter()
+                .find(|(t, _)| t == task)
+                .map(|(_, w)| *w);
+            if which.is_some() {
+                // Either answer clears the flag (GM-39.6).
+                flags::unflag(conn, &item.organization, *task)?;
+            }
             let guide = match guide {
                 FoundTask::Covered { sections, sources } => StoredGuide::Covered {
                     sections: sections.clone(),
                     sources: sources.clone(),
                 },
                 FoundTask::NotCovered => StoredGuide::NotCovered,
+                FoundTask::Matches { sources } => {
+                    still_matches(conn, &item.organization, *task, which, sources, &today)?;
+                    continue;
+                }
             };
             store::keep_found(
                 conn,
@@ -343,4 +437,23 @@ fn keep(
         Ok(())
     })?;
     Ok((ServiceState::Done, None))
+}
+
+/// A check found a guide still matches: only its date and sources change,
+/// with no "updated" note (GM-39.4).
+fn still_matches(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+    organization: &str,
+    task: TaskId,
+    which: Option<GuideWhich>,
+    sources: &[crate::services::catalog::GuideSource],
+    today: &str,
+) -> Result<(), PluginError> {
+    match which {
+        Some(GuideWhich::Ours) => {
+            flags::keep_checked_ours(conn, organization, task, sources, today)
+        }
+        Some(GuideWhich::Found) => store::recheck_found(conn, organization, task, sources, today),
+        None => Ok(()),
+    }
 }

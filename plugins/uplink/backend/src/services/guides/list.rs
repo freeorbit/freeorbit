@@ -10,9 +10,9 @@ use specta::Type;
 
 use super::store::{self, FoundGuide, StoredGuide};
 use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
-use crate::services::catalog::{Catalog, Category, TaskGuide, TaskId};
+use crate::services::catalog::{Catalog, Category, TaskId};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide::{own_guides, shipped_for, OwnTab};
+use crate::services::guide::{has_own, our_guide, own_guides, shipped_for, OwnTab};
 use crate::services::scan::{load_visible, FoundService};
 
 /// The cap a first run starts with, in cents (D-GM-068).
@@ -78,19 +78,14 @@ fn has_guide(
     own: Option<&Vec<OwnTab>>,
     found: &BTreeMap<(String, TaskId), FoundGuide>,
 ) -> bool {
-    let mine = own.is_some_and(|tabs| {
-        tabs.iter()
-            .any(|tab| !tab.added && tab.label == task.label() && tab.guide.is_some())
-    });
-    let ours = shipped_for(row, catalog).is_some_and(|service| match task {
-        TaskId::ChangeEmail => !service.sections.is_empty(),
-        other => matches!(service.task(other), Some(TaskGuide::Covered { .. })),
-    });
+    let mine = has_own(own, task);
+    let ours =
+        shipped_for(row, catalog).is_some_and(|service| our_guide(service, task, None).is_some());
     mine || ours || found.contains_key(&(row.organization.clone(), task))
 }
 
 /// Why a row's status keeps it unticked (GM-36.2).
-fn held(status: ServiceStatus) -> Option<String> {
+pub(super) fn held(status: ServiceStatus) -> Option<String> {
     match status {
         ServiceStatus::Done => Some("Marked done".into()),
         ServiceStatus::Skipped => Some("Skipped".into()),
@@ -111,16 +106,35 @@ fn estimate(tasks: usize, own_costs: &[u64]) -> u32 {
         .max(1)
 }
 
+/// A row a run can tick: Find new's and Check existing's.
+pub(super) trait Pick {
+    fn estimate(&self) -> u32;
+    fn held(&self) -> bool;
+    fn tick(&mut self, on: bool);
+}
+
+impl Pick for FindRow {
+    fn estimate(&self) -> u32 {
+        self.estimate_cents
+    }
+    fn held(&self) -> bool {
+        self.held.is_some()
+    }
+    fn tick(&mut self, on: bool) {
+        self.ticked = on;
+    }
+}
+
 /// Tick down the order while the total stays within the cap, stopping at the
-/// first that would pass it (GM-36.3, GM-36.10).
-fn default_ticks(rows: &mut [FindRow], cap_cents: u32) {
+/// first that would pass it (GM-36.3, GM-36.10, GM-39.3).
+pub(super) fn default_ticks<R: Pick>(rows: &mut [R], cap_cents: u32) {
     let mut total = 0u32;
     let mut full = false;
-    for row in rows.iter_mut().filter(|row| row.held.is_none()) {
-        full |= total + row.estimate_cents > cap_cents;
-        row.ticked = !full;
-        if row.ticked {
-            total += row.estimate_cents;
+    for row in rows.iter_mut().filter(|row| !row.held()) {
+        full |= total + row.estimate() > cap_cents;
+        row.tick(!full);
+        if !full {
+            total += row.estimate();
         }
     }
 }
@@ -134,7 +148,7 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
     let found = store::found_guides(ctx)?;
     let (ticks, cap_cents, own_costs) = ctx.with_db(|conn| {
         Ok((
-            store::ticks(conn)?,
+            store::ticks(conn, store::RunKind::Find)?,
             store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS),
             store::finished_costs(conn)?,
         ))

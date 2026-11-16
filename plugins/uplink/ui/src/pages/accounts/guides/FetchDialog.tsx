@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-import type { FindRow } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Inset, TextField } from "@freeorbit/ui-kit";
 
-import { TASK_LABELS, capCents, dollars, ticked } from "./guidesText.ts";
+import { TASK_LABELS, capCents, dollars, guides, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 // gm-guides-confirm. What is sent for each service, the estimate, and the cap
 // for this run (GM-37.1, GM-37.2). It is the run's Ask each time prompt: one
-// yes covers this run's services (D-GM-119).
+// yes covers this run's services (D-GM-119). A check is asked the same way,
+// with its own words (GM-39.3).
 export function FetchDialog({
+  kind = "find",
   rows,
   capCents: startCap,
   busy,
@@ -17,7 +18,8 @@ export function FetchDialog({
   onFetch,
   onCancel,
 }: {
-  rows: FindRow[];
+  kind?: "find" | "check";
+  rows: PickRow[];
   capCents: number;
   busy: boolean;
   error: string | null;
@@ -31,11 +33,17 @@ export function FetchDialog({
   const total = ticked(rows);
   const cents = capCents(cap);
   const shown = all ? picked : picked.slice(0, 2);
-  const fetchLabel = total.count === 1 ? "Fetch 1 guide" : `Fetch ${total.count} guides`;
+  const check = kind === "check";
+  const fetchLabel = `${check ? "Check" : "Fetch"} ${guides(total.guides)}`;
+  const title = check
+    ? `Check ${guides(total.guides)} for newer steps?`
+    : total.count === 1
+      ? "Fetch a guide for 1 service?"
+      : `Fetch guides for ${total.count} services?`;
 
   return (
     <ConfirmDialog
-      title={total.count === 1 ? "Fetch a guide for 1 service?" : `Fetch guides for ${total.count} services?`}
+      title={title}
       tone="primary"
       busy={busy}
       confirmLabel={fetchLabel}
@@ -46,8 +54,9 @@ export function FetchDialog({
       onCancel={onCancel}
     >
       <p className={styles.secondary}>
-        Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent.
-        Pages can be wrong, so each guide arrives marked Not checked.
+        {check
+          ? "Claude, Sonnet, will read the service's pages again and compare them with the steps you have now. A guide that still matches gets a new checked date; one whose steps changed arrives as a found guide, marked Not checked."
+          : "Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked."}
       </p>
       <p className={styles.label}>What is sent, for each service</p>
       <Inset className={styles.sent}>
@@ -68,7 +77,11 @@ export function FetchDialog({
           </span>
         )}
       </Inset>
-      <p className={styles.muted}>Never sent: your mail, subjects, message counts, or any address.</p>
+      <p className={styles.muted}>
+        {check
+          ? "Also sent: the current steps of each guide, and whether it is old or flagged. Never sent: your mail, a flag's reason, your own guides, or any address."
+          : "Never sent: your mail, subjects, message counts, or any address."}
+      </p>
       <div className={styles.capRow}>
         <span className={styles.field}>
           <span className={styles.secondary}>Estimate</span>
@@ -81,8 +94,8 @@ export function FetchDialog({
       </div>
       <ErrorLine text={tried && cents === null ? "The cap takes $0.10 to $100." : error} />
       <p className={styles.muted}>
-        No new service starts once the next one could pass the cap. One already started may pass it by about $0.10.
-        Billed to your Claude account.
+        No new service starts once the next one could pass the cap, and one already started stops at its share of it,
+        so a run stays within the cap. Billed to your Claude account.
       </p>
     </ConfirmDialog>
   );

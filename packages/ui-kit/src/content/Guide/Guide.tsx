@@ -138,6 +138,8 @@ export interface GuideSourcesProps {
   checked?: string | null;
   /** The word before the date: "Checked", or "Read" for pages the assistant read. */
   dateLabel?: string;
+  /** A control at the line's end, such as Flag as wrong. */
+  action?: ReactNode;
   /** A source was pressed. The guide stays where it was. */
   onOpen: (address: string) => void;
 }
@@ -147,8 +149,8 @@ export interface GuideSourcesProps {
  * The whole address shows on hover and on keyboard focus. With no sources it
  * draws nothing.
  */
-export function GuideSources({ sources, title = "Sources", checked, dateLabel = "Checked", onOpen }: GuideSourcesProps) {
-  if (sources.length === 0) return null;
+export function GuideSources({ sources, title = "Sources", checked, dateLabel = "Checked", action, onOpen }: GuideSourcesProps) {
+  if (sources.length === 0 && !action) return null;
   return (
     <div className={styles.sources}>
       <span className={styles.sourcesTitle}>{title}</span>
@@ -167,6 +169,7 @@ export function GuideSources({ sources, title = "Sources", checked, dateLabel = 
         ),
       )}
       {checked && <span className={styles.checked}>{dateLabel} {shortDate(checked)}</span>}
+      {action}
     </div>
   );
 }

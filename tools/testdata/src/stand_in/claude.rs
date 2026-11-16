@@ -68,10 +68,42 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
         "sections": [{ "heading": "Other addresses", "text": format!("Alert and billing addresses are under Settings at {name}."), "steps": null, "links": [] }],
         "sources": [{ "label": "Help", "address": page }],
     })).collect();
+    // A check (GM-39): a guide this stand-in wrote, headed "Change your email"
+    // or "Other addresses", has new steps; any other, such as ours, still matches.
+    let matches: Vec<String> = asked["check"]
+        .as_array()
+        .map(|checked| {
+            checked
+                .iter()
+                .filter(|c| {
+                    let heading = c["sections"][0]["heading"].as_str().unwrap_or_default();
+                    heading != "Change your email" && heading != "Other addresses"
+                })
+                .filter_map(|c| c["task"].as_str().map(str::to_owned))
+                .collect()
+        })
+        .unwrap_or_default();
+    let sections = match matches.iter().any(|t| t == "change-email") {
+        true => json!([]),
+        false => sections,
+    };
+    let other: Vec<Value> = other
+        .into_iter()
+        .map(|mut task| {
+            if matches
+                .iter()
+                .any(|t| Some(t.as_str()) == task["task"].as_str())
+            {
+                task["sections"] = json!([]);
+            }
+            task
+        })
+        .collect();
     let reply = json!({
         "sections": sections,
         "sources": if change { json!([{ "label": "Email help", "address": source }]) } else { json!([]) },
         "sign_in_email": "covered", "notes": "", "help": null, "other_tasks": other,
+        "still_matches": matches,
     });
     Some((read, reply))
 }

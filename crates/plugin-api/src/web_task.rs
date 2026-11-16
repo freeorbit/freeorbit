@@ -22,6 +22,10 @@ pub struct WebTask {
     pub max_fetches: u32,
     /// The only domains a page may be read from. Empty means no page is read.
     pub fetch_domains: Vec<String>,
+    /// The most this task may cost, in millionths of a dollar: each round's
+    /// reply is held to what is left, and the task stops before a round that
+    /// could pass it (SEC-098). Zero means no limit.
+    pub max_cost_micros: u64,
 }
 
 /// What came back. The plugin checks `reply` before it keeps any of it.

@@ -43,11 +43,15 @@ pub fn all() -> Vec<Scenario> {
 
 /// The fixed today of every Uplink state but the app's own: the
 /// assistant model states, `gmail-update-asks-more`, and the app states,
-/// which keep the real day.
+/// which keep the real day. Check existing's states open a year later
+/// (`CHECK_TODAY`).
 pub fn today(name: &str) -> Option<&'static str> {
     let app = name.starts_with("gmail-model-")
         || name == "gmail-update-asks-more"
         || super::app_states::NAMES.contains(&name);
+    if name.starts_with("gmail-gtab-check") {
+        return Some(super::guides_tab::CHECK_TODAY);
+    }
     (!app && all().iter().any(|s| s.name == name)).then_some(super::checklist_mailbox::TODAY)
 }
 
