@@ -92,9 +92,9 @@ pub use services::guides::run::{
 pub use services::guides::store::{RunState as GuidesRunState, ServiceState as GuidesServiceState};
 pub use services::guides::view::{
     discard as discard_found_guides, guides as guides_view, mark_checked as mark_guides_checked,
-    running as guides_running, set_ticks as set_guide_ticks, stop as stop_guides_run,
-    stop_cut_run as stop_cut_guides_run, GuidePick, GuidesView, RunRow as GuidesRunRow,
-    RunView as GuidesRunView,
+    running as guides_running, save_found_as_own, set_ticks as set_guide_ticks,
+    stop as stop_guides_run, stop_cut_run as stop_cut_guides_run, GuidePick, GuidesView,
+    RunRow as GuidesRunRow, RunView as GuidesRunView,
 };
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,

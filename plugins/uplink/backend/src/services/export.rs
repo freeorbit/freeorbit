@@ -10,6 +10,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use crate::services::catalog::{GuideBody, GuideSection, TaskGuide, TaskId};
 use crate::services::guide::{OwnGuide, OwnTab};
+use crate::services::guides::store::{FoundGuide, StoredGuide};
 use crate::services::scan::FoundService;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +40,8 @@ struct Line {
     /// The user's guides, by tab. A task they added is here even with no guide.
     own: Vec<OwnTab>,
     added: bool,
+    /// Guides the assistant found, with their marks (GM-38.5).
+    found: Vec<FoundGuide>,
 }
 
 impl Line {
@@ -65,9 +68,18 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
         (a.group_position, a.position, &a.name).cmp(&(b.group_position, b.position, &b.name))
     });
     let mut own = crate::services::guide::own_guides(ctx)?;
+    let found = crate::services::guides::store::found_guides(ctx)?;
     let lines: Vec<Line> = rows
         .iter()
-        .map(|row| line(row, own.remove(&row.organization).unwrap_or_default()))
+        .map(|row| {
+            let mut line = line(row, own.remove(&row.organization).unwrap_or_default());
+            line.found = found
+                .values()
+                .filter(|g| g.organization == row.organization)
+                .cloned()
+                .collect();
+            line
+        })
         .collect();
     Ok(match format {
         ExportFormat::Markdown => markdown(&lines),
@@ -107,6 +119,18 @@ fn line(row: &FoundService, own: Vec<OwnTab>) -> Line {
         shipped,
         own,
         added: row.added,
+        found: Vec::new(),
+    }
+}
+
+/// A found guide's mark, as its tab shows it (GM-38.1, GM-38.2).
+fn found_mark(guide: &FoundGuide) -> String {
+    match &guide.checked {
+        Some(day) => format!("Found by the assistant, checked by you on {day}."),
+        None => format!(
+            "Found by the assistant on {}. Not checked yet.",
+            guide.found
+        ),
     }
 }
 
@@ -147,6 +171,35 @@ fn markdown(lines: &[Line]) -> String {
                 out.push_str(&format!("\n#### {}{mark}\n", markdown_text(&tab.label)));
                 if let Some(own) = &tab.guide {
                     markdown_own(&mut out, own);
+                }
+            }
+        }
+    }
+    let found: Vec<_> = lines.iter().filter(|line| !line.found.is_empty()).collect();
+    if !found.is_empty() {
+        out.push_str("\n## Found by the assistant\n\nClaude found these from the pages it read. Check each before you follow it.\n");
+        for line in found {
+            out.push_str(&format!("\n### {}\n", markdown_text(&line.service)));
+            for guide in &line.found {
+                out.push_str(&format!(
+                    "\n#### {}\n\n{}\n",
+                    guide.task.label(),
+                    found_mark(guide)
+                ));
+                match &guide.guide {
+                    StoredGuide::Covered { sections, sources } => {
+                        for section in sections {
+                            markdown_section(&mut out, section);
+                        }
+                        for source in sources {
+                            out.push_str("\n- Source: ");
+                            markdown_link(&mut out, &source.label, &source.address);
+                        }
+                        out.push('\n');
+                    }
+                    StoredGuide::NotCovered => {
+                        out.push_str("\nThe pages it read do not cover this task.\n")
+                    }
                 }
             }
         }
@@ -261,7 +314,7 @@ fn markdown_lines(value: &str) -> String {
 
 fn csv(lines: &[Line]) -> String {
     let mut out = String::from(
-        "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text\r\n",
+        "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text,Found guides\r\n",
     );
     for line in lines {
         let text = line
@@ -274,8 +327,14 @@ fn csv(lines: &[Line]) -> String {
             })
             .collect::<Vec<_>>()
             .join("\n\n");
+        let found = line
+            .found
+            .iter()
+            .map(|guide| format!("{}: {}", guide.task.label(), found_mark(guide)))
+            .collect::<Vec<_>>()
+            .join("\n");
         out.push_str(&format!(
-            "{},{},{},{},{},{},{},{}\r\n",
+            "{},{},{},{},{},{},{},{},{}\r\n",
             csv_cell(&line.service),
             csv_cell(&line.category),
             line.status,
@@ -284,6 +343,7 @@ fn csv(lines: &[Line]) -> String {
             yes_no(line.has_own()),
             yes_no(line.added),
             csv_cell(&text),
+            csv_cell(&found),
         ));
     }
     out
@@ -401,8 +461,8 @@ mod tests {
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert_eq!(csv.lines().count(), 5);
-        assert!(csv.contains("\"'=Harbor, \"\"Co\"\" | Ltd\",Finance,Done,Change email,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,No,\r\n"));
-        assert!(csv.contains("Lumen Ferry,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,\r\n"));
+        assert!(csv.contains("\"'=Harbor, \"\"Co\"\" | Ltd\",Finance,Done,Change email,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,No,,\r\n"));
+        assert!(csv.contains("Lumen Ferry,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,,\r\n"));
 
         for text in [&md, &csv] {
             assert!(!text.contains("DLPH-CANARY"));
@@ -429,7 +489,7 @@ mod tests {
         let ctx = core.context(crate::ID).unwrap();
         crate::services::checklist::add_service(&ctx, " NETFLIX ").unwrap();
         let csv = export_checklist(&ctx, "csv").unwrap();
-        assert!(csv.contains("NETFLIX,Unsorted,To do,None,Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,\r\n"));
+        assert!(csv.contains("NETFLIX,Unsorted,To do,None,Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No,No,Yes,,\r\n"));
     }
 
     #[test]
@@ -503,15 +563,15 @@ mod tests {
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert!(csv.starts_with(
-            "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text\r\n"
+            "Service,Category,Status,Suggested,Shipped guide,Your guide,Added by you,Your guide text,Found guides\r\n"
         ));
         assert!(csv.contains(
             "First Harbor,Finance,To do,Change email,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,Yes,No,\"Change email\n-Where I changed it\nOpen *Profile*, then `Contact`. DLPH-OWN-GUIDE-4-S1\n\
              Help | *FAQ*, \"\"email\"\" DLPH-LINK-24: https://help.first-harbor-bank.test/profile/contact,email|new(1)#step%202\n\n\
-             My steps\n1. Sign in. DLPH-OWN-GUIDE-4-S2\n2. # Save.\"\r\n"
+             My steps\n1. Sign in. DLPH-OWN-GUIDE-4-S2\n2. # Save.\",\r\n"
         ));
         assert!(csv.contains(
-            "Bright Loom,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,Yes,Yes,\"Change email\n=Find \"\"login\"\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE\"\r\n"
+            "Bright Loom,Unsorted,To do,None,Change email: No; Other emails: No; Unsubscribe: No; Delete account: No,Yes,Yes,\"Change email\n=Find \"\"login\"\", then change email.\n# Not a heading DLPH-OWN-GUIDE-2-NOTE\",\r\n"
         ));
 
         crate::services::checklist::remove_service(&ctx, "added:bright loom").unwrap();

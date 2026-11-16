@@ -172,3 +172,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-16: 37b split into 37b1 (backend) and 37b2 (UI) by Ken (D-GM-123); the Guides frames wait on 37b2.
 - 2026-11-16: 37b1 built: found-guide store and migration 0023, Find new and Review lists, the request and its checks, the run job (3 at a time, cap kept, stop, refused account), the Guides commands, the stand-in's guide replies, and six gmail-gtab scenarios.
 - 2026-11-16: 37b1 done: light review with SEC-097, ERR-066, ERR-067 and three more fixed; the six gmail-gtab screens accepted; the deep screen run deferred to 37b2.
+- 2026-11-16: 37b2 started. No story stale; GM-38.13 and GM-40.8 reuse drawn dialogs (D-GM-125); own added tasks wait for the new 37e (D-GM-126).
+- 2026-11-16: 37b2 built: the Guides tab (Find new, the Fetch confirmation, the run and its summary, Review with bulk Edit and Discard), found guides on the checklist with Mine, Ours, and Found, and the export's found section; the uplink_save_found_guide command.
+- 2026-11-16: 37b2 done: light review with MOD-197 to MOD-199 fixed; drift settled by Ken (D-GM-127, run rows show the category, Review keeps Open, the status bar stays); the 12 Guides screens accepted; the 28 open screens shot again and still open under Q-137.

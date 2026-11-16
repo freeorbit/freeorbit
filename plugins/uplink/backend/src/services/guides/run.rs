@@ -202,27 +202,10 @@ fn send_all(
                 Err(failed) => failed.cost_micros,
             };
             spent += cost;
-            let (state, reason) = match answer {
-                Ok(reply) => keep(ctx, run.id, item, &reply)?,
-                Err(WebTaskFailed {
-                    error: WebTaskError::Account(words),
-                    ..
-                }) => {
-                    ending = Some(Ending::Refused(words.clone()));
-                    (ServiceState::Failed, Some(words))
-                }
-                Err(WebTaskFailed {
-                    error: WebTaskError::Unavailable(words),
-                    ..
-                }) => {
-                    ending = Some(Ending::Stopped(Some(words.clone())));
-                    (ServiceState::Failed, Some(words))
-                }
-                Err(WebTaskFailed {
-                    error: WebTaskError::Service(words),
-                    ..
-                }) => (ServiceState::Failed, Some(words)),
-            };
+            let (state, reason, ended) = outcome(ctx, run.id, item, answer)?;
+            if ended.is_some() {
+                ending = ended;
+            }
             ctx.with_db(|c| {
                 store::set_service(
                     c,
@@ -233,11 +216,63 @@ fn send_all(
                     cost,
                 )
             })?;
-            ctx.report(done, total, &format!("{done} of {total} services"));
+            progress(ctx, done, total, spent, run.cap_cents);
         }
         Ok(())
     })?;
     Ok((ending, at_cap))
+}
+
+/// What one service's answer leaves: its state, its reason, and how the run
+/// ends early when Claude refused the account or is unavailable (GM-37.19).
+fn outcome(
+    ctx: &PluginContext,
+    run: i64,
+    item: &Next,
+    answer: Result<WebTaskReply, WebTaskFailed>,
+) -> Result<(ServiceState, Option<String>, Option<Ending>), PluginError> {
+    Ok(match answer {
+        Ok(reply) => {
+            let (state, reason) = keep(ctx, run, item, &reply)?;
+            (state, reason, None)
+        }
+        Err(WebTaskFailed {
+            error: WebTaskError::Account(words),
+            ..
+        }) => (
+            ServiceState::Failed,
+            Some(words.clone()),
+            Some(Ending::Refused(words)),
+        ),
+        Err(WebTaskFailed {
+            error: WebTaskError::Unavailable(words),
+            ..
+        }) => (
+            ServiceState::Failed,
+            Some(words.clone()),
+            Some(Ending::Stopped(Some(words))),
+        ),
+        Err(WebTaskFailed {
+            error: WebTaskError::Service(words),
+            ..
+        }) => (ServiceState::Failed, Some(words), None),
+    })
+}
+
+/// The status bar's line: services done, and the spend against the cap.
+fn progress(ctx: &PluginContext, done: u64, total: u64, spent_micros: u64, cap_cents: u32) {
+    let cents = spent_micros.div_ceil(10_000);
+    ctx.report(
+        done,
+        total,
+        &format!(
+            "{done} of {total} · ${}.{:02} of ${}.{:02}",
+            cents / 100,
+            cents % 100,
+            cap_cents / 100,
+            cap_cents % 100
+        ),
+    );
 }
 
 /// End the run. The services not reached stay ticked in Find new (GM-37.13);

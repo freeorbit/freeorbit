@@ -92,7 +92,8 @@ fn cap_reached(core: &Core) -> Result<(), CoreError> {
 fn review(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
     run(core, 20, "2026-11-10")?;
-    run(core, 30, "2026-11-13")?;
+    // The second run finishes within its cap (gm-guides-done).
+    run(core, 500, "2026-11-13")?;
     let ctx = core.context(UPLINK)?;
     let view = gmail::guides_view(&ctx)?;
     let first = view
@@ -225,8 +226,34 @@ mod tests {
         }
     }
 
+    // GM-36.8: with Claude connected and the top services ticked, nothing is
+    // sent and nothing spent until Fetch starts a run.
+    #[test]
+    fn nothing_is_sent_before_fetch() {
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let view = gmail::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        assert!(view.run.is_none());
+        assert!(view.lists.find_new.iter().any(|r| r.ticked));
+        assert!(view.lists.review.is_empty());
+    }
+
+    // GM-38.5: a found guide is in the export only with its mark, as the
+    // user's own guides are, in both formats.
+    #[test]
+    fn the_export_holds_found_guides_with_their_mark() {
+        let (_dir, core) = built("gmail-gtab-review");
+        let ctx = core.context(UPLINK).unwrap();
+        let markdown = gmail::export_checklist(&ctx, "markdown").unwrap();
+        assert!(markdown.contains("## Found by the assistant"));
+        assert!(markdown.contains("Not checked yet."));
+        assert!(markdown.contains("checked by you on"));
+        let csv = gmail::export_checklist(&ctx, "csv").unwrap();
+        assert!(csv.lines().next().unwrap().contains("Found guides"));
+        assert!(csv.contains("Not checked yet."));
+    }
+
     // GM-38.1, GM-40.1, R-GM-235: found guides are kept per service and task,
-    // newest run first, and one marked checked leaves Review.
+    // newest run first, and one marked checked leaves Review (GM-40.3).
     #[test]
     fn found_guides_are_kept_and_reviewed_newest_first() {
         let (_dir, core) = built("gmail-gtab-review");
@@ -247,7 +274,7 @@ mod tests {
             .all(|s| !review.iter().any(|r| r.organization == s.organization)));
     }
 
-    // GM-38.12, GM-40.7: Discard removes only the found guide; the user's own
+    // GM-38.12, GM-40.3, GM-40.7: Discard removes only the found guide; the user's own
     // guide on that tab stays, and the service is back in Find new.
     #[test]
     fn discard_takes_only_the_found_guide() {

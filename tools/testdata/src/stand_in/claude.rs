@@ -143,6 +143,10 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
         return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"));
     }
     let guide = guide_reply(&request);
+    if guide.is_some() {
+        // A real search takes seconds, so a screen can hold a run in flight (gm-guides-run).
+        std::thread::sleep(std::time::Duration::from_millis(1500));
+    }
     if let Some((read, _)) = &guide {
         content.retain(|block| block["type"] != "web_fetch_tool_result");
         content.extend(read.iter().map(|url| {

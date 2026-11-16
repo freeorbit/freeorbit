@@ -1,0 +1,211 @@
+/* The Guides tab (gm-guides-*): layout only; the ui-kit's Panel draws the boxes. */
+.tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
+}
+
+.views,
+.filters,
+.tickBar,
+.foot,
+.runHead,
+.buttons,
+.capRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.filters > :first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.listPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.groupRow,
+.row,
+.rowHeld,
+.rowOpen,
+.runRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.rowHeld {
+  color: var(--color-text-muted);
+}
+
+.rowOpen {
+  background: var(--color-accent-soft);
+}
+
+.groupRow > :first-child,
+.row > :first-child,
+.rowHeld > :first-child,
+.rowOpen > :first-child,
+.runRow > :first-child {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.name,
+.strong {
+  font-weight: var(--font-weight-strong);
+}
+
+.name {
+  display: block;
+}
+
+.why {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.category {
+  min-width: 6rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.cost {
+  min-width: 5rem;
+  text-align: right;
+  font-size: var(--font-size-small);
+}
+
+.push {
+  margin-left: auto;
+}
+
+.lead,
+.secondary {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.label {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-caps);
+  text-transform: uppercase;
+}
+
+.danger {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.waiting {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.empty {
+  margin: var(--space-4) 0;
+  color: var(--color-text-muted);
+}
+
+.panel,
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.runRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.sent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-small);
+}
+
+.sentRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.sentRow > :first-child {
+  min-width: 9rem;
+}
+
+.review {
+  display: flex;
+  flex: 1;
+  gap: var(--space-4);
+  min-height: 0;
+}
+
+.runBar {
+  flex: 0 1 12rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.capRow {
+  align-items: flex-start;
+  margin-top: var(--space-2);
+}
+
+.reviewList {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+
+.reviewDetail {
+  flex: 2 1 24rem;
+}
+
+.review > .reviewList,
+.review > .reviewDetail {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.footBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--color-border);
+}

@@ -1,0 +1,89 @@
+import { useState } from "react";
+
+import type { FindRow } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, Inset, TextField } from "@freeorbit/ui-kit";
+
+import { TASK_LABELS, capCents, dollars, ticked } from "./guidesText.ts";
+import styles from "./Guides.module.css";
+
+// gm-guides-confirm. What is sent for each service, the estimate, and the cap
+// for this run (GM-37.1, GM-37.2). It is the run's Ask each time prompt: one
+// yes covers this run's services (D-GM-119).
+export function FetchDialog({
+  rows,
+  capCents: startCap,
+  busy,
+  error,
+  onFetch,
+  onCancel,
+}: {
+  rows: FindRow[];
+  capCents: number;
+  busy: boolean;
+  error: string | null;
+  onFetch: (capCents: number) => void;
+  onCancel: () => void;
+}) {
+  const [cap, setCap] = useState(dollars(startCap));
+  const [all, setAll] = useState(false);
+  const [tried, setTried] = useState(false);
+  const picked = rows.filter((row) => row.ticked && row.held === null);
+  const total = ticked(rows);
+  const cents = capCents(cap);
+  const shown = all ? picked : picked.slice(0, 2);
+  const fetchLabel = total.count === 1 ? "Fetch 1 guide" : `Fetch ${total.count} guides`;
+
+  return (
+    <ConfirmDialog
+      title={total.count === 1 ? "Fetch a guide for 1 service?" : `Fetch guides for ${total.count} services?`}
+      tone="primary"
+      busy={busy}
+      confirmLabel={fetchLabel}
+      onConfirm={() => {
+        setTried(true);
+        if (cents !== null) onFetch(cents);
+      }}
+      onCancel={onCancel}
+    >
+      <p className={styles.secondary}>
+        Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent.
+        Pages can be wrong, so each guide arrives marked Not checked.
+      </p>
+      <p className={styles.label}>What is sent, for each service</p>
+      <Inset className={styles.sent}>
+        {shown.map((row) => (
+          <span key={row.organization} className={styles.sentRow}>
+            <span className={styles.strong}>{row.name}</span>
+            <span className={styles.secondary}>
+              {row.organization} · {row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ")}
+            </span>
+          </span>
+        ))}
+        {!all && picked.length > 2 && (
+          <span className={styles.sentRow}>
+            <span className={styles.strong}>and {picked.length - 2} more</span>
+            <Button variant="text" size="small" onClick={() => setAll(true)}>
+              Show all {picked.length}
+            </Button>
+          </span>
+        )}
+      </Inset>
+      <p className={styles.muted}>Never sent: your mail, subjects, message counts, or any address.</p>
+      <div className={styles.capRow}>
+        <span className={styles.field}>
+          <span className={styles.secondary}>Estimate</span>
+          <span className={styles.strong}>about {dollars(total.cents)}</span>
+        </span>
+        <span className={styles.field}>
+          <span className={styles.secondary}>Stop at</span>
+          <TextField aria-label="Stop at" value={cap} onChange={(event) => setCap(event.target.value)} />
+        </span>
+      </div>
+      <ErrorLine text={tried && cents === null ? "The cap takes $0.10 to $100." : error} />
+      <p className={styles.muted}>
+        No new service starts once the next one could pass the cap. One already started may pass it by about $0.10.
+        Billed to your Claude account.
+      </p>
+    </ConfirmDialog>
+  );
+}
