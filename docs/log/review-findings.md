@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 795826d8 on 2026-11-16, diff, plus uncommitted changes.
+Last reviewed: 3ce0afa1 on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `795826d8..3ce0afa1` and uncommitted | 2026-11-16 | diff |
 | `795826d8` and uncommitted | 2026-11-16 | diff |
 | `890af6ae..8305e31e` and uncommitted | 2026-11-16 | diff |
 | `9d1fa2b3..890af6ae` and uncommitted | 2026-11-16 | diff |
@@ -33,6 +34,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-194](#mod-194) | Low | deferred | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
 | [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
@@ -59,6 +61,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-038](#test-038) | Low | fixed | Claude chat's reply cap and streamed error event have no test | crates/core/src/ai/claude/chat.rs:95 |
+| [ARCH-012](#arch-012) | Low | fixed | ai::chat and ai::claude import each other, and chat holds the web-task type to count spend | crates/core/src/ai/types.rs:174 |
+| [MOD-193](#mod-193) | Low | fixed | Claude's chat reader repeats chat.rs's stream reader with different limits | crates/core/src/ai/claude/chat.rs:59 |
+| [MOD-192](#mod-192) | Low | fixed | ModelRequest::stream dispatches Claude by an early return and an unreachable arm | crates/core/src/ai/chat.rs:236 |
+| [SEC-096](#sec-096) | Info | fixed | gitleaks flags the stand-in's synthetic test key header | tools/testdata/src/stand_in/claude.rs:83 |
+| [SEC-095](#sec-095) | Medium | fixed | A paused task may reset its search and fetch caps each round | crates/core/src/ai/claude/task.rs |
+| [SEC-094](#sec-094) | Medium | fixed | An empty fetch-domain list lets Claude read any page | crates/core/src/ai/claude/messages.rs:31 |
 | [NAME-015](#name-015) | Low | fixed | Stale dataset IDs left in names and prose after the dataset merge | tools/testdata/src/downlink/optional_ai/mod.rs:99 |
 | [CMT-051](#cmt-051) | Info | fixed | Two crate-visible functions have no comment | crates/core/src/ai/types.rs:33 |
 | [ERR-065](#err-065) | Low | fixed | send_chat checks the assistant is on before the lock that marks the reply | crates/core/src/ai/chat.rs:432 |
@@ -250,6 +259,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-194
+
+**ClaudeGroup mixes three screens in one 139-line component**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-16 |
+| Evidence | Loading, connected, and connect-plus-dialog branches in one body; the key field appears twice. |
+| Why it matters | A change to the connect dialog means reading the connected view too. |
+| Suggestion | Split into ClaudeConnected and ClaudeConnect, with a SpendRow. |
+| Decision | Defer: revisit if the group grows in 37b, 2026-11-16. |
 
 ### MOD-190
 
@@ -598,6 +623,125 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-038
+
+**Claude chat's reply cap and streamed error event have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in 37a: read_events tests an error event and a reply past the limit. |
+| Found | 2026-11-16 |
+| Evidence | read_events' MAX_REPLY_BYTES cut-off and its 'error' event branch are untested. |
+| Why it matters | A limit and a failure path in new code are unproven. |
+| Suggestion | Add one read_events case with an error event and one past the cap. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### ARCH-012
+
+**ai::chat and ai::claude import each other, and chat holds the web-task type to count spend**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37a: marked_data moved to ai/marked.rs; chat holds a SpendLog, not ClaudeTasks. |
+| Found | 2026-11-16 |
+| Evidence | chat.rs calls claude::chat::stream; claude/task.rs imports chat::marked_data; Target::Claude holds Arc<ClaudeTasks> only for count. |
+| Why it matters | Chat needs the whole web-task object to add a cost, and the modules depend both ways. |
+| Suggestion | Give chat a small spend handle shared with ClaudeTasks, and move marked_data to a module neither owns. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### MOD-193
+
+**Claude's chat reader repeats chat.rs's stream reader with different limits**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 37a: ai/stream.rs holds the limits and the bounded data-line reader both formats use; a bad line ends either reply. |
+| Found | 2026-11-16 |
+| Evidence | Both read capped data: lines with a running reply cap; caps are 512 KiB vs 256 KiB, line 256 KiB vs 1 MiB, time 300 s vs 600 s; a bad line is skipped in one and ends the reply in the other. |
+| Why it matters | One bound written twice with different numbers; a fix to one misses the other. |
+| Suggestion | Share one bounded data:-line reader or its constants, keeping only the event-to-words step per format. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### MOD-192
+
+**ModelRequest::stream dispatches Claude by an early return and an unreachable arm**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 37a: one match picks every target; the unreachable arm is gone. |
+| Found | 2026-11-16 |
+| Evidence | An early return for Target::Claude, then 'Target::Claude { .. } => unreachable!' in the match below. |
+| Why it matters | The compiler no longer proves every target is handled; a new target is added in two places. |
+| Suggestion | Match once at the top: Claude to claude::chat::stream, the rest to a private stream_openai. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### SEC-096
+
+**gitleaks flags the stand-in's synthetic test key header**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | SEC-SECRET |
+| Note | Fixed in 37a: .gitleaks.toml allowlists APPCANARY-<word>-<4 digits>; gitleaks clean over the range. |
+| Found | 2026-11-16 |
+| Evidence | gitleaks generic-api-key on 'x-api-key: APPCANARY-wrong-0001', a synthetic canary (R-APP-10). |
+| Why it matters | Not a real credential, but a noisy scan hides a later real hit. |
+| Suggestion | Add an APPCANARY allowlist regex to .gitleaks.toml beside the DLPH one, or build the header at run time. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### SEC-095
+
+**A paused task may reset its search and fetch caps each round**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | Medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37a: each paused round gets only the searches and fetches left (cap_web_tools); tested at the tool level. |
+| Found | 2026-11-16 |
+| Evidence | The pause_turn loop resends the same body, with the same max_uses, up to 4 times. |
+| Why it matters | If max_uses is per request, one task can run up to 4x the searches the plugin asked for, so the capped-count and spend promises hold only per round. |
+| Suggestion | Subtract the searches counted so far from the next round's max_uses, stop at none left, and test with a stand-in that pauses twice. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
+
+### SEC-094
+
+**An empty fetch-domain list lets Claude read any page**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-FAIL |
+| Note | Fixed in 37a: no web_fetch tool without domains; plugin-api says empty means no page is read; tested. |
+| Found | 2026-11-16 |
+| Evidence | task_body adds allowed_domains only when fetch_domains is non-empty; web_task.rs documents empty as any; ClaudeTasks::run refuses nothing. |
+| Why it matters | The threat model's web-page-to-Claude row says a fetch reaches only the plugin's domains (D-GM-072); an empty list fails open to the whole web. |
+| Suggestion | Send no web_fetch tool when fetch_domains is empty (or refuse when max_fetches > 0), and drop 'Empty means any' from the plugin-api contract. |
+| Decision | Accept, fix in 37a, 2026-11-16. |
 
 ### NAME-015
 

@@ -1,9 +1,10 @@
 # gitleaks reads this from the repo root. The default rules, less the
-# synthetic DLPH canaries from tools/testdata (test-data-process.md): fake
-# passwords for loopback stand-ins, never a real secret (SEC-085).
+# synthetic DLPH and APPCANARY canaries from tools/testdata
+# (test-data-process.md, R-APP-10): fake passwords and keys for loopback
+# stand-ins, never a real secret (SEC-085, SEC-096).
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Synthetic DLPH canary values"
-regexes = ['''DLPH-D\d+-CANARY-[A-Z0-9-]+''']
+description = "Synthetic DLPH and APPCANARY canary values"
+regexes = ['''DLPH-D\d+-CANARY-[A-Z0-9-]+''', '''APPCANARY-[a-z]+-\d{4}''']

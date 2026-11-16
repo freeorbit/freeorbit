@@ -6,7 +6,8 @@
 
 use serde_json::json;
 
-use crate::ai::chat::{marked_data, ModelRequest};
+use crate::ai::chat::ModelRequest;
+use crate::ai::marked::marked_data;
 use crate::ai::tool_uses::{page_addresses, PlannedTool, ToolGap, ToolPlan};
 use crate::ai::types::{ChatLine, Held, ProposalState, Speaker, ToolAsk};
 use crate::{Core, CoreError};

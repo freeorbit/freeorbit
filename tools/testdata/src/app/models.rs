@@ -46,6 +46,12 @@ pub fn all() -> Vec<Scenario> {
             build: ai_cloud,
         },
         Scenario {
+            name: "app-claude",
+            about: "app-ai-local with Claude connected to the stand-in after both confirmations, and nine replies spent over September to November 2026.",
+            states: &["app-claude"],
+            build: claude,
+        },
+        Scenario {
             name: "app-ollama-remote",
             about: "app-small with the assistant on and Ollama at models.lan, another computer on my network the stand-in answers for.",
             states: &["app-ollama-remote"],
@@ -106,6 +112,35 @@ fn ai_cloud(core: &Core) -> Result<(), CoreError> {
         stand_in::CLOUD_MODEL,
         stand_in::CLOUD_KEY,
     )?;
+    Ok(())
+}
+
+/// The Claude test key (DS-APP-5). Test data only.
+pub const CLAUDE_KEY: &str = "APPCANARY-key-0003";
+/// The spend record's fixed today, 2026-11-14 UTC (R-APP-13).
+const TODAY: u64 = 1_794_614_400;
+const DAY: u64 = 86_400;
+
+/// `app-claude`: Claude connected through the stand-in, and the spend record:
+/// nine replies, three a month, one of November's an estimate.
+fn claude(core: &Core) -> Result<(), CoreError> {
+    ai_local(core)?;
+    stand_in::use_claude(core)?;
+    core.connect_claude(CLAUDE_KEY)?;
+    let db = freeorbit_core::storage::open_app_db(core.data_dir())?;
+    for (days_ago, micros, estimated) in [
+        (60, 12_400, false),
+        (55, 8_100, false),
+        (50, 45_700, false),
+        (30, 41_000, false),
+        (25, 9_300, false),
+        (20, 50_200, false),
+        (9, 45_724, false),
+        (5, 30_000, true),
+        (1, 47_100, false),
+    ] {
+        freeorbit_core::ai::claude::spend::add(&db, TODAY - days_ago * DAY, micros, estimated)?;
+    }
     Ok(())
 }
 

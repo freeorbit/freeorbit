@@ -40,18 +40,11 @@ None.
 | --- | --- | --- | --- | --- | --- |
 | Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 |
 
-## 37a
-
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-129 | Settings' Assistant: Where it runs as plain text when there is one place, and the Updates, Appearance, and Cloud service sections the frames do not draw. Redraw the frames? | designer | developer | APP-12, APP-13, APP-17 | 2026-11-15 |
-
-- **Q-129.** app-settings-ai-none, -ollama, -local, -remote, -cloud. APP-12, APP-13, and APP-17 name no control shape. The Updates, Appearance, and Cloud service sections came after the frames. 37a builds Claude into Settings, so the frames are redrawn then.
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
+| Q-137 | 28 screens left open by 37a's deep run differ from their frames or show faults. Which are fixes, and which drift does the designer accept? | designer | developer | none | 2026-11-16 |
 | Q-132 | Should Move's folder table be one bordered table with status icons, as gm-move draws, or keep the app's separate rows? | designer | developer | GM-07 | 2026-11-15 |
 | Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
 | Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
@@ -72,7 +65,6 @@ None.
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
 | Q-065 | Do real models and tools give proposals reliably? | developer | developer | none | 2026-11-01 |
 | Q-066 | Which search server do the user docs suggest? | owner | developer | none | 2026-11-03 |
-| Q-067 | Should one plugin use a local model for one control and a cloud one for another? | owner | owner | none | 2026-11-02 |
 | Q-068 | Are chunk 20e's assumptions right? | owner | developer | none | 2026-11-01 |
 | Q-069 | When, and with what budget, do the kit evals run? | owner | owner | none | 2026-11-08 |
 | Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
@@ -112,6 +104,9 @@ None.
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
 | Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
+
+- **Q-137.** Changed since the Nov 15 deep accept by later chunks' data and code, not by 37a. Readers flagged clipped bottoms on Downlink requests, Uplink Move and Finish step wording, Settings Updates and model-partial states. List: `wf screens scope --names open`.
+  - Revisit when: a screen-fix chunk starts, or the next deep screen run.
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -159,8 +154,6 @@ None.
   - In the app, Find on Spotify with `llama3.2` gave a proposal in about 10 seconds, citing the help page but holding one step of several. The app now passes over picture and video addresses (D-GM-062). Run again, three Finds gave an unreadable reply, one step, and 7 steps close to the help page.
   - So the server works for chunk 25, and the guide's quality still depends on the model.
   - Revisit when: user docs first say which tool server to run.
-- **Q-067.** Not designed (2026-11-02). A plugin uses one model until the user changes it. It waits for a real need.
-  - Revisit when: a plugin needs a second model.
 - **Q-068.** For correction: no sign-in token for the tool server. When the tool fails, the panel says so and no model is asked. A reply that cannot be read as a proposal shows an error line and no Save. A proposal stays through closing the panel and ends when the user leaves the row, like its topic.
   - Revisit when: a chunk touches the correction panel or the tool panel.
 - **Q-069.** Paused by Ken on 2026-11-08: one eval exists, and nothing runs it. Turning them back on means choosing when they run: by hand before a kit release, or in CI with an Anthropic API key and a budget per run.

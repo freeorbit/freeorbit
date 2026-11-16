@@ -108,6 +108,8 @@ mod released_migrations {
         "341b584356166144",
         // Chunk 38i: the order journeys were last used in (APP-11.4).
         "ee1f49160188efe9",
+        // Chunk 37a: Claude's spend by local month (APP-44.10).
+        "8f4644afc77212dc",
     ];
 
     #[test]

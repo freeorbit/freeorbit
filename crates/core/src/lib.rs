@@ -80,6 +80,7 @@ pub struct Core {
     download: Arc<ai::models::DownloadControl>,
     runner: Arc<ai::runner::Runner>,
     chats: Arc<ai::chat::Chats>,
+    claude_tasks: Arc<ai::claude::ClaudeTasks>,
     ticked: Mutex<HashMap<String, Instant>>,
 }
 
@@ -106,6 +107,14 @@ impl Core {
         let files = Arc::new(files::FileStore::new(app_db.clone()));
         let plugin_dbs = Arc::new(Mutex::new(HashMap::new()));
         let gate = Arc::new(jobs::Gate::new());
+        let claude_tasks = Arc::new(ai::claude::ClaudeTasks::new(
+            app_db.clone(),
+            secrets.clone(),
+            plugins.iter().map(|plugin| {
+                let manifest = plugin.manifest();
+                (manifest.id.clone(), manifest.tool_uses.clone())
+            }),
+        ));
         let job_thread = jobs::spawn(jobs::JobEnv {
             app_db: app_db.clone(),
             plugins: plugins.clone(),
@@ -114,6 +123,7 @@ impl Core {
             files: files.clone(),
             data_dir: data_dir.to_owned(),
             gate: gate.clone(),
+            claude_tasks: claude_tasks.clone(),
         });
         let core = Self {
             data_dir: data_dir.to_owned(),
@@ -128,6 +138,7 @@ impl Core {
             download: Arc::new(ai::models::DownloadControl::default()),
             runner: Arc::default(),
             chats: Arc::default(),
+            claude_tasks,
             ticked: Mutex::new(HashMap::new()),
         };
         core.hold_plugins_with_new_lines()?;
@@ -256,6 +267,7 @@ impl Core {
             self.files.clone(),
             self.files.clone(),
             Arc::new(SilentProgress),
+            self.claude_tasks.clone(),
         ))
     }
 

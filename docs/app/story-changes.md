@@ -45,3 +45,6 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-21.4 | added | 2026-11-13 | D-APP-044 |
 | APP-21.5 | added | 2026-11-13 | D-APP-044 |
 | APP-21.6 | added | 2026-11-14 | D-APP-049 |
+| APP-44.14 | added | 2026-11-16 | D-APP-070 |
+| APP-44.15 | added | 2026-11-16 | D-APP-070 |
+| APP-44.16 | added | 2026-11-16 | D-APP-070 |

@@ -170,4 +170,9 @@ pub(crate) enum Target {
         model: String,
         key: String,
     },
+    /// Claude, with the key from the keychain and where its spend is counted.
+    Claude {
+        key: String,
+        spend: crate::ai::claude::spend::SpendLog,
+    },
 }

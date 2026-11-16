@@ -204,7 +204,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
           <ModelBar
             panel={panel}
             onPick={(model) =>
-              choose(panel.choices.find((choice) => choice.id === model)?.cloud ?? false, () =>
+              choose(panel.choices.find((choice) => choice.id === model), () =>
                 void run(() => unwrap(commands.setPluginModel(id, model)).then(load)),
               )
             }

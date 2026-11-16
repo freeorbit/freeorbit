@@ -1,0 +1,21 @@
+/* Claude's group: the spend months, and the dialog's note on cost. */
+.current {
+  font-weight: var(--font-weight-strong);
+}
+
+.earlier {
+  color: var(--color-text-secondary);
+}
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.note p {
+  margin: 0;
+}

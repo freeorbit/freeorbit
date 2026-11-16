@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 
-import { commands, errorText, unwrap } from "@freeorbit/plugin-client";
+import { commands, errorText, unwrap, type ModelChoice } from "@freeorbit/plugin-client";
 import { ConfirmDialog, Inset } from "@freeorbit/ui-kit";
 
 import styles from "./CloudConfirm.module.css";
@@ -8,15 +8,16 @@ import styles from "./CloudConfirm.module.css";
 /**
  * app-confirm-cloud. APP-14: the first time a model at an address is chosen.
  * Staying is the main action, and Escape or a click outside also stays.
+ * Claude was confirmed when it was connected (APP-44), so it is not asked again.
  */
 export function useCloudConfirm(onError: (text: string) => void): {
-  choose: (cloud: boolean, apply: () => void) => void;
+  choose: (choice: ModelChoice | undefined, apply: () => void) => void;
   dialog: ReactNode;
 } {
   const [pending, setPending] = useState<{ host: string; apply: () => void } | null>(null);
 
-  const choose = (cloud: boolean, apply: () => void) => {
-    if (!cloud) {
+  const choose = (choice: ModelChoice | undefined, apply: () => void) => {
+    if (!choice?.cloud || choice.id === "claude") {
       apply();
       return;
     }

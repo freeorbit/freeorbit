@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-confirm-claude-refused</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="settings">
+<main class="content">
+  <header class="toolbar">
+    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
+    <h1 class="title">Settings</h1>
+  </header>
+  <div class="cols" style="margin-top: 60px; gap: var(--space-5)">
+    <div class="vstack" style="gap: var(--space-5)">
+      <div class="ghost" style="height: 50px"></div>
+      <div class="ghost" style="height: 110px"></div>
+      <div class="ghost" style="height: 80px"></div>
+    </div>
+    <div class="ghost" style="height: 250px"></div>
+  </div>
+</main>
+
+<div class="overlay">
+  <div class="dialog" style="width: 540px">
+    <h2 class="h2">Connect Claude?</h2>
+    <p class="secondary">What you ask, and anything a button adds, leaves this computer and goes to Anthropic. Claude's web search and page reading run there too, and Claude picks the searches and pages.</p>
+    <div class="form mt-3">
+      <div class="form-row"><span class="form-label">API key:</span><div><span class="field" style="min-width: 260px; display: inline-block">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;</span><p class="small danger-text mt-2" role="alert">Claude refused the key: “authentication_error: invalid x-api-key”. Nothing was saved.</p><div class="form-note">From your Claude console. A Claude subscription is not an API key. Kept in your system keychain, and never shown again.</div></div></div>
+    </div>
+    <div class="inset vstack tight mt-3 small secondary">
+      <p>Connecting sends one short test message, nothing you asked.</p>
+      <p>Using Claude costs money on your Claude account. Your local models stay as they are.</p>
+    </div>
+    <div class="dialog-actions">
+      <span class="btn">Not now</span>
+      <span class="btn primary">Try again</span>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

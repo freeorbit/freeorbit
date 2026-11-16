@@ -4,6 +4,10 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-072 | 2026-11-16 | 37a redraws Settings > Assistant with Q-129's fixes, and draws Claude's not-connected group, refused Connect, and spend estimate, before the UI. | Q-129 is tied to 37a; the states carry high-risk lines. Ken as designer, 37a start, 2026-11-16. | active |
+| D-APP-071 | 2026-11-16 | Q-067 is answered by D-APP-041: a plugin's fixed web task may use Claude beside the chat model; wider second-model use waits for a story. | Ken, 37a start, 2026-11-16. | active |
+| D-APP-070 | 2026-11-16 | APP-44 gaps: a refused key is not kept; Ask each time says Claude may search with words from the request; with no key, a Claude request says not connected. | G-APP-41 to G-APP-43; Ken also left out a line for web tools under Off. 37a start, 2026-11-16. | active |
+| D-APP-069 | 2026-11-16 | Core pins claude-sonnet-5-5 for Claude chat and the web task, with the server-side fallback on (fallbacks: default). | Half Opus 5.5's token cost; web search fees dominate a task. Ken, 37a start, 2026-11-16. | active |
 | D-APP-068 | 2026-11-15 | app-empty and app-large are App journey states; DS-APP-10's second disk is a folder, unplugged by renaming it away, filled by a debug-only free-space reading. Q-077 stays parked. | No root or set-up step; app-large makes a copy's middle real. Ken, 38i3 start, 2026-11-15. | active |
 | D-APP-067 | 2026-11-15 | A folder holding only lost+found or .Trash-<uid> counts as empty for a move, and the move leaves them alone (G-APP-37). | A new disk's top folder holds them; refusing it would read as a bug. Ken, 38i3 start, 2026-11-15. | active |
 | D-APP-066 | 2026-11-15 | A restore keeps this computer's data folder location; the backup holds the data, not where it lived (G-APP-36). | Restore is for a new computer, where the old path is most likely wrong. Ken, 38i3 start, 2026-11-15. | active |

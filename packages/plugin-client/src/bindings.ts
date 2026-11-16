@@ -76,6 +76,12 @@ export const commands = {
 	confirmCloud: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("confirm_cloud")),
 	/**  Remove the cloud key from the keychain. */
 	removeCloudKey: () => typedError<CloudService_Serialize, CommandError>(__TAURI_INVOKE("remove_cloud_key")),
+	/**  Claude's group: connected or not, its model, and the spend by month. */
+	claudeState: () => typedError<ClaudeState, CommandError>(__TAURI_INVOKE("claude_state")),
+	/**  Connect, after the confirmation: one test message to Anthropic, over the network. */
+	connectClaude: (key: string) => typedError<ClaudeState, CommandError>(__TAURI_INVOKE("connect_claude", { key })),
+	/**  Remove Claude's key from the keychain; the spend record stays. */
+	removeClaudeKey: () => typedError<ClaudeState, CommandError>(__TAURI_INVOKE("remove_claude_key")),
 	/**  What the panel draws for a plugin. It may ask Ollama for its models. */
 	assistantPanel: (pluginId: string) => typedError<AssistantPanel_Serialize, CommandError>(__TAURI_INVOKE("assistant_panel", { pluginId })),
 	/**  A plugin's conversation so far, with a reply as far as it has come. */
@@ -693,6 +699,15 @@ export type Choice = {
 	/**  Messages in the folder, or events in the calendar. */
 	count: number,
 	included: boolean,
+};
+
+/**  Claude's group in Settings. It never holds the key. */
+export type ClaudeState = {
+	/**  A key is saved and the user confirmed Claude. */
+	connected: boolean,
+	model: string,
+	/**  Newest month first. Kept when the key is removed. */
+	spend: MonthSpend[],
 };
 
 /**  How a request was closed (DR-14). */
@@ -1933,6 +1948,16 @@ export type ModelTip = {
 	pluginName: string,
 	reason: string,
 	model: ModelOption,
+};
+
+/**  One month's spend, as Settings shows it. */
+export type MonthSpend = {
+	/**  `2026-11`. */
+	month: string,
+	/**  In cents, rounded, estimates included. */
+	cents: number,
+	/**  The part of `cents` that is an estimate, for a reply cut off with no usage. */
+	estimatedCents: number,
 };
 
 export type MoveItem = "mail" | "contacts" | "calendar";
@@ -3232,7 +3257,9 @@ export type ToolGap =
 /**  Reading is allowed, and searching is not, so there is nothing to read. */
 "needsSearch";
 
-export type ToolKind = "search" | "read-page";
+export type ToolKind = "search" | "read-page" | 
+/**  Claude's own web search and page reading, for a fixed request (APP-44). */
+"claude-web";
 
 export type ToolPermission = "ask" | "allow" | "off";
 

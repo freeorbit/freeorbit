@@ -149,6 +149,7 @@ pub struct JobEnv {
     pub files: Arc<FileStore>,
     pub data_dir: std::path::PathBuf,
     pub gate: Arc<Gate>,
+    pub claude_tasks: Arc<crate::ai::claude::ClaudeTasks>,
 }
 
 /// Start the thread that runs jobs, one at a time.
@@ -401,6 +402,7 @@ fn job_context(
         env.files.clone(),
         env.files.clone(),
         progress,
+        env.claude_tasks.clone(),
     ))
 }
 

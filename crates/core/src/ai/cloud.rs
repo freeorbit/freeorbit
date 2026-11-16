@@ -15,6 +15,7 @@ use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_this_computer, ModelChoice};
+use crate::ai::claude::{is_claude, ADDRESS as CLAUDE_ADDRESS};
 use crate::ai::types::Target;
 use crate::app::secrets::service_name;
 use crate::net::{no_redirect_client, random_key};
@@ -49,8 +50,9 @@ pub struct CloudService {
 }
 
 /// Whether a model id is the cloud model.
+/// Claude counts as one, so it gets the same confirmation and fresh start.
 pub(crate) fn is_cloud(model: &str) -> bool {
-    model.starts_with(CLOUD_PREFIX)
+    model.starts_with(CLOUD_PREFIX) || is_claude(model)
 }
 
 /// The id a cloud model has in the Model list.
@@ -265,7 +267,7 @@ impl Core {
     }
 
     /// Stop every use of a cloud model that has gone.
-    fn forget_cloud_model(&self, id: &str) -> Result<(), CoreError> {
+    pub(crate) fn forget_cloud_model(&self, id: &str) -> Result<(), CoreError> {
         self.clear_plugin_models(id)?;
         let db = self.app_db()?;
         if settings::get(&db, settings::DEFAULT_MODEL)?.as_deref() == Some(id) {
@@ -276,6 +278,14 @@ impl Core {
 
     /// Refuse a cloud model the user has not confirmed (APP-14).
     pub(crate) fn require_confirmed(&self, model: &str) -> Result<(), CoreError> {
+        if is_claude(model) {
+            return match self.claude()?.connected {
+                true => Ok(()),
+                false => Err(CoreError::Refused(
+                    "Claude is not connected. Connect it in Settings.".into(),
+                )),
+            };
+        }
         if is_cloud(model) && !self.cloud_service()?.confirmed {
             return Err(CoreError::Refused(
                 "Confirm the cloud model before using it.".into(),
@@ -301,6 +311,9 @@ impl Core {
     /// Where a question to the cloud model goes.
     pub(crate) fn cloud_target(&self, id: &str) -> Result<Target, CoreError> {
         self.require_confirmed(id)?;
+        if is_claude(id) {
+            return self.claude_target();
+        }
         let service = self.cloud_service()?;
         let again = || CoreError::Refused("Connect the cloud service again in Settings.".into());
         let address = service.address.ok_or_else(again)?;
@@ -313,9 +326,21 @@ impl Core {
         })
     }
 
+    /// Where a cloud model, or Claude, is reached.
+    pub(crate) fn cloud_model_address(&self, model: &str) -> Result<Option<String>, CoreError> {
+        match is_claude(model) {
+            true => Ok(Some(CLAUDE_ADDRESS.to_owned())),
+            false => Ok(self.cloud_service()?.address),
+        }
+    }
+
     /// The address a plugin's questions go to, when its model is in the cloud.
     pub(crate) fn cloud_address(&self, plugin_id: &str) -> Result<Option<String>, CoreError> {
-        let cloud = self.plugin_model(plugin_id)?.is_some_and(|m| is_cloud(&m));
+        let model = self.plugin_model(plugin_id)?;
+        if model.as_deref().is_some_and(is_claude) {
+            return Ok(Some(CLAUDE_ADDRESS.to_owned()));
+        }
+        let cloud = model.is_some_and(|m| is_cloud(&m));
         Ok(cloud
             .then(|| self.cloud_service())
             .transpose()?
