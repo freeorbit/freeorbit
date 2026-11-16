@@ -12,36 +12,11 @@ import { Button, ConfirmDialog, ErrorLine, Guide, GuideSources, Segmented } from
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
+import { FlagButton, FlagMark } from "./Flag.tsx";
+import { switchOptions, type Shown } from "./foundView.ts";
 import { GuideEditor } from "./GuideEditor.tsx";
 import { seededFromFound, useReplaceFound } from "./useReplaceFound.tsx";
 import styles from "./ServiceGuide.module.css";
-
-/** Which guide a tab shows when it has more than one (GM-38.3, GM-38.4). */
-export type Shown = "mine" | "ours" | "found";
-
-/**
- * The guide a tab opens on: the user's own first, then a found guide while it
- * is newer than ours, then ours (GM-38.3, GM-38.4, GM-38.9).
- */
-export function opensOn(tab: GuideTab): Shown | null {
-  if (tab.own) return "mine";
-  if (tab.found && (tab.found.newerThanOurs || tab.ours !== "covered")) return "found";
-  if (tab.ours === "covered") return "ours";
-  return tab.found ? "found" : null;
-}
-
-function switchOptions(tab: GuideTab): { value: Shown; label: string }[] {
-  const options: { value: Shown; label: string }[] = [];
-  if (tab.own) options.push({ value: "mine", label: "Mine" });
-  if (tab.ours === "covered") options.push({ value: "ours", label: "Ours" });
-  if (tab.found) options.push({ value: "found", label: "Found" });
-  return options;
-}
-
-/** Whether a tab has more than one guide, and so a switch. */
-export function hasSwitch(tab: GuideTab): boolean {
-  return switchOptions(tab).length > 1;
-}
 
 /** The switch, when a tab has more than one guide; switching changes only what is shown. */
 export function GuideSwitch({ tab, shown, onShow }: { tab: GuideTab; shown: Shown; onShow: (next: Shown) => void }) {
@@ -107,6 +82,7 @@ export function FoundGuide({
       <div className={styles.foundMark}>
         <span>{mark(found)}</span>
       </div>
+      <FlagMark organization={organization} tab={tab} which="found" onChanged={() => void reload()} />
       <div className={styles.buttons}>
         {!found.checked && (
           <Button
@@ -134,7 +110,18 @@ export function FoundGuide({
         <Guide
           sections={found.sections}
           onOpenLink={onOpenLink}
-          footer={<GuideSources sources={found.sources} checked={found.found} dateLabel="Read" onOpen={onOpenLink} />}
+          footer={
+            <GuideSources
+              sources={found.sources}
+              checked={found.checked ?? found.found}
+              dateLabel={found.checked ? "Checked" : "Read"}
+              onOpen={onOpenLink}
+              action={
+                // Any found guide can be flagged; one not checked yet stays in Review (GM-39.12).
+                <FlagButton organization={organization} name={name} tab={tab} which="found" onChanged={() => void reload()} />
+              }
+            />
+          }
         />
       ) : (
         <p className={styles.mine}>The pages it read do not cover this task.</p>

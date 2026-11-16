@@ -66,6 +66,8 @@ pub enum GuideState {
     /// The assistant found one that is not checked yet, and there is no own
     /// guide (GM-38).
     Found,
+    /// The user flagged one of its guides as wrong (GM-39.2).
+    Flagged,
     None,
 }
 
@@ -120,6 +122,8 @@ pub struct GuideTab {
     pub ours_updated: bool,
     /// A guide the assistant found for this tab (GM-38).
     pub found: Option<FoundTab>,
+    /// The user's flag on our guide or the found guide (GM-39.2).
+    pub flag: Option<crate::services::guides::flags::GuideFlag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -218,37 +222,80 @@ fn service_for<'a>(
     }
 }
 
+/// Our guide for one task: its sections, its pages, and the day it was last
+/// checked. A task guide with no date of its own takes the service's, and a
+/// check's newer date and pages win over the shipped ones (GM-39.9).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct OurGuide {
+    pub(crate) sections: Vec<GuideSection>,
+    pub(crate) sources: Vec<GuideSource>,
+    pub(crate) checked: Option<String>,
+}
+
+/// Our guide for a task, if it covers it. The one place this is decided
+/// (MOD-200).
+pub(crate) fn our_guide(
+    service: &Service,
+    task: TaskId,
+    recheck: Option<&crate::services::guides::flags::CheckedOurs>,
+) -> Option<OurGuide> {
+    let mut guide = match task {
+        TaskId::ChangeEmail if service.sections.is_empty() => return None,
+        TaskId::ChangeEmail => OurGuide {
+            sections: service.sections.clone(),
+            sources: service.sources.clone(),
+            checked: service.checked.clone(),
+        },
+        other => match service.task(other) {
+            Some(TaskGuide::Covered {
+                sections,
+                sources,
+                checked,
+            }) => OurGuide {
+                sections: sections.clone(),
+                sources: sources.clone(),
+                checked: checked.clone().or_else(|| service.checked.clone()),
+            },
+            _ => return None,
+        },
+    };
+    if let Some(again) = recheck {
+        if guide
+            .checked
+            .as_deref()
+            .is_none_or(|day| again.checked.as_str() > day)
+        {
+            guide.checked = Some(again.checked.clone());
+            guide.sources = again.sources.clone();
+        }
+    }
+    Some(guide)
+}
+
+/// Whether the user's own guide covers a built-in task.
+pub(crate) fn has_own(tabs: Option<&Vec<OwnTab>>, task: TaskId) -> bool {
+    tabs.is_some_and(|tabs| {
+        tabs.iter()
+            .any(|tab| !tab.added && tab.label == task.label() && tab.guide.is_some())
+    })
+}
+
 /// Our sections, sources, and date for a task, and what our guide holds for it.
 fn ours_for(
     service: Option<&Service>,
     task: TaskId,
+    recheck: Option<&crate::services::guides::flags::CheckedOurs>,
 ) -> (OurTask, Vec<GuideSection>, Vec<GuideSource>, Option<String>) {
     let Some(service) = service else {
         return (OurTask::None, Vec::new(), Vec::new(), None);
     };
-    if task == TaskId::ChangeEmail {
-        if service.sections.is_empty() {
-            return (OurTask::None, Vec::new(), Vec::new(), None);
+    match our_guide(service, task, recheck) {
+        Some(ours) => (OurTask::Covered, ours.sections, ours.sources, ours.checked),
+        None if task != TaskId::ChangeEmail
+            && matches!(service.task(task), Some(TaskGuide::NotCovered)) =>
+        {
+            (OurTask::NotCovered, Vec::new(), Vec::new(), None)
         }
-        return (
-            OurTask::Covered,
-            service.sections.clone(),
-            service.sources.clone(),
-            service.checked.clone(),
-        );
-    }
-    match service.task(task) {
-        Some(TaskGuide::Covered {
-            sections,
-            sources,
-            checked,
-        }) => (
-            OurTask::Covered,
-            sections.clone(),
-            sources.clone(),
-            checked.clone(),
-        ),
-        Some(TaskGuide::NotCovered) => (OurTask::NotCovered, Vec::new(), Vec::new(), None),
         None => (OurTask::None, Vec::new(), Vec::new(), None),
     }
 }
@@ -256,7 +303,7 @@ fn ours_for(
 /// Our sections on a tab, for its fingerprint. A task the user added has none.
 fn shipped_on(service: Option<&Service>, tab: &str) -> Vec<GuideSection> {
     TaskId::parse(tab)
-        .map(|task| ours_for(service, task).1)
+        .map(|task| ours_for(service, task, None).1)
         .unwrap_or_default()
 }
 
@@ -275,9 +322,14 @@ pub fn service_guide_with(
     let suggested = suggested_task(service, category);
     let stored = load_all(ctx, organization)?;
     let found = crate::services::guides::store::found_guides(ctx)?;
+    let flags = crate::services::guides::flags::flags(ctx)?;
+    let rechecked = crate::services::guides::flags::checked_ours(ctx)?;
     let mut tabs = Vec::new();
     for task in TaskId::ALL {
-        let (ours, shipped, shipped_sources, checked) = ours_for(service, task);
+        let key = (organization.to_owned(), task);
+        let (ours, shipped, shipped_sources, checked) =
+            ours_for(service, task, rechecked.get(&key));
+        let ours_day = checked.clone();
         let saved = stored.get(task.id());
         tabs.push(GuideTab {
             id: task.id().to_owned(),
@@ -292,8 +344,9 @@ pub fn service_guide_with(
             checked,
             own: saved.map(|(guide, _)| guide.clone()),
             found: found
-                .get(&(organization.to_owned(), task))
-                .map(|guide| found_tab(guide, checked_of(service, task))),
+                .get(&key)
+                .map(|guide| found_tab(guide, ours_day.clone())),
+            flag: flags.get(&key).cloned(),
         });
     }
     for (id, name) in own_tasks(ctx, organization)? {
@@ -309,6 +362,7 @@ pub fn service_guide_with(
             checked: None,
             ours_updated: false,
             found: None,
+            flag: None,
         });
     }
     Ok(ServiceGuide {
@@ -404,6 +458,10 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
         .filter(|guide| guide.checked.is_none())
         .map(|guide| guide.organization.clone())
         .collect();
+    let flagged: BTreeSet<String> = crate::services::guides::flags::flags(ctx)?
+        .into_keys()
+        .map(|(organization, _)| organization)
+        .collect();
     let catalog = crate::services::catalog::shipped();
     for row in rows {
         let service = shipped_for(row, catalog);
@@ -414,6 +472,8 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
             GuideState::Yours
         } else if found_rows.contains(&row.organization) {
             GuideState::Found
+        } else if flagged.contains(&row.organization) {
+            GuideState::Flagged
         } else if service
             .is_some_and(|service| !service.sections.is_empty() || !service.tasks.is_empty())
         {
@@ -423,20 +483,6 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
         };
     }
     Ok(())
-}
-
-/// Our checked day for a task, to compare with a found guide's.
-fn checked_of(service: Option<&Service>, task: TaskId) -> Option<String> {
-    let service = service?;
-    match task {
-        TaskId::ChangeEmail => service.checked.clone(),
-        other => match service.task(other) {
-            Some(TaskGuide::Covered { checked, .. }) => {
-                checked.clone().or_else(|| service.checked.clone())
-            }
-            _ => None,
-        },
-    }
 }
 
 /// A found guide as its tab shows it. It is newer while its day, checked or
@@ -509,6 +555,31 @@ mod tests {
     use freeorbit_core::Core;
 
     use super::*;
+
+    // GM-38.9, GM-38.11: a found guide is newer than ours while its day,
+    // checked or found, is later; with no guide of ours it is newer.
+    #[test]
+    fn a_found_guide_is_newer_while_its_day_is_later() {
+        use crate::services::guides::store::{FoundGuide, StoredGuide};
+        let guide = |checked: Option<&str>| FoundGuide {
+            organization: "northbank.test".into(),
+            task: TaskId::ChangeEmail,
+            guide: StoredGuide::NotCovered,
+            run: 1,
+            found: "2026-11-10".into(),
+            checked: checked.map(str::to_owned),
+        };
+        let newer = |g: &FoundGuide, ours: Option<&str>| {
+            found_tab(g, ours.map(str::to_owned)).newer_than_ours
+        };
+        assert!(newer(&guide(None), None));
+        assert!(newer(&guide(None), Some("2026-11-02")));
+        assert!(
+            !newer(&guide(None), Some("2026-11-10")),
+            "the same day is not newer"
+        );
+        assert!(newer(&guide(Some("2026-11-20")), Some("2026-11-15")));
+    }
 
     const V1: &str = r#"
 id = "first-harbor-bank"

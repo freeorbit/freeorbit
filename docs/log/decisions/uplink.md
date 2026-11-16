@@ -4,6 +4,11 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-132 | 2026-11-16 | G-GM-11: removing a flag deletes its reason too; flagging that guide again starts blank. | Nothing the user typed lingers once the flag is gone. | active |
+| D-GM-131 | 2026-11-16 | The flag frames gm-accounts-flag and gm-accounts-flagged are accepted, and a flag can be removed with Remove the flag (GM-39.14). | A flag set by mistake would otherwise sit in Check existing until a paid check clears it. | active |
+| D-GM-130 | 2026-11-16 | G-GM-10: a check finds new steps for a found guide you already marked checked. Does the new one replace it right away? Replace it now | As GM-39 says: the new found guide, not checked yet, replaces the older found guide; ours stays behind the switch. | active |
+| D-GM-129 | 2026-11-16 | G-GM-09: when you wrote your own guide for a tab, is our stale guide behind it listed in Check existing (and paid for if ticked)? Not listed | Your guide is the one shown, so checking the hidden one costs money for nothing. | active |
+| D-GM-128 | 2026-11-16 | G-GM-08: can a flag's reason appear in the checklist export, or only on screen on its guide? Only on screen | The export carries the flag (Flagged by you) but not the reason; the reason never leaves the app. | active |
 | D-GM-127 | 2026-11-16 | Find new: the frame has Tick suggested and a 'Suggested first' label on Finance. Build them, or drop them from the frame? Drop them from the frame | No story asks for a reset to the suggested ticks; Tick all and Tick none cover it. | active |
 | D-GM-126 | 2026-11-16 | Own added tasks in a Guides run (GM-36.4, GM-36.9) wait for chunk 37e; 37b2 asks only the built-in tasks. | Both lines are low risk, and the reply shape names built-in tasks only. Ken, 37b2 start, 2026-11-16. | active |
 | D-GM-125 | 2026-11-16 | GM-38.13 reuses the assistant's replace dialog; GM-40.8 is a standard confirm with Save, Discard changes, and Stay; neither gets a new frame. | Both follow dialogs already drawn. Ken as designer, 37b2 start, 2026-11-16. | active |

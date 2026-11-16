@@ -205,6 +205,7 @@ mod tests {
             max_searches: 50,
             max_fetches: 2,
             fetch_domains: vec!["help.example.com".into()],
+            max_cost_micros: 0,
         }
     }
 

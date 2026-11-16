@@ -39,6 +39,8 @@ mod released_migrations {
         "a5d9a180d3e81a24",
         // Chunk 37b1: the Guides tab's runs, found guides, and ticks.
         "2d089553d6ffe097",
+        // Chunk 37c: run kinds, checked dates for ours, flags, and check ticks.
+        "fc911909cd5b16fe",
     ];
 
     #[test]

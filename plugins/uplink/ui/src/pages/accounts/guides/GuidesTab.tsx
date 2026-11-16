@@ -17,7 +17,7 @@ import { FetchDialog } from "./FetchDialog.tsx";
 import { FindNew } from "./FindNew.tsx";
 import { Review } from "./Review.tsx";
 import { RunPanel, RunSummary } from "./RunPanel.tsx";
-import { TASK_LABELS, services } from "./guidesText.ts";
+import { TASK_LABELS, checkRow, findRow, services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 type View = "find" | "check" | "review";
@@ -36,17 +36,15 @@ function firstView(view: GuidesView): View {
   return view.lists.review.length > 0 ? "review" : "check";
 }
 
-// gm-guides-find, -run, -done, -cap, -refused, -review, -no-claude. The Guides
-// tab: Find new, Check existing, and Review (GM-35 to GM-38, GM-40). Check
-// existing is chunk 37c's; until then it says so.
+// gm-guides-find, -check, -run, -done, -cap, -refused, -review, -no-claude.
+// The Guides tab: Find new, Check existing, and Review (GM-35 to GM-40).
 export function GuidesTab({ onChanged }: { onChanged: () => void }) {
   const [data, setData] = useState<{
     view: GuidesView;
     connected: boolean;
   } | null>(null);
   const [view, setView] = useState<View | null>(null);
-  const [asking, setAsking] = useState(false);
-  const [seenRun, setSeenRun] = useState<number | null>(null);
+  const [asking, setAsking] = useState<null | "find" | "check">(null);
   const { busy, error, setError, run } = useAction();
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
 
@@ -66,9 +64,14 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
     });
 
   if (!data || !view) return <ErrorLine text={error} />;
-  const { lists, run: last } = data.view;
+  const { lists, check, run: last } = data.view;
   const going = last?.state === "running";
-  const ended = last && !going && seenRun !== last.id;
+  // The summary stays until the user goes back from it, also across opens (ERR-069).
+  const ended = last && !going && !last.seen;
+  // A run shows on the view that started it: Find new or Check existing.
+  const runsOn: View = last?.kind === "check" ? "check" : "find";
+  const findRows = lists.findNew.map(findRow);
+  const checkRows = check.map(checkRow);
 
   const helpStrip = help.hidden === false && (
     <HelpStrip
@@ -126,7 +129,7 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
           label="Guides view"
           options={[
             { value: "find", label: `Find new · ${lists.findNew.length}` },
-            { value: "check", label: "Check existing · 0" },
+            { value: "check", label: `Check existing · ${check.length}` },
             { value: "review", label: `Review · ${lists.review.length}` },
           ]}
           value={view}
@@ -134,34 +137,44 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
         />
         {view === "review" && <span className={styles.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
       </div>
-      {view === "find" && going && last && (
+      {view === runsOn && going && last && (
         <RunPanel run={last} busy={busy} onStop={() => act(() => unwrap(commands.uplinkStopGuides()))} />
       )}
-      {view === "find" && !going && ended && last && (
+      {view === runsOn && !going && ended && last && (
         <RunSummary
           run={last}
+          newGuides={lists.review.filter((row) => row.run === last.id).length}
           onReview={() => {
-            setSeenRun(last.id);
+            act(() => unwrap(commands.uplinkGuidesRunSeen(last.id)));
             setView("review");
           }}
           onSettings={() => (window.location.hash = "#/settings")}
-          onBack={() => setSeenRun(last.id)}
+          onBack={() => act(() => unwrap(commands.uplinkGuidesRunSeen(last.id)))}
         />
       )}
-      {view === "find" && !going && !ended && (
+      {view === "find" && !(runsOn === "find" && (going || ended)) && (
         <FindNew
-          rows={lists.findNew}
+          rows={findRows}
           capCents={lists.capCents}
           withGuide={lists.withGuide}
           firstOpen={!last}
           busy={busy}
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
-          onFetch={() => setAsking(true)}
+          onFetch={() => setAsking("find")}
         />
       )}
-      {view === "check" && (
-        // Placeholder until chunk 37c builds Check existing (GM-39).
-        <p className={styles.empty}>Checking guides you already have for newer steps comes in a later update.</p>
+      {view === "check" && !(runsOn === "check" && (going || ended)) && (
+        // gm-guides-check: guides older than 12 months, or flagged (GM-39).
+        <FindNew
+          kind="check"
+          rows={checkRows}
+          capCents={lists.capCents}
+          withGuide={0}
+          firstOpen={false}
+          busy={busy || going}
+          onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideCheckTicks(ticks)))}
+          onFetch={() => setAsking("check")}
+        />
       )}
       {view === "review" && (
         <Review
@@ -174,16 +187,19 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
       )}
       {asking && (
         <FetchDialog
-          rows={lists.findNew}
+          kind={asking}
+          rows={asking === "check" ? checkRows : findRows}
           capCents={lists.capCents}
           busy={busy}
           error={error}
-          onCancel={() => setAsking(false)}
+          onCancel={() => setAsking(null)}
           onFetch={(cap) =>
             void run(async () => {
-              const next = await unwrap(commands.uplinkFetchGuides(cap));
+              const next = await unwrap(
+                asking === "check" ? commands.uplinkCheckGuides(cap) : commands.uplinkFetchGuides(cap),
+              );
               setData((before) => (before ? { ...before, view: next } : before));
-              setAsking(false);
+              setAsking(null);
             })
           }
         />

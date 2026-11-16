@@ -32,6 +32,11 @@ pub(crate) fn estimate_micros(request_chars: usize, max_searches: u32, max_token
         + u64::from(max_searches) * SEARCH_MICROS
 }
 
+/// How many reply tokens fit in `micros`, at the output price.
+pub(crate) fn output_tokens_within(micros: u64) -> u64 {
+    micros * 10 / OUTPUT
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::messages::ServerToolUse;

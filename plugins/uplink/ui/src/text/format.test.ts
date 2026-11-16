@@ -43,6 +43,8 @@ test("a row says its kinds, then which guide it has", () => {
   assert.match(rowLine(row("none", ["receipt"])), /No guide yet\./);
   // GM-38.1: a found guide not checked yet says so on its row.
   assert.match(rowLine(row("found", ["receipt"])), /A guide was found, not checked yet\./);
+  // GM-39.2: a flagged guide says so on its row (gm-accounts-flagged).
+  assert.match(rowLine(row("flagged", ["receipt"])), /Guide flagged as wrong\./);
   // A row with no kinds ends its count with a full stop (Q-115).
   const counted = { kinds: [], guide: "none", added: false, count: 24 } as unknown as FoundService;
   assert.equal(rowLine(counted), "24 messages. No guide yet.");

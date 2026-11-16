@@ -6,7 +6,7 @@ use std::sync::Mutex;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{
-    GuidePick, GuidesView, OwnGuide, TaskId, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
+    GuidePick, GuideWhich, GuidesView, OwnGuide, TaskId, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
 };
 use serde::Deserialize;
 use specta::Type;
@@ -22,12 +22,15 @@ static STARTING: Mutex<()> = Mutex::new(());
 /// The tab's view. A run whose job is gone, cut off by the app's exit, is
 /// marked stopped first (GM-37.12).
 fn view(core: &Core) -> Result<GuidesView, CommandError> {
-    let _starting = STARTING
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner());
     let ctx = core.context(UPLINK)?;
-    if job(core, GUIDES_JOB_KIND)?.is_none() {
-        freeorbit_uplink::stop_cut_guides_run(&ctx)?;
+    {
+        // Held only for the cut-off check, not while the view is built (ERR-068).
+        let _starting = STARTING
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        if job(core, GUIDES_JOB_KIND)?.is_none() {
+            freeorbit_uplink::stop_cut_guides_run(&ctx)?;
+        }
     }
     Ok(freeorbit_uplink::guides_view(&ctx)?)
 }
@@ -62,13 +65,16 @@ pub fn uplink_set_guide_ticks(
     Ok(freeorbit_uplink::set_guide_ticks(&ctx, &changes)?)
 }
 
-/// Fetch, after the confirmation: the user's one yes covers this run's
-/// services (D-GM-119), and the run is a plugin job (GM-37).
-#[tauri::command]
-#[specta::specta]
-pub fn uplink_fetch_guides(
-    core: State<'_, Core>,
+/// Start a run of either kind after its confirmation: the user's one yes
+/// covers its services (D-GM-119), and the run is a plugin job (GM-37).
+fn start_run(
+    core: &Core,
+    start: fn(
+        &freeorbit_plugin_api::PluginContext,
+        u32,
+    ) -> Result<freeorbit_uplink::GuidesStarted, freeorbit_plugin_api::PluginError>,
     cap_cents: u32,
+    title: &str,
 ) -> Result<GuidesView, CommandError> {
     {
         let _starting = STARTING
@@ -80,11 +86,91 @@ pub fn uplink_fetch_guides(
                 message: "A Guides run is already going.".into(),
             });
         }
-        let started = freeorbit_uplink::start_guides_run(&ctx, cap_cents)?;
+        let started = start(&ctx, cap_cents)?;
         core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
-        core.start_job(UPLINK, GUIDES_JOB_KIND, "Fetching guides", "accounts")?;
+        core.start_job(UPLINK, GUIDES_JOB_KIND, title, "accounts")?;
     }
-    view(&core)
+    view(core)
+}
+
+/// Fetch, after the confirmation: the user's one yes covers this run's
+/// services (D-GM-119), and the run is a plugin job (GM-37).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_fetch_guides(
+    core: State<'_, Core>,
+    cap_cents: u32,
+) -> Result<GuidesView, CommandError> {
+    start_run(
+        &core,
+        freeorbit_uplink::start_guides_run,
+        cap_cents,
+        "Fetching guides",
+    )
+}
+
+/// Tick or untick services in Check existing (GM-39.3).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_set_guide_check_ticks(
+    core: State<'_, Core>,
+    ticks: Vec<GuideTick>,
+) -> Result<GuidesView, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    let changes: BTreeMap<String, bool> = ticks
+        .into_iter()
+        .map(|t| (t.organization, t.ticked))
+        .collect();
+    Ok(freeorbit_uplink::set_guide_check_ticks(&ctx, &changes)?)
+}
+
+/// Check, after the confirmation: as Fetch, for Check existing's ticked
+/// guides (GM-39.3, D-GM-119).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_check_guides(
+    core: State<'_, Core>,
+    cap_cents: u32,
+) -> Result<GuidesView, CommandError> {
+    start_run(
+        &core,
+        freeorbit_uplink::start_guide_check,
+        cap_cents,
+        "Checking guides",
+    )
+}
+
+/// Flag our guide or a found guide on a task as wrong; the reason stays on
+/// this machine (GM-39.2).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_flag_guide(
+    core: State<'_, Core>,
+    organization: String,
+    task: TaskId,
+    which: GuideWhich,
+    reason: Option<String>,
+) -> Result<(), CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::flag_guide(
+        &ctx,
+        &organization,
+        task,
+        which,
+        reason.as_deref(),
+    )?)
+}
+
+/// Take a flag off a task's guide.
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_unflag_guide(
+    core: State<'_, Core>,
+    organization: String,
+    task: TaskId,
+) -> Result<(), CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::unflag_guide(&ctx, &organization, task)?)
 }
 
 /// Stop the run: start nothing more, and let what started finish.
@@ -133,5 +219,16 @@ pub fn uplink_save_found_guide(
         &organization,
         task,
         guide,
+    )?)
+}
+
+/// The user saw how the run ended and went back to the list (ERR-069).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_guides_run_seen(core: State<'_, Core>, run: u32) -> Result<GuidesView, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::mark_guides_run_seen(
+        &ctx,
+        i64::from(run),
     )?)
 }

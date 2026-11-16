@@ -69,6 +69,9 @@ struct Reply {
     help: Option<String>,
     #[serde(default)]
     other_tasks: Vec<WireTask>,
+    /// A check's tasks whose guide still matches the pages (GM-39.4).
+    #[serde(default)]
+    still_matches: Vec<String>,
 }
 
 /// One task's guide as found: its sections and the pages behind them, or a
@@ -80,6 +83,10 @@ pub enum FoundTask {
         sources: Vec<GuideSource>,
     },
     NotCovered,
+    /// A check found the guide still matches: only its sources are new.
+    Matches {
+        sources: Vec<GuideSource>,
+    },
 }
 
 /// What one reply is checked against.
@@ -91,6 +98,8 @@ pub struct Subject<'a> {
     pub asked: &'a [TaskId],
     /// Every address Claude read in this task.
     pub fetched: &'a [String],
+    /// The tasks a check asked about; empty for a run that finds guides.
+    pub checking: &'a [TaskId],
 }
 
 /// The JSON Schema the reply must follow, sent with every request.
@@ -112,13 +121,14 @@ pub fn schema() -> Value {
     });
     json!({
         "type": "object", "additionalProperties": false,
-        "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks"],
+        "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks", "still_matches"],
         "properties": {
             "sections": { "type": "array", "items": section },
             "sources": { "type": "array", "items": link },
             "sign_in_email": { "type": "string", "enum": ["covered", "no-setting", "not-in-sources"] },
             "notes": { "type": "string" },
             "help": { "type": ["string", "null"] },
+    "still_matches": { "type": "array", "items": { "type": "string", "enum": ["change-email", "other-emails", "unsubscribe", "delete-account"] } },
             "other_tasks": { "type": "array", "items": {
                 "type": "object", "additionalProperties": false,
                 "required": ["task", "coverage", "sections", "sources"],
@@ -141,8 +151,17 @@ pub type NotKept = String;
 pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, FoundTask)>, NotKept> {
     let reply: Reply = serde_json::from_str(json)
         .map_err(|_| "The reply was not in the shape asked.".to_owned())?;
+    let matches: Vec<TaskId> = reply
+        .still_matches
+        .iter()
+        .map(|id| TaskId::parse(id).filter(|t| subject.checking.contains(t)))
+        .collect::<Option<_>>()
+        .ok_or_else(|| "It said a guide still matches that was not checked.".to_owned())?;
     let mut found = Vec::new();
-    if subject.asked.contains(&TaskId::ChangeEmail) {
+    if matches.contains(&TaskId::ChangeEmail) {
+        let sources = sources(&reply.sources, subject, "Change email")?;
+        found.push((TaskId::ChangeEmail, FoundTask::Matches { sources }));
+    } else if subject.asked.contains(&TaskId::ChangeEmail) {
         let sections = sections(&reply.sections, subject)?;
         check_sign_in_email(&reply, &sections)?;
         let sources = sources(&reply.sources, subject, "Change email")?;
@@ -165,6 +184,11 @@ pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(TaskId, Foun
         let [answer] = answers.as_slice() else {
             return Err(format!("The reply did not answer {} once.", task.label()));
         };
+        if matches.contains(&task) {
+            let sources = sources(&answer.sources, subject, task.label())?;
+            found.push((task, FoundTask::Matches { sources }));
+            continue;
+        }
         found.push((task, one_task(task, answer, subject)?));
     }
     if let Some(help) = reply
@@ -354,6 +378,7 @@ mod tests {
             domains,
             asked,
             fetched,
+            checking: &[],
         }
     }
 

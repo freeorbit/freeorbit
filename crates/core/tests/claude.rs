@@ -116,6 +116,7 @@ fn task() -> WebTask {
         max_searches: 2,
         max_fetches: 2,
         fetch_domains: vec!["help.example.test".into()],
+        max_cost_micros: 0,
     }
 }
 

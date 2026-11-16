@@ -175,3 +175,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-16: 37b2 started. No story stale; GM-38.13 and GM-40.8 reuse drawn dialogs (D-GM-125); own added tasks wait for the new 37e (D-GM-126).
 - 2026-11-16: 37b2 built: the Guides tab (Find new, the Fetch confirmation, the run and its summary, Review with bulk Edit and Discard), found guides on the checklist with Mine, Ours, and Found, and the export's found section; the uplink_save_found_guide command.
 - 2026-11-16: 37b2 done: light review with MOD-197 to MOD-199 fixed; drift settled by Ken (D-GM-127, run rows show the category, Review keeps Open, the status bar stays); the 12 Guides screens accepted; the 28 open screens shot again and still open under Q-137.
+- 2026-11-16: 37c started.
+- 2026-11-16: 37c built: Check existing (stale and flagged guides, check run with still-matches, a check's date for ours), Flag as wrong and Remove the flag, migration 0024, the stand-in's check replies, and gmail-gtab-check-open; flag frames accepted (D-GM-131), G-GM-08 to 11 answered (D-GM-128 to 130, 132).
+- 2026-11-17: 37c done: deep review with SEC-098 (the cap now holds against each task's worst case), SEC-099, MOD-200 and 9 more fixed, 7 deferred; the 15 Guides screens accepted; the deep screen run deferred to 37f.

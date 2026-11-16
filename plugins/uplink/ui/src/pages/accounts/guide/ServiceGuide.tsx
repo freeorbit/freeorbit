@@ -23,7 +23,9 @@ import { shortDate } from "@freeorbit/ui-kit/format";
 import { PLUGIN } from "../../../plugin.ts";
 import { fromMailView, linkParts } from "./fromMail.ts";
 import type { EditMode } from "./GuideEditor.tsx";
-import { FoundGuide, GuideSwitch, hasSwitch, opensOn, type Shown } from "./FoundGuide.tsx";
+import { FlagButton, FlagMark } from "./Flag.tsx";
+import { FoundGuide, GuideSwitch } from "./FoundGuide.tsx";
+import { hasSwitch, opensOn, type Shown } from "./foundView.ts";
 
 import styles from "./ServiceGuide.module.css";
 
@@ -442,6 +444,8 @@ function TabGuide({
   const own = tab.own;
   const ours = tab.ours === "covered";
   const [shown, setShown] = useState<Shown | null>(() => opensOn(tab));
+  const organization = state.loaded?.organization ?? "";
+  const reload = () => void unwrap(commands.uplinkServiceGuide(organization)).then(state.saved);
   const viewing = (viewingOurs && state.tab?.id === tab.id) || (shown === "ours" && !!tab.found);
   // gm-accounts-found-mine: which guide is shown, with the switch beside it,
   // and a found guide not checked yet named under Mine (GM-38.4).
@@ -496,12 +500,22 @@ function TabGuide({
           </>
         )
       ) : ours ? (
-        <Guide
-          sections={tab.shipped}
-          onOpenLink={openLink}
-          stepsAction={ask.check}
-          footer={<GuideSources sources={tab.shippedSources} checked={tab.checked} onOpen={openLink} />}
-        />
+        <>
+          <FlagMark organization={organization} tab={tab} which="ours" onChanged={reload} />
+          <Guide
+            sections={tab.shipped}
+            onOpenLink={openLink}
+            stepsAction={ask.check}
+            footer={
+              <GuideSources
+                sources={tab.shippedSources}
+                checked={tab.checked}
+                onOpen={openLink}
+                action={<FlagButton organization={organization} name={name} tab={tab} which="ours" onChanged={reload} />}
+              />
+            }
+          />
+        </>
       ) : tab.ours === "not-covered" ? (
         <div className={styles.none}>
           <strong>Our sources do not cover this</strong>

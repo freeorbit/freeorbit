@@ -1,5 +1,6 @@
 //! The assistant: its setting, the link to Ollama, the vetted model list,
-//! downloads, the model runner, a cloud model, and chat.
+//! downloads, the model runner, a cloud model, Claude, tool servers and the
+//! tool lines, proposals, masks, and chat.
 
 pub mod actions;
 pub mod assistant;

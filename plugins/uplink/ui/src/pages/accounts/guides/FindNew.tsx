@@ -1,21 +1,13 @@
 import { useMemo, useState } from "react";
 
-import type { FindRow } from "@freeorbit/plugin-client";
 import { Button, Checkbox, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
-import { TASK_LABELS, dollars, services, ticked } from "./guidesText.ts";
+import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
-/** A row's line: why it is listed, then the tasks a run would ask. */
-function why(row: FindRow): string {
-  if (row.held) return `${row.held} · not listed for fetching`;
-  const tasks = row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ");
-  return row.why === "No guide" ? `No guide · ${tasks}` : row.why;
-}
-
 /** Rows in their order, grouped by category, as the checklist groups them (GM-36.2). */
-function groups(rows: FindRow[]): { id: string; label: string; rows: FindRow[] }[] {
-  const out: { id: string; label: string; rows: FindRow[] }[] = [];
+function groups(rows: PickRow[]): { id: string; label: string; rows: PickRow[] }[] {
+  const out: { id: string; label: string; rows: PickRow[] }[] = [];
   for (const row of rows) {
     const last = out[out.length - 1];
     if (last && last.id === row.categoryId) last.rows.push(row);
@@ -24,9 +16,11 @@ function groups(rows: FindRow[]): { id: string; label: string; rows: FindRow[] }
   return out;
 }
 
-// gm-guides-find. Find new, in the checklist's order, ticked up to the cap
-// (GM-36). Nothing is sent until Fetch (GM-36.8).
+// gm-guides-find, gm-guides-check. Find new or Check existing, in the
+// checklist's order, ticked up to the cap (GM-36, GM-39). Nothing is sent
+// until Fetch or Check (GM-36.8).
 export function FindNew({
+  kind = "find",
   rows,
   capCents,
   withGuide,
@@ -35,7 +29,9 @@ export function FindNew({
   onTick,
   onFetch,
 }: {
-  rows: FindRow[];
+  /** Find new, or Check existing, which checks guides the user has (GM-39). */
+  kind?: "find" | "check";
+  rows: PickRow[];
   capCents: number;
   withGuide: number;
   /** Nothing fetched yet: the lead says what the list is (GM-35.3). */
@@ -52,8 +48,8 @@ export function FindNew({
       (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
   const total = ticked(rows);
-  const open = (list: FindRow[]) => list.filter((row) => row.held === null);
-  const tickAll = (list: FindRow[], on: boolean) =>
+  const open = (list: PickRow[]) => list.filter((row) => row.held === null);
+  const tickAll = (list: PickRow[], on: boolean) =>
     onTick(open(list).map((row) => ({ organization: row.organization, ticked: on })));
 
   return (
@@ -72,7 +68,13 @@ export function FindNew({
           onChange={setCategory}
         />
       </div>
-      {firstOpen && (
+      {kind === "check" && (
+        <p className={styles.lead}>
+          Guides checked more than 12 months ago, or ones you flagged. Claude gets the current steps and may answer that
+          they still match: then only the checked date changes. Your own guides are never listed.
+        </p>
+      )}
+      {kind === "find" && firstOpen && (
         <p className={styles.lead}>
           After your first scan: {withGuide} services already have our guide. These {rows.length} do not, in your
           checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
@@ -122,7 +124,7 @@ export function FindNew({
                       }
                     >
                       <span className={styles.name}>{row.name}</span>
-                      <span className={styles.why}>{why(row)}</span>
+                      <span className={styles.why}>{row.line}</span>
                     </Checkbox>
                     <span className={styles.category}>{row.category}</span>
                     <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
@@ -135,10 +137,12 @@ export function FindNew({
         </div>
         <div className={styles.foot}>
           <span className={styles.strong}>{services(total.count)} ticked</span>
-          <span className={styles.secondary}>about {dollars(total.cents)} · an estimate</span>
+          <span className={styles.secondary}>
+            about {dollars(total.cents)} · {kind === "check" ? "checking costs less than a new guide" : "an estimate"}
+          </span>
           <span className={styles.secondary}>Cap {dollars(capCents)}</span>
           <Button variant="primary" disabled={busy || total.count === 0} onClick={onFetch} className={styles.push}>
-            Fetch {total.count === 1 ? "1 guide" : `${total.count} guides`}
+            {kind === "check" ? "Check" : "Fetch"} {guides(total.guides)}
           </Button>
         </div>
       </Panel>

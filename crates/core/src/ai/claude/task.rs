@@ -17,7 +17,7 @@ use super::client::{send, Failure};
 use super::messages::{
     cap_web_tools, read_reply, read_usage, task_body, Reply, Usage, MAX_WEB_USES,
 };
-use super::price::{cost_micros, estimate_micros};
+use super::price::{cost_micros, estimate_micros, output_tokens_within};
 use super::spend::SpendLog;
 use super::{saved_key, CONFIRMED};
 use crate::ai::marked::marked_data;
@@ -211,6 +211,40 @@ impl WebTasks for ClaudeTasks {
     }
 }
 
+/// The fewest reply tokens a round is sent with; below this the task stops.
+const MIN_ROUND_TOKENS: u64 = 1_024;
+
+/// Hold the next round's reply to what is left of the task's limit: the
+/// request is counted as read in full and every search left as run, so the
+/// round cannot pass it (SEC-098). A task with no limit is left as it is.
+fn fit_to_budget(
+    body: &mut Value,
+    task: &WebTask,
+    usage: &Usage,
+    spent: u64,
+) -> Result<(), WebTaskError> {
+    if task.max_cost_micros == 0 {
+        return Ok(());
+    }
+    let searches = u64::from(task.max_searches.min(MAX_WEB_USES))
+        .saturating_sub(usage.server_tool_use.web_search_requests);
+    let fixed = estimate_micros(
+        body.to_string().chars().count(),
+        u32::try_from(searches).unwrap_or(u32::MAX),
+        0,
+    );
+    let left = task
+        .max_cost_micros
+        .saturating_sub(spent)
+        .saturating_sub(fixed);
+    let tokens = output_tokens_within(left).min(u64::from(MAX_TOKENS));
+    if tokens < MIN_ROUND_TOKENS {
+        return Err(failed("It reached its share of the cap, so it stopped."));
+    }
+    body["max_tokens"] = json!(tokens);
+    Ok(())
+}
+
 impl ClaudeTasks {
     /// Send the task, and its paused rounds, adding each round's cost to `cost`.
     fn send_rounds(
@@ -224,6 +258,7 @@ impl ClaudeTasks {
         let mut body = task_body(task, &marked_data(&task.data), &schema);
         let mut usage = Usage::default();
         for _ in 0..MAX_ROUNDS {
+            fit_to_budget(&mut body, task, &usage, *cost)?;
             let reply = match send(key, &body, true, TASK_LIMIT) {
                 Ok(reply) => reply,
                 Err(Failure::NoReply) => {
@@ -275,5 +310,51 @@ impl ClaudeTasks {
         Err(failed(
             "Claude's task took too many steps. Try again with fewer services.",
         ))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn task(max_cost_micros: u64) -> WebTask {
+        WebTask {
+            tool_use: "find-guides".into(),
+            system: "Find the help page.".into(),
+            data: "service: Example".into(),
+            schema: r#"{"type":"object"}"#.into(),
+            max_searches: 3,
+            max_fetches: 4,
+            fetch_domains: vec!["example.test".into()],
+            max_cost_micros,
+        }
+    }
+
+    // SEC-098, GM-37.5: a round's reply is held to what is left of the task's
+    // limit, counting the request in full and every search left; a round that
+    // could pass it is not sent.
+    #[test]
+    fn a_round_is_held_to_the_tasks_limit() {
+        let mut body = json!({ "max_tokens": MAX_TOKENS, "messages": [] });
+        fit_to_budget(&mut body, &task(0), &Usage::default(), 0).unwrap();
+        assert_eq!(body["max_tokens"], MAX_TOKENS, "no limit: as it was");
+
+        fit_to_budget(&mut body, &task(500_000), &Usage::default(), 0).unwrap();
+        assert_eq!(
+            body["max_tokens"], MAX_TOKENS,
+            "a roomy limit keeps the full reply"
+        );
+
+        fit_to_budget(&mut body, &task(100_000), &Usage::default(), 0).unwrap();
+        let tokens = body["max_tokens"].as_u64().unwrap();
+        assert!(tokens < u64::from(MAX_TOKENS) && tokens >= MIN_ROUND_TOKENS);
+        let worst = estimate_micros(
+            body.to_string().chars().count(),
+            3,
+            u32::try_from(tokens).unwrap(),
+        );
+        assert!(worst <= 100_000, "{worst}");
+
+        assert!(fit_to_budget(&mut body, &task(100_000), &Usage::default(), 95_000).is_err());
     }
 }
