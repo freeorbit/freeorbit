@@ -150,6 +150,8 @@ pub struct JobEnv {
     pub data_dir: std::path::PathBuf,
     pub gate: Arc<Gate>,
     pub claude_tasks: Arc<crate::ai::claude::ClaudeTasks>,
+    /// The app's fixed day, if it has one (37g).
+    pub today: freeorbit_plugin_api::AppDay,
 }
 
 /// Start the thread that runs jobs, one at a time.
@@ -403,7 +405,8 @@ fn job_context(
         env.files.clone(),
         progress,
         env.claude_tasks.clone(),
-    ))
+    )
+    .with_today(env.today.clone()))
 }
 
 fn open_plugin_db(env: &JobEnv, plugin: &dyn Plugin) -> Result<Arc<Mutex<Connection>>, CoreError> {

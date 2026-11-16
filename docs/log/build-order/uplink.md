@@ -182,3 +182,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-17: 37e built: added tasks asked by name in a Guides run and listed in Find new, a Newsletters service for its added task only; Delete account added from a row (migration 0025); found guides keyed by tab id, so an added task's guide is kept, reviewed, and saved (D-GM-133).
 - 2026-11-17: 37e done: light review with ERR-071, SEC-100, STD-017 (CS-SAME-LIMIT) and 3 more fixed, MOD-209 deferred; the 15 Guides screens accepted; the deep screen run deferred again to 37f.
 - 2026-11-17: 37g added to the build order, after 37e: today from each app's own clock, so the Guides scenario tests run in parallel again (ERR-070).
+- 2026-11-17: 37g started and built: the plugin context carries its app's day (AppDay), set at a debug start from FREEORBIT_TODAY or by a test's Core; the Guides tests run in parallel again (~38 s from ~200 s).
+- 2026-11-17: 37g done: light review with MOD-210, ERR-072, TEST-041, NAME-017 fixed; ERR-070 verified; a full Rust run takes 79 s.
+- 2026-11-17: 37h, 37i, and 37j added to the build order before 37d: test timings with stand-in delays off, built scenarios cached, and tools/testdata split per plugin; research in docs/research/test-growth.md.

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9dee8982 on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: b4082508 on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `b4082508` and uncommitted | 2026-11-17 | diff |
 | `9dee8982` and uncommitted | 2026-11-17 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -63,6 +64,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-017](#name-017) | Info | fixed | One type has two names in core: AppDay and FixedDay | crates/core/src/lib.rs:88 |
+| [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
+| [ERR-072](#err-072) | Low | fixed | A mistyped fixed day falls back to the real clock without a word | crates/core/src/lib.rs:84 |
+| [MOD-210](#mod-210) | Low | fixed | The app's today as text is built the same way in two places | plugins/uplink/backend/src/finish/mod.rs:166 |
 | [UI-015](#ui-015) | Info | fixed | Delete account asked is read from the task list, not from the backend | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:84 |
 | [CMT-054](#cmt-054) | Low | fixed | Comments that no longer hold after found guides moved to tab ids | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:52 |
 | [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
@@ -71,7 +76,6 @@ Three groups, by what is left to do:
 | [MOD-208](#mod-208) | Info | fixed | recheck_found reads every found guide to update one | plugins/uplink/backend/src/services/guides/store.rs:423 |
 | [CMT-053](#cmt-053) | Low | fixed | Comments that no longer hold, and a shared function with none | plugins/uplink/backend/src/services/guides/flags.rs:19 |
 | [TEST-039](#test-039) | Low | fixed | The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:27 |
-| [ERR-070](#err-070) | Low | fixed | Guides test data keeps today in a process-wide setting, written outside its lock | tools/testdata/src/uplink/guides_tab.rs:47 |
 | [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
 | [UI-014](#ui-014) | Low | fixed | Counts say guides but count services | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:64 |
 | [UI-013](#ui-013) | Low | fixed | The flag mark says a guide is listed in Check existing when it is not | plugins/uplink/ui/src/pages/accounts/guide/Flag.tsx:48 |
@@ -743,6 +747,74 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### NAME-017
+
+**One type has two names in core: AppDay and FixedDay**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in 37g, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | core imports AppDay as FixedDay and uses that name in Core and JobEnv. |
+| Why it matters | Searching for either name misses the other. |
+| Suggestion | Use AppDay throughout and drop the alias. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### TEST-041
+
+**No test shows two apps keeping separate days, or a job's context carrying its app's day**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 37g, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | AppDay, with_today, set_today, start_day and Clock::of are used by the Guides tests but not checked. |
+| Why it matters | The point of 37g has no test of its own. |
+| Suggestion | One core test: two Cores on different days, each context and a job context reading its own. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-072
+
+**A mistyped fixed day falls back to the real clock without a word**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in 37g, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | set_today and the FREEORBIT_TODAY start day store any string; Clock::of drops one that does not parse. |
+| Why it matters | A typo such as 2026-1-13 quietly runs on today, failing tests far from the typo. |
+| Suggestion | Check the format in Core::set_today and at the start day, and say so. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-210
+
+**The app's today as text is built the same way in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37g, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | finish::today and guides::store::today both return Clock::of(ctx).today.to_string(). |
+| Why it matters | A change to the day's form must be made twice. |
+| Suggestion | One today(ctx) in mail::day, called by both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
 ### UI-015
 
 **Delete account asked is read from the task list, not from the backend**
@@ -877,23 +949,6 @@ Three groups, by what is left to do:
 | Evidence | opensOn, newer_than_ours and findRow have no test; guides_tab.rs asserts estimate < 6, retyped from D-GM-121. |
 | Why it matters | UI logic with no test; a caller re-proving a rule with a copied value. |
 | Suggestion | Move opensOn to a .ts with a test table, add a newer_than_ours case, drop the < 6 assert. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### ERR-070
-
-**Guides test data keeps today in a process-wide setting, written outside its lock**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | set_today locks only the write; on_day resets to a fixed day; plugin calls read today outside the lock while tests run in parallel; the check day is also set by name prefix in scenarios.rs. |
-| Why it matters | A test can read another test's day. |
-| Suggestion | Pass a fixed day into the plugin calls, or hold the lock for a whole build and test; put the day on Scenario. |
 | Decision | Accept, fix now, 2026-11-17. |
 
 ### MOD-203

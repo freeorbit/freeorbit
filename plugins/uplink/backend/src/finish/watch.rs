@@ -260,7 +260,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let old = owner(ctx)?;
-    let clock = Clock::system();
+    let clock = Clock::of(ctx);
     let mut orgs = BTreeMap::new();
     let mut forwarded = 0;
     let read = rt.block_on(async {
@@ -307,7 +307,7 @@ pub fn run_takeout(
     let (mut files, kind) =
         crate::takeout::archive::open(ctx, FILE_KEY, "Choose the newer Takeout first.")?;
     let after = scan::newest_scanned(ctx)?;
-    let clock = Clock::system();
+    let clock = Clock::of(ctx);
     let mut orgs = BTreeMap::new();
     let (_, paused) = crate::takeout::mail_pass::scan_mail(
         &mut files,

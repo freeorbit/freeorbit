@@ -53,6 +53,7 @@ A plugin does not reach into core.
 
 - **Steps.** When a rule decides what core should do, the plugin returns it as steps (delete a job, start a job, forget a file). Core carries them out in order.
 - **Periodic turns.** A plugin that needs one sets its own interval. The shell runs one timer that names no plugin and asks core every minute. Core gives each plugin that is on and due its turn, at launch and while the app is open. It is not a background service.
+- **Today.** A plugin reads today from its context, which holds the app's own day: the clock's, or a fixed day a test sets on its Core. A debug build started with `FREEORBIT_TODAY` opens on that day. Nothing reads the day from the process, so apps in one process never share one (37g).
 
 ### Manifest
 

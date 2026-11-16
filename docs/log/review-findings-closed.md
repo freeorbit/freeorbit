@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-070](#err-070) | Low | verified | Guides test data keeps today in a process-wide setting, written outside its lock | tools/testdata/src/uplink/guides_tab.rs:47 |
 | [STD-017](#std-017) | Low | verified | A task name over 80 characters is cut in the request, then fails the reply match, so the paid run is wasted | plugins/uplink/backend/src/services/guides/request.rs:62 |
 | [SEC-087](#sec-087) | Low | verified | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
 | [SEC-088](#sec-088) | Low | verified | Default save names are built from company names that keep / and .. | plugins/downlink/ui/src/parts/exportRequests.ts:9 |
@@ -396,6 +397,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### ERR-070
+
+**Guides test data keeps today in a process-wide setting, written outside its lock**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in 37c, 2026-11-17. Verified in the 37g review: no process-wide today left, 2026-11-17. |
+| Found | 2026-11-17 |
+| Evidence | set_today locks only the write; on_day resets to a fixed day; plugin calls read today outside the lock while tests run in parallel; the check day is also set by name prefix in scenarios.rs. |
+| Why it matters | A test can read another test's day. |
+| Suggestion | Pass a fixed day into the plugin calls, or hold the lock for a whole build and test; put the day on Scenario. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### STD-017
 

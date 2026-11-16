@@ -25,7 +25,7 @@ pub use assistant::{
     AssistantDraft, AssistantProposal, AssistantTopic, Masked, ProposalAsk, ProposalLink,
     ProposalSection,
 };
-pub use context::PluginContext;
+pub use context::{AppDay, PluginContext};
 pub use error::{ManifestError, PluginError};
 pub use files::{ApprovedFile, ApprovedFiles};
 pub use handover::{HandoverFields, HandoverItem, HandoverKind, HandoverReceipt};

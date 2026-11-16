@@ -211,7 +211,7 @@ pub fn status(ctx: &PluginContext, job: Option<&JobSnapshot>) -> Result<ScanStat
 /// Scan the mailbox that was already read, from the Takeout archive or from
 /// Gmail over IMAP, whichever is where mail comes from. A pause keeps the rows so far.
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    read_in(ctx, &Clock::system(), pause)
+    read_in(ctx, &Clock::of(ctx), pause)
 }
 
 /// The scan, with each mail's day read in this clock's zone and today
