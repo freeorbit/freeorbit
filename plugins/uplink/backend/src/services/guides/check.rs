@@ -131,7 +131,7 @@ fn stale_tasks(
     service: Option<&Service>,
     organization: &str,
     own: Option<&Vec<OwnTab>>,
-    found: &BTreeMap<(String, TaskId), FoundGuide>,
+    found: &BTreeMap<(String, String), FoundGuide>,
     flags: &BTreeMap<(String, TaskId), GuideFlag>,
     checked: &BTreeMap<(String, TaskId), CheckedOurs>,
     today: &str,
@@ -143,7 +143,7 @@ fn stale_tasks(
             continue;
         }
         let flag = flags.get(&key);
-        let picked = match found.get(&key) {
+        let picked = match found.get(&(organization.to_owned(), task.id().to_owned())) {
             // Not checked yet: it stays in Review (GM-39.8, GM-39.12).
             Some(guide) if guide.checked.is_none() => None,
             Some(guide) => {

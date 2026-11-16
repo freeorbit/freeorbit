@@ -183,6 +183,11 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
             "service_rank",
             "own_guide",
             "own_task",
+            // The Guides tab's rows for it leave nothing behind (SEC-100).
+            "found_guide",
+            "guide_delete_ask",
+            "guide_flag",
+            "checked_guide",
         ] {
             conn.execute(
                 &format!("DELETE FROM {table} WHERE organization = ?1"),

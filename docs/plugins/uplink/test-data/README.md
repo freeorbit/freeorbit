@@ -71,7 +71,6 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-23.2 | walked 38j3 |
 | GM-23.3 | walked 38j3 |
 | GM-23.9 | walked 38j3 |
-| GM-36.9 | 37e |
 | GM-01.7 | R-GM-27 |
 | GM-02.6 | R-GM-27 |
 | GM-03.6 | R-GM-27 |

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { FindRow } from "@freeorbit/plugin-client";
 
-import { capCents, checkRow, dollars, ticked } from "./guidesText.ts";
+import { capCents, checkRow, dollars, findRow, ticked } from "./guidesText.ts";
 
 // D-GM-120: $0.10 to $100, rounded to cents; outside is refused.
 // GM-37.2: the cap the confirmation takes.
@@ -35,6 +35,9 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
     estimateCents,
     ticked: isTicked,
     held,
+    added: [],
+    deleteOffered: false,
+    deleteAsked: false,
   };
 }
 
@@ -42,7 +45,7 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
 // GM-37.2: the estimated total the confirmation shows.
 // UI-014: guides counts each ticked service's tasks.
 test("the total counts ticked rows that are not held", () => {
-  assert.deepEqual(ticked([row(6, true), row(8, false), row(8, true), row(9, true, "Marked done")]), {
+  assert.deepEqual(ticked([row(6, true), row(8, false), row(8, true), row(9, true, "Marked done")].map(findRow)), {
     count: 2,
     guides: 4,
     cents: 14,

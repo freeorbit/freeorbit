@@ -209,3 +209,15 @@
   padding-top: var(--space-2);
   border-top: var(--border-width) solid var(--color-border);
 }
+
+/* gm-guides-find: the row's tick and line, with + Delete account after the line. */
+.pickCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.deleteAsk {
+  align-self: flex-end;
+}

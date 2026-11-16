@@ -107,6 +107,11 @@ pub fn remove_task_with(
             "DELETE FROM own_guide WHERE organization = ?1 AND task = ?2",
             params![organization, tab],
         )?;
+        // Its found guide goes too, so a task added later never inherits it (ERR-071).
+        conn.execute(
+            "DELETE FROM found_guide WHERE organization = ?1 AND task = ?2",
+            params![organization, tab],
+        )?;
         Ok(())
     })?;
     service_guide_with(ctx, organization, catalog)
@@ -149,6 +154,30 @@ pub(super) fn own_tasks(
             .prepare("SELECT id, name FROM own_task WHERE organization = ?1 ORDER BY position")?;
         let rows = stmt.query_map([organization], |row| Ok((row.get(0)?, row.get(1)?)))?;
         Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    })
+}
+
+/// Every service's own tasks, as (tab id, name), in the order they were added.
+pub(crate) fn all_own_tasks(
+    ctx: &PluginContext,
+) -> Result<std::collections::BTreeMap<String, Vec<(String, String)>>, PluginError> {
+    ctx.with_db(|conn| {
+        let mut stmt = conn.prepare(
+            "SELECT organization, id, name FROM own_task ORDER BY organization, position",
+        )?;
+        let rows = stmt.query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+            ))
+        })?;
+        let mut map = std::collections::BTreeMap::<String, Vec<(String, String)>>::new();
+        for row in rows {
+            let (organization, id, name) = row?;
+            map.entry(organization).or_default().push((id, name));
+        }
+        Ok(map)
     })
 }
 

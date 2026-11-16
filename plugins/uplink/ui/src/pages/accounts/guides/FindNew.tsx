@@ -27,6 +27,7 @@ export function FindNew({
   firstOpen,
   busy,
   onTick,
+  onAskDelete,
   onFetch,
 }: {
   /** Find new, or Check existing, which checks guides the user has (GM-39). */
@@ -38,6 +39,8 @@ export function FindNew({
   firstOpen: boolean;
   busy: boolean;
   onTick: (changes: { organization: string; ticked: boolean }[]) => void;
+  /** Ask Delete account for one service, or stop (GM-36.4). */
+  onAskDelete?: (organization: string, on: boolean) => void;
   onFetch: () => void;
 }) {
   const [search, setSearch] = useState("");
@@ -111,21 +114,35 @@ export function FindNew({
                 </div>
                 {group.rows.map((row) => (
                   <div key={row.organization} className={row.held ? styles.rowHeld : styles.row}>
-                    <Checkbox
-                      checked={row.ticked && row.held === null}
-                      disabled={busy || row.held !== null}
-                      onChange={(event) =>
-                        onTick([
-                          {
-                            organization: row.organization,
-                            ticked: event.target.checked,
-                          },
-                        ])
-                      }
-                    >
-                      <span className={styles.name}>{row.name}</span>
-                      <span className={styles.why}>{row.line}</span>
-                    </Checkbox>
+                    <div className={styles.pickCell}>
+                      <Checkbox
+                        checked={row.ticked && row.held === null}
+                        disabled={busy || row.held !== null}
+                        onChange={(event) =>
+                          onTick([
+                            {
+                              organization: row.organization,
+                              ticked: event.target.checked,
+                            },
+                          ])
+                        }
+                      >
+                        <span className={styles.name}>{row.name}</span>
+                        <span className={styles.why}>{row.line}</span>
+                      </Checkbox>
+                      {onAskDelete && (row.deleteOffered || row.deleteAsked) && (
+                        // gm-guides-find: Delete account added for this service only (GM-36.4).
+                        <Button
+                          variant="text"
+                          size="small"
+                          className={styles.deleteAsk}
+                          disabled={busy}
+                          onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
+                        >
+                          {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
+                        </Button>
+                      )}
+                    </div>
                     <span className={styles.category}>{row.category}</span>
                     <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
                   </div>

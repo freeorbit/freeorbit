@@ -6,7 +6,6 @@ import {
   useAction,
   type GuideTab,
   type ServiceGuide as Loaded,
-  type TaskId,
 } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Guide, GuideSources, Segmented } from "@freeorbit/ui-kit";
 
@@ -50,11 +49,12 @@ export function FoundGuide({
   const [editing, setEditing] = useState(false);
   const [discarding, setDiscarding] = useState(false);
   const { busy, error, run } = useAction();
-  // A found guide is only ever on a built-in task tab, whose id is its task.
-  const replace = useReplaceFound(organization, tab.id as TaskId, !!tab.own, `${name}, ${tab.label}`);
+  // A found guide's tab id is its task: a built-in task's, or one the user added,
+  // whose found guide has no flag (GM-36.4).
+  const replace = useReplaceFound(organization, tab.id, !!tab.own, `${name}, ${tab.label}`);
   const found = tab.found;
   if (!found) return null;
-  const pick = [{ organization, task: tab.id as TaskId }];
+  const pick = [{ organization, task: tab.id }];
   const reload = async () => onChanged(await unwrap(commands.uplinkServiceGuide(organization)));
 
   if (editing) {
@@ -82,7 +82,7 @@ export function FoundGuide({
       <div className={styles.foundMark}>
         <span>{mark(found)}</span>
       </div>
-      <FlagMark organization={organization} tab={tab} which="found" onChanged={() => void reload()} />
+      {!tab.added && <FlagMark organization={organization} tab={tab} which="found" onChanged={() => void reload()} />}
       <div className={styles.buttons}>
         {!found.checked && (
           <Button
@@ -117,8 +117,10 @@ export function FoundGuide({
               dateLabel={found.checked ? "Checked" : "Read"}
               onOpen={onOpenLink}
               action={
-                // Any found guide can be flagged; one not checked yet stays in Review (GM-39.12).
-                <FlagButton organization={organization} name={name} tab={tab} which="found" onChanged={() => void reload()} />
+                // Any found guide on a built-in task can be flagged; one not checked yet stays in Review (GM-39.12).
+                !tab.added && (
+                  <FlagButton organization={organization} name={name} tab={tab} which="found" onChanged={() => void reload()} />
+                )
               }
             />
           }

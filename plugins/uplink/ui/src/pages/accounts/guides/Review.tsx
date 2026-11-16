@@ -16,14 +16,14 @@ import { shortDate } from "@freeorbit/ui-kit/format";
 import { GuideEditor } from "../guide/GuideEditor.tsx";
 import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
 import { openLink } from "../guide/ServiceGuide.tsx";
-import { TASK_LABELS, guides, plural } from "./guidesText.ts";
+import { guides, plural } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 const key = (row: { organization: string; task: string }) => `${row.organization}|${row.task}`;
 
 /** The guides a discard names: up to three, then how many more. */
 function named(rows: FoundReviewRow[]): string {
-  const names = rows.slice(0, 3).map((row) => `${row.name}'s ${TASK_LABELS[row.task] ?? row.task}`);
+  const names = rows.slice(0, 3).map((row) => `${row.name}'s ${row.label}`);
   const more = rows.length - names.length;
   return more > 0 ? `${names.join(", ")}, and ${more} more,` : names.join(", ");
 }
@@ -62,7 +62,7 @@ function Detail({ row }: { row: FoundReviewRow }) {
   return (
     <Panel className={`${styles.detail} ${styles.reviewDetail}`}>
       <h3 className={styles.strong}>
-        {row.name} · {TASK_LABELS[row.task] ?? row.task}
+        {row.name} · {row.label}
       </h3>
       <p className={styles.waiting}>Found by the assistant on {shortDate(row.found)}. Not checked yet.</p>
       {tab?.found && (
@@ -99,7 +99,7 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
   const [error, setError] = useState<string | null>(null);
   const row = picks[at];
   const tab = guide && row ? foundTab(guide, row.task) : undefined;
-  const label = row ? (TASK_LABELS[row.task] ?? row.task) : "";
+  const label = row ? (row.label) : "";
   const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, `${row?.name}, ${label}`);
 
   useEffect(() => {
@@ -127,7 +127,7 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
           Editing {at + 1} of {picks.length} ticked
         </span>
         <span className={styles.strong}>{row.name}</span>
-        <span className={styles.muted}>{TASK_LABELS[row.task] ?? row.task}</span>
+        <span className={styles.muted}>{row.label}</span>
         <span className={`${styles.muted} ${styles.push}`}>Found by the assistant on {shortDate(row.found)}</span>
       </div>
       <p className={styles.secondary}>Saving makes it your own guide, with the found sources kept.</p>
@@ -148,7 +148,7 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
             cancel: "Stop editing",
             beforeSave: <Button onClick={next}>Skip</Button>,
             save: picks[at + 1]
-              ? `Save and next: ${picks[at + 1]!.name}, ${TASK_LABELS[picks[at + 1]!.task] ?? picks[at + 1]!.task}`
+              ? `Save and next: ${picks[at + 1]!.name}, ${picks[at + 1]!.label}`
               : "Save",
           }}
           onSaved={next}
@@ -246,7 +246,7 @@ export function Review({
                   <Checkbox checked={ticks.has(key(row))} onChange={(event) => toggle([row], event.target.checked)}>
                     <span className={styles.name}>{row.name}</span>
                     <span className={styles.why}>
-                      {TASK_LABELS[row.task] ?? row.task} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
+                      {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
                     </span>
                   </Checkbox>
                   {row.warning && <span className={styles.waiting}>{row.warning}</span>}

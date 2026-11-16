@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-133 | 2026-11-17 | A run sends an added task's name, listed under What is sent and in the Claude line. Delete account is added per row; own-task rows reuse the drawn row. | The name is needed to ask about the task, and the user sees it before Fetch; its guide never goes. Ken, 37e start. | active |
 | D-GM-132 | 2026-11-16 | G-GM-11: removing a flag deletes its reason too; flagging that guide again starts blank. | Nothing the user typed lingers once the flag is gone. | active |
 | D-GM-131 | 2026-11-16 | The flag frames gm-accounts-flag and gm-accounts-flagged are accepted, and a flag can be removed with Remove the flag (GM-39.14). | A flag set by mistake would otherwise sit in Check existing until a paid check clears it. | active |
 | D-GM-130 | 2026-11-16 | G-GM-10: a check finds new steps for a found guide you already marked checked. Does the new one replace it right away? Replace it now | As GM-39 says: the new found guide, not checked yet, replaces the older found guide; ours stays behind the switch. | active |

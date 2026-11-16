@@ -16,6 +16,11 @@ export type PickRow = {
   categoryId: string;
   /** The tasks a run would ask, by id. */
   tasks: TaskId[];
+  /** Every task a run would ask, by name, the user's own included. */
+  taskNames: string[];
+  /** Delete account can be asked from the row, or is asked (GM-36.4). */
+  deleteOffered?: boolean;
+  deleteAsked?: boolean;
   /** Why it is listed. */
   line: string;
   estimateCents: number;
@@ -25,13 +30,21 @@ export type PickRow = {
 
 /** A Find new row's line: why it is listed, then the tasks a run would ask. */
 export function findRow(row: FindRow): PickRow {
-  const tasks = row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ");
+  const taskNames = [...row.tasks.map((task) => TASK_LABELS[task] ?? task), ...row.added.map((task) => task.name)];
+  const tasks = taskNames.join(", ");
   const line = row.held
     ? `${row.held} · not listed for fetching`
     : row.why === "No guide"
       ? `No guide · ${tasks}`
       : row.why;
-  return { ...row, held: row.held ?? null, line };
+  return {
+    ...row,
+    held: row.held ?? null,
+    line,
+    taskNames,
+    deleteOffered: row.deleteOffered,
+    deleteAsked: row.deleteAsked,
+  };
 }
 
 /** A Check existing row: its line says which guide and why (GM-39.1). */
@@ -41,7 +54,8 @@ export function checkRow(row: GuideCheckRow): PickRow {
   for (const task of row.tasks) reasons.set(task.why, [...(reasons.get(task.why) ?? []), TASK_LABELS[task.task] ?? task.task]);
   const parts = [...reasons].map(([why, tasks]) => (row.tasks.length > 1 ? `${tasks.join(", ")}: ${why}` : why));
   const line = row.held ? `${row.held} · not listed for checking` : parts.join(" · ");
-  return { ...row, held: row.held ?? null, tasks: row.tasks.map((task) => task.task), line };
+  const tasks = row.tasks.map((task) => task.task);
+  return { ...row, held: row.held ?? null, tasks, taskNames: tasks.map((task) => TASK_LABELS[task] ?? task), line };
 }
 
 /** Cents as dollars, such as "$0.93". */
@@ -61,7 +75,7 @@ export function capCents(typed: string): number | null {
 }
 
 /** Ticked rows, and their estimated total in cents (GM-36.6). */
-export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" | "tasks">[]): {
+export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" | "taskNames">[]): {
   count: number;
   guides: number;
   cents: number;
@@ -70,7 +84,7 @@ export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" |
   return {
     count: on.length,
     // A service can hold several guides, one a task; "guides" counts those (UI-014).
-    guides: on.reduce((sum, row) => sum + Math.max(row.tasks.length, 1), 0),
+    guides: on.reduce((sum, row) => sum + Math.max(row.taskNames.length, 1), 0),
     cents: on.reduce((sum, row) => sum + row.estimateCents, 0),
   };
 }

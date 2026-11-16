@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Button, ConfirmDialog, ErrorLine, Inset, TextField } from "@freeorbit/ui-kit";
 
-import { TASK_LABELS, capCents, dollars, guides, ticked, type PickRow } from "./guidesText.ts";
+import { capCents, dollars, guides, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 // gm-guides-confirm. What is sent for each service, the estimate, and the cap
@@ -64,7 +64,7 @@ export function FetchDialog({
           <span key={row.organization} className={styles.sentRow}>
             <span className={styles.strong}>{row.name}</span>
             <span className={styles.secondary}>
-              {row.organization} · {row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ")}
+              {row.organization} · {row.taskNames.join(", ")}
             </span>
           </span>
         ))}

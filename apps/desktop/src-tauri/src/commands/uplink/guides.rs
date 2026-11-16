@@ -210,14 +210,14 @@ pub fn uplink_discard_found_guides(
 pub fn uplink_save_found_guide(
     core: State<'_, Core>,
     organization: String,
-    task: TaskId,
+    task: String,
     guide: OwnGuide,
 ) -> Result<GuidesView, CommandError> {
     let ctx = core.context(UPLINK)?;
     Ok(freeorbit_uplink::save_found_as_own(
         &ctx,
         &organization,
-        task,
+        &task,
         guide,
     )?)
 }
@@ -230,5 +230,21 @@ pub fn uplink_guides_run_seen(core: State<'_, Core>, run: u32) -> Result<GuidesV
     Ok(freeorbit_uplink::mark_guides_run_seen(
         &ctx,
         i64::from(run),
+    )?)
+}
+
+/// Ask Delete account for one service from its Find new row (GM-36.4).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_ask_guide_delete_account(
+    core: State<'_, Core>,
+    organization: String,
+    on: bool,
+) -> Result<GuidesView, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::ask_guide_delete_account(
+        &ctx,
+        &organization,
+        on,
     )?)
 }

@@ -416,7 +416,7 @@ export const commands = {
 	 */
 	uplinkDiscardFoundGuides: (picks: GuidePick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_discard_found_guides", { picks })),
 	/**  Save an edited found guide as the user's own; the found copy goes (GM-38.2). */
-	uplinkSaveFoundGuide: (organization: string, task: TaskId, guide: OwnGuide_Deserialize) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_found_guide", { organization, task, guide })),
+	uplinkSaveFoundGuide: (organization: string, task: string, guide: OwnGuide_Deserialize) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_found_guide", { organization, task, guide })),
 	/**  Tick or untick services in Check existing (GM-39.3). */
 	uplinkSetGuideCheckTicks: (ticks: GuideTick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_guide_check_ticks", { ticks })),
 	/**
@@ -433,6 +433,8 @@ export const commands = {
 	uplinkUnflagGuide: (organization: string, task: TaskId) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_unflag_guide", { organization, task })),
 	/**  The user saw how the run ended and went back to the list (ERR-069). */
 	uplinkGuidesRunSeen: (run: number) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_guides_run_seen", { run })),
+	/**  Ask Delete account for one service from its Find new row (GM-36.4). */
+	uplinkAskGuideDeleteAccount: (organization: string, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_ask_guide_delete_account", { organization, on })),
 };
 
 /* Constants */
@@ -464,6 +466,12 @@ export type AccountRequest = {
 	id: string,
 	label: string,
 	access: AccountAccess,
+};
+
+/**  A task the user added, as a run asks it: by the name they gave it. */
+export type AddedTask = {
+	id: string,
+	name: string,
 };
 
 export type AiAction = {
@@ -1202,6 +1210,12 @@ export type FindRow_Deserialize = {
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
 	held?: string | null,
+	/**  Tasks the user added that a run would ask, by name (GM-36.4). */
+	added: AddedTask[],
+	/**  Delete account can be asked too, from the row (GM-36.4). */
+	deleteOffered: boolean,
+	/**  The user asked Delete account for this service from its row. */
+	deleteAsked: boolean,
 };
 
 /**  One row of Find new. */
@@ -1218,6 +1232,12 @@ export type FindRow_Serialize = {
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
 	held: string | null,
+	/**  Tasks the user added that a run would ask, by name (GM-36.4). */
+	added: AddedTask[],
+	/**  Delete account can be asked too, from the row (GM-36.4). */
+	deleteOffered: boolean,
+	/**  The user asked Delete account for this service from its row. */
+	deleteAsked: boolean,
 };
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
@@ -1379,7 +1399,10 @@ export type FoundReviewRow = FoundReviewRow_Serialize | FoundReviewRow_Deseriali
 export type FoundReviewRow_Deserialize = {
 	organization: string,
 	name: string,
-	task: TaskId,
+	/**  The tab's id: a built-in task's, or `own-<n>` (GM-36.4). */
+	task: string,
+	/**  The task's name, as its tab shows it. */
+	label: string,
 	run: number,
 	found: string,
 	steps: number,
@@ -1392,7 +1415,10 @@ export type FoundReviewRow_Deserialize = {
 export type FoundReviewRow_Serialize = {
 	organization: string,
 	name: string,
-	task: TaskId,
+	/**  The tab's id: a built-in task's, or `own-<n>` (GM-36.4). */
+	task: string,
+	/**  The task's name, as its tab shows it. */
+	label: string,
 	run: number,
 	found: string,
 	steps: number,
@@ -1648,7 +1674,8 @@ export type GuideLists_Serialize = {
 /**  One found guide, by service and task. */
 export type GuidePick = {
 	organization: string,
-	task: TaskId,
+	/**  The tab's id: a built-in task's, or `own-<n>` (GM-36.4). */
+	task: string,
 };
 
 export type GuideSection = {

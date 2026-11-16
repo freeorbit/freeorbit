@@ -12,7 +12,7 @@ use super::store::{self, FoundGuide, StoredGuide};
 use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
 use crate::services::catalog::{Catalog, Category, TaskId};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide::{has_own, our_guide, own_guides, shipped_for, OwnTab};
+use crate::services::guide::{all_own_tasks, has_own, our_guide, own_guides, shipped_for, OwnTab};
 use crate::services::scan::{load_visible, FoundService};
 
 /// The cap a first run starts with, in cents (D-GM-068).
@@ -35,6 +35,20 @@ pub struct FindRow {
     pub ticked: bool,
     /// Why it cannot be ticked, such as a service marked done (GM-36.2).
     pub held: Option<String>,
+    /// Tasks the user added that a run would ask, by name (GM-36.4).
+    pub added: Vec<AddedTask>,
+    /// Delete account can be asked too, from the row (GM-36.4).
+    pub delete_offered: bool,
+    /// The user asked Delete account for this service from its row.
+    pub delete_asked: bool,
+}
+
+/// A task the user added, as a run asks it: by the name they gave it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct AddedTask {
+    pub id: String,
+    pub name: String,
 }
 
 /// One found guide in Review.
@@ -43,7 +57,10 @@ pub struct FindRow {
 pub struct FoundReviewRow {
     pub organization: String,
     pub name: String,
-    pub task: TaskId,
+    /// The tab's id: a built-in task's, or `own-<n>` (GM-36.4).
+    pub task: String,
+    /// The task's name, as its tab shows it.
+    pub label: String,
     #[specta(type = specta_typescript::Number)]
     pub run: i64,
     pub found: String,
@@ -76,12 +93,12 @@ fn has_guide(
     row: &FoundService,
     catalog: &Catalog,
     own: Option<&Vec<OwnTab>>,
-    found: &BTreeMap<(String, TaskId), FoundGuide>,
+    found: &BTreeMap<(String, String), FoundGuide>,
 ) -> bool {
     let mine = has_own(own, task);
     let ours =
         shipped_for(row, catalog).is_some_and(|service| our_guide(service, task, None).is_some());
-    mine || ours || found.contains_key(&(row.organization.clone(), task))
+    mine || ours || found.contains_key(&(row.organization.clone(), task.id().to_owned()))
 }
 
 /// Why a row's status keeps it unticked (GM-36.2).
@@ -145,49 +162,73 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
     // The checklist's order: its category groups, then each row's place (GM-36.1).
     services.sort_by_key(|row| (row.group_position, row.position));
     let own = own_guides(ctx)?;
+    let own_tasks = all_own_tasks(ctx)?;
     let found = store::found_guides(ctx)?;
-    let (ticks, cap_cents, own_costs) = ctx.with_db(|conn| {
+    let (ticks, cap_cents, own_costs, delete_asked) = ctx.with_db(|conn| {
         Ok((
             store::ticks(conn, store::RunKind::Find)?,
             store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS),
             store::finished_costs(conn)?,
+            store::delete_asked(conn)?,
         ))
     })?;
     let mut find_new = Vec::new();
     let mut with_guide = 0;
     for row in &services {
         let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
-        let asked = tasks_for(category);
-        let missing: Vec<TaskId> = asked
-            .iter()
-            .copied()
-            .filter(|task| !has_guide(*task, row, catalog, own.get(&row.organization), &found))
+        let mut asked = tasks_for(category);
+        let tabs = own.get(&row.organization);
+        let has = |task: TaskId| has_guide(task, row, catalog, tabs, &found);
+        // Delete account is asked only when the user added it from the row.
+        let delete_offered = !has(TaskId::DeleteAccount);
+        if delete_offered && delete_asked.contains(&row.organization) {
+            asked.push(TaskId::DeleteAccount);
+        }
+        let missing: Vec<TaskId> = asked.iter().copied().filter(|task| !has(*task)).collect();
+        // A task the user added with no guide yet, mine or found (GM-36.4,
+        // GM-36.9); a Newsletters service is listed for these only.
+        let added: Vec<AddedTask> = own_tasks
+            .get(&row.organization)
+            .into_iter()
+            .flatten()
+            .filter(|(id, name)| {
+                let written = tabs.is_some_and(|tabs| {
+                    tabs.iter()
+                        .any(|tab| tab.added && tab.label == *name && tab.guide.is_some())
+                });
+                !written && !found.contains_key(&(row.organization.clone(), id.clone()))
+            })
+            .map(|(id, name)| AddedTask {
+                id: id.clone(),
+                name: name.clone(),
+            })
             .collect();
-        if missing.is_empty() {
+        if missing.is_empty() && added.is_empty() {
             with_guide += u32::from(!asked.is_empty());
             continue;
         }
-        let why = match missing.len() == asked.len() {
+        let names: Vec<String> = missing
+            .iter()
+            .map(|t| t.label().to_owned())
+            .chain(added.iter().map(|t| t.name.clone()))
+            .collect();
+        let why = match missing.len() == asked.len() && !asked.is_empty() {
             true => "No guide".to_owned(),
-            false => format!(
-                "Missing {}",
-                missing
-                    .iter()
-                    .map(|t| t.label())
-                    .collect::<Vec<_>>()
-                    .join(", ")
-            ),
+            false => format!("Missing {}", names.join(", ")),
         };
         find_new.push(FindRow {
             organization: row.organization.clone(),
             name: row.name.clone(),
             category: row.category.clone(),
             category_id: row.category_id.clone(),
-            estimate_cents: estimate(missing.len(), &own_costs),
+            estimate_cents: estimate(missing.len() + added.len(), &own_costs),
             tasks: missing,
             why,
             ticked: false,
             held: held(row.status),
+            added,
+            delete_offered: delete_offered && !delete_asked.contains(&row.organization),
+            delete_asked: delete_offered && delete_asked.contains(&row.organization),
         });
     }
     match &ticks {
@@ -228,16 +269,13 @@ fn review_row(guide: &FoundGuide, name: Option<&str>) -> FoundReviewRow {
                 .sum::<usize>();
             (steps as u32, sources.len() as u32, None)
         }
-        StoredGuide::NotCovered => (
-            0,
-            0,
-            Some(format!("{}: not in its sources", guide.task.label())),
-        ),
+        StoredGuide::NotCovered => (0, 0, Some(format!("{}: not in its sources", guide.label))),
     };
     FoundReviewRow {
         organization: guide.organization.clone(),
         name: name.unwrap_or(&guide.organization).to_owned(),
-        task: guide.task,
+        task: guide.task.clone(),
+        label: guide.label.clone(),
         run: guide.run,
         found: guide.found.clone(),
         steps,
@@ -261,6 +299,9 @@ mod tests {
             estimate_cents: estimate,
             ticked: false,
             held: held.map(str::to_owned),
+            added: Vec::new(),
+            delete_offered: false,
+            delete_asked: false,
         }
     }
 
