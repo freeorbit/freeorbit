@@ -1355,19 +1355,23 @@
     },
     "screens": {
       "type": "object",
-      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"\",\"jobsMax\":8,\"display\":\"kwin\",\"readerModel\":\"sonnet\",\"headless\":{\"review\":null,\"build\":null}}.",
+      "description": "The screen review: which screens a change reaches, and how they are shot. Default: {\"scope\":\"\",\"scenarios\":\"\",\"build\":\"\",\"stress\":{},\"narrow\":\"\",\"readerModel\":\"sonnet\",\"runs\":{\"review\":{\"show\":\"auto\",\"jobs\":8},\"build\":{\"show\":\"auto\",\"jobs\":8}}}.",
       "default": {
         "scope": "",
         "scenarios": "",
         "build": "",
         "stress": {},
         "narrow": "",
-        "jobsMax": 8,
-        "display": "kwin",
         "readerModel": "sonnet",
-        "headless": {
-          "review": null,
-          "build": null
+        "runs": {
+          "review": {
+            "show": "auto",
+            "jobs": 8
+          },
+          "build": {
+            "show": "auto",
+            "jobs": 8
+          }
         }
       },
       "properties": {
@@ -1397,36 +1401,78 @@
           "description": "The narrow viewport, shot as the whole page, such as \"800x560\". Empty: no narrow picture, and --narrow stops. Default: \"\".",
           "default": ""
         },
-        "jobsMax": {
-          "type": "number",
-          "description": "At most this many apps shoot at once. Default: 8. Why: Eight apps at once measured fastest on an 8-core machine (2026-11-09: 8 and 10 tied); more only adds memory.",
-          "default": 8
-        },
-        "display": {
-          "type": "string",
-          "description": "Parallel apps each get a virtual display: \"kwin\" (kwin_wayland --virtual), or \"none\" for one app on the person's screen. Default: \"kwin\".",
-          "default": "kwin"
-        },
         "readerModel": {
           "type": "string",
           "description": "The model the screen-reader agent runs on. Default: \"sonnet\". Why: Reading a picture pair for differences is triage the main session checks; Sonnet does it well for less, and the main session reads every flag in full.",
           "default": "sonnet"
         },
-        "headless": {
+        "runs": {
           "type": "object",
-          "description": "Whether a web app's browser runs headless in a screen run, for each kind of run; null follows app.web.headless. Default: {\"review\":null,\"build\":null}. Why: A chunk-end review shoots many screens and is read from its pictures, while a build-time check is often watched as it runs (Atlas NX, 2026-11-10), so each kind can differ; null keeps one switch for both.",
+          "description": "Where each kind of screen run shows its apps, and how many at once: review for a chunk-end --light or --deep run, build for named screens, --chunk, or --all. Default: {\"review\":{\"show\":\"auto\",\"jobs\":8},\"build\":{\"show\":\"auto\",\"jobs\":8}}. Why: A chunk-end review shoots many screens and is read from its pictures, while a build-time check is often watched as it runs (Atlas NX, 2026-11-10; Freeorbit, 2026-11-16), so each kind says where it shows and how many at once. One word for where, in place of headless, a display, and --jobs 1, so no setting is silently ignored for an app it does not fit.",
           "default": {
-            "review": null,
-            "build": null
+            "review": {
+              "show": "auto",
+              "jobs": 8
+            },
+            "build": {
+              "show": "auto",
+              "jobs": 8
+            }
           },
           "properties": {
             "review": {
-              "description": "For a chunk-end --light or --deep run: true headless, false on the person's screen, null app.web.headless. Default: null.",
-              "default": null
+              "type": "object",
+              "description": "A chunk-end --light or --deep run. Default: {\"show\":\"auto\",\"jobs\":8}.",
+              "default": {
+                "show": "auto",
+                "jobs": 8
+              },
+              "properties": {
+                "show": {
+                  "type": "string",
+                  "description": "Where the run's apps show. --show overrides it for one run. One of: \"screen\" one app, on the person's screen, to watch; \"virtual\" each app on its own KWin virtual display, off the person's screen; \"headless\" a web app's browser with no window; \"auto\" headless for a web app, virtual for any other. Default: \"auto\".",
+                  "default": "auto",
+                  "enum": [
+                    "screen",
+                    "virtual",
+                    "headless",
+                    "auto"
+                  ]
+                },
+                "jobs": {
+                  "type": "number",
+                  "description": "At most this many apps at once, held to the number of cores, with virtual or headless. With screen it is always one. --jobs overrides it for one run. Default: 8. Why: Eight apps at once measured fastest on an 8-core machine (2026-11-09: 8 and 10 tied); more only adds memory.",
+                  "default": 8
+                }
+              },
+              "additionalProperties": false
             },
             "build": {
-              "description": "For named screens, --chunk, or --all while building: true headless, false on the person's screen, null app.web.headless. Default: null.",
-              "default": null
+              "type": "object",
+              "description": "Named screens, --chunk, or --all, while building. Default: {\"show\":\"auto\",\"jobs\":8}.",
+              "default": {
+                "show": "auto",
+                "jobs": 8
+              },
+              "properties": {
+                "show": {
+                  "type": "string",
+                  "description": "Where the run's apps show. --show overrides it for one run. One of: \"screen\" one app, on the person's screen, to watch; \"virtual\" each app on its own KWin virtual display, off the person's screen; \"headless\" a web app's browser with no window; \"auto\" headless for a web app, virtual for any other. Default: \"auto\".",
+                  "default": "auto",
+                  "enum": [
+                    "screen",
+                    "virtual",
+                    "headless",
+                    "auto"
+                  ]
+                },
+                "jobs": {
+                  "type": "number",
+                  "description": "At most this many apps at once, held to the number of cores, with virtual or headless. With screen it is always one. --jobs overrides it for one run. Default: 8. Why: Eight apps at once measured fastest on an 8-core machine (2026-11-09: 8 and 10 tied); more only adds memory.",
+                  "default": 8
+                }
+              },
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
