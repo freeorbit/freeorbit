@@ -47,6 +47,7 @@ mod tests {
             output_tokens: 854,
             server_tool_use: ServerToolUse {
                 web_search_requests: 1,
+                web_fetch_requests: 1,
             },
         };
         assert_eq!(cost_micros(&usage), 45_724);

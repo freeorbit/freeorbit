@@ -172,9 +172,12 @@ impl Core {
         let on = settings::get_flag(&db, settings::ASSISTANT_ON)?;
         drop(db);
         let on_this_computer = self.runs_here(default_model.as_deref(), &address)?;
-        let cloud_host = match default_model.as_deref().is_some_and(is_cloud) {
-            true => self.cloud_service()?.host,
-            false => None,
+        let cloud_host = match default_model.as_deref().filter(|model| is_cloud(model)) {
+            Some(model) => self
+                .cloud_model_address(model)?
+                .as_deref()
+                .and_then(address_host),
+            None => None,
         };
         Ok(AssistantSettings {
             on,
@@ -246,6 +249,7 @@ impl Core {
         }));
         if settings.on {
             choices.extend(self.cloud_choice()?);
+            choices.extend(self.claude_choice()?);
         }
         Ok(FoundModels {
             ollama_answering,

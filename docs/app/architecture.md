@@ -253,7 +253,9 @@ Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/
 
 - **API.** The Messages API at `https://api.anthropic.com/v1/messages`, by plain HTTPS with `reqwest`, since Anthropic has no Rust SDK. Core pins the model id, `claude-sonnet-5-5` (D-APP-069), and the API version, and sends the app's name. The address is fixed in the code, never a setting, and a stand-in replaces it only in a test build (`tools/testdata`).
 - **Key.** In the keychain under core's own entry, as the cloud key is. A plugin never sees it. Connect asks the APP-14 confirmation plus a line on web tools, then sends one fixed test message, and keeps the key only if Claude took it (D-APP-070). A debug build alone reads the stand-in's loopback address from `FREEORBIT_CLAUDE_ADDRESS`.
-- **Chat.** Claude can be the model in the panel, like any cloud model, with no tools.
+- **Chat.** Claude can be the model in the panel, like any cloud model, with no tools (`claude/chat.rs`).
+  - It is `claude` in the Model list once connected. Connect was its confirmation, so the cloud dialog does not ask again.
+  - The plugin's instructions and the topic's data go as system text, the reply streams, and its cost goes to the spend record. Removing the key takes it off every plugin.
 - **Web task.** A plugin asks core for one fixed request through the plugin API (`WebTask` in `crates/plugin-api`). D-APP-041 allows it only here.
   - The plugin gives a fixed system prompt, its data as one marked block, a reply schema, and the web limits: how many searches and fetches, and the domains a fetch may reach.
   - Core adds Claude's `web_search` and `web_fetch` server tools with those limits, asks for the schema with structured outputs, and caches the fixed system prompt.

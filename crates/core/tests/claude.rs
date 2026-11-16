@@ -56,6 +56,15 @@ fn stand_in() -> &'static Seen {
                 return send_reply(&mut stream, "401 Unauthorized", &error.to_string());
             }
             let request: Value = serde_json::from_str(body).unwrap_or_default();
+            if request["stream"] == true {
+                let events = concat!(
+                    "data: {\"type\":\"message_start\",\"message\":{\"usage\":{\"input_tokens\":500,\"output_tokens\":1}}}\n\n",
+                    "data: {\"type\":\"content_block_delta\",\"delta\":{\"type\":\"text_delta\",\"text\":\"From Claude\"}}\n\n",
+                    "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\"},\"usage\":{\"output_tokens\":30}}\n\n",
+                    "data: {\"type\":\"message_stop\"}\n\n",
+                );
+                return send_reply(&mut stream, "200 OK", events);
+            }
             let reply = json!({
                 "model": request["model"], "stop_reason": "end_turn",
                 "content": [
@@ -106,7 +115,7 @@ fn task() -> WebTask {
 
 #[test]
 fn a_refused_key_is_not_kept_and_its_words_hold_no_part_of_it() {
-    // APP-44.3, APP-44.4, APP-44.14, R-APP-04.
+    // APP-44.3, APP-44.4, APP-44.14, R-APP-04, R-GM-59: the stand-in echoes the key.
     let _serial = serial();
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path());
@@ -172,7 +181,8 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
     );
     drop(seen);
 
-    // APP-44.12, APP-44.16: removing the key keeps the spend; a task says not connected.
+    // APP-44.6, APP-44.12, APP-44.16: spend by month from the replies outlives
+    // the key; a task then says Claude is not connected.
     let before = core.claude().unwrap().spend;
     assert!(!before.is_empty() && before[0].cents > 0);
     let after = core.remove_claude_key().unwrap();
@@ -182,4 +192,56 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
         .unwrap();
     let said = ctx.web_task(&task()).unwrap_err().to_string();
     assert!(said.contains("not connected"), "{said}");
+}
+
+#[test]
+fn claude_answers_in_the_panel_once_connected_and_leaves_with_its_key() {
+    // APP-44.7: Claude can be the model in the panel, with no web tools; the chat
+    // goes with the plugin's instructions as system text.
+    let _serial = serial();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
+    assert!(
+        core.set_plugin_model("sample", "claude").is_err(),
+        "not connected yet"
+    );
+    core.connect_claude(KEY).unwrap();
+    assert!(core
+        .find_models()
+        .unwrap()
+        .choices
+        .iter()
+        .any(|c| c.id == "claude" && c.cloud));
+    core.set_plugin_model("sample", "claude").unwrap();
+
+    core.send_chat("sample", "APPCANARY-question-0001 Which page?")
+        .unwrap();
+    let started = std::time::Instant::now();
+    let state = loop {
+        let state = core.chat_state("sample").unwrap();
+        if !state.replying || started.elapsed().as_secs() > 30 {
+            break state;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    };
+    assert_eq!(state.lines.last().unwrap().text, "From Claude");
+    let seen = stand_in().lock().unwrap();
+    let body: Value = serde_json::from_str(&seen.last().unwrap().0).unwrap();
+    assert!(body.get("tools").is_none());
+    assert_eq!(body["messages"][0]["role"], "user");
+    drop(seen);
+
+    // APP-44.9: removing the key takes Claude off the plugin; its data stays.
+    core.remove_claude_key().unwrap();
+    assert_ne!(
+        core.plugin_model("sample").unwrap().as_deref(),
+        Some("claude")
+    );
+    assert!(!core
+        .find_models()
+        .unwrap()
+        .choices
+        .iter()
+        .any(|c| c.id == "claude"));
 }

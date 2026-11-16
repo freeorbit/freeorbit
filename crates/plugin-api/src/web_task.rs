@@ -20,7 +20,7 @@ pub struct WebTask {
     pub schema: String,
     pub max_searches: u32,
     pub max_fetches: u32,
-    /// The only domains a page may be read from. Empty means any.
+    /// The only domains a page may be read from. Empty means no page is read.
     pub fetch_domains: Vec<String>,
 }
 

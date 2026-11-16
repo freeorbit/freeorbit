@@ -19,28 +19,45 @@ const MAX_TOKENS: u32 = 16_000;
 pub(crate) const MAX_WEB_USES: u32 = 10;
 
 /// The request body for one web task. The fixed system prompt is cached, and
-/// the plugin's data goes as one marked block.
+/// the plugin's data goes as one marked block. The web tools are set by
+/// `cap_web_tools`.
 pub(crate) fn task_body(task: &WebTask, data: &str, schema: &Value) -> Value {
-    let mut fetch = json!({
-        "type": "web_fetch_20260209",
-        "name": "web_fetch",
-        "max_uses": task.max_fetches.min(MAX_WEB_USES),
-    });
-    if !task.fetch_domains.is_empty() {
-        fetch["allowed_domains"] = json!(task.fetch_domains);
-    }
-    json!({
+    let mut body = json!({
         "model": MODEL,
         "max_tokens": MAX_TOKENS,
         "fallbacks": "default",
         "system": [{ "type": "text", "text": task.system, "cache_control": { "type": "ephemeral" } }],
         "messages": [{ "role": "user", "content": data }],
-        "tools": [
-            { "type": "web_search_20260209", "name": "web_search", "max_uses": task.max_searches.min(MAX_WEB_USES) },
-            fetch,
-        ],
         "output_config": { "format": { "type": "json_schema", "schema": schema } },
-    })
+    });
+    cap_web_tools(
+        &mut body,
+        task,
+        task.max_searches.min(MAX_WEB_USES),
+        task.max_fetches.min(MAX_WEB_USES),
+    );
+    body
+}
+
+/// Set the web tools for the uses left. A tool with none left is left out, and
+/// page reading is offered only within the task's domains, never the whole
+/// web (SEC-094). A paused task's next round gets only what is left (SEC-095).
+pub(crate) fn cap_web_tools(body: &mut Value, task: &WebTask, searches: u32, fetches: u32) {
+    let mut tools = Vec::new();
+    if searches > 0 {
+        tools.push(
+            json!({ "type": "web_search_20260209", "name": "web_search", "max_uses": searches }),
+        );
+    }
+    if fetches > 0 && !task.fetch_domains.is_empty() {
+        tools.push(json!({
+            "type": "web_fetch_20260209",
+            "name": "web_fetch",
+            "max_uses": fetches,
+            "allowed_domains": task.fetch_domains,
+        }));
+    }
+    body["tools"] = json!(tools);
 }
 
 /// The fixed test message Connect sends: nothing the user asked, and no tools.
@@ -72,6 +89,8 @@ pub(crate) struct Usage {
 pub(crate) struct ServerToolUse {
     #[serde(default)]
     pub(crate) web_search_requests: u64,
+    #[serde(default)]
+    pub(crate) web_fetch_requests: u64,
 }
 
 impl Usage {
@@ -86,6 +105,8 @@ impl Usage {
             server_tool_use: ServerToolUse {
                 web_search_requests: self.server_tool_use.web_search_requests
                     + more.server_tool_use.web_search_requests,
+                web_fetch_requests: self.server_tool_use.web_fetch_requests
+                    + more.server_tool_use.web_fetch_requests,
             },
         }
     }
@@ -199,6 +220,19 @@ mod tests {
         assert_eq!(body["system"][0]["cache_control"]["type"], "ephemeral");
         assert_eq!(body["output_config"]["format"]["type"], "json_schema");
         assert_eq!(body["fallbacks"], "default");
+
+        // SEC-094: with no domains, Claude gets no page reading at all.
+        let mut open = task();
+        open.fetch_domains.clear();
+        let body = task_body(&open, "<data>", &json!({}));
+        assert_eq!(body["tools"].as_array().unwrap().len(), 1);
+        // SEC-095: a tool with no uses left is left out.
+        let mut body = task_body(&task(), "<data>", &json!({}));
+        cap_web_tools(&mut body, &task(), 0, 1);
+        assert_eq!(
+            body["tools"],
+            json!([{ "type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 1, "allowed_domains": ["help.example.com"] }])
+        );
     }
 
     // The shape the real call returned on 2026-11-16, cut to what core reads.

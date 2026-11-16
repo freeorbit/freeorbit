@@ -5,7 +5,8 @@
 use freeorbit_plugin_api::AssistantTopic;
 use serde_json::json;
 
-use crate::ai::chat::{marked_data, MAX_QUESTION_CHARS};
+use crate::ai::chat::MAX_QUESTION_CHARS;
+use crate::ai::marked::marked_data;
 use crate::ai::mask::Masks;
 use crate::ai::types::{DraftRun, DraftState};
 use crate::{Core, CoreError};

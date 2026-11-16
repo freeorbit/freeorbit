@@ -1,4 +1,4 @@
-import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelOption } from "@freeorbit/plugin-client";
+import { commands, unwrap, type AssistantSettings, type FoundModels, type ModelChoice, type ModelOption } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, FormRow, GroupBox, Icon, Pill, Progress, Select, Switch, TextField } from "@freeorbit/ui-kit";
 
 import { downloadNote, modelNote, modelPlan, whereLabel, whereNote } from "./assistantNotes.ts";
@@ -123,7 +123,7 @@ function ModelRow({
   note: string;
   looking: boolean;
   onLook: () => void;
-  onChoose: (cloud: boolean, proceed: () => void) => void;
+  onChoose: (choice: ModelChoice | undefined, proceed: () => void) => void;
   onSetModel: (model: string) => void;
   onRemove: () => void;
 }) {
@@ -138,7 +138,7 @@ function ModelRow({
               value={chosen}
               options={found.choices.map((choice) => ({ value: choice.id, label: choice.label }))}
               onChange={(model) =>
-                onChoose(found.choices.find((choice) => choice.id === model)?.cloud ?? false, () => onSetModel(model))
+                onChoose(found.choices.find((choice) => choice.id === model), () => onSetModel(model))
               }
             />
           ) : (

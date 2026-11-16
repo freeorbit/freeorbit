@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-16: 37a started; 36 and 19j still to come |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-16: 37a done; 36 and 19j still to come |
 | [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38j3 done: Accounts, Monitor, and Retire answers; 37a to 37d next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-16: 38h3 done: assistant placeholders |
 
@@ -21,9 +21,7 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
-| 37a. Claude in core | APP-44 | App | Claude in core and Settings: the key, Connect, spend by month, and the web task plugins call, with a Claude stand-in. | None: plain HTTPS with reqwest | In progress | After 38i3. Starts with one real call to check the web tools and the search fee. |
+None.
 
 ### Waiting
 

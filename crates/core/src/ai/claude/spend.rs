@@ -2,11 +2,28 @@
 //! (APP-44, D-APP-046). It outlives the key, and it is in the app database, so
 //! a backup keeps it.
 
+use std::sync::{Arc, Mutex};
+
 use rusqlite::{params, Connection};
 use serde::Serialize;
 use specta::Type;
 
+use crate::app::settings;
 use crate::CoreError;
+
+/// Where Claude's replies are counted: the app database. Chat and web tasks
+/// share it.
+#[derive(Clone)]
+pub(crate) struct SpendLog(pub(crate) Arc<Mutex<Connection>>);
+
+impl SpendLog {
+    /// Add a cost now. A failure here loses no answer, so it is not passed on.
+    pub(crate) fn count(&self, micros: u64, estimated: bool) {
+        if let Ok(db) = self.0.lock() {
+            let _ = add(&db, settings::now_seconds(), micros, estimated);
+        }
+    }
+}
 
 /// One month's spend, as Settings shows it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]

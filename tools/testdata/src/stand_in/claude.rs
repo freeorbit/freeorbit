@@ -56,6 +56,17 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "content": { "type": "web_fetch_result", "url": format!("https://{domain}/help") },
         }));
     }
+    if request["stream"] == true {
+        let words = first(
+            &script.answers,
+            &last_user_text(&request),
+            "The stand-in Claude has no answer scripted for this question.",
+        );
+        let delta = json!({ "type": "content_block_delta", "delta": { "type": "text_delta", "text": words } });
+        let start = json!({ "type": "message_start", "message": { "usage": { "input_tokens": 100, "output_tokens": 1 } } });
+        let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
+        return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"));
+    }
     let text = match tools.is_empty() {
         true => "OK",
         false => first(&script.answers, &last_user_text(&request), "{}"),

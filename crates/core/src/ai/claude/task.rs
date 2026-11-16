@@ -14,10 +14,13 @@ use rusqlite::Connection;
 use serde_json::{json, Value};
 
 use super::client::{send, Failure};
-use super::messages::{read_reply, read_usage, task_body, Reply, Usage};
+use super::messages::{
+    cap_web_tools, read_reply, read_usage, task_body, Reply, Usage, MAX_WEB_USES,
+};
 use super::price::{cost_micros, estimate_micros};
-use super::{saved_key, spend, CONFIRMED};
-use crate::ai::chat::marked_data;
+use super::spend::SpendLog;
+use super::{saved_key, CONFIRMED};
+use crate::ai::marked::marked_data;
 use crate::ai::tool_uses::{saved_use, ToolPermission};
 use crate::app::settings;
 
@@ -154,11 +157,13 @@ impl ClaudeTasks {
         })
     }
 
-    /// Add a cost to the spend record. A failure here loses no answer.
+    /// Where this app's Claude spend is counted, for chat too.
+    pub(crate) fn spend(&self) -> SpendLog {
+        SpendLog(self.app_db.clone())
+    }
+
     fn count(&self, micros: u64, estimated: bool) {
-        if let Ok(db) = self.app_db.lock() {
-            let _ = spend::add(&db, settings::now_seconds(), micros, estimated);
-        }
+        self.spend().count(micros, estimated);
     }
 }
 
@@ -201,9 +206,18 @@ impl WebTasks for ClaudeTasks {
                     })
                 }
                 Reply::Paused { content } => {
-                    let messages = body["messages"]
-                        .as_array_mut()
-                        .expect("the body has messages");
+                    // The task's caps hold across rounds, not per round (SEC-095).
+                    let left = |cap: u32, used: u64| {
+                        u32::try_from(u64::from(cap.min(MAX_WEB_USES)).saturating_sub(used))
+                            .unwrap_or(0)
+                    };
+                    let used = usage.server_tool_use;
+                    let searches = left(task.max_searches, used.web_search_requests);
+                    let fetches = left(task.max_fetches, used.web_fetch_requests);
+                    cap_web_tools(&mut body, task, searches, fetches);
+                    let Some(messages) = body["messages"].as_array_mut() else {
+                        return Err(refused("Claude's task could not go on."));
+                    };
                     messages.push(json!({ "role": "assistant", "content": content }));
                 }
                 Reply::Refused(words) => {

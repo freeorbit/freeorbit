@@ -3,6 +3,7 @@
 //! the APP-14 confirmation and sends one fixed test message; a plugin's web
 //! task is in `task`, and the spend record in `spend`.
 
+pub(crate) mod chat;
 mod client;
 mod messages;
 mod price;
@@ -15,9 +16,12 @@ use freeorbit_plugin_api::{SecretStore, RESERVED_ID};
 use serde::Serialize;
 use specta::Type;
 
+pub(crate) use client::ADDRESS;
 pub use spend::MonthSpend;
 pub use task::ClaudeTasks;
 
+use crate::ai::assistant::ModelChoice;
+use crate::ai::types::Target;
 use crate::app::secrets::service_name;
 use crate::app::settings;
 use crate::{Core, CoreError};
@@ -26,6 +30,8 @@ use messages::{read_usage, test_body};
 use price::cost_micros;
 
 const KEY_NAME: &str = "claude_api_key";
+/// Claude's id in the Model list.
+const CHAT_ID: &str = "claude";
 /// The setting that says the user confirmed sending to Anthropic.
 pub(crate) const CONFIRMED: &str = "claude_confirmed";
 const LOCKED: &str = "The system keychain could not be reached.";
@@ -40,6 +46,11 @@ pub struct ClaudeState {
     pub model: String,
     /// Newest month first. Kept when the key is removed.
     pub spend: Vec<MonthSpend>,
+}
+
+/// Whether a model id is Claude.
+pub(crate) fn is_claude(model: &str) -> bool {
+    model == CHAT_ID
 }
 
 /// The saved key, if any.
@@ -110,7 +121,29 @@ impl Core {
             .delete(&service_name(RESERVED_ID), KEY_NAME)
             .map_err(|_| CoreError::Refused(LOCKED.into()))?;
         settings::set_flag(&*self.app_db()?, CONFIRMED, false)?;
+        self.forget_cloud_model(CHAT_ID)?;
         self.claude()
+    }
+
+    /// Claude's line in the Model list, once it is connected.
+    pub(crate) fn claude_choice(&self) -> Result<Option<ModelChoice>, CoreError> {
+        Ok(self.claude()?.connected.then(|| ModelChoice {
+            id: CHAT_ID.to_owned(),
+            label: "Claude Sonnet 5.5 (Anthropic)".to_owned(),
+            downloaded: false,
+            cloud: true,
+        }))
+    }
+
+    /// Where a chat with Claude goes, once it is connected.
+    pub(crate) fn claude_target(&self) -> Result<Target, CoreError> {
+        let not_connected =
+            || CoreError::Refused("Claude is not connected. Connect it in Settings.".into());
+        let key = saved_key(self.secrets.as_ref())?.ok_or_else(not_connected)?;
+        Ok(Target::Claude {
+            key,
+            spend: self.claude_tasks.spend(),
+        })
     }
 
     /// The user said yes on Ask each time for a plugin's Claude line: its next

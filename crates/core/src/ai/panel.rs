@@ -140,9 +140,9 @@ impl Core {
         let found = self.find_models()?;
         let model = self.plugin_model(plugin_id)?;
         let cloud = model.as_deref().is_some_and(is_cloud);
-        let address = match cloud {
-            true => self.cloud_service()?.address.unwrap_or_default(),
-            false => self.assistant_settings()?.address,
+        let address = match (cloud, &model) {
+            (true, Some(model)) => self.cloud_model_address(model)?.unwrap_or_default(),
+            _ => self.assistant_settings()?.address,
         };
         let on_this_computer = self.runs_here(model.as_deref(), &address)?;
         Ok(AssistantPanel {
