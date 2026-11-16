@@ -23,13 +23,14 @@ import { shortDate } from "@freeorbit/ui-kit/format";
 import { PLUGIN } from "../../../plugin.ts";
 import { fromMailView, linkParts } from "./fromMail.ts";
 import type { EditMode } from "./GuideEditor.tsx";
+import { FoundGuide, GuideSwitch, hasSwitch, opensOn, type Shown } from "./FoundGuide.tsx";
 
 import styles from "./ServiceGuide.module.css";
 
 const EXPLAIN_LABEL = "Explain why it was flagged";
 
 /** Open a guide link: https in the browser, mailto as a draft the user sends. The guide draws any other address as text (D-APP-058). */
-function openLink(address: string) {
+export function openLink(address: string) {
   if (address.toLowerCase().startsWith("mailto:")) void openMailDraft(address);
   else void openWebAddress(address);
 }
@@ -408,11 +409,11 @@ export function GuideView({
               />
               {/* The link stands in for "no guide"; a guide of ours or the user's shows under it (GM-16). */}
               {fromMailView(each).showGuide && (
-                <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+                <TabGuide state={state} tab={each} name={name} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
               )}
             </>
           ) : (
-            <TabGuide state={state} tab={each} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
+            <TabGuide state={state} tab={each} name={name} help={loaded.help ?? null} ask={ask} onEdit={onEdit} />
           )}
         </div>
       ))}
@@ -424,12 +425,15 @@ export function GuideView({
 function TabGuide({
   state,
   tab,
+  name,
   help,
   ask,
   onEdit,
 }: {
   state: GuideState;
   tab: GuideTab;
+  /** The service's name, for the found guide's dialogs. */
+  name: string;
   help: string | null;
   ask: { find: ReactNode; check: ReactNode };
   onEdit?: (mode: EditMode) => void;
@@ -437,9 +441,34 @@ function TabGuide({
   const { viewingOurs, busy } = state;
   const own = tab.own;
   const ours = tab.ours === "covered";
-  const viewing = viewingOurs && state.tab?.id === tab.id;
+  const [shown, setShown] = useState<Shown | null>(() => opensOn(tab));
+  const viewing = (viewingOurs && state.tab?.id === tab.id) || (shown === "ours" && !!tab.found);
+  // gm-accounts-found-mine: which guide is shown, with the switch beside it,
+  // and a found guide not checked yet named under Mine (GM-38.4).
+  const switcher = shown && hasSwitch(tab) && (
+    <>
+      <div className={styles.switchRow}>
+        <span className={styles.switchTitle}>
+          {shown === "mine" ? "Your own guide" : shown === "ours" ? "Our guide" : "Found by the assistant"}
+        </span>
+        <GuideSwitch tab={tab} shown={shown} onShow={setShown} />
+      </div>
+      {shown === "mine" && tab.found && !tab.found.checked && (
+        <p className={styles.mine}>A guide found on {shortDate(tab.found.found)} is here too, not checked yet. Yours is shown first.</p>
+      )}
+    </>
+  );
+  if (tab.found && shown === "found") {
+    return (
+      <div className={styles.guide}>
+        {switcher}
+        <FoundGuide organization={state.loaded?.organization ?? ""} name={name} tab={tab} onOpenLink={openLink} onChanged={state.saved} />
+      </div>
+    );
+  }
   return (
     <div className={styles.guide}>
+      {tab.found && switcher}
       {own && !viewing ? (
         own.kind === "note" ? (
           <>

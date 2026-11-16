@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import {
   commands,
@@ -198,6 +198,8 @@ export function GuideEditor({
   organization,
   tab,
   start,
+  saveTo,
+  footer,
   onSaved,
   onCancel,
 }: {
@@ -205,6 +207,12 @@ export function GuideEditor({
   /** The tab whose guide this edits. Only this tab changes (GM-31). */
   tab: GuideTab;
   start: EditMode;
+  /** Where Save goes, when not to the tab's own guide: a found guide saved
+   * as the user's own (GM-38.2). */
+  saveTo?: (guide: OwnGuide) => Promise<Loaded>;
+  /** The footer's words and buttons, when another flow owns the editor, such
+   * as Review's Save and next (gm-guides-edit). */
+  footer?: { start?: ReactNode; note?: string; cancel?: string; beforeSave?: ReactNode; save?: string };
   onSaved: (guide: Loaded) => void;
   onCancel: () => void;
 }) {
@@ -236,7 +244,8 @@ export function GuideEditor({
     // The guide first, so a refused link leaves the name as it was. A refused
     // name then shows its message, with the guide already kept (ERR-019).
     await run(async () => {
-      let saved = await unwrap(commands.uplinkSaveGuide(organization, tab.id, toGuide(mode, sections, sources, note)));
+      const guide = toGuide(mode, sections, sources, note);
+      let saved = saveTo ? await saveTo(guide) : await unwrap(commands.uplinkSaveGuide(organization, tab.id, guide));
       if (tab.added && name.trim() !== tab.label) saved = await unwrap(commands.uplinkRenameTask(organization, tab.id, name));
       onSaved(saved);
     });
@@ -305,18 +314,21 @@ export function GuideEditor({
       <ErrorLine text={error} className={styles.error} />
 
       <div className={styles.footer}>
+        {footer?.start}
         <span className={styles.footnote}>
-          {tab.added
-            ? "Your task stays on this computer. Our four tasks stay as they are."
-            : ours
-              ? "Yours stays on this computer. Use our guide brings ours back."
-              : "Yours stays on this computer. Clear removes it."}
+          {footer?.note ??
+            (tab.added
+              ? "Your task stays on this computer. Our four tasks stay as they are."
+              : ours
+                ? "Yours stays on this computer. Use our guide brings ours back."
+                : "Yours stays on this computer. Clear removes it.")}
         </span>
         <Button onClick={onCancel} disabled={busy}>
-          Cancel
+          {footer?.cancel ?? "Cancel"}
         </Button>
+        {footer?.beforeSave}
         <Button variant="primary" onClick={() => void save()} disabled={busy}>
-          Save
+          {footer?.save ?? "Save"}
         </Button>
       </div>
     </div>

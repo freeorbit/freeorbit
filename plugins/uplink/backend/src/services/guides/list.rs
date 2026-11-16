@@ -5,7 +5,7 @@
 use std::collections::BTreeMap;
 
 use freeorbit_plugin_api::{PluginContext, PluginError};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use specta::Type;
 
 use super::store::{self, FoundGuide, StoredGuide};
@@ -19,7 +19,7 @@ use crate::services::scan::{load_visible, FoundService};
 pub const FIRST_CAP_CENTS: u32 = 500;
 
 /// One row of Find new.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FindRow {
     pub organization: String,
@@ -38,7 +38,7 @@ pub struct FindRow {
 }
 
 /// One found guide in Review.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct FoundReviewRow {
     pub organization: String,
@@ -56,7 +56,7 @@ pub struct FoundReviewRow {
 }
 
 /// The tab's lists and counts.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GuideLists {
     pub find_new: Vec<FindRow>,
@@ -64,6 +64,10 @@ pub struct GuideLists {
     /// The cap the next run starts with (GM-37.2).
     #[specta(type = specta_typescript::Number)]
     pub cap_cents: u32,
+    /// Services that already have a guide for every task they need, for the
+    /// line above a first Find new (GM-35.3).
+    #[specta(type = specta_typescript::Number)]
+    pub with_guide: u32,
 }
 
 /// Whether a task already has a guide: mine, ours that covers it, or one found.
@@ -136,6 +140,7 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
         ))
     })?;
     let mut find_new = Vec::new();
+    let mut with_guide = 0;
     for row in &services {
         let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
         let asked = tasks_for(category);
@@ -145,6 +150,7 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
             .filter(|task| !has_guide(*task, row, catalog, own.get(&row.organization), &found))
             .collect();
         if missing.is_empty() {
+            with_guide += u32::from(!asked.is_empty());
             continue;
         }
         let why = match missing.len() == asked.len() {
@@ -192,6 +198,7 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
         find_new,
         review,
         cap_cents,
+        with_guide,
     })
 }
 

@@ -4,6 +4,9 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-127 | 2026-11-16 | Find new: the frame has Tick suggested and a 'Suggested first' label on Finance. Build them, or drop them from the frame? Drop them from the frame | No story asks for a reset to the suggested ticks; Tick all and Tick none cover it. | active |
+| D-GM-126 | 2026-11-16 | Own added tasks in a Guides run (GM-36.4, GM-36.9) wait for chunk 37e; 37b2 asks only the built-in tasks. | Both lines are low risk, and the reply shape names built-in tasks only. Ken, 37b2 start, 2026-11-16. | active |
+| D-GM-125 | 2026-11-16 | GM-38.13 reuses the assistant's replace dialog; GM-40.8 is a standard confirm with Save, Discard changes, and Stay; neither gets a new frame. | Both follow dialogs already drawn. Ken as designer, 37b2 start, 2026-11-16. | active |
 | D-GM-124 | 2026-11-16 | Guides answers: a refusal keeps found guides; Discard removes only the found guide; saving over my own guide asks first; leaving the editor unsaved asks first. | GM-37.17, GM-38.12, GM-38.13, GM-40.8 from the 37b1 refresh's G-GM-06 and G-GM-07. Ken, 2026-11-16. | active |
 | D-GM-123 | 2026-11-16 | 37b splits in two: 37b1 builds the Guides backend, run job, stand-in, scenarios, and commands; 37b2 builds the Guides tab UI, Review, Edit, and found guides on the checklist. | Each part gets its own review and PR, as 38i was split (D-WF-099). Ken, 2026-11-16. | active |
 | D-GM-122 | 2026-11-16 | 37b draws the Guides states it lacks (refused run, run at the cap, Discard confirmation, found guide's sources, the Ask line) and fixes small frame drifts first. | They carry money, privacy, and an irreversible step. Ken as designer, 37b start, 2026-11-16. | active |

@@ -1,0 +1,298 @@
+import { useEffect, useState } from "react";
+
+import {
+  commands,
+  errorText,
+  unwrap,
+  type FoundReviewRow,
+  type GuidePick,
+  type GuideTab,
+  type ServiceGuide,
+} from "@freeorbit/plugin-client";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel } from "@freeorbit/ui-kit";
+
+import { shortDate } from "@freeorbit/ui-kit/format";
+
+import { GuideEditor } from "../guide/GuideEditor.tsx";
+import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
+import { openLink } from "../guide/ServiceGuide.tsx";
+import { TASK_LABELS, guides, plural } from "./guidesText.ts";
+import styles from "./Guides.module.css";
+
+const key = (row: { organization: string; task: string }) => `${row.organization}|${row.task}`;
+
+/** The guides a discard names: up to three, then how many more. */
+function named(rows: FoundReviewRow[]): string {
+  const names = rows.slice(0, 3).map((row) => `${row.name}'s ${TASK_LABELS[row.task] ?? row.task}`);
+  const more = rows.length - names.length;
+  return more > 0 ? `${names.join(", ")}, and ${more} more,` : names.join(", ");
+}
+
+/** Review's rows by run, newest first, as GM-40.1 groups them. */
+function byRun(rows: FoundReviewRow[]): { run: number; found: string; rows: FoundReviewRow[] }[] {
+  const out: { run: number; found: string; rows: FoundReviewRow[] }[] = [];
+  for (const row of rows) {
+    const last = out[out.length - 1];
+    if (last && last.run === row.run) last.rows.push(row);
+    else out.push({ run: row.run, found: row.found, rows: [row] });
+  }
+  return out;
+}
+
+/** The found guide on a service's tab, as the editor and the detail take it. */
+function foundTab(guide: ServiceGuide, task: string): GuideTab | undefined {
+  return guide.tabs.find((tab) => tab.id === task);
+}
+
+/** One open row: the found guide beside ours, with sources (GM-40.2). */
+function Detail({ row }: { row: FoundReviewRow }) {
+  const [guide, setGuide] = useState<ServiceGuide | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let gone = false;
+    unwrap(commands.uplinkServiceGuide(row.organization)).then(
+      (next) => !gone && setGuide(next),
+      (err: unknown) => !gone && setError(errorText(err)),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [row.organization]);
+  const tab = guide ? foundTab(guide, row.task) : undefined;
+  return (
+    <Panel className={`${styles.detail} ${styles.reviewDetail}`}>
+      <h3 className={styles.strong}>
+        {row.name} · {TASK_LABELS[row.task] ?? row.task}
+      </h3>
+      <p className={styles.waiting}>Found by the assistant on {shortDate(row.found)}. Not checked yet.</p>
+      {tab?.found && (
+        <>
+          <Guide
+            sections={tab.found.sections}
+            onOpenLink={openLink}
+            footer={
+              <GuideSources sources={tab.found.sources} checked={tab.found.found} dateLabel="Read" onOpen={openLink} />
+            }
+          />
+        </>
+      )}
+      {tab && tab.ours === "covered" ? (
+        <>
+          <p className={styles.label}>Our guide</p>
+          <Guide sections={tab.shipped} onOpenLink={openLink} />
+        </>
+      ) : (
+        tab && <p className={styles.muted}>We ship no guide for this task, so there is nothing to compare it with.</p>
+      )}
+      <ErrorLine text={error} />
+    </Panel>
+  );
+}
+
+// gm-guides-edit. The ticked guides one after another in the guide editor;
+// Save and next makes one the user's own (GM-40.4). Leaving with edits not
+// saved asks first (GM-40.8, D-GM-125).
+function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => void }) {
+  const [at, setAt] = useState(0);
+  const [guide, setGuide] = useState<ServiceGuide | null>(null);
+  const [leaving, setLeaving] = useState<null | (() => void)>(null);
+  const [error, setError] = useState<string | null>(null);
+  const row = picks[at];
+  const tab = guide && row ? foundTab(guide, row.task) : undefined;
+  const label = row ? (TASK_LABELS[row.task] ?? row.task) : "";
+  const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, `${row?.name}, ${label}`);
+
+  useEffect(() => {
+    if (!row) return;
+    let gone = false;
+    setGuide(null);
+    unwrap(commands.uplinkServiceGuide(row.organization)).then(
+      (next) => !gone && setGuide(next),
+      (err: unknown) => !gone && setError(errorText(err)),
+    );
+    return () => {
+      gone = true;
+    };
+  }, [row]);
+
+  if (!row) return null;
+  const next = () => (at + 1 < picks.length ? setAt(at + 1) : onDone());
+  // The found guide seeds the editor, as the user's own would.
+  const seeded = tab ? seededFromFound(tab) : undefined;
+
+  return (
+    <Panel className={styles.listPanel}>
+      <div className={styles.runHead}>
+        <span className={styles.secondary}>
+          Editing {at + 1} of {picks.length} ticked
+        </span>
+        <span className={styles.strong}>{row.name}</span>
+        <span className={styles.muted}>{TASK_LABELS[row.task] ?? row.task}</span>
+        <span className={`${styles.muted} ${styles.push}`}>Found by the assistant on {shortDate(row.found)}</span>
+      </div>
+      <p className={styles.secondary}>Saving makes it your own guide, with the found sources kept.</p>
+      {seeded && (
+        <GuideEditor
+          key={key(row)}
+          organization={row.organization}
+          tab={seeded}
+          start="sections"
+          saveTo={replace.saveTo}
+          footer={{
+            start: (
+              <Button disabled={at === 0} onClick={() => setLeaving(() => () => setAt(at - 1))}>
+                Back
+              </Button>
+            ),
+            note: "The guide stays on this computer.",
+            cancel: "Stop editing",
+            beforeSave: <Button onClick={next}>Skip</Button>,
+            save: picks[at + 1]
+              ? `Save and next: ${picks[at + 1]!.name}, ${TASK_LABELS[picks[at + 1]!.task] ?? picks[at + 1]!.task}`
+              : "Save",
+          }}
+          onSaved={next}
+          onCancel={() => setLeaving(() => onDone)}
+        />
+      )}
+      <ErrorLine text={error} />
+      {leaving && (
+        <ConfirmDialog
+          title="Leave this guide without saving?"
+          tone="primary"
+          confirmLabel="Stay"
+          cancelLabel="Discard changes"
+          onConfirm={() => setLeaving(null)}
+          onCancel={() => {
+            const go = leaving;
+            setLeaving(null);
+            go();
+          }}
+          onDismiss={() => setLeaving(null)}
+        >
+          <p>Your edits to this guide are not saved. Stay to save them, or discard them and go on.</p>
+        </ConfirmDialog>
+      )}
+      {replace.dialog}
+    </Panel>
+  );
+}
+
+// gm-guides-review, gm-guides-discard. Found guides not checked yet, newest
+// run first: tick, Mark checked, Edit, or Discard after asking (GM-40).
+export function Review({
+  rows,
+  busy,
+  onMarkChecked,
+  onDiscard,
+  onEdited,
+}: {
+  rows: FoundReviewRow[];
+  busy: boolean;
+  onMarkChecked: (picks: GuidePick[]) => void;
+  onDiscard: (picks: GuidePick[]) => void;
+  onEdited: () => void;
+}) {
+  const [ticks, setTicks] = useState<Set<string>>(new Set());
+  const [open, setOpen] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [editing, setEditing] = useState<FoundReviewRow[] | null>(null);
+  const picked = rows.filter((row) => ticks.has(key(row)));
+  const picks: GuidePick[] = picked.map((row) => ({
+    organization: row.organization,
+    task: row.task,
+  }));
+  // The first row opens until another is picked (gm-guides-review).
+  const shown = rows.find((row) => key(row) === open) ?? rows[0] ?? null;
+  const toggle = (list: FoundReviewRow[], on: boolean) =>
+    setTicks((before) => {
+      const after = new Set(before);
+      for (const row of list) on ? after.add(key(row)) : after.delete(key(row));
+      return after;
+    });
+
+  if (editing) {
+    return (
+      <BulkEdit
+        picks={editing}
+        onDone={() => {
+          setEditing(null);
+          setTicks(new Set());
+          onEdited();
+        }}
+      />
+    );
+  }
+  if (rows.length === 0) return <p className={styles.empty}>Nothing to check: every found guide is checked.</p>;
+
+  return (
+    <div className={styles.review}>
+      <Panel className={`${styles.listPanel} ${styles.reviewList}`}>
+        <div className={styles.scroll}>
+          {byRun(rows).map((group) => (
+            <div key={group.run} role="group" aria-label={`Run of ${group.found}`}>
+              <div className={styles.groupRow}>
+                <Checkbox
+                  checked={group.rows.every((row) => ticks.has(key(row)))}
+                  onChange={(event) => toggle(group.rows, event.target.checked)}
+                >
+                  <span className={styles.strong}>
+                    Run of {shortDate(group.found)} · {guides(group.rows.length)}
+                  </span>
+                </Checkbox>
+              </div>
+              {group.rows.map((row) => (
+                <div key={key(row)} className={shown && key(shown) === key(row) ? styles.rowOpen : styles.row}>
+                  <Checkbox checked={ticks.has(key(row))} onChange={(event) => toggle([row], event.target.checked)}>
+                    <span className={styles.name}>{row.name}</span>
+                    <span className={styles.why}>
+                      {TASK_LABELS[row.task] ?? row.task} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
+                    </span>
+                  </Checkbox>
+                  {row.warning && <span className={styles.waiting}>{row.warning}</span>}
+                  <Button variant="text" size="small" className={styles.push} onClick={() => setOpen(key(row))}>
+                    Open
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className={styles.footBar}>
+          <span className={styles.strong}>{picks.length} ticked</span>
+          <Button
+            size="small"
+            variant="primary"
+            disabled={busy || picks.length === 0}
+            onClick={() => onMarkChecked(picks)}
+          >
+            Mark checked
+          </Button>
+          <Button size="small" disabled={busy || picks.length === 0} onClick={() => setEditing(picked)}>
+            {picks.length > 0 ? `Edit ${picks.length}` : "Edit"}
+          </Button>
+          <Button size="small" disabled={busy || picks.length === 0} onClick={() => setAsking(true)}>
+            Discard
+          </Button>
+        </div>
+      </Panel>
+      {shown && <Detail key={key(shown)} row={shown} />}
+      {asking && (
+        <ConfirmDialog
+          title={`Discard ${guides(picks.length)}?`}
+          confirmLabel={`Discard ${guides(picks.length)}`}
+          busy={busy}
+          onConfirm={() => {
+            setAsking(false);
+            onDiscard(picks);
+            setTicks(new Set());
+          }}
+          onCancel={() => setAsking(false)}
+        >
+          <p>{named(picked)} leave Review and their services. Our guides and your own stay as they are.</p>
+          <p className={styles.muted}>This cannot be undone. A new run can fetch them again, at its cost.</p>
+        </ConfirmDialog>
+      )}
+    </div>
+  );
+}

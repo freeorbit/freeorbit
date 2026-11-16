@@ -155,6 +155,7 @@ export function rowLine(row: FoundService): string {
   const kinds = kindsLine(row);
   if (row.guide === "yours") return `${kinds} Your own guide.`;
   if (row.guide === "none") return `${kinds} No guide yet.`;
+  if (row.guide === "found") return `${kinds} A guide was found, not checked yet.`;
   return kinds;
 }
 

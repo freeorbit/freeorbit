@@ -8,6 +8,10 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-195](#mod-195) | Low | verified | guides::run::run is 157 lines and writes the left-out update twice | plugins/uplink/backend/src/services/guides/run.rs:79 |
+| [SEC-097](#sec-097) | Medium | verified | A failed Claude task's cost never reaches the run, so the cap undercounts it | plugins/uplink/backend/src/services/guides/run.rs:189 |
+| [ERR-066](#err-066) | Low | verified | The Guides view can mark a just-started run stopped, and two Fetches can race | apps/desktop/src-tauri/src/commands/uplink/guides.rs:16 |
+| [MOD-196](#mod-196) | Info | verified | The Guides module builds today's date in two places | plugins/uplink/backend/src/services/guides/view.rs:130 |
 | [TEST-037](#test-037) | Info | rejected | Merged datasets' marker blocks are hand-kept and unchecked | tools/testdata/src/downlink/optional_ai/mod.rs:23 |
 | [TEST-036](#test-036) | Low | rejected | The ERR-065 turn-off guard in send_chat has no test | crates/core/src/ai/chat.rs:434 |
 | [ERR-064](#err-064) | Low | verified | A request can take a turn already raised by turning the assistant off | crates/core/src/ai/chat.rs:516 |
@@ -358,6 +362,74 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-195
+
+**guides::run::run is 157 lines and writes the left-out update twice**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed in 37b1: run splits into queue, send_all, and finish, with one left_out helper. Verified in the 37b2 light review, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | Queue building, the 3-at-once loop, the end state, and the tick reset in one function; two left-out blocks differ only in text. |
+| Why it matters | A change to one run rule means reading all of them. |
+| Suggestion | Split into queue, the loop, and finish, with one left_out helper. |
+| Decision | Accept, fix in 37b1, 2026-11-16. |
+
+### SEC-097
+
+**A failed Claude task's cost never reaches the run, so the cap undercounts it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | High |
+| Rule | SEC-FAIL |
+| Note | Fixed in 37b1: WebTaskFailed carries the cost so far; the run adds it to spent and the service; core test a_task_that_fails_after_a_paid_round_reports_its_cost. Verified in the 37b2 light review, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | cost is reply.cost_micros on Ok and 0 on every WebTaskError, though core may have billed rounds (Refused, Unfinished, too many steps, a later Said, NoReply estimate). |
+| Why it matters | A run where services fail after paid rounds can pass the user's cap, and those services show as costing nothing. |
+| Suggestion | Carry the cost so far in WebTaskError, add it to spent and set_service on errors, and test a task that fails after a paid round. |
+| Decision | Accept, fix in 37b1, 2026-11-16. |
+
+### ERR-066
+
+**The Guides view can mark a just-started run stopped, and two Fetches can race**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-STATE |
+| Note | Fixed in 37b1: one lock in the Guides commands covers the run's start, its job, and the view's cut-off check. Verified in the 37b2 light review, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | view() calls stop_cut_guides_run whenever no Guides job exists; uplink_fetch_guides starts the run before start_job, and guides_running then start are two steps. |
+| Why it matters | A refresh between start_run and start_job stops the new run, and nothing runs. |
+| Suggestion | Start the job first, or treat only runs from before this app session as cut off. |
+| Decision | Accept, fix in 37b1, 2026-11-16. |
+
+### MOD-196
+
+**The Guides module builds today's date in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in 37b1: one store::today() for run and view. Verified in the 37b2 light review, 2026-11-16. |
+| Found | 2026-11-16 |
+| Evidence | run.rs defines today(); view.rs repeats Clock::system().today inline. |
+| Why it matters | One decision made twice. |
+| Suggestion | One today() shared by both. |
+| Decision | Accept, fix in 37b1, 2026-11-16. |
 
 ### TEST-037
 

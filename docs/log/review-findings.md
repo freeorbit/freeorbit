@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 514f6e6d on 2026-11-16, diff, plus uncommitted changes.
+Last reviewed: 5f57aeb8 on 2026-11-16, diff, plus uncommitted changes.
 Deep reviewed: 729bf912 on 2026-11-15.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5f57aeb8..5f57aeb8` and uncommitted | 2026-11-16 | diff |
 | `514f6e6d` and uncommitted | 2026-11-16 | diff |
 | `795826d8..3ce0afa1` and uncommitted | 2026-11-16 | diff |
 | `795826d8` and uncommitted | 2026-11-16 | diff |
@@ -62,12 +63,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-199](#mod-199) | Low | fixed | guides::run::send_all is 109 lines | plugins/uplink/backend/src/services/guides/run.rs:143 |
+| [MOD-198](#mod-198) | Info | fixed | The plural helper is written three times in the Guides UI | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:37 |
+| [MOD-197](#mod-197) | Low | fixed | The replace-your-guide flow for a found guide is written twice | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:84 |
 | [CMT-052](#cmt-052) | Info | fixed | Public functions in changed files have no comment | plugins/uplink/backend/src/services/catalog/types.rs:46 |
-| [MOD-196](#mod-196) | Info | fixed | The Guides module builds today's date in two places | plugins/uplink/backend/src/services/guides/view.rs:130 |
-| [MOD-195](#mod-195) | Low | fixed | guides::run::run is 157 lines and writes the left-out update twice | plugins/uplink/backend/src/services/guides/run.rs:79 |
 | [ERR-067](#err-067) | Low | fixed | A task's yes is spent before the key and running-place checks | crates/core/src/ai/claude/task.rs:146 |
-| [ERR-066](#err-066) | Low | fixed | The Guides view can mark a just-started run stopped, and two Fetches can race | apps/desktop/src-tauri/src/commands/uplink/guides.rs:16 |
-| [SEC-097](#sec-097) | Medium | fixed | A failed Claude task's cost never reaches the run, so the cap undercounts it | plugins/uplink/backend/src/services/guides/run.rs:189 |
 | [TEST-038](#test-038) | Low | fixed | Claude chat's reply cap and streamed error event have no test | crates/core/src/ai/claude/chat.rs:95 |
 | [ARCH-012](#arch-012) | Low | fixed | ai::chat and ai::claude import each other, and chat holds the web-task type to count spend | crates/core/src/ai/types.rs:174 |
 | [MOD-193](#mod-193) | Low | fixed | Claude's chat reader repeats chat.rs's stream reader with different limits | crates/core/src/ai/claude/chat.rs:59 |
@@ -631,6 +631,57 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### MOD-199
+
+**guides::run::send_all is 109 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | Fixed 2026-11-16: outcome() and progress() split out of send_all. |
+| Found | 2026-11-16 |
+| Evidence | send_all holds the spawn loop, the cap check, the reply-to-state match (about lines 205-225), and the progress report (236-247); MOD-195's split moved the weight here and 37b2's progress line pushed it past 100. |
+| Why it matters | Over the function length rule; the cap logic is the riskiest part and is hardest to read here. |
+| Suggestion | Pull the match on the answer into outcome(ctx, run, item, answer) and the progress line into its own function. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### MOD-198
+
+**The plural helper is written three times in the Guides UI**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-16: plural(n, noun) in guidesText.ts; services, guides and Review call it. |
+| Found | 2026-11-16 |
+| Evidence | guidesText.ts services and guides, and Review.tsx count, each build `${n} word${n === 1 ? "" : "s"}`. |
+| Why it matters | Small, but each new noun adds a copy. |
+| Suggestion | One plural(n, noun) in guidesText.ts that services, guides, and Review's count call. |
+| Decision | Accept, fix now, 2026-11-16. |
+
+### MOD-197
+
+**The replace-your-guide flow for a found guide is written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-16: guide/useReplaceFound.tsx holds the seed, saveTo and Replace dialog; FoundGuide and BulkEdit use it. |
+| Found | 2026-11-16 |
+| Evidence | FoundGuide.tsx and Review.tsx BulkEdit each seed the tab from the found guide, build the same saveTo (uplinkSaveFoundGuide then reload), hold the write behind setReplace until confirmed, and show the same Replace / Keep mine dialog with identical text. |
+| Why it matters | GM-38.13's rule and wording sit in two places; a change to one misses the other. |
+| Suggestion | One hook, such as useReplaceFound(organization, tab), returning saveTo and the dialog, used by FoundGuide and BulkEdit. |
+| Decision | Accept, fix now, 2026-11-16. |
+
 ### CMT-052
 
 **Public functions in changed files have no comment**
@@ -648,40 +699,6 @@ Three groups, by what is left to do:
 | Suggestion | Add one line each. |
 | Decision | Accept, fix in 37b1, 2026-11-16. |
 
-### MOD-196
-
-**The Guides module builds today's date in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in 37b1: one store::today() for run and view. |
-| Found | 2026-11-16 |
-| Evidence | run.rs defines today(); view.rs repeats Clock::system().today inline. |
-| Why it matters | One decision made twice. |
-| Suggestion | One today() shared by both. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
-### MOD-195
-
-**guides::run::run is 157 lines and writes the left-out update twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | Fixed in 37b1: run splits into queue, send_all, and finish, with one left_out helper. |
-| Found | 2026-11-16 |
-| Evidence | Queue building, the 3-at-once loop, the end state, and the tick reset in one function; two left-out blocks differ only in text. |
-| Why it matters | A change to one run rule means reading all of them. |
-| Suggestion | Split into queue, the loop, and finish, with one left_out helper. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
 ### ERR-067
 
 **A task's yes is spent before the key and running-place checks**
@@ -697,40 +714,6 @@ Three groups, by what is left to do:
 | Evidence | line_allows decrements the Ask-each-time count before key() and start() can refuse. |
 | Why it matters | A task refused for no key or three running uses up one of the run's allowed tasks. |
 | Suggestion | Take the allowance last, once the key and place are held. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
-### ERR-066
-
-**The Guides view can mark a just-started run stopped, and two Fetches can race**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-STATE |
-| Note | Fixed in 37b1: one lock in the Guides commands covers the run's start, its job, and the view's cut-off check. |
-| Found | 2026-11-16 |
-| Evidence | view() calls stop_cut_guides_run whenever no Guides job exists; uplink_fetch_guides starts the run before start_job, and guides_running then start are two steps. |
-| Why it matters | A refresh between start_run and start_job stops the new run, and nothing runs. |
-| Suggestion | Start the job first, or treat only runs from before this app session as cut off. |
-| Decision | Accept, fix in 37b1, 2026-11-16. |
-
-### SEC-097
-
-**A failed Claude task's cost never reaches the run, so the cap undercounts it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | High |
-| Rule | SEC-FAIL |
-| Note | Fixed in 37b1: WebTaskFailed carries the cost so far; the run adds it to spent and the service; core test a_task_that_fails_after_a_paid_round_reports_its_cost. |
-| Found | 2026-11-16 |
-| Evidence | cost is reply.cost_micros on Ok and 0 on every WebTaskError, though core may have billed rounds (Refused, Unfinished, too many steps, a later Said, NoReply estimate). |
-| Why it matters | A run where services fail after paid rounds can pass the user's cap, and those services show as costing nothing. |
-| Suggestion | Carry the cost so far in WebTaskError, add it to spent and set_service on errors, and test a task that fails after a paid round. |
 | Decision | Accept, fix in 37b1, 2026-11-16. |
 
 ### TEST-038

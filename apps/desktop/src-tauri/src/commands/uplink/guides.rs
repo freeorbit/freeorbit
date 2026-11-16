@@ -5,7 +5,9 @@ use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use freeorbit_core::Core;
-use freeorbit_uplink::{GuidePick, GuidesView, GUIDES_JOB_KIND, GUIDES_TOOL_LINE};
+use freeorbit_uplink::{
+    GuidePick, GuidesView, OwnGuide, TaskId, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
+};
 use serde::Deserialize;
 use specta::Type;
 use tauri::State;
@@ -80,7 +82,7 @@ pub fn uplink_fetch_guides(
         }
         let started = freeorbit_uplink::start_guides_run(&ctx, cap_cents)?;
         core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
-        core.start_job(UPLINK, GUIDES_JOB_KIND, "Finding guides", "accounts")?;
+        core.start_job(UPLINK, GUIDES_JOB_KIND, "Fetching guides", "accounts")?;
     }
     view(&core)
 }
@@ -114,4 +116,22 @@ pub fn uplink_discard_found_guides(
 ) -> Result<GuidesView, CommandError> {
     let ctx = core.context(UPLINK)?;
     Ok(freeorbit_uplink::discard_found_guides(&ctx, &picks)?)
+}
+
+/// Save an edited found guide as the user's own; the found copy goes (GM-38.2).
+#[tauri::command]
+#[specta::specta]
+pub fn uplink_save_found_guide(
+    core: State<'_, Core>,
+    organization: String,
+    task: TaskId,
+    guide: OwnGuide,
+) -> Result<GuidesView, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    Ok(freeorbit_uplink::save_found_as_own(
+        &ctx,
+        &organization,
+        task,
+        guide,
+    )?)
 }

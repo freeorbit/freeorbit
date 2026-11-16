@@ -6,6 +6,7 @@ import {
   unwrap,
   useHiddenHelp,
   usePolled,
+  type GuidesView,
   type ScanStatus,
   type Tell,
 } from "@freeorbit/plugin-client";
@@ -17,16 +18,18 @@ import { accountsPart } from "../overview/overviewParts.ts";
 import { Checklist } from "./checklist/Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
-import { scanNote, tellNote, type TabNote } from "./tabLabels.ts";
+import { guidesNote, scanNote, tellNote, type TabNote } from "./tabLabels.ts";
+import { GuidesTab } from "./guides/GuidesTab.tsx";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
 import styles from "./Accounts.module.css";
 
-type Tab = "checklist" | "scan" | "contacts";
+type Tab = "checklist" | "scan" | "guides" | "contacts";
 
 // Scan comes first, as the move does: the checklist fills from it (decided 2026-11-08).
-const TABS: Tab[] = ["scan", "checklist", "contacts"];
+// Guides sits between Checklist and Tell your contacts, with AI on only (GM-35.1).
+const TABS: Tab[] = ["scan", "checklist", "guides", "contacts"];
 
 const CHECKLIST_HELP =
   "Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.";
@@ -37,12 +40,14 @@ function defaultTab(status: ScanStatus): Tab {
 
 /** Everything the page shows that it does not change itself, read in one poll. */
 async function loadAccounts() {
-  const [scan, tell, prepare] = await Promise.all([
+  const [scan, tell, prepare, app] = await Promise.all([
     unwrap(commands.uplinkScanStatus()),
     unwrap(commands.uplinkTellState()),
     unwrap(commands.uplinkPrepareStatus()),
+    unwrap(commands.appState()),
   ]);
-  return { scan, tell, fromGmail: prepare.mailFromGmail };
+  const guides = app.assistantOn ? await unwrap(commands.uplinkGuides()) : null;
+  return { scan, tell, fromGmail: prepare.mailFromGmail, guides };
 }
 
 /** The open tab: the one saved for this part, or the one the scan suggests. Null until that is known. */
@@ -91,15 +96,17 @@ export function Accounts() {
   const [status, setStatus] = useState<ScanStatus | null>(null);
   const [tell, setTell] = useState<Tell | null>(null);
   const [fromGmail, setFromGmail] = useState(false);
+  const [guides, setGuides] = useState<GuidesView | null>(null);
   const actions = useChecklistActions(setStatus);
   const { busy, error, setError } = actions;
   const sendTo = useSendTo(busy);
 
-  usePolled(loadAccounts, (last) => (last?.scan.phase === "running" ? 1000 : 5000), {
+  usePolled(loadAccounts, (last) => (last?.scan.phase === "running" || last?.guides?.run?.state === "running" ? 1000 : 5000), {
     onData: (next) => {
       setStatus(next.scan);
       setTell(next.tell);
       setFromGmail(next.fromGmail);
+      setGuides(next.guides);
       setError(null);
     },
     onError: (err) => setError(errorText(err)),
@@ -110,6 +117,9 @@ export function Accounts() {
   const part = accountsPart(services, status?.phase, tell);
   const tellSummary = tellStatus(tell);
   const help = useHiddenHelp(PLUGIN, "accounts.checklist");
+  // GM-35.4: the nudge to the Guides tab, hidden for good once the user hides it.
+  const nudge = useHiddenHelp(PLUGIN, "accounts.guides-nudge");
+  const toFind = guides?.lists.findNew.length ?? 0;
 
   return (
     <div className={styles.page}>
@@ -127,6 +137,7 @@ export function Accounts() {
             label: "Checklist",
             note: <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />,
           },
+          ...(guides ? [{ id: "guides" as const, label: "Guides", note: <Note note={guidesNote(guides)} /> }] : []),
           { id: "contacts", label: "Tell your contacts", note: <Note note={tellNote(tellSummary)} /> },
         ]}
         active={tab}
@@ -177,6 +188,17 @@ export function Accounts() {
               {CHECKLIST_HELP}
             </HelpStrip>
           )}
+          {toFind > 0 && nudge.hidden === false && (
+            <p className={styles.nudge}>
+              {toFind === 1 ? "1 service has" : `${toFind} services have`} no guide.
+              <Button variant="text" size="small" onClick={() => setTab("guides")}>
+                Find guides
+              </Button>
+              <Button variant="text" size="small" onClick={() => void nudge.set(true)}>
+                Hide
+              </Button>
+            </p>
+          )}
           {services.length === 0 ? (
             <p>The checklist fills in as the scan goes.</p>
           ) : (
@@ -197,6 +219,8 @@ export function Accounts() {
           )}
         </section>
       )}
+
+      {tab === "guides" && guides && <GuidesTab onChanged={() => void actions.refresh()} />}
 
       {tab === "contacts" && <TellContacts onChange={setTell} />}
 

@@ -13,19 +13,23 @@ use crate::services::catalog::{shipped, TaskId};
 use crate::services::scan::load_visible;
 
 /// One service in the latest run.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RunRow {
     pub organization: String,
     pub name: String,
+    /// Its checklist category, as Find new shows it (gm-guides-run).
+    pub category: String,
     pub state: ServiceState,
     pub reason: Option<String>,
     #[specta(type = specta_typescript::Number)]
     pub cost_cents: u32,
+    /// For a service done: how many tasks and sources it found.
+    pub found: Option<String>,
 }
 
 /// The latest run, for its progress and summary.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct RunView {
     #[specta(type = specta_typescript::Number)]
@@ -42,7 +46,7 @@ pub struct RunView {
 }
 
 /// Everything the tab draws.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct GuidesView {
     pub lists: GuideLists,
@@ -57,10 +61,38 @@ fn cents(micros: u64) -> u32 {
 pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
     let lists = lists(ctx, shipped())?;
     let (rows, _) = load_visible(ctx)?;
-    let names: BTreeMap<&str, &str> = rows
+    let names: BTreeMap<&str, (&str, &str)> = rows
         .iter()
-        .map(|r| (r.organization.as_str(), r.name.as_str()))
+        .map(|r| {
+            (
+                r.organization.as_str(),
+                (r.name.as_str(), r.category.as_str()),
+            )
+        })
         .collect();
+    let found = store::found_guides(ctx)?;
+    let summary = |run: i64, organization: &str| -> Option<String> {
+        let guides: Vec<_> = found
+            .values()
+            .filter(|g| g.run == run && g.organization == organization)
+            .collect();
+        if guides.is_empty() {
+            return None;
+        }
+        let sources: usize = guides
+            .iter()
+            .map(|g| match &g.guide {
+                store::StoredGuide::Covered { sources, .. } => sources.len(),
+                store::StoredGuide::NotCovered => 0,
+            })
+            .sum();
+        let plural = |n: usize, word: &str| format!("{n} {word}{}", if n == 1 { "" } else { "s" });
+        Some(format!(
+            "{}, {}",
+            plural(guides.len(), "task"),
+            plural(sources, "source")
+        ))
+    };
     let run = ctx
         .with_db(|conn| store::run(conn, None))?
         .map(|run| RunView {
@@ -73,16 +105,20 @@ pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
             services: run
                 .services
                 .into_iter()
-                .map(|s| RunRow {
-                    name: names
+                .map(|s| {
+                    let (name, category) = names
                         .get(s.organization.as_str())
                         .copied()
-                        .unwrap_or(&s.organization)
-                        .to_owned(),
-                    organization: s.organization,
-                    state: s.state,
-                    reason: s.reason,
-                    cost_cents: cents(s.cost_micros),
+                        .unwrap_or((&s.organization, ""));
+                    RunRow {
+                        found: summary(run.id, &s.organization),
+                        name: name.to_owned(),
+                        category: category.to_owned(),
+                        organization: s.organization,
+                        state: s.state,
+                        reason: s.reason,
+                        cost_cents: cents(s.cost_micros),
+                    }
                 })
                 .collect(),
         });
@@ -150,6 +186,19 @@ pub fn stop(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
     if let Some(run) = ctx.with_db(|conn| store::run(conn, None))? {
         ctx.with_db(|conn| store::ask_stop(conn, run.id))?;
     }
+    guides(ctx)
+}
+
+/// Save an edited found guide as the user's own: its sources stay as the first
+/// version's, and the found copy goes, so the edits are never sent (GM-38.2).
+pub fn save_found_as_own(
+    ctx: &PluginContext,
+    organization: &str,
+    task: TaskId,
+    guide: crate::services::guide::OwnGuide,
+) -> Result<GuidesView, PluginError> {
+    crate::services::guide::save_guide(ctx, organization, task.id(), guide)?;
+    ctx.with_db(|conn| store::discard(conn, &[(organization.to_owned(), task)]))?;
     guides(ctx)
 }
 

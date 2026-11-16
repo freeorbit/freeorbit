@@ -415,6 +415,8 @@ export const commands = {
 	 *  (GM-38.12, GM-40.3).
 	 */
 	uplinkDiscardFoundGuides: (picks: GuidePick[]) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_discard_found_guides", { picks })),
+	/**  Save an edited found guide as the user's own; the found copy goes (GM-38.2). */
+	uplinkSaveFoundGuide: (organization: string, task: TaskId, guide: OwnGuide_Deserialize) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_save_found_guide", { organization, task, guide })),
 };
 
 /* Constants */
@@ -1445,6 +1447,41 @@ export type FoundService_Serialize = {
 	statusLabel: string,
 };
 
+/**  A guide the assistant found for one tab (GM-38), shown with its mark. */
+export type FoundTab = FoundTab_Serialize | FoundTab_Deserialize;
+
+/**  A guide the assistant found for one tab (GM-38), shown with its mark. */
+export type FoundTab_Deserialize = {
+	/**  Empty when the pages it read did not cover this task. */
+	sections: GuideSection[],
+	sources: GuideSource[],
+	/**  `YYYY-MM-DD`, the day it was found, in the user's zone. */
+	found: string,
+	/**  `YYYY-MM-DD`, the day the user marked it checked. */
+	checked?: string | null,
+	/**
+	 *  Newer than ours by calendar day, so it opens first; the same day, ours
+	 *  does (GM-38.9, GM-38.11).
+	 */
+	newerThanOurs: boolean,
+};
+
+/**  A guide the assistant found for one tab (GM-38), shown with its mark. */
+export type FoundTab_Serialize = {
+	/**  Empty when the pages it read did not cover this task. */
+	sections: GuideSection[],
+	sources: GuideSource[],
+	/**  `YYYY-MM-DD`, the day it was found, in the user's zone. */
+	found: string,
+	/**  `YYYY-MM-DD`, the day the user marked it checked. */
+	checked: string | null,
+	/**
+	 *  Newer than ours by calendar day, so it opens first; the same day, ours
+	 *  does (GM-38.9, GM-38.11).
+	 */
+	newerThanOurs: boolean,
+};
+
 /**  One Gmail folder and its message count, read live. */
 export type GmailFolder = {
 	name: string,
@@ -1514,6 +1551,11 @@ export type GuideLists_Deserialize = {
 	review: FoundReviewRow_Deserialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**
+	 *  Services that already have a guide for every task they need, for the
+	 *  line above a first Find new (GM-35.3).
+	 */
+	withGuide: number,
 };
 
 /**  The tab's lists and counts. */
@@ -1522,6 +1564,11 @@ export type GuideLists_Serialize = {
 	review: FoundReviewRow_Serialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**
+	 *  Services that already have a guide for every task they need, for the
+	 *  line above a first Find new (GM-35.3).
+	 */
+	withGuide: number,
 };
 
 /**  One found guide, by service and task. */
@@ -1549,7 +1596,12 @@ export type GuideSource = {
  *  Which guide a checklist row shows. The row line says "No guide yet" or
  *  "Your own guide".
  */
-export type GuideState = "ours" | "yours" | "none";
+export type GuideState = "ours" | "yours" | 
+/**
+ *  The assistant found one that is not checked yet, and there is no own
+ *  guide (GM-38).
+ */
+"found" | "none";
 
 /**  One task tab of an open service (GM-16). */
 export type GuideTab = GuideTab_Serialize | GuideTab_Deserialize;
@@ -1575,6 +1627,8 @@ export type GuideTab_Deserialize = {
 	own?: OwnGuide_Deserialize | null,
 	/**  Our sections on this tab changed since the user saved theirs. */
 	oursUpdated: boolean,
+	/**  A guide the assistant found for this tab (GM-38). */
+	found?: FoundTab_Deserialize | null,
 };
 
 /**  One task tab of an open service (GM-16). */
@@ -1598,6 +1652,8 @@ export type GuideTab_Serialize = {
 	own: OwnGuide_Serialize | null,
 	/**  Our sections on this tab changed since the user saved theirs. */
 	oursUpdated: boolean,
+	/**  A guide the assistant found for this tab (GM-38). */
+	found: FoundTab_Serialize | null,
 };
 
 /**  One tick changed in Find new. */
@@ -3114,18 +3170,26 @@ export type RunRow = RunRow_Serialize | RunRow_Deserialize;
 export type RunRow_Deserialize = {
 	organization: string,
 	name: string,
+	/**  Its checklist category, as Find new shows it (gm-guides-run). */
+	category: string,
 	state: ServiceState,
 	reason?: string | null,
 	costCents: number,
+	/**  For a service done: how many tasks and sources it found. */
+	found?: string | null,
 };
 
 /**  One service in the latest run. */
 export type RunRow_Serialize = {
 	organization: string,
 	name: string,
+	/**  Its checklist category, as Find new shows it (gm-guides-run). */
+	category: string,
 	state: ServiceState,
 	reason: string | null,
 	costCents: number,
+	/**  For a service done: how many tasks and sources it found. */
+	found: string | null,
 };
 
 /**  How a run ended, or that it still goes. */
