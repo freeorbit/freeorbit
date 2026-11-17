@@ -5,7 +5,9 @@
 //! no network, and keeps nothing.
 //!
 //! `freeorbit-testdata model start` runs it as a user unit, and a scenario
-//! that points the assistant at it starts it too.
+//! that points the assistant at it starts it too. A test binary serves its
+//! own on a free port instead (37l), so binaries run side by side keep apart:
+//! each serves its own plugins' scripts and its own runner file.
 
 mod claude;
 mod files;
@@ -15,8 +17,9 @@ mod server;
 mod slow_imap;
 
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::process::Command;
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 use freeorbit_core::{Core, CoreError};
@@ -29,20 +32,48 @@ pub use script::{last_user_text, reply, Line, Script, UNSCRIPTED};
 pub use server::{read_request, respond, serve, serve_runner};
 pub use slow_imap::SLOW_IMAP;
 
+/// The tool's fixed port, which the app and screens reach. A test binary's
+/// own stand-in is on `port()` instead.
 pub const PORT: u16 = 11435;
-pub const ADDRESS: &str = "http://127.0.0.1:11435";
+
+/// The stand-in's port in this process: `PORT` for the tool, and for a test
+/// binary the free port its own stand-in serves on, started on first use.
+pub fn port() -> u16 {
+    if is_cli() {
+        PORT
+    } else {
+        own_server().unwrap_or(PORT)
+    }
+}
+
+/// The stand-in's root address, as Ollama and the cloud service are reached.
+pub fn address() -> String {
+    format!("http://127.0.0.1:{}", port())
+}
+
 /// The stand-in Claude as the app reaches it: the same server, with replies
 /// at a person's pace (37h).
-pub const PACED_CLAUDE: &str = "http://127.0.0.1:11435/paced";
-pub const TOOLS: &str = "http://127.0.0.1:11435/mcp";
+pub fn paced_claude() -> String {
+    format!("{}/paced", address())
+}
+
+/// The stand-in's tool server.
+pub fn tools() -> String {
+    format!("{}/mcp", address())
+}
 
 /// Names a debug app sends to this computer, so a screen shows a model or a
 /// tool server on another computer with the stand-in answering.
 pub const TEST_HOSTS: &str = "models.lan,tools.lan";
 /// The stand-in as Ollama on another computer.
-pub const REMOTE_ADDRESS: &str = "http://models.lan:11435";
+pub fn remote_address() -> String {
+    format!("http://models.lan:{}", port())
+}
+
 /// The stand-in's tool server on another computer.
-pub const REMOTE_TOOLS: &str = "http://tools.lan:11435/mcp";
+pub fn remote_tools() -> String {
+    format!("http://tools.lan:{}/mcp", port())
+}
 /// The stand-in as a cloud service: its OpenAI-shaped chat, any key.
 pub const CLOUD_MODEL: &str = "stand-in-cloud";
 /// A test key for the stand-in's cloud service. Test data only.
@@ -51,7 +82,9 @@ pub const CLOUD_KEY: &str = "dlph-test-cloud-key";
 pub const MODEL: &str = "gemma3:4b";
 const UNIT: &str = "freeorbit-agent-model";
 /// The update feed's address, served by the stand-in (APP-20).
-pub const UPDATE_FEED: &str = "http://127.0.0.1:11435/update/latest.json";
+pub fn update_feed() -> String {
+    format!("{}/update/latest.json", address())
+}
 /// A throwaway minisign public key, whose private half was never kept. The
 /// check reads only the feed; a download would fail its signature, as it should.
 pub const UPDATE_KEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXkKUldRTHJjRC83aEkwVm9YNFU2cHpWQzBCV1lSbmZrYXh2L09ORFN5YXFtWVFER1RZbnZFcEZQaE0K";
@@ -65,7 +98,7 @@ pub const TEST_ENV_FILE: &str = "test-env.json";
 /// and key in the data folder for the app's start.
 pub fn use_update_feed(core: &Core) -> Result<(), CoreError> {
     start().map_err(refused)?;
-    set_test_env(core.data_dir(), "FREEORBIT_UPDATE_ADDRESS", UPDATE_FEED)?;
+    set_test_env(core.data_dir(), "FREEORBIT_UPDATE_ADDRESS", &update_feed())?;
     set_test_env(core.data_dir(), "FREEORBIT_UPDATE_PUBLIC_KEY", UPDATE_KEY)?;
     use_stand_in(core)
 }
@@ -117,14 +150,36 @@ fn running_build() -> Option<String> {
     Some(text.split_once("\r\n\r\n")?.1.to_owned())
 }
 
-/// Start the stand-in as a user unit, unless this build already answers.
+/// True in the `freeorbit-testdata` tool, false in a test binary.
+fn is_cli() -> bool {
+    std::env::current_exe()
+        .ok()
+        .and_then(|exe| exe.file_stem().map(|stem| stem == "freeorbit-testdata"))
+        .unwrap_or(false)
+}
+
+/// A test binary's own stand-in: bound to a free port on first use and
+/// served for as long as the tests run. Its port, or why it could not bind.
+fn own_server() -> Result<u16, String> {
+    static OWN: OnceLock<Result<u16, String>> = OnceLock::new();
+    OWN.get_or_init(|| {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|err| err.to_string())?;
+        let port = listener.local_addr().map_err(|err| err.to_string())?.port();
+        std::thread::spawn(move || server::serve_own(listener));
+        Ok(port)
+    })
+    .clone()
+}
+
+/// Start the stand-in: a test binary's own, or the tool's as a user unit,
+/// unless this build already answers.
 pub fn start() -> Result<(), String> {
+    if !is_cli() {
+        return own_server().map(|_| ());
+    }
     let exe = std::env::current_exe().map_err(|err| err.to_string())?;
-    let cli = exe
-        .file_stem()
-        .is_some_and(|stem| stem == "freeorbit-testdata");
     if answering() {
-        if !cli || running_build().as_deref() == Some(build_id().as_str()) {
+        if running_build().as_deref() == Some(build_id().as_str()) {
             return Ok(());
         }
         // One from before a rebuild serves the old scripts, so it goes.
@@ -134,25 +189,19 @@ pub fn start() -> Result<(), String> {
             std::thread::sleep(Duration::from_millis(50));
         }
     }
-    if cli {
-        // A second start while the first comes up fails on the unit name; the wait below covers it.
-        let _ = Command::new("systemd-run")
-            .args(["--user", "--quiet", "--collect", "--unit", UNIT])
-            .args(["-p", "MemoryMax=200M", "-p", "RuntimeMaxSec=3600"])
-            .arg(exe)
-            .args(["model", "serve"])
-            .status();
-    } else {
-        // A test binary serves it itself, for as long as the tests run.
-        std::thread::spawn(|| {
-            let _ = serve();
-        });
-    }
+    // A second start while the first comes up fails on the unit name; the wait below covers it.
+    let _ = Command::new("systemd-run")
+        .args(["--user", "--quiet", "--collect", "--unit", UNIT])
+        .args(["-p", "MemoryMax=200M", "-p", "RuntimeMaxSec=3600"])
+        .arg(exe)
+        .args(["model", "serve"])
+        .status();
     let started = Instant::now();
     while !answering() {
         if started.elapsed() > Duration::from_secs(5) {
             return Err(format!(
-                "The stand-in model did not answer at {ADDRESS}. See journalctl --user -u {UNIT}."
+                "The stand-in model did not answer at {}. See journalctl --user -u {UNIT}.",
+                address()
             ));
         }
         std::thread::sleep(Duration::from_millis(50));
@@ -176,7 +225,7 @@ pub(super) fn refused(message: String) -> CoreError {
 pub fn point_at(core: &Core) -> Result<(), CoreError> {
     start().map_err(refused)?;
     core.set_assistant_on(true)?;
-    core.set_ollama_address(ADDRESS)?;
+    core.set_ollama_address(&address())?;
     core.set_default_model(MODEL)?;
     use_stand_in(core)
 }
@@ -196,8 +245,8 @@ pub fn use_claude(core: &Core) -> Result<(), CoreError> {
     start().map_err(refused)?;
     // Tests in this process get replies at once; the app opened on the state
     // gets them at a person's pace, so a screen catches a run in flight (37h).
-    std::env::set_var("FREEORBIT_CLAUDE_ADDRESS", ADDRESS);
-    set_test_env(core.data_dir(), "FREEORBIT_CLAUDE_ADDRESS", PACED_CLAUDE)?;
+    std::env::set_var("FREEORBIT_CLAUDE_ADDRESS", address());
+    set_test_env(core.data_dir(), "FREEORBIT_CLAUDE_ADDRESS", &paced_claude())?;
     use_stand_in(core)
 }
 
@@ -210,7 +259,7 @@ pub fn use_test_hosts(core: &Core) -> Result<(), CoreError> {
 /// Connect the stand-in's tool server as well.
 pub fn connect_tools(core: &Core) -> Result<(), CoreError> {
     start().map_err(refused)?;
-    core.connect_tool_server(TOOLS)?;
+    core.connect_tool_server(&tools())?;
     Ok(())
 }
 

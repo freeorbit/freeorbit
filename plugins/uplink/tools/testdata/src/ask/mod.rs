@@ -210,7 +210,7 @@ mod tests {
         let (_dir, core) = built("gmail-ask-guides-ask");
         let servers = core.tool_servers().unwrap();
         assert_eq!(servers.len(), 1);
-        assert_eq!(servers[0].address, crate::stand_in::TOOLS);
+        assert_eq!(servers[0].address, crate::stand_in::tools());
         let uses = core.tool_uses(UPLINK).unwrap();
         for id in ["search-web", "read-page"] {
             let line = uses.iter().find(|line| line.id == id).unwrap();

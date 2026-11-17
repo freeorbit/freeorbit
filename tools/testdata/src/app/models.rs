@@ -108,7 +108,7 @@ fn ai_cloud(core: &Core) -> Result<(), CoreError> {
     ai_local(core)?;
     stand_in::start().map_err(|err| other(&err))?;
     core.connect_cloud(
-        stand_in::ADDRESS,
+        &stand_in::address(),
         stand_in::CLOUD_MODEL,
         stand_in::CLOUD_KEY,
     )?;
@@ -148,7 +148,7 @@ fn ollama_remote(core: &Core) -> Result<(), CoreError> {
     small(core)?;
     stand_in::start().map_err(|err| other(&err))?;
     core.set_assistant_on(true)?;
-    core.set_ollama_address(stand_in::REMOTE_ADDRESS)?;
+    core.set_ollama_address(&stand_in::remote_address())?;
     core.set_default_model(stand_in::MODEL)?;
     stand_in::use_test_hosts(core)
 }
@@ -166,9 +166,9 @@ pub(crate) fn medium(core: &Core) -> Result<(), CoreError> {
         let email = format!("privacy@appmark-downlink-m{n:04}.test");
         crate::downlink::shared::add_own(core, &name, &email, "", "")?;
     }
-    core.set_ollama_address(stand_in::REMOTE_ADDRESS)?;
-    core.connect_tool_server(stand_in::TOOLS)?;
-    core.connect_tool_server(stand_in::REMOTE_TOOLS)?;
+    core.set_ollama_address(&stand_in::remote_address())?;
+    core.connect_tool_server(&stand_in::tools())?;
+    core.connect_tool_server(&stand_in::remote_tools())?;
     stand_in::use_test_hosts(core)?;
     core.set_journey_place(DOWNLINK, "requests", "")?;
     Ok(())

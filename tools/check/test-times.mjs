@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { build } from "./rust-changed.mjs";
+import { build, label, launchOptions } from "./rust-binaries.mjs";
 
 /** A test slower than this, in seconds, is named as a warning. */
 export const BUDGET_SECONDS = 5;
@@ -53,15 +53,14 @@ function main() {
   for (const binary of binaries) {
     const started = Date.now();
     const run = spawnSync(binary.executable, ["-Z", "unstable-options", "--report-time", "--format", "json"], {
-      cwd: binary.dir,
-      env: { ...process.env, CARGO_MANIFEST_DIR: binary.dir, RUSTC_BOOTSTRAP: "1" },
+      ...launchOptions(binary, { RUSTC_BOOTSTRAP: "1" }),
       encoding: "utf8",
       maxBuffer: 1 << 28,
     });
-    const times = testTimes(run.stdout ?? "").map((row) => ({ ...row, binary: `${binary.package} ${binary.name}` }));
+    const times = testTimes(run.stdout ?? "").map((row) => ({ ...row, binary: label(binary) }));
     if (run.status !== 0) failed += 1;
     rows.push(...times);
-    perBinary.push({ binary: `${binary.package} ${binary.name}`, seconds: (Date.now() - started) / 1000, tests: times.length });
+    perBinary.push({ binary: label(binary), seconds: (Date.now() - started) / 1000, tests: times.length });
   }
   const out = join(root, ".cache", "test-times.json");
   mkdirSync(dirname(out), { recursive: true });

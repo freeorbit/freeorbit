@@ -9,7 +9,7 @@ use std::time::Duration;
 use freeorbit_core::ai::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use freeorbit_core::{Core, CoreError};
 
-use super::{refused, set_test_env, start, use_stand_in, ADDRESS};
+use super::{address, refused, set_test_env, start, use_stand_in};
 
 /// The model the stand-in's catalog downloads whole.
 pub const LOCAL_MODEL: &str = "stand-in-local";
@@ -51,7 +51,7 @@ impl Served {
     fn pinned(self) -> PinnedFile {
         let bytes = self.bytes();
         PinnedFile {
-            url: format!("{ADDRESS}/models/{}", self.name()),
+            url: format!("{}/models/{}", address(), self.name()),
             bytes: bytes.len() as u64,
             sha256: sha256(&bytes),
         }
