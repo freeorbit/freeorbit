@@ -19,7 +19,7 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [logs](#logs): The append-only logs, by kind.
 - [efficiency](#efficiency): The efficiency check.
 - [testdata](#testdata): The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
-- [review](#review): The code review: its rubric, threat model, scans, and models.
+- [review](#review): The code review: its rubric, threat model, hot paths, scans, and models.
 - [ask](#ask): Ask pages: what every page leaves out by default.
 - [design](#design): The design frames: where they live, how they are made, and the sizes they are checked at.
 - [app](#app): How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
@@ -424,7 +424,7 @@ The synthetic test data: its tool, its doc, and the steps the testdata plugin ru
 
 ## review
 
-The code review: its rubric, threat model, scans, and models.
+The code review: its rubric, threat model, hot paths, scans, and models.
 
 ```jsonc
 "review": {
@@ -433,6 +433,20 @@ The code review: its rubric, threat model, scans, and models.
 
   // The threat model a security review starts from; drafted at the first area's Step 3.
   "threatModel": "",
+
+  // The hot-paths doc a performance review starts from: the budgets, how large the data gets, and
+  // each hot path's files; drafted at the first area's Step 3, beside the threat model.
+  "hotPaths": "",
+
+  // When the performance pass runs beside the security and structure passes.
+  //   "deep": every deep run, and a light run whose changes touch a hot path's files
+  //   "always": every run, light or deep
+  //   "off": never; the security and structure passes only
+  // Why: Security follows a value across trust boundaries and performance follows the work on a hot
+  //      path, so they read the code differently and each is its own pass. A deep run reads
+  //      everything, and a light run's change reaches a hot path only through its files, so the
+  //      pass costs a light run nothing when the change cannot slow one (2026-11-17).
+  "performance": "deep",
 
   // Docs the reviewer may read besides the rubric and the threat model; it searches the large ones.
   "reads": [],
@@ -498,7 +512,11 @@ The code review: its rubric, threat model, scans, and models.
     "full": [],
 
     // Scans that report the code's structure for the structure pass.
-    "structure": []
+    "structure": [],
+
+    // Scans that measure cost for the performance pass, such as performance lints or bundle sizes;
+    // run only when the pass runs.
+    "perf": []
   }
 }
 ```

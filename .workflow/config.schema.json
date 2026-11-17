@@ -597,10 +597,12 @@
     },
     "review": {
       "type": "object",
-      "description": "The code review: its rubric, threat model, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"threatModel\":\"\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[]}}.",
+      "description": "The code review: its rubric, threat model, hot paths, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"threatModel\":\"\",\"hotPaths\":\"\",\"performance\":\"deep\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}}.",
       "default": {
         "rubric": "docs/workflow/code-standards.md",
         "threatModel": "",
+        "hotPaths": "",
+        "performance": "deep",
         "reads": [],
         "web": "advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages",
         "webDomains": [],
@@ -631,7 +633,8 @@
           "every": [],
           "deps": [],
           "full": [],
-          "structure": []
+          "structure": [],
+          "perf": []
         }
       },
       "properties": {
@@ -644,6 +647,21 @@
           "type": "string",
           "description": "The threat model a security review starts from; drafted at the first area's Step 3. Default: \"\".",
           "default": ""
+        },
+        "hotPaths": {
+          "type": "string",
+          "description": "The hot-paths doc a performance review starts from: the budgets, how large the data gets, and each hot path's files; drafted at the first area's Step 3, beside the threat model. Default: \"\".",
+          "default": ""
+        },
+        "performance": {
+          "type": "string",
+          "description": "When the performance pass runs beside the security and structure passes. One of: \"deep\" every deep run, and a light run whose changes touch a hot path's files; \"always\" every run, light or deep; \"off\" never; the security and structure passes only. Default: \"deep\". Why: Security follows a value across trust boundaries and performance follows the work on a hot path, so they read the code differently and each is its own pass. A deep run reads everything, and a light run's change reaches a hot path only through its files, so the pass costs a light run nothing when the change cannot slow one (2026-11-17).",
+          "default": "deep",
+          "enum": [
+            "deep",
+            "always",
+            "off"
+          ]
         },
         "reads": {
           "type": "array",
@@ -746,12 +764,13 @@
         },
         "scans": {
           "type": "object",
-          "description": "Shell commands, run from the project root with SCAN (the output folder), FILES (the scope), and KIT set. Default: {\"every\":[],\"deps\":[],\"full\":[],\"structure\":[]}.",
+          "description": "Shell commands, run from the project root with SCAN (the output folder), FILES (the scope), and KIT set. Default: {\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}.",
           "default": {
             "every": [],
             "deps": [],
             "full": [],
-            "structure": []
+            "structure": [],
+            "perf": []
           },
           "properties": {
             "every": {
@@ -772,6 +791,11 @@
             "structure": {
               "type": "array",
               "description": "Scans that report the code's structure for the structure pass. Default: [].",
+              "default": []
+            },
+            "perf": {
+              "type": "array",
+              "description": "Scans that measure cost for the performance pass, such as performance lints or bundle sizes; run only when the pass runs. Default: [].",
               "default": []
             }
           },
