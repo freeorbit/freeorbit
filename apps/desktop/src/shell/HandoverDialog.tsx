@@ -13,7 +13,7 @@ import { today } from "@freeorbit/plugin-client/today";
 import { Checkbox, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
-import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel, startTicked } from "./handoverLines.ts";
+import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel, startTicked, toggled } from "./handoverLines.ts";
 import styles from "./HandoverDialog.module.css";
 
 /**
@@ -26,7 +26,7 @@ import styles from "./HandoverDialog.module.css";
 export function HandoverDialog() {
   const [request, setRequest] = useState<HandoverRequest | null>(null);
   const [offer, setOffer] = useState<HandoverOffer | null>(null);
-  const [ticked, setTicked] = useState<string[]>([]);
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Each open gets a number, so a late reply for an earlier open is dropped (ERR-016).
@@ -58,7 +58,7 @@ export function HandoverDialog() {
     opened.current++;
     setRequest(null);
   };
-  const count = ticked.length;
+  const count = ticked.size;
 
   async function send() {
     if (!offer) return;
@@ -78,8 +78,7 @@ export function HandoverDialog() {
     }
   }
 
-  const toggle = (key: string) =>
-    setTicked(ticked.includes(key) ? ticked.filter((one) => one !== key) : [...ticked, key]);
+  const toggle = (key: string) => setTicked((before) => toggled(before, key));
 
   if (!offer) {
     return (
@@ -120,7 +119,7 @@ export function HandoverDialog() {
         {offer.items.map((item) => (
           <li key={item.key}>
             <label className={styles.row}>
-              <Checkbox checked={ticked.includes(item.key)} onChange={() => toggle(item.key)} />
+              <Checkbox checked={ticked.has(item.key)} onChange={() => toggle(item.key)} />
               <span className={styles.grow}>
                 <span className={styles.name}>{itemName(item)}</span>
                 <span className={styles.detail}>{itemDetail(item, offer.fields)}</span>

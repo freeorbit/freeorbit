@@ -33,22 +33,46 @@ const CLOUD_SILENT: &str =
 
 /// Every plugin's conversation. Each belongs to its plugin (APP-16).
 #[derive(Default)]
-pub(crate) struct Chats(Mutex<HashMap<String, Held>>);
+pub(crate) struct Chats {
+    held: Mutex<HashMap<String, Held>>,
+    /// Hears when a reply, draft, or proposal moves on in the background, so
+    /// the panel refetches then (D-APP-081).
+    changes: std::sync::OnceLock<std::sync::Weak<crate::changes::Changes>>,
+}
 
 impl Chats {
+    /// Report background changes to `changes`, once, as core starts.
+    pub(crate) fn set_changes(&self, changes: &Arc<crate::changes::Changes>) {
+        let _ = self.changes.set(Arc::downgrade(changes));
+    }
+
+    /// [`Self::with`] for a change made in the background, which the
+    /// panel hears of. A read uses `with`, so a refetch never loops.
+    pub(crate) fn with_change<T>(
+        &self,
+        plugin_id: &str,
+        f: impl FnOnce(&mut Held) -> T,
+    ) -> Result<T, CoreError> {
+        let out = self.with(plugin_id, f);
+        if let Some(changes) = self.changes.get().and_then(std::sync::Weak::upgrade) {
+            changes.note(plugin_id, "chat");
+        }
+        out
+    }
+
     /// Run `f` on this plugin's held state.
     pub(crate) fn with<T>(
         &self,
         plugin_id: &str,
         f: impl FnOnce(&mut Held) -> T,
     ) -> Result<T, CoreError> {
-        let mut all = self.0.lock().map_err(|_| CoreError::StorageLock)?;
+        let mut all = self.held.lock().map_err(|_| CoreError::StorageLock)?;
         Ok(f(all.entry(plugin_id.to_owned()).or_default()))
     }
 
     /// Forget a plugin's conversation, when its data goes.
     pub(crate) fn clear(&self, plugin_id: &str) {
-        if let Ok(mut all) = self.0.lock() {
+        if let Ok(mut all) = self.held.lock() {
             all.remove(plugin_id);
         }
     }
@@ -56,7 +80,7 @@ impl Chats {
     /// The assistant was turned off: every answer still coming is dropped,
     /// its empty line and any draft with it, and shows nowhere (R-DR-122).
     pub(crate) fn end_replies(&self) {
-        if let Ok(mut all) = self.0.lock() {
+        if let Ok(mut all) = self.held.lock() {
             for held in all.values_mut() {
                 held.turn += 1;
                 if held.chat.replying {
@@ -73,7 +97,7 @@ impl Chats {
 
     /// Drop every proposal waiting for the user's yes.
     pub(crate) fn end_proposals(&self) {
-        if let Ok(mut all) = self.0.lock() {
+        if let Ok(mut all) = self.held.lock() {
             for held in all.values_mut() {
                 if held.proposal.parked.is_some() {
                     held.end_proposal();
@@ -84,7 +108,7 @@ impl Chats {
 
     /// Add words to the reply being written.
     fn append(&self, plugin_id: &str, turn: u64, text: &str) {
-        let _ = self.with(plugin_id, |held| {
+        let _ = self.with_change(plugin_id, |held| {
             if held.turn != turn {
                 return;
             }
@@ -104,7 +128,7 @@ impl Chats {
 
     /// End a reply. A reply that said nothing leaves no empty line behind.
     fn finish(&self, plugin_id: &str, turn: u64, problem: Option<String>) {
-        let _ = self.with(plugin_id, |held| {
+        let _ = self.with_change(plugin_id, |held| {
             if held.turn != turn {
                 return;
             }
@@ -121,7 +145,7 @@ impl Chats {
 
     /// End a proposal. One the user left behind stays gone.
     pub(crate) fn finish_proposal(&self, plugin_id: &str, reply: String, problem: Option<String>) {
-        let _ = self.with(plugin_id, |held| {
+        let _ = self.with_change(plugin_id, |held| {
             held.chat.replying = false;
             let Some(proposal) = held.chat.proposal.as_mut() else {
                 return;
@@ -139,7 +163,7 @@ impl Chats {
 
     /// End a draft. Only a whole, non-empty reply counts as one.
     fn finish_draft(&self, plugin_id: &str, turn: u64, text: String, problem: Option<String>) {
-        let _ = self.with(plugin_id, |held| {
+        let _ = self.with_change(plugin_id, |held| {
             if held.turn != turn {
                 return;
             }

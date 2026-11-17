@@ -55,12 +55,15 @@ pub fn shared_plugin_db(
     data_dir: &Path,
     plugin_id: &str,
     migrations: &'static [Migration],
+    changes: &Arc<crate::changes::Changes>,
 ) -> Result<Arc<Mutex<Connection>>, CoreError> {
     let mut dbs = dbs.lock().map_err(|_| CoreError::StorageLock)?;
     if let Some(db) = dbs.get(plugin_id) {
         return Ok(db.clone());
     }
-    let conn = open_plugin_db(data_dir, plugin_id, migrations)?;
+    let mut conn = open_plugin_db(data_dir, plugin_id, migrations)?;
+    // Every write to it is heard, so pages refetch then (D-APP-081).
+    changes.watch(&mut conn, plugin_id)?;
     let db = Arc::new(Mutex::new(conn));
     dbs.insert(plugin_id.to_owned(), db.clone());
     Ok(db)

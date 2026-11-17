@@ -203,6 +203,8 @@ pub struct JobEnv {
     pub claude_tasks: Arc<crate::ai::claude::ClaudeTasks>,
     /// The app's fixed day, if it has one (37g).
     pub today: freeorbit_plugin_api::AppDay,
+    /// Hears every write, so pages refetch then (D-APP-081).
+    pub changes: Arc<crate::changes::Changes>,
 }
 
 /// Start the thread that runs jobs, one at a time.
@@ -469,6 +471,7 @@ fn open_plugin_db(env: &JobEnv, plugin: &dyn Plugin) -> Result<Arc<Mutex<Connect
         &env.data_dir,
         &plugin.manifest().id,
         plugin.migrations(),
+        &env.changes,
     )
 }
 

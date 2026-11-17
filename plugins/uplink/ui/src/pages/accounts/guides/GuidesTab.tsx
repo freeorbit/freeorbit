@@ -6,7 +6,8 @@ import {
   unwrap,
   useAction,
   useHiddenHelp,
-  usePolled,
+  useLive,
+  SETTINGS,
   type GuidePick,
   type GuidesView,
 } from "@freeorbit/plugin-client";
@@ -25,10 +26,6 @@ type View = "find" | "check" | "review";
 const HELP =
   "Claude looks up the steps for the services you tick. It gets each service's name, its web domains, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.";
 
-async function load() {
-  const [view, claude] = await Promise.all([unwrap(commands.uplinkGuides()), unwrap(commands.claudeState())]);
-  return { view, connected: claude.connected };
-}
 
 /** Where the tab opens: Find new while it lists any, then Review, then Check existing (GM-35.3). */
 function firstView(view: GuidesView): View {
@@ -38,33 +35,38 @@ function firstView(view: GuidesView): View {
 
 // gm-guides-find, -check, -run, -done, -cap, -refused, -review, -no-claude.
 // The Guides tab: Find new, Check existing, and Review (GM-35 to GM-40).
-export function GuidesTab({ onChanged }: { onChanged: () => void }) {
-  const [data, setData] = useState<{
-    view: GuidesView;
-    connected: boolean;
-  } | null>(null);
-  const [view, setView] = useState<View | null>(null);
+// Accounts reads the Guides view and hands it down, so the page holds one
+// copy, refetched on change (ERR-068). `onGuides` takes a view an action
+// returned.
+export function GuidesTab({
+  guides,
+  onGuides,
+  onChanged,
+}: {
+  guides: GuidesView;
+  onGuides: (next: GuidesView) => void;
+  onChanged: () => void;
+}) {
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [view, setView] = useState<View>(() => firstView(guides));
   const [asking, setAsking] = useState<null | "find" | "check">(null);
   const { busy, error, setError, run } = useAction();
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
 
-  usePolled(load, (last) => (last?.view.run?.state === "running" ? 1000 : 5000), {
-    onData: (next) => {
-      setData(next);
-      setView((before) => before ?? firstView(next.view));
-    },
+  // Connecting Claude is in the app's settings, so it changes there.
+  useLive(() => unwrap(commands.claudeState()), SETTINGS, {
+    onData: (claude) => setConnected(claude.connected),
     onError: (err) => setError(errorText(err)),
   });
 
   const act = (action: () => Promise<GuidesView>) =>
     void run(async () => {
-      const next = await action();
-      setData((before) => (before ? { ...before, view: next } : before));
+      onGuides(await action());
       onChanged();
     });
 
-  if (!data || !view) return <ErrorLine text={error} />;
-  const { lists, check, run: last } = data.view;
+  if (connected === null) return <ErrorLine text={error} />;
+  const { lists, check, run: last } = guides;
   const going = last?.state === "running";
   // The summary stays until the user goes back from it, also across opens (ERR-069).
   const ended = last && !going && !last.seen;
@@ -84,7 +86,7 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
     </HelpStrip>
   );
 
-  if (!data.connected) {
+  if (!connected) {
     // gm-guides-no-claude: says so, with Settings, and lists the services with no ticks (GM-35.7).
     return (
       <section className={styles.tab}>
@@ -199,7 +201,7 @@ export function GuidesTab({ onChanged }: { onChanged: () => void }) {
               const next = await unwrap(
                 asking === "check" ? commands.uplinkCheckGuides(cap) : commands.uplinkFetchGuides(cap),
               );
-              setData((before) => (before ? { ...before, view: next } : before));
+              onGuides(next);
               setAsking(null);
             })
           }

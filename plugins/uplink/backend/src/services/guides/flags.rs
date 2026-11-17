@@ -62,13 +62,27 @@ pub struct CheckedOurs {
 
 /// Every flag, by service and task.
 pub fn flags(ctx: &PluginContext) -> Result<BTreeMap<(String, TaskId), GuideFlag>, PluginError> {
-    ctx.with_db(read_flags)
+    ctx.with_db(|conn| read_flags(conn, None))
 }
 
-fn read_flags(conn: &Connection) -> Result<BTreeMap<(String, TaskId), GuideFlag>, PluginError> {
+/// One service's flags, read by its key (PERF-019).
+pub fn flags_of(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<BTreeMap<(String, TaskId), GuideFlag>, PluginError> {
+    ctx.with_db(|conn| read_flags(conn, Some(organization)))
+}
+
+fn read_flags(
+    conn: &Connection,
+    only: Option<&str>,
+) -> Result<BTreeMap<(String, TaskId), GuideFlag>, PluginError> {
     let rows: Vec<(String, String, String, Option<String>, String)> = conn
-        .prepare("SELECT organization, task, which, reason, flagged FROM guide_flag")?
-        .query_map([], |row| {
+        .prepare(
+            "SELECT organization, task, which, reason, flagged FROM guide_flag
+             WHERE ?1 IS NULL OR organization = ?1",
+        )?
+        .query_map([only], |row| {
             Ok((
                 row.get(0)?,
                 row.get(1)?,
@@ -131,10 +145,28 @@ pub fn unflag(conn: &Connection, organization: &str, task: TaskId) -> Result<(),
 pub fn checked_ours(
     ctx: &PluginContext,
 ) -> Result<BTreeMap<(String, TaskId), CheckedOurs>, PluginError> {
+    checked_ours_where(ctx, None)
+}
+
+/// One service's checks of our guides, read by its key (PERF-019).
+pub fn checked_ours_of(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<BTreeMap<(String, TaskId), CheckedOurs>, PluginError> {
+    checked_ours_where(ctx, Some(organization))
+}
+
+fn checked_ours_where(
+    ctx: &PluginContext,
+    only: Option<&str>,
+) -> Result<BTreeMap<(String, TaskId), CheckedOurs>, PluginError> {
     ctx.with_db(|conn| {
         let rows: Vec<(String, String, String, String)> = conn
-            .prepare("SELECT organization, task, checked, sources FROM checked_guide")?
-            .query_map([], |row| {
+            .prepare(
+                "SELECT organization, task, checked, sources FROM checked_guide
+                 WHERE ?1 IS NULL OR organization = ?1",
+            )?
+            .query_map([only], |row| {
                 Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
             })?
             .collect::<Result<_, _>>()?;

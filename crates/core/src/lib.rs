@@ -5,6 +5,7 @@
 
 pub mod ai;
 pub mod app;
+pub mod changes;
 pub mod data_folder;
 mod error;
 mod jobs;
@@ -83,6 +84,8 @@ pub struct Core {
     claude_tasks: Arc<ai::claude::ClaudeTasks>,
     /// The plugins commands are using now, so a delete waits (SEC-101).
     in_use: Arc<plugin_host::in_use::InUse>,
+    /// Hears every write, so pages refetch then (D-APP-081).
+    changes: Arc<changes::Changes>,
     ticked: Mutex<HashMap<String, Instant>>,
     today: AppDay,
 }
@@ -133,7 +136,10 @@ impl Core {
                 return Err(CoreError::DuplicatePlugin(id.clone()));
             }
         }
-        let app_db = Arc::new(Mutex::new(storage::open_app_db(data_dir)?));
+        let changes = changes::Changes::start();
+        let mut app_conn = storage::open_app_db(data_dir)?;
+        changes.watch(&mut app_conn, changes::APP)?;
+        let app_db = Arc::new(Mutex::new(app_conn));
         {
             let db = app_db.lock().map_err(|_| CoreError::StorageLock)?;
             jobs::pause_interrupted(&db)?;
@@ -162,6 +168,7 @@ impl Core {
             gate: gate.clone(),
             claude_tasks: claude_tasks.clone(),
             today: today.clone(),
+            changes: changes.clone(),
         });
         let core = Self {
             data_dir: data_dir.to_owned(),
@@ -173,10 +180,15 @@ impl Core {
             gate,
             job_thread: Mutex::new(Some(job_thread)),
             in_use: Arc::default(),
+            changes: changes.clone(),
             catalog: Mutex::new(ai::catalog::catalog_for(data_dir)),
             download: Arc::new(ai::models::DownloadControl::default()),
             runner: Arc::default(),
-            chats: Arc::default(),
+            chats: {
+                let chats = Arc::new(ai::chat::Chats::default());
+                chats.set_changes(&changes);
+                chats
+            },
             claude_tasks,
             ticked: Mutex::new(HashMap::new()),
             today,
@@ -293,6 +305,12 @@ impl Core {
         let flags = self.flags(plugin_id)?;
         permissions::check(manifest, plugin_id, flags, capability)?;
         Ok(())
+    }
+
+    /// Hear each batch of changed data: which plugins, and which tables. The
+    /// desktop app sends it to the window, where pages refetch (D-APP-081).
+    pub fn on_changes(&self, listener: changes::Listener) {
+        self.changes.set_listener(listener);
     }
 
     /// The scoped context for one plugin call. Opens the plugin's database on

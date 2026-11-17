@@ -160,6 +160,7 @@ impl Core {
             &self.data_dir,
             plugin_id,
             plugin.migrations(),
+            &self.changes,
         )
     }
 

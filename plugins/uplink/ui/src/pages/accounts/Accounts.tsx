@@ -5,10 +5,11 @@ import {
   errorText,
   unwrap,
   useHiddenHelp,
-  usePolled,
+  useLive,
+  pluginJobs,
   type GuidesView,
   type ScanStatus,
-  type Tell,
+  type TellSummary,
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
@@ -42,7 +43,7 @@ function defaultTab(status: ScanStatus): Tab {
 async function loadAccounts() {
   const [scan, tell, prepare, app] = await Promise.all([
     unwrap(commands.uplinkScanStatus()),
-    unwrap(commands.uplinkTellState()),
+    unwrap(commands.uplinkTellSummary()),
     unwrap(commands.uplinkPrepareStatus()),
     unwrap(commands.appState()),
   ]);
@@ -94,14 +95,14 @@ function Note({ note }: { note: TabNote }) {
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
   const [status, setStatus] = useState<ScanStatus | null>(null);
-  const [tell, setTell] = useState<Tell | null>(null);
+  const [tell, setTell] = useState<TellSummary | null>(null);
   const [fromGmail, setFromGmail] = useState(false);
   const [guides, setGuides] = useState<GuidesView | null>(null);
   const actions = useChecklistActions(setStatus);
   const { busy, error, setError } = actions;
   const sendTo = useSendTo(busy);
 
-  usePolled(loadAccounts, (last) => (last?.scan.phase === "running" || last?.guides?.run?.state === "running" ? 1000 : 5000), {
+  useLive(loadAccounts, pluginJobs(PLUGIN), {
     onData: (next) => {
       setStatus(next.scan);
       setTell(next.tell);
@@ -220,9 +221,12 @@ export function Accounts() {
         </section>
       )}
 
-      {tab === "guides" && guides && <GuidesTab onChanged={() => void actions.refresh()} />}
+      {tab === "guides" && guides && <GuidesTab guides={guides} onGuides={setGuides} onChanged={() => void actions.refresh()} />}
 
-      {tab === "contacts" && <TellContacts onChange={setTell} />}
+      {tab === "contacts" && (
+        // The tab's status is the backend's one count of the Tell list (MOD-227).
+        <TellContacts onChange={() => void unwrap(commands.uplinkTellSummary()).then(setTell, () => undefined)} />
+      )}
 
       <ErrorLine text={error} />
     </div>

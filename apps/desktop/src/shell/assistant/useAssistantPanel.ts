@@ -4,7 +4,10 @@ import {
   commands,
   onOpenAssistant,
   unwrap,
-  usePolled,
+  useLive,
+  pluginChat,
+  SETTINGS,
+  JOBS,
   type AssistantPanel as PanelState,
   type ChatState,
   type DraftState,
@@ -37,18 +40,19 @@ export function useAssistantPanel(pluginId: string | null, setError: (text: stri
     load().catch(() => setError("The assistant could not be reached."));
   }, [load, setError, reset]);
 
-  usePolled(
+  // A reply's words arrive as they come, not at the next poll (PERF-006).
+  useLive(
     () => unwrap(commands.chatState(pluginId ?? "")),
-    (last) => (last?.replying ? 200 : 1500),
+    pluginChat(pluginId ?? ""),
     { onData: setChat },
     pluginId !== null,
   );
 
   // A topic that rewrites follows its draft, as the plugin's page does.
   const rewrites = Boolean(chat.topic?.rewrites);
-  usePolled(
+  useLive(
     () => unwrap(commands.assistantDraft(pluginId ?? "")),
-    (last) => (last?.running ? 300 : 1500),
+    pluginChat(pluginId ?? ""),
     { onData: setDraft },
     pluginId !== null && rewrites,
   );
@@ -63,9 +67,9 @@ export function useAssistantPanel(pluginId: string | null, setError: (text: stri
   );
 
   // A download started here ends with a model to choose.
-  usePolled(
+  useLive(
     () => unwrap(commands.modelStatus()),
-    1000,
+    [SETTINGS, JOBS],
     {
       onData: (status) => {
         if (status.download === null || status.download.failed) {

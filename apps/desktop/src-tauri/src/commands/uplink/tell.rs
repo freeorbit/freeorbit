@@ -2,7 +2,7 @@
 
 use crate::commands::blocking;
 use freeorbit_core::Core;
-use freeorbit_uplink::{Tell, TELL_HOST_ID};
+use freeorbit_uplink::{Tell, TellSummary, TELL_HOST_ID};
 use tauri::AppHandle;
 
 use super::{jobs, CommandError, UPLINK};
@@ -17,6 +17,17 @@ fn tell_view(core: &Core) -> Result<Tell, CommandError> {
 #[specta::specta]
 pub async fn uplink_tell_state(app: AppHandle) -> Result<Tell, CommandError> {
     blocking(app, tell_view).await
+}
+
+/// The Tell tab's status for other pages: counts, no contacts (PERF-012).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_tell_summary(app: AppHandle) -> Result<TellSummary, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::tell_summary(&ctx, &jobs(core)?)?)
+    })
+    .await
 }
 
 /// Pick or unpick people by address, or every contact with `all`.

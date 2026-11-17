@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Finish, FoundService, ItemStatus, MoveView, PrepareStatus, ScanStatus, Tell } from "@freeorbit/plugin-client";
+import type { Finish, FoundService, ItemStatus, MoveView, PrepareStatus, ScanStatus, TellSummary } from "@freeorbit/plugin-client";
 
 import {
   accountsNote,
@@ -23,8 +23,9 @@ import {
 } from "./overviewParts.ts";
 
 const row = (status: string) => ({ status }) as FoundService;
-const told = { nobody: true, people: [] } as unknown as Tell;
-const notYet = { nobody: false, people: [] } as unknown as Tell;
+const summary = (nobody: boolean, picked: number): TellSummary => ({ nobody, picked, pending: picked, byHand: false, oldAddress: null });
+const told = summary(true, 0);
+const notYet = summary(false, 0);
 
 test("before a scan, Accounts has not started", () => {
   const part = accountsPart([], "idle", notYet);
@@ -39,7 +40,7 @@ test("a scan that has begun puts Accounts in progress, with no service handled y
 });
 
 test("a person picked starts the Tell line, and the words come from the Tell status", () => {
-  const picked = { nobody: false, people: [{ picked: true, outcome: null }] } as unknown as Tell;
+  const picked = summary(false, 1);
   const part = accountsPart([], "idle", picked);
   assert.equal(part.status, "In progress");
   assert.equal(part.tell, "1 picked");

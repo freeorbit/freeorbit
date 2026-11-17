@@ -1,6 +1,16 @@
 import { useEffect, useState, type ReactNode } from "react";
 
-import { commands, errorText, openPart, PartLink, type DownlinkOverview, type RequestRow, unwrap, usePolled } from "@freeorbit/plugin-client";
+import {
+  commands,
+  errorText,
+  openPart,
+  PartLink,
+  unwrap,
+  useLive,
+  pluginData,
+  type DownlinkOverview,
+  type RequestRow,
+} from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -42,12 +52,12 @@ function useOverviewData() {
       .catch((err) => setError(errorText(err)));
   }, []);
 
-  usePolled(
+  useLive(
     async () => {
       const [overview, rows] = await Promise.all([unwrap(commands.downlinkOverview()), unwrap(commands.downlinkRequests(today()))]);
       return { overview, rows };
     },
-    () => 5000,
+    pluginData(PLUGIN),
     {
       onData: (next) => {
         setError(null);

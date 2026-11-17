@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { CopyFolder, CopyView, ItemStatus, MoveState } from "@freeorbit/plugin-client";
+import type { CopyFolder, CopyView, ItemStatus } from "@freeorbit/plugin-client";
 
-import { copyMatches, copyNote, copyPill, copyResult, itemNote, leadLine, moveRunning } from "./moveNotes.ts";
+import { copyMatches, copyNote, copyPill, copyResult, itemNote, leadLine } from "./moveNotes.ts";
 
 const folder = (fields: Partial<CopyFolder>) =>
   ({ included: true, state: "pending", copied: 0, count: 0, counted: null, accepted: false, ...fields }) as CopyFolder;
@@ -52,15 +52,6 @@ test("a saved item's note follows its state", () => {
   // GM-04.7: mail copied before a re-pick names where it went.
   const copied = { state: "imported", importedInto: "Fastmail", copied: true } as unknown as ItemStatus;
   assert.equal(itemNote(copied, "Proton", "2 MB").note, "Done. Copied to Fastmail.");
-});
-
-test("the page polls fast only while something runs", () => {
-  const state = (mail: string, contactsItem: string, calendar: string) =>
-    ({ mail: { state: mail }, contactsItem: { state: contactsItem }, calendar: { state: calendar } }) as unknown as MoveState;
-  assert.equal(moveRunning(undefined), false);
-  assert.equal(moveRunning(state("paused", "saved", "failed")), false);
-  assert.equal(moveRunning(state("saving", "saved", "not-started")), true);
-  assert.equal(moveRunning(state("imported", "not-started", "saving")), true);
 });
 
 test("the copy's lead line never says Copied for folders still to go", () => {

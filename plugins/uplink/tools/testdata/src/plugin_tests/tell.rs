@@ -25,7 +25,23 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
 const NEW: &str = crate::new_provider::MARA;
 
 fn tell(core: &Core) -> gmail::Tell {
-    gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
+    let ctx = core.context(UPLINK).unwrap();
+    let tell = gmail::tell_state(&ctx, &[]).unwrap();
+    // PERF-024, MOD-227: the summary other pages read counts the same as the
+    // whole list, wherever a test looks.
+    let summary = gmail::tell_summary(&ctx, &[]).unwrap();
+    let picked: Vec<_> = tell.people.iter().filter(|p| p.picked).collect();
+    let is = |p: &&gmail::TellPerson, o: gmail::TellOutcome| p.outcome == Some(o);
+    assert_eq!(summary.nobody, tell.nobody);
+    assert_eq!(summary.picked, picked.len() as u64);
+    assert_eq!(summary.pending, tell.pending);
+    assert_eq!(
+        summary.by_hand,
+        picked.iter().any(|p| is(p, gmail::TellOutcome::Told))
+            && !picked.iter().any(|p| is(p, gmail::TellOutcome::Sent))
+    );
+    assert_eq!(summary.old_address, tell.old_address);
+    tell
 }
 
 fn first_emails(core: &Core, n: usize) -> Vec<String> {

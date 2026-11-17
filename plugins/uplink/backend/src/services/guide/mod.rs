@@ -322,9 +322,10 @@ pub fn service_guide_with(
     let (service, category) = shipped_service(ctx, organization, catalog)?;
     let suggested = suggested_task(service, category);
     let stored = load_all(ctx, organization)?;
-    let found = crate::services::guides::store::found_guides(ctx)?;
-    let flags = crate::services::guides::flags::flags(ctx)?;
-    let rechecked = crate::services::guides::flags::checked_ours(ctx)?;
+    // Only this service's rows, read by its key (PERF-019).
+    let found = crate::services::guides::store::found_guides_of(ctx, organization)?;
+    let flags = crate::services::guides::flags::flags_of(ctx, organization)?;
+    let rechecked = crate::services::guides::flags::checked_ours_of(ctx, organization)?;
     let mut tabs = Vec::new();
     for task in TaskId::ALL {
         let key = (organization.to_owned(), task);

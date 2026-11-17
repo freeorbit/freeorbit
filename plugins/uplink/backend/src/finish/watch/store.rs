@@ -17,7 +17,8 @@ pub(super) struct Known {
     added: BTreeSet<String>,
 }
 
-pub(super) fn known(ctx: &PluginContext) -> Result<Known, PluginError> {
+/// What a new sender is checked against: the checklist and the names added.
+pub(super) fn checked_against(ctx: &PluginContext) -> Result<Known, PluginError> {
     Ok(Known {
         scanned: scan::scanned_keys(ctx)?,
         added: crate::services::checklist::added(ctx)?
@@ -134,6 +135,7 @@ pub(super) fn read_to(conn: &Connection) -> Result<Option<imap::ReadTo>, PluginE
         }))
 }
 
+/// Remember where this check's Inbox read got to, for the next one.
 pub(super) fn save_read_to(
     conn: &Connection,
     reached: Option<imap::ReadTo>,
@@ -149,6 +151,7 @@ pub(super) fn save_read_to(
     Ok(())
 }
 
+/// The forwarded count the last check saved, which a read of new mail adds to.
 pub(super) fn saved_forwarded(conn: &Connection) -> Result<u64, PluginError> {
     Ok(conn
         .query_row(
@@ -166,6 +169,7 @@ pub(super) fn is_google(organization: &str) -> bool {
     organization == "google.com" || organization.ends_with(".google.com")
 }
 
+/// The proposals in one state, pending or dismissed, for the Finish page.
 pub(super) fn watch_senders(
     conn: &Connection,
     state: &str,
@@ -199,6 +203,7 @@ pub(super) struct Stored {
     pub(super) archive_read: Option<String>,
 }
 
+/// The watch's one state row, or a fresh one when there is none yet.
 pub(super) fn load_state(conn: &Connection) -> Result<Stored, PluginError> {
     let row = conn
         .query_row(
@@ -238,6 +243,7 @@ pub(super) fn load_state(conn: &Connection) -> Result<Stored, PluginError> {
     })
 }
 
+/// Make the state row, so an UPDATE has a row to change.
 pub(super) fn ensure_state(conn: &Connection) -> Result<(), PluginError> {
     conn.execute(
         "INSERT INTO watch_state (id, stopped, forwarded) VALUES (1, 0, 0) ON CONFLICT(id) DO NOTHING",

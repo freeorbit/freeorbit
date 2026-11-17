@@ -21,7 +21,7 @@ use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
 pub(crate) use store::clear_problem;
 use store::{
-    ensure_state, known, load_state, read_to, save_check, save_proposals, save_read_to,
+    checked_against, ensure_state, load_state, read_to, save_check, save_proposals, save_read_to,
     saved_forwarded, watch_senders,
 };
 
@@ -307,7 +307,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     // the counts; a fresh read (none before, or the Inbox's UIDVALIDITY
     // changed) replaces them (D-GM-140).
     let adds = matches!((since, reached), (Some(was), Some(now)) if was.validity == now.validity);
-    let known = known(ctx)?;
+    let known = checked_against(ctx)?;
     // The proposals, the count, and where the read got to land together, so a
     // quit between them cannot count the same mail twice (ERR-076).
     ctx.with_tx(|conn| {
@@ -355,7 +355,7 @@ pub fn run_takeout(
     if paused {
         return Ok(JobRun::Paused);
     }
-    let known = known(ctx)?;
+    let known = checked_against(ctx)?;
     ctx.with_tx(|conn| {
         save_proposals(conn, orgs, false, &known)?;
         ensure_state(conn)?;
@@ -561,7 +561,7 @@ mod tests {
             for headers in messages.iter().filter(|h| was_forwarded(h, Some(OLD))) {
                 organizations::absorb(&mut orgs, headers, &Clock::system());
             }
-            let known = known(&ctx).unwrap();
+            let known = checked_against(&ctx).unwrap();
             ctx.with_tx(|conn| save_proposals(conn, orgs, false, &known))
                 .unwrap();
             let got: Vec<String> = ctx

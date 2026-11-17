@@ -302,6 +302,8 @@ export const commands = {
 	uplinkReviewMark: (kind: string, key: string, mark: Mark | null) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_review_mark", { kind, key, mark })),
 	/**  The Tell your contacts tab (GM-19, GM-20). */
 	uplinkTellState: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_state")),
+	/**  The Tell tab's status for other pages: counts, no contacts (PERF-012). */
+	uplinkTellSummary: () => typedError<TellSummary_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_summary")),
 	/**  Pick or unpick people by address, or every contact with `all`. */
 	uplinkTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_pick", { emails, picked, all })),
 	/**  Keep the edited subject and body. */
@@ -369,6 +371,8 @@ export const commands = {
 	uplinkImapDisconnect: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_imap_disconnect")),
 	/**  Organizations found so far, and whether the scan is running (GM-13). */
 	uplinkScanStatus: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_scan_status")),
+	/**  The hosts and addresses one service's mail came from, for its open row (GM-13). */
+	uplinkServiceSeen: (organization: string) => typedError<string[], CommandError>(__TAURI_INVOKE("uplink_service_seen", { organization })),
 	/**  Scan the Takeout mailbox that was already read. Headers only (GM-13). */
 	uplinkStartScan: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_start_scan")),
 	/**  Move a service into a category. The move sticks across a plugin update (GM-14). */
@@ -3535,6 +3539,44 @@ export type TakeoutSummary = {
 export type TaskId = "change-email" | "other-emails" | "unsubscribe" | "delete-account";
 
 export type Tell = Tell_Serialize | Tell_Deserialize;
+
+/**
+ *  The Tell tab's status as other pages show it: no contacts, only counts
+ *  (PERF-012). The Tell tab itself reads the whole list from [`state`].
+ */
+export type TellSummary = TellSummary_Serialize | TellSummary_Deserialize;
+
+/**
+ *  The Tell tab's status as other pages show it: no contacts, only counts
+ *  (PERF-012). The Tell tab itself reads the whole list from [`state`].
+ */
+export type TellSummary_Deserialize = {
+	/**  The user chose to tell nobody. */
+	nobody: boolean,
+	picked: number,
+	/**  Picked and not yet sent or told. */
+	pending: number,
+	/**  Someone picked was told by hand, and nobody was sent from here. */
+	byHand: boolean,
+	/**  The Gmail address the user is leaving, for the overview's lead line. */
+	oldAddress?: string | null,
+};
+
+/**
+ *  The Tell tab's status as other pages show it: no contacts, only counts
+ *  (PERF-012). The Tell tab itself reads the whole list from [`state`].
+ */
+export type TellSummary_Serialize = {
+	/**  The user chose to tell nobody. */
+	nobody: boolean,
+	picked: number,
+	/**  Picked and not yet sent or told. */
+	pending: number,
+	/**  Someone picked was told by hand, and nobody was sent from here. */
+	byHand: boolean,
+	/**  The Gmail address the user is leaving, for the overview's lead line. */
+	oldAddress: string | null,
+};
 
 export type Tell_Deserialize = {
 	/**  The port the confirmation sends to. */

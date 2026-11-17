@@ -7,13 +7,13 @@ import type {
   ReadPhase,
   ScanPhase,
   ScanStatus,
-  Tell,
+  TellSummary,
 } from "@freeorbit/plugin-client";
 import { percent } from "@freeorbit/plugin-client/format";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 import { bringNote, sizeNote } from "../../text/format.ts";
-import { stillToTell, tellStatus } from "../accounts/tell/tellStatus.ts";
+import { tellStatus } from "../accounts/tell/tellStatus.ts";
 import { copyNote } from "../move/moveNotes.ts";
 import { checkNote, checkWaitsFor, moveSteps } from "../move/moveSteps.ts";
 
@@ -93,20 +93,18 @@ export interface AccountsPart {
 }
 
 /** Whether everyone picked has been told, or the user said there is nobody. */
-function everyoneTold(tell: Tell | null): boolean {
+function everyoneTold(tell: TellSummary | null): boolean {
   if (!tell) return false;
-  if (tell.nobody) return true;
-  const picked = tell.people.filter((person) => person.picked);
-  return picked.length > 0 && !picked.some(stillToTell);
+  return tell.nobody || (tell.picked > 0 && tell.pending === 0);
 }
 
 /** Whether anyone is picked, or the user said there is nobody. */
-function tellBegun(tell: Tell | null): boolean {
-  return Boolean(tell && (tell.nobody || tell.people.some((person) => person.picked)));
+function tellBegun(tell: TellSummary | null): boolean {
+  return Boolean(tell && (tell.nobody || tell.picked > 0));
 }
 
 /** The Accounts status from the scan's rows and phase and the Tell tab, on the Overview and on the Accounts page. */
-export function accountsPart(rows: FoundService[], phase: ScanPhase | undefined, tell: Tell | null): AccountsPart {
+export function accountsPart(rows: FoundService[], phase: ScanPhase | undefined, tell: TellSummary | null): AccountsPart {
   const handled = rows.filter((row) => row.status !== "todo").length;
   const servicesDone = rows.length > 0 && handled === rows.length;
   const told = everyoneTold(tell);

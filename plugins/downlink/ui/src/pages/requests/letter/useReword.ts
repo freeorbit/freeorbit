@@ -2,15 +2,16 @@ import { useEffect, useState } from "react";
 
 import {
   commands,
-  type DraftState,
   errorText,
-  type LetterCheck,
-  type PlaceholderChange,
-  type RequestView,
   REWORD_ACTION,
   unwrap,
   useAssistantActions,
-  usePolled,
+  useLive,
+  pluginChat,
+  type DraftState,
+  type LetterCheck,
+  type PlaceholderChange,
+  type RequestView,
 } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
@@ -40,9 +41,9 @@ export function useReword(view: RequestView, onError: (text: string) => void): R
   const can = useAssistantActions(PLUGIN).includes(REWORD_ACTION) && view.law !== null;
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [check, setCheck] = useState<LetterCheck | null>(null);
-  usePolled(
+  useLive(
     () => unwrap(commands.assistantDraft(PLUGIN)),
-    (last) => (last?.running ? 500 : 2000),
+    pluginChat(PLUGIN),
     { onData: (next) => setDraft(draftFor(next, view.id)) },
     can,
   );

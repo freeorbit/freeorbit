@@ -15,7 +15,25 @@ use super::{job, CommandError, UPLINK};
 fn scan_view(core: &Core) -> Result<ScanStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
     let job = job(core, SCAN_JOB_KIND)?;
-    Ok(freeorbit_uplink::scan_status(&ctx, job.as_ref())?)
+    // Rows go without their hosts and addresses; the open row asks for its
+    // own with uplink_service_seen (PERF-005).
+    Ok(freeorbit_uplink::scan_for_list(
+        freeorbit_uplink::scan_status(&ctx, job.as_ref())?,
+    ))
+}
+
+/// The hosts and addresses one service's mail came from, for its open row (GM-13).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_service_seen(
+    app: AppHandle,
+    organization: String,
+) -> Result<Vec<String>, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::service_seen(&ctx, &organization)?)
+    })
+    .await
 }
 
 /// Organizations found so far, and whether the scan is running (GM-13).
