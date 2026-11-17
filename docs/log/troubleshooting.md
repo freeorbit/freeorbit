@@ -171,6 +171,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing speed
 
+### Adding an own company folded the whole shipped list each time
+
+2026-11-17. Fixed.
+
+- **Symptom.** `the_large_mix_opens_with_its_counts` took 14.2 s; the build of `downlink-large-mix` spent about 7.6 s in its `save_own` loop. Timing each part of 500 calls: the list-name match 7.1 s (about 14 ms a call), the name check against my list 0.7 s, the list load, write, and re-read under 0.1 s together.
+- **Cause.** Not the O(n) reads of my list. Each new name was matched against the shipped list by folding (NFD) every entry's name and every name it runs, on every add, so each add cost the same in the app as in the test.
+- **Fix.** `CompanyList::named` folds the shipped list's names once into a map, keeping the first entry for each name as before; a loaded test list is folded per call. The test takes 6.1 s.
+- **Check.** `cargo test -p freeorbit-testdata --lib the_large_mix_opens_with_its_counts`.
+
 ### The all-states test took 21 s, mostly waiting
 
 2026-11-14. Fixed.

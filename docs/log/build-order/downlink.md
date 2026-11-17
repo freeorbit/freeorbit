@@ -116,3 +116,5 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-16: 38h3 done. Light review, five findings fixed and SEC-086 verified; DR-18.6 walked; screen run deferred.
 - 2026-11-16: lean prune under D-WF-101 on `testdata/lean`: test-data rules with no leak or loss tie dropped, with their citations; no story or build-order change.
 - 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.
+- 2026-11-17: 37k started on `downlink/save-own-speed`: adding an own company folded the whole shipped list each time; the list's names are now folded once.
+- 2026-11-17: 37k done. Light review, no findings; the large-mix test takes 6.1 s from 14.2 s.

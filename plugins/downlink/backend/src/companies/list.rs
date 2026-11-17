@@ -1,6 +1,7 @@
 //! The shipped company list, `data/companies.toml`, written by the importer
 //! in `plugins/downlink/tools/companies` from datarequests.org's records (DR-03).
 
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
@@ -50,6 +51,33 @@ impl CompanyList {
             .binary_search_by(|company| company.slug.as_str().cmp(slug))
             .ok()
             .map(|index| &self.companies[index])
+    }
+
+    /// The first entry whose name, or a name it runs, folds to this name
+    /// (DR-04). The shipped list's names are folded once, not on each call.
+    pub(crate) fn named(&self, name: &str) -> Option<&ListedCompany> {
+        static SHIPPED: OnceLock<HashMap<String, usize>> = OnceLock::new();
+        let wanted = fold(name.trim());
+        let found = if std::ptr::eq(self, shipped()) {
+            SHIPPED
+                .get_or_init(|| self.folded_names())
+                .get(&wanted)
+                .copied()
+        } else {
+            self.folded_names().get(&wanted).copied()
+        };
+        found.map(|index| &self.companies[index])
+    }
+
+    /// Each folded name and name it runs, to the first entry that has it.
+    fn folded_names(&self) -> HashMap<String, usize> {
+        let mut names = HashMap::new();
+        for (index, entry) in self.companies.iter().enumerate() {
+            for known in std::iter::once(&entry.name).chain(&entry.runs) {
+                names.entry(fold(known.trim())).or_insert(index);
+            }
+        }
+        names
     }
 }
 
@@ -156,6 +184,25 @@ mod tests {
         let first = &list.companies[0];
         assert_eq!(list.get(&first.slug), Some(first));
         assert!(list.get("no-such-company").is_none());
+    }
+
+    /// DR-04: a typed name finds the first entry whose name, or a name it
+    /// runs, folds to it, the same in the shipped list as in a loaded one.
+    #[test]
+    fn a_name_finds_the_first_entry_that_has_it() {
+        let text = "source = \"s\"\ncommit = \"c\"\nimported = \"2026-11-05\"\n\
+            [[company]]\nslug = \"a\"\nname = \"Àrden Mills\"\nruns = [\"Brook\"]\ncountries = [\"ALL\"]\n\
+            [[company]]\nslug = \"b\"\nname = \"Brook\"\ncountries = [\"ALL\"]\n";
+        let list = parse(text).unwrap();
+        assert_eq!(
+            list.named(" arden MILLS ").map(|c| c.slug.as_str()),
+            Some("a")
+        );
+        assert_eq!(list.named("brook").map(|c| c.slug.as_str()), Some("a"));
+        assert!(list.named("Arden").is_none());
+        let first = &shipped().companies[0];
+        assert_eq!(shipped().named(&first.name.to_uppercase()), Some(first));
+        assert_eq!(shipped().clone().named(&first.name), Some(first));
     }
 
     #[test]

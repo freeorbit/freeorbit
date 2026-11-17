@@ -6,7 +6,6 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::list::{CompanyList, ListedCompany};
 use super::own::{blank_to_none, check_own, OwnCompany, OwnProblems};
 use super::{contact_domains, fold, Existing};
 use crate::dates::Date;
@@ -225,7 +224,8 @@ pub fn save_own(
         // A new name that matches a list entry uses that entry, with the
         // contact typed. A known domain alone does not match (DR-04).
         let listed = match id {
-            None => listed_by_name(list, &name)
+            None => list
+                .named(&name)
                 .filter(|entry| !Existing::read(conn).is_ok_and(|e| e.slugs.contains(&entry.slug))),
             Some(_) => None,
         };
@@ -275,16 +275,6 @@ pub fn save_own(
             })?,
             listed,
         },
-    })
-}
-
-/// The list entry whose name, or a name it runs, folds to the same text.
-fn listed_by_name<'a>(list: &'a CompanyList, name: &str) -> Option<&'a ListedCompany> {
-    let wanted = fold(name.trim());
-    list.companies.iter().find(|entry| {
-        std::iter::once(&entry.name)
-            .chain(&entry.runs)
-            .any(|known| fold(known.trim()) == wanted)
     })
 }
 
