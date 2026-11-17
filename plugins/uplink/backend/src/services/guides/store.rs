@@ -393,12 +393,23 @@ pub fn set_delete_asked(
 pub fn found_guides(
     ctx: &PluginContext,
 ) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
-    ctx.with_db(read_found)
+    ctx.with_db(|conn| read_found(conn, None))
 }
 
-/// Every found guide in the database. One too large or not in its shape is
-/// left out (GM-37.18).
-fn read_found(conn: &Connection) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
+/// One service's found guides, read by its key (PERF-019).
+pub fn found_guides_of(
+    ctx: &PluginContext,
+    organization: &str,
+) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
+    ctx.with_db(|conn| read_found(conn, Some(organization)))
+}
+
+/// Every found guide in the database, or one service's. One too large or not
+/// in its shape is left out (GM-37.18).
+fn read_found(
+    conn: &Connection,
+    only: Option<&str>,
+) -> Result<BTreeMap<(String, String), FoundGuide>, PluginError> {
     type Row = (
         String,
         String,
@@ -412,9 +423,10 @@ fn read_found(conn: &Connection) -> Result<BTreeMap<(String, String), FoundGuide
         .prepare(
             "SELECT f.organization, f.task, f.guide, f.run, f.found, f.checked, t.name
              FROM found_guide f
-             LEFT JOIN own_task t ON t.organization = f.organization AND t.id = f.task",
+             LEFT JOIN own_task t ON t.organization = f.organization AND t.id = f.task
+             WHERE ?1 IS NULL OR f.organization = ?1",
         )?
-        .query_map([], |row| {
+        .query_map([only], |row| {
             Ok((
                 row.get(0)?,
                 row.get(1)?,
@@ -588,7 +600,7 @@ mod tests {
             params![big],
         )
         .unwrap();
-        let read = read_found(&conn).unwrap();
+        let read = read_found(&conn, None).unwrap();
         assert_eq!(read.len(), 1);
         assert!(read.contains_key(&("northbank.test".to_owned(), "change-email".to_owned())));
     }

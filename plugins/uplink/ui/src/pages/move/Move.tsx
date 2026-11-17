@@ -8,7 +8,8 @@ import {
   pickSaveTarget,
   unwrap,
   useAction,
-  usePolled,
+  useLive,
+  pluginJobs,
   type MoveItem,
   type MoveView,
 } from "@freeorbit/plugin-client";
@@ -18,7 +19,6 @@ import { PLUGIN } from "../../plugin.ts";
 import { FiltersAndLabels, ForwardMail } from "./Followup.tsx";
 import { MoveCheck } from "./MoveCheck.tsx";
 import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
-import { moveRunning } from "./moveNotes.ts";
 import { moveSteps, type StepId } from "./moveSteps.ts";
 import { firstWaitingStep } from "./moveSteps.ts";
 import styles from "./MoveSteps.module.css";
@@ -36,7 +36,7 @@ export function Move() {
   useEffect(() => {
     void unwrap(commands.uplinkStartJourney()).catch(() => undefined);
   }, []);
-  usePolled(() => unwrap(commands.uplinkMoveState()), (last) => (moveRunning(last?.state) ? 1000 : 5000), {
+  useLive(() => unwrap(commands.uplinkMoveState()), pluginJobs(PLUGIN), {
     onData: (next) => {
       setView(next);
       if (!placed && next.state.ready) {

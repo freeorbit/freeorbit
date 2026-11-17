@@ -137,3 +137,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-18: 37m widened by the second performance pass over all UI and the remaining Rust: PERF-012, PERF-013, PERF-015 to PERF-019, MOD-221, and ERR-068 (still there).
 - 2026-11-18: 37m split in three (D-APP-077) and moved ahead of 37f, by Ken's pick: 37m1 main thread and commits, 37m2 Uplink jobs, 37m3 replies and change events (D-APP-080). 37m1 started.
 - 2026-11-18: 37m1 done: commands on the blocking pool, writes in one transaction, progress throttled; the deep review's two new races (SEC-101, SEC-102) fixed; a paused d27-huge read stops in 7 ms from 7,540 ms.
+- 2026-11-18: 37m3 started: pages refetch on core's change events from SQLite's hooks (D-APP-081), smaller replies, the chat by event.
+- 2026-11-18: 37m3 done: change events from SQLite's hooks (D-APP-081) replace polling; smaller checklist and Tell replies; light review's twelve findings fixed. 37m done; 37f is next.

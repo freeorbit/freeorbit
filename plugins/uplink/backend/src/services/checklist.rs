@@ -203,8 +203,8 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
 
 /// Refuse a row that is not on the checklist.
 pub(crate) fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
-    let (rows, _) = crate::services::scan::visible_orgs(ctx)?;
-    if rows.contains_key(organization) {
+    // One row by its key, not the whole checklist (PERF-005).
+    if crate::services::scan::visible_row(ctx, organization)?.is_some() {
         Ok(())
     } else {
         Err(PluginError::Other(

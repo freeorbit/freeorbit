@@ -11,7 +11,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | What | Budget | How it is measured |
 | --- | --- | --- |
 | Launch to the first screen | 2 s | Not measured yet |
-| Opening a page, a tab, or a service | 200 ms | Not measured yet |
+| Opening a page, a tab, or a service | 200 ms | The checklist's reply on DS-GM-29 large, 51 rows (`time_the_scan_status`, PERF-005):<br>• 627 KB before 37m3, 19 KB after, built in 3 ms<br>• An idle page reads nothing: it refetches on a change event (D-APP-081) |
 | A tick, status change, or edit in a list showing | 100 ms | Not measured yet |
 | Reading a Takeout archive | Bound by the disk: about one pass over the file, with progress at least every second | `d27-huge`, 250,000 messages in 10 parts: 0.6 s on ext4 (37m1, `time_a_paused_read`) |
 | The scan | Bound by the disk, like the read, with progress at least every second | Progress writes: one a message before 37m1, each a synced commit of about 5 ms on ext4; at most four a second after (PERF-003) |

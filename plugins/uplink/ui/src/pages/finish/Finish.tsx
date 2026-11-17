@@ -7,7 +7,8 @@ import {
   pickFile,
   unwrap,
   useAction,
-  usePolled,
+  useLive,
+  pluginJobs,
   type Finish as FinishState,
   type RetireChoice,
 } from "@freeorbit/plugin-client";
@@ -30,7 +31,7 @@ export function Finish() {
   const { busy, error, setError, run: act } = useAction();
   const placed = useRef(false);
 
-  usePolled(() => unwrap(commands.uplinkFinish()), (last) => (last?.watch.checking ? 700 : 3000), {
+  useLive(() => unwrap(commands.uplinkFinish()), pluginJobs(PLUGIN), {
     onData: (next) => {
       setFinish(next);
       if (!placed.current) {

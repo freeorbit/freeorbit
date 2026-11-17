@@ -69,6 +69,29 @@ impl CompanyList {
         found.map(|index| &self.companies[index])
     }
 
+    /// Each entry's name and the names it runs, folded, in list order. The
+    /// shipped list's are folded once, so a search folds only the query
+    /// (PERF-008).
+    pub(crate) fn folded_entries(&self) -> std::borrow::Cow<'_, [Vec<String>]> {
+        static SHIPPED: OnceLock<Vec<Vec<String>>> = OnceLock::new();
+        let fold_all = || -> Vec<Vec<String>> {
+            self.companies
+                .iter()
+                .map(|entry| {
+                    std::iter::once(&entry.name)
+                        .chain(&entry.runs)
+                        .map(|name| fold(name))
+                        .collect()
+                })
+                .collect()
+        };
+        if std::ptr::eq(self, shipped()) {
+            std::borrow::Cow::Borrowed(SHIPPED.get_or_init(fold_all))
+        } else {
+            std::borrow::Cow::Owned(fold_all())
+        }
+    }
+
     /// Each folded name and name it runs, to the first entry that has it.
     fn folded_names(&self) -> HashMap<String, usize> {
         let mut names = HashMap::new();
@@ -87,12 +110,6 @@ impl ListedCompany {
         self.countries
             .iter()
             .any(|code| code == "ALL" || code == country)
-    }
-
-    /// Whether its name, or a name it runs, holds the folded search text.
-    pub(crate) fn matches(&self, wanted: &str) -> bool {
-        fold(&self.name).contains(wanted)
-            || self.runs.iter().any(|name| fold(name).contains(wanted))
     }
 }
 

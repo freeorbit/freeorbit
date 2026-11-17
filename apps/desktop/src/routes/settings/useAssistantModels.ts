@@ -5,7 +5,9 @@ import {
   errorText,
   unwrap,
   useAction,
-  usePolled,
+  useLive,
+  SETTINGS,
+  JOBS,
   type AppState,
   type AssistantSettings,
   type FoundModels,
@@ -54,9 +56,9 @@ export function useAssistantModels() {
 
   // While a download runs, show its progress. When it ends, read everything again.
   const running = status?.download != null && !status.download.failed;
-  usePolled(
+  useLive(
     () => unwrap(commands.modelStatus()),
-    1000,
+    [SETTINGS, JOBS],
     {
       onData: (next) => {
         setStatus(next);

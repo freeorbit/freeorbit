@@ -31,14 +31,21 @@ export function sendLabel(count: number, kind: string): string {
   return `Send ${count} ${count === 1 ? one : kind}`;
 }
 
-/** The keys that start ticked. */
-export function startTicked(offer: HandoverOffer): string[] {
-  return offer.items.filter((item) => item.ticked).map((item) => item.key);
+/** The keys that start ticked, as a set: a tick is one lookup (MOD-221). */
+export function startTicked(offer: HandoverOffer): Set<string> {
+  return new Set(offer.items.filter((item) => item.ticked).map((item) => item.key));
+}
+
+/** The ticked keys with `key` flipped, as a new set. */
+export function toggled(ticked: ReadonlySet<string>, key: string): Set<string> {
+  const next = new Set(ticked);
+  if (!next.delete(key)) next.add(key);
+  return next;
 }
 
 /** The ticked items with the fields shown for them, so core can refuse a list that changed (SEC-049). */
-export function approvedItems(offer: HandoverOffer, ticked: string[]): HandoverApproved[] {
+export function approvedItems(offer: HandoverOffer, ticked: ReadonlySet<string>): HandoverApproved[] {
   return offer.items
-    .filter((item) => ticked.includes(item.key))
+    .filter((item) => ticked.has(item.key))
     .map((item) => ({ key: item.key, fields: item.fields }));
 }

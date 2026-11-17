@@ -74,12 +74,18 @@ fn search_in(
             more: 0,
         };
     }
-    let mut found: Vec<&ListedCompany> = list
+    // The entries' names are folded once, so each keystroke folds only the
+    // query (PERF-008). The first folded name is the entry's own.
+    let folded = list.folded_entries();
+    let mut found: Vec<(&ListedCompany, &str)> = list
         .companies
         .iter()
-        .filter(|company| company.matches(&wanted))
+        .zip(folded.iter())
+        .filter(|(_, names)| names.iter().any(|name| name.contains(&wanted)))
+        .map(|(company, names)| (company, names[0].as_str()))
         .collect();
-    found.sort_by_cached_key(|company| (!company.relevant_in(country), fold(&company.name)));
+    found.sort_by_key(|(company, name)| (!company.relevant_in(country), *name));
+    let found: Vec<&ListedCompany> = found.into_iter().map(|(company, _)| company).collect();
     let more = found.len().saturating_sub(MAX_RESULTS) as u32;
     let laws = crate::laws::shipped();
     let matches = found

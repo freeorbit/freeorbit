@@ -70,7 +70,7 @@ fn cut(text: &str, limit: usize) -> String {
 
 /// Note a tool that ran. A proposal the user left is gone, and that is fine.
 fn note_tool(request: &ModelRequest, tool: &str, read: Option<&str>) {
-    let _ = request.chats.with(&request.plugin_id, |held| {
+    let _ = request.chats.with_change(&request.plugin_id, |held| {
         if let Some(address) = read {
             held.proposal.read.push(address.to_owned());
         }
@@ -93,7 +93,7 @@ fn park(request: ModelRequest, steps: Steps, step: &PlannedTool) {
     };
     let chats = request.chats.clone();
     let plugin_id = request.plugin_id.clone();
-    let _ = chats.with(&plugin_id, |held| {
+    let _ = chats.with_change(&plugin_id, |held| {
         held.chat.replying = false;
         if let Some(proposal) = held.chat.proposal.as_mut() {
             proposal.asking = Some(question);
@@ -115,7 +115,7 @@ fn run_proposal(mut request: ModelRequest, mut steps: Steps) {
             park(request, steps, &step);
             return;
         }
-        let _ = request.chats.with(&request.plugin_id, |held| {
+        let _ = request.chats.with_change(&request.plugin_id, |held| {
             if let Some(proposal) = held.chat.proposal.as_mut() {
                 proposal.tool_in_use = true;
             }

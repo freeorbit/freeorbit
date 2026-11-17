@@ -54,3 +54,22 @@ fn a_tiny_d29_archive_scans_to_its_rows() {
 fn a_small_d29_archive_scans_to_its_rows() {
     scan(Profile::Small);
 }
+
+/// D-APP-079, PERF-005: the scan status reply's size and time on DS-GM-29
+/// large, paused at half. Run by hand:
+/// `cargo test --release -p freeorbit-testdata-uplink time_the_scan_status -- --ignored --nocapture`.
+#[test]
+#[ignore = "timing"]
+fn time_the_scan_status() {
+    let (_dir, core) = crate::testkit::build("gmail-discover-paused");
+    let ctx = core.context(freeorbit_uplink::ID).unwrap();
+    let started = std::time::Instant::now();
+    let status = freeorbit_uplink::scan_for_list(scan_status(&ctx, None).unwrap());
+    let took = started.elapsed();
+    let bytes = serde_json::to_vec(&status).unwrap().len();
+    println!(
+        "scan status: {} rows, {bytes} bytes, {} ms",
+        status.services.len(),
+        took.as_millis()
+    );
+}

@@ -96,6 +96,20 @@ function FromMail({
 /** The facts, on one line with the domains and addresses seen in this archive (GM-16). */
 export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
   const [all, setAll] = useState(false);
+  // The list leaves out each row's hosts and addresses; the open row asks
+  // for its own (PERF-005).
+  const [seen, setSeen] = useState<string[]>([]);
+  useEffect(() => {
+    if (row.added) return;
+    let gone = false;
+    void unwrap(commands.uplinkServiceSeen(row.organization)).then(
+      (values) => !gone && setSeen(values),
+      () => undefined,
+    );
+    return () => {
+      gone = true;
+    };
+  }, [row.organization, row.added]);
   const { busy, error, run } = useAction();
   const canExplain = useAssistantActions(PLUGIN).includes(SENDER_ACTION) && !row.added;
   // The panel's topic ends when the user leaves this row (GM-28).
@@ -118,7 +132,6 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
       </Inset>
     );
   }
-  const seen = [...row.domains, ...row.addresses];
   const shown = all ? seen : seen.slice(0, 1);
   const more = seen.length - shown.length;
   return (

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { HandoverItem, HandoverOffer } from "@freeorbit/plugin-client";
 
-import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
+import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel, toggled } from "./handoverLines.ts";
 
 const fields = ["name", "domains"];
 
@@ -24,5 +24,12 @@ test("the field line and the send button name what goes", () => {
 test("only ticked items go back, each with the fields that were shown", () => {
   const item = (key: string) => ({ key, fields: { name: [key], domains: [`${key}.test`] }, ticked: true, note: null }) as HandoverItem;
   const offer = { items: [item("a"), item("b")], fields } as unknown as HandoverOffer;
-  assert.deepEqual(approvedItems(offer, ["b"]), [{ key: "b", fields: { name: ["b"], domains: ["b.test"] } }]);
+  assert.deepEqual(approvedItems(offer, new Set(["b"])), [{ key: "b", fields: { name: ["b"], domains: ["b.test"] } }]);
+});
+
+// MOD-221: a tick flips one key in a new set.
+test("a tick flips one key", () => {
+  const ticked = toggled(new Set(["a"]), "b");
+  assert.deepEqual([...ticked].sort(), ["a", "b"]);
+  assert.deepEqual([...toggled(ticked, "a")], ["b"]);
 });

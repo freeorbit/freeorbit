@@ -8,6 +8,15 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-015](closed/2026-W47.md#perf-015) | Medium | verified | The mailbox watch re-reads every header in the new Inbox every 15 minutes | plugins/uplink/backend/src/finish/watch.rs:266 |
+| [PERF-007](closed/2026-W47.md#perf-007) | Low | verified | IMAP passes copy each header line into new strings per message | plugins/uplink/backend/src/imap.rs:334 |
+| [PERF-004](closed/2026-W47.md#perf-004) | High | verified | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |
+| [CMT-056](closed/2026-W47.md#cmt-056) | Info | verified | Two doc comments are stacked on HEADER_BATCH and on propose | plugins/uplink/backend/src/imap.rs:95 |
+| [MOD-225](closed/2026-W47.md#mod-225) | Info | verified | each_new_header repeats each_header's per-message steps and paging | plugins/uplink/backend/src/imap.rs:356 |
+| [MOD-224](closed/2026-W47.md#mod-224) | Low | verified | watch.rs is 638 lines, over the 600-line limit | plugins/uplink/backend/src/finish/watch.rs:1 |
+| [TEST-045](closed/2026-W47.md#test-045) | Low | verified | The new-mail read has no test for a changed UIDVALIDITY, a new sign-in, or a pause | plugins/uplink/tools/testdata/src/plugin_tests/finish.rs:127 |
+| [ERR-076](closed/2026-W47.md#err-076) | Low | verified | A watch check saves its proposals and its read-to point in two commits, and counts now add | plugins/uplink/backend/src/finish/watch.rs:302 |
+| [SEC-103](closed/2026-W47.md#sec-103) | Low | verified | The new-mail Inbox read can loop over a huge server-supplied UID range | plugins/uplink/backend/src/imap.rs:356 |
 | [DEP-018](closed/2026-W47.md#dep-018) | Low | accepted-risk | picomatch 4.0.7 has a regex denial-of-service advisory, build-time only | pnpm-lock.yaml:780 |
 | [PERF-022](closed/2026-W47.md#perf-022) | High | verified | Guides ticks, a run's start, Mark checked, and Discard commit one row at a time | plugins/uplink/backend/src/services/guides/view.rs:158 |
 | [PERF-018](closed/2026-W47.md#perf-018) | High | verified | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |

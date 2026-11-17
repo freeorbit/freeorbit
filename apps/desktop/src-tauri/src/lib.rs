@@ -5,7 +5,7 @@ use std::sync::Arc;
 use freeorbit_core::data_folder::location::{self, Located};
 use freeorbit_core::{Core, FileSecrets, KeyringSecrets, SecretStore, TestFolderSecrets};
 use freeorbit_plugin_api::Plugin;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 /// The only place, with `apps/desktop/src/plugins.ts`, that lists the
 /// built-in plugins. Each plugin crate exports its own id.
@@ -163,6 +163,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::moving::uplink_forward_step,
         commands::uplink::moving::uplink_review_mark,
         commands::uplink::tell::uplink_tell_state,
+        commands::uplink::tell::uplink_tell_summary,
         commands::uplink::tell::uplink_tell_pick,
         commands::uplink::tell::uplink_tell_message,
         commands::uplink::tell::uplink_tell_use_draft,
@@ -190,6 +191,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::prepare::uplink_imap_recount,
         commands::uplink::prepare::uplink_imap_disconnect,
         commands::uplink::accounts::uplink_scan_status,
+        commands::uplink::accounts::uplink_service_seen,
         commands::uplink::accounts::uplink_start_scan,
         commands::uplink::accounts::uplink_set_service_category,
         commands::uplink::accounts::uplink_move_service,
@@ -287,6 +289,10 @@ fn private_dir() -> std::io::Result<std::path::PathBuf> {
     Err(std::io::ErrorKind::AlreadyExists.into())
 }
 
+/// The event a batch of changed data arrives as in the window. The UI's
+/// `useLive` listens for it (D-APP-081).
+pub const DATA_CHANGED: &str = "data-changed";
+
 /// Start the app: core, the window, the ticks, and the quit handling.
 pub fn run() {
     let builder = specta_builder();
@@ -339,6 +345,14 @@ pub fn run() {
             });
             app.manage(commands::update::PendingUpdate::default());
             commands::update::check_at_launch(app.handle().clone());
+            // Each batch of changed data goes to the window, where pages
+            // refetch: nothing polls (D-APP-080, D-APP-081).
+            if let Some(core) = app.try_state::<Core>() {
+                let handle = app.handle().clone();
+                core.on_changes(std::sync::Arc::new(move |batch| {
+                    let _ = handle.emit(DATA_CHANGED, batch);
+                }));
+            }
             tick_while_open(app.handle().clone());
             Ok(())
         })

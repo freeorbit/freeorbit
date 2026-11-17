@@ -384,13 +384,23 @@ fn kept_link(
 }
 
 fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
+    load_where(ctx, "", [])
+}
+
+/// The found organizations a WHERE clause keeps, read in the database so a
+/// page reads only what it shows (PERF-005).
+fn load_where<P: freeorbit_plugin_api::rusqlite::Params>(
+    ctx: &PluginContext,
+    filter: &str,
+    params: P,
+) -> Result<BTreeMap<String, Org>, PluginError> {
     ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(
+        let mut stmt = conn.prepare(&format!(
             "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
                     unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site
-             FROM found_service",
-        )?;
-        let rows = stmt.query_map([], |row| {
+             FROM found_service {filter}"
+        ))?;
+        let rows = stmt.query_map(params, |row| {
             Ok((
                 row.get::<_, String>(0)?,
                 Org {
@@ -414,6 +424,9 @@ fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
         Ok(map)
     })
 }
+
+/// [`is_visible`] as SQL, for reading only the shown rows (PERF-005).
+const VISIBLE: &str = "WHERE count >= 2 OR kinds <> ''";
 
 /// Whether a row with this many messages and kinds is shown (GM-13).
 pub(crate) fn is_visible(org: &Org) -> bool {
@@ -441,8 +454,9 @@ pub(crate) type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
 /// watched senders the user accepted (GM-21), and services added by name
 /// (GM-32). Unsorted, with the added ones also listed by name.
 pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
-    let mut map = load_all(ctx)?;
-    map.retain(|_, org| is_visible(org));
+    // `is_visible`'s rule, read in the database (PERF-005, MOD-227); a test
+    // holds the two together.
+    let mut map = load_where(ctx, VISIBLE, [])?;
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
         map.entry(organization).or_insert(org);
     }
@@ -467,14 +481,50 @@ pub(crate) fn visible_row(
     ctx: &PluginContext,
     organization: &str,
 ) -> Result<Option<VisibleRow>, PluginError> {
-    let (mut map, added) = visible_orgs(ctx)?;
-    Ok(map.remove(organization).map(|org| VisibleRow {
+    let added = crate::services::checklist::added(ctx)?;
+    if let Some(name) = added.get(organization) {
+        let org = Org::named(name.clone());
+        return Ok(Some(VisibleRow {
+            name: org.name,
+            added: true,
+            kinds: org.kinds,
+            domains: org.domains,
+            addresses: org.addresses,
+        }));
+    }
+    // One row by its key, not every row read to find it (PERF-005).
+    let found = load_where(ctx, "WHERE organization = ?1", [organization])?
+        .remove(organization)
+        .filter(is_visible);
+    let org = match found {
+        Some(org) => Some(org),
+        None => crate::finish::watch::accepted(ctx)?.remove(organization),
+    };
+    Ok(org.map(|org| VisibleRow {
         name: org.name,
-        added: added.contains_key(organization),
+        added: false,
         kinds: org.kinds,
         domains: org.domains,
         addresses: org.addresses,
     }))
+}
+
+/// The hosts and addresses one row's mail came from, for its open detail.
+/// The list leaves them out, since it never shows them (PERF-005).
+pub fn seen(ctx: &PluginContext, organization: &str) -> Result<Vec<String>, PluginError> {
+    Ok(visible_row(ctx, organization)?
+        .map(|row| row.domains.into_iter().chain(row.addresses).collect())
+        .unwrap_or_default())
+}
+
+/// The scan status as the list shows it: each row without its hosts and
+/// addresses, which [`seen`] gives for the open row (PERF-005).
+pub fn for_list(mut status: ScanStatus) -> ScanStatus {
+    for row in &mut status.services {
+        row.domains = Vec::new();
+        row.addresses = Vec::new();
+    }
+    status
 }
 
 /// Every checklist row, placed and sorted.
@@ -528,4 +578,46 @@ pub(crate) fn load_visible(
             .then_with(|| a.name.cmp(&b.name))
     });
     Ok((rows, order))
+}
+
+#[cfg(test)]
+mod visible_tests {
+    use super::*;
+
+    // MOD-227: the SQL that reads the shown rows keeps exactly the rows
+    // `is_visible` keeps.
+    #[test]
+    fn the_sql_and_the_rule_agree() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context(crate::ID).unwrap();
+        ctx.with_tx(|conn| {
+            for (organization, count, kinds) in [
+                ("one.test", 1, ""),
+                ("one-kind.test", 1, "invoice"),
+                ("two.test", 2, ""),
+                ("many.test", 9, "newsletter"),
+                ("zero.test", 0, ""),
+            ] {
+                conn.execute(
+                    "INSERT INTO found_service
+                        (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
+                     VALUES (?1, ?1, 0, ?2, NULL, NULL, ?3, ?1, '')",
+                    freeorbit_plugin_api::rusqlite::params![organization, count, kinds],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let mut by_rule: Vec<String> = load_all(&ctx)
+            .unwrap()
+            .into_iter()
+            .filter(|(_, org)| is_visible(org))
+            .map(|(organization, _)| organization)
+            .collect();
+        let mut by_sql: Vec<String> = load_where(&ctx, VISIBLE, []).unwrap().into_keys().collect();
+        by_rule.sort();
+        by_sql.sort();
+        assert_eq!(by_sql, by_rule);
+        assert_eq!(by_sql, ["many.test", "one-kind.test", "two.test"]);
+    }
 }

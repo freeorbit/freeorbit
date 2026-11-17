@@ -7,14 +7,15 @@ import {
   openAssistantPanel,
   pickFile,
   PROVIDERS_ACTION,
+  unwrap,
+  useAction,
+  useAssistantActions,
+  useLive,
+  pluginJobs,
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
   type Setup as SetupState,
-  unwrap,
-  useAction,
-  useAssistantActions,
-  usePolled,
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
@@ -70,8 +71,7 @@ export function Prepare() {
     };
   }, []);
 
-  const reading = (last: PrepareStatus | null) => last?.phase === "running" || last?.extras === "running";
-  usePolled(() => unwrap(commands.uplinkPrepareStatus()), (last) => (reading(last) ? 1000 : 5000), {
+  useLive(() => unwrap(commands.uplinkPrepareStatus()), pluginJobs(PLUGIN), {
     onData: setStatus,
     onError: (err) => setError(errorText(err)),
   });

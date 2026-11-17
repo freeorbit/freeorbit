@@ -1,6 +1,22 @@
 import { useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, usePolled, type Finish as FinishState, type JobSnapshot, type MoveView, type PrepareStatus, type ProviderChoice, type ScanStatus, type Setup, type Tell, PartLink, openPart } from "@freeorbit/plugin-client";
+import {
+  commands,
+  errorText,
+  unwrap,
+  PartLink,
+  openPart,
+  useLive,
+  pluginJobs,
+  type Finish as FinishState,
+  type JobSnapshot,
+  type MoveView,
+  type PrepareStatus,
+  type ProviderChoice,
+  type ScanStatus,
+  type Setup,
+  type TellSummary,
+} from "@freeorbit/plugin-client";
 import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -52,7 +68,7 @@ async function loadOverview() {
   ]);
   const move = await unwrap(commands.uplinkMoveState());
   const finish = await unwrap(commands.uplinkFinish());
-  const tell = await unwrap(commands.uplinkTellState());
+  const tell = await unwrap(commands.uplinkTellSummary());
   return { status, choice, jobs, scan, setup, move, finish, tell };
 }
 
@@ -67,7 +83,7 @@ export function Overview() {
   const [setup, setSetup] = useState<Setup | null>(null);
   const [move, setMove] = useState<MoveView | null>(null);
   const [finish, setFinish] = useState<FinishState | null>(null);
-  const [tell, setTell] = useState<Tell | null>(null);
+  const [tell, setTell] = useState<TellSummary | null>(null);
   const [journeyOpen, setJourneyOpen] = useState(false);
 
   useEffect(() => {
@@ -76,10 +92,7 @@ export function Overview() {
       .catch((err) => setError(errorText(err)));
   }, []);
 
-  const pollEvery = (last: Awaited<ReturnType<typeof loadOverview>> | null) =>
-    last?.jobs.some((job) => job.state === "running") ? 1000 : 5000;
-
-  usePolled(loadOverview, pollEvery, {
+  useLive(loadOverview, pluginJobs(PLUGIN), {
     onData: (next) => {
       setError(null);
       setStatus(next.status);

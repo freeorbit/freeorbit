@@ -108,9 +108,9 @@ pub use services::placement::{
     CategoryOption, Classified, ListOrder,
 };
 pub use services::scan::{
-    clear as clear_scan, read as read_scan, read_in as read_scan_in, status as scan_status,
-    FoundService, ScanPhase, ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART,
-    JOB_TITLE as SCAN_JOB_TITLE,
+    clear as clear_scan, for_list as scan_for_list, read as read_scan, read_in as read_scan_in,
+    seen as service_seen, status as scan_status, FoundService, ScanPhase, ScanStatus,
+    JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
 };
 #[cfg(feature = "dev-catalog")]
 pub use services::ship::{ship_preview, ship_write, ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
@@ -128,9 +128,10 @@ pub use tell::{
     finish_without as tell_finish_without, mark_told as tell_mark_told,
     message_refused as tell_message_refused, pick as tell_pick, pick_all as tell_pick_all,
     run as run_tell_job, set_message as tell_set_message, state as tell_state,
-    to_send as tell_to_send, use_draft as tell_use_draft, use_template as tell_use_template,
-    Outcome as TellOutcome, Person as TellPerson, Tell, HOST_ID as TELL_HOST_ID,
-    JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART, JOB_TITLE as TELL_JOB_TITLE,
+    summary as tell_summary, to_send as tell_to_send, use_draft as tell_use_draft,
+    use_template as tell_use_template, Outcome as TellOutcome, Person as TellPerson, Tell,
+    TellSummary, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
+    JOB_TITLE as TELL_JOB_TITLE,
 };
 
 /// This plugin's id, as in its manifest.toml. Everything that names the plugin uses it.

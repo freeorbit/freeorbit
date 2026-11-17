@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
-import { commands, DRAFT_ACTION, errorText, unwrap, useAction, useAssistantActions, usePolled, type Tell, copyText } from "@freeorbit/plugin-client";
+import {
+  commands,
+  DRAFT_ACTION,
+  errorText,
+  unwrap,
+  useAction,
+  useAssistantActions,
+  copyText,
+  useLive,
+  pluginJobs,
+  pluginChat,
+  type Tell,
+} from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { draftLine } from "./tellParts.ts";
@@ -29,7 +41,7 @@ export function useTell(onChange: (tell: Tell) => void) {
 
   // The draft takes the box only when it is whole, even if the user left the
   // tab while it was written. Then the body is the user's to edit (GM-30).
-  usePolled(() => unwrap(commands.assistantDraft(PLUGIN)), (last) => (last?.running ? 500 : 3000), {
+  useLive(() => unwrap(commands.assistantDraft(PLUGIN)), pluginChat(PLUGIN), {
     onData: (draft) => {
       setDrafting(draft.running);
       if (taking.current || (!draft.text && !draft.problem)) return;
@@ -55,7 +67,7 @@ export function useTell(onChange: (tell: Tell) => void) {
     onChange(next);
   }
 
-  usePolled(() => unwrap(commands.uplinkTellState()), (last) => (last?.sending ? 700 : 3000), {
+  useLive(() => unwrap(commands.uplinkTellState()), pluginJobs(PLUGIN), {
     onData: (next) => {
       update(next);
       if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);

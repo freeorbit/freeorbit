@@ -1,7 +1,16 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { commands, errorText, onOpenAssistant, percent, unwrap, usePolled, type JobSnapshot } from "@freeorbit/plugin-client";
+import {
+  commands,
+  errorText,
+  onOpenAssistant,
+  percent,
+  unwrap,
+  useLive,
+  JOBS,
+  type JobSnapshot,
+} from "@freeorbit/plugin-client";
 import { ErrorLine, Icon, Progress } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
@@ -130,7 +139,7 @@ function StatusBar() {
   const { setState } = useAppState();
   const wasDownloading = useRef(false);
   // A missed poll leaves the bar as it was.
-  usePolled(() => unwrap(commands.listJobs()), 1000, {
+  useLive(() => unwrap(commands.listJobs()), JOBS, {
     onData: (next) => {
       // A finished model download changes whether the assistant is ready, on any page.
       const downloading = next.some((job) => job.pluginId === APP_JOBS);

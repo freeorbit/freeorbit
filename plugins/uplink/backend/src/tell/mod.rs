@@ -181,6 +181,74 @@ fn load_saved(conn: &freeorbit_plugin_api::rusqlite::Connection) -> Result<Saved
     })
 }
 
+/// The Tell tab's status as other pages show it: no contacts, only counts
+/// (PERF-012). The Tell tab itself reads the whole list from [`state`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TellSummary {
+    /// The user chose to tell nobody.
+    pub nobody: bool,
+    #[specta(type = specta_typescript::Number)]
+    pub picked: u64,
+    /// Picked and not yet sent or told.
+    #[specta(type = specta_typescript::Number)]
+    pub pending: u64,
+    /// Someone picked was told by hand, and nobody was sent from here.
+    pub by_hand: bool,
+    /// The Gmail address the user is leaving, for the overview's lead line.
+    pub old_address: Option<String>,
+}
+
+/// [`state`]'s counts, for the pages that show only the Tell tab's status.
+/// Counted from the picks and results, without building the contact list
+/// (PERF-024). A pick is always a listed person: picks are made from the
+/// list, and leave with it when the archive is read again.
+pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary, PluginError> {
+    // My own card is no one to tell (GM-19.5), so a pick of it does not count.
+    let new_address = crate::provider::setup::setup(ctx)?
+        .and_then(|s| s.address.map(|a| a.address.to_ascii_lowercase()));
+    ctx.with_db(|conn| {
+        let owner: Option<String> = conn
+            .query_row(
+                "SELECT address FROM takeout_owner WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .optional()?;
+        let own = (
+            owner.as_deref().map(str::to_ascii_lowercase),
+            new_address.clone(),
+        );
+        let count = |state: Option<&str>| -> Result<u64, PluginError> {
+            Ok(conn.query_row(
+                "SELECT count(*) FROM tell_pick p
+                 LEFT JOIN tell_result r ON r.email = p.email
+                 WHERE p.email IS NOT ?1 AND p.email IS NOT ?2
+                   AND (?3 IS NULL OR r.state = ?3)",
+                params![own.0, own.1, state],
+                |row| row.get::<_, i64>(0),
+            )? as u64)
+        };
+        let picked = count(None)?;
+        let sent = count(Some("sent"))?;
+        let told = count(Some("told"))?;
+        let nobody = conn
+            .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
+                row.get::<_, bool>(0)
+            })
+            .optional()?
+            .unwrap_or(false);
+        let old_address = owner;
+        Ok(TellSummary {
+            nobody,
+            picked,
+            pending: picked - sent - told,
+            by_hand: told > 0 && sent == 0,
+            old_address,
+        })
+    })
+}
+
 /// The Tell tab: the people, the message, and how sending stands.
 pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginError> {
     let setup = crate::provider::setup::setup(ctx)?;
