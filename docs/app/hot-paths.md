@@ -1,0 +1,62 @@
+# Hot paths
+
+Where Freeorbit spends its time, how large its data gets, and what each path may cost. A performance review starts here. The rules that follow from it are the `PERF-` rules in [code-standards.md](../workflow/code-standards.md).
+
+Drafted 2026-11-17 with kit v0.89.0, from the [app architecture](architecture.md), the [Uplink](../plugins/uplink/architecture.md) and [Downlink](../plugins/downlink/architecture.md) architecture, and the size profiles in each plugin's test-data crate. No budget below is measured yet, and a figure marked (guess) has no profile behind it.
+
+## Budgets
+
+What the person waits for, and the most it may take on a mid-range laptop from the last five years, with the mailbox on its own disk.
+
+| What | Budget | How it is measured |
+| --- | --- | --- |
+| Launch to the first screen | 2 s | Not measured yet |
+| Opening a page, a tab, or a service | 200 ms | Not measured yet |
+| A tick, status change, or edit in a list showing | 100 ms | Not measured yet |
+| Reading a Takeout archive | Bound by the disk: about one pass over the file, with progress at least every second | Not measured yet |
+| The scan | Bound by the disk, like the read, with progress at least every second | Not measured yet |
+| A copy or a save | Bound by the network or the disk, with a checkpoint at least every 64 messages | Not measured yet |
+| Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | Not measured yet |
+| An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
+
+## How large the data gets
+
+Each kind of data that grows with use, how much a typical person has, and the most the product must handle. The figures are the test-data size profiles.
+
+| Data | Typical | Largest it must handle |
+| --- | --- | --- |
+| Messages in a mailbox | 20,000 (guess) | 250,000, in a Takeout of 10 parts (`d27-huge`) |
+| One mbox file | 2 GB (guess) | Past 4.5 GB, in Zip64 (`d27-zip64`) |
+| One message | 100 KB (guess) | Any size: a save copies it in pieces and holds only its headers |
+| Messages from one organization | 200 (guess) | 20,000 (`d29-large`) |
+| Services on the checklist | 180 (`d23-typical`) | 600 (`d23-large`) |
+| User labels | 30 (`d32-typical`) | 120 (`d32-large`) |
+| Contacts | 400 (`d27-typical`) | 5,000 (guess) |
+| Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
+| Downlink company list | 300 | 5,000 (`large`) |
+| A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
+
+## Hot paths
+
+Each path that runs often, on a lot of data, or while the person waits. The code reviewer walks every path a change touches.
+
+| Path | Files | Runs | Data it touches | Budget | Rules |
+| --- | --- | --- | --- | --- | --- |
+| Takeout read | `plugins/uplink/backend/src/takeout/**`, `plugins/uplink/backend/src/mail/**` | Once per archive, while the person waits | Every message's headers, every contact and calendar | Reading the archive | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
+| Scan and grouping | `plugins/uplink/backend/src/services/scan/**` | After the read, and from IMAP | Every distinct message's headers, grouped by organization | The scan | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
+| IMAP read | `plugins/uplink/backend/src/gmail_imap/**`, `plugins/uplink/backend/src/imap.rs` | Advanced mode, once per connect | Every folder and every message's summary | Reading the archive | PERF-LOOP, PERF-BOUND, PERF-IPC |
+| Copy and save | `plugins/uplink/backend/src/moving/**` | Once per move, for hours on a large mailbox | Every message, byte for byte | A copy or a save | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
+| Job runner and checkpoints | `crates/core/src/jobs/**`, `crates/core/src/storage/**` | Every job, every checkpoint | Each plugin's SQLite file | Pause, turn off, or quit | PERF-BLOCK, PERF-LOOP |
+| Checklist and its commands | `plugins/uplink/backend/src/services/checklist.rs`, `plugins/uplink/backend/src/services/catalog/**`, `plugins/uplink/ui/src/pages/accounts/**` | Every open of Accounts, every tick | Up to 600 rows and the shipped catalog | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
+| Guides tab lists and runs | `plugins/uplink/backend/src/services/guides/**`, `crates/core/src/ai/claude/**` | Each open of the tab; each run | The checklist, the catalog, `found_guide`; web tasks 3 at a time | Opening a page | PERF-LOOP, PERF-BOUND, PERF-IPC |
+| Downlink requests and overview | `plugins/downlink/backend/src/requests/**`, `plugins/downlink/backend/src/dates.rs`, `plugins/downlink/ui/src/pages/**` | Every open; late is worked out on each read | Up to 1,200 requests and 10,000 events | Opening a page | PERF-LOOP, PERF-IPC, PERF-RENDER |
+| Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |
+| Startup | `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src/main.tsx`, `apps/desktop/src/shell/**`, `crates/core/src/plugin_host/**` | Every launch | Migrations, the catalog, the journey place | Launch to the first screen | PERF-START, PERF-BLOCK |
+| Assistant chat stream | `crates/core/src/ai/chat.rs`, `crates/core/src/ai/stream.rs`, `apps/desktop/src/shell/assistant/**` | Each question | The reply as it streams | An assistant reply | PERF-BLOCK, PERF-RENDER |
+
+## Known costs
+
+Each cost accepted for now, with why and what would remove it. A cost listed here is not a finding unless it has grown.
+
+- **Guides tab lists are not cached.** Find new, Check existing, and Review are queries run on each open, so a new scan or an added service shows at once. A cache would remove it if a 600-row open breaks its budget.
+- **Downlink works out late on each read.** It is never stored, so the history and the status cannot disagree (DR-01, DR-09). An index on the events would remove it if 10,000 events break the budget.

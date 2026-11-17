@@ -47,6 +47,7 @@
   },
   "review": {
     "threatModel": "docs/app/threat-model.md",
+    "hotPaths": "docs/app/hot-paths.md",
     "reads": [
       "docs/app/project-structure.md",
       "docs/app/architecture.md",
