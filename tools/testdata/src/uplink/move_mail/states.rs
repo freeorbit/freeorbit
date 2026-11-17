@@ -57,7 +57,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-move-copy-paused",
-            about: "DS-GM-32 large in 3 parts: the copy to the provider stand-in paused at about half, and the app restarted. Slow to build.",
+            about: "DS-GM-32 small: the copy to the provider stand-in paused at about half its copies, every folder partway, and the app restarted.",
             states: &["gmail-move-copy-paused"],
             build: copy_paused,
         },
@@ -180,7 +180,8 @@ pub(crate) fn choosing(core: &Core) -> Result<(), CoreError> {
 }
 
 fn copy_paused(core: &Core) -> Result<(), CoreError> {
-    read_d32(core, Profile::Large)?;
+    // The smallest source that shows a pause (R-GM-237, 37i).
+    read_d32(core, Profile::Small)?;
     let server = provider_stand_in(MARA)?;
     sign_in(core, server.imap_port, MARA)?;
     let ctx = core.context(UPLINK)?;

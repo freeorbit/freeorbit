@@ -1,5 +1,5 @@
 {
-  "data": "DS-GM-32 large in 3 parts: generate uplink d32-large",
+  "data": "DS-GM-32 small",
   "expect": "Each message once per folder; the cut message kept once, whole, or not at all (R-GM-121, R-GM-153)",
   "fixture": "mailcopy-quit-mid-append",
   "state": "gmail-move-copy-paused",

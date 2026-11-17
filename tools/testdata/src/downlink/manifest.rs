@@ -123,18 +123,26 @@ pub fn dump_state(name: &str) -> Value {
     let Some(scenario) = crate::scenarios::find(name) else {
         return json!({ "not_built": "the plugin has no call for this state yet (38h)" });
     };
-    let Ok(dir) = tempfile::tempdir() else {
-        return json!({ "not_built": "no temp folder" });
-    };
-    let built = crate::open(dir.path()).and_then(|core| {
-        (scenario.build)(&core)?;
-        Ok(core)
-    });
-    let core = match built {
-        Ok(core) => core,
-        Err(err) => return json!({ "not_built": err.to_string() }),
+    let (_dir, core) = match built(scenario) {
+        Ok(built) => built,
+        Err(err) => return json!({ "not_built": err }),
     };
     read_state(&core).unwrap_or_else(|err| json!({ "not_read": err }))
+}
+
+/// A scenario built in a folder of its own.
+#[cfg(not(test))]
+fn built(scenario: crate::Scenario) -> Result<(tempfile::TempDir, freeorbit_core::Core), String> {
+    let dir = tempfile::tempdir().map_err(|err| err.to_string())?;
+    let core = crate::open(dir.path()).map_err(|err| err.to_string())?;
+    (scenario.build)(&core).map_err(|err| err.to_string())?;
+    Ok((dir, core))
+}
+
+/// In tests, from the run's scenario cache, as the other tests build it (37i).
+#[cfg(test)]
+fn built(scenario: crate::Scenario) -> Result<(tempfile::TempDir, freeorbit_core::Core), String> {
+    Ok(crate::scenario_cache::build(scenario.name))
 }
 
 fn read_state(core: &freeorbit_core::Core) -> Result<Value, String> {

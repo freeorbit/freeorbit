@@ -12,6 +12,8 @@ pub mod e2e_files;
 pub mod greenmail;
 pub mod journeys;
 pub mod rng;
+#[cfg(test)]
+mod scenario_cache;
 pub mod scenarios;
 pub mod stamp;
 pub mod stand_in;

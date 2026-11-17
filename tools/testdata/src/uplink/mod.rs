@@ -7,12 +7,12 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-16";
+pub const SPEC_UPDATED: &str = "2026-11-17";
 /// The day this generator last matched the spec. Known gaps: S12 Spotify's
 /// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
 /// provider lists for the build check.
-pub const GENERATOR_UPDATED: &str = "2026-11-16";
-pub const SPEC_FINGERPRINT: &str = "b5a3e65ba743e242";
+pub const GENERATOR_UPDATED: &str = "2026-11-17";
+pub const SPEC_FINGERPRINT: &str = "371fe4308c0a701b";
 
 mod app_states;
 mod ask;

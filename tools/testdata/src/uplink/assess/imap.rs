@@ -252,6 +252,9 @@ mod tests {
             let path = entry.unwrap().path();
             if path.is_dir() {
                 no_file_holds_the_password(&path);
+            } else if path.ends_with(crate::TEST_SECRETS_FILE) {
+                // The keychain's stand-in, where the password belongs (37i).
+                continue;
             } else {
                 let bytes = std::fs::read(&path).unwrap();
                 assert!(

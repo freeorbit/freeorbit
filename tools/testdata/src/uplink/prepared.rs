@@ -196,9 +196,6 @@ pub(crate) fn forwarding_on(core: &Core, keep_copy: bool) -> Result<(), CoreErro
 
 #[cfg(test)]
 mod tests {
-    /// The 38e state that is slow: the paused copy reads DS-GM-32 large.
-    const SLOW: [&str; 1] = ["gmail-move-copy-paused"];
-
     fn new_names() -> Vec<&'static str> {
         [
             super::super::provider::NAMES,
@@ -218,9 +215,6 @@ mod tests {
                 Some("2026-11-13"),
                 "{name}"
             );
-            if SLOW.contains(&name) {
-                continue;
-            }
             let started = std::time::Instant::now();
             crate::scenarios::build(name);
             eprintln!("{name}: {:?}", started.elapsed());
@@ -230,17 +224,5 @@ mod tests {
             64,
             "64 states, the shared names among them (38e2, 38e3), and gmail-provider-pick-dropped"
         );
-    }
-
-    /// The paused copy reads DS-GM-32 large:
-    /// `cargo test -p freeorbit-testdata slow_38e -- --ignored`
-    #[test]
-    #[ignore = "DS-GM-32 large"]
-    fn the_slow_38e_state_builds() {
-        for name in SLOW {
-            let started = std::time::Instant::now();
-            crate::scenarios::build(name);
-            eprintln!("{name}: {:?}", started.elapsed());
-        }
     }
 }
