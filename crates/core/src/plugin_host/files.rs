@@ -47,7 +47,18 @@ impl ApprovedFiles for FileStore {
         let Some(path) = self.picked_path(plugin_id, key)? else {
             return Ok(None);
         };
-        let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
+        let path = Path::new(&path);
+        if !path.is_file() {
+            // Moved or deleted since it was picked: say so by name, so the
+            // plugin can offer to pick it again or forget it (GM-01).
+            return Ok(Some(ApprovedFile {
+                name: file_name(path),
+                bytes: 0,
+                parts: 1,
+                missing: true,
+            }));
+        }
+        let parts = parts_of(path).map_err(PluginError::Other)?;
         Ok(Some(describe(&parts)?))
     }
 
@@ -58,7 +69,7 @@ impl ApprovedFiles for FileStore {
         let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
         let mut files = Vec::with_capacity(parts.len());
         for part in parts {
-            files.push(File::open(part).map_err(moved_file)?);
+            files.push(File::open(&part).map_err(|err| moved_file(err, &part))?);
         }
         Ok(files)
     }
@@ -385,19 +396,25 @@ fn describe(parts: &[PathBuf]) -> Result<ApprovedFile, PluginError> {
     let first = parts
         .first()
         .ok_or_else(|| PluginError::Other("Choose an archive that is on this computer.".into()))?;
-    let name = first
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "archive".to_owned());
     let mut bytes = 0u64;
     for part in parts {
-        bytes += std::fs::metadata(part)?.len();
+        bytes += std::fs::metadata(part)
+            .map_err(|err| moved_file(err, part))?
+            .len();
     }
     Ok(ApprovedFile {
-        name,
+        name: file_name(first),
         bytes,
         parts: parts.len() as u32,
+        missing: false,
     })
+}
+
+/// A path's file name, for the user; never the folder it is in.
+fn file_name(path: &Path) -> String {
+    path.file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "archive".to_owned())
 }
 
 /// The picked file, plus numbered siblings (`name-001.zip` …) when the name
@@ -464,9 +481,12 @@ fn split_part(name: &str) -> Option<(String, u32, String)> {
 
 /// The plain reason for a picked file that has gone, as after a restore on
 /// another computer (APP-21).
-fn moved_file(error: std::io::Error) -> PluginError {
+fn moved_file(error: std::io::Error, path: &Path) -> PluginError {
     if error.kind() == std::io::ErrorKind::NotFound {
-        PluginError::Other("That file is no longer where you picked it. Pick it again.".into())
+        PluginError::Other(format!(
+            "{} is no longer where you picked it. Pick it again, or forget it.",
+            file_name(path)
+        ))
     } else {
         error.into()
     }

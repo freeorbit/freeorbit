@@ -2,7 +2,7 @@ import type { PrepareStatus } from "@freeorbit/plugin-client";
 import { openWebAddress, percent } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { archiveLine, fileSizeLabel } from "../../text/format.ts";
+import { archiveLine, fileSizeLabel, missingArchiveLine } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import styles from "./Prepare.module.css";
 
@@ -27,6 +27,24 @@ export function Bring({
   onResume: () => void;
 }) {
   const phase = status?.phase ?? "none";
+  if (status?.fileMissing) {
+    // GM-01.13: moved or deleted since it was picked. Name it, keep a read
+    // summary in view, and offer to pick it again or forget it.
+    return (
+      <div>
+        {phase === "ready" && <p>{archiveLine(status)}</p>}
+        <ErrorLine text={missingArchiveLine(status.fileName ?? "The archive")} className={styles.error} />
+        <div className={styles.useRow}>
+          <Button variant="primary" onClick={onChoose} disabled={busy}>
+            Choose the archive again
+          </Button>
+          <Button onClick={onForget} disabled={busy}>
+            Forget this archive
+          </Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div>
       <p className={styles.intro}>

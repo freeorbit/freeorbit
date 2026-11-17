@@ -26,6 +26,7 @@ Acceptance:
 - A read cut short by quitting opens paused, with Resume and no archive name.
 - Past a kind's limit (entries, paths, contacts, filters), the archive could not be read, with that reason. Risk: high (outside input)
 - Mail comes from one source: connecting Gmail forgets the Takeout's mail, and a Takeout then adds only contacts, calendars, and filters.
+- If the archive is moved or deleted, the step names the file and offers to choose it again or forget it.
 
 ### GM-02. See the size of the job
 

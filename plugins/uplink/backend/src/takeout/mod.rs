@@ -63,6 +63,9 @@ pub struct PrepareStatus {
     /// summary names the parts it read (GM-01.8). Parts run from 1 with no
     /// gap, so the first and last name them all.
     pub file_last_part: Option<String>,
+    /// The picked archive is no longer where it was picked: moved or deleted.
+    /// The step names it and offers to choose it again or forget it (GM-01.13).
+    pub file_missing: bool,
     pub phase: ReadPhase,
     #[specta(type = specta_typescript::Number)]
     pub done: u64,
@@ -210,6 +213,7 @@ pub fn status(
         file_last_part: file
             .as_ref()
             .and_then(|file| last_part(&file.name, file.parts)),
+        file_missing: file.as_ref().is_some_and(|file| file.missing),
         phase,
         done,
         total,

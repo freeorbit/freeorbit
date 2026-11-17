@@ -190,3 +190,8 @@ export function splitServer(text: string): { host: string; port: number } {
   const loopback = trimmed === "localhost" || trimmed === "127.0.0.1";
   return { host: trimmed, port: loopback ? 3143 : 993 };
 }
+
+/** The picked archive is gone from where it was picked (GM-01.13). */
+export function missingArchiveLine(name: string): string {
+  return `${name} is no longer where you picked it. It may have been moved or deleted. Choose it again, or forget it.`;
+}

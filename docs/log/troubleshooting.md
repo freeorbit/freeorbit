@@ -695,3 +695,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The API compiles `output_config.format`'s schema into a grammar. The reply schema in `guides/reply.rs` copied a section, with two `["string", "null"]` fields, into three places, and a link into five. The schema stayed within the documented limits (16 union fields, 24 optional fields), but crossed the API's internal size limit. The stand-in Claude takes any schema, so no test met it; 37a's one real call used a small schema.
 - **Fix.** The schema has no union types and no optional fields: a section leaves `text` or `steps` empty, `help` is empty when there is none, and a link and a section are written once under `$defs`. The reader still takes null. The guides prompt says so.
 - **Check.** `the_schema_stays_small_enough_to_compile` in `reply.rs` holds the shape; one real Guides run on a developer build passed (Ken, 2026-11-17).
+### Bring in your mail shows only "The app could not read or write that file"
+
+2026-11-17. Fixed in `uplink/missing-archive` (D-GM-139).
+
+- **Symptom.** After the picked Takeout archive was moved or deleted, Prepare's first step showed only that line, with no file name and no Forget.
+- **Cause.** Core's `info` for a picked file read each part's size, and a missing file failed as a plain I/O error. Uplink's step status asks for that info on every load, so the whole step failed, and its Forget button was never drawn (GM-01.4).
+- **Fix.** `info` reports a picked file that is gone as `missing`, with its name and no size. The step names it and offers Choose the archive again and Forget this archive (GM-01.13). A read of a missing part names the file too.
+- **Check.** `a_picked_file_that_is_gone_is_named_as_missing` in core and `a_moved_archive_is_named_and_the_step_still_opens` in Uplink.
