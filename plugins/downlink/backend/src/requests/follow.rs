@@ -272,10 +272,9 @@ pub fn close(
         _ => None,
     };
     // The close and its check go in together, or neither does (ERR-012).
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
+    ctx.with_tx(|tx| {
         insert_event(
-            &tx,
+            tx,
             id,
             EventKind::Closed,
             today,
@@ -283,8 +282,7 @@ pub fn close(
             Some(outcome.as_str()),
             None,
         )?;
-        set_check_day(&tx, id, check)?;
-        tx.commit()?;
+        set_check_day(tx, id, check)?;
         Ok(())
     })?;
     request(ctx, id, today)
@@ -348,16 +346,14 @@ pub fn check_again(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestV
     }
     let lives = crate::residence(ctx)?;
     // The new request, what it asks, and dropping the check go in together (ERR-012).
-    let fresh = ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
-        let company = stored(&tx, id)?.company_id;
-        let fresh = insert_request(&tx, lives.as_ref(), company, today)?;
+    let fresh = ctx.with_tx(|tx| {
+        let company = stored(tx, id)?.company_id;
+        let fresh = insert_request(tx, lives.as_ref(), company, today)?;
         tx.execute(
             "UPDATE request SET rights = ?2 WHERE id = ?1",
             params![fresh, rights_text(&[RightId::Access])],
         )?;
-        set_check_day(&tx, id, None)?;
-        tx.commit()?;
+        set_check_day(tx, id, None)?;
         Ok(fresh)
     })?;
     request(ctx, fresh, today)

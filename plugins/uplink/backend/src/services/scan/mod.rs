@@ -304,8 +304,7 @@ fn save(
     done: bool,
     orgs: &BTreeMap<String, Org>,
 ) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
+    ctx.with_tx(|tx| {
         tx.execute("DELETE FROM found_service", [])?;
         tx.execute("DELETE FROM scan_progress", [])?;
         tx.execute(
@@ -336,7 +335,6 @@ fn save(
                 ],
             )?;
         }
-        tx.commit()?;
         Ok(())
     })
 }

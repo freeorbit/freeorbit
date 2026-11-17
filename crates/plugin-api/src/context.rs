@@ -23,6 +23,9 @@ pub struct PluginContext {
     web: Arc<dyn WebTasks>,
     /// The day this app runs on, shared with the app that made the context.
     today: AppDay,
+    /// Kept alive for as long as this context or a copy of it lives: core
+    /// counts the plugin in use until it drops, so a delete waits (SEC-101).
+    _in_use: Option<Arc<dyn std::any::Any + Send + Sync>>,
 }
 
 /// The fixed day one app runs on, `YYYY-MM-DD`, or None for the clock's.
@@ -66,7 +69,15 @@ impl PluginContext {
             progress,
             web,
             today: AppDay::default(),
+            _in_use: None,
         }
+    }
+
+    /// The same context, holding `token` until its last copy drops. Core
+    /// uses it to know a plugin is in use (SEC-101).
+    pub fn holding(mut self, token: Arc<dyn std::any::Any + Send + Sync>) -> Self {
+        self._in_use = Some(token);
+        self
     }
 
     /// The same context on its app's day, as core gives one (37g).
@@ -179,6 +190,20 @@ impl PluginContext {
     ) -> Result<T, PluginError> {
         let conn = self.db.lock().map_err(|_| PluginError::StorageLock)?;
         f(&conn)
+    }
+
+    /// Run `f` in one transaction on this plugin's database: every write
+    /// lands together, with one sync, or none does. Use it for any write of
+    /// more than one row (PERF-002).
+    pub fn with_tx<T>(
+        &self,
+        f: impl FnOnce(&Connection) -> Result<T, PluginError>,
+    ) -> Result<T, PluginError> {
+        let conn = self.db.lock().map_err(|_| PluginError::StorageLock)?;
+        let tx = conn.unchecked_transaction()?;
+        let out = f(&tx)?;
+        tx.commit()?;
+        Ok(out)
     }
 
     pub fn secret(&self, key: &str) -> Result<Option<String>, PluginError> {

@@ -8,6 +8,29 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-017](#dep-017) | Low | accepted-risk | chrono is unmaintained, through async-imap and rmcp | Cargo.lock:711 |
+| [MOD-111](#mod-111) | Low | verified | models.rs is over 600 lines | crates/core/src/ai/models.rs:25 |
+| [SEC-099](#sec-099) | Low | verified | The manifest's Claude line says what Find sends, not what Check sends | plugins/uplink/manifest.toml:71 |
+| [TEST-039](#test-039) | Low | verified | The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:27 |
+| [CMT-053](#cmt-053) | Low | verified | Comments that no longer hold, and a shared function with none | plugins/uplink/backend/src/services/guides/flags.rs:19 |
+| [MOD-208](#mod-208) | Info | verified | recheck_found reads every found guide to update one | plugins/uplink/backend/src/services/guides/store.rs:423 |
+| [ERR-071](#err-071) | Medium | verified | Removing an added task leaves its found guide, and a new task can inherit it | plugins/uplink/backend/src/services/guide/tasks.rs:93 |
+| [CMT-054](#cmt-054) | Low | verified | Comments that no longer hold after found guides moved to tab ids | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:52 |
+| [UI-015](#ui-015) | Info | verified | Delete account asked is read from the task list, not from the backend | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:84 |
+| [MOD-210](#mod-210) | Low | verified | The app's today as text is built the same way in two places | plugins/uplink/backend/src/finish/mod.rs:166 |
+| [ERR-072](#err-072) | Low | verified | A mistyped fixed day falls back to the real clock without a word | crates/core/src/lib.rs:84 |
+| [NAME-017](#name-017) | Info | verified | One type has two names in core: AppDay and FixedDay | crates/core/src/lib.rs:88 |
+| [TEST-042](#test-042) | Low | verified | The pacing test sleeps 1.5 s and asserts on wall-clock time | tools/testdata/src/stand_in/claude.rs |
+| [MOD-211](#mod-211) | Low | verified | Cached scenario folders are never deleted | tools/testdata/src/scenario_cache.rs |
+| [ERR-073](#err-073) | Low | verified | Cache check ignores read failures, so it can pass on blind data | tools/testdata/src/scenario_cache.rs |
+| [MOD-212](#mod-212) | Low | verified | Each plugin's testkit.rs is the same 38 lines, copied | plugins/uplink/tools/testdata/src/testkit.rs |
+| [MOD-213](#mod-213) | Info | verified | Small helpers written again across the test-data crates | plugins/uplink/tools/testdata/src/updates/fixtures.rs |
+| [MOD-215](#mod-215) | Low | verified | rust-changed.mjs and rust-tests.mjs import each other | tools/check/rust-tests.mjs:16 |
+| [MOD-216](#mod-216) | Info | verified | Launching a test binary and its label are written in two files | tools/check/test-times.mjs:55 |
+| [TEST-043](#test-043) | Info | verified | lastTimes and the runner's spawn-error path have no test | tools/check/rust-tests.mjs:42 |
+| [MOD-217](#mod-217) | Low | verified | The services folder path is retyped in the ship dialog | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipButton.tsx:41 |
+| [MOD-219](#mod-219) | Low | verified | Three hand-written copies of the link mapping in ship/file.rs | plugins/uplink/backend/src/services/ship/file.rs:92 |
+| [MOD-220](#mod-220) | Info | verified | matches repeats the full GuideBody path | plugins/uplink/backend/src/services/ship/mod.rs:269 |
 | [MOD-043](#mod-043) | Low | superseded | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [ERR-070](#err-070) | Low | verified | Guides test data keeps today in a process-wide setting, written outside its lock | tools/testdata/src/uplink/guides_tab.rs:47 |
 | [STD-017](#std-017) | Low | verified | A task name over 80 characters is cut in the request, then fails the reply match, so the paid run is wasted | plugins/uplink/backend/src/services/guides/request.rs:62 |
@@ -398,6 +421,396 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### DEP-017
+
+**chrono is unmaintained, through async-imap and rmcp**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Found | 2026-11-18 |
+| Evidence | RUSTSEC-2026-0543 (cargo-audit, deny, osv) for chrono 0.4.45 via async-imap 0.12.0 and rmcp 3.9.0; no patched version; no direct dependency. |
+| Why it matters | A date-parsing crate on the IMAP path gets no future fixes. |
+| Suggestion | Accept the risk as DEP-012 was; watch async-imap and rmcp for a release without chrono. |
+| Decision | Accept risk, no patched chrono; watch async-imap and rmcp, 2026-11-18 |
+
+### MOD-111
+
+**models.rs is over 600 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-SIZE |
+| Note | Fixed in chunk 35j, 2026-11-08. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-08 |
+| Evidence | 622 lines in four parts: the catalog (25-217), the screen types, the download thread, and the Core methods. |
+| Why it matters | The catalog grew this chunk and is data and parsing the download thread does not need. |
+| Suggestion | Move the catalog to ai/catalog.rs. |
+| Decision | Accept, fix now, 2026-11-08. |
+
+### SEC-099
+
+**The manifest's Claude line says what Find sends, not what Check sends**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37c, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | sends names only names, domains and task names; a Check also sends each guide's current sections and why it may be stale (request.rs:55-72). |
+| Why it matters | The Catalog shows this text for the permission, so guide contents leaving the computer is not said. |
+| Suggestion | Add 'and, for a Check, each guide's current steps and whether it is old or flagged'. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### TEST-039
+
+**The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 37c, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | opensOn, newer_than_ours and findRow have no test; guides_tab.rs asserts estimate < 6, retyped from D-GM-121. |
+| Why it matters | UI logic with no test; a caller re-proving a rule with a copied value. |
+| Suggestion | Move opensOn to a .ts with a test table, add a newer_than_ours case, drop the < 6 assert. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### CMT-053
+
+**Comments that no longer hold, and a shared function with none**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37c, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | flags.rs:19 'GuideWhich guide on a task'; ai/mod.rs's list is old; scenarios.rs today() omits the check day; FoundGuide.tsx:146's comment; saved_use has none. |
+| Why it matters | A reader is misled. |
+| Suggestion | Reword each and add a line to saved_use. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-208
+
+**recheck_found reads every found guide to update one**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-LIST |
+| Note | Fixed in 37c, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | read_found loads and parses every row to update one, per matched task; read_found has a stray inner block. |
+| Why it matters | Work grows with every found guide. |
+| Suggestion | Select the one row; drop the block. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-071
+
+**Removing an added task leaves its found guide, and a new task can inherit it**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | Fixed in 37e, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | remove_task_with deletes own_task and own_guide, not found_guide; add_task_with reuses own-<MAX(position)+1>, so removing the last task and adding another gets the same id, and read_found's join shows the old guide on the new tab. |
+| Why it matters | A guide found for one task reappears, unchecked, under a different task's name in the tab, Review and the export. |
+| Suggestion | Delete the found_guide row in remove_task_with, with a test: add, find, remove, add again. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### CMT-054
+
+**Comments that no longer hold after found guides moved to tab ids**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37e, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | FoundGuide says a found guide is only on a built-in task tab; store.rs says a removed task takes its found guide with it, which it does not. |
+| Why it matters | The next reader assumes a found guide always has a TaskId. |
+| Suggestion | Reword both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### UI-015
+
+**Delete account asked is read from the task list, not from the backend**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-STATUS |
+| Note | Fixed in 37e, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | deleteAsked comes from row.tasks.includes('delete-account'); the backend sends delete_offered only. |
+| Why it matters | The button's state is a side effect of tasks. |
+| Suggestion | Send delete_asked in FindRow. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-210
+
+**The app's today as text is built the same way in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37g, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | finish::today and guides::store::today both return Clock::of(ctx).today.to_string(). |
+| Why it matters | A change to the day's form must be made twice. |
+| Suggestion | One today(ctx) in mail::day, called by both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-072
+
+**A mistyped fixed day falls back to the real clock without a word**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in 37g, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | set_today and the FREEORBIT_TODAY start day store any string; Clock::of drops one that does not parse. |
+| Why it matters | A typo such as 2026-1-13 quietly runs on today, failing tests far from the typo. |
+| Suggestion | Check the format in Core::set_today and at the start day, and say so. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### NAME-017
+
+**One type has two names in core: AppDay and FixedDay**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in 37g, 2026-11-17. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | core imports AppDay as FixedDay and uses that name in Core and JobEnv. |
+| Why it matters | Searching for either name misses the other. |
+| Suggestion | Use AppDay throughout and drop the alias. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### TEST-042
+
+**The pacing test sleeps 1.5 s and asserts on wall-clock time**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed 2026-11-17: messages returns the pace and the /paced route sleeps it; a_guide_reply_carries_its_pace asserts the value, with no sleep. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | only_the_apps_address_is_paced calls respond for /paced/v1/messages, which sleeps 1500 ms, then asserts elapsed >= 1500 ms there and < 500 ms for /v1/messages. |
+| Why it matters | 37h exists to cut test time, and this test adds 1.5 s; the < 500 ms bound can flake on a loaded machine with tests in parallel. |
+| Suggestion | Pull out pace(guide, paced) -> Duration, assert on its value, and keep the one sleep at the call site. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-211
+
+**Cached scenario folders are never deleted**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed 2026-11-17: built folders go under one run folder in the temp directory; each run removes run folders more than an hour old. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | Each built folder is a TempDir held in a static OnceLock map; statics are not dropped at exit, so every run leaves its built folders in the temp directory. |
+| Why it matters | Over 150 folders a run, with databases and test-secrets.json, pile up in /tmp, which is RAM here. |
+| Suggestion | Keep built folders under one per-run folder, and remove stale run folders when the next run starts. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### ERR-073
+
+**Cache check ignores read failures, so it can pass on blind data**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-17: the fingerprint, row counts, file walk, and naming check return errors; any read error builds that scenario fresh, saying why. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | row_counts skips a database that fails to open, counts fall back to -1, tables to empty, and the Core reads use .ok(); the same failure on both sides makes before and after match. |
+| Why it matters | The probe exists to catch a bad copy; swallowed read errors let one through as copyable. |
+| Suggestion | Return Result from the fingerprint's reads, and treat any read error as Fresh, saying why on stderr. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-212
+
+**Each plugin's testkit.rs is the same 38 lines, copied**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: the lookups live in testdata-base's testkit, taking the plugin; each plugin's testkit.rs only names its plugin. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | plugins/uplink/tools/testdata/src/testkit.rs and plugins/downlink/tools/testdata/src/testkit.rs match line for line: find, today_for, register, build, open, differing only in which crate::plugin() they call. |
+| Why it matters | A third plugin copies it again, and a fix to the cache or register path must be made in each copy. |
+| Suggestion | Put the five functions in freeorbit_testdata_base, taking the plugin's fn() -> TestDataPlugin; each testkit.rs becomes a few lines. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-213
+
+**Small helpers written again across the test-data crates**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: pretty_json and sha256_hex in testdata-base, used by all five sites. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | pretty (pretty JSON plus a newline) is in updates/fixtures.rs:12, assess/fixtures/mod.rs:27, and downlink manifest.rs:93; sha256 as hex is in assess/mod.rs:327 and testdata-base stand_in/files.rs:89. |
+| Why it matters | After the split they can no longer share a module by accident. |
+| Suggestion | Move both into testdata-base, next to rng.rs. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-215
+
+**rust-changed.mjs and rust-tests.mjs import each other**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.mjs imports build from rust-changed.mjs, and rust-changed.mjs imports defaultJobs, lastTimes, runAll from rust-tests.mjs; both also read FREEORBIT_TEST_JOBS. |
+| Why it matters | The cycle loads only because both sides use the imports after load; a top-level use would break whichever file is not the entry. |
+| Suggestion | Move build and the jobs setting into a third file, such as tools/check/rust-binaries.mjs, that both runners import. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-216
+
+**Launching a test binary and its label are written in two files**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.mjs runBinary and test-times.mjs both spawn binary.executable with cwd binary.dir and CARGO_MANIFEST_DIR; test-times.mjs builds the label by hand that rust-tests.mjs label() builds. |
+| Why it matters | A label change in one silently breaks the slowest-first order, as lastTimes just misses. |
+| Suggestion | Export label and the launch options from one file and use them in both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### TEST-043
+
+**lastTimes and the runner's spawn-error path have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.test.mjs covers order, defaultJobs, pool, and runAll; lastTimes and the spawn error branch are untested. |
+| Why it matters | The label match between test-times.json and lastTimes is what keeps the slowest-first order, and nothing checks it. |
+| Suggestion | Test lastTimes on a test-times.json in the shape test-times.mjs writes, and runAll on a missing executable. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-217
+
+**The services folder path is retyped in the ship dialog**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: ShipPreview.path from SERVICES_FOLDER, shown by the dialog. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | ShipButton.tsx:41 and :80 write plugins/uplink/data/services, which is SERVICES_FOLDER in ship/mod.rs:33. |
+| Why it matters | If the folder moves, the dialog shows the old path and no test catches it. |
+| Suggestion | ShipPreview carries the relative path, built from SERVICES_FOLDER and file_name. |
+| Decision | Accept, fix now, 2026-11-17 |
+
+### MOD-219
+
+**Three hand-written copies of the link mapping in ship/file.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed 2026-11-17: From<&GuideSource> and From<&GuideLink> for OutLink. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | file.rs maps a link to OutLink { label, address } at 92-99, 195-201 and 243-249. |
+| Why it matters | A new link field must be added in three places. |
+| Suggestion | From<&GuideSource> and From<&GuideLink> for OutLink, used in all three. |
+| Decision | Accept, fix now, 2026-11-17 |
+
+### MOD-220
+
+**matches repeats the full GuideBody path**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: GuideBody imported. Verified in the 37m1 deep review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | crate::services::catalog::GuideBody is written four times in matches; the module is imported at line 23. |
+| Why it matters | Noise for the reader. |
+| Suggestion | Add GuideBody to the use line. |
+| Decision | Accept, fix now, 2026-11-17 |
 
 ### MOD-043
 

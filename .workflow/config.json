@@ -300,7 +300,7 @@
       },
       {
         "name": "lint",
-        "command": "cargo clippy --workspace --all-targets -- -D warnings"
+        "command": "cargo clippy --workspace --all-targets -- -D warnings && cargo clippy -p freeorbit-desktop --features dev-catalog --all-targets -- -D warnings"
       },
       {
         "name": "rust tests (changed)",

@@ -1,6 +1,7 @@
 //! Backup, restore, and the data folder (APP-18, APP-21). A restore and a move
 //! finish on the next launch, so both restart the app.
 
+use crate::commands::{blocking, blocking_app};
 use std::path::{Path, PathBuf};
 
 use freeorbit_core::data_folder::location;
@@ -17,6 +18,7 @@ pub struct Startup {
 }
 
 /// The data folder the app expected and could not find, if any (APP-18).
+/// Reads memory only, so it stays a plain command (PERF-001).
 #[tauri::command]
 #[specta::specta]
 pub fn missing_data_folder(startup: State<'_, Startup>) -> Option<String> {
@@ -33,13 +35,13 @@ pub fn retry_data_folder(app: AppHandle) {
 /// Use a folder the user found, if it holds Freeorbit data (APP-18).
 #[tauri::command]
 #[specta::specta]
-pub fn choose_data_folder(
-    app: AppHandle,
-    startup: State<'_, Startup>,
-    path: String,
-) -> Result<(), CommandError> {
-    location::use_folder(&startup.default_dir, Path::new(&path))?;
-    restart(&app);
+pub async fn choose_data_folder(app: AppHandle, path: String) -> Result<(), CommandError> {
+    blocking_app(app, move |app| {
+        let startup = app.state::<Startup>();
+        location::use_folder(&startup.default_dir, Path::new(&path))?;
+        restart(&app);
+    })
+    .await
 }
 
 /// Whether a passphrase can lock a backup, before the user picks where to save
@@ -55,12 +57,10 @@ pub fn check_passphrase(passphrase: String) -> Result<(), CommandError> {
 #[tauri::command]
 #[specta::specta]
 pub async fn back_up(app: AppHandle, path: String, passphrase: String) -> Result<(), CommandError> {
-    tauri::async_runtime::spawn_blocking(move || {
-        app.state::<Core>()
-            .back_up(&passphrase, Path::new(&path))
-            .map_err(CommandError::from)
+    blocking(app, move |core| {
+        Ok(core.back_up(&passphrase, Path::new(&path))?)
     })
-    .await?
+    .await
 }
 
 /// Check a backup and restart, and the next launch swaps it in (APP-21). A
@@ -72,50 +72,48 @@ pub async fn restore_backup(
     path: String,
     passphrase: String,
 ) -> Result<(), CommandError> {
-    let handle = app.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        handle
-            .state::<Core>()
-            .stage_restore(Path::new(&path), &passphrase)
-            .map_err(CommandError::from)
+    blocking(app.clone(), move |core| {
+        Ok(core.stage_restore(Path::new(&path), &passphrase)?)
     })
-    .await??;
+    .await?;
     restart(&app);
 }
 
 /// The restore that just finished, once, for the dialog after the restart.
 #[tauri::command]
 #[specta::specta]
-pub fn take_restored(
-    core: State<'_, Core>,
+pub async fn take_restored(
+    app: AppHandle,
 ) -> Result<Option<freeorbit_core::data_folder::backup::Restored>, CommandError> {
-    Ok(core.take_restored()?)
+    blocking(app, move |core| Ok(core.take_restored()?)).await
 }
 
 /// Whether the data can move to the folder the user picked, before anything
 /// is copied: refused with why, ready, or a Freeorbit folder to use (APP-18.7).
 #[tauri::command]
 #[specta::specta]
-pub fn check_move_target(
-    core: State<'_, Core>,
-    startup: State<'_, Startup>,
+pub async fn check_move_target(
+    app: AppHandle,
     path: String,
 ) -> Result<location::MoveTarget, CommandError> {
-    Ok(core.move_target(&startup.default_dir, Path::new(&path))?)
+    blocking_app(app, move |app| {
+        let core = app.state::<Core>();
+        let startup = app.state::<Startup>();
+        Ok(core.move_target(&startup.default_dir, Path::new(&path))?)
+    })
+    .await
 }
 
 /// Move the data to the folder the user picked, then restart (APP-18).
 #[tauri::command]
 #[specta::specta]
 pub async fn move_data_folder(app: AppHandle, path: String) -> Result<(), CommandError> {
-    let handle = app.clone();
-    tauri::async_runtime::spawn_blocking(move || {
+    blocking_app(app.clone(), move |handle| {
         let default_dir = handle.state::<Startup>().default_dir.clone();
-        handle
+        Ok(handle
             .state::<Core>()
-            .move_folder(&default_dir, Path::new(&path))
-            .map_err(CommandError::from)
+            .move_folder(&default_dir, Path::new(&path))?)
     })
-    .await??;
+    .await?;
     restart(&app);
 }

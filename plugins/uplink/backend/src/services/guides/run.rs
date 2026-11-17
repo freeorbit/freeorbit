@@ -71,7 +71,7 @@ fn begin(ctx: &PluginContext, kind: RunKind, cap_cents: u32) -> Result<Started, 
             RunKind::Check => "Tick a guide to check first.".into(),
         }));
     }
-    let run = ctx.with_db(|conn| {
+    let run = ctx.with_tx(|conn| {
         store::stop_cut_runs(conn)?;
         let run = store::start_run(conn, kind, &today(ctx), cap_cents, &services)?;
         store::set_ticks(conn, kind, &Default::default())?;
@@ -411,7 +411,7 @@ fn keep(
         Err(why) => return Ok((ServiceState::Failed, Some(format!("Not kept · {why}")))),
     };
     let today = today(ctx);
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (tab, guide) in &found {
             let builtin = TaskId::parse(tab);
             let which = item

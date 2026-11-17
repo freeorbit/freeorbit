@@ -2,7 +2,7 @@
 
 Where Freeorbit spends its time, how large its data gets, and what each path may cost. A performance review starts here. The rules that follow from it are the `PERF-` rules in [code-standards.md](../workflow/code-standards.md).
 
-Drafted 2026-11-17 with kit v0.89.0, from the [app architecture](architecture.md), the [Uplink](../plugins/uplink/architecture.md) and [Downlink](../plugins/downlink/architecture.md) architecture, and the size profiles in each plugin's test-data crate. No budget below is measured yet, and a figure marked (guess) has no profile behind it.
+Drafted 2026-11-17 with kit v0.89.0, from the [app architecture](architecture.md), the [Uplink](../plugins/uplink/architecture.md) and [Downlink](../plugins/downlink/architecture.md) architecture, and the size profiles in each plugin's test-data crate. A budget is measured where its row says so (D-APP-079), on the data folder's own disk: a temporary folder in RAM makes every sync free. A figure marked (guess) has no profile behind it.
 
 ## Budgets
 
@@ -13,10 +13,10 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | Launch to the first screen | 2 s | Not measured yet |
 | Opening a page, a tab, or a service | 200 ms | Not measured yet |
 | A tick, status change, or edit in a list showing | 100 ms | Not measured yet |
-| Reading a Takeout archive | Bound by the disk: about one pass over the file, with progress at least every second | Not measured yet |
-| The scan | Bound by the disk, like the read, with progress at least every second | Not measured yet |
+| Reading a Takeout archive | Bound by the disk: about one pass over the file, with progress at least every second | `d27-huge`, 250,000 messages in 10 parts: 0.6 s on ext4 (37m1, `time_a_paused_read`) |
+| The scan | Bound by the disk, like the read, with progress at least every second | Progress writes: one a message before 37m1, each a synced commit of about 5 ms on ext4; at most four a second after (PERF-003) |
 | A copy or a save | Bound by the network or the disk, with a checkpoint at least every 64 messages | Not measured yet |
-| Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | Not measured yet |
+| Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | A Takeout read paused at 97% of `d27-huge`, 1,497 domains to save, on ext4: 7,540 ms before 37m1, 17 ms after (one transaction, PERF-002) |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 
 ## How large the data gets

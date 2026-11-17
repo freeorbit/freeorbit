@@ -191,7 +191,7 @@ pub fn connect(
             Err(err) => return Ok(Some(err.to_string())),
         };
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         // The same mailbox signed in again keeps what was copied and what
         // failed, so a retry copies only what is missing (GM-10).
         let same = load_user(conn)?.is_some_and(|before| before.eq_ignore_ascii_case(&account.user));
@@ -238,7 +238,7 @@ pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
 /// Before the copy job starts, or a retry: every ticked folder that is not
 /// copied goes back to pending, and the pass starts from the first message.
 pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute("DELETE FROM imap_progress", [])?;
         let mut stmt = conn.prepare("SELECT gmail, state, turned_away FROM imap_folder")?;
         let rows = stmt
@@ -289,7 +289,7 @@ pub fn count(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
         Ok(counted) => counted,
         Err(err) => return Ok(Some(err.to_string())),
     };
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (name, n) in counted {
             conn.execute(
                 "UPDATE imap_folder SET accepted = CASE WHEN counted = ?2 THEN accepted ELSE 0 END, counted = ?2 WHERE gmail = ?1",

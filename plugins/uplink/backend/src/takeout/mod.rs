@@ -275,16 +275,22 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     })?;
     if snap.paused {
         if !beside_imap {
-            save_progress(ctx, snap.messages, &snap.domains)?;
-            ctx.with_db(|conn| write_folder_sets(conn, &snap.folder_sets))?;
+            // One commit, so a pause saves all of it or none (ERR-074).
+            ctx.with_tx(|conn| {
+                save_progress(conn, snap.messages, &snap.domains)?;
+                write_folder_sets(conn, &snap.folder_sets)
+            })?;
         }
         return Ok(JobRun::Paused);
     }
-    if !beside_imap {
-        save_summary(ctx, &snap)?;
-        ctx.with_db(|conn| write_folder_sets(conn, &snap.folder_sets))?;
-    }
-    ctx.with_db(|conn| {
+    // The summary marks the read finished, so it lands in the same commit as
+    // everything the read found: a quit between them cannot strand the job
+    // with a summary and no contacts (ERR-074).
+    ctx.with_tx(|conn| {
+        if !beside_imap {
+            save_summary(conn, &snap)?;
+            write_folder_sets(conn, &snap.folder_sets)?;
+        }
         conn.execute("DELETE FROM takeout_filter", [])?;
         conn.execute(
             "INSERT INTO takeout_filter_file (id, present) VALUES (1, ?1)
@@ -363,44 +369,40 @@ fn load_resume(ctx: &PluginContext) -> Result<Resume, PluginError> {
 }
 
 fn save_progress(
-    ctx: &PluginContext,
+    conn: &Connection,
     messages: u64,
     domains: &BTreeSet<String>,
 ) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    conn.execute(
+        "INSERT INTO takeout_progress (id, messages) VALUES (1, ?1)
+         ON CONFLICT(id) DO UPDATE SET messages = ?1",
+        params![messages as i64],
+    )?;
+    conn.execute("DELETE FROM takeout_domain", [])?;
+    for domain in domains {
         conn.execute(
-            "INSERT INTO takeout_progress (id, messages) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET messages = ?1",
-            params![messages as i64],
+            "INSERT INTO takeout_domain (domain) VALUES (?1)",
+            params![domain],
         )?;
-        conn.execute("DELETE FROM takeout_domain", [])?;
-        for domain in domains {
-            conn.execute(
-                "INSERT INTO takeout_domain (domain) VALUES (?1)",
-                params![domain],
-            )?;
-        }
-        Ok(())
-    })
+    }
+    Ok(())
 }
 
-fn save_summary(ctx: &PluginContext, snap: &archive::Snapshot) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        write_summary(
-            conn,
-            &TakeoutSummary {
-                messages: snap.messages,
-                mailbox_bytes: snap.mailbox_bytes,
-                contacts: snap.contacts,
-                calendars: snap.calendars,
-                service_estimate: snap.domains.len() as u64,
-                missing: snap.missing.clone(),
-            },
-        )?;
-        conn.execute("DELETE FROM takeout_progress", [])?;
-        conn.execute("DELETE FROM takeout_domain", [])?;
-        Ok(())
-    })
+fn save_summary(conn: &Connection, snap: &archive::Snapshot) -> Result<(), PluginError> {
+    write_summary(
+        conn,
+        &TakeoutSummary {
+            messages: snap.messages,
+            mailbox_bytes: snap.mailbox_bytes,
+            contacts: snap.contacts,
+            calendars: snap.calendars,
+            service_estimate: snap.domains.len() as u64,
+            missing: snap.missing.clone(),
+        },
+    )?;
+    conn.execute("DELETE FROM takeout_progress", [])?;
+    conn.execute("DELETE FROM takeout_domain", [])?;
+    Ok(())
 }
 
 /// The one writer of the summary, for the archive read and Gmail's read.

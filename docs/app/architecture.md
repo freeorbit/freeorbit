@@ -107,6 +107,12 @@ Read again opens the same privacy screen as first launch. Continuing from there 
 
 Every call from the UI is a Tauri command. Plugin commands are namespaced by plugin id (`uplink_journey_status`). The command types are written once in Rust and generated into `packages/plugin-client/src/bindings.ts` by tauri-specta.
 
+A command that reads app state runs on Tokio's blocking pool, through `commands::blocking` (D-APP-078). So neither the window's main thread nor the async runtime waits on storage, files, or a lock a job holds. `tools/check/commands-async.test.mjs` fails a command that does otherwise.
+
+- **Commands run side by side.** Two can run at once, so a check and the write it guards must not be split across locks. Core counts each plugin's uses: a delete or an uninstall refuses new ones and waits for the running ones (SEC-101). A model download claims its one slot atomically (SEC-102).
+- **A write of more than one row** goes through `PluginContext::with_tx`: one transaction, one sync (PERF-002).
+- **Job progress** is written at most four times a second (PERF-003).
+
 Core sits between the command and the plugin. A command gets the plugin's context from `Core::context`, which runs the check first, so a command cannot skip it. Before a call runs, core checks:
 
 - the plugin is installed and on,

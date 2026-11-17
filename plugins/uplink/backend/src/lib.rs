@@ -378,6 +378,46 @@ mod tests {
         assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
     }
 
+    /// D-APP-079: how long a Takeout read takes to stop once paused, on an
+    /// archive named by FREEORBIT_PERF_ARCHIVE (d27-huge, from
+    /// `freeorbit-testdata generate uplink d27-huge`). Run by hand:
+    /// `cargo test --release -p freeorbit-uplink time_a_paused_read -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing: needs FREEORBIT_PERF_ARCHIVE"]
+    fn time_a_paused_read() {
+        use std::time::{Duration, Instant};
+        let path = std::env::var("FREEORBIT_PERF_ARCHIVE").expect("FREEORBIT_PERF_ARCHIVE");
+        let (_dir, core) = installed();
+        core.note_file(ID, takeout::FILE_KEY, std::path::Path::new(&path))
+            .unwrap();
+        let ctx = core.context(ID).unwrap();
+        let pause_at: u32 = std::env::var("FREEORBIT_PERF_PAUSE_AT")
+            .map(|n| n.parse().unwrap())
+            .unwrap_or(u32::MAX);
+        let (mut calls, mut asked) = (0u32, None::<Instant>);
+        let start = Instant::now();
+        let run = takeout::read(&ctx, &mut || {
+            calls += 1;
+            if calls >= pause_at {
+                asked.get_or_insert_with(Instant::now);
+                return true;
+            }
+            false
+        })
+        .unwrap();
+        let stopped = asked.map(|at| at.elapsed()).unwrap_or(Duration::ZERO);
+        let domains: i64 = ctx
+            .with_db(|conn| {
+                Ok(conn.query_row("SELECT count(*) FROM takeout_domain", [], |r| r.get(0))?)
+            })
+            .unwrap_or(-1);
+        println!(
+            "read ran {:.1} s, {calls} pause checks, {domains} domains saved, {run:?}; pause to stop {} ms",
+            start.elapsed().as_secs_f64(),
+            stopped.as_millis()
+        );
+    }
+
     // GM-01.13: an archive moved after it was picked is named in the step's
     // status, which still loads, and a read says which file is gone.
     #[test]

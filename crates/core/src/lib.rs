@@ -81,6 +81,8 @@ pub struct Core {
     runner: Arc<ai::runner::Runner>,
     chats: Arc<ai::chat::Chats>,
     claude_tasks: Arc<ai::claude::ClaudeTasks>,
+    /// The plugins commands are using now, so a delete waits (SEC-101).
+    in_use: Arc<plugin_host::in_use::InUse>,
     ticked: Mutex<HashMap<String, Instant>>,
     today: AppDay,
 }
@@ -170,6 +172,7 @@ impl Core {
             files,
             gate,
             job_thread: Mutex::new(Some(job_thread)),
+            in_use: Arc::default(),
             catalog: Mutex::new(ai::catalog::catalog_for(data_dir)),
             download: Arc::new(ai::models::DownloadControl::default()),
             runner: Arc::default(),
@@ -296,6 +299,7 @@ impl Core {
     /// first use and runs its migrations.
     pub fn context(&self, plugin_id: &str) -> Result<PluginContext, CoreError> {
         self.check(plugin_id, &Capability::Storage)?;
+        let in_use = self.in_use.enter(plugin_id)?;
         let db = self.open_plugin_db(plugin_id)?;
         Ok(PluginContext::new(
             plugin_id.to_owned(),
@@ -306,7 +310,8 @@ impl Core {
             Arc::new(SilentProgress),
             self.claude_tasks.clone(),
         )
-        .with_today(self.today.clone()))
+        .with_today(self.today.clone())
+        .holding(Arc::new(in_use)))
     }
 
     /// Run this app on a fixed day, `YYYY-MM-DD`, or on the clock's with

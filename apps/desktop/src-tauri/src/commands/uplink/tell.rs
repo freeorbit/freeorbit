@@ -1,8 +1,9 @@
 //! Tell your contacts the new address (GM-19, GM-20).
 
+use crate::commands::blocking;
 use freeorbit_core::Core;
 use freeorbit_uplink::{Tell, TELL_HOST_ID};
-use tauri::State;
+use tauri::AppHandle;
 
 use super::{jobs, CommandError, UPLINK};
 
@@ -14,87 +15,108 @@ fn tell_view(core: &Core) -> Result<Tell, CommandError> {
 /// The Tell your contacts tab (GM-19, GM-20).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_state(core: State<'_, Core>) -> Result<Tell, CommandError> {
-    tell_view(&core)
+pub async fn uplink_tell_state(app: AppHandle) -> Result<Tell, CommandError> {
+    blocking(app, tell_view).await
 }
 
 /// Pick or unpick people by address, or every contact with `all`.
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_pick(
-    core: State<'_, Core>,
+pub async fn uplink_tell_pick(
+    app: AppHandle,
     emails: Vec<String>,
     picked: bool,
     all: bool,
 ) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    if all {
-        freeorbit_uplink::tell_pick_all(&ctx, picked)?;
-    } else {
-        freeorbit_uplink::tell_pick(&ctx, &emails, picked)?;
-    }
-    tell_view(&core)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        if all {
+            freeorbit_uplink::tell_pick_all(&ctx, picked)?;
+        } else {
+            freeorbit_uplink::tell_pick(&ctx, &emails, picked)?;
+        }
+        tell_view(core)
+    })
+    .await
 }
 
 /// Keep the edited subject and body.
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_message(
-    core: State<'_, Core>,
+pub async fn uplink_tell_message(
+    app: AppHandle,
     subject: String,
     body: String,
 ) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    freeorbit_uplink::tell_set_message(&ctx, &subject, &body)?;
-    tell_view(&core)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::tell_set_message(&ctx, &subject, &body)?;
+        tell_view(core)
+    })
+    .await
 }
 
 /// Put the assistant's draft in the message box (GM-30).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_use_draft(core: State<'_, Core>, body: String) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    freeorbit_uplink::tell_use_draft(&ctx, &body)?;
-    tell_view(&core)
+pub async fn uplink_tell_use_draft(app: AppHandle, body: String) -> Result<Tell, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::tell_use_draft(&ctx, &body)?;
+        tell_view(core)
+    })
+    .await
 }
 
 /// Discard the draft and return to the template (GM-30).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_use_template(core: State<'_, Core>) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    freeorbit_uplink::tell_use_template(&ctx)?;
-    tell_view(&core)
+pub async fn uplink_tell_use_template(app: AppHandle) -> Result<Tell, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::tell_use_template(&ctx)?;
+        tell_view(core)
+    })
+    .await
 }
 
 /// After the user confirms: approve the SMTP server named in the
 /// confirmation, then send one message to each person as a job (GM-20).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_send(
-    core: State<'_, Core>,
+pub async fn uplink_tell_send(
+    app: AppHandle,
     server: String,
     port: u16,
 ) -> Result<Tell, CommandError> {
-    core.approve_host(UPLINK, TELL_HOST_ID, &server, port)?;
-    core.apply(UPLINK, &freeorbit_uplink::tell_send_steps())?;
-    tell_view(&core)
+    blocking(app, move |core| {
+        core.approve_host(UPLINK, TELL_HOST_ID, &server, port)?;
+        core.apply(UPLINK, &freeorbit_uplink::tell_send_steps())?;
+        tell_view(core)
+    })
+    .await
 }
 
 /// "I sent it": the user sent the message at their provider themselves.
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_told(core: State<'_, Core>) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    freeorbit_uplink::tell_mark_told(&ctx)?;
-    tell_view(&core)
+pub async fn uplink_tell_told(app: AppHandle) -> Result<Tell, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::tell_mark_told(&ctx)?;
+        tell_view(core)
+    })
+    .await
 }
 
 /// "Finish without telling anyone" (GM-19).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_tell_finish_without(core: State<'_, Core>) -> Result<Tell, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    freeorbit_uplink::tell_finish_without(&ctx)?;
-    tell_view(&core)
+pub async fn uplink_tell_finish_without(app: AppHandle) -> Result<Tell, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::tell_finish_without(&ctx)?;
+        tell_view(core)
+    })
+    .await
 }
