@@ -703,3 +703,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Core's `info` for a picked file read each part's size, and a missing file failed as a plain I/O error. Uplink's step status asks for that info on every load, so the whole step failed, and its Forget button was never drawn (GM-01.4).
 - **Fix.** `info` reports a picked file that is gone as `missing`, with its name and no size. The step names it and offers Choose the archive again and Forget this archive (GM-01.13). A read of a missing part names the file too.
 - **Check.** `a_picked_file_that_is_gone_is_named_as_missing` in core and `a_moved_archive_is_named_and_the_step_still_opens` in Uplink.
+
+### A timing on /tmp says a pause is fast when it is not
+
+2026-11-18. Found in 37m1.
+
+- **Symptom.** `time_a_paused_read` stopped a paused `d27-huge` read in 20 ms, but the same read with its data folder on the real disk took 7,540 ms.
+- **Cause.** `/tmp` here is tmpfs, in RAM, so a SQLite commit's sync costs nothing. Tests' temporary folders land there, so one row per commit looks free.
+- **Fix.** Time with the data folder on the real disk: `TMPDIR=$PWD/.cache/perf/tmp`. The release test build refuses `dev-catalog`, so add `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true`.
+- **Check.** `findmnt -no FSTYPE -T "$TMPDIR"` says ext4 or btrfs, not tmpfs.

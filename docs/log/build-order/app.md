@@ -135,3 +135,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-17: 37l done (D-APP-076): test binaries run 4 at once through `tools/check/rust-tests.mjs`, each with its own stand-in port; a warm full Rust step takes 22 to 24 s from 46 s.
 - 2026-11-18: 37m added to the build order, after 37f: the first performance review's eight accepted findings, PERF-001 to PERF-008 (kit v1.0.0's performance pass, run alone over the hot paths).
 - 2026-11-18: 37m widened by the second performance pass over all UI and the remaining Rust: PERF-012, PERF-013, PERF-015 to PERF-019, MOD-221, and ERR-068 (still there).
+- 2026-11-18: 37m split in three (D-APP-077) and moved ahead of 37f, by Ken's pick: 37m1 main thread and commits, 37m2 Uplink jobs, 37m3 replies and change events (D-APP-080). 37m1 started.
+- 2026-11-18: 37m1 done: commands on the blocking pool, writes in one transaction, progress throttled; the deep review's two new races (SEC-101, SEC-102) fixed; a paused d27-huge read stops in 7 ms from 7,540 ms.

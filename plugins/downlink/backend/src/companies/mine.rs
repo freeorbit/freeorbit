@@ -162,9 +162,8 @@ pub fn pick(
     today: Date,
 ) -> Result<Vec<MyCompany>, PluginError> {
     let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
-        let mut existing = Existing::read(&tx)?;
+    ctx.with_tx(|tx| {
+        let mut existing = Existing::read(tx)?;
         for slug in slugs {
             let Some(company) = list.get(slug) else {
                 return Err(PluginError::Other(
@@ -189,7 +188,6 @@ pub fn pick(
                 ],
             )?;
         }
-        tx.commit()?;
         Ok(())
     })?;
     my_companies(ctx)

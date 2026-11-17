@@ -64,7 +64,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     let mut stop: Option<ImapError> = None;
     let save = |work: &BTreeMap<String, Work>, at: u64| -> Result<(), PluginError> {
         ctx.report(at, total, JOB_TITLE);
-        ctx.with_db(|conn| {
+        ctx.with_tx(|conn| {
             conn.execute(
                 "INSERT INTO imap_progress (id, seen) VALUES (1, ?1)
                  ON CONFLICT(id) DO UPDATE SET seen = ?1",
@@ -230,7 +230,7 @@ async fn prepare_folders(
 
 /// Mark every folder copied, with what the server turned away.
 fn finish_folders(ctx: &PluginContext, work: &BTreeMap<String, Work>) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (name, item) in work {
             let message = if item.turned_away > 0 {
                 format!("{} turned away by the server.", item.turned_away)
@@ -271,7 +271,7 @@ fn fail_all(
     err: &ImapError,
 ) -> Result<(), PluginError> {
     let message = err.to_string();
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (name, item) in work.iter_mut() {
             item.failed = Some(message.clone());
             conn.execute(
@@ -289,7 +289,7 @@ fn set_states(
     state: FolderState,
 ) -> Result<(), PluginError> {
     let state = state_id(state);
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for name in work.keys() {
             conn.execute(
                 "UPDATE imap_folder SET state = ?2 WHERE gmail = ?1",

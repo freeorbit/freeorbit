@@ -155,7 +155,7 @@ pub fn set_ticks(
             *tick = *ticked;
         }
     }
-    ctx.with_db(|conn| store::set_ticks(conn, RunKind::Find, &ticks))?;
+    ctx.with_tx(|conn| store::set_ticks(conn, RunKind::Find, &ticks))?;
     guides(ctx)
 }
 
@@ -175,7 +175,7 @@ pub fn set_check_ticks(
             *tick = *ticked;
         }
     }
-    ctx.with_db(|conn| store::set_ticks(conn, RunKind::Check, &ticks))?;
+    ctx.with_tx(|conn| store::set_ticks(conn, RunKind::Check, &ticks))?;
     guides(ctx)
 }
 
@@ -230,7 +230,7 @@ fn keys(picks: &[GuidePick]) -> Vec<(String, String)> {
 /// Mark found guides checked today (GM-38.2, GM-40.3).
 pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
     let today = store::today(ctx);
-    ctx.with_db(|conn| store::mark_checked(conn, &keys(picks), &today))?;
+    ctx.with_tx(|conn| store::mark_checked(conn, &keys(picks), &today))?;
     guides(ctx)
 }
 
@@ -238,7 +238,7 @@ pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesVi
 /// are back in Find new (GM-40.7).
 pub fn discard(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
     let flagged = flags::flags(ctx)?;
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (organization, task) in keys(picks) {
             let Some(task) = TaskId::parse(&task) else {
                 continue;

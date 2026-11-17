@@ -289,7 +289,7 @@ pub fn set_category(
     let category = Category::parse(category_id)
         .ok_or_else(|| PluginError::Other(format!("no category `{category_id}`")))?;
     require_service(ctx, organization)?;
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute(
             "INSERT INTO service_placement (organization, category) VALUES (?1, ?2)
              ON CONFLICT(organization) DO UPDATE SET category = excluded.category",
@@ -364,7 +364,7 @@ pub fn move_category(
         return Ok(());
     }
     order.swap(index, target as usize);
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute("DELETE FROM category_rank", [])?;
         for (position, item) in order.iter().enumerate() {
             conn.execute(
@@ -409,7 +409,7 @@ fn swap(order: &mut [String], organization: &str, delta: isize) {
 }
 
 fn write_service_ranks(ctx: &PluginContext, group: &[String]) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (position, organization) in group.iter().enumerate() {
             conn.execute(
                 "INSERT INTO service_rank (organization, position) VALUES (?1, ?2)

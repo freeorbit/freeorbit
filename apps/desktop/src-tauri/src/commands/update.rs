@@ -3,12 +3,13 @@
 //! request leaves the app, and an update installs only if its signature
 //! matches the public key built in here.
 
+use crate::commands::{blocking, blocking_app};
 use std::sync::Mutex;
 
 use freeorbit_core::Core;
 use serde::Serialize;
 use specta::Type;
-use tauri::{AppHandle, Manager, State, Url};
+use tauri::{AppHandle, Manager, Url};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 use super::{restart, CommandError};
@@ -80,7 +81,9 @@ async fn ask(app: &AppHandle) -> Result<Option<ReadyUpdate>, CommandError> {
     let found = updater.check().await.map_err(|_| CommandError {
         message: "Could not reach the update server. Try again later.".into(),
     })?;
-    app.state::<Core>().note_update_check()?;
+    // A database write: on the blocking pool, not the async runtime (PERF-018).
+    let handle = app.clone();
+    blocking(handle, |core| Ok(core.note_update_check()?)).await?;
     let ready = found.as_ref().map(ready_of);
     if let Ok(mut slot) = app.state::<PendingUpdate>().0.lock() {
         *slot = found;
@@ -103,26 +106,30 @@ pub fn check_at_launch(app: AppHandle) {
 /// The version, the allowance, and any update found (APP-20).
 #[tauri::command]
 #[specta::specta]
-pub fn update_state(
-    app: AppHandle,
-    core: State<'_, Core>,
-    pending: State<'_, PendingUpdate>,
-) -> Result<UpdateState, CommandError> {
-    Ok(UpdateState {
-        version: app.package_info().version.to_string(),
-        available: feed().is_some(),
-        check_at_launch: core.update_check_allowed()?,
-        last_checked: core.last_update_check()?,
-        ready: ready_now(&pending),
+pub async fn update_state(app: AppHandle) -> Result<UpdateState, CommandError> {
+    blocking_app(app, move |app| {
+        let core = app.state::<Core>();
+        let pending = app.state::<PendingUpdate>();
+        Ok(UpdateState {
+            version: app.package_info().version.to_string(),
+            available: feed().is_some(),
+            check_at_launch: core.update_check_allowed()?,
+            last_checked: core.last_update_check()?,
+            ready: ready_now(&pending),
+        })
     })
+    .await
 }
 
 /// Allow the check at launch, or stop it.
 #[tauri::command]
 #[specta::specta]
-pub fn set_update_check(core: State<'_, Core>, allowed: bool) -> Result<(), CommandError> {
-    core.set_update_check(allowed)?;
-    Ok(())
+pub async fn set_update_check(app: AppHandle, allowed: bool) -> Result<(), CommandError> {
+    blocking(app, move |core| {
+        core.set_update_check(allowed)?;
+        Ok(())
+    })
+    .await
 }
 
 /// Check now, because the user asked. Null means this is the newest version.
@@ -148,14 +155,7 @@ pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
             message: "Check for the update again.".into(),
         });
     };
-    let handle = app.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        handle
-            .state::<Core>()
-            .pause_all_jobs()
-            .map_err(CommandError::from)
-    })
-    .await??;
+    blocking(app.clone(), move |core| Ok(core.pause_all_jobs()?)).await?;
     update
         .download_and_install(|_, _| {}, || {})
         .await

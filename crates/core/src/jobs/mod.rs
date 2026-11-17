@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use freeorbit_plugin_api::{JobProgress, JobRun, JobSnapshot, JobState, Plugin, PluginError};
 use rusqlite::{params, Connection, OptionalExtension};
@@ -129,14 +129,65 @@ impl Gate {
 struct Report {
     app_db: Arc<Mutex<Connection>>,
     job_id: String,
+    throttle: Throttle,
 }
 
 impl JobProgress for Report {
     fn report(&self, done: u64, total: u64, message: &str) {
+        if !self.throttle.due(done, total, message) {
+            return;
+        }
         let Ok(db) = self.app_db.lock() else {
             return;
         };
         let _ = report(&db, &self.job_id, done, total, message);
+    }
+}
+
+/// How often a job's progress is written to the app database at most. The
+/// job list polls once a second, so more writes only cost syncs and lock
+/// waits (PERF-003, PERF-016).
+const REPORT_EVERY: Duration = Duration::from_millis(250);
+
+/// Lets through the first report, each new phase, the first that reaches a
+/// known total, and at most one report per `REPORT_EVERY` between. A total of
+/// 0 means no end is known, and a report past its total is no new end: both
+/// wait for the time limit like any other (PERF-003).
+#[derive(Default)]
+pub(crate) struct Throttle {
+    last: Mutex<Option<Written>>,
+}
+
+/// The report last let through.
+struct Written {
+    at: Instant,
+    phase: String,
+    done: u64,
+}
+
+impl Throttle {
+    /// Whether this report should be written. `phase` is what changing
+    /// writes at once, such as a job's message.
+    pub(crate) fn due(&self, done: u64, total: u64, phase: &str) -> bool {
+        let Ok(mut last) = self.last.lock() else {
+            return true;
+        };
+        let now = Instant::now();
+        let due = match &*last {
+            None => true,
+            Some(seen) => {
+                let reaches_end = total > 0 && done >= total && seen.done < total;
+                reaches_end || seen.phase != phase || now.duration_since(seen.at) >= REPORT_EVERY
+            }
+        };
+        if due {
+            *last = Some(Written {
+                at: now,
+                phase: phase.to_owned(),
+                done,
+            });
+        }
+        due
     }
 }
 
@@ -317,6 +368,7 @@ pub fn pause_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// Forget every job row of a plugin, for a delete or an uninstall (APP-08).
 pub fn delete_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute("DELETE FROM job WHERE plugin_id = ?1", params![plugin_id])?;
     Ok(())
@@ -334,6 +386,7 @@ pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), Co
 /// The owner of jobs that are the app's, not a plugin's. No plugin can use it.
 pub(crate) const APP_JOBS: &str = freeorbit_plugin_api::RESERVED_ID;
 
+/// The job row's id for a plugin's kind of job: one row per kind.
 pub fn job_id(plugin_id: &str, kind: &str) -> String {
     format!("{plugin_id}:{kind}")
 }
@@ -396,6 +449,7 @@ fn job_context(
     let progress = Arc::new(Report {
         app_db: env.app_db.clone(),
         job_id: job.id.clone(),
+        throttle: Throttle::default(),
     });
     Ok(freeorbit_plugin_api::PluginContext::new(
         job.plugin_id.clone(),
@@ -456,5 +510,46 @@ mod gate_tests {
         assert!(gate.wait_idle("other", Duration::from_millis(30)));
         gate.set_busy(None);
         assert!(gate.wait_idle("sample", Duration::from_millis(30)));
+    }
+}
+
+#[cfg(test)]
+mod throttle_tests {
+    use super::Throttle;
+
+    // PERF-003: a report per message writes only the first, a new phase,
+    // and the last, between the quarter-second marks.
+    #[test]
+    fn progress_is_written_at_most_every_quarter_second() {
+        let throttle = Throttle::default();
+        let written = (1..10_000u64)
+            .filter(|n| throttle.due(*n, 10_000, "Scanning mail"))
+            .count();
+        assert!(written <= 3, "{written} writes");
+        assert!(
+            throttle.due(10_000, 10_000, "Scanning mail"),
+            "the one that reaches the total"
+        );
+        assert!(
+            !throttle.due(10_000, 10_000, "Scanning mail"),
+            "the total again, at once"
+        );
+        assert!(throttle.due(1, 10, "Saving"), "a new phase");
+    }
+
+    // PERF-003: with no known total, or past it, only the time limit and a
+    // new phase let a report through.
+    #[test]
+    fn an_unknown_or_passed_total_is_throttled_too() {
+        let throttle = Throttle::default();
+        let unknown = (1..=10_000u64)
+            .filter(|n| throttle.due(*n, 0, "Reading the newer archive"))
+            .count();
+        assert!(unknown <= 3, "{unknown} writes with no total");
+        let throttle = Throttle::default();
+        let past = (1..=10_000u64)
+            .filter(|n| throttle.due(*n, 100, "Scanning mail"))
+            .count();
+        assert!(past <= 4, "{past} writes past the total");
     }
 }

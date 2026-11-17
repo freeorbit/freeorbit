@@ -10,6 +10,8 @@ use crate::{Core, CoreError};
 impl Core {
     /// Carry out a plugin's steps in order.
     pub fn apply(&self, plugin_id: &str, steps: &[CoreStep]) -> Result<(), CoreError> {
+        // A job started here must not land after a delete (SEC-101).
+        let _use = self.in_use.enter(plugin_id)?;
         for step in steps {
             match step {
                 CoreStep::DeleteJob { kind } => self.delete_job(plugin_id, kind)?,

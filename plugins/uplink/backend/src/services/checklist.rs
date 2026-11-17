@@ -175,7 +175,7 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
             "Only a service you added can be removed.".into(),
         ));
     }
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for table in [
             "added_service",
             "service_status",
@@ -188,6 +188,9 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
             "guide_delete_ask",
             "guide_flag",
             "checked_guide",
+            "guide_tick",
+            "guide_check_tick",
+            "guide_run_service",
         ] {
             conn.execute(
                 &format!("DELETE FROM {table} WHERE organization = ?1"),
@@ -353,5 +356,42 @@ mod tests {
         let back = add_service(&ctx, "Lumen Ferry").unwrap();
         let shown = crate::scan_status(&ctx, None).unwrap();
         assert_eq!(row(&shown, &back.organization).status, ServiceStatus::Todo);
+    }
+
+    // SEC-100: the Guides tab's ticks and run rows for a removed service go
+    // with it, so its name does not linger and a re-added one starts fresh.
+    #[test]
+    fn a_removed_service_leaves_no_guides_rows() {
+        let (_dir, core) = installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let added = add_service(&ctx, "Lumen Ferry").unwrap();
+        let org = added.organization.clone();
+        ctx.with_tx(|conn| {
+            conn.execute("INSERT INTO guide_tick (organization, ticked) VALUES (?1, 1)", [&org])?;
+            conn.execute("INSERT INTO guide_check_tick (organization, ticked) VALUES (?1, 1)", [&org])?;
+            conn.execute(
+                "INSERT INTO guide_run (id, started, cap_cents, state) VALUES (1, '2026-11-18', 100, 'done')",
+                [],
+            )?;
+            conn.execute(
+                "INSERT INTO guide_run_service (run, organization, position, state, estimate_cents) VALUES (1, ?1, 0, 'done', 1)",
+                [&org],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        remove_service(&ctx, &org).unwrap();
+        for table in ["guide_tick", "guide_check_tick", "guide_run_service"] {
+            let left: i64 = ctx
+                .with_db(|conn| {
+                    Ok(conn.query_row(
+                        &format!("SELECT count(*) FROM {table} WHERE organization = ?1"),
+                        [&org],
+                        |r| r.get(0),
+                    )?)
+                })
+                .unwrap();
+            assert_eq!(left, 0, "{table}");
+        }
     }
 }

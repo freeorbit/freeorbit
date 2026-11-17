@@ -319,7 +319,7 @@ fn parse_outcome(state: &str) -> Outcome {
 
 /// Pick or unpick people by address.
 pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute("DELETE FROM tell_done", [])?;
         for email in emails {
             let email = email.to_ascii_lowercase();
@@ -338,7 +338,7 @@ pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), 
 
 /// Pick or unpick everyone with an address.
 pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute("DELETE FROM tell_pick", [])?;
         if picked {
             conn.execute("DELETE FROM tell_done", [])?;
@@ -424,7 +424,7 @@ pub fn mark_told(ctx: &PluginContext) -> Result<u64, PluginError> {
         .iter()
         .filter(|p| p.email.is_some() && p.still_to_tell())
         .collect();
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for person in &picked {
             conn.execute(
                 "INSERT INTO tell_result (email, name, state, message) VALUES (?1, '', 'told', '')

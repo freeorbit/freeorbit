@@ -373,7 +373,7 @@ fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), Plugi
         .into_values()
         .map(|name| name.to_lowercase())
         .collect();
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         for (organization, org) in orgs {
             let named = added.contains(&org.name.to_lowercase());
             if known.contains(&organization)

@@ -79,10 +79,9 @@ pub(crate) fn receive_with(
         .map_err(|_| PluginError::Other("That date is not a day.".into()))?;
     let services: Vec<Service> = items.iter().filter_map(service).collect();
     let index = Index::new(list);
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
-        let mut existing = Existing::read(&tx)?;
-        let skipped = Skipped::read(&tx)?;
+    ctx.with_tx(|tx| {
+        let mut existing = Existing::read(tx)?;
+        let skipped = Skipped::read(tx)?;
         let mut receipt = HandoverReceipt::default();
         for service in &services {
             // A service the user removed before is not added back (DR-05).
@@ -134,7 +133,6 @@ pub(crate) fn receive_with(
                 receipt.already
             ],
         )?;
-        tx.commit()?;
         Ok(receipt)
     })
 }

@@ -1,8 +1,10 @@
 //! The Guides tab (GM-35 to GM-38, GM-40): its lists, ticks, a run through
 //! core's Claude web task, and the found guides it keeps.
 
+use crate::commands::blocking;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
+use tauri::AppHandle;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{
@@ -10,7 +12,6 @@ use freeorbit_uplink::{
 };
 use serde::Deserialize;
 use specta::Type;
-use tauri::State;
 
 use super::{job, CommandError, UPLINK};
 
@@ -38,8 +39,8 @@ fn view(core: &Core) -> Result<GuidesView, CommandError> {
 /// Find new, Review, and the latest run (GM-35).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_guides(core: State<'_, Core>) -> Result<GuidesView, CommandError> {
-    view(&core)
+pub async fn uplink_guides(app: AppHandle) -> Result<GuidesView, CommandError> {
+    blocking(app, view).await
 }
 
 /// One tick changed in Find new.
@@ -53,16 +54,19 @@ pub struct GuideTick {
 /// Tick or untick services in Find new; the user's ticks stay (GM-36.3).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_set_guide_ticks(
-    core: State<'_, Core>,
+pub async fn uplink_set_guide_ticks(
+    app: AppHandle,
     ticks: Vec<GuideTick>,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    let changes: BTreeMap<String, bool> = ticks
-        .into_iter()
-        .map(|t| (t.organization, t.ticked))
-        .collect();
-    Ok(freeorbit_uplink::set_guide_ticks(&ctx, &changes)?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        let changes: BTreeMap<String, bool> = ticks
+            .into_iter()
+            .map(|t| (t.organization, t.ticked))
+            .collect();
+        Ok(freeorbit_uplink::set_guide_ticks(&ctx, &changes)?)
+    })
+    .await
 }
 
 /// Start a run of either kind after its confirmation: the user's one yes
@@ -97,154 +101,187 @@ fn start_run(
 /// services (D-GM-119), and the run is a plugin job (GM-37).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_fetch_guides(
-    core: State<'_, Core>,
+pub async fn uplink_fetch_guides(
+    app: AppHandle,
     cap_cents: u32,
 ) -> Result<GuidesView, CommandError> {
-    start_run(
-        &core,
-        freeorbit_uplink::start_guides_run,
-        cap_cents,
-        "Fetching guides",
-    )
+    blocking(app, move |core| {
+        start_run(
+            core,
+            freeorbit_uplink::start_guides_run,
+            cap_cents,
+            "Fetching guides",
+        )
+    })
+    .await
 }
 
 /// Tick or untick services in Check existing (GM-39.3).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_set_guide_check_ticks(
-    core: State<'_, Core>,
+pub async fn uplink_set_guide_check_ticks(
+    app: AppHandle,
     ticks: Vec<GuideTick>,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    let changes: BTreeMap<String, bool> = ticks
-        .into_iter()
-        .map(|t| (t.organization, t.ticked))
-        .collect();
-    Ok(freeorbit_uplink::set_guide_check_ticks(&ctx, &changes)?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        let changes: BTreeMap<String, bool> = ticks
+            .into_iter()
+            .map(|t| (t.organization, t.ticked))
+            .collect();
+        Ok(freeorbit_uplink::set_guide_check_ticks(&ctx, &changes)?)
+    })
+    .await
 }
 
 /// Check, after the confirmation: as Fetch, for Check existing's ticked
 /// guides (GM-39.3, D-GM-119).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_check_guides(
-    core: State<'_, Core>,
+pub async fn uplink_check_guides(
+    app: AppHandle,
     cap_cents: u32,
 ) -> Result<GuidesView, CommandError> {
-    start_run(
-        &core,
-        freeorbit_uplink::start_guide_check,
-        cap_cents,
-        "Checking guides",
-    )
+    blocking(app, move |core| {
+        start_run(
+            core,
+            freeorbit_uplink::start_guide_check,
+            cap_cents,
+            "Checking guides",
+        )
+    })
+    .await
 }
 
 /// Flag our guide or a found guide on a task as wrong; the reason stays on
 /// this machine (GM-39.2).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_flag_guide(
-    core: State<'_, Core>,
+pub async fn uplink_flag_guide(
+    app: AppHandle,
     organization: String,
     task: TaskId,
     which: GuideWhich,
     reason: Option<String>,
 ) -> Result<(), CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::flag_guide(
-        &ctx,
-        &organization,
-        task,
-        which,
-        reason.as_deref(),
-    )?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::flag_guide(
+            &ctx,
+            &organization,
+            task,
+            which,
+            reason.as_deref(),
+        )?)
+    })
+    .await
 }
 
 /// Take a flag off a task's guide.
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_unflag_guide(
-    core: State<'_, Core>,
+pub async fn uplink_unflag_guide(
+    app: AppHandle,
     organization: String,
     task: TaskId,
 ) -> Result<(), CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::unflag_guide(&ctx, &organization, task)?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::unflag_guide(&ctx, &organization, task)?)
+    })
+    .await
 }
 
 /// Stop the run: start nothing more, and let what started finish.
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_stop_guides(core: State<'_, Core>) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::stop_guides_run(&ctx)?)
+pub async fn uplink_stop_guides(app: AppHandle) -> Result<GuidesView, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::stop_guides_run(&ctx)?)
+    })
+    .await
 }
 
 /// Mark found guides checked (GM-38.2, GM-40.3).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_mark_guides_checked(
-    core: State<'_, Core>,
+pub async fn uplink_mark_guides_checked(
+    app: AppHandle,
     picks: Vec<GuidePick>,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::mark_guides_checked(&ctx, &picks)?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::mark_guides_checked(&ctx, &picks)?)
+    })
+    .await
 }
 
 /// Discard found guides, after the confirmation; ours and the user's own stay
 /// (GM-38.12, GM-40.3).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_discard_found_guides(
-    core: State<'_, Core>,
+pub async fn uplink_discard_found_guides(
+    app: AppHandle,
     picks: Vec<GuidePick>,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::discard_found_guides(&ctx, &picks)?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::discard_found_guides(&ctx, &picks)?)
+    })
+    .await
 }
 
 /// Save an edited found guide as the user's own; the found copy goes (GM-38.2).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_save_found_guide(
-    core: State<'_, Core>,
+pub async fn uplink_save_found_guide(
+    app: AppHandle,
     organization: String,
     task: String,
     guide: OwnGuide,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::save_found_as_own(
-        &ctx,
-        &organization,
-        &task,
-        guide,
-    )?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::save_found_as_own(
+            &ctx,
+            &organization,
+            &task,
+            guide,
+        )?)
+    })
+    .await
 }
 
 /// The user saw how the run ended and went back to the list (ERR-069).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_guides_run_seen(core: State<'_, Core>, run: u32) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::mark_guides_run_seen(
-        &ctx,
-        i64::from(run),
-    )?)
+pub async fn uplink_guides_run_seen(app: AppHandle, run: u32) -> Result<GuidesView, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::mark_guides_run_seen(
+            &ctx,
+            i64::from(run),
+        )?)
+    })
+    .await
 }
 
 /// Ask Delete account for one service from its Find new row (GM-36.4).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_ask_guide_delete_account(
-    core: State<'_, Core>,
+pub async fn uplink_ask_guide_delete_account(
+    app: AppHandle,
     organization: String,
     on: bool,
 ) -> Result<GuidesView, CommandError> {
-    let ctx = core.context(UPLINK)?;
-    Ok(freeorbit_uplink::ask_guide_delete_account(
-        &ctx,
-        &organization,
-        on,
-    )?)
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::ask_guide_delete_account(
+            &ctx,
+            &organization,
+            on,
+        )?)
+    })
+    .await
 }

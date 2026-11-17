@@ -36,3 +36,31 @@ impl<E: std::fmt::Display> From<E> for CommandError {
         }
     }
 }
+
+/// Run a command's body on the blocking pool with the app's core, so neither
+/// the main thread nor the async runtime's workers wait on storage, files, a
+/// lock a job holds, or the gate (PERF-001, D-APP-078). Every command that
+/// reads app state goes through here or [`blocking_app`];
+/// `tools/check/commands-async.test.mjs` holds the rule.
+pub async fn blocking<T, F>(app: AppHandle, body: F) -> Result<T, CommandError>
+where
+    T: Send + 'static,
+    F: FnOnce(&Core) -> Result<T, CommandError> + Send + 'static,
+{
+    blocking_app(app, move |app| body(&app.state::<Core>())).await
+}
+
+/// [`blocking`] for a body that needs the app itself: another state, a
+/// restart, or a window. A failed join is one sentence, not task internals
+/// (ERR-075).
+pub async fn blocking_app<T, F>(app: AppHandle, body: F) -> Result<T, CommandError>
+where
+    T: Send + 'static,
+    F: FnOnce(AppHandle) -> Result<T, CommandError> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(move || body(app))
+        .await
+        .map_err(|_| CommandError {
+            message: "The app stopped that action. Try again.".into(),
+        })?
+}

@@ -550,11 +550,11 @@ pub fn set_ticks(
 ) -> Result<(), PluginError> {
     let table = tick_table(kind);
     conn.execute(&format!("DELETE FROM {table}"), [])?;
+    let mut insert = conn.prepare_cached(&format!(
+        "INSERT INTO {table} (organization, ticked) VALUES (?1, ?2)"
+    ))?;
     for (organization, ticked) in ticks {
-        conn.execute(
-            &format!("INSERT INTO {table} (organization, ticked) VALUES (?1, ?2)"),
-            params![organization, i64::from(*ticked)],
-        )?;
+        insert.execute(params![organization, i64::from(*ticked)])?;
     }
     Ok(())
 }

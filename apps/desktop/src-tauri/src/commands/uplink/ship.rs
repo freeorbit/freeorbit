@@ -5,13 +5,14 @@
 //! The app reads the repository copy's service files and hands them to the
 //! plugin, which never sees the path (D-GM-135).
 
+use crate::commands::blocking;
 use std::path::{Path, PathBuf};
+use tauri::AppHandle;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
 use serde::Serialize;
 use specta::Type;
-use tauri::State;
 
 use super::{CommandError, UPLINK};
 
@@ -72,42 +73,48 @@ fn dialog(core: &Core, organization: &str) -> Result<ShipDialog, CommandError> {
 /// What Add to shipped catalog would write for a service (gm-guides-ship).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_ship_preview(
-    core: State<'_, Core>,
+pub async fn uplink_ship_preview(
+    app: AppHandle,
     organization: String,
 ) -> Result<ShipDialog, CommandError> {
-    dialog(&core, &organization)
+    blocking(app, move |core| dialog(core, &organization)).await
 }
 
 /// Remember the repository copy the user picked. It must hold the plugin's
 /// services folder (D-GM-135).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_ship_choose_repo(
-    core: State<'_, Core>,
+pub async fn uplink_ship_choose_repo(
+    app: AppHandle,
     organization: String,
     path: String,
 ) -> Result<ShipDialog, CommandError> {
-    let folder = Path::new(&path).join(SERVICES_FOLDER);
-    if !folder.is_dir() {
-        return Err(CommandError::from(format!(
-            "{path} has no {SERVICES_FOLDER} folder. Choose your copy of the Freeorbit repository."
-        )));
-    }
-    core.note_save_target(UPLINK, SHIP_TARGET, &folder, true)?;
-    dialog(&core, &organization)
+    blocking(app, move |core| {
+        let folder = Path::new(&path).join(SERVICES_FOLDER);
+        if !folder.is_dir() {
+            return Err(CommandError::from(format!(
+                "{path} has no {SERVICES_FOLDER} folder. Choose your copy of the Freeorbit repository."
+            )));
+        }
+        core.note_save_target(UPLINK, SHIP_TARGET, &folder, true)?;
+        dialog(core, &organization)
+    })
+    .await
 }
 
 /// Write the file the dialog showed. Nothing is committed (GM-41.5).
 #[tauri::command]
 #[specta::specta]
-pub fn uplink_ship_write(
-    core: State<'_, Core>,
+pub async fn uplink_ship_write(
+    app: AppHandle,
     organization: String,
 ) -> Result<ShipPreview, CommandError> {
-    let folder = services_folder(&core)?
-        .ok_or_else(|| CommandError::from("Choose your repository copy first."))?;
-    let ctx = core.context(UPLINK)?;
-    let files = service_files(&folder)?;
-    Ok(freeorbit_uplink::ship_write(&ctx, &organization, &files)?)
+    blocking(app, move |core| {
+        let folder = services_folder(core)?
+            .ok_or_else(|| CommandError::from("Choose your repository copy first."))?;
+        let ctx = core.context(UPLINK)?;
+        let files = service_files(&folder)?;
+        Ok(freeorbit_uplink::ship_write(&ctx, &organization, &files)?)
+    })
+    .await
 }

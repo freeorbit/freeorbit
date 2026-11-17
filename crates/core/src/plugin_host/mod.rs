@@ -5,6 +5,7 @@
 pub(crate) mod files;
 pub(crate) mod handover;
 pub(crate) mod help;
+pub(crate) mod in_use;
 pub(crate) mod journey;
 pub(crate) mod lifecycle;
 pub mod permissions;

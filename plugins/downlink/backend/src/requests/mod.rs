@@ -297,10 +297,9 @@ pub fn mark(
         EventKind::ReminderSent | EventKind::ComplaintSent
     )
     .then(|| mark.letter.as_deref().unwrap_or_default().trim().to_owned());
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
+    ctx.with_tx(|tx| {
         insert_event(
-            &tx,
+            tx,
             id,
             mark.kind,
             mark.on,
@@ -315,7 +314,6 @@ pub fn mark(
                 params![view.company.id, reference],
             )?;
         }
-        tx.commit()?;
         Ok(())
     })?;
     request(ctx, id, today)

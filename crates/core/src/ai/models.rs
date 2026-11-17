@@ -78,6 +78,14 @@ impl DownloadControl {
         self.running.load(Ordering::SeqCst)
     }
 
+    /// Claim the one download slot. Two commands can run at once on the
+    /// blocking pool, so only the one that flips the flag goes on (SEC-102).
+    fn claim(&self) -> bool {
+        self.running
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_ok()
+    }
+
     pub(crate) fn should_stop(&self) -> bool {
         self.cancel.load(Ordering::SeqCst) || self.pause.load(Ordering::SeqCst)
     }
@@ -117,11 +125,16 @@ struct DownloadRun {
     runner: Option<CatalogRunner>,
     model: CatalogModel,
     control: Arc<DownloadControl>,
+    /// One write per quarter second, not one per network read (PERF-016).
+    throttle: jobs::Throttle,
 }
 
 impl DownloadRun {
     /// Show the bytes fetched so far on the job row.
     fn report(&self, done: u64, total: u64) {
+        if !self.throttle.due(done, total, "") {
+            return;
+        }
         let Ok(db) = self.app_db.lock() else {
             return;
         };
@@ -372,23 +385,34 @@ impl Core {
 
     /// Note the download and start its thread, unless one is under way.
     fn begin_download(&self, model: CatalogModel) -> Result<(), CoreError> {
-        {
+        if !self.download.claim() {
+            return Err(CoreError::Refused("A download is already running.".into()));
+        }
+        // Anything that fails from here gives the slot back (ERR-023, SEC-102).
+        let prepared = (|| -> Result<_, CoreError> {
             let db = self.app_db()?;
             jobs::delete_job(&db, jobs::APP_JOBS, DOWNLOAD_KIND)?;
             jobs::start(&db, jobs::APP_JOBS, DOWNLOAD_KIND, "Downloading model", "")?;
             settings::set(&db, settings::DOWNLOADING_MODEL, &model.id)?;
-        }
-        // Everything that can fail comes before the flag is set, or clears it (ERR-023).
-        let runner = self.catalog()?.runner;
+            drop(db);
+            Ok(self.catalog()?.runner)
+        })();
+        let runner = match prepared {
+            Ok(runner) => runner,
+            Err(error) => {
+                self.download.running.store(false, Ordering::SeqCst);
+                return Err(error);
+            }
+        };
         self.download.cancel.store(false, Ordering::SeqCst);
         self.download.pause.store(false, Ordering::SeqCst);
-        self.download.running.store(true, Ordering::SeqCst);
         let run = DownloadRun {
             app_db: self.app_db.clone(),
             data_dir: self.data_dir.clone(),
             runner,
             model,
             control: self.download.clone(),
+            throttle: jobs::Throttle::default(),
         };
         let started = std::thread::Builder::new()
             .name("freeorbit-download".into())
@@ -438,11 +462,22 @@ impl Core {
     /// Delete a downloaded model to get the space back (APP-13).
     pub fn remove_model(&self, model_id: &str) -> Result<settings::AppState, CoreError> {
         let model = self.catalog_model(model_id)?;
-        if self.download.is_running() {
+        // Hold the download slot while the files go, so no download starts
+        // into the folder being removed (SEC-102).
+        if !self.download.claim() {
             return Err(CoreError::Refused(
                 "Wait for the download to finish.".into(),
             ));
         }
+        let removed = self.remove_model_files(model_id, &model);
+        self.download.running.store(false, Ordering::SeqCst);
+        removed?;
+        self.clear_plugin_models(model_id)?;
+        settings::app_state(&*self.app_db()?)
+    }
+
+    /// The files and settings of one downloaded model.
+    fn remove_model_files(&self, model_id: &str, model: &CatalogModel) -> Result<(), CoreError> {
         // A running model's file cannot go while the runner holds it.
         self.runner.stop();
         let folder = models_dir(&self.data_dir).join(&model.id);
@@ -454,13 +489,32 @@ impl Core {
         if settings::get(&db, settings::DEFAULT_MODEL)?.as_deref() == Some(model_id) {
             settings::clear(&db, settings::DEFAULT_MODEL)?;
         }
-        drop(db);
-        self.clear_plugin_models(model_id)?;
-        settings::app_state(&*self.app_db()?)
+        Ok(())
     }
 
     /// Ask a running download to stop and keep its place, for a folder move.
     pub(crate) fn pause_download(&self) {
         self.download.pause();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // SEC-102: of two starts at once, only one claims the download slot.
+    #[test]
+    fn only_one_start_claims_the_download() {
+        let control = Arc::new(DownloadControl::default());
+        let claims: Vec<bool> = (0..8)
+            .map(|_| {
+                let control = control.clone();
+                std::thread::spawn(move || control.claim())
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|thread| thread.join().unwrap())
+            .collect();
+        assert_eq!(claims.iter().filter(|claimed| **claimed).count(), 1);
     }
 }

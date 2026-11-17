@@ -153,7 +153,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
         crate::takeout::clear_all(ctx)?;
     }
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
-    ctx.with_db(|conn| {
+    ctx.with_tx(|conn| {
         conn.execute(
             "INSERT INTO gmail_imap_account (id, user) VALUES (1, ?1)
              ON CONFLICT(id) DO UPDATE SET user = ?1",
@@ -172,7 +172,7 @@ pub fn recount(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     let account = account(ctx)?;
     match count_folders(&account) {
         Ok(folders) => {
-            ctx.with_db(|conn| save_folders(conn, &folders))?;
+            ctx.with_tx(|conn| save_folders(conn, &folders))?;
             Ok(None)
         }
         Err(err) => Ok(Some(err.to_string())),
@@ -412,8 +412,7 @@ fn save_read(
     let mut sets: BTreeMap<String, u64> = BTreeMap::new();
     let mut domains = BTreeSet::new();
     let mut bytes = 0u64;
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
+    ctx.with_tx(|tx| {
         tx.execute("DELETE FROM gmail_imap_message", [])?;
         for (key, message) in seen {
             let mut labels = message.labels.clone();
@@ -437,14 +436,14 @@ fn save_read(
         let calendars: i64 = tx.query_row("SELECT COUNT(*) FROM takeout_calendar", [], |row| {
             row.get(0)
         })?;
-        let extras = crate::takeout::archive_extras_read(&tx)?;
+        let extras = crate::takeout::archive_extras_read(tx)?;
         let missing = if extras {
             Vec::new()
         } else {
             vec!["contacts".to_owned(), "calendars".to_owned()]
         };
         crate::takeout::write_summary(
-            &tx,
+            tx,
             &crate::takeout::TakeoutSummary {
                 messages: seen.len() as u64,
                 mailbox_bytes: bytes,
@@ -454,13 +453,12 @@ fn save_read(
                 missing,
             },
         )?;
-        crate::takeout::write_folder_sets(&tx, &sets)?;
+        crate::takeout::write_folder_sets(tx, &sets)?;
         tx.execute(
             "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)
              ON CONFLICT(id) DO UPDATE SET address = ?1",
             params![owner.to_ascii_lowercase()],
         )?;
-        tx.commit()?;
         Ok(())
     })
 }

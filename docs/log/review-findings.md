@@ -1,23 +1,14 @@
 # Review findings
 
-Last reviewed: cf7b336d on 2026-11-17, diff, plus uncommitted changes.
-Deep reviewed: c318b08e on 2026-11-17.
+Last reviewed: 26ba4603 on 2026-11-18, diff, plus uncommitted changes.
+Deep reviewed: 26ba4603 on 2026-11-18.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `cf7b336d..cf7b336d` and uncommitted | 2026-11-17 | diff |
-| `46fb5e2f..8ab00375` and uncommitted | 2026-11-17 | diff |
-| `46fb5e2f..46fb5e2f` and uncommitted | 2026-11-17 | diff |
-| `af94e028` and uncommitted | 2026-11-17 | diff |
-| `af94e028..af94e028` and uncommitted | 2026-11-17 | diff |
-| `36660f51..36660f51` and uncommitted | 2026-11-17 | diff |
-| `b4082508` and uncommitted | 2026-11-17 | diff |
-| `9dee8982` and uncommitted | 2026-11-17 | diff |
+None.
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -35,17 +26,15 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-098](#sec-098) | Medium | deferred | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [PERF-021](#perf-021) | Low | deferred | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
 | [PERF-020](#perf-020) | Low | deferred | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
 | [PERF-014](#perf-014) | Low | deferred | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
 | [PERF-019](#perf-019) | Low | accepted | Opening one service guide reads every found guide, flag, check, and placement | plugins/uplink/backend/src/services/guide/mod.rs:322 |
 | [MOD-221](#mod-221) | Low | accepted | The hand-over dialog checks ticks with a linear array scan per item | apps/desktop/src/shell/HandoverDialog.tsx:123 |
 | [PERF-013](#perf-013) | Low | accepted | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
-| [PERF-017](#perf-017) | Medium | accepted | Moving a checklist row, and each watch proposal, commits one row at a time | plugins/uplink/backend/src/services/placement.rs:411 |
-| [PERF-016](#perf-016) | Medium | accepted | A model download writes progress to the app database on every network read | crates/core/src/ai/fetch.rs:116 |
 | [PERF-015](#perf-015) | Medium | accepted | The mailbox watch re-reads every header in the new Inbox every 15 minutes | plugins/uplink/backend/src/finish/watch.rs:266 |
 | [PERF-012](#perf-012) | Medium | accepted | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
-| [PERF-018](#perf-018) | High | accepted | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |
 | [ERR-068](#err-068) | Low | accepted | Accounts and the Guides tab each poll and hold their own Guides view | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:49 |
 | [PERF-011](#perf-011) | Low | deferred | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
 | [PERF-010](#perf-010) | Low | deferred | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
@@ -55,9 +44,6 @@ Three groups, by what is left to do:
 | [PERF-006](#perf-006) | Medium | accepted | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [PERF-005](#perf-005) | High | accepted | Scan status reloads every organization and sends every row's domains and addresses on each poll and tick | plugins/uplink/backend/src/services/scan/mod.rs:388 |
 | [PERF-004](#perf-004) | High | accepted | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |
-| [PERF-003](#perf-003) | High | accepted | A Gmail-source scan writes progress to the app database once per message | plugins/uplink/backend/src/gmail_imap/pass.rs:181 |
-| [PERF-002](#perf-002) | High | accepted | Job saves and checkpoints commit one row at a time | plugins/uplink/backend/src/takeout/mod.rs:376 |
-| [PERF-001](#perf-001) | High | accepted | Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:23 |
 | [MOD-218](#mod-218) | Low | deferred | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
 | [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
@@ -94,36 +80,29 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-220](#mod-220) | Info | fixed | matches repeats the full GuideBody path | plugins/uplink/backend/src/services/ship/mod.rs:269 |
-| [MOD-219](#mod-219) | Low | fixed | Three hand-written copies of the link mapping in ship/file.rs | plugins/uplink/backend/src/services/ship/file.rs:92 |
-| [MOD-217](#mod-217) | Low | fixed | The services folder path is retyped in the ship dialog | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipButton.tsx:41 |
-| [TEST-043](#test-043) | Info | fixed | lastTimes and the runner's spawn-error path have no test | tools/check/rust-tests.mjs:42 |
-| [MOD-216](#mod-216) | Info | fixed | Launching a test binary and its label are written in two files | tools/check/test-times.mjs:55 |
-| [MOD-215](#mod-215) | Low | fixed | rust-changed.mjs and rust-tests.mjs import each other | tools/check/rust-tests.mjs:16 |
-| [MOD-213](#mod-213) | Info | fixed | Small helpers written again across the test-data crates | plugins/uplink/tools/testdata/src/updates/fixtures.rs |
-| [MOD-212](#mod-212) | Low | fixed | Each plugin's testkit.rs is the same 38 lines, copied | plugins/uplink/tools/testdata/src/testkit.rs |
-| [ERR-073](#err-073) | Low | fixed | Cache check ignores read failures, so it can pass on blind data | tools/testdata/src/scenario_cache.rs |
-| [MOD-211](#mod-211) | Low | fixed | Cached scenario folders are never deleted | tools/testdata/src/scenario_cache.rs |
-| [TEST-042](#test-042) | Low | fixed | The pacing test sleeps 1.5 s and asserts on wall-clock time | tools/testdata/src/stand_in/claude.rs |
-| [NAME-017](#name-017) | Info | fixed | One type has two names in core: AppDay and FixedDay | crates/core/src/lib.rs:88 |
-| [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
-| [ERR-072](#err-072) | Low | fixed | A mistyped fixed day falls back to the real clock without a word | crates/core/src/lib.rs:84 |
-| [MOD-210](#mod-210) | Low | fixed | The app's today as text is built the same way in two places | plugins/uplink/backend/src/finish/mod.rs:166 |
-| [UI-015](#ui-015) | Info | fixed | Delete account asked is read from the task list, not from the backend | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:84 |
-| [CMT-054](#cmt-054) | Low | fixed | Comments that no longer hold after found guides moved to tab ids | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:52 |
-| [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
 | [SEC-100](#sec-100) | Low | fixed | Removing a service leaves its found guides and its Delete account ask in the database | plugins/uplink/backend/src/services/checklist.rs:179 |
-| [ERR-071](#err-071) | Medium | fixed | Removing an added task leaves its found guide, and a new task can inherit it | plugins/uplink/backend/src/services/guide/tasks.rs:93 |
-| [MOD-208](#mod-208) | Info | fixed | recheck_found reads every found guide to update one | plugins/uplink/backend/src/services/guides/store.rs:423 |
-| [CMT-053](#cmt-053) | Low | fixed | Comments that no longer hold, and a shared function with none | plugins/uplink/backend/src/services/guides/flags.rs:19 |
-| [TEST-039](#test-039) | Low | fixed | The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:27 |
+| [CMT-055](#cmt-055) | Low | fixed | Six public commands and core functions have no comment | apps/desktop/src-tauri/src/commands/app.rs:39 |
+| [MOD-223](#mod-223) | Low | fixed | An unused import in the developer-only ship commands | apps/desktop/src-tauri/src/commands/uplink/ship.rs:16 |
+| [MOD-222](#mod-222) | Low | fixed | 157 of 158 command bodies start with the same line | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:25 |
+| [ERR-075](#err-075) | Low | fixed | Bare spawn_blocking calls show the user a raw task error | apps/desktop/src-tauri/src/commands/app.rs:133 |
+| [ERR-074](#err-074) | Low | fixed | The end of a Takeout read is written in several commits, the finished marker first | plugins/uplink/backend/src/takeout/mod.rs:284 |
+| [SEC-102](#sec-102) | Low | fixed | Two model downloads can start at once and share one .part file | crates/core/src/ai/models.rs:372 |
+| [SEC-101](#sec-101) | Low | fixed | Delete data and uninstall can run alongside other plugin commands | crates/core/src/plugin_host/lifecycle.rs:119 |
+| [TEST-044](#test-044) | Medium | fixed | The async-command check passes async commands that read storage off the blocking pool | tools/check/commands-async.test.mjs:17 |
+| [PERF-022](#perf-022) | High | fixed | Guides ticks, a run's start, Mark checked, and Discard commit one row at a time | plugins/uplink/backend/src/services/guides/view.rs:158 |
+| [PERF-003](#perf-003) | High | fixed | A Gmail-source scan writes progress to the app database once per message | plugins/uplink/backend/src/gmail_imap/pass.rs:181 |
+| [PERF-001](#perf-001) | High | fixed | Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:23 |
+| [PERF-018](#perf-018) | High | fixed | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |
+| [PERF-017](#perf-017) | Medium | fixed | Moving a checklist row, and each watch proposal, commits one row at a time | plugins/uplink/backend/src/services/placement.rs:411 |
+| [PERF-016](#perf-016) | Medium | fixed | A model download writes progress to the app database on every network read | crates/core/src/ai/fetch.rs:116 |
+| [PERF-002](#perf-002) | High | fixed | Job saves and checkpoints commit one row at a time | plugins/uplink/backend/src/takeout/mod.rs:376 |
+| [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
+| [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
 | [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
 | [UI-014](#ui-014) | Low | fixed | Counts say guides but count services | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:64 |
 | [UI-013](#ui-013) | Low | fixed | The flag mark says a guide is listed in Check existing when it is not | plugins/uplink/ui/src/pages/accounts/guide/Flag.tsx:48 |
 | [ERR-069](#err-069) | Low | fixed | Whether the last run's summary was seen is reset on every mount | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:48 |
 | [MOD-200](#mod-200) | Medium | fixed | Four places decide what our guide holds for a task and its checked date, and they disagree | plugins/uplink/backend/src/services/guide/mod.rs:226 |
-| [SEC-099](#sec-099) | Low | fixed | The manifest's Claude line says what Find sends, not what Check sends | plugins/uplink/manifest.toml:71 |
-| [SEC-098](#sec-098) | Medium | fixed | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -252,7 +231,6 @@ Three groups, by what is left to do:
 | [MOD-116](#mod-116) | Low | fixed | The catalog JSON shape is read and written by hand | crates/core/src/ai/models.rs:131 |
 | [CMT-024](#cmt-024) | Low | fixed | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
 | [MOD-115](#mod-115) | Low | fixed | The debug model list is replaced in two places | crates/core/src/ai/models.rs:113 |
-| [MOD-111](#mod-111) | Low | fixed | models.rs is over 600 lines | crates/core/src/ai/models.rs:25 |
 | [MOD-114](#mod-114) | Low | fixed | The plain-file-name check is written twice, with no test | crates/core/src/ai/models.rs:122 |
 | [MOD-113](#mod-113) | Low | fixed | app-testing guesses from test-env values when to start the stand-in, and misses the catalog key | .claude/skills/app-testing/scripts/app.mjs:379 |
 | [ERR-023](#err-023) | Low | fixed | The download can stay running after a failed start | crates/core/src/ai/models.rs:543 |
@@ -294,6 +272,23 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### SEC-098
+
+**A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-18, 37m1 deep review: a round's output is held to the share, but input that web_fetch adds is not; web_fetch has no page-size limit (messages.rs:53-58). |
+| Found | 2026-11-17 |
+| Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
+| Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
+| Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
+| Decision | Defer: Guides spending, not 37m; check web_fetch's page limit first, 2026-11-18 |
 
 ### PERF-021
 
@@ -391,38 +386,6 @@ Three groups, by what is left to do:
 | Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
 | Decision | Accept, fix in 37m, 2026-11-18 |
 
-### PERF-017
-
-**Moving a checklist row, and each watch proposal, commits one row at a time**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | write_service_ranks upserts every service in the group, one autocommit each (placement.rs:411-421, 307-331, 367-375); watch.rs:376-404 propose likewise; move_service reads the whole checklist first. |
-| Why it matters | One tap on a 600-service group costs up to 600 synced commits under the plugin lock, against 100 ms. |
-| Suggestion | One transaction with prepare_cached, as PERF-002; write only the two swapped ranks when ranks exist. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-016
-
-**A model download writes progress to the app database on every network read**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | report(have) after every read (fetch.rs:116-134) → app_db lock and UPDATE job autocommit (models.rs:124-130, jobs/mod.rs:229-232); models are 5 GB and 14 GB. |
-| Why it matters | Roughly 100,000 to 900,000 synced commits per download, each holding the lock main-thread commands need. |
-| Suggestion | Throttle in jobs::report (or the reporter) so this and PERF-003 share one fix. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
 ### PERF-015
 
 **The mailbox watch re-reads every header in the new Inbox every 15 minutes**
@@ -453,22 +416,6 @@ Three groups, by what is left to do:
 | Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
 | Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
 | Suggestion | A small tell summary for Accounts and the overview; the Tell tab owns the list; window its rows; return only the changed person after a pick. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-018
-
-**Update check writes to the app database on the async runtime**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | high |
-| Rule | PERF-BLOCK |
-| Found | 2026-11-18 |
-| Evidence | async fn ask calls note_update_check (a std Mutex lock and synced SQLite write, updates.rs:171-176) on a tokio worker, from check_for_update and check_at_launch; install_update already uses spawn_blocking. |
-| Why it matters | Waits on the app_db mutex jobs hold, stalling a shared runtime worker. |
-| Suggestion | Run note_update_check in spawn_blocking. |
 | Decision | Accept, fix in 37m, 2026-11-18 |
 
 ### ERR-068
@@ -614,54 +561,6 @@ Three groups, by what is left to do:
 | Evidence | session.fetch("1:*") per folder with pause checked per folder (:343-361); folders recounted before the first progress (:334-340); copy checks pause per 200-message batch (pass.rs:121-125, run.rs:111-117). |
 | Why it matters | Pause or quit during All Mail waits for the whole folder, against a 1 s budget. |
 | Suggestion | Page the fetch as each_header does with a pause check per page; use the saved counts; check pause per message in the copy. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-003
-
-**A Gmail-source scan writes progress to the app database once per message**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | progress(n) per message → ctx.report → UPDATE job autocommit under the app_db lock (jobs/mod.rs:135-139, 229-232); the archive path reports per 32, Gmail's read per 256. |
-| Why it matters | Up to 250,000 synced commits on the app DB, each taking the lock list_jobs and most commands need. |
-| Suggestion | Report at most every N messages or few hundred ms. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-002
-
-**Job saves and checkpoints commit one row at a time**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | Takeout pause reinserts up to 100,000 domains one autocommit each (takeout/mod.rs:376-382), contacts and filters likewise (:294-306); copy checkpoint updates each ticked folder every 32 messages (moving/copy/run.rs:73-78); synchronous=FULL under WAL (storage/mod.rs:81). |
-| Why it matters | Pause and quit run far past the 1 s budget, and the copy pays a sync per folder per 32 messages, all under the plugin lock. |
-| Suggestion | One transaction per save and checkpoint, with prepare_cached; scan::save already does it. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-001
-
-**Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | high |
-| Rule | PERF-BLOCK |
-| Found | 2026-11-18 |
-| Evidence | About 160 of 183 commands are plain pub fn (main thread per tauri's attr.command docs); one Mutex<Connection> per plugin shared with jobs (storage/mod.rs:22); gmail_imap/mod.rs:415-465 holds it over up to 250,000 inserts; uninstall polls wait_idle up to 30 s (control.rs:11, jobs/mod.rs:104-113). |
-| Why it matters | The window stops repainting while a job writes; uninstall can freeze it up to 30 s. |
-| Suggestion | #[tauri::command(async)] or async fn with spawn_blocking for every command that touches storage, files, or the gate; shorten what jobs hold the lock across. |
 | Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
 ### MOD-218
@@ -1172,26 +1071,60 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-220
+### SEC-100
 
-**matches repeats the full GuideBody path**
+**Removing a service leaves its found guides and its Delete account ask in the database**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Info |
+| Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-17: GuideBody imported. |
+| Rule | SEC-STORE |
+| Note | Fixed in 37e, 2026-11-17. 2026-11-18, 37m1 deep review: remove_service still leaves guide_tick, guide_check_tick, and guide_run_service rows keyed by the removed service; re-adding the name inherits its tick. Fixed in 37m1, 2026-11-18: remove_service also clears guide_tick, guide_check_tick, and guide_run_service. |
 | Found | 2026-11-17 |
-| Evidence | crate::services::catalog::GuideBody is written four times in matches; the module is imported at line 23. |
-| Why it matters | Noise for the reader. |
-| Suggestion | Add GuideBody to the use line. |
-| Decision | Accept, fix now, 2026-11-17 |
+| Evidence | remove_service clears own_guide, own_task and others, but not found_guide or the new guide_delete_ask table. |
+| Why it matters | The service's domain and found steps stay in the file and its backups after the user removed it. |
+| Suggestion | Add found_guide and guide_delete_ask to remove_service's table list. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
 
-### MOD-219
+### CMT-055
 
-**Three hand-written copies of the link mapping in ship/file.rs**
+**Six public commands and core functions have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37m1, 2026-11-18: one doc line each. |
+| Found | 2026-11-18 |
+| Evidence | app_state, accept_privacy, list_plugins (app.rs), uplink_journey_status (prepare.rs:21), delete_plugin, job_id (core jobs/mod.rs) have no doc line. |
+| Why it matters | Every other command says what it is for and which story it serves. |
+| Suggestion | One line each, with the story ID. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### MOD-223
+
+**An unused import in the developer-only ship commands**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | Fixed in 37m1, 2026-11-18: imports dropped; the lint step also runs clippy with dev-catalog. |
+| Found | 2026-11-18 |
+| Evidence | use tauri::State; is unused; the module builds only under dev-catalog, which the check's clippy never builds. |
+| Why it matters | pnpm dev warns, and code behind the feature can rot unseen. |
+| Suggestion | Drop the import; add a clippy step with --features dev-catalog. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### MOD-222
+
+**157 of 158 command bodies start with the same line**
 
 | Field | Value |
 | --- | --- |
@@ -1199,118 +1132,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-BOIL |
-| Note | Fixed 2026-11-17: From<&GuideSource> and From<&GuideLink> for OutLink. |
-| Found | 2026-11-17 |
-| Evidence | file.rs maps a link to OutLink { label, address } at 92-99, 195-201 and 243-249. |
-| Why it matters | A new link field must be added in three places. |
-| Suggestion | From<&GuideSource> and From<&GuideLink> for OutLink, used in all three. |
-| Decision | Accept, fix now, 2026-11-17 |
+| Note | Fixed in 37m1, 2026-11-18: blocking hands the body &Core; blocking_app for the bodies that need the app. |
+| Found | 2026-11-18 |
+| Evidence | blocking(app, move \|app\| appears 158 times; let core = app.state::<Core>(); is the first line of 157. |
+| Why it matters | Each command is about 8 lines where 3 carry its meaning, and new commands copy the wrapper. |
+| Suggestion | blocking hands the closure &Core; an AppHandle variant for Startup, PendingUpdate, or restart. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
 
-### MOD-217
+### ERR-075
 
-**The services folder path is retyped in the ship dialog**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-17: ShipPreview.path from SERVICES_FOLDER, shown by the dialog. |
-| Found | 2026-11-17 |
-| Evidence | ShipButton.tsx:41 and :80 write plugins/uplink/data/services, which is SERVICES_FOLDER in ship/mod.rs:33. |
-| Why it matters | If the folder moves, the dialog shows the old path and no test catches it. |
-| Suggestion | ShipPreview carries the relative path, built from SERVICES_FOLDER and file_name. |
-| Decision | Accept, fix now, 2026-11-17 |
-
-### TEST-043
-
-**lastTimes and the runner's spawn-error path have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
-| Found | 2026-11-17 |
-| Evidence | rust-tests.test.mjs covers order, defaultJobs, pool, and runAll; lastTimes and the spawn error branch are untested. |
-| Why it matters | The label match between test-times.json and lastTimes is what keeps the slowest-first order, and nothing checks it. |
-| Suggestion | Test lastTimes on a test-times.json in the shape test-times.mjs writes, and runAll on a missing executable. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-216
-
-**Launching a test binary and its label are written in two files**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
-| Found | 2026-11-17 |
-| Evidence | rust-tests.mjs runBinary and test-times.mjs both spawn binary.executable with cwd binary.dir and CARGO_MANIFEST_DIR; test-times.mjs builds the label by hand that rust-tests.mjs label() builds. |
-| Why it matters | A label change in one silently breaks the slowest-first order, as lastTimes just misses. |
-| Suggestion | Export label and the launch options from one file and use them in both. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-215
-
-**rust-changed.mjs and rust-tests.mjs import each other**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
-| Found | 2026-11-17 |
-| Evidence | rust-tests.mjs imports build from rust-changed.mjs, and rust-changed.mjs imports defaultJobs, lastTimes, runAll from rust-tests.mjs; both also read FREEORBIT_TEST_JOBS. |
-| Why it matters | The cycle loads only because both sides use the imports after load; a top-level use would break whichever file is not the entry. |
-| Suggestion | Move build and the jobs setting into a third file, such as tools/check/rust-binaries.mjs, that both runners import. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-213
-
-**Small helpers written again across the test-data crates**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-17: pretty_json and sha256_hex in testdata-base, used by all five sites. |
-| Found | 2026-11-17 |
-| Evidence | pretty (pretty JSON plus a newline) is in updates/fixtures.rs:12, assess/fixtures/mod.rs:27, and downlink manifest.rs:93; sha256 as hex is in assess/mod.rs:327 and testdata-base stand_in/files.rs:89. |
-| Why it matters | After the split they can no longer share a module by accident. |
-| Suggestion | Move both into testdata-base, next to rng.rs. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-212
-
-**Each plugin's testkit.rs is the same 38 lines, copied**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed 2026-11-17: the lookups live in testdata-base's testkit, taking the plugin; each plugin's testkit.rs only names its plugin. |
-| Found | 2026-11-17 |
-| Evidence | plugins/uplink/tools/testdata/src/testkit.rs and plugins/downlink/tools/testdata/src/testkit.rs match line for line: find, today_for, register, build, open, differing only in which crate::plugin() they call. |
-| Why it matters | A third plugin copies it again, and a fix to the cache or register path must be made in each copy. |
-| Suggestion | Put the five functions in freeorbit_testdata_base, taking the plugin's fn() -> TestDataPlugin; each testkit.rs becomes a few lines. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### ERR-073
-
-**Cache check ignores read failures, so it can pass on blind data**
+**Bare spawn_blocking calls show the user a raw task error**
 
 | Field | Value |
 | --- | --- |
@@ -1318,63 +1149,199 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-ERR |
-| Note | Fixed 2026-11-17: the fingerprint, row counts, file walk, and naming check return errors; any read error builds that scenario fresh, saying why. |
-| Found | 2026-11-17 |
-| Evidence | row_counts skips a database that fails to open, counts fall back to -1, tables to empty, and the Core reads use .ok(); the same failure on both sides makes before and after match. |
-| Why it matters | The probe exists to catch a bad copy; swallowed read errors let one through as copyable. |
-| Suggestion | Return Result from the fingerprint's reads, and treat any read error as Fresh, saying why on stderr. |
-| Decision | Accept, fix now, 2026-11-17. |
+| Note | Fixed in 37m1, 2026-11-18: every command reaches the pool through blocking or blocking_app, which word a failed join as one sentence. |
+| Found | 2026-11-18 |
+| Evidence | 19 tauri::async_runtime::spawn_blocking(...).await? calls (app.rs, assistant.rs, claude.rs, data.rs, update.rs, prepare.rs, moving.rs) convert a JoinError through From<Display>; blocking words it as one sentence. |
+| Why it matters | A panic in Connect Claude, Back up, or Move data folder reaches the user as internal text. |
+| Suggestion | Send them through blocking, or a variant for bodies that return early or restart. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
 
-### MOD-211
+### ERR-074
 
-**Cached scenario folders are never deleted**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed 2026-11-17: built folders go under one run folder in the temp directory; each run removes run folders more than an hour old. |
-| Found | 2026-11-17 |
-| Evidence | Each built folder is a TempDir held in a static OnceLock map; statics are not dropped at exit, so every run leaves its built folders in the temp directory. |
-| Why it matters | Over 150 folders a run, with databases and test-secrets.json, pile up in /tmp, which is RAM here. |
-| Suggestion | Keep built folders under one per-run folder, and remove stale run folders when the next run starts. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### TEST-042
-
-**The pacing test sleeps 1.5 s and asserts on wall-clock time**
+**The end of a Takeout read is written in several commits, the finished marker first**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed 2026-11-17: messages returns the pace and the /paced route sleeps it; a_guide_reply_carries_its_pace asserts the value, with no sleep. |
-| Found | 2026-11-17 |
-| Evidence | only_the_apps_address_is_paced calls respond for /paced/v1/messages, which sleeps 1500 ms, then asserts elapsed >= 1500 ms there and < 500 ms for /v1/messages. |
-| Why it matters | 37h exists to cut test time, and this test adds 1.5 s; the < 500 ms bound can flake on a loaded machine with tests in parallel. |
-| Suggestion | Pull out pace(guide, paced) -> Duration, assert on its value, and keep the one sleep at the call site. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### NAME-017
-
-**One type has two names in core: AppDay and FixedDay**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
 | Confidence | high |
-| Rule | CS-NAME |
-| Note | Fixed in 37g, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | core imports AppDay as FixedDay and uses that name in Core and JobEnv. |
-| Why it matters | Searching for either name misses the other. |
-| Suggestion | Use AppDay throughout and drop the alias. |
-| Decision | Accept, fix now, 2026-11-17. |
+| Rule | CS-ERR |
+| Note | Fixed in 37m1, 2026-11-18: a Takeout read's end, and its pause, are each one transaction. |
+| Found | 2026-11-18 |
+| Evidence | read returns Finished once summary exists (:262-265); finish writes save_summary (:284, three autocommits), folder sets (:285), and extras (:287-340) in separate transactions; the pause path writes two. |
+| Why it matters | A quit between them leaves a summary without contacts, filters, or folder sets, and the next run returns Finished. |
+| Suggestion | One with_tx for summary, folder sets, and extras; one for the pause path. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### SEC-102
+
+**Two model downloads can start at once and share one .part file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in 37m1, 2026-11-18: begin_download and remove_model claim the download slot with compare_exchange. |
+| Found | 2026-11-18 |
+| Evidence | start_model_download checks is_running, but begin_download sets running only after writing the job row and reading the catalog; two calls on the blocking pool both pass; both threads open the same .part (fetch.rs:89-149); the first to finish clears running. |
+| Why it matters | Bytes can change after the hash check and before the model runs or the runner unpacks. |
+| Suggestion | Set running with compare_exchange at the top of begin_download, cleared on every early return; the same for remove_model. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### SEC-101
+
+**Delete data and uninstall can run alongside other plugin commands**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-STORE |
+| Note | Fixed in 37m1, 2026-11-18: core counts each plugin's uses; delete_data and uninstall refuse new ones and wait up to 30 s for running ones (plugin_host/in_use.rs). |
+| Found | 2026-11-18 |
+| Evidence | delete_data stops jobs, closes the DB, clears secrets, removes the folder, clears work, waiting only for jobs; commands now run concurrently on the blocking pool; a command holding a context, starting a job (jobs/control.rs:25-41), or finishing a sign-in (copy/mod.rs:193) can write after the delete. ERR-009 relied on commands being serial. |
+| Why it matters | A plugin folder, job row, or app password can come back after the user deleted it; on Windows an open handle can leave the delete half done. |
+| Suggestion | A per-plugin lifecycle lock that context() and start_job take and uninstall/delete_data hold exclusively; a test running a delete beside a command. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### TEST-044
+
+**The async-command check passes async commands that read storage off the blocking pool**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 37m1, 2026-11-18: commands-async.test.mjs also fails an async command reading state without the helper, and a bare spawn_blocking. |
+| Found | 2026-11-18 |
+| Evidence | blockingCommands flags only non-async commands taking State; uplink_imap_connect, uplink_imap_recount (prepare.rs:172-204), uplink_copy_connect, uplink_copy_count (moving.rs:137-202) are async fn and run approve_host, apply, context, and the views on the runtime. |
+| Why it matters | The one guard for D-APP-078 already lets four commands through; uplink_copy_count runs during a copy, under the plugin lock. |
+| Suggestion | Fail an async fn taking State or calling app.state::<Core>() with no blocking( call; route the four through blocking. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### PERF-022
+
+**Guides ticks, a run's start, Mark checked, and Discard commit one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: Guides ticks, run start, Mark checked, Discard, keep, and set_category use with_tx; set_ticks prepares once; hand-written transactions in Uplink and Downlink use with_tx. |
+| Found | 2026-11-18 |
+| Evidence | set_ticks (store.rs:546-560) deletes then inserts every row, format! per row, through with_db (view.rs:158, 178); start_run (run.rs:74), mark_checked (view.rs:233), discard (view.rs:241), keep (run.rs:414), set_category (placement.rs:292), save_summary (takeout/mod.rs:388) also write in with_db; gmail_imap/mod.rs:415 and scan/mod.rs:307 hand-write the transaction. |
+| Why it matters | One tick on a 600-row checklist is about 600 synced commits, about 3 s under the plugin lock, against a 100 ms budget; two ways to write a transaction. |
+| Suggestion | with_tx at each site, prepare_cached in set_ticks, and with_tx in place of the two hand-written transactions. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### PERF-003
+
+**A Gmail-source scan writes progress to the app database once per message**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | 2026-11-18, 37m1 deep review: core's throttle is in, but a report with total 0 or past its total is always written (watch.rs:317 reports total 0: about 7,800 commits on d27-huge). Fixed in 37m1, 2026-11-18: core's Throttle writes at most four reports a second, the first reaching a known total, and a new phase; a total of 0 waits too. |
+| Found | 2026-11-18 |
+| Evidence | progress(n) per message → ctx.report → UPDATE job autocommit under the app_db lock (jobs/mod.rs:135-139, 229-232); the archive path reports per 32, Gmail's read per 256. |
+| Why it matters | Up to 250,000 synced commits on the app DB, each taking the lock list_jobs and most commands need. |
+| Suggestion | Report at most every N messages or few hundred ms. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-001
+
+**Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Note | 2026-11-18, 37m1 deep review: 158 commands run through commands::blocking; four async commands still read storage on the runtime (uplink_imap_connect, uplink_imap_recount, uplink_copy_connect, uplink_copy_count). Fixed in 37m1, 2026-11-18: every command reads app state through commands::blocking or blocking_app on the blocking pool, the four async ones included; the check holds it. |
+| Found | 2026-11-18 |
+| Evidence | About 160 of 183 commands are plain pub fn (main thread per tauri's attr.command docs); one Mutex<Connection> per plugin shared with jobs (storage/mod.rs:22); gmail_imap/mod.rs:415-465 holds it over up to 250,000 inserts; uninstall polls wait_idle up to 30 s (control.rs:11, jobs/mod.rs:104-113). |
+| Why it matters | The window stops repainting while a job writes; uninstall can freeze it up to 30 s. |
+| Suggestion | #[tauri::command(async)] or async fn with spawn_blocking for every command that touches storage, files, or the gate; shorten what jobs hold the lock across. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-018
+
+**Update check writes to the app database on the async runtime**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Note | Fixed in 37m1, 2026-11-18: note_update_check runs through commands::blocking. |
+| Found | 2026-11-18 |
+| Evidence | async fn ask calls note_update_check (a std Mutex lock and synced SQLite write, updates.rs:171-176) on a tokio worker, from check_for_update and check_at_launch; install_update already uses spawn_blocking. |
+| Why it matters | Waits on the app_db mutex jobs hold, stalling a shared runtime worker. |
+| Suggestion | Run note_update_check in spawn_blocking. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-017
+
+**Moving a checklist row, and each watch proposal, commits one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: placements and watch proposals in one transaction; the whole-checklist read is PERF-005. |
+| Found | 2026-11-18 |
+| Evidence | write_service_ranks upserts every service in the group, one autocommit each (placement.rs:411-421, 307-331, 367-375); watch.rs:376-404 propose likewise; move_service reads the whole checklist first. |
+| Why it matters | One tap on a 600-service group costs up to 600 synced commits under the plugin lock, against 100 ms. |
+| Suggestion | One transaction with prepare_cached, as PERF-002; write only the two swapped ranks when ranks exist. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-016
+
+**A model download writes progress to the app database on every network read**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: the download reports through jobs::Throttle. |
+| Found | 2026-11-18 |
+| Evidence | report(have) after every read (fetch.rs:116-134) → app_db lock and UPDATE job autocommit (models.rs:124-130, jobs/mod.rs:229-232); models are 5 GB and 14 GB. |
+| Why it matters | Roughly 100,000 to 900,000 synced commits per download, each holding the lock main-thread commands need. |
+| Suggestion | Throttle in jobs::report (or the reporter) so this and PERF-003 share one fix. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-002
+
+**Job saves and checkpoints commit one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: with_tx on the plugin context; Takeout pause on d27-huge 7,540 ms to 17 ms. |
+| Found | 2026-11-18 |
+| Evidence | Takeout pause reinserts up to 100,000 domains one autocommit each (takeout/mod.rs:376-382), contacts and filters likewise (:294-306); copy checkpoint updates each ticked folder every 32 messages (moving/copy/run.rs:73-78); synchronous=FULL under WAL (storage/mod.rs:81). |
+| Why it matters | Pause and quit run far past the 1 s budget, and the copy pays a sync per folder per 32 messages, all under the plugin lock. |
+| Suggestion | One transaction per save and checkpoint, with prepare_cached; scan::save already does it. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
 ### TEST-041
 
@@ -1393,74 +1360,6 @@ Three groups, by what is left to do:
 | Suggestion | One core test: two Cores on different days, each context and a job context reading its own. |
 | Decision | Accept, fix now, 2026-11-17. |
 
-### ERR-072
-
-**A mistyped fixed day falls back to the real clock without a word**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in 37g, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | set_today and the FREEORBIT_TODAY start day store any string; Clock::of drops one that does not parse. |
-| Why it matters | A typo such as 2026-1-13 quietly runs on today, failing tests far from the typo. |
-| Suggestion | Check the format in Core::set_today and at the start day, and say so. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-210
-
-**The app's today as text is built the same way in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37g, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | finish::today and guides::store::today both return Clock::of(ctx).today.to_string(). |
-| Why it matters | A change to the day's form must be made twice. |
-| Suggestion | One today(ctx) in mail::day, called by both. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### UI-015
-
-**Delete account asked is read from the task list, not from the backend**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Note | Fixed in 37e, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | deleteAsked comes from row.tasks.includes('delete-account'); the backend sends delete_offered only. |
-| Why it matters | The button's state is a side effect of tasks. |
-| Suggestion | Send delete_asked in FindRow. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### CMT-054
-
-**Comments that no longer hold after found guides moved to tab ids**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 37e, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | FoundGuide says a found guide is only on a built-in task tab; store.rs says a removed task takes its found guide with it, which it does not. |
-| Why it matters | The next reader assumes a found guide always has a TaskId. |
-| Suggestion | Reword both. |
-| Decision | Accept, fix now, 2026-11-17. |
-
 ### TEST-040
 
 **The own-task reply rules and the Delete ask toggle have no unit tests**
@@ -1476,91 +1375,6 @@ Three groups, by what is left to do:
 | Evidence | check_reply's own-task branch (one answer per name, case-insensitive, covered-without-sections refused) and set_delete_asked(false) have no tests; the one new test always answers covered. |
 | Why it matters | The refusal paths that keep a bad reply from being stored never run. |
 | Suggestion | A table test in reply.rs for own-task answers, and one for the Delete ask toggle. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### SEC-100
-
-**Removing a service leaves its found guides and its Delete account ask in the database**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-STORE |
-| Note | Fixed in 37e, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | remove_service clears own_guide, own_task and others, but not found_guide or the new guide_delete_ask table. |
-| Why it matters | The service's domain and found steps stay in the file and its backups after the user removed it. |
-| Suggestion | Add found_guide and guide_delete_ask to remove_service's table list. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### ERR-071
-
-**Removing an added task leaves its found guide, and a new task can inherit it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATE |
-| Note | Fixed in 37e, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | remove_task_with deletes own_task and own_guide, not found_guide; add_task_with reuses own-<MAX(position)+1>, so removing the last task and adding another gets the same id, and read_found's join shows the old guide on the new tab. |
-| Why it matters | A guide found for one task reappears, unchecked, under a different task's name in the tab, Review and the export. |
-| Suggestion | Delete the found_guide row in remove_task_with, with a test: add, find, remove, add again. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-208
-
-**recheck_found reads every found guide to update one**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-LIST |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | read_found loads and parses every row to update one, per matched task; read_found has a stray inner block. |
-| Why it matters | Work grows with every found guide. |
-| Suggestion | Select the one row; drop the block. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### CMT-053
-
-**Comments that no longer hold, and a shared function with none**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | flags.rs:19 'GuideWhich guide on a task'; ai/mod.rs's list is old; scenarios.rs today() omits the check day; FoundGuide.tsx:146's comment; saved_use has none. |
-| Why it matters | A reader is misled. |
-| Suggestion | Reword each and add a line to saved_use. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### TEST-039
-
-**The rule for which guide opens has no test, and a caller re-tests GM-39.3 with a retyped value**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | opensOn, newer_than_ours and findRow have no test; guides_tab.rs asserts estimate < 6, retyped from D-GM-121. |
-| Why it matters | UI logic with no test; a caller re-proving a rule with a copied value. |
-| Suggestion | Move opensOn to a .ts with a test table, add a newer_than_ours case, drop the < 6 assert. |
 | Decision | Accept, fix now, 2026-11-17. |
 
 ### MOD-203
@@ -1646,40 +1460,6 @@ Three groups, by what is left to do:
 | Evidence | ours_for, checked_of, check::ours and list::has_guide each decide ours and its date; fallbacks differ, so the open service and Check existing can show different dates after an update. |
 | Why it matters | GM-39.9's newer-date rule is applied to different dates in two places; any change needs four edits. |
 | Suggestion | One our_guide(service, task, recheck) and one has_own(tabs, task), used by the list, the check and service_guide_with, with a test for a task guide with no date of its own. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### SEC-099
-
-**The manifest's Claude line says what Find sends, not what Check sends**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-CLAIM |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | sends names only names, domains and task names; a Check also sends each guide's current sections and why it may be stale (request.rs:55-72). |
-| Why it matters | The Catalog shows this text for the permission, so guide contents leaving the computer is not said. |
-| Suggestion | Add 'and, for a Check, each guide's current steps and whether it is old or flagged'. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### SEC-098
-
-**A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
-| Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
-| Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
 | Decision | Accept, fix now, 2026-11-17. |
 
 ### SEC-084
@@ -3856,23 +3636,6 @@ Three groups, by what is left to do:
 | Evidence | catalog_for uses the FREEORBIT_TEST_CATALOG file; shipped_catalog itself returns the test model when FREEORBIT_TEST_MODEL is set. |
 | Why it matters | Which list wins is split across two functions, and shipped_catalog is not the shipped list in a debug build. |
 | Suggestion | Let catalog_for choose every override in order, and keep shipped_catalog to the shipped list. |
-| Decision | Accept, fix now, 2026-11-08. |
-
-### MOD-111
-
-**models.rs is over 600 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-SIZE |
-| Note | Fixed in chunk 35j, 2026-11-08. |
-| Found | 2026-11-08 |
-| Evidence | 622 lines in four parts: the catalog (25-217), the screen types, the download thread, and the Core methods. |
-| Why it matters | The catalog grew this chunk and is data and parsing the download thread does not need. |
-| Suggestion | Move the catalog to ai/catalog.rs. |
 | Decision | Accept, fix now, 2026-11-08. |
 
 ### MOD-114

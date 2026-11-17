@@ -6,9 +6,17 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 
 /** Commands */
 export const commands = {
-	/**  The app's version and data folder, for Settings. */
+	/**
+	 *  The app's version and data folder, for Settings. Reads memory only, so it
+	 *  stays a plain command (PERF-001).
+	 */
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
+	/**
+	 *  What the app needs at launch: the privacy answer, the look, and the AI
+	 *  settings (APP-01).
+	 */
 	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
+	/**  Record that the user read the privacy note and went on (APP-01). */
 	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	/**  The plugins `from` can hand a list to now, each installed and on (APP-37). */
 	handoverTargets: (from: string) => typedError<HandoverTarget[], CommandError>(__TAURI_INVOKE("handover_targets", { from })),
@@ -29,7 +37,10 @@ export const commands = {
 	 *  here, before anything is replaced, and paused jobs can be resumed.
 	 */
 	installUpdate: () => typedError<null, CommandError>(__TAURI_INVOKE("install_update")),
-	/**  The data folder the app expected and could not find, if any (APP-18). */
+	/**
+	 *  The data folder the app expected and could not find, if any (APP-18).
+	 *  Reads memory only, so it stays a plain command (PERF-001).
+	 */
 	missingDataFolder: () => __TAURI_INVOKE<string | null>("missing_data_folder"),
 	/**  Look for the missing folder again. */
 	retryDataFolder: () => __TAURI_INVOKE<void>("retry_data_folder"),
@@ -139,6 +150,7 @@ export const commands = {
 	resetAppearance: () => typedError<AppState, CommandError>(__TAURI_INVOKE("reset_appearance")),
 	/**  Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are. */
 	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
+	/**  The catalog: every plugin, installed or not, with what it would use (APP-03). */
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	/**
 	 *  Approve a plugin's manifest (APP-04). `declinedLines` are catalog line ids.
@@ -241,6 +253,7 @@ export const commands = {
 	downlinkDefaultCheck: (closedOn: Date) => typedError<DefaultCheck, CommandError>(__TAURI_INVOKE("downlink_default_check", { closedOn })),
 	/**  Change the day the letter went and the day the company got it (DR-08, DR-09). */
 	downlinkSetDates: (id: number, sent: Date, received: Date | null, today: Date) => typedError<RequestView_Serialize, CommandError>(__TAURI_INVOKE("downlink_set_dates", { id, sent, received, today })),
+	/**  Where the Uplink journey stands, step by step, for the overview (APP-09). */
 	uplinkJourneyStatus: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_journey_status")),
 	/**  Record the Gmail journey as in progress (APP-09). */
 	uplinkStartJourney: () => typedError<JourneyStatus, CommandError>(__TAURI_INVOKE("uplink_start_journey")),

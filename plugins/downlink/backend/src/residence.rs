@@ -186,15 +186,13 @@ pub fn set_residence(
     let residence = check(shipped(), country, state)?;
     // The place and the unsent requests that follow it change together, or
     // neither does.
-    ctx.with_db(|conn| {
-        let tx = conn.unchecked_transaction()?;
+    ctx.with_tx(|tx| {
         tx.execute(
             "INSERT INTO residence (id, country, state) VALUES (1, ?1, ?2)
              ON CONFLICT(id) DO UPDATE SET country = excluded.country, state = excluded.state",
             params![residence.country, residence.state],
         )?;
-        crate::requests::follow_move(&tx, &residence)?;
-        tx.commit()?;
+        crate::requests::follow_move(tx, &residence)?;
         Ok(())
     })?;
     Ok(residence)

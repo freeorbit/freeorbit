@@ -97,6 +97,7 @@ impl Core {
         if !self.flags(plugin_id)?.installed {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
         }
+        let _removal = self.in_use.remove(plugin_id)?;
         self.stop_plugin_jobs(plugin_id)?;
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
@@ -124,6 +125,7 @@ impl Core {
         if !installed && !has_files && !has_keys {
             return Err(PermissionError::NotInstalled(plugin_id.to_owned()).into());
         }
+        let _removal = self.in_use.remove(plugin_id)?;
         self.stop_plugin_jobs(plugin_id)?;
         self.close_plugin_db(plugin_id)?;
         self.clear_secrets(plugin_id)?;
