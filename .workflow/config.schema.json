@@ -615,9 +615,10 @@
     },
     "review": {
       "type": "object",
-      "description": "The code review: its rubric, threat model, hot paths, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"threatModel\":\"\",\"hotPaths\":\"\",\"performance\":\"deep\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}}.",
+      "description": "The code review: its rubric, threat model, hot paths, scans, and models. Default: {\"rubric\":\"docs/workflow/code-standards.md\",\"performanceRubric\":\"docs/workflow/performance-standards.md\",\"threatModel\":\"\",\"hotPaths\":\"\",\"performance\":\"deep\",\"reads\":[],\"web\":\"advisory and official sources only: OSV, GitHub advisories, NVD, and package registry pages\",\"webDomains\":[],\"depFiles\":[\"package.json\",\"package-lock.json\",\"pnpm-lock.yaml\",\"yarn.lock\"],\"diffExclude\":[\"docs/**\",\"**/package-lock.json\",\"**/pnpm-lock.yaml\",\"**/yarn.lock\"],\"verify\":false,\"models\":{\"deep\":{\"review\":\"opus\",\"verify\":\"sonnet\"},\"light\":{\"review\":\"sonnet\",\"verify\":\"opus\"}},\"scans\":{\"every\":[],\"deps\":[],\"full\":[],\"structure\":[],\"perf\":[]}}.",
       "default": {
         "rubric": "docs/workflow/code-standards.md",
+        "performanceRubric": "docs/workflow/performance-standards.md",
         "threatModel": "",
         "hotPaths": "",
         "performance": "deep",
@@ -658,8 +659,13 @@
       "properties": {
         "rubric": {
           "type": "string",
-          "description": "The rules the code reviewer checks code against. Default: \"docs/workflow/code-standards.md\".",
+          "description": "The rules the code reviewer checks code against, with the severity scale. Default: \"docs/workflow/code-standards.md\".",
           "default": "docs/workflow/code-standards.md"
+        },
+        "performanceRubric": {
+          "type": "string",
+          "description": "The PERF- rules the performance pass checks, beside the rubric: work and data, databases, other services, screens, and shipping. Default: \"docs/workflow/performance-standards.md\". Why: Every pass read the whole rubric, and the performance rules were a quarter of it; on their own, the security and structure passes skip them, and the rubric stays under growth.largeDoc (2026-11-18).",
+          "default": "docs/workflow/performance-standards.md"
         },
         "threatModel": {
           "type": "string",

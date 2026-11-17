@@ -440,8 +440,15 @@ The code review: its rubric, threat model, hot paths, scans, and models.
 
 ```jsonc
 "review": {
-  // The rules the code reviewer checks code against.
+  // The rules the code reviewer checks code against, with the severity scale.
   "rubric": "docs/workflow/code-standards.md",
+
+  // The PERF- rules the performance pass checks, beside the rubric: work and data, databases, other
+  // services, screens, and shipping.
+  // Why: Every pass read the whole rubric, and the performance rules were a quarter of it; on their
+  //      own, the security and structure passes skip them, and the rubric stays under
+  //      growth.largeDoc (2026-11-18).
+  "performanceRubric": "docs/workflow/performance-standards.md",
 
   // The threat model a security review starts from; drafted at the first area's Step 3.
   "threatModel": "",
