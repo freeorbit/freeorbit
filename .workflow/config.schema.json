@@ -82,7 +82,7 @@
     },
     "docs": {
       "type": "object",
-      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\"],\"notIndexed\":[],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]}.",
+      "description": "Where the docs live, and the limits doc:check holds them to. Default: {\"index\":\"docs/README.md\",\"workflow\":\"docs/workflow\",\"words\":{},\"synced\":null,\"history\":[\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"],\"held\":[\"AGENTS.md\",\".claude/skills/*/SKILL.md\",\".claude/agents/*.md\",\"docs/**/*.md\"],\"notHeld\":[\"docs/log/**\",\"docs/research/**\"],\"notIndexed\":[],\"loose\":[],\"blockWords\":60,\"written\":[\"docs/log/**\",\"docs/workflow/**\"],\"cellWords\":30,\"bulletWords\":15,\"looseCells\":[],\"longDecisions\":[],\"union\":[\"docs/log/decisions/**\",\"docs/log/efficiency-log.md\",\"docs/log/troubleshooting.md\",\"docs/log/e2e-runs.md\",\"docs/log/chunks-done.md\",\"docs/log/questions-resolved.md\"]}.",
       "default": {
         "index": "docs/README.md",
         "workflow": "docs/workflow",
@@ -90,6 +90,7 @@
         "synced": null,
         "history": [
           "docs/research/**",
+          "docs/log/review/**",
           "docs/log/review-findings*",
           "docs/log/decisions-closed/**",
           "docs/log/efficiency-log*"
@@ -147,9 +148,10 @@
         },
         "history": {
           "type": "array",
-          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Default: [\"docs/research/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
+          "description": "Docs that record what was true then, such as research and closed findings, so their links and blocks are not checked. Default: [\"docs/research/**\",\"docs/log/review/**\",\"docs/log/review-findings*\",\"docs/log/decisions-closed/**\",\"docs/log/efficiency-log*\"]. Why: Research and closed findings record what was true then; checking their links would rewrite history.",
           "default": [
             "docs/research/**",
+            "docs/log/review/**",
             "docs/log/review-findings*",
             "docs/log/decisions-closed/**",
             "docs/log/efficiency-log*"
@@ -305,15 +307,17 @@
     },
     "logs": {
       "type": "object",
-      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"looseQuestions\":[],\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review-findings.md\",\"ledgerClosed\":\"docs/log/review-findings-closed.md\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\"}.",
+      "description": "The append-only logs, by kind. Default: {\"openQuestions\":\"docs/log/open-questions.md\",\"questionsResolved\":\"docs/log/questions-resolved.md\",\"looseQuestions\":[],\"troubleshooting\":\"docs/log/troubleshooting.md\",\"efficiencyLog\":\"docs/log/efficiency-log.md\",\"ledger\":\"docs/log/review/findings.md\",\"ledgerClosed\":\"docs/log/review/closed.md\",\"ledgerClosedDetails\":\"docs/log/review/closed\",\"ledgerClosedPeriod\":\"week\",\"efficiency\":\"docs/workflow/efficiency.md\",\"decisions\":\"docs/log/decisions\",\"decisionsClosed\":\"docs/log/decisions-closed\",\"e2eRuns\":\"docs/log/e2e-runs.md\"}.",
       "default": {
         "openQuestions": "docs/log/open-questions.md",
         "questionsResolved": "docs/log/questions-resolved.md",
         "looseQuestions": [],
         "troubleshooting": "docs/log/troubleshooting.md",
         "efficiencyLog": "docs/log/efficiency-log.md",
-        "ledger": "docs/log/review-findings.md",
-        "ledgerClosed": "docs/log/review-findings-closed.md",
+        "ledger": "docs/log/review/findings.md",
+        "ledgerClosed": "docs/log/review/closed.md",
+        "ledgerClosedDetails": "docs/log/review/closed",
+        "ledgerClosedPeriod": "week",
         "efficiency": "docs/workflow/efficiency.md",
         "decisions": "docs/log/decisions",
         "decisionsClosed": "docs/log/decisions-closed",
@@ -347,13 +351,27 @@
         },
         "ledger": {
           "type": "string",
-          "description": "The review ledger: open and fixed findings, written only by the code-review-ledger skill. Default: \"docs/log/review-findings.md\".",
-          "default": "docs/log/review-findings.md"
+          "description": "The review ledger: open and fixed findings, written only by the code-review-ledger skill. Default: \"docs/log/review/findings.md\".",
+          "default": "docs/log/review/findings.md"
         },
         "ledgerClosed": {
           "type": "string",
-          "description": "The record of each closed finding, looked up by its ID. Default: \"docs/log/review-findings-closed.md\".",
-          "default": "docs/log/review-findings-closed.md"
+          "description": "The closed findings' summary: one row per closed finding, each linking to its details. Default: \"docs/log/review/closed.md\".",
+          "default": "docs/log/review/closed.md"
+        },
+        "ledgerClosedDetails": {
+          "type": "string",
+          "description": "The folder of the closed findings' details, one file per week or month they closed in; a finding is looked up by its ID. Default: \"docs/log/review/closed\".",
+          "default": "docs/log/review/closed"
+        },
+        "ledgerClosedPeriod": {
+          "type": "string",
+          "description": "How the closed details are filed: one file per week (2026-W46.md) or per month (2026-11.md). One of: \"week\" one file per ISO week a finding closed in, such as 2026-W46.md; \"month\" one file per month, such as 2026-11.md, for a project that closes few. Default: \"week\". Why: A project closing about 70 findings a week filled a month's file to 300 KB (Freeorbit, 2026-11); a week's file stays near 50 KB, and a slower project can file by month.",
+          "default": "week",
+          "enum": [
+            "week",
+            "month"
+          ]
         },
         "efficiency": {
           "type": "string",

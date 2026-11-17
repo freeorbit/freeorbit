@@ -12,7 +12,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 | --- | --- | --- |
 | `26ba4603..6970e08d` and uncommitted | 2026-11-18 | diff |
 
-Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
+Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
 Findings from the `code-reviewer` agent, with Ken's verdict on each one. Only the skill writes this file. A finding keeps its ID for good.
 
@@ -20,7 +20,7 @@ Three groups, by what is left to do:
 
 - **Open**: still needs work. Statuses proposed, accepted, deferred.
 - **Fixed, waiting for review**: the fix is in, and the next review checks it is gone. Status fixed. The review moves it to Closed as verified, or back to Open as accepted if it is still there.
-- **Closed**: nothing left to do, kept so it is not raised again. Statuses verified, rejected, accepted-risk, superseded. Its row and its details are in [review-findings-closed.md](review-findings-closed.md), so this file holds only what is left to do. Prefixes: `SEC-` code security, `DEP-` dependency advisory, `ARCH-` boundary or dependency rule, `MOD-` modularity and size, `NAME-` naming, `CMT-` comments, `STD-` a proposed standard.
+- **Closed**: nothing left to do, kept so it is not raised again. Statuses verified, rejected, accepted-risk, superseded. Its row and its details are in [review-findings-closed.md](closed.md), so this file holds only what is left to do. Prefixes: `SEC-` code security, `DEP-` dependency advisory, `ARCH-` boundary or dependency rule, `MOD-` modularity and size, `NAME-` naming, `CMT-` comments, `STD-` a proposed standard.
 
 ## Summary
 

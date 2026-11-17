@@ -139,6 +139,7 @@ Where the docs live, and the limits doc:check holds them to.
   //      history.
   "history": [
     "docs/research/**",
+    "docs/log/review/**",
     "docs/log/review-findings*",
     "docs/log/decisions-closed/**",
     "docs/log/efficiency-log*"
@@ -264,10 +265,21 @@ The append-only logs, by kind.
   "efficiencyLog": "docs/log/efficiency-log.md",
 
   // The review ledger: open and fixed findings, written only by the code-review-ledger skill.
-  "ledger": "docs/log/review-findings.md",
+  "ledger": "docs/log/review/findings.md",
 
-  // The record of each closed finding, looked up by its ID.
-  "ledgerClosed": "docs/log/review-findings-closed.md",
+  // The closed findings' summary: one row per closed finding, each linking to its details.
+  "ledgerClosed": "docs/log/review/closed.md",
+
+  // The folder of the closed findings' details, one file per week or month they closed in; a
+  // finding is looked up by its ID.
+  "ledgerClosedDetails": "docs/log/review/closed",
+
+  // How the closed details are filed: one file per week (2026-W46.md) or per month (2026-11.md).
+  //   "week": one file per ISO week a finding closed in, such as 2026-W46.md
+  //   "month": one file per month, such as 2026-11.md, for a project that closes few
+  // Why: A project closing about 70 findings a week filled a month's file to 300 KB (Freeorbit,
+  //      2026-11); a week's file stays near 50 KB, and a slower project can file by month.
+  "ledgerClosedPeriod": "week",
 
   // The efficiency doc, whose check reads the efficiency log.
   "efficiency": "docs/workflow/efficiency.md",
