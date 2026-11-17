@@ -62,14 +62,14 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
     };
     let change = tasks.contains(&"change-email");
     let sections = match change {
-        true => json!([{ "heading": "Change your email", "text": null,
+        true => json!([{ "heading": "Change your email", "text": "",
             "steps": [format!("Sign in to {name} and open Settings."), "Choose Email, enter the new address, and confirm it."],
             "links": [{ "label": "Settings", "address": link }] }]),
         false => json!([]),
     };
     let other: Vec<Value> = tasks.iter().filter(|t| **t != "change-email").map(|task| json!({
         "task": task, "coverage": "covered",
-        "sections": [{ "heading": "Other addresses", "text": format!("Alert and billing addresses are under Settings at {name}."), "steps": null, "links": [] }],
+        "sections": [{ "heading": "Other addresses", "text": format!("Alert and billing addresses are under Settings at {name}."), "steps": [], "links": [] }],
         "sources": [{ "label": "Help", "address": page }],
     })).collect();
     // A check (GM-39): a guide this stand-in wrote, headed "Change your email"
@@ -111,7 +111,7 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
         .filter_map(Value::as_str)
         .map(|name| json!({
             "name": name, "coverage": "covered",
-            "sections": [{ "heading": name, "text": null,
+            "sections": [{ "heading": name, "text": "",
                 "steps": [format!("Sign in to {}.", asked["service"].as_str().unwrap_or("the service")), "Open Settings and follow the page."],
                 "links": [] }],
             "sources": [{ "label": "Help", "address": page }],
@@ -120,7 +120,7 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
     let reply = json!({
         "sections": sections,
         "sources": if change { json!([{ "label": "Email help", "address": source }]) } else { json!([]) },
-        "sign_in_email": "covered", "notes": "", "help": null, "other_tasks": other,
+        "sign_in_email": "covered", "notes": "", "help": "", "other_tasks": other,
         "still_matches": matches, "own_tasks": own,
     });
     Some((read, reply))
