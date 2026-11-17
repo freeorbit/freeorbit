@@ -12,7 +12,8 @@ You write the guide for one service: how to change the email address on the acco
 - Each other task in `tasks` goes in `other_tasks` once. `other-emails` is one section of one sentence, a paragraph with at most one link: where the other addresses on the account are changed.
 - When your pages do not cover a task, say so: `not-in-sources` for an other task, with no sections or sources, and `sign_in_email` `not-in-sources` with a line in `notes` for Change email. A gap is a fine answer, and a guess is not.
 - Add a "Good to know" section only for a limit or a catch a page states, in at most two sentences.
-- `help` is the service's own help page, or null.
+- A section has `text` for a paragraph or `steps` for numbered steps, and leaves the other empty.
+- `help` is the service's own help page, or empty.
 - `own_tasks` in the request are tasks the user named. Answer each once in `own_tasks`, by the same name, as a task in full steps, or `not-in-sources` with no sections or sources. Leave it empty when the request has none.
 - `still_matches` is empty unless the request has `check`.
 - Reply with the JSON the schema asks, and nothing else.

@@ -117,40 +117,50 @@ pub struct Subject<'a> {
     pub own: &'a [(String, String)],
 }
 
-/// The JSON Schema the reply must follow, sent with every request.
+/// The JSON Schema the reply must follow, sent with every request. It has no
+/// union types and no optional fields, and names a link and a section once in
+/// `$defs`: the API compiles the schema into a grammar, and a section copied
+/// into three places with nullable fields made one too large to compile. A
+/// section leaves `text` or `steps` empty instead, and `help` is empty when
+/// there is none.
 pub fn schema() -> Value {
-    let link = json!({
-        "type": "object", "additionalProperties": false,
-        "required": ["label", "address"],
-        "properties": { "label": { "type": "string" }, "address": { "type": "string" } },
-    });
-    let section = json!({
-        "type": "object", "additionalProperties": false,
-        "required": ["heading", "text", "steps", "links"],
-        "properties": {
-            "heading": { "type": "string" },
-            "text": { "type": ["string", "null"] },
-            "steps": { "type": ["array", "null"], "items": { "type": "string" } },
-            "links": { "type": "array", "items": link },
-        },
-    });
+    let links = json!({ "type": "array", "items": { "$ref": "#/$defs/link" } });
+    let sections = json!({ "type": "array", "items": { "$ref": "#/$defs/section" } });
+    let coverage = json!({ "type": "string", "enum": ["covered", "not-in-sources"] });
     json!({
+        "$defs": {
+            "link": {
+                "type": "object", "additionalProperties": false,
+                "required": ["label", "address"],
+                "properties": { "label": { "type": "string" }, "address": { "type": "string" } },
+            },
+            "section": {
+                "type": "object", "additionalProperties": false,
+                "required": ["heading", "text", "steps", "links"],
+                "properties": {
+                    "heading": { "type": "string" },
+                    "text": { "type": "string" },
+                    "steps": { "type": "array", "items": { "type": "string" } },
+                    "links": links,
+                },
+            },
+        },
         "type": "object", "additionalProperties": false,
         "required": ["sections", "sources", "sign_in_email", "notes", "help", "other_tasks", "still_matches", "own_tasks"],
         "properties": {
-            "sections": { "type": "array", "items": section },
-            "sources": { "type": "array", "items": link },
+            "sections": sections,
+            "sources": links,
             "sign_in_email": { "type": "string", "enum": ["covered", "no-setting", "not-in-sources"] },
             "notes": { "type": "string" },
-            "help": { "type": ["string", "null"] },
-    "own_tasks": { "type": "array", "items": {
+            "help": { "type": "string" },
+            "own_tasks": { "type": "array", "items": {
                 "type": "object", "additionalProperties": false,
                 "required": ["name", "coverage", "sections", "sources"],
                 "properties": {
                     "name": { "type": "string" },
-                    "coverage": { "type": "string", "enum": ["covered", "not-in-sources"] },
-                    "sections": { "type": "array", "items": section },
-                    "sources": { "type": "array", "items": link },
+                    "coverage": coverage,
+                    "sections": sections,
+                    "sources": links,
                 },
             } },
             "still_matches": { "type": "array", "items": { "type": "string", "enum": ["change-email", "other-emails", "unsubscribe", "delete-account"] } },
@@ -159,9 +169,9 @@ pub fn schema() -> Value {
                 "required": ["task", "coverage", "sections", "sources"],
                 "properties": {
                     "task": { "type": "string", "enum": ["other-emails", "unsubscribe", "delete-account"] },
-                    "coverage": { "type": "string", "enum": ["covered", "not-in-sources"] },
-                    "sections": { "type": "array", "items": section },
-                    "sources": { "type": "array", "items": link },
+                    "coverage": coverage,
+                    "sections": sections,
+                    "sources": links,
                 },
             } },
         },
@@ -312,7 +322,13 @@ fn one_section(section: &WireSection, subject: Subject<'_>) -> Result<GuideSecti
     if !filled(heading) {
         return Err("Every section needs a heading.".to_owned());
     }
-    let body = match (&section.text, &section.steps) {
+    // An empty text or list of steps is one left out (the schema has no null).
+    let text = section
+        .text
+        .as_deref()
+        .filter(|text| !text.trim().is_empty());
+    let steps = section.steps.as_deref().filter(|steps| !steps.is_empty());
+    let body = match (text, steps) {
         (Some(text), None) if filled(text) => GuideBody::Paragraph {
             text: text.trim().to_owned(),
         },
@@ -431,6 +447,63 @@ fn check_sign_in_email(reply: &Reply, sections: &[GuideSection]) -> Result<(), N
 mod tests {
     use super::*;
 
+    /// The API refused the nested, nullable schema as a grammar too large to
+    /// compile. Keep it inside the documented limits: no union types, no
+    /// optional fields, and each shape written once.
+    #[test]
+    fn the_schema_stays_small_enough_to_compile() {
+        fn walk(value: &Value, unions: &mut usize, optional: &mut usize) {
+            match value {
+                Value::Object(map) => {
+                    if map.get("type").is_some_and(Value::is_array) || map.contains_key("anyOf") {
+                        *unions += 1;
+                    }
+                    if let Some(Value::Object(props)) = map.get("properties") {
+                        let required = map.get("required").and_then(Value::as_array);
+                        let listed =
+                            |key: &str| required.is_some_and(|r| r.iter().any(|v| v == key));
+                        *optional += props.keys().filter(|key| !listed(key)).count();
+                    }
+                    map.values().for_each(|v| walk(v, unions, optional));
+                }
+                Value::Array(items) => items.iter().for_each(|v| walk(v, unions, optional)),
+                _ => {}
+            }
+        }
+        let schema = schema();
+        let (mut unions, mut optional) = (0, 0);
+        walk(&schema, &mut unions, &mut optional);
+        assert_eq!((unions, optional), (0, 0));
+        let text = schema.to_string();
+        assert_eq!(
+            text.matches("\"heading\":{").count(),
+            1,
+            "a section is written once"
+        );
+    }
+
+    // A section may still leave a field out as null: older replies did.
+    #[test]
+    fn an_empty_or_null_field_is_one_left_out() {
+        let read = vec!["https://help.northbank.test/email".to_owned()];
+        let domains = vec!["northbank.test".to_owned()];
+        let asked = [TaskId::ChangeEmail];
+        for (text, steps) in [
+            (json!(""), json!(["Change your email in Settings."])),
+            (json!(null), json!(["Change your email in Settings."])),
+            (json!("Change your email in Settings."), json!([])),
+        ] {
+            let reply = json!({
+                "sections": [{ "heading": "Change it", "text": text, "steps": steps, "links": [] }],
+                "sources": [{ "label": "Help", "address": "https://help.northbank.test/email" }],
+                "sign_in_email": "covered", "notes": "", "help": "",
+                "other_tasks": [], "still_matches": [], "own_tasks": [],
+            });
+            let found = check_reply(&reply.to_string(), subject(&read, &asked, &domains));
+            assert!(found.is_ok(), "{text} {steps}: {found:?}");
+        }
+    }
+
     fn subject<'a>(
         fetched: &'a [String],
         asked: &'a [TaskId],
@@ -447,13 +520,13 @@ mod tests {
 
     fn good() -> Value {
         json!({
-            "sections": [{ "heading": "Change your email", "text": null,
-                "steps": ["Open Settings.", "Choose Email, and enter the new one."],
+            "sections": [{ "heading": "Change your email", "text": "",
+                "steps": ["Change your email in Settings.", "Choose Email, and enter the new one."],
                 "links": [{ "label": "Settings", "address": "https://help.northbank.test/settings" }] }],
             "sources": [{ "label": "Help", "address": "https://help.northbank.test/email" }],
-            "sign_in_email": "covered", "notes": "", "help": null,
+            "sign_in_email": "covered", "notes": "", "help": "",
             "other_tasks": [{ "task": "other-emails", "coverage": "covered",
-                "sections": [{ "heading": "Alerts", "text": "Alert addresses are under Alerts.", "steps": null, "links": [] }],
+                "sections": [{ "heading": "Alerts", "text": "Alert addresses are under Alerts.", "steps": [], "links": [] }],
                 "sources": [{ "label": "Alerts", "address": "https://northbank.test/alerts" }] }],
         })
     }
@@ -546,7 +619,7 @@ mod tests {
             json!({ "name": name, "coverage": coverage, "sections": sections,
                 "sources": if coverage == "covered" { json!([{ "label": "Help", "address": "https://help.northbank.test/email" }]) } else { json!([]) } })
         };
-        let steps = json!([{ "heading": "Close it", "text": "Open Cards and choose Close.", "steps": null, "links": [] }]);
+        let steps = json!([{ "heading": "Close it", "text": "Open Cards and choose Close.", "steps": [], "links": [] }]);
         let found = check(json!([answer("close MY card", "covered", steps.clone())])).unwrap();
         assert_eq!(found[0].0, "own-1");
         assert!(matches!(found[0].1, FoundTask::Covered { .. }));

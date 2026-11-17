@@ -686,3 +686,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The stand-in model and GreenMail serve the plugins registered in the process (D-APP-075). A plugin's tests register their plugin when they build or open a scenario through `testkit`. A test that read `Script::all()` first, before any other test had registered Uplink, got an empty script.
 - **Fix.** Such a test reads the script through `crate::testkit::script()`, which registers the plugin first.
 - **Check.** Run each test of the plugin's crate in a process of its own, one at a time: `cargo test -p freeorbit-testdata-uplink --lib -- --exact <name>`. Running several at once fails for another reason: they share the stand-in's fixed port.
+
+### A Guides run fails every service with "The compiled grammar is too large"
+
+2026-11-17. Fixed after 0.1.0-rc.5; a real Guides run on a developer build passed.
+
+- **Symptom.** With Claude connected, every service in a Guides run showed "Claude said: invalid_request_error: The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools."
+- **Cause.** The API compiles `output_config.format`'s schema into a grammar. The reply schema in `guides/reply.rs` copied a section, with two `["string", "null"]` fields, into three places, and a link into five. The schema stayed within the documented limits (16 union fields, 24 optional fields), but crossed the API's internal size limit. The stand-in Claude takes any schema, so no test met it; 37a's one real call used a small schema.
+- **Fix.** The schema has no union types and no optional fields: a section leaves `text` or `steps` empty, `help` is empty when there is none, and a link and a section are written once under `$defs`. The reader still takes null. The guides prompt says so.
+- **Check.** `the_schema_stays_small_enough_to_compile` in `reply.rs` holds the shape; one real Guides run on a developer build passed (Ken, 2026-11-17).
