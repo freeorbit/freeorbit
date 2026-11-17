@@ -54,7 +54,7 @@ Efficiency that leads to our outcome is how we work, in every chat and every tas
 <!-- wf:local data -->
 - **No real personal data.** Development and tests use only the synthetic data from `tools/testdata`, following [test-data-process.md](docs/workflow/test-data-process.md).
 <!-- /wf:local data -->
-- **Code** follows [code-standards.md](docs/workflow/code-standards.md).
+- **Code** follows [code-standards.md](docs/workflow/code-standards.md), and code on a hot path [performance-standards.md](docs/workflow/performance-standards.md).
 <!-- wf:local design -->
 - **Design.** Frames and UI code follow [design-system.md](docs/design/design-system.md), the look's file in [looks/](docs/design/looks), and [theming.md](docs/design/theming.md). Draw and render frames with the `design-frames` skill.
 <!-- /wf:local design -->

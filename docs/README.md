@@ -38,6 +38,7 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
 | [workflow/ids.md](workflow/ids.md) | Every ID the workflow makes, its pattern, and where it is defined; npx wf id finds one. |
 | [workflow/overview.md](workflow/overview.md) | How the plugins, the wf command, the docs, GitHub, the app, and the client board fit together, with diagrams. Start here. |
+| [workflow/performance-standards.md](workflow/performance-standards.md) | The performance rules for hot paths: work and data, databases, calls to other services, screens, and shipping, with their sources. |
 | [workflow/project-kinds.md](workflow/project-kinds.md) | The project kinds (app, domain product, data pipeline, integration, catalog), Step 0 source analysis, outside registers, and packs. |
 | [workflow/releasing.md](workflow/releasing.md) | Release lines, versions, release notes, and tags, from a bump to a published release. |
 | [workflow/test-data-formats.md](workflow/test-data-formats.md) | The shapes of an area's test-data folder: page-sized files, the rules table and its categories, risk tiers, edge cases, states, and gaps. |
