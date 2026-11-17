@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-074 | 2026-11-17 | Test speed: libtest JSON timings with RUSTC_BOOTSTRAP for that run, a lighter gmail-move-copy-paused, and the test-data crate split per plugin now; 37h, 37i, then 37j. | The split is the long-run shape, as each plugin owns its tests; plan in test-speed-plan.md. Ken, 2026-11-17. | active |
 | D-APP-073 | 2026-11-16 | Q-074 is closed: lean test data (D-WF-101, D-WF-102) settled which fixtures stay. | Ken, 37b start, 2026-11-16. | active |
 | D-APP-072 | 2026-11-16 | 37a redraws Settings > Assistant with Q-129's fixes, and draws Claude's not-connected group, refused Connect, and spend estimate, before the UI. | Q-129 is tied to 37a; the states carry high-risk lines. Ken as designer, 37a start, 2026-11-16. | active |
 | D-APP-071 | 2026-11-16 | Q-067 is answered by D-APP-041: a plugin's fixed web task may use Claude beside the chat model; wider second-model use waits for a story. | Ken, 37a start, 2026-11-16. | active |

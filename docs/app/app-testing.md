@@ -59,6 +59,7 @@ The smallest window is 800 by 560 (APP-25): check it with `start --size 800x560`
 To test the assistant, start from a scenario that points it at the stand-in model, such as `gmail-ask-providers` or `downlink-ai-on-local`.
 
 - Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it.
+- The app reaches its Claude stand-in at `/paced`, where each guide reply takes 1.5 s so a screen can catch a Guides run in flight; tests use the root address and get replies at once (D-APP-074).
 - It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`.
 - `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so.
 - Wait for an answer with `until <text>`. A stand-in left from an older build is restarted on the next start.

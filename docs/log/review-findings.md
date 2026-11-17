@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b4082508 on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: 36660f51 on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `36660f51..36660f51` and uncommitted | 2026-11-17 | diff |
 | `b4082508` and uncommitted | 2026-11-17 | diff |
 | `9dee8982` and uncommitted | 2026-11-17 | diff |
 
@@ -64,6 +65,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-042](#test-042) | Low | fixed | The pacing test sleeps 1.5 s and asserts on wall-clock time | tools/testdata/src/stand_in/claude.rs |
 | [NAME-017](#name-017) | Info | fixed | One type has two names in core: AppDay and FixedDay | crates/core/src/lib.rs:88 |
 | [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
 | [ERR-072](#err-072) | Low | fixed | A mistyped fixed day falls back to the real clock without a word | crates/core/src/lib.rs:84 |
@@ -746,6 +748,23 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-042
+
+**The pacing test sleeps 1.5 s and asserts on wall-clock time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed 2026-11-17: messages returns the pace and the /paced route sleeps it; a_guide_reply_carries_its_pace asserts the value, with no sleep. |
+| Found | 2026-11-17 |
+| Evidence | only_the_apps_address_is_paced calls respond for /paced/v1/messages, which sleeps 1500 ms, then asserts elapsed >= 1500 ms there and < 500 ms for /v1/messages. |
+| Why it matters | 37h exists to cut test time, and this test adds 1.5 s; the < 500 ms bound can flake on a loaded machine with tests in parallel. |
+| Suggestion | Pull out pace(guide, paced) -> Duration, assert on its value, and keep the one sleep at the call site. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### NAME-017
 

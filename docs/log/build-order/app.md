@@ -125,3 +125,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-16: 37a core built: Claude client in `crates/core/src/ai/claude/`, Connect keeping only an accepted key, spend by local month, the web task through `PluginContext::web_task` with its `claude-web` line, the stand-in's `/v1/messages`, and scenario `app-claude`. Settings UI and Claude chat still to come.
 - 2026-11-16: 37a Settings UI built: Claude's group (connected, not connected with kept spend) and the Connect dialog with its refusal, all four Claude frames reached from `app-claude`. Claude chat in the panel still to come.
 - 2026-11-16: 37a done: Claude chat in the panel, the review's fixes (SEC-094, SEC-095 and five more), every Assistant frame with Claude's group, and a deep screen run with 28 screens left open (Q-137).
+- 2026-11-17: 37h started (D-APP-074): plan in docs/research/test-speed-plan.md.
+- 2026-11-17: 37h done: tests get the stand-in Claude's guide replies at once and the app gets them at `/paced`; `pnpm test:times` added. A full warm Rust run takes 46 s from 80 s. Light review, TEST-042 fixed.

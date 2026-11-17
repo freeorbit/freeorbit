@@ -33,6 +33,9 @@ pub use slow_imap::SLOW_IMAP;
 
 pub const PORT: u16 = 11435;
 pub const ADDRESS: &str = "http://127.0.0.1:11435";
+/// The stand-in Claude as the app reaches it: the same server, with replies
+/// at a person's pace (37h).
+pub const PACED_CLAUDE: &str = "http://127.0.0.1:11435/paced";
 pub const TOOLS: &str = "http://127.0.0.1:11435/mcp";
 
 /// Names a debug app sends to this computer, so a screen shows a model or a
@@ -193,8 +196,10 @@ pub fn use_claude(core: &Core) -> Result<(), CoreError> {
         return Err(refused("Claude's stand-in needs a debug build.".into()));
     }
     start().map_err(refused)?;
+    // Tests in this process get replies at once; the app opened on the state
+    // gets them at a person's pace, so a screen catches a run in flight (37h).
     std::env::set_var("FREEORBIT_CLAUDE_ADDRESS", ADDRESS);
-    set_test_env(core.data_dir(), "FREEORBIT_CLAUDE_ADDRESS", ADDRESS)?;
+    set_test_env(core.data_dir(), "FREEORBIT_CLAUDE_ADDRESS", PACED_CLAUDE)?;
     use_stand_in(core)
 }
 

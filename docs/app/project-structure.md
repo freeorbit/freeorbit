@@ -219,6 +219,7 @@ Freeorbit's own design scripts. The app does not use them.
 None of these knows any feature.
 
 - `pnpm check` is the kit's `wf check`, running the steps in `check.steps` in `.workflow/config.json`, with one line each. Of the Rust tests it runs only those of the packages the branch changes, through `tools/check/rust-changed.mjs` (CS-TEST, fast first). `pnpm check --all` runs the whole suite instead.
+- `pnpm test:times` runs each Rust test binary through `tools/check/test-times.mjs`, writes every test's time to `.cache/test-times.json`, prints the slowest ten, and names a test over 5 s without failing (D-APP-074). It sets `RUSTC_BOOTSTRAP=1` for that run only, for libtest's per-test times. It is not a `pnpm check` step.
 - `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
 - `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.
 - The frame checks (each frame's row, picture, and storyboard) and the Screens status line are the kit's design plugin's, inside `wf doc:check` and `wf doc:facts`.

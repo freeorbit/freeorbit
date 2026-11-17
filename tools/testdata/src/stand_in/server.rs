@@ -101,7 +101,13 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
             None => ("400 Bad Request", "text/plain", String::new()),
         },
         (true, "/v1/messages") => {
-            let (status, answer) = super::claude::messages(script, head, body);
+            let (status, answer, _) = super::claude::messages(script, head, body);
+            (status, "application/json", answer)
+        }
+        // The app's address: replies at a person's pace, for the screens (37h).
+        (true, "/paced/v1/messages") => {
+            let (status, answer, pace) = super::claude::messages(script, head, body);
+            std::thread::sleep(pace);
             (status, "application/json", answer)
         }
         (true, "/v1/chat/completions") => {

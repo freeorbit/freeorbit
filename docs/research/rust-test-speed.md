@@ -1,5 +1,7 @@
 # Rust test speed
 
+Its figures are from 2026-11-14 and are older than the code. The current measurements and plan are in [test-speed-plan.md](test-speed-plan.md).
+
 Why the `rust tests` step of `pnpm check --all` took about 147 s, measured on 2026-11-14, and what to do about it. The machine is the dev VM: 8 cores, 21 GB, rustc 1.99.1, Podman installed. No nextest or mold; sccache 0.19.0 was installed later the same day, measured below. The first measurements were on the branch before #149 and #150; the last ones are after merging them.
 
 ## Where the 147 s goes

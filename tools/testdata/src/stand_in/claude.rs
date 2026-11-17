@@ -1,7 +1,11 @@
 //! The stand-in as Claude's Messages API (APP-44, 37a): a debug app sends
 //! `api.anthropic.com` here through `FREEORBIT_CLAUDE_ADDRESS`. It answers in
 //! the shape the real call of 2026-11-16 returned, with usage, and records
-//! every body it is sent on stderr, never the key (R-APP-44).
+//! every body it is sent on stderr, never the key (R-APP-44). The app reaches
+//! it at `/paced`, where a guide reply takes as long as a real search; tests
+//! reach it at the root, where replies come at once (37h).
+
+use std::time::Duration;
 
 use serde_json::{json, Value};
 
@@ -130,8 +134,14 @@ fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
     })
 }
 
-/// The status and body for one `/v1/messages` request.
-pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, String) {
+/// How long a real search takes. The app's `/paced` address holds a guide
+/// reply this long, so a screen can catch a run in flight (gm-guides-run);
+/// tests get it at once (37h).
+pub const GUIDE_PACE: Duration = Duration::from_millis(1500);
+
+/// The status and body for one `/v1/messages` request, and how long the
+/// `/paced` address holds it: [`GUIDE_PACE`] for a guide reply, else none.
+pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, String, Duration) {
     let key = header(head, "x-api-key").unwrap_or_default();
     let request: Value = serde_json::from_str(body).unwrap_or_default();
     eprintln!(
@@ -147,7 +157,7 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "error": { "type": "authentication_error", "message": format!("invalid x-api-key {key}") },
             "request_id": "req_stand_in",
         });
-        return ("401 Unauthorized", error.to_string());
+        return ("401 Unauthorized", error.to_string(), Duration::ZERO);
     }
     // Connect's test message passes, so a state can hold the key; a task is
     // refused, as a balance spent since would be.
@@ -157,7 +167,7 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "error": { "type": "invalid_request_error", "message": format!("Your credit balance is too low to access the Claude API. Key {key}") },
             "request_id": "req_stand_in",
         });
-        return ("400 Bad Request", error.to_string());
+        return ("400 Bad Request", error.to_string(), Duration::ZERO);
     }
     let tools = request["tools"].as_array().cloned().unwrap_or_default();
     let mut content = Vec::new();
@@ -186,13 +196,14 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
         let delta = json!({ "type": "content_block_delta", "delta": { "type": "text_delta", "text": words } });
         let start = json!({ "type": "message_start", "message": { "usage": { "input_tokens": 100, "output_tokens": 1 } } });
         let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
-        return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"));
+        return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"), Duration::ZERO);
     }
     let guide = guide_reply(&request);
-    if guide.is_some() {
-        // A real search takes seconds, so a screen can hold a run in flight (gm-guides-run).
-        std::thread::sleep(std::time::Duration::from_millis(1500));
-    }
+    let pace = if guide.is_some() {
+        GUIDE_PACE
+    } else {
+        Duration::ZERO
+    };
     if let Some((read, _)) = &guide {
         content.retain(|block| block["type"] != "web_fetch_tool_result");
         content.extend(read.iter().map(|url| {
@@ -217,7 +228,7 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
             "output_tokens": 50, "server_tool_use": { "web_search_requests": searches },
         },
     });
-    ("200 OK", reply.to_string())
+    ("200 OK", reply.to_string(), pace)
 }
 
 #[cfg(test)]
@@ -228,7 +239,7 @@ mod tests {
     fn a_refused_key_is_echoed_and_a_task_gets_its_tools_shape() {
         let script = Script::default();
         let head = "POST /v1/messages HTTP/1.1\r\nx-api-key: APPCANARY-wrong-0001";
-        let (status, body) = messages(&script, head, "{}");
+        let (status, body, _) = messages(&script, head, "{}");
         assert_eq!(status, "401 Unauthorized");
         assert!(body.contains("APPCANARY-wrong-0001"));
 
@@ -237,13 +248,34 @@ mod tests {
             "messages": [{ "role": "user", "content": "data" }],
             "tools": [{ "name": "web_search" }, { "name": "web_fetch", "allowed_domains": ["help.example.test"] }],
         });
-        let (status, body) = messages(&script, "x-api-key: APPCANARY-key-0003", &task.to_string());
+        let (status, body, pace) =
+            messages(&script, "x-api-key: APPCANARY-key-0003", &task.to_string());
         assert_eq!(status, "200 OK");
+        assert_eq!(pace, Duration::ZERO, "only a guide reply is paced");
         let reply: Value = serde_json::from_str(&body).unwrap();
         assert_eq!(reply["usage"]["server_tool_use"]["web_search_requests"], 1);
         assert_eq!(
             reply["content"][2]["content"]["url"],
             "https://help.example.test/help"
         );
+    }
+
+    // 37h: a guide reply is held for `GUIDE_PACE` at `/paced` only, where the
+    // app sends, so a screen catches a run in flight (gm-guides-run); tests at
+    // the root get it at once. Checked by value, so the test never sleeps.
+    #[test]
+    fn a_guide_reply_carries_its_pace() {
+        let guide = json!({
+            "system": [{ "type": "text", "text": "# Find one service's guide" }],
+            "messages": [{ "role": "user", "content": "{\"service\": \"Northbank\", \"domains\": [\"northbank.test\"], \"category\": \"Finance\", \"tasks\": [\"change-email\"]}" }],
+            "tools": [{ "name": "web_search" }],
+        });
+        let (status, _, pace) = messages(
+            &Script::default(),
+            "x-api-key: APPCANARY-key-0004",
+            &guide.to_string(),
+        );
+        assert_eq!(status, "200 OK");
+        assert_eq!(pace, GUIDE_PACE);
     }
 }
