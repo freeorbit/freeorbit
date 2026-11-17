@@ -2,7 +2,7 @@
 //! the provider stand-in, its newer Takeout, an unreadable new mailbox, and
 //! retiring, all from `gmail-updates-midway` (DS-GM-23 `tiny`).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{self as gmail, BackupState, RetireChoice, ServiceStatus};
@@ -122,6 +122,84 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
         names(&[N6]),
         "leaving and coming back keeps them"
     );
+}
+
+/// A proposal's count, by organization.
+fn counts(core: &Core) -> BTreeMap<String, u64> {
+    finish(core)
+        .watch
+        .pending
+        .into_iter()
+        .map(|p| (p.organization, p.count))
+        .collect()
+}
+
+// D-GM-140, PERF-015: a check reads only mail newer than the last one, so a
+// check with nothing new changes nothing, and new mail adds to the counts.
+#[test]
+fn a_check_reads_only_new_mail_and_counts_add_up() {
+    let (_dir, core, server, user) = watching();
+    let (now, _) = retire::inbox_later(&user);
+    for raw in &now {
+        server.deliver(raw);
+    }
+    check(&core);
+    let first = counts(&core);
+    assert_eq!(finish(&core).watch.forwarded, 9);
+
+    check(&core);
+    assert_eq!(counts(&core), first, "nothing new, nothing counted twice");
+    assert_eq!(finish(&core).watch.forwarded, 9);
+
+    deliver(&server, &user, &d37(6, 1));
+    check(&core);
+    let after = counts(&core);
+    assert_eq!(after[N6], first[N6] + 1, "the new mail adds one");
+    assert_eq!(after[N2], first[N2], "the rest stay");
+}
+
+// D-GM-140, TEST-045: a new sign-in reads the Inbox afresh, so its counts
+// replace what was there, and a check paused part way counts nothing twice.
+#[test]
+fn a_new_sign_in_or_a_pause_never_counts_mail_twice() {
+    let (_dir, core, server, user) = watching();
+    let (now, _) = retire::inbox_later(&user);
+    for raw in &now {
+        server.deliver(raw);
+    }
+    check(&core);
+    let first = counts(&core);
+    assert!(!first.is_empty(), "{:?}", finish(&core).watch);
+
+    let ctx = core.context(UPLINK).unwrap();
+    assert_eq!(
+        gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
+        None
+    );
+    check(&core);
+    assert_eq!(
+        counts(&core),
+        first,
+        "a fresh read replaces, it does not add"
+    );
+    assert_eq!(
+        finish(&core).watch.forwarded,
+        9,
+        "{:?}",
+        finish(&core).watch
+    );
+
+    deliver(&server, &user, &d37(6, 1));
+    let mut asked = 0;
+    let run = gmail::run_watch_job(&ctx, &mut || {
+        asked += 1;
+        asked > 1
+    })
+    .unwrap();
+    assert_eq!(run, freeorbit_plugin_api::JobRun::Paused);
+    assert_eq!(counts(&core), first, "a paused check saves nothing");
+    check(&core);
+    assert_eq!(counts(&core)[N6], first[N6] + 1, "then counts it once");
 }
 
 #[test]

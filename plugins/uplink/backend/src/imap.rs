@@ -92,8 +92,8 @@ pub fn kept_account(
     })
 }
 
-/// How many messages' headers are fetched at once. Pause is checked between.
-const HEADER_BATCH: u32 = 500;
+/// How many messages one fetch asks for; a pause is checked between them.
+pub(crate) const HEADER_BATCH: u32 = 500;
 
 /// What is done with one message's unfolded headers.
 type HeaderVisit<'a> = dyn FnMut(&[(String, String)]) + 'a;
@@ -323,21 +323,98 @@ pub async fn each_header(
         let set = format!("{start}:{end}");
         let mut fetch = imap.fetch(&set, "BODY.PEEK[HEADER]").await?;
         while let Some(item) = fetch.next().await {
-            let item = item?;
-            let Some(header) = item.header() else {
-                continue;
-            };
-            if header.len() > limit {
-                continue;
-            }
-            let text = String::from_utf8_lossy(header);
-            let lines: Vec<String> = text.lines().map(str::to_owned).collect();
-            visit(&crate::mail::mbox::unfold(&lines));
+            visit_block(item?.header(), limit, visit);
         }
         drop(fetch);
         start = end + 1;
     }
     Ok(false)
+}
+
+/// One message's header block, unfolded, to `visit`. A block over `limit`
+/// bytes is skipped, so one huge header cannot fill memory.
+fn visit_block(header: Option<&[u8]>, limit: usize, visit: &mut HeaderVisit<'_>) {
+    let Some(header) = header.filter(|header| header.len() <= limit) else {
+        return;
+    };
+    let text = String::from_utf8_lossy(header);
+    // Borrowed lines: no copy per header line (PERF-007).
+    let lines: Vec<&str> = text.lines().collect();
+    visit(&crate::mail::mbox::unfold(&lines));
+}
+
+/// Where a read of a folder's new mail got to: the folder's UIDVALIDITY and
+/// the highest UID read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadTo {
+    pub validity: u32,
+    pub last_uid: u32,
+}
+
+/// The header block of each message in `folder` newer than `after`, read-only
+/// as [`each_header`] reads. With no `after`, or when the folder's
+/// UIDVALIDITY changed since, every message is new and the folder is read a
+/// page of message numbers at a time, with a pause between pages. After that,
+/// one `UID FETCH n:*` returns only the messages there from UID `n`. Neither
+/// trusts the UIDNEXT a server states, so the work is bounded by the messages
+/// the folder holds (SEC-103). Returns whether `pause` stopped it, and where
+/// it got to (D-GM-140, PERF-015).
+pub async fn each_new_header(
+    imap: &mut Imap,
+    folder: &str,
+    after: Option<ReadTo>,
+    limit: usize,
+    pause: &mut dyn FnMut() -> bool,
+    visit: &mut HeaderVisit<'_>,
+) -> Result<(bool, Option<ReadTo>), ImapError> {
+    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
+    let Some(validity) = mailbox.uid_validity else {
+        // No UIDVALIDITY: read it all, as before, and remember nothing.
+        return Ok((each_header(imap, folder, limit, pause, visit).await?, None));
+    };
+    let since = after
+        .filter(|to| to.validity == validity)
+        .map(|to| to.last_uid);
+    let mut last_uid = since.unwrap_or(0);
+    if mailbox.exists == 0 {
+        return Ok((false, Some(ReadTo { validity, last_uid })));
+    }
+    let query = "(UID BODY.PEEK[HEADER])";
+    let mut take = |item: async_imap::types::Fetch, from: u32, last_uid: &mut u32| {
+        // `n:*` also returns the newest message when none is newer than `n`.
+        if let Some(uid) = item.uid.filter(|uid| *uid >= from) {
+            *last_uid = (*last_uid).max(uid);
+            visit_block(item.header(), limit, visit);
+        }
+    };
+    match since {
+        Some(last) => {
+            if pause() {
+                return Ok((true, Some(ReadTo { validity, last_uid })));
+            }
+            let from = last.saturating_add(1);
+            let mut fetch = imap.uid_fetch(format!("{from}:*"), query).await?;
+            while let Some(item) = fetch.next().await {
+                take(item?, from, &mut last_uid);
+            }
+        }
+        None => {
+            let mut start = 1;
+            while start <= mailbox.exists {
+                if pause() {
+                    return Ok((true, Some(ReadTo { validity, last_uid })));
+                }
+                let end = mailbox.exists.min(start + HEADER_BATCH - 1);
+                let mut fetch = imap.fetch(format!("{start}:{end}"), query).await?;
+                while let Some(item) = fetch.next().await {
+                    take(item?, 0, &mut last_uid);
+                }
+                drop(fetch);
+                start = end + 1;
+            }
+        }
+    }
+    Ok((false, Some(ReadTo { validity, last_uid })))
 }
 
 /// How many messages already in a folder carry each Message-ID, so a retry

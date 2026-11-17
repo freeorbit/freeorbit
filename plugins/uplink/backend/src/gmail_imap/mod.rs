@@ -327,11 +327,16 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     let account = account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
     let mut paused = false;
+    // The counts saved at sign-in give the total at once, with no round trip
+    // per folder before the first progress (PERF-004).
+    let saved: u64 = view(ctx)?.folders.iter().map(|folder| folder.count).sum();
     let messages = rt
         .block_on(async {
             let mut session = imap::sign_in(&account).await?;
             let (listed, _) = imap::folders(&mut session).await?;
-            let total: u64 = {
+            let total = if saved > 0 {
+                saved
+            } else {
                 let mut sum = 0;
                 for folder in &listed {
                     sum += imap::count(&mut session, &folder.name).await?;
@@ -340,44 +345,48 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             };
             let mut seen: BTreeMap<String, Seen> = BTreeMap::new();
             let mut done = 0u64;
-            for folder in &listed {
-                if pause() {
-                    paused = true;
-                    break;
-                }
+            'folders: for folder in &listed {
                 let label = label_of(folder);
                 let mailbox = session
                     .examine(&crate::mailbox_name::encode(&folder.name))
                     .await?;
-                if mailbox.exists == 0 {
-                    continue;
-                }
-                let mut fetch = session
-                    .fetch(
-                        "1:*",
-                        "(UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM)])",
-                    )
-                    .await?;
-                while let Some(item) = fetch.next().await {
-                    let item = item?;
-                    let header = item.header().unwrap_or_default();
-                    let entry = seen
-                        .entry(key_of(header, &folder.name, item.uid))
-                        .or_default();
-                    if let Some(label) = &label {
-                        entry.labels.insert(label.clone());
+                // A page at a time, with a pause between pages, so a pause in
+                // All Mail stops within one page, not after the whole folder
+                // (PERF-004).
+                let mut start = 1;
+                while start <= mailbox.exists {
+                    if pause() {
+                        paused = true;
+                        break 'folders;
                     }
-                    if item.flags().any(|f| f == async_imap::types::Flag::Seen) {
-                        entry.read = true;
+                    let end = mailbox.exists.min(start + imap::HEADER_BATCH - 1);
+                    let mut fetch = session
+                        .fetch(
+                            format!("{start}:{end}"),
+                            "(UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM)])",
+                        )
+                        .await?;
+                    while let Some(item) = fetch.next().await {
+                        let item = item?;
+                        let header = item.header().unwrap_or_default();
+                        let entry = seen
+                            .entry(key_of(header, &folder.name, item.uid))
+                            .or_default();
+                        if let Some(label) = &label {
+                            entry.labels.insert(label.clone());
+                        }
+                        if item.flags().any(|f| f == async_imap::types::Flag::Seen) {
+                            entry.read = true;
+                        }
+                        entry.bytes = entry.bytes.max(u64::from(item.size.unwrap_or(0)));
+                        if entry.domain.is_none() {
+                            entry.domain = from_domain(header);
+                        }
+                        done += 1;
                     }
-                    entry.bytes = entry.bytes.max(u64::from(item.size.unwrap_or(0)));
-                    if entry.domain.is_none() {
-                        entry.domain = from_domain(header);
-                    }
-                    done += 1;
-                    if done.is_multiple_of(256) {
-                        ctx.report(done, total, "Reading Gmail");
-                    }
+                    drop(fetch);
+                    ctx.report(done, total, "Reading Gmail");
+                    start = end + 1;
                 }
             }
             imap::sign_out(session).await;
@@ -393,7 +402,8 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
 
 fn from_domain(header: &[u8]) -> Option<String> {
     let text = String::from_utf8_lossy(header);
-    let lines: Vec<String> = text.lines().map(str::to_owned).collect();
+    // Borrowed lines: no copy per header line (PERF-007).
+    let lines: Vec<&str> = text.lines().collect();
     let from = mbox::unfold(&lines)
         .into_iter()
         .find(|(name, _)| name.eq_ignore_ascii_case("from"))?

@@ -3,19 +3,27 @@
 //! read, a newer Takeout. Neither replaces the Prepare archive or touches the
 //! move. Nothing is added to the checklist until the user accepts it.
 
-use std::collections::{BTreeMap, BTreeSet};
+mod store;
+
+use std::collections::BTreeMap;
 use std::time::Duration;
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{CoreStep, JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::imap::{self, ImapError};
+
 use crate::mail::day::Clock;
 use crate::mail::headers::{header, headers_named, mailboxes};
 use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
+pub(crate) use store::clear_problem;
+use store::{
+    ensure_state, known, load_state, read_to, save_check, save_proposals, save_read_to,
+    saved_forwarded, watch_senders,
+};
 
 pub const JOB_KIND: &str = "finish-watch";
 pub const JOB_TITLE: &str = "Checking for services you missed";
@@ -263,11 +271,13 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     let clock = Clock::of(ctx);
     let mut orgs = BTreeMap::new();
     let mut forwarded = 0;
+    let since = ctx.with_db(read_to)?;
     let read = rt.block_on(async {
         let mut session = imap::sign_in(&account).await?;
-        let walked = imap::each_header(
+        let walked = imap::each_new_header(
             &mut session,
             "INBOX",
+            since,
             crate::mail::limits::MAX_HEADER_BLOCK,
             pause,
             &mut |headers| {
@@ -281,9 +291,9 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         imap::sign_out(session).await;
         walked
     });
-    match read {
-        Ok(true) => return Ok(JobRun::Paused),
-        Ok(false) => {}
+    let reached = match read {
+        Ok((true, _)) => return Ok(JobRun::Paused),
+        Ok((false, reached)) => reached,
         Err(err) => {
             let problem = match err {
                 ImapError::Refused => WatchProblem::Refused,
@@ -292,9 +302,24 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
             ctx.with_db(|conn| save_check(conn, Some(problem), None))?;
             return Ok(JobRun::Finished);
         }
-    }
-    propose(ctx, orgs)?;
-    ctx.with_db(|conn| save_check(conn, None, Some(forwarded)))?;
+    };
+    // Only mail newer than the last check was read, so what it found adds to
+    // the counts; a fresh read (none before, or the Inbox's UIDVALIDITY
+    // changed) replaces them (D-GM-140).
+    let adds = matches!((since, reached), (Some(was), Some(now)) if was.validity == now.validity);
+    let known = known(ctx)?;
+    // The proposals, the count, and where the read got to land together, so a
+    // quit between them cannot count the same mail twice (ERR-076).
+    ctx.with_tx(|conn| {
+        save_proposals(conn, orgs, adds, &known)?;
+        let total = if adds {
+            forwarded + saved_forwarded(conn)?
+        } else {
+            forwarded
+        };
+        save_check(conn, None, Some(total))?;
+        save_read_to(conn, reached)
+    })?;
     Ok(JobRun::Finished)
 }
 
@@ -330,8 +355,9 @@ pub fn run_takeout(
     if paused {
         return Ok(JobRun::Paused);
     }
-    propose(ctx, orgs)?;
-    ctx.with_db(|conn| {
+    let known = known(ctx)?;
+    ctx.with_tx(|conn| {
+        save_proposals(conn, orgs, false, &known)?;
         ensure_state(conn)?;
         conn.execute(
             "UPDATE watch_state SET archive_read = strftime('%Y-%m-%d', 'now', 'localtime') WHERE id = 1",
@@ -359,53 +385,6 @@ fn was_forwarded(headers: &[(String, String)], old: Option<&str>) -> bool {
         })
 }
 
-/// Google's own mail: google.com and its subdomains (GM-21.12). Gmail sends
-/// it to every account, so it is never a service to move (GM-21.10).
-fn is_google(organization: &str) -> bool {
-    organization == "google.com" || organization.ends_with(".google.com")
-}
-
-/// Add a sender for each shown organization the checklist does not have,
-/// never Google's own. A known sender keeps its state and gets the new counts.
-fn propose(ctx: &PluginContext, orgs: BTreeMap<String, Org>) -> Result<(), PluginError> {
-    let known = scan::scanned_keys(ctx)?;
-    let added: BTreeSet<String> = crate::services::checklist::added(ctx)?
-        .into_values()
-        .map(|name| name.to_lowercase())
-        .collect();
-    ctx.with_tx(|conn| {
-        for (organization, org) in orgs {
-            let named = added.contains(&org.name.to_lowercase());
-            if known.contains(&organization)
-                || named
-                || is_google(&organization)
-                || !scan::is_visible(&org)
-            {
-                continue;
-            }
-            conn.execute(
-                "INSERT INTO watch_proposal
-                    (organization, name, count, earliest, latest, kinds, domains, addresses, state)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending')
-                 ON CONFLICT(organization) DO UPDATE SET
-                    count = excluded.count, latest = excluded.latest, kinds = excluded.kinds,
-                    domains = excluded.domains, addresses = excluded.addresses",
-                params![
-                    organization,
-                    org.name,
-                    org.count as i64,
-                    org.earliest,
-                    org.latest,
-                    crate::services::placement::join_list(&org.kinds),
-                    crate::services::placement::join_list(&org.domains),
-                    crate::services::placement::join_list(&org.addresses),
-                ],
-            )?;
-        }
-        Ok(())
-    })
-}
-
 fn owner(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     ctx.with_db(|conn| {
         Ok(conn
@@ -418,113 +397,10 @@ fn owner(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     })
 }
 
-fn watch_senders(conn: &Connection, state: &str) -> Result<Vec<WatchSender>, PluginError> {
-    let mut stmt = conn.prepare(
-        "SELECT organization, name, count, earliest, kinds, addresses
-         FROM watch_proposal WHERE state = ?1 ORDER BY earliest, name",
-    )?;
-    let rows = stmt.query_map([state], |row| {
-        Ok(WatchSender {
-            organization: row.get(0)?,
-            name: row.get(1)?,
-            count: row.get::<_, i64>(2)? as u64,
-            earliest: row.get(3)?,
-            kinds: crate::services::placement::labels_in_order(
-                &crate::services::placement::split_list(&row.get::<_, String>(4)?),
-            ),
-            address: crate::services::placement::split_list(&row.get::<_, String>(5)?)
-                .into_iter()
-                .next(),
-        })
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
-}
-
-struct Stored {
-    stopped: bool,
-    checked: Option<String>,
-    forwarded: u64,
-    problem: Option<WatchProblem>,
-    archive_read: Option<String>,
-}
-
-fn load_state(conn: &Connection) -> Result<Stored, PluginError> {
-    let row = conn
-        .query_row(
-            "SELECT stopped, checked, forwarded, problem, archive_read FROM watch_state WHERE id = 1",
-            [],
-            |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, Option<String>>(1)?,
-                    row.get::<_, i64>(2)?,
-                    row.get::<_, Option<String>>(3)?,
-                    row.get::<_, Option<String>>(4)?,
-                ))
-            },
-        )
-        .optional()?;
-    let Some((stopped, checked, forwarded, problem, archive_read)) = row else {
-        return Ok(Stored {
-            stopped: false,
-            checked: None,
-            forwarded: 0,
-            problem: None,
-            archive_read: None,
-        });
-    };
-    let problem = match problem.as_deref() {
-        Some("refused") => Some(WatchProblem::Refused),
-        Some("unreachable") => Some(WatchProblem::Unreachable),
-        _ => None,
-    };
-    Ok(Stored {
-        stopped: stopped == 1,
-        checked,
-        forwarded: forwarded as u64,
-        problem,
-        archive_read,
-    })
-}
-
-fn ensure_state(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO watch_state (id, stopped, forwarded) VALUES (1, 0, 0) ON CONFLICT(id) DO NOTHING",
-        [],
-    )?;
-    Ok(())
-}
-
-/// Forget why the last check failed, because the sign-in changed.
-pub(crate) fn clear_problem(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute("UPDATE watch_state SET problem = NULL", [])?;
-    Ok(())
-}
-
-/// Record a mailbox check. A failed one keeps the last good count.
-fn save_check(
-    conn: &Connection,
-    problem: Option<WatchProblem>,
-    forwarded: Option<u64>,
-) -> Result<(), PluginError> {
-    ensure_state(conn)?;
-    let problem = problem.map(|p| match p {
-        WatchProblem::Refused => "refused",
-        _ => "unreachable",
-    });
-    conn.execute(
-        "UPDATE watch_state SET problem = ?1,
-            checked = strftime('%Y-%m-%d %H:%M', 'now', 'localtime'),
-            forwarded = COALESCE(?2, forwarded)
-         WHERE id = 1",
-        params![problem, forwarded.map(|n| n as i64)],
-    )?;
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::BTreeSet;
 
     fn job(kind: &str, state: JobState) -> JobSnapshot {
         JobSnapshot {
@@ -685,7 +561,9 @@ mod tests {
             for headers in messages.iter().filter(|h| was_forwarded(h, Some(OLD))) {
                 organizations::absorb(&mut orgs, headers, &Clock::system());
             }
-            propose(&ctx, orgs).unwrap();
+            let known = known(&ctx).unwrap();
+            ctx.with_tx(|conn| save_proposals(conn, orgs, false, &known))
+                .unwrap();
             let got: Vec<String> = ctx
                 .with_db(|conn| watch_senders(conn, "pending"))
                 .unwrap()
