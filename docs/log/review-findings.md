@@ -35,6 +35,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-011](#perf-011) | Low | deferred | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
+| [PERF-010](#perf-010) | Low | deferred | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
+| [PERF-009](#perf-009) | Low | deferred | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
+| [PERF-008](#perf-008) | Low | accepted | Company search folds all 5,000 names on every keystroke | plugins/downlink/backend/src/companies/list.rs:93 |
+| [PERF-007](#perf-007) | Low | accepted | IMAP passes copy each header line into new strings per message | plugins/uplink/backend/src/imap.rs:334 |
+| [PERF-006](#perf-006) | Medium | accepted | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
+| [PERF-005](#perf-005) | High | accepted | Scan status reloads every organization and sends every row's domains and addresses on each poll and tick | plugins/uplink/backend/src/services/scan/mod.rs:388 |
+| [PERF-004](#perf-004) | High | accepted | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |
+| [PERF-003](#perf-003) | High | accepted | A Gmail-source scan writes progress to the app database once per message | plugins/uplink/backend/src/gmail_imap/pass.rs:181 |
+| [PERF-002](#perf-002) | High | accepted | Job saves and checkpoints commit one row at a time | plugins/uplink/backend/src/takeout/mod.rs:376 |
+| [PERF-001](#perf-001) | High | accepted | Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:23 |
 | [MOD-218](#mod-218) | Low | deferred | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
 | [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
@@ -272,6 +283,182 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### PERF-011
+
+**The 600-row checklist re-renders whole on every poll and tick**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-RENDER |
+| Found | 2026-11-18 |
+| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
+| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
+| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
+| Decision | Defer, measure first, 2026-11-18 |
+
+### PERF-010
+
+**The app ships one 708 KB script plus woff fonts no webview loads**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-START |
+| Found | 2026-11-18 |
+| Evidence | index js 708 kB (211 kB gzip) with Vite's 500 kB warning (build.txt:44,47); no lazy routes in apps/desktop/src; .woff copies beside .woff2 (~370 KB). |
+| Why it matters | Startup parses code no first screen needs; likely within the 2 s budget. |
+| Suggestion | Lazy-load each plugin's routes and Settings; import only woff2 faces. |
+| Decision | Defer, measure first, 2026-11-18 |
+
+### PERF-009
+
+**A masked chat reply is refilled from the start on every streamed token**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Found | 2026-11-18 |
+| Evidence | masks.fill(sent) per chunk (chat.rs:96-97) copies and replaces the whole text per mask (mask.rs:152-158) under the Chats mutex. |
+| Why it matters | Quadratic in reply length up to 256 KB; small for typical replies. |
+| Suggestion | Fill only the new chunk, keeping an unfinished [TOKEN tail. |
+| Decision | Defer, measure first, 2026-11-18 |
+
+### PERF-008
+
+**Company search folds all 5,000 names on every keystroke**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-ALLOC |
+| Found | 2026-11-18 |
+| Evidence | ListedCompany::matches NFD-folds each name per call (list.rs:93-96); search_in calls it for the whole list and folds again to sort (search.rs:80-82). |
+| Why it matters | 5,000 allocations per keystroke; probably within 100 ms. |
+| Suggestion | Fold the shipped list once beside the existing OnceLock cache. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-007
+
+**IMAP passes copy each header line into new strings per message**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-ALLOC |
+| Found | 2026-11-18 |
+| Evidence | text.lines().map(str::to_owned).collect() per message at imap.rs:334, gmail_imap/pass.rs:175, gmail_imap/mod.rs:396; clippy redundant_clone at scan/organizations/mod.rs:84. |
+| Why it matters | About 250,000 messages × header lines on hot paths; likely within the network-bound budget. |
+| Suggestion | unfold takes borrowed lines; drop the clone. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-006
+
+**Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-IPC |
+| Found | 2026-11-18 |
+| Evidence | usePolled keeps the 1500 ms timer after a send (polling.ts:36-37, AssistantPanel.tsx:158-160); Downlink overview re-reads all requests and events every 5 s (Overview.tsx:45-50); Accounts runs uplinkGuides every 5 s (Accounts.tsx:49). |
+| Why it matters | The chat budget is 100 ms added; two accepted known costs run about 12 times a minute on the main thread. |
+| Suggestion | Emit events for reply chunks and list changes, poll as fallback; at least restart the timer when replying is set. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-005
+
+**Scan status reloads every organization and sends every row's domains and addresses on each poll and tick**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Found | 2026-11-18 |
+| Evidence | load_visible reads all found_service rows then filters (:388-418, 445-447); FoundService carries domains and addresses the list never renders (:63-66, 513-514); polled every 5 s / 1 s and returned by every tick (Accounts.tsx:104, accounts.rs:86-93); require_visible loads all to check one (checklist.rs:202). |
+| Why it matters | Payload and main-thread work grow with the mailbox, against 200 ms open and 100 ms tick budgets. |
+| Suggestion | Rows without domains/addresses, fetched for the open row only; filter visibility in SQL; look up one row by key. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-004
+
+**Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-BOUND |
+| Found | 2026-11-18 |
+| Evidence | session.fetch("1:*") per folder with pause checked per folder (:343-361); folders recounted before the first progress (:334-340); copy checks pause per 200-message batch (pass.rs:121-125, run.rs:111-117). |
+| Why it matters | Pause or quit during All Mail waits for the whole folder, against a 1 s budget. |
+| Suggestion | Page the fetch as each_header does with a pause check per page; use the saved counts; check pause per message in the copy. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-003
+
+**A Gmail-source scan writes progress to the app database once per message**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-18 |
+| Evidence | progress(n) per message → ctx.report → UPDATE job autocommit under the app_db lock (jobs/mod.rs:135-139, 229-232); the archive path reports per 32, Gmail's read per 256. |
+| Why it matters | Up to 250,000 synced commits on the app DB, each taking the lock list_jobs and most commands need. |
+| Suggestion | Report at most every N messages or few hundred ms. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-002
+
+**Job saves and checkpoints commit one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-18 |
+| Evidence | Takeout pause reinserts up to 100,000 domains one autocommit each (takeout/mod.rs:376-382), contacts and filters likewise (:294-306); copy checkpoint updates each ticked folder every 32 messages (moving/copy/run.rs:73-78); synchronous=FULL under WAL (storage/mod.rs:81). |
+| Why it matters | Pause and quit run far past the 1 s budget, and the copy pays a sync per folder per 32 messages, all under the plugin lock. |
+| Suggestion | One transaction per save and checkpoint, with prepare_cached; scan::save already does it. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-001
+
+**Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Found | 2026-11-18 |
+| Evidence | About 160 of 183 commands are plain pub fn (main thread per tauri's attr.command docs); one Mutex<Connection> per plugin shared with jobs (storage/mod.rs:22); gmail_imap/mod.rs:415-465 holds it over up to 250,000 inserts; uninstall polls wait_idle up to 30 s (control.rs:11, jobs/mod.rs:104-113). |
+| Why it matters | The window stops repainting while a job writes; uninstall can freeze it up to 30 s. |
+| Suggestion | #[tauri::command(async)] or async fn with spawn_blocking for every command that touches storage, files, or the gate; shorten what jobs hold the lock across. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
 ### MOD-218
 

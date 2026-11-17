@@ -133,3 +133,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-17: 37j done (D-APP-075): test data split into `tools/testdata-base` and a crate per plugin at `plugins/<id>/tools/testdata`; the per-change check runs dependents. A warm full Rust run takes 39 s from 33 s.
 - 2026-11-17: 37l started: test binaries side by side.
 - 2026-11-17: 37l done (D-APP-076): test binaries run 4 at once through `tools/check/rust-tests.mjs`, each with its own stand-in port; a warm full Rust step takes 22 to 24 s from 46 s.
+- 2026-11-18: 37m added to the build order, after 37f: the first performance review's eight accepted findings, PERF-001 to PERF-008 (kit v1.0.0's performance pass, run alone over the hot paths).
