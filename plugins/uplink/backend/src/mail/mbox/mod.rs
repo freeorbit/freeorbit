@@ -255,9 +255,10 @@ fn starts_with_from(line: &[u8]) -> bool {
 }
 
 /// Join a header's folded lines into name and value pairs.
-pub(crate) fn unfold(lines: &[String]) -> Vec<(String, String)> {
+pub(crate) fn unfold<L: AsRef<str>>(lines: &[L]) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
     for line in lines {
+        let line = line.as_ref();
         if line.starts_with(' ') || line.starts_with('\t') {
             if let Some((_, value)) = out.last_mut() {
                 value.push(' ');

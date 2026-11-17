@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-140 | 2026-11-18 | The mailbox watch reads only Inbox mail newer than its last check, by UIDVALIDITY and last UID; counts add up, and a changed UIDVALIDITY reads afresh (PERF-015). | Ken, 2026-11-18: a re-read of every header each 15 minutes grows with the Inbox. | active |
 | D-GM-139 | 2026-11-17 | A picked archive that is moved or deleted is named, with Choose again and Forget; core reports a missing picked file instead of failing. | Ken, 2026-11-17: the step failed whole with 'that file', so Forget never showed (GM-01.4). | active |
 | D-GM-138 | 2026-11-17 | 37d test data is lean; G-GM-12 keep untouched tasks; G-GM-13 the preview is the warning; G-GM-14 steps written as found. | Ken's chunk-37d-testdata answers: leak and loss guards only (D-WF-101), R-GM-238 and R-GM-239 by plugin tests; no git or mail data in the writer. | active |
 | D-GM-137 | 2026-11-17 | gm-guides-ship's Reach is cannot: developer build; it is shot by hand with dev-catalog at chunk end. | One dialog does not justify a second desktop build in every screen run. Ken, 37d start, 2026-11-17. | active |

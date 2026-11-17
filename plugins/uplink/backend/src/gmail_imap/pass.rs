@@ -79,6 +79,12 @@ fn walk<T>(
                 if !keys.insert(key.clone()) {
                     continue;
                 }
+                // A pause between messages, not only between batches: one
+                // message is fetched and copied at a time (PERF-004).
+                if n >= skip && pause() {
+                    paused = true;
+                    break 'folders;
+                }
                 n += 1;
                 if n <= skip {
                     continue;
@@ -172,7 +178,8 @@ pub(crate) fn each_header(
         },
         |_, n, key, header: Vec<u8>| {
             let text = String::from_utf8_lossy(&header);
-            let lines: Vec<String> = text.lines().map(str::to_owned).collect();
+            // Borrowed lines: no copy per header line (PERF-007).
+            let lines: Vec<&str> = text.lines().collect();
             let mut headers = mbox::unfold(&lines);
             if let Some(list) = labels.get(key) {
                 headers.push(("X-Gmail-Labels".into(), list.clone()));

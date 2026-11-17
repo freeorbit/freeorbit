@@ -34,7 +34,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37m2. Uplink jobs | none | Uplink | Gmail's read paged with a pause check per page and the saved counts; the copy checks pause per message; the watch reads only new mail; header lines borrowed: PERF-004, PERF-007, PERF-015. | None | Not started | After 37m1. |
 | 37m3. Replies and change events | none | App, Uplink, Downlink | Pages refetch on a plugin-changed event, with a slow fallback poll (D-APP-080); smaller scan status and contact replies; a guide opened by one query; company names folded once: PERF-005, PERF-006, PERF-008, PERF-012, PERF-013, PERF-019, ERR-068, MOD-221. | None | Not started | After 37m2. PERF-009 to PERF-011, PERF-014, PERF-020, PERF-021 stay deferred until measured. |
 | 37f. Screen fixes | none | App, Uplink, Downlink | Fixes the 28 screens left open by 37a's deep run: clipped panel bottoms on Downlink requests, Uplink Move and Finish states and wording, Settings groups and Updates, and model-partial (Q-137). `wf screens scope --names open` lists them. | None | Not started | After 37d. The designer settles each drift first; ends with a deep screen run. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |

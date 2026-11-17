@@ -43,6 +43,8 @@ mod released_migrations {
         "fc911909cd5b16fe",
         // Chunk 37e: Delete account asked from a Find new row (GM-36.4).
         "5b92e4ca3689500a",
+        // Chunk 37m2: where the mailbox watch read to (D-GM-140).
+        "4656e9bf16a1be80",
     ];
 
     #[test]

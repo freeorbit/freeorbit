@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 26ba4603 on 2026-11-18, diff, plus uncommitted changes.
+Last reviewed: 6970e08d on 2026-11-18, diff, plus uncommitted changes.
 Deep reviewed: 26ba4603 on 2026-11-18.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `26ba4603..6970e08d` and uncommitted | 2026-11-18 | diff |
 
 Rubric: [code-standards.md](../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
 | [SEC-098](#sec-098) | Medium | deferred | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [PERF-021](#perf-021) | Low | deferred | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
 | [PERF-020](#perf-020) | Low | deferred | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
@@ -33,17 +36,14 @@ Three groups, by what is left to do:
 | [PERF-019](#perf-019) | Low | accepted | Opening one service guide reads every found guide, flag, check, and placement | plugins/uplink/backend/src/services/guide/mod.rs:322 |
 | [MOD-221](#mod-221) | Low | accepted | The hand-over dialog checks ticks with a linear array scan per item | apps/desktop/src/shell/HandoverDialog.tsx:123 |
 | [PERF-013](#perf-013) | Low | accepted | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
-| [PERF-015](#perf-015) | Medium | accepted | The mailbox watch re-reads every header in the new Inbox every 15 minutes | plugins/uplink/backend/src/finish/watch.rs:266 |
 | [PERF-012](#perf-012) | Medium | accepted | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
 | [ERR-068](#err-068) | Low | accepted | Accounts and the Guides tab each poll and hold their own Guides view | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:49 |
 | [PERF-011](#perf-011) | Low | deferred | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
 | [PERF-010](#perf-010) | Low | deferred | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
 | [PERF-009](#perf-009) | Low | deferred | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
 | [PERF-008](#perf-008) | Low | accepted | Company search folds all 5,000 names on every keystroke | plugins/downlink/backend/src/companies/list.rs:93 |
-| [PERF-007](#perf-007) | Low | accepted | IMAP passes copy each header line into new strings per message | plugins/uplink/backend/src/imap.rs:334 |
 | [PERF-006](#perf-006) | Medium | accepted | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [PERF-005](#perf-005) | High | accepted | Scan status reloads every organization and sends every row's domains and addresses on each poll and tick | plugins/uplink/backend/src/services/scan/mod.rs:388 |
-| [PERF-004](#perf-004) | High | accepted | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |
 | [MOD-218](#mod-218) | Low | deferred | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
 | [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
@@ -61,7 +61,6 @@ Three groups, by what is left to do:
 | [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
 | [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
-| [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
 | [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
 | [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
 | [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
@@ -80,22 +79,15 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [SEC-100](#sec-100) | Low | fixed | Removing a service leaves its found guides and its Delete account ask in the database | plugins/uplink/backend/src/services/checklist.rs:179 |
-| [CMT-055](#cmt-055) | Low | fixed | Six public commands and core functions have no comment | apps/desktop/src-tauri/src/commands/app.rs:39 |
-| [MOD-223](#mod-223) | Low | fixed | An unused import in the developer-only ship commands | apps/desktop/src-tauri/src/commands/uplink/ship.rs:16 |
-| [MOD-222](#mod-222) | Low | fixed | 157 of 158 command bodies start with the same line | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:25 |
-| [ERR-075](#err-075) | Low | fixed | Bare spawn_blocking calls show the user a raw task error | apps/desktop/src-tauri/src/commands/app.rs:133 |
-| [ERR-074](#err-074) | Low | fixed | The end of a Takeout read is written in several commits, the finished marker first | plugins/uplink/backend/src/takeout/mod.rs:284 |
-| [SEC-102](#sec-102) | Low | fixed | Two model downloads can start at once and share one .part file | crates/core/src/ai/models.rs:372 |
-| [SEC-101](#sec-101) | Low | fixed | Delete data and uninstall can run alongside other plugin commands | crates/core/src/plugin_host/lifecycle.rs:119 |
-| [TEST-044](#test-044) | Medium | fixed | The async-command check passes async commands that read storage off the blocking pool | tools/check/commands-async.test.mjs:17 |
-| [PERF-022](#perf-022) | High | fixed | Guides ticks, a run's start, Mark checked, and Discard commit one row at a time | plugins/uplink/backend/src/services/guides/view.rs:158 |
-| [PERF-003](#perf-003) | High | fixed | A Gmail-source scan writes progress to the app database once per message | plugins/uplink/backend/src/gmail_imap/pass.rs:181 |
-| [PERF-001](#perf-001) | High | fixed | Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:23 |
-| [PERF-018](#perf-018) | High | fixed | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |
-| [PERF-017](#perf-017) | Medium | fixed | Moving a checklist row, and each watch proposal, commits one row at a time | plugins/uplink/backend/src/services/placement.rs:411 |
-| [PERF-016](#perf-016) | Medium | fixed | A model download writes progress to the app database on every network read | crates/core/src/ai/fetch.rs:116 |
-| [PERF-002](#perf-002) | High | fixed | Job saves and checkpoints commit one row at a time | plugins/uplink/backend/src/takeout/mod.rs:376 |
+| [CMT-056](#cmt-056) | Info | fixed | Two doc comments are stacked on HEADER_BATCH and on propose | plugins/uplink/backend/src/imap.rs:95 |
+| [MOD-225](#mod-225) | Info | fixed | each_new_header repeats each_header's per-message steps and paging | plugins/uplink/backend/src/imap.rs:356 |
+| [MOD-224](#mod-224) | Low | fixed | watch.rs is 638 lines, over the 600-line limit | plugins/uplink/backend/src/finish/watch.rs:1 |
+| [TEST-045](#test-045) | Low | fixed | The new-mail read has no test for a changed UIDVALIDITY, a new sign-in, or a pause | plugins/uplink/tools/testdata/src/plugin_tests/finish.rs:127 |
+| [ERR-076](#err-076) | Low | fixed | A watch check saves its proposals and its read-to point in two commits, and counts now add | plugins/uplink/backend/src/finish/watch.rs:302 |
+| [SEC-103](#sec-103) | Low | fixed | The new-mail Inbox read can loop over a huge server-supplied UID range | plugins/uplink/backend/src/imap.rs:356 |
+| [PERF-015](#perf-015) | Medium | fixed | The mailbox watch re-reads every header in the new Inbox every 15 minutes | plugins/uplink/backend/src/finish/watch.rs:266 |
+| [PERF-007](#perf-007) | Low | fixed | IMAP passes copy each header line into new strings per message | plugins/uplink/backend/src/imap.rs:334 |
+| [PERF-004](#perf-004) | High | fixed | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |
 | [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
 | [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
 | [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
@@ -273,6 +265,23 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-179
+
+**Mailbox-name encoding is applied at each IMAP call site**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-18, 37m2 light review: each_new_header adds one more mailbox_name::encode call site. |
+| Found | 2026-11-15 |
+| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
+| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
+| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
+| Decision | Defer to the next IMAP change, 2026-11-15 |
+
 ### SEC-098
 
 **A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
@@ -386,22 +395,6 @@ Three groups, by what is left to do:
 | Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
 | Decision | Accept, fix in 37m, 2026-11-18 |
 
-### PERF-015
-
-**The mailbox watch re-reads every header in the new Inbox every 15 minutes**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-LIST |
-| Found | 2026-11-18 |
-| Evidence | CHECK_EVERY = 15 min (watch.rs:27); each check runs each_header over INBOX from 1 to exists (imap.rs:316-339); no last UID or SEARCH; the copy fills the same Inbox. |
-| Why it matters | Downloads and parses every header (up to 250,000) four times an hour while the app is open. |
-| Suggestion | UID SEARCH for the forwarding headers, or keep UIDVALIDITY and the last UID and fetch last+1:*; list finish/watch.rs in hot-paths.md. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
 ### PERF-012
 
 **Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row**
@@ -499,22 +492,6 @@ Three groups, by what is left to do:
 | Suggestion | Fold the shipped list once beside the existing OnceLock cache. |
 | Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
-### PERF-007
-
-**IMAP passes copy each header line into new strings per message**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-ALLOC |
-| Found | 2026-11-18 |
-| Evidence | text.lines().map(str::to_owned).collect() per message at imap.rs:334, gmail_imap/pass.rs:175, gmail_imap/mod.rs:396; clippy redundant_clone at scan/organizations/mod.rs:84. |
-| Why it matters | About 250,000 messages × header lines on hot paths; likely within the network-bound budget. |
-| Suggestion | unfold takes borrowed lines; drop the clone. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
 ### PERF-006
 
 **Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s**
@@ -545,22 +522,6 @@ Three groups, by what is left to do:
 | Evidence | load_visible reads all found_service rows then filters (:388-418, 445-447); FoundService carries domains and addresses the list never renders (:63-66, 513-514); polled every 5 s / 1 s and returned by every tick (Accounts.tsx:104, accounts.rs:86-93); require_visible loads all to check one (checklist.rs:202). |
 | Why it matters | Payload and main-thread work grow with the mailbox, against 200 ms open and 100 ms tick budgets. |
 | Suggestion | Rows without domains/addresses, fetched for the open row only; filter visibility in SQL; look up one row by key. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-004
-
-**Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-BOUND |
-| Found | 2026-11-18 |
-| Evidence | session.fetch("1:*") per folder with pause checked per folder (:343-361); folders recounted before the first progress (:334-340); copy checks pause per 200-message batch (pass.rs:121-125, run.rs:111-117). |
-| Why it matters | Pause or quit during All Mail waits for the whole folder, against a 1 s budget. |
-| Suggestion | Page the fetch as each_header does with a pause check per page; use the saved counts; check pause per message in the copy. |
 | Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
 ### MOD-218
@@ -838,22 +799,6 @@ Three groups, by what is left to do:
 | Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
 | Decision | Defer, 2026-11-05 |
 
-### MOD-179
-
-**Mailbox-name encoding is applied at each IMAP call site**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
-| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
-| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
-| Decision | Defer to the next IMAP change, 2026-11-15 |
-
 ### MOD-042
 
 **Prepare and Move are over the line**
@@ -1071,276 +1016,157 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### SEC-100
+### CMT-056
 
-**Removing a service leaves its found guides and its Delete account ask in the database**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-STORE |
-| Note | Fixed in 37e, 2026-11-17. 2026-11-18, 37m1 deep review: remove_service still leaves guide_tick, guide_check_tick, and guide_run_service rows keyed by the removed service; re-adding the name inherits its tick. Fixed in 37m1, 2026-11-18: remove_service also clears guide_tick, guide_check_tick, and guide_run_service. |
-| Found | 2026-11-17 |
-| Evidence | remove_service clears own_guide, own_task and others, but not found_guide or the new guide_delete_ask table. |
-| Why it matters | The service's domain and found steps stay in the file and its backups after the user removed it. |
-| Suggestion | Add found_guide and guide_delete_ask to remove_service's table list. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### CMT-055
-
-**Six public commands and core functions have no comment**
+**Two doc comments are stacked on HEADER_BATCH and on propose**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
+| Severity | Info |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 37m1, 2026-11-18: one doc line each. |
+| Note | Fixed in 37m2, 2026-11-18: one doc comment each. |
 | Found | 2026-11-18 |
-| Evidence | app_state, accept_privacy, list_plugins (app.rs), uplink_journey_status (prepare.rs:21), delete_plugin, job_id (core jobs/mod.rs) have no doc line. |
-| Why it matters | Every other command says what it is for and which story it serves. |
-| Suggestion | One line each, with the story ID. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
+| Evidence | imap.rs:95-96 and watch.rs:454-457 each carry an old and a new summary. |
+| Why it matters | They read as two overlapping summaries; propose's old one hides the adds mode. |
+| Suggestion | One doc comment each. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
 
-### MOD-223
+### MOD-225
 
-**An unused import in the developer-only ship commands**
+**each_new_header repeats each_header's per-message steps and paging**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37m2, 2026-11-18: visit_block holds the per-message step for both readers. |
+| Found | 2026-11-18 |
+| Evidence | Both run the header limit, from_utf8_lossy, lines, unfold, and visit, and their own paging loop; gmail_imap read has a third paging loop. |
+| Why it matters | A change to the header limit or decoding must be made in two places. |
+| Suggestion | One visit_block(header, limit, visit) helper. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
+
+### MOD-224
+
+**watch.rs is 638 lines, over the 600-line limit**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in 37m1, 2026-11-18: imports dropped; the lint step also runs clippy with dev-catalog. |
+| Rule | CS-SIZE |
+| Note | Fixed in 37m2, 2026-11-18: finish/watch split: watch/mod.rs keeps the runs, watch/store.rs the proposals and state. |
 | Found | 2026-11-18 |
-| Evidence | use tauri::State; is unused; the module builds only under dev-catalog, which the check's clippy never builds. |
-| Why it matters | pnpm dev warns, and code behind the feature can rot unseen. |
-| Suggestion | Drop the import; add a clippy step with --features dev-catalog. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
+| Evidence | structure.txt: 638 lines above its tests after about 110 lines of read-to state and proposal merging. |
+| Why it matters | It holds the check run, the Takeout run, the read-to storage, the merge, and the state table. |
+| Suggestion | Move the proposal merge and save and the watch_state helpers into a sibling module. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
 
-### MOD-222
+### TEST-045
 
-**157 of 158 command bodies start with the same line**
+**The new-mail read has no test for a changed UIDVALIDITY, a new sign-in, or a pause**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | high |
-| Rule | CS-BOIL |
-| Note | Fixed in 37m1, 2026-11-18: blocking hands the body &Core; blocking_app for the bodies that need the app. |
-| Found | 2026-11-18 |
-| Evidence | blocking(app, move \|app\| appears 158 times; let core = app.state::<Core>(); is the first line of 157. |
-| Why it matters | Each command is about 8 lines where 3 carry its meaning, and new commands copy the wrapper. |
-| Suggestion | blocking hands the closure &Core; an AppHandle variant for Startup, PendingUpdate, or restart. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### ERR-075
-
-**Bare spawn_blocking calls show the user a raw task error**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in 37m1, 2026-11-18: every command reaches the pool through blocking or blocking_app, which word a failed join as one sentence. |
-| Found | 2026-11-18 |
-| Evidence | 19 tauri::async_runtime::spawn_blocking(...).await? calls (app.rs, assistant.rs, claude.rs, data.rs, update.rs, prepare.rs, moving.rs) convert a JoinError through From<Display>; blocking words it as one sentence. |
-| Why it matters | A panic in Connect Claude, Back up, or Move data folder reaches the user as internal text. |
-| Suggestion | Send them through blocking, or a variant for bodies that return early or restart. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### ERR-074
-
-**The end of a Takeout read is written in several commits, the finished marker first**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | Fixed in 37m1, 2026-11-18: a Takeout read's end, and its pause, are each one transaction. |
-| Found | 2026-11-18 |
-| Evidence | read returns Finished once summary exists (:262-265); finish writes save_summary (:284, three autocommits), folder sets (:285), and extras (:287-340) in separate transactions; the pause path writes two. |
-| Why it matters | A quit between them leaves a summary without contacts, filters, or folder sets, and the next run returns Finished. |
-| Suggestion | One with_tx for summary, folder sets, and extras; one for the pause path. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### SEC-102
-
-**Two model downloads can start at once and share one .part file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-SUPPLY |
-| Note | Fixed in 37m1, 2026-11-18: begin_download and remove_model claim the download slot with compare_exchange. |
-| Found | 2026-11-18 |
-| Evidence | start_model_download checks is_running, but begin_download sets running only after writing the job row and reading the catalog; two calls on the blocking pool both pass; both threads open the same .part (fetch.rs:89-149); the first to finish clears running. |
-| Why it matters | Bytes can change after the hash check and before the model runs or the runner unpacks. |
-| Suggestion | Set running with compare_exchange at the top of begin_download, cleared on every early return; the same for remove_model. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### SEC-101
-
-**Delete data and uninstall can run alongside other plugin commands**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-STORE |
-| Note | Fixed in 37m1, 2026-11-18: core counts each plugin's uses; delete_data and uninstall refuse new ones and wait up to 30 s for running ones (plugin_host/in_use.rs). |
-| Found | 2026-11-18 |
-| Evidence | delete_data stops jobs, closes the DB, clears secrets, removes the folder, clears work, waiting only for jobs; commands now run concurrently on the blocking pool; a command holding a context, starting a job (jobs/control.rs:25-41), or finishing a sign-in (copy/mod.rs:193) can write after the delete. ERR-009 relied on commands being serial. |
-| Why it matters | A plugin folder, job row, or app password can come back after the user deleted it; on Windows an open handle can leave the delete half done. |
-| Suggestion | A per-plugin lifecycle lock that context() and start_job take and uninstall/delete_data hold exclusively; a test running a delete beside a command. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
-
-### TEST-044
-
-**The async-command check passes async commands that read storage off the blocking pool**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
 | Confidence | high |
 | Rule | CS-TEST |
-| Note | Fixed in 37m1, 2026-11-18: commands-async.test.mjs also fails an async command reading state without the helper, and a bare spawn_blocking. |
+| Note | Fixed in 37m2, 2026-11-18: a_new_sign_in_or_a_pause_never_counts_mail_twice, and a unit test of read_to and save_read_to. |
 | Found | 2026-11-18 |
-| Evidence | blockingCommands flags only non-async commands taking State; uplink_imap_connect, uplink_imap_recount (prepare.rs:172-204), uplink_copy_connect, uplink_copy_count (moving.rs:137-202) are async fn and run approve_host, apply, context, and the views on the runtime. |
-| Why it matters | The one guard for D-APP-078 already lets four commands through; uplink_copy_count runs during a copy, under the plugin lock. |
-| Suggestion | Fail an async fn taking State or calling app.state::<Core>() with no blocking( call; route the four through blocking. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
+| Evidence | Only a_check_reads_only_new_mail_and_counts_add_up covers the add path; the replace path (validity changed, clear_problem) and the Paused return have no test. |
+| Why it matters | The add-or-replace switch is the new logic; a wrong branch double counts or drops counts silently. |
+| Suggestion | A test where a new sign-in replaces the counts, and a unit test of read_to and save_read_to. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
 
-### PERF-022
+### ERR-076
 
-**Guides ticks, a run's start, Mark checked, and Discard commit one row at a time**
+**A watch check saves its proposals and its read-to point in two commits, and counts now add**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | High |
+| Severity | Low |
 | Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37m1, 2026-11-18: Guides ticks, run start, Mark checked, Discard, keep, and set_category use with_tx; set_ticks prepares once; hand-written transactions in Uplink and Downlink use with_tx. |
+| Rule | CS-ERR |
+| Note | Fixed in 37m2, 2026-11-18: a check's proposals, count, and read-to point commit in one with_tx; the proposals are read inside it. |
 | Found | 2026-11-18 |
-| Evidence | set_ticks (store.rs:546-560) deletes then inserts every row, format! per row, through with_db (view.rs:158, 178); start_run (run.rs:74), mark_checked (view.rs:233), discard (view.rs:241), keep (run.rs:414), set_category (placement.rs:292), save_summary (takeout/mod.rs:388) also write in with_db; gmail_imap/mod.rs:415 and scan/mod.rs:307 hand-write the transaction. |
-| Why it matters | One tick on a 600-row checklist is about 600 synced commits, about 3 s under the plugin lock, against a 100 ms budget; two ways to write a transaction. |
-| Suggestion | with_tx at each site, prepare_cached in set_ticks, and with_tx in place of the two hand-written transactions. |
-| Decision | Accept, fix in 37m1, 2026-11-18 |
+| Evidence | propose writes the summed counts in its own with_tx, then save_check and save_read_to commit in a second; proposals_found reads outside both. |
+| Why it matters | A quit between them keeps the new counts with the old read-to point, so the next check adds the same mail again. |
+| Suggestion | One with_tx for the existing proposals' read, the proposals, the check result, and the read-to point. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
 
-### PERF-003
+### SEC-103
 
-**A Gmail-source scan writes progress to the app database once per message**
+**The new-mail Inbox read can loop over a huge server-supplied UID range**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | High |
+| Severity | Low |
 | Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | 2026-11-18, 37m1 deep review: core's throttle is in, but a report with total 0 or past its total is always written (watch.rs:317 reports total 0: about 7,800 commits on d27-huge). Fixed in 37m1, 2026-11-18: core's Throttle writes at most four reports a second, the first reaching a known total, and a new phase; a total of 0 waits too. |
+| Rule | SEC-PARSE |
+| Note | Fixed in 37m2, 2026-11-18: each_new_header never trusts UIDNEXT: a fresh read pages message numbers bounded by EXISTS, a later one is one UID FETCH n:* of the messages there. |
 | Found | 2026-11-18 |
-| Evidence | progress(n) per message → ctx.report → UPDATE job autocommit under the app_db lock (jobs/mod.rs:135-139, 229-232); the archive path reports per 32, Gmail's read per 256. |
-| Why it matters | Up to 250,000 synced commits on the app DB, each taking the lock list_jobs and most commands need. |
-| Suggestion | Report at most every N messages or few hundred ms. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+| Evidence | each_new_header loops while last_uid+1 < uid_next, fetching 500 UIDs a pass; uid_next is the server's, and a missing one becomes u32::MAX. One message and a huge UIDNEXT, or no UIDNEXT, is about 8.6 million fetches. The watch reads the new provider's Inbox, not Gmail. |
+| Why it matters | An odd or hostile server stalls the 15-minute check until paused (threat model: Server to app). |
+| Suggestion | UID SEARCH UID start:* first and fetch only the UIDs it returns, in batches; read the old way when UIDNEXT is missing. |
+| Decision | Accept, fix in 37m2, 2026-11-18 |
 
-### PERF-001
+### PERF-015
 
-**Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | high |
-| Rule | PERF-BLOCK |
-| Note | 2026-11-18, 37m1 deep review: 158 commands run through commands::blocking; four async commands still read storage on the runtime (uplink_imap_connect, uplink_imap_recount, uplink_copy_connect, uplink_copy_count). Fixed in 37m1, 2026-11-18: every command reads app state through commands::blocking or blocking_app on the blocking pool, the four async ones included; the check holds it. |
-| Found | 2026-11-18 |
-| Evidence | About 160 of 183 commands are plain pub fn (main thread per tauri's attr.command docs); one Mutex<Connection> per plugin shared with jobs (storage/mod.rs:22); gmail_imap/mod.rs:415-465 holds it over up to 250,000 inserts; uninstall polls wait_idle up to 30 s (control.rs:11, jobs/mod.rs:104-113). |
-| Why it matters | The window stops repainting while a job writes; uninstall can freeze it up to 30 s. |
-| Suggestion | #[tauri::command(async)] or async fn with spawn_blocking for every command that touches storage, files, or the gate; shorten what jobs hold the lock across. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-018
-
-**Update check writes to the app database on the async runtime**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | high |
-| Rule | PERF-BLOCK |
-| Note | Fixed in 37m1, 2026-11-18: note_update_check runs through commands::blocking. |
-| Found | 2026-11-18 |
-| Evidence | async fn ask calls note_update_check (a std Mutex lock and synced SQLite write, updates.rs:171-176) on a tokio worker, from check_for_update and check_at_launch; install_update already uses spawn_blocking. |
-| Why it matters | Waits on the app_db mutex jobs hold, stalling a shared runtime worker. |
-| Suggestion | Run note_update_check in spawn_blocking. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-017
-
-**Moving a checklist row, and each watch proposal, commits one row at a time**
+**The mailbox watch re-reads every header in the new Inbox every 15 minutes**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
 | Confidence | high |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37m1, 2026-11-18: placements and watch proposals in one transaction; the whole-checklist read is PERF-005. |
+| Rule | CS-LIST |
+| Note | Fixed in 37m2, 2026-11-18 (D-GM-140): the watch reads Inbox UIDs after the last check; counts add up. |
 | Found | 2026-11-18 |
-| Evidence | write_service_ranks upserts every service in the group, one autocommit each (placement.rs:411-421, 307-331, 367-375); watch.rs:376-404 propose likewise; move_service reads the whole checklist first. |
-| Why it matters | One tap on a 600-service group costs up to 600 synced commits under the plugin lock, against 100 ms. |
-| Suggestion | One transaction with prepare_cached, as PERF-002; write only the two swapped ranks when ranks exist. |
+| Evidence | CHECK_EVERY = 15 min (watch.rs:27); each check runs each_header over INBOX from 1 to exists (imap.rs:316-339); no last UID or SEARCH; the copy fills the same Inbox. |
+| Why it matters | Downloads and parses every header (up to 250,000) four times an hour while the app is open. |
+| Suggestion | UID SEARCH for the forwarding headers, or keep UIDVALIDITY and the last UID and fetch last+1:*; list finish/watch.rs in hot-paths.md. |
 | Decision | Accept, fix in 37m, 2026-11-18 |
 
-### PERF-016
+### PERF-007
 
-**A model download writes progress to the app database on every network read**
+**IMAP passes copy each header line into new strings per message**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Medium |
+| Severity | Low |
 | Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37m1, 2026-11-18: the download reports through jobs::Throttle. |
+| Rule | PERF-ALLOC |
+| Note | Fixed in 37m2, 2026-11-18: header lines borrowed; unfold takes AsRef<str>. |
 | Found | 2026-11-18 |
-| Evidence | report(have) after every read (fetch.rs:116-134) → app_db lock and UPDATE job autocommit (models.rs:124-130, jobs/mod.rs:229-232); models are 5 GB and 14 GB. |
-| Why it matters | Roughly 100,000 to 900,000 synced commits per download, each holding the lock main-thread commands need. |
-| Suggestion | Throttle in jobs::report (or the reporter) so this and PERF-003 share one fix. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
+| Evidence | text.lines().map(str::to_owned).collect() per message at imap.rs:334, gmail_imap/pass.rs:175, gmail_imap/mod.rs:396; clippy redundant_clone at scan/organizations/mod.rs:84. |
+| Why it matters | About 250,000 messages × header lines on hot paths; likely within the network-bound budget. |
+| Suggestion | unfold takes borrowed lines; drop the clone. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
-### PERF-002
+### PERF-004
 
-**Job saves and checkpoints commit one row at a time**
+**Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | High |
 | Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37m1, 2026-11-18: with_tx on the plugin context; Takeout pause on d27-huge 7,540 ms to 17 ms. |
+| Rule | PERF-BOUND |
+| Note | Fixed in 37m2, 2026-11-18: Gmail's read pages 500 with a pause check per page and the saved counts; the copy checks pause per message. |
 | Found | 2026-11-18 |
-| Evidence | Takeout pause reinserts up to 100,000 domains one autocommit each (takeout/mod.rs:376-382), contacts and filters likewise (:294-306); copy checkpoint updates each ticked folder every 32 messages (moving/copy/run.rs:73-78); synchronous=FULL under WAL (storage/mod.rs:81). |
-| Why it matters | Pause and quit run far past the 1 s budget, and the copy pays a sync per folder per 32 messages, all under the plugin lock. |
-| Suggestion | One transaction per save and checkpoint, with prepare_cached; scan::save already does it. |
+| Evidence | session.fetch("1:*") per folder with pause checked per folder (:343-361); folders recounted before the first progress (:334-340); copy checks pause per 200-message batch (pass.rs:121-125, run.rs:111-117). |
+| Why it matters | Pause or quit during All Mail waits for the whole folder, against a 1 s budget. |
+| Suggestion | Page the fetch as each_header does with a pause check per page; use the saved counts; check pause per message in the copy. |
 | Decision | Accept, fix in a performance chunk, 2026-11-18 |
 
 ### TEST-041

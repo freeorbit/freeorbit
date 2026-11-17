@@ -712,3 +712,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `/tmp` here is tmpfs, in RAM, so a SQLite commit's sync costs nothing. Tests' temporary folders land there, so one row per commit looks free.
 - **Fix.** Time with the data folder on the real disk: `TMPDIR=$PWD/.cache/perf/tmp`. The release test build refuses `dev-catalog`, so add `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true`.
 - **Check.** `findmnt -no FSTYPE -T "$TMPDIR"` says ext4 or btrfs, not tmpfs.
+
+### UID SEARCH returns nothing from the GreenMail stand-in
+
+2026-11-18. Worked around in 37m2.
+
+- **Symptom.** After the watch's Inbox read switched to `UID SEARCH`, every check found no mail: `uid_search("UID 1:*")` and `uid_search("ALL")` both returned an empty set against GreenMail, though EXAMINE said 12 messages.
+- **Cause.** Not settled: GreenMail's reply, or how async-imap reads it. The test-only server is the one that differs, but real servers were not tried.
+- **Workaround.** `imap::each_new_header` uses no search. A fresh read pages message numbers bounded by EXISTS, and a later one is one `UID FETCH n:*` (SEC-103).
+- **Check.** `cargo test -p freeorbit-testdata-uplink finish` passes `a_check_reads_only_new_mail_and_counts_add_up`.

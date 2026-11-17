@@ -8,6 +8,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-018](#dep-018) | Low | accepted-risk | picomatch 4.0.7 has a regex denial-of-service advisory, build-time only | pnpm-lock.yaml:780 |
+| [PERF-022](#perf-022) | High | verified | Guides ticks, a run's start, Mark checked, and Discard commit one row at a time | plugins/uplink/backend/src/services/guides/view.rs:158 |
+| [PERF-018](#perf-018) | High | verified | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |
+| [PERF-017](#perf-017) | Medium | verified | Moving a checklist row, and each watch proposal, commits one row at a time | plugins/uplink/backend/src/services/placement.rs:411 |
+| [PERF-016](#perf-016) | Medium | verified | A model download writes progress to the app database on every network read | crates/core/src/ai/fetch.rs:116 |
+| [PERF-003](#perf-003) | High | verified | A Gmail-source scan writes progress to the app database once per message | plugins/uplink/backend/src/gmail_imap/pass.rs:181 |
+| [PERF-002](#perf-002) | High | verified | Job saves and checkpoints commit one row at a time | plugins/uplink/backend/src/takeout/mod.rs:376 |
+| [PERF-001](#perf-001) | High | verified | Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:23 |
+| [TEST-044](#test-044) | Medium | verified | The async-command check passes async commands that read storage off the blocking pool | tools/check/commands-async.test.mjs:17 |
+| [SEC-101](#sec-101) | Low | verified | Delete data and uninstall can run alongside other plugin commands | crates/core/src/plugin_host/lifecycle.rs:119 |
+| [SEC-102](#sec-102) | Low | verified | Two model downloads can start at once and share one .part file | crates/core/src/ai/models.rs:372 |
+| [ERR-074](#err-074) | Low | verified | The end of a Takeout read is written in several commits, the finished marker first | plugins/uplink/backend/src/takeout/mod.rs:284 |
+| [ERR-075](#err-075) | Low | verified | Bare spawn_blocking calls show the user a raw task error | apps/desktop/src-tauri/src/commands/app.rs:133 |
+| [MOD-222](#mod-222) | Low | verified | 157 of 158 command bodies start with the same line | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:25 |
+| [MOD-223](#mod-223) | Low | verified | An unused import in the developer-only ship commands | apps/desktop/src-tauri/src/commands/uplink/ship.rs:16 |
+| [CMT-055](#cmt-055) | Low | verified | Six public commands and core functions have no comment | apps/desktop/src-tauri/src/commands/app.rs:39 |
+| [SEC-100](#sec-100) | Low | verified | Removing a service leaves its found guides and its Delete account ask in the database | plugins/uplink/backend/src/services/checklist.rs:179 |
 | [DEP-017](#dep-017) | Low | accepted-risk | chrono is unmaintained, through async-imap and rmcp | Cargo.lock:711 |
 | [MOD-111](#mod-111) | Low | verified | models.rs is over 600 lines | crates/core/src/ai/models.rs:25 |
 | [SEC-099](#sec-099) | Low | verified | The manifest's Claude line says what Find sends, not what Check sends | plugins/uplink/manifest.toml:71 |
@@ -421,6 +438,294 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### DEP-018
+
+**picomatch 4.0.7 has a regex denial-of-service advisory, build-time only**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted-risk |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Found | 2026-11-18 |
+| Evidence | GHSA-fc5q-39xc-vjpf (osv.json:1064-1122) via vite 8.3.5 and tinyglobby; last_affected 4.0.7, no fixed version; pnpm-audit does not report it. |
+| Why it matters | Runs in the dev server and build on the repo's own globs; no runtime boundary. |
+| Suggestion | Accept the risk like the other no-fix dev-chain advisories; bump vite or tinyglobby when a fix lands. |
+| Decision | Accept risk: build-time only, no fixed version; bump vite when one lands, 2026-11-18 |
+
+### PERF-022
+
+**Guides ticks, a run's start, Mark checked, and Discard commit one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: Guides ticks, run start, Mark checked, Discard, keep, and set_category use with_tx; set_ticks prepares once; hand-written transactions in Uplink and Downlink use with_tx. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | set_ticks (store.rs:546-560) deletes then inserts every row, format! per row, through with_db (view.rs:158, 178); start_run (run.rs:74), mark_checked (view.rs:233), discard (view.rs:241), keep (run.rs:414), set_category (placement.rs:292), save_summary (takeout/mod.rs:388) also write in with_db; gmail_imap/mod.rs:415 and scan/mod.rs:307 hand-write the transaction. |
+| Why it matters | One tick on a 600-row checklist is about 600 synced commits, about 3 s under the plugin lock, against a 100 ms budget; two ways to write a transaction. |
+| Suggestion | with_tx at each site, prepare_cached in set_ticks, and with_tx in place of the two hand-written transactions. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### PERF-018
+
+**Update check writes to the app database on the async runtime**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Note | Fixed in 37m1, 2026-11-18: note_update_check runs through commands::blocking. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | async fn ask calls note_update_check (a std Mutex lock and synced SQLite write, updates.rs:171-176) on a tokio worker, from check_for_update and check_at_launch; install_update already uses spawn_blocking. |
+| Why it matters | Waits on the app_db mutex jobs hold, stalling a shared runtime worker. |
+| Suggestion | Run note_update_check in spawn_blocking. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-017
+
+**Moving a checklist row, and each watch proposal, commits one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: placements and watch proposals in one transaction; the whole-checklist read is PERF-005. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | write_service_ranks upserts every service in the group, one autocommit each (placement.rs:411-421, 307-331, 367-375); watch.rs:376-404 propose likewise; move_service reads the whole checklist first. |
+| Why it matters | One tap on a 600-service group costs up to 600 synced commits under the plugin lock, against 100 ms. |
+| Suggestion | One transaction with prepare_cached, as PERF-002; write only the two swapped ranks when ranks exist. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-016
+
+**A model download writes progress to the app database on every network read**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: the download reports through jobs::Throttle. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | report(have) after every read (fetch.rs:116-134) → app_db lock and UPDATE job autocommit (models.rs:124-130, jobs/mod.rs:229-232); models are 5 GB and 14 GB. |
+| Why it matters | Roughly 100,000 to 900,000 synced commits per download, each holding the lock main-thread commands need. |
+| Suggestion | Throttle in jobs::report (or the reporter) so this and PERF-003 share one fix. |
+| Decision | Accept, fix in 37m, 2026-11-18 |
+
+### PERF-003
+
+**A Gmail-source scan writes progress to the app database once per message**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | 2026-11-18, 37m1 deep review: core's throttle is in, but a report with total 0 or past its total is always written (watch.rs:317 reports total 0: about 7,800 commits on d27-huge). Fixed in 37m1, 2026-11-18: core's Throttle writes at most four reports a second, the first reaching a known total, and a new phase; a total of 0 waits too. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | progress(n) per message → ctx.report → UPDATE job autocommit under the app_db lock (jobs/mod.rs:135-139, 229-232); the archive path reports per 32, Gmail's read per 256. |
+| Why it matters | Up to 250,000 synced commits on the app DB, each taking the lock list_jobs and most commands need. |
+| Suggestion | Report at most every N messages or few hundred ms. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-002
+
+**Job saves and checkpoints commit one row at a time**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37m1, 2026-11-18: with_tx on the plugin context; Takeout pause on d27-huge 7,540 ms to 17 ms. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | Takeout pause reinserts up to 100,000 domains one autocommit each (takeout/mod.rs:376-382), contacts and filters likewise (:294-306); copy checkpoint updates each ticked folder every 32 messages (moving/copy/run.rs:73-78); synchronous=FULL under WAL (storage/mod.rs:81). |
+| Why it matters | Pause and quit run far past the 1 s budget, and the copy pays a sync per folder per 32 messages, all under the plugin lock. |
+| Suggestion | One transaction per save and checkpoint, with prepare_cached; scan::save already does it. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### PERF-001
+
+**Synchronous Tauri commands run on the main thread and wait on the plugin DB lock jobs hold**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Note | 2026-11-18, 37m1 deep review: 158 commands run through commands::blocking; four async commands still read storage on the runtime (uplink_imap_connect, uplink_imap_recount, uplink_copy_connect, uplink_copy_count). Fixed in 37m1, 2026-11-18: every command reads app state through commands::blocking or blocking_app on the blocking pool, the four async ones included; the check holds it. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | About 160 of 183 commands are plain pub fn (main thread per tauri's attr.command docs); one Mutex<Connection> per plugin shared with jobs (storage/mod.rs:22); gmail_imap/mod.rs:415-465 holds it over up to 250,000 inserts; uninstall polls wait_idle up to 30 s (control.rs:11, jobs/mod.rs:104-113). |
+| Why it matters | The window stops repainting while a job writes; uninstall can freeze it up to 30 s. |
+| Suggestion | #[tauri::command(async)] or async fn with spawn_blocking for every command that touches storage, files, or the gate; shorten what jobs hold the lock across. |
+| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+
+### TEST-044
+
+**The async-command check passes async commands that read storage off the blocking pool**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 37m1, 2026-11-18: commands-async.test.mjs also fails an async command reading state without the helper, and a bare spawn_blocking. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | blockingCommands flags only non-async commands taking State; uplink_imap_connect, uplink_imap_recount (prepare.rs:172-204), uplink_copy_connect, uplink_copy_count (moving.rs:137-202) are async fn and run approve_host, apply, context, and the views on the runtime. |
+| Why it matters | The one guard for D-APP-078 already lets four commands through; uplink_copy_count runs during a copy, under the plugin lock. |
+| Suggestion | Fail an async fn taking State or calling app.state::<Core>() with no blocking( call; route the four through blocking. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### SEC-101
+
+**Delete data and uninstall can run alongside other plugin commands**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-STORE |
+| Note | Fixed in 37m1, 2026-11-18: core counts each plugin's uses; delete_data and uninstall refuse new ones and wait up to 30 s for running ones (plugin_host/in_use.rs). Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | delete_data stops jobs, closes the DB, clears secrets, removes the folder, clears work, waiting only for jobs; commands now run concurrently on the blocking pool; a command holding a context, starting a job (jobs/control.rs:25-41), or finishing a sign-in (copy/mod.rs:193) can write after the delete. ERR-009 relied on commands being serial. |
+| Why it matters | A plugin folder, job row, or app password can come back after the user deleted it; on Windows an open handle can leave the delete half done. |
+| Suggestion | A per-plugin lifecycle lock that context() and start_job take and uninstall/delete_data hold exclusively; a test running a delete beside a command. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### SEC-102
+
+**Two model downloads can start at once and share one .part file**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in 37m1, 2026-11-18: begin_download and remove_model claim the download slot with compare_exchange. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | start_model_download checks is_running, but begin_download sets running only after writing the job row and reading the catalog; two calls on the blocking pool both pass; both threads open the same .part (fetch.rs:89-149); the first to finish clears running. |
+| Why it matters | Bytes can change after the hash check and before the model runs or the runner unpacks. |
+| Suggestion | Set running with compare_exchange at the top of begin_download, cleared on every early return; the same for remove_model. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### ERR-074
+
+**The end of a Takeout read is written in several commits, the finished marker first**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in 37m1, 2026-11-18: a Takeout read's end, and its pause, are each one transaction. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | read returns Finished once summary exists (:262-265); finish writes save_summary (:284, three autocommits), folder sets (:285), and extras (:287-340) in separate transactions; the pause path writes two. |
+| Why it matters | A quit between them leaves a summary without contacts, filters, or folder sets, and the next run returns Finished. |
+| Suggestion | One with_tx for summary, folder sets, and extras; one for the pause path. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### ERR-075
+
+**Bare spawn_blocking calls show the user a raw task error**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in 37m1, 2026-11-18: every command reaches the pool through blocking or blocking_app, which word a failed join as one sentence. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | 19 tauri::async_runtime::spawn_blocking(...).await? calls (app.rs, assistant.rs, claude.rs, data.rs, update.rs, prepare.rs, moving.rs) convert a JoinError through From<Display>; blocking words it as one sentence. |
+| Why it matters | A panic in Connect Claude, Back up, or Move data folder reaches the user as internal text. |
+| Suggestion | Send them through blocking, or a variant for bodies that return early or restart. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### MOD-222
+
+**157 of 158 command bodies start with the same line**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed in 37m1, 2026-11-18: blocking hands the body &Core; blocking_app for the bodies that need the app. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | blocking(app, move \|app\| appears 158 times; let core = app.state::<Core>(); is the first line of 157. |
+| Why it matters | Each command is about 8 lines where 3 carry its meaning, and new commands copy the wrapper. |
+| Suggestion | blocking hands the closure &Core; an AppHandle variant for Startup, PendingUpdate, or restart. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### MOD-223
+
+**An unused import in the developer-only ship commands**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | Fixed in 37m1, 2026-11-18: imports dropped; the lint step also runs clippy with dev-catalog. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | use tauri::State; is unused; the module builds only under dev-catalog, which the check's clippy never builds. |
+| Why it matters | pnpm dev warns, and code behind the feature can rot unseen. |
+| Suggestion | Drop the import; add a clippy step with --features dev-catalog. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### CMT-055
+
+**Six public commands and core functions have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37m1, 2026-11-18: one doc line each. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-18 |
+| Evidence | app_state, accept_privacy, list_plugins (app.rs), uplink_journey_status (prepare.rs:21), delete_plugin, job_id (core jobs/mod.rs) have no doc line. |
+| Why it matters | Every other command says what it is for and which story it serves. |
+| Suggestion | One line each, with the story ID. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
+
+### SEC-100
+
+**Removing a service leaves its found guides and its Delete account ask in the database**
+
+| Field | Value |
+| --- | --- |
+| Status | verified |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-STORE |
+| Note | Fixed in 37e, 2026-11-17. 2026-11-18, 37m1 deep review: remove_service still leaves guide_tick, guide_check_tick, and guide_run_service rows keyed by the removed service; re-adding the name inherits its tick. Fixed in 37m1, 2026-11-18: remove_service also clears guide_tick, guide_check_tick, and guide_run_service. Verified in the 37m2 light review, 2026-11-18. |
+| Found | 2026-11-17 |
+| Evidence | remove_service clears own_guide, own_task and others, but not found_guide or the new guide_delete_ask table. |
+| Why it matters | The service's domain and found steps stay in the file and its backups after the user removed it. |
+| Suggestion | Add found_guide and guide_delete_ask to remove_service's table list. |
+| Decision | Accept, fix in 37m1, 2026-11-18 |
 
 ### DEP-017
 
