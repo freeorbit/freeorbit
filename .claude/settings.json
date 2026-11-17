@@ -9,7 +9,14 @@
       "Read(**/*.pfx)",
       "Read(**/id_rsa*)",
       "Read(**/id_ed25519*)",
-      "Read(**/id_ecdsa*)"
+      "Read(**/id_ecdsa*)",
+      "Read(**/*.jks)",
+      "Read(**/*.keystore)",
+      "Read(**/.npmrc)",
+      "Read(**/.netrc)",
+      "Read(**/.git-credentials)",
+      "Read(**/.pgpass)",
+      "Read(**/credentials.json)"
     ]
   },
   "enabledPlugins": {
@@ -26,7 +33,7 @@
       "source": {
         "source": "github",
         "repo": "freeorbit/freeorbit-workflow",
-        "ref": "v0.89.0"
+        "ref": "v1.0.0"
       }
     }
   }
