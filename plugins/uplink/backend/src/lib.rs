@@ -378,6 +378,23 @@ mod tests {
         assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
     }
 
+    // GM-01.13: an archive moved after it was picked is named in the step's
+    // status, which still loads, and a read says which file is gone.
+    #[test]
+    fn a_moved_archive_is_named_and_the_step_still_opens() {
+        let (dir, core) = installed();
+        let path = dir.path().join("takeout-001.zip");
+        std::fs::write(&path, b"x").unwrap();
+        core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let ctx = core.context(ID).unwrap();
+        let status = takeout::status(&ctx, None, None).unwrap();
+        assert!(status.file_missing);
+        assert_eq!(status.file_name.as_deref(), Some("takeout-001.zip"));
+        let err = takeout::read(&ctx, &mut || false).unwrap_err().to_string();
+        assert!(err.starts_with("takeout-001.zip is no longer"), "{err}");
+    }
+
     // GM-01.5
     #[test]
     fn a_failed_read_leaves_no_summary() {

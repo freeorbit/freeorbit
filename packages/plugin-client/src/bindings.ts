@@ -2701,6 +2701,11 @@ export type PrepareStatus_Deserialize = {
 	 *  gap, so the first and last name them all.
 	 */
 	fileLastPart?: string | null,
+	/**
+	 *  The picked archive is no longer where it was picked: moved or deleted.
+	 *  The step names it and offers to choose it again or forget it (GM-01.13).
+	 */
+	fileMissing: boolean,
 	phase: ReadPhase,
 	done: number,
 	total: number,
@@ -2730,6 +2735,11 @@ export type PrepareStatus_Serialize = {
 	 *  gap, so the first and last name them all.
 	 */
 	fileLastPart: string | null,
+	/**
+	 *  The picked archive is no longer where it was picked: moved or deleted.
+	 *  The step names it and offers to choose it again or forget it (GM-01.13).
+	 */
+	fileMissing: boolean,
 	phase: ReadPhase,
 	done: number,
 	total: number,

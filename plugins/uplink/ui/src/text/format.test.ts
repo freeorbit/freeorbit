@@ -7,6 +7,7 @@ import {
   appPassword,
   archiveLine,
   dayLabel,
+  missingArchiveLine,
   rowLine,
   savedWhere,
   sizeLines,
@@ -88,4 +89,9 @@ test("a saved file names its whole folder, not just the last part", () => {
   );
   assert.equal(savedWhere("C:\\Users\\me\\list.csv"), "list.csv in C:\\Users\\me");
   assert.equal(savedWhere("list.csv"), "list.csv");
+});
+
+// GM-01.13
+test("a missing archive is named", () => {
+  assert.match(missingArchiveLine("takeout-001.zip"), /^takeout-001\.zip is no longer where you picked it\./);
 });

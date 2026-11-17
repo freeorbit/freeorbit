@@ -499,6 +499,37 @@ fn hidden_help_survives_restart_and_clears_with_the_plugin_data() {
     assert!(core.hidden_help("sample").unwrap().is_empty());
 }
 
+// GM-01.13: a picked file moved or deleted is named, not an error, so the
+// plugin can offer to pick it again or forget it; forgetting still works.
+#[test]
+fn a_picked_file_that_is_gone_is_named_as_missing() {
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.install("sample", &[]).unwrap();
+    let ctx = core.context("sample").unwrap();
+    let file = dir.path().join("takeout-001.zip");
+    std::fs::write(&file, "x").unwrap();
+    core.note_file("sample", "picked", &file).unwrap();
+    assert!(!ctx.file("picked").unwrap().unwrap().missing);
+
+    std::fs::remove_file(&file).unwrap();
+    let gone = ctx.file("picked").unwrap().unwrap();
+    assert!(gone.missing);
+    assert_eq!(gone.name, "takeout-001.zip");
+    assert_eq!(gone.bytes, 0);
+    let err = ctx.open_file("picked").unwrap_err().to_string();
+    assert!(err.contains("no longer where you picked it"), "{err}");
+
+    core.apply(
+        "sample",
+        &[freeorbit_plugin_api::CoreStep::ForgetFile {
+            key: "picked".into(),
+        }],
+    )
+    .unwrap();
+    assert!(ctx.file("picked").unwrap().is_none());
+}
+
 #[test]
 fn a_plugin_writes_only_where_the_user_chose() {
     use std::io::Write;

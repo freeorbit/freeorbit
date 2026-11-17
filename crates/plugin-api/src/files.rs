@@ -21,6 +21,9 @@ pub struct ApprovedFile {
     /// 1 for a single archive. More when the picked file is one numbered part
     /// and the other parts are in the same folder.
     pub parts: u32,
+    /// The file is no longer where the user picked it: moved or deleted. The
+    /// name is kept so the plugin can say which file, and the size is 0.
+    pub missing: bool,
 }
 
 pub trait ApprovedFiles: Send + Sync {
