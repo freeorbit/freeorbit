@@ -109,6 +109,16 @@ For the long run each plugin owns and runs its own scenario tests, as a third-pa
 
 Risk is medium: a large move, but mechanical, and the test list shows anything lost.
 
+**As built, 2026-11-17 (D-APP-075).**
+
+- **Where.** Each plugin's crate is at `plugins/<id>/tools/testdata`, beside its catalog or companies tool, with its `fixtures/` and `model.toml`. The base is `tools/testdata-base`, and the tool stays `tools/testdata`.
+- **The registry.** The stand-in model and GreenMail serve the plugins registered in the process. The tool registers every plugin when it starts; a plugin's tests register their own through `testkit`.
+- **The cache across crates.** Downlink's state descriptions use the cache in its own tests, and in the tool's through the `scenario-cache` feature its dev dependency turns on.
+- **The test list.** 906 tests before and after, as on main at `46fb5e2f`; the only names that differ from the 37h timing list are the ones 37h, 37i, and 37k added or renamed.
+- **The per-change check.** It runs each changed package's dependents. The base opens both plugins, as the app does, so a change to either plugin runs both plugins' test data, the tool's tests, and the catalog tool's.
+
+**Result.** A warm full `cargo test --workspace` takes about 39 s, up from 33 s, since the test binaries run one after another and each crate builds its own scenarios: Uplink's 62 CPU-s, the tool's 24, Downlink's 19. Running the binaries side by side, as `test-times.mjs` already lists them, would bring the run near the slowest binary; that is a step for its own chunk.
+
 ## Decided
 
 Ken's answers, 2026-11-17:

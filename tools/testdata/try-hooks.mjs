@@ -23,7 +23,7 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 // The plugin id `list --tsv` gives a scenario of the app on its own.
 const NO_PLUGIN = "app";
 const profilesDir = (plugin) => join(REPO, "target/testdata", plugin);
-const fixturesDir = (plugin) => join(REPO, "tools/testdata/fixtures", plugin);
+const fixturesDir = (plugin) => join(REPO, "plugins", plugin, "tools/testdata/fixtures");
 const shown = (path) => path.replace(homedir(), "~");
 
 function testdata(...rest) {

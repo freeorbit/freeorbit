@@ -60,7 +60,7 @@ To test the assistant, start from a scenario that points it at the stand-in mode
 
 - Building one starts the stand-in, a scripted server at `127.0.0.1:11435` that every app shares, and `stop` stops it.
 - The app reaches its Claude stand-in at `/paced`, where each guide reply takes 1.5 s so a screen can catch a Guides run in flight; tests use the root address and get replies at once (D-APP-074).
-- It answers from `tools/testdata/models/<plugin-id>.toml`, by what the request says, and serves a search and a page reader at `/mcp`.
+- It answers from each plugin's `plugins/<plugin-id>/tools/testdata/model.toml`, by what the request says, and serves a search and a page reader at `/mcp`.
 - `journalctl --user -u freeorbit-agent-model` shows each request whole, so a new line can be written from it; an unscripted request gets a reply saying so.
 - Wait for an answer with `until <text>`. A stand-in left from an older build is restarted on the next start.
 - A scenario can name test settings for the app's start in `test-env.json` in its data folder, such as `update-ready`, which points the update check at the stand-in's feed. `start` passes each `FREEORBIT_` setting in it to the app.

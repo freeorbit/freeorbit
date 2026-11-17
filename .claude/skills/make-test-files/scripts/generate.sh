@@ -6,7 +6,6 @@ ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 cd "$ROOT"
 
 DEFAULT_PROFILE_OUT="target/testdata"
-DEFAULT_FIXTURES_ROOT="tools/testdata/fixtures"
 DEFAULT_FORMAT="zip"
 
 plugin=""
@@ -32,11 +31,11 @@ options:
   --fixtures all|none     Same as the fixtures argument.
   --profile-out PATH      Directory, or a .zip/.tgz file when one profile is selected.
                           Default: ${DEFAULT_PROFILE_OUT}/<plugin>/<profile>.<format>
-  --fixtures-out PATH     Default: ${DEFAULT_FIXTURES_ROOT}/<plugin>
+  --fixtures-out PATH     Default: plugins/<plugin>/tools/testdata/fixtures
   --format zip|tgz        Default: ${DEFAULT_FORMAT}
   --seed N                Default: the generator's seed (20261028)
 
-Profiles are not committed. Fixtures under ${DEFAULT_FIXTURES_ROOT} are committed.
+Profiles are not committed. Fixtures under plugins/<plugin>/tools/testdata/fixtures are committed.
 EOF
 }
 
@@ -155,6 +154,6 @@ if [[ "$skip_profiles" -eq 0 ]]; then
 fi
 
 if [[ "$skip_fixtures" -eq 0 ]]; then
-  out="${fixtures_out:-$DEFAULT_FIXTURES_ROOT/$plugin}"
+  out="${fixtures_out:-plugins/$plugin/tools/testdata/fixtures}"
   cargo run -p freeorbit-testdata -- fixtures "$plugin" --out "$out"
 fi

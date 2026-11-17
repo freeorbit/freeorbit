@@ -42,7 +42,7 @@ Because that folder is not your real one, the app also keeps its keychain entrie
 | --- | --- | --- |
 | Scenario | A whole app state: plugins installed, an archive read, a provider picked, and so on. It is built by code, not stored as files. | Built into `~/.cache/freeorbit-try/<name>/` by `pnpm try` |
 | Profile | A full synthetic Takeout archive, from `tiny` (25 messages) to `huge` (250,000). | `target/testdata/uplink/<profile>.zip`, made by `/make-test-files`. Not in git. |
-| Fixture | One small file for one edge case, such as a cut-off zip or a filter file with an error. | `tools/testdata/fixtures/uplink/`, in git. Its `README.md` says what each file is. |
+| Fixture | One small file for one edge case, such as a cut-off zip or a filter file with an error. | `plugins/uplink/tools/testdata/fixtures/`, in git. Its `README.md` says what each file is. |
 
 You can also choose any of these files yourself in the app, with "Choose a Takeout archive" on Prepare. `pnpm try --files` prints their paths.
 

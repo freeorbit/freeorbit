@@ -32,6 +32,8 @@ fn main() -> ExitCode {
         "FREEORBIT_TEST_HOSTS",
         freeorbit_testdata::stand_in::TEST_HOSTS,
     );
+    // Every plugin, so the stand-in model and GreenMail serve them all (D-APP-075).
+    freeorbit_testdata::test_data_plugins();
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
         Ok(()) => ExitCode::SUCCESS,
@@ -441,7 +443,7 @@ fn journeys(plugin_id: &str, chunks: Option<&[String]>) -> Result<(), String> {
     } else {
         vec![root.join("apps"), root.join("crates")]
     };
-    stack.push(root.join(format!("tools/testdata/src/{plugin_id}")));
+    stack.push(root.join(format!("plugins/{plugin_id}/tools/testdata/src")));
     while let Some(path) = stack.pop() {
         let skipped = path
             .file_name()

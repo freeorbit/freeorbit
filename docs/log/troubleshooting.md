@@ -677,3 +677,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
   - A copy rewrites the built folder's path in every text value of its databases and in its UTF-8 files.
   - Built folders go under `$TMPDIR/freeorbit-scenario-cache/run-<pid>`, and each run removes run folders more than an hour old (MOD-211).
 - **Check.** `cargo test -p freeorbit-testdata --lib -- --nocapture 2>&1 | grep "scenario cache:"` names only the states with a job left running; `/tmp/freeorbit-scenario-cache` holds one folder per recent run.
+
+### A plugin's test reads an empty stand-in script after the test-data split
+
+2026-11-17. Fixed in 37j.
+
+- **Symptom.** `ask::tests::each_d24_script_answers_its_own_question_and_leaves_the_others` in `freeorbit-testdata-uplink` failed on some runs and passed on others: the stand-in Claude had no scripted answer.
+- **Cause.** The stand-in model and GreenMail serve the plugins registered in the process (D-APP-075). A plugin's tests register their plugin when they build or open a scenario through `testkit`. A test that read `Script::all()` first, before any other test had registered Uplink, got an empty script.
+- **Fix.** Such a test reads the script through `crate::testkit::script()`, which registers the plugin first.
+- **Check.** Run each test of the plugin's crate in a process of its own, one at a time: `cargo test -p freeorbit-testdata-uplink --lib -- --exact <name>`. Running several at once fails for another reason: they share the stand-in's fixed port.

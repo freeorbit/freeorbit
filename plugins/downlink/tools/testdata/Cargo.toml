@@ -1,0 +1,24 @@
+[package]
+name = "freeorbit-testdata-downlink"
+description = "Downlink's synthetic test data: its datasets, fixtures, and seeded app states (D-APP-075)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The scenario cache for another crate's tests, such as the tool's e2e files.
+scenario-cache = []
+
+[dependencies]
+freeorbit-testdata-base.workspace = true
+freeorbit-core.workspace = true
+freeorbit-plugin-api.workspace = true
+freeorbit-uplink.workspace = true
+freeorbit-downlink.workspace = true
+toml.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

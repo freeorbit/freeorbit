@@ -33,7 +33,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37j. Test data split per plugin | none | App, Uplink, Downlink | `tools/testdata` becomes a base crate, one crate per plugin, and the tool on top; the per-change check also runs each changed package's dependents. | None | Not started | After 37i. Plan in [test-speed-plan.md](../research/test-speed-plan.md). |
 | 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog, the catalog tool's removal, and the Reorder icon. | None | Not started | After 37b2. |
 | 37f. Screen fixes | none | App, Uplink, Downlink | Fixes the 28 screens left open by 37a's deep run: clipped panel bottoms on Downlink requests, Uplink Move and Finish states and wording, Settings groups and Updates, and model-partial (Q-137). `wf screens scope --names open` lists them. | None | Not started | After 37d. The designer settles each drift first; ends with a deep screen run. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |

@@ -66,7 +66,7 @@
     "diffExclude": [
       "docs/**",
       "**/bindings.ts",
-      "tools/testdata/fixtures/**",
+      "plugins/*/tools/testdata/fixtures/**",
       "Cargo.lock",
       "fuzz/Cargo.lock",
       "pnpm-lock.yaml"
@@ -298,7 +298,8 @@
           "crates/**",
           "plugins/*/backend/**",
           "plugins/*/tools/**",
-          "tools/testdata/**"
+          "tools/testdata/**",
+          "tools/testdata-base/**"
         ]
       },
       {

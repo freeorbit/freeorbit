@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use freeorbit_catalog::scan::{read_candidates, scan, write_candidates, Candidate};
-use freeorbit_testdata::uplink::discover::{self, Profile};
-use freeorbit_testdata::uplink::takeout::{self, Built, Manifest};
+use freeorbit_testdata_uplink::discover::{self, Profile};
+use freeorbit_testdata_uplink::takeout::{self, Built, Manifest};
 use freeorbit_uplink::shipped_catalog;
 
 /// The `.test` service whose three mails come from token addresses.
@@ -34,13 +34,13 @@ fn token_senders() -> String {
 
 /// DS-GM-29 `tiny` with the token senders, as a Takeout zip and as a bare mbox.
 fn archives(dir: &Path) -> (PathBuf, PathBuf) {
-    let mut files = discover::files(Profile::Tiny, freeorbit_testdata::DEFAULT_SEED);
+    let mut files = discover::files(Profile::Tiny, freeorbit_testdata_base::DEFAULT_SEED);
     files[0].1.extend_from_slice(token_senders().as_bytes());
     let mbox_bytes = files[0].1.clone();
     let built = Built {
         files,
         manifest: Manifest {
-            seed: freeorbit_testdata::DEFAULT_SEED,
+            seed: freeorbit_testdata_base::DEFAULT_SEED,
             profile: "d29-tiny-tokens".into(),
             messages: 0,
             services: 0,

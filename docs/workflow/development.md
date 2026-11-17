@@ -75,6 +75,6 @@ A new command is added to `commands/app.rs`, or for a plugin to its part file in
 2. Add `plugins/<plugin-id>/backend` to the members in the root `Cargo.toml`, and add it as a workspace dependency.
 3. Register the backend in `plugins()` in `apps/desktop/src-tauri/src/lib.rs`.
 4. Register the UI in `apps/desktop/src/plugins.ts`, and add the package to `apps/desktop/package.json`.
-5. Add one registry row for the plugin in `tools/testdata/src/lib.rs`, and the backend to that crate's dependencies. Add `tools/testdata/src/<plugin-id>/` for its generator and scenarios. Hyphens in the id become underscores in the folder name. The CLI, `scenarios.rs`, `greenmail.rs`, and `try-hooks.mjs` then pick it up from the registry.
+5. Add `plugins/<plugin-id>/tools/testdata`, the crate `freeorbit-testdata-<plugin-id>`, for its generator, fixtures, model script, and scenarios, copying Uplink's, and add it to the workspace members and dependencies. Add the backend to `plugins()` in `tools/testdata-base/src/lib.rs`, and the crate's `plugin()` to `test_data_plugins()` in `tools/testdata/src/lib.rs`. The CLI, `scenarios.rs`, GreenMail, and `try-hooks.mjs` then pick it up from that list (D-APP-075).
 
 These are the only places outside the plugin folder that name it.
