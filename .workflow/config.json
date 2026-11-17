@@ -304,7 +304,7 @@
       },
       {
         "name": "rust tests",
-        "command": "cargo test --workspace",
+        "command": "node tools/check/rust-tests.mjs",
         "slow": true
       },
       {

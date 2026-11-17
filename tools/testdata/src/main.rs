@@ -170,7 +170,7 @@ fn run(args: &[String]) -> Result<(), String> {
                 freeorbit_testdata::stand_in::start()?;
                 println!(
                     "The stand-in model is answering at {}.",
-                    freeorbit_testdata::stand_in::ADDRESS
+                    freeorbit_testdata::stand_in::address()
                 );
                 println!("Stop it with: cargo run -p freeorbit-testdata -- model stop");
                 Ok(())

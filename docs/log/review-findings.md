@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 46fb5e2f on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: 8ab00375 on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `46fb5e2f..8ab00375` and uncommitted | 2026-11-17 | diff |
 | `46fb5e2f..46fb5e2f` and uncommitted | 2026-11-17 | diff |
 | `af94e028` and uncommitted | 2026-11-17 | diff |
 | `af94e028..af94e028` and uncommitted | 2026-11-17 | diff |
@@ -69,6 +70,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-043](#test-043) | Info | fixed | lastTimes and the runner's spawn-error path have no test | tools/check/rust-tests.mjs:42 |
+| [MOD-216](#mod-216) | Info | fixed | Launching a test binary and its label are written in two files | tools/check/test-times.mjs:55 |
+| [MOD-215](#mod-215) | Low | fixed | rust-changed.mjs and rust-tests.mjs import each other | tools/check/rust-tests.mjs:16 |
 | [MOD-213](#mod-213) | Info | fixed | Small helpers written again across the test-data crates | plugins/uplink/tools/testdata/src/updates/fixtures.rs |
 | [MOD-212](#mod-212) | Low | fixed | Each plugin's testkit.rs is the same 38 lines, copied | plugins/uplink/tools/testdata/src/testkit.rs |
 | [ERR-073](#err-073) | Low | fixed | Cache check ignores read failures, so it can pass on blind data | tools/testdata/src/scenario_cache.rs |
@@ -773,6 +777,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### TEST-043
+
+**lastTimes and the runner's spawn-error path have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.test.mjs covers order, defaultJobs, pool, and runAll; lastTimes and the spawn error branch are untested. |
+| Why it matters | The label match between test-times.json and lastTimes is what keeps the slowest-first order, and nothing checks it. |
+| Suggestion | Test lastTimes on a test-times.json in the shape test-times.mjs writes, and runAll on a missing executable. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-216
+
+**Launching a test binary and its label are written in two files**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.mjs runBinary and test-times.mjs both spawn binary.executable with cwd binary.dir and CARGO_MANIFEST_DIR; test-times.mjs builds the label by hand that rust-tests.mjs label() builds. |
+| Why it matters | A label change in one silently breaks the slowest-first order, as lastTimes just misses. |
+| Suggestion | Export label and the launch options from one file and use them in both. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-215
+
+**rust-changed.mjs and rust-tests.mjs import each other**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37l: tools/check/rust-binaries.mjs holds build, label, launchOptions, and jobs; rust-tests.test.mjs tests lastTimes and a binary that cannot start. |
+| Found | 2026-11-17 |
+| Evidence | rust-tests.mjs imports build from rust-changed.mjs, and rust-changed.mjs imports defaultJobs, lastTimes, runAll from rust-tests.mjs; both also read FREEORBIT_TEST_JOBS. |
+| Why it matters | The cycle loads only because both sides use the imports after load; a top-level use would break whichever file is not the entry. |
+| Suggestion | Move build and the jobs setting into a third file, such as tools/check/rust-binaries.mjs, that both runners import. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### MOD-213
 

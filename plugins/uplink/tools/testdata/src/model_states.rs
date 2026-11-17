@@ -53,7 +53,7 @@ fn with_model(core: &Core, base: fn(&Core) -> Result<(), CoreError>) -> Result<(
 fn model_cloud(core: &Core) -> Result<(), CoreError> {
     with_model(core, provider_picked)?;
     core.connect_cloud(
-        stand_in::ADDRESS,
+        &stand_in::address(),
         stand_in::CLOUD_MODEL,
         stand_in::CLOUD_KEY,
     )?;
@@ -79,10 +79,10 @@ fn model_remote(core: &Core) -> Result<(), CoreError> {
     provider_picked(core)?;
     stand_in::start().map_err(freeorbit_plugin_api::PluginError::Other)?;
     core.set_assistant_on(true)?;
-    core.set_ollama_address(stand_in::REMOTE_ADDRESS)?;
+    core.set_ollama_address(&stand_in::remote_address())?;
     core.set_default_model(stand_in::MODEL)?;
-    core.connect_tool_server(stand_in::TOOLS)?;
-    core.connect_tool_server(stand_in::REMOTE_TOOLS)?;
+    core.connect_tool_server(&stand_in::tools())?;
+    core.connect_tool_server(&stand_in::remote_tools())?;
     stand_in::use_test_hosts(core)
 }
 

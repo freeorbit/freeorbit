@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::files::serve_model_file;
 use super::script::{first, reply, whole_text, Script, UNSCRIPTED_SEARCH};
 use super::slow_imap::serve_slow_imap;
-use super::{build_id, ADDRESS, MODEL, PORT, UPDATE_VERSION};
+use super::{address, build_id, MODEL, PORT, UPDATE_VERSION};
 
 pub fn read_request(stream: &mut impl Read) -> String {
     let mut bytes = vec![0u8; 256 * 1024];
@@ -141,7 +141,7 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
 /// The update feed: one newer version for every desktop platform, with notes.
 fn update_feed() -> String {
     let platform =
-        json!({ "signature": "dW5zaWduZWQ=", "url": format!("{ADDRESS}/update/unsigned") });
+        json!({ "signature": "dW5zaWduZWQ=", "url": format!("{}/update/unsigned", address()) });
     json!({
         "version": UPDATE_VERSION,
         "notes": "Faster scans, and a clearer Move step. Test notes from the stand-in feed.",
@@ -178,24 +178,38 @@ fn serve_on(port: u16) -> Result<(), String> {
     let script = std::sync::Arc::new(Script::all()?);
     let listener =
         TcpListener::bind(("127.0.0.1", port)).map_err(|err| format!("port {port}: {err}"))?;
-    eprintln!("The stand-in model is answering at {ADDRESS}.");
+    eprintln!("The stand-in model is answering at {}.", address());
     for stream in listener.incoming().flatten() {
         let script = script.clone();
-        std::thread::spawn(move || {
-            let mut stream = stream;
-            let request = read_request(&mut stream);
-            let path = request.split_whitespace().nth(1).unwrap_or("/").to_owned();
-            if request.starts_with("GET") && serve_model_file(&mut stream, &path) {
-                return;
-            }
-            let (status, kind, body) = respond(&script, &request);
-            let head = format!(
-                "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                body.len()
-            );
-            let _ = stream.write_all(head.as_bytes());
-            let _ = stream.write_all(body.as_bytes());
-        });
+        std::thread::spawn(move || answer(stream, &script));
     }
     Ok(())
+}
+
+/// Serve a test binary's own stand-in on its bound listener (37l). Each
+/// request reads the scripts of the plugins registered so far, so a test
+/// that registers its plugin after the server started still finds them.
+pub(super) fn serve_own(listener: TcpListener) {
+    for stream in listener.incoming().flatten() {
+        std::thread::spawn(move || {
+            let script = Script::all().unwrap_or_default();
+            answer(stream, &script);
+        });
+    }
+}
+
+/// Answer one request on its stream, and close it.
+fn answer(mut stream: std::net::TcpStream, script: &Script) {
+    let request = read_request(&mut stream);
+    let path = request.split_whitespace().nth(1).unwrap_or("/").to_owned();
+    if request.starts_with("GET") && serve_model_file(&mut stream, &path) {
+        return;
+    }
+    let (status, kind, body) = respond(script, &request);
+    let head = format!(
+        "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    let _ = stream.write_all(head.as_bytes());
+    let _ = stream.write_all(body.as_bytes());
 }

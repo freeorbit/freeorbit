@@ -1,4 +1,4 @@
-# Test speed: a plan for 37h, 37i, and 37j
+# Test speed: a plan for 37h to 37j, and 37l
 
 How the three test-speed chunks fit together and how each would be built, from measurements on 2026-11-17 on main at `36660f51`. It follows [rust-test-speed.md](rust-test-speed.md) (2026-11-14) and [test-growth.md](test-growth.md). Ken's choices are under [Decided](#decided).
 
@@ -118,6 +118,18 @@ Risk is medium: a large move, but mechanical, and the test list shows anything l
 - **The per-change check.** It runs each changed package's dependents. The base opens both plugins, as the app does, so a change to either plugin runs both plugins' test data, the tool's tests, and the catalog tool's.
 
 **Result.** A warm full `cargo test --workspace` takes about 39 s, up from 33 s, since the test binaries run one after another and each crate builds its own scenarios: Uplink's 62 CPU-s, the tool's 24, Downlink's 19. Running the binaries side by side, as `test-times.mjs` already lists them, would bring the run near the slowest binary; that is a step for its own chunk.
+
+### 37l: test binaries side by side
+
+After 37j, a warm full `cargo test --workspace` took 46 s, because cargo runs test binaries one after another. `pnpm test:times` gave 45.3 s of binaries, of which the three test-data binaries took 35.5 s (top crate 13.5 s, Uplink 12.5 s, Downlink 9.5 s), and every other binary 2.5 s or less.
+
+1. **The riskiest assumption, tried first.** The three test-data binaries run at once, unchanged, took 23 s, and `app-model-partial` failed: "The file was bigger than expected".
+   - A test binary served the stand-in on the fixed port `11435`, and a second binary found it answering and used it.
+   - That stand-in served only the first binary's registered plugins' scripts, and a runner file built from the first binary's own executable, so sizes and answers differed. It also stopped when the first binary ended.
+2. **Each test binary its own stand-in** (Ken's choice over one lane for the stand-in's users). In a test binary the stand-in binds a free port on first use; `stand_in::address()`, `tools()`, `paced_claude()`, `remote_address()`, `remote_tools()`, and `update_feed()` name it. Each request reads the scripts of the plugins registered so far, so registering late still works. The `freeorbit-testdata` tool keeps `11435` and its user unit, so the app and screens are unchanged. A side effect: tests no longer use a stand-in unit left running from an older build.
+3. **A runner.** `tools/check/rust-tests.mjs` builds as before, runs up to 4 binaries at once, slowest first by the last `pnpm test:times`, and prints each binary's output whole when it ends. The full check's `rust tests` step runs it, and `rust-changed.mjs` runs its binaries through it. No doc-test pass, as the workspace has none (Ken's choice).
+
+**Result, 2026-11-17.** A warm full Rust step takes 22 to 24 s, down from 46 s (plain `cargo test --workspace` took 39 to 46 s in the same session); 3, 4, and 6 at once all took 21 to 22 s, so 4 stays the default. The three test-data binaries side by side take 19 to 20 s, with each test binary on 8 threads, so the floor is now CPU, not order. Every test passed in five full runs in a row.
 
 ## Decided
 

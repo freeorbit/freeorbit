@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-076 | 2026-11-17 | 37l: Rust test binaries run side by side, up to 4 at once, through tools/check/rust-tests.mjs; each test binary serves its own stand-in on a free port | Binaries cannot share one stand-in: each serves only its own plugins' scripts and runner file. A warm full run drops from 46 s to about 22 s, nothing installed. | active |
 | D-APP-075 | 2026-11-17 | 37j: each plugin's test data is a crate at plugins/<id>/tools/testdata, with its fixtures and model script; shared parts in tools/testdata-base; the CLI stays tools/testdata. | Same pattern as the catalog and companies tools: a plugin owns its test data, as a third-party plugin would. Ken, 2026-11-17. | active |
 | D-APP-074 | 2026-11-17 | Test speed: libtest JSON timings with RUSTC_BOOTSTRAP for that run, a lighter gmail-move-copy-paused, and the test-data crate split per plugin now; 37h, 37i, then 37j. | The split is the long-run shape, as each plugin owns its tests; plan in test-speed-plan.md. Ken, 2026-11-17. | active |
 | D-APP-073 | 2026-11-16 | Q-074 is closed: lean test data (D-WF-101, D-WF-102) settled which fixtures stay. | Ken, 37b start, 2026-11-16. | active |

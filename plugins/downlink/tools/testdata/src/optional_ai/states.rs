@@ -94,7 +94,7 @@ pub(crate) fn ai_on_local(core: &Core) -> Result<(), CoreError> {
 fn ai_on_cloud(core: &Core) -> Result<(), CoreError> {
     ai_on_local(core)?;
     core.connect_cloud(
-        stand_in::ADDRESS,
+        &stand_in::address(),
         stand_in::CLOUD_MODEL,
         stand_in::CLOUD_KEY,
     )?;
