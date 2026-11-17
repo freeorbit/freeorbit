@@ -8,7 +8,6 @@ members = [
   "plugins/downlink/backend",
   "plugins/uplink/backend",
   "plugins/downlink/tools/companies",
-  "plugins/uplink/tools/catalog",
   "tools/testdata",
   "tools/testdata-base",
   "plugins/uplink/tools/testdata",

@@ -1,4 +1,5 @@
-import { useState } from "react";
+/// <reference path="../../../devCatalog.d.ts" />
+import { lazy, Suspense, useState } from "react";
 
 import {
   commands,
@@ -16,6 +17,10 @@ import { switchOptions, type Shown } from "./foundView.ts";
 import { GuideEditor } from "./GuideEditor.tsx";
 import { seededFromFound, useReplaceFound } from "./useReplaceFound.tsx";
 import styles from "./ServiceGuide.module.css";
+
+// Add to shipped catalog, in a developer build only (GM-41, D-GM-136): an
+// everyday bundle drops the import, so none of its code or text ships.
+const ShipButton = __DEV_CATALOG__ ? lazy(() => import("./ship/ShipButton.tsx")) : null;
 
 /** The switch, when a tab has more than one guide; switching changes only what is shown. */
 export function GuideSwitch({ tab, shown, onShow }: { tab: GuideTab; shown: Shown; onShow: (next: Shown) => void }) {
@@ -105,6 +110,11 @@ export function FoundGuide({
         <Button size="small" disabled={busy} onClick={() => setDiscarding(true)}>
           Discard
         </Button>
+        {ShipButton && found.checked && !tab.added && (
+          <Suspense fallback={null}>
+            <ShipButton organization={organization} name={name} />
+          </Suspense>
+        )}
       </div>
       {found.sections.length > 0 ? (
         <Guide

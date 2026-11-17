@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 8ab00375 on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: cf7b336d on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `cf7b336d..cf7b336d` and uncommitted | 2026-11-17 | diff |
 | `46fb5e2f..8ab00375` and uncommitted | 2026-11-17 | diff |
 | `46fb5e2f..46fb5e2f` and uncommitted | 2026-11-17 | diff |
 | `af94e028` and uncommitted | 2026-11-17 | diff |
@@ -34,6 +35,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-218](#mod-218) | Low | deferred | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
 | [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
 | [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
@@ -58,7 +60,6 @@ Three groups, by what is left to do:
 | [MOD-173](#mod-173) | Info | deferred | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
 | [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
 | [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
-| [MOD-043](#mod-043) | Low | deferred | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
@@ -70,6 +71,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-220](#mod-220) | Info | fixed | matches repeats the full GuideBody path | plugins/uplink/backend/src/services/ship/mod.rs:269 |
+| [MOD-219](#mod-219) | Low | fixed | Three hand-written copies of the link mapping in ship/file.rs | plugins/uplink/backend/src/services/ship/file.rs:92 |
+| [MOD-217](#mod-217) | Low | fixed | The services folder path is retyped in the ship dialog | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipButton.tsx:41 |
 | [TEST-043](#test-043) | Info | fixed | lastTimes and the runner's spawn-error path have no test | tools/check/rust-tests.mjs:42 |
 | [MOD-216](#mod-216) | Info | fixed | Launching a test binary and its label are written in two files | tools/check/test-times.mjs:55 |
 | [MOD-215](#mod-215) | Low | fixed | rust-changed.mjs and rust-tests.mjs import each other | tools/check/rust-tests.mjs:16 |
@@ -268,6 +272,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-218
+
+**FoundGuide grows past the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | FoundGuide is 121 lines after 37d's lazy ShipButton (113 before). specta_builder is 193 lines but unchanged by 37d. |
+| Why it matters | Each new action grows a component already over 100 lines. |
+| Suggestion | Move the actions row into its own component. |
+| Decision | Defer to 37f, 2026-11-17 |
 
 ### MOD-214
 
@@ -659,23 +679,6 @@ Three groups, by what is left to do:
 | Suggestion | Optional: a useSelectList hook beside it when it next changes. |
 | Decision | Deferred until Select next changes, 2026-11-12 |
 
-### MOD-043
-
-**tools/catalog/src has 20 files of three kinds**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FOLDER |
-| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. 2026-11-08, 36b: the catalog tool's src has 22 code files. 2026-11-12: now plugins/uplink/tools/catalog/src, 22 top-level .rs files plus tui/; check.rs and checks.rs still side by side. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
-| Why it matters | A reader cannot tell a command from shared plumbing. |
-| Suggestion | Group the commands in a commands folder. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
 ### DEP-010
 
 **More packages behind their newest release, beyond DEP-007's list**
@@ -777,6 +780,57 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-220
+
+**matches repeats the full GuideBody path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: GuideBody imported. |
+| Found | 2026-11-17 |
+| Evidence | crate::services::catalog::GuideBody is written four times in matches; the module is imported at line 23. |
+| Why it matters | Noise for the reader. |
+| Suggestion | Add GuideBody to the use line. |
+| Decision | Accept, fix now, 2026-11-17 |
+
+### MOD-219
+
+**Three hand-written copies of the link mapping in ship/file.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed 2026-11-17: From<&GuideSource> and From<&GuideLink> for OutLink. |
+| Found | 2026-11-17 |
+| Evidence | file.rs maps a link to OutLink { label, address } at 92-99, 195-201 and 243-249. |
+| Why it matters | A new link field must be added in three places. |
+| Suggestion | From<&GuideSource> and From<&GuideLink> for OutLink, used in all three. |
+| Decision | Accept, fix now, 2026-11-17 |
+
+### MOD-217
+
+**The services folder path is retyped in the ship dialog**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: ShipPreview.path from SERVICES_FOLDER, shown by the dialog. |
+| Found | 2026-11-17 |
+| Evidence | ShipButton.tsx:41 and :80 write plugins/uplink/data/services, which is SERVICES_FOLDER in ship/mod.rs:33. |
+| Why it matters | If the folder moves, the dialog shows the old path and no test catches it. |
+| Suggestion | ShipPreview carries the relative path, built from SERVICES_FOLDER and file_name. |
+| Decision | Accept, fix now, 2026-11-17 |
 
 ### TEST-043
 

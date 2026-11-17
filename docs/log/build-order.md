@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-16: 37a done; 36 and 19j still to come |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-15: 38j3 done: Accounts, Monitor, and Retire answers; 37a to 37d next |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-17: 37d done: Add to shipped catalog in a developer build, the catalog tool removed; 37f next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-16: 38h3 done: assistant placeholders |
 
 ## Chunks
@@ -21,7 +21,8 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-None.
+| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- |
 
 ### Waiting
 
@@ -33,7 +34,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37d. Shipped catalog | GM-41 | Uplink | Add to shipped catalog, the catalog tool's removal, and the Reorder icon. | None | Not started | After 37b2. |
 | 37f. Screen fixes | none | App, Uplink, Downlink | Fixes the 28 screens left open by 37a's deep run: clipped panel bottoms on Downlink requests, Uplink Move and Finish states and wording, Settings groups and Updates, and model-partial (Q-137). `wf screens scope --names open` lists them. | None | Not started | After 37d. The designer settles each drift first; ends with a deep screen run. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |

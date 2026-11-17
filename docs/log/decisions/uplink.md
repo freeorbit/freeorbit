@@ -4,6 +4,11 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-138 | 2026-11-17 | 37d test data is lean; G-GM-12 keep untouched tasks; G-GM-13 the preview is the warning; G-GM-14 steps written as found. | Ken's chunk-37d-testdata answers: leak and loss guards only (D-WF-101), R-GM-238 and R-GM-239 by plugin tests; no git or mail data in the writer. | active |
+| D-GM-137 | 2026-11-17 | gm-guides-ship's Reach is cannot: developer build; it is shot by hand with dev-catalog at chunk end. | One dialog does not justify a second desktop build in every screen run. Ken, 37d start, 2026-11-17. | active |
+| D-GM-136 | 2026-11-17 | GM-41: dev-catalog adds its commands and writes dev-bindings.ts; the UI reaches them through a build-time flag, so an everyday build has no code or text of it. | The only way to keep GM-41's last line true while every debug launch writes bindings.ts. Ken, 37d start, 2026-11-17. | active |
+| D-GM-135 | 2026-11-17 | GM-41: the repo copy is a folder picked in the ship dialog with the save-folder picker, checked to hold plugins/uplink/data/services, and remembered. | Reuses the save-folder store and needs no new screen. Ken, 37d start, 2026-11-17. | active |
+| D-GM-134 | 2026-11-17 | GM-41: Add to shipped catalog sits on a service tab's checked found guide, in a developer build; Review is unchanged. | Review lists only unchecked guides; the tab is where a checked found guide lives. Ken, 37d start, 2026-11-17. | active |
 | D-GM-133 | 2026-11-17 | A run sends an added task's name, listed under What is sent and in the Claude line. Delete account is added per row; own-task rows reuse the drawn row. | The name is needed to ask about the task, and the user sees it before Fetch; its guide never goes. Ken, 37e start. | active |
 | D-GM-132 | 2026-11-16 | G-GM-11: removing a flag deletes its reason too; flagging that guide again starts blank. | Nothing the user typed lingers once the flag is gone. | active |
 | D-GM-131 | 2026-11-16 | The flag frames gm-accounts-flag and gm-accounts-flagged are accepted, and a flag can be removed with Remove the flag (GM-39.14). | A flag set by mistake would otherwise sit in Check existing until a paid check clears it. | active |

@@ -3,7 +3,7 @@
 Flows: Find guides in bulk
 Covers: GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41
 
-Redrawn lean for 37b on 2026-11-16 (D-WF-101): beyond the stories' own lines, only leak and loss guards. GM-41 keeps its rules here; its data is drawn when its chunk starts.
+Redrawn lean for 37b on 2026-11-16 (D-WF-101): beyond the stories' own lines, only leak and loss guards. GM-41 keeps its rules here; its data is the plugin tests' synthetic `.test` services, drawn lean for 37d (D-GM-138).
 
 ## Rules
 
@@ -11,7 +11,9 @@ Redrawn lean for 37b on 2026-11-16 (D-WF-101): beyond the stories' own lines, on
 | --- | --- | --- | --- | --- | --- |
 | R-GM-83 | Trust | craft | The Claude stub serves pages on the service's domain, a subdomain, another site, and a refused page, and logs the domains each request allows | GM-29, GM-37 | 2026-11-13 |
 | R-GM-235 | State | craft | Each found guide the Claude stub writes carries its dataset marker.<br>• After a restart the stored guides are matched to the stub's log by it<br>• So a check finds any found guide lost, doubled, or changed | GM-37, GM-38, GM-40, GM-39 | 2026-11-16 |
-| R-GM-86 | Shipping | craft | GM-41 runs only in a developer build against DS-GM-26's scratch copy; the everyday build is checked for the absence of its control | GM-41 | 2026-11-13 |
+| R-GM-86 | Shipping | craft | GM-41 runs only in a developer build; the everyday bundle and bindings are checked for its absence (`tools/check/dev-catalog.test.mjs`) | GM-41 | 2026-11-17 |
+| R-GM-238 | Shipping | safety | GM-41's tests give the scanned row canary counts, kinds, mail dates, addresses, and mail-only domains; no written file holds any of them | GM-41 | 2026-11-17 |
+| R-GM-239 | Shipping | safety | GM-41's write test seeds the picked folder with two service files; the preview changes neither, and Write replaces only its own | GM-41 | 2026-11-17 |
 
 ## Datasets
 

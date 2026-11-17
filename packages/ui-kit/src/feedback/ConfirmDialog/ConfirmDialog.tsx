@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type CSSProperties, type ReactNode } from "react";
 
 import { Button } from "../../controls/Button/Button.tsx";
 import styles from "./ConfirmDialog.module.css";
@@ -19,6 +19,8 @@ export function ConfirmDialog({
   tone = "danger",
   extra,
   head,
+  aside,
+  width,
   onConfirm,
   onCancel,
   onDismiss = onCancel,
@@ -36,6 +38,10 @@ export function ConfirmDialog({
   extra?: { label: string; onClick: () => void };
   /** Shown above the title, such as two plugins' icons for a hand-over. */
   head?: ReactNode;
+  /** Shown at the end of the title's line, such as a "Developer build" pill. */
+  aside?: ReactNode;
+  /** A wider dialog than the default, such as `880px` for two files side by side. */
+  width?: string;
   onConfirm: () => void;
   onCancel: () => void;
   onDismiss?: () => void;
@@ -60,11 +66,15 @@ export function ConfirmDialog({
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
+        style={width ? ({ "--dialog-width": width } as CSSProperties) : undefined}
       >
         {head}
-        <h2 id="confirm-title" className={styles.title}>
-          {title}
-        </h2>
+        <div className={styles.titleRow}>
+          <h2 id="confirm-title" className={styles.title}>
+            {title}
+          </h2>
+          {aside}
+        </div>
         {children}
         <div className={styles.actions}>
           {extra && (

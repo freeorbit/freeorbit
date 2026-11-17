@@ -446,6 +446,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (7) · [Move](#move) 
    - The file path in the repository copy; nothing is committed
    - The file now and after, side by side
    - What is written and what never is
+   - The found guides that stay on this computer
    - Cancel and Write chase.toml
 57. **gm-accounts-found-mine** (GM-38, GM-31). Chase with the user's own guide and a found guide.
    - Mine, Ours, and Found, with Mine shown first

@@ -90,7 +90,7 @@ One TOML file per law in `data/laws/`, compiled in by `build.rs`, as Uplink's ca
 
 ## Company list
 
-`data/companies.toml` is written by an importer in `plugins/downlink/tools/companies`, a Rust crate like Uplink's catalog tool. It is not part of the app.
+`data/companies.toml` is written by an importer in `plugins/downlink/tools/companies`, a Rust crate beside the plugin. It is not part of the app.
 
 - **Input.** The `companies/` folder of [datenanfragen/data](https://github.com/datenanfragen/data), CC0 1.0. It held 3,069 records on 2026-11-04.
 - **What it keeps.** Name, slug, email, web form, postal address, web address, the names in `runs`, the countries it is relevant to, and the record's quality. A record relevant to no covered country, and not to `all`, is noted as one the law may not reach (DR-03).

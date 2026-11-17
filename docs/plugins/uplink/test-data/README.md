@@ -99,11 +99,13 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-26.8 | R-GM-27 |
 | GM-27.5 | R-GM-27 |
 | GM-33.5 | R-GM-27 |
+| GM-41.7 | R-GM-20 |
 
 ## Refresh history
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-17, 37d.** GM-41 drawn lean (D-GM-138): R-GM-238 and R-GM-239 proved by the plugin's ship tests on synthetic `.test` services; R-GM-86 points at the bundle check; GM-41.13 added; G-GM-12 to G-GM-14 answered. Held back: the designer's scratch git repo, GT18 to GT22, two developer-only states, and two fixtures. (GM-41)
 - **2026-11-17, 37i.** `gmail-move-copy-paused` and `mailcopy-quit-mid-append` start from DS-GM-32 `small`, not `large`; R-GM-237 keeps `large` for rows about size, parts, or time (GM-07). Held back: the designer's `halves` profile and `hold-at` fault, by Ken's choice.
 - **2026-11-16, 37c, again.** GM-39.14 added (D-GM-131): GT13's first flagged with no reason, GT13 and GT15 checked after their flag is removed; G-GM-11 answered (D-GM-132). Held back: GT17's second, GT18, and the `gmail-gtab-check-unflagged` and `-check-then-update` states; GM-39.9 is shown by a unit test instead, since no generator plays a plugin update now. (GM-39)
 - **2026-11-16, 37c.** GM-39's data drawn in DS-GM-40: roles GT12 to GT17, `gmail-gtab-check-open` and `-check-confirm`, fixtures `gmail-gtab-check-sent` and `-check-answer`, and `gmail-gtab-interrupt` gains a check run; G-GM-08 to G-GM-10 answered (D-GM-128 to D-GM-130); GM-39 gains its failed-check line. (GM-39)

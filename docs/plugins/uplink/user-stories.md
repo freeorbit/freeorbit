@@ -677,7 +677,7 @@ As the maintainer, I want to send a guide I checked into the plugin's catalog fr
 Acceptance:
 
 - Only a developer build shows this. An everyday build has no trace of it.
-- In Review, and on a checked found guide, Add to shipped catalog writes that service's file in the plugin's catalog folder in my copy of the repository, with the service name, its public domains, its category, the guide's tasks, their sources, and the date checked.
+- On a checked found guide, on its service's tab, Add to shipped catalog writes that service's file in the plugin's catalog folder in my copy of the repository, with the service name, its public domains, its category, the guide's tasks, their sources, and the date checked.
 - It never writes message counts, kinds, dates of mail, addresses, the unsubscribe link from my mail, my flags, or anything else from my archive. Risk: high (privacy)
 - It leaves Delete account out of the file, since our guides never cover it (GM-16). The preview says that guide stays on this computer.
 - Before writing, it shows the file as it will be, beside the file it replaces, if any. Nothing is committed. I commit it on a branch and land it by pull request, as any change. Risk: high (irreversible)
@@ -688,3 +688,4 @@ Acceptance:
 - A guide still matches ours when its sections and links are the same after trimming spaces; case counts.
 - For a service the catalog lacks, it writes my category and only the domains of the guide's own links and sources, never one seen only in my mail. Risk: high (privacy)
 - An everyday build has none of it compiled in: no control, text, or code.
+- Closing the preview without writing leaves my copy as it was, and writing changes only that service's file. Risk: high (irreversible)

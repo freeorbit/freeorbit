@@ -14,8 +14,8 @@ pub struct Clock {
 }
 
 impl Clock {
-    /// The system's zone and the real today, for tools with no app around
-    /// them, such as the catalog tool.
+    /// The system's zone and the real today, for code with no app day
+    /// around it.
     pub fn system() -> Self {
         let zone = TimeZone::system();
         let today = jiff::Timestamp::now().to_zoned(zone.clone()).date();

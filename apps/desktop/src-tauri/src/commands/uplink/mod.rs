@@ -5,6 +5,8 @@ pub mod finish;
 pub mod guides;
 pub mod moving;
 pub mod prepare;
+#[cfg(feature = "dev-catalog")]
+pub mod ship;
 pub mod tell;
 
 use freeorbit_core::Core;

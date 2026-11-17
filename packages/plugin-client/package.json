@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./format": "./src/format.ts",
     "./parts": "./src/parts.ts",
+    "./dev-bindings": "./src/dev-bindings.ts",
     "./today": "./src/today.ts"
   },
   "scripts": {

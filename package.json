@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "dev": "pnpm --filter @freeorbit/desktop tauri dev",
+    "dev": "FREEORBIT_DEV_CATALOG=1 pnpm --filter @freeorbit/desktop tauri dev --features dev-catalog",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "tauri": "pnpm --filter @freeorbit/desktop tauri",

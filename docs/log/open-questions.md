@@ -77,7 +77,6 @@ None.
 | Q-085 | Fastmail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
 | Q-086 | Zoho Mail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
 | Q-087 | Mailfence: do signup, an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 |
-| Q-088 | Does the catalog tool's scan work on a real Takeout? | owner | developer | none | 2026-11-03 |
 | Q-089 | Does the Takeout shape check pass on a real export? | owner | developer | none | 2026-10-30 |
 | Q-090 | Does a multi-gigabyte mailbox save, copy, pause, restart, and resume? | owner | developer | none | 2026-10-30 |
 | Q-091 | What does a real server say for a full mailbox or a refused message? | owner | developer | none | 2026-10-30 |
@@ -186,8 +185,6 @@ None.
 - **Q-086.** The same as Q-085, plus which region's server a new account gets, whether the free plan allows IMAP, and the app-password page.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-087.** The same as Q-085, plus the signup page (blocked on 2026-10-29, Q-051), whether IMAP needs a paid plan, and whether it uses app passwords.
-  - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
-- **Q-088.** Run `scan` on a real export (chunk 22) and tick services. The scan and grouping are so far tested on generated archives.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-089.** Run the shape check (Q-010) on a real export (chunk 8). It confirms the folder layout, the label names, and that Spam, Trash, and the Category labels follow the folder rules.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.

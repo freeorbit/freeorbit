@@ -10,7 +10,8 @@ import { changedFiles, touchedPackages, underFullCheck, withDependents } from ".
 const packages = [
   { name: "freeorbit-core", dir: "crates/core" },
   { name: "freeorbit-uplink", dir: "plugins/uplink/backend" },
-  { name: "freeorbit-catalog", dir: "plugins/uplink/tools/catalog" },
+  { name: "freeorbit-companies", dir: "plugins/downlink/tools/companies" },
+  { name: "freeorbit-downlink", dir: "plugins/downlink/backend" },
   { name: "freeorbit-testdata", dir: "tools/testdata" },
 ];
 
@@ -34,7 +35,7 @@ test("a change runs each package that depends on it, directly or not", () => {
 });
 
 test("a package inside another package's folder is told apart", () => {
-  assert.deepEqual(touchedPackages(["plugins/uplink/tools/catalog/src/main.rs"], packages), ["freeorbit-catalog"]);
+  assert.deepEqual(touchedPackages(["plugins/downlink/tools/companies/src/main.rs"], packages), ["freeorbit-companies"]);
 });
 
 test("files outside every package touch none", () => {
