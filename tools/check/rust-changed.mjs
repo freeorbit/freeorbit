@@ -74,7 +74,7 @@ export function changedFiles(root, base) {
 }
 
 /** The workspace's packages, and the test binaries the build made, from cargo's JSON. */
-function build(root) {
+export function build(root) {
   const metadata = spawnSync("cargo", ["metadata", "--no-deps", "--format-version", "1"], {
     cwd: root,
     encoding: "utf8",
