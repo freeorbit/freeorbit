@@ -806,15 +806,40 @@
     },
     "ask": {
       "type": "object",
-      "description": "Ask pages: what every page leaves out by default. Default: {\"off\":[]}.",
+      "description": "Ask pages: what every page leaves out by default, and how the person is told an agent waits on one. Default: {\"off\":[],\"notify\":true,\"remind\":10,\"open\":\"auto\"}.",
       "default": {
-        "off": []
+        "off": [],
+        "notify": true,
+        "remind": 10,
+        "open": "auto"
       },
       "properties": {
         "off": {
           "type": "array",
           "description": "Block kinds, question types, and page features every ask page leaves out, such as \"table\", \"form\", \"bulk\", \"followups\", \"notify\", or \"motion\". A page brings one back with its own \"on\". Default: [].",
           "default": []
+        },
+        "notify": {
+          "type": "boolean",
+          "description": "Whether wf ask wait shows a desktop notification when an agent starts waiting on an ask page, through the ask-pages server; on by default where the machine has a notifier. Default: true. Why: The person often keeps the browser on another screen, or the pane tucked in the sidebar, and missed that the chat was waiting on a page until they read the whole reply (2026-11-17); a page's own notifications only worked once turned on, and only while a page was open.",
+          "default": true
+        },
+        "remind": {
+          "type": "number",
+          "description": "Minutes after which a page an agent still waits on is told once more; 0 for never. Default: 10. Why: Ten minutes is long enough that a person answering is not interrupted, and short enough that a page missed the first time does not hold a chunk for an hour.",
+          "default": 10
+        },
+        "open": {
+          "type": "string",
+          "description": "Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's desktop pane, or the system's browser), or one of them always, or print to show the address only. One of: \"auto\" Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the system's browser; \"pane\" the agent opens it in Claude's desktop app's browser pane; \"orca\" a tab in Orca's built-in browser, for this worktree; \"system\" the system's default browser; \"print\" nothing opens; the address is printed. Default: \"auto\". Why: A developer using Orca runs Claude Code in Orca's terminals, with no desktop browser pane, and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one skill step opens the page wherever the person is.",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "pane",
+            "orca",
+            "system",
+            "print"
+          ]
         }
       },
       "additionalProperties": false

@@ -127,6 +127,20 @@
           "name": "machete",
           "run": "cargo machete > $SCAN/machete.txt 2>&1"
         }
+      ],
+      "perf": [
+        {
+          "name": "perf-scan",
+          "run": "python3 -I \"$KIT/plugins/review/scripts/perf-scan.py\" $SCAN $FILES"
+        },
+        {
+          "name": "perf-clippy",
+          "run": "python3 -I \"$KIT/plugins/review/scripts/perf-clippy.py\" $SCAN $FILES > $SCAN/perf-clippy.err 2>&1"
+        },
+        {
+          "name": "bundle-size",
+          "run": "pnpm --filter ./apps/desktop build > $SCAN/build.txt 2>&1 && python3 -I \"$KIT/plugins/review/scripts/bundle-size.py\" $SCAN apps/desktop/dist"
+        }
       ]
     }
   },

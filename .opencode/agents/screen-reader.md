@@ -33,6 +33,12 @@ permissions:
     resource: "*.pfx"
     effect: deny
   - action: read
+    resource: "*.jks"
+    effect: deny
+  - action: read
+    resource: "*.keystore"
+    effect: deny
+  - action: read
     resource: "*id_rsa*"
     effect: deny
   - action: read
@@ -40,6 +46,21 @@ permissions:
     effect: deny
   - action: read
     resource: "*id_ecdsa*"
+    effect: deny
+  - action: read
+    resource: "*.npmrc"
+    effect: deny
+  - action: read
+    resource: "*.netrc"
+    effect: deny
+  - action: read
+    resource: "*.git-credentials"
+    effect: deny
+  - action: read
+    resource: "*.pgpass"
+    effect: deny
+  - action: read
+    resource: "*credentials.json"
     effect: deny
 ---
 

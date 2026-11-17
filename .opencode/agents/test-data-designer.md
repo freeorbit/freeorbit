@@ -37,6 +37,12 @@ permissions:
     resource: "*.pfx"
     effect: deny
   - action: read
+    resource: "*.jks"
+    effect: deny
+  - action: read
+    resource: "*.keystore"
+    effect: deny
+  - action: read
     resource: "*id_rsa*"
     effect: deny
   - action: read
@@ -44,6 +50,21 @@ permissions:
     effect: deny
   - action: read
     resource: "*id_ecdsa*"
+    effect: deny
+  - action: read
+    resource: "*.npmrc"
+    effect: deny
+  - action: read
+    resource: "*.netrc"
+    effect: deny
+  - action: read
+    resource: "*.git-credentials"
+    effect: deny
+  - action: read
+    resource: "*.pgpass"
+    effect: deny
+  - action: read
+    resource: "*credentials.json"
     effect: deny
   - action: grep
     resource: "*"
@@ -67,6 +88,12 @@ permissions:
     resource: "*.pfx"
     effect: deny
   - action: grep
+    resource: "*.jks"
+    effect: deny
+  - action: grep
+    resource: "*.keystore"
+    effect: deny
+  - action: grep
     resource: "*id_rsa*"
     effect: deny
   - action: grep
@@ -74,6 +101,21 @@ permissions:
     effect: deny
   - action: grep
     resource: "*id_ecdsa*"
+    effect: deny
+  - action: grep
+    resource: "*.npmrc"
+    effect: deny
+  - action: grep
+    resource: "*.netrc"
+    effect: deny
+  - action: grep
+    resource: "*.git-credentials"
+    effect: deny
+  - action: grep
+    resource: "*.pgpass"
+    effect: deny
+  - action: grep
+    resource: "*credentials.json"
     effect: deny
   - action: glob
     resource: "*"
@@ -97,6 +139,12 @@ permissions:
     resource: "*.pfx"
     effect: deny
   - action: glob
+    resource: "*.jks"
+    effect: deny
+  - action: glob
+    resource: "*.keystore"
+    effect: deny
+  - action: glob
     resource: "*id_rsa*"
     effect: deny
   - action: glob
@@ -104,6 +152,21 @@ permissions:
     effect: deny
   - action: glob
     resource: "*id_ecdsa*"
+    effect: deny
+  - action: glob
+    resource: "*.npmrc"
+    effect: deny
+  - action: glob
+    resource: "*.netrc"
+    effect: deny
+  - action: glob
+    resource: "*.git-credentials"
+    effect: deny
+  - action: glob
+    resource: "*.pgpass"
+    effect: deny
+  - action: glob
+    resource: "*credentials.json"
     effect: deny
   - action: webfetch
     resource: "*"

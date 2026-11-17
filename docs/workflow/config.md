@@ -20,7 +20,7 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [efficiency](#efficiency): The efficiency check.
 - [testdata](#testdata): The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
 - [review](#review): The code review: its rubric, threat model, hot paths, scans, and models.
-- [ask](#ask): Ask pages: what every page leaves out by default.
+- [ask](#ask): Ask pages: what every page leaves out by default, and how the person is told an agent waits on one.
 - [design](#design): The design frames: where they live, how they are made, and the sizes they are checked at.
 - [app](#app): How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
 - [release](#release): Versions, tags, and the release workflows.
@@ -523,13 +523,40 @@ The code review: its rubric, threat model, hot paths, scans, and models.
 
 ## ask
 
-Ask pages: what every page leaves out by default.
+Ask pages: what every page leaves out by default, and how the person is told an agent waits on one.
 
 ```jsonc
 "ask": {
   // Block kinds, question types, and page features every ask page leaves out, such as "table",
   // "form", "bulk", "followups", "notify", or "motion". A page brings one back with its own "on".
-  "off": []
+  "off": [],
+
+  // Whether wf ask wait shows a desktop notification when an agent starts waiting on an ask page,
+  // through the ask-pages server; on by default where the machine has a notifier.
+  // Why: The person often keeps the browser on another screen, or the pane tucked in the sidebar,
+  //      and missed that the chat was waiting on a page until they read the whole reply
+  //      (2026-11-17); a page's own notifications only worked once turned on, and only while a page
+  //      was open.
+  "notify": true,
+
+  // Minutes after which a page an agent still waits on is told once more; 0 for never.
+  // Why: Ten minutes is long enough that a person answering is not interrupted, and short enough
+  //      that a page missed the first time does not hold a chunk for an hour.
+  "remind": 10,
+
+  // Where wf ask open opens an ask page: auto picks by the harness (Orca's browser, Claude's
+  // desktop pane, or the system's browser), or one of them always, or print to show the address
+  // only.
+  //   "auto": Orca's browser tab in Orca, the browser pane in Claude's desktop app, else the
+  //           system's browser
+  //   "pane": the agent opens it in Claude's desktop app's browser pane
+  //   "orca": a tab in Orca's built-in browser, for this worktree
+  //   "system": the system's default browser
+  //   "print": nothing opens; the address is printed
+  // Why: A developer using Orca runs Claude Code in Orca's terminals, with no desktop browser pane,
+  //      and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one
+  //      skill step opens the page wherever the person is.
+  "open": "auto"
 }
 ```
 
