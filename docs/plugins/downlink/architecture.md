@@ -32,7 +32,7 @@ plugins/downlink/
 ```
 
 - **Registration.** The backend is listed in `apps/desktop/src-tauri/src/lib.rs` and the UI in `apps/desktop/src/plugins.ts`. Commands are in `src-tauri/src/commands/downlink/`, one file per part, named `downlink_*`.
-- **Test data.** `tools/testdata/src/downlink/` adds one registry row, as the project structure asks.
+- **Test data.** `plugins/downlink/tools/testdata` is Downlink's test-data crate, listed in the tool's `test_data_plugins()`, as the project structure asks (D-APP-075).
 
 ## Manifest
 

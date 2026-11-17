@@ -1,0 +1,331 @@
+//! Gmail over IMAP (GM-26) against DS-GM-28's stand-in mailbox, `tiny`: the
+//! sign-in, the read that stands in for an archive, the scan, the copy into
+//! the new mailbox, an archive beside it for contacts, and a disconnect. Each
+//! test starts its own in-process stand-ins: DS-GM-28's Gmail, read-only, and the
+//! new mailbox, writable.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use freeorbit_core::Core;
+use freeorbit_uplink::{self as gmail, FolderState};
+
+use crate::assess::{self, imap, Form, Profile};
+use crate::new_provider::{MARA, PASSWORD as NEW_PASSWORD};
+use crate::prepared::provider_stand_in;
+use crate::stand_in::mailbox::MailboxStandIn;
+use crate::DEFAULT_SEED;
+
+const UPLINK: &str = freeorbit_uplink::ID;
+
+/// DS-GM-27 `tiny`'s counts, which DS-GM-28 `tiny` gives too.
+fn tiny() -> assess::Counts {
+    assess::counts(&assess::build(Profile::Tiny, DEFAULT_SEED))
+}
+
+/// DS-GM-28's folder counts under the names the app shows.
+fn served() -> BTreeMap<String, u64> {
+    imap::folder_counts(Profile::Tiny, DEFAULT_SEED)
+        .into_iter()
+        .map(|(folder, n)| {
+            let name = match folder {
+                "INBOX" => "Inbox",
+                other => other.trim_start_matches("[Gmail]/"),
+            };
+            (name.to_owned(), n)
+        })
+        .collect()
+}
+
+/// Write the DS-GM-27 `profile` archive in the app home, pick it, and read it.
+fn read_archive(core: &Core, profile: Profile) {
+    let folder = core.data_dir().join(format!("d27-{}", profile.name()));
+    let parts =
+        assess::write_parts(&assess::build(profile, DEFAULT_SEED), Form::Zip, &folder).unwrap();
+    core.note_file(UPLINK, gmail::FILE_KEY, &parts[0]).unwrap();
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::clear_takeout(&ctx).unwrap();
+    gmail::read_takeout(&ctx, &mut || false).unwrap();
+}
+
+/// The scan rows of DS-GM-27 `tiny` read as an archive.
+fn archive_rows() -> BTreeMap<String, u64> {
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    crate::testkit::fresh(&core).unwrap();
+    core.install(UPLINK, &[]).unwrap();
+    core.context(UPLINK).unwrap().start_journey().unwrap();
+    read_archive(&core, Profile::Tiny);
+    let ctx = core.context(UPLINK).unwrap();
+    crate::read_scan(&ctx, &mut || false).unwrap();
+    rows(&core)
+}
+
+fn rows(core: &Core) -> BTreeMap<String, u64> {
+    gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+        .unwrap()
+        .services
+        .into_iter()
+        .map(|row| (row.organization, row.count))
+        .collect()
+}
+
+struct Setup {
+    _dir: tempfile::TempDir,
+    core: Core,
+    _gmail: MailboxStandIn,
+    _new: MailboxStandIn,
+}
+
+/// Fastmail picked with a new address, both servers approved, and DS-GM-28 `tiny`
+/// served. Nothing is brought in yet.
+fn setup() -> Setup {
+    let gmail_side = MailboxStandIn::start(imap::stand_in_config(
+        imap::USER,
+        imap::PASSWORD,
+        Profile::Tiny,
+    ))
+    .unwrap();
+    let new_side = provider_stand_in(MARA).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let core = crate::open(dir.path()).unwrap();
+    crate::testkit::fresh(&core).unwrap();
+    core.install(UPLINK, &[]).unwrap();
+    let ctx = core.context(UPLINK).unwrap();
+    ctx.start_journey().unwrap();
+    gmail::pick_provider(&ctx, "fastmail").unwrap();
+    gmail::use_address(&ctx, MARA).unwrap();
+    core.approve_host(
+        UPLINK,
+        gmail::GMAIL_IMAP_HOST_ID,
+        "127.0.0.1",
+        gmail_side.imap_port,
+    )
+    .unwrap();
+    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", new_side.imap_port)
+        .unwrap();
+    Setup {
+        _dir: dir,
+        core,
+        _gmail: gmail_side,
+        _new: new_side,
+    }
+}
+
+/// Sign in to Gmail and run the read, as the app does after Allow and connect.
+fn connect(s: &Setup) {
+    let ctx = s.core.context(UPLINK).unwrap();
+    let signed_in = gmail::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD).unwrap();
+    assert_eq!(signed_in.problem, None);
+    gmail::gmail_imap_read(&ctx, &mut || false).unwrap();
+}
+
+fn prepare(core: &Core) -> gmail::PrepareStatus {
+    gmail::prepare_status(&core.context(UPLINK).unwrap(), None, None).unwrap()
+}
+
+fn moving(core: &Core) -> gmail::MoveState {
+    gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
+}
+
+fn folder_count(state: &gmail::MoveState, name: &str) -> u64 {
+    state
+        .folders
+        .iter()
+        .find(|f| f.name == name)
+        .map(|f| f.count)
+        .unwrap_or(0)
+}
+
+#[test]
+fn a_wrong_app_password_is_refused_and_not_kept() {
+    let s = setup();
+    let ctx = s.core.context(UPLINK).unwrap();
+    let refused = gmail::gmail_imap_connect(&ctx, imap::USER, imap::WRONG_PASSWORD).unwrap();
+    assert!(refused.problem.unwrap().contains("did not accept"));
+    assert!(refused.steps.is_empty());
+    let view = gmail::gmail_imap_view(&ctx).unwrap();
+    assert!(!view.connected);
+    assert!(!prepare(&s.core).mail_from_gmail);
+}
+
+/// An app password typed in groups signs in, and one of white space alone is
+/// refused before connecting (GM-26.9, GM-26.10).
+// GM-26.9, GM-26.10
+#[test]
+fn a_grouped_app_password_signs_in_and_a_blank_one_is_refused_first() {
+    let s = setup();
+    let ctx = s.core.context(UPLINK).unwrap();
+    let blank = gmail::gmail_imap_connect(&ctx, imap::USER, " \u{a0}\t\n").unwrap();
+    assert_eq!(
+        blank.problem.as_deref(),
+        Some("Type the app password. Spaces alone are not one.")
+    );
+    assert!(!gmail::gmail_imap_view(&ctx).unwrap().connected);
+    let (head, tail) = imap::PASSWORD.split_at(8);
+    let grouped = format!(" {head} \u{a0}{tail}\t");
+    let signed_in = gmail::gmail_imap_connect(&ctx, imap::USER, &grouped).unwrap();
+    assert_eq!(signed_in.problem, None);
+    assert!(gmail::gmail_imap_view(&ctx).unwrap().connected);
+}
+
+#[test]
+fn the_read_counts_gmail_like_an_archive_and_changes_nothing() {
+    // GM-26.4, GM-13.7, GM-19.6
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+
+    let status = prepare(&s.core);
+    assert!(status.mail_from_gmail);
+    assert!(status.gmail.connected);
+    let summary = status.summary.expect("the read saved a summary");
+    assert_eq!(summary.messages, tiny().messages);
+    assert_eq!(summary.service_estimate, tiny().service_estimate);
+    assert_eq!(summary.contacts, 0);
+    assert!(summary.missing.contains(&"contacts".to_owned()));
+    // Tell says contacts come with a Takeout archive (GM-19.6).
+    let tell = gmail::tell_state(&ctx, &[]).unwrap();
+    assert!(tell.contacts_need_archive && tell.people.is_empty());
+    assert!(!tell.needs_reread);
+
+    let state = moving(&s.core);
+    assert!(state.ready && state.mail_from_gmail && !state.archive);
+    assert_eq!(folder_count(&state, "Inbox"), served()["Inbox"]);
+
+    // Gmail is the same after the read: every folder holds what it held.
+    gmail::gmail_imap_recount(&ctx).unwrap();
+    let counted: BTreeMap<String, u64> = gmail::gmail_imap_view(&ctx)
+        .unwrap()
+        .folders
+        .into_iter()
+        .map(|f| (f.name, f.count))
+        .collect();
+    for (folder, n) in served() {
+        assert_eq!(counted.get(&folder), Some(&n), "{folder} in {counted:?}");
+    }
+    assert!(s._gmail.log().iter().all(|l| !l.refused), "no write tried");
+}
+
+#[test]
+fn the_scan_reads_gmail_over_imap_as_the_archive_scans() {
+    // GM-26.4
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+    crate::read_scan(&ctx, &mut || false).unwrap();
+    let scan = gmail::scan_status(&ctx, None).unwrap();
+    assert_eq!(scan.phase, gmail::ScanPhase::Done);
+    // Inbox mail is in All Mail too, so this also shows one message in two
+    // folders is counted once.
+    assert_eq!(rows(&s.core), archive_rows(), "the same scan rows");
+}
+
+#[test]
+fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
+    // R-GM-61, GM-07.4
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+    let names: Vec<String> = moving(&s.core)
+        .folders
+        .into_iter()
+        .map(|f| f.name)
+        .collect();
+    let refused = gmail::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap();
+    assert_eq!(refused, None);
+    let included: BTreeSet<String> = moving(&s.core)
+        .folders
+        .into_iter()
+        .filter(|f| f.included)
+        .map(|f| f.name)
+        .collect();
+    if served().contains_key("Spam") {
+        assert!(!included.contains("Spam"), "Spam is left out by default");
+    }
+    gmail::copy_begin(&ctx, &included).unwrap();
+    gmail::run_copy_job(&ctx, &mut || false).unwrap();
+    gmail::copy_count(&ctx).unwrap();
+    let copy = moving(&s.core).copy.expect("Fastmail is copied over IMAP");
+    for folder in copy.folders.iter().filter(|f| f.included) {
+        assert_eq!(folder.state, FolderState::Copied, "{}", folder.name);
+        assert_eq!(folder.counted, Some(folder.count), "{}", folder.name);
+    }
+    // A second run adds nothing.
+    gmail::copy_begin(&ctx, &included).unwrap();
+    gmail::run_copy_job(&ctx, &mut || false).unwrap();
+    gmail::copy_count(&ctx).unwrap();
+    let copy = moving(&s.core).copy.unwrap();
+    assert!(copy.checked);
+    // The copy deletes nothing in Gmail: no write is sent, and every folder
+    // still holds what it held (GM-07.4).
+    const WRITES: [&str; 8] = [
+        "STORE", "EXPUNGE", "DELETE", "MOVE", "APPEND", "CREATE", "RENAME", "COPY",
+    ];
+    let log = s._gmail.log();
+    assert!(
+        log.iter().any(|l| l.command.eq_ignore_ascii_case("FETCH")),
+        "the copy read Gmail"
+    );
+    let writes: Vec<_> = log
+        .iter()
+        .filter(|l| l.refused || WRITES.iter().any(|w| l.command.eq_ignore_ascii_case(w)))
+        .collect();
+    assert!(writes.is_empty(), "{writes:?}");
+    gmail::gmail_imap_recount(&ctx).unwrap();
+    let counted: BTreeMap<String, u64> = gmail::gmail_imap_view(&ctx)
+        .unwrap()
+        .folders
+        .into_iter()
+        .map(|f| (f.name, f.count))
+        .collect();
+    for (folder, n) in served() {
+        assert_eq!(counted.get(&folder), Some(&n), "{folder} in {counted:?}");
+    }
+}
+
+#[test]
+fn an_archive_beside_gmail_adds_only_contacts_and_calendars() {
+    // GM-01.12, GM-19.6
+    let s = setup();
+    connect(&s);
+    read_archive(&s.core, Profile::Tiny);
+
+    let status = prepare(&s.core);
+    assert!(status.mail_from_gmail, "Gmail is still the mail source");
+    let summary = status.summary.unwrap();
+    assert_eq!(summary.messages, tiny().messages);
+    assert!(summary.contacts > 0);
+    assert!(!summary.missing.contains(&"contacts".to_owned()));
+    assert_eq!(status.extras, Some(gmail::ReadPhase::Ready));
+    let tell = gmail::tell_state(&s.core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert!(!tell.contacts_need_archive && !tell.people.is_empty());
+    let state = moving(&s.core);
+    assert!(state.archive);
+    assert_eq!(
+        folder_count(&state, "Inbox"),
+        served()["Inbox"],
+        "the folders are still Gmail's"
+    );
+}
+
+// GM-26.7
+#[test]
+fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+    gmail::gmail_imap_disconnect(&ctx).unwrap();
+    let status = prepare(&s.core);
+    assert!(!status.gmail.connected);
+    assert!(status.mail_from_gmail);
+    assert_eq!(status.summary.unwrap().messages, tiny().messages);
+
+    // DS-GM-27 `ines` has 7 messages, so the replaced summary is told apart.
+    read_archive(&s.core, Profile::Ines);
+    let status = prepare(&s.core);
+    assert!(
+        !status.mail_from_gmail,
+        "the archive is the mail source now"
+    );
+    assert_ne!(status.summary.unwrap().messages, tiny().messages);
+}

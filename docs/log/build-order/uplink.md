@@ -76,7 +76,7 @@ Assess and Discover. 38j was split in three by flow area at its start, 2026-11-1
     - The backend has no zone or today now: `parse_date` keeps the day as written. A Date becomes an instant, then a day in my zone, in one place, with the `jiff` library reading the system zone (D-GM-106). Tests name Australia/Sydney.
     - Add `jiff` to the workspace dependencies and run the deps scans; say so in the pull request.
   - Added rows come last in their category, by my order, then name (GM-15).
-- **Each fix moves its pinning test:** the `GAPS` rows in `organizations.rs`, and `APP_GAPS` and `ADDED_GAPS` in `tools/testdata/src/uplink/discover/tests.rs`.
+- **Each fix moves its pinning test:** the `GAPS` rows in `organizations.rs`, and `APP_GAPS` and `ADDED_GAPS` in `plugins/uplink/tools/testdata/src/discover/tests.rs`.
 - **Held at the chunk end.** GM-01.5, GM-01.9, GM-01.11, GM-13.1, GM-13.5, GM-13.12, GM-26.2, GM-26.6, GM-26.7, R-GM-20, R-GM-28, and R-GM-179. A test already shows GM-01.9; GM-13.5, GM-26.2, R-GM-20, and R-GM-28 have none.
 
 ### 38j2

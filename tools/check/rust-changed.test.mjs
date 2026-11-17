@@ -5,7 +5,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { changedFiles, touchedPackages, underFullCheck } from "./rust-changed.mjs";
+import { changedFiles, touchedPackages, underFullCheck, withDependents } from "./rust-changed.mjs";
 
 const packages = [
   { name: "freeorbit-core", dir: "crates/core" },
@@ -17,6 +17,20 @@ const packages = [
 test("a file belongs to the package whose folder holds it", () => {
   const files = ["crates/core/src/lib.rs", "crates/core/tests/chat.rs", "tools/testdata/src/greenmail.rs"];
   assert.deepEqual(touchedPackages(files, packages), ["freeorbit-core", "freeorbit-testdata"]);
+});
+
+test("a change runs each package that depends on it, directly or not", () => {
+  const graph = [
+    { name: "core", deps: [] },
+    { name: "uplink", deps: ["core"] },
+    { name: "testdata-base", deps: ["core", "uplink"] },
+    { name: "testdata-uplink", deps: ["testdata-base", "uplink"] },
+    { name: "catalog", deps: ["uplink", "testdata-uplink"] },
+    { name: "desktop", deps: ["core"] },
+  ];
+  assert.deepEqual(withDependents(["uplink"], graph), ["catalog", "testdata-base", "testdata-uplink", "uplink"]);
+  assert.deepEqual(withDependents(["catalog"], graph), ["catalog"]);
+  assert.equal(withDependents(["core"], graph).length, graph.length);
 });
 
 test("a package inside another package's folder is told apart", () => {

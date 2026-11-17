@@ -4,16 +4,9 @@
 
 use freeorbit_core::{Core, CoreError};
 
-use crate::test_data_plugins;
+pub use freeorbit_testdata_base::{fresh, Scenario};
 
-pub struct Scenario {
-    pub name: &'static str,
-    pub about: &'static str,
-    /// The journey states from the plugin's test-data spec that this
-    /// scenario holds, so `journeys` can say which journey starts here.
-    pub states: &'static [&'static str],
-    pub build: fn(&Core) -> Result<(), CoreError>,
-}
+use crate::test_data_plugins;
 
 /// The app on its own, with no plugin installed.
 fn shell() -> Vec<Scenario> {
@@ -118,10 +111,6 @@ pub fn find(name: &str) -> Option<Scenario> {
     all().into_iter().find(|s| s.name == name)
 }
 
-pub fn fresh(core: &Core) -> Result<(), CoreError> {
-    core.accept_privacy()
-}
-
 /// Point the app at another data folder, then take that folder away (APP-18).
 /// The folder sits inside this data folder, so builds running side by side
 /// never share it.
@@ -139,7 +128,8 @@ fn folder_missing(core: &Core) -> Result<(), CoreError> {
 /// built once a run and copied for each test (37i).
 #[cfg(test)]
 pub(crate) fn build(name: &str) -> (tempfile::TempDir, Core) {
-    crate::scenario_cache::build(name)
+    test_data_plugins();
+    freeorbit_testdata_base::scenario_cache::build(name, find)
 }
 
 #[cfg(test)]
@@ -175,6 +165,24 @@ mod tests {
         assert!(core.app_state().unwrap().privacy_accepted);
         assert!(core.plugins().unwrap().iter().all(|p| !p.installed));
         assert_eq!(core.journey_place().unwrap(), None);
+    }
+
+    #[test]
+    fn the_list_gives_each_scenario_its_plugin_and_hint() {
+        let listed = super::listed();
+        let row = |name: &str| listed.iter().find(|s| s.name == name).unwrap();
+        assert_eq!(row("fresh").plugin, "app");
+        assert_eq!(row("update-ready").plugin, "uplink");
+        assert_eq!(row("gmail-fresh").plugin, "uplink");
+        assert_eq!(row("gmail-fresh").plugin_name, "Uplink");
+        assert_eq!(row("gmail-fresh").mail_server, None);
+        for name in [
+            "gmail-imap-offered",
+            "gmail-move-choosing",
+            "gmail-watch-ready",
+        ] {
+            assert!(row(name).mail_server.unwrap().contains("{port}"), "{name}");
+        }
     }
 }
 

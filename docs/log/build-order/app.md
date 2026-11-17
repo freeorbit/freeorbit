@@ -129,3 +129,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-17: 37h done: tests get the stand-in Claude's guide replies at once and the app gets them at `/paced`; `pnpm test:times` added. A full warm Rust run takes 46 s from 80 s. Light review, TEST-042 fixed.
 - 2026-11-17: 37i started (D-APP-074).
 - 2026-11-17: 37i done: each scenario built once a run and copied, checked against its build; `gmail-move-copy-paused` on DS-GM-32 `small` (R-GM-237). A full warm Rust run takes 33 s from 46 s.
+- 2026-11-17: 37j started.
+- 2026-11-17: 37j done (D-APP-075): test data split into `tools/testdata-base` and a crate per plugin at `plugins/<id>/tools/testdata`; the per-change check runs dependents. A warm full Rust run takes 39 s from 33 s.

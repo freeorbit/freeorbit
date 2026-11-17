@@ -10,6 +10,9 @@ members = [
   "plugins/downlink/tools/companies",
   "plugins/uplink/tools/catalog",
   "tools/testdata",
+  "tools/testdata-base",
+  "plugins/uplink/tools/testdata",
+  "plugins/downlink/tools/testdata",
 ]
 
 [workspace.package]
@@ -33,6 +36,9 @@ freeorbit-core = { path = "crates/core" }
 freeorbit-plugin-api = { path = "crates/plugin-api" }
 freeorbit-uplink = { path = "plugins/uplink/backend" }
 freeorbit-downlink = { path = "plugins/downlink/backend" }
+freeorbit-testdata-base = { path = "tools/testdata-base" }
+freeorbit-testdata-uplink = { path = "plugins/uplink/tools/testdata" }
+freeorbit-testdata-downlink = { path = "plugins/downlink/tools/testdata" }
 
 tauri = "2.12"
 tauri-build = "2.7"

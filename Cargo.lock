@@ -1694,7 +1694,8 @@ name = "freeorbit-catalog"
 version = "0.1.0-rc.4"
 dependencies = [
  "crossterm",
- "freeorbit-testdata",
+ "freeorbit-testdata-base",
+ "freeorbit-testdata-uplink",
  "freeorbit-uplink",
  "ratatui",
  "reqwest",
@@ -1800,6 +1801,22 @@ dependencies = [
 name = "freeorbit-testdata"
 version = "0.1.0-rc.4"
 dependencies = [
+ "freeorbit-core",
+ "freeorbit-downlink",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "freeorbit-testdata-downlink",
+ "freeorbit-testdata-uplink",
+ "freeorbit-uplink",
+ "serde_json",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "freeorbit-testdata-base"
+version = "0.1.0-rc.4"
+dependencies = [
  "flate2",
  "freeorbit-core",
  "freeorbit-downlink",
@@ -1810,6 +1827,35 @@ dependencies = [
  "tar",
  "tempfile",
  "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "freeorbit-testdata-downlink"
+version = "0.1.0-rc.4"
+dependencies = [
+ "freeorbit-core",
+ "freeorbit-downlink",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "freeorbit-uplink",
+ "serde_json",
+ "tempfile",
+ "toml 1.1.8+spec-1.1.0",
+]
+
+[[package]]
+name = "freeorbit-testdata-uplink"
+version = "0.1.0-rc.4"
+dependencies = [
+ "flate2",
+ "freeorbit-core",
+ "freeorbit-downlink",
+ "freeorbit-plugin-api",
+ "freeorbit-testdata-base",
+ "freeorbit-uplink",
+ "serde_json",
+ "tar",
+ "tempfile",
  "zip",
 ]
 

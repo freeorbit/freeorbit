@@ -1,6 +1,8 @@
 // The Rust tests a change touches (CS-TEST, fast first): the test binaries of
 // each workspace package with a changed file since the branch's merge-base
-// with the base branch, committed or not. It builds with the same
+// with the base branch, committed or not, and of every workspace package
+// that depends on one, so a plugin change runs its test data's scenarios too
+// (D-APP-075). It builds with the same
 // `cargo test --workspace --no-run` as the full check, so no second set of
 // build files is made, then runs only those binaries, each from its package
 // folder as cargo does. The full check runs the whole suite in `rust tests`.
@@ -27,6 +29,26 @@ export function touchedPackages(files, packages) {
     if (owner) touched.add(owner.name);
   }
   return [...touched].sort();
+}
+
+/**
+ * The touched packages and every workspace package that depends on one,
+ * directly or not, through a normal, build, or dev dependency. Each package
+ * is { name, deps }, deps naming the packages it depends on.
+ */
+export function withDependents(touched, packages) {
+  const out = new Set(touched);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const p of packages) {
+      if (!out.has(p.name) && (p.deps ?? []).some((dep) => out.has(dep))) {
+        out.add(p.name);
+        grew = true;
+      }
+    }
+  }
+  return [...out].sort();
 }
 
 /**
@@ -84,6 +106,7 @@ export function build(root) {
   const packages = JSON.parse(metadata.stdout).packages.map((p) => ({
     name: p.name,
     dir: relative(root, dirname(p.manifest_path)).split(sep).join("/"),
+    deps: p.dependencies.map((d) => d.name),
   }));
   const made = spawnSync("cargo", ["test", "--workspace", "--no-run", "--message-format=json-render-diagnostics"], {
     cwd: root,
@@ -118,7 +141,8 @@ function main() {
   const files = changedFiles(root, config.design?.base ?? "main");
   const { packages, binaries } = build(root);
   if (binaries === null) return 1;
-  const touched = files === null ? packages.map((p) => p.name) : touchedPackages(files, packages);
+  const touched =
+    files === null ? packages.map((p) => p.name) : withDependents(touchedPackages(files, packages), packages);
   if (touched.length === 0) {
     console.log("No Rust package changed, so no Rust tests run.");
     return 0;

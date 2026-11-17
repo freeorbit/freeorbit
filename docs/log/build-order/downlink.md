@@ -34,7 +34,7 @@ Downlink's tests cite acceptance lines, as kit v0.69 asks (D-WF-093, D-WF-094). 
 4. **Proof table.** One `| Line | By |` table under `## Proof` in the test-data README: `walk`, or `walked <chunk>` where [chunks-done.md](../chunks-done.md) shows the sign-off.
 5. **G-DR-01** names C-DR-122: point it at the acceptance line it questions, or close it.
 6. **Prune and tidy.** `npx wf testdata prune downlink`, read the list, then `--write`. Take out the empty `## Checks` sections, rename each `checks.md` to `cases.md` (D-WF-096) unless doc:check advises a merge or fold, and fix the README rows that say "checks".
-7. **Restamp once**, at the end: `npx wf testdata index downlink`, the README's `Updated:` line, and the three records in `tools/testdata/src/downlink/mod.rs`.
+7. **Restamp once**, at the end: `npx wf testdata index downlink`, the README's `Updated:` line, and the three records in `plugins/downlink/tools/testdata/src/lib.rs`.
 8. **Done when** no code or spec names a `C-DR-` ID, `npx wf testdata trace --chunk 38h2` and `38h3` show proven lines, and `pnpm check --all` and `npx wf doc:check` pass. A light review: the code diff is comments.
 
 ### 38n

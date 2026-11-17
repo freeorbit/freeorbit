@@ -294,7 +294,7 @@ pub(crate) fn installed() -> (tempfile::TempDir, freeorbit_core::Core) {
 #[cfg(test)]
 pub(crate) fn fixture(name: &str) -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../tools/testdata/fixtures/uplink")
+        .join("../tools/testdata/fixtures")
         .join(name)
 }
 

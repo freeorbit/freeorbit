@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 8256d787 on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: 46fb5e2f on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `46fb5e2f..46fb5e2f` and uncommitted | 2026-11-17 | diff |
 | `af94e028` and uncommitted | 2026-11-17 | diff |
 | `af94e028..af94e028` and uncommitted | 2026-11-17 | diff |
 | `36660f51..36660f51` and uncommitted | 2026-11-17 | diff |
@@ -32,6 +33,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
+| [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
+| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-209](#mod-209) | Low | deferred | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
 | [MOD-207](#mod-207) | Low | deferred | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
 | [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
@@ -42,7 +46,6 @@ Three groups, by what is left to do:
 | [MOD-201](#mod-201) | Low | deferred | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
 | [MOD-194](#mod-194) | Low | deferred | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
 | [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
-| [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
 | [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
 | [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
@@ -58,7 +61,6 @@ Three groups, by what is left to do:
 | [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
-| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
 | [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
@@ -67,6 +69,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-213](#mod-213) | Info | fixed | Small helpers written again across the test-data crates | plugins/uplink/tools/testdata/src/updates/fixtures.rs |
+| [MOD-212](#mod-212) | Low | fixed | Each plugin's testkit.rs is the same 38 lines, copied | plugins/uplink/tools/testdata/src/testkit.rs |
 | [ERR-073](#err-073) | Low | fixed | Cache check ignores read failures, so it can pass on blind data | tools/testdata/src/scenario_cache.rs |
 | [MOD-211](#mod-211) | Low | fixed | Cached scenario folders are never deleted | tools/testdata/src/scenario_cache.rs |
 | [TEST-042](#test-042) | Low | fixed | The pacing test sleeps 1.5 s and asserts on wall-clock time | tools/testdata/src/stand_in/claude.rs |
@@ -261,6 +265,56 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-214
+
+**The test-data tool's run is 162 lines and repeats argument parsing**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | run spans lines 47-209; the --chunks split is written twice, the ids-after-plugin join twice, --tsv read in two arms, and the greenmail start arm loops inline. |
+| Why it matters | Over the 100-line mark, and each new subcommand adds to the same body. |
+| Suggestion | Add chunks_flag and ids_after_plugin helpers, and move the greenmail and model arms into functions. |
+| Decision | Defer, with the next change to the test-data CLI, 2026-11-17. |
+
+### NAME-014
+
+**Test data imports the Uplink crate as gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-17 (37j): still present, now under plugins/uplink/tools/testdata/src/. |
+| Found | 2026-11-15 |
+| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
+| Why it matters | The alias keeps the old word across Uplink's test data. |
+| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
+| Decision | Defer, when those files next change, 2026-11-15. |
+
+### MOD-051
+
+**A new plugin in test data also touches the stamp list and writes four stub entry points**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ADD |
+| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). 2026-11-17 (37j): still present; a new plugin now touches stamp.rs, test_data_plugins() and the pub use lines in tools/testdata/src/lib.rs, plugins() in tools/testdata-base/src/lib.rs, and tools/testdata/Cargo.toml. |
+| Found | 2026-11-04 |
+| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
+| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
+| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
+| Decision | Defer, 2026-11-05 |
+
 ### MOD-209
 
 **The own-task query and the found-guide label are each written twice**
@@ -420,22 +474,6 @@ Three groups, by what is left to do:
 | Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
 | Suggestion | Move the two StepHelp variants and the below-the-area part (RewordChoice or faint line, ErrorLine, LetterActions) into small components beside LetterHead and LetterActions. |
 | Decision | Defer to the next chunk that touches the letter step, 2026-11-16. |
-
-### NAME-014
-
-**Test data imports the Uplink crate as gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Found | 2026-11-15 |
-| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
-| Why it matters | The alias keeps the old word across Uplink's test data. |
-| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
-| Decision | Defer, when those files next change, 2026-11-15. |
 
 ### MOD-186
 
@@ -685,23 +723,6 @@ Three groups, by what is left to do:
 | Suggestion | Settle when the shape check is done. |
 | Decision | Defer until the shape check of a real export, 2026-11-06. |
 
-### MOD-051
-
-**A new plugin in test data also touches the stamp list and writes four stub entry points**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ADD |
-| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). |
-| Found | 2026-11-04 |
-| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
-| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
-| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
-| Decision | Defer, 2026-11-05 |
-
 ### MOD-046
 
 **Settings keeps Appearance and Storage inline while its other groups are their own files**
@@ -752,6 +773,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-213
+
+**Small helpers written again across the test-data crates**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: pretty_json and sha256_hex in testdata-base, used by all five sites. |
+| Found | 2026-11-17 |
+| Evidence | pretty (pretty JSON plus a newline) is in updates/fixtures.rs:12, assess/fixtures/mod.rs:27, and downlink manifest.rs:93; sha256 as hex is in assess/mod.rs:327 and testdata-base stand_in/files.rs:89. |
+| Why it matters | After the split they can no longer share a module by accident. |
+| Suggestion | Move both into testdata-base, next to rng.rs. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-212
+
+**Each plugin's testkit.rs is the same 38 lines, copied**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed 2026-11-17: the lookups live in testdata-base's testkit, taking the plugin; each plugin's testkit.rs only names its plugin. |
+| Found | 2026-11-17 |
+| Evidence | plugins/uplink/tools/testdata/src/testkit.rs and plugins/downlink/tools/testdata/src/testkit.rs match line for line: find, today_for, register, build, open, differing only in which crate::plugin() they call. |
+| Why it matters | A third plugin copies it again, and a fix to the cache or register path must be made in each copy. |
+| Suggestion | Put the five functions in freeorbit_testdata_base, taking the plugin's fn() -> TestDataPlugin; each testkit.rs becomes a few lines. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### ERR-073
 

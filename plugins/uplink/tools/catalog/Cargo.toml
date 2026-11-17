@@ -21,7 +21,8 @@ ratatui = { version = "0.30", default-features = false, features = ["crossterm",
 crossterm = "0.29"
 
 [dev-dependencies]
-freeorbit-testdata = { path = "../../../../tools/testdata" }
+freeorbit-testdata-base.workspace = true
+freeorbit-testdata-uplink.workspace = true
 
 [lints]
 workspace = true
