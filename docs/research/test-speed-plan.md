@@ -76,6 +76,16 @@ Risk is low: test code and one new script. What would show it is not worth keepi
 
 Risk is medium. A scenario whose state lives anywhere else is copied wrong, so every scenario is checked once: its cached copy must match a fresh build. That check is the first test the chunk writes.
 
+**As built, 2026-11-17.**
+
+- **The check runs on every build, at no extra build.** A probe copy is compared with the building Core before it closes: settings, plugins, jobs, day, and every table's row count. A copy that differs, or that still names the built folder, is built fresh for each test, and says so on stderr. Two of 156 states fall back, both with a job left running.
+- **Paths are rewritten.** Most Uplink states keep absolute paths into their own folder, such as the Takeout archive's. A copy rewrites them in every text value of its databases and in its UTF-8 files.
+- **Downlink's state descriptions** for its fixtures and e2e files use the cache in tests too, so `downlink-large-mix` is built once a run.
+- **The AI-off walk** takes the next state as each thread frees up.
+- **`gmail-move-copy-paused`** starts from DS-GM-32 `small`, by Ken's choice over the designer's new `halves` profile and `hold-at` fault; R-GM-237 keeps `large` for rows about size, parts, or time.
+
+**Result.** The test-data binary takes 24.7 s, down from 35.6 s; a full warm `cargo test --workspace` takes 33 s, down from 46 s. The floor is now `downlink-large-mix`, at 14 s on its own: about 7.6 s of that is Downlink's `save_own` reading the whole company list on each add, which is product code, left for its own chunk.
+
 ### 37j: one test-data crate per plugin
 
 For the long run each plugin owns and runs its own scenario tests, as a third-party plugin will have to. Ken chose to do the split now rather than later.

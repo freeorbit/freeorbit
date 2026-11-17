@@ -122,7 +122,7 @@ pub(crate) fn fixture_files() -> Vec<(String, Vec<u8>)> {
     );
     let rows: Vec<(&str, &str, String, Vec<&str>, &str)> = vec![
         ("mailcopy-retry", "gmail-move-label-dropped, or gmail-move-choosing copied with refuse-one", retry, vec!["After: drop; refuse-one", "Sign in again after drop", "Retry: pressed once; pressed twice fast"], "One retry runs; nothing twice in a folder; it APPENDs only what the stand-in lacks; after refuse-one it sends the turned-away message again, and the folder shows Copied with a turned-away note (R-GM-152, R-GM-153)"),
-        ("mailcopy-quit-mid-append", "gmail-move-copy-paused", "DS-GM-32 large in 3 parts: generate uplink d32-large".into(), vec!["Resume", "Hard quit during an APPEND", "Restart and resume"], "Each message once per folder; the cut message kept once, whole, or not at all (R-GM-121, R-GM-153)"),
+        ("mailcopy-quit-mid-append", "gmail-move-copy-paused", "DS-GM-32 small".into(), vec!["Resume", "Hard quit during an APPEND", "Restart and resume"], "Each message once per folder; the cut message kept once, whole, or not at all (R-GM-121, R-GM-153)"),
         ("mailfile-disk-full", "gmail-setup-file-address-set", "DS-GM-27 small; DS-GM-32 full: the scratch volume fills partway through the save (R-GM-188)".into(), vec!["Save mail"], "Says it could not save; not marked saved; the archive unchanged; the partial file removed (R-GM-119, R-GM-122)"),
     ];
     for (fixture, state, data, how, expect) in rows {

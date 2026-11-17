@@ -210,5 +210,11 @@ cargo run -p freeorbit-testdata -- shape-check uplink /tmp/takeout-tiny.zip
 pnpm -s app start --fresh --scenario gmail-fresh
 ```
 
-`scenario` refuses a folder that already holds an `app.sqlite`. A scenario always starts from an empty folder. Tests call the same scenario functions directly, with `MemorySecrets`.
+`scenario` refuses a folder that already holds an `app.sqlite`. A scenario always starts from an empty folder.
+
+Tests build a scenario once a run and copy it for each test that starts from it (37i):
+
+- A cached build keeps its sign-ins in its folder's `test-secrets.json`.
+- A copy has each path into the built folder rewritten to its own.
+- A scenario whose copy would differ from its build is built fresh for each test.
 <!-- /wf:local building -->

@@ -135,14 +135,11 @@ fn folder_missing(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
-/// Build one scenario in a new folder, for a test, naming it if it fails.
+/// One scenario in a new folder, for a test, naming it if it fails. It is
+/// built once a run and copied for each test (37i).
 #[cfg(test)]
 pub(crate) fn build(name: &str) -> (tempfile::TempDir, Core) {
-    let dir = tempfile::tempdir().unwrap();
-    let core = crate::open(dir.path()).unwrap();
-    let scenario = find(name).unwrap_or_else(|| panic!("no scenario {name}"));
-    (scenario.build)(&core).unwrap_or_else(|err| panic!("{name}: {err}"));
-    (dir, core)
+    crate::scenario_cache::build(name)
 }
 
 #[cfg(test)]
@@ -204,11 +201,16 @@ mod ai_off {
             .collect();
         assert!(names.len() > 100, "{}", names.len());
         let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        // Each thread takes the next state as it finishes one, so a slow
+        // build holds up only its own thread (37i).
+        let next = std::sync::atomic::AtomicUsize::new(0);
         std::thread::scope(|scope| {
-            for start in 0..threads {
-                let names = &names;
+            for _ in 0..threads {
+                let (names, next) = (&names, &next);
                 scope.spawn(move || {
-                    for name in names.iter().skip(start).step_by(threads) {
+                    while let Some(name) =
+                        names.get(next.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+                    {
                         let (_dir, core) = super::build(name);
                         assert!(!core.app_state().unwrap().assistant_on, "{name}");
                         assert!(core.tool_servers().unwrap().is_empty(), "{name}");

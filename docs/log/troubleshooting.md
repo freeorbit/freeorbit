@@ -653,3 +653,18 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The stand-in sent the held file's first 42% in one write, then held the rest. When the socket buffers take it all at once, the app's download reads every byte before the pause comes, and then waits in a read that never returns. A pause is checked between reads, so it cannot reach that one, and `pause_all_jobs` gives up after 30 seconds. Whether the buffers take it all is the machine's, so the test passed one day and failed the next.
 - **Fix.** The stand-in sends the 42% in 42 slices over about two seconds, so a pause lands while the app is still reading (`tools/testdata/src/stand_in/files.rs`). Open: a real server that stalls mid-download blocks a pause the same way, and with it a folder move or a backup, for 30 seconds (Q-135).
 - **Check.** `cargo test -p freeorbit-testdata --lib app::models` passes three times in a row.
+
+### A cached scenario copy differs from its build, or temp folders pile up
+
+2026-11-17. Fixed in 37i.
+
+- **Symptom.** With the scenario cache on, nearly every scenario fell back to a fresh build ("a copy differs from the build"), so the run got slower, not faster. Separately, `/tmp` held over 1,400 `.tmp*` folders, about 730 MB, after a few runs.
+- **Cause.** Three things.
+  - A plugin's `stored_label` shrinks once a closed Core folds its write-ahead log in, so it never matched.
+  - Most Uplink states keep absolute paths into their own folder, such as the Takeout archive's, so a copy named the built folder.
+  - Built folders were `TempDir`s held in a static, which Rust never drops.
+- **Fix.** In `tools/testdata/src/scenario_cache.rs`:
+  - The fingerprint leaves the stored size out.
+  - A copy rewrites the built folder's path in every text value of its databases and in its UTF-8 files.
+  - Built folders go under `$TMPDIR/freeorbit-scenario-cache/run-<pid>`, and each run removes run folders more than an hour old (MOD-211).
+- **Check.** `cargo test -p freeorbit-testdata --lib -- --nocapture 2>&1 | grep "scenario cache:"` names only the states with a job left running; `/tmp/freeorbit-scenario-cache` holds one folder per recent run.

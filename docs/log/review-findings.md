@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 36660f51 on 2026-11-17, diff, plus uncommitted changes.
+Last reviewed: af94e028 on 2026-11-17, diff, plus uncommitted changes.
 Deep reviewed: c318b08e on 2026-11-17.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `af94e028..af94e028` and uncommitted | 2026-11-17 | diff |
 | `36660f51..36660f51` and uncommitted | 2026-11-17 | diff |
 | `b4082508` and uncommitted | 2026-11-17 | diff |
 | `9dee8982` and uncommitted | 2026-11-17 | diff |
@@ -65,6 +66,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-073](#err-073) | Low | fixed | Cache check ignores read failures, so it can pass on blind data | tools/testdata/src/scenario_cache.rs |
+| [MOD-211](#mod-211) | Low | fixed | Cached scenario folders are never deleted | tools/testdata/src/scenario_cache.rs |
 | [TEST-042](#test-042) | Low | fixed | The pacing test sleeps 1.5 s and asserts on wall-clock time | tools/testdata/src/stand_in/claude.rs |
 | [NAME-017](#name-017) | Info | fixed | One type has two names in core: AppDay and FixedDay | crates/core/src/lib.rs:88 |
 | [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
@@ -748,6 +751,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### ERR-073
+
+**Cache check ignores read failures, so it can pass on blind data**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed 2026-11-17: the fingerprint, row counts, file walk, and naming check return errors; any read error builds that scenario fresh, saying why. |
+| Found | 2026-11-17 |
+| Evidence | row_counts skips a database that fails to open, counts fall back to -1, tables to empty, and the Core reads use .ok(); the same failure on both sides makes before and after match. |
+| Why it matters | The probe exists to catch a bad copy; swallowed read errors let one through as copyable. |
+| Suggestion | Return Result from the fingerprint's reads, and treat any read error as Fresh, saying why on stderr. |
+| Decision | Accept, fix now, 2026-11-17. |
+
+### MOD-211
+
+**Cached scenario folders are never deleted**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed 2026-11-17: built folders go under one run folder in the temp directory; each run removes run folders more than an hour old. |
+| Found | 2026-11-17 |
+| Evidence | Each built folder is a TempDir held in a static OnceLock map; statics are not dropped at exit, so every run leaves its built folders in the temp directory. |
+| Why it matters | Over 150 folders a run, with databases and test-secrets.json, pile up in /tmp, which is RAM here. |
+| Suggestion | Keep built folders under one per-run folder, and remove stale run folders when the next run starts. |
+| Decision | Accept, fix now, 2026-11-17. |
 
 ### TEST-042
 
