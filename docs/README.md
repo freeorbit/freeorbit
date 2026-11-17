@@ -73,8 +73,8 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [log/open-questions.md](log/open-questions.md) | Every question not settled yet, under the chunk it blocks. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
-| [log/review-findings.md](log/review-findings.md) | The review's open and fixed findings, and the end-to-end tester's as `E2E-`, each with evidence, a rule, and the reviewer's verdict. |
-| [log/review-findings-closed.md](log/review-findings-closed.md) | The full record of each closed review finding, looked up by ID. |
+| [log/review/findings.md](log/review/findings.md) | The review's open and fixed findings, and the end-to-end tester's as `E2E-`, each with evidence, a rule, and the reviewer's verdict. |
+| [log/review/closed.md](log/review/closed.md) | One row per closed review finding, linking to its details in `log/review/closed/`, one file per week; look a finding up by its ID. |
 | [log/e2e-runs.md](log/e2e-runs.md) | One row per end-to-end test run, with what it found after replay, to judge whether it earns its cost. |
 | [log/troubleshooting.md](log/troubleshooting.md) | Every issue that took real debugging, with the symptom, cause, and fix. Search it before debugging a symptom. |
 | [log/efficiency-log.md](log/efficiency-log.md) | Real wasted effort, who corrected it, the change made, and whether it held. |

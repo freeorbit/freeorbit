@@ -183,7 +183,7 @@ function secretFacts(report) {
 
 /** The facts about the review ledger: no open Critical or High finding, and how far the last review is behind. */
 function ledgerFacts(report) {
-  const ledger = read("docs/log/review-findings.md");
+  const ledger = read("docs/log/review/findings.md");
   const blocking = blockingFindings(ledger);
   for (const finding of blocking) report("FAIL", `Open finding ${finding}.`);
   if (blocking.length === 0) report("OK", "No open Critical or High review finding.");
