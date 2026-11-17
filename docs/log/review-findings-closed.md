@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-043](#mod-043) | Low | superseded | tools/catalog/src has 20 files of three kinds | tools/catalog/src/check.rs:1 |
 | [ERR-070](#err-070) | Low | verified | Guides test data keeps today in a process-wide setting, written outside its lock | tools/testdata/src/uplink/guides_tab.rs:47 |
 | [STD-017](#std-017) | Low | verified | A task name over 80 characters is cut in the request, then fails the reply match, so the paid run is wasted | plugins/uplink/backend/src/services/guides/request.rs:62 |
 | [SEC-087](#sec-087) | Low | verified | A save target's .part opens an existing file or link, skipping the private mode | crates/core/src/plugin_host/files.rs:63 |
@@ -397,6 +398,23 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [STD-002](#std-002) | Info | verified | Exempt tests, plain getters, and one-line trait methods from CS-CMT | `docs/workflow/code-standards.md` |
 
 ## Details
+
+### MOD-043
+
+**tools/catalog/src has 20 files of three kinds**
+
+| Field | Value |
+| --- | --- |
+| Status | superseded |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-05: now plugins/uplink/tools/catalog/src, 21 code files. 2026-11-08, 36b: the catalog tool's src has 22 code files. 2026-11-12: now plugins/uplink/tools/catalog/src, 22 top-level .rs files plus tui/; check.rs and checks.rs still side by side. 37d removed the catalog tool (D-GM-134) |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | 20 direct code files. check.rs next to checks.rs is a real trap for a reader. |
+| Why it matters | A reader cannot tell a command from shared plumbing. |
+| Suggestion | Group the commands in a commands folder. |
+| Decision | Defer, 2026-11-03: do when those files next change. |
 
 ### ERR-070
 

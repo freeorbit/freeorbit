@@ -1,12 +1,39 @@
-//! A service file as this tool writes it, in the shape the plugin's loader
-//! reads. Serde writes the TOML, so no text from a model can change its
-//! structure (SEC-INJECT).
+//! A service file as Add to shipped catalog writes it, in the shape the
+//! loader reads (GM-41, moved from the catalog tool in 37d). Serde writes the
+//! TOML, so no text from a model can change its structure (SEC-INJECT).
 
-use freeorbit_uplink::{Catalog, GuideBody, GuideSection, GuideSource, TaskGuide, TaskId};
+use std::panic::{catch_unwind, AssertUnwindSafe};
+
+use freeorbit_plugin_api::PluginError;
 use serde::Serialize;
 
-use crate::error::{CatalogError, Result};
-use crate::repo::load_catalog;
+use crate::services::catalog::{
+    parse_files, Catalog, GuideBody, GuideLink, GuideSection, GuideSource, TaskGuide, TaskId,
+};
+
+type Result<T> = std::result::Result<T, PluginError>;
+
+fn fail(why: String) -> PluginError {
+    PluginError::Other(why)
+}
+
+/// Load service files with the plugin's own loader. The loader panics on a
+/// bad file, which is right for a shipped one and wrong for one about to be
+/// written, so the panic comes back here as an error.
+pub fn load_catalog(files: &[(String, String)]) -> Result<Catalog> {
+    let borrowed: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(name, text)| (name.as_str(), text.as_str()))
+        .collect();
+    catch_unwind(AssertUnwindSafe(|| parse_files(&borrowed))).map_err(|payload| {
+        let why = payload
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| payload.downcast_ref::<&str>().copied())
+            .unwrap_or("the loader refused it");
+        fail(format!("The service files do not load: {why}."))
+    })
+}
 
 /// Everything a service file holds.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,7 +75,7 @@ impl GuideFile {
     /// The file's text, with the comment lines from the top of the old one.
     pub fn render(&self, old_text: Option<&str>) -> Result<String> {
         let body = toml::to_string(&self.out_file())
-            .map_err(|err| CatalogError::new(format!("`{}` would not write: {err}.", self.id)))?;
+            .map_err(|err| fail(format!("`{}` would not write: {err}.", self.id)))?;
         Ok(format!("{}{body}", top_comments(old_text.unwrap_or(""))))
     }
 
@@ -62,14 +89,7 @@ impl GuideFile {
             checked: self.checked.as_deref(),
             suggested: self.suggested.map(TaskId::id),
             help: self.help.as_deref(),
-            source: self
-                .sources
-                .iter()
-                .map(|source| OutLink {
-                    label: &source.label,
-                    address: &source.address,
-                })
-                .collect(),
+            source: self.sources.iter().map(OutLink::from).collect(),
             section: self.sections.iter().map(OutSection::new).collect(),
             task: self
                 .tasks
@@ -93,7 +113,7 @@ impl GuideFile {
         if GuideFile::from_catalog(&catalog, &self.id).as_ref() == Some(self) {
             Ok(())
         } else {
-            Err(CatalogError::new(format!(
+            Err(fail(format!(
                 "`{}` reads back different from what was written.",
                 self.id
             )))
@@ -165,13 +185,7 @@ impl<'a> OutTask<'a> {
                 id: task.id(),
                 covered: true,
                 checked: checked.as_deref(),
-                source: sources
-                    .iter()
-                    .map(|s| OutLink {
-                        label: &s.label,
-                        address: &s.address,
-                    })
-                    .collect(),
+                source: sources.iter().map(OutLink::from).collect(),
                 section: sections.iter().map(OutSection::new).collect(),
             },
             TaskGuide::NotCovered => Self {
@@ -189,6 +203,24 @@ impl<'a> OutTask<'a> {
 struct OutLink<'a> {
     label: &'a str,
     address: &'a str,
+}
+
+impl<'a> From<&'a GuideSource> for OutLink<'a> {
+    fn from(source: &'a GuideSource) -> Self {
+        Self {
+            label: &source.label,
+            address: &source.address,
+        }
+    }
+}
+
+impl<'a> From<&'a GuideLink> for OutLink<'a> {
+    fn from(link: &'a GuideLink) -> Self {
+        Self {
+            label: &link.label,
+            address: &link.address,
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -212,23 +244,15 @@ impl<'a> OutSection<'a> {
             heading: &section.heading,
             text,
             steps,
-            link: section
-                .links
-                .iter()
-                .map(|link| OutLink {
-                    label: &link.label,
-                    address: &link.address,
-                })
-                .collect(),
+            link: section.links.iter().map(OutLink::from).collect(),
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use freeorbit_uplink::GuideLink;
-
     use super::*;
+    use crate::services::catalog::GuideLink;
 
     fn guide() -> GuideFile {
         GuideFile {

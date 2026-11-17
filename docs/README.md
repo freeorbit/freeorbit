@@ -149,7 +149,6 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/story-changes.md](plugins/uplink/story-changes.md) | When each `GM-` acceptance line was added or changed, and its decision. |
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
-| [plugins/uplink/catalog-tool.md](plugins/uplink/catalog-tool.md) | The plan for `plugins/uplink/tools/catalog`: drafting service guides, and sending only the missing and outdated ones. |
 | [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
 | [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
 | [plugins/uplink/test-data/shared/README.md](plugins/uplink/test-data/shared/README.md) | Uplink test data every flow area shares: sources, personas, size profiles, the new-provider stand-ins (DS-GM-39), and shared journey states. |

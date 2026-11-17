@@ -41,7 +41,6 @@ freeorbit/
         migrations/       The plugin database's schema, one NNNN-name.sql per step
       ui/                 React package, with pages grouped by journey part
       data/               Provider list, and one catalog file per service
-      tools/catalog/      Drafts and refreshes the service files. Not shipped
       tools/testdata/     Rust crate: Uplink's synthetic data, fixtures, model script, and scenarios
     downlink/
       tools/companies/    Imports datarequests.org's records into the company list. Not shipped
@@ -184,7 +183,7 @@ Everything one plugin needs, in one folder.
   - `src/text/` holds the plugin's text helpers that several pages use, such as Uplink's `format` and Downlink's `dates` and `today`.
   - `src/pages/<part>/` has one folder per journey part, with `overview/` first. Uplink has `prepare/`, `move/`, `accounts/`, and `finish/`, and Downlink has `prepare/` and `requests/`.
 - `data` holds what ships with the plugin: the helper's instructions in `assistant.md`, the provider list in one file, and the service catalog as one TOML file per service, in `data/services/`.
-- `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Uplink's `tools/catalog`. They write files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
+- `tools` holds the plugin's own maintainer tools, each a Rust crate, such as Downlink's `tools/companies`, and its test data, `tools/testdata`. A maintainer tool writes files under `data/`. The app does not ship them, and the plugin does not depend on them. A tool for the whole repo goes in the root `tools/` instead.
 
 A new plugin copies this shape. Its id matches `docs/plugins/<plugin-id>/` and its frames folder in `docs/design/frames/`.
 
@@ -247,9 +246,12 @@ The workflows in `.github/workflows` run these, and none knows any feature. The 
 
 `pnpm fuzz <target> -- -max_total_time=60` runs one target, `mbox` or `archive`. The plugin's `fuzz` module is its way in. The crate keeps its own lockfile, so the app never builds it. It runs on the system's stable Rust through `RUSTC_BOOTSTRAP`. The review runs both targets in full mode.
 
-### `plugins/uplink/tools/catalog`
+### Uplink's service files
 
-The maintainer tool that drafts and refreshes the Uplink service files, sending only the missing and outdated ones. The app does not ship it, and the plugin does not depend on it. Its plan is in [catalog-tool.md](../plugins/uplink/catalog-tool.md). Drafts stay under `.cache/catalog/` until `accept` moves them into the plugin.
+The Guides tab finds and checks the guides, and a developer build's Add to shipped catalog writes a checked one into `plugins/uplink/data/services/` in the repository copy (GM-41, D-GM-074). The catalog tool that did this before was removed in 37d (D-GM-064).
+
+- `pnpm dev` turns on the desktop's `dev-catalog` feature and the UI's `__DEV_CATALOG__` flag together. A release build refuses the feature, and an everyday bundle has none of its code or text, as `tools/check/dev-catalog.test.mjs` checks (D-GM-136).
+- Its commands are typed in `packages/plugin-client/src/dev-bindings.ts`, never in `bindings.ts`. `cargo test -p freeorbit-desktop --features dev-catalog` rewrites the file, and a `pnpm dev` launch does too.
 
 ## Dependency rules
 

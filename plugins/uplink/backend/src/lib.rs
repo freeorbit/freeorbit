@@ -107,12 +107,13 @@ pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,
     CategoryOption, Classified, ListOrder,
 };
-pub use services::scan::senders::{group_senders, SenderGroup};
 pub use services::scan::{
     clear as clear_scan, read as read_scan, read_in as read_scan_in, status as scan_status,
     FoundService, ScanPhase, ScanStatus, JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART,
     JOB_TITLE as SCAN_JOB_TITLE,
 };
+#[cfg(feature = "dev-catalog")]
+pub use services::ship::{ship_preview, ship_write, ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
 pub use shell::{
     copy_folders, copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps,
     move_view, read_archive_steps, start_scan_steps, tell_send_steps, MoveView,

@@ -70,29 +70,39 @@
   <div class="hstack tight"><h2 class="h2">Add Chase to the shipped catalog?</h2><span class="pill accent push">Developer build</span></div>
   <p class="secondary">Writes <span class="strong">plugins/uplink/data/services/chase.toml</span> in your repository copy at ~/src/freeorbit. Nothing is committed: land it on a branch by pull request.</p>
   <div class="ship mt-3">
-    <div><div class="label">Now, checked Nov 2025</div>
-<pre class="inset small code">[guide.change_email]
-checked = "2025-11-04"
+    <div><div class="label">Now</div>
+<pre class="inset small code">id = "chase"
+name = "Chase"
+category = "finance"
+domains = ["chase.com"]
+<span class="del">checked = "2025-11-04"</span>
 
-[[guide.change_email.section]]
+[[source]]
+<span class="del">label = "Update your account"</span>
+<span class="del">address = "https://www.chase.com/help/update"</span>
+
+[[section]]
 heading = "Where to change it"
-<span class="del">text = "Profile &amp; settings › Contact info"</span>
-
-[[guide.change_email.source]]
-<span class="del">label = "Update your account"</span></pre></div>
+<span class="del">text = "Profile &amp; settings › Contact info"</span></pre></div>
     <div><div class="label">After, checked by you 13 Nov 2026</div>
-<pre class="inset small code">[guide.change_email]
+<pre class="inset small code">id = "chase"
+name = "Chase"
+category = "finance"
+domains = ["chase.com"]
 <span class="add">checked = "2026-11-13"</span>
 
-[[guide.change_email.section]]
-heading = "Where to change it"
-<span class="add">text = "Account › Profile › Email"</span>
+[[source]]
+<span class="add">label = "Change your email address"</span>
+<span class="add">address = "https://www.chase.com/help/email"</span>
 
-[[guide.change_email.source]]
-<span class="add">label = "Change your email address"</span></pre></div>
+[[section]]
+heading = "Where to change it"
+<span class="add">text = "Account › Profile › Email"</span></pre></div>
   </div>
   <p class="small muted mt-2">Written: name, public domains, category, the guide's tasks, sources, and the checked date. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
+  <p class="small muted">Stays on this computer: Delete account. Our guides never cover these.</p>
   <div class="dialog-actions">
+    <span class="btn">Change folder</span>
     <span class="btn">Cancel</span>
     <span class="btn primary">Write chase.toml</span>
   </div>

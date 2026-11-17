@@ -10,3 +10,5 @@ pub(crate) mod guides;
 pub(crate) mod handover;
 pub(crate) mod placement;
 pub(crate) mod scan;
+#[cfg(feature = "dev-catalog")]
+pub(crate) mod ship;

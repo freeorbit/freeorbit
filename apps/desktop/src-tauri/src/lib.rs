@@ -18,6 +18,11 @@ fn plugins() -> Vec<Arc<dyn Plugin>> {
 
 const BINDINGS: &str = "../../../packages/plugin-client/src/bindings.ts";
 
+/// The developer build's own commands, typed apart so an everyday build's
+/// bindings never name them (D-GM-136).
+#[cfg(feature = "dev-catalog")]
+const DEV_BINDINGS: &str = "../../../packages/plugin-client/src/dev-bindings.ts";
+
 /// How long the shell waits between asking core which plugins are due.
 const TICK_CHECK: std::time::Duration = std::time::Duration::from_secs(60);
 
@@ -217,11 +222,34 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     ])
 }
 
+/// The developer build's commands: Add to shipped catalog (GM-41).
+#[cfg(feature = "dev-catalog")]
+pub fn dev_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
+    tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
+        commands::uplink::ship::uplink_ship_preview,
+        commands::uplink::ship::uplink_ship_choose_repo,
+        commands::uplink::ship::uplink_ship_write,
+    ])
+}
+
+/// The names `dev_specta_builder` answers, so one handler can send each call
+/// to the builder that has it.
+#[cfg(feature = "dev-catalog")]
+const DEV_COMMANDS: [&str; 3] = [
+    "uplink_ship_preview",
+    "uplink_ship_choose_repo",
+    "uplink_ship_write",
+];
+
 /// Write the TypeScript bindings the UI is typed against. The file is replaced
 /// only when it changes, since each write makes Vite reload every open window,
 /// and a screen review runs several apps on one Vite.
 pub fn export_bindings(builder: &tauri_specta::Builder<tauri::Wry>) {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(BINDINGS);
+    export_to(builder, BINDINGS);
+}
+
+fn export_to(builder: &tauri_specta::Builder<tauri::Wry>, file: &str) {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file);
     // Outside the watched folder, so the draft itself does not wake Vite, and
     // in a new folder only this user can open, so nothing planted in the shared
     // temp folder is followed (SEC-059).
@@ -265,6 +293,23 @@ pub fn run() {
 
     #[cfg(debug_assertions)]
     export_bindings(&builder);
+    #[cfg(feature = "dev-catalog")]
+    let dev = dev_specta_builder();
+    #[cfg(feature = "dev-catalog")]
+    export_to(&dev, DEV_BINDINGS);
+    #[cfg(feature = "dev-catalog")]
+    let handler = {
+        let (main, dev) = (builder.invoke_handler(), dev.invoke_handler());
+        move |invoke: tauri::ipc::Invoke<tauri::Wry>| {
+            if DEV_COMMANDS.contains(&invoke.message.command()) {
+                dev(invoke)
+            } else {
+                main(invoke)
+            }
+        }
+    };
+    #[cfg(not(feature = "dev-catalog"))]
+    let handler = builder.invoke_handler();
 
     let app = tauri::Builder::default();
     #[cfg(debug_assertions)]
@@ -275,7 +320,7 @@ pub fn run() {
     app.plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(builder.invoke_handler())
+        .invoke_handler(handler)
         .setup(move |app| {
             builder.mount_events(app);
             #[cfg(debug_assertions)]
@@ -411,5 +456,13 @@ mod tests {
     #[test]
     fn export_bindings() {
         super::export_bindings(&super::specta_builder());
+    }
+
+    /// `cargo test -p freeorbit-desktop --features dev-catalog` keeps the
+    /// developer build's bindings in step (D-GM-136).
+    #[cfg(feature = "dev-catalog")]
+    #[test]
+    fn export_dev_bindings() {
+        super::export_to(&super::dev_specta_builder(), super::DEV_BINDINGS);
     }
 }

@@ -185,3 +185,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-17: 37g started and built: the plugin context carries its app's day (AppDay), set at a debug start from FREEORBIT_TODAY or by a test's Core; the Guides tests run in parallel again (~38 s from ~200 s).
 - 2026-11-17: 37g done: light review with MOD-210, ERR-072, TEST-041, NAME-017 fixed; ERR-070 verified; a full Rust run takes 79 s.
 - 2026-11-17: 37h, 37i, and 37j added to the build order before 37d: test timings with stand-in delays off, built scenarios cached, and tools/testdata split per plugin; research in docs/research/test-growth.md.
+- 2026-11-17: 37d started: Add to shipped catalog (GM-41) and the catalog tool's removal; the Reorder icon was already built in 38j3.
+- 2026-11-17: 37d done: Add to shipped catalog in a developer build only, the catalog tool removed, GM-41.13 added; light review with MOD-217, MOD-219, MOD-220 fixed and MOD-218 deferred to 37f; gm-guides-ship checked by hand and gains Change folder.

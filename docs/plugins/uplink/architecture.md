@@ -174,7 +174,11 @@ GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many servi
   - The detail chooses Mine, then Found while newer than ours, then Ours (D-GM-066).
 - **Flags.** `guide_flag` holds a service, a task, and the user's reason. The reason is never sent: the request says only that the user flagged it.
 - **Runs.** `guide_run` holds each run's date, cap, spend, and per-service results, for the summary and Review's groups. Spend counts toward core's monthly total too.
-- **Add to shipped catalog** (GM-41, D-GM-074). Behind the `dev-catalog` Cargo feature, which only `pnpm tauri dev` turns on. The repo path is a developer setting that must hold `plugins/uplink/data/services`. It writes one service file with the existing TOML writer, carried over from the catalog tool's `service_file.rs`, after showing the file before and after. It writes nothing from the archive.
+- **Add to shipped catalog** (GM-41, D-GM-074). Behind the `dev-catalog` Cargo feature, which only `pnpm dev` turns on, and a release build refuses.
+  - It sits on a service tab's checked found guide (D-GM-134). The dialog shows the service's file in the repository copy now and after, and names the found guides that stay here: Delete account and the user's own tasks.
+  - The repository copy is a folder picked in the dialog and remembered as a save folder for its `plugins/uplink/data/services` (D-GM-135). The app reads that folder's files and passes them in, so the plugin never sees the path.
+  - `services/ship` builds the file with the TOML writer carried over from the catalog tool, proves it loads beside the other files, and writes it. Only the catalog and the checked found guides go in, never anything from the archive.
+  - Its commands are in `dev-bindings.ts`, and the UI loads its dialog behind `__DEV_CATALOG__`, so an everyday build has none of it (D-GM-136).
 - **Stand-in.** `tools/testdata-base` gets a stand-in Claude that answers the Messages API with canned search and fetch blocks and replies built from the synthetic services, including a refusal, a wrong key, no credit, a page off the service's domains, and a planted link (D-GM-075).
 
 Moved from the catalog tool, and then deleted with it: the request and reply shapes, the checks, the TOML writer, and the prompt. Dropped (D-GM-076): the candidate list and `catalog-state.toml`, page hashes, and Haiku's categorising.
