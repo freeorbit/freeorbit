@@ -72,6 +72,7 @@ export function Checklist({
       <Progress rows={rows} active={statusFilter} />
       <ListDetail
         tight
+        pane={{ id: "uplink.checklist", label: "Resize the service list" }}
         list={
           <div
             className={styles.listPanel}

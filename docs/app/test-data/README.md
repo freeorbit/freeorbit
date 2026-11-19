@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-16
+Updated: 2026-11-19
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -44,7 +44,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 | APP-07.4 | walked 38i |
 | APP-16.2 | walk |
 | APP-19.2 | walk |
-| APP-25.6 | walk |
+| APP-25.6 | walked 37r |
 | APP-36.3 | walk |
 | APP-44.15 | 37b2 |
 
@@ -52,6 +52,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-19: DS-APP-11 gains the dragged edges and their limits; R-APP-17 covers APP-25. No journey state: the widths live in the window's storage, not the data folder. G-APP-44 to G-APP-46 answered by D-DS-043 (APP-25).
 - 2026-11-16: APP-44 first covered at 37a's start: the `claude-reply` classes, the `app-claude` state, fixtures ai-03 to ai-05, and gaps G-APP-41 to G-APP-43, closed the same day by APP-44.14 to .16 (D-APP-070) (APP-44).
 
 - 2026-11-16: one dataset per flow area under D-WF-102: DS-APP-4 joins DS-APP-3; ruleless rows pruned (D-WF-101). No story changed.

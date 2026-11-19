@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, type Ref, useCallback, useEffect, useRef, useState } from "react";
 
 import {
   commands,
@@ -121,7 +121,7 @@ function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState })
 // plugin that is open, with its instructions shown read only. APP-30: the fixed
 // card. APP-31: the model for this plugin. A reply is laid out by the ui-kit's
 // Reply, which draws text as text, so it cannot add links, images, or controls. The toggle is in the shell.
-export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
+export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref?: Ref<HTMLElement> }) {
   const [question, setQuestion] = useState("");
   const [showInstructions, setShowInstructions] = useState(false);
   const { busy, error, setError, run } = useAction();
@@ -139,7 +139,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
 
   if (!pluginId) {
     return (
-      <aside className={styles.panel} aria-label="Assistant">
+      <aside ref={ref} className={styles.panel} aria-label="Assistant">
         <h2 className={styles.title}>Assistant</h2>
         <p className={styles.note}>Open a plugin to ask its helper.</p>
       </aside>
@@ -169,7 +169,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
 
   if (!panel) {
     return (
-      <aside className={styles.panel} aria-label="Assistant">
+      <aside ref={ref} className={styles.panel} aria-label="Assistant">
         <h2 className={styles.title}>Assistant</h2>
         <ErrorLine text={error} />
       </aside>
@@ -188,7 +188,7 @@ export function AssistantPanel({ pluginId }: { pluginId: string | null }) {
   );
 
   return (
-    <aside className={styles.panel} aria-label="Assistant">
+    <aside ref={ref} className={styles.panel} aria-label="Assistant">
       <h2 className={styles.title}>Assistant</h2>
       {noModel ? (
         <>

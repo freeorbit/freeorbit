@@ -145,7 +145,7 @@ Shared React components that match the frames. The shell and every plugin UI use
   | Folder | Holds |
   | --- | --- |
   | `controls/` | What the user changes: Button, Choice, Field, DateField, Select, Switch, FormRow |
-  | `layout/` | How a page is laid out: PageHeader, PageTabs, PartLayout, PartHeader, ListDetail, BlockGrid, Box, GroupBox, PinnedFoot |
+  | `layout/` | How a page is laid out: PageHeader, PageTabs, PartLayout, PartHeader, ListDetail, SplitPanes, PaneHandle, BlockGrid, Box, GroupBox, PinnedFoot |
   | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, Icon |
   | `feedback/` | State and answers: Status, Pill, Progress, ErrorLine, HelpStrip, ConfirmDialog |
   | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |

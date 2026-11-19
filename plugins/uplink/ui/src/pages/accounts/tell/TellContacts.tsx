@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ErrorLine, Icon, Rows, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -83,60 +83,66 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
           </div>
         </div>
       )}
-      <div className={styles.layout}>
-        <PickList
-          tell={tell}
-          pickable={people.withEmail.length}
-          picked={people.picked.length}
-          noEmail={people.noEmail}
-          busy={busy}
-          search={flow.search}
-          onSearch={flow.setSearch}
-          run={run}
-        />
-        <section className={styles.message}>
-          <MessageBox
-            drafted={tell.drafted}
-            addresses={Boolean(tell.oldAddress && tell.newAddress)}
-            canDraft={flow.canDraft}
-            drafting={flow.drafting}
-            whereDraftGoes={flow.whereDraftGoes}
-            busy={busy}
-            subject={flow.subject}
-            body={flow.body}
-            onSubject={flow.setSubject}
-            onBody={flow.setBody}
-            onSave={flow.saveMessage}
-            onDraft={flow.draft}
-            onBackToTemplate={flow.backToTemplate}
-          />
-          <SendActions
+      <SplitPanes
+        pane={{ id: "uplink.tell", label: "Resize the list of who to tell" }}
+        className={styles.layout}
+        start={
+          <PickList
             tell={tell}
-            guided={guided}
-            site={site}
-            from={from}
+            pickable={people.withEmail.length}
             picked={people.picked.length}
-            pending={people.pending}
-            subject={flow.subject}
-            body={flow.body}
-            copied={flow.copied}
+            noEmail={people.noEmail}
             busy={busy}
-            onCopy={flow.copy}
-            onTold={flow.markTold}
-            onConfirm={() => flow.setConfirming(true)}
-            onResults={() => flow.setShowResults(true)}
-            finish={
-              <>
-                <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
-                  Finish without telling anyone
-                </Button>
-                {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
-              </>
-            }
+            search={flow.search}
+            onSearch={flow.setSearch}
+            run={run}
           />
-          <ErrorLine text={error} className={styles.error} />
-        </section>
-      </div>
+        }
+        end={
+          <section className={styles.message}>
+            <MessageBox
+              drafted={tell.drafted}
+              addresses={Boolean(tell.oldAddress && tell.newAddress)}
+              canDraft={flow.canDraft}
+              drafting={flow.drafting}
+              whereDraftGoes={flow.whereDraftGoes}
+              busy={busy}
+              subject={flow.subject}
+              body={flow.body}
+              onSubject={flow.setSubject}
+              onBody={flow.setBody}
+              onSave={flow.saveMessage}
+              onDraft={flow.draft}
+              onBackToTemplate={flow.backToTemplate}
+            />
+            <SendActions
+              tell={tell}
+              guided={guided}
+              site={site}
+              from={from}
+              picked={people.picked.length}
+              pending={people.pending}
+              subject={flow.subject}
+              body={flow.body}
+              copied={flow.copied}
+              busy={busy}
+              onCopy={flow.copy}
+              onTold={flow.markTold}
+              onConfirm={() => flow.setConfirming(true)}
+              onResults={() => flow.setShowResults(true)}
+              finish={
+                <>
+                  <Button disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellFinishWithout()))}>
+                    Finish without telling anyone
+                  </Button>
+                  {tell.nobody && <span className={styles.done}>Done. You chose to tell nobody.</span>}
+                </>
+              }
+            />
+            <ErrorLine text={error} className={styles.error} />
+          </section>
+        }
+      />
       {flow.confirming && (
         <ConfirmSend tell={tell} count={people.pending.length} subject={flow.subject} busy={busy} onConfirm={send} onCancel={() => flow.setConfirming(false)} />
       )}
