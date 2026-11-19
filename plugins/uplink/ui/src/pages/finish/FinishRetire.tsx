@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, counted, Icon, OptionCard, Pill } from "@freeorbit/ui-kit";
@@ -52,75 +52,27 @@ export function FinishRetire({
       </StepHelp>
 
       {finish.retired ? (
-        <>
-          <p className={styles.done}>The move is finished.</p>
-          <p className={styles.secondary}>
-            {finish.retired === "deleted"
-              ? `You chose to delete ${gmail}. Deletion was started on Google's page${finish.retiredOn ? ` on ${dayLabel(finish.retiredOn)}` : ""}. This app cannot see whether Google finished it.`
-              : `You kept ${gmail} dormant${finish.retiredOn ? ` on ${dayLabel(finish.retiredOn)}` : ""}. Forwarding stays on, so late mail still reaches ${newAddress}.`}
-          </p>
-          {toDo}
-          <div className={styles.foot}>
-            {finish.retired === "deleted" && (
-              <Button size="small" onClick={() => void openWebAddress(finish.deletePage)}>
-                Open Google's delete page
-                <Icon name="external" />
-              </Button>
-            )}
-            {finish.watch.mode === "mailbox" && !finish.watch.stopped && (
-              <span className={styles.footNote}>Watching for missed services goes on until you stop it on the Watch step.</span>
-            )}
-          </div>
-        </>
+        <Retired finish={finish} gmail={gmail} newAddress={newAddress} toDo={toDo} />
       ) : (
-        <>
-          {waiting ? (
-            <div className={styles.inset}>
-              <span>Retire waits for the final Takeout backup. Take it, or skip it on purpose.</span>
-              <Button variant="text" size="small" onClick={onOpenBackup}>
-                Go to the backup
-              </Button>
-            </div>
-          ) : (
-            <p className={styles.faint}>Choose what happens to {gmail}.</p>
-          )}
-          {toDo}
-          <div className={styles.options} role="radiogroup" aria-label="What happens to Gmail">
-            <Option
-              checked={!waiting && choice === "dormant"}
-              disabled={waiting}
-              title="Keep Gmail dormant"
-              body={`Gmail stays open with forwarding on, so late mail still reaches ${newAddress}. You can delete it later.`}
-              onPick={() => setChoice("dormant")}
-            />
-            <Option
-              checked={!waiting && choice === "deleted"}
-              disabled={waiting}
-              title="Delete the mailbox"
-              body={`You delete Gmail on Google's own page. Mail copied to ${provider} stays. The rest of the Google account is not removed.`}
-              onPick={() => setChoice("deleted")}
-            />
-          </div>
-          <div className={styles.foot}>
-            <Button
-              variant="primary"
-              disabled={waiting || busy}
-              onClick={() => (choice === "dormant" ? void onRetire("dormant") : setConfirm(true))}
-            >
-              {waiting ? "Finish" : choice === "dormant" ? "Keep dormant and finish" : "Delete the mailbox…"}
-            </Button>
-            <span className={styles.footNote}>
-              {waiting ? "Choose after the backup step." : choice === "dormant" ? "Forwarding and watching stay on." : "You confirm first."}
-            </span>
-          </div>
-        </>
+        <RetireOptions
+          choice={choice}
+          waiting={waiting}
+          busy={busy}
+          gmail={gmail}
+          newAddress={newAddress}
+          provider={provider}
+          toDo={toDo}
+          onOpenBackup={onOpenBackup}
+          onPick={setChoice}
+          onFinish={() => (choice === "dormant" ? void onRetire("dormant") : setConfirm(true))}
+        />
       )}
 
       {confirm && (
-        <ConfirmDialog
-          title="Delete the Gmail mailbox?"
-          confirmLabel="Continue to Google"
-          cancelLabel="Keep Gmail dormant"
+        <RetireDialog
+          finish={finish}
+          gmail={gmail}
+          newAddress={newAddress}
           busy={busy}
           onCancel={() => {
             setConfirm(false);
@@ -132,35 +84,154 @@ export function FinishRetire({
               if (ok) void openWebAddress(finish.deletePage);
             });
           }}
-        >
-          <p>
-            Google deletes {gmail} and all of its mail. Google may not let you undo it. You finish this on Google's own
-            page.
-          </p>
-          {/* GM-23.10: forwarding and Move only when they hold; the sign-in always. */}
-          <p className={styles.dangerLabel}>Before you delete</p>
-          <div className={styles.dialogList}>
-            {finish.forwardingOn && <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>}
-            {!finish.moveChecked && <span>The copy in Move is not checked yet.</span>}
-            <span>
-              Google asks for a sign-in address that is not Gmail and checks it first. It can be {newAddress}.
-            </span>
-          </div>
-          <p className={styles.dangerLabel}>Still in your Google account. This plugin does not remove it.</p>
-          <div className={styles.dialogList}>
-            <span>Drive and Photos</span>
-            <span>Purchases and subscriptions on Google Play</span>
-            <span>Sign-in on your Android phone</span>
-          </div>
-          <p className={styles.keptLabel}>Kept</p>
-          <div className={styles.dialogList}>
-            <span>Mail copied to {newAddress}</span>
-            {finish.backup === "done" && finish.backupOn && <span>Your Takeout backup from {dayLabel(finish.backupOn)}</span>}
-            <span>Your checklist in Freeorbit</span>
-          </div>
-        </ConfirmDialog>
+        />
       )}
     </section>
+  );
+}
+
+/** The finished move: which choice was made and when, what is still to do, and Google's delete page after a delete. */
+function Retired({ finish, gmail, newAddress, toDo }: { finish: Finish; gmail: string; newAddress: string; toDo: ReactNode }) {
+  return (
+    <>
+      <p className={styles.done}>The move is finished.</p>
+      <p className={styles.secondary}>
+        {finish.retired === "deleted"
+          ? `You chose to delete ${gmail}. Deletion was started on Google's page${finish.retiredOn ? ` on ${dayLabel(finish.retiredOn)}` : ""}. This app cannot see whether Google finished it.`
+          : `You kept ${gmail} dormant${finish.retiredOn ? ` on ${dayLabel(finish.retiredOn)}` : ""}. Forwarding stays on, so late mail still reaches ${newAddress}.`}
+      </p>
+      {toDo}
+      <div className={styles.foot}>
+        {finish.retired === "deleted" && (
+          <Button size="small" onClick={() => void openWebAddress(finish.deletePage)}>
+            Open Google's delete page
+            <Icon name="external" />
+          </Button>
+        )}
+        {finish.watch.mode === "mailbox" && !finish.watch.stopped && (
+          <span className={styles.footNote}>Watching for missed services goes on until you stop it on the Watch step.</span>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The choice before the move is finished: what waits on the backup, the two retire cards, and the button that finishes. */
+function RetireOptions({
+  choice,
+  waiting,
+  busy,
+  gmail,
+  newAddress,
+  provider,
+  toDo,
+  onOpenBackup,
+  onPick,
+  onFinish,
+}: {
+  choice: RetireChoice;
+  waiting: boolean;
+  busy: boolean;
+  gmail: string;
+  newAddress: string;
+  provider: string;
+  toDo: ReactNode;
+  onOpenBackup: () => void;
+  onPick: (choice: RetireChoice) => void;
+  onFinish: () => void;
+}) {
+  return (
+    <>
+      {waiting ? (
+        <div className={styles.inset}>
+          <span>Retire waits for the final Takeout backup. Take it, or skip it on purpose.</span>
+          <Button variant="text" size="small" onClick={onOpenBackup}>
+            Go to the backup
+          </Button>
+        </div>
+      ) : (
+        <p className={styles.faint}>Choose what happens to {gmail}.</p>
+      )}
+      {toDo}
+      <div className={styles.options} role="radiogroup" aria-label="What happens to Gmail">
+        <Option
+          checked={!waiting && choice === "dormant"}
+          disabled={waiting}
+          title="Keep Gmail dormant"
+          body={`Gmail stays open with forwarding on, so late mail still reaches ${newAddress}. You can delete it later.`}
+          onPick={() => onPick("dormant")}
+        />
+        <Option
+          checked={!waiting && choice === "deleted"}
+          disabled={waiting}
+          title="Delete the mailbox"
+          body={`You delete Gmail on Google's own page. Mail copied to ${provider} stays. The rest of the Google account is not removed.`}
+          onPick={() => onPick("deleted")}
+        />
+      </div>
+      <div className={styles.foot}>
+        <Button variant="primary" disabled={waiting || busy} onClick={onFinish}>
+          {waiting ? "Finish" : choice === "dormant" ? "Keep dormant and finish" : "Delete the mailbox…"}
+        </Button>
+        <span className={styles.footNote}>
+          {waiting ? "Choose after the backup step." : choice === "dormant" ? "Forwarding and watching stay on." : "You confirm first."}
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** The confirmation before Google's delete page: what is lost, what stays in the Google account, and what is kept (gm-confirm-retire). */
+function RetireDialog({
+  finish,
+  gmail,
+  newAddress,
+  busy,
+  onCancel,
+  onConfirm,
+}: {
+  finish: Finish;
+  gmail: string;
+  newAddress: string;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <ConfirmDialog
+      title="Delete the Gmail mailbox?"
+      confirmLabel="Continue to Google"
+      cancelLabel="Keep Gmail dormant"
+      busy={busy}
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    >
+      <p>
+        Google deletes {gmail} and all of its mail. Google may not let you undo it. You finish this on Google's own
+        page.
+      </p>
+      {/* GM-23.10: forwarding and Move only when they hold; the sign-in always. */}
+      <p className={styles.dangerLabel}>Before you delete</p>
+      <div className={styles.dialogList}>
+        {finish.forwardingOn && <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>}
+        {!finish.moveChecked && <span>The copy in Move is not checked yet.</span>}
+        <span>
+          Google asks for a sign-in address that is not Gmail and checks it first. It can be {newAddress}.
+        </span>
+      </div>
+      <p className={styles.dangerLabel}>Still in your Google account. This plugin does not remove it.</p>
+      <div className={styles.dialogList}>
+        <span>Drive and Photos</span>
+        <span>Purchases and subscriptions on Google Play</span>
+        <span>Sign-in on your Android phone</span>
+      </div>
+      <p className={styles.keptLabel}>Kept</p>
+      <div className={styles.dialogList}>
+        <span>Mail copied to {newAddress}</span>
+        {finish.backup === "done" && finish.backupOn && <span>Your Takeout backup from {dayLabel(finish.backupOn)}</span>}
+        <span>Your checklist in Freeorbit</span>
+      </div>
+    </ConfirmDialog>
   );
 }
 

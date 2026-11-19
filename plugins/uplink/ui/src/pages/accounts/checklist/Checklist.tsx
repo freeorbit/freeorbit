@@ -39,32 +39,8 @@ export function Checklist({
   onRemove: (organization: string) => Promise<boolean>;
   onGuideChanged: () => void;
 }) {
-  const {
-    reordering,
-    setReordering,
-    category,
-    setCategoryFilter,
-    statusFilter,
-    setStatusFilter,
-    search,
-    setSearch,
-    hiddenMatches,
-    searchAll,
-    collapsed,
-    removing,
-    setRemoving,
-    usedCategories,
-    shown,
-    groups,
-    lead,
-    selected,
-    setSelectedId,
-    next,
-    panel,
-    open,
-    toggle,
-    reveal,
-  } = useChecklistView(rows, order, categories);
+  const view = useChecklistView(rows, order, categories);
+  const { statusFilter, removing, setRemoving, selected, next, open } = view;
   const listFade = useScrollFade<HTMLDivElement>();
 
   return (
@@ -74,47 +50,16 @@ export function Checklist({
         tight
         pane={{ id: "uplink.checklist", label: "Resize the service list" }}
         list={
-          <div
-            className={styles.listPanel}
-            ref={(node) => {
-              panel.current = node;
-              listFade(node);
-            }}
-          >
-            <ChecklistToolbar
-              order={order}
-              reordering={reordering}
-              busy={busy}
-              category={category}
-              categories={usedCategories}
-              status={statusFilter}
-              search={search}
-              onSearch={setSearch}
-              onCategory={setCategoryFilter}
-              onStatus={setStatusFilter}
-              onReordering={setReordering}
-              onReset={onReset}
-            />
-            {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
-            {groups.map((group, groupIndex) => (
-              <ServiceGroup
-                key={group.id}
-                group={group}
-                isLead={lead?.id === group.id}
-                position={groupIndex}
-                groupCount={groups.length}
-                reordering={reordering}
-                isCollapsed={!reordering && collapsed.has(group.id)}
-                selected={selected?.organization}
-                busy={busy}
-                onToggle={() => toggle(group.id)}
-                onSelect={setSelectedId}
-                onMove={onMove}
-                onMoveGroup={onMoveGroup}
-              />
-            ))}
-            <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={reveal} />
-          </div>
+          <ServiceList
+            view={view}
+            listFade={listFade}
+            order={order}
+            busy={busy}
+            onMove={onMove}
+            onMoveGroup={onMoveGroup}
+            onReset={onReset}
+            onAdd={onAdd}
+          />
         }
         detail={
           selected && (
@@ -146,6 +91,93 @@ export function Checklist({
         />
       )}
     </>
+  );
+}
+
+/** The list panel: the toolbar, what an empty list says, the groups of services, and the add link. */
+function ServiceList({
+  view,
+  listFade,
+  order,
+  busy,
+  onMove,
+  onMoveGroup,
+  onReset,
+  onAdd,
+}: {
+  view: ReturnType<typeof useChecklistView>;
+  listFade: (node: HTMLDivElement | null) => void;
+  order: ListOrder;
+  busy: boolean;
+  onMove: (organization: string, direction: "earlier" | "later") => void;
+  onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
+  onReset: () => void;
+  onAdd: (name: string) => Promise<ServiceAdded | null>;
+}) {
+  const {
+    reordering,
+    setReordering,
+    category,
+    setCategoryFilter,
+    statusFilter,
+    setStatusFilter,
+    search,
+    setSearch,
+    hiddenMatches,
+    searchAll,
+    collapsed,
+    usedCategories,
+    shown,
+    groups,
+    lead,
+    selected,
+    setSelectedId,
+    panel,
+    toggle,
+    reveal,
+  } = view;
+  return (
+    <div
+      className={styles.listPanel}
+      ref={(node) => {
+        panel.current = node;
+        listFade(node);
+      }}
+    >
+      <ChecklistToolbar
+        order={order}
+        reordering={reordering}
+        busy={busy}
+        category={category}
+        categories={usedCategories}
+        status={statusFilter}
+        search={search}
+        onSearch={setSearch}
+        onCategory={setCategoryFilter}
+        onStatus={setStatusFilter}
+        onReordering={setReordering}
+        onReset={onReset}
+      />
+      {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
+      {groups.map((group, groupIndex) => (
+        <ServiceGroup
+          key={group.id}
+          group={group}
+          isLead={lead?.id === group.id}
+          position={groupIndex}
+          groupCount={groups.length}
+          reordering={reordering}
+          isCollapsed={!reordering && collapsed.has(group.id)}
+          selected={selected?.organization}
+          busy={busy}
+          onToggle={() => toggle(group.id)}
+          onSelect={setSelectedId}
+          onMove={onMove}
+          onMoveGroup={onMoveGroup}
+        />
+      ))}
+      <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={reveal} />
+    </div>
   );
 }
 

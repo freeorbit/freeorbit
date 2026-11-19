@@ -197,3 +197,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-19: 37t started: the eleven backend findings; for NAME-016 Ken chose the store split only, keeping the `guides` module and FindNew names.
 - 2026-11-19: 37t done: the eleven findings fixed; light review's PERF-035, PERF-036, MOD-238 and CMT-062 fixed, MOD-239 to 37u; screen review deferred. 37o next.
 - 2026-11-19: 37p started and done: the scan's pause check reads the on/off flag four times a second, not per message; the Tell tab re-reads only for its own tables and redraws only changed rows; the checklist skips unchanged reads; three costs accepted by Ken (PERF-010, 013, 020).
+- 2026-11-20: 37u started and done on `app/ui-splits`: the components the review named are split to 100 lines or under, Guides labels and the cap range come from the backend (MOD-202), and a ui-kit NoWrap replaces two .nowrap copies; light review; screen review deferred.

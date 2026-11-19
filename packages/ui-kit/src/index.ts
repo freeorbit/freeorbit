@@ -52,5 +52,6 @@ export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextField
 export { Inset, Panel, Row, Rows } from "./layout/Box/Box.tsx";
 export { PageTabs, type PageTab } from "./layout/PageTabs/PageTabs.tsx";
 export { StepNumber } from "./content/StepNumber/StepNumber.tsx";
+export { NoWrap } from "./content/NoWrap/NoWrap.tsx";
 export { ListGroup } from "./content/ListGroup/ListGroup.tsx";
 export { Progress, type ProgressSegment, type ProgressTone } from "./feedback/Progress/Progress.tsx";

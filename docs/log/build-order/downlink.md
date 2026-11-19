@@ -119,3 +119,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-17: 37k started on `downlink/save-own-speed`: adding an own company folded the whole shipped list each time; the list's names are now folded once.
 - 2026-11-17: 37k done. Light review, no findings; the large-mix test takes 6.1 s from 14.2 s.
 - 2026-11-19: 37v started and done: the export words history as the Wait timeline does, held by one golden file (D-DR-066, MOD-185), one folded company index (MOD-230), and one test_support module (MOD-186).
+- 2026-11-20: 37u started and done on `app/ui-splits`: the components the review named are split to 100 lines or under, Guides labels and the cap range come from the backend (MOD-202), and a ui-kit NoWrap replaces two .nowrap copies; light review; screen review deferred.

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: a9857dc1 on 2026-11-19, diff.
+Last reviewed: 38bba671 on 2026-11-20, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c030622a..3ebfe154` and uncommitted | 2026-11-20 | diff |
 | `2b42c54d..a9857dc1`, chunk 37p | 2026-11-19 | diff |
 | `029f4e08..4610060e`, chunk 37v | 2026-11-19 | diff |
 | `9dbb398d..029f4e08` and uncommitted | 2026-11-19 | diff |
@@ -33,31 +34,31 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-241](#mod-241) | Low | accepted | FindNew and Requests stay over 100 lines after the memo glue | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:22 |
-| [MOD-239](#mod-239) | Low | accepted | FinishWatch is 110 lines | plugins/uplink/ui/src/pages/finish/FinishWatch.tsx:14 |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | accepted | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-098](#sec-098) | Medium | accepted | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
-| [MOD-174](#mod-174) | Info | accepted | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
-| [MOD-153](#mod-153) | Info | accepted | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
-| [MOD-046](#mod-046) | Low | accepted | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
-| [MOD-110](#mod-110) | Low | accepted | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
-| [MOD-042](#mod-042) | Low | accepted | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
-| [MOD-054](#mod-054) | Low | accepted | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
-| [MOD-190](#mod-190) | Low | accepted | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
-| [MOD-194](#mod-194) | Low | accepted | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
-| [MOD-202](#mod-202) | Low | accepted | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
-| [MOD-205](#mod-205) | Low | accepted | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
-| [MOD-218](#mod-218) | Low | accepted | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
-| [MOD-231](#mod-231) | Low | accepted | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
-| [MOD-206](#mod-206) | Low | accepted | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-241](#mod-241) | Low | fixed | FindNew and Requests stay over 100 lines after the memo glue | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:22 |
+| [MOD-239](#mod-239) | Low | fixed | FinishWatch is 110 lines | plugins/uplink/ui/src/pages/finish/FinishWatch.tsx:14 |
+| [MOD-174](#mod-174) | Info | fixed | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
+| [MOD-153](#mod-153) | Info | fixed | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
+| [MOD-046](#mod-046) | Low | fixed | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
+| [MOD-110](#mod-110) | Low | fixed | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
+| [MOD-042](#mod-042) | Low | fixed | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
+| [MOD-054](#mod-054) | Low | fixed | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [MOD-190](#mod-190) | Low | fixed | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
+| [MOD-194](#mod-194) | Low | fixed | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
+| [MOD-202](#mod-202) | Low | fixed | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
+| [MOD-205](#mod-205) | Low | fixed | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
+| [MOD-218](#mod-218) | Low | fixed | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
+| [MOD-231](#mod-231) | Low | fixed | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
+| [MOD-206](#mod-206) | Low | fixed | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
 | [TEST-047](#test-047) | Low | fixed | Memoized row comparators list each field by hand, untested | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:190 |
 | [MOD-240](#mod-240) | Low | fixed | The Tell tab's watched tables are a hand-kept copy of what tell::state reads | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:22 |
 | [PERF-021](#perf-021) | Low | fixed | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
@@ -279,38 +280,6 @@ Three groups, by what is left to do:
 
 ## Open
 
-### MOD-241
-
-**FindNew and Requests stay over 100 lines after the memo glue**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-19 |
-| Evidence | structure.txt: FindNew 132 lines, Requests 102; Accounts 142, useTell 130 and TellContacts 126 are already in 37u's findings (MOD-206, MOD-110). |
-| Why it matters | Long components mix state, handlers, and markup; 37p's memo code added lines. |
-| Suggestion | Split FindNew's toolbar and group header, and Requests' export, with 37u. |
-| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
-
-### MOD-239
-
-**FinishWatch is 110 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-19 |
-| Evidence | The head, the mailbox check row, the two Takeout steps, and the proposals list with its dismissed toggle are one component. |
-| Why it matters | Over the line, and not in MOD-206's list. |
-| Suggestion | A TakeoutSteps component for the two steps, and the proposals list as its own. |
-| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
-
 ### MOD-237
 
 **Three Uplink test-data tests run past 100 lines, checking many states in turn**
@@ -395,16 +364,53 @@ Three groups, by what is left to do:
 | Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
 | Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
 
+## Fixed, waiting for review
+
+### MOD-241
+
+**FindNew and Requests stay over 100 lines after the memo glue**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): FindNew 132 to 88 (Filters, GroupHead, PickFoot, Lead); Requests 102 to 86 with useRequestsExport.ts. |
+| Found | 2026-11-19 |
+| Evidence | structure.txt: FindNew 132 lines, Requests 102; Accounts 142, useTell 130 and TellContacts 126 are already in 37u's findings (MOD-206, MOD-110). |
+| Why it matters | Long components mix state, handlers, and markup; 37p's memo code added lines. |
+| Suggestion | Split FindNew's toolbar and group header, and Requests' export, with 37u. |
+| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
+
+### MOD-239
+
+**FinishWatch is 110 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): FinishWatch 110 to under 60: TakeoutSteps and Proposals. |
+| Found | 2026-11-19 |
+| Evidence | The head, the mailbox check row, the two Takeout steps, and the proposals list with its dismissed toggle are one component. |
+| Why it matters | Over the line, and not in MOD-206's list. |
+| Suggestion | A TakeoutSteps component for the two steps, and the proposals list as its own. |
+| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
+
 ### MOD-174
 
 **The same .nowrap rule is written in two modules**
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Info |
 | Confidence | High |
 | Rule | CS-MOD |
+| Note | 2026-11-20 (37u): A ui-kit NoWrap span (content/NoWrap) replaces both .nowrap copies, Ken's answer. |
 | Found | 2026-11-15 |
 | Evidence | DialogText.module.css:29 and Downlink Overview.module.css:68 both add `.nowrap { white-space: nowrap; }` with the comment "A date stays on one line." in 38p. |
 | Why it matters | Keeping a date on one line is one decision in two places; the next screen fix may copy it again. |
@@ -417,10 +423,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Info |
 | Confidence | high |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): Select 173 to 80 with useSelectList.ts. |
 | Found | 2026-11-12 |
 | Evidence | About 170 lines from :20 hold state, four refs, focus effects, two key handlers, and markup. |
 | Why it matters | Keyboard fixes land in one long body. |
@@ -433,10 +440,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): Settings 168 to 91: AppearanceGroup.tsx and StorageGroup.tsx. |
 | Found | 2026-11-03 |
 | Evidence | Settings at Settings.tsx:92 is 160 lines (structure.txt), in a 285-line file. Updates, Assistant, and Tool servers are their own components (:166, :218, :222). Appearance (:168-216) and Storage (:137-164) are inline. |
 | Why it matters | A change to the look settings means reading the folder and backup state too, while the split already exists for the other groups. |
@@ -449,11 +457,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. 2026-11-15: TellContacts is 118 lines, with the no-archive return and the refused line. |
+| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. 2026-11-15: TellContacts is 118 lines, with the no-archive return and the refused line. 2026-11-20 (37u): useTell 130 to 97 with useTellDraft.ts; TellContacts 126 to 95 (GoFirst, archiveFirst). ForwardMail, MoveItemStep, GuideEditor wait for their next change, Ken's scope answer. |
 | Found | 2026-11-08 |
 | Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
 | Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
@@ -466,11 +474,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. 2026-11-15: Move is 125 lines, up 2. |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. 2026-11-15: Move is 125 lines, up 2. 2026-11-20 (37u): Prepare 173 to 96 (useProviderChoice, useArchiveActions, openingStep and prepareDone in prepareSteps.ts); Move 126 to 89 (MoveHeader, CheckStep, pickTarget). |
 | Found | 2026-11-03 at c2975d1 |
 | Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
 | Why it matters | Prepare holds loading, polling, five handlers, and the render. |
@@ -483,11 +491,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
-| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. 2026-11-15: FinishRetire is 153 lines after 38j3. |
+| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. 2026-11-15: FinishRetire is 153 lines after 38j3. 2026-11-20 (37u): FinishRetire 153 to 79: Retired, RetireOptions, RetireDialog. |
 | Found | 2026-11-04 |
 | Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
 | Why it matters | A reader has to hold three states at once to change one. |
@@ -500,10 +508,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): LetterStep 114 to 90: LetterHelp and LetterFoot beside LetterHead and LetterActions. |
 | Found | 2026-11-16 |
 | Evidence | The render (LetterStep.tsx:16-129, 113 lines) holds both help variants, the rights ask, details form, move note, letter area, reword choice, and foot; the reword wiring regrew it after MOD-058 and MOD-085. |
 | Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
@@ -516,10 +525,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): ClaudeGroup 139 to 24: ClaudeConnected, ClaudeConnect with one KeyField, ClaudeSpend's SpendRow. |
 | Found | 2026-11-16 |
 | Evidence | Loading, connected, and connect-plus-dialog branches in one body; the key field appears twice. |
 | Why it matters | A change to the connect dialog means reading the connected view too. |
@@ -532,10 +542,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | 2026-11-20 (37u): TASK_LABELS gone: FindRow sends labels, GuideCheckTask its label; why is the FindWhy enum; GuideLists sends minCapCents and maxCapCents from run.rs's constants. |
 | Found | 2026-11-17 |
 | Evidence | TASK_LABELS repeats TaskId::label at 9 sites; findRow compares row.why === 'No guide' with list.rs's string; the cap range is in TS and Rust. |
 | Why it matters | A label, reason or cap change needs two languages, and the string compare breaks silently. |
@@ -548,10 +559,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): GuidesTab 172 to 91 (NoClaude.tsx, GuidesHelp, ViewSwitch, LastRun), FindNew 132 to 88, Review 115 to 74 (ReviewList, DiscardDialog), FoundGuide 92, TabGuide to TabGuide.tsx, under 60. |
 | Found | 2026-11-17 |
 | Evidence | GuidesTab 168, FindNew 129, Review 115, FoundGuide 113, TabGuide 125 lines, each holding several screens. |
 | Why it matters | New code over the function rule. |
@@ -564,10 +576,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): FoundGuide 121 to 92: FoundActions, FoundSections, DiscardFound. |
 | Found | 2026-11-17 |
 | Evidence | FoundGuide is 121 lines after 37d's lazy ShipButton (113 before). specta_builder is 193 lines but unchanged by 37d. |
 | Why it matters | Each new action grows a component already over 100 lines. |
@@ -580,10 +593,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-FUNC |
+| Note | 2026-11-20 (37u): HandoverDialog 111 to about 60 with useHandoverOffer; Finish 115 to 91 with finishSteps.ts. |
 | Found | 2026-11-19 |
 | Evidence | structure.txt: HandoverDialog.tsx:26 is 111 lines, Finish.tsx:28 is 115. |
 | Why it matters | Each holds loading logic and the view in one body. |
@@ -596,18 +610,16 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-FUNC |
-| Note | 2026-11-19 (37q): the scan now lists Checklist 134 and FinishWatch 110. |
+| Note | 2026-11-19 (37q): the scan now lists Checklist 134 and FinishWatch 110. 2026-11-20 (37u): Accounts 142 to 96 (accountTabs, TabActions, ChecklistTab) and Checklist 135 to 80 (ServiceList). The other components it named wait for their next change, Ken's scope answer. |
 | Found | 2026-11-17 |
 | Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
 | Why it matters | Over the function rule. |
 | Suggestion | Move the checklist section into its own component; look at the others when they next change. |
 | Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
-
-## Fixed, waiting for review
 
 ### TEST-047
 

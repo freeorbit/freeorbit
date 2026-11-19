@@ -1,9 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-
 import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./Select.module.css";
-import { filterOptions, startsGroup } from "./selectOptions.ts";
-import { useCloseOnOutside } from "../../hooks/useCloseOnOutside.ts";
+import { startsGroup } from "./selectOptions.ts";
+import { useSelectList } from "./useSelectList.ts";
 
 export interface SelectOption {
   value: string;
@@ -12,22 +10,7 @@ export interface SelectOption {
   group?: string;
 }
 
-/**
- * Pick one from a list, drawn with the shared tokens. The browser's own
- * select opens a system list that ignores the theme, so plain select is not used.
- * A long list passes `search`, which puts a search field at the top of the open list.
- */
-export function Select({
-  label,
-  options,
-  value,
-  placeholder = "Choose",
-  search,
-  disabled = false,
-  look = "field",
-  shows,
-  onChange,
-}: {
+interface SelectProps {
   /** Read out for the control. The row beside it can say the same thing. */
   label: string;
   options: SelectOption[];
@@ -41,80 +24,18 @@ export function Select({
   /** Words the button shows in place of the pick, such as "Change category". */
   shows?: string;
   onChange: (value: string) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
-  const box = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLUListElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const current = options.find((option) => option.value === value);
-  const shown = filterOptions(options, query);
+}
+
+/**
+ * Pick one from a list, drawn with the shared tokens. The browser's own
+ * select opens a system list that ignores the theme, so plain select is not used.
+ * A long list passes `search`, which puts a search field at the top of the open list.
+ */
+export function Select({ label, options, value, placeholder = "Choose", search, disabled = false, look = "field", shows, onChange }: SelectProps) {
   const idBase = label.replace(/\W+/g, "-");
-
-  useCloseOnOutside(open, setOpen, box);
-
-  useEffect(() => {
-    if (!open) return;
-    if (search) field.current?.focus();
-    else list.current?.focus();
-  }, [open, search]);
-
-  // Keep the item the keys are on in view, including the pick when the list opens.
-  useEffect(() => {
-    if (!open) return;
-    list.current?.querySelector(`#${idBase}-${active}`)?.scrollIntoView({ block: "nearest" });
-  }, [open, active, idBase]);
-
-  function show() {
-    setQuery("");
-    setActive(Math.max(0, options.findIndex((option) => option.value === value)));
-    setOpen(true);
-  }
-
-  function close() {
-    setOpen(false);
-    // Focus goes back with no ring after a mouse pick; the DOM types lack focusVisible.
-    trigger.current?.focus({ focusVisible: false } as FocusOptions);
-  }
-
-  function choose(option: SelectOption | undefined) {
-    close();
-    if (option && option.value !== value) onChange(option.value);
-  }
-
-  function onTriggerKey(event: KeyboardEvent) {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      show();
-    }
-  }
-
-  function onListKey(event: KeyboardEvent) {
-    const last = shown.length - 1;
-    const moves: Record<string, number> = {
-      ArrowDown: Math.min(active + 1, last),
-      ArrowUp: Math.max(active - 1, 0),
-    };
-    if (!search) Object.assign(moves, { Home: 0, End: last });
-    const next = moves[event.key];
-    if (next !== undefined) {
-      setActive(next);
-    } else if (event.key === "Enter" || (event.key === " " && !search)) {
-      choose(shown[active]);
-    } else if (event.key === "Escape") {
-      close();
-    } else if (event.key === "Tab") {
-      setOpen(false);
-      return;
-    } else {
-      return;
-    }
-    // Keep the key from reaching a dialog or the page behind the list.
-    event.preventDefault();
-    event.stopPropagation();
-  }
+  const { open, query, setQuery, active, setActive, box, trigger, list, field, shown, show, close, choose, onTriggerKey, onListKey } =
+    useSelectList({ options, value, search, idBase, onChange });
+  const current = options.find((option) => option.value === value);
 
   return (
     <div ref={box} className={styles.box}>

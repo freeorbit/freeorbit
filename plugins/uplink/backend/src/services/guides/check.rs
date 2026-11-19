@@ -21,6 +21,8 @@ use crate::services::guide_store::today;
 #[serde(rename_all = "camelCase")]
 pub struct GuideCheckTask {
     pub task: TaskId,
+    /// The task's name, as its tab shows it (MOD-202).
+    pub label: String,
     pub which: GuideWhich,
     /// Such as "Ours, checked Nov 2025 · older than 12 months".
     pub why: String,
@@ -163,7 +165,12 @@ fn stale_tasks(
         };
         if let Some(why) = why(which, day.as_deref(), flag, today) {
             out.push((
-                GuideCheckTask { task, which, why },
+                GuideCheckTask {
+                    task,
+                    label: task.label().to_owned(),
+                    which,
+                    why,
+                },
                 Current {
                     task,
                     which,

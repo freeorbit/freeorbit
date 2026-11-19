@@ -3,11 +3,12 @@ import { test } from "node:test";
 
 import type { FindRow } from "@freeorbit/plugin-client";
 
-import { capCents, checkRow, dollars, findRow, ticked } from "./guidesText.ts";
+import { capCents, checkRow, dollars, findRow, roundDollars, ticked } from "./guidesText.ts";
 
-// D-GM-120: $0.10 to $100, rounded to cents; outside is refused.
+// D-GM-120: the range the backend sends, rounded to cents; outside is refused.
 // GM-37.2: the cap the confirmation takes.
-test("the cap takes ten cents to a hundred dollars, rounded to cents", () => {
+test("the cap takes the range it is sent, rounded to cents", () => {
+  const range = { min: 10, max: 10_000 };
   for (const [typed, cents] of [
     ["$5.00", 500],
     ["5", 500],
@@ -20,8 +21,10 @@ test("the cap takes ten cents to a hundred dollars, rounded to cents", () => {
     ["five", null],
     ["", null],
   ] as const) {
-    assert.equal(capCents(typed), cents, typed);
+    assert.equal(capCents(typed, range), cents, typed);
   }
+  assert.equal(roundDollars(range.min), "$0.10");
+  assert.equal(roundDollars(range.max), "$100");
 });
 
 function row(estimateCents: number, isTicked: boolean, held: string | null = null): FindRow {
@@ -31,7 +34,8 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
     category: "",
     categoryId: "",
     tasks: ["change-email", "other-emails"],
-    why: "",
+    labels: ["Change email", "Other emails"],
+    why: "missing",
     estimateCents,
     ticked: isTicked,
     held,
@@ -53,6 +57,14 @@ test("the total counts ticked rows that are not held", () => {
   assert.equal(dollars(93), "$0.93");
 });
 
+// GM-36.1, MOD-202: a Find new row's line says why from the reason the backend sends.
+test("a find row's line says no guide or what is missing", () => {
+  assert.equal(findRow({ ...row(5, false), why: "no-guide" }).line, "No guide · Change email, Other emails");
+  const added = { ...row(5, false), added: [{ id: "own-1", name: "Close shop" }] };
+  assert.equal(findRow(added).line, "Missing Change email, Other emails, Close shop");
+  assert.equal(findRow(row(5, false, "Skipped")).line, "Skipped · not listed for fetching");
+});
+
 // GM-39.1: a Check existing row says which guide and why, once per reason.
 test("a check row names its tasks when they share a reason", () => {
   const why = "Ours, checked Nov 2026 · older than 12 months";
@@ -62,8 +74,8 @@ test("a check row names its tasks when they share a reason", () => {
     category: "Social",
     categoryId: "social",
     tasks: [
-      { task: "change-email", which: "ours", why },
-      { task: "other-emails", which: "ours", why },
+      { task: "change-email", label: "Change email", which: "ours", why },
+      { task: "other-emails", label: "Other emails", which: "ours", why },
     ],
     estimateCents: 5,
     ticked: true,
@@ -71,4 +83,5 @@ test("a check row names its tasks when they share a reason", () => {
   });
   assert.equal(row.line, `Change email, Other emails: ${why}`);
   assert.deepEqual(row.tasks, ["change-email", "other-emails"]);
+  assert.deepEqual(row.taskNames, ["Change email", "Other emails"]);
 });
