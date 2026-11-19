@@ -98,7 +98,8 @@ export function FetchDialog({
       <ErrorLine text={tried && cents === null ? outOfRange : error} />
       <p className={styles.muted}>
         No new service starts once the next one could pass the cap, and one already started stops at its share of it,
-        so a run stays within the cap. Billed to your Claude account.
+        so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step.
+        Billed to your Claude account.
       </p>
     </ConfirmDialog>
   );

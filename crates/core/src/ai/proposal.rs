@@ -320,9 +320,9 @@ impl Core {
             return Err(refused());
         };
         self.require_action(plugin_id, &action_id)?;
-        if view.replaces_own && !replace {
+        if view.wording.replace.is_some() && !replace {
             return Err(CoreError::Refused(
-                "Confirm that this replaces your guide.".into(),
+                "Confirm that Save replaces what you wrote.".into(),
             ));
         }
         let ctx = self.context(plugin_id)?;

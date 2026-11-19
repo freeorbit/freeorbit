@@ -10,21 +10,21 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource/noto-sans": "5.3.0",
     "@freeorbit/downlink-ui": "workspace:*",
-    "@freeorbit/uplink-ui": "workspace:*",
     "@freeorbit/plugin-client": "workspace:*",
     "@freeorbit/ui-kit": "workspace:*",
-    "@fontsource/noto-sans": "5.3.0",
+    "@freeorbit/uplink-ui": "workspace:*",
     "@tanstack/react-router": "^1.170.46",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.4",
+    "@tauri-apps/cli": "^2.12.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.3.5"
+    "vite": "^8.3.8"
   }
 }

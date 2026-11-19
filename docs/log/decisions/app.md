@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-082 | 2026-11-20 | A plugin supplies its proposal's words in AssistantProposal.wording; the shell and core carry none, and the panel uses plain fallbacks before a reply. | ARCH-008: a second plugin with proposals would otherwise show Uplink's guide words. Ken, 2026-11-20. | active |
 | D-APP-081 | 2026-11-18 | Core sends plugin-changed events from SQLite's update and commit hooks on each plugin's database and the app's, one per plugin with its tables, at most every 150 ms. | Ken, 2026-11-18: no plugin code can forget to tell, and nothing polls; the chat sends its own event per chunk. | active |
 | D-APP-080 | 2026-11-18 | Pages learn of changes by events: core emits a plugin-changed event with a topic, pages refetch on it, and a slow poll is only a fallback (PERF-006). | Ken, 2026-11-18, asked for the sound long-run design: one mechanism for every page, no idle re-reads. | active |
 | D-APP-079 | 2026-11-18 | 37m times Takeout pause on d27-huge, Gmail scan commits, scan-status size on d29-large, and a command's wait during a copy, before and after each fix, in hot-paths.md. | Ken, 2026-11-18: four High findings are medium confidence; measure before optimizing. | active |

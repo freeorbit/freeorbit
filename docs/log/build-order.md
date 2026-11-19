@@ -11,8 +11,8 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-19: 37v and 37w done; 36 and 19j still to come |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-19: 37t done: backend tidy; 37o next |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-20: 37x done; 36 and 19j still to come |
+| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-20: 37x done: spend cap and proposal wording; 37o next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-19: 37v done: history wording held to the export |
 
 ## Chunks
@@ -35,7 +35,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 37o. Several Takeout archives | GM-01 | Uplink | Takeout splits a big export into several files, mail and contacts apart: Prepare takes all of them as one archive. | None | Not started | After 37n. Stories, frames, and the design first. |
-| 37x. Spend cap, proposal wording, dependencies | GM-37 | Uplink, App | SEC-098 (pass the remaining cap into the web task, bound web_fetch's page size), ARCH-008 (the plugin sends its proposal wording), DEP-010 (a dependency pass). | None | Not started | Ken's triage, 2026-11-19. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |
 

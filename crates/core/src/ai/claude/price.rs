@@ -23,11 +23,13 @@ pub(crate) fn cost_micros(usage: &Usage) -> u64 {
     tenths.div_ceil(10) + usage.server_tool_use.web_search_requests * SEARCH_MICROS
 }
 
+/// About this many characters make a token, for an estimate.
+pub(crate) const CHARS_PER_TOKEN: usize = 4;
+
 /// The most a reply with no usage could have cost: its request read in full,
 /// every search it allowed run, and a full reply. Kept marked as an estimate.
 pub(crate) fn estimate_micros(request_chars: usize, max_searches: u32, max_tokens: u32) -> u64 {
-    // About four characters a token.
-    let input = (request_chars as u64).div_ceil(4);
+    let input = request_chars.div_ceil(CHARS_PER_TOKEN) as u64;
     (input * INPUT + u64::from(max_tokens) * OUTPUT).div_ceil(10)
         + u64::from(max_searches) * SEARCH_MICROS
 }

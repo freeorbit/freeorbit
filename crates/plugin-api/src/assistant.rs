@@ -95,9 +95,30 @@ pub struct AssistantProposal {
     pub sections: Vec<ProposalSection>,
     /// Only pages the connected tool returned.
     pub sources: Vec<ProposalLink>,
-    /// Save would replace something the user wrote, so it asks first.
-    pub replaces_own: bool,
-    /// The plugin ships its own guide for this, which stays when the user's
-    /// is replaced. Without one, what is replaced cannot be brought back.
-    pub has_ours: bool,
+    pub wording: ProposalWording,
+}
+
+/// The plugin's own words around a proposal, so the shell and core carry
+/// none of any plugin's (ARCH-008).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProposalWording {
+    /// The Save button, such as "Save as my guide".
+    pub save: String,
+    /// The line under Save, such as what saving leaves as it was.
+    pub note: String,
+    /// Save would replace something the user wrote, so it asks this first.
+    pub replace: Option<ProposalReplace>,
+}
+
+/// What Save asks before it replaces something the user wrote.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ProposalReplace {
+    pub title: String,
+    /// One paragraph each: what goes, and whether it can be brought back.
+    pub lines: Vec<String>,
+    /// The button that replaces, and the one that keeps what the user wrote.
+    pub confirm: String,
+    pub keep: String,
 }

@@ -574,13 +574,7 @@ export type AssistantProposal_Deserialize = {
 	sections: ProposalSection_Deserialize[],
 	/**  Only pages the connected tool returned. */
 	sources: ProposalLink[],
-	/**  Save would replace something the user wrote, so it asks first. */
-	replacesOwn: boolean,
-	/**
-	 *  The plugin ships its own guide for this, which stays when the user's
-	 *  is replaced. Without one, what is replaced cannot be brought back.
-	 */
-	hasOurs: boolean,
+	wording: ProposalWording_Deserialize,
 };
 
 /**  A model's reply, read into a proposal the user can save. */
@@ -590,13 +584,7 @@ export type AssistantProposal_Serialize = {
 	sections: ProposalSection_Serialize[],
 	/**  Only pages the connected tool returned. */
 	sources: ProposalLink[],
-	/**  Save would replace something the user wrote, so it asks first. */
-	replacesOwn: boolean,
-	/**
-	 *  The plugin ships its own guide for this, which stays when the user's
-	 *  is replaced. Without one, what is replaced cannot be brought back.
-	 */
-	hasOurs: boolean,
+	wording: ProposalWording_Serialize,
 };
 
 /**  Where the assistant stands, for the Assistant group in Settings. */
@@ -2813,6 +2801,16 @@ export type ProposalLink = {
 	leftOut: boolean,
 };
 
+/**  What Save asks before it replaces something the user wrote. */
+export type ProposalReplace = {
+	title: string,
+	/**  One paragraph each: what goes, and whether it can be brought back. */
+	lines: string[],
+	/**  The button that replaces, and the one that keeps what the user wrote. */
+	confirm: string,
+	keep: string,
+};
+
 /**  One section of a proposal. */
 export type ProposalSection = ProposalSection_Serialize | ProposalSection_Deserialize;
 
@@ -2882,6 +2880,38 @@ export type ProposalState_Serialize = {
 	view: AssistantProposal_Serialize | null,
 	/**  The reply came, and could not be read as a proposal. */
 	unreadable: boolean,
+};
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording = ProposalWording_Serialize | ProposalWording_Deserialize;
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording_Deserialize = {
+	/**  The Save button, such as "Save as my guide". */
+	save: string,
+	/**  The line under Save, such as what saving leaves as it was. */
+	note: string,
+	/**  Save would replace something the user wrote, so it asks this first. */
+	replace?: ProposalReplace | null,
+};
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording_Serialize = {
+	/**  The Save button, such as "Save as my guide". */
+	save: string,
+	/**  The line under Save, such as what saving leaves as it was. */
+	note: string,
+	/**  Save would replace something the user wrote, so it asks this first. */
+	replace: ProposalReplace | null,
 };
 
 /**  The list in snapshot order, and the provider picked, if any. */

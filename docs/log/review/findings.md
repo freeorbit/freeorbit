@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 38bba671 on 2026-11-20, diff.
+Last reviewed: 3234f5f8 on 2026-11-20, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `a9857dc1..c030622a` and chunk 37x, `3234f5f8` | 2026-11-20 | diff |
 | `c030622a..3ebfe154` and uncommitted | 2026-11-20 | diff |
 | `2b42c54d..a9857dc1`, chunk 37p | 2026-11-19 | diff |
 | `029f4e08..4610060e`, chunk 37v | 2026-11-19 | diff |
@@ -36,14 +37,16 @@ Three groups, by what is left to do:
 | --- | --- | --- | --- | --- |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
-| [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
-| [ARCH-008](#arch-008) | Medium | accepted | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
-| [SEC-098](#sec-098) | Medium | accepted | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-048](#test-048) | Info | fixed | Plugin tests check the replace dialog's English sentences instead of its shape | plugins/uplink/tools/testdata/src/plugin_tests/guide_proposal.rs:259 |
+| [MOD-243](#mod-243) | Low | fixed | The page-size estimate is written twice, with a bare 4 for characters a token | crates/core/src/ai/claude/task.rs:255 |
+| [DEP-010](#dep-010) | Info | fixed | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
+| [ARCH-008](#arch-008) | Medium | fixed | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
+| [SEC-098](#sec-098) | Medium | fixed | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [MOD-241](#mod-241) | Low | fixed | FindNew and Requests stay over 100 lines after the memo glue | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:22 |
 | [MOD-239](#mod-239) | Low | fixed | FinishWatch is 110 lines | plugins/uplink/ui/src/pages/finish/FinishWatch.tsx:14 |
 | [MOD-174](#mod-174) | Info | fixed | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
@@ -313,17 +316,53 @@ Three groups, by what is left to do:
 | Suggestion | Settle when the shape check is done. |
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
+## Fixed, waiting for review
+
+### TEST-048
+
+**Plugin tests check the replace dialog's English sentences instead of its shape**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | 2026-11-20, 37x: save_asks_before_it_replaces_and_says_what_comes_back tests wording()'s branches in guide_proposal.rs; the plugin tests check only replace present or absent. |
+| Found | 2026-11-20 |
+| Evidence | guide_proposal.rs and mine_over_ours.rs check `line.contains("cannot be brought back")` and `contains("Use our guide still brings it back")` in place of the removed has_ours flag. |
+| Why it matters | A copy edit breaks them, and the branch they guard is the private wording() in guide_proposal.rs. |
+| Suggestion | Test wording()'s two has_ours branches once in guide_proposal.rs, and keep the plugin tests to replace.is_some() or is_none(). |
+| Decision | Accept, fix now, 2026-11-20. |
+
+### MOD-243
+
+**The page-size estimate is written twice, with a bare 4 for characters a token**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | 2026-11-20, 37x: CHARS_PER_TOKEN in price.rs and page_chars() in messages.rs, used by fit_to_budget, estimate_micros, and the test. |
+| Found | 2026-11-20 |
+| Evidence | fit_to_budget computes `fetches as usize * PAGE_TOKENS as usize * 4`, and its test repeats it as `4 * PAGE_TOKENS as usize * 4`; price.rs's estimate_micros holds the same four characters a token. |
+| Why it matters | If the ratio changes, the test keeps passing against its own copy of the formula. |
+| Suggestion | Name the ratio once beside PAGE_TOKENS with a small page_chars(fetches) helper, used by the code and the test. |
+| Decision | Accept, fix now, 2026-11-20. |
+
 ### DEP-010
 
 **More packages behind their newest release, beyond DEP-007's list**
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Info |
 | Confidence | High |
 | Rule | SEC-DEP |
-| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. 2026-11-05 at 4d59535: psl locked at 2.1.245 with 2.1.247 out; @vitejs/plugin-react 6.1.2 to 6.2.1; zip 9.1.3 to 9.3.0 and quick-xml 0.41.0 to 0.42.0 still behind. No advisory. 2026-11-08, 36b: more direct dependencies are behind (flate2, psl, rmcp, specta, toml, zip, quick-xml, vite, plugin-react, plugin-dialog, lucide-react); no advisory. |
+| Note | 2026-11-03: zip is locked at 9.1.3 with 9.3.0 out (was 9.2.2), and rustls 0.23.46 sits beside 0.24.0-dev.2, a dev release that does not count. No advisory. direct-outdated.txt:5, :14. 2026-11-05 at 4d59535: psl locked at 2.1.245 with 2.1.247 out; @vitejs/plugin-react 6.1.2 to 6.2.1; zip 9.1.3 to 9.3.0 and quick-xml 0.41.0 to 0.42.0 still behind. No advisory. 2026-11-08, 36b: more direct dependencies are behind (flate2, psl, rmcp, specta, toml, zip, quick-xml, vite, plugin-react, plugin-dialog, lucide-react); no advisory. 2026-11-20, 37x: npm all current; Rust cargo update plus quick-xml 0.42 and jiff 1.0 (Ken's pick). Left behind by Ken's choice: rusqlite 0.43, sha2 0.11, specta and tauri-specta rc; prereleases tauri 3 alpha and rustls 0.24 dev do not count. |
 | Found | 2026-11-02 at fa95b45 |
 | Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
 | Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
@@ -336,11 +375,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | High |
 | Rule | project-structure.md, apps/desktop and crates/core |
-| Note | Reviewed 2026-11-03 at 14fa2e9, deep: evidence moved to panelNotes.ts:5 and ProposalCard.tsx:70-71. |
+| Note | Reviewed 2026-11-03 at 14fa2e9, deep: evidence moved to panelNotes.ts:5 and ProposalCard.tsx:70-71. 2026-11-20, 37x: AssistantProposal.wording carries Uplink's Save label, note, and replace dialog; ProposalCard.tsx, panelNotes.ts, AssistantPanel.tsx and proposal.rs carry no plugin words, with plain fallbacks before a reply (D-APP-082). DEFAULT_TOOL_TEXT and ToolServerRows' example were already gone. |
 | Found | 2026-11-02 at b4dc2ec |
 | Evidence | `ProposalCard.tsx:29` names `gm-accounts-ai` and GM-29, and the file has fixed plugin text at `:40`, `:87`, `:95`, `:105`, and `:113-114`. `proposal.rs:164` says "Confirm that this replaces your guide." `tool_server.rs:22` has `DEFAULT_TOOL_TEXT` about changing the email address. `AssistantPanel.tsx:264` falls back to "Ask about this move". `ToolServerRows.tsx:88` says "such as Find a guide". |
 | Why it matters | A second plugin that uses proposals would show "Save as my guide", or the shell and core would need per-plugin branches. The rest of the panel already takes its words from the plugin. |
@@ -353,18 +392,16 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | medium |
 | Rule | SEC-CLAIM |
-| Note | Fixed in 37c, 2026-11-17. 2026-11-18, 37m1 deep review: a round's output is held to the share, but input that web_fetch adds is not; web_fetch has no page-size limit (messages.rs:53-58). |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-18, 37m1 deep review: a round's output is held to the share, but input that web_fetch adds is not; web_fetch has no page-size limit (messages.rs:53-58). 2026-11-20, 37x: web_fetch pages cut to 4,000 tokens (max_content_tokens) and each fetch left counted as a full page in fit_to_budget; a first round that cannot fit is OverShare, so the run ends at its cap with the service ticked; the Fetch dialog and gm-guides-confirm say a run may pass the cap by a few cents (D-GM-148). |
 | Found | 2026-11-17 |
 | Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
 | Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
 | Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
 | Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
-
-## Fixed, waiting for review
 
 ### MOD-241
 

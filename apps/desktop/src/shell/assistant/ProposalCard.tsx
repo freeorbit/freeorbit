@@ -93,9 +93,10 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
   );
 }
 
-// gm-accounts-ai and gm-accounts-ai-find (GM-29). The guide's own box, so what
-// shows here is what Save stores. An address shows whole and does not open, and
-// the marks come from the plugin's check, not from a model.
+// A plugin's proposal, such as Uplink's guide (gm-accounts-ai, GM-29), in the
+// guide's own box, so what shows here is what Save stores. An address shows
+// whole and does not open, and the marks come from the plugin's check, not from
+// a model. The words around it are the plugin's own (ARCH-008).
 export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposal: ProposalState }) {
   const [asking, setAsking] = useState(false);
   const { busy, error, run } = useAction();
@@ -103,10 +104,12 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
   if (proposal.asking) return <ToolQuestion pluginId={pluginId} asking={proposal.asking} />;
   if (proposal.running) return <p className={styles.waiting}>Thinking…</p>;
   if (proposal.unreadable) {
-    return <ErrorLine text="This reply could not be read as a guide. Press the button again to retry." />;
+    return <ErrorLine text="This reply could not be read. Press the button again to retry." />;
   }
   const view = proposal.view;
   if (!view) return null;
+  const { wording } = view;
+  const replace = wording.replace;
 
   const save = (replace: boolean) =>
     void run(async () => {
@@ -157,32 +160,28 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
         }}
       />
       <div>
-        <Button variant="primary" disabled={busy} onClick={() => (view.replacesOwn ? setAsking(true) : save(false))}>
-          Save as my guide
+        <Button variant="primary" disabled={busy} onClick={() => (replace ? setAsking(true) : save(false))}>
+          {wording.save}
         </Button>
       </div>
       <p className={styles.note}>
-        {hasLinks && "Check each address first. "}Nothing on the left changes until you save, and {view.subject} is not
-        marked done.
+        {hasLinks && "Check each address first. "}
+        {wording.note}
       </p>
       <ErrorLine text={error} />
-      {asking && (
+      {asking && replace && (
         <ConfirmDialog
-          title={`Replace your guide for ${view.subject}?`}
-          confirmLabel="Replace"
-          cancelLabel="Keep mine"
+          title={replace.title}
+          confirmLabel={replace.confirm}
+          cancelLabel={replace.keep}
           tone="primary"
           busy={busy}
           onConfirm={() => save(true)}
           onCancel={() => setAsking(false)}
         >
-          <p>The proposal takes the place of the guide you wrote. What you wrote is deleted from this computer.</p>
-          <p>
-            {view.hasOurs
-              ? "Our guide stays, and Use our guide still brings it back."
-              : "We have no guide for it, so what you wrote cannot be brought back."}{" "}
-            {view.subject} is not marked done.
-          </p>
+          {replace.lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
         </ConfirmDialog>
       )}
     </div>

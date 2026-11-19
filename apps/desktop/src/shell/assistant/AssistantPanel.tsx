@@ -223,7 +223,7 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
           )}
           <AskForm
             question={question}
-            placeholder={chat.topic?.placeholder ?? "Ask about this move"}
+            placeholder={chat.topic?.placeholder ?? "Ask about this"}
             canAsk={rewrites ? !draft?.running : !chat.replying}
             busy={busy}
             onQuestion={setQuestion}
