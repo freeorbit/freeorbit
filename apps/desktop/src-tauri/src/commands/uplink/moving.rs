@@ -45,6 +45,20 @@ pub async fn uplink_move_choose(
     .await
 }
 
+/// Tick or clear every folder of the copy at once (D-GM-142).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_move_choose_all(
+    app: AppHandle,
+    included: bool,
+) -> Result<MoveView, CommandError> {
+    blocking(app, move |core| {
+        freeorbit_uplink::move_choose_all_folders(&core.context(UPLINK)?, included)?;
+        move_view(core)
+    })
+    .await
+}
+
 /// Save an item where the user picked: a file for mail and contacts, a
 /// folder for calendars. The save runs as a job.
 #[tauri::command]

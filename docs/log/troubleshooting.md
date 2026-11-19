@@ -730,3 +730,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The fresh-start mark is worked out when the chat is read. Since 37m3 the panel reads the chat only on a `chat` change event, and a model change wrote only settings, so the chat was read again only on the 30 s fallback.
 - **Fix.** `set_plugin_model` notes a `chat` change for its plugin, so the panel reads the chat at once.
 - **Check.** `npx wf screens gm-ai-cloud` shoots and matches.
+
+### A screen run at 6 apps crashes Plasma, and its workers outlive a stop
+
+2026-11-19. Workaround, in 37n.
+
+- **Symptom.** `wf screens --deep --jobs 6` crashed plasmashell (signal 6, EGL errors) as the apps started. Killing the run's command left six detached workers that started new apps through `freeorbit-agent-app-N` units again.
+- **Cause.** Six WebKit apps at once exhaust the GPU driver here, as 8 did before (2026-11-15). Each screen worker runs under systemd, not as a child of the run, and ignores SIGTERM.
+- **Workaround.** Run at 3 or 4 jobs. To stop a run: `kill -9` each `wf.mjs screens` worker of the worktree with its children, then `systemctl --user stop 'freeorbit-agent-*'`. Leave the main checkout's own `pnpm dev` app alone.
+- **Check.** `systemctl --user list-units 'freeorbit-agent-*'` lists nothing.

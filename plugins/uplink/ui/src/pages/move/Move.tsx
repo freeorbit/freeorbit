@@ -22,6 +22,7 @@ import { CalendarStep, ContactsStep, MailStep } from "./MoveItems.tsx";
 import { moveSteps, type StepId } from "./moveSteps.ts";
 import { firstWaitingStep } from "./moveSteps.ts";
 import styles from "./MoveSteps.module.css";
+import { NextPart } from "../../parts/NextPart.tsx";
 
 // gm-move-guided, gm-move-contacts, gm-move-calendar, gm-move-check (GM-07 to
 // GM-10). The plugin saves files from the archive, and the user imports them
@@ -81,6 +82,7 @@ export function Move() {
       title="Move"
       pill={<Pill tone={state?.checkDone ? "done" : "progress"}>{state?.checkDone ? "Checked" : "In progress"}</Pill>}
       lead={lead}
+      actions={state?.checkDone && <NextPart to="accounts" />}
     />
   );
 

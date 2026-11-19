@@ -14,6 +14,7 @@ import {
 import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
+import { NextPart } from "../../parts/NextPart.tsx";
 import { checklistLabel } from "../../text/format.ts";
 import { accountsPart } from "../overview/overviewParts.ts";
 import { Checklist } from "./checklist/Checklist.tsx";
@@ -129,6 +130,7 @@ export function Accounts() {
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Accounts"
         pill={<Pill tone={part.state}>{part.status}</Pill>}
+        actions={part.state === "done" && <NextPart to="finish" />}
       />
       <PageTabs
         tabs={[

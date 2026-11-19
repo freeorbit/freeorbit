@@ -1,6 +1,7 @@
 //! The header-only passes over every mailbox in an archive: the counts for
 //! the Takeout read, and the visiting pass the service scan uses.
 
+use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::File;
 use std::io::Read;
@@ -10,6 +11,20 @@ use freeorbit_plugin_api::PluginError;
 use crate::mail::limits::{keep, tally};
 use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
 use crate::takeout::archive::{each_entry, ArchiveKind, Class, Resume, CHUNK, INCOMPLETE};
+
+/// A reader that counts the bytes read through it.
+struct Counted<'a, R> {
+    inner: R,
+    read: &'a Cell<u64>,
+}
+
+impl<R: Read> Read for Counted<'_, R> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.read.set(self.read.get() + n as u64);
+        Ok(n)
+    }
+}
 
 /// The running totals of a header-only read of every mailbox.
 pub(crate) struct MailScan {
@@ -45,13 +60,23 @@ impl MailScan {
     }
 
     /// Read one mailbox's headers. Returns true when `pause` stopped it.
+    /// `progress` hears the bytes read of this mailbox after each chunk, so a
+    /// mailbox of gigabytes moves the bar as it goes, not only at its end.
     pub(crate) fn read<R: Read>(
         &mut self,
         entry: R,
         pause: &mut dyn FnMut() -> bool,
+        progress: &mut dyn FnMut(u64),
     ) -> Result<bool, String> {
         let base = self.messages;
-        let mut scan = MboxScan::new(entry, self.skip_left);
+        let read = Cell::new(0u64);
+        let mut scan = MboxScan::new(
+            Counted {
+                inner: entry,
+                read: &read,
+            },
+            self.skip_left,
+        );
         let paused = loop {
             if pause() {
                 break true;
@@ -59,6 +84,7 @@ impl MailScan {
             let step = scan
                 .pull(CHUNK, &mut || false)
                 .map_err(|_| INCOMPLETE.to_owned())?;
+            progress(read.get());
             self.messages = base + scan.scan.messages;
             if step != Pull::Chunk {
                 break false;
@@ -156,5 +182,33 @@ impl HeaderPass {
             }
         };
         Ok(paused)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::takeout::archive::Resume;
+
+    /// A mailbox of gigabytes moves the bar while it is read, not only at its
+    /// end (37n): progress comes after each chunk, and only goes forward.
+    #[test]
+    fn a_mailbox_reports_its_bytes_as_it_is_read() {
+        let mut mbox = String::new();
+        for n in 0..(CHUNK * 4) {
+            mbox.push_str(&format!(
+                "From x@example.test Mon Jan  1 00:00:00 2024\nFrom: a{n}@example.test\nSubject: {n}\n\nbody\n\n"
+            ));
+        }
+        let mut seen = Vec::new();
+        let mut scan = MailScan::new(&Resume::fresh());
+        let paused = scan
+            .read(mbox.as_bytes(), &mut || false, &mut |read| seen.push(read))
+            .unwrap();
+        assert!(!paused);
+        assert_eq!(scan.messages, CHUNK * 4);
+        assert!(seen.len() >= 4, "one report a chunk, got {seen:?}");
+        assert!(seen.windows(2).all(|w| w[0] <= w[1]), "{seen:?}");
+        assert_eq!(*seen.last().unwrap(), mbox.len() as u64);
     }
 }

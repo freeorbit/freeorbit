@@ -4,6 +4,9 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-144 | 2026-11-19 | GM-01's stale test data is refreshed in 37o, which rewrites GM-01 for several archives. | One refresh after the story changes, not two. Ken, 37n start, 2026-11-19. | active |
+| D-GM-143 | 2026-11-19 | A finished part shows Next: <part> in its header, going straight to the next part. | Ken went to the overview and back after Prepare; the header is in view from any step. Ken, 37n start, 2026-11-19. | active |
+| D-GM-142 | 2026-11-19 | Move's folders get Select all and Deselect all links beside Folders to copy; Select all leaves Spam and Bin as they are. | Ken asked for both; one click should not bring junk into the new mailbox. Ken, 37n start, 2026-11-19. | active |
 | D-GM-141 | 2026-11-19 | gm-move is drawn and reached with the copy paused, with Resume under the folders. | The app pauses a running copy at launch, so no screen run can hold one copying; the frame then checks a state the app shows. Ken, 37f, 2026-11-19. | active |
 | D-GM-140 | 2026-11-18 | The mailbox watch reads only Inbox mail newer than its last check, by UIDVALIDITY and last UID; counts add up, and a changed UIDVALIDITY reads afresh (PERF-015). | Ken, 2026-11-18: a re-read of every header each 15 minutes grows with the Inbox. | active |
 | D-GM-139 | 2026-11-17 | A picked archive that is moved or deleted is named, with Choose again and Forget; core reports a missing picked file instead of failing. | Ken, 2026-11-17: the step failed whole with 'that file', so Forget never showed (GM-01.4). | active |

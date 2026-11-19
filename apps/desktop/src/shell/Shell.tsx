@@ -176,26 +176,31 @@ function StatusBar() {
   );
 }
 
+/** A job's title, with its message beside it when that is a count, such as "1,204 copied" (37n). */
+function jobWords(job: JobSnapshot): string {
+  return /^\d/.test(job.message) ? `${job.title} · ${job.message}` : job.title;
+}
+
 /** A running job in the status bar, as a link to its page. */
 function JobLink({ job }: { job: JobSnapshot }) {
   // A job that belongs to the app, such as a model download, is shown in Settings.
   if (job.pluginId === APP_JOBS) {
     return (
       <Link to="/settings" className={styles.job}>
-        {job.message ? `${job.title} · ${job.message}` : job.title}
+        {jobWords(job)}
       </Link>
     );
   }
   if (job.part) {
     return (
       <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={styles.job}>
-        {job.title}
+        {jobWords(job)}
       </Link>
     );
   }
   return (
     <Link to="/plugins/$pluginId" params={{ pluginId: job.pluginId }} className={styles.job}>
-      {job.title}
+      {jobWords(job)}
     </Link>
   );
 }

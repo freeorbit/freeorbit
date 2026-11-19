@@ -19,6 +19,7 @@ import {
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
+import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
@@ -140,6 +141,7 @@ export function Prepare() {
         title="Prepare"
         pill={<Pill tone={done ? "done" : "progress"}>{done ? "Done" : "In progress"}</Pill>}
         lead="Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step."
+        actions={done && <NextPart to="move" />}
       />
       <PartLayout
         steps={prepareSteps(status, picked?.name, setup, step)}
