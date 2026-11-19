@@ -3852,7 +3852,10 @@ export type Watch_Deserialize = {
 	providerName?: string | null,
 	newAddress?: string | null,
 	stopped: boolean,
+	/**  A check of the new mailbox is running. */
 	checking: boolean,
+	/**  A newer Takeout is being read, apart from a mailbox check (UI-016). */
+	readingTakeout: boolean,
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked?: string | null,
 	forwarded: number,
@@ -3876,7 +3879,10 @@ export type Watch_Serialize = {
 	providerName: string | null,
 	newAddress: string | null,
 	stopped: boolean,
+	/**  A check of the new mailbox is running. */
 	checking: boolean,
+	/**  A newer Takeout is being read, apart from a mailbox check (UI-016). */
+	readingTakeout: boolean,
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked: string | null,
 	forwarded: number,

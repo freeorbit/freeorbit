@@ -46,7 +46,7 @@ export function FinishWatch({
       {mailbox && (
         <div className={styles.inset}>
           <span>{checkedLine(finish)}</span>
-          <Button variant="text" size="small" disabled={busy || watch.checking || watch.stopped} onClick={onCheck}>
+          <Button variant="text" size="small" disabled={busy || watch.checking || watch.readingTakeout || watch.stopped} onClick={onCheck}>
             {watch.checking ? "Checking…" : "Check now"}
           </Button>
         </div>
@@ -70,8 +70,8 @@ export function FinishWatch({
                 Pick the new archive.
                 {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
               </p>
-              <Button size="small" disabled={busy || watch.checking} onClick={onChooseArchive}>
-                {watch.checking ? "Looking for new senders…" : "Choose a newer archive"}
+              <Button size="small" disabled={busy || watch.checking || watch.readingTakeout} onClick={onChooseArchive}>
+                {watch.readingTakeout ? "Looking for new senders…" : "Choose a newer archive"}
               </Button>
             </div>
           </li>

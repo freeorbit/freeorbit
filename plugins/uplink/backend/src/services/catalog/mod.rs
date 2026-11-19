@@ -6,6 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
+use crate::services::web_address::is_subdomain;
+
 mod file;
 mod types;
 
@@ -176,7 +178,7 @@ fn score(
         for seen in domains {
             let seen_score = if seen == domain {
                 2_000 + domain.len() as i64
-            } else if seen.ends_with(&format!(".{domain}")) {
+            } else if is_subdomain(seen, domain) {
                 1_000 + domain.len() as i64
             } else {
                 0
@@ -185,7 +187,7 @@ fn score(
                 domain_score = Some(domain_score.map_or(seen_score, |old| old.max(seen_score)));
             }
         }
-        if domain.ends_with(&format!(".{organization}")) {
+        if is_subdomain(domain, organization) {
             let suffix = 500 + domain.len() as i64;
             domain_score = Some(domain_score.map_or(suffix, |old| old.max(suffix)));
         }

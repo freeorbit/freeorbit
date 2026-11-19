@@ -313,7 +313,7 @@ pub async fn each_header(
     pause: &mut dyn FnMut() -> bool,
     visit: &mut HeaderVisit<'_>,
 ) -> Result<bool, ImapError> {
-    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
+    let mailbox = examine(imap, folder).await?;
     let mut start = 1;
     while start <= mailbox.exists {
         if pause() {
@@ -367,7 +367,7 @@ pub async fn each_new_header(
     pause: &mut dyn FnMut() -> bool,
     visit: &mut HeaderVisit<'_>,
 ) -> Result<(bool, Option<ReadTo>), ImapError> {
-    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
+    let mailbox = examine(imap, folder).await?;
     let Some(validity) = mailbox.uid_validity else {
         // No UIDVALIDITY: read it all, as before, and remember nothing.
         return Ok((each_header(imap, folder, limit, pause, visit).await?, None));
@@ -424,7 +424,7 @@ pub async fn message_ids(
     imap: &mut Imap,
     folder: &str,
 ) -> Result<BTreeMap<String, u64>, ImapError> {
-    let mailbox = imap.examine(&crate::mailbox_name::encode(folder)).await?;
+    let mailbox = examine(imap, folder).await?;
     let mut ids = BTreeMap::new();
     if mailbox.exists == 0 {
         return Ok(ids);
@@ -441,6 +441,16 @@ pub async fn message_ids(
         }
     }
     Ok(ids)
+}
+
+/// Open a folder to read, its name encoded as IMAP sends it. Every IMAP call
+/// that names a folder goes through one of these wrappers, so none forgets
+/// the encoding (MOD-179).
+pub async fn examine(
+    imap: &mut Imap,
+    folder: &str,
+) -> Result<async_imap::types::Mailbox, ImapError> {
+    Ok(imap.examine(&crate::mailbox_name::encode(folder)).await?)
 }
 
 /// How many messages a folder holds, by the server's STATUS.

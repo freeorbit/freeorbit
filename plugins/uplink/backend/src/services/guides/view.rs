@@ -8,11 +8,12 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::check::{check_rows, GuideCheckRow};
-use super::flags::{self, GuideWhich};
-use super::list::{lists, GuideLists};
+use super::list::{lists, GuideLists, Reads, FIRST_CAP_CENTS};
 use super::store::{self, RunKind, RunState, ServiceState};
 use crate::services::catalog::{shipped, TaskId};
-use crate::services::scan::load_visible;
+use crate::services::guide_store::flags::{self, GuideWhich};
+use crate::services::guide_store::found::{self, StoredGuide};
+use crate::services::guide_store::today;
 
 /// One service in the latest run.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -66,9 +67,14 @@ fn cents(micros: u64) -> u32 {
 
 /// The tab's lists and its latest run.
 pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
-    let lists = lists(ctx, shipped())?;
-    let (rows, _) = load_visible(ctx)?;
-    let names: BTreeMap<&str, (&str, &str)> = rows
+    guides_from(ctx, &Reads::read(ctx)?)
+}
+
+/// The view, from the checklist and found guides read once (MOD-201).
+fn guides_from(ctx: &PluginContext, reads: &Reads) -> Result<GuidesView, PluginError> {
+    let lists = lists(ctx, shipped(), reads)?;
+    let names: BTreeMap<&str, (&str, &str)> = reads
+        .services
         .iter()
         .map(|r| {
             (
@@ -77,106 +83,98 @@ pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
             )
         })
         .collect();
-    let found = store::found_guides(ctx)?;
-    let summary = |run: i64, organization: &str| -> Option<String> {
-        let guides: Vec<_> = found
-            .values()
-            .filter(|g| g.run == run && g.organization == organization)
-            .collect();
-        if guides.is_empty() {
-            return None;
+    let run = ctx.with_db(|conn| store::run(conn, None))?;
+    // Each service's tasks and sources found in the latest run, gathered in
+    // one pass over the found guides (PERF-036).
+    let mut found_in_run: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+    if let Some(run) = &run {
+        for guide in reads.found.values().filter(|g| g.run == run.id) {
+            let sources = match &guide.guide {
+                StoredGuide::Covered { sources, .. } => sources.len(),
+                StoredGuide::NotCovered => 0,
+            };
+            let entry = found_in_run.entry(guide.organization.as_str()).or_default();
+            entry.0 += 1;
+            entry.1 += sources;
         }
-        let sources: usize = guides
-            .iter()
-            .map(|g| match &g.guide {
-                store::StoredGuide::Covered { sources, .. } => sources.len(),
-                store::StoredGuide::NotCovered => 0,
-            })
-            .sum();
+    }
+    let summary = |organization: &str| -> Option<String> {
+        let &(tasks, sources) = found_in_run.get(organization)?;
         let plural = |n: usize, word: &str| format!("{n} {word}{}", if n == 1 { "" } else { "s" });
         Some(format!(
             "{}, {}",
-            plural(guides.len(), "task"),
+            plural(tasks, "task"),
             plural(sources, "source")
         ))
     };
-    let run = ctx
-        .with_db(|conn| store::run(conn, None))?
-        .map(|run| RunView {
-            id: run.id,
-            kind: run.kind,
-            seen: run.seen,
-            started: run.started,
-            cap_cents: run.cap_cents,
-            spent_cents: cents(run.spent_micros),
-            state: run.state,
-            said: run.said,
-            services: run
-                .services
-                .into_iter()
-                .map(|s| {
-                    let (name, category) = names
-                        .get(s.organization.as_str())
-                        .copied()
-                        .unwrap_or((&s.organization, ""));
-                    RunRow {
-                        found: summary(run.id, &s.organization),
-                        name: name.to_owned(),
-                        category: category.to_owned(),
-                        organization: s.organization,
-                        state: s.state,
-                        reason: s.reason,
-                        cost_cents: cents(s.cost_micros),
-                    }
-                })
-                .collect(),
-        });
-    let check = check_rows(ctx, shipped(), lists.cap_cents)?
+    let run = run.map(|run| RunView {
+        id: run.id,
+        kind: run.kind,
+        seen: run.seen,
+        started: run.started,
+        cap_cents: run.cap_cents,
+        spent_cents: cents(run.spent_micros),
+        state: run.state,
+        said: run.said,
+        services: run
+            .services
+            .into_iter()
+            .map(|s| {
+                let (name, category) = names
+                    .get(s.organization.as_str())
+                    .copied()
+                    .unwrap_or((&s.organization, ""));
+                RunRow {
+                    found: summary(&s.organization),
+                    name: name.to_owned(),
+                    category: category.to_owned(),
+                    organization: s.organization,
+                    state: s.state,
+                    reason: s.reason,
+                    cost_cents: cents(s.cost_micros),
+                }
+            })
+            .collect(),
+    });
+    let check = check_rows(ctx, shipped(), reads, lists.cap_cents)?
         .into_iter()
         .map(|(row, _)| row)
         .collect();
     Ok(GuidesView { lists, check, run })
 }
 
-/// Tick or untick services in Find new. The first change keeps the default
-/// ticks it started from, and from then on the user's ticks stay (GM-36.3).
+/// Tick or untick services in Find new or Check existing. The first change
+/// keeps the default ticks it started from, and from then on the user's ticks
+/// stay (GM-36.3, GM-39.3).
 pub fn set_ticks(
     ctx: &PluginContext,
+    kind: RunKind,
     changes: &BTreeMap<String, bool>,
 ) -> Result<GuidesView, PluginError> {
-    let current = lists(ctx, shipped())?.find_new;
-    let mut ticks: BTreeMap<String, bool> = current
-        .iter()
-        .filter(|row| row.held.is_none())
-        .map(|row| (row.organization.clone(), row.ticked))
-        .collect();
+    let reads = Reads::read(ctx)?;
+    let mut ticks: BTreeMap<String, bool> = match kind {
+        RunKind::Find => lists(ctx, shipped(), &reads)?
+            .find_new
+            .into_iter()
+            .filter(|row| row.held.is_none())
+            .map(|row| (row.organization, row.ticked))
+            .collect(),
+        RunKind::Check => {
+            let cap = ctx.with_db(store::last_cap)?.unwrap_or(FIRST_CAP_CENTS);
+            check_rows(ctx, shipped(), &reads, cap)?
+                .into_iter()
+                .filter(|(row, _)| row.held.is_none())
+                .map(|(row, _)| (row.organization, row.ticked))
+                .collect()
+        }
+    };
     for (organization, ticked) in changes {
         if let Some(tick) = ticks.get_mut(organization) {
             *tick = *ticked;
         }
     }
-    ctx.with_tx(|conn| store::set_ticks(conn, RunKind::Find, &ticks))?;
-    guides(ctx)
-}
-
-/// Tick or untick services in Check existing, as Find new's ticks go.
-pub fn set_check_ticks(
-    ctx: &PluginContext,
-    changes: &BTreeMap<String, bool>,
-) -> Result<GuidesView, PluginError> {
-    let cap = lists(ctx, shipped())?.cap_cents;
-    let mut ticks: BTreeMap<String, bool> = check_rows(ctx, shipped(), cap)?
-        .into_iter()
-        .filter(|(row, _)| row.held.is_none())
-        .map(|(row, _)| (row.organization, row.ticked))
-        .collect();
-    for (organization, ticked) in changes {
-        if let Some(tick) = ticks.get_mut(organization) {
-            *tick = *ticked;
-        }
-    }
-    ctx.with_tx(|conn| store::set_ticks(conn, RunKind::Check, &ticks))?;
-    guides(ctx)
+    ctx.with_tx(|conn| store::set_ticks(conn, kind, &ticks))?;
+    guides_from(ctx, &reads)
 }
 
 /// Ask Delete account for one service from its Find new row, or stop asking
@@ -229,8 +227,8 @@ fn keys(picks: &[GuidePick]) -> Vec<(String, String)> {
 
 /// Mark found guides checked today (GM-38.2, GM-40.3).
 pub fn mark_checked(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, PluginError> {
-    let today = store::today(ctx);
-    ctx.with_tx(|conn| store::mark_checked(conn, &keys(picks), &today))?;
+    let today = today(ctx);
+    ctx.with_tx(|conn| found::mark_checked(conn, &keys(picks), &today))?;
     guides(ctx)
 }
 
@@ -251,7 +249,7 @@ pub fn discard(ctx: &PluginContext, picks: &[GuidePick]) -> Result<GuidesView, P
                 flags::unflag(conn, &key.0, key.1)?;
             }
         }
-        store::discard(conn, &keys(picks))
+        found::discard(conn, &keys(picks))
     })?;
     guides(ctx)
 }
@@ -279,7 +277,7 @@ pub fn save_found_as_own(
     guide: crate::services::guide::OwnGuide,
 ) -> Result<GuidesView, PluginError> {
     crate::services::guide::save_guide(ctx, organization, task, guide)?;
-    ctx.with_db(|conn| store::discard(conn, &[(organization.to_owned(), task.to_owned())]))?;
+    ctx.with_db(|conn| found::discard(conn, &[(organization.to_owned(), task.to_owned())]))?;
     guides(ctx)
 }
 

@@ -347,9 +347,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             let mut done = 0u64;
             'folders: for folder in &listed {
                 let label = label_of(folder);
-                let mailbox = session
-                    .examine(&crate::mailbox_name::encode(&folder.name))
-                    .await?;
+                let mailbox = imap::examine(&mut session, &folder.name).await?;
                 // A page at a time, with a pause between pages, so a pause in
                 // All Mail stops within one page, not after the whole folder
                 // (PERF-004).
@@ -570,7 +568,8 @@ mod tests {
         ] {
             assert!(!code.contains(write), "the Gmail side calls {write}");
         }
-        assert!(code.contains(".examine("));
+        // Folders open read-only, through imap's one wrapper (MOD-179).
+        assert!(code.contains("imap::examine("));
         assert!(code.contains("BODY.PEEK[]"));
     }
 

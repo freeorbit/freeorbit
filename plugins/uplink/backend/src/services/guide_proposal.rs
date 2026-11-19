@@ -19,6 +19,7 @@ use crate::services::guide::{
 };
 use crate::services::placement::{classify, BareRow};
 use crate::services::scan;
+use crate::services::web_address::page_key;
 
 pub const GUIDE_ACTION: &str = "guide-proposal";
 
@@ -276,9 +277,7 @@ fn parse_reply(reply: &str) -> Option<ReplyFile> {
 
 /// An https address in the form two mentions of one page share.
 fn same_page(address: &str) -> Option<String> {
-    let mut url = https_url(address)?;
-    url.set_fragment(None);
-    Some(url.as_str().trim_end_matches('/').to_owned())
+    https_url(address).map(page_key)
 }
 
 /// A proposal's sources: only pages a tool really read (GM-29). With none, a

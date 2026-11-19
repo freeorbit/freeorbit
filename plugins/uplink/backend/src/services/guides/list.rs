@@ -2,17 +2,18 @@
 //! service shows at once: Find new, in the checklist's order with the default
 //! ticks, and Review (GM-35, GM-36, GM-40).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::store::{self, FoundGuide, StoredGuide};
+use super::store;
 use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
 use crate::services::catalog::{Catalog, Category, TaskId};
 use crate::services::checklist::ServiceStatus;
 use crate::services::guide::{all_own_tasks, has_own, our_guide, own_guides, shipped_for, OwnTab};
+use crate::services::guide_store::found::{found_guides, FoundGuide, StoredGuide};
 use crate::services::scan::{load_visible, FoundService};
 
 /// The cap a first run starts with, in cents (D-GM-068).
@@ -156,14 +157,53 @@ pub(super) fn default_ticks<R: Pick>(rows: &mut [R], cap_cents: u32) {
     }
 }
 
-/// The tab's lists, read afresh.
-pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, PluginError> {
-    let (mut services, _) = load_visible(ctx)?;
-    // The checklist's order: its category groups, then each row's place (GM-36.1).
-    services.sort_by_key(|row| (row.group_position, row.position));
-    let own = own_guides(ctx)?;
+/// What both lists are built from, read once for a view or a run, so one
+/// view does not read the checklist and the found guides again for each list
+/// (MOD-201).
+pub(super) struct Reads {
+    /// The checklist's rows, in its order: its category groups, then each
+    /// row's place (GM-36.1).
+    pub services: Vec<FoundService>,
+    pub own: BTreeMap<String, Vec<OwnTab>>,
+    pub found: BTreeMap<(String, String), FoundGuide>,
+    /// Each row's place in `services`, by its key (PERF-036).
+    at: BTreeMap<String, usize>,
+}
+
+impl Reads {
+    /// Read the visible checklist rows into the checklist's order, the user's
+    /// own guides, and the found guides, once.
+    pub fn read(ctx: &PluginContext) -> Result<Self, PluginError> {
+        let (mut services, _) = load_visible(ctx)?;
+        services.sort_by_key(|row| (row.group_position, row.position));
+        let mut at = BTreeMap::new();
+        for (i, row) in services.iter().enumerate() {
+            at.entry(row.organization.clone()).or_insert(i);
+        }
+        Ok(Self {
+            services,
+            own: own_guides(ctx)?,
+            found: found_guides(ctx)?,
+            at,
+        })
+    }
+
+    /// One visible row, by its key.
+    pub fn service(&self, organization: &str) -> Option<&FoundService> {
+        self.at.get(organization).map(|&i| &self.services[i])
+    }
+}
+
+/// The tab's lists, from what was read.
+pub(super) fn lists(
+    ctx: &PluginContext,
+    catalog: &Catalog,
+    reads: &Reads,
+) -> Result<GuideLists, PluginError> {
+    let Reads {
+        services, found, ..
+    } = reads;
     let own_tasks = all_own_tasks(ctx)?;
-    let found = store::found_guides(ctx)?;
     let (ticks, cap_cents, own_costs, delete_asked) = ctx.with_db(|conn| {
         Ok((
             store::ticks(conn, store::RunKind::Find)?,
@@ -172,31 +212,86 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
             store::delete_asked(conn)?,
         ))
     })?;
+    let asks = Asks {
+        catalog,
+        reads,
+        own_tasks: &own_tasks,
+        delete_asked: &delete_asked,
+        own_costs: &own_costs,
+    };
     let mut find_new = Vec::new();
     let mut with_guide = 0;
-    for row in &services {
+    for row in services {
+        match asks.find_row(row) {
+            Listing::Listed(find) => find_new.push(find),
+            Listing::Covered { asked } => with_guide += u32::from(asked),
+        }
+    }
+    match &ticks {
+        Some(saved) => {
+            for row in find_new.iter_mut().filter(|row| row.held.is_none()) {
+                row.ticked = saved.get(&row.organization).copied().unwrap_or(false);
+            }
+        }
+        None => default_ticks(&mut find_new, cap_cents),
+    }
+    let review = review_rows(services, found);
+    Ok(GuideLists {
+        find_new,
+        review,
+        cap_cents,
+        with_guide,
+    })
+}
+
+/// What one service is listed with in Find new, from its row.
+struct Asks<'a> {
+    catalog: &'a Catalog,
+    reads: &'a Reads,
+    own_tasks: &'a BTreeMap<String, Vec<(String, String)>>,
+    delete_asked: &'a BTreeSet<String>,
+    own_costs: &'a [u64],
+}
+
+/// One service in Find new, or that it has a guide for every task it needs.
+enum Listing {
+    Listed(FindRow),
+    /// `asked` is whether it needs any task at all, for the count of
+    /// services with a guide (GM-35.3).
+    Covered {
+        asked: bool,
+    },
+}
+
+impl Asks<'_> {
+    /// One service's Find new row: the tasks with no guide, and the tasks the
+    /// user added with none (GM-36.1, GM-36.4).
+    fn find_row(&self, row: &FoundService) -> Listing {
         let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
         let mut asked = tasks_for(category);
-        let tabs = own.get(&row.organization);
-        let has = |task: TaskId| has_guide(task, row, catalog, tabs, &found);
+        let tabs = self.reads.own.get(&row.organization);
+        let has = |task: TaskId| has_guide(task, row, self.catalog, tabs, &self.reads.found);
         // Delete account is asked only when the user added it from the row.
         let delete_offered = !has(TaskId::DeleteAccount);
-        if delete_offered && delete_asked.contains(&row.organization) {
+        let delete_asked = self.delete_asked.contains(&row.organization);
+        if delete_offered && delete_asked {
             asked.push(TaskId::DeleteAccount);
         }
         let missing: Vec<TaskId> = asked.iter().copied().filter(|task| !has(*task)).collect();
         // A task the user added with no guide yet, mine or found (GM-36.4,
         // GM-36.9); a Newsletters service is listed for these only.
-        let added: Vec<AddedTask> = own_tasks
+        let added: Vec<AddedTask> = self
+            .own_tasks
             .get(&row.organization)
             .into_iter()
             .flatten()
-            .filter(|(id, name)| {
+            .filter(|(id, _)| {
                 let written = tabs.is_some_and(|tabs| {
                     tabs.iter()
-                        .any(|tab| tab.added && tab.label == *name && tab.guide.is_some())
+                        .any(|tab| tab.added && tab.id == *id && tab.guide.is_some())
                 });
-                !written && !found.contains_key(&(row.organization.clone(), id.clone()))
+                let key = (row.organization.clone(), id.clone());
+                !written && !self.reads.found.contains_key(&key)
             })
             .map(|(id, name)| AddedTask {
                 id: id.clone(),
@@ -204,8 +299,9 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
             })
             .collect();
         if missing.is_empty() && added.is_empty() {
-            with_guide += u32::from(!asked.is_empty());
-            continue;
+            return Listing::Covered {
+                asked: !asked.is_empty(),
+            };
         }
         let names: Vec<String> = missing
             .iter()
@@ -216,29 +312,28 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
             true => "No guide".to_owned(),
             false => format!("Missing {}", names.join(", ")),
         };
-        find_new.push(FindRow {
+        Listing::Listed(FindRow {
             organization: row.organization.clone(),
             name: row.name.clone(),
             category: row.category.clone(),
             category_id: row.category_id.clone(),
-            estimate_cents: estimate(missing.len() + added.len(), &own_costs),
+            estimate_cents: estimate(missing.len() + added.len(), self.own_costs),
             tasks: missing,
             why,
             ticked: false,
             held: held(row.status),
             added,
-            delete_offered: delete_offered && !delete_asked.contains(&row.organization),
-            delete_asked: delete_offered && delete_asked.contains(&row.organization),
-        });
+            delete_offered: delete_offered && !delete_asked,
+            delete_asked: delete_offered && delete_asked,
+        })
     }
-    match &ticks {
-        Some(saved) => {
-            for row in find_new.iter_mut().filter(|row| row.held.is_none()) {
-                row.ticked = saved.get(&row.organization).copied().unwrap_or(false);
-            }
-        }
-        None => default_ticks(&mut find_new, cap_cents),
-    }
+}
+
+/// Review: the found guides not checked yet, newest run first (GM-38).
+fn review_rows(
+    services: &[FoundService],
+    found: &BTreeMap<(String, String), FoundGuide>,
+) -> Vec<FoundReviewRow> {
     let names: BTreeMap<&str, &str> = services
         .iter()
         .map(|s| (s.organization.as_str(), s.name.as_str()))
@@ -249,12 +344,7 @@ pub fn lists(ctx: &PluginContext, catalog: &Catalog) -> Result<GuideLists, Plugi
         .map(|guide| review_row(guide, names.get(guide.organization.as_str()).copied()))
         .collect();
     review.sort_by(|a, b| b.run.cmp(&a.run).then(a.found.cmp(&b.found)));
-    Ok(GuideLists {
-        find_new,
-        review,
-        cap_cents,
-        with_guide,
-    })
+    review
 }
 
 fn review_row(guide: &FoundGuide, name: Option<&str>) -> FoundReviewRow {
