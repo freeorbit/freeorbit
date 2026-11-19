@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   commands,
@@ -41,20 +41,20 @@ export function Shell() {
   const pluginId = /^\/plugins\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const open = state.assistantOn && panelOpen;
   useEffect(() => onOpenAssistant(() => setPanelOpen(true)), []);
-  // A page's header keeps clear of the button while the panel is closed.
-  const page = state.assistantOn && !open ? ({ "--header-end-gap": "40px" } as CSSProperties) : undefined;
 
   return (
     <div className={styles.shell}>
       <Sidebar />
-      <div className={styles.page} style={page}>
+      {/* A page's header keeps clear of the button while the panel is closed (UI-017). */}
+      <div className={state.assistantOn && !open ? `${styles.page} ${styles.clearToggle}` : styles.page}>
         <main className={styles.content}>
           <JourneyPlace />
           <Outlet />
         </main>
         <StatusBar />
       </div>
-      {open && <AssistantPanel pluginId={pluginId} />}
+      {/* Keyed on the plugin, so its live reads start again for the new one (ERR-077). */}
+      {open && <AssistantPanel key={pluginId ?? "app"} pluginId={pluginId} />}
       {state.assistantOn && <AssistantToggle open={open} onToggle={() => setPanelOpen(!open)} />}
       <RestoredNote />
       <HandoverDialog />
@@ -138,7 +138,7 @@ function StatusBar() {
 
   const { setState } = useAppState();
   const wasDownloading = useRef(false);
-  // A missed poll leaves the bar as it was.
+  // A failed read leaves the bar as it was.
   useLive(() => unwrap(commands.listJobs()), JOBS, {
     onData: (next) => {
       // A finished model download changes whether the assistant is ready, on any page.
@@ -182,7 +182,7 @@ function JobLink({ job }: { job: JobSnapshot }) {
   if (job.pluginId === APP_JOBS) {
     return (
       <Link to="/settings" className={styles.job}>
-        {job.title}
+        {job.message ? `${job.title} · ${job.message}` : job.title}
       </Link>
     );
   }
@@ -200,7 +200,7 @@ function JobLink({ job }: { job: JobSnapshot }) {
   );
 }
 
-/** Whether a poll changed nothing, so the bar need not draw again. */
+/** Whether a read changed nothing, so the bar need not draw again. */
 function sameJobs(prev: JobSnapshot[], next: JobSnapshot[]): boolean {
   return JSON.stringify(prev) === JSON.stringify(next);
 }

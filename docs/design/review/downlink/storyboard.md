@@ -289,7 +289,7 @@ Contents: [Overview](#overview) (2) · [Prepare](#prepare) (9) · [Ask and send]
    - The answer names what seems answered and what seems missing
    - It is a reading: ticks unchanged, text not kept
 31. **dr-requests-rights-ai** (DR-19). Larkspur Rail at Wait, due 28 May, with the assistant open.
-   - Two suggested prompts for the step
+   - Two suggested prompts for the step, at the assistant's foot
    - The user asked whether a fee is allowed
    - The answer uses the UK GDPR and this request, and is not legal advice
 32. **dr-requests-letter-ai** (DR-20). Bright Kettle's letter, for a copy and a correction, reworded.

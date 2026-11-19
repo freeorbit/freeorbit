@@ -43,8 +43,8 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-settings-ai-claude-setup` | APP-44 | `app-claude › go #/settings › show Assistant › click "Remove Claude key"` | Claude not connected: the API key field and Connect.<br>• What the web tools do<br>• Spend from before, kept after the key was removed |
 | `app-confirm-claude` | APP-44, APP-14 | `app-claude › go #/settings › show Assistant › click "Remove Claude key" › type "Claude API key" APPCANARY-key-0004 › click Connect` | Connect Claude: the confirmation with the key field.<br>• What leaves the computer, and that Claude picks its pages<br>• One test message; the cost is on the Claude account<br>• Not now, and Connect Claude |
 | `app-confirm-claude-refused` | APP-44 | `app-claude › go #/settings › show Assistant › click "Remove Claude key" › type "Claude API key" APPCANARY-wrong-0004 › click Connect › click "Connect Claude"` | Connect Claude after Claude refused the key.<br>• Claude's own words, with no part of the key<br>• Nothing was saved; Try again |
-| `app-settings-tool-empty` | APP-32 | `gmail-fresh › go #/settings` | Advanced with nothing connected, and Connect. |
-| `app-settings-tool` | APP-32 | `gmail-model-remote › go #/settings › show Advanced` | Chunk 25: Advanced with two tool servers connected, one on another computer.<br>• Each has its address, its tool count, Check again, and Remove<br>• A field to add another<br>• Other groups are left out, so the group shows |
+| `app-settings-tool-empty` | APP-32 | `gmail-model-local › go #/settings › show Advanced` | Advanced with nothing connected, and Connect, below the Claude and Cloud service groups. |
+| `app-settings-tool` | APP-32 | `gmail-model-remote › go #/settings › show Advanced` | Chunk 25: Advanced with two tool servers connected, one on another computer.<br>• Each has its address as plain text, its tool count, Check again, and Remove<br>• A field to add another<br>• Scrolled to the foot, under the Claude and Cloud service groups |
 
 ## Data and updates
 
@@ -80,7 +80,7 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `app-uplink-off` | `app-uplink-off › go #/catalog` | The catalog with Uplink turned off and its data kept. |
 | `app-uplink-kept` | `app-uplink-kept › go #/catalog` | The catalog with Uplink uninstalled and its data kept. |
 | `app-ai-on-no-model` | `app-ai-on-no-model › go #/settings › show Assistant` | Settings with the assistant on and no model: the Download row for the stand-in's models, and Ollama not answering. |
-| `app-model-partial` | `app-model-partial › go #/settings › show Assistant` | Settings after a model download was paused partway: the Download row offers it again, carrying on from the part. |
+| `app-model-partial` | `app-model-partial › go #/settings › show Assistant` | Settings after a model download was paused partway: at launch it carries on from the part, so the Model row shows Downloading with Cancel. |
 | `app-ai-local` | `app-ai-local › go #/settings › show Assistant` | Settings with the stand-in's model downloaded and in use on this computer. |
 | `app-ai-cloud` | `app-ai-cloud › go #/settings › show Assistant` | Settings with a cloud service connected beside the local model, not yet confirmed; the key never shown. |
 | `app-ollama-remote` | `app-ollama-remote › go #/settings › show Assistant` | Settings with Ollama on models.lan, another computer on my network, over plain http (D-APP-059). |

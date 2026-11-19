@@ -46,6 +46,18 @@
   margin-top: auto;
 }
 
+/* The letter step: its parts keep their own spacing, and the letter takes
+   the room left (D-DR-063). */
+.letterStep {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.letterStep > .actions {
+  margin-top: auto;
+}
+
 .titleRow {
   display: flex;
   flex-wrap: wrap;
@@ -221,7 +233,8 @@ label.choice {
 
 .formRow {
   display: grid;
-  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  /* The field keeps room for an address; in a narrow panel the label wraps instead. */
+  grid-template-columns: minmax(96px, 200px) minmax(200px, 1fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -252,9 +265,11 @@ label.choice {
 /* The letter takes the room left, down to a few lines, so the note under it and
    the pinned actions stay in view (D-DR-063). */
 .letter {
-  flex: 1 1 200px;
+  /* From its floor, it grows into room the step leaves; past that the panel
+     scrolls, so the note and the pinned actions never cover it. */
+  flex: 1 0 104px;
   width: 100%;
-  min-height: 120px;
+  min-height: 104px;
   resize: vertical;
 }
 

@@ -51,7 +51,8 @@ export function LetterStep({
   }
 
   return (
-    <div>
+    // A flex column, so the letter takes the room left (D-DR-063).
+    <div className={styles.letterStep}>
       {byHand ? (
         <StepHelp stepId="letter-by-hand" title="About a request by hand">
           Where you live is not covered in this version, so this is a plain letter that names no law, and there is no

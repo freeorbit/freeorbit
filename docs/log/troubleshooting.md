@@ -721,3 +721,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Not settled: GreenMail's reply, or how async-imap reads it. The test-only server is the one that differs, but real servers were not tried.
 - **Workaround.** `imap::each_new_header` uses no search. A fresh read pages message numbers bounded by EXISTS, and a later one is one `UID FETCH n:*` (SEC-103).
 - **Check.** `cargo test -p freeorbit-testdata-uplink finish` passes `a_check_reads_only_new_mail_and_counts_add_up`.
+
+### The cloud-model line never shows after Use cloud in the assistant
+
+2026-11-19. Found in 37f's deep screen run.
+
+- **Symptom.** `gm-ai-cloud` failed twice: after Use cloud, "It starts from here" did not show within 10 s, though the model had changed.
+- **Cause.** The fresh-start mark is worked out when the chat is read. Since 37m3 the panel reads the chat only on a `chat` change event, and a model change wrote only settings, so the chat was read again only on the 30 s fallback.
+- **Fix.** `set_plugin_model` notes a `chat` change for its plugin, so the panel reads the chat at once.
+- **Check.** `npx wf screens gm-ai-cloud` shoots and matches.

@@ -8,6 +8,27 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-006](closed/2026-W47.md#perf-006) | Medium | verified | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
+| [STYLE-001](closed/2026-W47.md#style-001) | Info | verified | Import lists collapsed onto single 150-250 character lines | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:3 |
+| [ERR-069](closed/2026-W47.md#err-069) | Low | verified | Whether the last run's summary was seen is reset on every mount | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:48 |
+| [MOD-200](closed/2026-W47.md#mod-200) | Medium | verified | Four places decide what our guide holds for a task and its checked date, and they disagree | plugins/uplink/backend/src/services/guide/mod.rs:226 |
+| [TEST-041](closed/2026-W47.md#test-041) | Low | verified | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
+| [PERF-005](closed/2026-W47.md#perf-005) | High | verified | Scan status reloads every organization and sends every row's domains and addresses on each poll and tick | plugins/uplink/backend/src/services/scan/mod.rs:388 |
+| [PERF-008](closed/2026-W47.md#perf-008) | Low | verified | Company search folds all 5,000 names on every keystroke | plugins/downlink/backend/src/companies/list.rs:93 |
+| [PERF-019](closed/2026-W47.md#perf-019) | Low | verified | Opening one service guide reads every found guide, flag, check, and placement | plugins/uplink/backend/src/services/guide/mod.rs:322 |
+| [ERR-068](closed/2026-W47.md#err-068) | Low | verified | Accounts and the Guides tab each poll and hold their own Guides view | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:49 |
+| [MOD-221](closed/2026-W47.md#mod-221) | Low | verified | The hand-over dialog checks ticks with a linear array scan per item | apps/desktop/src/shell/HandoverDialog.tsx:123 |
+| [PERF-023](closed/2026-W47.md#perf-023) | Medium | verified | useLive refetches as fast as writes arrive, with no minimum gap | packages/plugin-client/src/live.ts:1 |
+| [PERF-024](closed/2026-W47.md#perf-024) | Low | verified | uplink_tell_summary builds the full Tell state and throws most of it away | plugins/uplink/backend/src/tell/mod.rs:1 |
+| [PERF-025](closed/2026-W47.md#perf-025) | Low | verified | The change hook takes a global lock and allocates two Strings per row written | crates/core/src/changes.rs:1 |
+| [PERF-026](closed/2026-W47.md#perf-026) | Low | verified | Watches wider than the data a page shows | packages/plugin-client/src/changes.ts:1 |
+| [PERF-027](closed/2026-W47.md#perf-027) | Low | verified | The Reply comment promises per-line caching the code does not do | packages/ui-kit/src/content/Reply/Reply.tsx:83 |
+| [MOD-226](closed/2026-W47.md#mod-226) | Low | verified | usePolled has no caller left, and the structure doc still lists it | packages/plugin-client/src/polling.ts:14 |
+| [MOD-227](closed/2026-W47.md#mod-227) | Low | verified | The Tell summary rule and the visibility rule are each written twice | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.ts:1 |
+| [TYPES-001](closed/2026-W47.md#types-001) | Low | verified | Changed and the data-changed event name are typed twice by hand | packages/plugin-client/src/changes.ts:5 |
+| [CMT-057](closed/2026-W47.md#cmt-057) | Low | verified | Two doc comments now sit on the wrong item | apps/desktop/src-tauri/src/lib.rs:293 |
+| [CMT-058](closed/2026-W47.md#cmt-058) | Low | verified | Functions moved to finish/watch/store.rs lost their comments | plugins/uplink/backend/src/finish/watch/store.rs:20 |
+| [NAME-018](closed/2026-W47.md#name-018) | Low | verified | Chats::tell uses a word the project means something else by | crates/core/src/ai/chat.rs:36 |
 | [PERF-015](closed/2026-W47.md#perf-015) | Medium | verified | The mailbox watch re-reads every header in the new Inbox every 15 minutes | plugins/uplink/backend/src/finish/watch.rs:266 |
 | [PERF-007](closed/2026-W47.md#perf-007) | Low | verified | IMAP passes copy each header line into new strings per message | plugins/uplink/backend/src/imap.rs:334 |
 | [PERF-004](closed/2026-W47.md#perf-004) | High | verified | Gmail's read fetches each folder whole and checks pause between folders; the copy checks per 200 | plugins/uplink/backend/src/gmail_imap/mod.rs:343 |

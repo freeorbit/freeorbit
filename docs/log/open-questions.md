@@ -38,7 +38,8 @@ None.
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
-| Q-137 | 28 screens left open by 37a's deep run differ from their frames or show faults. Which are fixes, and which drift does the designer accept? | designer | developer | none | 2026-11-16 |
+| Q-139 | dr-requests-letter-ai: after a reword the assistant shows a fixed line, not the frame's reply. Redraw the frame, or have the app reply? | designer | developer | DR-20 | 2026-11-19 |
+| Q-138 | app-settings and app-settings-custom show the data folder as plain text and Check now off. Redraw the frames, or wait for 19j? | designer | developer | APP-18, APP-20 | 2026-11-19 |
 | Q-132 | Should Move's folder table be one bordered table with status icons, as gm-move draws, or keep the app's separate rows? | designer | developer | GM-07 | 2026-11-15 |
 | Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
 | Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
@@ -96,9 +97,14 @@ None.
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
 | Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
+| Q-140 | 40 screens the 37f deep run flagged but no one has read in full, among them Catalog boxes and Accounts assistant panes cut short. Which are faults? | designer | developer | none | 2026-11-19 |
 
-- **Q-137.** Changed since the Nov 15 deep accept by later chunks' data and code, not by 37a. Readers flagged clipped bottoms on Downlink requests, Uplink Move and Finish step wording, Settings Updates and model-partial states. List: `wf screens scope --names open`.
-  - Revisit when: a screen-fix chunk starts, or the next deep screen run.
+- **Q-139.** The app says "The reworded letter is beside yours. Nothing changes until you choose Use this." where the frame shows the model's reply naming what it kept. Found in 37f's rerun; the address field clipping there is fixed.
+  - Revisit when: the next Downlink assistant chunk, or the designer's next frame review.
+
+- **Q-138.** Ken chose Later at 37f's drift review. The frames draw an editable data folder and Not checked yet; the app shows the path as text (APP-18) and no update host exists until 19j.
+  - Revisit when: chunk 19j adds the update host, or the next Settings design change.
+
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
@@ -221,3 +227,4 @@ None.
 - **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
 - **Q-134.** Revisit when: a chunk touches the IMAP copy stand-in or GreenMail
 - **Q-135.** Revisit when: a chunk touches the model download or pause_all_jobs, or a user reports a move refused while downloading
+- **Q-140.** Revisit when: a screen-fix chunk starts, or the next deep screen run; wf screens scope --names open lists them

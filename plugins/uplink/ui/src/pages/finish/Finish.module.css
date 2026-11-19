@@ -129,6 +129,11 @@
   flex-direction: column;
   gap: var(--space-3);
   margin-top: var(--space-3);
+  /* The gm-finish frame's choices: no line until picked, then the accent line, no tint. */
+  --card-border: var(--border-width) solid transparent;
+  --card-fill: var(--color-bg);
+  --card-picked-line: var(--color-accent);
+  --card-picked-fill: var(--color-bg);
 }
 
 .optionBody {

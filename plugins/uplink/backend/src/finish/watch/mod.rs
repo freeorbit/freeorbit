@@ -86,6 +86,9 @@ pub struct Watch {
     pub checked: Option<String>,
     #[specta(type = specta_typescript::Number)]
     pub forwarded: u64,
+    /// The newest mail in the Prepare Takeout, `YYYY-MM-DD`: forwarded mail
+    /// is counted from it.
+    pub takeout_on: Option<String>,
     /// The newer Takeout last read, and the day it was read.
     pub archive: Option<String>,
     pub archive_read: Option<String>,
@@ -142,6 +145,7 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         checking,
         checked: stored.checked,
         forwarded: stored.forwarded,
+        takeout_on: scan::newest_scanned(ctx)?,
         archive: ctx.file(FILE_KEY)?.map(|info| info.name),
         archive_read: stored.archive_read,
         pending,
