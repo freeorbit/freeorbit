@@ -1,5 +1,5 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   commands,
@@ -11,7 +11,7 @@ import {
   JOBS,
   type JobSnapshot,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, Icon, Progress } from "@freeorbit/ui-kit";
+import { ASSISTANT_LIMITS, ErrorLine, Icon, PaneHandle, Progress, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -40,24 +40,51 @@ export function Shell() {
   const pathname = useRouterState({ select: (router) => router.location.pathname });
   const pluginId = /^\/plugins\/([^/]+)/.exec(pathname)?.[1] ?? null;
   const open = state.assistantOn && panelOpen;
+  const page = useRef<HTMLDivElement>(null);
   useEffect(() => onOpenAssistant(() => setPanelOpen(true)), []);
 
   return (
     <div className={styles.shell}>
       <Sidebar />
       {/* A page's header keeps clear of the button while the panel is closed (UI-017). */}
-      <div className={state.assistantOn && !open ? `${styles.page} ${styles.clearToggle}` : styles.page}>
+      <div ref={page} className={state.assistantOn && !open ? `${styles.page} ${styles.clearToggle}` : styles.page}>
         <main className={styles.content}>
           <JourneyPlace />
           <Outlet />
         </main>
         <StatusBar />
       </div>
-      {/* Keyed on the plugin, so its live reads start again for the new one (ERR-077). */}
-      {open && <AssistantPanel key={pluginId ?? "app"} pluginId={pluginId} />}
+      {open && <AssistantSide page={page} pluginId={pluginId} />}
       {state.assistantOn && <AssistantToggle open={open} onToggle={() => setPanelOpen(!open)} />}
       <RestoredNote />
       <HandoverDialog />
+    </div>
+  );
+}
+
+/**
+ * The assistant panel with its pane handle (D-DS-042). The width lives here,
+ * not in the shell, so a drag redraws only the handle; the page is watched
+ * because it resizes when the panel opens, closes, or the window changes.
+ */
+function AssistantSide({ page, pluginId }: { page: RefObject<HTMLDivElement | null>; pluginId: string | null }) {
+  const panel = useRef<HTMLElement>(null);
+  const assistant = usePaneWidth("app.assistant", "Resize the assistant panel", ASSISTANT_LIMITS, "start", (node) => {
+    const size = panel.current?.offsetWidth ?? 0;
+    return { size, room: node.offsetWidth + size };
+  });
+  const { observe } = assistant;
+  useEffect(() => {
+    observe(page.current);
+    return () => observe(null);
+  }, [observe, page]);
+  // Keyed on the plugin, so its live reads start again for the new one (ERR-077).
+  // Made once per plugin, so a drag does not redraw the chat.
+  const body = useMemo(() => <AssistantPanel key={pluginId ?? "app"} ref={panel} pluginId={pluginId} />, [pluginId]);
+  return (
+    <div className={styles.assistantSide} style={widthVar("--assistant-width", assistant.width)}>
+      <PaneHandle {...assistant.handle} className={styles.assistantEdge} />
+      {body}
     </div>
   );
 }
@@ -176,26 +203,31 @@ function StatusBar() {
   );
 }
 
+/** A job's title, with its message beside it when that is a count, such as "1,204 copied" (37n). */
+function jobWords(job: JobSnapshot): string {
+  return /^\d/.test(job.message) ? `${job.title} · ${job.message}` : job.title;
+}
+
 /** A running job in the status bar, as a link to its page. */
 function JobLink({ job }: { job: JobSnapshot }) {
   // A job that belongs to the app, such as a model download, is shown in Settings.
   if (job.pluginId === APP_JOBS) {
     return (
       <Link to="/settings" className={styles.job}>
-        {job.message ? `${job.title} · ${job.message}` : job.title}
+        {jobWords(job)}
       </Link>
     );
   }
   if (job.part) {
     return (
       <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={styles.job}>
-        {job.title}
+        {jobWords(job)}
       </Link>
     );
   }
   return (
     <Link to="/plugins/$pluginId" params={{ pluginId: job.pluginId }} className={styles.job}>
-      {job.title}
+      {jobWords(job)}
     </Link>
   );
 }

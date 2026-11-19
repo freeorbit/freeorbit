@@ -54,9 +54,10 @@ pub use moving::review::{
 pub use moving::run as run_move_job;
 pub use moving::view::state as move_state;
 pub use moving::{
-    accept as move_accept, begin_save as move_begin_save, choose as move_choose, mark as move_mark,
-    set_count as move_set_count, CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem,
-    MoveProvider, MoveState, JOB_PART as MOVE_JOB_PART,
+    accept as move_accept, begin_save as move_begin_save, choose as move_choose,
+    choose_all_folders as move_choose_all_folders, mark as move_mark, set_count as move_set_count,
+    CheckResult, CheckRow, Choice, ItemState, ItemStatus, MoveItem, MoveProvider, MoveState,
+    JOB_PART as MOVE_JOB_PART,
 };
 pub use provider::choice::{
     pick_provider, pick_provider_with, provider_choice, provider_choice_with, ProviderChoice,

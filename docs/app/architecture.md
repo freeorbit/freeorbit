@@ -318,7 +318,7 @@ These stay in [open-questions.md](../log/open-questions.md), with the reason:
 
 The window can be from 800 by 560 up (APP-25).
 
-- **One breakpoint**, at 1100 wide. It is set once in `packages/ui-kit/src/tokens.css` (the shell width), and in each ui-kit piece that changes shape: `PartLayout`, `BlockGrid`, and `ListDetail`.
+- **One breakpoint**, at 1100 wide. It is set once in `packages/ui-kit/src/tokens.css` (the shell width), and in each ui-kit piece that changes shape: `PartLayout`, `BlockGrid`, `SplitPanes`, which `ListDetail` is built on, and `PaneHandle`, hidden below it. A dragged pane width is kept in the window's local storage under `freeorbit.pane.<screen>` (D-DS-043).
 - **The shell and Settings** have their own narrow rules at the same width.
 - **A plugin page** builds from those pieces and adds no breakpoint of its own.
 - **Testing.** A debug build reads `FREEORBIT_WINDOW_SIZE=800x560` to open small, which the app-testing skill uses through `start --size`.

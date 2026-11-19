@@ -133,7 +133,21 @@ function Ready({
   const ticked = copy.folders.filter((f) => f.included);
   return (
     <>
-      <div className={styles.label}>Folders to copy</div>
+      <div className={styles.labelRow}>
+        <div className={styles.label}>Folders to copy</div>
+        {/* Select all leaves Spam and the bin as they are (D-GM-142). */}
+        <span className={styles.pickAll}>
+          <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkMoveChooseAll(true)))}>
+            Select all
+          </Button>
+          <span className={styles.faint} aria-hidden>
+            ·
+          </span>
+          <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkMoveChooseAll(false)))}>
+            Deselect all
+          </Button>
+        </span>
+      </div>
       <div className={styles.choices}>
         <div className={`${styles.choice} ${styles.choiceHead}`}>
           <span />
@@ -177,7 +191,8 @@ function Ready({
 }
 
 function destination(folder: CopyFolder) {
-  if (!folder.destination) return "";
+  // A folder found after the sign-in gets its place when the copy starts (37n).
+  if (!folder.destination) return "Worked out when copying starts";
   const name = folder.destination === "INBOX" ? "Inbox" : folder.destination;
   return folder.newFolder ? `→ ${name}, new` : `→ ${name}`;
 }

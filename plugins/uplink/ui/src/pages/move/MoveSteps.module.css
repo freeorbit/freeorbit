@@ -40,6 +40,24 @@
   font-size: var(--font-size-small);
 }
 
+/* The label with Select all and Deselect all at its end (D-GM-142). */
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.pickAll {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.faint {
+  color: var(--color-text-faint);
+}
+
 .label {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-muted);

@@ -269,6 +269,8 @@ export const commands = {
 	uplinkMoveState: () => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_state")),
 	/**  Tick or untick a folder (`folder`) or a calendar (`calendar`). */
 	uplinkMoveChoose: (kind: string, name: string, included: boolean) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_choose", { kind, name, included })),
+	/**  Tick or clear every folder of the copy at once (D-GM-142). */
+	uplinkMoveChooseAll: (included: boolean) => typedError<MoveView_Serialize, CommandError>(__TAURI_INVOKE("uplink_move_choose_all", { included })),
 	/**
 	 *  Save an item where the user picked: a file for mail and contacts, a
 	 *  folder for calendars. The save runs as a job.

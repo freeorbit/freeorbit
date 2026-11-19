@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 95a6c8c0 on 2026-11-19, diff, plus uncommitted changes.
+Last reviewed: 9dbb398d on 2026-11-19, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -8,7 +8,11 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `95a6c8c0..5e5beda0` and the 37r changes | 2026-11-19 | diff |
+| `5e5beda0..a3812736` and uncommitted | 2026-11-19 | diff |
+| `5e5beda0..5e5beda0` and uncommitted | 2026-11-19 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +30,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
 | [TYPES-002](#types-002) | Low | deferred | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
 | [TEST-046](#test-046) | Low | deferred | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
 | [MOD-231](#mod-231) | Low | deferred | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
@@ -53,7 +58,6 @@ Three groups, by what is left to do:
 | [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [MOD-209](#mod-209) | Low | deferred | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
 | [MOD-207](#mod-207) | Low | deferred | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
-| [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
 | [MOD-205](#mod-205) | Low | deferred | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
 | [MOD-204](#mod-204) | Low | deferred | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
 | [NAME-016](#name-016) | Low | deferred | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
@@ -82,14 +86,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-032](#perf-032) | Low | fixed | Pick all and pick write one uncached statement per contact | plugins/uplink/backend/src/tell/mod.rs:425 |
-| [PERF-031](#perf-031) | Low | fixed | The scan's save prepares its insert again for every organization | plugins/uplink/backend/src/services/scan/mod.rs:314 |
-| [ERR-079](#err-079) | Low | fixed | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |
-| [ERR-078](#err-078) | Low | fixed | A change-notifier thread that fails to start is dropped without a word | crates/core/src/changes.rs:50 |
-| [CMT-059](#cmt-059) | Low | fixed | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
-| [UI-017](#ui-017) | Low | fixed | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
-| [ERR-077](#err-077) | Medium | fixed | The assistant panel keeps the last plugin's chat reads when the plugin changes | apps/desktop/src/shell/assistant/useAssistantPanel.ts:35 |
-| [DEP-021](#dep-021) | High | fixed | lettre 0.11.23: a contact's display name with CR or LF crashes the send job | RUSTSEC-2026-0564 |
+| [CMT-060](#cmt-060) | Info | fixed | The assistant panel's key comment sits above the pane handle | apps/desktop/src/shell/Shell.tsx:63 |
+| [MOD-236](#mod-236) | Low | fixed | The model download percent is worked out twice | crates/core/src/ai/models.rs:126 |
+| [MOD-235](#mod-235) | Low | fixed | Shell finds the assistant panel through DOM sibling order | apps/desktop/src/shell/Shell.tsx:75 |
+| [PERF-034](#perf-034) | Low | fixed | A pane drag writes storage and redraws the shell on every pointer move | packages/ui-kit/src/layout/PaneHandle/PaneHandle.tsx:60 |
+| [MOD-234](#mod-234) | Low | fixed | The icon-and-input search field is built and styled three times | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.module.css:43 |
+| [MOD-233](#mod-233) | Info | fixed | The next-part labels are listed a second time | plugins/uplink/ui/src/parts/NextPart.tsx:7 |
+| [MOD-232](#mod-232) | Low | fixed | Select all builds the whole Move view in the command just to get folder names | apps/desktop/src-tauri/src/commands/uplink/moving.rs:48 |
 | [DEP-024](#dep-024) | Low | fixed | lettre 0.11.23: a bare LF or CR in a body is not dot-stuffed | RUSTSEC-2026-0561 |
 | [DEP-023](#dep-023) | Medium | fixed | lettre 0.11.23: a whitespace-only EHLO reply makes the client panic | RUSTSEC-2026-0562 |
 | [DEP-022](#dep-022) | Medium | fixed | lettre 0.11.23: an address with a quoted local part is delivered to a different mailbox | RUSTSEC-2026-0563 |
@@ -267,6 +270,23 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-206
+
+**Other components over 100 lines that the ledger does not hold**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-19 (37q): the scan now lists Checklist 134 and FinishWatch 110. |
+| Found | 2026-11-17 |
+| Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
+| Why it matters | Over the function rule. |
+| Suggestion | Move the checklist section into its own component; look at the others when they next change. |
+| Decision | Defer to a tidy-up chunk, 2026-11-17. |
 
 ### TYPES-002
 
@@ -707,22 +727,6 @@ Three groups, by what is left to do:
 | Suggestion | Move them into ai/local/ in their own commit. |
 | Decision | Defer to a tidy-up chunk, 2026-11-17. |
 
-### MOD-206
-
-**Other components over 100 lines that the ledger does not hold**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-17 |
-| Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
-| Why it matters | Over the function rule. |
-| Suggestion | Move the checklist section into its own component; look at the others when they next change. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
 ### MOD-205
 
 **Guides tab components are over 100 lines**
@@ -1101,141 +1105,124 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### PERF-032
+### CMT-060
 
-**Pick all and pick write one uncached statement per contact**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37f: prepare_cached in pick and pick_all, 2026-11-19. |
-| Found | 2026-11-19 |
-| Evidence | tell/mod.rs:425-430 and :392-402 conn.execute per address in one transaction. |
-| Why it matters | Up to 5,000 prepares in one click; grows with the data. |
-| Suggestion | prepare_cached once, or one INSERT ... SELECT for pick all. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
-
-### PERF-031
-
-**The scan's save prepares its insert again for every organization**
+**The assistant panel's key comment sits above the pane handle**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in 37f: prepare_cached before the save loop, 2026-11-19. |
-| Found | 2026-11-19 |
-| Evidence | scan/mod.rs:314-337 tx.execute INSERT per organization, every SAVE_EVERY 5 s. |
-| Why it matters | A prepared statement is made once and reused across a loop; the cost grows with organizations. |
-| Suggestion | tx.prepare_cached once before the loop. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
-
-### ERR-079
-
-**The shipped-list parser is public and returns a bare String**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | Fixed in 37f: companies list parse returns PluginError (still public, the test-data crates call it), 2026-11-19. |
-| Found | 2026-11-19 |
-| Evidence | list.rs:117 pub fn parse(text) -> Result<CompanyList, String>. |
-| Why it matters | Public functions use the crate's error type. |
-| Suggestion | Return PluginError, or make it pub(crate). |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
-
-### ERR-078
-
-**A change-notifier thread that fails to start is dropped without a word**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ERR |
-| Note | Fixed in 37f: Changes::start expects its thread, as the job thread does, 2026-11-19. |
-| Found | 2026-11-19 |
-| Evidence | changes.rs:50-52 let _ = thread spawn; jobs/mod.rs:212-215 treats the same as fatal. |
-| Why it matters | With no thread, every page falls back to 30 s refreshes and nothing says why. |
-| Suggestion | Return the error from Changes::start, or expect as the job thread does. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
-
-### CMT-059
-
-**Comments still say poll where a read now follows change events**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
+| Severity | Info |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 37f: poll comments reworded; Changes and set_listener documented, 2026-11-19. |
+| Note | 2026-11-19: the ERR-077 comment sits on the AssistantPanel line. |
 | Found | 2026-11-19 |
-| Evidence | models.rs:332-333, Shell.tsx:141 and :203, useAssistantPanel.ts:19 and :60 say poll; changes.rs:37 Changes and :56 set_listener have no doc line. |
-| Why it matters | The comments describe a timer D-APP-081 removed. |
-| Suggestion | Reword to read or refetched on change; doc lines on Changes and set_listener. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
+| Evidence | "Keyed on the plugin, so its live reads start again (ERR-077)" is above the `PaneHandle` line; the `key=` is on `AssistantPanel` below. |
+| Why it matters | A reader takes the comment to describe the handle. |
+| Suggestion | Move it to the `AssistantPanel` line. |
+| Decision | Accept, fix now, 2026-11-19. |
 
-### UI-017
+### MOD-236
 
-**The header gap for the assistant button is a fixed inline style**
+**The model download percent is worked out twice**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-UI |
-| Note | Fixed in 37f: .clearToggle sets the gap from --toggle-size in Shell.module.css, 2026-11-19. |
+| Rule | CS-MOD |
+| Note | 2026-11-19: one percent(done, total) used by percent_phase and model_status. |
 | Found | 2026-11-19 |
-| Evidence | Shell.tsx:45 sets --header-end-gap: 40px inline, tied to .toggle's 32px width and 16px offset in Shell.module.css:84-93. |
-| Why it matters | Inline styles are for computed values; a CSS change to the button leaves the header overlapping it. |
-| Suggestion | A class in Shell.module.css that sets the variable from the toggle's size. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
+| Evidence | `percent_phase` (:126) and `model_status` (:379) both compute `done.saturating_mul(100).checked_div(total).unwrap_or(0)`. |
+| Why it matters | The throttle's percent and the shown percent are one decision in two places, and can drift. |
+| Suggestion | One `fn percent(done, total) -> u32` called by both. |
+| Decision | Accept, fix now, 2026-11-19. |
 
-### ERR-077
+### MOD-235
 
-**The assistant panel keeps the last plugin's chat reads when the plugin changes**
+**Shell finds the assistant panel through DOM sibling order**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Medium |
+| Severity | Low |
 | Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in 37f: AssistantPanel keyed on the plugin (Shell.tsx), 2026-11-19. |
+| Rule | CS-MOD |
+| Note | 2026-11-19: AssistantSide reads the panel through a ref; no sibling walk or dead guard. |
 | Found | 2026-11-19 |
-| Evidence | useAssistantPanel.ts:35-58 resets the chat on pluginId change, but useLive's effect depends only on [on] (live.ts:95), which stays true; AssistantPanel has no key (Shell.tsx:57); an old read still calls setChat. |
-| Why it matters | Moving to another plugin with the panel open shows an empty chat until the next event or the 30 s fallback, and a late reply can show the old plugin's chat. |
-| Suggestion | key={pluginId} on AssistantPanel, or a key on useLive that restarts its effect and marks the earlier run gone. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
+| Evidence | `measureAssistant` walks `page.nextElementSibling` twice and checks a class; the `styles.assistantEdge &&` guard does nothing. |
+| Why it matters | Reordering or wrapping the JSX makes the width and room read 0, and nothing at the JSX says so. |
+| Suggestion | Give the panel a ref, or let `usePaneWidth` take the pane element, and drop the dead guard. |
+| Decision | Accept, fix now, 2026-11-19. |
 
-### DEP-021
+### PERF-034
 
-**lettre 0.11.23: a contact's display name with CR or LF crashes the send job**
+**A pane drag writes storage and redraws the shell on every pointer move**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | High |
+| Severity | Low |
 | Confidence | medium |
-| Rule | SEC-DEP |
-| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. Fixed in 37f: lettre 0.11.24, and contacts.rs unescape turns control characters into spaces, with a test, 2026-11-19. |
+| Rule | PERF-RENDER |
+| Note | 2026-11-19: width saved once on pointerup or key; the assistant's width lives in AssistantSide, so a drag redraws only the handle; the panel body is memoised per plugin. |
 | Found | 2026-11-19 |
-| Evidence | RUSTSEC-2026-0564. takeout/contacts.rs:90 decodes FN after line split, so =0D=0A becomes raw CR LF; unescape() (contacts.rs:233-240) keeps it; it reaches Mailbox::new at send.rs:122-125. Fixed in 0.11.24. |
-| Why it matters | A crafted vCard makes build() panic; the job fails at the same contact on each retry, so nobody after them is told (SEC-PARSE: bad input does not panic). |
-| Suggestion | Update lettre to 0.11.24, and strip control characters from FN in contacts.rs. |
-| Decision | Accept, fix now in 37f, 2026-11-19. |
+| Evidence | `move` calls `onResize` per pointermove; `resize` in `usePaneWidth` runs `setKept` and a synchronous `localStorage.setItem`; the assistant's hook sits in `Shell`, so each move re-renders the shell, and the ResizeObserver adds a second render. |
+| Why it matters | A drag fires 60 to 120 events a second, each a storage write and one or two shell renders, on the Startup and Assistant hot paths; not measured. |
+| Suggestion | Write the width once on pointerup, key, or reset, and set it only when the fitted width changes. |
+| Decision | Accept, fix now, 2026-11-19. |
+
+### MOD-234
+
+**The icon-and-input search field is built and styled three times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-19: ui-kit SearchField (packages/ui-kit/src/controls/SearchField) now used by the checklist and Downlink's company list; Select's menu search keeps its own look. |
+| Found | 2026-11-19 |
+| Evidence | Checklist.module.css `.search` and Checklist.tsx's label with Icon and TextField type=search copy plugins/downlink/ui/src/pages/prepare/Companies.module.css:31-56 and Companies.tsx:85-97 rule for rule; packages/ui-kit/src/controls/Select/Select.module.css:81-108 holds a near copy with other spacing, fill, and font size. |
+| Why it matters | The border, focus colour, or Escape-to-clear now change in two or three places, and the next search box would be another copy. |
+| Suggestion | Add a ui-kit SearchField (icon, input, Escape clears) and use it in the checklist and Downlink's company list; Select's menu search may keep its own look or take a compact variant. |
+| Decision | Accept, fix now, 2026-11-19. |
+
+### MOD-233
+
+**The next-part labels are listed a second time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37n: parts/partList.ts is the one list index.ts and NextPart read, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | NextPart.tsx:7 PARTS repeats the labels index.ts:22 lists for every part. |
+| Why it matters | A renamed part must change in two places. |
+| Suggestion | Take the label from the part list in index.ts. |
+| Decision | Accept, fix now in 37n, 2026-11-19. |
+
+### MOD-232
+
+**Select all builds the whole Move view in the command just to get folder names**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37n: choose_all_folders reads the folder names itself; the command only calls it, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | uplink_move_choose_all calls move_view for the names, then move_view again; the junk rule lives in the plugin's choose_all_folders. |
+| Why it matters | Plugin logic sits in the command, and each Select all builds the view twice. |
+| Suggestion | choose_all_folders(ctx, included) reads the folder names itself; the command only calls it and returns the view. |
+| Decision | Accept, fix now in 37n, 2026-11-19. |
 
 ### DEP-024
 

@@ -224,6 +224,38 @@ pub fn choose(
     })
 }
 
+/// Tick or clear every folder at once, in one commit. Ticking all leaves
+/// Spam and the bin as they are, so junk comes in only by hand (D-GM-142).
+pub fn choose_all_folders(ctx: &PluginContext, included: bool) -> Result<(), PluginError> {
+    let names: Vec<String> = view::state(ctx, &[])?
+        .folders
+        .into_iter()
+        .map(|folder| folder.name)
+        .collect();
+    choose_folders(ctx, &names, included)
+}
+
+/// [`choose_all_folders`] for these names.
+fn choose_folders(
+    ctx: &PluginContext,
+    names: &[String],
+    included: bool,
+) -> Result<(), PluginError> {
+    ctx.with_tx(|conn| {
+        let mut stmt = conn.prepare_cached(
+            "INSERT INTO move_choice (kind, name, included) VALUES ('folder', ?1, ?2)
+             ON CONFLICT(kind, name) DO UPDATE SET included = ?2",
+        )?;
+        for name in names {
+            if included && view::OFF_BY_DEFAULT.contains(&name.as_str()) {
+                continue;
+            }
+            stmt.execute(params![name, included])?;
+        }
+        Ok(())
+    })
+}
+
 /// Before a save job starts: forget the last save of this item, its
 /// progress, and its check.
 pub fn begin_save(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError> {
@@ -302,4 +334,45 @@ pub fn accept(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError> {
         )?;
         Ok(())
     })
+}
+
+#[cfg(test)]
+mod choose_all_tests {
+    use super::*;
+
+    fn picked(ctx: &PluginContext) -> Vec<(String, bool)> {
+        ctx.with_db(|conn| {
+            let mut stmt = conn.prepare(
+                "SELECT name, included FROM move_choice WHERE kind = 'folder' ORDER BY name",
+            )?;
+            let rows = stmt
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(rows)
+        })
+        .unwrap()
+    }
+
+    /// Select all leaves Spam and the bin as they were; Deselect all clears
+    /// every folder (D-GM-142).
+    #[test]
+    fn select_all_leaves_junk_and_deselect_all_clears_everything() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let names: Vec<String> = ["Inbox", "Receipts", "Spam", "Bin"]
+            .map(String::from)
+            .to_vec();
+        choose_folders(&ctx, &names, false).unwrap();
+        assert!(picked(&ctx).iter().all(|(_, on)| !on));
+        choose_folders(&ctx, &names, true).unwrap();
+        assert_eq!(
+            picked(&ctx),
+            [
+                ("Bin".into(), false),
+                ("Inbox".into(), true),
+                ("Receipts".into(), true),
+                ("Spam".into(), false)
+            ]
+        );
+    }
 }

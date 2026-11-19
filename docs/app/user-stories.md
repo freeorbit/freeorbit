@@ -171,6 +171,8 @@ Acceptance:
 - Dialogs and the assistant panel fit inside the window.
 - Every plugin page follows the same rules. The app supplies them, so a plugin does not draw its own.
 - It works the same with AI off.
+- Above the breakpoint, I can drag the edge between a list and the item it opens, between Tell's people and the message, and the assistant panel's edge, to widen either side. A list stays 240 to 600 wide with its item never narrower than 480, and the assistant panel 280 to 600 with the page keeping 720.
+- Each screen keeps the width I dragged after a restart. A double-click on the edge, or Enter on it, puts the width back. The edge works from the keyboard and is read aloud with its width.
 
 ### APP-37. Hand a list from one plugin to another
 

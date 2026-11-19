@@ -240,6 +240,17 @@ pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
 pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
         conn.execute("DELETE FROM imap_progress", [])?;
+        // A folder found after the sign-in has no row yet: it gets one with no
+        // destination, which the copy works out once it signs in, so a ticked
+        // folder is never passed over without a word (37n).
+        let mut add = conn.prepare_cached(
+            "INSERT OR IGNORE INTO imap_folder (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
+             VALUES (?1, '', 0, 'pending', 0, 0, '', NULL, 0)",
+        )?;
+        for name in included {
+            add.execute(params![name])?;
+        }
+        drop(add);
         let mut stmt = conn.prepare("SELECT gmail, state, turned_away FROM imap_folder")?;
         let rows = stmt
             .query_map([], |row| {

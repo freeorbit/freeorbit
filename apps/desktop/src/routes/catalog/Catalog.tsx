@@ -57,6 +57,7 @@ export function Catalog() {
     <div className={styles.page}>
       <PageHeader path={[{ label: "Catalog" }]} title="Catalog" lead={installed.length > 0 ? INSTALLED_LEAD : INSTALL_LEAD} />
       <ListDetail
+        pane={{ id: "app.catalog", label: "Resize the plugin list" }}
         list={
           <>
             {installed.length > 0 && (

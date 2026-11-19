@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
 import { suggestedTag } from "./suggestedTag.ts";
@@ -46,6 +46,10 @@ export function Checklist({
     setCategoryFilter,
     statusFilter,
     setStatusFilter,
+    search,
+    setSearch,
+    hiddenMatches,
+    searchAll,
     collapsed,
     removing,
     setRemoving,
@@ -68,6 +72,7 @@ export function Checklist({
       <Progress rows={rows} active={statusFilter} />
       <ListDetail
         tight
+        pane={{ id: "uplink.checklist", label: "Resize the service list" }}
         list={
           <div
             className={styles.listPanel}
@@ -83,12 +88,14 @@ export function Checklist({
               category={category}
               categories={usedCategories}
               status={statusFilter}
+              search={search}
+              onSearch={setSearch}
               onCategory={setCategoryFilter}
               onStatus={setStatusFilter}
               onReordering={setReordering}
               onReset={onReset}
             />
-            {shown.length === 0 && <p className={styles.emptyFilter}>No services match this filter.</p>}
+            {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
             {groups.map((group, groupIndex) => (
               <ServiceGroup
                 key={group.id}
@@ -154,7 +161,24 @@ function RemoveServiceDialog({ row, busy, onConfirm, onCancel }: { row: FoundSer
   );
 }
 
-/** The bar over the list: the filters and order, or the order and Done in reorder mode. */
+/** What an empty list says: the filter or search found nothing, and how many the filters hide (D-GM-147). */
+function EmptyNote({ search, hiddenMatches, onSearchAll }: { search: string; hiddenMatches: number; onSearchAll: () => void }) {
+  const query = search.trim();
+  if (query === "") return <p className={styles.emptyFilter}>No services match this filter.</p>;
+  if (hiddenMatches === 0) return <p className={styles.emptyFilter}>No services match "{query}".</p>;
+  return (
+    <div className={styles.emptyFilter}>
+      <p className={styles.emptyLine}>
+        No services match "{query}" in this filter. {hiddenMatches} more {hiddenMatches === 1 ? "matches" : "match"} in other statuses or categories.
+      </p>
+      <Button variant="text" size="small" onClick={onSearchAll}>
+        Search all services
+      </Button>
+    </div>
+  );
+}
+
+/** The bar over the list: the search, filters, and order, or the order and Done in reorder mode. */
 function ChecklistToolbar({
   order,
   reordering,
@@ -162,6 +186,8 @@ function ChecklistToolbar({
   category,
   categories,
   status,
+  search,
+  onSearch,
   onCategory,
   onStatus,
   onReordering,
@@ -173,6 +199,8 @@ function ChecklistToolbar({
   category: string;
   categories: CategoryOption[];
   status: string;
+  search: string;
+  onSearch: (search: string) => void;
   onCategory: (id: string) => void;
   onStatus: (id: string) => void;
   onReordering: (reordering: boolean) => void;
@@ -201,6 +229,8 @@ function ChecklistToolbar({
   }
   return (
     <div className={styles.toolbar}>
+      {/* Always shown above the filters, matching names and domains (D-GM-145, D-GM-147). */}
+      <SearchField value={search} onChange={onSearch} label="Search by name or domain" />
       <div className={styles.filters}>
         <FilterMenu
           label="Category"

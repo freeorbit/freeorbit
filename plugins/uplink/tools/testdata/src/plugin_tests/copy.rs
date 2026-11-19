@@ -85,6 +85,37 @@ fn a_wrong_password_is_refused_and_not_kept() {
     assert!(bank.new_folder);
 }
 
+/// A sign-in before the archive's folders were known leaves them with no
+/// row; Start copying gives each ticked one its destination and copies it,
+/// so none is passed over without a word (37n).
+#[test]
+fn folders_found_after_the_sign_in_are_still_copied() {
+    let (server, user) = provider();
+    let (_dir, core) = ready(server.imap_port, &user);
+    let ctx = core.context(UPLINK).unwrap();
+    gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap();
+    start(&core);
+    assert_eq!(run(&core, &mut || false), JobRun::Finished);
+    let view = copy(&core);
+    let ticked: Vec<_> = view.folders.iter().filter(|f| f.included).collect();
+    assert!(!ticked.is_empty());
+    for folder in ticked {
+        assert_eq!(
+            folder.state,
+            FolderState::Copied,
+            "{}: {}",
+            folder.name,
+            folder.message
+        );
+        assert_eq!(folder.copied, folder.count, "{}", folder.name);
+        assert!(
+            folder.destination.as_deref().is_some_and(|d| !d.is_empty()),
+            "{}",
+            folder.name
+        );
+    }
+}
+
 #[test]
 fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
     let (server, user) = provider();

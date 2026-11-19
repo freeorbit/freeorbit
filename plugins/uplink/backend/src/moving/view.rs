@@ -15,7 +15,7 @@ use crate::provider::providers::{self, MailCopy};
 type StoredItem = (String, u64, Option<String>);
 
 /// Left out of the mail file until the user ticks them.
-const OFF_BY_DEFAULT: &[&str] = &["Spam", "Trash"];
+pub(crate) const OFF_BY_DEFAULT: &[&str] = &["Spam", "Trash", "Bin"];
 
 /// The provider Move shows, and the new address, from the setup (MOD-105).
 fn move_provider(

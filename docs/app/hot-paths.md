@@ -59,4 +59,5 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 Each cost accepted for now, with why and what would remove it. A cost listed here is not a finding unless it has grown.
 
 - **Guides tab lists are not cached.** Find new, Check existing, and Review are queries run on each open, so a new scan or an added service shows at once. A cache would remove it if a 600-row open breaks its budget.
+- **The copy's count skips the report throttle.** "N copied" changes at each 32-message checkpoint, so that write is not held to four a second (PERF-033). It is one small write beside the checkpoint's commit and IMAP round trips; keeping the title as the throttle's phase would remove it if a fast server shows it.
 - **Downlink works out late on each read.** It is never stored, so the history and the status cannot disagree (DR-01, DR-09). An index on the events would remove it if 10,000 events break the budget.

@@ -141,3 +141,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-18: 37m3 done: change events from SQLite's hooks (D-APP-081) replace polling; smaller checklist and Tell replies; light review's twelve findings fixed. 37m done; 37f is next.
 - 2026-11-19: 37f started: the 28 screens left open (Q-137) shot again on main after 37m, for the designer to settle each drift.
 - 2026-11-19: 37f done: Ken settled each drift; eight frames redrawn, faults fixed, a deep review (lettre 0.11.24 and eight findings fixed), and a deep screen run accepting 266 screens, 40 left open (Q-140).
+- 2026-11-19: 37r started: Ken chose five panels to widen by dragging and the handle's rules (D-DS-041 to D-DS-043); APP-25 gains two lines.
+- 2026-11-19: 37r done: the pane handle on five panels (D-DS-041 to D-DS-044), light review's four findings fixed, the screen run deferred, APP-25.6 walked.
