@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use reqwest::blocking::Client;
 
-use crate::ai::fetch::Stop;
-use crate::ai::models::DownloadControl;
+use crate::ai::local::fetch::Stop;
+use crate::ai::local::models::DownloadControl;
 use crate::net::{random_key, tls_config};
 
 const IDLE_LIMIT: Duration = Duration::from_secs(10 * 60);

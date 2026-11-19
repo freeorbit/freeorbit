@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::ai::cloud::is_cloud;
-use crate::ai::models::ModelHome;
+use crate::ai::local::models::ModelHome;
 use crate::net::no_redirect_client;
 use crate::{app::settings, Core, CoreError};
 

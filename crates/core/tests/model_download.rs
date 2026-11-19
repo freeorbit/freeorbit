@@ -7,7 +7,7 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use freeorbit_core::ai::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use freeorbit_core::ai::local::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use freeorbit_core::data_folder::location;
 use freeorbit_core::{Core, CoreError, MemorySecrets};
 

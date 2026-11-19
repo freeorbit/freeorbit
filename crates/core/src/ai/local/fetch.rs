@@ -13,8 +13,8 @@ use reqwest::redirect::Policy;
 use reqwest::StatusCode;
 use sha2::{Digest, Sha256};
 
-use crate::ai::catalog::PinnedFile;
-use crate::ai::models::DownloadControl;
+use crate::ai::local::catalog::PinnedFile;
+use crate::ai::local::models::DownloadControl;
 use crate::net::tls_config;
 
 const CHUNK: usize = 1024 * 1024;

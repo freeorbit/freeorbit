@@ -14,9 +14,9 @@ use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
-use crate::ai::catalog::{Catalog, CatalogModel, CatalogRunner};
-use crate::ai::fetch::{download_client, fetch, find_server, unpack_runner, Stop};
-use crate::ai::runner::check_model;
+use crate::ai::local::catalog::{Catalog, CatalogModel, CatalogRunner};
+use crate::ai::local::fetch::{download_client, fetch, find_server, unpack_runner, Stop};
+use crate::ai::local::runner::check_model;
 use crate::data_folder::copy::MODELS;
 use crate::storage::sizes::format_bytes;
 use crate::{app::settings, jobs, Core, CoreError};

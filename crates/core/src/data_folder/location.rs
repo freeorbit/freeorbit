@@ -189,7 +189,7 @@ fn room_for(target: &Path) -> Option<u64> {
     {
         return free.trim().parse().ok();
     }
-    crate::ai::machine::free_space(existing)
+    crate::ai::local::machine::free_space(existing)
 }
 
 /// Entries the system keeps at the top of a disk. A folder holding only these

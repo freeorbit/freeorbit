@@ -14,9 +14,9 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::ai::cloud::{chat_url, service_problem, APP_NAME, SESSION_HEADER};
+use crate::ai::local::runner::Runner;
 use crate::ai::marked::marked_data;
 use crate::ai::mask::Masks;
-use crate::ai::runner::Runner;
 use crate::ai::stream::{read_data_lines, MAX_REPLY_BYTES, REPLY_LIMIT, STOPPED};
 use crate::ai::types::{ChatLine, ChatState, DraftState, Held, Speaker, Target};
 use crate::net::{no_redirect_client, random_key};
