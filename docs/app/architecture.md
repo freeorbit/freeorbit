@@ -294,7 +294,7 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
   - `assistant_draft` returns a one-off request with no conversation.
 - **Chat.** Ollama and the downloaded runner stream the same `/v1/chat/completions` format, so one client serves both, in `crates/core/src/ai/chat.rs`. The panel draws a reply through a small parser in the ui-kit: paragraphs, bold, headings, lists, and tables, as our own components, with no raw HTML. Anything else shows as text, so a reply cannot add links, images, or controls.
 - **The runner while chatting.** It starts on the first question, stays up for the next, and stops after 10 idle minutes, on quit, or before a restart, so it holds gigabytes only while in use. One runs at a time.
-- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B.
+- **Model list.** The app keeps a vetted list of models, with each one's size and download, in `crates/core/src/ai/local/models.rs`: Gemma 4 E4B, recommended, and Gemma 4 26B.
   - A manifest may name one by id, with a reason, as its recommendation. The panel shows a fixed card for it (APP-30). An id not on the list shows nothing.
   - A model's reply cannot start a download.
 - **User's own tools.** In Advanced, the user can connect MCP servers they run (APP-32), through the `rmcp` crate over HTTP, with only an address.

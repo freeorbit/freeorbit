@@ -6,7 +6,7 @@ use std::io::Write;
 use std::net::TcpStream;
 use std::time::Duration;
 
-use freeorbit_core::ai::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
+use freeorbit_core::ai::local::catalog::{Catalog, CatalogModel, CatalogRunner, PinnedFile};
 use freeorbit_core::{Core, CoreError};
 
 use super::{address, refused, set_test_env, start, use_stand_in};

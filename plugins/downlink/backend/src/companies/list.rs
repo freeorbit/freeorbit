@@ -55,53 +55,55 @@ impl CompanyList {
     }
 
     /// The first entry whose name, or a name it runs, folds to this name
-    /// (DR-04). The shipped list's names are folded once, not on each call.
+    /// (DR-04).
     pub(crate) fn named(&self, name: &str) -> Option<&ListedCompany> {
-        static SHIPPED: OnceLock<HashMap<String, usize>> = OnceLock::new();
         let wanted = fold(name.trim());
-        let found = if std::ptr::eq(self, shipped()) {
-            SHIPPED
-                .get_or_init(|| self.folded_names())
-                .get(&wanted)
-                .copied()
-        } else {
-            self.folded_names().get(&wanted).copied()
-        };
+        let found = self.folded().first.get(&wanted).copied();
         found.map(|index| &self.companies[index])
     }
 
-    /// Each entry's name and the names it runs, folded, in list order. The
-    /// shipped list's are folded once, so a search folds only the query
-    /// (PERF-008).
-    pub(crate) fn folded_entries(&self) -> std::borrow::Cow<'_, [Vec<String>]> {
-        static SHIPPED: OnceLock<Vec<Vec<String>>> = OnceLock::new();
-        let fold_all = || -> Vec<Vec<String>> {
-            self.companies
-                .iter()
-                .map(|entry| {
-                    std::iter::once(&entry.name)
-                        .chain(&entry.runs)
-                        .map(|name| fold(name))
-                        .collect()
-                })
-                .collect()
-        };
+    /// This list's names, folded. The shipped list's are folded once, so a
+    /// search or a match folds only what it looks for (PERF-008).
+    pub(crate) fn folded(&self) -> std::borrow::Cow<'_, Folded> {
+        static SHIPPED: OnceLock<Folded> = OnceLock::new();
         if std::ptr::eq(self, shipped()) {
-            std::borrow::Cow::Borrowed(SHIPPED.get_or_init(fold_all))
+            std::borrow::Cow::Borrowed(SHIPPED.get_or_init(|| Folded::of(self)))
         } else {
-            std::borrow::Cow::Owned(fold_all())
+            std::borrow::Cow::Owned(Folded::of(self))
         }
     }
+}
 
-    /// Each folded name and name it runs, to the first entry that has it.
-    fn folded_names(&self) -> HashMap<String, usize> {
-        let mut names = HashMap::new();
-        for (index, entry) in self.companies.iter().enumerate() {
-            for known in std::iter::once(&entry.name).chain(&entry.runs) {
-                names.entry(fold(known.trim())).or_insert(index);
+/// A list's names folded by one rule, trimmed then [`fold`]ed, so `named`
+/// and the search match the same names (MOD-230).
+#[derive(Debug, Clone)]
+pub(crate) struct Folded {
+    /// Each entry's name and the names it runs, in list order; the first is
+    /// the entry's own.
+    pub(crate) entries: Vec<Vec<String>>,
+    /// Each folded name, to the first entry that has it.
+    first: HashMap<String, usize>,
+}
+
+impl Folded {
+    fn of(list: &CompanyList) -> Self {
+        let entries: Vec<Vec<String>> = list
+            .companies
+            .iter()
+            .map(|entry| {
+                std::iter::once(&entry.name)
+                    .chain(&entry.runs)
+                    .map(|name| fold(name.trim()))
+                    .collect()
+            })
+            .collect();
+        let mut first = HashMap::new();
+        for (index, names) in entries.iter().enumerate() {
+            for name in names {
+                first.entry(name.clone()).or_insert(index);
             }
         }
-        names
+        Self { entries, first }
     }
 }
 
@@ -224,6 +226,17 @@ mod tests {
         let first = &shipped().companies[0];
         assert_eq!(shipped().named(&first.name.to_uppercase()), Some(first));
         assert_eq!(shipped().clone().named(&first.name), Some(first));
+    }
+
+    /// MOD-230: a name with stray spaces in the list folds the same for
+    /// `named` as for the search, which reads `folded().entries`.
+    #[test]
+    fn named_and_the_search_fold_a_name_alike() {
+        let text = "source = \"s\"\ncommit = \"c\"\nimported = \"2026-11-05\"\n\
+            [[company]]\nslug = \"a\"\nname = \" Àrden Mills \"\nruns = [\"Brook \"]\ncountries = [\"ALL\"]\n";
+        let list = parse(text).unwrap();
+        assert_eq!(list.folded().entries, vec![vec!["arden mills", "brook"]]);
+        assert_eq!(list.named("brook").map(|c| c.slug.as_str()), Some("a"));
     }
 
     #[test]

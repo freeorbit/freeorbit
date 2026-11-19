@@ -118,3 +118,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-16: one test-data dataset per flow area (D-WF-102) on `testdata/datasets`, with ruleless rows pruned; no story or build-order change.
 - 2026-11-17: 37k started on `downlink/save-own-speed`: adding an own company folded the whole shipped list each time; the list's names are now folded once.
 - 2026-11-17: 37k done. Light review, no findings; the large-mix test takes 6.1 s from 14.2 s.
+- 2026-11-19: 37v started and done: the export words history as the Wait timeline does, held by one golden file (D-DR-066, MOD-185), one folded company index (MOD-230), and one test_support module (MOD-186).

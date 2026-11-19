@@ -10,7 +10,8 @@ export interface Changed {
 /**
  * What a page shows depends on: a plugin's data, or only some of its tables.
  * The app's own database is the plugin "app", with its "job" table for job
- * progress, and a plugin's chat is that plugin's "chat".
+ * progress, and a plugin's chat is that plugin's "chat". Core's names for
+ * them are held to these by `tools/check/data-changed.test.mjs`.
  */
 export interface Watch {
   plugin: string;

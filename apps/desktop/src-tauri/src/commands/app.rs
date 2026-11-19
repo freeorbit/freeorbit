@@ -3,7 +3,7 @@
 
 use crate::commands::blocking;
 use freeorbit_core::ai::cloud::CloudService;
-use freeorbit_core::ai::models::ModelStatus;
+use freeorbit_core::ai::local::models::ModelStatus;
 use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
     HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, Look,

@@ -316,13 +316,10 @@ pub fn long_date(date: Date) -> String {
 mod tests {
     use super::*;
     use crate::laws::shipped;
+    use crate::test_support::day;
 
     fn gdpr() -> &'static Law {
         shipped().law("gdpr").unwrap()
-    }
-
-    fn day(text: &str) -> Date {
-        text.parse().unwrap()
     }
 
     #[test]

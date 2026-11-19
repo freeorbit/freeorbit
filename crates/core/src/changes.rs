@@ -17,6 +17,10 @@ const GATHER: Duration = Duration::from_millis(150);
 /// The plugin id the app's own database reports as: jobs, settings, models.
 pub const APP: &str = "app";
 
+/// The topic a plugin's chat with the assistant changes under: it is held
+/// in memory, so no table names it. The client watches it by this name.
+pub const CHAT: &str = "chat";
+
 /// One plugin's changed tables in a batch. `*` means some table: a write
 /// SQLite reports without naming it, such as a DELETE of every row.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -234,7 +238,7 @@ mod tests {
             conn.execute("INSERT INTO a VALUES (?1)", [n]).unwrap();
         }
         conn.execute("INSERT INTO b VALUES (1)", []).unwrap();
-        changes.note(APP, "chat");
+        changes.note(APP, CHAT);
         let batch = wait(&receive).unwrap();
         assert_eq!(batch.len(), 2, "{batch:?}");
         assert!(wait(&receive).is_none(), "nothing more");

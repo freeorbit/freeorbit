@@ -1,9 +1,9 @@
-// D-APP-081, TYPES-001: the desktop app sends changed data under the event
+// D-APP-081, TYPES-001, TYPES-002: the desktop app sends changed data under the event
 // name the plugin client listens for, and with the shape it reads. A
 // mismatch would compile on both sides and only fail at run time.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -23,4 +23,27 @@ test("a change has the fields the client reads, as core sends them", () => {
   const client = read("packages/plugin-client/src/changes.ts").match(/export interface Changed \{([^}]*)\}/)?.[1] ?? "";
   const fields = (body) => [...body.matchAll(/(?:pub )?(\w+):/g)].map((m) => m[1]).sort();
   assert.deepEqual(fields(client), fields(core));
+});
+
+test("each name the client watches is a table or topic core reports", () => {
+  const client = read("packages/plugin-client/src/changes.ts");
+  const core = read("crates/core/src/changes.rs");
+  const migrations = readdirSync(join(root, "crates/core/migrations"))
+    .map((file) => read(`crates/core/migrations/${file}`))
+    .join("\n");
+  const tables = new Set([...migrations.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?(\w+)/g)].map((m) => m[1]));
+  const consts = Object.fromEntries([...core.matchAll(/pub const (\w+): &str = "([^"]+)";/g)].map((m) => [m[1], m[2]]));
+
+  const plugins = [...client.matchAll(/plugin: "([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(plugins.length > 0, "changes.ts names the app's plugin id");
+  for (const plugin of plugins) assert.equal(plugin, consts.APP, `plugin "${plugin}" is core's APP`);
+
+  const watched = [...client.matchAll(/tables: \[([^\]]*)\]/g)].flatMap((m) =>
+    [...m[1].matchAll(/"([^"]+)"/g)].map((name) => name[1]),
+  );
+  assert.ok(watched.length > 0, "changes.ts watches some tables");
+  for (const name of watched) {
+    if (name === consts.CHAT) continue;
+    assert.ok(tables.has(name), `"${name}" is a table core's migrations create, or core's CHAT topic`);
+  }
 });

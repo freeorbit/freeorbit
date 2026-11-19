@@ -124,11 +124,11 @@ mod tests {
     use std::path::Path;
 
     use super::*;
-    use crate::export::tests::{add, day, marked, sent};
     use crate::laws::RightId;
     use crate::requests::{
         close, mark, requests, set_rights, start_request, CloseOutcome, EventKind,
     };
+    use crate::test_support::{add, day, noted, sent};
     use crate::{installed, set_residence, ID};
 
     /// Whether any file under the data folder holds this text.
@@ -168,7 +168,7 @@ mod tests {
         mark(
             &ctx,
             open,
-            &marked(
+            &noted(
                 EventKind::Acknowledged,
                 "2026-01-10",
                 "DLCANARY-D14-4",

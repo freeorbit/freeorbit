@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 029f4e08 on 2026-11-19, diff, plus uncommitted changes.
+Last reviewed: 4610060e on 2026-11-19, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `029f4e08..4610060e`, chunk 37v | 2026-11-19 | diff |
 | `9dbb398d..029f4e08` and uncommitted | 2026-11-19 | diff |
 | `95a6c8c0..5e5beda0` and the 37r changes | 2026-11-19 | diff |
 | `5e5beda0..a3812736` and uncommitted | 2026-11-19 | diff |
@@ -36,13 +37,6 @@ Three groups, by what is left to do:
 | [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | accepted | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-098](#sec-098) | Medium | accepted | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
-| [MOD-207](#mod-207) | Low | accepted | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
-| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [MOD-186](#mod-186) | Low | accepted | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
-| [MOD-230](#mod-230) | Low | accepted | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
-| [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
-| [TEST-046](#test-046) | Low | accepted | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
-| [TYPES-002](#types-002) | Low | accepted | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
 | [MOD-174](#mod-174) | Info | accepted | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
 | [MOD-153](#mod-153) | Info | accepted | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
 | [MOD-046](#mod-046) | Low | accepted | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
@@ -83,6 +77,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-207](#mod-207) | Low | fixed | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
+| [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
+| [MOD-186](#mod-186) | Low | fixed | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
+| [MOD-230](#mod-230) | Low | fixed | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
+| [MOD-185](#mod-185) | Low | fixed | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
+| [TEST-046](#test-046) | Low | fixed | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
+| [TYPES-002](#types-002) | Low | fixed | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
 | [MOD-051](#mod-051) | Low | fixed | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
 | [NAME-014](#name-014) | Low | fixed | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
 | [MOD-214](#mod-214) | Low | fixed | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
@@ -355,119 +356,6 @@ Three groups, by what is left to do:
 | Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
 | Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
 | Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
-
-### MOD-207
-
-**crates/core/src/ai has five files about the downloaded model with no group**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-17 |
-| Evidence | catalog, fetch, machine, models and runner share one job beside claude/. |
-| Why it matters | CS-FOLDER asks for a subfolder at three files. |
-| Suggestion | Move them into ai/local/ in their own commit. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### NAME-004
-
-**Ask has four meanings in the assistant code**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-NAME |
-| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. 2026-11-05: still present. actions.rs:140 names a ModelRequest closure `ask` (chat.rs:144), also in the test at chat.rs:469. 2026-11-08, 36b: actions.rs:112,136,139 and chat.rs:471 name the typed words ask. |
-| Found | 2026-11-03 at 14fa2e9 |
-| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
-| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
-| Suggestion | Name the request ModelRequest, and add a line to the word list. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### MOD-186
-
-**Downlink's backend test helpers are copied, and the shared ones sit in the export module**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | day written 5 times, add 3 times, marked twice with different parameters; mod.rs imports export::tests helpers. |
-| Why it matters | Two marked functions of one name; a change to adding a test company in three places. |
-| Suggestion | One #[cfg(test)] test_support module at the crate root. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### MOD-230
-
-**The fold-once cache for the shipped list is written twice and folds differently**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | list.rs:58-70 and :75-93 each hold a static OnceLock and ptr::eq branch; folded_names trims (:100), folded_entries does not (:83). |
-| Why it matters | A name with stray spaces matches in named but not in search. |
-| Suggestion | One folded index per list with one fold rule. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### MOD-185
-
-**A request's history is worded in Rust for the export and again in TypeScript, and they differ**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | export.rs status/event_words vs progressLines.ts STATUS_LABEL/eventLine; "Undid: id asked." vs "Undid: asked for my ID."; "Waiting on ID" vs "Waiting on your ID"; a new mark kind takes 7 edits. |
-| Why it matters | A wording fix or new event kind must be made twice with nothing tying them. |
-| Suggestion | Send each event's line from Rust in RequestView, or pin the TS lines to the export's with a test. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### TEST-046
-
-**useLive's 500 ms gap and trailing read have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Found | 2026-11-19 |
-| Evidence | live.ts:21-22 and :50-84 hold the PERF-023 limit; live.test.ts has one test, of changes.ts touches. |
-| Why it matters | A Medium finding's fix has no test, and the file named for useLive does not test it. |
-| Suggestion | Rename to changes.test.ts; a live.test.ts with fake timers for the gap and one trailing read. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
-
-### TYPES-002
-
-**Watched table and topic names are typed by hand on the client**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TYPES |
-| Found | 2026-11-19 |
-| Evidence | changes.ts:21,24,42 write job, settings, claude_spend, and chat as strings; data-changed.test.mjs checks only the event name and fields. |
-| Why it matters | A renamed table or topic still compiles, and pages refetch only on the 30 s fallback. |
-| Suggestion | Export the names from core, or extend data-changed.test.mjs to find each name in core. |
-| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
 
 ### MOD-174
 
@@ -1039,6 +927,125 @@ Three groups, by what is left to do:
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-207
+
+**crates/core/src/ai has five files about the downloaded model with no group**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Note | 2026-11-19, 37v: catalog, fetch, machine, models and runner moved unchanged into crates/core/src/ai/local/, with a module doc; callers use ai::local::*. |
+| Found | 2026-11-17 |
+| Evidence | catalog, fetch, machine, models and runner share one job beside claude/. |
+| Why it matters | CS-FOLDER asks for a subfolder at three files. |
+| Suggestion | Move them into ai/local/ in their own commit. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### NAME-004
+
+**Ask has four meanings in the assistant code**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-NAME |
+| Note | Fixed 2026-11-03, after the deep review at 14fa2e9. 2026-11-03: the type is ModelRequest (chat.rs:129), but proposal.rs:71, :86 and :107 still name the value ask, against the word list (project-structure.md:179). Fixed in chunk 19g, 2026-11-03. 2026-11-04: still present at crates/core/src/ai/chat.rs:421, fn ask for a model request. The proposal.rs lines are gone. Fixed in chunk 27's commit on downlink/chunk-27-residence, 2026-11-05. 2026-11-05: still present. actions.rs:140 names a ModelRequest closure `ask` (chat.rs:144), also in the test at chat.rs:469. 2026-11-08, 36b: actions.rs:112,136,139 and chat.rs:471 name the typed words ask. 2026-11-19, 37v: the user's typed words are words in actions.rs (rewrite_topic, start_draft) and the rewrite_assistant_topic command and binding; the ModelRequest values are request (actions.rs:212, chat.rs test); the ProposalAsk value is proposal_ask (proposal.rs:177). ToolAsk and ToolPermission::Ask stay, as the word list allows. |
+| Found | 2026-11-03 at 14fa2e9 |
+| Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
+| Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
+| Suggestion | Name the request ModelRequest, and add a line to the word list. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-186
+
+**Downlink's backend test helpers are copied, and the shared ones sit in the export module**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37v: Downlink's shared test helpers are in src/test_support.rs (day, add, add_with, marked, noted, sent); the copies in export.rs, requests/mod.rs, move_tests.rs, letter.rs and progress.rs are gone, and nothing imports export::tests. |
+| Found | 2026-11-15 |
+| Evidence | day written 5 times, add 3 times, marked twice with different parameters; mod.rs imports export::tests helpers. |
+| Why it matters | Two marked functions of one name; a change to adding a test company in three places. |
+| Suggestion | One #[cfg(test)] test_support module at the crate root. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-230
+
+**The fold-once cache for the shipped list is written twice and folds differently**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37v: one Folded index per list in companies/list.rs (entries and first match, one OnceLock for the shipped list), folded by one rule, trim then fold; search.rs reads folded().entries; named_and_the_search_fold_a_name_alike tests a name with stray spaces. |
+| Found | 2026-11-19 |
+| Evidence | list.rs:58-70 and :75-93 each hold a static OnceLock and ptr::eq branch; folded_names trims (:100), folded_entries does not (:83). |
+| Why it matters | A name with stray spaces matches in named but not in search. |
+| Suggestion | One folded index per list with one fold rule. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-185
+
+**A request's history is worded in Rust for the export and again in TypeScript, and they differ**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37v: Ken chose a golden file and the timeline's words (D-DR-066). export.rs event_line, undone_words and status_words now word lines as progressLines.ts does; backend/tests/history-lines.txt lists every status and event line, checked by export.rs's the_export_words_history_as_the_timeline_does and progressLines.test.ts. |
+| Found | 2026-11-15 |
+| Evidence | export.rs status/event_words vs progressLines.ts STATUS_LABEL/eventLine; "Undid: id asked." vs "Undid: asked for my ID."; "Waiting on ID" vs "Waiting on your ID"; a new mark kind takes 7 edits. |
+| Why it matters | A wording fix or new event kind must be made twice with nothing tying them. |
+| Suggestion | Send each event's line from Rust in RequestView, or pin the TS lines to the export's with a test. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### TEST-046
+
+**useLive's 500 ms gap and trailing read have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | 2026-11-19, 37v: useLive's gap and trailing read moved unchanged into plugin-client/src/pace.ts; pace.test.ts tests the 500 ms gap, one trailing read, the 30 s fallback, no overlap, and stop with fake timers; the old live.test.ts is changes.test.ts. |
+| Found | 2026-11-19 |
+| Evidence | live.ts:21-22 and :50-84 hold the PERF-023 limit; live.test.ts has one test, of changes.ts touches. |
+| Why it matters | A Medium finding's fix has no test, and the file named for useLive does not test it. |
+| Suggestion | Rename to changes.test.ts; a live.test.ts with fake timers for the gap and one trailing read. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### TYPES-002
+
+**Watched table and topic names are typed by hand on the client**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TYPES |
+| Note | 2026-11-19, 37v: core names the chat topic CHAT (changes.rs:22, used at ai/chat.rs:58); data-changed.test.mjs now finds each plugin id and table changes.ts watches in core's APP and CHAT constants or a CREATE TABLE in crates/core/migrations, and fails on a renamed table. |
+| Found | 2026-11-19 |
+| Evidence | changes.ts:21,24,42 write job, settings, claude_spend, and chat as strings; data-changed.test.mjs checks only the event name and fields. |
+| Why it matters | A renamed table or topic still compiles, and pages refetch only on the 30 s fallback. |
+| Suggestion | Export the names from core, or extend data-changed.test.mjs to find each name in core. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
 
 ### MOD-051
 

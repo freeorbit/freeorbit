@@ -129,7 +129,7 @@ impl Core {
 
     /// Ask the model to rewrite the topic's text in the user's words, from the
     /// panel's box. Only a topic that rewrites takes this.
-    pub fn rewrite_topic(&self, plugin_id: &str, ask: &str) -> Result<(), CoreError> {
+    pub fn rewrite_topic(&self, plugin_id: &str, words: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         let source = self
             .chats
@@ -140,24 +140,24 @@ impl Core {
         self.require_action(plugin_id, &action_id)?;
         match self.read_topic(plugin_id, &action_id, &subject)? {
             Some(topic) if topic.rewrites => {
-                self.start_draft(plugin_id, &action_id, &subject, Some(ask))
+                self.start_draft(plugin_id, &action_id, &subject, Some(words))
             }
             _ => Err(CoreError::Refused("This helper cannot do that.".into())),
         }
     }
 
     /// Ask the model to write an action's text. It sees only what the plugin
-    /// gives it for this, the user's words in `ask` if any, and no conversation.
+    /// gives it for this, the user's `words` if any, and no conversation.
     pub fn start_draft(
         &self,
         plugin_id: &str,
         action_id: &str,
         subject: &str,
-        ask: Option<&str>,
+        words: Option<&str>,
     ) -> Result<(), CoreError> {
         self.require_action(plugin_id, action_id)?;
-        let ask = ask.map(str::trim);
-        match ask {
+        let words = words.map(str::trim);
+        match words {
             Some("") => return Err(CoreError::Refused("Say what to change first.".into())),
             Some(text) if text.chars().count() > MAX_QUESTION_CHARS => {
                 return Err(CoreError::Refused("That request is too long.".into()))
@@ -178,11 +178,11 @@ impl Core {
             plugin_id,
             action_id,
             subject,
-            &[&draft.request, ask.unwrap_or_default()],
+            &[&draft.request, words.unwrap_or_default()],
             &Masks::default(),
         )?;
         let request = masks.mask(&draft.request);
-        let masked_ask = ask.map(|ask| masks.mask(ask));
+        let masked_words = words.map(|words| masks.mask(words));
         let started = self.chats.with(plugin_id, |held| {
             if held.draft.running {
                 return None;
@@ -190,7 +190,7 @@ impl Core {
             held.draft = DraftState {
                 running: true,
                 subject: subject.to_owned(),
-                asked: ask.map(str::to_owned),
+                asked: words.map(str::to_owned),
                 ..DraftState::default()
             };
             held.draft_run = Some(DraftRun {
@@ -206,10 +206,10 @@ impl Core {
         let messages = vec![
             json!({ "role": "system", "content": draft.instructions }),
             json!({ "role": "system", "content": marked_data(&request) }),
-            json!({ "role": "user", "content": masked_ask.as_deref().unwrap_or("Write the text now.") }),
+            json!({ "role": "user", "content": masked_words.as_deref().unwrap_or("Write the text now.") }),
         ];
         self.model_request(plugin_id, target, messages, false, turn)
-            .start("freeorbit-draft", |ask| ask.run_draft())
+            .start("freeorbit-draft", |request| request.run_draft())
     }
 
     /// How the plugin's draft stands.
