@@ -193,3 +193,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-19: 37n done: read progress, copy counts, folders found late copied, chips fold, Select all, Next part; the Claude error was a pre-fix run; screen review deferred. 37o next.
 - 2026-11-19: 37q started: a search field over the checklist, by name and domain, within the filters (D-GM-145 to D-GM-147); GM-18 gains its line, 20 checklist frames get the field, and gm-accounts-search is new.
 - 2026-11-19: 37q done: checklist search by name and domain, a ui-kit SearchField shared with Downlink (MOD-234); light review; screen review deferred, three screens checked by name.
+- 2026-11-19: Ken triaged the 51 open review findings: 48 to fix in 37p and new chunks 37t to 37x, SEC-007 and STD-015 accepted as risks, E2E-046 kept deferred.

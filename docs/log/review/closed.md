@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-015](closed/2026-W47.md#std-015) | Low | accepted-risk | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
+| [SEC-007](closed/2026-W47.md#sec-007) | Low | accepted-risk | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [UI-017](closed/2026-W47.md#ui-017) | Low | verified | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
 | [CMT-059](closed/2026-W47.md#cmt-059) | Low | verified | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
 | [ERR-079](closed/2026-W47.md#err-079) | Low | verified | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |
