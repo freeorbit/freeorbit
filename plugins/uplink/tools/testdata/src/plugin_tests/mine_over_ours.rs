@@ -6,7 +6,7 @@
 use freeorbit_core::ai::tool_uses::ToolPermission;
 use freeorbit_core::ai::types::ProposalState;
 use freeorbit_core::Core;
-use freeorbit_uplink::{self as gmail, GuideBody, GuideTab, OurTask, OwnGuide, GUIDE_ACTION};
+use freeorbit_uplink::{self as uplink, GuideBody, GuideTab, OurTask, OwnGuide, GUIDE_ACTION};
 use serde_json::json;
 
 use super::assistant::{stub, wait_for};
@@ -82,13 +82,13 @@ fn check(setup: &Setup) -> ProposalState {
 
 fn change_email(core: &Core) -> GuideTab {
     let ctx = core.context(UPLINK).unwrap();
-    let guide = gmail::service_guide(&ctx, ETSY).unwrap();
+    let guide = uplink::service_guide(&ctx, ETSY).unwrap();
     guide.tab("change-email").unwrap().clone()
 }
 
-fn status(core: &Core) -> gmail::ServiceStatus {
+fn status(core: &Core) -> uplink::ServiceStatus {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::scan_status(&ctx, None)
+    uplink::scan_status(&ctx, None)
         .unwrap()
         .services
         .into_iter()
@@ -102,7 +102,8 @@ fn check_on_s5_sends_the_name_and_our_words_and_never_the_users_canary() {
     // GM-29.3, GM-29.10
     let setup = setup();
     let ctx = setup.core.context(UPLINK).unwrap();
-    let asked = gmail::guide_proposal_ask_with(&ctx, GUIDE_ACTION, ETSY, gmail::shipped_catalog());
+    let asked =
+        uplink::guide_proposal_ask_with(&ctx, GUIDE_ACTION, ETSY, uplink::shipped_catalog());
     assert_eq!(asked.unwrap().unwrap().asked, "Check for newer steps");
 
     let proposal = check(&setup);
@@ -158,7 +159,7 @@ fn save_asks_first_then_replaces_mine_and_use_our_guide_removes_it() {
 
     // Use our guide removes mine and shows the shipped Etsy sections.
     let ctx = setup.core.context(UPLINK).unwrap();
-    gmail::clear_guide(&ctx, ETSY, "change-email").unwrap();
+    uplink::clear_guide(&ctx, ETSY, "change-email").unwrap();
     let ours = change_email(&setup.core);
     assert!(ours.own.is_none());
     assert_eq!(ours.shipped, before.shipped);

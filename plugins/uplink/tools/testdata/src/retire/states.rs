@@ -4,7 +4,7 @@
 //! 2026-11-13. Prepare, Move, and forwarding are held as done.
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::{newer_takeout, NEWER_STAMP};
 use crate::new_provider::{self, Script, MARA};
@@ -167,17 +167,17 @@ pub(crate) fn ready(core: &Core, script: Script) -> Result<Option<MailboxStandIn
 
 pub(crate) fn proposals(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = ready(core, Script::InboxLater)?;
-    gmail::run_watch_job(&core.context(UPLINK)?, &mut || false)?;
+    uplink::run_watch_job(&core.context(UPLINK)?, &mut || false)?;
     Ok(d39)
 }
 
 pub(crate) fn decided(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = proposals(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::watch_decide(&ctx, N2, true)?;
-    gmail::watch_decide(&ctx, N6, true)?;
-    gmail::set_status(&ctx, N6, "done")?;
-    gmail::watch_decide(&ctx, N3, false)?;
+    uplink::watch_decide(&ctx, N2, true)?;
+    uplink::watch_decide(&ctx, N6, true)?;
+    uplink::set_status(&ctx, N6, "done")?;
+    uplink::watch_decide(&ctx, N3, false)?;
     if let Some(server) = &d39 {
         server.release_later();
     }
@@ -199,14 +199,14 @@ fn newer(core: &Core) -> Result<(), CoreError> {
         &zip_bytes(&newer_takeout(DEFAULT_SEED), DEFAULT_SEED).map_err(other)?,
     )
     .map_err(other)?;
-    core.note_file(UPLINK, gmail::WATCH_FILE_KEY, &path)?;
-    gmail::run_watch_takeout_job(&core.context(UPLINK)?, &mut || false)?;
+    core.note_file(UPLINK, uplink::WATCH_FILE_KEY, &path)?;
+    uplink::run_watch_takeout_job(&core.context(UPLINK)?, &mut || false)?;
     Ok(())
 }
 
 fn stopped(core: &Core) -> Result<(), CoreError> {
     decided(core)?;
-    gmail::watch_set_stopped(&core.context(UPLINK)?, true, &[])?;
+    uplink::watch_set_stopped(&core.context(UPLINK)?, true, &[])?;
     Ok(())
 }
 
@@ -219,7 +219,7 @@ pub(crate) fn start(core: &Core) -> Result<(), CoreError> {
 /// DS-GM-37 `two-new`: the proposals with only N3 dismissed, and Retire open.
 pub(crate) fn start_two_new(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = proposals(core)?;
-    gmail::watch_decide(&core.context(UPLINK)?, N3, false)?;
+    uplink::watch_decide(&core.context(UPLINK)?, N3, false)?;
     if let Some(server) = &d39 {
         server.release_later();
     }
@@ -230,28 +230,29 @@ pub(crate) fn start_two_new(core: &Core) -> Result<Option<MailboxStandIn>, CoreE
 /// Keep dormant is the choice Retire opens on, so only the backup is marked.
 fn dormant_chosen(core: &Core) -> Result<(), CoreError> {
     let _d39 = start_two_new(core)?;
-    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
+    uplink::set_backup(&core.context(UPLINK)?, uplink::BackupState::Done)?;
     Ok(())
 }
 
 fn backed_up(core: &Core) -> Result<(), CoreError> {
     start(core)?;
-    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
+    uplink::set_backup(&core.context(UPLINK)?, uplink::BackupState::Done)?;
     Ok(())
 }
 
 fn backup_skipped(core: &Core) -> Result<(), CoreError> {
     start(core)?;
-    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Skipped)?;
+    uplink::set_backup(&core.context(UPLINK)?, uplink::BackupState::Skipped)?;
     Ok(())
 }
 
 /// Every row still to do marked done, as DS-GM-37 `none-left` has it.
 pub(crate) fn handle_all(core: &Core, leave: &[&str]) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    for row in gmail::scan_status(&ctx, None)?.services {
-        if row.status == gmail::ServiceStatus::Todo && !leave.contains(&row.organization.as_str()) {
-            gmail::set_status(&ctx, &row.organization, "done")?;
+    for row in uplink::scan_status(&ctx, None)?.services {
+        if row.status == uplink::ServiceStatus::Todo && !leave.contains(&row.organization.as_str())
+        {
+            uplink::set_status(&ctx, &row.organization, "done")?;
         }
     }
     Ok(())
@@ -260,19 +261,19 @@ pub(crate) fn handle_all(core: &Core, leave: &[&str]) -> Result<(), CoreError> {
 fn nothing_left(core: &Core) -> Result<(), CoreError> {
     start(core)?;
     handle_all(core, &[])?;
-    gmail::set_backup(&core.context(UPLINK)?, gmail::BackupState::Done)?;
+    uplink::set_backup(&core.context(UPLINK)?, uplink::BackupState::Done)?;
     Ok(())
 }
 
 fn kept_dormant(core: &Core) -> Result<(), CoreError> {
     backed_up(core)?;
-    gmail::retire(&core.context(UPLINK)?, gmail::RetireChoice::Dormant)?;
+    uplink::retire(&core.context(UPLINK)?, uplink::RetireChoice::Dormant)?;
     Ok(())
 }
 
 fn delete_started(core: &Core) -> Result<(), CoreError> {
     backed_up(core)?;
-    gmail::retire(&core.context(UPLINK)?, gmail::RetireChoice::Deleted)?;
+    uplink::retire(&core.context(UPLINK)?, uplink::RetireChoice::Deleted)?;
     Ok(())
 }
 
@@ -280,8 +281,8 @@ fn delete_started(core: &Core) -> Result<(), CoreError> {
 pub(crate) fn dormant_proton(core: &Core) -> Result<(), CoreError> {
     unreadable(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::set_backup(&ctx, gmail::BackupState::Done)?;
-    gmail::retire(&ctx, gmail::RetireChoice::Dormant)?;
+    uplink::set_backup(&ctx, uplink::BackupState::Done)?;
+    uplink::retire(&ctx, uplink::RetireChoice::Dormant)?;
     core.set_journey_place(UPLINK, "finish", "retire")?;
     Ok(())
 }

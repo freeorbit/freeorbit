@@ -6,8 +6,8 @@
 //! app's APP-05 state, which rests on no dataset.
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
-use gmail::{ItemState, MoveItem};
+use freeorbit_uplink as uplink;
+use uplink::{ItemState, MoveItem};
 
 use crate::assess::states as d27;
 use crate::move_mail::{self, SCRATCH_D32, SCRATCH_FILE};
@@ -62,12 +62,12 @@ pub fn all() -> Vec<Scenario> {
 /// Mark the first rows of the checklist with `marks`, in order.
 fn mark_first(core: &Core, marks: &[&str]) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let rows = gmail::scan_status(&ctx, None)?.services;
+    let rows = uplink::scan_status(&ctx, None)?.services;
     if rows.len() < marks.len() {
         return Err(other("the checklist has a row for each mark"));
     }
     for (row, mark) in rows.iter().zip(marks) {
-        gmail::set_status(&ctx, &row.organization, mark)?;
+        uplink::set_status(&ctx, &row.organization, mark)?;
     }
     Ok(())
 }
@@ -78,7 +78,7 @@ fn overview_import_waiting(core: &Core) -> Result<(), CoreError> {
     set_up(core, "proton", MARA)?;
     save(core, MoveItem::Mail, SCRATCH_FILE)?;
     save(core, MoveItem::Contacts, SCRATCH_FILE)?;
-    gmail::move_mark(
+    uplink::move_mark(
         &core.context(UPLINK)?,
         MoveItem::Contacts,
         ItemState::Imported,
@@ -104,9 +104,9 @@ fn overview_folder_failed(core: &Core) -> Result<(), CoreError> {
     crate::read_scan(&ctx, &mut || false)?;
     for item in [MoveItem::Contacts, MoveItem::Calendar] {
         save(core, item, SCRATCH_D32)?;
-        gmail::move_mark(&ctx, item, ItemState::Imported)?;
+        uplink::move_mark(&ctx, item, ItemState::Imported)?;
     }
-    gmail::forward_step(&ctx, gmail::ForwardStep::Added)?;
+    uplink::forward_step(&ctx, uplink::ForwardStep::Added)?;
     mark_first(core, &["done", "done", "unsubscribe"])?;
     core.set_journey_place(UPLINK, "", "")?;
     Ok(())
@@ -120,7 +120,7 @@ fn overview_copying(core: &Core) -> Result<(), CoreError> {
 
 /// Uplink as an older version: the same plugin, asking for its last network line less.
 struct OlderUplink {
-    inner: gmail::Uplink,
+    inner: uplink::Uplink,
     manifest: freeorbit_plugin_api::Manifest,
 }
 
@@ -150,7 +150,7 @@ fn update_asks_more(core: &Core) -> Result<(), CoreError> {
 /// later on the same folder shows that line as new and keeps Uplink off
 /// until it is accepted (APP-05).
 pub fn older_uplink() -> Result<std::sync::Arc<dyn freeorbit_plugin_api::Plugin>, CoreError> {
-    let inner = gmail::Uplink::new();
+    let inner = uplink::Uplink::new();
     let mut manifest = freeorbit_plugin_api::Plugin::manifest(&inner).clone();
     manifest
         .hosts
@@ -164,13 +164,13 @@ mod tests {
     use super::*;
     use crate::testkit::build;
 
-    fn handled(core: &Core) -> Vec<gmail::ServiceStatus> {
-        gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+    fn handled(core: &Core) -> Vec<uplink::ServiceStatus> {
+        uplink::scan_status(&core.context(UPLINK).unwrap(), None)
             .unwrap()
             .services
             .into_iter()
             .map(|row| row.status)
-            .filter(|status| *status != gmail::ServiceStatus::Todo)
+            .filter(|status| *status != uplink::ServiceStatus::Todo)
             .collect()
     }
 
@@ -184,11 +184,11 @@ mod tests {
             let (_b, two) = build(flow);
             let (one, two) = (one.context(UPLINK).unwrap(), two.context(UPLINK).unwrap());
             assert_eq!(
-                gmail::takeout_summary(&one).unwrap(),
-                gmail::takeout_summary(&two).unwrap(),
+                uplink::takeout_summary(&one).unwrap(),
+                uplink::takeout_summary(&two).unwrap(),
                 "{shared}"
             );
-            let rows = |ctx| gmail::scan_status(ctx, None).unwrap().services.len();
+            let rows = |ctx| uplink::scan_status(ctx, None).unwrap().services.len();
             assert_eq!(rows(&one), rows(&two), "{shared}");
             assert_eq!(crate::testkit::today_for(shared), Some("2026-11-13"));
         }
@@ -198,7 +198,7 @@ mod tests {
     fn the_import_waiting_overview_has_the_file_saved_and_six_handled() {
         let (_dir, core) = build("gmail-overview-import-waiting");
         let ctx = core.context(UPLINK).unwrap();
-        let state = gmail::move_state(&ctx, &[]).unwrap();
+        let state = uplink::move_state(&ctx, &[]).unwrap();
         assert_eq!(state.mail.state, ItemState::Saved);
         assert_eq!(state.contacts_item.state, ItemState::Imported);
         let contacts = state
@@ -209,7 +209,7 @@ mod tests {
         assert_eq!(contacts.typed, None, "no count typed");
         assert_eq!(state.calendar.state, ItemState::NotStarted);
         assert!(state.copy.is_none(), "Proton gets a file");
-        assert!(!gmail::scan_status(&ctx, None).unwrap().services.is_empty());
+        assert!(!uplink::scan_status(&ctx, None).unwrap().services.is_empty());
         assert_eq!(handled(&core).len(), 6);
     }
 
@@ -217,14 +217,14 @@ mod tests {
     fn the_folder_failed_overview_fails_only_the_fault_label() {
         let (_dir, core) = build("gmail-overview-folder-failed");
         let ctx = core.context(UPLINK).unwrap();
-        let state = gmail::move_state(&ctx, &[]).unwrap();
+        let state = uplink::move_state(&ctx, &[]).unwrap();
         let (label, _) = move_mail::fault_point(crate::DEFAULT_SEED);
         let copy = state.copy.expect("Fastmail is copied over IMAP");
         for folder in copy.folders.iter().filter(|f| f.included) {
             let want = if folder.name == label {
-                gmail::FolderState::Failed
+                uplink::FolderState::Failed
             } else {
-                gmail::FolderState::Copied
+                uplink::FolderState::Copied
             };
             assert_eq!(folder.state, want, "{}", folder.name);
         }

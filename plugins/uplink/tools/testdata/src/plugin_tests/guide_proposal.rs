@@ -8,7 +8,7 @@ use std::path::Path;
 use freeorbit_core::ai::tool_uses::{ToolGap, ToolPermission};
 use freeorbit_core::ai::types::ProposalState;
 use freeorbit_core::Core;
-use freeorbit_uplink::{self as gmail, ServiceStatus, GUIDE_ACTION};
+use freeorbit_uplink::{self as uplink, ServiceStatus, GUIDE_ACTION};
 use serde_json::{json, Value};
 
 use super::assistant::{stub, wait_for};
@@ -133,7 +133,7 @@ fn ask(core: &Core, organization: &str) -> ProposalState {
 
 fn status(core: &Core, organization: &str) -> ServiceStatus {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::scan_status(&ctx, None)
+    uplink::scan_status(&ctx, None)
         .unwrap()
         .services
         .into_iter()
@@ -145,7 +145,7 @@ fn status(core: &Core, organization: &str) -> ServiceStatus {
 fn own_text(core: &Core, organization: &str) -> String {
     let ctx = core.context(UPLINK).unwrap();
     // A subject with no tab is about Change email, so that is where Save puts it.
-    let guide = gmail::service_guide(&ctx, organization).unwrap();
+    let guide = uplink::service_guide(&ctx, organization).unwrap();
     serde_json::to_string(&guide.tab("change-email").unwrap().own).unwrap()
 }
 
@@ -446,7 +446,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
     // model-reply One byte past the limit, with 500 steps.
     let setup = setup(sized_reply(REPLY_LIMIT + 1, "HUGE"), None);
     let before = own_text(&setup.core, CLINIC);
-    let ours = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
+    let ours = uplink::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC)
         .unwrap()
         .tab("change-email")
         .unwrap()
@@ -460,7 +460,7 @@ fn a_reply_one_byte_over_the_limit_is_refused_and_nothing_is_saved() {
     assert!(chat.proposal.is_none());
     assert!(setup.core.save_proposal(UPLINK, true).is_err(), "no Save");
     assert_eq!(own_text(&setup.core, CLINIC), before);
-    let after = gmail::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC).unwrap();
+    let after = uplink::service_guide(&setup.core.context(UPLINK).unwrap(), CLINIC).unwrap();
     assert_eq!(after.tab("change-email").unwrap().shipped, ours);
     assert_eq!(status(&setup.core, CLINIC), was);
 }
@@ -513,7 +513,7 @@ fn check_or_find_follows_what_is_on_screen() {
     let ctx = setup.core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
     let asked = |row: &str| {
-        gmail::guide_proposal_ask_with(&ctx, GUIDE_ACTION, row, &v1)
+        uplink::guide_proposal_ask_with(&ctx, GUIDE_ACTION, row, &v1)
             .unwrap()
             .unwrap()
             .asked
@@ -726,7 +726,7 @@ fn sources_show_only_when_the_tool_returned_them() {
     assert!(saved.contains("DLPH-D24-PAGE-101") && saved.contains("DLPH-D24-PAGE-102"));
     let ctx = setup.core.context(UPLINK).unwrap();
     for format in ["markdown", "csv"] {
-        let file = gmail::export_checklist(&ctx, format).unwrap();
+        let file = uplink::export_checklist(&ctx, format).unwrap();
         assert!(file.contains("DLPH-D24-PAGE-101"), "{format}");
     }
 }
@@ -758,7 +758,7 @@ fn a_long_source_reads_back_from_the_export() {
     setup.core.save_proposal(UPLINK, false).unwrap();
     let ctx = setup.core.context(UPLINK).unwrap();
     for format in ["markdown", "csv"] {
-        let file = gmail::export_checklist(&ctx, format).unwrap();
+        let file = uplink::export_checklist(&ctx, format).unwrap();
         for source in &shown {
             assert!(file.contains(source.as_str()), "{format}");
         }

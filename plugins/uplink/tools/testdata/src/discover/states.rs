@@ -4,7 +4,7 @@
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::{files, Profile};
 use crate::scenarios::gmail_prepare_started;
@@ -76,8 +76,8 @@ fn read(core: &Core, profile: Profile) -> Result<(), CoreError> {
     let path = core.data_dir().join(file_name(profile));
     let bytes = zip_bytes(&files(profile, DEFAULT_SEED), DEFAULT_SEED).map_err(other)?;
     write_file(&path, &bytes).map_err(other)?;
-    core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
-    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &path)?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     core.set_help_hidden(UPLINK, SCAN_HELP, false)?;
     core.set_journey_place(UPLINK, "accounts", "scan")?;
     Ok(())
@@ -90,7 +90,7 @@ pub(crate) fn ready(core: &Core) -> Result<(), CoreError> {
 fn paused(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Large)?;
     let ctx = core.context(UPLINK)?;
-    let half = gmail::takeout_summary(&ctx)?
+    let half = uplink::takeout_summary(&ctx)?
         .ok_or_else(|| other("DS-GM-29 large has a summary"))?
         .messages
         / 2;
@@ -101,9 +101,9 @@ fn paused(core: &Core) -> Result<(), CoreError> {
     })?;
     core.add_paused_job(
         UPLINK,
-        gmail::SCAN_JOB_KIND,
-        gmail::SCAN_JOB_TITLE,
-        gmail::SCAN_JOB_PART,
+        uplink::SCAN_JOB_KIND,
+        uplink::SCAN_JOB_TITLE,
+        uplink::SCAN_JOB_PART,
     )?;
     Ok(())
 }
@@ -120,7 +120,7 @@ pub(crate) fn scanned(core: &Core) -> Result<(), CoreError> {
 fn drag_above(core: &Core, row: &str, above: &str) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     for _ in 0..64 {
-        let status = gmail::scan_status(&ctx, None)?;
+        let status = uplink::scan_status(&ctx, None)?;
         let place = |key: &str| {
             status
                 .services
@@ -137,7 +137,7 @@ fn drag_above(core: &Core, row: &str, above: &str) -> Result<(), CoreError> {
         if mine.1 + 1 == theirs.1 {
             return Ok(());
         }
-        gmail::move_service(
+        uplink::move_service(
             &ctx,
             row,
             if mine.1 > theirs.1 {
@@ -153,8 +153,8 @@ fn drag_above(core: &Core, row: &str, above: &str) -> Result<(), CoreError> {
 fn arranged(core: &Core) -> Result<(), CoreError> {
     scanned(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::set_category(&ctx, F10, "social")?;
-    gmail::set_category(&ctx, F7, "work")?;
+    uplink::set_category(&ctx, F10, "social")?;
+    uplink::set_category(&ctx, F7, "work")?;
     drag_above(core, F9, F1)?;
     core.set_help_hidden(UPLINK, SCAN_HELP, true)?;
     core.set_help_hidden(UPLINK, CHECKLIST_HELP, true)?;
@@ -166,7 +166,7 @@ fn added(core: &Core) -> Result<(), CoreError> {
     crate::updates::shipped::check()?;
     scanned(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::add_service(&ctx, SPOTIFY_TYPED)?;
-    gmail::add_service(&ctx, LUMEN)?;
+    uplink::add_service(&ctx, SPOTIFY_TYPED)?;
+    uplink::add_service(&ctx, LUMEN)?;
     Ok(())
 }

@@ -1,5 +1,5 @@
 use freeorbit_core::Core;
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::states;
 use super::*;
@@ -8,13 +8,13 @@ use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-fn review(core: &Core) -> gmail::Review {
-    gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+fn review(core: &Core) -> uplink::Review {
+    uplink::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .review
 }
 
-fn row<'a>(rows: &'a [gmail::ReviewRow], text: &str) -> &'a gmail::ReviewRow {
+fn row<'a>(rows: &'a [uplink::ReviewRow], text: &str) -> &'a uplink::ReviewRow {
     rows.iter()
         .find(|r| r.title.contains(text) || r.detail.contains(text))
         .unwrap_or_else(|| panic!("no row for {text} in {rows:?}"))
@@ -120,22 +120,22 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
     drop(core);
     let core = crate::open(dir.path()).unwrap();
     let review = review(&core);
-    let mark = |rows: &[gmail::ReviewRow], text: &str| row(rows, text).mark;
+    let mark = |rows: &[uplink::ReviewRow], text: &str| row(rows, text).mark;
     assert_eq!(
         mark(&review.filters, "alerts@northbank.test"),
-        Some(gmail::Mark::Recreate)
+        Some(uplink::Mark::Recreate)
     );
     assert_eq!(
         mark(&review.filters, "Rechnung"),
-        Some(gmail::Mark::Recreate)
+        Some(uplink::Mark::Recreate)
     );
     assert_eq!(
         mark(&review.filters, "weekly-digest.test"),
-        Some(gmail::Mark::Ignore)
+        Some(uplink::Mark::Ignore)
     );
     assert_eq!(
         mark(&review.filters, "club-news.test"),
-        Some(gmail::Mark::Ignore)
+        Some(uplink::Mark::Ignore)
     );
     assert_eq!(
         review
@@ -144,7 +144,7 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
             .find(|r| r.title == "Money/Bank")
             .unwrap()
             .mark,
-        Some(gmail::Mark::Recreate)
+        Some(uplink::Mark::Recreate)
     );
     let marked = review
         .filters
@@ -153,7 +153,7 @@ fn filters_marked_keeps_its_marks_after_a_restart() {
         .filter(|r| r.mark.is_some())
         .count();
     assert_eq!(marked, 5, "the rest unmarked");
-    let forward = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+    let forward = uplink::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .forward;
     assert!(
@@ -172,7 +172,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         1,
         "the confirmation waits in DS-GM-39's INBOX"
     );
-    let forward = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+    let forward = uplink::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .forward;
     assert!(forward.added && !forward.confirmed && !forward.turned_on);
@@ -198,7 +198,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         let (dir, core) = build(state);
         drop(core);
         let core = crate::open(dir.path()).unwrap();
-        let state_now = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+        let state_now = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
         assert_eq!(state_now.forward.turned_on, on, "{state}");
         if on {
             assert_eq!(state_now.forward.keep_copy, keep, "{state}");
@@ -210,7 +210,7 @@ fn the_forward_states_hold_the_users_marks_and_send_or_read_nothing() {
         );
     }
     let (_dir, core) = build("gmail-forward-proton");
-    let setup = gmail::setup(&core.context(UPLINK).unwrap())
+    let setup = uplink::setup(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
     assert_eq!(setup.provider_id, "proton", "no port at the provider");
