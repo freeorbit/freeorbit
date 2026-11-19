@@ -87,7 +87,7 @@ pub use services::guide_proposal::{
 };
 pub use services::guide_store::flags::{GuideFlag, GuideWhich};
 pub use services::guides::check::{GuideCheckRow, GuideCheckTask};
-pub use services::guides::list::{AddedTask, FindRow, FoundReviewRow, GuideLists};
+pub use services::guides::list::{AddedTask, FindRow, FindWhy, FoundReviewRow, GuideLists};
 pub use services::guides::request::TOOL_LINE as GUIDES_TOOL_LINE;
 pub use services::guides::run::{
     start as start_guides_run, Started as GuidesStarted, JOB_KIND as GUIDES_JOB_KIND,

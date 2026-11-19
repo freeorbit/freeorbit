@@ -8,6 +8,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
+use super::run::{MAX_CAP_CENTS, MIN_CAP_CENTS};
 use super::store;
 use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
 use crate::services::catalog::{Catalog, Category, TaskId};
@@ -29,8 +30,10 @@ pub struct FindRow {
     pub category_id: String,
     /// The tasks a run would ask, by id.
     pub tasks: Vec<TaskId>,
+    /// Their names, in the same order, as their tabs show them (MOD-202).
+    pub labels: Vec<String>,
     /// Why it is listed: no guide, or which tasks are missing.
-    pub why: String,
+    pub why: FindWhy,
     #[specta(type = specta_typescript::Number)]
     pub estimate_cents: u32,
     pub ticked: bool,
@@ -42,6 +45,16 @@ pub struct FindRow {
     pub delete_offered: bool,
     /// The user asked Delete account for this service from its row.
     pub delete_asked: bool,
+}
+
+/// Why a service is in Find new (MOD-202).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum FindWhy {
+    /// No task it needs has a guide.
+    NoGuide,
+    /// Some tasks have a guide, and these do not.
+    Missing,
 }
 
 /// A task the user added, as a run asks it: by the name they gave it.
@@ -82,6 +95,11 @@ pub struct GuideLists {
     /// The cap the next run starts with (GM-37.2).
     #[specta(type = specta_typescript::Number)]
     pub cap_cents: u32,
+    /// The range a cap may take, in cents (D-GM-120).
+    #[specta(type = specta_typescript::Number)]
+    pub min_cap_cents: u32,
+    #[specta(type = specta_typescript::Number)]
+    pub max_cap_cents: u32,
     /// Services that already have a guide for every task they need, for the
     /// line above a first Find new (GM-35.3).
     #[specta(type = specta_typescript::Number)]
@@ -240,6 +258,8 @@ pub(super) fn lists(
         find_new,
         review,
         cap_cents,
+        min_cap_cents: MIN_CAP_CENTS,
+        max_cap_cents: MAX_CAP_CENTS,
         with_guide,
     })
 }
@@ -303,14 +323,9 @@ impl Asks<'_> {
                 asked: !asked.is_empty(),
             };
         }
-        let names: Vec<String> = missing
-            .iter()
-            .map(|t| t.label().to_owned())
-            .chain(added.iter().map(|t| t.name.clone()))
-            .collect();
         let why = match missing.len() == asked.len() && !asked.is_empty() {
-            true => "No guide".to_owned(),
-            false => format!("Missing {}", names.join(", ")),
+            true => FindWhy::NoGuide,
+            false => FindWhy::Missing,
         };
         Listing::Listed(FindRow {
             organization: row.organization.clone(),
@@ -318,6 +333,7 @@ impl Asks<'_> {
             category: row.category.clone(),
             category_id: row.category_id.clone(),
             estimate_cents: estimate(missing.len() + added.len(), self.own_costs),
+            labels: missing.iter().map(|t| t.label().to_owned()).collect(),
             tasks: missing,
             why,
             ticked: false,
@@ -385,7 +401,8 @@ mod tests {
             category: String::new(),
             category_id: String::new(),
             tasks: vec![TaskId::ChangeEmail],
-            why: String::new(),
+            labels: vec![TaskId::ChangeEmail.label().to_owned()],
+            why: FindWhy::Missing,
             estimate_cents: estimate,
             ticked: false,
             held: held.map(str::to_owned),
