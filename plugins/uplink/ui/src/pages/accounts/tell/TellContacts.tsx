@@ -31,33 +31,8 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     return error ? <ErrorLine text={error} className={styles.error} /> : <p className={styles.quiet}>Loading…</p>;
   }
 
-  if (tell.needsReread) {
-    return (
-      <div className={styles.box}>
-        <div className={styles.strong}>Read the archive again to list your contacts</div>
-        <p className={styles.quiet}>
-          This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
-        </p>
-        <div className={styles.row}>
-          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (tell.contactsNeedArchive) {
-    return (
-      <div className={styles.box}>
-        <div className={styles.strong}>Contacts come with a Takeout archive</div>
-        <p className={styles.quiet}>
-          Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list your contacts here.
-        </p>
-        <div className={styles.row}>
-          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
-        </div>
-      </div>
-    );
-  }
+  const archive = archiveFirst(tell);
+  if (archive) return archive;
 
   const site = tell.siteName ?? "your provider";
   const from = tell.newAddress ?? "your new address";
@@ -74,15 +49,9 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
         {tellHelp(guided, site, from)}
       </StepHelp>
       {tell.needsSignIn && (
-        <div className={styles.box}>
-          <div className={styles.strong}>Connect to your new mailbox first</div>
-          <p className={styles.quiet}>
-            This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
-          </p>
-          <div className={styles.row}>
-            <Button onClick={() => openPart(PLUGIN, "move")}>Go to Move</Button>
-          </div>
-        </div>
+        <GoFirst title="Connect to your new mailbox first" part="move" label="Go to Move">
+          This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
+        </GoFirst>
       )}
       <SplitPanes
         pane={{ id: "uplink.tell", label: "Resize the list of who to tell" }}
@@ -147,6 +116,38 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
       {flow.confirming && (
         <ConfirmSend tell={tell} count={people.pending.length} subject={flow.subject} busy={busy} onConfirm={send} onCancel={() => flow.setConfirming(false)} />
       )}
+    </div>
+  );
+}
+
+/** The box in place of the tab when the archive has no contacts to list: read again, or bring in a Takeout. */
+function archiveFirst(tell: Tell): ReactNode {
+  if (tell.needsReread) {
+    return (
+      <GoFirst title="Read the archive again to list your contacts" part="prepare" label="Go to Prepare">
+        This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
+      </GoFirst>
+    );
+  }
+  if (tell.contactsNeedArchive) {
+    return (
+      <GoFirst title="Contacts come with a Takeout archive" part="prepare" label="Go to Prepare">
+        Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list your contacts here.
+      </GoFirst>
+    );
+  }
+  return null;
+}
+
+/** A box that sends the user to another part first: what is missing, why, and the button there. */
+function GoFirst({ title, part, label, children }: { title: string; part: "prepare" | "move"; label: string; children: ReactNode }) {
+  return (
+    <div className={styles.box}>
+      <div className={styles.strong}>{title}</div>
+      <p className={styles.quiet}>{children}</p>
+      <div className={styles.row}>
+        <Button onClick={() => openPart(PLUGIN, part)}>{label}</Button>
+      </div>
     </div>
   );
 }

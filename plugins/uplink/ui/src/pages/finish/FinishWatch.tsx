@@ -27,7 +27,6 @@ export function FinishWatch({
   onStop: (stopped: boolean) => void;
 }) {
   const watch = finish.watch;
-  const [showDismissed, setShowDismissed] = useState(false);
   const mailbox = watch.mode === "mailbox";
   const where = watch.newAddress ?? "your new mailbox";
 
@@ -52,33 +51,73 @@ export function FinishWatch({
         </div>
       )}
       {(!mailbox || watch.problem === "unreachable") && (
-        <ol className={styles.steps}>
-          <li className={styles.step}>
-            <StepNumber>1</StepNumber>
-            <div>
-              <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
-              <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
-                Open Google Takeout
-                <Icon name="external" />
-              </Button>
-            </div>
-          </li>
-          <li className={styles.step}>
-            <StepNumber>2</StepNumber>
-            <div>
-              <p>
-                Pick the new archive.
-                {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
-              </p>
-              <Button size="small" disabled={busy || watch.checking || watch.readingTakeout} onClick={onChooseArchive}>
-                {watch.readingTakeout ? "Looking for new senders…" : "Choose a newer archive"}
-              </Button>
-            </div>
-          </li>
-        </ol>
+        <TakeoutSteps watch={watch} busy={busy} onChooseArchive={onChooseArchive} />
       )}
 
       <ErrorLine text={watch.failed} />
+      <Proposals watch={watch} mailbox={mailbox} busy={busy} onDecide={onDecide} />
+
+      {mailbox && (
+        <div className={styles.foot}>
+          <Button size="small" disabled={busy} onClick={() => onStop(!watch.stopped)}>
+            {watch.stopped ? "Start watching" : "Stop watching"}
+          </Button>
+          <span className={styles.footNote}>
+            {watch.stopped
+              ? "Nothing new is proposed while watching is stopped."
+              : "Watching goes on after you finish, until you stop it here."}
+          </span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The two Takeout steps: ask Google for a newer archive, then pick it (gm-finish-watch-takeout). */
+function TakeoutSteps({ watch, busy, onChooseArchive }: { watch: Finish["watch"]; busy: boolean; onChooseArchive: () => void }) {
+  return (
+    <ol className={styles.steps}>
+      <li className={styles.step}>
+        <StepNumber>1</StepNumber>
+        <div>
+          <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
+          <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+            Open Google Takeout
+            <Icon name="external" />
+          </Button>
+        </div>
+      </li>
+      <li className={styles.step}>
+        <StepNumber>2</StepNumber>
+        <div>
+          <p>
+            Pick the new archive.
+            {watch.archiveRead ? ` Last looked at ${watch.archive ?? "an archive"} on ${dayLabel(watch.archiveRead)}.` : ""}
+          </p>
+          <Button size="small" disabled={busy || watch.checking || watch.readingTakeout} onClick={onChooseArchive}>
+            {watch.readingTakeout ? "Looking for new senders…" : "Choose a newer archive"}
+          </Button>
+        </div>
+      </li>
+    </ol>
+  );
+}
+
+/** The new services to review, each with its sender row, and the dismissed ones behind their toggle. */
+function Proposals({
+  watch,
+  mailbox,
+  busy,
+  onDecide,
+}: {
+  watch: Finish["watch"];
+  mailbox: boolean;
+  busy: boolean;
+  onDecide: (organization: string, accept: boolean) => void;
+}) {
+  const [showDismissed, setShowDismissed] = useState(false);
+  return (
+    <>
       <p className={styles.label}>
         <span>New services</span>
         <span>{reviewLine(watch, mailbox)}</span>
@@ -106,20 +145,7 @@ export function FinishWatch({
           ))}
         </div>
       )}
-
-      {mailbox && (
-        <div className={styles.foot}>
-          <Button size="small" disabled={busy} onClick={() => onStop(!watch.stopped)}>
-            {watch.stopped ? "Start watching" : "Stop watching"}
-          </Button>
-          <span className={styles.footNote}>
-            {watch.stopped
-              ? "Nothing new is proposed while watching is stopped."
-              : "Watching goes on after you finish, until you stop it here."}
-          </span>
-        </div>
-      )}
-    </section>
+    </>
   );
 }
 

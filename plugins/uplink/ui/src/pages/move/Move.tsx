@@ -10,6 +10,7 @@ import {
   useAction,
   useLive,
   pluginJobs,
+  type CopyView,
   type MoveItem,
   type MoveView,
 } from "@freeorbit/plugin-client";
@@ -55,17 +56,7 @@ export function Move() {
 
   async function saveItem(item: MoveItem) {
     setError(null);
-    const path =
-      item === "calendar"
-        ? await pickFolder({ title: "Choose a folder for the calendar files" })
-        : await pickSaveTarget({
-            title: item === "mail" ? "Save the mail file" : "Save the contacts file",
-            defaultPath: item === "mail" ? "gmail-mail.mbox" : "contacts.vcf",
-            filters:
-              item === "mail"
-                ? [{ name: "Mail file", extensions: ["mbox"] }]
-                : [{ name: "vCard", extensions: ["vcf"] }],
-          });
+    const path = await pickTarget(item);
     if (!path) return;
     await run(() => unwrap(commands.uplinkMoveSave(item, path)));
   }
@@ -75,21 +66,10 @@ export function Move() {
   const site = provider?.siteName ?? "your provider";
   const address = state?.address;
 
-  const header = (lead?: string) => (
-    <PartHeader
-      plugin="Uplink"
-      pluginHref={`#/plugins/${PLUGIN}`}
-      title="Move"
-      pill={<Pill tone={state?.checkDone ? "done" : "progress"}>{state?.checkDone ? "Checked" : "In progress"}</Pill>}
-      lead={lead}
-      actions={state?.checkDone && <NextPart to="accounts" />}
-    />
-  );
-
   if (!state) {
     return (
       <div>
-        {header(error ? undefined : "Loading…")}
+        <MoveHeader checked={undefined} lead={error ? undefined : "Loading…"} />
         <ErrorLine text={error} className={styles.error} />
       </div>
     );
@@ -101,7 +81,7 @@ export function Move() {
       : "Set up the new account on Prepare first, so the move knows where your mail goes.";
     return (
       <div>
-        {header(need)}
+        <MoveHeader checked={state.checkDone} lead={need} />
         <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
           Go to Prepare
         </Button>
@@ -114,35 +94,19 @@ export function Move() {
 
   return (
     <div className={styles.page}>
-      {header(
-        copy
-          ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
-          : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`,
-      )}
+      <MoveHeader
+        checked={state.checkDone}
+        lead={
+          copy
+            ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
+            : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`
+        }
+      />
       <PartLayout steps={moveSteps(state, site)} open={step} onOpen={setStep}>
           {step === "mail" && <MailStep {...item} address={address} savedTo={view.mailTo ?? null} onSave={() => void saveItem("mail")} />}
           {step === "contacts" && <ContactsStep {...item} savedTo={view.contactsTo ?? null} onSave={() => void saveItem("contacts")} />}
           {step === "calendar" && <CalendarStep {...item} savedTo={view.calendarTo ?? null} onSave={() => void saveItem("calendar")} />}
-          {step === "check" && (
-            <MoveCheck
-              rows={copy ? state.check.filter((row) => row.item !== "mail") : state.check}
-              copy={copy}
-              site={site}
-              busy={busy}
-              onCountAgain={() =>
-                void run(async () => {
-                  const result = await unwrap(commands.uplinkCopyCount());
-                  if (result.problem) setError(result.problem);
-                  return result.view;
-                })
-              }
-              onRetry={() => void run(() => unwrap(commands.uplinkCopyStart()))}
-              onAcceptFolder={(name) => void run(() => unwrap(commands.uplinkCopyAccept(name)))}
-              onCount={(item, count) => void run(() => unwrap(commands.uplinkMoveCount(item, count)))}
-              onAccept={(item) => void run(() => unwrap(commands.uplinkMoveAccept(item)))}
-              onBack={(item) => setStep(item)}
-            />
-          )}
+          {step === "check" && <CheckStep state={state} copy={copy} site={site} busy={busy} run={run} setError={setError} onBack={setStep} />}
           {step === "forward" && (
             <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />
           )}
@@ -152,5 +116,73 @@ export function Move() {
           <ErrorLine text={error} className={styles.error} />
       </PartLayout>
     </div>
+  );
+}
+
+/** The part's header: its pill says Checked once the copy is checked, with the way on to Accounts then. */
+function MoveHeader({ checked, lead }: { checked: boolean | undefined; lead?: string }) {
+  return (
+    <PartHeader
+      plugin="Uplink"
+      pluginHref={`#/plugins/${PLUGIN}`}
+      title="Move"
+      pill={<Pill tone={checked ? "done" : "progress"}>{checked ? "Checked" : "In progress"}</Pill>}
+      lead={lead}
+      actions={checked && <NextPart to="accounts" />}
+    />
+  );
+}
+
+/** Where an item's file is saved: a folder for the calendar files, or a file for the mail or the contacts. */
+function pickTarget(item: MoveItem): Promise<string | null> {
+  return item === "calendar"
+    ? pickFolder({ title: "Choose a folder for the calendar files" })
+    : pickSaveTarget({
+        title: item === "mail" ? "Save the mail file" : "Save the contacts file",
+        defaultPath: item === "mail" ? "gmail-mail.mbox" : "contacts.vcf",
+        filters:
+          item === "mail"
+            ? [{ name: "Mail file", extensions: ["mbox"] }]
+            : [{ name: "vCard", extensions: ["vcf"] }],
+      });
+}
+
+/** The check step: the counts to check, with the IMAP copy's count again, retry, and folder accept. */
+function CheckStep({
+  state,
+  copy,
+  site,
+  busy,
+  run,
+  setError,
+  onBack,
+}: {
+  state: MoveView["state"];
+  copy: CopyView | null;
+  site: string;
+  busy: boolean;
+  run: (action: () => Promise<MoveView>) => Promise<void>;
+  setError: (error: string | null) => void;
+  onBack: (step: StepId) => void;
+}) {
+  return (
+    <MoveCheck
+      rows={copy ? state.check.filter((row) => row.item !== "mail") : state.check}
+      copy={copy}
+      site={site}
+      busy={busy}
+      onCountAgain={() =>
+        void run(async () => {
+          const result = await unwrap(commands.uplinkCopyCount());
+          if (result.problem) setError(result.problem);
+          return result.view;
+        })
+      }
+      onRetry={() => void run(() => unwrap(commands.uplinkCopyStart()))}
+      onAcceptFolder={(name) => void run(() => unwrap(commands.uplinkCopyAccept(name)))}
+      onCount={(item, count) => void run(() => unwrap(commands.uplinkMoveCount(item, count)))}
+      onAccept={(item) => void run(() => unwrap(commands.uplinkMoveAccept(item)))}
+      onBack={onBack}
+    />
   );
 }
