@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
-use super::{account, load_folders, FolderState, JOB_TITLE};
+use super::{account, load_folders, FolderState};
 use crate::imap::{self, ImapError};
 use crate::mail::mbox;
 use crate::takeout::archive::{self, Class};
@@ -57,13 +57,17 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
             return Ok(JobRun::Finished);
         }
     };
+    save_destinations(ctx, &work)?;
     set_states(ctx, &work, FolderState::Copying)?;
 
     let mut seen = 0u64;
     let mut visited = 0u64;
     let mut stop: Option<ImapError> = None;
     let save = |work: &BTreeMap<String, Work>, at: u64| -> Result<(), PluginError> {
-        ctx.report(at, total, JOB_TITLE);
+        // The status bar says how many are in, beside the share of the mail
+        // gone through (37n); it changes only at a checkpoint.
+        let copied: u64 = work.values().map(|item| item.copied).sum();
+        ctx.report(at, total, &copied_line(copied));
         ctx.with_tx(|conn| {
             conn.execute(
                 "INSERT INTO imap_progress (id, seen) VALUES (1, ?1)
@@ -218,6 +222,18 @@ async fn prepare_folders(
     work: &mut BTreeMap<String, Work>,
 ) -> Result<imap::Imap, ImapError> {
     let mut session = imap::sign_in(account).await?;
+    // A folder ticked after the sign-in gets its destination now (37n).
+    if work.values().any(|item| item.destination.is_empty()) {
+        let (existing, delimiter) = imap::folders(&mut session).await?;
+        for (name, item) in work
+            .iter_mut()
+            .filter(|(_, item)| item.destination.is_empty())
+        {
+            let (dest, exists) = imap::destination(name, &existing, &delimiter);
+            item.destination = dest;
+            item.new_folder = !exists;
+        }
+    }
     for item in work.values_mut() {
         if item.new_folder {
             imap::create(&mut session, &item.destination).await?;
@@ -226,6 +242,21 @@ async fn prepare_folders(
         item.present = imap::message_ids(&mut session, &item.destination).await?;
     }
     Ok(session)
+}
+
+/// Keep each folder's destination, with what the copy worked out at sign-in.
+fn save_destinations(
+    ctx: &PluginContext,
+    work: &BTreeMap<String, Work>,
+) -> Result<(), PluginError> {
+    ctx.with_tx(|conn| {
+        let mut stmt = conn
+            .prepare_cached("UPDATE imap_folder SET dest = ?2, new_folder = 0 WHERE gmail = ?1")?;
+        for (name, item) in work {
+            stmt.execute(params![name, item.destination])?;
+        }
+        Ok(())
+    })
 }
 
 /// Mark every folder copied, with what the server turned away.
@@ -254,6 +285,24 @@ struct Incoming<'a> {
     flags: String,
     date: Option<String>,
     too_big: bool,
+}
+
+/// The status bar's words for a copy under way.
+fn copied_line(copied: u64) -> String {
+    format!("{} copied", group_thousands(copied))
+}
+
+/// 12345 as "12,345", as the page shows counts.
+fn group_thousands(n: u64) -> String {
+    let digits = n.to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    out
 }
 
 struct Work {
@@ -322,6 +371,15 @@ fn header_end(bytes: &[u8]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The status bar's count reads as the page's does (37n).
+    #[test]
+    fn the_copied_line_groups_thousands() {
+        assert_eq!(copied_line(0), "0 copied");
+        assert_eq!(copied_line(999), "999 copied");
+        assert_eq!(copied_line(1_204), "1,204 copied");
+        assert_eq!(copied_line(1_234_567), "1,234,567 copied");
+    }
 
     #[test]
     fn a_copy_that_cannot_start_says_why_on_each_folder_left() {

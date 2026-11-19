@@ -151,6 +151,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::prepare::uplink_use_address,
         commands::uplink::moving::uplink_move_state,
         commands::uplink::moving::uplink_move_choose,
+        commands::uplink::moving::uplink_move_choose_all,
         commands::uplink::moving::uplink_move_save,
         commands::uplink::moving::uplink_move_mark,
         commands::uplink::moving::uplink_move_count,

@@ -8,6 +8,9 @@ import { Finish } from "./pages/finish/Finish.tsx";
 import { Overview } from "./pages/overview/Overview.tsx";
 import { Move } from "./pages/move/Move.tsx";
 import { Prepare } from "./pages/prepare/Prepare.tsx";
+import { PART_LIST } from "./parts/partList.ts";
+
+const PAGES = { prepare: Prepare, move: Move, accounts: Accounts, finish: Finish };
 
 // Parts from docs/design/design-system.md.
 export const uplink: PluginUi = {
@@ -15,12 +18,7 @@ export const uplink: PluginUi = {
   name: "Uplink",
   icon: createElement(Icon, { name: "mail", size: "large" }),
   overview: Overview,
-  parts: [
-    { id: "prepare", label: "Prepare", page: Prepare },
-    { id: "move", label: "Move", page: Move },
-    { id: "accounts", label: "Accounts", page: Accounts },
-    { id: "finish", label: "Finish", page: Finish },
-  ],
+  parts: PART_LIST.map((part) => ({ ...part, page: PAGES[part.id] })),
   catalogCopy: {
     deleted: [
       "Your checklist and its status",

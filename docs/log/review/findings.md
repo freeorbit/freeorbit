@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 95a6c8c0 on 2026-11-19, diff, plus uncommitted changes.
+Last reviewed: 5e5beda0 on 2026-11-19, diff, plus uncommitted changes.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `5e5beda0..5e5beda0` and uncommitted | 2026-11-19 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -82,6 +84,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-233](#mod-233) | Info | fixed | The next-part labels are listed a second time | plugins/uplink/ui/src/parts/NextPart.tsx:7 |
+| [MOD-232](#mod-232) | Low | fixed | Select all builds the whole Move view in the command just to get folder names | apps/desktop/src-tauri/src/commands/uplink/moving.rs:48 |
 | [PERF-032](#perf-032) | Low | fixed | Pick all and pick write one uncached statement per contact | plugins/uplink/backend/src/tell/mod.rs:425 |
 | [PERF-031](#perf-031) | Low | fixed | The scan's save prepares its insert again for every organization | plugins/uplink/backend/src/services/scan/mod.rs:314 |
 | [ERR-079](#err-079) | Low | fixed | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |
@@ -1100,6 +1104,40 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### MOD-233
+
+**The next-part labels are listed a second time**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37n: parts/partList.ts is the one list index.ts and NextPart read, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | NextPart.tsx:7 PARTS repeats the labels index.ts:22 lists for every part. |
+| Why it matters | A renamed part must change in two places. |
+| Suggestion | Take the label from the part list in index.ts. |
+| Decision | Accept, fix now in 37n, 2026-11-19. |
+
+### MOD-232
+
+**Select all builds the whole Move view in the command just to get folder names**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37n: choose_all_folders reads the folder names itself; the command only calls it, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | uplink_move_choose_all calls move_view for the names, then move_view again; the junk rule lives in the plugin's choose_all_folders. |
+| Why it matters | Plugin logic sits in the command, and each Select all builds the view twice. |
+| Suggestion | choose_all_folders(ctx, included) reads the folder names itself; the command only calls it and returns the view. |
+| Decision | Accept, fix now in 37n, 2026-11-19. |
 
 ### PERF-032
 

@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-033](closed/2026-W47.md#perf-033) | Low | accepted-cost | The copy's progress message changes at every checkpoint, so the report throttle no longer applies | plugins/uplink/backend/src/moving/copy/run.rs:67 |
 | [PERF-006](closed/2026-W47.md#perf-006) | Medium | verified | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [STYLE-001](closed/2026-W47.md#style-001) | Info | verified | Import lists collapsed onto single 150-250 character lines | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:3 |
 | [ERR-069](closed/2026-W47.md#err-069) | Low | verified | Whether the last run's summary was seen is reset on every mount | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:48 |

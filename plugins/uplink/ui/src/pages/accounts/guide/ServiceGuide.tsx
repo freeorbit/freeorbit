@@ -155,6 +155,12 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
               +{more}
             </button>
           )}
+          {/* An open list folds back to the first one (37n). */}
+          {all && seen.length > 1 && (
+            <button type="button" className={`${styles.chip} ${styles.more}`} onClick={() => setAll(false)}>
+              Show fewer
+            </button>
+          )}
         </span>
       )}
       {canExplain && (

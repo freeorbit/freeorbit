@@ -194,7 +194,11 @@ fn read_listed(
                 }
             }
             Class::Mail => {
-                if mail.read(&mut entry, pause)? {
+                // Within a mailbox, the bytes read so far, never past its size.
+                let before = bytes_done;
+                let mut within =
+                    |read: u64| progress((before + read.min(size)).min(bytes_total), bytes_total);
+                if mail.read(&mut entry, pause, &mut within)? {
                     return Ok(true);
                 }
             }
