@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
@@ -7,7 +7,7 @@ import { PLUGIN } from "../../plugin.ts";
 import { exportRequests } from "../../parts/exportRequests.ts";
 import { today } from "../../text/today.ts";
 import { takeOpening } from "./opening.ts";
-import { companiesLine, groupRows, headerLine, type ListFilter, rowKey } from "./rows.ts";
+import { companiesLine, groupRows, headerLine, type ListFilter, type ListRow, rowKey } from "./rows.ts";
 import { RequestPanel } from "./RequestPanel.tsx";
 import styles from "./Requests.module.css";
 
@@ -59,8 +59,12 @@ export function Requests() {
     }
   }
 
-  const groups = groupRows(rows ?? [], filter);
-  const selected = groups.flatMap((group) => group.rows).find((item) => item.key === open) ?? null;
+  // Grouped once per read or filter, not on every render (PERF-014).
+  const groups = useMemo(() => groupRows(rows ?? [], filter), [rows, filter]);
+  const selected = useMemo(
+    () => groups.flatMap((group) => group.rows).find((item) => item.key === open) ?? null,
+    [groups, open],
+  );
 
   return (
     <div className={styles.page}>
@@ -167,15 +171,7 @@ function RequestList({
             onToggle={() => onCollapsed(shut ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id])}
           >
             {group.rows.map((item) => (
-              <SelectableRow
-                key={item.key}
-                flat
-                title={item.row.company.name}
-                detail={item.detail}
-                trailing={<Status state={item.state}>{item.status}</Status>}
-                selected={item.key === open}
-                onSelect={() => onOpen(item.key)}
-              />
+              <RequestItem key={item.key} item={item} selected={item.key === open} onOpen={onOpen} />
             ))}
           </ListGroup>
         );
@@ -193,3 +189,29 @@ function RequestList({
     </div>
   );
 }
+
+/**
+ * One company's row. Opening another request redraws only the two rows whose
+ * selection changed, not all of them (PERF-014). `onOpen` is a state setter,
+ * so it keeps its identity.
+ */
+const RequestItem = memo(function RequestItem({
+  item,
+  selected,
+  onOpen,
+}: {
+  item: ListRow;
+  selected: boolean;
+  onOpen: (key: string) => void;
+}) {
+  return (
+    <SelectableRow
+      flat
+      title={item.row.company.name}
+      detail={item.detail}
+      trailing={<Status state={item.state}>{item.status}</Status>}
+      selected={selected}
+      onSelect={() => onOpen(item.key)}
+    />
+  );
+});

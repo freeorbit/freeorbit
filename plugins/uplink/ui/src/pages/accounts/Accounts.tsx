@@ -52,6 +52,11 @@ async function loadAccounts() {
   return { scan, tell, fromGmail: prepare.mailFromGmail, guides };
 }
 
+/** `old` when `next` holds the same data, so React skips the redraw. */
+function keepIfSame<T>(old: T, next: T): T {
+  return JSON.stringify(old) === JSON.stringify(next) ? old : next;
+}
+
 /** The open tab: the one saved for this part, or the one the scan suggests. Null until that is known. */
 function useSavedTab() {
   const [tab, setTabState] = useState<Tab | null>(null);
@@ -104,11 +109,13 @@ export function Accounts() {
   const sendTo = useSendTo(busy);
 
   useLive(loadAccounts, pluginJobs(PLUGIN), {
+    // A read that changed nothing keeps the old values, so the 600-row
+    // checklist is not redrawn for another job's progress (PERF-011).
     onData: (next) => {
-      setStatus(next.scan);
-      setTell(next.tell);
+      setStatus((old) => keepIfSame(old, next.scan));
+      setTell((old) => keepIfSame(old, next.tell));
       setFromGmail(next.fromGmail);
-      setGuides(next.guides);
+      setGuides((old) => keepIfSame(old, next.guides));
       setError(null);
     },
     onError: (err) => setError(errorText(err)),

@@ -192,11 +192,9 @@ impl Core {
                 return true;
             }
             held.chat.problem = None;
-            held.chat.lines.push(ChatLine {
-                sent: None,
-                speaker: Speaker::You,
-                text: proposal_ask.asked.clone(),
-            });
+            held.chat
+                .lines
+                .push(ChatLine::new(Speaker::You, proposal_ask.asked.clone()));
             held.chat.replying = true;
             held.chat.proposal = Some(ProposalState {
                 running: true,

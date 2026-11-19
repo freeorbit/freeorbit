@@ -191,6 +191,32 @@ impl Throttle {
     }
 }
 
+/// How often a running job reads its plugin's on/off flag at most. The flag
+/// is a query under the app database lock, and a scan checks for a pause once
+/// per message; an uninstall or a data delete pauses through the gate at once
+/// (PERF-028).
+const ENABLED_EVERY: Duration = Duration::from_millis(250);
+
+/// The plugin's on/off flag, read again only once `ENABLED_EVERY` has passed.
+#[derive(Default)]
+struct EnabledCheck {
+    last: Option<(Instant, bool)>,
+}
+
+impl EnabledCheck {
+    fn check(&mut self, read: impl FnOnce() -> bool) -> bool {
+        let now = Instant::now();
+        match self.last {
+            Some((at, on)) if now.duration_since(at) < ENABLED_EVERY => on,
+            _ => {
+                let on = read();
+                self.last = Some((now, on));
+                on
+            }
+        }
+    }
+}
+
 /// What a job needs from core: the databases, the plugins, secrets, and files.
 pub struct JobEnv {
     pub app_db: Arc<Mutex<Connection>>,
@@ -237,10 +263,11 @@ fn run(env: JobEnv) {
                     .find(|p| p.manifest().id == job.plugin_id);
                 match plugin {
                     Some(plugin) => {
+                        let mut on = EnabledCheck::default();
                         let mut pause = || {
                             env.gate.quit.load(Ordering::Relaxed)
                                 || env.gate.is_paused(&job.id)
-                                || !enabled(&env, &job.plugin_id)
+                                || !on.check(|| enabled(&env, &job.plugin_id))
                         };
                         // A plugin panic fails this job; the thread goes on.
                         std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -513,6 +540,28 @@ mod gate_tests {
         assert!(gate.wait_idle("other", Duration::from_millis(30)));
         gate.set_busy(None);
         assert!(gate.wait_idle("sample", Duration::from_millis(30)));
+    }
+}
+
+#[cfg(test)]
+mod enabled_check_tests {
+    use super::EnabledCheck;
+
+    // PERF-028: a pause check per message reads the plugin's flag once per
+    // quarter second, not once per call, and a flag turned off is seen.
+    #[test]
+    fn the_flag_is_read_at_most_every_quarter_second() {
+        let mut check = EnabledCheck::default();
+        let mut reads = 0;
+        for _ in 0..100_000 {
+            assert!(check.check(|| {
+                reads += 1;
+                true
+            }));
+        }
+        assert!(reads <= 2, "{reads} reads");
+        std::thread::sleep(super::ENABLED_EVERY);
+        assert!(!check.check(|| false), "the flag turned off");
     }
 }
 

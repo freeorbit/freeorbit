@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
 
 import {
   commands,
@@ -12,6 +12,7 @@ import { Button, Checkbox, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextAr
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
+import { sameRow } from "../../../parts/sameRow.ts";
 import { messageRefused, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";
@@ -171,6 +172,13 @@ function PickList({
   run: RunTell;
 }) {
   const shown = useMemo(() => searchPeople(tell.people, search), [tell, search]);
+  // One handler for every row, so a re-read redraws only the rows that changed (PERF-030).
+  const latestRun = useRef(run);
+  latestRun.current = run;
+  const onPick = useCallback(
+    (email: string, picked: boolean) => void latestRun.current(() => unwrap(commands.uplinkTellPick([email], picked, false))),
+    [],
+  );
   return (
     <section className={styles.people}>
       <div className={styles.listHead}>
@@ -199,14 +207,7 @@ function PickList({
       <Rows className={styles.rows}>
         {shown.length === 0 && <p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
         {shown.map((person, n) => (
-          <PersonRow
-            key={`${person.email ?? person.name}-${n}`}
-            person={person}
-            busy={busy}
-            onToggle={() =>
-              person.email && void run(() => unwrap(commands.uplinkTellPick([person.email!], !person.picked, false)))
-            }
-          />
+          <PersonRow key={`${person.email ?? person.name}-${n}`} person={person} busy={busy} onPick={onPick} />
         ))}
       </Rows>
       {noEmail > 0 && (
@@ -443,7 +444,11 @@ function GuidedSteps({
   );
 }
 
-function PersonRow({ person, busy, onToggle }: { person: TellPerson; busy: boolean; onToggle: () => void }) {
+type PersonRowProps = { person: TellPerson; busy: boolean; onPick: (email: string, picked: boolean) => void };
+
+/** One contact. Each read sends new objects, so a row compares what it shows (PERF-030). */
+const PersonRow = memo(function PersonRow({ person, busy, onPick }: PersonRowProps) {
+  const onToggle = () => person.email && onPick(person.email, !person.picked);
   const tag = person.outcome === "sent" ? "Sent" : person.outcome === "told" ? "Told" : person.outcome === "failed" ? "Failed" : null;
   return (
     <label className={person.email ? styles.person : `${styles.person} ${styles.off}`}>
@@ -455,4 +460,8 @@ function PersonRow({ person, busy, onToggle }: { person: TellPerson; busy: boole
       {tag && <span className={tag === "Failed" ? styles.hint : styles.done}>{tag}</span>}
     </label>
   );
+}, samePersonRow);
+
+function samePersonRow(a: PersonRowProps, b: PersonRowProps): boolean {
+  return a.busy === b.busy && a.onPick === b.onPick && sameRow(a.person, b.person);
 }
