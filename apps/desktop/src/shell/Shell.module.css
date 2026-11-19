@@ -6,6 +6,19 @@
   height: 100%;
 }
 
+/* Holds the assistant's width for its handle and panel, with no box of its own. */
+.assistantSide {
+  display: contents;
+}
+
+/* The assistant panel's pane handle, over its left border: it takes no width
+   of its own (D-DS-042). */
+.assistantEdge {
+  flex: none;
+  z-index: 1;
+  margin-inline: calc(var(--space-1) * -1);
+}
+
 /* The Places panel: plugins, Catalog, and Settings, with 22px icons. */
 .sidebar {
   display: flex;

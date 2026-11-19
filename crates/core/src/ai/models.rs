@@ -120,13 +120,16 @@ fn job_id() -> String {
     jobs::job_id(jobs::APP_JOBS, DOWNLOAD_KIND)
 }
 
+/// The whole percent of `total` that `done` is, 0 while the total is unknown.
+fn percent(done: u64, total: u64) -> u32 {
+    let whole = done.saturating_mul(100).checked_div(total).unwrap_or(0);
+    u32::try_from(whole).unwrap_or(u32::MAX)
+}
+
 /// The whole percent fetched, as the throttle's phase, so each new percent is
 /// written at once.
 fn percent_phase(done: u64, total: u64) -> String {
-    done.saturating_mul(100)
-        .checked_div(total)
-        .unwrap_or(0)
-        .to_string()
+    percent(done, total).to_string()
 }
 
 /// What a download thread needs from core.
@@ -374,11 +377,7 @@ impl Core {
                 } else {
                     String::new()
                 },
-                percent: job
-                    .done
-                    .saturating_mul(100)
-                    .checked_div(job.total)
-                    .unwrap_or(0) as u32,
+                percent: percent(job.done, job.total),
                 message: job.message,
                 failed: job.state == freeorbit_plugin_api::JobState::Failed,
             }

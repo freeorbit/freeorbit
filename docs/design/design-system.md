@@ -49,6 +49,11 @@ flowchart LR
   - Inside a container, what you act on stays in place while a long list under it scrolls, such as the Companies search above its results.
   - A single column, such as Settings, scrolls as one page. Below the breakpoint, stacked containers scroll as one page.
   - When a new design leaves it unclear which part should scroll, ask the designer.
+- **Panels you can widen** above the breakpoint (D-DS-041 to D-DS-043, added 2026-11-19):
+  - The list-detail splits (Checklist, Catalog, Requests), Tell's people beside the message, and the assistant panel each have a pane handle on the shared edge. The shell sidebar and a part page's steps keep their width.
+  - A list goes from 240 to 600 wide, and the item beside it never goes under 480. The assistant panel goes from 280 to 600, and the page beside it keeps 720, so at 1280 wide it stays 340 (D-DS-044). When the window narrows, the dragged side gives way first, down to its minimum.
+  - Each screen keeps its width in the window's local storage, so it survives a restart. Until one is dragged, the default width holds, such as Requests' narrower list beside the assistant.
+  - Below the breakpoint there is no handle; the stacked layout comes back to the dragged width when the window widens.
 - The rules live once, in the ui-kit and in `frame.css`. A plugin page uses those pieces and does not add its own breakpoints.
 - Every frame is rendered at both sizes. The designer reviews the wide one. The agent reads both and fixes anything that clips or overflows before handing it over.
 
@@ -137,7 +142,8 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Assistant reply | Paragraphs, bold, headings at body size, lists, and tables, on the panel with no box. Only the user's question has a bubble. Guide proposals use the guide document, with a whole address under each link's label and the host in bold. |
 | Why it is on your list | A small block above a service's guide: the message count and years, then the domains and addresses seen in the archive. |
 | List row | Name, one supporting line, trailing status or quiet action. |
-| List-detail split | A grouped list on the left, the selected item on the right. Below the breakpoint the list sits above the item. |
+| List-detail split | A grouped list on the left, the selected item on the right, with a pane handle between them. Below the breakpoint the list sits above the item. |
+| Pane handle | The edge between two panels you can widen, in the gap between them. Nothing is drawn at rest; on hover, focus, or drag a thin accent line shows and the pointer becomes a resize arrow. A double-click puts the width back. |
 | List group | One group of a list-detail list: a head that opens and closes it, with its name and count, and its rows in one framed box. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. |
 | Request path | A Downlink request's stages in a row (Ask, Send, Wait, Follow up), each with its status, the open one selected. It wraps in a narrow pane. |
@@ -171,6 +177,7 @@ Every piece is drawn in each state it can have. These are not polish for later. 
 ## Keyboard and screen readers
 
 - Every action works from the keyboard, in reading order. Lists move with the arrow keys.
+- A pane handle is a focusable separator, read aloud with its name and width. Left and Right move it 16px, with Shift 64px; Home and End go to its limits; Enter puts the width back.
 - Use the real element: a `button` for an action, a link for navigation, a list for a list.
 - A status change that matters (a job finished, a copy failed) is announced through a polite live region.
 - Text can grow to 200% without anything being cut off. The [narrow-window rules](#every-size-of-window-app-25) already make room for this.

@@ -77,6 +77,7 @@ export function Requests() {
       />
       <ListDetail
         tight
+        pane={{ id: "downlink.requests", label: "Resize the company list" }}
         list={
           <RequestList
             rows={rows}

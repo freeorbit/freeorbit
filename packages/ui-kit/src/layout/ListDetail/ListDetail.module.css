@@ -1,13 +1,8 @@
 .split {
-  display: grid;
   flex: 1;
-  /* A page can narrow the list, as Downlink does beside the assistant panel. */
-  grid-template-columns: var(--list-detail-list, 340px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  /* The frames' `.split`. */
-  gap: var(--space-4);
-  align-items: stretch;
-  min-height: 0;
+  /* A page can narrow the list, as Downlink does beside the assistant panel;
+     a dragged width wins (D-DS-043). */
+  --split-start: var(--list-detail-list, 340px);
 }
 
 .list {
@@ -41,10 +36,7 @@
 /* Below the breakpoint the list sits above the item it opens (APP-25). */
 @media (max-width: 1100px) {
   .split {
-    display: flex;
     flex: none;
-    flex-direction: column;
-    gap: var(--space-4);
   }
 
   .list {

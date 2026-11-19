@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: a3812736 on 2026-11-19, diff, plus uncommitted changes.
+Last reviewed: 9dbb398d on 2026-11-19, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `95a6c8c0..5e5beda0` and the 37r changes | 2026-11-19 | diff |
 | `5e5beda0..a3812736` and uncommitted | 2026-11-19 | diff |
 | `5e5beda0..5e5beda0` and uncommitted | 2026-11-19 | diff |
 
@@ -85,6 +86,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-060](#cmt-060) | Info | fixed | The assistant panel's key comment sits above the pane handle | apps/desktop/src/shell/Shell.tsx:63 |
+| [MOD-236](#mod-236) | Low | fixed | The model download percent is worked out twice | crates/core/src/ai/models.rs:126 |
+| [MOD-235](#mod-235) | Low | fixed | Shell finds the assistant panel through DOM sibling order | apps/desktop/src/shell/Shell.tsx:75 |
+| [PERF-034](#perf-034) | Low | fixed | A pane drag writes storage and redraws the shell on every pointer move | packages/ui-kit/src/layout/PaneHandle/PaneHandle.tsx:60 |
 | [MOD-234](#mod-234) | Low | fixed | The icon-and-input search field is built and styled three times | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.module.css:43 |
 | [MOD-233](#mod-233) | Info | fixed | The next-part labels are listed a second time | plugins/uplink/ui/src/parts/NextPart.tsx:7 |
 | [MOD-232](#mod-232) | Low | fixed | Select all builds the whole Move view in the command just to get folder names | apps/desktop/src-tauri/src/commands/uplink/moving.rs:48 |
@@ -1099,6 +1104,74 @@ Three groups, by what is left to do:
 | Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
 
 ## Fixed, waiting for review
+
+### CMT-060
+
+**The assistant panel's key comment sits above the pane handle**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-19: the ERR-077 comment sits on the AssistantPanel line. |
+| Found | 2026-11-19 |
+| Evidence | "Keyed on the plugin, so its live reads start again (ERR-077)" is above the `PaneHandle` line; the `key=` is on `AssistantPanel` below. |
+| Why it matters | A reader takes the comment to describe the handle. |
+| Suggestion | Move it to the `AssistantPanel` line. |
+| Decision | Accept, fix now, 2026-11-19. |
+
+### MOD-236
+
+**The model download percent is worked out twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-19: one percent(done, total) used by percent_phase and model_status. |
+| Found | 2026-11-19 |
+| Evidence | `percent_phase` (:126) and `model_status` (:379) both compute `done.saturating_mul(100).checked_div(total).unwrap_or(0)`. |
+| Why it matters | The throttle's percent and the shown percent are one decision in two places, and can drift. |
+| Suggestion | One `fn percent(done, total) -> u32` called by both. |
+| Decision | Accept, fix now, 2026-11-19. |
+
+### MOD-235
+
+**Shell finds the assistant panel through DOM sibling order**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-19: AssistantSide reads the panel through a ref; no sibling walk or dead guard. |
+| Found | 2026-11-19 |
+| Evidence | `measureAssistant` walks `page.nextElementSibling` twice and checks a class; the `styles.assistantEdge &&` guard does nothing. |
+| Why it matters | Reordering or wrapping the JSX makes the width and room read 0, and nothing at the JSX says so. |
+| Suggestion | Give the panel a ref, or let `usePaneWidth` take the pane element, and drop the dead guard. |
+| Decision | Accept, fix now, 2026-11-19. |
+
+### PERF-034
+
+**A pane drag writes storage and redraws the shell on every pointer move**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-19: width saved once on pointerup or key; the assistant's width lives in AssistantSide, so a drag redraws only the handle; the panel body is memoised per plugin. |
+| Found | 2026-11-19 |
+| Evidence | `move` calls `onResize` per pointermove; `resize` in `usePaneWidth` runs `setKept` and a synchronous `localStorage.setItem`; the assistant's hook sits in `Shell`, so each move re-renders the shell, and the ResizeObserver adds a second render. |
+| Why it matters | A drag fires 60 to 120 events a second, each a storage write and one or two shell renders, on the Startup and Assistant hot paths; not measured. |
+| Suggestion | Write the width once on pointerup, key, or reset, and set it only when the fitted width changes. |
+| Decision | Accept, fix now, 2026-11-19. |
 
 ### MOD-234
 
