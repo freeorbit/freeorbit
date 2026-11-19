@@ -30,57 +30,55 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-206](#mod-206) | Low | deferred | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
-| [TYPES-002](#types-002) | Low | deferred | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
-| [TEST-046](#test-046) | Low | deferred | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
-| [MOD-231](#mod-231) | Low | deferred | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
-| [MOD-230](#mod-230) | Low | deferred | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
-| [MOD-229](#mod-229) | Low | deferred | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
-| [MOD-228](#mod-228) | Low | deferred | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
-| [UI-016](#ui-016) | Low | deferred | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
+| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
+| [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
+| [ARCH-008](#arch-008) | Medium | accepted | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
+| [SEC-098](#sec-098) | Medium | accepted | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
+| [MOD-051](#mod-051) | Low | accepted | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
+| [NAME-014](#name-014) | Low | accepted | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
+| [MOD-214](#mod-214) | Low | accepted | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
+| [MOD-207](#mod-207) | Low | accepted | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
+| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
+| [MOD-186](#mod-186) | Low | accepted | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
+| [MOD-230](#mod-230) | Low | accepted | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
+| [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
+| [TEST-046](#test-046) | Low | accepted | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
+| [TYPES-002](#types-002) | Low | accepted | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
+| [MOD-174](#mod-174) | Info | accepted | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
+| [MOD-153](#mod-153) | Info | accepted | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
+| [MOD-046](#mod-046) | Low | accepted | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
+| [MOD-110](#mod-110) | Low | accepted | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
+| [MOD-042](#mod-042) | Low | accepted | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
+| [MOD-054](#mod-054) | Low | accepted | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [MOD-190](#mod-190) | Low | accepted | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
+| [MOD-194](#mod-194) | Low | accepted | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
+| [MOD-202](#mod-202) | Low | accepted | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
+| [MOD-205](#mod-205) | Low | accepted | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
+| [MOD-218](#mod-218) | Low | accepted | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
+| [MOD-231](#mod-231) | Low | accepted | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
+| [MOD-206](#mod-206) | Low | accepted | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
+| [NAME-016](#name-016) | Low | accepted | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
+| [MOD-179](#mod-179) | Info | accepted | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
+| [MOD-173](#mod-173) | Info | accepted | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
+| [MOD-041](#mod-041) | Low | accepted | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
+| [MOD-201](#mod-201) | Low | accepted | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
+| [MOD-204](#mod-204) | Low | accepted | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
+| [MOD-209](#mod-209) | Low | accepted | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
+| [UI-016](#ui-016) | Low | accepted | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
+| [MOD-228](#mod-228) | Low | accepted | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
+| [MOD-229](#mod-229) | Low | accepted | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
 | [MOD-203](#mod-203) | Low | accepted | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
+| [PERF-010](#perf-010) | Low | accepted | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
+| [PERF-021](#perf-021) | Low | accepted | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
+| [PERF-020](#perf-020) | Low | accepted | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
+| [PERF-014](#perf-014) | Low | accepted | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
+| [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
+| [PERF-009](#perf-009) | Low | accepted | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
 | [PERF-013](#perf-013) | Low | accepted | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [PERF-012](#perf-012) | Medium | accepted | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
-| [PERF-029](#perf-029) | Medium | accepted | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
 | [PERF-030](#perf-030) | High | accepted | The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:70 |
+| [PERF-029](#perf-029) | Medium | accepted | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
 | [PERF-028](#perf-028) | High | accepted | Every pause check during a scan locks the app database and runs a query, once per message | crates/core/src/jobs/mod.rs:240 |
-| [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
-| [SEC-098](#sec-098) | Medium | deferred | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
-| [PERF-021](#perf-021) | Low | deferred | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
-| [PERF-020](#perf-020) | Low | deferred | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
-| [PERF-014](#perf-014) | Low | deferred | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
-| [PERF-011](#perf-011) | Low | deferred | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
-| [PERF-010](#perf-010) | Low | deferred | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
-| [PERF-009](#perf-009) | Low | deferred | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
-| [MOD-218](#mod-218) | Low | deferred | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
-| [MOD-214](#mod-214) | Low | deferred | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
-| [NAME-014](#name-014) | Low | deferred | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
-| [MOD-051](#mod-051) | Low | deferred | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
-| [MOD-209](#mod-209) | Low | deferred | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
-| [MOD-207](#mod-207) | Low | deferred | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
-| [MOD-205](#mod-205) | Low | deferred | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
-| [MOD-204](#mod-204) | Low | deferred | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
-| [NAME-016](#name-016) | Low | deferred | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
-| [MOD-202](#mod-202) | Low | deferred | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
-| [MOD-201](#mod-201) | Low | deferred | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
-| [MOD-194](#mod-194) | Low | deferred | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
-| [MOD-190](#mod-190) | Low | deferred | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
-| [MOD-186](#mod-186) | Low | deferred | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
-| [MOD-185](#mod-185) | Low | accepted | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
-| [MOD-054](#mod-054) | Low | deferred | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
-| [MOD-042](#mod-042) | Low | deferred | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
-| [MOD-110](#mod-110) | Low | deferred | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
-| [MOD-041](#mod-041) | Low | deferred | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
-| [MOD-174](#mod-174) | Info | deferred | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
-| [MOD-173](#mod-173) | Info | deferred | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
-| [STD-015](#std-015) | Low | deferred | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
-| [MOD-153](#mod-153) | Info | deferred | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
-| [DEP-010](#dep-010) | Info | deferred | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
-| [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
-| [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
-| [MOD-046](#mod-046) | Low | deferred | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
-| [ARCH-008](#arch-008) | Medium | deferred | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
-| [SEC-007](#sec-007) | Low | deferred | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 
 ### Fixed, waiting for review
 
@@ -271,737 +269,22 @@ Three groups, by what is left to do:
 
 ## Open
 
-### MOD-206
+### E2E-046
 
-**Other components over 100 lines that the ledger does not hold**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-19 (37q): the scan now lists Checklist 134 and FinishWatch 110. |
-| Found | 2026-11-17 |
-| Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
-| Why it matters | Over the function rule. |
-| Suggestion | Move the checklist section into its own component; look at the others when they next change. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### TYPES-002
-
-**Watched table and topic names are typed by hand on the client**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TYPES |
-| Found | 2026-11-19 |
-| Evidence | changes.ts:21,24,42 write job, settings, claude_spend, and chat as strings; data-changed.test.mjs checks only the event name and fields. |
-| Why it matters | A renamed table or topic still compiles, and pages refetch only on the 30 s fallback. |
-| Suggestion | Export the names from core, or extend data-changed.test.mjs to find each name in core. |
-| Decision | Defer, 2026-11-19. |
-
-### TEST-046
-
-**useLive's 500 ms gap and trailing read have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Found | 2026-11-19 |
-| Evidence | live.ts:21-22 and :50-84 hold the PERF-023 limit; live.test.ts has one test, of changes.ts touches. |
-| Why it matters | A Medium finding's fix has no test, and the file named for useLive does not test it. |
-| Suggestion | Rename to changes.test.ts; a live.test.ts with fake timers for the gap and one trailing read. |
-| Decision | Defer, 2026-11-19. |
-
-### MOD-231
-
-**Two more components over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-19 |
-| Evidence | structure.txt: HandoverDialog.tsx:26 is 111 lines, Finish.tsx:28 is 115. |
-| Why it matters | Each holds loading logic and the view in one body. |
-| Suggestion | A useHandoverOffer hook; a finishSteps(finish) function beside watchNote. |
-| Decision | Defer, 2026-11-19. |
-
-### MOD-230
-
-**The fold-once cache for the shipped list is written twice and folds differently**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | list.rs:58-70 and :75-93 each hold a static OnceLock and ptr::eq branch; folded_names trims (:100), folded_entries does not (:83). |
-| Why it matters | A name with stray spaces matches in named but not in search. |
-| Suggestion | One folded index per list with one fold rule. |
-| Decision | Defer, 2026-11-19. |
-
-### MOD-229
-
-**watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | watch/mod.rs:239-262 (accepted) and store.rs:94-111 (proposals_found) map the same columns; decide, set_stopped, the archive_read UPDATE, and owner stay in mod.rs. |
-| Why it matters | A new watch_proposal column must be read in two files. |
-| Suggestion | One proposal_org mapper in store.rs, and move the watch SQL beside it. |
-| Decision | Defer, 2026-11-19. |
-
-### MOD-228
-
-**My own card is no one to tell is decided twice, in two different ways**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | tell/mod.rs:278-289 leaves out a card when any email is the user's; :222-228 summary leaves out only a pick whose key equals one. The test (plugin_tests/tell.rs:30-43) holds them on typical only. |
-| Why it matters | A card with the user's address second can be counted in the summary but left out of the list; GM-19.5 lives in Rust and SQL. |
-| Suggestion | One SQL-backed helper or stored excluded keys; a test row with the user's address second. |
-| Decision | Defer, 2026-11-19. |
-
-### UI-016
-
-**The watch step's two busy labels read one checking flag that covers both jobs**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Found | 2026-11-19 |
-| Evidence | watch/mod.rs:119-121 sets checking for JOB_KIND or TAKEOUT_JOB_KIND; FinishWatch.tsx:50 and :74 both show from it; with the mailbox unreachable both rows show. |
-| Why it matters | The mailbox check makes the Takeout button say it reads an archive, and the reverse. |
-| Suggestion | Send checking and reading_takeout separately, each label from its own job. |
-| Decision | Defer, 2026-11-19. |
-
-### MOD-203
-
-**Find and Check repeat the same start, queue, and tick code**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37c, 2026-11-17. 2026-11-19, 37f deep review: start and start_check share begin, but queue and check_queue (run.rs:133-220) still repeat the same walk. |
-| Found | 2026-11-17 |
-| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
-| Why it matters | Each Guides change touches both halves, and they have drifted. |
-| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
-| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
-
-### PERF-013
-
-**A streaming chat re-sends and re-parses the whole conversation every 200 ms**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37m3, 2026-11-18: the reply is parsed once per text change, and blocks compare by content. 2026-11-19, 37f deep review: parsed once per change, but chat_state still runs read_proposal and clones the conversation on each read (chat.rs:411-415). |
-| Found | 2026-11-18 |
-| Evidence | chat_state clones every line (chat.rs:387-391); Reply.tsx:86 runs replyBlocks on every render with no memo; read_proposal runs on each poll (proposal.rs:283-294). |
-| Why it matters | Work grows with conversation length, five times a second while streaming, against 100 ms. |
-| Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
-| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
-
-### PERF-012
-
-**Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. 2026-11-19, 37f deep review: Accounts and Overview fixed; the Tell tab still draws every row, and now re-reads on any Uplink write (PERF-030). |
-| Found | 2026-11-18 |
-| Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
-| Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
-| Suggestion | A small tell summary for Accounts and the overview; the Tell tab owns the list; window its rows; return only the changed person after a pick. |
-| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
-
-### PERF-029
-
-**The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | PERF-IPC |
-| Found | 2026-11-19 |
-| Evidence | chat.rs:57-58 notes chat in the shared batch; next_batch sleeps GATHER 150 ms (changes.rs:133); the chat useLive goes through GAP_MS 500 (live.ts:22,56-64). |
-| Why it matters | The budget for a reply starting to stream is nothing of ours past 100 ms; the first words can wait about 650 ms, and the reply moves twice a second. D-APP-081 says chat sends its own event per chunk. |
-| Suggestion | Send chat notes at once, outside the gather, and give pluginChat watches a gap under 100 ms. |
-| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
-
-### PERF-030
-
-**The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Found | 2026-11-19 |
-| Evidence | useTell.ts:70 watches pluginJobs(PLUGIN); tell::state (tell/mod.rs:253-352) builds every Person; TellContacts.tsx:167,195 draws every row; send.rs:62-64 writes per recipient. |
-| Why it matters | Up to 5,000 contacts (guess) read and redrawn twice a second while any Uplink job runs, against a 100 ms budget. |
-| Suggestion | Watch only the tables state reads plus jobs; during a send read counts and changed results, or window the rows; measure at 5,000 contacts. |
-| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
-
-### PERF-028
-
-**Every pause check during a scan locks the app database and runs a query, once per message**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-19 |
-| Evidence | jobs/mod.rs:240-244 pause closure calls enabled() (:428-437), which locks app_db and runs an uncached query_row; the scan calls pause() per message (mail/mbox/mod.rs:106), also the watch read, Gmail pass, and mbox save. time_a_paused_read uses a counting closure. |
-| Why it matters | On d27-huge that is 250,000 lock takes and statement prepares, an estimated 1.5 to 2.5 s on a disk-bound pass, contending with page refetches. |
-| Suggestion | Keep plugin on/off in the Gate in memory, or check enabled at most every few hundred ms; time d27-huge through jobs::run. |
-| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
-
-### MOD-179
-
-**Mailbox-name encoding is applied at each IMAP call site**
+**A localized Takeout is read as having no mail**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
 | Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | 2026-11-18, 37m2 light review: each_new_header adds one more mailbox_name::encode call site. |
-| Found | 2026-11-15 |
-| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
-| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
-| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
-| Decision | Defer to the next IMAP change, 2026-11-15 |
-
-### SEC-098
-
-**A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-CLAIM |
-| Note | Fixed in 37c, 2026-11-17. 2026-11-18, 37m1 deep review: a round's output is held to the share, but input that web_fetch adds is not; web_fetch has no page-size limit (messages.rs:53-58). |
-| Found | 2026-11-17 |
-| Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
-| Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
-| Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
-| Decision | Defer: Guides spending, not 37m; check web_fetch's page limit first, 2026-11-18 |
-
-### PERF-021
-
-**Tool servers are listed one after another, and the hang-up has no time limit**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | usable_tools per server in turn, up to 10 s + 10 s each (:24,74,82,197-217); connect_tool_server lists twice (:223,233); session.cancel() has no timeout (:133,176). |
-| Why it matters | Settings waits about 20 s per server that is down, added up; a stalled cancel can hold a thread. |
-| Suggestion | Join the listings; reuse the first listing; wrap cancel in a short timeout. |
-| Decision | Defer, 2026-11-18 |
-
-### PERF-020
-
-**Downlink export runs about six queries per request after reading them all**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | requests() loads everything in three queries, then request(ctx, id) per row reruns six queries (export.rs:50-60, view.rs:440-462); one request or company still builds every row. |
-| Why it matters | About 7,000 queries for 1,200 requests, in a main-thread command. |
-| Suggestion | Build views from the loaded rows; read residence once; filter first. |
-| Decision | Defer, 2026-11-18 |
-
-### PERF-014
-
-**Long lists draw every row and regroup on every render (Requests, Find new)**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-RENDER |
-| Found | 2026-11-18 |
-| Evidence | groupRows and flatMap().find() every render (Requests.tsx:62-63, rows.ts:69-80); every SelectableRow redrawn with inline closures (:158-178); FindNew.tsx:49-52,98-115 refilters each keystroke and tick. |
-| Why it matters | Up to 1,200 requests and 600 pick rows against a 100 ms budget. |
-| Suggestion | Memoize grouped rows and row components, and window the lists, with PERF-011's fix. |
-| Decision | Defer, 2026-11-18 |
-
-### PERF-011
-
-**The 600-row checklist re-renders whole on every poll and tick**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-RENDER |
-| Found | 2026-11-18 |
-| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
-| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
-| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
-| Decision | Defer, measure first, 2026-11-18 |
-
-### PERF-010
-
-**The app ships one 708 KB script plus woff fonts no webview loads**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-START |
-| Found | 2026-11-18 |
-| Evidence | index js 708 kB (211 kB gzip) with Vite's 500 kB warning (build.txt:44,47); no lazy routes in apps/desktop/src; .woff copies beside .woff2 (~370 KB). |
-| Why it matters | Startup parses code no first screen needs; likely within the 2 s budget. |
-| Suggestion | Lazy-load each plugin's routes and Settings; import only woff2 faces. |
-| Decision | Defer, measure first, 2026-11-18 |
-
-### PERF-009
-
-**A masked chat reply is refilled from the start on every streamed token**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-11-18 |
-| Evidence | masks.fill(sent) per chunk (chat.rs:96-97) copies and replaces the whole text per mask (mask.rs:152-158) under the Chats mutex. |
-| Why it matters | Quadratic in reply length up to 256 KB; small for typical replies. |
-| Suggestion | Fill only the new chunk, keeping an unfinished [TOKEN tail. |
-| Decision | Defer, measure first, 2026-11-18 |
-
-### MOD-218
-
-**FoundGuide grows past the function limit**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-17 |
-| Evidence | FoundGuide is 121 lines after 37d's lazy ShipButton (113 before). specta_builder is 193 lines but unchanged by 37d. |
-| Why it matters | Each new action grows a component already over 100 lines. |
-| Suggestion | Move the actions row into its own component. |
-| Decision | Defer to 37f, 2026-11-17 |
-
-### MOD-214
-
-**The test-data tool's run is 162 lines and repeats argument parsing**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-17 |
-| Evidence | run spans lines 47-209; the --chunks split is written twice, the ids-after-plugin join twice, --tsv read in two arms, and the greenmail start arm loops inline. |
-| Why it matters | Over the 100-line mark, and each new subcommand adds to the same body. |
-| Suggestion | Add chunks_flag and ids_after_plugin helpers, and move the greenmail and model arms into functions. |
-| Decision | Defer, with the next change to the test-data CLI, 2026-11-17. |
-
-### NAME-014
-
-**Test data imports the Uplink crate as gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-17 (37j): still present, now under plugins/uplink/tools/testdata/src/. |
-| Found | 2026-11-15 |
-| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
-| Why it matters | The alias keeps the old word across Uplink's test data. |
-| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
-| Decision | Defer, when those files next change, 2026-11-15. |
-
-### MOD-051
-
-**A new plugin in test data also touches the stamp list and writes four stub entry points**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ADD |
-| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). 2026-11-17 (37j): still present; a new plugin now touches stamp.rs, test_data_plugins() and the pub use lines in tools/testdata/src/lib.rs, plugins() in tools/testdata-base/src/lib.rs, and tools/testdata/Cargo.toml. |
-| Found | 2026-11-04 |
-| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
-| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
-| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
-| Decision | Defer, 2026-11-05 |
-
-### MOD-209
-
-**The own-task query and the found-guide label are each written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-17 |
-| Evidence | own_tasks and all_own_tasks run the same query; the label is worked out in read_found and again in run::keep; list.rs matches 'written' by name while found is by id. |
-| Why it matters | Changing how an added task is identified touches four places. |
-| Suggestion | Share one query and one label function; match by id. |
-| Decision | Defer to the Guides tidy-up, 2026-11-17. |
-
-### MOD-207
-
-**crates/core/src/ai has five files about the downloaded model with no group**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER |
-| Found | 2026-11-17 |
-| Evidence | catalog, fetch, machine, models and runner share one job beside claude/. |
-| Why it matters | CS-FOLDER asks for a subfolder at three files. |
-| Suggestion | Move them into ai/local/ in their own commit. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### MOD-205
-
-**Guides tab components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-17 |
-| Evidence | GuidesTab 168, FindNew 129, Review 115, FoundGuide 113, TabGuide 125 lines, each holding several screens. |
-| Why it matters | New code over the function rule. |
-| Suggestion | Split NoClaude, the pick list's group and foot, ReviewList and its discard dialog, FoundActions. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### MOD-204
-
-**The URL checks are written in several places**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-17 |
-| Evidence | same page is in guide_proposal.rs:278 and reply.rs:335; host-under-domain is in reply.rs, scan/organizations and catalog. |
-| Why it matters | A fix to one copy, such as reply.rs's user-part check, misses the others. |
-| Suggestion | One small module with same_page and under_domain, tested once. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### NAME-016
-
-**Module and component names no longer say what they hold**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Found | 2026-11-17 |
-| Evidence | services::guide and services::guides import each other; flags.rs holds flags, checked dates and check ticks; FindNew also draws Check existing. |
-| Why it matters | A reader cannot tell which module owns a found guide's state; the two-way import is the shape ARCH-012 removed. |
-| Suggestion | Move per-task stored state into one module both use; rename guides and FindNew for what they are. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### MOD-202
-
-**The Guides UI repeats backend wording and rules**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-17 |
-| Evidence | TASK_LABELS repeats TaskId::label at 9 sites; findRow compares row.why === 'No guide' with list.rs's string; the cap range is in TS and Rust. |
-| Why it matters | A label, reason or cap change needs two languages, and the string compare breaks silently. |
-| Suggestion | Send each task's label and a typed reason in FindRow; take the cap range from the backend. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### MOD-201
-
-**One Guides view reads the checklist three times and the found guides three times**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ONCE |
-| Found | 2026-11-17 |
-| Evidence | guides() calls lists(), then load_visible and found_guides again, then check_rows, which reads them a third time; set_ticks and set_check_ticks rebuild more. |
-| Why it matters | The tab polls this every second during a run, twice over. |
-| Suggestion | Read once into one value passed to lists and check_rows; read the cap with store::last_cap. |
-| Decision | Defer to a tidy-up chunk, 2026-11-17. |
-
-### MOD-194
-
-**ClaudeGroup mixes three screens in one 139-line component**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-16 |
-| Evidence | Loading, connected, and connect-plus-dialog branches in one body; the key field appears twice. |
-| Why it matters | A change to the connect dialog means reading the connected view too. |
-| Suggestion | Split into ClaudeConnected and ClaudeConnect, with a SpendRow. |
-| Decision | Defer: revisit if the group grows in 37b, 2026-11-16. |
-
-### MOD-190
-
-**LetterStep is over 100 lines again**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-16 |
-| Evidence | The render (LetterStep.tsx:16-129, 113 lines) holds both help variants, the rights ask, details form, move note, letter area, reword choice, and foot; the reword wiring regrew it after MOD-058 and MOD-085. |
-| Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
-| Suggestion | Move the two StepHelp variants and the below-the-area part (RewordChoice or faint line, ErrorLine, LetterActions) into small components beside LetterHead and LetterActions. |
-| Decision | Defer to the next chunk that touches the letter step, 2026-11-16. |
-
-### MOD-186
-
-**Downlink's backend test helpers are copied, and the shared ones sit in the export module**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | day written 5 times, add 3 times, marked twice with different parameters; mod.rs imports export::tests helpers. |
-| Why it matters | Two marked functions of one name; a change to adding a test company in three places. |
-| Suggestion | One #[cfg(test)] test_support module at the crate root. |
-| Decision | Defer, when those files next change, 2026-11-15. |
-
-### MOD-185
-
-**A request's history is worded in Rust for the export and again in TypeScript, and they differ**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | export.rs status/event_words vs progressLines.ts STATUS_LABEL/eventLine; "Undid: id asked." vs "Undid: asked for my ID."; "Waiting on ID" vs "Waiting on your ID"; a new mark kind takes 7 edits. |
-| Why it matters | A wording fix or new event kind must be made twice with nothing tying them. |
-| Suggestion | Send each event's line from Rust in RequestView, or pin the TS lines to the export's with a test. |
-| Decision | Accept, a chunk of its own, 2026-11-15. |
-
-### MOD-054
-
-**FinishRetire holds three screens in one 142-line body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. 2026-11-15: FinishRetire is 153 lines after 38j3. |
-| Found | 2026-11-04 |
-| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
-| Why it matters | A reader has to hold three states at once to change one. |
-| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
-| Decision | Defer, 2026-11-05 |
-
-### MOD-042
-
-**Prepare and Move are over the line**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. 2026-11-15: Move is 125 lines, up 2. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
-| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
-| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
-### MOD-110
-
-**Long hooks and components mix state, pollers, and handlers in one body**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. 2026-11-15: TellContacts is 118 lines, with the no-archive return and the refused line. |
-| Found | 2026-11-08 |
-| Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
-| Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
-| Suggestion | Split useTell into useTellDraft and the message and send part. Look at ForwardMail, MoveItemStep, and GuideEditor the same way when they next change. |
-| Decision | Defer: split useTell when the Tell tab next changes, 2026-11-08. |
-
-### MOD-041
-
-**copy_pass is 136 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. 2026-11-15: copy_pass is 135 lines; the present set became a count map. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
-| Why it matters | A reader has to hold every closure capture at once. |
-| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
-| Decision | Defer, 2026-11-03: do when those files next change. |
-
-### MOD-174
-
-**The same .nowrap rule is written in two modules**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-MOD |
-| Found | 2026-11-15 |
-| Evidence | DialogText.module.css:29 and Downlink Overview.module.css:68 both add `.nowrap { white-space: nowrap; }` with the comment "A date stays on one line." in 38p. |
-| Why it matters | Keeping a date on one line is one decision in two places; the next screen fix may copy it again. |
-| Suggestion | On a third use, add a small shared ui-kit piece and use it from each. |
-| Decision | Defer: a shared piece on a third use, 2026-11-15. |
-
-### MOD-173
-
-**absorb is 79 lines and updates each organization's fields inline**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-15 |
-| Evidence | organizations/mod.rs:71-150: inside the for-key loop it holds the newest-link choice, the name rank, and the earliest/latest dates, the last two the same is-none-or-compares shape twice. |
-| Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
-| Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
-| Decision | Defer to 38j3, which changes this loop, 2026-11-15. |
-
-### STD-015
-
-**Kit: a sign-off bypass line can be forged with an admin's handle**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | STD |
-| Found | 2026-11-12 |
-| Evidence | bypassProblem checks that the named handle is an admin, not who wrote the line; - [x] needs ticks are unattributed. Solo projects skip it. |
-| Why it matters | In a team project a forged line reads as a real bypass. |
-| Suggestion | Check the author through the PR's edit history or an admin's comment, or document the gate as advisory. |
-| Decision | Deferred until a team project uses sign-offs, 2026-11-12 |
-
-### MOD-153
-
-**The ui-kit Select is one long component**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-12 |
-| Evidence | About 170 lines from :20 hold state, four refs, focus effects, two key handlers, and markup. |
-| Why it matters | Keyboard fixes land in one long body. |
-| Suggestion | Optional: a useSelectList hook beside it when it next changes. |
-| Decision | Deferred until Select next changes, 2026-11-12 |
+| Confidence | Low |
+| Rule | GM-01, GM-02; takeout-localized |
+| Note | Question for Ken, kept without a replay. |
+| Found | 2026-11-06 |
+| Evidence | takeout-localized.zip reads as 0 messages, no contacts, no calendars. The fixture's names are placeholders until a shape check of a real export. |
+| Why it matters | A real non-English export might read as empty. |
+| Suggestion | Settle when the shape check is done. |
+| Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ### DEP-010
 
@@ -1009,7 +292,7 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | deferred |
+| Status | accepted |
 | Severity | Info |
 | Confidence | High |
 | Rule | SEC-DEP |
@@ -1018,7 +301,107 @@ Three groups, by what is left to do:
 | Evidence | `direct-outdated.txt`: quick-xml 0.41.0 to 0.42.0, zip 9.1.3 to 9.2.2, psl 2.1.245 to 2.1.246, sha2 0.10.9 to 0.11.1. `pnpm-outdated.json`: @tauri-apps/plugin-dialog and lucide-react. None has an advisory. |
 | Why it matters | No fix asked for. quick-xml and zip parse untrusted archives, and both had advisories before. |
 | Suggestion | None required. Take them at the next dependency pass. |
-| Decision | Defer to the next dependency pass, 2026-11-02. |
+| Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
+
+### ARCH-008
+
+**The shell and core carry the Gmail plugin's guide wording**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | High |
+| Rule | project-structure.md, apps/desktop and crates/core |
+| Note | Reviewed 2026-11-03 at 14fa2e9, deep: evidence moved to panelNotes.ts:5 and ProposalCard.tsx:70-71. |
+| Found | 2026-11-02 at b4dc2ec |
+| Evidence | `ProposalCard.tsx:29` names `gm-accounts-ai` and GM-29, and the file has fixed plugin text at `:40`, `:87`, `:95`, `:105`, and `:113-114`. `proposal.rs:164` says "Confirm that this replaces your guide." `tool_server.rs:22` has `DEFAULT_TOOL_TEXT` about changing the email address. `AssistantPanel.tsx:264` falls back to "Ask about this move". `ToolServerRows.tsx:88` says "such as Find a guide". |
+| Why it matters | A second plugin that uses proposals would show "Save as my guide", or the shell and core would need per-plugin branches. The rest of the panel already takes its words from the plugin. |
+| Suggestion | Have the plugin supply the proposal's wording in `AssistantProposal`, the default tool text from the plugin or manifest, and a generic panel fallback. |
+| Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
+
+### SEC-098
+
+**A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-18, 37m1 deep review: a round's output is held to the share, but input that web_fetch adds is not; web_fetch has no page-size limit (messages.rs:53-58). |
+| Found | 2026-11-17 |
+| Evidence | send_all gates on spent + in-flight estimates + next estimate; core allows 4 rounds of 16,000 output tokens (~$0.64) plus fetched pages with no size limit, and enforces no cap; the dialog says one started may pass it by about $0.10. |
+| Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
+| Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
+| Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
+
+### MOD-051
+
+**A new plugin in test data also touches the stamp list and writes four stub entry points**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ADD |
+| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). 2026-11-17 (37j): still present; a new plugin now touches stamp.rs, test_data_plugins() and the pub use lines in tools/testdata/src/lib.rs, plugins() in tools/testdata-base/src/lib.rs, and tools/testdata/Cargo.toml. |
+| Found | 2026-11-04 |
+| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
+| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
+| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### NAME-014
+
+**Test data imports the Uplink crate as gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-17 (37j): still present, now under plugins/uplink/tools/testdata/src/. |
+| Found | 2026-11-15 |
+| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
+| Why it matters | The alias keeps the old word across Uplink's test data. |
+| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### MOD-214
+
+**The test-data tool's run is 162 lines and repeats argument parsing**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | run spans lines 47-209; the --chunks split is written twice, the ids-after-plugin join twice, --tsv read in two arms, and the greenmail start arm loops inline. |
+| Why it matters | Over the 100-line mark, and each new subcommand adds to the same body. |
+| Suggestion | Add chunks_flag and ids_after_plugin helpers, and move the greenmail and model arms into functions. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### MOD-207
+
+**crates/core/src/ai has five files about the downloaded model with no group**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-17 |
+| Evidence | catalog, fetch, machine, models and runner share one job beside claude/. |
+| Why it matters | CS-FOLDER asks for a subfolder at three files. |
+| Suggestion | Move them into ai/local/ in their own commit. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
 
 ### NAME-004
 
@@ -1035,24 +418,119 @@ Three groups, by what is left to do:
 | Evidence | Ask (chat.rs:118), ProposalAsk (assistant.rs:31), ToolAsk and asking (types.rs:56, :65), PlannedTool.ask and ToolPermission::Ask. |
 | Why it matters | A reader works out from context which is meant, in code that decides what is sent where. |
 | Suggestion | Name the request ModelRequest, and add a line to the word list. |
-| Decision | Accept, fix now in chunk 27, 2026-11-05 |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
 
-### E2E-046
+### MOD-186
 
-**A localized Takeout is read as having no mail**
+**Downlink's backend test helpers are copied, and the shared ones sit in the export module**
 
 | Field | Value |
 | --- | --- |
-| Status | deferred |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | day written 5 times, add 3 times, marked twice with different parameters; mod.rs imports export::tests helpers. |
+| Why it matters | Two marked functions of one name; a change to adding a test company in three places. |
+| Suggestion | One #[cfg(test)] test_support module at the crate root. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-230
+
+**The fold-once cache for the shipped list is written twice and folds differently**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | list.rs:58-70 and :75-93 each hold a static OnceLock and ptr::eq branch; folded_names trims (:100), folded_entries does not (:83). |
+| Why it matters | A name with stray spaces matches in named but not in search. |
+| Suggestion | One folded index per list with one fold rule. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-185
+
+**A request's history is worded in Rust for the export and again in TypeScript, and they differ**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | export.rs status/event_words vs progressLines.ts STATUS_LABEL/eventLine; "Undid: id asked." vs "Undid: asked for my ID."; "Waiting on ID" vs "Waiting on your ID"; a new mark kind takes 7 edits. |
+| Why it matters | A wording fix or new event kind must be made twice with nothing tying them. |
+| Suggestion | Send each event's line from Rust in RequestView, or pin the TS lines to the export's with a test. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### TEST-046
+
+**useLive's 500 ms gap and trailing read have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Found | 2026-11-19 |
+| Evidence | live.ts:21-22 and :50-84 hold the PERF-023 limit; live.test.ts has one test, of changes.ts touches. |
+| Why it matters | A Medium finding's fix has no test, and the file named for useLive does not test it. |
+| Suggestion | Rename to changes.test.ts; a live.test.ts with fake timers for the gap and one trailing read. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### TYPES-002
+
+**Watched table and topic names are typed by hand on the client**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TYPES |
+| Found | 2026-11-19 |
+| Evidence | changes.ts:21,24,42 write job, settings, claude_spend, and chat as strings; data-changed.test.mjs checks only the event name and fields. |
+| Why it matters | A renamed table or topic still compiles, and pages refetch only on the 30 s fallback. |
+| Suggestion | Export the names from core, or extend data-changed.test.mjs to find each name in core. |
+| Decision | Fix in the cleanup chunk for Client, core, and Downlink, Ken's triage, 2026-11-19. |
+
+### MOD-174
+
+**The same .nowrap rule is written in two modules**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
 | Severity | Info |
-| Confidence | Low |
-| Rule | GM-01, GM-02; takeout-localized |
-| Note | Question for Ken, kept without a replay. |
-| Found | 2026-11-06 |
-| Evidence | takeout-localized.zip reads as 0 messages, no contacts, no calendars. The fixture's names are placeholders until a shape check of a real export. |
-| Why it matters | A real non-English export might read as empty. |
-| Suggestion | Settle when the shape check is done. |
-| Decision | Defer until the shape check of a real export, 2026-11-06. |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-15 |
+| Evidence | DialogText.module.css:29 and Downlink Overview.module.css:68 both add `.nowrap { white-space: nowrap; }` with the comment "A date stays on one line." in 38p. |
+| Why it matters | Keeping a date on one line is one decision in two places; the next screen fix may copy it again. |
+| Suggestion | On a third use, add a small shared ui-kit piece and use it from each. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-153
+
+**The ui-kit Select is one long component**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-12 |
+| Evidence | About 170 lines from :20 hold state, four refs, focus effects, two key handlers, and markup. |
+| Why it matters | Keyboard fixes land in one long body. |
+| Suggestion | Optional: a useSelectList hook beside it when it next changes. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
 
 ### MOD-046
 
@@ -1060,7 +538,7 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | deferred |
+| Status | accepted |
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-FUNC |
@@ -1068,40 +546,528 @@ Three groups, by what is left to do:
 | Evidence | Settings at Settings.tsx:92 is 160 lines (structure.txt), in a 285-line file. Updates, Assistant, and Tool servers are their own components (:166, :218, :222). Appearance (:168-216) and Storage (:137-164) are inline. |
 | Why it matters | A change to the look settings means reading the folder and backup state too, while the split already exists for the other groups. |
 | Suggestion | Move Appearance to AppearanceGroup.tsx, with its constants and Segmented, and optionally Storage to StorageGroup.tsx. |
-| Decision | Defer, split when Settings next changes for its own reason, 2026-11-03. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
 
-### ARCH-008
+### MOD-110
 
-**The shell and core carry the Gmail plugin's guide wording**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | High |
-| Rule | project-structure.md, apps/desktop and crates/core |
-| Note | Reviewed 2026-11-03 at 14fa2e9, deep: evidence moved to panelNotes.ts:5 and ProposalCard.tsx:70-71. |
-| Found | 2026-11-02 at b4dc2ec |
-| Evidence | `ProposalCard.tsx:29` names `gm-accounts-ai` and GM-29, and the file has fixed plugin text at `:40`, `:87`, `:95`, `:105`, and `:113-114`. `proposal.rs:164` says "Confirm that this replaces your guide." `tool_server.rs:22` has `DEFAULT_TOOL_TEXT` about changing the email address. `AssistantPanel.tsx:264` falls back to "Ask about this move". `ToolServerRows.tsx:88` says "such as Find a guide". |
-| Why it matters | A second plugin that uses proposals would show "Save as my guide", or the shell and core would need per-plugin branches. The rest of the panel already takes its words from the plugin. |
-| Suggestion | Have the plugin supply the proposal's wording in `AssistantProposal`, the default tool text from the plugin or manifest, and a generic panel fallback. |
-| Decision | Defer, 2026-11-02. |
-
-### SEC-007
-
-**The app's backup and data-folder commands take raw paths from the webview**
+**Long hooks and components mix state, pollers, and handlers in one body**
 
 | Field | Value |
 | --- | --- |
-| Status | deferred |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | Verify left out useCatalogActions.ts: a flat list of short handlers, which CS-FUNC lets stay. 2026-11-15: TellContacts is 118 lines, with the no-archive return and the refused line. |
+| Found | 2026-11-08 |
+| Evidence | Over 100 lines and not in the ledger: useTell.ts:9-138, Followup.tsx:26-155 ForwardMail, MoveItemStep.tsx:42-171, GuideEditor.tsx:197-324, FinishWatch.tsx:13-123. useTell has 9 useState calls, a useAction, a useRef, two pollers (32-51, 58-64), and returns 24 names, mixing the draft hand-off, message edits, copy feedback, and send. |
+| Why it matters | A change to the draft flow edits the same body as send and copy, and a reader cannot hold the whole hook at once. |
+| Suggestion | Split useTell into useTellDraft and the message and send part. Look at ForwardMail, MoveItemStep, and GuideEditor the same way when they next change. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-042
+
+**Prepare and Move are over the line**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. Prepare.tsx:43-209 and Move.tsx:28-142 still over the line. 2026-11-08, 36b: Prepare is now 173 lines and Move 123. 2026-11-15: Move is 125 lines, up 2. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | Prepare.tsx:44-208 is 165 lines, and Move.tsx:29-141 is 113. |
+| Why it matters | Prepare holds loading, polling, five handlers, and the render. |
+| Suggestion | Split Prepare by its sections, and move status logic into a pure helper. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-054
+
+**FinishRetire holds three screens in one 142-line body**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-08, 36b: FinishRetire is now 144 lines. 2026-11-15: FinishRetire is 153 lines after 38j3. |
+| Found | 2026-11-04 |
+| Evidence | `FinishRetire.tsx:12-154` renders the finished summary, the choice, and the delete confirmation. |
+| Why it matters | A reader has to hold three states at once to change one. |
+| Suggestion | Split into `Retired`, `RetireChoice`, and `RetireDialog`. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-190
+
+**LetterStep is over 100 lines again**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
 | Severity | Low |
 | Confidence | medium |
-| Rule | SEC-PATH |
-| Found | 2026-10-31 at f7e848e |
-| Evidence | `apps/desktop/src-tauri/src/commands/data.rs:35`, `:47`, `:60`, and `:86` pass `Path::new(&path)` to core. `Core::back_up` writes `<path>.part` and renames it. No `innerHTML` sink exists, and the CSP allows no inline script. |
-| Why it matters | A script-injection bug in the UI would become a file write. No such bug exists today. |
-| Suggestion | Open these dialogs from Rust when SEC-003's later step is done. |
-| Decision | Deferred, to go with the later step of SEC-003, 2026-10-31. |
+| Rule | CS-FUNC |
+| Found | 2026-11-16 |
+| Evidence | The render (LetterStep.tsx:16-129, 113 lines) holds both help variants, the rights ask, details form, move note, letter area, reword choice, and foot; the reword wiring regrew it after MOD-058 and MOD-085. |
+| Why it matters | A change to the reword flow or the help text reopens one body that holds the byHand and reworded branches at once. |
+| Suggestion | Move the two StepHelp variants and the below-the-area part (RewordChoice or faint line, ErrorLine, LetterActions) into small components beside LetterHead and LetterActions. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-194
+
+**ClaudeGroup mixes three screens in one 139-line component**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-16 |
+| Evidence | Loading, connected, and connect-plus-dialog branches in one body; the key field appears twice. |
+| Why it matters | A change to the connect dialog means reading the connected view too. |
+| Suggestion | Split into ClaudeConnected and ClaudeConnect, with a SpendRow. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-202
+
+**The Guides UI repeats backend wording and rules**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | TASK_LABELS repeats TaskId::label at 9 sites; findRow compares row.why === 'No guide' with list.rs's string; the cap range is in TS and Rust. |
+| Why it matters | A label, reason or cap change needs two languages, and the string compare breaks silently. |
+| Suggestion | Send each task's label and a typed reason in FindRow; take the cap range from the backend. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-205
+
+**Guides tab components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | GuidesTab 168, FindNew 129, Review 115, FoundGuide 113, TabGuide 125 lines, each holding several screens. |
+| Why it matters | New code over the function rule. |
+| Suggestion | Split NoClaude, the pick list's group and foot, ReviewList and its discard dialog, FoundActions. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-218
+
+**FoundGuide grows past the function limit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-17 |
+| Evidence | FoundGuide is 121 lines after 37d's lazy ShipButton (113 before). specta_builder is 193 lines but unchanged by 37d. |
+| Why it matters | Each new action grows a component already over 100 lines. |
+| Suggestion | Move the actions row into its own component. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-231
+
+**Two more components over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-19 |
+| Evidence | structure.txt: HandoverDialog.tsx:26 is 111 lines, Finish.tsx:28 is 115. |
+| Why it matters | Each holds loading logic and the view in one body. |
+| Suggestion | A useHandoverOffer hook; a finishSteps(finish) function beside watchNote. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### MOD-206
+
+**Other components over 100 lines that the ledger does not hold**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-19 (37q): the scan now lists Checklist 134 and FinishWatch 110. |
+| Found | 2026-11-17 |
+| Evidence | Accounts 136 lines; the scan also lists Checklist 128, AssistantPanel 115, Ways 113, WaitStep 112, MarkForm 110, Overview 108. |
+| Why it matters | Over the function rule. |
+| Suggestion | Move the checklist section into its own component; look at the others when they next change. |
+| Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
+
+### NAME-016
+
+**Module and component names no longer say what they hold**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Found | 2026-11-17 |
+| Evidence | services::guide and services::guides import each other; flags.rs holds flags, checked dates and check ticks; FindNew also draws Check existing. |
+| Why it matters | A reader cannot tell which module owns a found guide's state; the two-way import is the shape ARCH-012 removed. |
+| Suggestion | Move per-task stored state into one module both use; rename guides and FindNew for what they are. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-179
+
+**Mailbox-name encoding is applied at each IMAP call site**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-18, 37m2 light review: each_new_header adds one more mailbox_name::encode call site. |
+| Found | 2026-11-15 |
+| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
+| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
+| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-173
+
+**absorb is 79 lines and updates each organization's fields inline**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-15 |
+| Evidence | organizations/mod.rs:71-150: inside the for-key loop it holds the newest-link choice, the name rank, and the earliest/latest dates, the last two the same is-none-or-compares shape twice. |
+| Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
+| Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-041
+
+**copy_pass is 136 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. 2026-11-15: copy_pass is 135 lines; the present set became a count map. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
+| Why it matters | A reader has to hold every closure capture at once. |
+| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-201
+
+**One Guides view reads the checklist three times and the found guides three times**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ONCE |
+| Found | 2026-11-17 |
+| Evidence | guides() calls lists(), then load_visible and found_guides again, then check_rows, which reads them a third time; set_ticks and set_check_ticks rebuild more. |
+| Why it matters | The tab polls this every second during a run, twice over. |
+| Suggestion | Read once into one value passed to lists and check_rows; read the cap with store::last_cap. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-204
+
+**The URL checks are written in several places**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | same page is in guide_proposal.rs:278 and reply.rs:335; host-under-domain is in reply.rs, scan/organizations and catalog. |
+| Why it matters | A fix to one copy, such as reply.rs's user-part check, misses the others. |
+| Suggestion | One small module with same_page and under_domain, tested once. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-209
+
+**The own-task query and the found-guide label are each written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-17 |
+| Evidence | own_tasks and all_own_tasks run the same query; the label is worked out in read_found and again in run::keep; list.rs matches 'written' by name while found is by id. |
+| Why it matters | Changing how an added task is identified touches four places. |
+| Suggestion | Share one query and one label function; match by id. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### UI-016
+
+**The watch step's two busy labels read one checking flag that covers both jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATUS |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:119-121 sets checking for JOB_KIND or TAKEOUT_JOB_KIND; FinishWatch.tsx:50 and :74 both show from it; with the mailbox unreachable both rows show. |
+| Why it matters | The mailbox check makes the Takeout button say it reads an archive, and the reverse. |
+| Suggestion | Send checking and reading_takeout separately, each label from its own job. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-228
+
+**My own card is no one to tell is decided twice, in two different ways**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | tell/mod.rs:278-289 leaves out a card when any email is the user's; :222-228 summary leaves out only a pick whose key equals one. The test (plugin_tests/tell.rs:30-43) holds them on typical only. |
+| Why it matters | A card with the user's address second can be counted in the summary but left out of the list; GM-19.5 lives in Rust and SQL. |
+| Suggestion | One SQL-backed helper or stored excluded keys; a test row with the user's address second. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-229
+
+**watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:239-262 (accepted) and store.rs:94-111 (proposals_found) map the same columns; decide, set_stopped, the archive_read UPDATE, and owner stay in mod.rs. |
+| Why it matters | A new watch_proposal column must be read in two files. |
+| Suggestion | One proposal_org mapper in store.rs, and move the watch SQL beside it. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-203
+
+**Find and Check repeat the same start, queue, and tick code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-19, 37f deep review: start and start_check share begin, but queue and check_queue (run.rs:133-220) still repeat the same walk. |
+| Found | 2026-11-17 |
+| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
+| Why it matters | Each Guides change touches both halves, and they have drifted. |
+| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### PERF-010
+
+**The app ships one 708 KB script plus woff fonts no webview loads**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-START |
+| Found | 2026-11-18 |
+| Evidence | index js 708 kB (211 kB gzip) with Vite's 500 kB warning (build.txt:44,47); no lazy routes in apps/desktop/src; .woff copies beside .woff2 (~370 KB). |
+| Why it matters | Startup parses code no first screen needs; likely within the 2 s budget. |
+| Suggestion | Lazy-load each plugin's routes and Settings; import only woff2 faces. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-021
+
+**Tool servers are listed one after another, and the hang-up has no time limit**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-18 |
+| Evidence | usable_tools per server in turn, up to 10 s + 10 s each (:24,74,82,197-217); connect_tool_server lists twice (:223,233); session.cancel() has no timeout (:133,176). |
+| Why it matters | Settings waits about 20 s per server that is down, added up; a stalled cancel can hold a thread. |
+| Suggestion | Join the listings; reuse the first listing; wrap cancel in a short timeout. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-020
+
+**Downlink export runs about six queries per request after reading them all**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Found | 2026-11-18 |
+| Evidence | requests() loads everything in three queries, then request(ctx, id) per row reruns six queries (export.rs:50-60, view.rs:440-462); one request or company still builds every row. |
+| Why it matters | About 7,000 queries for 1,200 requests, in a main-thread command. |
+| Suggestion | Build views from the loaded rows; read residence once; filter first. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-014
+
+**Long lists draw every row and regroup on every render (Requests, Find new)**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-RENDER |
+| Found | 2026-11-18 |
+| Evidence | groupRows and flatMap().find() every render (Requests.tsx:62-63, rows.ts:69-80); every SelectableRow redrawn with inline closures (:158-178); FindNew.tsx:49-52,98-115 refilters each keystroke and tick. |
+| Why it matters | Up to 1,200 requests and 600 pick rows against a 100 ms budget. |
+| Suggestion | Memoize grouped rows and row components, and window the lists, with PERF-011's fix. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-011
+
+**The 600-row checklist re-renders whole on every poll and tick**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-RENDER |
+| Found | 2026-11-18 |
+| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
+| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
+| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-009
+
+**A masked chat reply is refilled from the start on every streamed token**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Found | 2026-11-18 |
+| Evidence | masks.fill(sent) per chunk (chat.rs:96-97) copies and replaces the whole text per mask (mask.rs:152-158) under the Chats mutex. |
+| Why it matters | Quadratic in reply length up to 256 KB; small for typical replies. |
+| Suggestion | Fill only the new chunk, keeping an unfinished [TOKEN tail. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-013
+
+**A streaming chat re-sends and re-parses the whole conversation every 200 ms**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | Fixed in 37m3, 2026-11-18: the reply is parsed once per text change, and blocks compare by content. 2026-11-19, 37f deep review: parsed once per change, but chat_state still runs read_proposal and clones the conversation on each read (chat.rs:411-415). |
+| Found | 2026-11-18 |
+| Evidence | chat_state clones every line (chat.rs:387-391); Reply.tsx:86 runs replyBlocks on every render with no memo; read_proposal runs on each poll (proposal.rs:283-294). |
+| Why it matters | Work grows with conversation length, five times a second while streaming, against 100 ms. |
+| Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-012
+
+**Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. 2026-11-19, 37f deep review: Accounts and Overview fixed; the Tell tab still draws every row, and now re-reads on any Uplink write (PERF-030). |
+| Found | 2026-11-18 |
+| Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
+| Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
+| Suggestion | A small tell summary for Accounts and the overview; the Tell tab owns the list; window its rows; return only the changed person after a pick. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-030
+
+**The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Found | 2026-11-19 |
+| Evidence | useTell.ts:70 watches pluginJobs(PLUGIN); tell::state (tell/mod.rs:253-352) builds every Person; TellContacts.tsx:167,195 draws every row; send.rs:62-64 writes per recipient. |
+| Why it matters | Up to 5,000 contacts (guess) read and redrawn twice a second while any Uplink job runs, against a 100 ms budget. |
+| Suggestion | Watch only the tables state reads plus jobs; during a send read counts and changed results, or window the rows; measure at 5,000 contacts. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-029
+
+**The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-IPC |
+| Found | 2026-11-19 |
+| Evidence | chat.rs:57-58 notes chat in the shared batch; next_batch sleeps GATHER 150 ms (changes.rs:133); the chat useLive goes through GAP_MS 500 (live.ts:22,56-64). |
+| Why it matters | The budget for a reply starting to stream is nothing of ours past 100 ms; the first words can wait about 650 ms, and the reply moves twice a second. D-APP-081 says chat sends its own event per chunk. |
+| Suggestion | Send chat notes at once, outside the gather, and give pluginChat watches a gap under 100 ms. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-028
+
+**Every pause check during a scan locks the app database and runs a query, once per message**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-19 |
+| Evidence | jobs/mod.rs:240-244 pause closure calls enabled() (:428-437), which locks app_db and runs an uncached query_row; the scan calls pause() per message (mail/mbox/mod.rs:106), also the watch read, Gmail pass, and mbox save. time_a_paused_read uses a counting closure. |
+| Why it matters | On d27-huge that is 250,000 lock takes and statement prepares, an estimated 1.5 to 2.5 s on a disk-bound pass, contending with page refetches. |
+| Suggestion | Keep plugin on/off in the Gate in memory, or check enabled at most every few hundred ms; time d27-huge through jobs::run. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
 

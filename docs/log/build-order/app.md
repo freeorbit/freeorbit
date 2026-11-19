@@ -143,3 +143,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-19: 37f done: Ken settled each drift; eight frames redrawn, faults fixed, a deep review (lettre 0.11.24 and eight findings fixed), and a deep screen run accepting 266 screens, 40 left open (Q-140).
 - 2026-11-19: 37r started: Ken chose five panels to widen by dragging and the handle's rules (D-DS-041 to D-DS-043); APP-25 gains two lines.
 - 2026-11-19: 37r done: the pane handle on five panels (D-DS-041 to D-DS-044), light review's four findings fixed, the screen run deferred, APP-25.6 walked.
+- 2026-11-19: Ken triaged the 51 open review findings: 48 to fix in 37p and new chunks 37t to 37x, SEC-007 and STD-015 accepted as risks, E2E-046 kept deferred.
