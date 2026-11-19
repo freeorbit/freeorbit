@@ -1,4 +1,4 @@
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::*;
 use crate::new_provider::{MARA, TOMAS};
@@ -52,8 +52,8 @@ fn a_pick_on_v1_stays_when_v2_arrives() {
     // GM-04.3
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
-    gmail::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
-    let choice = gmail::provider_choice_with(&ctx, &list(2)).unwrap();
+    uplink::pick_provider_with(&ctx, "nandu-mail", &list(1)).unwrap();
+    let choice = uplink::provider_choice_with(&ctx, &list(2)).unwrap();
     assert_eq!(choice.providers.len(), 5);
     assert_eq!(choice.picked_id.as_deref(), Some("nandu-mail"));
     let rows: Vec<_> = choice.providers.iter().map(|p| p.id.as_str()).collect();
@@ -66,27 +66,27 @@ fn a_pick_dropped_by_a_later_list_reads_as_none() {
     // Unit: P4 picked on v1, then v3 arrives without P4 (GM-04).
     let (_dir, core) = build("gmail-provider-list-open");
     let ctx = core.context(UPLINK).unwrap();
-    gmail::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
-    let choice = gmail::provider_choice_with(&ctx, &list(3)).unwrap();
+    uplink::pick_provider_with(&ctx, "harbor-post", &list(1)).unwrap();
+    let choice = uplink::provider_choice_with(&ctx, &list(3)).unwrap();
     assert_eq!(choice.providers.len(), 4);
     assert_eq!(choice.picked_id, None);
     // The state: Lanternmail stored as the pick, which the shipped list lacks.
     let (_dir, core) = build("gmail-provider-pick-dropped");
     let ctx = core.context(UPLINK).unwrap();
     assert!(shipped().providers.iter().all(|p| p.id != "lanternmail"));
-    assert_eq!(gmail::provider_choice(&ctx).unwrap().picked_id, None);
+    assert_eq!(uplink::provider_choice(&ctx).unwrap().picked_id, None);
     assert!(setup(&core).is_none(), "Set up asks me to pick again");
 }
 
-fn setup(core: &freeorbit_core::Core) -> Option<gmail::Setup> {
-    gmail::setup(&core.context(UPLINK).unwrap()).unwrap()
+fn setup(core: &freeorbit_core::Core) -> Option<uplink::Setup> {
+    uplink::setup(&core.context(UPLINK).unwrap()).unwrap()
 }
 
 #[test]
 fn the_provider_and_setup_states_hold_what_they_say() {
     // GM-04.1
     let (_dir, core) = build("gmail-provider-list-open");
-    let choice = gmail::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
+    let choice = uplink::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
     assert_eq!(choice.picked_id, None, "nothing picked");
     assert!(choice.providers.iter().any(|p| p.id == "fastmail"));
     let place = core.journey_place().unwrap().unwrap();
@@ -94,7 +94,7 @@ fn the_provider_and_setup_states_hold_what_they_say() {
         (place.part.as_str(), place.item.as_str()),
         ("prepare", "provider")
     );
-    assert!(gmail::takeout_summary(&core.context(UPLINK).unwrap())
+    assert!(uplink::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .is_some());
 
@@ -114,11 +114,11 @@ fn the_provider_and_setup_states_hold_what_they_say() {
             address,
             "{state}"
         );
-        let shown = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+        let shown = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
         assert_eq!(shown.address.as_deref(), address, "{state}: Move shows it");
     }
     let (_dir, core) = build("gmail-setup-ines-set");
-    let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap())
+    let summary = uplink::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
     assert_eq!(summary.messages, 7, "Ines's DS-GM-27");
@@ -142,7 +142,7 @@ fn the_own_domain_state_keeps_tomas_address() {
 fn d30_is_checked_by_set_up_and_stored_trimmed() {
     let (_dir, core) = build("gmail-provider-writable-picked");
     let ctx = core.context(UPLINK).unwrap();
-    let ok = |typed: &str| gmail::use_address(&ctx, typed).unwrap().refused.is_none();
+    let ok = |typed: &str| uplink::use_address(&ctx, typed).unwrap().refused.is_none();
     for (typed, accepted) in TYPED_ADDRESSES {
         assert_eq!(ok(typed), accepted, "DS-GM-30: {typed:?}");
     }
@@ -158,12 +158,12 @@ fn d30_is_checked_by_set_up_and_stored_trimmed() {
 fn newaddr_replace_keeps_only_the_second_address() {
     let (_dir, core) = build("gmail-setup-address-set");
     let ctx = core.context(UPLINK).unwrap();
-    assert!(gmail::use_address(&ctx, &replacement_typed())
+    assert!(uplink::use_address(&ctx, &replacement_typed())
         .unwrap()
         .refused
         .is_none());
     assert_eq!(setup(&core).unwrap().address.unwrap().address, REPLACEMENT);
-    let shown = gmail::move_state(&ctx, &[]).unwrap();
+    let shown = uplink::move_state(&ctx, &[]).unwrap();
     assert_eq!(shown.address.as_deref(), Some(REPLACEMENT));
 }
 
@@ -183,7 +183,7 @@ fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
     let server = crate::move_mail::states::mail_copied_kept(&core).unwrap();
     let before = server.folder_counts();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::pick_provider(&ctx, "proton").unwrap();
+    uplink::pick_provider(&ctx, "proton").unwrap();
     assert_eq!(
         server.folder_counts(),
         before,
@@ -197,10 +197,10 @@ fn repicked_keeps_the_copied_mail_and_notes_where_it_went() {
         "R-GM-121: no delete or EXPUNGE"
     );
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
-    let state = gmail::move_state(&ctx, &[]).unwrap();
+    let state = uplink::move_state(&ctx, &[]).unwrap();
     assert_eq!(state.mail.imported_into.as_deref(), Some("Fastmail"));
     assert!(state.mail.copied, "Move notes it was copied there");
-    assert_eq!(state.mail.state, gmail::ItemState::Imported);
+    assert_eq!(state.mail.state, uplink::ItemState::Imported);
     let (_dir, core) = build("gmail-provider-repicked");
     assert_eq!(setup(&core).unwrap().provider_id, "proton");
 }
@@ -222,11 +222,11 @@ fn the_guide_follows_the_pick_and_a_repick_and_a_restart_keeps_it() {
     {
         let (_d, core) = fresh_core();
         let ctx = core.context(UPLINK).unwrap();
-        gmail::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
-        let setup = gmail::setup_with(&ctx, &catalog).unwrap().unwrap();
+        uplink::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
+        let setup = uplink::setup_with(&ctx, &catalog).unwrap().unwrap();
         assert!(setup.signup_note.starts_with("Quillbox "));
-        gmail::pick_provider_with(&ctx, "harbor-post", &catalog).unwrap();
-        let setup = gmail::setup_with(&ctx, &catalog).unwrap().unwrap();
+        uplink::pick_provider_with(&ctx, "harbor-post", &catalog).unwrap();
+        let setup = uplink::setup_with(&ctx, &catalog).unwrap().unwrap();
         assert!(
             setup.signup_note.starts_with("Harbor Post "),
             "GM-04, GM-06"
@@ -237,10 +237,10 @@ fn the_guide_follows_the_pick_and_a_repick_and_a_restart_keeps_it() {
         crate::testkit::fresh(&core).unwrap();
         core.install(UPLINK, &[]).unwrap();
         let ctx = core.context(UPLINK).unwrap();
-        gmail::pick_provider_with(&ctx, "nandu-mail", &catalog).unwrap();
+        uplink::pick_provider_with(&ctx, "nandu-mail", &catalog).unwrap();
     }
     let core = crate::open(dir.path()).unwrap();
-    let setup = gmail::setup_with(&core.context(UPLINK).unwrap(), &catalog)
+    let setup = uplink::setup_with(&core.context(UPLINK).unwrap(), &catalog)
         .unwrap()
         .unwrap();
     assert!(setup.signup_note.starts_with("Ñandú Mail "), "a restart");
@@ -252,8 +252,8 @@ fn an_own_domain_address_is_kept_at_a_fixture_provider() {
     let (_dir, core) = fresh_core();
     let ctx = core.context(UPLINK).unwrap();
     let catalog = list(1);
-    gmail::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
-    let used = gmail::use_address_with(&ctx, TOMAS, &catalog).unwrap();
+    uplink::pick_provider_with(&ctx, "quillbox", &catalog).unwrap();
+    let used = uplink::use_address_with(&ctx, TOMAS, &catalog).unwrap();
     assert_eq!(used.refused, None, "GM-24");
     assert_eq!(used.setup.unwrap().address.unwrap().address, TOMAS);
 }

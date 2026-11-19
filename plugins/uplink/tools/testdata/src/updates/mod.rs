@@ -13,7 +13,7 @@ pub mod shipped;
 
 use freeorbit_core::{Core, CoreError, HandoverApproved};
 use freeorbit_plugin_api::PluginError;
-use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, GuideSource, OwnGuide};
+use freeorbit_uplink::{self as uplink, GuideBody, GuideLink, GuideSection, GuideSource, OwnGuide};
 
 use crate::checklist_mailbox::{self as d23, Profile, LOYALTY_TASK, SPOTIFY};
 use crate::local;
@@ -99,11 +99,11 @@ pub(crate) fn scanned(core: &Core, profile: Profile) -> Result<(), CoreError> {
         .join(format!("Takeout-d23-{}.zip", profile.name()));
     let built = d23::build(profile, DEFAULT_SEED);
     takeout::write_zip(&built, &path).map_err(|err| CoreError::Io(std::io::Error::other(err)))?;
-    core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &path)?;
     let ctx = core.context(UPLINK)?;
-    gmail::read_takeout(&ctx, &mut || false)?;
+    uplink::read_takeout(&ctx, &mut || false)?;
     crate::read_scan(&ctx, &mut || false)?;
-    gmail::add_service(&ctx, SPOTIFY)?;
+    uplink::add_service(&ctx, SPOTIFY)?;
     core.set_help_hidden(UPLINK, "accounts.checklist", false)?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
     Ok(())
@@ -124,7 +124,7 @@ pub(crate) fn midway(core: &Core) -> Result<(), CoreError> {
         (GITHUB, "delete-account"),
         (DIGEST, "unsubscribe"),
     ] {
-        gmail::set_status(&ctx, row, status)?;
+        uplink::set_status(&ctx, row, status)?;
     }
     Ok(())
 }
@@ -211,29 +211,29 @@ pub(crate) fn own_guides(core: &Core) -> Result<(), CoreError> {
     midway(core)?;
     let ctx = core.context(UPLINK)?;
     let v1 = local::d23_catalog(Profile::Tiny);
-    gmail::save_guide_with(&ctx, NORTHBANK, CE, northbank_own(), &v1)?;
-    gmail::save_guide_with(
+    uplink::save_guide_with(&ctx, NORTHBANK, CE, northbank_own(), &v1)?;
+    uplink::save_guide_with(
         &ctx,
         CLINIC,
         "unsubscribe",
         note(" Abmelden über das Portal.\tОтписаться — 退会\u{a0}DLPH-D23-CANARY-OWNGUIDE-4"),
         &v1,
     )?;
-    gmail::save_guide_with(
+    uplink::save_guide_with(
         &ctx,
         ODD,
         CE,
         note("ليلى wrote to them once.\u{3000}DLPH-D23-CANARY-OWNGUIDE-11"),
         &v1,
     )?;
-    let added = gmail::add_task_with(&ctx, ETSY, LOYALTY_TASK, &v1)?;
+    let added = uplink::add_task_with(&ctx, ETSY, LOYALTY_TASK, &v1)?;
     let task = added
         .tabs
         .iter()
         .find(|tab| tab.added && tab.label == LOYALTY_TASK)
         .map(|tab| tab.id.clone())
         .ok_or_else(|| other("Close loyalty card was not added"))?;
-    gmail::save_guide_with(&ctx, ETSY, &task, loyalty_own(), &v1)?;
+    uplink::save_guide_with(&ctx, ETSY, &task, loyalty_own(), &v1)?;
     Ok(())
 }
 
@@ -243,8 +243,8 @@ pub const OLDER_CHECKED: &str = "2025-01-01";
 /// The shipped Netflix guide as it was on 2025-01-01: the same sections with
 /// one step worded otherwise. While the shipped guide has no steps, its
 /// first section's text is the one worded otherwise (see `shipped.rs`).
-pub fn older_netflix() -> Result<gmail::Catalog, CoreError> {
-    let mut service = gmail::shipped_catalog()
+pub fn older_netflix() -> Result<uplink::Catalog, CoreError> {
+    let mut service = uplink::shipped_catalog()
         .get("netflix")
         .cloned()
         .ok_or_else(|| other("the shipped catalog has netflix.toml"))?;
@@ -267,7 +267,7 @@ pub fn older_netflix() -> Result<gmail::Catalog, CoreError> {
             first.body = GuideBody::Paragraph { text: older };
         }
     }
-    Ok(gmail::Catalog::from_services(vec![service]))
+    Ok(uplink::Catalog::from_services(vec![service]))
 }
 
 /// S1's own Change email: a paragraph with one link, then two steps with one.
@@ -306,7 +306,7 @@ pub fn netflix_own() -> OwnGuide {
 fn catalog_v2(core: &Core) -> Result<(), CoreError> {
     own_guides(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::save_guide_with(&ctx, NETFLIX, CE, netflix_own(), &older_netflix()?)?;
+    uplink::save_guide_with(&ctx, NETFLIX, CE, netflix_own(), &older_netflix()?)?;
     Ok(())
 }
 
@@ -351,7 +351,7 @@ fn downlink_sent(core: &Core) -> Result<(), CoreError> {
 fn typical(core: &Core) -> Result<(), CoreError> {
     scanned(core, Profile::Typical)?;
     let ctx = core.context(UPLINK)?;
-    let mut rows: Vec<String> = gmail::scan_status(&ctx, None)?
+    let mut rows: Vec<String> = uplink::scan_status(&ctx, None)?
         .services
         .into_iter()
         .map(|row| row.organization)
@@ -359,7 +359,7 @@ fn typical(core: &Core) -> Result<(), CoreError> {
     rows.sort();
     let statuses = ["done", "skipped", "delete-account", "unsubscribe"];
     for (i, row) in rows.iter().step_by(3).take(60).enumerate() {
-        gmail::set_status(&ctx, row, statuses[i % statuses.len()])?;
+        uplink::set_status(&ctx, row, statuses[i % statuses.len()])?;
     }
     Ok(())
 }

@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use freeorbit_core::Core;
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::states::{self, N2, N3, N6};
 use super::*;
@@ -11,7 +11,7 @@ use crate::testkit::build;
 const UPLINK: &str = freeorbit_uplink::ID;
 
 fn pending(core: &Core) -> BTreeSet<String> {
-    gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
+    uplink::finish_view(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .watch
         .pending
@@ -67,7 +67,7 @@ fn proposals_name_n2_n3_and_n6_only() {
         .iter()
         .filter(|l| l.command.contains("FETCH"))
         .all(|l| l.detail.ends_with("headers")));
-    let view = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let view = uplink::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
     let tidewater = view
         .watch
         .pending
@@ -82,9 +82,9 @@ fn proposals_name_n2_n3_and_n6_only() {
 
     // N3 stays dismissed after its third mail and a restart.
     let ctx = core.context(UPLINK).unwrap();
-    gmail::watch_decide(&ctx, N3, false).unwrap();
+    uplink::watch_decide(&ctx, N3, false).unwrap();
     d39.release_later();
-    gmail::run_watch_job(&ctx, &mut || false).unwrap();
+    uplink::run_watch_job(&ctx, &mut || false).unwrap();
     drop(ctx);
     drop(core);
     let core = crate::open(dir.path()).unwrap();
@@ -96,21 +96,21 @@ fn the_watch_and_retire_states_hold_what_they_say() {
     // GM-23.4, GM-23.1, GM-23.5, GM-21.2, GM-21.4, GM-21.7
     let (_dir, core) = build("gmail-watch-decided");
     let ctx = core.context(UPLINK).unwrap();
-    let finish = gmail::finish_view(&ctx, &[]).unwrap();
+    let finish = uplink::finish_view(&ctx, &[]).unwrap();
     assert_eq!(finish.to_do, 8, "S1, S3, S4, S8, S9, S11, S12, and N2");
-    let rows = gmail::scan_status(&ctx, None).unwrap().services;
+    let rows = uplink::scan_status(&ctx, None).unwrap().services;
     assert!(rows
         .iter()
-        .any(|r| r.organization == N6 && r.status == gmail::ServiceStatus::Done));
+        .any(|r| r.organization == N6 && r.status == uplink::ServiceStatus::Done));
     assert!(rows
         .iter()
-        .any(|r| r.organization == N2 && r.status == gmail::ServiceStatus::Todo));
+        .any(|r| r.organization == N2 && r.status == uplink::ServiceStatus::Todo));
 
     let (_dir, core) = build("gmail-watch-unreadable");
-    let watch = gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
+    let watch = uplink::finish_view(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .watch;
-    assert_eq!(watch.mode, gmail::WatchMode::Takeout);
+    assert_eq!(watch.mode, uplink::WatchMode::Takeout);
 
     let (_dir, core) = build("gmail-watch-newer-takeout");
     let got = pending(&core);
@@ -122,7 +122,7 @@ fn the_watch_and_retire_states_hold_what_they_say() {
 
     let (_dir, core) = build("gmail-watch-stopped");
     assert!(
-        gmail::finish_view(&core.context(UPLINK).unwrap(), &[])
+        uplink::finish_view(&core.context(UPLINK).unwrap(), &[])
             .unwrap()
             .watch
             .stopped
@@ -131,50 +131,50 @@ fn the_watch_and_retire_states_hold_what_they_say() {
     for (state, backup, retired, to_do) in [
         (
             "gmail-retire-start",
-            gmail::BackupState::NotStarted,
+            uplink::BackupState::NotStarted,
             None,
             8,
         ),
-        ("gmail-retire-backed-up", gmail::BackupState::Done, None, 8),
+        ("gmail-retire-backed-up", uplink::BackupState::Done, None, 8),
         (
             "gmail-retire-delete-warned",
-            gmail::BackupState::Done,
+            uplink::BackupState::Done,
             None,
             8,
         ),
         (
             "gmail-retire-backup-skipped",
-            gmail::BackupState::Skipped,
+            uplink::BackupState::Skipped,
             None,
             8,
         ),
         (
             "gmail-retire-nothing-left",
-            gmail::BackupState::Done,
+            uplink::BackupState::Done,
             None,
             0,
         ),
         (
             "gmail-finished-kept-dormant",
-            gmail::BackupState::Done,
-            Some(gmail::RetireChoice::Dormant),
+            uplink::BackupState::Done,
+            Some(uplink::RetireChoice::Dormant),
             8,
         ),
         (
             "gmail-finished-delete-started",
-            gmail::BackupState::Done,
-            Some(gmail::RetireChoice::Deleted),
+            uplink::BackupState::Done,
+            Some(uplink::RetireChoice::Deleted),
             8,
         ),
         (
             "gmail-retire-start-two-new",
-            gmail::BackupState::NotStarted,
+            uplink::BackupState::NotStarted,
             None,
             7,
         ),
         (
             "gmail-retire-dormant-chosen",
-            gmail::BackupState::Done,
+            uplink::BackupState::Done,
             None,
             7,
         ),
@@ -183,25 +183,25 @@ fn the_watch_and_retire_states_hold_what_they_say() {
         drop(core);
         let core = crate::open(dir.path()).unwrap();
         let ctx = core.context(UPLINK).unwrap();
-        let finish = gmail::finish_view(&ctx, &[]).unwrap();
+        let finish = uplink::finish_view(&ctx, &[]).unwrap();
         assert_eq!(finish.backup, backup, "{state}");
         assert_eq!(finish.retired, retired, "{state}");
         assert_eq!(finish.to_do, to_do, "{state}");
         assert!(!finish.watch.stopped, "watching on in {state}");
-        let forward = gmail::move_state(&ctx, &[]).unwrap().forward;
+        let forward = uplink::move_state(&ctx, &[]).unwrap().forward;
         assert!(forward.turned_on, "forwarding still on in {state}");
-        let finished = ctx.journey_status().unwrap() == gmail::JourneyStatus::Finished;
+        let finished = ctx.journey_status().unwrap() == uplink::JourneyStatus::Finished;
         assert_eq!(finished, retired.is_some(), "{state}");
     }
 
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     states::dormant_proton(&core).unwrap();
-    let finish = gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
-    assert_eq!(finish.retired, Some(gmail::RetireChoice::Dormant));
+    let finish = uplink::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    assert_eq!(finish.retired, Some(uplink::RetireChoice::Dormant));
     assert_eq!(
         finish.watch.mode,
-        gmail::WatchMode::Takeout,
+        uplink::WatchMode::Takeout,
         "gmail-finished-dormant-proton"
     );
 }
@@ -216,7 +216,7 @@ fn the_two_new_states_keep_n2_and_n6_to_review_and_count_neither() {
             BTreeSet::from([N2.to_owned(), N6.to_owned()]),
             "{state}"
         );
-        let rows = gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+        let rows = uplink::scan_status(&core.context(UPLINK).unwrap(), None)
             .unwrap()
             .services;
         assert_eq!(rows.len(), 12, "nothing added until accepted in {state}");

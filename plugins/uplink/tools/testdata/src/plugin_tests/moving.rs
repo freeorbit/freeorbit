@@ -3,7 +3,7 @@
 //! filters and labels, and forwarding.
 
 use freeorbit_core::Core;
-use freeorbit_uplink::{self as gmail, CheckResult, ItemState, MoveItem};
+use freeorbit_uplink::{self as uplink, CheckResult, ItemState, MoveItem};
 
 use crate::assess::{self, Profile};
 
@@ -28,7 +28,7 @@ fn ready_with(files: Files) -> (tempfile::TempDir, Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     crate::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
-    gmail::pick_provider(&core.context(UPLINK).unwrap(), "proton").unwrap();
+    uplink::pick_provider(&core.context(UPLINK).unwrap(), "proton").unwrap();
     (dir, core)
 }
 
@@ -92,18 +92,18 @@ fn save(
     core.note_save_target(UPLINK, item.target(), path, item.saves_to_folder())
         .unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::move_begin_save(&ctx, item).unwrap();
+    uplink::move_begin_save(&ctx, item).unwrap();
     resume(core, item, pause)
 }
 
 /// Run the job once. True when it paused.
 fn resume(core: &Core, item: MoveItem, pause: &mut dyn FnMut() -> bool) -> bool {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::run_move_job(&ctx, item.job(), pause).unwrap() == freeorbit_plugin_api::JobRun::Paused
+    uplink::run_move_job(&ctx, item.job(), pause).unwrap() == freeorbit_plugin_api::JobRun::Paused
 }
 
-fn state(core: &Core) -> gmail::MoveState {
-    gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
+fn state(core: &Core) -> uplink::MoveState {
+    uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
 }
 
 /// The messages in a saved mbox, by their `From ` separator lines.
@@ -146,7 +146,7 @@ fn a_message_stays_while_any_of_its_folders_is_ticked() {
     let (dir, core) = ready_with(d32.files().cloned().collect());
     let ctx = core.context(UPLINK).unwrap();
     let before = state(&core).messages_in_file;
-    gmail::move_choose(&ctx, "folder", "Inbox", false).unwrap();
+    uplink::move_choose(&ctx, "folder", "Inbox", false).unwrap();
     let state = state(&core);
     let labelled = state.messages_in_file;
     assert!(
@@ -199,9 +199,9 @@ fn a_failed_save_leaves_no_partial_file() {
         core.note_save_target(UPLINK, item.target(), &target, item.saves_to_folder())
             .unwrap();
         let ctx = core.context(UPLINK).unwrap();
-        gmail::move_begin_save(&ctx, item).unwrap();
+        uplink::move_begin_save(&ctx, item).unwrap();
         assert!(
-            gmail::run_move_job(&ctx, item.job(), &mut || false).is_err(),
+            uplink::run_move_job(&ctx, item.job(), &mut || false).is_err(),
             "{item:?}"
         );
         let parts: Vec<_> = std::fs::read_dir(&blocked)
@@ -270,7 +270,7 @@ fn a_calendar_left_out_is_not_saved() {
     assert_eq!(state_before.calendars.len(), 2);
     let left_out = &state_before.calendars[0];
     let ctx = core.context(UPLINK).unwrap();
-    gmail::move_choose(&ctx, "calendar", &left_out.name, false).unwrap();
+    uplink::move_choose(&ctx, "calendar", &left_out.name, false).unwrap();
     let folder = dir.path().join("calendars");
     std::fs::create_dir(&folder).unwrap();
     save(&core, MoveItem::Calendar, &folder, &mut || false);
@@ -291,20 +291,20 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
         &dir.path().join("mail.mbox"),
         &mut || false,
     );
-    gmail::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
-    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
     assert_eq!(state(&core).check[0].result, CheckResult::Waiting);
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages() - 1)).unwrap();
+    uplink::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages() - 1)).unwrap();
     let after = state(&core);
     assert_eq!(after.check[0].result, CheckResult::Differs);
     assert!(!after.check_done);
-    let move_checked = || gmail::finish_view(&ctx, &[]).unwrap().move_checked;
+    let move_checked = || uplink::finish_view(&ctx, &[]).unwrap().move_checked;
     assert!(!move_checked(), "Delete warns while the difference is open");
-    gmail::move_accept(&ctx, MoveItem::Mail).unwrap();
+    uplink::move_accept(&ctx, MoveItem::Mail).unwrap();
     assert!(state(&core).check_done);
     assert!(move_checked(), "an accepted difference counts as checked");
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
+    uplink::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
     let same = state(&core);
     assert_eq!(same.check[0].result, CheckResult::Same);
     assert!(same.check_done);
@@ -314,10 +314,10 @@ fn the_check_compares_the_saved_count_with_the_typed_one() {
 fn import_needs_a_saved_file_and_skip_can_be_undone() {
     let (_dir, core) = ready(Profile::Tiny);
     let ctx = core.context(UPLINK).unwrap();
-    assert!(gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).is_err());
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
+    assert!(uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).is_err());
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped).unwrap();
     assert_eq!(state(&core).contacts_item.state, ItemState::Skipped);
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::NotStarted).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::NotStarted).unwrap();
     assert_eq!(state(&core).contacts_item.state, ItemState::NotStarted);
 }
 
@@ -340,9 +340,9 @@ fn the_check_is_not_done_until_mail_is_imported() {
         &dir.path().join("c.vcf"),
         &mut || false,
     );
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).unwrap();
-    gmail::move_set_count(&ctx, MoveItem::Contacts, Some(6)).unwrap();
-    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).unwrap();
+    uplink::move_set_count(&ctx, MoveItem::Contacts, Some(6)).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
     assert!(!state(&core).check_done);
 }
 
@@ -356,13 +356,13 @@ fn a_new_archive_starts_the_move_again() {
         &dir.path().join("mail.mbox"),
         &mut || false,
     );
-    gmail::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
-    gmail::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
-    gmail::move_choose(&ctx, "folder", "Inbox", false).unwrap();
-    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
+    uplink::move_set_count(&ctx, MoveItem::Mail, Some(tiny_messages())).unwrap();
+    uplink::move_choose(&ctx, "folder", "Inbox", false).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped).unwrap();
 
-    gmail::clear_takeout(&ctx).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    uplink::clear_takeout(&ctx).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     let after = state(&core);
     assert_eq!(after.mail.state, ItemState::NotStarted);
     assert_eq!(after.calendar.state, ItemState::NotStarted);
@@ -381,15 +381,15 @@ fn an_import_keeps_its_provider_after_a_repick() {
         &dir.path().join("mail.mbox"),
         &mut || false,
     );
-    gmail::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
-    gmail::pick_provider(&ctx, "tuta").unwrap();
+    uplink::move_mark(&ctx, MoveItem::Mail, ItemState::Imported).unwrap();
+    uplink::pick_provider(&ctx, "tuta").unwrap();
     save(
         &core,
         MoveItem::Contacts,
         &dir.path().join("c.vcf"),
         &mut || false,
     );
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).unwrap();
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported).unwrap();
     let after = state(&core);
     assert_eq!(after.mail.imported_into.as_deref(), Some("Proton"));
     assert_eq!(after.contacts_item.imported_into.as_deref(), Some("Tuta"));
@@ -421,22 +421,22 @@ fn marks_are_kept_and_a_new_archive_clears_them() {
     let ctx = core.context(UPLINK).unwrap();
     let before = state(&core).review;
     let filter = before.filters[0].key.clone();
-    gmail::review_mark(&ctx, "filter", &filter, Some(gmail::Mark::Recreate)).unwrap();
-    gmail::review_mark(&ctx, "label", "Money/Bank", Some(gmail::Mark::Ignore)).unwrap();
+    uplink::review_mark(&ctx, "filter", &filter, Some(uplink::Mark::Recreate)).unwrap();
+    uplink::review_mark(&ctx, "label", "Money/Bank", Some(uplink::Mark::Ignore)).unwrap();
     let after = state(&core).review;
-    assert_eq!(after.filters[0].mark, Some(gmail::Mark::Recreate));
+    assert_eq!(after.filters[0].mark, Some(uplink::Mark::Recreate));
     let bank = after
         .labels
         .iter()
         .find(|l| l.title == "Money/Bank")
         .unwrap();
-    assert_eq!(bank.mark, Some(gmail::Mark::Ignore));
-    gmail::review_mark(&ctx, "label", "Money/Bank", None).unwrap();
+    assert_eq!(bank.mark, Some(uplink::Mark::Ignore));
+    uplink::review_mark(&ctx, "label", "Money/Bank", None).unwrap();
     assert!(state(&core).review.labels.iter().all(|l| l.mark.is_none()));
-    assert!(gmail::review_mark(&ctx, "folder", "x", None).is_err());
+    assert!(uplink::review_mark(&ctx, "folder", "x", None).is_err());
 
-    gmail::clear_takeout(&ctx).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    uplink::clear_takeout(&ctx).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     assert!(state(&core).review.filters.iter().all(|f| f.mark.is_none()));
 }
 
@@ -454,20 +454,20 @@ fn forwarding_records_each_step_and_off_starts_again() {
     let ctx = core.context(UPLINK).unwrap();
     let start = state(&core).forward;
     assert!(!start.added && !start.turned_on && start.keep_copy);
-    gmail::forward_step(&ctx, gmail::ForwardStep::Confirmed).unwrap();
+    uplink::forward_step(&ctx, uplink::ForwardStep::Confirmed).unwrap();
     let confirmed = state(&core).forward;
     assert!(confirmed.added && confirmed.confirmed && !confirmed.turned_on);
-    gmail::forward_step(&ctx, gmail::ForwardStep::OnNotKeeping).unwrap();
+    uplink::forward_step(&ctx, uplink::ForwardStep::OnNotKeeping).unwrap();
     let on = state(&core).forward;
     assert!(on.turned_on && !on.keep_copy);
-    gmail::forward_step(&ctx, gmail::ForwardStep::Off).unwrap();
+    uplink::forward_step(&ctx, uplink::ForwardStep::Off).unwrap();
     let off = state(&core).forward;
     assert!(!off.added && !off.turned_on && off.keep_copy);
 }
 
 #[test]
 fn saving_an_item_is_one_list_of_steps_in_the_plugin() {
-    let steps = gmail::move_save_steps(gmail::MoveItem::Mail);
+    let steps = uplink::move_save_steps(uplink::MoveItem::Mail);
     assert!(matches!(
         steps[0],
         freeorbit_plugin_api::CoreStep::DeleteJob { .. }

@@ -6,7 +6,7 @@
 use std::path::PathBuf;
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::{build, write_parts, Form, Profile};
 use crate::scenarios::gmail_prepare_started;
@@ -101,13 +101,13 @@ pub(crate) fn write_d27(
 fn pick(core: &Core, profile: Profile) -> Result<PathBuf, CoreError> {
     gmail_prepare_started(core)?;
     let parts = write_d27(core, profile, Form::Zip)?;
-    core.note_file(UPLINK, gmail::FILE_KEY, &parts[0])?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &parts[0])?;
     Ok(parts[0].clone())
 }
 
 fn read(core: &Core, profile: Profile) -> Result<(), CoreError> {
     pick(core, profile)?;
-    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     core.set_journey_place(UPLINK, "prepare", "")?;
     Ok(())
 }
@@ -121,7 +121,7 @@ fn parts_missing(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let parts = write_d27(core, Profile::Large, Form::Zip)?;
     std::fs::remove_file(&parts[2])?;
-    core.note_file(UPLINK, gmail::FILE_KEY, &parts[1])?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &parts[1])?;
     Ok(())
 }
 
@@ -140,7 +140,7 @@ pub(crate) fn summary(core: &Core) -> Result<(), CoreError> {
 /// Stop with forget, as `forget_archive_steps` does: what was read, then the file.
 fn forgotten(core: &Core) -> Result<(), CoreError> {
     summary(core)?;
-    gmail::clear_takeout(&core.context(UPLINK)?)?;
-    core.forget_file(UPLINK, gmail::FILE_KEY)?;
+    uplink::clear_takeout(&core.context(UPLINK)?)?;
+    core.forget_file(UPLINK, uplink::FILE_KEY)?;
     Ok(())
 }

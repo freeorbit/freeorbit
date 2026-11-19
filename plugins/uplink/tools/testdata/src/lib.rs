@@ -17,7 +17,7 @@ pub const SPEC_FINGERPRINT: &str = "db564e1f117c597f";
 pub mod testkit;
 
 pub(crate) use freeorbit_testdata_base::{
-    greenmail, stand_in, MailServerSeed, ProfileInfo, Rng, TestDataPlugin, DEFAULT_SEED,
+    greenmail, stand_in, MailServerSeed, ProfileInfo, Rng, Stamp, TestDataPlugin, DEFAULT_SEED,
 };
 #[cfg(test)]
 pub(crate) use freeorbit_testdata_base::{stub_model, TEST_SECRETS_FILE};
@@ -192,12 +192,17 @@ pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
         id: freeorbit_uplink::ID,
         name: "Uplink",
+        stamp: Stamp {
+            spec_updated: SPEC_UPDATED,
+            generator_updated: GENERATOR_UPDATED,
+            spec_fingerprint: SPEC_FINGERPRINT,
+        },
         profiles: PROFILES,
         generate,
         formats: &["zip", "tgz"],
         write_fixtures: fixtures::write_fixtures,
-        shape_check,
-        choose_archive,
+        shape_check: Some(shape_check),
+        choose_archive: Some(choose_archive),
         scenarios: scenarios::all,
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,

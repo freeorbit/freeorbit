@@ -5,7 +5,7 @@
 
 use freeorbit_core::Core;
 use freeorbit_plugin_api::AssistantTopic;
-use freeorbit_uplink::{self as gmail, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
+use freeorbit_uplink::{self as uplink, DRAFT_ACTION, PROVIDERS_ACTION, SENDER_ACTION};
 
 pub(super) use crate::stub_model::{stub, wait_for};
 
@@ -23,9 +23,9 @@ fn assistant_on(core: &Core, address: &str) {
 }
 
 /// DS-GM-29 F5 Mixed Signals, the row `asst-why` is asked on.
-fn first_row(core: &Core) -> gmail::FoundService {
+fn first_row(core: &Core) -> uplink::FoundService {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::scan_status(&ctx, None)
+    uplink::scan_status(&ctx, None)
         .unwrap()
         .services
         .into_iter()
@@ -33,9 +33,9 @@ fn first_row(core: &Core) -> gmail::FoundService {
         .unwrap()
 }
 
-fn sender_topic(core: &Core, row: &gmail::FoundService) -> AssistantTopic {
+fn sender_topic(core: &Core, row: &uplink::FoundService) -> AssistantTopic {
     let ctx = core.context(UPLINK).unwrap();
-    gmail::assistant_topic(&ctx, SENDER_ACTION, &row.organization)
+    uplink::assistant_topic(&ctx, SENDER_ACTION, &row.organization)
         .unwrap()
         .unwrap()
 }
@@ -45,8 +45,8 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
     let (_dir, core) = ready("gmail-provider-file-picked");
     let ctx = core.context(UPLINK).unwrap();
     let catalog = crate::provider::list(1);
-    let before = gmail::provider_choice_with(&ctx, &catalog).unwrap();
-    let topic = gmail::providers_topic_with(&ctx, &catalog).unwrap();
+    let before = uplink::provider_choice_with(&ctx, &catalog).unwrap();
+    let topic = uplink::providers_topic_with(&ctx, &catalog).unwrap();
 
     assert!(topic.context.contains(&before.snapshot));
     for row in &before.providers {
@@ -71,7 +71,10 @@ fn the_provider_prompt_holds_the_rows_and_the_date_and_not_the_pick() {
     );
     assert_eq!(topic.prompts[0], compare);
     assert_eq!(topic.prompts.len(), 3);
-    assert_eq!(gmail::provider_choice_with(&ctx, &catalog).unwrap(), before);
+    assert_eq!(
+        uplink::provider_choice_with(&ctx, &catalog).unwrap(),
+        before
+    );
 }
 
 #[test]
@@ -139,7 +142,7 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     let (address, seen) = stub("A draft note.");
     assistant_on(&core, &address);
     let ctx = core.context(UPLINK).unwrap();
-    let template = gmail::tell_state(&ctx, &[]).unwrap();
+    let template = uplink::tell_state(&ctx, &[]).unwrap();
     assert!(!template.drafted);
 
     core.start_draft(UPLINK, DRAFT_ACTION, "", None).unwrap();
@@ -161,26 +164,26 @@ fn a_draft_sees_the_addresses_and_the_message_and_can_be_discarded() {
     }
     assert!(core.chat_state(UPLINK).unwrap().lines.is_empty());
     assert_eq!(
-        gmail::tell_state(&ctx, &[]).unwrap().body,
+        uplink::tell_state(&ctx, &[]).unwrap().body,
         template.body,
         "only after the user takes it"
     );
 
-    gmail::tell_use_draft(&ctx, &text).unwrap();
-    let drafted = gmail::tell_state(&ctx, &[]).unwrap();
+    uplink::tell_use_draft(&ctx, &text).unwrap();
+    let drafted = uplink::tell_state(&ctx, &[]).unwrap();
     assert_eq!(drafted.body, "A draft note.");
     assert_eq!(drafted.subject, template.subject);
     assert!(drafted.drafted);
 
-    gmail::tell_set_message(&ctx, &drafted.subject, "My edit of the draft").unwrap();
+    uplink::tell_set_message(&ctx, &drafted.subject, "My edit of the draft").unwrap();
     core.set_assistant_on(false).unwrap();
     assert_eq!(
-        gmail::tell_state(&ctx, &[]).unwrap().body,
+        uplink::tell_state(&ctx, &[]).unwrap().body,
         "My edit of the draft"
     );
 
-    gmail::tell_use_template(&ctx).unwrap();
-    let back = gmail::tell_state(&ctx, &[]).unwrap();
+    uplink::tell_use_template(&ctx).unwrap();
+    let back = uplink::tell_state(&ctx, &[]).unwrap();
     assert_eq!(back.body, template.body);
     assert!(!back.drafted);
 }

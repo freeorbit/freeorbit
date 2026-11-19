@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 9dbb398d on 2026-11-19, diff.
+Last reviewed: 029f4e08 on 2026-11-19, diff, plus uncommitted changes.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `9dbb398d..029f4e08` and uncommitted | 2026-11-19 | diff |
 | `95a6c8c0..5e5beda0` and the 37r changes | 2026-11-19 | diff |
 | `5e5beda0..a3812736` and uncommitted | 2026-11-19 | diff |
 | `5e5beda0..5e5beda0` and uncommitted | 2026-11-19 | diff |
@@ -30,13 +31,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
 | [ARCH-008](#arch-008) | Medium | accepted | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
 | [SEC-098](#sec-098) | Medium | accepted | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
-| [MOD-051](#mod-051) | Low | accepted | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
-| [NAME-014](#name-014) | Low | accepted | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
-| [MOD-214](#mod-214) | Low | accepted | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
 | [MOD-207](#mod-207) | Low | accepted | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
 | [NAME-004](#name-004) | Low | accepted | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [MOD-186](#mod-186) | Low | accepted | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
@@ -84,6 +83,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-051](#mod-051) | Low | fixed | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
+| [NAME-014](#name-014) | Low | fixed | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
+| [MOD-214](#mod-214) | Low | fixed | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
+| [CMT-061](#cmt-061) | Info | fixed | Four public test-data functions have no comment | plugins/uplink/tools/testdata/src/assess/imap.rs:170 |
 | [CMT-060](#cmt-060) | Info | fixed | The assistant panel's key comment sits above the pane handle | apps/desktop/src/shell/Shell.tsx:63 |
 | [MOD-236](#mod-236) | Low | fixed | The model download percent is worked out twice | crates/core/src/ai/models.rs:126 |
 | [MOD-235](#mod-235) | Low | fixed | Shell finds the assistant panel through DOM sibling order | apps/desktop/src/shell/Shell.tsx:75 |
@@ -269,6 +272,22 @@ Three groups, by what is left to do:
 
 ## Open
 
+### MOD-237
+
+**Three Uplink test-data tests run past 100 lines, checking many states in turn**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-19 |
+| Evidence | `each_move_message_class_is_copied_as_its_expect` (move_mail/tests.rs:388, 144 lines), `the_assess_states_hold_what_they_say_and_leave_the_archive_alone` (assess/tests.rs:217, 110 lines), `the_watch_and_retire_states_hold_what_they_say` (retire/tests.rs:95, 112 lines). |
+| Why it matters | A failure in one block hides the later blocks, and the name no longer says which state broke. |
+| Suggestion | Split along the states, one test per build_state call, unless the blocks share setup. |
+| Decision | Defer, 2026-11-19: the tests were only renamed in 37w. |
+
 ### E2E-046
 
 **A localized Takeout is read as having no mail**
@@ -336,56 +355,6 @@ Three groups, by what is left to do:
 | Why it matters | Three tasks at once can pass a $0.10 cap by about $2; D-GM-068 says a run never costs more than chosen; the threat model says core starts no task past the cap. |
 | Suggestion | Bound each task's worst case (fewer rounds, lower max_tokens, a page limit), or pass the remaining cap into the WebTask so core stops between rounds; make the dialog's wording match. |
 | Decision | Fix in the cleanup chunk for Needs your call, Ken's triage, 2026-11-19. |
-
-### MOD-051
-
-**A new plugin in test data also touches the stamp list and writes four stub entry points**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ADD |
-| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). 2026-11-17 (37j): still present; a new plugin now touches stamp.rs, test_data_plugins() and the pub use lines in tools/testdata/src/lib.rs, plugins() in tools/testdata-base/src/lib.rs, and tools/testdata/Cargo.toml. |
-| Found | 2026-11-04 |
-| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
-| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
-| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
-| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
-
-### NAME-014
-
-**Test data imports the Uplink crate as gmail**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-17 (37j): still present, now under plugins/uplink/tools/testdata/src/. |
-| Found | 2026-11-15 |
-| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
-| Why it matters | The alias keeps the old word across Uplink's test data. |
-| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
-| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
-
-### MOD-214
-
-**The test-data tool's run is 162 lines and repeats argument parsing**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-17 |
-| Evidence | run spans lines 47-209; the --chunks split is written twice, the ids-after-plugin join twice, --tsv read in two arms, and the greenmail start arm loops inline. |
-| Why it matters | Over the 100-line mark, and each new subcommand adds to the same body. |
-| Suggestion | Add chunks_flag and ids_after_plugin helpers, and move the greenmail and model arms into functions. |
-| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
 
 ### MOD-207
 
@@ -1070,6 +1039,74 @@ Three groups, by what is left to do:
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-051
+
+**A new plugin in test data also touches the stamp list and writes four stub entry points**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ADD |
+| Note | 2026-11-05: chunk 30 adds scenario_today, another field every plugin row writes (tools/testdata/src/lib.rs:62). 2026-11-17 (37j): still present; a new plugin now touches stamp.rs, test_data_plugins() and the pub use lines in tools/testdata/src/lib.rs, plugins() in tools/testdata-base/src/lib.rs, and tools/testdata/Cargo.toml. 2026-11-19 (37w): TestDataPlugin carries a Stamp, read by stamp.rs from the registry, and shape_check and choose_archive are Option; Downlink's two stubs are gone. A new plugin still adds its Cargo entry, its row in test_data_plugins() with a pub use, and its backend in plugins(); Ken agreed that is fixed. |
+| Found | 2026-11-04 |
+| Evidence | `stamp.rs` keeps its own plugin list apart from the registry. `downlink/mod.rs` writes `generate`, `write_fixtures`, `shape_check`, and `choose_archive` only to return `Err`, because `TestDataPlugin` requires them. |
+| Why it matters | `project-structure.md` says a new plugin adds one registry row. |
+| Suggestion | Carry the stamp values on `TestDataPlugin`, and make the archive, fixture, and profile entry points `Option<fn>`. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### NAME-014
+
+**Test data imports the Uplink crate as gmail**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-17 (37j): still present, now under plugins/uplink/tools/testdata/src/. 2026-11-19 (37w): use freeorbit_uplink as uplink (and self as uplink) in all 32 files; no gmail alias left under plugins/uplink/tools/testdata/src. |
+| Found | 2026-11-15 |
+| Evidence | `use freeorbit_uplink as gmail;` in 21 files; the word list says Uplink is not Gmail. |
+| Why it matters | The alias keeps the old word across Uplink's test data. |
+| Suggestion | `use freeorbit_uplink as uplink;`, as its own commit. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### MOD-214
+
+**The test-data tool's run is 162 lines and repeats argument parsing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-19 (37w): run is a 70-line dispatch; has, chunks_flag and ids_after_plugin replace the repeats, and list_plugins, profiles, list, greenmail and model are functions (tools/testdata/src/main.rs). |
+| Found | 2026-11-17 |
+| Evidence | run spans lines 47-209; the --chunks split is written twice, the ids-after-plugin join twice, --tsv read in two arms, and the greenmail start arm loops inline. |
+| Why it matters | Over the 100-line mark, and each new subcommand adds to the same body. |
+| Suggestion | Add chunks_flag and ids_after_plugin helpers, and move the greenmail and model arms into functions. |
+| Decision | Fix in the cleanup chunk for Test-data tool, Ken's triage, 2026-11-19. |
+
+### CMT-061
+
+**Four public test-data functions have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-19 (37w): one-line comments on offered, at_setup, scanned, and test_data_plugin. |
+| Found | 2026-11-19 |
+| Evidence | `offered` and `at_setup` in assess/imap.rs (lines 170, 226), `scanned` in discover/states.rs:111, and `test_data_plugin` in tools/testdata/src/lib.rs:32 have no doc comment; their siblings do. |
+| Why it matters | The rule asks every public function for a one-line purpose, and `offered` and `at_setup` do not say which journey state they build. |
+| Suggestion | Add one line each. |
+| Decision | Accept, fix in 37w, 2026-11-19. |
 
 ### CMT-060
 

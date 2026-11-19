@@ -12,7 +12,7 @@ pub mod fixtures;
 
 use freeorbit_core::ai::tool_uses::ToolPermission;
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink::{self as gmail, GuideBody, GuideLink, GuideSection, OwnGuide};
+use freeorbit_uplink::{self as uplink, GuideBody, GuideLink, GuideSection, OwnGuide};
 
 use crate::discover::scanned as discover_scanned;
 use crate::new_provider::Script;
@@ -141,7 +141,7 @@ pub fn etsy_own() -> OwnGuide {
 /// over our Etsy guide as it ships today.
 pub fn save_etsy_own(core: &Core) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    gmail::save_guide(&ctx, ETSY, "change-email", etsy_own())?;
+    uplink::save_guide(&ctx, ETSY, "change-email", etsy_own())?;
     Ok(())
 }
 
@@ -158,8 +158,8 @@ fn notify_ready(core: &Core) -> Result<(), CoreError> {
 fn ask_notify(core: &Core) -> Result<(), CoreError> {
     with_model(core, notify_ready)?;
     let ctx = core.context(UPLINK)?;
-    let tell = gmail::tell_state(&ctx, &[])?;
-    gmail::tell_set_message(
+    let tell = uplink::tell_state(&ctx, &[])?;
+    uplink::tell_set_message(
         &ctx,
         &tell.subject,
         &format!("{}\n\n{NOTE_EDIT}", tell.body),
@@ -170,7 +170,7 @@ fn ask_notify(core: &Core) -> Result<(), CoreError> {
 #[cfg(test)]
 mod tests {
     use freeorbit_core::ai::tool_uses::ToolPermission;
-    use freeorbit_uplink as gmail;
+    use freeorbit_uplink as uplink;
 
     use super::{all, NOTE_EDIT, UPLINK};
     use crate::stand_in::reply;
@@ -201,7 +201,7 @@ mod tests {
             assert_eq!(line.permission, ToolPermission::Allow, "{id}");
         }
         let ctx = core.context(UPLINK).unwrap();
-        let guide = gmail::service_guide(&ctx, crate::updates::NORTHBANK).unwrap();
+        let guide = uplink::service_guide(&ctx, crate::updates::NORTHBANK).unwrap();
         assert!(guide.tab("change-email").unwrap().own.is_some());
     }
 
@@ -225,13 +225,13 @@ mod tests {
         assert!(core.tool_servers().unwrap().is_empty());
         assert!(core.app_state().unwrap().assistant_on);
         let ctx = core.context(UPLINK).unwrap();
-        let guide = gmail::service_guide(&ctx, crate::updates::NORTHBANK).unwrap();
+        let guide = uplink::service_guide(&ctx, crate::updates::NORTHBANK).unwrap();
         assert!(guide.tab("change-email").unwrap().own.is_some());
-        let clinic = gmail::service_guide(&ctx, crate::updates::CLINIC).unwrap();
+        let clinic = uplink::service_guide(&ctx, crate::updates::CLINIC).unwrap();
         assert!(clinic
             .tabs
             .iter()
-            .all(|tab| tab.ours == gmail::OurTask::None));
+            .all(|tab| tab.ours == uplink::OurTask::None));
     }
 
     #[test]
@@ -251,12 +251,12 @@ mod tests {
             let ctx = core.context(UPLINK).unwrap();
             let off_ctx = off.context(UPLINK).unwrap();
             assert_eq!(
-                gmail::provider_choice(&ctx).unwrap().picked_id,
-                gmail::provider_choice(&off_ctx).unwrap().picked_id,
+                uplink::provider_choice(&ctx).unwrap().picked_id,
+                uplink::provider_choice(&off_ctx).unwrap().picked_id,
                 "{name}"
             );
             let rows = |ctx| {
-                gmail::scan_status(ctx, None)
+                uplink::scan_status(ctx, None)
                     .unwrap()
                     .services
                     .into_iter()
@@ -266,14 +266,14 @@ mod tests {
             assert_eq!(rows(&ctx), rows(&off_ctx), "{name}");
         }
         let (_dir, core) = built("gmail-ask-providers-no-model");
-        let choice = gmail::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
+        let choice = uplink::provider_choice(&core.context(UPLINK).unwrap()).unwrap();
         assert_eq!(choice.picked_id.as_deref(), Some("proton"));
     }
 
     #[test]
     fn the_notify_state_keeps_the_edited_note() {
         let (_dir, core) = built("gmail-ask-notify");
-        let tell = gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+        let tell = uplink::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
         assert!(tell.body.ends_with(NOTE_EDIT));
     }
 

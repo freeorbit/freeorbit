@@ -16,7 +16,7 @@
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::{mbox, messages, place, Owner, Place, Profile};
 use crate::greenmail;
@@ -167,6 +167,7 @@ pub fn stand_in(profile: Profile) -> Result<MailboxStandIn, CoreError> {
     MailboxStandIn::start(stand_in_config(USER, PASSWORD, profile)).map_err(other)
 }
 
+/// The prepare step opened with the Gmail IMAP offer shown and no server signed in.
 pub(crate) fn offered(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     core.set_journey_place(UPLINK, "prepare", "")?;
@@ -176,8 +177,8 @@ pub(crate) fn offered(core: &Core) -> Result<(), CoreError> {
 /// Approve the stand-in as the Gmail server and sign in with `password`.
 fn sign_in(core: &Core, port: u16, password: &str) -> Result<Option<String>, CoreError> {
     let ctx = core.context(UPLINK)?;
-    core.approve_host(UPLINK, gmail::GMAIL_IMAP_HOST_ID, "127.0.0.1", port)?;
-    Ok(gmail::gmail_imap_connect(&ctx, USER, password)?.problem)
+    core.approve_host(UPLINK, uplink::GMAIL_IMAP_HOST_ID, "127.0.0.1", port)?;
+    Ok(uplink::gmail_imap_connect(&ctx, USER, password)?.problem)
 }
 
 fn refused(core: &Core) -> Result<(), CoreError> {
@@ -196,7 +197,7 @@ fn connect_and_read(core: &Core) -> Result<MailboxStandIn, CoreError> {
     if let Some(problem) = sign_in(core, server.imap_port, PASSWORD)? {
         return Err(other(problem));
     }
-    gmail::gmail_imap_read(&core.context(UPLINK)?, &mut || false)?;
+    uplink::gmail_imap_read(&core.context(UPLINK)?, &mut || false)?;
     Ok(server)
 }
 
@@ -219,13 +220,14 @@ fn scanned(core: &Core) -> Result<(), CoreError> {
 
 fn disconnected(core: &Core) -> Result<(), CoreError> {
     let _server = scan(core)?;
-    gmail::gmail_imap_disconnect(&core.context(UPLINK)?)?;
+    uplink::gmail_imap_disconnect(&core.context(UPLINK)?)?;
     Ok(())
 }
 
+/// The Gmail mailbox read over IMAP and scanned, Proton picked as the new provider, back on the prepare step.
 pub(crate) fn at_setup(core: &Core) -> Result<(), CoreError> {
     let _server = scan(core)?;
-    gmail::pick_provider(&core.context(UPLINK)?, "proton")?;
+    uplink::pick_provider(&core.context(UPLINK)?, "proton")?;
     core.set_journey_place(UPLINK, "prepare", "")?;
     Ok(())
 }
@@ -239,7 +241,7 @@ mod tests {
     use crate::testkit::build;
 
     fn rows(core: &Core) -> BTreeMap<String, u64> {
-        gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+        uplink::scan_status(&core.context(UPLINK).unwrap(), None)
             .unwrap()
             .services
             .into_iter()
@@ -270,9 +272,9 @@ mod tests {
     fn offered_has_no_server_and_no_mail() {
         let (_dir, core) = build("gmail-imap-offered");
         let ctx = core.context(UPLINK).unwrap();
-        let view = gmail::gmail_imap_view(&ctx).unwrap();
+        let view = uplink::gmail_imap_view(&ctx).unwrap();
         assert!(!view.connected && view.folders.is_empty());
-        assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+        assert!(uplink::takeout_summary(&ctx).unwrap().is_none());
     }
 
     // GM-26.6, GM-26.7, R-GM-99
@@ -281,13 +283,13 @@ mod tests {
         let small = counts(&build_archive(Profile::Small, DEFAULT_SEED));
 
         let (dir, core) = build("gmail-imap-refused");
-        let view = gmail::gmail_imap_view(&core.context(UPLINK).unwrap()).unwrap();
+        let view = uplink::gmail_imap_view(&core.context(UPLINK).unwrap()).unwrap();
         assert!(view.user.is_none() && !view.connected);
         no_file_holds_the_password(dir.path());
 
         let (dir, core) = build("gmail-imap-connected");
         let ctx = core.context(UPLINK).unwrap();
-        let view = gmail::gmail_imap_view(&ctx).unwrap();
+        let view = uplink::gmail_imap_view(&ctx).unwrap();
         assert_eq!(view.user.as_deref(), Some(USER));
         let shown: BTreeMap<String, u64> = view
             .folders
@@ -301,16 +303,16 @@ mod tests {
             };
             assert_eq!(shown.get(name), Some(&count), "{name} in {shown:?}");
         }
-        let summary = gmail::takeout_summary(&ctx).unwrap().unwrap();
+        let summary = uplink::takeout_summary(&ctx).unwrap().unwrap();
         assert_eq!(summary.messages, small.messages);
         assert_eq!(summary.service_estimate, small.service_estimate);
         no_file_holds_the_password(dir.path());
         // Once saved, the password is not shown again, nor written into a
         // checklist export or a backup in plain text (GM-26.6).
-        let shown = format!("{:?}", gmail::prepare_status(&ctx, None, None).unwrap());
+        let shown = format!("{:?}", uplink::prepare_status(&ctx, None, None).unwrap());
         assert!(!shown.contains(PASSWORD), "shown again");
         for format in ["markdown", "csv"] {
-            let export = gmail::export_checklist(&ctx, format).unwrap();
+            let export = uplink::export_checklist(&ctx, format).unwrap();
             assert!(!export.contains(PASSWORD), "{format} export");
         }
         let backup = dir.path().join("backup.age");
@@ -329,11 +331,11 @@ mod tests {
 
         let (_dir, core) = build("gmail-imap-disconnected");
         let ctx = core.context(UPLINK).unwrap();
-        assert!(!gmail::gmail_imap_view(&ctx).unwrap().connected);
+        assert!(!uplink::gmail_imap_view(&ctx).unwrap().connected);
         assert_eq!(rows(&core), over_imap, "the scan rows stay");
 
         let (_dir, core) = build("gmail-imap-at-setup");
-        let setup = gmail::setup(&core.context(UPLINK).unwrap())
+        let setup = uplink::setup(&core.context(UPLINK).unwrap())
             .unwrap()
             .unwrap();
         assert_eq!(setup.provider_id, "proton");

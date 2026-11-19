@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use freeorbit_plugin_api::JobRun;
-use freeorbit_uplink::{self as gmail, GuideBody, TaskGuide, TaskId, FILE_KEY};
+use freeorbit_uplink::{self as uplink, GuideBody, TaskGuide, TaskId, FILE_KEY};
 
 use super::*;
 use crate::local;
@@ -16,12 +16,12 @@ fn mbox(built: &Built) -> String {
 fn scanned(built: &Built) -> (tempfile::TempDir, freeorbit_core::Core) {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
-    core.install(gmail::ID, &[]).unwrap();
+    core.install(uplink::ID, &[]).unwrap();
     let path = dir.path().join("Takeout-d23.zip");
     crate::takeout::write_zip(built, &path).unwrap();
-    core.note_file(gmail::ID, FILE_KEY, &path).unwrap();
-    let ctx = core.context(gmail::ID).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    core.note_file(uplink::ID, FILE_KEY, &path).unwrap();
+    let ctx = core.context(uplink::ID).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     assert_eq!(
         crate::read_scan(&ctx, &mut || false).unwrap(),
         JobRun::Finished
@@ -30,8 +30,8 @@ fn scanned(built: &Built) -> (tempfile::TempDir, freeorbit_core::Core) {
 }
 
 fn from_mail(core: &freeorbit_core::Core, org: &str) -> Option<(String, String)> {
-    let ctx = core.context(gmail::ID).unwrap();
-    gmail::service_guide(&ctx, org)
+    let ctx = core.context(uplink::ID).unwrap();
+    uplink::service_guide(&ctx, org)
         .unwrap()
         .from_mail
         .map(|mail| (mail.link, mail.date))
@@ -166,9 +166,9 @@ fn s7_s1_and_s8_carry_the_specs_unsubscribe_links() {
 fn the_scan_finds_twelve_rows_and_the_offered_links() {
     // GM-16.10, GM-16.8
     let (dir, core) = scanned(&build(Profile::Tiny, DEFAULT_SEED));
-    let ctx = core.context(gmail::ID).unwrap();
-    gmail::add_service(&ctx, SPOTIFY).unwrap();
-    let status = gmail::scan_status(&ctx, None).unwrap();
+    let ctx = core.context(uplink::ID).unwrap();
+    uplink::add_service(&ctx, SPOTIFY).unwrap();
+    let status = uplink::scan_status(&ctx, None).unwrap();
     assert_eq!(status.services.len(), 12);
     let netflix = status
         .services
@@ -218,12 +218,12 @@ fn the_scan_finds_twelve_rows_and_the_offered_links() {
 #[test]
 fn the_fixture_catalog_places_every_row_in_its_specs_category() {
     let (_dir, core) = scanned(&build(Profile::Small, DEFAULT_SEED));
-    let status = gmail::scan_status(&core.context(gmail::ID).unwrap(), None).unwrap();
+    let status = uplink::scan_status(&core.context(uplink::ID).unwrap(), None).unwrap();
     let catalog = local::d23_catalog(Profile::Small);
     let services = super::services(Profile::Small);
     assert_eq!(status.services.len(), services.len() - 1);
     for row in &status.services {
-        let placed = gmail::place(
+        let placed = uplink::place(
             &row.organization,
             &row.name,
             &row.kinds,
@@ -308,7 +308,7 @@ fn each_v1_guide_has_its_shape_and_v2_changes_three_things() {
     assert!(v1
         .services()
         .iter()
-        .all(|s| s.category != gmail::Category::Unsorted));
+        .all(|s| s.category != uplink::Category::Unsorted));
     assert!(matches!(
         v1.get("netflix").unwrap().sections[1].body,
         GuideBody::Steps { .. }
