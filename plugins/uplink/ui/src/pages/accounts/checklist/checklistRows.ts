@@ -22,6 +22,20 @@ export function matchesFilter(row: FoundService, category: string, status: strin
   return (category === "all" || row.categoryId === category) && (status === "all" || row.status === status);
 }
 
+/** Whether a row's name or one of its domains holds the search, ignoring case and spaces at the ends (D-GM-145). An empty search matches every row. */
+export function matchesSearch(row: FoundService, search: string): boolean {
+  const needle = search.trim().toLocaleLowerCase();
+  if (needle === "") return true;
+  return row.name.toLocaleLowerCase().includes(needle) || row.domains.some((domain) => domain.toLocaleLowerCase().includes(needle));
+}
+
+/** The rows the list shows, and how many more the search finds that the category and status filters hide (D-GM-147). */
+export function filterRows(rows: FoundService[], search: string, category: string, status: string): { shown: FoundService[]; hiddenMatches: number } {
+  const found = rows.filter((row) => matchesSearch(row, search));
+  const shown = found.filter((row) => matchesFilter(row, category, status));
+  return { shown, hiddenMatches: found.length - shown.length };
+}
+
 /** Gather sorted rows into a group per run of one category. */
 export function groupRows(rows: FoundService[]): RowGroup[] {
   const groups: RowGroup[] = [];

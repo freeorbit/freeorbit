@@ -4,6 +4,9 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-147 | 2026-11-19 | The checklist search is an always-visible field above the filters, and narrows within the category and status filters. | One less click in a narrow panel, and the filters keep meaning what they say. | active |
+| D-GM-146 | 2026-11-19 | The Guides tab gets no search in this chunk. | Another change is open on that tab, and the checklist is where Ken asked for it. | active |
+| D-GM-145 | 2026-11-19 | The checklist search matches a service's name and its domains, not its mail kinds or task tags. | A sender domain finds a service whose name differs from it, and kinds like invoice would match hundreds. | active |
 | D-GM-144 | 2026-11-19 | GM-01's stale test data is refreshed in 37o, which rewrites GM-01 for several archives. | One refresh after the story changes, not two. Ken, 37n start, 2026-11-19. | active |
 | D-GM-143 | 2026-11-19 | A finished part shows Next: <part> in its header, going straight to the next part. | Ken went to the overview and back after Prepare; the header is in view from any step. Ken, 37n start, 2026-11-19. | active |
 | D-GM-142 | 2026-11-19 | Move's folders get Select all and Deselect all links beside Folders to copy; Select all leaves Spam and Bin as they are. | Ken asked for both; one click should not bring junk into the new mailbox. Ken, 37n start, 2026-11-19. | active |

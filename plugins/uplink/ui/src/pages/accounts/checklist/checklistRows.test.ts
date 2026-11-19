@@ -3,10 +3,10 @@ import { test } from "node:test";
 
 import type { FoundService } from "@freeorbit/plugin-client";
 
-import { groupRows, leadGroup, matchesFilter, nextRow, sortRows } from "./checklistRows.ts";
+import { filterRows, groupRows, leadGroup, matchesFilter, matchesSearch, nextRow, sortRows } from "./checklistRows.ts";
 
-const row = (name: string, categoryId: string, groupPosition: number, position: number, status = "todo") =>
-  ({ name, organization: name, categoryId, category: categoryId, groupPosition, position, status }) as FoundService;
+const row = (name: string, categoryId: string, groupPosition: number, position: number, status = "todo", domains: string[] = []) =>
+  ({ name, organization: name, categoryId, category: categoryId, groupPosition, position, status, domains }) as FoundService;
 
 test("rows sort by group, then position, then name", () => {
   const sorted = sortRows([row("B", "x", 1, 0), row("D", "y", 0, 1), row("C", "y", 0, 0), row("A", "x", 1, 0)]);
@@ -39,4 +39,29 @@ test("Next wraps after the last, and reopens a service left alone by the filter"
   assert.equal(nextRow(rows, 1)?.name, "A");
   assert.equal(nextRow([rows[0]], 0)?.name, "A");
   assert.equal(nextRow([], -1), undefined);
+});
+
+test("the search matches a name or a domain, ignoring case and outer spaces", () => {
+  const item = row("Riverside Climbing", "sport", 0, 0, "todo", ["mail.climb-riverside.example"]);
+  assert.equal(matchesSearch(item, ""), true);
+  assert.equal(matchesSearch(item, "  RIVER "), true);
+  assert.equal(matchesSearch(item, "climb-riverside"), true);
+  assert.equal(matchesSearch(item, "statement"), false);
+});
+
+// GM-18.3
+test("the search narrows within the filters and counts the matches they hide", () => {
+  const rows = [
+    row("Harbor Pottery", "shopping", 0, 0, "done", ["harbor.example"]),
+    row("Harbor Bank", "finance", 1, 0, "todo"),
+    row("Lumen Ferry", "travel", 2, 0, "todo", ["harborline.example"]),
+  ];
+  const todo = filterRows(rows, "harbor", "all", "todo");
+  assert.deepEqual(todo.shown.map((item) => item.name), ["Harbor Bank", "Lumen Ferry"]);
+  assert.equal(todo.hiddenMatches, 1);
+  const finance = filterRows(rows, "pottery", "finance", "all");
+  assert.deepEqual(finance.shown, []);
+  assert.equal(finance.hiddenMatches, 1);
+  assert.equal(filterRows(rows, "", "all", "all").shown.length, 3);
+  assert.equal(filterRows(rows, "nothing", "all", "all").hiddenMatches, 0);
 });

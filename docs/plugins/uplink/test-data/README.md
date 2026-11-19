@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-17
+Updated: 2026-11-19
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -88,7 +88,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 | GM-16.16 | R-GM-27 |
 | GM-34.8 | R-GM-27 |
 | GM-17.4 | R-GM-27 |
-| GM-18.6 | R-GM-27 |
+| GM-18.7 | R-GM-27 |
 | GM-31.14 | R-GM-27 |
 | GM-32.7 | R-GM-27 |
 | GM-19.4 | R-GM-27 |
@@ -105,6 +105,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-19, 37q.** GM-18 gains the search line as GM-18.3, proved by the checklist search test; the AI-off line moves to GM-18.7 with its row. No data changed. (GM-18)
 - **2026-11-17, 37d.** GM-41 drawn lean (D-GM-138): R-GM-238 and R-GM-239 proved by the plugin's ship tests on synthetic `.test` services; R-GM-86 points at the bundle check; GM-41.13 added; G-GM-12 to G-GM-14 answered. Held back: the designer's scratch git repo, GT18 to GT22, two developer-only states, and two fixtures. (GM-41)
 - **2026-11-17, 37i.** `gmail-move-copy-paused` and `mailcopy-quit-mid-append` start from DS-GM-32 `small`, not `large`; R-GM-237 keeps `large` for rows about size, parts, or time (GM-07). Held back: the designer's `halves` profile and `hold-at` fault, by Ken's choice.
 - **2026-11-16, 37c, again.** GM-39.14 added (D-GM-131): GT13's first flagged with no reason, GT13 and GT15 checked after their flag is removed; G-GM-11 answered (D-GM-132). Held back: GT17's second, GT18, and the `gmail-gtab-check-unflagged` and `-check-then-update` states; GM-39.9 is shown by a unit test instead, since no generator plays a plugin update now. (GM-39)
