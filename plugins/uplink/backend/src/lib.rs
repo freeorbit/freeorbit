@@ -85,13 +85,12 @@ pub use services::guide::{
 pub use services::guide_proposal::{
     ask_with as guide_proposal_ask_with, subject_for as guide_subject, GUIDE_ACTION,
 };
+pub use services::guide_store::flags::{GuideFlag, GuideWhich};
 pub use services::guides::check::{GuideCheckRow, GuideCheckTask};
-pub use services::guides::flags::{GuideFlag, GuideWhich};
 pub use services::guides::list::{AddedTask, FindRow, FoundReviewRow, GuideLists};
 pub use services::guides::request::TOOL_LINE as GUIDES_TOOL_LINE;
 pub use services::guides::run::{
-    start as start_guides_run, start_check as start_guide_check, Started as GuidesStarted,
-    JOB_KIND as GUIDES_JOB_KIND,
+    start as start_guides_run, Started as GuidesStarted, JOB_KIND as GUIDES_JOB_KIND,
 };
 pub use services::guides::store::{
     RunKind as GuidesRunKind, RunState as GuidesRunState, ServiceState as GuidesServiceState,
@@ -100,9 +99,8 @@ pub use services::guides::view::{
     ask_delete_account as ask_guide_delete_account, discard as discard_found_guides, flag_guide,
     guides as guides_view, mark_checked as mark_guides_checked,
     mark_run_seen as mark_guides_run_seen, running as guides_running, save_found_as_own,
-    set_check_ticks as set_guide_check_ticks, set_ticks as set_guide_ticks,
-    stop as stop_guides_run, stop_cut_run as stop_cut_guides_run, unflag_guide, GuidePick,
-    GuidesView, RunRow as GuidesRunRow, RunView as GuidesRunView,
+    set_ticks as set_guide_ticks, stop as stop_guides_run, stop_cut_run as stop_cut_guides_run,
+    unflag_guide, GuidePick, GuidesView, RunRow as GuidesRunRow, RunView as GuidesRunView,
 };
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,

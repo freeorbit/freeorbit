@@ -10,7 +10,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use crate::services::catalog::{GuideBody, GuideSection, TaskGuide, TaskId};
 use crate::services::guide::{OwnGuide, OwnTab};
-use crate::services::guides::store::{FoundGuide, StoredGuide};
+use crate::services::guide_store::found::{FoundGuide, StoredGuide};
 use crate::services::scan::FoundService;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,7 +68,7 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
         (a.group_position, a.position, &a.name).cmp(&(b.group_position, b.position, &b.name))
     });
     let mut own = crate::services::guide::own_guides(ctx)?;
-    let found = crate::services::guides::store::found_guides(ctx)?;
+    let found = crate::services::guide_store::found::found_guides(ctx)?;
     let lines: Vec<Line> = rows
         .iter()
         .map(|row| {

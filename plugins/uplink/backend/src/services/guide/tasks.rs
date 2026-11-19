@@ -149,36 +149,33 @@ pub(super) fn own_tasks(
     ctx: &PluginContext,
     organization: &str,
 ) -> Result<Vec<(String, String)>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn
-            .prepare("SELECT id, name FROM own_task WHERE organization = ?1 ORDER BY position")?;
-        let rows = stmt.query_map([organization], |row| Ok((row.get(0)?, row.get(1)?)))?;
-        Ok(rows.collect::<Result<Vec<_>, _>>()?)
-    })
+    let rows = ctx.with_db(|conn| read_own_tasks(conn, Some(organization)))?;
+    Ok(rows.into_iter().map(|(_, id, name)| (id, name)).collect())
 }
 
 /// Every service's own tasks, as (tab id, name), in the order they were added.
 pub(crate) fn all_own_tasks(
     ctx: &PluginContext,
 ) -> Result<std::collections::BTreeMap<String, Vec<(String, String)>>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(
-            "SELECT organization, id, name FROM own_task ORDER BY organization, position",
-        )?;
-        let rows = stmt.query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-            ))
-        })?;
-        let mut map = std::collections::BTreeMap::<String, Vec<(String, String)>>::new();
-        for row in rows {
-            let (organization, id, name) = row?;
-            map.entry(organization).or_default().push((id, name));
-        }
-        Ok(map)
-    })
+    let mut map = std::collections::BTreeMap::<String, Vec<(String, String)>>::new();
+    for (organization, id, name) in ctx.with_db(|conn| read_own_tasks(conn, None))? {
+        map.entry(organization).or_default().push((id, name));
+    }
+    Ok(map)
+}
+
+/// Own tasks as (service, tab id, name), each service's in the order they
+/// were added: every service's, or one's (MOD-209).
+pub(super) fn read_own_tasks(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+    only: Option<&str>,
+) -> Result<Vec<(String, String, String)>, PluginError> {
+    let mut stmt = conn.prepare(
+        "SELECT organization, id, name FROM own_task
+         WHERE ?1 IS NULL OR organization = ?1 ORDER BY organization, position",
+    )?;
+    let rows = stmt.query_map([only], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+    Ok(rows.collect::<Result<Vec<_>, _>>()?)
 }
 
 /// Refuse a tab the service does not have.

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 4610060e on 2026-11-19, diff.
+Last reviewed: 55ddc95f on 2026-11-19, diff.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -32,6 +32,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-239](#mod-239) | Low | accepted | FinishWatch is 110 lines | plugins/uplink/ui/src/pages/finish/FinishWatch.tsx:14 |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -50,17 +51,6 @@ Three groups, by what is left to do:
 | [MOD-218](#mod-218) | Low | accepted | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
 | [MOD-231](#mod-231) | Low | accepted | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
 | [MOD-206](#mod-206) | Low | accepted | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
-| [NAME-016](#name-016) | Low | accepted | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
-| [MOD-179](#mod-179) | Info | accepted | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
-| [MOD-173](#mod-173) | Info | accepted | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
-| [MOD-041](#mod-041) | Low | accepted | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
-| [MOD-201](#mod-201) | Low | accepted | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
-| [MOD-204](#mod-204) | Low | accepted | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
-| [MOD-209](#mod-209) | Low | accepted | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
-| [UI-016](#ui-016) | Low | accepted | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
-| [MOD-228](#mod-228) | Low | accepted | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
-| [MOD-229](#mod-229) | Low | accepted | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
-| [MOD-203](#mod-203) | Low | accepted | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
 | [PERF-010](#perf-010) | Low | accepted | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
 | [PERF-021](#perf-021) | Low | accepted | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
 | [PERF-020](#perf-020) | Low | accepted | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
@@ -77,6 +67,21 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-062](#cmt-062) | Info | fixed | Reads::read has no doc comment | plugins/uplink/backend/src/services/guides/list.rs:172 |
+| [MOD-238](#mod-238) | Low | fixed | lists is 102 lines | plugins/uplink/backend/src/services/guides/list.rs:191 |
+| [PERF-036](#perf-036) | Low | fixed | The Guides view scans every found guide per run row, and every row per waiting service | plugins/uplink/backend/src/services/guides/view.rs:86 |
+| [PERF-035](#perf-035) | Medium | fixed | Every checklist read parses every found guide's JSON to get a set of organization keys | plugins/uplink/backend/src/services/guide/mod.rs:463 |
+| [NAME-016](#name-016) | Low | fixed | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
+| [MOD-179](#mod-179) | Info | fixed | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
+| [MOD-173](#mod-173) | Info | fixed | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
+| [MOD-041](#mod-041) | Low | fixed | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
+| [MOD-201](#mod-201) | Low | fixed | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
+| [MOD-204](#mod-204) | Low | fixed | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
+| [MOD-209](#mod-209) | Low | fixed | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
+| [UI-016](#ui-016) | Low | fixed | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
+| [MOD-228](#mod-228) | Low | fixed | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
+| [MOD-229](#mod-229) | Low | fixed | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
+| [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
 | [MOD-207](#mod-207) | Low | fixed | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [MOD-186](#mod-186) | Low | fixed | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
@@ -272,6 +277,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-239
+
+**FinishWatch is 110 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-19 |
+| Evidence | The head, the mailbox check row, the two Takeout steps, and the proposals list with its dismissed toggle are one component. |
+| Why it matters | Over the line, and not in MOD-206's list. |
+| Suggestion | A TakeoutSteps component for the two steps, and the proposals list as its own. |
+| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
 
 ### MOD-237
 
@@ -569,185 +590,6 @@ Three groups, by what is left to do:
 | Suggestion | Move the checklist section into its own component; look at the others when they next change. |
 | Decision | Fix in the cleanup chunk for UI component splits, Ken's triage, 2026-11-19. |
 
-### NAME-016
-
-**Module and component names no longer say what they hold**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Found | 2026-11-17 |
-| Evidence | services::guide and services::guides import each other; flags.rs holds flags, checked dates and check ticks; FindNew also draws Check existing. |
-| Why it matters | A reader cannot tell which module owns a found guide's state; the two-way import is the shape ARCH-012 removed. |
-| Suggestion | Move per-task stored state into one module both use; rename guides and FindNew for what they are. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-179
-
-**Mailbox-name encoding is applied at each IMAP call site**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | 2026-11-18, 37m2 light review: each_new_header adds one more mailbox_name::encode call site. |
-| Found | 2026-11-15 |
-| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
-| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
-| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-173
-
-**absorb is 79 lines and updates each organization's fields inline**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-FUNC |
-| Found | 2026-11-15 |
-| Evidence | organizations/mod.rs:71-150: inside the for-key loop it holds the newest-link choice, the name rank, and the earliest/latest dates, the last two the same is-none-or-compares shape twice. |
-| Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
-| Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-041
-
-**copy_pass is 136 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-FUNC |
-| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. 2026-11-15: copy_pass is 135 lines; the present set became a count map. |
-| Found | 2026-11-03 at c2975d1 |
-| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
-| Why it matters | A reader has to hold every closure capture at once. |
-| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-201
-
-**One Guides view reads the checklist three times and the found guides three times**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ONCE |
-| Found | 2026-11-17 |
-| Evidence | guides() calls lists(), then load_visible and found_guides again, then check_rows, which reads them a third time; set_ticks and set_check_ticks rebuild more. |
-| Why it matters | The tab polls this every second during a run, twice over. |
-| Suggestion | Read once into one value passed to lists and check_rows; read the cap with store::last_cap. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-204
-
-**The URL checks are written in several places**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-17 |
-| Evidence | same page is in guide_proposal.rs:278 and reply.rs:335; host-under-domain is in reply.rs, scan/organizations and catalog. |
-| Why it matters | A fix to one copy, such as reply.rs's user-part check, misses the others. |
-| Suggestion | One small module with same_page and under_domain, tested once. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-209
-
-**The own-task query and the found-guide label are each written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-17 |
-| Evidence | own_tasks and all_own_tasks run the same query; the label is worked out in read_found and again in run::keep; list.rs matches 'written' by name while found is by id. |
-| Why it matters | Changing how an added task is identified touches four places. |
-| Suggestion | Share one query and one label function; match by id. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### UI-016
-
-**The watch step's two busy labels read one checking flag that covers both jobs**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Found | 2026-11-19 |
-| Evidence | watch/mod.rs:119-121 sets checking for JOB_KIND or TAKEOUT_JOB_KIND; FinishWatch.tsx:50 and :74 both show from it; with the mailbox unreachable both rows show. |
-| Why it matters | The mailbox check makes the Takeout button say it reads an archive, and the reverse. |
-| Suggestion | Send checking and reading_takeout separately, each label from its own job. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-228
-
-**My own card is no one to tell is decided twice, in two different ways**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | tell/mod.rs:278-289 leaves out a card when any email is the user's; :222-228 summary leaves out only a pick whose key equals one. The test (plugin_tests/tell.rs:30-43) holds them on typical only. |
-| Why it matters | A card with the user's address second can be counted in the summary but left out of the list; GM-19.5 lives in Rust and SQL. |
-| Suggestion | One SQL-backed helper or stored excluded keys; a test row with the user's address second. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-229
-
-**watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-19 |
-| Evidence | watch/mod.rs:239-262 (accepted) and store.rs:94-111 (proposals_found) map the same columns; decide, set_stopped, the archive_read UPDATE, and owner stay in mod.rs. |
-| Why it matters | A new watch_proposal column must be read in two files. |
-| Suggestion | One proposal_org mapper in store.rs, and move the watch SQL beside it. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
-### MOD-203
-
-**Find and Check repeat the same start, queue, and tick code**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37c, 2026-11-17. 2026-11-19, 37f deep review: start and start_check share begin, but queue and check_queue (run.rs:133-220) still repeat the same walk. |
-| Found | 2026-11-17 |
-| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
-| Why it matters | Each Guides change touches both halves, and they have drifted. |
-| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
-| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
-
 ### PERF-010
 
 **The app ships one 708 KB script plus woff fonts no webview loads**
@@ -927,6 +769,261 @@ Three groups, by what is left to do:
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-062
+
+**Reads::read has no doc comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-19, 37t: Reads::read has its doc comment. |
+| Found | 2026-11-19 |
+| Evidence | structure scan flags it; Reads::service beside it has one. |
+| Why it matters | It decides what a view or run is built from. |
+| Suggestion | One line saying what it reads and that rows come in checklist order. |
+| Decision | Accept, fix in 37t, Ken, 2026-11-19. |
+
+### MOD-238
+
+**lists is 102 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-19, 37t: lists is under 40 lines; one row is Asks::find_row, Review is review_rows. |
+| Found | 2026-11-19 |
+| Evidence | The per-row loop (asked, missing, added own tasks, why, delete-account) and the Review rows are inline. |
+| Why it matters | Every Find run and view goes through it. |
+| Suggestion | One row's FindRow build in its own function, and the Review rows in another. |
+| Decision | Accept, fix in 37t, Ken, 2026-11-19. |
+
+### PERF-036
+
+**The Guides view scans every found guide per run row, and every row per waiting service**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-LIST |
+| Note | 2026-11-19, 37t: the view counts each service's found guides in one pass; Reads::service looks up a by-key map. |
+| Found | 2026-11-19 |
+| Evidence | summary filters reads.found.values() once per run row; Reads::service is a linear find, called once per waiting service in queue (run.rs). |
+| Why it matters | Quadratic in lists that reach 600 rows; within budget today. |
+| Suggestion | Group found guides by organization once, and keep a by-key map of services in Reads. |
+| Decision | Accept, fix in 37t, Ken, 2026-11-19. |
+
+### PERF-035
+
+**Every checklist read parses every found guide's JSON to get a set of organization keys**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | 2026-11-19, 37t: mark_rows reads unchecked_organizations, a keys-only query, not every guide's JSON; a test matches it against read_found. |
+| Found | 2026-11-19 |
+| Evidence | mark_rows calls found_guides, which reads and serde-parses every found_guide.guide (up to 256 KB each) only to keep the organizations with checked IS NULL; it runs inside load_visible, so the checklist and each Guides read pay it, and Reads::read parses them a second time. |
+| Why it matters | Checklist and Guides tab opens have a 200 ms budget, and the cost grows with found guides, which a large run fills. |
+| Suggestion | A query that selects only the unchecked organizations, as own_guide's DISTINCT organization query does. |
+| Decision | Accept, fix in 37t, Ken, 2026-11-19. |
+
+### NAME-016
+
+**Module and component names no longer say what they hold**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Note | 2026-11-19, 37t: found guides, flags and checked dates moved to services::guide_store, so services::guide no longer imports services::guides; Ken chose the split only and no renames of guides or FindNew, 2026-11-19. |
+| Found | 2026-11-17 |
+| Evidence | services::guide and services::guides import each other; flags.rs holds flags, checked dates and check ticks; FindNew also draws Check existing. |
+| Why it matters | A reader cannot tell which module owns a found guide's state; the two-way import is the shape ARCH-012 removed. |
+| Suggestion | Move per-task stored state into one module both use; rename guides and FindNew for what they are. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-179
+
+**Mailbox-name encoding is applied at each IMAP call site**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-18, 37m2 light review: each_new_header adds one more mailbox_name::encode call site. 2026-11-19, 37t: imap::examine wraps the encoding; imap.rs, gmail_imap/mod.rs and pass.rs call it; encode is left only inside the create, count, append and examine wrappers. |
+| Found | 2026-11-15 |
+| Evidence | encode is called at imap.rs:294, 316, 350, 371, 386, gmail_imap/mod.rs:350, and gmail_imap/pass.rs:61. |
+| Why it matters | A new IMAP call that forgets encode fails only for non-ASCII folder names. |
+| Suggestion | Small wrappers in imap.rs, such as examine(session, name), used by the Gmail read path too. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-173
+
+**absorb is 79 lines and updates each organization's fields inline**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Note | 2026-11-19, 37t: absorb's per-organization updates are Org::note_link, note_name and note_day; test a_day_widens_the_earliest_and_latest. |
+| Found | 2026-11-15 |
+| Evidence | organizations/mod.rs:71-150: inside the for-key loop it holds the newest-link choice, the name rank, and the earliest/latest dates, the last two the same is-none-or-compares shape twice. |
+| Why it matters | Each new per-organization field grows the loop body, and the date rule cannot be tested apart from header parsing. |
+| Suggestion | Move the per-organization updates into methods on Org, such as Org::note_day and Org::note_link. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-041
+
+**copy_pass is 136 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Note | 2026-11-03: the folder moved to plugins/uplink in chunk 19g. copy/run.rs:41-176 still present. 2026-11-15: copy_pass is 135 lines; the present set became a count map. 2026-11-19, 37t: copy_pass is 83 lines; the message copy is Copier::message and Copier::send, the save is checkpoint(). The sign out on a ? error is unchanged, as the chunk keeps behaviour. |
+| Found | 2026-11-03 at c2975d1 |
+| Evidence | run.rs:41-176 holds setup, a save closure, a 50-line copy_one closure, two source arms, and the finish. The ? at :142, :147, :161, and :164 skips a best-effort sign out. |
+| Why it matters | A reader has to hold every closure capture at once. |
+| Suggestion | Move copy_one into a small struct with a method for a message and one for a checkpoint. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-201
+
+**One Guides view reads the checklist three times and the found guides three times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ONCE |
+| Note | 2026-11-19, 37t: guides::list::Reads reads the checklist, own guides and found guides once; lists, check_rows, queue, start and set_ticks take it; set_ticks builds its view from the same reads; the Check cap comes from store::last_cap. |
+| Found | 2026-11-17 |
+| Evidence | guides() calls lists(), then load_visible and found_guides again, then check_rows, which reads them a third time; set_ticks and set_check_ticks rebuild more. |
+| Why it matters | The tab polls this every second during a run, twice over. |
+| Suggestion | Read once into one value passed to lists and check_rows; read the cap with store::last_cap. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-204
+
+**The URL checks are written in several places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37t: services/web_address.rs holds under_domain, is_subdomain and page_key, tested once; used by reply.rs, guide_proposal.rs, scan/organizations and catalog. |
+| Found | 2026-11-17 |
+| Evidence | same page is in guide_proposal.rs:278 and reply.rs:335; host-under-domain is in reply.rs, scan/organizations and catalog. |
+| Why it matters | A fix to one copy, such as reply.rs's user-part check, misses the others. |
+| Suggestion | One small module with same_page and under_domain, tested once. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-209
+
+**The own-task query and the found-guide label are each written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37t: read_own_tasks (guide/tasks.rs) backs own_tasks, all_own_tasks and own_guides; tab_label (guide_store/found.rs) is used by read_found and run::keep; list.rs matches a written own task by OwnTab.id. |
+| Found | 2026-11-17 |
+| Evidence | own_tasks and all_own_tasks run the same query; the label is worked out in read_found and again in run::keep; list.rs matches 'written' by name while found is by id. |
+| Why it matters | Changing how an added task is identified touches four places. |
+| Suggestion | Share one query and one label function; match by id. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### UI-016
+
+**The watch step's two busy labels read one checking flag that covers both jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATUS |
+| Note | 2026-11-19, 37t: Watch sends checking (mailbox job) and reading_takeout (Takeout job) apart; FinishWatch.tsx labels each from its own flag. |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:119-121 sets checking for JOB_KIND or TAKEOUT_JOB_KIND; FinishWatch.tsx:50 and :74 both show from it; with the mailbox unreachable both rows show. |
+| Why it matters | The mailbox check makes the Takeout button say it reads an archive, and the reverse. |
+| Suggestion | Send checking and reading_takeout separately, each label from its own job. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-228
+
+**My own card is no one to tell is decided twice, in two different ways**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37t: is_own_card and pick_key are the one rule; summary counts through own_card_keys; test my_card_is_mine_whichever_address_it_lists_first has the user's address second. |
+| Found | 2026-11-19 |
+| Evidence | tell/mod.rs:278-289 leaves out a card when any email is the user's; :222-228 summary leaves out only a pick whose key equals one. The test (plugin_tests/tell.rs:30-43) holds them on typical only. |
+| Why it matters | A card with the user's address second can be counted in the summary but left out of the list; GM-19.5 lives in Rust and SQL. |
+| Suggestion | One SQL-backed helper or stored excluded keys; a test row with the user's address second. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-229
+
+**watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-19, 37t: proposal_org in watch/store.rs is the one reader of watch_proposal's columns; decide, set_stopped, archive_read, owner and accepted moved into store.rs. |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:239-262 (accepted) and store.rs:94-111 (proposals_found) map the same columns; decide, set_stopped, the archive_read UPDATE, and owner stay in mod.rs. |
+| Why it matters | A new watch_proposal column must be read in two files. |
+| Suggestion | One proposal_org mapper in store.rs, and move the watch SQL beside it. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
+
+### MOD-203
+
+**Find and Check repeat the same start, queue, and tick code**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-19, 37f deep review: start and start_check share begin, but queue and check_queue (run.rs:133-220) still repeat the same walk. 2026-11-19, 37t: one start(ctx, kind, cap) and one queue with a per-kind step (guides/run.rs); one set_ticks(ctx, kind) in view.rs; the shell shares start_run and set_ticks by GuidesRunKind; one tick store by RunKind already. |
+| Found | 2026-11-17 |
+| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
+| Why it matters | Each Guides change touches both halves, and they have drifted. |
+| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
+| Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
 
 ### MOD-207
 

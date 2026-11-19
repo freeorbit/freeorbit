@@ -61,7 +61,7 @@ fn base(core: &Core, key: Option<&str>) -> Result<(), CoreError> {
 fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     on_day(core, today, || {
         let ctx = core.context(UPLINK)?;
-        let started = uplink::start_guides_run(&ctx, cap_cents)?;
+        let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, cap_cents)?;
         core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
         Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
         Ok(())
@@ -154,7 +154,7 @@ fn no_claude(core: &Core) -> Result<(), CoreError> {
 
 fn stopped(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
-    uplink::start_guides_run(&core.context(UPLINK)?, 500)?;
+    uplink::start_guides_run(&core.context(UPLINK)?, uplink::GuidesRunKind::Find, 500)?;
     Ok(())
 }
 
@@ -363,7 +363,8 @@ mod tests {
         let ctx = core.context(UPLINK).unwrap();
         let before = uplink::service_guide(&ctx, "netflix.com").unwrap();
         on_day(&core, CHECK_TODAY, || {
-            let started = uplink::start_guide_check(&ctx, 500).unwrap();
+            let started =
+                uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
             Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || true).unwrap();
@@ -416,7 +417,8 @@ mod tests {
         let before = uplink::service_guide(&ctx, "netflix.com").unwrap();
         let ours_before = before.tab("change-email").unwrap().clone();
         on_day(&core, CHECK_TODAY, || {
-            let started = uplink::start_guide_check(&ctx, 500).unwrap();
+            let started =
+                uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
             Uplink
@@ -490,9 +492,14 @@ mod tests {
                 )
             })
             .collect();
-        uplink::set_guide_ticks(&ctx, &ticks.into_iter().collect()).unwrap();
+        uplink::set_guide_ticks(
+            &ctx,
+            uplink::GuidesRunKind::Find,
+            &ticks.into_iter().collect(),
+        )
+        .unwrap();
         on_day(&core, "2026-11-13", || {
-            let started = uplink::start_guides_run(&ctx, 500).unwrap();
+            let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
             assert_eq!(started.tasks, 2);
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
@@ -546,9 +553,9 @@ mod tests {
             .iter()
             .map(|r| (r.organization.clone(), r.organization == "netflix.com"))
             .collect();
-        uplink::set_guide_ticks(&ctx, &ticks).unwrap();
+        uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
         on_day(&core, "2026-11-13", || {
-            let started = uplink::start_guides_run(&ctx, 500).unwrap();
+            let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
             core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
                 .unwrap();
             Uplink
