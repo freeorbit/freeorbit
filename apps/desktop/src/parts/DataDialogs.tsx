@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, longDate, type Restored, pickedName, pickFile, pickSaveTarget, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, FormRow, Icon, ErrorLine, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, FormRow, Icon, ErrorLine, NoWrap, TextField } from "@freeorbit/ui-kit";
 
 import styles from "./DataDialogs.module.css";
 import { entriesDiffer, reconnectLines } from "./passphrase.ts";
@@ -233,7 +233,7 @@ export function RestoredNote() {
   const close = () => setRestored(null);
   return (
     <ConfirmDialog title="Your data is back" tone="primary" confirmLabel="Continue" cancelLabel={null} onConfirm={close} onCancel={close}>
-      <p className={text.lead}>Your settings and your progress are as they were on <span className={text.nowrap}>{longDate(restored.made)}</span>.</p>
+      <p className={text.lead}>Your settings and your progress are as they were on <NoWrap>{longDate(restored.made)}</NoWrap>.</p>
       <p className={text.plainLabel}>Still to do</p>
       <ul className={text.consequence}>
         {reconnectLines(restored).map((line) => (

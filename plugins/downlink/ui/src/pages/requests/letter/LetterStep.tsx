@@ -7,7 +7,7 @@ import { askAbout, requestSubject, RightsAsk } from "../assistant.tsx";
 import { DetailsForm } from "./DetailsForm.tsx";
 import { RewordChoice } from "./RewordChoice.tsx";
 import { useKeptLetter } from "./useKeptLetter.ts";
-import { useReword } from "./useReword.ts";
+import { useReword, type Reword } from "./useReword.ts";
 import styles from "../Requests.module.css";
 import stepStyles from "./Letter.module.css";
 import { blanksLine, moveNoteLine } from "./letterLines.ts";
@@ -31,7 +31,6 @@ export function LetterStep({
   // DR-20: a reword waits beside the letter until the user takes it. With the assistant off, none is offered.
   const reword = useReword(view, setError);
   const reworded = reword.text;
-  const name = view.company.name;
 
   async function useTemplate() {
     await run(async () => {
@@ -53,16 +52,7 @@ export function LetterStep({
   return (
     // A flex column, so the letter takes the room left (D-DR-063).
     <div className={styles.letterStep}>
-      {byHand ? (
-        <StepHelp stepId="letter-by-hand" title="About a request by hand">
-          Where you live is not covered in this version, so this is a plain letter that names no law, and there is no
-          deadline. Edit anything, or write it the way your law asks. Downlink keeps it, its dates, and your notes.
-        </StepHelp>
-      ) : (
-        <StepHelp stepId="letter" title="About the letter">
-          {`The template is the wording the law asks for, filled in for ${name.endsWith(".") ? name.slice(0, -1) : name}. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.`}
-        </StepHelp>
-      )}
+      <LetterHelp byHand={byHand} name={view.company.name} />
       <RightsAsk id={view.id} step="letter" />
 
       <DetailsForm
@@ -97,14 +87,73 @@ export function LetterStep({
         onChange={(event) => setText(event.target.value)}
         onBlur={() => void keep(text)}
       />
+      <LetterFoot
+        reword={reword}
+        byHand={byHand}
+        busy={busy}
+        note={view.blanks.length ? blanksLine(view.blanks) : text.trim() ? "" : "The letter is empty."}
+        canSend={Boolean(text.trim())}
+        onUse={(next) => void useReworded(next)}
+        onKeep={() => void run(reword.end)}
+        onTemplate={() => void useTemplate()}
+        // A failed save stays on the step with its error, so the edit is not lost (ERR-015).
+        onBack={() => void run(async () => (await save(text), onBack()))}
+        onNext={() => void run(async () => (await save(text), onNext()))}
+      />
+      <ErrorLine text={error} />
+    </div>
+  );
+}
+
+/** The step's help strip: the letter the law asks for, or the plain letter for a request by hand. */
+function LetterHelp({ byHand, name }: { byHand: boolean; name: string }) {
+  return byHand ? (
+    <StepHelp stepId="letter-by-hand" title="About a request by hand">
+      Where you live is not covered in this version, so this is a plain letter that names no law, and there is no
+      deadline. Edit anything, or write it the way your law asks. Downlink keeps it, its dates, and your notes.
+    </StepHelp>
+  ) : (
+    <StepHelp stepId="letter" title="About the letter">
+      {`The template is the wording the law asks for, filled in for ${name.endsWith(".") ? name.slice(0, -1) : name}. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.`}
+    </StepHelp>
+  );
+}
+
+/** Below the letter: the reword's choice or a faint line on the wording, the reword's problem, and, with no reword waiting, the step's foot. */
+function LetterFoot({
+  reword,
+  byHand,
+  busy,
+  note,
+  canSend,
+  onUse,
+  onKeep,
+  onTemplate,
+  onBack,
+  onNext,
+}: {
+  reword: Reword;
+  byHand: boolean;
+  busy: boolean;
+  note: string;
+  canSend: boolean;
+  onUse: (reworded: string) => void;
+  onKeep: () => void;
+  onTemplate: () => void;
+  onBack: () => void;
+  onNext: () => void;
+}) {
+  const reworded = reword.text;
+  return (
+    <>
       {reworded ? (
         <RewordChoice
           check={reword.check}
           placeholders={reword.placeholders}
           busy={busy}
-          onUse={() => void useReworded(reworded)}
-          onKeep={() => void run(reword.end)}
-          onTemplate={() => void useTemplate()}
+          onUse={() => onUse(reworded)}
+          onKeep={onKeep}
+          onTemplate={onTemplate}
         />
       ) : (
         <p className={styles.faint}>
@@ -114,18 +163,8 @@ export function LetterStep({
         </p>
       )}
       <ErrorLine text={reword.problem} />
-      {!reworded && (
-        <LetterActions
-          note={view.blanks.length ? blanksLine(view.blanks) : text.trim() ? "" : "The letter is empty."}
-          busy={busy}
-          canSend={Boolean(text.trim())}
-          // A failed save stays on the step with its error, so the edit is not lost (ERR-015).
-          onBack={() => void run(async () => (await save(text), onBack()))}
-          onNext={() => void run(async () => (await save(text), onNext()))}
-        />
-      )}
-      <ErrorLine text={error} />
-    </div>
+      {!reworded && <LetterActions note={note} busy={busy} canSend={canSend} onBack={onBack} onNext={onNext} />}
+    </>
   );
 }
 

@@ -4,12 +4,12 @@ import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorb
 import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { exportRequests } from "../../parts/exportRequests.ts";
 import { today } from "../../text/today.ts";
 import { takeOpening } from "./opening.ts";
 import { companiesLine, groupRows, headerLine, type ListFilter, type ListRow, rowKey } from "./rows.ts";
 import { RequestPanel } from "./RequestPanel.tsx";
 import styles from "./Requests.module.css";
+import { useRequestsExport } from "./useRequestsExport.ts";
 
 // The dr-requests frames: every company and request on the left, grouped
 // Follow up, Wait, and Ask, or the closed ones (dr-requests-closed), and the
@@ -20,8 +20,7 @@ export function Requests() {
   const [filter, setFilter] = useState<ListFilter>("open");
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [exporting, setExporting] = useState(false);
-  const [saved, setSaved] = useState<string | null>(null);
+  const { exporting, saved, exportAll } = useRequestsExport(setError);
 
   async function load(select?: string) {
     try {
@@ -43,21 +42,6 @@ export function Requests() {
       .then(() => load(asked ?? undefined))
       .catch((err) => setError(errorText(err)));
   }, []);
-
-  async function exportAll() {
-    setError(null);
-    setSaved(null);
-    setExporting(true);
-    try {
-      // Say where it went, as a person expects after saving (E2E-001).
-      const name = await exportRequests(null, "Downlink requests");
-      if (name) setSaved(`Saved ${name}.`);
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setExporting(false);
-    }
-  }
 
   // Grouped once per read or filter, not on every render (PERF-014).
   const groups = useMemo(() => groupRows(rows ?? [], filter), [rows, filter]);
