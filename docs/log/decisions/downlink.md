@@ -4,6 +4,7 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-066 | 2026-11-19 | The CSV export words a request's history and status as the Wait timeline does, and one golden file both sides test against holds the lines (MOD-185). | The copies had drifted; the timeline's words are the designed ones, and a new event kind now fails on both sides until both agree. Ken, 2026-11-19. | active |
 | D-DR-065 | 2026-11-15 | Placeholders are bracketed words: [MY NAME], [MY ACCOUNT], [REFERENCE 1]. 38h3 tests against the stand-in only, Q-064 and Q-065 stay parked; the efficiency check follows 38h3. | A model reads bracketed words as slots and keeps them; a user knows what one is. Ken, 38h3 start, 2026-11-15. | active |
 | D-DR-064 | 2026-11-15 | Downlink's overview follows its frame: the About names the rights, Follow up shows Reminders and complaints; an answer in part shows Answered in part, with its Next line. | Ken, 38q start, 2026-11-15. | active |
 | D-DR-063 | 2026-11-15 | Downlink's letter follows the frames: the address placeholder names the company, the template-wording note sits under the letter, and a letter by hand says no due date is worked out. | Ken, 38q start, 2026-11-15. | active |

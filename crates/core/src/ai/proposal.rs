@@ -174,7 +174,7 @@ impl Core {
             .read_topic(plugin_id, action_id, subject)?
             .ok_or_else(refused)?;
         let ctx = self.context(plugin_id)?;
-        let ask = self
+        let proposal_ask = self
             .plugin(plugin_id)?
             .assistant_proposal_ask(&ctx, action_id, subject)?
             .ok_or_else(refused)?;
@@ -195,7 +195,7 @@ impl Core {
             held.chat.lines.push(ChatLine {
                 sent: None,
                 speaker: Speaker::You,
-                text: ask.asked.clone(),
+                text: proposal_ask.asked.clone(),
             });
             held.chat.replying = true;
             held.chat.proposal = Some(ProposalState {
@@ -213,14 +213,14 @@ impl Core {
             return Ok(());
         };
         let messages = vec![
-            json!({ "role": "system", "content": ask.instructions }),
-            json!({ "role": "system", "content": marked_data(&ask.request) }),
-            json!({ "role": "user", "content": ask.asked }),
+            json!({ "role": "system", "content": proposal_ask.instructions }),
+            json!({ "role": "system", "content": marked_data(&proposal_ask.request) }),
+            json!({ "role": "user", "content": proposal_ask.asked }),
         ];
         let steps = Steps {
             plan,
-            query: ask.search,
-            read_limit: ask.read_limit as usize,
+            query: proposal_ask.search,
+            read_limit: proposal_ask.read_limit as usize,
             stage: Stage::Search,
             approved: false,
             addresses: Vec::new(),

@@ -76,11 +76,11 @@ fn search_in(
     }
     // The entries' names are folded once, so each keystroke folds only the
     // query (PERF-008). The first folded name is the entry's own.
-    let folded = list.folded_entries();
+    let folded = list.folded();
     let mut found: Vec<(&ListedCompany, &str)> = list
         .companies
         .iter()
-        .zip(folded.iter())
+        .zip(folded.entries.iter())
         .filter(|(_, names)| names.iter().any(|name| name.contains(&wanted)))
         .map(|(company, names)| (company, names[0].as_str()))
         .collect();

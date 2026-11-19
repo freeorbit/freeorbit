@@ -11,6 +11,8 @@ mod migrations;
 mod remove;
 mod requests;
 mod residence;
+#[cfg(test)]
+mod test_support;
 
 use std::sync::OnceLock;
 

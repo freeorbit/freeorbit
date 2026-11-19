@@ -110,7 +110,7 @@ export const commands = {
 	/**  Ask the model to write an action's text. It arrives in `assistant_draft`. */
 	startAssistantDraft: (pluginId: string, actionId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, actionId })),
 	/**  Ask for the topic's text rewritten in the user's words, from the panel's box. */
-	rewriteAssistantTopic: (pluginId: string, ask: string) => typedError<null, CommandError>(__TAURI_INVOKE("rewrite_assistant_topic", { pluginId, ask })),
+	rewriteAssistantTopic: (pluginId: string, words: string) => typedError<null, CommandError>(__TAURI_INVOKE("rewrite_assistant_topic", { pluginId, words })),
 	/**  How the plugin's draft stands. */
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
 	/**  Forget a finished draft, once the page has it. */

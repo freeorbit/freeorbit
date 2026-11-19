@@ -55,7 +55,7 @@ impl Chats {
     ) -> Result<T, CoreError> {
         let out = self.with(plugin_id, f);
         if let Some(changes) = self.changes.get().and_then(std::sync::Weak::upgrade) {
-            changes.note(plugin_id, "chat");
+            changes.note(plugin_id, crate::changes::CHAT);
         }
         out
     }
@@ -553,7 +553,7 @@ mod tests {
             asked
         });
 
-        let ask = ModelRequest {
+        let request = ModelRequest {
             plugin_id: "sample".to_owned(),
             target: Target::Cloud {
                 address,
@@ -567,7 +567,7 @@ mod tests {
             turn: 0,
         };
 
-        assert_eq!(ask.whole_reply(), ("{}".to_owned(), None));
+        assert_eq!(request.whole_reply(), ("{}".to_owned(), None));
         assert_eq!(server.join().unwrap(), [true, false]);
     }
 }

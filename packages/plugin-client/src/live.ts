@@ -2,6 +2,7 @@ import { listen } from "@tauri-apps/api/event";
 import { useEffect, useRef } from "react";
 
 import { touches, type Changed, type Watch } from "./changes";
+import { pace } from "./pace";
 
 /** What a page does with each read, and with a failed one. */
 export interface PollHandlers<T> {
@@ -41,55 +42,24 @@ export function useLive<T>(
   useEffect(() => {
     if (!on) return;
     let gone = false;
-    let running = false;
-    let again = false;
-    let timer = 0;
-    let lastStart = 0;
-    let trailing = 0;
-    // Ask for a read: now, or when the gap since the last one ends.
-    function ask() {
-      if (running) {
-        again = true;
-        return;
-      }
-      if (trailing) return;
-      const wait = lastStart + GAP_MS - Date.now();
-      if (wait <= 0) {
-        void run();
-        return;
-      }
-      trailing = window.setTimeout(() => {
-        trailing = 0;
-        void run();
-      }, wait);
-    }
-    async function run() {
-      running = true;
-      lastStart = Date.now();
-      window.clearTimeout(timer);
-      try {
-        const data = await latest.current.command();
-        if (!gone) latest.current.handlers.onData(data);
-      } catch (err) {
-        if (!gone) latest.current.handlers.onError?.(err);
-      }
-      running = false;
-      if (gone) return;
-      if (again) {
-        again = false;
-        ask();
-        return;
-      }
-      timer = window.setTimeout(ask, FALLBACK_MS);
-    }
+    const reads = pace(
+      async () => {
+        try {
+          const data = await latest.current.command();
+          if (!gone) latest.current.handlers.onData(data);
+        } catch (err) {
+          if (!gone) latest.current.handlers.onError?.(err);
+        }
+      },
+      GAP_MS,
+      FALLBACK_MS,
+    );
     const stop = listen<Changed[]>(DATA_CHANGED, (event) => {
-      if (touches(event.payload, latest.current.watches)) ask();
+      if (touches(event.payload, latest.current.watches)) reads.want();
     });
-    void run();
     return () => {
       gone = true;
-      window.clearTimeout(timer);
-      window.clearTimeout(trailing);
+      reads.stop();
       void stop.then((unlisten) => unlisten());
     };
   }, [on]);
