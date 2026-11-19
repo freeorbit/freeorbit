@@ -1,5 +1,6 @@
 //! The dates that say a generator still matches its area's test-data spec.
-//! Each area's module holds the three records. This check fails when the
+//! Each area's module holds the three records, and a plugin's registry row
+//! carries them as its `Stamp`. This check fails when the
 //! spec's `Updated:` line, those records, and the spec folder disagree. The
 //! fingerprint leaves out each file's `## Rules`, so a rule Ken accepts does
 //! not ask for a new generator.
@@ -8,34 +9,20 @@
 mod tests {
     use std::path::{Path, PathBuf};
 
-    struct Tracked {
-        plugin: &'static str,
-        spec_updated: &'static str,
-        generator_updated: &'static str,
-        spec_fingerprint: &'static str,
-    }
+    use crate::Stamp;
 
-    fn tracked() -> Vec<Tracked> {
-        vec![
-            Tracked {
-                plugin: crate::app::ID,
-                spec_updated: crate::app::SPEC_UPDATED,
-                generator_updated: crate::app::GENERATOR_UPDATED,
-                spec_fingerprint: crate::app::SPEC_FINGERPRINT,
-            },
-            Tracked {
-                plugin: freeorbit_uplink::ID,
-                spec_updated: crate::uplink::SPEC_UPDATED,
-                generator_updated: crate::uplink::GENERATOR_UPDATED,
-                spec_fingerprint: crate::uplink::SPEC_FINGERPRINT,
-            },
-            Tracked {
-                plugin: freeorbit_downlink::ID,
-                spec_updated: crate::downlink::SPEC_UPDATED,
-                generator_updated: crate::downlink::GENERATOR_UPDATED,
-                spec_fingerprint: crate::downlink::SPEC_FINGERPRINT,
-            },
-        ]
+    /// The app's stamp, then each plugin's from its registry row, so a new
+    /// plugin adds nothing here.
+    fn tracked() -> Vec<(&'static str, Stamp)> {
+        let app = Stamp {
+            spec_updated: crate::app::SPEC_UPDATED,
+            generator_updated: crate::app::GENERATOR_UPDATED,
+            spec_fingerprint: crate::app::SPEC_FINGERPRINT,
+        };
+        let plugins = crate::test_data_plugins().into_iter();
+        std::iter::once((crate::app::ID, app))
+            .chain(plugins.map(|plugin| (plugin.id, plugin.stamp)))
+            .collect()
     }
 
     fn repo_root() -> PathBuf {
@@ -80,9 +67,9 @@ mod tests {
             "every test-data folder needs a stamp, and every stamp needs a spec"
         );
         for (id, path) in &specs {
-            let row = tracked
+            let (_, row) = tracked
                 .iter()
-                .find(|row| row.plugin == id)
+                .find(|(plugin, _)| plugin == id)
                 .unwrap_or_else(|| panic!("{id} has a spec and no stamp"));
             let files = crate::areas::read(path).unwrap();
             let readme = &files

@@ -47,40 +47,12 @@ fn main() -> ExitCode {
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("plugins") => {
-            for plugin in test_data_plugins() {
-                let names: Vec<_> = plugin.profiles.iter().map(|p| p.name).collect();
-                println!("{:<24} {}", plugin.id, names.join(", "));
-            }
+            list_plugins();
             Ok(())
         }
-        Some("profiles") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            // --tsv is for `pnpm try`: profile, then what it holds.
-            let tsv = args.iter().any(|a| a == "--tsv");
-            for profile in plugin(plugin_id)?.profiles {
-                if tsv {
-                    println!("{}\t{}", profile.name, profile.about);
-                } else {
-                    println!("{}", profile.name);
-                }
-            }
-            Ok(())
-        }
+        Some("profiles") => profiles(args.get(1).ok_or(USAGE)?, has(args, "--tsv")),
         Some("list") => {
-            // --tsv is for `pnpm try`: plugin, plugin name, scenario, about,
-            // and the mail-server hint with its newlines as `\n`.
-            let tsv = args.iter().any(|a| a == "--tsv");
-            for s in scenarios::listed() {
-                if tsv {
-                    let hint = s.mail_server.unwrap_or("").replace('\n', "\\n");
-                    println!(
-                        "{}\t{}\t{}\t{}\t{hint}",
-                        s.plugin, s.plugin_name, s.name, s.about
-                    );
-                } else {
-                    println!("{:<16} {:<28} {}", s.plugin, s.name, s.about);
-                }
-            }
+            list(has(args, "--tsv"));
             Ok(())
         }
         Some("scenario") => {
@@ -92,8 +64,12 @@ fn run(args: &[String]) -> Result<(), String> {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let path = args.get(2).ok_or(USAGE)?;
             let data = flag(args, "--data").ok_or(USAGE)?;
-            let read_it = args.iter().any(|a| a == "--read");
-            archive(plugin_id, PathBuf::from(path), PathBuf::from(data), read_it)
+            archive(
+                plugin_id,
+                PathBuf::from(path),
+                PathBuf::from(data),
+                has(args, "--read"),
+            )
         }
         Some("generate") => {
             let plugin = args.get(1).ok_or(USAGE)?;
@@ -109,8 +85,14 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("shape-check") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let path = args.get(2).ok_or(USAGE)?;
-            let report = (plugin(plugin_id)?.shape_check)(std::path::Path::new(path))?;
-            print!("{report}");
+            let found = plugin(plugin_id)?;
+            let check = found.shape_check.ok_or_else(|| {
+                format!(
+                    "{} reads no outside file to check the shape of.",
+                    found.name
+                )
+            })?;
+            print!("{}", check(std::path::Path::new(path))?);
             Ok(())
         }
         Some("fixtures") => {
@@ -121,89 +103,116 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("e2e-files") => {
             let plugin_id = args.get(1).ok_or(USAGE)?;
             let out = PathBuf::from(flag(args, "--out").ok_or(USAGE)?);
-            let slow = args.iter().any(|a| a == "--slow");
-            e2e_files(plugin_id, &out, slow)
+            e2e_files(plugin_id, &out, has(args, "--slow"))
         }
-        Some("stale") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            let chunks = flag(args, "--chunks").map(|text| {
-                text.split(',')
-                    .map(|chunk| chunk.trim().to_owned())
-                    .collect::<Vec<_>>()
-            });
-            stale(plugin_id, chunks.as_deref())
+        Some("stale") => stale(args.get(1).ok_or(USAGE)?, chunks_flag(args).as_deref()),
+        Some("journeys") => journeys(args.get(1).ok_or(USAGE)?, chunks_flag(args).as_deref()),
+        Some("greenmail") => greenmail(args.get(1).map(String::as_str)),
+        Some("model") => model(args),
+        Some("route") => route(args.get(1).ok_or(USAGE)?, &ids_after_plugin(args)?),
+        Some("index") => index(args.get(1).ok_or(USAGE)?, has(args, "--write")),
+        Some("covered") => covered(args.get(1).ok_or(USAGE)?, &ids_after_plugin(args)?),
+        _ => Err(USAGE.to_owned()),
+    }
+}
+
+fn has(args: &[String], name: &str) -> bool {
+    args.iter().any(|a| a == name)
+}
+
+/// `--chunks 13,14` as its chunk names.
+fn chunks_flag(args: &[String]) -> Option<Vec<String>> {
+    let text = flag(args, "--chunks")?;
+    Some(
+        text.split(',')
+            .map(|chunk| chunk.trim().to_owned())
+            .collect(),
+    )
+}
+
+/// Every argument after the plugin, so `GM-01 GM-02` and `GM-01,GM-02` both work.
+fn ids_after_plugin(args: &[String]) -> Result<String, String> {
+    let rest = args.get(2..).filter(|rest| !rest.is_empty()).ok_or(USAGE)?;
+    Ok(rest.join(" "))
+}
+
+fn list_plugins() {
+    for plugin in test_data_plugins() {
+        let names: Vec<_> = plugin.profiles.iter().map(|p| p.name).collect();
+        println!("{:<24} {}", plugin.id, names.join(", "));
+    }
+}
+
+/// With `tsv`, for `pnpm try`: profile, then what it holds.
+fn profiles(plugin_id: &str, tsv: bool) -> Result<(), String> {
+    for profile in plugin(plugin_id)?.profiles {
+        if tsv {
+            println!("{}\t{}", profile.name, profile.about);
+        } else {
+            println!("{}", profile.name);
         }
-        Some("journeys") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            let chunks = flag(args, "--chunks").map(|text| {
-                text.split(',')
-                    .map(|chunk| chunk.trim().to_owned())
-                    .collect::<Vec<_>>()
-            });
-            journeys(plugin_id, chunks.as_deref())
+    }
+    Ok(())
+}
+
+/// With `tsv`, for `pnpm try`: plugin, plugin name, scenario, about, and the
+/// mail-server hint with its newlines as `\n`.
+fn list(tsv: bool) {
+    for s in scenarios::listed() {
+        if tsv {
+            let hint = s.mail_server.unwrap_or("").replace('\n', "\\n");
+            println!(
+                "{}\t{}\t{}\t{}\t{hint}",
+                s.plugin, s.plugin_name, s.name, s.about
+            );
+        } else {
+            println!("{:<16} {:<28} {}", s.plugin, s.name, s.about);
         }
-        Some("greenmail") => match args.get(1).map(String::as_str) {
-            Some("start") => {
-                let server = freeorbit_testdata::greenmail::Greenmail::start_shared()?;
-                println!("GreenMail is running for app-testing.");
-                println!("  server:   127.0.0.1");
-                println!("  port:     {} (IMAP)", server.port);
-                println!("  smtp:     {} (SMTP)", server.smtp_port);
-                println!("  sign in:  {}", freeorbit_testdata::greenmail::USER);
-                println!("  password: {}", freeorbit_testdata::greenmail::PASSWORD);
-                for seed in test_data_plugins()
-                    .into_iter()
-                    .filter_map(|plugin| plugin.mail_server_seed)
-                {
-                    println!("{}", (seed.fill)(server.port)?);
-                }
-                println!("Stop it with: cargo run -p freeorbit-testdata -- greenmail stop");
-                Ok(())
+    }
+}
+
+fn greenmail(command: Option<&str>) -> Result<(), String> {
+    use freeorbit_testdata::greenmail::{Greenmail, PASSWORD, USER};
+    match command {
+        Some("start") => {
+            let server = Greenmail::start_shared()?;
+            println!("GreenMail is running for app-testing.");
+            println!("  server:   127.0.0.1");
+            println!("  port:     {} (IMAP)", server.port);
+            println!("  smtp:     {} (SMTP)", server.smtp_port);
+            println!("  sign in:  {USER}");
+            println!("  password: {PASSWORD}");
+            for seed in test_data_plugins()
+                .into_iter()
+                .filter_map(|plugin| plugin.mail_server_seed)
+            {
+                println!("{}", (seed.fill)(server.port)?);
             }
-            Some("stop") => freeorbit_testdata::greenmail::Greenmail::stop_shared(),
-            Some("screen-start") => freeorbit_testdata::greenmail::Greenmail::start_screen(),
-            Some("screen-stop") => freeorbit_testdata::greenmail::Greenmail::stop_screen(),
-            _ => Err(USAGE.to_owned()),
-        },
-        Some("model") => match args.get(1).map(String::as_str) {
-            Some("start") => {
-                freeorbit_testdata::stand_in::start()?;
-                println!(
-                    "The stand-in model is answering at {}.",
-                    freeorbit_testdata::stand_in::address()
-                );
-                println!("Stop it with: cargo run -p freeorbit-testdata -- model stop");
-                Ok(())
-            }
-            Some("stop") => freeorbit_testdata::stand_in::stop(),
-            Some("serve") => freeorbit_testdata::stand_in::serve(),
-            Some("runner") => freeorbit_testdata::stand_in::serve_runner(&args[2..]),
-            _ => Err(USAGE.to_owned()),
-        },
-        Some("route") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            // Every argument after the plugin, so `GM-01 GM-02` and `GM-01,GM-02` both work.
-            let ids = args
-                .get(2..)
-                .filter(|rest| !rest.is_empty())
-                .ok_or(USAGE)?
-                .join(" ");
-            route(plugin_id, &ids)
+            println!("Stop it with: cargo run -p freeorbit-testdata -- greenmail stop");
+            Ok(())
         }
-        Some("index") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            index(plugin_id, args.iter().any(|a| a == "--write"))
+        Some("stop") => Greenmail::stop_shared(),
+        Some("screen-start") => Greenmail::start_screen(),
+        Some("screen-stop") => Greenmail::stop_screen(),
+        _ => Err(USAGE.to_owned()),
+    }
+}
+
+fn model(args: &[String]) -> Result<(), String> {
+    use freeorbit_testdata::stand_in;
+    match args.get(1).map(String::as_str) {
+        Some("start") => {
+            stand_in::start()?;
+            println!(
+                "The stand-in model is answering at {}.",
+                stand_in::address()
+            );
+            println!("Stop it with: cargo run -p freeorbit-testdata -- model stop");
+            Ok(())
         }
-        Some("covered") => {
-            let plugin_id = args.get(1).ok_or(USAGE)?;
-            // Every argument after the plugin, so `GM-01 GM-02` and `GM-01,GM-02` both work.
-            let ids = args
-                .get(2..)
-                .filter(|rest| !rest.is_empty())
-                .ok_or(USAGE)?
-                .join(" ");
-            covered(plugin_id, &ids)
-        }
+        Some("stop") => stand_in::stop(),
+        Some("serve") => stand_in::serve(),
+        Some("runner") => stand_in::serve_runner(&args[2..]),
         _ => Err(USAGE.to_owned()),
     }
 }
@@ -290,6 +299,9 @@ fn scenario(name: &str, data: PathBuf) -> Result<(), String> {
 /// chose it in the plugin. With `--read`, read it too.
 fn archive(plugin_id: &str, path: PathBuf, data: PathBuf, read_it: bool) -> Result<(), String> {
     let plugin = plugin(plugin_id)?;
+    let choose = plugin
+        .choose_archive
+        .ok_or_else(|| format!("{} reads no archive.", plugin.name))?;
     if !storage::paths::app_db_path(&data).exists() {
         return Err(format!(
             "{} has no app data. Build a scenario there first.",
@@ -297,7 +309,7 @@ fn archive(plugin_id: &str, path: PathBuf, data: PathBuf, read_it: bool) -> Resu
         ));
     }
     let core = open(&data).map_err(|e| e.to_string())?;
-    println!("{}", (plugin.choose_archive)(&core, &path, read_it)?);
+    println!("{}", choose(&core, &path, read_it)?);
     Ok(())
 }
 

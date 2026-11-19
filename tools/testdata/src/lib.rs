@@ -14,7 +14,7 @@ pub mod stamp;
 
 pub use freeorbit_testdata_base::{
     greenmail, open, open_for_app, plugins, rng, stand_in, MailServerSeed, ProfileInfo, Rng,
-    Scenario, TestDataPlugin, DEFAULT_SEED, TEST_SECRETS_FILE,
+    Scenario, Stamp, TestDataPlugin, DEFAULT_SEED, TEST_SECRETS_FILE,
 };
 pub use freeorbit_testdata_downlink as downlink;
 pub use freeorbit_testdata_uplink as uplink;
@@ -29,6 +29,7 @@ pub fn test_data_plugins() -> Vec<TestDataPlugin> {
     all
 }
 
+/// One plugin's test data, by its id.
 pub fn test_data_plugin(id: &str) -> Option<TestDataPlugin> {
     test_data_plugins()
         .into_iter()

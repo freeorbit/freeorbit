@@ -12,7 +12,7 @@ pub mod testkit;
 #[cfg(test)]
 pub(crate) use freeorbit_testdata_base::stub_model;
 pub(crate) use freeorbit_testdata_base::{
-    stand_in, ProfileInfo, Rng, Scenario, TestDataPlugin, DEFAULT_SEED,
+    stand_in, ProfileInfo, Rng, Scenario, Stamp, TestDataPlugin, DEFAULT_SEED,
 };
 #[cfg(test)]
 pub(crate) use testkit::open;
@@ -33,8 +33,6 @@ pub mod shared;
 pub mod wait;
 
 use std::path::Path;
-
-use freeorbit_core::Core;
 
 use shared::sizes::{self, Profile};
 
@@ -70,12 +68,17 @@ pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
         id: freeorbit_downlink::ID,
         name: "Downlink",
+        stamp: Stamp {
+            spec_updated: SPEC_UPDATED,
+            generator_updated: GENERATOR_UPDATED,
+            spec_fingerprint: SPEC_FINGERPRINT,
+        },
         profiles: PROFILES,
         formats: &["json"],
         generate,
         write_fixtures: fixtures::write_fixtures,
-        shape_check,
-        choose_archive,
+        shape_check: None,
+        choose_archive: None,
         scenarios: scenarios::all,
         scenario_hint: |_| None,
         scenario_today: |name| Some(scenarios::today(name)),
@@ -127,12 +130,4 @@ fn generate(profile: &str, format: &str, out: &Path, seed: u64) -> Result<(), St
         )?;
     }
     Ok(())
-}
-
-fn shape_check(_path: &Path) -> Result<String, String> {
-    Err("Downlink reads no outside file to check the shape of.".into())
-}
-
-fn choose_archive(_core: &Core, _path: &Path, _read_it: bool) -> Result<String, String> {
-    Err("Downlink reads no archive.".into())
 }

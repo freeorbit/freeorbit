@@ -167,6 +167,7 @@ pub fn stand_in(profile: Profile) -> Result<MailboxStandIn, CoreError> {
     MailboxStandIn::start(stand_in_config(USER, PASSWORD, profile)).map_err(other)
 }
 
+/// The prepare step opened with the Gmail IMAP offer shown and no server signed in.
 pub(crate) fn offered(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     core.set_journey_place(UPLINK, "prepare", "")?;
@@ -223,6 +224,7 @@ fn disconnected(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// The Gmail mailbox read over IMAP and scanned, Proton picked as the new provider, back on the prepare step.
 pub(crate) fn at_setup(core: &Core) -> Result<(), CoreError> {
     let _server = scan(core)?;
     uplink::pick_provider(&core.context(UPLINK)?, "proton")?;

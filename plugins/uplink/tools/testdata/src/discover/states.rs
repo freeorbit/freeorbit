@@ -108,6 +108,7 @@ fn paused(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// DS-GM-29 tiny read and scanned, the checklist open with its help shown.
 pub(crate) fn scanned(core: &Core) -> Result<(), CoreError> {
     read(core, Profile::Tiny)?;
     crate::read_scan(&core.context(UPLINK)?, &mut || false)?;
