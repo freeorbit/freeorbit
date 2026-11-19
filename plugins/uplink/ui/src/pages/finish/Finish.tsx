@@ -12,16 +12,14 @@ import {
   type Finish as FinishState,
   type RetireChoice,
 } from "@freeorbit/plugin-client";
-import { counted, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
-import { dayLabel, watchState } from "../../text/format.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
 import { FinishRetire } from "./FinishRetire.tsx";
+import { finishSteps, type StepId } from "./finishSteps.ts";
 import { FinishWatch } from "./FinishWatch.tsx";
 import styles from "./Finish.module.css";
-
-type StepId = "watch" | "backup" | "retire";
 
 // The Finish part (GM-21, GM-22, GM-23): watch for missed services, take a
 // final backup, then retire Gmail. Every step works with the assistant off.
@@ -75,31 +73,7 @@ export function Finish() {
   }
 
   const done = finish?.retired != null;
-  const steps = finish
-    ? [
-        {
-          id: "watch" as const,
-          title: "Watch for services you missed",
-          icon: "watch" as const,
-          note: watchNote(finish),
-          state: watchState(finish),
-        },
-        {
-          id: "backup" as const,
-          title: "Final Takeout backup",
-          icon: "backup" as const,
-          note: backupNote(finish),
-          state: finish.backup === "done" ? ("done" as const) : finish.backup === "skipped" ? ("skipped" as const) : ("none" as const),
-        },
-        {
-          id: "retire" as const,
-          title: "Retire Gmail",
-          icon: "retire" as const,
-          note: retireNote(finish),
-          state: done ? ("done" as const) : finish.backup === "not-started" ? ("none" as const) : ("waiting" as const),
-        },
-      ]
-    : [];
+  const steps = finish ? finishSteps(finish) : [];
 
   return (
     <div className={styles.page}>
@@ -140,24 +114,4 @@ export function Finish() {
       {!finish && <ErrorLine text={error} className={styles.error} />}
     </div>
   );
-}
-
-// The step list notes, as on the gm-finish frames.
-function watchNote(finish: FinishState): string {
-  const watch = finish.watch;
-  const review = watch.pending.length > 0 ? `${counted(watch.pending.length, "new", "new")} to review.` : "Nothing new.";
-  if (watch.mode === "takeout") return watch.pending.length > 0 ? review : "Bring in a newer Takeout.";
-  return watch.stopped ? `Stopped. ${review}` : `Watching. ${review}`;
-}
-
-function backupNote(finish: FinishState): string {
-  const on = finish.backupOn ? ` on ${dayLabel(finish.backupOn)}` : "";
-  if (finish.backup === "done") return `Done${on}.`;
-  if (finish.backup === "skipped") return `Skipped${on}.`;
-  return "Not done yet.";
-}
-
-function retireNote(finish: FinishState): string {
-  if (finish.retired) return `Finished${finish.retiredOn ? ` on ${dayLabel(finish.retiredOn)}` : ""}.`;
-  return finish.backup === "not-started" ? "Waits for the backup." : "Ready. Your choice.";
 }
