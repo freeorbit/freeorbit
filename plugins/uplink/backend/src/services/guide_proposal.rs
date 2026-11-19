@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use freeorbit_plugin_api::{
     AssistantProposal, AssistantTopic, PluginContext, PluginError, ProposalAsk, ProposalLink,
-    ProposalSection,
+    ProposalReplace, ProposalSection, ProposalWording,
 };
 use psl::Psl;
 use serde::Deserialize;
@@ -377,13 +377,37 @@ pub fn read(
         })
         .collect();
     let tab = tab_of(ctx, organization, catalog::shipped())?;
+    let subject = format!("{}, {}", row.name, row.task);
+    let replaces_own = tab.as_ref().is_some_and(|tab| tab.own.is_some());
+    let has_ours = tab.as_ref().is_some_and(|tab| tab.ours == OurTask::Covered);
     Ok(Some(AssistantProposal {
-        subject: format!("{}, {}", row.name, row.task),
+        wording: wording(&subject, replaces_own, has_ours),
+        subject,
         sections,
         sources,
-        replaces_own: tab.as_ref().is_some_and(|tab| tab.own.is_some()),
-        has_ours: tab.as_ref().is_some_and(|tab| tab.ours == OurTask::Covered),
     }))
+}
+
+/// The panel's words for a guide proposal (GM-29). Replacing the user's own
+/// guide asks first, and says whether ours still brings one back.
+fn wording(subject: &str, replaces_own: bool, has_ours: bool) -> ProposalWording {
+    let kept = match has_ours {
+        true => "Our guide stays, and Use our guide still brings it back.",
+        false => "We have no guide for it, so what you wrote cannot be brought back.",
+    };
+    ProposalWording {
+        save: "Save as my guide".into(),
+        note: format!("Nothing on the left changes until you save, and {subject} is not marked done."),
+        replace: replaces_own.then(|| ProposalReplace {
+            title: format!("Replace your guide for {subject}?"),
+            lines: vec![
+                "The proposal takes the place of the guide you wrote. What you wrote is deleted from this computer.".into(),
+                format!("{kept} {subject} is not marked done."),
+            ],
+            confirm: "Replace".into(),
+            keep: "Keep mine".into(),
+        }),
+    }
 }
 
 /// A section as the user's guide stores it, without any link that is not https.
@@ -451,6 +475,23 @@ mod tests {
             label: "Page".to_owned(),
             address: address.to_owned(),
         }
+    }
+
+    // GM-29.12, ARCH-008: Save asks first only over the user's own guide, and
+    // says whether ours still brings one back.
+    #[test]
+    fn save_asks_before_it_replaces_and_says_what_comes_back() {
+        assert!(wording("Example, Change email", false, true)
+            .replace
+            .is_none());
+        let line = |has_ours| {
+            let replace = wording("Example, Change email", true, has_ours)
+                .replace
+                .unwrap();
+            replace.lines[1].clone()
+        };
+        assert!(line(true).starts_with("Our guide stays"));
+        assert!(line(false).starts_with("We have no guide for it"));
     }
 
     /// Only the host's registrable domain decides the mark (GM-29):

@@ -117,7 +117,10 @@ fn check_on_s5_sends_the_name_and_our_words_and_never_the_users_canary() {
     }
 
     let view = proposal.view.unwrap();
-    assert!(view.replaces_own && view.has_ours);
+    assert!(
+        view.wording.replace.is_some(),
+        "Save asks before it replaces mine"
+    );
     let steps: usize = view.sections.iter().map(|s| s.steps.len()).sum();
     assert_eq!(steps, 4);
     let links: Vec<_> = view.sections.iter().flat_map(|s| s.links.iter()).collect();

@@ -269,8 +269,28 @@ fn send_all(
                 break;
             };
             flying.retain(|(i, _)| *i != index);
-            done += 1;
             let item = &queue[index];
+            if let Err(WebTaskFailed {
+                error: WebTaskError::OverShare(_),
+                ..
+            }) = &answer
+            {
+                // Core sent nothing: the service waits, ticked, and the run
+                // starts nothing more, as at the cap (GM-37.13, SEC-098).
+                at_cap = true;
+                ctx.with_db(|c| {
+                    store::set_service(
+                        c,
+                        run.id,
+                        &item.organization,
+                        ServiceState::Waiting,
+                        None,
+                        0,
+                    )
+                })?;
+                continue;
+            }
+            done += 1;
             let cost = match &answer {
                 Ok(reply) => reply.cost_micros,
                 Err(failed) => failed.cost_micros,
@@ -327,7 +347,7 @@ fn outcome(
             Some(Ending::Stopped(Some(words))),
         ),
         Err(WebTaskFailed {
-            error: WebTaskError::Service(words),
+            error: WebTaskError::Service(words) | WebTaskError::OverShare(words),
             ..
         }) => (ServiceState::Failed, Some(words), None),
     })

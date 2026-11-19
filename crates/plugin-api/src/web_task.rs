@@ -54,11 +54,17 @@ pub enum WebTaskError {
     /// This one task failed: a timeout, an overload, a refusal of the request,
     /// or a reply cut off. The next may still run (GM-37.9).
     Service(String),
+    /// Core sent nothing, since even the first round could pass the task's
+    /// share of the cap (SEC-098). Nothing was spent, and the run is at its cap.
+    OverShare(String),
 }
 
 impl fmt::Display for WebTaskError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (Self::Unavailable(text) | Self::Account(text) | Self::Service(text)) = self;
+        let (Self::Unavailable(text)
+        | Self::Account(text)
+        | Self::Service(text)
+        | Self::OverShare(text)) = self;
         f.write_str(text)
     }
 }

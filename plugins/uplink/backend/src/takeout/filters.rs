@@ -26,15 +26,15 @@ pub fn parse(xml: &str) -> Result<Vec<Filter>, String> {
     let mut current: Option<Vec<(String, String)>> = None;
     loop {
         match reader.read_event().map_err(|err| err.to_string())? {
-            Event::Start(e) if local(e.name().as_ref()) == b"entry" => current = Some(Vec::new()),
-            Event::End(e) if local(e.name().as_ref()) == b"entry" => {
+            Event::Start(e) if local(e.name().as_ref()) == "entry" => current = Some(Vec::new()),
+            Event::End(e) if local(e.name().as_ref()) == "entry" => {
                 if let Some(props) = current.take() {
                     if let Some(filter) = describe(&props) {
                         out.push(filter);
                     }
                 }
             }
-            Event::Empty(e) | Event::Start(e) if local(e.name().as_ref()) == b"property" => {
+            Event::Empty(e) | Event::Start(e) if local(e.name().as_ref()) == "property" => {
                 let Some(props) = current.as_mut() else {
                     continue;
                 };
@@ -45,8 +45,8 @@ pub fn parse(xml: &str) -> Result<Vec<Filter>, String> {
                         .map_err(|err| err.to_string())?
                         .into_owned();
                     match attr.key.as_ref() {
-                        b"name" => name = Some(text),
-                        b"value" => value = Some(text),
+                        "name" => name = Some(text),
+                        "value" => value = Some(text),
                         _ => {}
                     }
                 }
@@ -61,11 +61,9 @@ pub fn parse(xml: &str) -> Result<Vec<Filter>, String> {
     Ok(out)
 }
 
-fn local(name: &[u8]) -> &[u8] {
-    match name.iter().rposition(|b| *b == b':') {
-        Some(at) => &name[at + 1..],
-        None => name,
-    }
+/// A name without its namespace prefix, such as `entry` for `atom:entry`.
+fn local(name: &str) -> &str {
+    name.rsplit_once(':').map_or(name, |(_, local)| local)
 }
 
 fn describe(props: &[(String, String)]) -> Option<Filter> {

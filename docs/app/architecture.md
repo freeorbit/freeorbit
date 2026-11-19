@@ -272,6 +272,9 @@ Claude is the one named cloud model (APP-44, D-APP-040), in `crates/core/src/ai/
 - **Web task.** A plugin asks core for one fixed request through the plugin API (`WebTask` in `crates/plugin-api`). D-APP-041 allows it only here.
   - The plugin gives a fixed system prompt, its data as one marked block, a reply schema, and the web limits: how many searches and fetches, and the domains a fetch may reach.
   - Core adds Claude's `web_search` and `web_fetch` server tools with those limits, asks for the schema with structured outputs, and caches the fixed system prompt.
+  - A task carries its share of the run's cap (`max_cost_micros`), and each page is cut to 4,000 tokens (`max_content_tokens`).
+  - Before each round, core counts the request, every search left, and every fetch left as a full page, and holds the reply to what is left (SEC-098). Only what a search returns and Claude's re-reads within a round are not counted ahead.
+  - With too little left, core stops: before the first round it is `OverShare`, and the plugin's run ends at its cap with that service still waiting; after it, the task fails.
   - Core returns the reply, the addresses Claude fetched, and the usage. The plugin checks the reply; core never stores it.
   - The task names the plugin's `claude-web` tool line (`ToolKind::ClaudeWeb`). Off refuses it, and nothing is sent. On Ask each time, the shell's yes lets one run's tasks go (`allow_claude_tasks`, D-GM-119). The assistant off, Claude not connected, or the line Off ends a run (`WebTaskError::Unavailable`); a refused account ends it too (`Account`); any other failure fails one task (`Service`).
   - A task runs inside a plugin job, through `PluginContext::web_task`. Core runs at most 3 at once for a plugin, and sends a paused tool turn back at most 4 times.
@@ -303,6 +306,8 @@ The runner, the model downloads, and the panel are all in the app. A plugin ship
   - A proposal's fixed steps are one search, then up to the plugin's limit of the https results.
   - Core makes every call, so a model calls nothing and a page cannot add a step.
 - **Proposals.** A plugin can ask for a structured reply, in `crates/core/src/ai/proposal.rs`. Core calls the tool, asks the model for JSON, and holds the reply in memory. The plugin reads it for the panel and stores it only on Save, so the page never hands back what is saved. It ends with its topic.
+  - The words around it are the plugin's, in `AssistantProposal.wording`: the Save label, the line under it, and what Save asks before it replaces the user's own text (`replace`, which core also requires a yes for).
+  - Before a reply, the panel's own lines are plain: "This reply could not be read", "Ask about this", and "The topic goes to your tool" (D-APP-082).
 - **Model choice.** Core stores a model per plugin, and falls back to the default from Settings (APP-31).
 - **Conversations.** They are held in memory, per plugin, until the app quits. They are never written to disk, so they are not in a backup.
 

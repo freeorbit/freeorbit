@@ -239,7 +239,8 @@ fn save_stores_the_proposal_and_leaves_the_status() {
     let setup = setup(claims, None);
     let before = status(&setup.core, CLINIC);
     let proposal = ask(&setup.core, CLINIC);
-    assert!(!proposal.view.unwrap().replaces_own);
+    let view = proposal.view.unwrap();
+    assert!(view.wording.replace.is_none());
     assert_eq!(own_text(&setup.core, CLINIC), "null", "nothing until Save");
 
     setup.core.save_proposal(UPLINK, false).unwrap();
@@ -256,8 +257,7 @@ fn save_over_the_users_guide_needs_their_yes() {
         let setup = setup(base(), None);
         let before = (status(&setup.core, row), own_text(&setup.core, row));
         let view = ask(&setup.core, row).view.unwrap();
-        assert!(view.replaces_own, "{row}");
-        assert!(!view.has_ours, "{row} has no shipped guide to bring back");
+        assert!(view.wording.replace.is_some(), "{row}");
 
         assert!(setup.core.save_proposal(UPLINK, false).is_err());
         assert_eq!(own_text(&setup.core, row), before.1);

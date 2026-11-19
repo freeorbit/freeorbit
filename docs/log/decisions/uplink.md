@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-148 | 2026-11-20 | The Fetch confirmation says a run may pass the cap by a few cents at most, for what Claude reads in its last step. | SEC-098: search results and re-reads within a round cannot be counted ahead; each page is held to 4,000 tokens. Ken, 2026-11-20. | active |
 | D-GM-147 | 2026-11-19 | The checklist search is an always-visible field above the filters, and narrows within the category and status filters. | One less click in a narrow panel, and the filters keep meaning what they say. | active |
 | D-GM-146 | 2026-11-19 | The Guides tab gets no search in this chunk. | Another change is open on that tab, and the checklist is where Ken asked for it. | active |
 | D-GM-145 | 2026-11-19 | The checklist search matches a service's name and its domains, not its mail kinds or task tags. | A sender domain finds a service whose name differs from it, and kinds like invoice would match hundreds. | active |

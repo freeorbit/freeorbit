@@ -739,3 +739,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** Six WebKit apps at once exhaust the GPU driver here, as 8 did before (2026-11-15). Each screen worker runs under systemd, not as a child of the run, and ignores SIGTERM.
 - **Workaround.** Run at 3 or 4 jobs. To stop a run: `kill -9` each `wf.mjs screens` worker of the worktree with its children, then `systemctl --user stop 'freeorbit-agent-*'`. Leave the main checkout's own `pnpm dev` app alone.
 - **Check.** `systemctl --user list-units 'freeorbit-agent-*'` lists nothing.
+
+### Guides services fail "It reached its share of the cap" and leave Find new unticked
+
+2026-11-20. Fixed, in 37x.
+
+- **Symptom.** After 37x counted web_fetch pages in a task's share, three `guides_tab` scenario tests failed with "Tick a service to fetch first": the first run's later services had failed with "It reached its share of the cap, so it stopped." and were unticked.
+- **Cause.** The run starts a service when what is left covers its 6 to 10 cent estimate, but core's worst case for a first round (four 4,000-token pages, three searches, a minimal reply) is about 8 cents. Core refused before sending anything, and the run counted that as a failure.
+- **Fix.** Core returns `WebTaskError::OverShare` when it stops before the first round. The run puts that service back to Waiting, starts nothing more, and ends at its cap, so the rest stay ticked (GM-37.13). A stop after a round still fails the task.
+- **Check.** `cargo test -p freeorbit-testdata-uplink --lib guides_tab` passes; `a_run_stops_before_the_cap` checks that no service fails for the cap.

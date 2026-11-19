@@ -297,6 +297,12 @@ mod tests {
             "the run stays within its cap (SEC-098)"
         );
         assert!(view.lists.find_new.iter().filter(|r| r.ticked).count() > 0);
+        // A service core would not start within its share waits, ticked; it
+        // is never failed for the cap (SEC-098).
+        assert!(run
+            .services
+            .iter()
+            .all(|s| !s.reason.as_deref().unwrap_or("").contains("cap")));
         for failed in run
             .services
             .iter()

@@ -12,14 +12,14 @@ const chat = (tool: string | null) => ({ proposal: tool ? { toolInUse: true } : 
 test("on this computer, nothing is sent, unless a tool is in use", () => {
   const here = panel({ onThisComputer: true });
   assert.equal(whereItGoes(here, chat(null)), "Runs on this computer. Nothing is sent anywhere.");
-  assert.equal(whereItGoes(here, chat("search")), "Runs on this computer. The service name goes to your tool.");
+  assert.equal(whereItGoes(here, chat("search")), "Runs on this computer. The topic goes to your tool.");
   assert.equal(modelPlace(here), "This computer");
 });
 
 test("a cloud model names its host, and the tool too", () => {
   const cloud = panel({ cloud: true, onThisComputer: true });
   assert.equal(whereItGoes(cloud, chat(null)), "Runs at ai.example. What you ask goes there.");
-  assert.equal(whereItGoes(cloud, chat("search")), "Runs at ai.example. What you ask goes there. The service name goes to your tool.");
+  assert.equal(whereItGoes(cloud, chat("search")), "Runs at ai.example. What you ask goes there. The topic goes to your tool.");
   assert.equal(modelPlace(cloud), "Cloud");
 });
 
