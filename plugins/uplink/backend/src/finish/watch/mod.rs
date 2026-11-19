@@ -8,7 +8,6 @@ mod store;
 use std::collections::BTreeMap;
 use std::time::Duration;
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{CoreStep, JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -21,8 +20,9 @@ use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
 pub(crate) use store::clear_problem;
 use store::{
-    checked_against, ensure_state, load_state, read_to, save_check, save_proposals, save_read_to,
-    saved_forwarded, watch_senders,
+    accepted_proposals, checked_against, decide_proposal, load_state, owner, read_to,
+    save_archive_read, save_check, save_proposals, save_read_to, save_stopped, saved_forwarded,
+    watch_senders,
 };
 
 pub const JOB_KIND: &str = "finish-watch";
@@ -81,7 +81,10 @@ pub struct Watch {
     pub provider_name: Option<String>,
     pub new_address: Option<String>,
     pub stopped: bool,
+    /// A check of the new mailbox is running.
     pub checking: bool,
+    /// A newer Takeout is being read, apart from a mailbox check (UI-016).
+    pub reading_takeout: bool,
     /// `YYYY-MM-DD HH:MM`, local time.
     pub checked: Option<String>,
     #[specta(type = specta_typescript::Number)]
@@ -116,9 +119,12 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         None | Some(WatchProblem::Unreachable) => WatchMode::Mailbox,
         Some(_) => WatchMode::Takeout,
     };
-    let checking = jobs.iter().any(|job| {
-        (job.kind == JOB_KIND || job.kind == TAKEOUT_JOB_KIND) && job.state == JobState::Running
-    });
+    let running = |kind: &str| {
+        jobs.iter()
+            .any(|job| job.kind == kind && job.state == JobState::Running)
+    };
+    let checking = running(JOB_KIND);
+    let reading_takeout = running(TAKEOUT_JOB_KIND);
     let failed = jobs
         .iter()
         .find(|job| {
@@ -143,6 +149,7 @@ pub fn view(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Watch, PluginEr
         new_address: setup.and_then(|s| s.address.map(|a| a.address)),
         stopped: stored.stopped,
         checking,
+        reading_takeout,
         checked: stored.checked,
         forwarded: stored.forwarded,
         takeout_on: scan::newest_scanned(ctx)?,
@@ -199,13 +206,7 @@ pub fn tick(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Vec<CoreStep>, 
 
 /// Accept or dismiss one sender. An accepted one becomes a To do row.
 pub fn decide(ctx: &PluginContext, organization: &str, accept: bool) -> Result<(), PluginError> {
-    let state = if accept { "accepted" } else { "dismissed" };
-    let changed = ctx.with_db(|conn| {
-        Ok(conn.execute(
-            "UPDATE watch_proposal SET state = ?2 WHERE organization = ?1 AND state != 'accepted'",
-            params![organization, state],
-        )?)
-    })?;
+    let changed = ctx.with_db(|conn| decide_proposal(conn, organization, accept))?;
     if changed == 0 {
         return Err(PluginError::Other(
             "That service is no longer waiting.".into(),
@@ -221,14 +222,7 @@ pub fn set_stopped(
     stopped: bool,
     jobs: &[JobSnapshot],
 ) -> Result<Vec<CoreStep>, PluginError> {
-    ctx.with_db(|conn| {
-        ensure_state(conn)?;
-        conn.execute(
-            "UPDATE watch_state SET stopped = ?1 WHERE id = 1",
-            params![stopped as i64],
-        )?;
-        Ok(())
-    })?;
+    ctx.with_db(|conn| save_stopped(conn, stopped))?;
     if stopped {
         return Ok(Vec::new());
     }
@@ -237,28 +231,7 @@ pub fn set_stopped(
 
 /// Accepted senders, for the checklist (GM-21 uses the GM-17 statuses).
 pub(crate) fn accepted(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(
-            "SELECT organization, name, count, earliest, latest, kinds, domains, addresses
-             FROM watch_proposal WHERE state = 'accepted'",
-        )?;
-        let rows = stmt.query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                Org {
-                    name: row.get(1)?,
-                    count: row.get::<_, i64>(2)? as u64,
-                    earliest: row.get(3)?,
-                    latest: row.get(4)?,
-                    kinds: crate::services::placement::split_list(&row.get::<_, String>(5)?),
-                    domains: crate::services::placement::split_list(&row.get::<_, String>(6)?),
-                    addresses: crate::services::placement::split_list(&row.get::<_, String>(7)?),
-                    ..Org::named(String::new())
-                },
-            ))
-        })?;
-        Ok(rows.collect::<Result<BTreeMap<_, _>, _>>()?)
-    })
+    ctx.with_db(accepted_proposals)
 }
 
 /// The mailbox check: read forwarded mail's headers and propose new senders.
@@ -271,7 +244,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     }
     let account = crate::moving::copy::account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let old = owner(ctx)?;
+    let old = ctx.with_db(owner)?;
     let clock = Clock::of(ctx);
     let mut orgs = BTreeMap::new();
     let mut forwarded = 0;
@@ -362,12 +335,7 @@ pub fn run_takeout(
     let known = checked_against(ctx)?;
     ctx.with_tx(|conn| {
         save_proposals(conn, orgs, false, &known)?;
-        ensure_state(conn)?;
-        conn.execute(
-            "UPDATE watch_state SET archive_read = strftime('%Y-%m-%d', 'now', 'localtime') WHERE id = 1",
-            [],
-        )?;
-        Ok(())
+        save_archive_read(conn)
     })?;
     Ok(JobRun::Finished)
 }
@@ -387,18 +355,6 @@ fn was_forwarded(headers: &[(String, String)], old: Option<&str>) -> bool {
                         .contains(&old.to_ascii_lowercase())
             })
         })
-}
-
-fn owner(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
-    ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT address FROM takeout_owner WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?)
-    })
 }
 
 #[cfg(test)]

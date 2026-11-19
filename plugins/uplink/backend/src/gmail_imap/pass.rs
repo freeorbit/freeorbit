@@ -58,8 +58,8 @@ fn walk<T>(
     let mut paused = false;
     'folders: for folder in &listed {
         let exists = rt
-            .block_on(session.examine(&crate::mailbox_name::encode(&folder.name)))
-            .map_err(|e| wrap(e.into()))?
+            .block_on(imap::examine(&mut session, &folder.name))
+            .map_err(wrap)?
             .exists;
         let mut place = Place {
             rt: &rt,

@@ -10,7 +10,7 @@ use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use super::store::today;
+use super::today;
 use crate::services::catalog::{GuideSource, TaskId};
 
 /// The longest flag reason kept.

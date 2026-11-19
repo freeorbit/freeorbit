@@ -159,8 +159,8 @@ mod tests {
     // they may be stale; a flag says only that it was flagged, never why.
     #[test]
     fn a_check_sends_the_sections_and_why_but_no_reason() {
-        use super::super::flags::GuideWhich;
         use crate::services::catalog::GuideBody;
+        use crate::services::guide_store::flags::GuideWhich;
         let current = Current {
             task: TaskId::ChangeEmail,
             which: GuideWhich::Ours,

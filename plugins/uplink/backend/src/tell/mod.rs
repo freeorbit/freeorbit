@@ -204,9 +204,8 @@ pub struct TellSummary {
 /// (PERF-024). A pick is always a listed person: picks are made from the
 /// list, and leave with it when the archive is read again.
 pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary, PluginError> {
-    // My own card is no one to tell (GM-19.5), so a pick of it does not count.
-    let new_address = crate::provider::setup::setup(ctx)?
-        .and_then(|s| s.address.map(|a| a.address.to_ascii_lowercase()));
+    let new_address =
+        crate::provider::setup::setup(ctx)?.and_then(|s| s.address.map(|a| a.address));
     ctx.with_db(|conn| {
         let owner: Option<String> = conn
             .query_row(
@@ -215,23 +214,31 @@ pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary
                 |row| row.get(0),
             )
             .optional()?;
-        let own = (
-            owner.as_deref().map(str::to_ascii_lowercase),
-            new_address.clone(),
-        );
-        let count = |state: Option<&str>| -> Result<u64, PluginError> {
-            Ok(conn.query_row(
-                "SELECT count(*) FROM tell_pick p
-                 LEFT JOIN tell_result r ON r.email = p.email
-                 WHERE p.email IS NOT ?1 AND p.email IS NOT ?2
-                   AND (?3 IS NULL OR r.state = ?3)",
-                params![own.0, own.1, state],
-                |row| row.get::<_, i64>(0),
-            )? as u64)
+        // My own card is no one to tell (GM-19.5), so a pick of it does not
+        // count, by the same rule the list leaves it out by (MOD-228).
+        let own = [owner.as_deref(), new_address.as_deref()];
+        let mine = own_card_keys(conn, own)?;
+        let states: Vec<Option<String>> = conn
+            .prepare(
+                "SELECT p.email, r.state FROM tell_pick p
+                 LEFT JOIN tell_result r ON r.email = p.email",
+            )?
+            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get(1)?)))?
+            .filter_map(|row| match row {
+                Ok((email, _)) if mine.contains(&email) => None,
+                Ok((_, state)) => Some(Ok(state)),
+                Err(err) => Some(Err(err)),
+            })
+            .collect::<Result<_, _>>()?;
+        let count = |state: &str| {
+            states
+                .iter()
+                .filter(|s| s.as_deref() == Some(state))
+                .count() as u64
         };
-        let picked = count(None)?;
-        let sent = count(Some("sent"))?;
-        let told = count(Some("told"))?;
+        let picked = states.len() as u64;
+        let sent = count("sent");
+        let told = count("told");
         let nobody = conn
             .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
                 row.get::<_, bool>(0)
@@ -247,6 +254,48 @@ pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary
             old_address,
         })
     })
+}
+
+/// Whether a card is my own: any of its addresses is my old or new one
+/// (GM-19.5). The one rule for the list and its counts (MOD-228).
+fn is_own_card(emails: &str, own: [Option<&str>; 2]) -> bool {
+    emails.split('\n').any(|e| {
+        own.into_iter()
+            .flatten()
+            .any(|own| e.eq_ignore_ascii_case(own))
+    })
+}
+
+/// A card's key, as its pick is kept: its first address, in lower case.
+fn pick_key(emails: &str) -> Option<String> {
+    emails
+        .split('\n')
+        .find(|e| !e.is_empty())
+        .map(str::to_ascii_lowercase)
+}
+
+/// The pick keys of my own cards, read without building the contact list
+/// (PERF-024): SQL finds the cards that name an own address anywhere, and
+/// `is_own_card` decides.
+fn own_card_keys(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+    own: [Option<&str>; 2],
+) -> Result<BTreeSet<String>, PluginError> {
+    let mut keys = BTreeSet::new();
+    let mut stmt = conn
+        .prepare_cached("SELECT emails FROM contact WHERE instr(lower(emails), lower(?1)) > 0")?;
+    for address in own.into_iter().flatten() {
+        let cards = stmt
+            .query_map([address], |row| row.get::<_, String>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        keys.extend(
+            cards
+                .iter()
+                .filter(|emails| is_own_card(emails, own))
+                .filter_map(|emails| pick_key(emails)),
+        );
+    }
+    Ok(keys)
 }
 
 /// The Tell tab: the people, the message, and how sending stands.
@@ -275,24 +324,17 @@ pub fn state(ctx: &PluginContext, jobs: &[JobSnapshot]) -> Result<Tell, PluginEr
         nobody,
     } = saved;
     // My own card, under my old or new address, is no one to tell (GM-19.5).
-    let mine = |emails: &str| {
-        emails.split('\n').any(|e| {
-            [owner.as_deref(), new_address.as_deref()]
-                .into_iter()
-                .flatten()
-                .any(|own| e.eq_ignore_ascii_case(own))
-        })
-    };
+    let own = [owner.as_deref(), new_address.as_deref()];
     let kept = contacts.len() as u64;
     let people: Vec<Person> = contacts
         .into_iter()
-        .filter(|(_, emails)| !mine(emails))
+        .filter(|(_, emails)| !is_own_card(emails, own))
         .map(|(name, emails)| {
             let email = emails
                 .split('\n')
                 .find(|e| !e.is_empty())
                 .map(str::to_owned);
-            let key = email.as_deref().map(str::to_ascii_lowercase);
+            let key = pick_key(&emails);
             let result = key.as_ref().and_then(|k| results.get(k));
             Person {
                 name,
@@ -520,6 +562,36 @@ pub fn to_send(tell: &Tell) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // GM-19.5, MOD-228: a card with my address second is my own, in the
+    // list and in its counts alike.
+    #[test]
+    fn my_card_is_mine_whichever_address_it_lists_first() {
+        let conn = freeorbit_plugin_api::rusqlite::Connection::open_in_memory().unwrap();
+        conn.execute_batch(
+            "CREATE TABLE contact (n INTEGER PRIMARY KEY, name TEXT NOT NULL, emails TEXT NOT NULL);
+             INSERT INTO contact (name, emails) VALUES
+               ('Mara', 'mara.work@example.test' || char(10) || 'Mara@Gmail.test'),
+               ('Theo', 'theo@example.test' || char(10) || 'theo.mara@gmail.test.example'),
+               ('Ines', 'ines@example.test');",
+        )
+        .unwrap();
+        let own = [Some("mara@gmail.test"), Some("mara@newmail.example.net")];
+        assert!(is_own_card("mara.work@example.test\nMara@Gmail.test", own));
+        assert!(!is_own_card(
+            "theo@example.test\ntheo.mara@gmail.test.example",
+            own
+        ));
+        let keys = own_card_keys(&conn, own).unwrap();
+        assert_eq!(
+            keys.into_iter().collect::<Vec<_>>(),
+            ["mara.work@example.test"]
+        );
+        assert_eq!(
+            pick_key("\nInes@Example.test").as_deref(),
+            Some("ines@example.test")
+        );
+    }
 
     #[test]
     fn the_template_names_both_addresses() {

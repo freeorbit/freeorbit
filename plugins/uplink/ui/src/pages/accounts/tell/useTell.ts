@@ -23,7 +23,7 @@ import { draftLine } from "./tellParts.ts";
  * the archive's counts, the setup and sign-in, and the approved mail server.
  * A scan's or a move's writes touch none of them, so they no longer re-read
  * every contact (PERF-030). The Uplink test
- * `the_tell_tab_watches_every_table_its_read_uses` reads this list (MOD-238).
+ * `the_tell_tab_watches_every_table_its_read_uses` reads this list (MOD-240).
  */
 const TELL_READS: Watch[] = [
   {

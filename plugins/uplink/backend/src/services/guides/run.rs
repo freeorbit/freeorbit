@@ -9,13 +9,17 @@ use freeorbit_plugin_api::{
 };
 
 use super::check::{check_rows, Current};
-use super::flags::{self, GuideWhich};
-use super::list::{lists, FindRow};
+use super::list::{lists, Reads};
 use super::reply::{check_reply, FoundTask, Subject};
 use super::request::Request;
-use super::store::{self, today, FoundGuide, RunKind, RunState, ServiceState, StoredGuide};
+use super::store::{self, RunKind, RunState, ServiceState};
 use crate::services::catalog::{shipped, TaskId};
-use crate::services::scan::load_visible;
+use crate::services::guide_store::flags::{self, GuideWhich};
+use crate::services::guide_store::found::{
+    keep_found, recheck_found, tab_label, FoundGuide, StoredGuide,
+};
+use crate::services::guide_store::today;
+use crate::services::scan::FoundService;
 
 pub const JOB_KIND: &str = "guides-run";
 /// The cap's range, in cents (D-GM-120).
@@ -35,31 +39,22 @@ pub struct Started {
     pub tasks: u32,
 }
 
-/// Start a run of Find new's ticked services within `cap_cents`. Nothing is
-/// sent until the job runs.
-pub fn start(ctx: &PluginContext, cap_cents: u32) -> Result<Started, PluginError> {
-    begin(ctx, RunKind::Find, cap_cents)
-}
-
-/// Start a check of Check existing's ticked rows within `cap_cents` (GM-39.3).
-pub fn start_check(ctx: &PluginContext, cap_cents: u32) -> Result<Started, PluginError> {
-    begin(ctx, RunKind::Check, cap_cents)
-}
-
-/// Start a run of either kind: its ticked rows, each with its estimate, and
-/// the ticks reset so the next list ticks afresh (GM-36.3).
-fn begin(ctx: &PluginContext, kind: RunKind, cap_cents: u32) -> Result<Started, PluginError> {
+/// Start a run of either kind within `cap_cents`: its ticked rows, each with
+/// its estimate, and the ticks reset so the next list ticks afresh (GM-36.3,
+/// GM-39.3). Nothing is sent until the job runs.
+pub fn start(ctx: &PluginContext, kind: RunKind, cap_cents: u32) -> Result<Started, PluginError> {
     if !(MIN_CAP_CENTS..=MAX_CAP_CENTS).contains(&cap_cents) {
         return Err(PluginError::Other("The cap takes $0.10 to $100.".into()));
     }
+    let reads = Reads::read(ctx)?;
     let services: Vec<(String, u32)> = match kind {
-        RunKind::Find => lists(ctx, shipped())?
+        RunKind::Find => lists(ctx, shipped(), &reads)?
             .find_new
             .into_iter()
-            .filter(|r: &FindRow| r.ticked && r.held.is_none())
+            .filter(|r| r.ticked && r.held.is_none())
             .map(|r| (r.organization, r.estimate_cents))
             .collect(),
-        RunKind::Check => check_rows(ctx, shipped(), cap_cents)?
+        RunKind::Check => check_rows(ctx, shipped(), &reads, cap_cents)?
             .into_iter()
             .filter(|(row, _)| row.ticked && row.held.is_none())
             .map(|(row, _)| (row.organization, row.estimate_cents))
@@ -95,6 +90,10 @@ struct Next {
     estimate_cents: u32,
 }
 
+/// One kind's step for a waiting service and its estimate: the service as it
+/// will be sent, or None when its row is gone from the list.
+type Step = dyn Fn(&FoundService, u32) -> Option<Next>;
+
 /// How the run ends early, if it does.
 enum Ending {
     Refused(String),
@@ -109,10 +108,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     if run.state != RunState::Running {
         return Ok(JobRun::Finished);
     }
-    let queue = match run.kind {
-        RunKind::Find => queue(ctx, &run)?,
-        RunKind::Check => check_queue(ctx, &run)?,
-    };
+    let queue = queue(ctx, &run)?;
     let (ending, at_cap) = send_all(ctx, &run, &queue, pause)?;
     finish(ctx, run.id, ending, at_cap)?;
     Ok(JobRun::Finished)
@@ -128,92 +124,83 @@ fn left_out(
     ctx.with_db(|c| store::set_service(c, run, organization, ServiceState::LeftOut, Some(why), 0))
 }
 
-/// The waiting services as they will be sent, in order. One that has a guide
-/// now, or no domains to read on, is left out with the reason (GM-37.10).
+/// The waiting services as they will be sent, in order. One whose row is
+/// gone from its list (it has a guide now, or is not stale now), or that has
+/// no domains to read on, is left out with the reason (GM-37.10).
 fn queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, PluginError> {
-    let listed = lists(ctx, shipped())?.find_new;
-    let (rows, _) = load_visible(ctx)?;
-    let mut queue = Vec::new();
-    for service in run
-        .services
-        .iter()
-        .filter(|s| s.state == ServiceState::Waiting)
-    {
-        let row = rows.iter().find(|r| r.organization == service.organization);
-        let find = listed
-            .iter()
-            .find(|r| r.organization == service.organization);
-        match (row, find) {
-            (Some(row), Some(_)) if row.added => left_out(
-                ctx,
-                run.id,
-                &service.organization,
-                "It has no domains to read help pages on.",
-            )?,
-            (Some(row), Some(find)) => queue.push(Next {
-                organization: row.organization.clone(),
-                request: Request::new(
-                    &row.name,
-                    std::slice::from_ref(&row.organization),
-                    &row.category,
-                    &find.tasks,
-                )
-                .with_own(find.added.iter().map(|t| t.name.clone()).collect()),
-                asked: find.tasks.clone(),
-                // Matched in the reply by the name as sent (STD-017).
-                own: find
-                    .added
-                    .iter()
-                    .map(|t| (t.id.clone(), super::request::sent_name(&t.name)))
-                    .collect(),
-                checking: Vec::new(),
-                estimate_cents: service.estimate_cents,
-            }),
-            _ => left_out(ctx, run.id, &service.organization, "It has a guide now.")?,
+    let reads = Reads::read(ctx)?;
+    let step: Box<Step> = match run.kind {
+        RunKind::Find => {
+            let listed = lists(ctx, shipped(), &reads)?.find_new;
+            Box::new(move |row, estimate_cents| {
+                let find = listed.iter().find(|r| r.organization == row.organization)?;
+                Some(Next {
+                    organization: row.organization.clone(),
+                    request: Request::new(
+                        &row.name,
+                        std::slice::from_ref(&row.organization),
+                        &row.category,
+                        &find.tasks,
+                    )
+                    .with_own(find.added.iter().map(|t| t.name.clone()).collect()),
+                    asked: find.tasks.clone(),
+                    // Matched in the reply by the name as sent (STD-017).
+                    own: find
+                        .added
+                        .iter()
+                        .map(|t| (t.id.clone(), super::request::sent_name(&t.name)))
+                        .collect(),
+                    checking: Vec::new(),
+                    estimate_cents,
+                })
+            })
         }
-    }
-    Ok(queue)
-}
-
-/// A check's waiting services as they will be sent. One no longer stale, or
-/// with no domains, is left out with the reason.
-fn check_queue(ctx: &PluginContext, run: &store::Run) -> Result<Vec<Next>, PluginError> {
-    let listed = check_rows(ctx, shipped(), run.cap_cents)?;
-    let (rows, _) = load_visible(ctx)?;
+        RunKind::Check => {
+            let listed = check_rows(ctx, shipped(), &reads, run.cap_cents)?;
+            Box::new(move |row, estimate_cents| {
+                let (_, current) = listed
+                    .iter()
+                    .find(|(r, _)| r.organization == row.organization)?;
+                Some(Next {
+                    organization: row.organization.clone(),
+                    request: Request::check(
+                        &row.name,
+                        std::slice::from_ref(&row.organization),
+                        &row.category,
+                        current,
+                    ),
+                    asked: current.iter().map(|c| c.task).collect(),
+                    own: Vec::new(),
+                    checking: current
+                        .iter()
+                        .map(|c: &Current| (c.task, c.which))
+                        .collect(),
+                    estimate_cents,
+                })
+            })
+        }
+    };
+    let gone = match run.kind {
+        RunKind::Find => "It has a guide now.",
+        RunKind::Check => "It is not stale now.",
+    };
     let mut queue = Vec::new();
     for service in run
         .services
         .iter()
         .filter(|s| s.state == ServiceState::Waiting)
     {
-        let row = rows.iter().find(|r| r.organization == service.organization);
-        let check = listed
-            .iter()
-            .find(|(r, _)| r.organization == service.organization);
-        match (row, check) {
-            (Some(row), Some(_)) if row.added => left_out(
+        let row = reads.service(&service.organization);
+        let next = row.and_then(|row| step(row, service.estimate_cents).map(|next| (row, next)));
+        match next {
+            Some((row, _)) if row.added => left_out(
                 ctx,
                 run.id,
                 &service.organization,
                 "It has no domains to read help pages on.",
             )?,
-            (Some(row), Some((_, current))) => queue.push(Next {
-                organization: row.organization.clone(),
-                request: Request::check(
-                    &row.name,
-                    std::slice::from_ref(&row.organization),
-                    &row.category,
-                    current,
-                ),
-                asked: current.iter().map(|c| c.task).collect(),
-                own: Vec::new(),
-                checking: current
-                    .iter()
-                    .map(|c: &Current| (c.task, c.which))
-                    .collect(),
-                estimate_cents: service.estimate_cents,
-            }),
-            _ => left_out(ctx, run.id, &service.organization, "It is not stale now.")?,
+            Some((_, next)) => queue.push(next),
+            None => left_out(ctx, run.id, &service.organization, gone)?,
         }
     }
     Ok(queue)
@@ -423,12 +410,12 @@ fn keep(
                 // Either answer clears the flag (GM-39.6).
                 flags::unflag(conn, &item.organization, task)?;
             }
-            let label = builtin.map(|t| t.label().to_owned()).unwrap_or_else(|| {
-                item.own
-                    .iter()
-                    .find(|(id, _)| id == tab)
-                    .map_or_else(|| tab.clone(), |(_, name)| name.clone())
-            });
+            let own_name = item
+                .own
+                .iter()
+                .find(|(id, _)| id == tab)
+                .map(|(_, name)| name.clone());
+            let label = tab_label(tab, own_name).unwrap_or_else(|| tab.clone());
             let guide = match guide {
                 FoundTask::Covered { sections, sources } => StoredGuide::Covered {
                     sections: sections.clone(),
@@ -440,7 +427,7 @@ fn keep(
                     continue;
                 }
             };
-            store::keep_found(
+            keep_found(
                 conn,
                 &FoundGuide {
                     organization: item.organization.clone(),
@@ -475,9 +462,7 @@ fn still_matches(
         Some(GuideWhich::Ours) => {
             flags::keep_checked_ours(conn, organization, task, sources, today)
         }
-        Some(GuideWhich::Found) => {
-            store::recheck_found(conn, organization, task.id(), sources, today)
-        }
+        Some(GuideWhich::Found) => recheck_found(conn, organization, task.id(), sources, today),
         None => Ok(()),
     }
 }

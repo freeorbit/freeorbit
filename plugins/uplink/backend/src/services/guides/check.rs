@@ -8,12 +8,13 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::flags::{self, CheckedOurs, GuideFlag, GuideWhich};
-use super::list::{default_ticks, held, Pick};
-use super::store::{self, today, FoundGuide, StoredGuide};
+use super::list::{default_ticks, held, Pick, Reads};
+use super::store;
 use crate::services::catalog::{Catalog, GuideSection, Service, TaskId};
-use crate::services::guide::{has_own, our_guide, own_guides, shipped_for, OwnTab};
-use crate::services::scan::load_visible;
+use crate::services::guide::{has_own, our_guide, shipped_for, OwnTab};
+use crate::services::guide_store::flags::{self, CheckedOurs, GuideFlag, GuideWhich};
+use crate::services::guide_store::found::{FoundGuide, StoredGuide};
+use crate::services::guide_store::today;
 
 /// One guide a check would ask about.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -177,26 +178,29 @@ fn stale_tasks(
 
 /// Check existing's rows, in the checklist's order, with the default ticks
 /// up to the cap, and what each would send.
-pub fn check_rows(
+pub(super) fn check_rows(
     ctx: &PluginContext,
     catalog: &Catalog,
+    reads: &Reads,
     cap_cents: u32,
 ) -> Result<Vec<(GuideCheckRow, Vec<Current>)>, PluginError> {
-    let (mut services, _) = load_visible(ctx)?;
-    services.sort_by_key(|row| (row.group_position, row.position));
-    let own = own_guides(ctx)?;
-    let found = store::found_guides(ctx)?;
+    let Reads {
+        services,
+        own,
+        found,
+        ..
+    } = reads;
     let flags = flags::flags(ctx)?;
     let checked = flags::checked_ours(ctx)?;
     let ticks = ctx.with_db(|conn| store::ticks(conn, store::RunKind::Check))?;
     let today = today(ctx);
     let mut rows = Vec::new();
-    for row in &services {
+    for row in services {
         let stale = stale_tasks(
             shipped_for(row, catalog),
             &row.organization,
             own.get(&row.organization),
-            &found,
+            found,
             &flags,
             &checked,
             &today,

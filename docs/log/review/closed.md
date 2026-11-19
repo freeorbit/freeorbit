@@ -8,7 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-035](closed/2026-W47.md#perf-035) | Low | accepted-cost | Accounts compares each read as JSON to skip an unchanged redraw | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:55 |
+| [PERF-037](closed/2026-W47.md#perf-037) | Low | accepted-cost | Accounts compares each read as JSON to skip an unchanged redraw | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:55 |
 | [PERF-020](closed/2026-W47.md#perf-020) | Low | accepted-cost | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
 | [PERF-013](closed/2026-W47.md#perf-013) | Low | accepted-cost | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [PERF-010](closed/2026-W47.md#perf-010) | Low | accepted-cost | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |

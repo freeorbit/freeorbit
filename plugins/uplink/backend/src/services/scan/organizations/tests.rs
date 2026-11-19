@@ -384,3 +384,16 @@ fn the_newest_by_instant_wins_and_an_own_https_link_comes_first() {
     );
     assert!(kept.off_site);
 }
+
+// MOD-173: the date rule apart from header parsing; a day widens the
+// earliest and latest only past them.
+#[test]
+fn a_day_widens_the_earliest_and_latest() {
+    let mut org = Org::named("Northbank".into());
+    org.note_day("2026-03-01");
+    org.note_day("2026-01-15");
+    org.note_day("2026-02-01");
+    org.note_day("2026-06-30");
+    assert_eq!(org.earliest.as_deref(), Some("2026-01-15"));
+    assert_eq!(org.latest.as_deref(), Some("2026-06-30"));
+}

@@ -8,6 +8,7 @@ use serde_json::{json, Value};
 use url::Url;
 
 use crate::services::catalog::{GuideBody, GuideLink, GuideSection, GuideSource, TaskId};
+use crate::services::web_address::{page_key, under_domain};
 
 const MAX_SECTIONS: usize = 12;
 const MAX_STEPS: usize = 20;
@@ -402,21 +403,15 @@ fn on_domains(address: &str, domains: &[String]) -> Option<String> {
     let url = Url::parse(address.trim()).ok()?;
     let host = url.domain()?.to_ascii_lowercase();
     let plain = url.username().is_empty() && url.password().is_none();
-    let ours = domains.iter().any(|domain| {
-        let domain = domain.to_ascii_lowercase();
-        host == domain || host.ends_with(&format!(".{domain}"))
-    });
+    let ours = domains
+        .iter()
+        .any(|domain| under_domain(&host, &domain.to_ascii_lowercase()));
     (url.scheme() == "https" && plain && ours).then(|| url.to_string())
 }
 
 /// Two addresses name one page when only a trailing slash or a fragment differs.
 fn same_page(a: &str, b: &str) -> bool {
-    let norm = |s: &str| {
-        Url::parse(s.trim()).ok().map(|mut url| {
-            url.set_fragment(None);
-            url.to_string().trim_end_matches('/').to_owned()
-        })
-    };
+    let norm = |s: &str| Url::parse(s.trim()).ok().map(page_key);
     norm(a).is_some() && norm(a) == norm(b)
 }
 
