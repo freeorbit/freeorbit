@@ -189,3 +189,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-17: 37d done: Add to shipped catalog in a developer build only, the catalog tool removed, GM-41.13 added; light review with MOD-217, MOD-219, MOD-220 fixed and MOD-218 deferred to 37f; gm-guides-ship checked by hand and gains Change folder.
 - 2026-11-18: 37m2 started: Gmail's read paged with a pause check per page, the copy's pause checked per message, the watch reading only new mail, and header lines borrowed (PERF-004, PERF-007, PERF-015).
 - 2026-11-18: 37m2 done: Gmail's read paged with a pause per page, the copy's pause per message, the watch reading only new Inbox mail (D-GM-140, migration 0026); light review fixes in; the watch split into watch/mod.rs and watch/store.rs.
+- 2026-11-19: GM-41.14 to GM-41.18 added (bulk add to shipped catalog, D-GM-142 to D-GM-145); frames gm-guides-shiplist and gm-guides-ship-many accepted; architecture noted; chunk 37n added ahead of 36.

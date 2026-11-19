@@ -690,3 +690,8 @@ Acceptance:
 - For a service the catalog lacks, it writes my category and only the domains of the guide's own links and sources, never one seen only in my mail. Risk: high (privacy)
 - An everyday build has none of it compiled in: no control, text, or code.
 - Closing the preview without writing leaves my copy as it was, and writing changes only that service's file. Risk: high (irreversible)
+- In a developer build, the Guides tab has a Shipping list: each service with a checked found guide whose file would differ from my copy, with what would change. I tick services and add them at once.
+- Adding several shows one preview: each file as new, changed, or date only. I open one file at a time to see it beside the file it replaces, then write them all. Risk: high (irreversible)
+- A service whose guides still match ours is left out, and the list says how many. One tick puts them back in.
+- Every file is checked before any is written. The ones that pass are written, and each one that fails is named with why, so none is left half written. Risk: high (irreversible)
+- Adding several writes the same file for each service as adding it on its own, and writes only the ticked services' files. Risk: high (privacy)

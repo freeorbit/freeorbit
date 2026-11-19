@@ -179,6 +179,11 @@ GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many servi
   - The repository copy is a folder picked in the dialog and remembered as a save folder for its `plugins/uplink/data/services` (D-GM-135). The app reads that folder's files and passes them in, so the plugin never sees the path.
   - `services/ship` builds the file with the TOML writer carried over from the catalog tool, proves it loads beside the other files, and writes it. Only the catalog and the checked found guides go in, never anything from the archive.
   - Its commands are in `dev-bindings.ts`, and the UI loads its dialog behind `__DEV_CATALOG__`, so an everyday build has none of it (D-GM-136).
+  - **In bulk** (GM-41.14 to 41.18, D-GM-142 to D-GM-145). The Guides tab's Ship view, behind the same flag, lists the services that have a checked found guide.
+  - `ship_candidates` runs the existing preview for each one against the repository copy's files, and sorts them into new, changed, and date only. Date only means the guides still match ours, so those are counted and hidden by default.
+  - `ship_write_many` takes the ticked services. It builds and load-checks every file first, then writes the ones that pass, one `save_in_folder` each. It returns what was written and each failure with its error.
+  - Both paths share `preview()`, so a service's file is the same as the single write would produce.
+  - Two more dev-only commands in `apps/desktop/src-tauri/src/commands/uplink/ship.rs` read the folder once and pass the files in. The UI is `guide/ship/ShipList.tsx`, loaded lazily like `ShipButton`.
 - **Stand-in.** `tools/testdata-base` gets a stand-in Claude that answers the Messages API with canned search and fetch blocks and replies built from the synthetic services, including a refusal, a wrong key, no credit, a page off the service's domains, and a planted link (D-GM-075).
 
 Moved from the catalog tool, and then deleted with it: the request and reply shapes, the checks, the TOML writer, and the prompt. Dropped (D-GM-076): the candidate list and `catalog-state.toml`, page hashes, and Haiku's categorising.

@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-145 | 2026-11-19 | GM-41 bulk: every file is checked before any is written; those that pass are written one by one, and those that fail are listed with their error. | Each file is its own write, so none is half written, and one bad file holds back no other. Ken, 2026-11-19. | active |
+| D-GM-144 | 2026-11-19 | GM-41 bulk: services whose guides still match ours are left out and counted; one tick puts them back. | Writing them changes only the checked date and sources, a diff with nothing to review. Ken, 2026-11-19. | active |
+| D-GM-143 | 2026-11-19 | GM-41 bulk: one preview lists each file as new, changed, or date only, opens one file's side-by-side diff at a time, then writes them. | One look before writing many files, without a dialog per service. Ken, 2026-11-19. | active |
+| D-GM-142 | 2026-11-19 | GM-41 bulk: a developer build adds a Shipping list under Guides, of services whose checked found guides would change the repo copy, ticked and added at once. | Review lists only unchecked guides; this also reaches guides checked on a service's tab. Ken, 2026-11-19. | active |
 | D-GM-141 | 2026-11-19 | gm-move is drawn and reached with the copy paused, with Resume under the folders. | The app pauses a running copy at launch, so no screen run can hold one copying; the frame then checks a state the app shows. Ken, 37f, 2026-11-19. | active |
 | D-GM-140 | 2026-11-18 | The mailbox watch reads only Inbox mail newer than its last check, by UIDVALIDITY and last UID; counts add up, and a changed UIDVALIDITY reads afresh (PERF-015). | Ken, 2026-11-18: a re-read of every header each 15 minutes grows with the Inbox. | active |
 | D-GM-139 | 2026-11-17 | A picked archive that is moved or deleted is named, with Choose again and Forget; core reports a missing picked file instead of failing. | Ken, 2026-11-17: the step failed whole with 'that file', so Forget never showed (GM-01.4). | active |
