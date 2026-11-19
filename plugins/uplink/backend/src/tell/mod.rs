@@ -389,16 +389,14 @@ fn parse_outcome(state: &str) -> Outcome {
 pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
         conn.execute("DELETE FROM tell_done", [])?;
+        // One statement, prepared once for every address (PERF-032).
+        let mut stmt = conn.prepare_cached(if picked {
+            "INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)"
+        } else {
+            "DELETE FROM tell_pick WHERE email = ?1"
+        })?;
         for email in emails {
-            let email = email.to_ascii_lowercase();
-            if picked {
-                conn.execute(
-                    "INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)",
-                    params![email],
-                )?;
-            } else {
-                conn.execute("DELETE FROM tell_pick WHERE email = ?1", params![email])?;
-            }
+            stmt.execute(params![email.to_ascii_lowercase()])?;
         }
         Ok(())
     })
@@ -422,11 +420,10 @@ pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
                         .map(str::to_ascii_lowercase)
                 })
                 .collect::<Vec<_>>();
+            let mut insert =
+                conn.prepare_cached("INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)")?;
             for email in firsts {
-                conn.execute(
-                    "INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)",
-                    params![email],
-                )?;
+                insert.execute(params![email])?;
             }
         }
         Ok(())

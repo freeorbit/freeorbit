@@ -230,6 +230,9 @@ fn decoded(key: &str, value: &str) -> String {
     }
 }
 
+/// The vCard escapes undone, and any control character, such as a decoded CR
+/// or LF, turned into a space, so a name never breaks a mail header
+/// (DEP-021, SEC-PARSE).
 fn unescape(value: &str) -> String {
     value
         .replace("\\,", ",")
@@ -237,6 +240,9 @@ fn unescape(value: &str) -> String {
         .replace("\\n", " ")
         .replace("\\N", " ")
         .replace("\\\\", "\\")
+        .chars()
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .collect()
 }
 
 #[cfg(test)]
@@ -253,6 +259,16 @@ mod tests {
         );
         let names: Vec<&str> = cards.iter().map(|c| c.name.as_str()).collect();
         assert_eq!(names, ["Ola Brandt", "René =ZZ"]);
+    }
+
+    /// A quoted-printable CR LF in a name becomes spaces, not a line break
+    /// in the mail header (DEP-021).
+    #[test]
+    fn a_decoded_line_break_in_a_name_is_a_space() {
+        let cards = parse(
+            "BEGIN:VCARD\nFN;ENCODING=QUOTED-PRINTABLE:Ana=0D=0ABcc: x\nEMAIL:ana@example.test\nEND:VCARD\n",
+        );
+        assert_eq!(cards[0].name, "Ana  Bcc: x");
     }
 
     #[test]

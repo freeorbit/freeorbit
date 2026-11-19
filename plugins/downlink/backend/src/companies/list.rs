@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
+use freeorbit_plugin_api::PluginError;
 use serde::{Deserialize, Serialize};
 
 use super::fold;
@@ -114,14 +115,17 @@ impl ListedCompany {
 }
 
 /// Read a list file. The slugs must be in order, so a lookup is a binary search.
-pub fn parse(text: &str) -> Result<CompanyList, String> {
-    let list: CompanyList = toml::from_str(text).map_err(|err| format!("companies.toml: {err}"))?;
+pub fn parse(text: &str) -> Result<CompanyList, PluginError> {
+    let list: CompanyList =
+        toml::from_str(text).map_err(|err| PluginError::Other(format!("companies.toml: {err}")))?;
     if !list
         .companies
         .windows(2)
         .all(|pair| pair[0].slug < pair[1].slug)
     {
-        return Err("companies.toml: the slugs are not in order, or one repeats".into());
+        return Err(PluginError::Other(
+            "companies.toml: the slugs are not in order, or one repeats".into(),
+        ));
     }
     Ok(list)
 }
@@ -167,7 +171,7 @@ pub fn load_test_list(
             "A test company list loads only in a debug build.".into(),
         ));
     }
-    parse(text).map_err(freeorbit_plugin_api::PluginError::Other)?;
+    parse(text)?;
     ctx.with_db(|conn| {
         conn.execute(
             "INSERT INTO test_company_list (id, toml) VALUES (1, ?1)
@@ -227,7 +231,10 @@ mod tests {
         let text = "source = \"s\"\ncommit = \"c\"\nimported = \"2026-11-05\"\n\
             [[company]]\nslug = \"b\"\nname = \"B\"\ncountries = [\"ALL\"]\n\
             [[company]]\nslug = \"a\"\nname = \"A\"\ncountries = [\"ALL\"]\n";
-        assert!(parse(text).unwrap_err().contains("not in order"));
+        assert!(parse(text)
+            .unwrap_err()
+            .to_string()
+            .contains("not in order"));
     }
 
     /// D-DR-060: a debug build reads a loaded test list in place of the

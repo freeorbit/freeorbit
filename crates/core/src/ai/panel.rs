@@ -60,7 +60,10 @@ impl Core {
     pub fn set_plugin_model(&self, plugin_id: &str, model: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         self.require_confirmed(model)?;
-        settings::set(&*self.app_db()?, &model_key(plugin_id), model)
+        settings::set(&*self.app_db()?, &model_key(plugin_id), model)?;
+        // The chat reads the model to mark a fresh start, so the panel hears
+        // of the change and reads the chat again (APP-31, D-APP-081).
+        self.chats.with_change(plugin_id, |_| ())
     }
 
     /// Forget every plugin's choice of a model that has gone.

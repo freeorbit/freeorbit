@@ -139,3 +139,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-18: 37m1 done: commands on the blocking pool, writes in one transaction, progress throttled; the deep review's two new races (SEC-101, SEC-102) fixed; a paused d27-huge read stops in 7 ms from 7,540 ms.
 - 2026-11-18: 37m3 started: pages refetch on core's change events from SQLite's hooks (D-APP-081), smaller replies, the chat by event.
 - 2026-11-18: 37m3 done: change events from SQLite's hooks (D-APP-081) replace polling; smaller checklist and Tell replies; light review's twelve findings fixed. 37m done; 37f is next.
+- 2026-11-19: 37f started: the 28 screens left open (Q-137) shot again on main after 37m, for the designer to settle each drift.
+- 2026-11-19: 37f done: Ken settled each drift; eight frames redrawn, faults fixed, a deep review (lettre 0.11.24 and eight findings fixed), and a deep screen run accepting 266 screens, 40 left open (Q-140).

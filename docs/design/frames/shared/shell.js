@@ -3,7 +3,8 @@
 //   data-plugins  installed (default, Uplink only) | both (Uplink and Downlink) | none | off
 //   data-ai-on    present when the assistant is on, so the assistant button shows.
 //                 It is filled while the frame has an .ai-panel open.
-//   data-jobs     JSON list of [title, meta, percent] for running jobs, shown in
+//   data-jobs     JSON list of [title, meta, percent, state] for running jobs, state
+//                 "paused" for a paused one, shown in
 //                 the status bar along the bottom, as in Dolphin
 // A frame with data-shell="none" has no shell.
 (function () {
@@ -28,9 +29,12 @@
   if (jobs.length === 0) {
     status = `<span class="i i-activity"></span><span>Nothing running</span>`;
   } else {
-    const [title, meta, pct] = jobs[0];
+    const [title, meta, pct, state] = jobs[0];
     const more = jobs.length > 1 ? `<span class="muted">and ${jobs.length - 1} more</span>` : "";
-    status = `<span class="i i-loader-circle busy"></span><span>${title} · ${meta}</span>${more}<span class="push">${pct}%</span><div class="progress"><span class="s-progress" style="width:${pct}%"></span></div>`;
+    const words = meta ? `${title} · ${meta}` : title;
+    status = state === "paused"
+      ? `<span class="i i-pause"></span><span>${words}</span>${more}<span class="push">Paused</span>`
+      : `<span class="i i-loader-circle busy"></span><span>${words}</span>${more}<span class="push">${pct}%</span><div class="progress"><span class="s-progress" style="width:${pct}%"></span></div>`;
   }
 
   const shell = document.createElement("aside");

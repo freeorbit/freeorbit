@@ -78,6 +78,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-074 | Which of the 87 unbuilt Gmail edge fixtures get built? | owner | developer | GM-31 | 2026-11-02 | 2026-11-16 | D-APP-073 |
 | Q-113 | What is the largest cap the Guides run field takes, and is a cap past it, or below a cent such as 0.001, refused or rounded? | owner | developer | GM-37 | 2026-11-14 | 2026-11-16 | D-GM-120 |
 | Q-088 | Does the catalog tool's scan work on a real Takeout? | owner | developer | none | 2026-11-03 | 2026-11-17 | D-GM-134 |
+| Q-137 | 28 screens left open by 37a's deep run differ from their frames or show faults. Which are fixes, and which drift does the designer accept? | designer | developer | none | 2026-11-16 | 2026-11-19 | D-DS-039, D-DS-040, D-GM-141 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

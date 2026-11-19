@@ -1,18 +1,14 @@
 # Review findings
 
-Last reviewed: 75b4b1bf on 2026-11-18, diff, plus uncommitted changes.
-Deep reviewed: 26ba4603 on 2026-11-18.
+Last reviewed: 95a6c8c0 on 2026-11-19, diff, plus uncommitted changes.
+Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `6970e08d..75b4b1bf` and uncommitted | 2026-11-18 | diff |
-| `6970e08d..ceb9fe95` and uncommitted | 2026-11-18 | diff |
-| `26ba4603..6970e08d` and uncommitted | 2026-11-18 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -30,6 +26,19 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TYPES-002](#types-002) | Low | deferred | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
+| [TEST-046](#test-046) | Low | deferred | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
+| [MOD-231](#mod-231) | Low | deferred | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
+| [MOD-230](#mod-230) | Low | deferred | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
+| [MOD-229](#mod-229) | Low | deferred | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
+| [MOD-228](#mod-228) | Low | deferred | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
+| [UI-016](#ui-016) | Low | deferred | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
+| [MOD-203](#mod-203) | Low | accepted | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
+| [PERF-013](#perf-013) | Low | accepted | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
+| [PERF-012](#perf-012) | Medium | accepted | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
+| [PERF-029](#perf-029) | Medium | accepted | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
+| [PERF-030](#perf-030) | High | accepted | The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:70 |
+| [PERF-028](#perf-028) | High | accepted | Every pause check during a scan locks the app database and runs a query, once per message | crates/core/src/jobs/mod.rs:240 |
 | [MOD-179](#mod-179) | Info | deferred | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
 | [SEC-098](#sec-098) | Medium | deferred | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
 | [PERF-021](#perf-021) | Low | deferred | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
@@ -73,33 +82,22 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [STYLE-001](#style-001) | Info | fixed | Import lists collapsed onto single 150-250 character lines | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:3 |
-| [NAME-018](#name-018) | Low | fixed | Chats::tell uses a word the project means something else by | crates/core/src/ai/chat.rs:36 |
-| [CMT-058](#cmt-058) | Low | fixed | Functions moved to finish/watch/store.rs lost their comments | plugins/uplink/backend/src/finish/watch/store.rs:20 |
-| [CMT-057](#cmt-057) | Low | fixed | Two doc comments now sit on the wrong item | apps/desktop/src-tauri/src/lib.rs:293 |
-| [TYPES-001](#types-001) | Low | fixed | Changed and the data-changed event name are typed twice by hand | packages/plugin-client/src/changes.ts:5 |
-| [MOD-227](#mod-227) | Low | fixed | The Tell summary rule and the visibility rule are each written twice | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.ts:1 |
-| [MOD-226](#mod-226) | Low | fixed | usePolled has no caller left, and the structure doc still lists it | packages/plugin-client/src/polling.ts:14 |
-| [PERF-027](#perf-027) | Low | fixed | The Reply comment promises per-line caching the code does not do | packages/ui-kit/src/content/Reply/Reply.tsx:83 |
-| [PERF-026](#perf-026) | Low | fixed | Watches wider than the data a page shows | packages/plugin-client/src/changes.ts:1 |
-| [PERF-025](#perf-025) | Low | fixed | The change hook takes a global lock and allocates two Strings per row written | crates/core/src/changes.rs:1 |
-| [PERF-024](#perf-024) | Low | fixed | uplink_tell_summary builds the full Tell state and throws most of it away | plugins/uplink/backend/src/tell/mod.rs:1 |
-| [PERF-023](#perf-023) | Medium | fixed | useLive refetches as fast as writes arrive, with no minimum gap | packages/plugin-client/src/live.ts:1 |
-| [MOD-221](#mod-221) | Low | fixed | The hand-over dialog checks ticks with a linear array scan per item | apps/desktop/src/shell/HandoverDialog.tsx:123 |
-| [ERR-068](#err-068) | Low | fixed | Accounts and the Guides tab each poll and hold their own Guides view | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:49 |
-| [PERF-019](#perf-019) | Low | fixed | Opening one service guide reads every found guide, flag, check, and placement | plugins/uplink/backend/src/services/guide/mod.rs:322 |
-| [PERF-013](#perf-013) | Low | fixed | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
-| [PERF-012](#perf-012) | Medium | fixed | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
-| [PERF-008](#perf-008) | Low | fixed | Company search folds all 5,000 names on every keystroke | plugins/downlink/backend/src/companies/list.rs:93 |
-| [PERF-006](#perf-006) | Medium | fixed | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
-| [PERF-005](#perf-005) | High | fixed | Scan status reloads every organization and sends every row's domains and addresses on each poll and tick | plugins/uplink/backend/src/services/scan/mod.rs:388 |
-| [TEST-041](#test-041) | Low | fixed | No test shows two apps keeping separate days, or a job's context carrying its app's day | crates/core/src/lib.rs:263 |
+| [PERF-032](#perf-032) | Low | fixed | Pick all and pick write one uncached statement per contact | plugins/uplink/backend/src/tell/mod.rs:425 |
+| [PERF-031](#perf-031) | Low | fixed | The scan's save prepares its insert again for every organization | plugins/uplink/backend/src/services/scan/mod.rs:314 |
+| [ERR-079](#err-079) | Low | fixed | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |
+| [ERR-078](#err-078) | Low | fixed | A change-notifier thread that fails to start is dropped without a word | crates/core/src/changes.rs:50 |
+| [CMT-059](#cmt-059) | Low | fixed | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
+| [UI-017](#ui-017) | Low | fixed | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
+| [ERR-077](#err-077) | Medium | fixed | The assistant panel keeps the last plugin's chat reads when the plugin changes | apps/desktop/src/shell/assistant/useAssistantPanel.ts:35 |
+| [DEP-021](#dep-021) | High | fixed | lettre 0.11.23: a contact's display name with CR or LF crashes the send job | RUSTSEC-2026-0564 |
+| [DEP-024](#dep-024) | Low | fixed | lettre 0.11.23: a bare LF or CR in a body is not dot-stuffed | RUSTSEC-2026-0561 |
+| [DEP-023](#dep-023) | Medium | fixed | lettre 0.11.23: a whitespace-only EHLO reply makes the client panic | RUSTSEC-2026-0562 |
+| [DEP-022](#dep-022) | Medium | fixed | lettre 0.11.23: an address with a quoted local part is delivered to a different mailbox | RUSTSEC-2026-0563 |
+| [DEP-020](#dep-020) | High | fixed | lettre 0.11.23: an SMTP reply with no end fills memory | RUSTSEC-2026-0565 |
+| [DEP-019](#dep-019) | High | fixed | lettre 0.11.23: on a STARTTLS connection, someone on the network can forge SMTP replies | RUSTSEC-2026-0560 |
 | [TEST-040](#test-040) | Low | fixed | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
-| [MOD-203](#mod-203) | Low | fixed | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
 | [UI-014](#ui-014) | Low | fixed | Counts say guides but count services | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:64 |
 | [UI-013](#ui-013) | Low | fixed | The flag mark says a guide is listed in Check existing when it is not | plugins/uplink/ui/src/pages/accounts/guide/Flag.tsx:48 |
-| [ERR-069](#err-069) | Low | fixed | Whether the last run's summary was seen is reset on every mount | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:48 |
-| [MOD-200](#mod-200) | Medium | fixed | Four places decide what our guide holds for a task and its checked date, and they disagree | plugins/uplink/backend/src/services/guide/mod.rs:226 |
 | [SEC-084](#sec-084) | Info | fixed | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
 | [SEC-083](#sec-083) | Low | fixed | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
 | [SEC-082](#sec-082) | Low | fixed | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
@@ -269,6 +267,217 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### TYPES-002
+
+**Watched table and topic names are typed by hand on the client**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TYPES |
+| Found | 2026-11-19 |
+| Evidence | changes.ts:21,24,42 write job, settings, claude_spend, and chat as strings; data-changed.test.mjs checks only the event name and fields. |
+| Why it matters | A renamed table or topic still compiles, and pages refetch only on the 30 s fallback. |
+| Suggestion | Export the names from core, or extend data-changed.test.mjs to find each name in core. |
+| Decision | Defer, 2026-11-19. |
+
+### TEST-046
+
+**useLive's 500 ms gap and trailing read have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Found | 2026-11-19 |
+| Evidence | live.ts:21-22 and :50-84 hold the PERF-023 limit; live.test.ts has one test, of changes.ts touches. |
+| Why it matters | A Medium finding's fix has no test, and the file named for useLive does not test it. |
+| Suggestion | Rename to changes.test.ts; a live.test.ts with fake timers for the gap and one trailing read. |
+| Decision | Defer, 2026-11-19. |
+
+### MOD-231
+
+**Two more components over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-19 |
+| Evidence | structure.txt: HandoverDialog.tsx:26 is 111 lines, Finish.tsx:28 is 115. |
+| Why it matters | Each holds loading logic and the view in one body. |
+| Suggestion | A useHandoverOffer hook; a finishSteps(finish) function beside watchNote. |
+| Decision | Defer, 2026-11-19. |
+
+### MOD-230
+
+**The fold-once cache for the shipped list is written twice and folds differently**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | list.rs:58-70 and :75-93 each hold a static OnceLock and ptr::eq branch; folded_names trims (:100), folded_entries does not (:83). |
+| Why it matters | A name with stray spaces matches in named but not in search. |
+| Suggestion | One folded index per list with one fold rule. |
+| Decision | Defer, 2026-11-19. |
+
+### MOD-229
+
+**watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:239-262 (accepted) and store.rs:94-111 (proposals_found) map the same columns; decide, set_stopped, the archive_read UPDATE, and owner stay in mod.rs. |
+| Why it matters | A new watch_proposal column must be read in two files. |
+| Suggestion | One proposal_org mapper in store.rs, and move the watch SQL beside it. |
+| Decision | Defer, 2026-11-19. |
+
+### MOD-228
+
+**My own card is no one to tell is decided twice, in two different ways**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-19 |
+| Evidence | tell/mod.rs:278-289 leaves out a card when any email is the user's; :222-228 summary leaves out only a pick whose key equals one. The test (plugin_tests/tell.rs:30-43) holds them on typical only. |
+| Why it matters | A card with the user's address second can be counted in the summary but left out of the list; GM-19.5 lives in Rust and SQL. |
+| Suggestion | One SQL-backed helper or stored excluded keys; a test row with the user's address second. |
+| Decision | Defer, 2026-11-19. |
+
+### UI-016
+
+**The watch step's two busy labels read one checking flag that covers both jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATUS |
+| Found | 2026-11-19 |
+| Evidence | watch/mod.rs:119-121 sets checking for JOB_KIND or TAKEOUT_JOB_KIND; FinishWatch.tsx:50 and :74 both show from it; with the mailbox unreachable both rows show. |
+| Why it matters | The mailbox check makes the Takeout button say it reads an archive, and the reverse. |
+| Suggestion | Send checking and reading_takeout separately, each label from its own job. |
+| Decision | Defer, 2026-11-19. |
+
+### MOD-203
+
+**Find and Check repeat the same start, queue, and tick code**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37c, 2026-11-17. 2026-11-19, 37f deep review: start and start_check share begin, but queue and check_queue (run.rs:133-220) still repeat the same walk. |
+| Found | 2026-11-17 |
+| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
+| Why it matters | Each Guides change touches both halves, and they have drifted. |
+| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
+| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
+
+### PERF-013
+
+**A streaming chat re-sends and re-parses the whole conversation every 200 ms**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | Fixed in 37m3, 2026-11-18: the reply is parsed once per text change, and blocks compare by content. 2026-11-19, 37f deep review: parsed once per change, but chat_state still runs read_proposal and clones the conversation on each read (chat.rs:411-415). |
+| Found | 2026-11-18 |
+| Evidence | chat_state clones every line (chat.rs:387-391); Reply.tsx:86 runs replyBlocks on every render with no memo; read_proposal runs on each poll (proposal.rs:283-294). |
+| Why it matters | Work grows with conversation length, five times a second while streaming, against 100 ms. |
+| Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
+| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
+
+### PERF-012
+
+**Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. 2026-11-19, 37f deep review: Accounts and Overview fixed; the Tell tab still draws every row, and now re-reads on any Uplink write (PERF-030). |
+| Found | 2026-11-18 |
+| Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
+| Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
+| Suggestion | A small tell summary for Accounts and the overview; the Tell tab owns the list; window its rows; return only the changed person after a pick. |
+| Decision | Stays accepted after 37f's deep review, 2026-11-19. |
+
+### PERF-029
+
+**The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-IPC |
+| Found | 2026-11-19 |
+| Evidence | chat.rs:57-58 notes chat in the shared batch; next_batch sleeps GATHER 150 ms (changes.rs:133); the chat useLive goes through GAP_MS 500 (live.ts:22,56-64). |
+| Why it matters | The budget for a reply starting to stream is nothing of ours past 100 ms; the first words can wait about 650 ms, and the reply moves twice a second. D-APP-081 says chat sends its own event per chunk. |
+| Suggestion | Send chat notes at once, outside the gather, and give pluginChat watches a gap under 100 ms. |
+| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
+
+### PERF-030
+
+**The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Found | 2026-11-19 |
+| Evidence | useTell.ts:70 watches pluginJobs(PLUGIN); tell::state (tell/mod.rs:253-352) builds every Person; TellContacts.tsx:167,195 draws every row; send.rs:62-64 writes per recipient. |
+| Why it matters | Up to 5,000 contacts (guess) read and redrawn twice a second while any Uplink job runs, against a 100 ms budget. |
+| Suggestion | Watch only the tables state reads plus jobs; during a send read counts and changed results, or window the rows; measure at 5,000 contacts. |
+| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
+
+### PERF-028
+
+**Every pause check during a scan locks the app database and runs a query, once per message**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-19 |
+| Evidence | jobs/mod.rs:240-244 pause closure calls enabled() (:428-437), which locks app_db and runs an uncached query_row; the scan calls pause() per message (mail/mbox/mod.rs:106), also the watch read, Gmail pass, and mbox save. time_a_paused_read uses a counting closure. |
+| Why it matters | On d27-huge that is 250,000 lock takes and statement prepares, an estimated 1.5 to 2.5 s on a disk-bound pass, contending with page refetches. |
+| Suggestion | Keep plugin on/off in the Gate in memory, or check enabled at most every few hundred ms; time d27-huge through jobs::run. |
+| Decision | Accept, a chunk of its own, measured first, 2026-11-19. |
 
 ### MOD-179
 
@@ -892,43 +1101,77 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### STYLE-001
+### PERF-032
 
-**Import lists collapsed onto single 150-250 character lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-FMT |
-| Note | Fixed in 37m3, 2026-11-18: the imports keep their old layout, values before types. |
-| Found | 2026-11-18 |
-| Evidence | The useLive rewrite joined 12 files' multi-line plugin-client imports onto one line, new names after the types. |
-| Why it matters | Harder to read and diff; the UI code is hand-formatted. |
-| Suggestion | Restore the multi-line imports by hand. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### NAME-018
-
-**Chats::tell uses a word the project means something else by**
+**Pick all and pick write one uncached statement per contact**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-NAME |
-| Note | Fixed in 37m3, 2026-11-18: Chats has named fields and set_changes. |
-| Found | 2026-11-18 |
-| Evidence | tell stores the change notifier with no comment; Uplink's Tell means telling contacts; the Chats tuple gains an unnamed field read as self.1. |
-| Why it matters | A search for tell finds two meanings, and .1 hides the field. |
-| Suggestion | Name the field changes and the method set_changes, with a comment. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37f: prepare_cached in pick and pick_all, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | tell/mod.rs:425-430 and :392-402 conn.execute per address in one transaction. |
+| Why it matters | Up to 5,000 prepares in one click; grows with the data. |
+| Suggestion | prepare_cached once, or one INSERT ... SELECT for pick all. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
-### CMT-058
+### PERF-031
 
-**Functions moved to finish/watch/store.rs lost their comments**
+**The scan's save prepares its insert again for every organization**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in 37f: prepare_cached before the save loop, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | scan/mod.rs:314-337 tx.execute INSERT per organization, every SAVE_EVERY 5 s. |
+| Why it matters | A prepared statement is made once and reused across a loop; the cost grows with organizations. |
+| Suggestion | tx.prepare_cached once before the loop. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### ERR-079
+
+**The shipped-list parser is public and returns a bare String**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in 37f: companies list parse returns PluginError (still public, the test-data crates call it), 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | list.rs:117 pub fn parse(text) -> Result<CompanyList, String>. |
+| Why it matters | Public functions use the crate's error type. |
+| Suggestion | Return PluginError, or make it pub(crate). |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### ERR-078
+
+**A change-notifier thread that fails to start is dropped without a word**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in 37f: Changes::start expects its thread, as the job thread does, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | changes.rs:50-52 let _ = thread spawn; jobs/mod.rs:212-215 treats the same as fatal. |
+| Why it matters | With no thread, every page falls back to 30 s refreshes and nothing says why. |
+| Suggestion | Return the error from Changes::start, or expect as the job thread does. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### CMT-059
+
+**Comments still say poll where a read now follows change events**
 
 | Field | Value |
 | --- | --- |
@@ -936,318 +1179,148 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 37m3, 2026-11-18: each store.rs function has its line; known is checked_against. |
-| Found | 2026-11-18 |
-| Evidence | known, save_read_to, saved_forwarded, watch_senders, load_state, ensure_state have no doc line; known shares its name with the Known struct. |
-| Why it matters | The next reader of store.rs must read each body. |
-| Suggestion | One line each; rename known to say what it holds. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
+| Note | Fixed in 37f: poll comments reworded; Changes and set_listener documented, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | models.rs:332-333, Shell.tsx:141 and :203, useAssistantPanel.ts:19 and :60 say poll; changes.rs:37 Changes and :56 set_listener have no doc line. |
+| Why it matters | The comments describe a timer D-APP-081 removed. |
+| Suggestion | Reword to read or refetched on change; doc lines on Changes and set_listener. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
-### CMT-057
+### UI-017
 
-**Two doc comments now sit on the wrong item**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 37m3, 2026-11-18: the comments are back on run and context. |
-| Found | 2026-11-18 |
-| Evidence | run's comment sits above the new DATA_CHANGED; core lib.rs: context's comment sits above on_changes, so context and run read as undocumented. |
-| Why it matters | The entry points read as undocumented and two comments describe the wrong code. |
-| Suggestion | Move the inserted items below their neighbours' comments. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### TYPES-001
-
-**Changed and the data-changed event name are typed twice by hand**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TYPES |
-| Note | Fixed in 37m3, 2026-11-18: tools/check/data-changed.test.mjs holds the event name and the Changed fields together; the unused derive dropped. |
-| Found | 2026-11-18 |
-| Evidence | Changed derives specta::Type but is not in bindings.ts; changes.ts retypes it; data-changed is written in lib.rs and live.ts. |
-| Why it matters | A shape or name change compiles on both sides and fails only at run time. |
-| Suggestion | Export Changed through the bindings and test the event name matches, or drop the derive. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### MOD-227
-
-**The Tell summary rule and the visibility rule are each written twice**
+**The header gap for the assistant button is a fixed inline style**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37m3, 2026-11-18: the Tell tab refetches the backend's summary; one VISIBLE SQL rule, tested against is_visible. |
-| Found | 2026-11-18 |
-| Evidence | summaryOf in TypeScript repeats tell::summary's told-and-none-sent rule; visible_orgs repeats is_visible as SQL and still calls retain(is_visible); visible_row repeats visible_orgs' lookup order. |
-| Why it matters | A change to either rule must be made in two places. |
-| Suggestion | TellContacts refetches the summary instead of computing it; one visibility definition shared by visible_orgs and visible_row. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
+| Rule | CS-UI |
+| Note | Fixed in 37f: .clearToggle sets the gap from --toggle-size in Shell.module.css, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | Shell.tsx:45 sets --header-end-gap: 40px inline, tied to .toggle's 32px width and 16px offset in Shell.module.css:84-93. |
+| Why it matters | Inline styles are for computed values; a CSS change to the button leaves the header overlapping it. |
+| Suggestion | A class in Shell.module.css that sets the variable from the toggle's size. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
-### MOD-226
+### ERR-077
 
-**usePolled has no caller left, and the structure doc still lists it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in 37m3, 2026-11-18: usePolled and polling.ts removed; PollHandlers lives in live.ts. |
-| Found | 2026-11-18 |
-| Evidence | Every page moved to useLive; usePolled is exported with no caller; project-structure.md:160 still lists it; live.ts uses only PollHandlers. |
-| Why it matters | An exported helper with no caller, against D-APP-080. |
-| Suggestion | Delete usePolled, move PollHandlers into live.ts, fix the doc line. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### PERF-027
-
-**The Reply comment promises per-line caching the code does not do**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37m3, 2026-11-18: blocks are memoised by content. |
-| Found | 2026-11-18 |
-| Evidence | memo and useMemo key on the whole text; Block is not memoised and keyed by index; a streamed chunk re-parses the whole reply. |
-| Why it matters | The comment and PERF-013 overstate what happens; each chunk costs O(reply length). |
-| Suggestion | Memoise Block on its block value, or correct the comment. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### PERF-026
-
-**Watches wider than the data a page shows**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: pluginData watches the plugin only; pluginJobs adds the job table; model and Claude state watch their tables. |
-| Found | 2026-11-18 |
-| Evidence | modelStatus and claudeState watch { plugin: app } with no tables; pluginData always adds the job table, so the Downlink overview reloads on every Uplink job tick. |
-| Why it matters | Job progress, up to 4 writes a second, refetches model status, Claude state, and Downlink's 1,200 requests. |
-| Suggestion | Name the tables each hook reads; pluginData's job watch only for the plugin's own jobs. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### PERF-025
-
-**The change hook takes a global lock and allocates two Strings per row written**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-ALLOC |
-| Note | Fixed in 37m3, 2026-11-18: each connection keeps its own written tables; the shared lock only on commit. |
-| Found | 2026-11-18 |
-| Evidence | update_hook runs per row; wrote() locks the shared Mutex and does entry(plugin.to_owned()) and insert(table.to_owned()) even when the table is already noted. |
-| Why it matters | Tens of ms over a 250,000-message read, and a contention point between the job connection and the sender thread. |
-| Suggestion | Keep the open tables on the connection's own closure; allocate only for a new table. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### PERF-024
-
-**uplink_tell_summary builds the full Tell state and throws most of it away**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-012 |
-| Note | Fixed in 37m3, 2026-11-18: the Tell summary counts picks and results in SQL; a test holds it to the full list. |
-| Found | 2026-11-18 |
-| Evidence | summary calls state(ctx, jobs) and reduces tell.people: every contact (up to 5,000) loaded and sorted per call. |
-| Why it matters | The payload is small, but the backend cost stays per call, at the rate of PERF-new-1. |
-| Suggestion | Count in SQL from the picks and results, without building people. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### PERF-023
-
-**useLive refetches as fast as writes arrive, with no minimum gap**
+**The assistant panel keeps the last plugin's chat reads when the plugin changes**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Medium |
 | Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: useLive reads at most every 500 ms, with one trailing read. |
-| Found | 2026-11-18 |
-| Evidence | A running job's writes reach the window every ~150 ms; pluginData watches the whole plugin DB and the job table; a page reruns its whole command set as soon as the last run ends, about 6 runs a second (Accounts: four commands on a 600-row checklist). |
-| Why it matters | While a job runs the refetch rate rose from 1/s to about 6/s, sharing the disk and DB lock with the job. |
-| Suggestion | A floor in useLive, such as one run per 500 ms with a trailing run; or progress-only batches as the job table alone. |
-| Decision | Accept, fix in 37m3, 2026-11-18 |
-
-### MOD-221
-
-**The hand-over dialog checks ticks with a linear array scan per item**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-LIST |
-| Note | Fixed in 37m3, 2026-11-18: the hand-over's ticks are a Set. |
-| Found | 2026-11-18 |
-| Evidence | ticked.includes(item.key) inside offer.items.map (:123); includes and filter to toggle (:82); handoverLines.ts:42 likewise. |
-| Why it matters | Up to 600 services: about 360,000 comparisons each render. |
-| Suggestion | Hold ticked as a Set<string>. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### ERR-068
-
-**Accounts and the Guides tab each poll and hold their own Guides view**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
 | Rule | CS-STATE |
-| Note | Fixed in 37c, 2026-11-17. 2026-11-18: still there. Accounts.tsx:49 calls uplinkGuides in loadAccounts and GuidesTab.tsx:29,51 polls its own, both every 1 s during a run (second performance pass). Fixed in 37m3, 2026-11-18: Accounts reads the Guides view and hands it to the tab. |
-| Found | 2026-11-17 |
-| Evidence | Accounts fetches uplinkGuides and polls it every second in a run; GuidesTab fetches and polls its own copy; each holds STARTING for the whole build. |
-| Why it matters | Two owners of one state and two full builds a second; Fetch waits behind both for the lock. |
-| Suggestion | Let Accounts own the view and pass it down, and release STARTING right after the cut-off check. |
-| Decision | Accept, fix now, 2026-11-17. |
+| Note | Fixed in 37f: AssistantPanel keyed on the plugin (Shell.tsx), 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | useAssistantPanel.ts:35-58 resets the chat on pluginId change, but useLive's effect depends only on [on] (live.ts:95), which stays true; AssistantPanel has no key (Shell.tsx:57); an old read still calls setChat. |
+| Why it matters | Moving to another plugin with the panel open shows an empty chat until the next event or the 30 s fallback, and a late reply can show the old plugin's chat. |
+| Suggestion | key={pluginId} on AssistantPanel, or a key on useLive that restarts its effect and marks the earlier run gone. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
-### PERF-019
+### DEP-021
 
-**Opening one service guide reads every found guide, flag, check, and placement**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Note | Fixed in 37m3, 2026-11-18: a service guide reads its found guides, flags, and checks by organization. |
-| Found | 2026-11-18 |
-| Evidence | service_guide_with loads all organizations, found_guides, flags, and checked_ours (guide/mod.rs:322-327, scan/mod.rs:468-472, guides/store.rs:401-415, flags.rs:131-149) to use one organization's; save and clear run it again. |
-| Why it matters | Grows with the checklist times found guides, on each open and save, against 200 ms. |
-| Suggestion | Query by organization; look up the visible row by key, as PERF-005. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-013
-
-**A streaming chat re-sends and re-parses the whole conversation every 200 ms**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37m3, 2026-11-18: the reply is parsed once per text change, and blocks compare by content. |
-| Found | 2026-11-18 |
-| Evidence | chat_state clones every line (chat.rs:387-391); Reply.tsx:86 runs replyBlocks on every render with no memo; read_proposal runs on each poll (proposal.rs:283-294). |
-| Why it matters | Work grows with conversation length, five times a second while streaming, against 100 ms. |
-| Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-012
-
-**Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. |
-| Found | 2026-11-18 |
-| Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
-| Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
-| Suggestion | A small tell summary for Accounts and the overview; the Tell tab owns the list; window its rows; return only the changed person after a pick. |
-| Decision | Accept, fix in 37m, 2026-11-18 |
-
-### PERF-008
-
-**Company search folds all 5,000 names on every keystroke**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-ALLOC |
-| Note | Fixed in 37m3, 2026-11-18: the shipped list's names are folded once; a search folds only the query. |
-| Found | 2026-11-18 |
-| Evidence | ListedCompany::matches NFD-folds each name per call (list.rs:93-96); search_in calls it for the whole list and folds again to sort (search.rs:80-82). |
-| Why it matters | 5,000 allocations per keystroke; probably within 100 ms. |
-| Suggestion | Fold the shipped list once beside the existing OnceLock cache. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-006
-
-**Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: pages refetch on core's data-changed events from SQLite's hooks (D-APP-081); the chat by event per chunk; a 30 s fallback. |
-| Found | 2026-11-18 |
-| Evidence | usePolled keeps the 1500 ms timer after a send (polling.ts:36-37, AssistantPanel.tsx:158-160); Downlink overview re-reads all requests and events every 5 s (Overview.tsx:45-50); Accounts runs uplinkGuides every 5 s (Accounts.tsx:49). |
-| Why it matters | The chat budget is 100 ms added; two accepted known costs run about 12 times a minute on the main thread. |
-| Suggestion | Emit events for reply chunks and list changes, poll as fallback; at least restart the timer when replying is set. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
-
-### PERF-005
-
-**Scan status reloads every organization and sends every row's domains and addresses on each poll and tick**
+**lettre 0.11.23: a contact's display name with CR or LF crashes the send job**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | High |
 | Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: the list's rows go without hosts and addresses (uplink_service_seen fetches the open row's); visibility read in SQL; one row by key. DS-GM-29 large: 627 KB to 19 KB. |
-| Found | 2026-11-18 |
-| Evidence | load_visible reads all found_service rows then filters (:388-418, 445-447); FoundService carries domains and addresses the list never renders (:63-66, 513-514); polled every 5 s / 1 s and returned by every tick (Accounts.tsx:104, accounts.rs:86-93); require_visible loads all to check one (checklist.rs:202). |
-| Why it matters | Payload and main-thread work grow with the mailbox, against 200 ms open and 100 ms tick budgets. |
-| Suggestion | Rows without domains/addresses, fetched for the open row only; filter visibility in SQL; look up one row by key. |
-| Decision | Accept, fix in a performance chunk, 2026-11-18 |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. Fixed in 37f: lettre 0.11.24, and contacts.rs unescape turns control characters into spaces, with a test, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0564. takeout/contacts.rs:90 decodes FN after line split, so =0D=0A becomes raw CR LF; unescape() (contacts.rs:233-240) keeps it; it reaches Mailbox::new at send.rs:122-125. Fixed in 0.11.24. |
+| Why it matters | A crafted vCard makes build() panic; the job fails at the same contact on each retry, so nobody after them is told (SEC-PARSE: bad input does not panic). |
+| Suggestion | Update lettre to 0.11.24, and strip control characters from FN in contacts.rs. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
-### TEST-041
+### DEP-024
 
-**No test shows two apps keeping separate days, or a job's context carrying its app's day**
+**lettre 0.11.23: a bare LF or CR in a body is not dot-stuffed**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 37g, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | AppDay, with_today, set_today, start_day and Clock::of are used by the Guides tests but not checked. |
-| Why it matters | The point of 37g has no test of its own. |
-| Suggestion | One core test: two Cores on different days, each context and a job context reading its own. |
-| Decision | Accept, fix now, 2026-11-17. |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0561. send.rs:131 sends the user's own String body. Fixed in 0.11.24. |
+| Why it matters | Only the user writes the body, over their own session, so no outside party gains; listed so the update covers it. |
+| Suggestion | Update lettre to 0.11.24 with the others. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### DEP-023
+
+**lettre 0.11.23: a whitespace-only EHLO reply makes the client panic**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0562 / GHSA-23wm-4vvw-r7p2, ServerInfo::from_response, reached on every connection to a user-entered server. Fixed in 0.11.24. |
+| Why it matters | The panic is caught at jobs/mod.rs:246 and the send fails; a crash on a server reply, which SEC-PARSE forbids. Limited to the job. |
+| Suggestion | Update lettre to 0.11.24. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### DEP-022
+
+**lettre 0.11.23: an address with a quoted local part is delivered to a different mailbox**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0563 / GHSA-62w5-58xq-p27j. contacts.rs:98-110 keeps any EMAIL with @; send.rs:119-121 parses it and builds the envelope. Fixed in 0.11.24. |
+| Why it matters | A card showing "ana "@example.org sends the notice to ana@example.org, so the new address reaches a mailbox the user did not pick. |
+| Suggestion | Update lettre to 0.11.24; a send.rs test on envelope().to() for a quoted local part. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### DEP-020
+
+**lettre 0.11.23: an SMTP reply with no end fills memory**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0565 / GHSA-pmvc-x69f-5p9f; reachable from any server the user enters (tell/send.rs:29-31) and on STARTTLS. Fixed in 0.11.24. |
+| Why it matters | The threat model lists a server filling memory; out of memory is not caught by the job's catch_unwind (jobs/mod.rs:246), so the app goes down. |
+| Suggestion | Update lettre to 0.11.24. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
+
+### DEP-019
+
+**lettre 0.11.23: on a STARTTLS connection, someone on the network can forge SMTP replies**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | high |
+| Rule | SEC-DEP |
+| Note | Fixed in 37f: lettre 0.11.24 in Cargo.lock and fuzz/Cargo.lock, 2026-11-19. |
+| Found | 2026-11-19 |
+| Evidence | RUSTSEC-2026-0560 / GHSA-q3jf-wmp2-47pg; lettre 0.11.23 -> freeorbit-uplink. tell/send.rs:101-102 uses starttls_relay for any port but 465. Fixed in 0.11.24. |
+| Why it matters | A refused message can look accepted, so record() stores the person as sent and the user is told a contact was informed (SEC-CLAIM). Only on a user-entered server and port; the 465 default is not affected. |
+| Suggestion | cargo update -p lettre to 0.11.24, in Cargo.lock and fuzz/Cargo.lock. |
+| Decision | Accept, fix now in 37f, 2026-11-19. |
 
 ### TEST-040
 
@@ -1264,23 +1337,6 @@ Three groups, by what is left to do:
 | Evidence | check_reply's own-task branch (one answer per name, case-insensitive, covered-without-sections refused) and set_delete_asked(false) have no tests; the one new test always answers covered. |
 | Why it matters | The refusal paths that keep a bad reply from being stored never run. |
 | Suggestion | A table test in reply.rs for own-task answers, and one for the Delete ask toggle. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-203
-
-**Find and Check repeat the same start, queue, and tick code**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | start/start_check, queue/check_queue, the two Tauri start and tick commands, the two tick stores, and the two tick restores repeat each other; ticks are cleared two ways. |
-| Why it matters | Each Guides change touches both halves, and they have drifted. |
-| Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
 | Decision | Accept, fix now, 2026-11-17. |
 
 ### UI-014
@@ -1315,40 +1371,6 @@ Three groups, by what is left to do:
 | Evidence | An unchecked found guide stays in Review (check.rs:181), but the mark and dialog say it is listed in Check existing; ours behind my own guide is left out too (D-GM-129). |
 | Why it matters | The screen promises a listing the state does not hold. |
 | Suggestion | Send whether the flagged guide is listed, and word the mark from it, such as It stays in Review. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### ERR-069
-
-**Whether the last run's summary was seen is reset on every mount**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | seenRun is component state, so a remount shows an old run's summary in place of the list until Back. |
-| Why it matters | A run that ended days ago hides Find new or Check existing on each open. |
-| Suggestion | Keep seen with the run in the plugin, or show the summary only for a run that ended while the tab was open. |
-| Decision | Accept, fix now, 2026-11-17. |
-
-### MOD-200
-
-**Four places decide what our guide holds for a task and its checked date, and they disagree**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in 37c, 2026-11-17. |
-| Found | 2026-11-17 |
-| Evidence | ours_for, checked_of, check::ours and list::has_guide each decide ours and its date; fallbacks differ, so the open service and Check existing can show different dates after an update. |
-| Why it matters | GM-39.9's newer-date rule is applied to different dates in two places; any change needs four edits. |
-| Suggestion | One our_guide(service, task, recheck) and one has_own(tabs, task), used by the list, the check and service_guide_with, with a test for a task guide with no date of its own. |
 | Decision | Accept, fix now, 2026-11-17. |
 
 ### SEC-084

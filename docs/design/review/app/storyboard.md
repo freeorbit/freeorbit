@@ -153,11 +153,11 @@ Contents: [Catalog](#catalog) (9) · [Settings](#settings) (2) · [Assistant](#a
 25. **app-confirm-claude-refused** (APP-44). Connect Claude after Claude refused the key.
    - Claude's own words, with no part of the key
    - Nothing was saved; Try again
-26. **app-settings-tool-empty** (APP-32). Advanced with nothing connected, and Connect.
+26. **app-settings-tool-empty** (APP-32). Advanced with nothing connected, and Connect, below the Claude and Cloud service groups.
 27. **app-settings-tool** (APP-32). Chunk 25: Advanced with two tool servers connected, one on another computer.
-   - Each has its address, its tool count, Check again, and Remove
+   - Each has its address as plain text, its tool count, Check again, and Remove
    - A field to add another
-   - Other groups are left out, so the group shows
+   - Scrolled to the foot, under the Claude and Cloud service groups
 
 ## Data and updates
 

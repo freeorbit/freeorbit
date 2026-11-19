@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-040 | 2026-11-19 | The assistant panel's suggested questions sit at its foot, above the ask box, in every plugin; dr-requests-rights-ai is redrawn to match. | One shared panel, drawn one way, as the Uplink assistant frames already draw it. Ken, 37f, 2026-11-19. | active |
+| D-DS-039 | 2026-11-19 | The app keeps its own scale where it runs larger than the frames, so a Downlink request panel scrolls under its pinned actions where the frame fits. | The panel scrolls and fades, so nothing is lost; D-DR-056 already pins the actions. Seen on dr-requests-id and the other Wait screens. Ken, 37f drift review, 2026-11-19. | active |
 | D-DS-038 | 2026-11-15 | A scroll area with more below shows a short fade at its cut, from the ui-kit, in every plugin. | Readers flagged part-rows on about 15 screens. Ken, 38q start, 2026-11-15. | active |
 | D-DS-037 | 2026-11-15 | app-handover-sent's checklist help line follows the app and GM-34.7: groups, the order, and the task tags are a suggestion. | Ken, 38i sign-off, 2026-11-15. | active |
 | D-DS-036 | 2026-11-15 | Screen runs keep a sign-in only for the -live scenarios, on the screens' GreenMail; every other signed-in state shows signed out in a screen run, and its row says so. | Ken chose live twins over moving every signed-in scenario to GreenMail, which would make their builds and pnpm check need Podman (38p, 2026-11-15). | active |

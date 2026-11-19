@@ -1109,6 +1109,8 @@ export type DownlinkTarget = { kind: "request"; id: number } | { kind: "company"
 export type DownloadState = {
 	modelId: string,
 	label: string,
+	/**  The whole download's size, such as "5.2 GB"; empty until it is known. */
+	size: string,
 	percent: number,
 	message: string,
 	failed: boolean,
@@ -3852,6 +3854,11 @@ export type Watch_Deserialize = {
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked?: string | null,
 	forwarded: number,
+	/**
+	 *  The newest mail in the Prepare Takeout, `YYYY-MM-DD`: forwarded mail
+	 *  is counted from it.
+	 */
+	takeoutOn?: string | null,
 	/**  The newer Takeout last read, and the day it was read. */
 	archive?: string | null,
 	archiveRead?: string | null,
@@ -3871,6 +3878,11 @@ export type Watch_Serialize = {
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked: string | null,
 	forwarded: number,
+	/**
+	 *  The newest mail in the Prepare Takeout, `YYYY-MM-DD`: forwarded mail
+	 *  is counted from it.
+	 */
+	takeoutOn: string | null,
 	/**  The newer Takeout last read, and the day it was read. */
 	archive: string | null,
 	archiveRead: string | null,

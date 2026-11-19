@@ -12,7 +12,7 @@
 
 </style>
 </head>
-<body data-nav="gmail" data-jobs='[["Copying mail", "62% · about 40 min left", 62]]'>
+<body data-nav="gmail" data-jobs='[["Copying mail", "", 62, "paused"]]'>
 <main class="content compact">
   <header class="toolbar">
     <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Move</div>
@@ -23,7 +23,7 @@
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="steps vstack tight" style="gap: 2px">
-      <div class="step open"><div class="row-title hstack tight"><span class="i md i-mail"></span>Mail</div><div class="row-detail status s-progress">Copying, 62%.</div></div>
+      <div class="step open"><div class="row-title hstack tight"><span class="i md i-mail"></span>Mail</div><div class="row-detail status s-waiting">Copying paused</div></div>
       <div class="step"><div class="row-title hstack tight"><span class="i md i-contact"></span>Contacts</div><div class="row-detail status s-done">Done. 412 copied.</div></div>
       <div class="step"><div class="row-title hstack tight"><span class="i md i-calendar"></span>Calendar</div><div class="row-detail status s-none">Not started. 3 calendars.</div></div>
       <div class="step"><div class="row-title hstack tight"><span class="i md i-list-checks"></span>Check the copy</div><div class="row-detail status s-none">Ready when the copies finish.</div></div>
@@ -34,8 +34,7 @@
     <section class="panel fill" style="padding-top: var(--space-5)">
       <div class="hstack tight">
         <h2 class="h2">Mail</h2>
-        <span class="pill s-progress">Copying</span>
-        <span class="btn small push"><span class="i i-pause"></span>Pause</span>
+        <span class="pill s-waiting">Paused</span>
       </div>
 
       <div class="help mt-3">
@@ -46,22 +45,23 @@
         <span class="help-hide">Hide</span>
       </div>
 
-      <p class="small secondary">Copying 4 of 5 folders to mara.lindqvist@newmail.example.net.</p>
+      <p class="small secondary">Copying 4 folders to mara.lindqvist@newmail.example.net is paused. 1 done so far.</p>
 
       <div class="inset mt-3">
-        <div class="hstack"><span class="medium">11,840 of 19,102 messages</span><span class="small push" style="color: var(--color-status-progress)">62% · about 40 min left</span></div>
+        <div class="hstack"><span class="medium">11,840 of 19,102 copies</span></div>
         <div class="progress mt-2"><span class="s-progress" style="width: 62%"></span></div>
       </div>
 
       <div class="folders mt-3">
         <div class="frow head"><span>Folder</span><span>Messages</span><span>Status</span><span></span></div>
         <div class="frow"><span class="medium">Inbox</span><span class="secondary">8,201</span><span class="status s-done">Copied</span><span></span></div>
-        <div class="frow"><span class="medium">Sent</span><span class="secondary">2,310</span><span class="status s-progress">Copying, 1,104 so far</span><span></span></div>
-        <div class="frow"><span class="medium">All mail (archived)</span><span class="secondary">6,940</span><span class="status s-progress">Copying, 1,329 so far</span><span></span></div>
-        <div class="frow"><span class="medium">Receipts (label)</span><span class="secondary">1,651</span><span class="status s-progress">Copying, 790 so far</span><span></span></div>
-        <div class="frow"><span class="muted">Spam</span><span class="faint">312</span><span class="status s-skipped">Excluded. Not copied.</span><span class="btn small">Include</span></div>
+        <div class="frow"><span class="medium">Sent</span><span class="secondary">2,310</span><span>Paused, 1,104 so far</span><span></span></div>
+        <div class="frow"><span class="medium">All mail (archived)</span><span class="secondary">6,940</span><span>Paused, 1,329 so far</span><span></span></div>
+        <div class="frow"><span class="medium">Receipts (label)</span><span class="secondary">1,651</span><span>Paused, 790 so far</span><span></span></div>
+        <div class="frow"><span class="muted">Spam</span><span class="faint">312</span><span class="status s-skipped">Left out. Not copied.</span><span class="btn small">Include</span></div>
       </div>
 
+      <div class="mt-3"><span class="btn primary">Resume</span></div>
       <p class="small faint mt-3">Folders that finished stay copied if another one fails.</p>
     </section>
   </div>

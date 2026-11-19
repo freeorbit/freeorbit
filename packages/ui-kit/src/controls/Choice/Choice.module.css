@@ -107,8 +107,8 @@
 
 .picked,
 .picked:hover:not(.disabled) {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
+  border-color: var(--card-picked-line, var(--color-accent-strong));
+  background: var(--card-picked-fill, var(--color-accent-soft));
 }
 
 .card:has(.native:focus-visible) {

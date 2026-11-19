@@ -148,7 +148,8 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (8) · [Move](#move) 
    - Calendar says the same in the step list
    - Signed out in a screen run (D-DS-036)
 14. **gm-move** (GM-07, GM-08, GM-09). Chunk 14b: the IMAP copy to mara.lindqvist@newmail.example.net.
-   - Mail open, copying, with Pause
+   - Mail open, the copy paused partway, with Resume under the folders
+   - Paused, as the app pauses a running copy at launch (D-GM-141)
    - Folders: copied, copying, failed with Retry, excluded with Include
    - Other steps listed with their status
    - "About copying mail" at the top; the folder count under the title

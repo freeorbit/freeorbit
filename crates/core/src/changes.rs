@@ -34,6 +34,8 @@ struct Pending {
     ready: BTreeMap<String, BTreeSet<String>>,
 }
 
+/// Which plugins' tables and topics changed, gathered and sent to the
+/// listener as one data-changed event at a time (D-APP-081).
 #[derive(Default)]
 pub struct Changes {
     pending: Mutex<Pending>,
@@ -47,12 +49,16 @@ impl Changes {
     pub fn start() -> Arc<Self> {
         let changes = Arc::new(Self::default());
         let weak = Arc::downgrade(&changes);
-        let _ = std::thread::Builder::new()
+        // Without it no page hears a change, so failing to start is fatal,
+        // as for the job thread (ERR-078).
+        std::thread::Builder::new()
             .name("freeorbit-changes".into())
-            .spawn(move || send_batches(weak));
+            .spawn(move || send_batches(weak))
+            .expect("start the data-changed thread");
         changes
     }
 
+    /// Where each batch goes, such as the app's window; set once at launch.
     pub fn set_listener(&self, listener: Listener) {
         if let Ok(mut slot) = self.listener.lock() {
             *slot = Some(listener);

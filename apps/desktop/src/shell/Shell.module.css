@@ -1,4 +1,7 @@
 .shell {
+  /* The assistant toggle's size and offset, read by the header gap too. */
+  --toggle-size: 32px;
+  --toggle-inset: 16px;
   display: flex;
   height: 100%;
 }
@@ -80,17 +83,22 @@
   flex: 1;
 }
 
+/* The page header's room for the toggle: its width and a gap. */
+.clearToggle {
+  --header-end-gap: calc(var(--toggle-size) + var(--space-2));
+}
+
 /* Opens and closes the assistant panel, in the window's corner either way. */
 .toggle {
   position: fixed;
   top: 14px;
-  right: 16px;
+  right: var(--toggle-inset);
   z-index: 6;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: var(--toggle-size);
+  height: var(--toggle-size);
   box-sizing: border-box;
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);

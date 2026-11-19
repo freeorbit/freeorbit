@@ -93,6 +93,15 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     let view = finish(&core);
     assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
     assert_eq!(view.watch.forwarded, 9, "N8 and N9 came straight");
+    let newest = view
+        .watch
+        .takeout_on
+        .as_deref()
+        .expect("the Takeout's newest mail");
+    assert!(
+        newest.len() == 10 && newest.starts_with("20"),
+        "a YYYY-MM-DD day the forwarded count starts from, not {newest}"
+    );
     assert_eq!(pending(&core), names(&[N2, N3, N6]));
     assert_eq!(
         checklist(&core).len(),

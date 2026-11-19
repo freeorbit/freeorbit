@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish, type WatchSender } from "@freeorbit/plugin-client";
+import { today } from "@freeorbit/plugin-client/today";
 import { Button, counted, ErrorLine, Icon, Pill, Rows, StepNumber } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
@@ -163,7 +164,10 @@ function checkedLine(finish: Finish): string {
   if (watch.stopped) return "Watching is stopped. The services below still wait for you.";
   if (!watch.checked) return "Not checked yet. The first check runs now and then while the app is open.";
   const [day = "", time = ""] = watch.checked.split(" ");
-  return `Checked on ${dayLabel(day)} at ${time}. ${counted(watch.forwarded, "forwarded message", "forwarded messages")} so far.`;
+  const when = day === today() ? "today" : `on ${dayLabel(day)}`;
+  // Forwarded mail is counted from the Prepare Takeout's newest mail (gm-finish-watch).
+  const since = watch.takeoutOn ? `since your Takeout of ${dayLabel(watch.takeoutOn)}` : "so far";
+  return `Checked ${when} at ${time}. ${counted(watch.forwarded, "forwarded message", "forwarded messages")} ${since}.`;
 }
 
 // Why the new mailbox cannot be read, in the user's words.

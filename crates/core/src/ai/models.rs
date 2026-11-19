@@ -47,6 +47,8 @@ pub struct ModelOption {
 pub struct DownloadState {
     pub model_id: String,
     pub label: String,
+    /// The whole download's size, such as "5.2 GB"; empty until it is known.
+    pub size: String,
     pub percent: u32,
     pub message: String,
     pub failed: bool,
@@ -118,6 +120,15 @@ fn job_id() -> String {
     jobs::job_id(jobs::APP_JOBS, DOWNLOAD_KIND)
 }
 
+/// The whole percent fetched, as the throttle's phase, so each new percent is
+/// written at once.
+fn percent_phase(done: u64, total: u64) -> String {
+    done.saturating_mul(100)
+        .checked_div(total)
+        .unwrap_or(0)
+        .to_string()
+}
+
 /// What a download thread needs from core.
 struct DownloadRun {
     app_db: Arc<Mutex<Connection>>,
@@ -132,7 +143,10 @@ struct DownloadRun {
 impl DownloadRun {
     /// Show the bytes fetched so far on the job row.
     fn report(&self, done: u64, total: u64) {
-        if !self.throttle.due(done, total, "") {
+        // Each whole percent is written, so a download that stalls shows
+        // where it got to; between them, at most four writes a second
+        // (PERF-016).
+        if !self.throttle.due(done, total, &percent_phase(done, total)) {
             return;
         }
         let Ok(db) = self.app_db.lock() else {
@@ -316,7 +330,7 @@ impl Core {
         let catalog = self.catalog()?;
         let ready = self.ready_models()?;
         // The warnings matter before a download starts, so a download under
-        // way, polled each second, skips reading the machine.
+        // way, read again on each job change, skips reading the machine.
         let (memory, disk) = if self.download.is_running() {
             (None, None)
         } else {
@@ -355,6 +369,11 @@ impl Core {
             DownloadState {
                 model_id: id,
                 label,
+                size: if job.total > 0 {
+                    format_bytes(job.total)
+                } else {
+                    String::new()
+                },
                 percent: job
                     .done
                     .saturating_mul(100)
@@ -516,5 +535,23 @@ mod tests {
             .map(|thread| thread.join().unwrap())
             .collect();
         assert_eq!(claims.iter().filter(|claimed| **claimed).count(), 1);
+    }
+
+    // PERF-016 and APP-13: a new whole percent is written at once, so a
+    // download that stalls shows where it got to; the same percent waits.
+    #[test]
+    fn each_new_percent_is_written_and_the_same_one_waits() {
+        let throttle = jobs::Throttle::default();
+        let total = 1_000;
+        assert!(throttle.due(410, total, &percent_phase(410, total)));
+        assert!(
+            !throttle.due(415, total, &percent_phase(415, total)),
+            "still 41%"
+        );
+        assert!(
+            throttle.due(420, total, &percent_phase(420, total)),
+            "42% at once"
+        );
+        assert_eq!(percent_phase(5, 0), "0", "no total yet");
     }
 }

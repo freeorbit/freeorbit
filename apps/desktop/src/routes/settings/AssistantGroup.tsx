@@ -55,8 +55,8 @@ export function AssistantGroup() {
         >
           <div className={styles.wide}>
             <div className={styles.buttons}>
-              <span>{download.label}</span>
-              <Pill>Downloading</Pill>
+              <span>{download.size ? `${download.label}, ${download.size}` : download.label}</span>
+              <Pill tone="progress">Downloading</Pill>
               <Button onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
             </div>
             <Progress className={styles.progress} label="Downloaded so far" value={download.percent} max={100} tone="accent" />

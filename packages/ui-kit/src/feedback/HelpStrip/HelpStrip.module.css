@@ -50,6 +50,8 @@
 
 .show {
   display: inline-block;
+  /* At the start of a column, as the frames draw it, not stretched and centred. */
+  align-self: flex-start;
   margin-bottom: var(--space-3);
 }
 

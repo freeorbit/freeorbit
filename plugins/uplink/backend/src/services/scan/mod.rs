@@ -311,29 +311,30 @@ fn save(
             "INSERT INTO scan_progress (id, messages, finished) VALUES (1, ?1, ?2)",
             params![messages as i64, if done { 1 } else { 0 }],
         )?;
+        // Prepared once for every organization (PERF-031).
+        let mut insert = tx.prepare_cached(
+            "INSERT INTO found_service
+                (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
+                 unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+        )?;
         for (organization, org) in orgs {
             let kinds = crate::services::placement::join_list(&org.kinds);
-            tx.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                     unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
-                params![
-                    organization,
-                    org.name,
-                    org.name_rank,
-                    org.count as i64,
-                    org.earliest,
-                    org.latest,
-                    kinds,
-                    crate::services::placement::join_list(&org.domains),
-                    crate::services::placement::join_list(&org.addresses),
-                    org.unsubscribe.as_ref().map(|u| u.link.as_str()),
-                    org.unsubscribe.as_ref().map(|u| u.date.as_str()),
-                    org.unsubscribe.as_ref().and_then(|u| u.at),
-                    org.unsubscribe.as_ref().is_some_and(|u| u.off_site),
-                ],
-            )?;
+            insert.execute(params![
+                organization,
+                org.name,
+                org.name_rank,
+                org.count as i64,
+                org.earliest,
+                org.latest,
+                kinds,
+                crate::services::placement::join_list(&org.domains),
+                crate::services::placement::join_list(&org.addresses),
+                org.unsubscribe.as_ref().map(|u| u.link.as_str()),
+                org.unsubscribe.as_ref().map(|u| u.date.as_str()),
+                org.unsubscribe.as_ref().and_then(|u| u.at),
+                org.unsubscribe.as_ref().is_some_and(|u| u.off_site),
+            ])?;
         }
         Ok(())
     })
@@ -441,10 +442,14 @@ pub(crate) fn scanned_keys(ctx: &PluginContext) -> Result<BTreeSet<String>, Plug
 
 /// The newest message date in the Prepare archive's scan, `YYYY-MM-DD`.
 pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
-    Ok(load_all(ctx)?
-        .into_values()
-        .filter_map(|org| org.latest)
-        .max())
+    // One value, read in the database (PERF-005): Finish shows it on each read.
+    ctx.with_db(|conn| {
+        Ok(
+            conn.query_row("SELECT MAX(latest) FROM found_service", [], |row| {
+                row.get(0)
+            })?,
+        )
+    })
 }
 
 /// The rows on the checklist, and the names the user added.

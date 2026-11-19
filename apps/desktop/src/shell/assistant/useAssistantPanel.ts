@@ -16,8 +16,8 @@ import {
 const NO_CHAT: ChatState = { lines: [], replying: false, problem: null, topic: null, proposal: null, freshFrom: null };
 
 /**
- * What the assistant panel shows for one plugin, and the polls that keep it
- * current: the panel, the chat, a rewriting topic's draft, and a download
+ * What the assistant panel shows for one plugin, and the reads that keep it
+ * current, on change events: the panel, the chat, a rewriting topic's draft, and a download
  * started here (MOD-095). A new plugin starts clean, and `reset` clears the
  * panel's own fields too (ERR-021).
  */
@@ -57,7 +57,7 @@ export function useAssistantPanel(pluginId: string | null, setError: (text: stri
     pluginId !== null && rewrites,
   );
 
-  // A control on the page asked: show its topic now, not at the next poll.
+  // A control on the page asked: show its topic now, not at the next read.
   useEffect(
     () =>
       onOpenAssistant(() => {
