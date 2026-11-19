@@ -40,6 +40,10 @@
   font-size: var(--font-size-small);
 }
 
+.emptyLine {
+  margin: 0 0 var(--space-1);
+}
+
 .rowStatus {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

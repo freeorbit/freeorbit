@@ -38,6 +38,7 @@ export { SelectableRow } from "./content/SelectableRow/SelectableRow.tsx";
 export { Pill, type PillTone } from "./feedback/Pill/Pill.tsx";
 export { Status, type StatusState } from "./feedback/Status/Status.tsx";
 export { SectionLabel } from "./content/SectionLabel/SectionLabel.tsx";
+export { SearchField } from "./controls/SearchField/SearchField.tsx";
 export { Switch } from "./controls/Switch/Switch.tsx";
 export { useCloseOnOutside } from "./hooks/useCloseOnOutside.ts";
 export { useScrollFade } from "./hooks/useScrollFade.ts";

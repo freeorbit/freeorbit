@@ -191,3 +191,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-18: 37m2 done: Gmail's read paged with a pause per page, the copy's pause per message, the watch reading only new Inbox mail (D-GM-140, migration 0026); light review fixes in; the watch split into watch/mod.rs and watch/store.rs.
 - 2026-11-19: 37n started: hands-on fixes from Ken's run on a real Takeout (Claude grammar error, read progress, Move select all and counts, chips fold, next-part link); 37o and 37p planned.
 - 2026-11-19: 37n done: read progress, copy counts, folders found late copied, chips fold, Select all, Next part; the Claude error was a pre-fix run; screen review deferred. 37o next.
+- 2026-11-19: 37q started: a search field over the checklist, by name and domain, within the filters (D-GM-145 to D-GM-147); GM-18 gains its line, 20 checklist frames get the field, and gm-accounts-search is new.
+- 2026-11-19: 37q done: checklist search by name and domain, a ui-kit SearchField shared with Downlink (MOD-234); light review; screen review deferred, three screens checked by name.

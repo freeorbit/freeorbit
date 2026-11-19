@@ -304,6 +304,7 @@ Acceptance:
 
 - Progress counts to do, done, skipped, delete, and unsubscribe separately. A service I added counts like any other.
 - I can filter the list to one status or one category. The category filter offers only categories that have services.
+- I can search the list by a service's name or one of its domains. The search narrows within the category and status filters, and when it finds nothing there but would in other statuses or categories, the note offers to search them all.
 - A category with no services is not shown as a group.
 - I can collapse a category group and open it again. A collapsed group still shows its name and how many of its services the filter shows.
 - Next opens the next service in the list as it is filtered, and goes back to the first after the last. If that service is in a collapsed group, the group opens.

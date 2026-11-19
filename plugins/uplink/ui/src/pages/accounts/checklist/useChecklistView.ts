@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
-import { groupRows, leadGroup, matchesFilter, nextRow, sortRows } from "./checklistRows.ts";
+import { filterRows, groupRows, leadGroup, matchesSearch, nextRow, sortRows } from "./checklistRows.ts";
 
 /**
- * What the checklist shows (MOD-103): its filters, reorder mode, which groups
+ * What the checklist shows (MOD-103): its filters and search, reorder mode, which groups
  * are closed, the open service and the next one, and the service waiting to
  * be removed. Opening a row in a closed group opens the group.
  */
@@ -14,12 +14,16 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   const [reordering, setReordering] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("todo");
+  const [search, setSearch] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [removing, setRemoving] = useState<FoundService | null>(null);
   const ordered = sortRows(rows);
   const usedCategories = categories.filter((category) => rows.some((row) => row.categoryId === category.id));
   const category = usedCategories.some((option) => option.id === categoryFilter) ? categoryFilter : "all";
-  const shown = reordering ? ordered : ordered.filter((row) => matchesFilter(row, category, statusFilter));
+  // Reorder mode moves the whole list, so neither the filters nor the search apply there.
+  const { shown, hiddenMatches } = reordering
+    ? { shown: ordered, hiddenMatches: 0 }
+    : filterRows(ordered, search, category, statusFilter);
   const groups = groupRows(shown);
   const lead = leadGroup(groups, order);
   const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
@@ -55,8 +59,14 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     });
   }
 
-  // A service just added may be hidden by a filter, so the filter gives way.
+  function searchAll() {
+    setCategoryFilter("all");
+    setStatusFilter("all");
+  }
+
+  // A service just added may be hidden by a filter or the search, so they give way.
   function reveal(row: FoundService) {
+    if (!matchesSearch(row, search)) setSearch("");
     if (category !== "all" && row.categoryId !== category) setCategoryFilter("all");
     if (statusFilter !== "all" && row.status !== statusFilter) setStatusFilter("all");
     open(row);
@@ -69,6 +79,10 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     setCategoryFilter,
     statusFilter,
     setStatusFilter,
+    search,
+    setSearch,
+    hiddenMatches,
+    searchAll,
     collapsed,
     removing,
     setRemoving,

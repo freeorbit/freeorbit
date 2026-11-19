@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../plugins/uplink/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) (14) · [Accounts](#accounts) (18) · [Guides](#guides) (16) · [Finish](#finish) (8) · [Assistant](#assistant) (14)
+Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) (14) · [Accounts](#accounts) (19) · [Guides](#guides) (16) · [Finish](#finish) (8) · [Assistant](#assistant) (14)
 
 ## Overview
 
@@ -232,40 +232,44 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
 <td width="50%" valign="top"><a href="accounts/gm-accounts-source-hover.png"><img src="accounts/gm-accounts-source-hover.png" alt="gm-accounts-source-hover" width="100%"></a><br><b>29. gm-accounts-source-hover</b><br>GM-16, APP-24</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-tell.png"><img src="accounts/gm-accounts-tell.png" alt="gm-accounts-tell" width="100%"></a><br><b>30. gm-accounts-tell</b><br>GM-19, GM-20</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-confirm.png"><img src="accounts/gm-accounts-tell-confirm.png" alt="gm-accounts-tell-confirm" width="100%"></a><br><b>31. gm-accounts-tell-confirm</b><br>GM-20</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-search.png"><img src="accounts/gm-accounts-search.png" alt="gm-accounts-search" width="100%"></a><br><b>30. gm-accounts-search</b><br>GM-18</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-tell.png"><img src="accounts/gm-accounts-tell.png" alt="gm-accounts-tell" width="100%"></a><br><b>31. gm-accounts-tell</b><br>GM-19, GM-20</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-sent.png"><img src="accounts/gm-accounts-tell-sent.png" alt="gm-accounts-tell-sent" width="100%"></a><br><b>32. gm-accounts-tell-sent</b><br>GM-20</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-guided.png"><img src="accounts/gm-accounts-tell-guided.png" alt="gm-accounts-tell-guided" width="100%"></a><br><b>33. gm-accounts-tell-guided</b><br>GM-19, GM-20</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-confirm.png"><img src="accounts/gm-accounts-tell-confirm.png" alt="gm-accounts-tell-confirm" width="100%"></a><br><b>32. gm-accounts-tell-confirm</b><br>GM-20</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-sent.png"><img src="accounts/gm-accounts-tell-sent.png" alt="gm-accounts-tell-sent" width="100%"></a><br><b>33. gm-accounts-tell-sent</b><br>GM-20</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-added.png"><img src="accounts/gm-accounts-added.png" alt="gm-accounts-added" width="100%"></a><br><b>34. gm-accounts-added</b><br>GM-17, GM-18, GM-27, GM-32</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-send.png"><img src="accounts/gm-accounts-send.png" alt="gm-accounts-send" width="100%"></a><br><b>35. gm-accounts-send</b><br>GM-33</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-tell-guided.png"><img src="accounts/gm-accounts-tell-guided.png" alt="gm-accounts-tell-guided" width="100%"></a><br><b>34. gm-accounts-tell-guided</b><br>GM-19, GM-20</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-added.png"><img src="accounts/gm-accounts-added.png" alt="gm-accounts-added" width="100%"></a><br><b>35. gm-accounts-added</b><br>GM-17, GM-18, GM-27, GM-32</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-confirm-remove-service.png"><img src="accounts/gm-confirm-remove-service.png" alt="gm-confirm-remove-service" width="100%"></a><br><b>36. gm-confirm-remove-service</b><br>GM-32</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-no-guide.png"><img src="accounts/gm-accounts-no-guide.png" alt="gm-accounts-no-guide" width="100%"></a><br><b>37. gm-accounts-no-guide</b><br>GM-16, GM-17, GM-31, GM-32</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-send.png"><img src="accounts/gm-accounts-send.png" alt="gm-accounts-send" width="100%"></a><br><b>36. gm-accounts-send</b><br>GM-33</td>
+<td width="50%" valign="top"><a href="accounts/gm-confirm-remove-service.png"><img src="accounts/gm-confirm-remove-service.png" alt="gm-confirm-remove-service" width="100%"></a><br><b>37. gm-confirm-remove-service</b><br>GM-32</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-task-gap.png"><img src="accounts/gm-accounts-task-gap.png" alt="gm-accounts-task-gap" width="100%"></a><br><b>38. gm-accounts-task-gap</b><br>GM-16, GM-31, GM-34</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-other-emails.png"><img src="accounts/gm-accounts-other-emails.png" alt="gm-accounts-other-emails" width="100%"></a><br><b>39. gm-accounts-other-emails</b><br>GM-16, GM-34</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-no-guide.png"><img src="accounts/gm-accounts-no-guide.png" alt="gm-accounts-no-guide" width="100%"></a><br><b>38. gm-accounts-no-guide</b><br>GM-16, GM-17, GM-31, GM-32</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-task-gap.png"><img src="accounts/gm-accounts-task-gap.png" alt="gm-accounts-task-gap" width="100%"></a><br><b>39. gm-accounts-task-gap</b><br>GM-16, GM-31, GM-34</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-unsubscribe.png"><img src="accounts/gm-accounts-unsubscribe.png" alt="gm-accounts-unsubscribe" width="100%"></a><br><b>40. gm-accounts-unsubscribe</b><br>GM-15, GM-16, GM-34</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-help-hidden.png"><img src="accounts/gm-accounts-help-hidden.png" alt="gm-accounts-help-hidden" width="100%"></a><br><b>41. gm-accounts-help-hidden</b><br>GM-13, GM-14, GM-16, APP-24</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-other-emails.png"><img src="accounts/gm-accounts-other-emails.png" alt="gm-accounts-other-emails" width="100%"></a><br><b>40. gm-accounts-other-emails</b><br>GM-16, GM-34</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-unsubscribe.png"><img src="accounts/gm-accounts-unsubscribe.png" alt="gm-accounts-unsubscribe" width="100%"></a><br><b>41. gm-accounts-unsubscribe</b><br>GM-15, GM-16, GM-34</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-own-guide.png"><img src="accounts/gm-accounts-own-guide.png" alt="gm-accounts-own-guide" width="100%"></a><br><b>42. gm-accounts-own-guide</b><br>GM-16, GM-31, APP-24</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-edit-guide.png"><img src="accounts/gm-accounts-edit-guide.png" alt="gm-accounts-edit-guide" width="100%"></a><br><b>43. gm-accounts-edit-guide</b><br>GM-31, APP-24</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-help-hidden.png"><img src="accounts/gm-accounts-help-hidden.png" alt="gm-accounts-help-hidden" width="100%"></a><br><b>42. gm-accounts-help-hidden</b><br>GM-13, GM-14, GM-16, APP-24</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-own-guide.png"><img src="accounts/gm-accounts-own-guide.png" alt="gm-accounts-own-guide" width="100%"></a><br><b>43. gm-accounts-own-guide</b><br>GM-16, GM-31, APP-24</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-reorder.png"><img src="accounts/gm-accounts-reorder.png" alt="gm-accounts-reorder" width="100%"></a><br><b>44. gm-accounts-reorder</b><br>GM-14, GM-15</td>
-<td width="50%" valign="top"><a href="accounts/gm-accounts-scan.png"><img src="accounts/gm-accounts-scan.png" alt="gm-accounts-scan" width="100%"></a><br><b>45. gm-accounts-scan</b><br>GM-13</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-edit-guide.png"><img src="accounts/gm-accounts-edit-guide.png" alt="gm-accounts-edit-guide" width="100%"></a><br><b>44. gm-accounts-edit-guide</b><br>GM-31, APP-24</td>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-reorder.png"><img src="accounts/gm-accounts-reorder.png" alt="gm-accounts-reorder" width="100%"></a><br><b>45. gm-accounts-reorder</b><br>GM-14, GM-15</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="accounts/gm-accounts-scan.png"><img src="accounts/gm-accounts-scan.png" alt="gm-accounts-scan" width="100%"></a><br><b>46. gm-accounts-scan</b><br>GM-13</td>
 </tr>
 </table>
 
 28. **gm-accounts** (GM-34, GM-14, GM-15, GM-16, GM-17, GM-18, GM-31, APP-24). The checklist, with "About the checklist" and Hide under the tabs.
+   - "Search by name or domain" above the filters
    - Status counts, two filters, and the Reorder arrows icon in one row
    - Groups by category as bordered boxes; Finance and Unsorted open
    - Government collapsed; "+ Add a service" under the last group
@@ -277,61 +281,66 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - Edit guide in the header; sources and checked date at the end
    - Riverside Climbing has no guide yet
 29. **gm-accounts-source-hover** (GM-16, APP-24). The same checklist as `gm-accounts`, with the pointer on a source. A tip shows the whole address. Keyboard focus shows the same tip.
-30. **gm-accounts-tell** (GM-19, GM-20). Chunk 16, Fastmail: Tell your contacts.
+30. **gm-accounts-search** (GM-18). The checklist searched for a done service while the list shows To do.
+   - The search field above the filters, "etsy" typed, with a clear button
+   - No match in this filter; 1 more in other statuses or categories
+   - "Search all services" clears the category and status filters
+   - Nothing open on the right
+31. **gm-accounts-tell** (GM-19, GM-20). Chunk 16, Fastmail: Tell your contacts.
    - Help: one message each from the new address, only after confirming
    - Telling nobody still finishes
    - Who to tell: search, Pick all, Pick none, and contacts with checkboxes
    - A contact with no email is greyed, with a count
    - The editable subject and body, with old and new addresses
    - "Send to 12 people" and "Finish without telling anyone"
-31. **gm-accounts-tell-confirm** (GM-20). The send confirmation over the tab.
+32. **gm-accounts-tell-confirm** (GM-20). The send confirmation over the tab.
    - The count: one message each, from the new address
    - A sent message cannot be taken back
    - The first names, and the SMTP server it will use
    - "Back to the message" and "Send 12 messages"
-32. **gm-accounts-tell-sent** (GM-20). After sending: "10 of 12 sent", "2 failed", "Retry the 2".
+33. **gm-accounts-tell-sent** (GM-20). After sending: "10 of 12 sent", "2 failed", "Retry the 2".
    - A table of each person, address, and result
    - Failed rows use the "!" pattern with the server's reason
    - More people can be told later; those told show as sent
    - Known drift (D-GM-100): the app offers Go to Move
    - The mail stand-in is gone when the app runs
    - Signed out in a screen run (D-DS-036)
-33. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton: the same list and message.
+34. **gm-accounts-tell-guided** (GM-19, GM-20). Chunk 16, Proton: the same list and message.
    - Help: the app cannot send from Proton; nothing is sent here
    - Open Proton's new message, and copy the addresses for Bcc
    - Copy the subject and the message
    - "I sent it to 12 people"
-34. **gm-accounts-added** (GM-17, GM-18, GM-27, GM-32). Lumen Ferry, added by name, open in Unsorted.
+35. **gm-accounts-added** (GM-17, GM-18, GM-27, GM-32). Lumen Ferry, added by name, open in Unsorted.
    - A quiet Export button at the right of the tab row
    - "You added this"; no mail behind it, no guide yet, Write a guide
    - Remove on the right of the header
    - The add field open again: "Harbor Pottery", Add, Cancel
    - Finance and Government collapsed; counts include Lumen Ferry
-35. **gm-accounts-send** (GM-33). The same as `gm-accounts-added`, with Downlink installed. "Send to Downlink" with the forward arrow sits beside Export at the right end of the tab row. It opens `app-handover`.
-36. **gm-confirm-remove-service** (GM-32). The Remove confirm over the checklist, with placeholders behind the dim.
+36. **gm-accounts-send** (GM-33). The same as `gm-accounts-added`, with Downlink installed. "Send to Downlink" with the forward arrow sits beside Export at the right end of the tab row. It opens `app-handover`.
+37. **gm-confirm-remove-service** (GM-32). The Remove confirm over the checklist, with placeholders behind the dim.
    - "Remove Lumen Ferry?": off the checklist, status and own guide deleted
    - It does not contact Lumen Ferry
    - Keep it, or Remove
-37. **gm-accounts-no-guide** (GM-16, GM-17, GM-31, GM-32). `gm-accounts` with Riverside Climbing open: no guide, so the user pasted a note.
+38. **gm-accounts-no-guide** (GM-16, GM-17, GM-31, GM-32). `gm-accounts` with Riverside Climbing open: no guide, so the user pasted a note.
    - Why it is on your list: count, years, domain, and "+1"
    - "Your note" in the guide box, with no sections or buttons
    - The note is theirs and stays on this computer
    - Use sections, Edit, and Clear in the header
    - No suggested tab for Unsorted; the note is for Change email
-38. **gm-accounts-task-gap** (GM-16, GM-31, GM-34). Chase on Delete account, a task no source covers (chunk 35b).
+39. **gm-accounts-task-gap** (GM-16, GM-31, GM-34). Chase on Delete account, a task no source covers (chunk 35b).
    - The tab says so, with Chase help and Write my own
    - Change email stays marked suggested
-39. **gm-accounts-other-emails** (GM-16, GM-34). Chase on Other emails: one section of one sentence and one link, with its sources (chunk 35b).
-40. **gm-accounts-unsubscribe** (GM-15, GM-16, GM-34). Harbor Weekly, a newsletter, on its suggested Unsubscribe tab.
+40. **gm-accounts-other-emails** (GM-16, GM-34). Chase on Other emails: one section of one sentence and one link, with its sources (chunk 35b).
+41. **gm-accounts-unsubscribe** (GM-15, GM-16, GM-34). Harbor Weekly, a newsletter, on its suggested Unsubscribe tab.
    - "From your mail": the unsubscribe link from its latest mail
    - The whole address with the host in bold, opening in the browser
    - The link stays on this computer and is not exported
    - No other tab has our guide for a newsletter
-41. **gm-accounts-help-hidden** (GM-13, GM-14, GM-16, APP-24). `gm-accounts` after Hide.
+42. **gm-accounts-help-hidden** (GM-13, GM-14, GM-16, APP-24). `gm-accounts` after Hide.
    - The help strip is gone
    - "About this step" at the right of the tabs brings it back
    - Chase's block and guide are the same; the list and detail move up
-42. **gm-accounts-own-guide** (GM-16, GM-31, APP-24). `gm-accounts`, with Chase showing the user's own sections.
+43. **gm-accounts-own-guide** (GM-16, GM-31, APP-24). `gm-accounts`, with Chase showing the user's own sections.
    - Edit and "Use our guide" in the header; the row says "Your own guide"
    - A slim note: our guide was updated, with View and Use our guide
    - Where you change it collapsed, showing "1 link"
@@ -339,7 +348,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - The guide is theirs, stays here, and Use our guide brings ours back
    - Sources read "Sources for the first version"
    - Task tabs: mine on Change email; Card alerts is a task I added
-43. **gm-accounts-edit-guide** (GM-31, APP-24). Edit guide on Chase: the detail becomes the editor.
+44. **gm-accounts-edit-guide** (GM-31, APP-24). Edit guide on Chase: the detail becomes the editor.
    - Status buttons step aside; the header says "Editing your guide"
    - A Sections or One note switch, starting from our guide
    - Each section: heading field, Paragraph or Steps, text, and link fields
@@ -349,7 +358,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - Not drawn: Steps fields, One note, and "Use a web address"
    - Proposal sources can be removed with ×, never added
    - Redrawn 2026-11-06: editing Card alerts, my own task
-44. **gm-accounts-reorder** (GM-14, GM-15). The checklist in reorder mode.
+45. **gm-accounts-reorder** (GM-14, GM-15). The checklist in reorder mode.
    - "Your order", with "Use the suggested order" and Done
    - A service or a whole group can be moved
    - Up and down arrows on every heading and row, dimmed at the ends
@@ -357,7 +366,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - Government moved above Finance, so nothing says "Suggested first"
    - Chase's "Change category" menu open: nine categories, Finance ticked
    - Unsorted runs past the bottom
-45. **gm-accounts-scan** (GM-13). The scan tab at 48%.
+46. **gm-accounts-scan** (GM-13). The scan tab at 48%.
    - Help: reads senders, recipients, and subjects; deleted mail cannot be found
    - A missed service can be added by name
    - Progress, messages read, services found, and Pause
@@ -369,40 +378,40 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-find.png"><img src="guides/gm-guides-find.png" alt="gm-guides-find" width="100%"></a><br><b>46. gm-guides-find</b><br>GM-35, GM-36</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-confirm.png"><img src="guides/gm-guides-confirm.png" alt="gm-guides-confirm" width="100%"></a><br><b>47. gm-guides-confirm</b><br>GM-37</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-find.png"><img src="guides/gm-guides-find.png" alt="gm-guides-find" width="100%"></a><br><b>47. gm-guides-find</b><br>GM-35, GM-36</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-confirm.png"><img src="guides/gm-guides-confirm.png" alt="gm-guides-confirm" width="100%"></a><br><b>48. gm-guides-confirm</b><br>GM-37</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-run.png"><img src="guides/gm-guides-run.png" alt="gm-guides-run" width="100%"></a><br><b>48. gm-guides-run</b><br>GM-37</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-done.png"><img src="guides/gm-guides-done.png" alt="gm-guides-done" width="100%"></a><br><b>49. gm-guides-done</b><br>GM-37</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-run.png"><img src="guides/gm-guides-run.png" alt="gm-guides-run" width="100%"></a><br><b>49. gm-guides-run</b><br>GM-37</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-done.png"><img src="guides/gm-guides-done.png" alt="gm-guides-done" width="100%"></a><br><b>50. gm-guides-done</b><br>GM-37</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-cap.png"><img src="guides/gm-guides-cap.png" alt="gm-guides-cap" width="100%"></a><br><b>50. gm-guides-cap</b><br>GM-37</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-refused.png"><img src="guides/gm-guides-refused.png" alt="gm-guides-refused" width="100%"></a><br><b>51. gm-guides-refused</b><br>GM-37, APP-44</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-cap.png"><img src="guides/gm-guides-cap.png" alt="gm-guides-cap" width="100%"></a><br><b>51. gm-guides-cap</b><br>GM-37</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-refused.png"><img src="guides/gm-guides-refused.png" alt="gm-guides-refused" width="100%"></a><br><b>52. gm-guides-refused</b><br>GM-37, APP-44</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-check.png"><img src="guides/gm-guides-check.png" alt="gm-guides-check" width="100%"></a><br><b>52. gm-guides-check</b><br>GM-39</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-review.png"><img src="guides/gm-guides-review.png" alt="gm-guides-review" width="100%"></a><br><b>53. gm-guides-review</b><br>GM-40</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-check.png"><img src="guides/gm-guides-check.png" alt="gm-guides-check" width="100%"></a><br><b>53. gm-guides-check</b><br>GM-39</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-review.png"><img src="guides/gm-guides-review.png" alt="gm-guides-review" width="100%"></a><br><b>54. gm-guides-review</b><br>GM-40</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-discard.png"><img src="guides/gm-guides-discard.png" alt="gm-guides-discard" width="100%"></a><br><b>54. gm-guides-discard</b><br>GM-40</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-no-claude.png"><img src="guides/gm-guides-no-claude.png" alt="gm-guides-no-claude" width="100%"></a><br><b>55. gm-guides-no-claude</b><br>GM-35, APP-44</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-discard.png"><img src="guides/gm-guides-discard.png" alt="gm-guides-discard" width="100%"></a><br><b>55. gm-guides-discard</b><br>GM-40</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-no-claude.png"><img src="guides/gm-guides-no-claude.png" alt="gm-guides-no-claude" width="100%"></a><br><b>56. gm-guides-no-claude</b><br>GM-35, APP-44</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-accounts-found.png"><img src="guides/gm-accounts-found.png" alt="gm-accounts-found" width="100%"></a><br><b>56. gm-accounts-found</b><br>GM-35, GM-38</td>
-<td width="50%" valign="top"><a href="guides/gm-guides-edit.png"><img src="guides/gm-guides-edit.png" alt="gm-guides-edit" width="100%"></a><br><b>57. gm-guides-edit</b><br>GM-40, GM-31</td>
+<td width="50%" valign="top"><a href="guides/gm-accounts-found.png"><img src="guides/gm-accounts-found.png" alt="gm-accounts-found" width="100%"></a><br><b>57. gm-accounts-found</b><br>GM-35, GM-38</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-edit.png"><img src="guides/gm-guides-edit.png" alt="gm-guides-edit" width="100%"></a><br><b>58. gm-guides-edit</b><br>GM-40, GM-31</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-guides-ship.png"><img src="guides/gm-guides-ship.png" alt="gm-guides-ship" width="100%"></a><br><b>58. gm-guides-ship</b><br>GM-41</td>
-<td width="50%" valign="top"><a href="guides/gm-accounts-found-mine.png"><img src="guides/gm-accounts-found-mine.png" alt="gm-accounts-found-mine" width="100%"></a><br><b>59. gm-accounts-found-mine</b><br>GM-38, GM-31</td>
+<td width="50%" valign="top"><a href="guides/gm-guides-ship.png"><img src="guides/gm-guides-ship.png" alt="gm-guides-ship" width="100%"></a><br><b>59. gm-guides-ship</b><br>GM-41</td>
+<td width="50%" valign="top"><a href="guides/gm-accounts-found-mine.png"><img src="guides/gm-accounts-found-mine.png" alt="gm-accounts-found-mine" width="100%"></a><br><b>60. gm-accounts-found-mine</b><br>GM-38, GM-31</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="guides/gm-accounts-flag.png"><img src="guides/gm-accounts-flag.png" alt="gm-accounts-flag" width="100%"></a><br><b>60. gm-accounts-flag</b><br>GM-39</td>
-<td width="50%" valign="top"><a href="guides/gm-accounts-flagged.png"><img src="guides/gm-accounts-flagged.png" alt="gm-accounts-flagged" width="100%"></a><br><b>61. gm-accounts-flagged</b><br>GM-39</td>
+<td width="50%" valign="top"><a href="guides/gm-accounts-flag.png"><img src="guides/gm-accounts-flag.png" alt="gm-accounts-flag" width="100%"></a><br><b>61. gm-accounts-flag</b><br>GM-39</td>
+<td width="50%" valign="top"><a href="guides/gm-accounts-flagged.png"><img src="guides/gm-accounts-flagged.png" alt="gm-accounts-flagged" width="100%"></a><br><b>62. gm-accounts-flagged</b><br>GM-39</td>
 </tr>
 </table>
 
-46. **gm-guides-find** (GM-35, GM-36). Find new after a first scan, AI on.
+47. **gm-guides-find** (GM-35, GM-36). Find new after a first scan, AI on.
    - The Guides tab between Checklist and Tell your contacts, "38 to find"
    - Help: what is sent, Claude picks pages, and the cost
    - Find new, Check existing, and Review, with counts
@@ -410,65 +419,65 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - The top ticked up to the cap; a done service unticked
    - "+ Delete account" on one row
    - Ticked count, estimate, cap, and Fetch
-47. **gm-guides-confirm** (GM-37). The fetch confirmation over the tab.
+48. **gm-guides-confirm** (GM-37). The fetch confirmation over the tab.
    - What is sent for each service, with Show all
    - What is never sent
    - The estimate, and Stop at with $5.00
    - The cap may be passed by one started service
    - Cancel and Fetch 12 guides
-48. **gm-guides-run** (GM-37). A run at 5 of 12.
+49. **gm-guides-run** (GM-37). A run at 5 of 12.
    - Progress, spend against the cap, and Stop
    - Each service's state, with its reason and cost
    - The status bar shows the run
-49. **gm-guides-done** (GM-37). The run's summary: found, left out, and spent.
+50. **gm-guides-done** (GM-37). The run's summary: found, left out, and spent.
    - Review 9 guides, and Back to the list
    - Left out, with each reason; they stay in Find new, and nothing retries
-50. **gm-guides-cap** (GM-37). A run that ended at the cap.
+51. **gm-guides-cap** (GM-37). A run that ended at the cap.
    - Stopped at the cap, with what was found and spent
    - The services not reached stay ticked in Find new
    - Left out, with each reason
-51. **gm-guides-refused** (GM-37, APP-44). A run Claude stopped by refusing the account.
+52. **gm-guides-refused** (GM-37, APP-44). A run Claude stopped by refusing the account.
    - Run stopped, with Claude's words and no key
    - What was found and spent before it stopped
    - The rest stay ticked; Review, Open Settings, and Back
-52. **gm-guides-check** (GM-39). Check existing: guides older than 12 months, or flagged.
+53. **gm-guides-check** (GM-39). Check existing: guides older than 12 months, or flagged.
    - Each row says which guide and why
    - A check costs less, and a match changes only the date
    - Check 4 guides
-53. **gm-guides-review** (GM-40). Review: found guides not checked yet, by run.
+54. **gm-guides-review** (GM-40). Review: found guides not checked yet, by run.
    - Ticks, Mark checked, Edit 3, and Discard
    - A row's warning, such as a task its sources did not cover
    - The open guide with its mark and sources; no guide of ours to compare
-54. **gm-guides-discard** (GM-40). Discard over Review, for 3 ticked guides.
+55. **gm-guides-discard** (GM-40). Discard over Review, for 3 ticked guides.
    - Which guides go, and that ours and the user's own stay
    - It cannot be undone; a new run costs again
    - Cancel and Discard 3 guides
-55. **gm-guides-no-claude** (GM-35, APP-44). The Guides tab with AI on and Claude not connected.
+56. **gm-guides-no-claude** (GM-35, APP-44). The Guides tab with AI on and Claude not connected.
    - Says so, with Open Settings
    - The services with no guide, with no ticks
-56. **gm-accounts-found** (GM-35, GM-38). The checklist with Chase open on a guide found by a Find new run.
+57. **gm-accounts-found** (GM-35, GM-38). The checklist with Chase open on a guide found by a Find new run.
    - The nudge under progress: 29 have no guide, Find guides, Hide
    - The mark: found on a date, not checked yet, with Found and Ours
    - Mark checked, Edit, and Discard; ours was checked Nov 2025
    - The row says a newer guide was found
-57. **gm-guides-edit** (GM-40, GM-31). Edit on 3 ticked guides: the editor on the first.
+58. **gm-guides-edit** (GM-40, GM-31). Edit on 3 ticked guides: the editor on the first.
    - Editing 1 of 3, the service, its task, and when it was found
    - Saving makes it your own guide
    - Back, Stop editing, Skip, and Save and next
-58. **gm-guides-ship** (GM-41). Add to shipped catalog, in a developer build.
+59. **gm-guides-ship** (GM-41). Add to shipped catalog, in a developer build.
    - The file path in the repository copy; nothing is committed
    - The file now and after, side by side
    - What is written and what never is
    - The found guides that stay on this computer
    - Cancel and Write chase.toml
-59. **gm-accounts-found-mine** (GM-38, GM-31). Chase with the user's own guide and a found guide.
+60. **gm-accounts-found-mine** (GM-38, GM-31). Chase with the user's own guide and a found guide.
    - Mine, Ours, and Found, with Mine shown first
    - A line that a found guide is here, not checked yet
    - Use our guide; a hand-written guide has no sources
-60. **gm-accounts-flag** (GM-39). Flag as wrong on a guide's sources line, with its dialog open.
+61. **gm-accounts-flag** (GM-39). Flag as wrong on a guide's sources line, with its dialog open.
    - An optional reason, kept on this computer and never sent
    - Cancel and Flag as wrong
-61. **gm-accounts-flagged** (GM-39). A flagged guide on its task tab.
+62. **gm-accounts-flagged** (GM-39). A flagged guide on its task tab.
    - The mark with the reason, and Remove the flag
    - The row line says the guide is flagged
 
@@ -476,58 +485,58 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="finish/gm-finish.png"><img src="finish/gm-finish.png" alt="gm-finish" width="100%"></a><br><b>62. gm-finish</b><br>GM-21, GM-22, GM-23</td>
-<td width="50%" valign="top"><a href="finish/gm-confirm-retire.png"><img src="finish/gm-confirm-retire.png" alt="gm-confirm-retire" width="100%"></a><br><b>63. gm-confirm-retire</b><br>GM-23</td>
+<td width="50%" valign="top"><a href="finish/gm-finish.png"><img src="finish/gm-finish.png" alt="gm-finish" width="100%"></a><br><b>63. gm-finish</b><br>GM-21, GM-22, GM-23</td>
+<td width="50%" valign="top"><a href="finish/gm-confirm-retire.png"><img src="finish/gm-confirm-retire.png" alt="gm-confirm-retire" width="100%"></a><br><b>64. gm-confirm-retire</b><br>GM-23</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="finish/gm-finish-watch.png"><img src="finish/gm-finish-watch.png" alt="gm-finish-watch" width="100%"></a><br><b>64. gm-finish-watch</b><br>GM-21</td>
-<td width="50%" valign="top"><a href="finish/gm-finish-watch-takeout.png"><img src="finish/gm-finish-watch-takeout.png" alt="gm-finish-watch-takeout" width="100%"></a><br><b>65. gm-finish-watch-takeout</b><br>GM-21</td>
+<td width="50%" valign="top"><a href="finish/gm-finish-watch.png"><img src="finish/gm-finish-watch.png" alt="gm-finish-watch" width="100%"></a><br><b>65. gm-finish-watch</b><br>GM-21</td>
+<td width="50%" valign="top"><a href="finish/gm-finish-watch-takeout.png"><img src="finish/gm-finish-watch-takeout.png" alt="gm-finish-watch-takeout" width="100%"></a><br><b>66. gm-finish-watch-takeout</b><br>GM-21</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="finish/gm-finish-backup.png"><img src="finish/gm-finish-backup.png" alt="gm-finish-backup" width="100%"></a><br><b>66. gm-finish-backup</b><br>GM-22</td>
-<td width="50%" valign="top"><a href="finish/gm-confirm-skip-backup.png"><img src="finish/gm-confirm-skip-backup.png" alt="gm-confirm-skip-backup" width="100%"></a><br><b>67. gm-confirm-skip-backup</b><br>GM-22</td>
+<td width="50%" valign="top"><a href="finish/gm-finish-backup.png"><img src="finish/gm-finish-backup.png" alt="gm-finish-backup" width="100%"></a><br><b>67. gm-finish-backup</b><br>GM-22</td>
+<td width="50%" valign="top"><a href="finish/gm-confirm-skip-backup.png"><img src="finish/gm-confirm-skip-backup.png" alt="gm-confirm-skip-backup" width="100%"></a><br><b>68. gm-confirm-skip-backup</b><br>GM-22</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="finish/gm-finish-retire-waiting.png"><img src="finish/gm-finish-retire-waiting.png" alt="gm-finish-retire-waiting" width="100%"></a><br><b>68. gm-finish-retire-waiting</b><br>GM-22, GM-23</td>
-<td width="50%" valign="top"><a href="finish/gm-finish-done.png"><img src="finish/gm-finish-done.png" alt="gm-finish-done" width="100%"></a><br><b>69. gm-finish-done</b><br>GM-21, GM-23</td>
+<td width="50%" valign="top"><a href="finish/gm-finish-retire-waiting.png"><img src="finish/gm-finish-retire-waiting.png" alt="gm-finish-retire-waiting" width="100%"></a><br><b>69. gm-finish-retire-waiting</b><br>GM-22, GM-23</td>
+<td width="50%" valign="top"><a href="finish/gm-finish-done.png"><img src="finish/gm-finish-done.png" alt="gm-finish-done" width="100%"></a><br><b>70. gm-finish-done</b><br>GM-21, GM-23</td>
 </tr>
 </table>
 
-62. **gm-finish** (GM-21, GM-22, GM-23). Retire open.
+63. **gm-finish** (GM-21, GM-22, GM-23). Retire open.
    - Takeout is done
    - Keep dormant (selected), or delete the mailbox
    - The watch step shows 2 new services to review
    - "About retiring Gmail" at the top
    - Signed out in a screen run (D-DS-036)
-63. **gm-confirm-retire** (GM-23). Dialog over Finish.
+64. **gm-confirm-retire** (GM-23). Dialog over Finish.
    - What stays in the Google account, and what is kept
    - Keep Gmail dormant, or Continue to Google to delete there
    - The Finish page behind the dim shows the help strip
-64. **gm-finish-watch** (GM-21). Chunk 17, Fastmail: Watch open.
+65. **gm-finish-watch** (GM-21). Chunk 17, Fastmail: Watch open.
    - Help: forwarded mail's senders are read at launch and while open
    - Nothing is added until accepted
    - The last check, with Check now
    - New services: sender, count, first date, kind; Dismiss or Add to Accounts
    - Added ones start To do; dismissed stay dismissed, with Show dismissed
    - Stop watching; watching goes on after finishing
-65. **gm-finish-watch-takeout** (GM-21). Chunk 17, Proton: the new mailbox cannot be read.
+66. **gm-finish-watch-takeout** (GM-21). Chunk 17, Proton: the new mailbox cannot be read.
    - A newer Takeout is read only for new senders
    - The Prepare archive and the move stay
    - Open Google Takeout, and choose a newer archive, with the last date
    - The proposals list is the same
-66. **gm-finish-backup** (GM-22). Chunk 17: Backup open, not started.
+67. **gm-finish-backup** (GM-22). Chunk 17: Backup open, not started.
    - Takeout is Google's whole account; the app's copy is mail, contacts, calendar
    - Open Takeout with every product ticked, and wait for Google's link
    - Keep the parts off this computer
    - What this plugin does not back up
    - Mark the backup done, or Skip; Retire waits for it
-67. **gm-confirm-skip-backup** (GM-22). Dialog over Finish. The app's copy is not a full Google account archive. What is not saved without Takeout, and what is kept. Back to the backup, or Skip it.
-68. **gm-finish-retire-waiting** (GM-22, GM-23). Chunk 17: Retire before the backup is done or skipped.
+68. **gm-confirm-skip-backup** (GM-22). Dialog over Finish. The app's copy is not a full Google account archive. What is not saved without Takeout, and what is kept. Back to the backup, or Skip it.
+69. **gm-finish-retire-waiting** (GM-22, GM-23). Chunk 17: Retire before the backup is done or skipped.
    - Retire waits for the backup, with Go to the backup
    - The still-to-do count with Go to Accounts
    - Both choices dimmed, and Finish disabled
    - Signed out in a screen run (D-DS-036)
-69. **gm-finish-done** (GM-21, GM-23). Chunk 17: finished after Continue to Google, with a Done pill.
+70. **gm-finish-done** (GM-21, GM-23). Chunk 17: finished after Continue to Google, with a Done pill.
    - The deletion was started on Google's page on a date
    - The app cannot see whether Google finished it
    - The still-to-do count with Go to Accounts
@@ -538,53 +547,53 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-ai-closed.png"><img src="assistant/gm-ai-closed.png" alt="gm-ai-closed" width="100%"></a><br><b>70. gm-ai-closed</b><br>APP-15</td>
-<td width="50%" valign="top"><a href="assistant/gm-ai-panel.png"><img src="assistant/gm-ai-panel.png" alt="gm-ai-panel" width="100%"></a><br><b>71. gm-ai-panel</b><br>APP-15, APP-29, APP-31</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-closed.png"><img src="assistant/gm-ai-closed.png" alt="gm-ai-closed" width="100%"></a><br><b>71. gm-ai-closed</b><br>APP-15</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-panel.png"><img src="assistant/gm-ai-panel.png" alt="gm-ai-panel" width="100%"></a><br><b>72. gm-ai-panel</b><br>APP-15, APP-29, APP-31</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-ai-instructions.png"><img src="assistant/gm-ai-instructions.png" alt="gm-ai-instructions" width="100%"></a><br><b>72. gm-ai-instructions</b><br>APP-29, APP-31</td>
-<td width="50%" valign="top"><a href="assistant/gm-ai-cloud.png"><img src="assistant/gm-ai-cloud.png" alt="gm-ai-cloud" width="100%"></a><br><b>73. gm-ai-cloud</b><br>APP-14, APP-31</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-instructions.png"><img src="assistant/gm-ai-instructions.png" alt="gm-ai-instructions" width="100%"></a><br><b>73. gm-ai-instructions</b><br>APP-29, APP-31</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-cloud.png"><img src="assistant/gm-ai-cloud.png" alt="gm-ai-cloud" width="100%"></a><br><b>74. gm-ai-cloud</b><br>APP-14, APP-31</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-ai-no-model.png"><img src="assistant/gm-ai-no-model.png" alt="gm-ai-no-model" width="100%"></a><br><b>74. gm-ai-no-model</b><br>APP-13, APP-30</td>
-<td width="50%" valign="top"><a href="assistant/gm-prepare-ai.png"><img src="assistant/gm-prepare-ai.png" alt="gm-prepare-ai" width="100%"></a><br><b>75. gm-prepare-ai</b><br>GM-05</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-no-model.png"><img src="assistant/gm-ai-no-model.png" alt="gm-ai-no-model" width="100%"></a><br><b>75. gm-ai-no-model</b><br>APP-13, APP-30</td>
+<td width="50%" valign="top"><a href="assistant/gm-prepare-ai.png"><img src="assistant/gm-prepare-ai.png" alt="gm-prepare-ai" width="100%"></a><br><b>76. gm-prepare-ai</b><br>GM-05</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-accounts-ai.png"><img src="assistant/gm-accounts-ai.png" alt="gm-accounts-ai" width="100%"></a><br><b>76. gm-accounts-ai</b><br>GM-28, GM-29, APP-24</td>
-<td width="50%" valign="top"><a href="assistant/gm-accounts-ai-find.png"><img src="assistant/gm-accounts-ai-find.png" alt="gm-accounts-ai-find" width="100%"></a><br><b>77. gm-accounts-ai-find</b><br>GM-29, APP-32</td>
+<td width="50%" valign="top"><a href="assistant/gm-accounts-ai.png"><img src="assistant/gm-accounts-ai.png" alt="gm-accounts-ai" width="100%"></a><br><b>77. gm-accounts-ai</b><br>GM-28, GM-29, APP-24</td>
+<td width="50%" valign="top"><a href="assistant/gm-accounts-ai-find.png"><img src="assistant/gm-accounts-ai-find.png" alt="gm-accounts-ai-find" width="100%"></a><br><b>78. gm-accounts-ai-find</b><br>GM-29, APP-32</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-ai-tool-ask.png"><img src="assistant/gm-ai-tool-ask.png" alt="gm-ai-tool-ask" width="100%"></a><br><b>78. gm-ai-tool-ask</b><br>APP-33, GM-29</td>
-<td width="50%" valign="top"><a href="assistant/gm-ai-reply.png"><img src="assistant/gm-ai-reply.png" alt="gm-ai-reply" width="100%"></a><br><b>79. gm-ai-reply</b><br>APP-29, GM-05</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-tool-ask.png"><img src="assistant/gm-ai-tool-ask.png" alt="gm-ai-tool-ask" width="100%"></a><br><b>79. gm-ai-tool-ask</b><br>APP-33, GM-29</td>
+<td width="50%" valign="top"><a href="assistant/gm-ai-reply.png"><img src="assistant/gm-ai-reply.png" alt="gm-ai-reply" width="100%"></a><br><b>80. gm-ai-reply</b><br>APP-29, GM-05</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-confirm-replace-guide.png"><img src="assistant/gm-confirm-replace-guide.png" alt="gm-confirm-replace-guide" width="100%"></a><br><b>80. gm-confirm-replace-guide</b><br>GM-29, GM-31</td>
-<td width="50%" valign="top"><a href="assistant/gm-accounts-ai-why.png"><img src="assistant/gm-accounts-ai-why.png" alt="gm-accounts-ai-why" width="100%"></a><br><b>81. gm-accounts-ai-why</b><br>GM-28</td>
+<td width="50%" valign="top"><a href="assistant/gm-confirm-replace-guide.png"><img src="assistant/gm-confirm-replace-guide.png" alt="gm-confirm-replace-guide" width="100%"></a><br><b>81. gm-confirm-replace-guide</b><br>GM-29, GM-31</td>
+<td width="50%" valign="top"><a href="assistant/gm-accounts-ai-why.png"><img src="assistant/gm-accounts-ai-why.png" alt="gm-accounts-ai-why" width="100%"></a><br><b>82. gm-accounts-ai-why</b><br>GM-28</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="assistant/gm-accounts-tell-ai.png"><img src="assistant/gm-accounts-tell-ai.png" alt="gm-accounts-tell-ai" width="100%"></a><br><b>82. gm-accounts-tell-ai</b><br>GM-30</td>
-<td width="50%" valign="top"><a href="assistant/gm-accounts-tell-draft.png"><img src="assistant/gm-accounts-tell-draft.png" alt="gm-accounts-tell-draft" width="100%"></a><br><b>83. gm-accounts-tell-draft</b><br>GM-30</td>
+<td width="50%" valign="top"><a href="assistant/gm-accounts-tell-ai.png"><img src="assistant/gm-accounts-tell-ai.png" alt="gm-accounts-tell-ai" width="100%"></a><br><b>83. gm-accounts-tell-ai</b><br>GM-30</td>
+<td width="50%" valign="top"><a href="assistant/gm-accounts-tell-draft.png"><img src="assistant/gm-accounts-tell-draft.png" alt="gm-accounts-tell-draft" width="100%"></a><br><b>84. gm-accounts-tell-draft</b><br>GM-30</td>
 </tr>
 </table>
 
-70. **gm-ai-closed** (APP-15). The assistant is on and the panel closed. The button sits in the window's top right corner, outlined.
-71. **gm-ai-panel** (APP-15, APP-29, APP-31). The panel open, the button filled in the same corner.
+71. **gm-ai-closed** (APP-15). The assistant is on and the panel closed. The button sits in the window's top right corner, outlined.
+72. **gm-ai-panel** (APP-15, APP-29, APP-31). The panel open, the button filled in the same corner.
    - The model list, where it runs, and "What this helper is told"
    - A conversation; the model runs on this computer
    - The recommendation card shows only before a model is picked (APP-30)
-72. **gm-ai-instructions** (APP-29, APP-31). The plugin's instructions opened, read only. An Ollama model on another computer, so the chip and the footer say where text goes.
-73. **gm-ai-cloud** (APP-14, APP-31). The model changed to a cloud one in the same chat.
+73. **gm-ai-instructions** (APP-29, APP-31). The plugin's instructions opened, read only. An Ollama model on another computer, so the chip and the footer say where text goes.
+74. **gm-ai-cloud** (APP-14, APP-31). The model changed to a cloud one in the same chat.
    - The earlier reply stays on screen
    - A note: it is not sent, and the model starts from here
    - The foot names the address
-74. **gm-ai-no-model** (APP-13, APP-30). No model yet. Says the helper cannot answer and the plugin still works, with the recommendation card and a pointer to Settings.
-75. **gm-prepare-ai** (GM-05). The provider list with "Ask about these providers" above it.
+75. **gm-ai-no-model** (APP-13, APP-30). No model yet. Says the helper cannot answer and the plugin still works, with the recommendation card and a pointer to Settings.
+76. **gm-prepare-ai** (GM-05). The provider list with "Ask about these providers" above it.
    - The panel answers from the rows on screen
    - Suggested prompts: compare the first two, own domain, encryption
    - With one row, the compare prompt is left out
    - No Explain on the rows; the list and pick are unchanged
    - The help strip under the title, beside the panel
-76. **gm-accounts-ai** (GM-28, GM-29, APP-24). `gm-accounts` with the panel open on a proposal.
+77. **gm-accounts-ai** (GM-28, GM-29, APP-24). `gm-accounts` with the panel open on a proposal.
    - A narrower detail stacks the facts, chips, and "Explain why it was flagged"
    - "Check for newer steps" on the Steps header
    - A fixed line says the user's tool was used
@@ -594,25 +603,25 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (9) · [Move](#move) 
    - "Save as my guide"; nothing on the left changes until then
    - The service name goes to the tool
    - The step help is hidden so the checklist fits
-77. **gm-accounts-ai-find** (GM-29, APP-32). Chunk 20e: a service with no guide, with "Find a guide" beside "Write a guide".
+78. **gm-accounts-ai-find** (GM-29, APP-32). Chunk 20e: a service with no guide, with "Find a guide" beside "Write a guide".
    - No tool connected, so the panel says so
    - The proposal may be out of date
    - Find is for Change email, and Save stores it for that tab
-78. **gm-ai-tool-ask** (APP-33, GM-29). Chunk 25: Find a guide, with Search the web on Ask each time.
+79. **gm-ai-tool-ask** (APP-33, GM-29). Chunk 25: Find a guide, with Search the web on Ask each time.
    - The panel shows exactly what will be sent, and to which server
    - Send, and Not this time
-79. **gm-ai-reply** (APP-29, GM-05). Chunk 20e. A compare reply laid out with a table, a heading, and a list, on the panel with no box.
-80. **gm-confirm-replace-guide** (GM-29, GM-31). Save when the user already wrote a guide. Says what is deleted, and that our guide stays.
-81. **gm-accounts-ai-why** (GM-28). Chunk 20d: `gm-accounts-ai` on "Explain why it was flagged".
+80. **gm-ai-reply** (APP-29, GM-05). Chunk 20e. A compare reply laid out with a table, a heading, and a list, on the panel with no box.
+81. **gm-confirm-replace-guide** (GM-29, GM-31). Save when the user already wrote a guide. Says what is deleted, and that our guide stays.
+82. **gm-accounts-ai-why** (GM-28). Chunk 20d: `gm-accounts-ai` on "Explain why it was flagged".
    - The topic is this row, and the answer sits beside it
    - A fixed line: category and status are not changed
    - "Check for newer steps" arrives with GM-29 in 20e
-82. **gm-accounts-tell-ai** (GM-30). Chunk 20d: `gm-accounts-tell` with AI on.
+83. **gm-accounts-tell-ai** (GM-30). Chunk 20d: `gm-accounts-tell` with AI on.
    - "Draft with the assistant" beside the Message label
    - A draft uses only the two addresses and this message
    - The line says where it runs, naming another computer if used
    - Signed out in a screen run (D-DS-036)
-83. **gm-accounts-tell-draft** (GM-30). Chunk 20d: the draft in the message box.
+84. **gm-accounts-tell-draft** (GM-30). Chunk 20d: the draft in the message box.
    - "Back to the template" replaces the button
    - The assistant drafted it; check both addresses
    - Nothing is sent until the user confirms

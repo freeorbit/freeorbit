@@ -8,6 +8,14 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-017](closed/2026-W47.md#ui-017) | Low | verified | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
+| [CMT-059](closed/2026-W47.md#cmt-059) | Low | verified | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
+| [ERR-079](closed/2026-W47.md#err-079) | Low | verified | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |
+| [ERR-078](closed/2026-W47.md#err-078) | Low | verified | A change-notifier thread that fails to start is dropped without a word | crates/core/src/changes.rs:50 |
+| [ERR-077](closed/2026-W47.md#err-077) | Medium | verified | The assistant panel keeps the last plugin's chat reads when the plugin changes | apps/desktop/src/shell/assistant/useAssistantPanel.ts:35 |
+| [PERF-032](closed/2026-W47.md#perf-032) | Low | verified | Pick all and pick write one uncached statement per contact | plugins/uplink/backend/src/tell/mod.rs:425 |
+| [PERF-031](closed/2026-W47.md#perf-031) | Low | verified | The scan's save prepares its insert again for every organization | plugins/uplink/backend/src/services/scan/mod.rs:314 |
+| [DEP-021](closed/2026-W47.md#dep-021) | High | verified | lettre 0.11.23: a contact's display name with CR or LF crashes the send job | RUSTSEC-2026-0564 |
 | [PERF-033](closed/2026-W47.md#perf-033) | Low | accepted-cost | The copy's progress message changes at every checkpoint, so the report throttle no longer applies | plugins/uplink/backend/src/moving/copy/run.rs:67 |
 | [PERF-006](closed/2026-W47.md#perf-006) | Medium | verified | Polling where an event would do: chat's first words up to 1.5 s late, idle pages re-run whole lists every 5 s | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [STYLE-001](closed/2026-W47.md#style-001) | Info | verified | Import lists collapsed onto single 150-250 character lines | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:3 |

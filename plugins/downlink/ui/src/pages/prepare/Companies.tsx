@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, errorText, type Handover, type MyCompany, unwrap, useAction } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, SearchField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { countLine } from "../../text/companyLines.ts";
@@ -82,19 +82,15 @@ export function Companies({
         the company's own privacy policy has the last word.
       </StepHelp>
 
-      <label className={styles.search}>
-        <Icon name="search" />
-        <TextField
-          type="search"
-          value={query}
-          placeholder="Search the list of companies"
-          aria-label="Search the list of companies"
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setNote(null);
-          }}
-        />
-      </label>
+      <SearchField
+        className={styles.search}
+        value={query}
+        label="Search the list of companies"
+        onChange={(value) => {
+          setQuery(value);
+          setNote(null);
+        }}
+      />
 
       {searching ? (
         <Results
