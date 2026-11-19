@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 
 import { Button, Checkbox, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
+import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
@@ -46,9 +47,21 @@ export function FindNew({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const categories = useMemo(() => groups(rows).map((group) => ({ value: group.id, label: group.label })), [rows]);
-  const shown = rows.filter(
-    (row) =>
-      (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const shown = useMemo(() => {
+    const words = search.trim().toLowerCase();
+    return rows.filter((row) => (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(words));
+  }, [rows, category, search]);
+  const shownGroups = useMemo(() => groups(shown), [shown]);
+  // One handler for every row, so a tick or a re-read redraws only the rows that changed (PERF-014).
+  const latest = useRef({ onTick, onAskDelete });
+  latest.current = { onTick, onAskDelete };
+  const tickOne = useCallback(
+    (organization: string, on: boolean) => latest.current.onTick([{ organization, ticked: on }]),
+    [],
+  );
+  const askDelete = useCallback(
+    (organization: string, on: boolean) => latest.current.onAskDelete?.(organization, on),
+    [],
   );
   const total = ticked(rows);
   const open = (list: PickRow[]) => list.filter((row) => row.held === null);
@@ -95,7 +108,7 @@ export function FindNew({
           <span className={styles.push}>Estimates are per service</span>
         </div>
         <div className={styles.scroll}>
-          {groups(shown).map((group) => {
+          {shownGroups.map((group) => {
             const live = open(group.rows);
             const on = live.filter((row) => row.ticked).length;
             return (
@@ -113,39 +126,13 @@ export function FindNew({
                   <span className={styles.cost}>{dollars(ticked(group.rows).cents)}</span>
                 </div>
                 {group.rows.map((row) => (
-                  <div key={row.organization} className={row.held ? styles.rowHeld : styles.row}>
-                    <div className={styles.pickCell}>
-                      <Checkbox
-                        checked={row.ticked && row.held === null}
-                        disabled={busy || row.held !== null}
-                        onChange={(event) =>
-                          onTick([
-                            {
-                              organization: row.organization,
-                              ticked: event.target.checked,
-                            },
-                          ])
-                        }
-                      >
-                        <span className={styles.name}>{row.name}</span>
-                        <span className={styles.why}>{row.line}</span>
-                      </Checkbox>
-                      {onAskDelete && (row.deleteOffered || row.deleteAsked) && (
-                        // gm-guides-find: Delete account added for this service only (GM-36.4).
-                        <Button
-                          variant="text"
-                          size="small"
-                          className={styles.deleteAsk}
-                          disabled={busy}
-                          onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
-                        >
-                          {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
-                        </Button>
-                      )}
-                    </div>
-                    <span className={styles.category}>{row.category}</span>
-                    <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
-                  </div>
+                  <PickItem
+                    key={row.organization}
+                    row={row}
+                    busy={busy}
+                    onTick={tickOne}
+                    onAskDelete={onAskDelete ? askDelete : undefined}
+                  />
                 ))}
               </div>
             );
@@ -165,4 +152,47 @@ export function FindNew({
       </Panel>
     </>
   );
+}
+
+type PickItemProps = {
+  row: PickRow;
+  busy: boolean;
+  onTick: (organization: string, on: boolean) => void;
+  onAskDelete?: (organization: string, on: boolean) => void;
+};
+
+/** One service to tick. Each read makes new rows, so it compares what it shows (PERF-014). */
+const PickItem = memo(function PickItem({ row, busy, onTick, onAskDelete }: PickItemProps) {
+  return (
+    <div className={row.held ? styles.rowHeld : styles.row}>
+      <div className={styles.pickCell}>
+        <Checkbox
+          checked={row.ticked && row.held === null}
+          disabled={busy || row.held !== null}
+          onChange={(event) => onTick(row.organization, event.target.checked)}
+        >
+          <span className={styles.name}>{row.name}</span>
+          <span className={styles.why}>{row.line}</span>
+        </Checkbox>
+        {onAskDelete && (row.deleteOffered || row.deleteAsked) && (
+          // gm-guides-find: Delete account added for this service only (GM-36.4).
+          <Button
+            variant="text"
+            size="small"
+            className={styles.deleteAsk}
+            disabled={busy}
+            onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
+          >
+            {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
+          </Button>
+        )}
+      </div>
+      <span className={styles.category}>{row.category}</span>
+      <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
+    </div>
+  );
+}, samePickItem);
+
+function samePickItem(a: PickItemProps, b: PickItemProps): boolean {
+  return a.busy === b.busy && a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
 }

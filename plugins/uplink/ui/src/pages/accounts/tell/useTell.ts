@@ -9,13 +9,42 @@ import {
   useAssistantActions,
   copyText,
   useLive,
-  pluginJobs,
   pluginChat,
+  JOBS,
   type Tell,
+  type Watch,
 } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { draftLine } from "./tellParts.ts";
+
+/**
+ * The tables `tell::state` reads: the people, picks, message, and results,
+ * the archive's counts, the setup and sign-in, and the approved mail server.
+ * A scan's or a move's writes touch none of them, so they no longer re-read
+ * every contact (PERF-030). The Uplink test
+ * `the_tell_tab_watches_every_table_its_read_uses` reads this list (MOD-238).
+ */
+const TELL_READS: Watch[] = [
+  {
+    plugin: PLUGIN,
+    tables: [
+      "contact",
+      "tell_pick",
+      "tell_message",
+      "tell_result",
+      "tell_done",
+      "takeout_owner",
+      "takeout_summary",
+      "archive_extras",
+      "gmail_imap_account",
+      "provider_pick",
+      "new_address",
+      "imap_account",
+    ],
+  },
+  { plugin: "app", tables: ["approved_host"] },
+];
 
 /** The Tell tab's state and what can be done to it. Nothing here sends without `send`. */
 export function useTell(onChange: (tell: Tell) => void) {
@@ -67,7 +96,8 @@ export function useTell(onChange: (tell: Tell) => void) {
     onChange(next);
   }
 
-  useLive(() => unwrap(commands.uplinkTellState()), pluginJobs(PLUGIN), {
+  // Job progress matters only while this tab's send runs (PERF-030).
+  useLive(() => unwrap(commands.uplinkTellState()), tell?.sending ? [...TELL_READS, JOBS] : TELL_READS, {
     onData: (next) => {
       update(next);
       if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);

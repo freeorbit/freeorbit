@@ -2,17 +2,23 @@
 //! (D-APP-080, D-APP-081). SQLite calls the hooks below inside each write, on
 //! the connection doing it: nothing polls. A write's tables are kept only
 //! once its transaction commits, and every 150 ms at most the app gets one
-//! batch: each plugin that changed, with its tables.
+//! batch: each plugin that changed, with its tables. A noted change, such as
+//! a chat's words, gathers for only 30 ms, so a reply streams (PERF-029).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Condvar, Mutex, Weak};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rusqlite::Connection;
 use serde::Serialize;
 
 /// How long changes gather before the app hears of them.
 const GATHER: Duration = Duration::from_millis(150);
+
+/// How long a batch with a noted change gathers: short enough that a reply's
+/// first words reach the panel well inside 100 ms, long enough that a fast
+/// model's tokens are a few dozen events a second, not one each (PERF-029).
+const NOTE_GATHER: Duration = Duration::from_millis(30);
 
 /// The plugin id the app's own database reports as: jobs, settings, models.
 pub const APP: &str = "app";
@@ -36,6 +42,8 @@ pub type Listener = Arc<dyn Fn(Vec<Changed>) + Send + Sync>;
 struct Pending {
     /// Tables committed and not sent yet, by plugin.
     ready: BTreeMap<String, BTreeSet<String>>,
+    /// A change was noted, so this batch gathers for `NOTE_GATHER` only.
+    noted: bool,
 }
 
 /// Which plugins' tables and topics changed, gathered and sent to the
@@ -113,6 +121,7 @@ impl Changes {
                 .entry(plugin.to_owned())
                 .or_default()
                 .insert(topic.to_owned());
+            pending.noted = true;
         }
         self.wake.notify_one();
     }
@@ -129,7 +138,8 @@ impl Changes {
         self.wake.notify_one();
     }
 
-    /// Take what is ready to send, after gathering for `GATHER`.
+    /// Take what is ready to send, after gathering for `GATHER`, or for
+    /// `NOTE_GATHER` once a change is noted.
     fn next_batch(&self) -> Option<Vec<Changed>> {
         let pending = self.pending.lock().ok()?;
         let (pending, _) = self
@@ -139,9 +149,20 @@ impl Changes {
         if pending.ready.is_empty() {
             return Some(Vec::new());
         }
-        drop(pending);
-        std::thread::sleep(GATHER);
-        let mut pending = self.pending.lock().ok()?;
+        let started = Instant::now();
+        let mut pending = pending;
+        loop {
+            let gather = if pending.noted { NOTE_GATHER } else { GATHER };
+            let Some(left) = gather
+                .checked_sub(started.elapsed())
+                .filter(|d| !d.is_zero())
+            else {
+                break;
+            };
+            // A note arriving mid-gather wakes this wait, which then ends sooner.
+            pending = self.wake.wait_timeout(pending, left).ok()?.0;
+        }
+        pending.noted = false;
         Some(
             std::mem::take(&mut pending.ready)
                 .into_iter()
@@ -223,6 +244,43 @@ mod tests {
         conn.execute("DELETE FROM note", []).unwrap();
         let batch = wait(&receive).expect("a delete of every row is heard");
         assert_eq!(batch[0].plugin, "uplink");
+    }
+
+    // PERF-029: a noted change, such as a chat's words, is heard well inside
+    // 100 ms, and notes close together are still one batch.
+    #[test]
+    fn a_note_is_heard_at_once() {
+        let changes = Changes::start();
+        let receive = heard(&changes);
+        let at = Instant::now();
+        for _ in 0..20 {
+            changes.note("uplink", "chat");
+        }
+        let batch = wait(&receive).expect("the note is heard");
+        let took = at.elapsed();
+        assert!(took < Duration::from_millis(80), "{took:?}");
+        assert_eq!(batch[0].tables, ["chat"]);
+        assert!(wait(&receive).is_none(), "one batch for them all");
+    }
+
+    // A write noted after a slow one still waits no longer than a note.
+    #[test]
+    fn a_note_cuts_a_gathering_write_short() {
+        let changes = Changes::start();
+        let receive = heard(&changes);
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch("CREATE TABLE a (n INTEGER)").unwrap();
+        changes.watch(&mut conn, "uplink").unwrap();
+        let at = Instant::now();
+        conn.execute("INSERT INTO a VALUES (1)", []).unwrap();
+        changes.note("uplink", "chat");
+        let batch = wait(&receive).unwrap();
+        assert!(
+            at.elapsed() < Duration::from_millis(100),
+            "{:?}",
+            at.elapsed()
+        );
+        assert_eq!(batch[0].tables, ["a", "chat"]);
     }
 
     // Many writes inside the gathering time are one batch.

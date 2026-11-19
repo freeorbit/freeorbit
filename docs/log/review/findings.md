@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 4610060e on 2026-11-19, diff.
+Last reviewed: 2b42c54d on 2026-11-19, diff, plus uncommitted changes.
 Deep reviewed: 95a6c8c0 on 2026-11-19.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| 37p's changes on `2b42c54d`, uncommitted | 2026-11-19 | diff |
 | `029f4e08..4610060e`, chunk 37v | 2026-11-19 | diff |
 | `9dbb398d..029f4e08` and uncommitted | 2026-11-19 | diff |
 | `95a6c8c0..5e5beda0` and the 37r changes | 2026-11-19 | diff |
@@ -32,6 +33,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-239](#mod-239) | Low | accepted | FindNew and Requests stay over 100 lines after the memo glue | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:22 |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
 | [E2E-046](#e2e-046) | Info | deferred | A localized Takeout is read as having no mail | uplink-prepare |
 | [DEP-010](#dep-010) | Info | accepted | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
@@ -61,22 +63,21 @@ Three groups, by what is left to do:
 | [MOD-228](#mod-228) | Low | accepted | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
 | [MOD-229](#mod-229) | Low | accepted | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
 | [MOD-203](#mod-203) | Low | accepted | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
-| [PERF-010](#perf-010) | Low | accepted | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
-| [PERF-021](#perf-021) | Low | accepted | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
-| [PERF-020](#perf-020) | Low | accepted | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
-| [PERF-014](#perf-014) | Low | accepted | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
-| [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
-| [PERF-009](#perf-009) | Low | accepted | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
-| [PERF-013](#perf-013) | Low | accepted | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
-| [PERF-012](#perf-012) | Medium | accepted | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
-| [PERF-030](#perf-030) | High | accepted | The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:70 |
-| [PERF-029](#perf-029) | Medium | accepted | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
-| [PERF-028](#perf-028) | High | accepted | Every pause check during a scan locks the app database and runs a query, once per message | crates/core/src/jobs/mod.rs:240 |
 
 ### Fixed, waiting for review
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-047](#test-047) | Low | fixed | Memoized row comparators list each field by hand, untested | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:190 |
+| [MOD-238](#mod-238) | Low | fixed | The Tell tab's watched tables are a hand-kept copy of what tell::state reads | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:22 |
+| [PERF-021](#perf-021) | Low | fixed | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
+| [PERF-014](#perf-014) | Low | fixed | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
+| [PERF-011](#perf-011) | Low | fixed | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
+| [PERF-012](#perf-012) | Medium | fixed | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
+| [PERF-030](#perf-030) | High | fixed | The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:70 |
+| [PERF-009](#perf-009) | Low | fixed | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
+| [PERF-029](#perf-029) | Medium | fixed | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
+| [PERF-028](#perf-028) | High | fixed | Every pause check during a scan locks the app database and runs a query, once per message | crates/core/src/jobs/mod.rs:240 |
 | [MOD-207](#mod-207) | Low | fixed | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
 | [NAME-004](#name-004) | Low | fixed | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
 | [MOD-186](#mod-186) | Low | fixed | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
@@ -272,6 +273,22 @@ Three groups, by what is left to do:
 | [E2E-012](#e2e-012) | Low | fixed | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 
 ## Open
+
+### MOD-239
+
+**FindNew and Requests stay over 100 lines after the memo glue**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-19 |
+| Evidence | structure.txt: FindNew 132 lines, Requests 102; Accounts 142, useTell 130 and TellContacts 126 are already in 37u's findings (MOD-206, MOD-110). |
+| Why it matters | Long components mix state, handlers, and markup; 37p's memo code added lines. |
+| Suggestion | Split FindNew's toolbar and group header, and Requests' export, with 37u. |
+| Decision | Accept, fix in 37u (UI component splits), Ken, 2026-11-19. |
 
 ### MOD-237
 
@@ -748,21 +765,41 @@ Three groups, by what is left to do:
 | Suggestion | One start(ctx, kind, cap), one queue with a per-kind step, one tick store by RunKind, one apply_ticks, one shell helper. |
 | Decision | Fix in the cleanup chunk for Uplink backend tidy, Ken's triage, 2026-11-19. |
 
-### PERF-010
+## Fixed, waiting for review
 
-**The app ships one 708 KB script plus woff fonts no webview loads**
+### TEST-047
+
+**Memoized row comparators list each field by hand, untested**
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | PERF-START |
-| Found | 2026-11-18 |
-| Evidence | index js 708 kB (211 kB gzip) with Vite's 500 kB warning (build.txt:44,47); no lazy routes in apps/desktop/src; .woff copies beside .woff2 (~370 KB). |
-| Why it matters | Startup parses code no first screen needs; likely within the 2 s budget. |
-| Suggestion | Lazy-load each plugin's routes and Settings; import only woff2 faces. |
-| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+| Rule | CS-MOD |
+| Note | Fixed in 37p, 2026-11-19: both comparators use sameRow (plugins/uplink/ui/src/parts/sameRow.ts), every field and lists item by item, with sameRow.test.ts. |
+| Found | 2026-11-19 |
+| Evidence | samePickItem (9 PickRow fields) and samePersonRow (TellContacts.tsx, 4 Person fields) compare named fields; neither has a test. |
+| Why it matters | A field added to the row type and shown, but left out of the comparator, leaves the row stale. |
+| Suggestion | A shared shallow-equal over the whole row object, so a new field is covered. |
+| Decision | Accept, fix now, Ken, 2026-11-19. |
+
+### MOD-238
+
+**The Tell tab's watched tables are a hand-kept copy of what tell::state reads**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 37p, 2026-11-19: the Uplink test the_tell_tab_watches_every_table_its_read_uses reads TELL_READS from useTell.ts, renames every other table away, and runs tell::state empty and filled; it found imap_account missing, now listed. |
+| Found | 2026-11-19 |
+| Evidence | TELL_READS names 11 Uplink tables and approved_host; tell::state (tell/mod.rs:253) is what reads them, and no test holds the two together. |
+| Why it matters | A table state starts reading is missed until the 30 s fallback read, with nothing to warn. |
+| Suggestion | One constant beside state, sent through the bindings, or a test that fails when state reads a table not listed. |
+| Decision | Accept, fix now, Ken, 2026-11-19. |
 
 ### PERF-021
 
@@ -770,30 +807,15 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | medium |
 | Rule | PERF-LOOP |
+| Note | Fixed in 37p, 2026-11-19: tool servers are listed at once (list_all on a JoinSet), Connect reuses its own listing (tool_servers_with), and a hang-up waits at most 2 s (hang_up). Test servers_are_asked_at_once: three silent servers take under two limits, not three. |
 | Found | 2026-11-18 |
 | Evidence | usable_tools per server in turn, up to 10 s + 10 s each (:24,74,82,197-217); connect_tool_server lists twice (:223,233); session.cancel() has no timeout (:133,176). |
 | Why it matters | Settings waits about 20 s per server that is down, added up; a stalled cancel can hold a thread. |
 | Suggestion | Join the listings; reuse the first listing; wrap cancel in a short timeout. |
-| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
-
-### PERF-020
-
-**Downlink export runs about six queries per request after reading them all**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Found | 2026-11-18 |
-| Evidence | requests() loads everything in three queries, then request(ctx, id) per row reruns six queries (export.rs:50-60, view.rs:440-462); one request or company still builds every row. |
-| Why it matters | About 7,000 queries for 1,200 requests, in a main-thread command. |
-| Suggestion | Build views from the loaded rows; read residence once; filter first. |
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ### PERF-014
@@ -802,10 +824,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | low |
 | Rule | PERF-RENDER |
+| Note | Fixed in 37p, 2026-11-19: Requests groups once per read or filter (useMemo) and draws memoized RequestItem rows; Find new memoizes its filter and groups and draws memoized PickItem rows with stable handlers. |
 | Found | 2026-11-18 |
 | Evidence | groupRows and flatMap().find() every render (Requests.tsx:62-63, rows.ts:69-80); every SelectableRow redrawn with inline closures (:158-178); FindNew.tsx:49-52,98-115 refilters each keystroke and tick. |
 | Why it matters | Up to 1,200 requests and 600 pick rows against a 100 ms budget. |
@@ -818,47 +841,15 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Low |
 | Confidence | low |
 | Rule | PERF-RENDER |
+| Note | Fixed in 37p, 2026-11-19: Accounts keeps the old scan, tell, and guides values when a read changed nothing (keepIfSame), so another job's progress no longer redraws the checklist. |
 | Found | 2026-11-18 |
 | Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
 | Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
 | Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
-| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
-
-### PERF-009
-
-**A masked chat reply is refilled from the start on every streamed token**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-11-18 |
-| Evidence | masks.fill(sent) per chunk (chat.rs:96-97) copies and replaces the whole text per mask (mask.rs:152-158) under the Chats mutex. |
-| Why it matters | Quadratic in reply length up to 256 KB; small for typical replies. |
-| Suggestion | Fill only the new chunk, keeping an unfinished [TOKEN tail. |
-| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
-
-### PERF-013
-
-**A streaming chat re-sends and re-parses the whole conversation every 200 ms**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37m3, 2026-11-18: the reply is parsed once per text change, and blocks compare by content. 2026-11-19, 37f deep review: parsed once per change, but chat_state still runs read_proposal and clones the conversation on each read (chat.rs:411-415). |
-| Found | 2026-11-18 |
-| Evidence | chat_state clones every line (chat.rs:387-391); Reply.tsx:86 runs replyBlocks on every render with no memo; read_proposal runs on each poll (proposal.rs:283-294). |
-| Why it matters | Work grows with conversation length, five times a second while streaming, against 100 ms. |
-| Suggestion | Memoize parsed blocks per line; send only new lines; read the proposal once. |
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ### PERF-012
@@ -867,11 +858,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | medium |
 | Rule | PERF-IPC |
-| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. 2026-11-19, 37f deep review: Accounts and Overview fixed; the Tell tab still draws every row, and now re-reads on any Uplink write (PERF-030). |
+| Note | Fixed in 37m3, 2026-11-18: Accounts and the Overview read uplink_tell_summary, counted in SQL; the Tell tab alone reads the list. 2026-11-19, 37f deep review: Accounts and Overview fixed; the Tell tab still draws every row, and now re-reads on any Uplink write (PERF-030). Fixed in 37p, 2026-11-19: with PERF-030, the Tell tab redraws only changed rows (memoized PersonRow) and re-reads only for its own tables. The one mount of every row stays, Ken's choice, no windowing. |
 | Found | 2026-11-18 |
 | Evidence | Accounts (1 s/5 s) and the Uplink overview (1 s while any job runs) call uplinkTellState only for a count; useTell polls it again every 3 s; tell/mod.rs:200,219-237 loads every contact; TellContacts.tsx:195-204 draws all rows with no windowing. |
 | Why it matters | Up to 5,000 contacts read and sent each second during a scan or move, against 100 ms tick and 200 ms open budgets. |
@@ -884,14 +875,32 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High |
 | Confidence | medium |
 | Rule | PERF-IPC |
+| Note | Fixed in 37p, 2026-11-19: useTell watches only the tables tell::state reads (TELL_READS), and job progress only while sending; PersonRow is memoized, so a re-read redraws changed rows only. Measured at 5,000 contacts: 53 ms and 500 KB per read (debug, time_the_tell_state), which a scan or move no longer triggers. Windowing left out, Ken's choice. |
 | Found | 2026-11-19 |
 | Evidence | useTell.ts:70 watches pluginJobs(PLUGIN); tell::state (tell/mod.rs:253-352) builds every Person; TellContacts.tsx:167,195 draws every row; send.rs:62-64 writes per recipient. |
 | Why it matters | Up to 5,000 contacts (guess) read and redrawn twice a second while any Uplink job runs, against a 100 ms budget. |
 | Suggestion | Watch only the tables state reads plus jobs; during a send read counts and changed results, or window the rows; measure at 5,000 contacts. |
+| Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
+
+### PERF-009
+
+**A masked chat reply is refilled from the start on every streamed token**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Note | Fixed in 37p, 2026-11-19: Masks::fill_more fills only the new part, holding back an unclosed [ tail no longer than the longest token. A 256 KB reply in 8-byte chunks: 92.9 s before, 0.12 s after (debug); test a_streamed_reply_fills_as_a_whole_one_does. |
+| Found | 2026-11-18 |
+| Evidence | masks.fill(sent) per chunk (chat.rs:96-97) copies and replaces the whole text per mask (mask.rs:152-158) under the Chats mutex. |
+| Why it matters | Quadratic in reply length up to 256 KB; small for typical replies. |
+| Suggestion | Fill only the new chunk, keeping an unfinished [TOKEN tail. |
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
 
 ### PERF-029
@@ -900,10 +909,11 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | Medium |
 | Confidence | high |
 | Rule | PERF-IPC |
+| Note | Fixed in 37p, 2026-11-19: a noted change gathers 30 ms, not 150 (NOTE_GATHER, changes.rs), and a chat-only watch reads 50 ms apart, not 500 (gapFor, changes.ts). Tests a_note_is_heard_at_once (under 80 ms) and a chat watch reads again sooner. |
 | Found | 2026-11-19 |
 | Evidence | chat.rs:57-58 notes chat in the shared batch; next_batch sleeps GATHER 150 ms (changes.rs:133); the chat useLive goes through GAP_MS 500 (live.ts:22,56-64). |
 | Why it matters | The budget for a reply starting to stream is nothing of ours past 100 ms; the first words can wait about 650 ms, and the reply moves twice a second. D-APP-081 says chat sends its own event per chunk. |
@@ -916,17 +926,16 @@ Three groups, by what is left to do:
 
 | Field | Value |
 | --- | --- |
-| Status | accepted |
+| Status | fixed |
 | Severity | High |
 | Confidence | medium |
 | Rule | PERF-LOOP |
+| Note | Fixed in 37p, 2026-11-19: the pause closure reads the on/off flag at most every 250 ms (EnabledCheck, jobs/mod.rs); uninstall, delete, and turn-off still pause through the gate at once. Before: 250,000 locked queries took 2.6 s in a debug build; the test the_flag_is_read_at_most_every_quarter_second shows at most 2 reads per 100,000 checks. |
 | Found | 2026-11-19 |
 | Evidence | jobs/mod.rs:240-244 pause closure calls enabled() (:428-437), which locks app_db and runs an uncached query_row; the scan calls pause() per message (mail/mbox/mod.rs:106), also the watch read, Gmail pass, and mbox save. time_a_paused_read uses a counting closure. |
 | Why it matters | On d27-huge that is 250,000 lock takes and statement prepares, an estimated 1.5 to 2.5 s on a disk-bound pass, contending with page refetches. |
 | Suggestion | Keep plugin on/off in the Gate in memory, or check enabled at most every few hundred ms; time d27-huge through jobs::run. |
 | Decision | Fix in the cleanup chunk for Speed (with 37p), Ken's triage, 2026-11-19. |
-
-## Fixed, waiting for review
 
 ### MOD-207
 

@@ -116,9 +116,11 @@ impl Chats {
             if let Some(line) = held.chat.lines.last_mut() {
                 match &mut line.sent {
                     // The model writes placeholders; the user reads the details.
+                    // Only the new part is filled, so a long reply costs no
+                    // more per chunk than a short one (PERF-009).
                     Some(sent) => {
                         sent.push_str(text);
-                        line.text = masks.fill(sent);
+                        masks.fill_more(sent, &mut line.text, &mut line.filled);
                     }
                     None => line.text.push_str(text),
                 }

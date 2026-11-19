@@ -9,6 +9,7 @@
 //! white space stands for a space, and a name's words each have a placeholder
 //! of their own. Text around a detail goes exactly as typed.
 
+use crate::ai::types::Filled;
 use freeorbit_plugin_api::Masked;
 use serde::Serialize;
 use specta::Type;
@@ -158,6 +159,32 @@ impl Masks {
         })
     }
 
+    /// Fill the part of `sent` not yet in `text` for good, as a reply streams.
+    /// What may still become a token, from a `[` no `]` has closed and no
+    /// longer than the longest token, is shown as written and filled again at
+    /// the next chunk. The result is `fill(sent)`, but each chunk costs only
+    /// its own length (PERF-009).
+    pub(crate) fn fill_more(&self, sent: &str, text: &mut String, filled: &mut Filled) {
+        let rest = &sent[filled.sent..];
+        let longest = self
+            .0
+            .iter()
+            .map(|entry| entry.token.len())
+            .max()
+            .unwrap_or(0);
+        let closed = rest.rfind(']').map_or(0, |at| at + 1);
+        let open = rest[closed..]
+            .match_indices('[')
+            .map(|(at, _)| closed + at)
+            .find(|at| rest.len() - at < longest);
+        let cut = open.unwrap_or(rest.len());
+        text.truncate(filled.text);
+        text.push_str(&self.fill(&rest[..cut]));
+        filled.sent += cut;
+        filled.text = text.len();
+        text.push_str(&rest[cut..]);
+    }
+
     pub(crate) fn is_empty(&self) -> bool {
         self.0.is_empty()
     }
@@ -275,6 +302,25 @@ mod tests {
             words,
         })
         .collect()
+    }
+
+    // PERF-009: a reply filled chunk by chunk reads as one filled at the
+    // end, whatever the chunk size, with a token cut across chunks and a
+    // bracket that never closes.
+    #[test]
+    fn a_streamed_reply_fills_as_a_whole_one_does() {
+        let masks = made("Rhea Marlow", "rhea@example.test", "AB-12", &[]);
+        let reply = "Dear [MY NAME], [see note] ref [REFERENCE 1][MY ACCOUNT]. [ \
+                     Signed [MY NAME] [MY NA";
+        for size in [1, 2, 3, 5, 8, 64] {
+            let (mut sent, mut text, mut filled) =
+                (String::new(), String::new(), Filled::default());
+            for chunk in reply.as_bytes().chunks(size) {
+                sent.push_str(std::str::from_utf8(chunk).unwrap());
+                masks.fill_more(&sent, &mut text, &mut filled);
+                assert_eq!(text, masks.fill(&sent), "chunks of {size}");
+            }
+        }
     }
 
     fn made(name: &str, account: &str, reference: &str, texts: &[&str]) -> Masks {

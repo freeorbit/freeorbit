@@ -218,3 +218,35 @@ fn every_persona_is_invented_with_an_address_on_a_reserved_domain() {
         );
     }
 }
+
+/// PERF-020: how long Export takes on the large mix (1,200 requests), all of
+/// them and one company's. Run by hand:
+/// `cargo test -p freeorbit-testdata-downlink time_the_export -- --ignored --nocapture`.
+#[test]
+#[ignore = "timing"]
+fn time_the_export() {
+    let (_dir, core) = build("downlink-large-mix");
+    let ctx = core.context(DOWNLINK).unwrap();
+    let company = rows(&core)
+        .into_iter()
+        .find(|r| r.request.is_some())
+        .unwrap()
+        .company
+        .id;
+    let at = std::time::Instant::now();
+    let all = downlink::export(&ctx, None, day(TODAY)).unwrap();
+    let every = at.elapsed();
+    let at = std::time::Instant::now();
+    let one = downlink::export(
+        &ctx,
+        Some(downlink::Target::Company { id: company }),
+        day(TODAY),
+    )
+    .unwrap();
+    println!(
+        "export of every request: {every:?}, {} bytes; one company's: {:?}, {} bytes",
+        all.len(),
+        at.elapsed(),
+        one.len()
+    );
+}
