@@ -1225,8 +1225,10 @@ export type FindRow_Deserialize = {
 	categoryId: string,
 	/**  The tasks a run would ask, by id. */
 	tasks: TaskId[],
+	/**  Their names, in the same order, as their tabs show them (MOD-202). */
+	labels: string[],
 	/**  Why it is listed: no guide, or which tasks are missing. */
-	why: string,
+	why: FindWhy,
 	estimateCents: number,
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
@@ -1247,8 +1249,10 @@ export type FindRow_Serialize = {
 	categoryId: string,
 	/**  The tasks a run would ask, by id. */
 	tasks: TaskId[],
+	/**  Their names, in the same order, as their tabs show them (MOD-202). */
+	labels: string[],
 	/**  Why it is listed: no guide, or which tasks are missing. */
-	why: string,
+	why: FindWhy,
 	estimateCents: number,
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
@@ -1260,6 +1264,13 @@ export type FindRow_Serialize = {
 	/**  The user asked Delete account for this service from its row. */
 	deleteAsked: boolean,
 };
+
+/**  Why a service is in Find new (MOD-202). */
+export type FindWhy = 
+/**  No task it needs has a guide. */
+"no-guide" | 
+/**  Some tasks have a guide, and these do not. */
+"missing";
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
 
@@ -1631,6 +1642,8 @@ export type GuideCheckRow_Serialize = {
 /**  One guide a check would ask about. */
 export type GuideCheckTask = {
 	task: TaskId,
+	/**  The task's name, as its tab shows it (MOD-202). */
+	label: string,
 	which: GuideWhich,
 	/**  Such as "Ours, checked Nov 2025 · older than 12 months". */
 	why: string,
@@ -1672,6 +1685,9 @@ export type GuideLists_Deserialize = {
 	review: FoundReviewRow_Deserialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**  The range a cap may take, in cents (D-GM-120). */
+	minCapCents: number,
+	maxCapCents: number,
 	/**
 	 *  Services that already have a guide for every task they need, for the
 	 *  line above a first Find new (GM-35.3).
@@ -1685,6 +1701,9 @@ export type GuideLists_Serialize = {
 	review: FoundReviewRow_Serialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**  The range a cap may take, in cents (D-GM-120). */
+	minCapCents: number,
+	maxCapCents: number,
 	/**
 	 *  Services that already have a guide for every task they need, for the
 	 *  line above a first Find new (GM-35.3).
