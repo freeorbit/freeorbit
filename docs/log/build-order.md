@@ -35,6 +35,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 37o. Several Takeout archives | GM-01 | Uplink | Takeout splits a big export into several files, mail and contacts apart: Prepare takes all of them as one archive. | None | Not started | After 37n. Stories, frames, and the design first. |
+| 37y. Deep-review fixes | none | Uplink, App, Downlink | The 2026-11-20 deep review's accepted findings: PERF-038 and PERF-039 (Gmail resume and per-message body fetch, High), PERF-040 to PERF-042, SEC-104, SEC-105, UI-018, UI-019, CMT-063, ERR-080, TEST-049, MOD-244 to MOD-247, NAME-019, and the remainders of ARCH-008, MOD-203, MOD-232, PERF-011. | None | Not started | Ken's triage, 2026-11-20. Measure PERF-038 to PERF-042 first. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |
 

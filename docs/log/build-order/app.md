@@ -150,3 +150,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-19: 37p started and done: chat words reach the panel in about 30 ms plus a 50 ms read gap, a masked reply fills only its new part, tool servers are asked at once; light review; screen review deferred.
 - 2026-11-20: 37u started and done on `app/ui-splits`: the components the review named are split to 100 lines or under, Guides labels and the cap range come from the backend (MOD-202), and a ui-kit NoWrap replaces two .nowrap copies; light review; screen review deferred.
 - 2026-11-20: 37x started and done: core holds web_fetch pages to 4,000 tokens and stops a task with OverShare before its first round; plugins send their proposal wording (D-APP-082); npm and Rust dependencies updated; light review; screen review deferred.
+- 2026-11-20: deep review at 1e865405: 67 fixes verified, 4 reopened, 17 new findings; Ken accepted 21 into chunk 37y and DEP-010 as a risk.
