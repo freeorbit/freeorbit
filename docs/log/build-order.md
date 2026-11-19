@@ -23,7 +23,6 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 37u. UI component splits | none | Uplink, Downlink, App | Review findings MOD-206, MOD-231, MOD-218, MOD-205, MOD-202, MOD-194, MOD-190, MOD-054, MOD-042, MOD-110, MOD-046, MOD-153, MOD-174, MOD-239, MOD-241: components over 100 lines, and copied wording and rules. | None | In progress | Ken's triage, 2026-11-19. Screens must not change. |
 
 ### Waiting
 
