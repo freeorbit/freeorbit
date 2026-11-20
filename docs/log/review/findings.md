@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: e67cf447 on 2026-11-20, diff, plus uncommitted changes.
+Last reviewed: 936f9297 on 2026-11-20, diff.
 Deep reviewed: 1e865405 on 2026-11-20.
 Deferred: none.
 
