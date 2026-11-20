@@ -334,3 +334,145 @@ fn disconnecting_keeps_what_was_read_until_an_archive_replaces_it() {
     );
     assert_ne!(status.summary.unwrap().messages, tiny().messages);
 }
+
+/// How many messages the logged FETCHes read whole header blocks for, not
+/// Message-ID fields alone.
+fn full_headers_fetched(log: &[crate::stand_in::mailbox::Logged]) -> u32 {
+    log.iter()
+        .filter(|l| l.command.eq_ignore_ascii_case("FETCH"))
+        .filter_map(|l| l.detail.strip_suffix(" headers"))
+        .filter(|rest| !rest.ends_with(" field"))
+        .filter_map(|rest| rest.rsplit_once(' ').map(|(_, set)| set.to_owned()))
+        .map(|set| {
+            let (from, to) = set.split_once(':').unwrap_or((&set, &set));
+            to.parse::<u32>().unwrap() - from.parse::<u32>().unwrap() + 1
+        })
+        .sum()
+}
+
+/// PERF-038: a scan resumed partway reads only the Message-IDs of what it
+/// had done, then whole header blocks from there, and ends with the rows a
+/// scan in one go gives.
+#[test]
+fn a_resumed_scan_skims_what_it_did_and_ends_with_the_same_rows() {
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+    let mut calls = 0;
+    crate::read_scan(&ctx, &mut || {
+        calls += 1;
+        calls == 9
+    })
+    .unwrap();
+    assert_ne!(
+        uplink::scan_status(&ctx, None).unwrap().phase,
+        uplink::ScanPhase::Done
+    );
+    let before = s._gmail.log().len();
+    crate::read_scan(&ctx, &mut || false).unwrap();
+    assert_eq!(
+        uplink::scan_status(&ctx, None).unwrap().phase,
+        uplink::ScanPhase::Done
+    );
+    assert_eq!(rows(&s.core), archive_rows(), "the same scan rows");
+    let resumed = &s._gmail.log()[before..];
+    assert!(
+        resumed.iter().any(|l| l.detail.ends_with(" field headers")),
+        "the done part is skimmed: {resumed:?}"
+    );
+    let all: u64 = served().values().sum();
+    assert!(
+        u64::from(full_headers_fetched(resumed)) < all,
+        "whole blocks only from where the scan stopped: {resumed:?}"
+    );
+}
+
+/// PERF-039: the copy fetches bodies several to a round trip, not one each.
+#[test]
+fn the_copy_fetches_bodies_several_at_a_time() {
+    let s = setup();
+    connect(&s);
+    let ctx = s.core.context(UPLINK).unwrap();
+    let names: Vec<String> = moving(&s.core)
+        .folders
+        .into_iter()
+        .map(|f| f.name)
+        .collect();
+    assert_eq!(
+        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap(),
+        None
+    );
+    let included: BTreeSet<String> = moving(&s.core)
+        .folders
+        .into_iter()
+        .filter(|f| f.included)
+        .map(|f| f.name)
+        .collect();
+    uplink::copy_begin(&ctx, &included).unwrap();
+    uplink::run_copy_job(&ctx, &mut || false).unwrap();
+    let log = s._gmail.log();
+    let body_fetches: Vec<_> = log.iter().filter(|l| l.detail.ends_with(" body")).collect();
+    let bodies: usize = body_fetches
+        .iter()
+        .map(|l| l.detail.rsplit(' ').nth(1).unwrap().split(',').count())
+        .sum();
+    assert!(bodies > body_fetches.len(), "{body_fetches:?}");
+    assert_eq!(bodies as u64, tiny().messages, "each body read once");
+}
+
+/// PERF-040: what a destination folder holds is read a page at a time, and a
+/// pause between pages stops the copy before Gmail is read.
+#[test]
+fn a_pause_stops_reading_a_large_destination_between_pages() {
+    use crate::stand_in::mailbox::{Config, Imap};
+    let s = setup();
+    connect(&s);
+    // The new mailbox's Inbox already holds 520 of DS-GM-28 tiny's
+    // messages, repeated, so it takes two pages.
+    let raws: Vec<Vec<u8>> = imap::mailbox(assess::Profile::Tiny, DEFAULT_SEED)
+        .into_iter()
+        .map(|(_, _, raw)| raw.replace("\r\n", "\n").replace('\n', "\r\n").into_bytes())
+        .collect();
+    let mut config = Config::new(MARA, NEW_PASSWORD, Imap::Writable(None));
+    config.inbox = raws.iter().cycle().take(520).cloned().collect();
+    let full = MailboxStandIn::start(config).unwrap();
+    s.core
+        .approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", full.imap_port)
+        .unwrap();
+    let ctx = s.core.context(UPLINK).unwrap();
+    let names: Vec<String> = moving(&s.core)
+        .folders
+        .into_iter()
+        .map(|f| f.name)
+        .collect();
+    assert_eq!(
+        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap(),
+        None
+    );
+    uplink::copy_begin(&ctx, &BTreeSet::from(["Inbox".to_owned()])).unwrap();
+    let gmail_before = s._gmail.log().len();
+    let mut calls = 0;
+    let paused = uplink::run_copy_job(&ctx, &mut || {
+        calls += 1;
+        calls == 2
+    })
+    .unwrap();
+    assert_eq!(paused, freeorbit_plugin_api::JobRun::Paused);
+    let pages: Vec<String> = full
+        .log()
+        .into_iter()
+        .filter(|l| l.command.eq_ignore_ascii_case("FETCH"))
+        .map(|l| l.detail)
+        .collect();
+    assert_eq!(pages, vec!["INBOX 1:500 field headers".to_owned()]);
+    assert_eq!(s._gmail.log().len(), gmail_before, "Gmail is not read");
+
+    assert_eq!(
+        uplink::run_copy_job(&ctx, &mut || false).unwrap(),
+        freeorbit_plugin_api::JobRun::Finished
+    );
+    assert!(full
+        .log()
+        .iter()
+        .any(|l| l.detail == "INBOX 501:520 field headers"));
+}

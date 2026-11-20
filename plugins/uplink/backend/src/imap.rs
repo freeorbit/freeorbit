@@ -419,28 +419,38 @@ pub async fn each_new_header(
 
 /// How many messages already in a folder carry each Message-ID, so a retry
 /// or resume adds only what is missing, and two messages sharing an ID both
-/// go (GM-07).
+/// go (GM-07). A page of `HEADER_BATCH` at a time, with `pause` asked before
+/// each, so a large folder stops within one page (PERF-040). `None` when
+/// `pause` stopped it.
 pub async fn message_ids(
     imap: &mut Imap,
     folder: &str,
-) -> Result<BTreeMap<String, u64>, ImapError> {
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<Option<BTreeMap<String, u64>>, ImapError> {
     let mailbox = examine(imap, folder).await?;
     let mut ids = BTreeMap::new();
-    if mailbox.exists == 0 {
-        return Ok(ids);
-    }
-    let mut fetch = imap
-        .fetch("1:*", "BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]")
-        .await?;
-    while let Some(item) = fetch.next().await {
-        let item = item?;
-        if let Some(header) = item.header() {
-            if let Some(id) = message_id(header) {
+    let mut start = 1u32;
+    while start <= mailbox.exists {
+        if pause() {
+            return Ok(None);
+        }
+        let end = mailbox.exists.min(start.saturating_add(HEADER_BATCH - 1));
+        let mut fetch = imap
+            .fetch(
+                format!("{start}:{end}"),
+                "BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]",
+            )
+            .await?;
+        while let Some(item) = fetch.next().await {
+            let item = item?;
+            if let Some(id) = item.header().and_then(message_id) {
                 *ids.entry(id).or_insert(0) += 1;
             }
         }
+        drop(fetch);
+        start = end.saturating_add(1);
     }
-    Ok(ids)
+    Ok(Some(ids))
 }
 
 /// Open a folder to read, its name encoded as IMAP sends it. Every IMAP call
