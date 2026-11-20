@@ -15,18 +15,21 @@ As an everyday user, I want to bring in a Google Takeout archive I downloaded, s
 Acceptance:
 
 - The step says the archive is read-only, and names what will be read (messages enough to measure and to find services, contacts, calendars).
-- I pick a local archive. The plugin shows the file name and size before it reads.
-- A Takeout split into numbered parts is picked by any one part. The plugin finds the other parts beside it in the same folder, and says which part is missing. Risk: high (outside input)
-- I can forget the archive before any later phase. Forgetting removes the plugin's copy of the path and the summary, and leaves the file and Gmail unchanged. Risk: high (privacy)
+- I choose the archive's files myself, several at once, and can add more or remove any before the read. Each file shows its name, size, and what it holds (mail, contacts, calendars) before anything is read.
+- When other files from the same export sit beside a chosen one, the plugin offers them, and adds them only when I say. Risk: high (outside input)
+- I can forget the archive before any later phase. Forgetting removes the plugin's copy of the paths and the summary, and leaves the files and Gmail unchanged. Risk: high (privacy)
 - A failed or cancelled read leaves no checklist and no copied mail. Risk: high (outside input)
-- The step's help says the archive is read-only, what will be read, and that the file and Gmail are not changed.
+- The step's help says the archive is read-only, what will be read, and that the files and Gmail are not changed.
 - The step finishes with AI off.
-- A missing part must be brought first. A missing last part cannot be seen, so the summary names the parts it read.
+- A numbered part left out of a set is named before the read, and I can read anyway. A missing last part cannot be seen, so the summary names the files it read.
 - A Takeout with no Mail folder gives a summary with zero mail that says mail is missing; only a file that is not a Takeout fails. Risk: high (outside input)
 - A read cut short by quitting opens paused, with Resume and no archive name.
 - Past a kind's limit (entries, paths, contacts, filters), the archive could not be read, with that reason. Risk: high (outside input)
 - Mail comes from one source: connecting Gmail forgets the Takeout's mail, and a Takeout then adds only contacts, calendars, and filters.
-- If the archive is moved or deleted, the step names the file and offers to choose it again or forget it.
+- If a chosen file is moved or deleted, the step names it and offers to choose it again or forget the archive.
+- Files may come from different exports, but mail from only one: a second file with mail from another export is refused. Risk: high (outside input)
+- After the read I can add more files, and only the new ones are read; a missing part of the export already read joins this way. A new file with mail from another export asks to replace the mail and reads every file again, until Accounts' scan has run; after it, only files without mail are added. Replaced mail's file paths and summary are forgotten at once. A file is removed only by forgetting the archive.
+- If reading new mail in place of the old fails or is cancelled, the mail and checklist from before stay as they were. Risk: high (loss)
 
 ### GM-02. See the size of the job
 

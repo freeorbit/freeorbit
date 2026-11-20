@@ -204,3 +204,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-20: 37y started and done on `app/37y-deep-review-fixes`, with the IMAP lane merged in: the 21 deep-review findings fixed, and SEC-106, CMT-064 and PERF-043 from its light review; a resumed Gmail copy of 60,000 messages 1,289 s to 45 s; deep screen review, 51 screens accepted and 229 left open for 37z.
 - 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.
 - 2026-11-21: GM-41.19 to GM-41.22 added: own guides saved from a side-panel proposal can be added to the shipped catalog, folded into 37s (D-GM-160 to D-GM-163); frames to update at 37s start.
+- 2026-11-21: 37o started on `app/37o-several-takeouts`: the user chooses the Takeout files in a list, with the export's other files offered and what each holds named (D-GM-149 to D-GM-155); GM-01 rewritten, frames next.
+- 2026-11-21: GM-01's frames accepted and its test data refreshed (D-GM-156 to D-GM-159); 37o split into 37o1 (backend, in progress) and 37o2 (Prepare's list).
