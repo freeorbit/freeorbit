@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
-import { arrivedDetail, arrivedTitle, contactLine, countLine, matchLine, mineLine, uplinkGroups, uplinkLine } from "./companyLines.ts";
+import { addLabel, arrivedDetail, arrivedTitle, contactLine, countLine, matchLine, mineLine, savedNote, uplinkGroups, uplinkLine } from "./companyLines.ts";
 import { today } from "./today.ts";
 
 const contact = (over: object) => ({ email: null, form: null, postal: null, ...over });
@@ -62,4 +62,16 @@ test("the hand-over line says how many came, when, and how many were here alread
     arrivedDetail({ ...handover, added: 8, already: 2 }),
     "4 Nov 2026 · names and domains only · 2 were already here · 1 you removed before was left out",
   );
+});
+
+test("saving a company says whether it was there, matched to the list, or new (DR-04, MOD-245)", () => {
+  assert.equal(savedNote("Acme", true, null), "Acme is already on your list.");
+  assert.equal(savedNote("Acme", false, "Acme Ltd"), "Saved Acme. It is Acme Ltd in the list, so it uses that entry, with the contact you typed.");
+  assert.equal(savedNote("Acme", false, null), "Saved Acme.");
+});
+
+test("the add button counts what is picked (DR-03)", () => {
+  assert.equal(addLabel(0), "Add companies");
+  assert.equal(addLabel(1), "Add 1 company");
+  assert.equal(addLabel(1200), "Add 1,200 companies");
 });

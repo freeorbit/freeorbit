@@ -233,32 +233,67 @@ pub(crate) struct OurGuide {
     pub(crate) checked: Option<String>,
 }
 
-/// Our guide for a task, if it covers it. The one place this is decided
-/// (MOD-200).
-pub(crate) fn our_guide(
+/// Our guide for a task, borrowed from the catalog, if it covers it. The one
+/// place this is decided (MOD-200).
+fn our_parts(
     service: &Service,
     task: TaskId,
-    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
-) -> Option<OurGuide> {
-    let mut guide = match task {
-        TaskId::ChangeEmail if service.sections.is_empty() => return None,
-        TaskId::ChangeEmail => OurGuide {
-            sections: service.sections.clone(),
-            sources: service.sources.clone(),
-            checked: service.checked.clone(),
-        },
+) -> Option<(&[GuideSection], &[GuideSource], Option<&str>)> {
+    match task {
+        TaskId::ChangeEmail if service.sections.is_empty() => None,
+        TaskId::ChangeEmail => Some((
+            &service.sections,
+            &service.sources,
+            service.checked.as_deref(),
+        )),
         other => match service.task(other) {
             Some(TaskGuide::Covered {
                 sections,
                 sources,
                 checked,
-            }) => OurGuide {
-                sections: sections.clone(),
-                sources: sources.clone(),
-                checked: checked.clone().or_else(|| service.checked.clone()),
-            },
-            _ => return None,
+            }) => Some((
+                sections,
+                sources,
+                checked.as_deref().or(service.checked.as_deref()),
+            )),
+            _ => None,
         },
+    }
+}
+
+/// Whether our guide covers a task, with nothing copied (PERF-042).
+pub(crate) fn covers(service: &Service, task: TaskId) -> bool {
+    our_parts(service, task).is_some()
+}
+
+/// The day our guide for a task was last checked, a check's newer day
+/// winning: None when ours does not cover it, Some(None) when it has no day.
+pub(crate) fn our_checked(
+    service: &Service,
+    task: TaskId,
+    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
+) -> Option<Option<String>> {
+    let (_, _, checked) = our_parts(service, task)?;
+    Some(match recheck {
+        Some(again) if checked.is_none_or(|day| again.checked.as_str() > day) => {
+            Some(again.checked.clone())
+        }
+        _ => checked.map(str::to_owned),
+    })
+}
+
+/// Our guide for a task, if it covers it, copied with a check's newer day and
+/// pages (GM-39.9).
+pub(crate) fn our_guide(
+    service: &Service,
+    task: TaskId,
+    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
+) -> Option<OurGuide> {
+    let (sections, sources, checked) = our_parts(service, task)?;
+    let mut guide = OurGuide {
+        sections: sections.to_vec(),
+        sources: sources.to_vec(),
+        checked: checked.map(str::to_owned),
     };
     if let Some(again) = recheck {
         if guide

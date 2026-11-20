@@ -5,6 +5,7 @@ import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { stillToTell } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** Asks before anything is sent, with who gets it and the one server it goes through. */
 export function ConfirmSend({
@@ -23,11 +24,11 @@ export function ConfirmSend({
   onCancel: () => void;
 }) {
   const names = tell.people.filter(stillToTell).map((p) => p.name);
-  const people = count === 1 ? "1 person" : `${count} people`;
+  const people = counted(count, "person", "people");
   return (
     <ConfirmDialog
       title={`Send to ${people}?`}
-      confirmLabel={count === 1 ? "Send 1 message" : `Send ${count} messages`}
+      confirmLabel={`Send ${counted(count, "message", "messages")}`}
       cancelLabel="Back to the message"
       tone="primary"
       busy={busy}

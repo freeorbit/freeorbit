@@ -457,7 +457,7 @@ mod tests {
         assert!(md.contains("| Netflix | Subscriptions | To do | Change email | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | Change email | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| Lumen Ferry | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
-        assert!(md.contains("| spotify | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
+        assert!(md.contains("| spotify | Unsorted | To do | None | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert_eq!(csv.lines().count(), 5);

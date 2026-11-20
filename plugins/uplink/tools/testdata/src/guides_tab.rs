@@ -62,7 +62,7 @@ fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     on_day(core, today, || {
         let ctx = core.context(UPLINK)?;
         let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, cap_cents)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
+        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
         Ok(())
     })
@@ -371,7 +371,7 @@ mod tests {
         on_day(&core, CHECK_TODAY, || {
             let started =
                 uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || true).unwrap();
         });
@@ -425,7 +425,7 @@ mod tests {
         on_day(&core, CHECK_TODAY, || {
             let started =
                 uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
@@ -506,8 +506,8 @@ mod tests {
         .unwrap();
         on_day(&core, "2026-11-13", || {
             let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
-            assert_eq!(started.tasks, 2);
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            assert_eq!(started.web_tasks, 2);
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
@@ -562,7 +562,7 @@ mod tests {
         uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
         on_day(&core, "2026-11-13", || {
             let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)

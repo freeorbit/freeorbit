@@ -14,6 +14,7 @@ import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { GuideEditor } from "../guide/GuideEditor.tsx";
+import { replaceKeptLine } from "../guide/foundView.ts";
 import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
 import { openLink } from "../guide/openLink.ts";
 import { guides, plural } from "./guidesText.ts";
@@ -100,7 +101,7 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
   const row = picks[at];
   const tab = guide && row ? foundTab(guide, row.task) : undefined;
   const label = row ? (row.label) : "";
-  const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, `${row?.name}, ${label}`);
+  const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, tab ? replaceKeptLine(tab) : "", `${row?.name}, ${label}`);
 
   useEffect(() => {
     if (!row) return;

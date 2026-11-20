@@ -20,6 +20,8 @@ export function useReplaceFound(
   /** The tab's id: a built-in task's, or one the user added. */
   task: string,
   hasOwn: boolean,
+  /** The line on what is left to go back to (UI-019). */
+  kept: string,
   title: string,
 ): { saveTo: (guide: OwnGuide) => Promise<Loaded>; dialog: ReactNode } {
   const [replacing, setReplacing] = useState<null | (() => void)>(null);
@@ -47,7 +49,7 @@ export function useReplaceFound(
       onCancel={() => setReplacing(null)}
     >
       <p>The found guide, with your edits, takes the place of the guide you wrote. What you wrote is deleted from this computer.</p>
-      <p>Our guide stays, and Use our guide still brings it back.</p>
+      <p>{kept}</p>
     </ConfirmDialog>
   );
 

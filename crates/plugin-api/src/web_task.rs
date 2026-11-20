@@ -4,6 +4,7 @@
 //! never sees the key, and nothing it gets back is stored by core.
 
 use std::fmt;
+use std::num::NonZeroU64;
 
 /// One fixed request. Every field but `data` is the plugin's own, never typed
 /// by the user, so the request stays what the plugin's tool line says it sends.
@@ -24,8 +25,8 @@ pub struct WebTask {
     pub fetch_domains: Vec<String>,
     /// The most this task may cost, in millionths of a dollar: each round's
     /// reply is held to what is left, and the task stops before a round that
-    /// could pass it (SEC-098). Zero means no limit.
-    pub max_cost_micros: u64,
+    /// could pass it (SEC-098). Never zero, so no task runs uncapped (SEC-105).
+    pub max_cost_micros: NonZeroU64,
 }
 
 /// What came back. The plugin checks `reply` before it keeps any of it.

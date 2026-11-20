@@ -91,8 +91,7 @@ fn imap_offered_live(core: &Core) -> Result<(), CoreError> {
 /// Approve the screens' GreenMail (or `port`) and sign in as `user`.
 fn connect(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)?;
-    let (names, _) = folders(core)?;
-    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD, &names)? {
+    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD)? {
         Some(refused) => Err(other(refused)),
         None => Ok(()),
     }
@@ -173,7 +172,7 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
     set_up(core, "fastmail", USER)?;
     move_done(core, USER, super::notify::states::SCRATCH)?;
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = uplink::copy_connect(&core.context(UPLINK)?, USER, PASSWORD, &[])? {
+    if let Some(refused) = uplink::copy_connect(&core.context(UPLINK)?, USER, PASSWORD)? {
         return Err(other(refused));
     }
     core.approve_host(UPLINK, uplink::TELL_HOST_ID, "127.0.0.1", SCREEN_SMTP)?;
@@ -192,7 +191,7 @@ fn watch_live(core: &Core) -> Result<(), CoreError> {
     forwarding_on(core, true)?;
     let ctx = core.context(UPLINK)?;
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = uplink::copy_connect(&ctx, &user, PASSWORD, &[])? {
+    if let Some(refused) = uplink::copy_connect(&ctx, &user, PASSWORD)? {
         return Err(other(refused));
     }
     let (now, _) = super::retire::inbox_later(&user);

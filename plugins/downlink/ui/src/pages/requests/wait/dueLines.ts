@@ -1,6 +1,7 @@
 import type { EventKind, Periods, RequestView, SentBy, Status } from "@freeorbit/plugin-client";
 
 import { dayMonth, shortDate } from "../../../text/dates.ts";
+import { counted } from "@freeorbit/ui-kit/format";
 
 // The words on the Wait screens, built from the law's own periods (DR-09 to
 // DR-11), so a law with other periods says its own numbers.
@@ -49,9 +50,9 @@ export function gotLine(view: RequestView): string {
 export function dueCount(view: RequestView, today: string): { label: "Left" | "Late"; value: string } | null {
   const due = view.deadline?.due;
   if (!due || !view.owesAnswer) return null;
-  if (view.lateDays) return { label: "Late", value: `${view.lateDays} ${view.lateDays === 1 ? "day" : "days"}` };
+  if (view.lateDays) return { label: "Late", value: counted(view.lateDays, "day", "days") };
   const days = daysBetween(today, due);
-  return { label: "Left", value: days <= 0 ? "due today" : `${days} ${days === 1 ? "day" : "days"}` };
+  return { label: "Left", value: days <= 0 ? "due today" : counted(days, "day", "days") };
 }
 
 /** Which marks each status offers, as the Wait frames show them (DR-10). */

@@ -13,7 +13,10 @@ use crate::ai::types::{ChatLine, Held, ProposalState, Speaker, ToolAsk};
 use crate::{Core, CoreError};
 
 /// Most of the search kept for the model, and of each page, so three pages
-/// still fit with the instructions in a small model's context.
+/// still fit with the instructions in a small model's context. Each is its
+/// own marked block, so a proposal sends at most its request's block, 2,000
+/// characters of search, and 3,000 a page up to the plugin's read limit; the
+/// tool server's own limit is only what a call may return (CMT-063).
 const MAX_SEARCH_CHARS: usize = 2_000;
 const MAX_PAGE_CHARS: usize = 3_000;
 
@@ -29,6 +32,8 @@ pub(crate) struct Steps {
     plan: ToolPlan,
     query: String,
     read_limit: usize,
+    /// The plugin's words for where its data comes from (ARCH-008).
+    data_from: String,
     stage: Stage,
     /// The user said yes to the step this has reached.
     approved: bool,
@@ -90,6 +95,7 @@ fn park(request: ModelRequest, steps: Steps, step: &PlannedTool) {
         tool: step.call.tool.clone(),
         server: step.call.address.clone(),
         sending: steps.sending(),
+        data_from: steps.data_from.clone(),
     };
     let chats = request.chats.clone();
     let plugin_id = request.plugin_id.clone();
@@ -219,6 +225,7 @@ impl Core {
             plan,
             query: proposal_ask.search,
             read_limit: proposal_ask.read_limit as usize,
+            data_from: proposal_ask.data_from,
             stage: Stage::Search,
             approved: false,
             addresses: Vec::new(),

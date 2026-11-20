@@ -2899,6 +2899,11 @@ export type ProposalWording_Deserialize = {
 	note: string,
 	/**  Save would replace something the user wrote, so it asks this first. */
 	replace?: ProposalReplace | null,
+	/**
+	 *  The mark on a link off the expected sites, such as "Not a domain from
+	 *  your mail" (ARCH-008).
+	 */
+	marked: string,
 };
 
 /**
@@ -2912,6 +2917,11 @@ export type ProposalWording_Serialize = {
 	note: string,
 	/**  Save would replace something the user wrote, so it asks this first. */
 	replace: ProposalReplace | null,
+	/**
+	 *  The mark on a link off the expected sites, such as "Not a domain from
+	 *  your mail" (ARCH-008).
+	 */
+	marked: string,
 };
 
 /**  The list in snapshot order, and the provider picked, if any. */
@@ -3739,6 +3749,11 @@ export type ToolAsk = {
 	tool: string,
 	server: string,
 	sending: string[],
+	/**
+	 *  The plugin's words for where its data comes from, such as "your
+	 *  mail"; empty when it gave none (ARCH-008).
+	 */
+	dataFrom: string,
 };
 
 /**  One tool on one server. */

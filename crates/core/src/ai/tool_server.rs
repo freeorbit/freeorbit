@@ -25,8 +25,8 @@ const LIST_LIMIT: Duration = Duration::from_secs(10);
 const CALL_LIMIT: Duration = Duration::from_secs(60);
 /// How long a hang-up may take. Nothing waits on its answer (PERF-021).
 const CANCEL_LIMIT: Duration = Duration::from_secs(2);
-/// Most of a tool's reply sent to the model, so one page still fits with the
-/// instructions in a small model's context.
+/// Most of a tool's reply taken from the server: the transport limit. A caller
+/// cuts it again to what it sends the model, as a proposal does (CMT-063).
 const MAX_RESULT_CHARS: usize = 16_000;
 /// Longest event read from the server. A reply sent as plain JSON is held by
 /// rmcp itself, to 16 MiB, or 64 KiB for an error (3.9.0, RUSTSEC-2026-0462).
@@ -211,6 +211,8 @@ fn list_all(addresses: &[String], limit: Duration) -> Vec<Option<Listing>> {
 }
 
 impl Core {
+    /// The tool server addresses kept in settings, in the order they were
+    /// added, whether or not they answer now (CMT-064).
     pub(crate) fn saved_tool_servers(&self) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
         let mut stmt = db.prepare("SELECT address FROM tool_server ORDER BY rowid")?;

@@ -34,10 +34,7 @@ fn watching() -> (tempfile::TempDir, Core, MailboxStandIn, String) {
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    assert_eq!(
-        uplink::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     (dir, core, server, user)
 }
 
@@ -181,10 +178,7 @@ fn a_new_sign_in_or_a_pause_never_counts_mail_twice() {
     assert!(!first.is_empty(), "{:?}", finish(&core).watch);
 
     let ctx = core.context(UPLINK).unwrap();
-    assert_eq!(
-        uplink::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     check(&core);
     assert_eq!(
         counts(&core),
@@ -268,10 +262,7 @@ fn a_new_sign_in_clears_a_refusal_and_the_watch_goes_on() {
         !uplink::watch_should_check(&ctx).unwrap(),
         "a refused password is not tried again by itself"
     );
-    assert_eq!(
-        uplink::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     assert_eq!(finish(&core).watch.problem, None);
     assert!(uplink::watch_should_check(&ctx).unwrap());
 }

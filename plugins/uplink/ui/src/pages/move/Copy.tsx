@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
@@ -174,7 +174,7 @@ function Ready({
         A folder that already exists at {site} gets the mail added. Nothing there is deleted or replaced.
       </p>
       <div className={styles.total}>
-        {copy.copies.toLocaleString()} copies into {ticked.length} {ticked.length === 1 ? "folder" : "folders"}.
+        {counted(copy.copies, "copy", "copies")} into {counted(ticked.length, "folder", "folders")}.
         It keeps going if you leave.
       </div>
       <div className={styles.row}>

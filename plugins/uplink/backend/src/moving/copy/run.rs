@@ -49,9 +49,15 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     }
 
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let session = rt.block_on(prepare_folders(&account, &mut work));
+    let session = rt.block_on(prepare_folders(&account, &mut work, pause));
     let session = match session {
-        Ok(session) => session,
+        Ok(Some(session)) => session,
+        Ok(None) => {
+            // Every new folder is made before the first pause check, so the
+            // destinations are kept as they are.
+            save_destinations(ctx, &work)?;
+            return Ok(JobRun::Paused);
+        }
         Err(err) => {
             fail_all(ctx, &mut work, &err)?;
             return Ok(JobRun::Finished);
@@ -223,11 +229,16 @@ fn checkpoint(
              ON CONFLICT(id) DO UPDATE SET seen = ?1",
             params![at as i64],
         )?;
+        let mut stmt = conn.prepare_cached(
+            "UPDATE imap_folder SET copied = ?2, turned_away = ?3, new_folder = ?4 WHERE gmail = ?1",
+        )?;
         for (name, item) in work {
-            conn.execute(
-                "UPDATE imap_folder SET copied = ?2, turned_away = ?3, new_folder = ?4 WHERE gmail = ?1",
-                params![name, item.copied as i64, item.turned_away as i64, item.new_folder],
-            )?;
+            stmt.execute(params![
+                name,
+                item.copied as i64,
+                item.turned_away as i64,
+                item.new_folder
+            ])?;
         }
         Ok(())
     })
@@ -271,10 +282,12 @@ fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), Plugi
 }
 
 /// Sign in, make each new folder, and read what each folder already holds.
+/// `None`, signed out, when `pause` stopped the read.
 async fn prepare_folders(
     account: &imap::Account,
     work: &mut BTreeMap<String, Work>,
-) -> Result<imap::Imap, ImapError> {
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<Option<imap::Imap>, ImapError> {
     let mut session = imap::sign_in(account).await?;
     // A folder ticked after the sign-in gets its destination now (37n).
     if work.values().any(|item| item.destination.is_empty()) {
@@ -288,14 +301,20 @@ async fn prepare_folders(
             item.new_folder = !exists;
         }
     }
-    for item in work.values_mut() {
-        if item.new_folder {
-            imap::create(&mut session, &item.destination).await?;
-            item.new_folder = false;
-        }
-        item.present = imap::message_ids(&mut session, &item.destination).await?;
+    for item in work.values_mut().filter(|item| item.new_folder) {
+        imap::create(&mut session, &item.destination).await?;
+        item.new_folder = false;
     }
-    Ok(session)
+    for item in work.values_mut() {
+        match imap::message_ids(&mut session, &item.destination, pause).await? {
+            Some(present) => item.present = present,
+            None => {
+                imap::sign_out(session).await;
+                return Ok(None);
+            }
+        }
+    }
+    Ok(Some(session))
 }
 
 /// Keep each folder's destination, with what the copy worked out at sign-in.

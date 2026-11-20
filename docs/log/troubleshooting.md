@@ -326,6 +326,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing
 
+### A shipped guide fails a screen whose Reach names a count
+
+2026-11-20. Fixed, 37y.
+
+- **Symptom.** The deep screen run failed `FAILED gm-guides-run: a step failed: FAIL 4. click "Fetch" in "Fetch guides for 32 services?": nothing clickable with text "Fetch" in Fetch guides for 32 services?`. The button was there, and the code around the dialog had not changed.
+- **Cause.** The chunk added a shipped guide for Spotify (`plugins/uplink/data/services/spotify.toml`). The `gmail-gtab-first-open` scenario has Spotify, so Find new listed 31 services, not 32. A click's `in <group>` must match the group's label exactly, so the dialog titled "for 31 services?" was not found. `wf app text` on the scenario showed `Guides31 to find` and `Fetch guides for 31 services?`.
+- **Fix.** The Reach in `docs/plugins/uplink/design/screens.md` now names 31. A guide added to `plugins/uplink/data/services/` can change counts in any scenario holding that service: search the screen lists for the old count. A named run replaces the last run's list, so run the deep run again before `--accept`.
+
 ### Two scenario tests fail now and then in a full run
 
 2026-11-14. Fixed.

@@ -100,6 +100,9 @@ pub struct ToolAsk {
     pub tool: String,
     pub server: String,
     pub sending: Vec<String>,
+    /// The plugin's words for where its data comes from, such as "your
+    /// mail"; empty when it gave none (ARCH-008).
+    pub data_from: String,
 }
 
 /// A piece of text being written, apart from the conversation.

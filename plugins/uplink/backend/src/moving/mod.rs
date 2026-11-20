@@ -227,12 +227,7 @@ pub fn choose(
 /// Tick or clear every folder at once, in one commit. Ticking all leaves
 /// Spam and the bin as they are, so junk comes in only by hand (D-GM-142).
 pub fn choose_all_folders(ctx: &PluginContext, included: bool) -> Result<(), PluginError> {
-    let names: Vec<String> = view::state(ctx, &[])?
-        .folders
-        .into_iter()
-        .map(|folder| folder.name)
-        .collect();
-    choose_folders(ctx, &names, included)
+    choose_folders(ctx, &view::folder_names(ctx)?, included)
 }
 
 /// [`choose_all_folders`] for these names.

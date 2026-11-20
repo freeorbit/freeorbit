@@ -56,6 +56,10 @@ fn stand_in() -> &'static Seen {
                 return send_reply(&mut stream, "401 Unauthorized", &error.to_string());
             }
             let request: Value = serde_json::from_str(body).unwrap_or_default();
+            if body.contains("GARBLE-THIS") {
+                // A body that is not JSON reads as no reply, as a timeout does.
+                return send_reply(&mut stream, "200 OK", "not json");
+            }
             if body.contains("DECLINE-THIS") {
                 let reply = json!({ "stop_reason": "refusal", "content": [],
                     "stop_details": { "explanation": "Not this one." },
@@ -116,7 +120,7 @@ fn task() -> WebTask {
         max_searches: 2,
         max_fetches: 2,
         fetch_domains: vec!["help.example.test".into()],
-        max_cost_micros: 0,
+        max_cost_micros: std::num::NonZeroU64::new(500_000).unwrap(),
     }
 }
 
@@ -273,4 +277,25 @@ fn a_task_that_fails_after_a_paid_round_reports_its_cost() {
         .unwrap_err();
     assert!(failed.cost_micros > 0);
     assert!(failed.error.to_string().contains("Not this one."));
+}
+
+#[test]
+fn a_task_with_no_reply_counts_its_whole_share() {
+    // SEC-104: with no usage back, the run counts all that was left of the
+    // task's share, so the pages it may have read never pass the cap.
+    let _serial = serial();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
+    core.connect_claude(KEY).unwrap();
+    core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
+        .unwrap();
+    let mut silent = task();
+    silent.data = "GARBLE-THIS".into();
+    let failed = core
+        .context("sample")
+        .unwrap()
+        .web_task(&silent)
+        .unwrap_err();
+    assert_eq!(failed.cost_micros, silent.max_cost_micros.get());
 }

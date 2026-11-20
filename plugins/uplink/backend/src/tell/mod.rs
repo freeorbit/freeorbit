@@ -562,6 +562,105 @@ pub fn to_send(tell: &Tell) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{installed, ID};
+
+    /// MOD-240: the Tell tab refetches only for the tables its useTell.ts
+    /// lists, so `state` must read no other. Every other table is
+    /// renamed away, and the read still works, with an archive read and one
+    /// without.
+    #[test]
+    fn the_tell_tab_watches_every_table_its_read_uses() {
+        let source = include_str!("../../../ui/src/pages/accounts/tell/useTell.ts");
+        let start = source
+            .find("const TELL_READS")
+            .expect("TELL_READS in useTell.ts");
+        let end = start + source[start..].find("];").unwrap();
+        let watched: Vec<&str> = source[start..end].split('"').skip(1).step_by(2).collect();
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let hidden: Vec<String> = ctx
+            .with_db(|conn| {
+                let mut stmt = conn.prepare(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+                )?;
+                let names = stmt.query_map([], |row| row.get::<_, String>(0))?;
+                Ok(names.collect::<Result<Vec<_>, _>>()?)
+            })
+            .unwrap()
+            .into_iter()
+            .filter(|table| !watched.contains(&table.as_str()))
+            .collect();
+        assert!(watched.contains(&"contact"), "{watched:?}");
+        let hide = |on: bool| {
+            ctx.with_db(|conn| {
+                for table in &hidden {
+                    let (from, to) = if on {
+                        (table.clone(), format!("{table}_hidden"))
+                    } else {
+                        (format!("{table}_hidden"), table.clone())
+                    };
+                    conn.execute_batch(&format!("ALTER TABLE \"{from}\" RENAME TO \"{to}\""))?;
+                }
+                Ok(())
+            })
+            .unwrap()
+        };
+        hide(true);
+        state(&ctx, &[]).expect("an empty Tell reads only watched tables");
+        hide(false);
+        ctx.with_db(|conn| {
+            conn.execute_batch(
+                "INSERT INTO takeout_summary (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
+                 VALUES (1, 7, 700, 1, 0, 1, '');
+                 INSERT INTO contact (n, name, emails) VALUES (1, 'Ada Lane', 'ada@example.test');",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+        hide(true);
+        state(&ctx, &[]).expect("a filled Tell reads only watched tables");
+    }
+
+    /// PERF-030: how long the Tell tab's read takes at the contact budget
+    /// (5,000, docs/app/hot-paths.md), half of them sent, and how much it
+    /// sends. Run by hand:
+    /// `cargo test -p freeorbit-uplink time_the_tell_state -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing"]
+    fn time_the_tell_state() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        ctx.with_db(|conn| {
+            let tx = conn.unchecked_transaction()?;
+            for n in 0..5_000 {
+                let email = format!("person{n:04}@example.test");
+                tx.execute(
+                    "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",
+                    freeorbit_plugin_api::rusqlite::params![n, format!("Person {n:04}"), email],
+                )?;
+                tx.execute("INSERT INTO tell_pick (email) VALUES (?1)", [&email])?;
+                if n % 2 == 0 {
+                    tx.execute(
+                        "INSERT INTO tell_result (email, name, state, message) VALUES (?1, '', 'sent', '')",
+                        [&email],
+                    )?;
+                }
+            }
+            tx.commit()?;
+            Ok(())
+        })
+        .unwrap();
+        let start = std::time::Instant::now();
+        let mut bytes = 0;
+        for _ in 0..10 {
+            let tell = state(&ctx, &[]).unwrap();
+            bytes = serde_json::to_string(&tell).unwrap().len();
+        }
+        println!(
+            "tell state at 5,000 contacts: {:?} each, {bytes} bytes",
+            start.elapsed() / 10
+        );
+    }
 
     // GM-19.5, MOD-228: a card with my address second is my own, in the
     // list and in its counts alike.
