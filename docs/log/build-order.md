@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-20: 37y done; 37z in progress; 37z, 36 and 19j still to come |
-| [Uplink](build-order/uplink.md) | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Done 2026-11-13, with the Guides tab | Not started 2026-11-20: 37y done: Gmail resume and grouped bodies, the deep-review fixes; 37o next |
+| [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Not started 2026-11-20: 37y done: Gmail resume and grouped bodies, the deep-review fixes; 37o next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-20: 37y done: Companies split, counts grouped |
 
 ## Chunks
@@ -37,6 +37,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | 38s. 37z review fixes | none | Uplink, App, Downlink | The 22 findings Ken accepted from the 37z deep review: SEC-107 to SEC-109 (unreadable Claude usage, an empty body copied, the category sent unshown), PERF-044 (a pause waits on running web tasks, Medium), PERF-047, SEC-106, MOD-247, PERF-011 and PERF-038 (finished), MOD-248, MOD-250 to MOD-252, ERR-081, UI-020, UI-021, CMT-065 to CMT-069, and TEST-050. Also: `gm-finish-watch` shows the machine's clock in "Checked on … at HH:MM", so it differs at every screen run; its scenario takes a fixed time. | None | Not started | Ken, 2026-11-20, at 37z's review. MOD-249, NAME-020, PERF-045 and PERF-046 deferred. |
 | 37o. Several Takeout archives | GM-01 | Uplink | Takeout splits a big export into several files, mail and contacts apart: Prepare takes all of them as one archive. | None | Not started | After 37n. Stories, frames, and the design first. |
 | 38r. Redraw the 37z frames | none | Uplink, Downlink | Redraw the frames whose app the 37z screen review kept: the Explain button (D-DS-047), assistant-open Accounts (D-DS-048), the Read-only archive box (D-DS-050), the category menu (D-DS-052), the Tell privacy note (D-DS-055), Move Checked with Next (D-DS-056), Save the letter (D-DS-058), and the guide editor (D-DS-060). Render them, and accept their screens. | None | Not started | Ken, 2026-11-20, at 37z's screen review. |
+| 37s. Bulk add to shipped catalog | GM-41 | Uplink | A developer build's Ship view on the Guides tab: tick checked found guides and write their catalog files in one go, with one preview and per-file failures. | None | Not started | Ahead of 36, which is blocked. Frames gm-guides-shiplist and gm-guides-ship-many (D-GM-156 to D-GM-159). |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |
 

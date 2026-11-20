@@ -193,6 +193,7 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-19: 37n done: read progress, copy counts, folders found late copied, chips fold, Select all, Next part; the Claude error was a pre-fix run; screen review deferred. 37o next.
 - 2026-11-19: 37q started: a search field over the checklist, by name and domain, within the filters (D-GM-145 to D-GM-147); GM-18 gains its line, 20 checklist frames get the field, and gm-accounts-search is new.
 - 2026-11-19: 37q done: checklist search by name and domain, a ui-kit SearchField shared with Downlink (MOD-234); light review; screen review deferred, three screens checked by name.
+- 2026-11-19: GM-41.14 to GM-41.18 added (bulk add to shipped catalog, D-GM-156 to D-GM-159); frames gm-guides-shiplist and gm-guides-ship-many accepted; architecture noted; chunk 37s added ahead of 36.
 - 2026-11-19: Ken triaged the 51 open review findings: 48 to fix in 37p and new chunks 37t to 37x, SEC-007 and STD-015 accepted as risks, E2E-046 kept deferred.
 - 2026-11-19: 37t started: the eleven backend findings; for NAME-016 Ken chose the store split only, keeping the `guides` module and FindNew names.
 - 2026-11-19: 37t done: the eleven findings fixed; light review's PERF-035, PERF-036, MOD-238 and CMT-062 fixed, MOD-239 to 37u; screen review deferred. 37o next.
