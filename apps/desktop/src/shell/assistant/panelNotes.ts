@@ -2,7 +2,7 @@ import type { AssistantPanel, ChatState } from "@freeorbit/plugin-client";
 
 /** The panel's words for a tool in use, so where text goes is never left out. */
 function toolLine(chat: ChatState): string {
-  return chat.proposal?.toolInUse ? " The service name goes to your tool." : "";
+  return chat.proposal?.toolInUse ? " The topic goes to your tool." : "";
 }
 
 /** Says where what the user asks goes, for the line under the question box. */

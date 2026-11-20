@@ -4,6 +4,7 @@ import type { StatusState } from "@freeorbit/ui-kit";
 import { checksDue, closedStatus } from "./follow/followLines.ts";
 import { daysBetween } from "./wait/dueLines.ts";
 import { rowStatus } from "./wait/progressLines.ts";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** One row of the Requests list, as the list draws it. */
 export interface ListRow {
@@ -108,12 +109,12 @@ export function headerLine(rows: RequestRow[], today: string): string {
     follow ? `${follow} to follow up` : null,
     soon ? `${soon} due in 7 days` : null,
     notSent ? `${notSent} not sent` : null,
-    checks ? `${checks} ${checks === 1 ? "check" : "checks"} due` : null,
+    checks ? `${counted(checks, "check", "checks")} due` : null,
   ].filter(Boolean);
   return parts.join(" · ") || (rows.length ? "Nothing needs you" : "Nothing yet");
 }
 
 /** "1 company" or "14 companies". */
 export function companiesLine(count: number): string {
-  return count === 1 ? "1 company" : `${count} companies`;
+  return counted(count, "company", "companies");
 }

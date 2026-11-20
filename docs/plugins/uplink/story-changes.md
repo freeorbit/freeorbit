@@ -119,11 +119,11 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-41.11 | added | 2026-11-13 | D-GM-090 |
 | GM-41.12 | added | 2026-11-13 | D-GM-090 |
 | GM-41.13 | added | 2026-11-17 | D-GM-138 |
-| GM-41.14 | added | 2026-11-19 | D-GM-148 |
-| GM-41.15 | added | 2026-11-19 | D-GM-149 |
-| GM-41.16 | added | 2026-11-19 | D-GM-150 |
-| GM-41.17 | added | 2026-11-19 | D-GM-151 |
-| GM-41.18 | added | 2026-11-19 | D-GM-148 |
+| GM-41.14 | added | 2026-11-19 | D-GM-156 |
+| GM-41.15 | added | 2026-11-19 | D-GM-157 |
+| GM-41.16 | added | 2026-11-19 | D-GM-158 |
+| GM-41.17 | added | 2026-11-19 | D-GM-159 |
+| GM-41.18 | added | 2026-11-19 | D-GM-156 |
 | GM-37.17 | added | 2026-11-16 | D-GM-124 |
 | GM-38.12 | added | 2026-11-16 | D-GM-124 |
 | GM-38.13 | added | 2026-11-16 | D-GM-124 |

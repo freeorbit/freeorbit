@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import {
   commands,
@@ -6,18 +6,48 @@ import {
   errorText,
   unwrap,
   useAction,
-  useAssistantActions,
   copyText,
   useLive,
-  pluginJobs,
-  pluginChat,
+  JOBS,
   type Tell,
+  type Watch,
 } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
-import { draftLine } from "./tellParts.ts";
+import { useTellDraft } from "./useTellDraft.ts";
 
-/** The Tell tab's state and what can be done to it. Nothing here sends without `send`. */
+/**
+ * The tables `tell::state` reads: the people, picks, message, and results,
+ * the archive's counts, the setup and sign-in, and the approved mail server.
+ * A scan's or a move's writes touch none of them, so they no longer re-read
+ * every contact (PERF-030). The Uplink test
+ * `the_tell_tab_watches_every_table_its_read_uses` reads this list (MOD-240).
+ */
+const TELL_READS: Watch[] = [
+  {
+    plugin: PLUGIN,
+    tables: [
+      "contact",
+      "tell_pick",
+      "tell_message",
+      "tell_result",
+      "tell_done",
+      "takeout_owner",
+      "takeout_summary",
+      "archive_extras",
+      "gmail_imap_account",
+      "provider_pick",
+      "new_address",
+      "imap_account",
+    ],
+  },
+  { plugin: "app", tables: ["approved_host"] },
+];
+
+/**
+ * The Tell tab's state and what can be done to it: the picks, the message, copying, and sending, with the
+ * assistant's draft from `useTellDraft`. Nothing here sends without `send`.
+ */
 export function useTell(onChange: (tell: Tell) => void) {
   const [tell, setTell] = useState<Tell | null>(null);
   const { busy, error, setError, run: act } = useAction();
@@ -27,47 +57,15 @@ export function useTell(onChange: (tell: Tell) => void) {
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const canDraft = useAssistantActions(PLUGIN).includes(DRAFT_ACTION);
-  const [drafting, setDrafting] = useState(false);
-  const [whereDraftGoes, setWhereDraftGoes] = useState("");
-  const taking = useRef(false);
-
-  useEffect(() => {
-    if (!canDraft) return;
-    void unwrap(commands.assistantPanel(PLUGIN))
-      .then((panel) => setWhereDraftGoes(draftLine(panel.onThisComputer, panel.server, panel.encrypted)))
-      .catch(() => setWhereDraftGoes(""));
-  }, [canDraft]);
-
-  // The draft takes the box only when it is whole, even if the user left the
-  // tab while it was written. Then the body is the user's to edit (GM-30).
-  useLive(() => unwrap(commands.assistantDraft(PLUGIN)), pluginChat(PLUGIN), {
-    onData: (draft) => {
-      setDrafting(draft.running);
-      if (taking.current || (!draft.text && !draft.problem)) return;
-      taking.current = true;
-      void act(async () => {
-        try {
-          if (draft.text) {
-            update(await unwrap(commands.uplinkTellUseDraft(draft.text)));
-            setBody(null);
-          } else {
-            setError(draft.problem);
-          }
-          await unwrap(commands.clearAssistantDraft(PLUGIN));
-        } finally {
-          taking.current = false;
-        }
-      });
-    },
-  }, canDraft);
+  const { canDraft, drafting, setDrafting, whereDraftGoes } = useTellDraft({ act, setError, update, setBody });
 
   function update(next: Tell) {
     setTell(next);
     onChange(next);
   }
 
-  useLive(() => unwrap(commands.uplinkTellState()), pluginJobs(PLUGIN), {
+  // Job progress matters only while this tab's send runs (PERF-030).
+  useLive(() => unwrap(commands.uplinkTellState()), tell?.sending ? [...TELL_READS, JOBS] : TELL_READS, {
     onData: (next) => {
       update(next);
       if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);

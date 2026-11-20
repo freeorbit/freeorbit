@@ -163,13 +163,14 @@ pub fn view(
 
 /// Sign in with the password the user typed. On success it is kept in the
 /// keychain and each folder's destination is worked out. A refusal is
-/// returned as the line to show, and the password is not kept.
+/// returned as the line to show, and the password is not kept. The folders
+/// are read here, not built into a view by the caller (MOD-232).
 pub fn connect(
     ctx: &PluginContext,
     user: &str,
     password: &str,
-    folders: &[String],
 ) -> Result<Option<String>, PluginError> {
+    let folders = &crate::moving::view::folder_names(ctx)?;
     let Some(password) = imap::app_password(password) else {
         return Ok(Some(imap::NO_APP_PASSWORD.into()));
     };

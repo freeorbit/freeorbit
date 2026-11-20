@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_core::Core;
-use freeorbit_uplink as gmail;
-use gmail::{CheckResult, FolderState, ItemState, MoveItem};
+use freeorbit_uplink as uplink;
+use uplink::{CheckResult, FolderState, ItemState, MoveItem};
 
 use super::states::{self, file_name, read_d32};
 use super::*;
@@ -24,8 +24,8 @@ fn destination(folder: &str) -> &str {
     }
 }
 
-fn copy_folders(core: &Core) -> BTreeMap<String, gmail::CopyFolder> {
-    gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+fn copy_folders(core: &Core) -> BTreeMap<String, uplink::CopyFolder> {
+    uplink::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .copy
         .unwrap()
@@ -127,7 +127,7 @@ fn the_same_seed_writes_the_same_bytes_and_markers_sit_where_allowed() {
 fn choosing_lists_the_manifests_folders_with_spam_and_trash_unticked() {
     // GM-07.1
     let (dir, core) = build_state("gmail-move-choosing");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     let shown: BTreeMap<String, (u64, bool)> = state
         .folders
         .iter()
@@ -186,7 +186,7 @@ fn mail_copied_keeps_each_selected_message_once_per_folder() {
         };
         assert_eq!(folder.state, want, "{name}");
     }
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert_eq!(state.contacts_item.state, ItemState::NotStarted);
     assert_eq!(state.calendar.state, ItemState::NotStarted);
 }
@@ -244,7 +244,7 @@ fn counts_off_shows_mail_one_short_in_the_check() {
 #[test]
 fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
     let (dir, core) = build_state("gmail-move-all-copied");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert_eq!(state.contacts_item.state, ItemState::Saved);
     assert_eq!(state.contacts_item.saved, 60, "R-GM-118");
     let vcf = std::fs::read_to_string(dir.path().join(SCRATCH_D32).join("contacts.vcf")).unwrap();
@@ -276,7 +276,7 @@ fn all_copied_writes_contacts_and_one_calendar_that_parse_back() {
     );
 
     let (_dir, core) = build_state("gmail-move-skipped-both");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.check[1].skipped && state.check[2].skipped);
 }
 
@@ -285,7 +285,7 @@ fn the_file_states_save_one_mbox_and_compare_typed_counts() {
     // GM-07.8
     let (dir, core) = build_state("gmail-move-file-saved");
     let ctx = core.context(UPLINK).unwrap();
-    let state = gmail::move_state(&ctx, &[]).unwrap();
+    let state = uplink::move_state(&ctx, &[]).unwrap();
     assert!(
         state.copy.is_none(),
         "R-GM-122: no provider stand-in for Proton"
@@ -304,7 +304,7 @@ fn the_file_states_save_one_mbox_and_compare_typed_counts() {
     let (_dir, core) = build_state("gmail-move-file-imported");
     let ctx = core.context(UPLINK).unwrap();
     assert_eq!(
-        gmail::move_state(&ctx, &[]).unwrap().mail.state,
+        uplink::move_state(&ctx, &[]).unwrap().mail.state,
         ItemState::Imported
     );
     for (typed, result) in [
@@ -312,29 +312,29 @@ fn the_file_states_save_one_mbox_and_compare_typed_counts() {
         (n - 3, CheckResult::Differs),
         (n + 3, CheckResult::Differs),
     ] {
-        gmail::move_set_count(&ctx, MoveItem::Mail, Some(typed)).unwrap();
+        uplink::move_set_count(&ctx, MoveItem::Mail, Some(typed)).unwrap();
         assert_eq!(
-            gmail::move_state(&ctx, &[]).unwrap().check[0].result,
+            uplink::move_state(&ctx, &[]).unwrap().check[0].result,
             result,
             "{typed}"
         );
     }
-    gmail::move_accept(&ctx, MoveItem::Mail).unwrap();
-    assert!(gmail::move_state(&ctx, &[]).unwrap().check[0].accepted);
+    uplink::move_accept(&ctx, MoveItem::Mail).unwrap();
+    assert!(uplink::move_state(&ctx, &[]).unwrap().check[0].accepted);
 }
 
 #[test]
 fn empty_and_ines_hold_what_they_say() {
     // R-GM-118
     let (_dir, core) = build_state("gmail-move-empty");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.folders.is_empty(), "nothing to copy");
     assert_eq!((state.contacts, state.calendars.len()), (0, 0));
 
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     (crate::testkit::find("gmail-move-ines").unwrap().build)(&core).unwrap();
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert_eq!((state.contacts, state.calendars.len()), (0, 0));
     let server = provider_stand_in(crate::provider::states::INES).unwrap();
     sign_in(&core, server.imap_port, crate::provider::states::INES).unwrap();
@@ -544,15 +544,15 @@ fn the_shipped_write_flag_sends_each_provider_to_its_path() {
         ("proton", false),
         ("tuta", false),
     ] {
-        gmail::pick_provider(&ctx, provider).unwrap();
-        let state = gmail::move_state(&ctx, &[]).unwrap();
+        uplink::pick_provider(&ctx, provider).unwrap();
+        let state = uplink::move_state(&ctx, &[]).unwrap();
         assert_eq!(state.copy.is_some(), copies, "{provider}");
     }
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     read_d32(&core, Profile::Small).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::pick_provider(&ctx, "zoho").unwrap();
+    uplink::pick_provider(&ctx, "zoho").unwrap();
     let server = provider_stand_in(MARA).unwrap();
     sign_in(&core, server.imap_port, MARA).unwrap();
     copy(&core, &folders(&core).unwrap().1).unwrap();
@@ -571,11 +571,11 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     // GM-07.8
     let (_dir, core) = build_state("gmail-setup-file-address-set");
     let ctx = core.context(UPLINK).unwrap();
-    gmail::pick_provider(&ctx, "tuta").unwrap();
+    uplink::pick_provider(&ctx, "tuta").unwrap();
     let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
     let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
     assert_eq!(
-        gmail::move_state(&ctx, &[]).unwrap().mail.saved,
+        uplink::move_state(&ctx, &[]).unwrap().mail.saved,
         n,
         "move-provider Not writable: Tuta saves one file"
     );
@@ -590,9 +590,9 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
         &dir.path().join("split"),
     )
     .unwrap();
-    core.note_file(UPLINK, gmail::FILE_KEY, &parts[1]).unwrap();
+    core.note_file(UPLINK, uplink::FILE_KEY, &parts[1]).unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     crate::prepared::set_up(&core, "proton", MARA).unwrap();
     let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
     let text = std::fs::read_to_string(target).unwrap();
@@ -625,7 +625,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
     crate::prepared::set_up(&core, "proton", MARA).unwrap();
     let ctx = core.context(UPLINK).unwrap();
     let target = save(&core, MoveItem::Mail, SCRATCH_FILE).unwrap();
-    let saved = gmail::move_state(&ctx, &[]).unwrap().mail.saved;
+    let saved = uplink::move_state(&ctx, &[]).unwrap().mail.saved;
     let text = std::fs::read_to_string(target).unwrap();
     assert_eq!(
         text.lines().filter(|l| l.starts_with("From ")).count() as u64,
@@ -642,9 +642,9 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
         let item = MoveItem::Mail;
         core.note_save_target(UPLINK, item.target(), &locked.join("mail.mbox"), false)
             .unwrap();
-        gmail::move_begin_save(&ctx, item).unwrap();
-        let _ = gmail::run_move_job(&ctx, item.job(), &mut || false);
-        let state = gmail::move_state(&ctx, &[]).unwrap();
+        uplink::move_begin_save(&ctx, item).unwrap();
+        let _ = uplink::run_move_job(&ctx, item.job(), &mut || false);
+        let state = uplink::move_state(&ctx, &[]).unwrap();
         assert_ne!(
             state.mail.state,
             ItemState::Saved,
@@ -704,7 +704,7 @@ fn imap_copied_matches_d28s_folders() {
         .unwrap()
         .1;
     assert_eq!(server.folder("INBOX").len() as u64, inbox);
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
     assert!(
         gmail_side.log().iter().all(|l| !l.refused),
@@ -740,10 +740,10 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
     let jobs = core.jobs().unwrap();
     let job = jobs
         .iter()
-        .find(|j| j.kind == gmail::COPY_JOB_KIND)
+        .find(|j| j.kind == uplink::COPY_JOB_KIND)
         .unwrap();
     assert_eq!(job.state, freeorbit_plugin_api::JobState::Paused);
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &jobs).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &jobs).unwrap();
     assert_eq!(format!("{:?}", state.copy.unwrap().phase), "Paused");
     assert_eq!(
         state.contacts_item.state,
@@ -751,7 +751,7 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
         "contacts written"
     );
     // Resumed, it ends with nothing doubled (R-GM-121, R-GM-153).
-    gmail::run_copy_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_copy_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     assert!(copy_folders(&core)
         .values()
         .filter(|f| f.included)
@@ -762,7 +762,7 @@ fn copy_frozen_holds_at_62_percent_and_resumes_to_each_message_once() {
 #[test]
 fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
     let (dir, core) = build_state("gmail-move-file-contacts-saved");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.copy.is_none(), "R-GM-122: no stand-in");
     assert_eq!(state.contacts_item.state, ItemState::Saved);
     assert_eq!(state.contacts_item.saved, 60, "R-GM-118");
@@ -771,7 +771,7 @@ fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
     assert_eq!(core.journey_place().unwrap().unwrap().item, "contacts");
 
     let (_dir, core) = build_state("gmail-move-file-counts-typed");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     let n = selected(Profile::Small, DEFAULT_SEED, &UNTICKED).0;
     let row = |item| state.check.iter().find(|r| r.item == item).unwrap();
     assert_eq!(row(MoveItem::Mail).typed, Some(n - TYPED_FEWER));
@@ -787,7 +787,7 @@ fn the_file_contacts_and_counts_states_save_the_vcf_and_type_the_counts() {
 fn imap_ready_lists_d28s_folders_with_nothing_copied() {
     // GM-26.4
     let (_dir, core) = build_state("gmail-move-imap-ready");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.mail_from_gmail);
     let counts: BTreeMap<String, u64> = state
         .folders

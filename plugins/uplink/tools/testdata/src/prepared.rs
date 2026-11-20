@@ -12,8 +12,8 @@ use std::path::PathBuf;
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
-use freeorbit_uplink as gmail;
-use gmail::{ItemState, MoveItem};
+use freeorbit_uplink as uplink;
+use uplink::{ItemState, MoveItem};
 
 use super::new_provider::PASSWORD;
 use super::scenarios::gmail_prepare_started;
@@ -37,16 +37,16 @@ pub(crate) fn read_zip(
     gmail_prepare_started(core)?;
     let path = core.data_dir().join(name);
     write_file(&path, &zip_bytes(files, DEFAULT_SEED).map_err(other)?).map_err(other)?;
-    core.note_file(UPLINK, gmail::FILE_KEY, &path)?;
-    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &path)?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     Ok(path)
 }
 
 /// Pick a provider and accept an address on Set up.
 pub(crate) fn set_up(core: &Core, provider: &str, address: &str) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    gmail::pick_provider(&ctx, provider)?;
-    match gmail::use_address(&ctx, address)?.refused {
+    uplink::pick_provider(&ctx, provider)?;
+    match uplink::use_address(&ctx, address)?.refused {
         Some(refused) => Err(other(format!("{address}: {refused}"))),
         None => Ok(()),
     }
@@ -66,14 +66,14 @@ pub(crate) fn save(core: &Core, item: MoveItem, folder: &str) -> Result<PathBuf,
         std::fs::create_dir_all(&target)?;
     }
     core.note_save_target(UPLINK, item.target(), &target, item.saves_to_folder())?;
-    gmail::move_begin_save(&ctx, item)?;
-    gmail::run_move_job(&ctx, item.job(), &mut || false)?;
+    uplink::move_begin_save(&ctx, item)?;
+    uplink::run_move_job(&ctx, item.job(), &mut || false)?;
     Ok(target)
 }
 
 /// The Gmail folders Move lists, and those ticked.
 pub(crate) fn folders(core: &Core) -> Result<(Vec<String>, BTreeSet<String>), CoreError> {
-    let state = gmail::move_state(&core.context(UPLINK)?, &core.jobs()?)?;
+    let state = uplink::move_state(&core.context(UPLINK)?, &core.jobs()?)?;
     let all = state.folders.iter().map(|f| f.name.clone()).collect();
     let ticked = state
         .folders
@@ -86,9 +86,8 @@ pub(crate) fn folders(core: &Core) -> Result<(Vec<String>, BTreeSet<String>), Co
 
 /// Sign in to the provider stand-in at `port` as `user`, as Move's sign-in does.
 pub(crate) fn sign_in(core: &Core, port: u16, user: &str) -> Result<(), CoreError> {
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)?;
-    let (names, _) = folders(core)?;
-    match gmail::copy_connect(&core.context(UPLINK)?, user, PASSWORD, &names)? {
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)?;
+    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD)? {
         Some(refused) => Err(other(refused)),
         None => Ok(()),
     }
@@ -97,8 +96,8 @@ pub(crate) fn sign_in(core: &Core, port: u16, user: &str) -> Result<(), CoreErro
 /// Copy `included` to the provider stand-in in one run of the copy job.
 pub(crate) fn copy(core: &Core, included: &BTreeSet<String>) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    gmail::copy_begin(&ctx, included)?;
-    gmail::run_copy_job(&ctx, &mut || false)?;
+    uplink::copy_begin(&ctx, included)?;
+    uplink::run_copy_job(&ctx, &mut || false)?;
     Ok(())
 }
 
@@ -111,23 +110,23 @@ pub(crate) fn provider_stand_in(user: &str) -> Result<MailboxStandIn, CoreError>
 /// the provider shows them; skipped when the archive has none.
 pub(crate) fn people_done(core: &Core, scratch: &str) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let state = gmail::move_state(&ctx, &[])?;
+    let state = uplink::move_state(&ctx, &[])?;
     for (item, any) in [
         (MoveItem::Contacts, state.contacts > 0),
         (MoveItem::Calendar, !state.calendars.is_empty()),
     ] {
         if !any {
-            gmail::move_mark(&ctx, item, ItemState::Skipped)?;
+            uplink::move_mark(&ctx, item, ItemState::Skipped)?;
             continue;
         }
         save(core, item, scratch)?;
-        gmail::move_mark(&ctx, item, ItemState::Imported)?;
-        let saved = gmail::move_state(&ctx, &[])?;
+        uplink::move_mark(&ctx, item, ItemState::Imported)?;
+        let saved = uplink::move_state(&ctx, &[])?;
         let count = match item {
             MoveItem::Contacts => saved.contacts_item.saved,
             _ => saved.calendar.saved,
         };
-        gmail::move_set_count(&ctx, item, Some(count))?;
+        uplink::move_set_count(&ctx, item, Some(count))?;
     }
     Ok(())
 }
@@ -138,28 +137,28 @@ pub(crate) fn people_done(core: &Core, scratch: &str) -> Result<(), CoreError> {
 /// `people_done`.
 pub(crate) fn move_done(core: &Core, user: &str, scratch: &str) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let state = gmail::move_state(&ctx, &[])?;
+    let state = uplink::move_state(&ctx, &[])?;
     if state.copy.is_some() {
         let server = provider_stand_in(user)?;
         sign_in(core, server.imap_port, user)?;
         copy(core, &folders(core)?.1)?;
-        if let Some(problem) = gmail::copy_count(&ctx)? {
+        if let Some(problem) = uplink::copy_count(&ctx)? {
             return Err(other(problem));
         }
-        for folder in gmail::move_state(&ctx, &[])?
+        for folder in uplink::move_state(&ctx, &[])?
             .copy
             .map(|c| c.folders)
             .unwrap_or_default()
         {
             if folder.counted.is_some_and(|n| n != folder.copied) {
-                gmail::copy_accept(&ctx, &folder.name)?;
+                uplink::copy_accept(&ctx, &folder.name)?;
             }
         }
     } else {
         save(core, MoveItem::Mail, scratch)?;
-        gmail::move_mark(&ctx, MoveItem::Mail, ItemState::Imported)?;
-        let saved = gmail::move_state(&ctx, &[])?.mail.saved;
-        gmail::move_set_count(&ctx, MoveItem::Mail, Some(saved))?;
+        uplink::move_mark(&ctx, MoveItem::Mail, ItemState::Imported)?;
+        let saved = uplink::move_state(&ctx, &[])?.mail.saved;
+        uplink::move_set_count(&ctx, MoveItem::Mail, Some(saved))?;
     }
     people_done(core, scratch)
 }
@@ -172,11 +171,11 @@ pub(crate) fn connect_new_mailbox(
     user: &str,
 ) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", d39.imap_port)?;
-    if let Some(refused) = gmail::copy_connect(&ctx, user, PASSWORD, &[])? {
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", d39.imap_port)?;
+    if let Some(refused) = uplink::copy_connect(&ctx, user, PASSWORD)? {
         return Err(other(refused));
     }
-    core.approve_host(UPLINK, gmail::TELL_HOST_ID, "127.0.0.1", d39.smtp_port)?;
+    core.approve_host(UPLINK, uplink::TELL_HOST_ID, "127.0.0.1", d39.smtp_port)?;
     Ok(())
 }
 
@@ -184,12 +183,16 @@ pub(crate) fn connect_new_mailbox(
 pub(crate) fn forwarding_on(core: &Core, keep_copy: bool) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     let on = if keep_copy {
-        gmail::ForwardStep::OnKeepingCopy
+        uplink::ForwardStep::OnKeepingCopy
     } else {
-        gmail::ForwardStep::OnNotKeeping
+        uplink::ForwardStep::OnNotKeeping
     };
-    for step in [gmail::ForwardStep::Added, gmail::ForwardStep::Confirmed, on] {
-        gmail::forward_step(&ctx, step)?;
+    for step in [
+        uplink::ForwardStep::Added,
+        uplink::ForwardStep::Confirmed,
+        on,
+    ] {
+        uplink::forward_step(&ctx, step)?;
     }
     Ok(())
 }

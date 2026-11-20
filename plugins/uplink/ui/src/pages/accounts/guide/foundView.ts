@@ -27,3 +27,13 @@ export function hasSwitch(tab: GuideTab): boolean {
   return switchOptions(tab).length > 1;
 }
 
+
+/**
+ * What replacing the user's guide with a found one leaves to go back to: ours
+ * only when ours covers the tab (UI-019, as the assistant's dialog says).
+ */
+export function replaceKeptLine(tab: GuideTab): string {
+  return tab.ours === "covered"
+    ? "Our guide stays, and Use our guide still brings it back."
+    : "We have no guide for it, so what you wrote cannot be brought back.";
+}

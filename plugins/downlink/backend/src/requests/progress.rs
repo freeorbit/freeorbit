@@ -311,13 +311,10 @@ mod tests {
 
     use super::*;
     use crate::laws::shipped;
+    use crate::test_support::day;
 
     fn law() -> &'static Law {
         shipped().law("gdpr").unwrap()
-    }
-
-    fn day(text: &str) -> Date {
-        text.parse().unwrap()
     }
 
     fn event(id: u32, kind: EventKind, on: &str, value: Option<&str>) -> Event {

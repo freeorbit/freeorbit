@@ -7,6 +7,8 @@ use serde_json::{json, Value};
 
 use freeorbit_plugin_api::WebTask;
 
+use super::price::CHARS_PER_TOKEN;
+
 /// The one model core uses (D-APP-069).
 pub(crate) const MODEL: &str = "claude-sonnet-5-5";
 /// The API version core pins.
@@ -17,6 +19,15 @@ pub(crate) const FALLBACK_BETA: &str = "server-side-fallback-2026-07-01";
 const MAX_TOKENS: u32 = 16_000;
 /// How many searches or fetches a task may ask for at most, whatever it says.
 pub(crate) const MAX_WEB_USES: u32 = 10;
+/// The most of one page Claude takes in, in tokens, so a page's cost is known
+/// before a round is sent (SEC-098). About 3,000 words, enough for a help
+/// page, and four of them still leave a $0.10 cap room for one task.
+pub(crate) const PAGE_TOKENS: u32 = 4_000;
+
+/// How many characters `pages` full pages count as in an estimate.
+pub(crate) fn page_chars(pages: u32) -> usize {
+    pages as usize * PAGE_TOKENS as usize * CHARS_PER_TOKEN
+}
 
 /// The request body for one web task. The fixed system prompt is cached, and
 /// the plugin's data goes as one marked block. The web tools are set by
@@ -41,7 +52,8 @@ pub(crate) fn task_body(task: &WebTask, data: &str, schema: &Value) -> Value {
 
 /// Set the web tools for the uses left. A tool with none left is left out, and
 /// page reading is offered only within the task's domains, never the whole
-/// web (SEC-094). A paused task's next round gets only what is left (SEC-095).
+/// web (SEC-094), and each page is cut to `PAGE_TOKENS` (SEC-098). A paused
+/// task's next round gets only what is left (SEC-095).
 pub(crate) fn cap_web_tools(body: &mut Value, task: &WebTask, searches: u32, fetches: u32) {
     let mut tools = Vec::new();
     if searches > 0 {
@@ -55,6 +67,7 @@ pub(crate) fn cap_web_tools(body: &mut Value, task: &WebTask, searches: u32, fet
             "name": "web_fetch",
             "max_uses": fetches,
             "allowed_domains": task.fetch_domains,
+            "max_content_tokens": PAGE_TOKENS,
         }));
     }
     body["tools"] = json!(tools);
@@ -205,7 +218,7 @@ mod tests {
             max_searches: 50,
             max_fetches: 2,
             fetch_domains: vec!["help.example.com".into()],
-            max_cost_micros: 0,
+            max_cost_micros: std::num::NonZeroU64::MAX,
         }
     }
 
@@ -232,7 +245,7 @@ mod tests {
         cap_web_tools(&mut body, &task(), 0, 1);
         assert_eq!(
             body["tools"],
-            json!([{ "type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 1, "allowed_domains": ["help.example.com"] }])
+            json!([{ "type": "web_fetch_20260209", "name": "web_fetch", "max_uses": 1, "allowed_domains": ["help.example.com"], "max_content_tokens": PAGE_TOKENS }])
         );
     }
 

@@ -101,10 +101,10 @@ pub async fn start_assistant_draft(
 pub async fn rewrite_assistant_topic(
     app: AppHandle,
     plugin_id: String,
-    ask: String,
+    words: String,
 ) -> Result<(), CommandError> {
     blocking(app, move |core| {
-        core.rewrite_topic(&plugin_id, &ask)?;
+        core.rewrite_topic(&plugin_id, &words)?;
         Ok(())
     })
     .await

@@ -592,25 +592,8 @@ mod tests {
     use super::letter::{BLANK_ACCOUNT, BLANK_NAME};
     use super::*;
     use crate::companies::mine::Contact;
-    use crate::companies::own::OwnCompany;
-    use crate::{installed, save_own, set_residence, OwnSaved, ID};
-
-    fn day(text: &str) -> Date {
-        text.parse().unwrap()
-    }
-
-    fn add(ctx: &PluginContext, name: &str, email: &str, postal: &str) -> u32 {
-        let own = OwnCompany {
-            name: name.into(),
-            email: email.into(),
-            form: String::new(),
-            postal: postal.into(),
-        };
-        match save_own(ctx, None, &own, day("2026-11-04")).unwrap() {
-            OwnSaved::Saved { company, .. } => company.id,
-            other => panic!("{other:?}"),
-        }
-    }
+    use crate::test_support::{add_with, day, marked};
+    use crate::{installed, set_residence, ID};
 
     fn details(name: &str, account: &str) -> Details {
         Details {
@@ -626,7 +609,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "NL", None).unwrap();
-        let company = add(&ctx, "Streamly", "privacy@streamly.example", "");
+        let company = add_with(&ctx, "Streamly", "privacy@streamly.example", "");
         let today = day("2026-11-04");
         let id = start_request(&ctx, company, today).unwrap();
         let view = set_rights(
@@ -668,7 +651,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
-        let company = add(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
+        let company = add_with(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
         let today = day("2026-06-01");
         let id = start_request(&ctx, company, today).unwrap();
         set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
@@ -691,8 +674,8 @@ mod tests {
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "NL", None).unwrap();
         let today = day("2026-11-04");
-        let first = add(&ctx, "Brightcart", "privacy@brightcart.example", "");
-        let second = add(&ctx, "Streamly", "privacy@streamly.example", "");
+        let first = add_with(&ctx, "Brightcart", "privacy@brightcart.example", "");
+        let second = add_with(&ctx, "Streamly", "privacy@streamly.example", "");
         let one = start_request(&ctx, first, today).unwrap();
         set_details(&ctx, one, &details("Sam Rivera", "sam@example.org"), today).unwrap();
         let two = start_request(&ctx, second, today).unwrap();
@@ -724,7 +707,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "CH", None).unwrap();
-        let company = add(&ctx, "Streamly", "privacy@streamly.example", "");
+        let company = add_with(&ctx, "Streamly", "privacy@streamly.example", "");
         let today = day("2026-11-04");
         let id = start_request(&ctx, company, today).unwrap();
         let ready = |ctx: &PluginContext| {
@@ -774,7 +757,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
-        let company = add(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
+        let company = add_with(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
         let sent = day("2026-04-01");
         let id = start_request(&ctx, company, sent).unwrap();
         set_rights(&ctx, id, &[RightId::Access], "", sent).unwrap();
@@ -810,7 +793,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
-        let company = add(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
+        let company = add_with(&ctx, "Bright Kettle", "privacy@brightkettle.example", "");
         let today = day("2026-04-08");
         let id = start_request(&ctx, company, today).unwrap();
         set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
@@ -826,7 +809,7 @@ mod tests {
         let (dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
-        let company = add(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
+        let company = add_with(&ctx, "Upstream Books", "", "12 Mill Lane, Leeds");
         let today = day("2026-06-01");
         let id = start_request(&ctx, company, today).unwrap();
         set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
@@ -860,7 +843,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "CH", None).unwrap();
-        let company = add(&ctx, "Streamly", "privacy@streamly.example", "");
+        let company = add_with(&ctx, "Streamly", "privacy@streamly.example", "");
         let today = day("2026-11-04");
         let id = start_request(&ctx, company, today).unwrap();
         set_rights(&ctx, id, &[RightId::Access], "", today).unwrap();
@@ -929,28 +912,17 @@ mod tests {
 
     fn sent_request(ctx: &PluginContext, sent: &str) -> u32 {
         set_residence(ctx, "GB", None).unwrap();
-        let company = add(ctx, "Northwind Air", "dpo@northwind.example", "");
+        let company = add_with(ctx, "Northwind Air", "dpo@northwind.example", "");
         let id = start_request(ctx, company, day(sent)).unwrap();
         set_rights(ctx, id, &[RightId::Access], "", day(sent)).unwrap();
         mark_sent(ctx, id, day(sent), SentBy::Email, day(sent)).unwrap();
         id
     }
 
-    fn marked(kind: EventKind, on: &str, value: Option<&str>, ticks: &[u32]) -> RequestMark {
-        RequestMark {
-            kind,
-            on: day(on),
-            note: String::new(),
-            value: value.map(str::to_owned),
-            ticks: ticks.to_vec(),
-            letter: None,
-        }
-    }
-
     /// A GB access request to Brightcart, sent 30 Mar 2026 by email, due 30 Apr.
     fn late_request(ctx: &PluginContext) -> u32 {
         set_residence(ctx, "GB", None).unwrap();
-        let company = add(ctx, "Brightcart", "privacy@brightcart.example", "");
+        let company = add_with(ctx, "Brightcart", "privacy@brightcart.example", "");
         let sent = day("2026-03-30");
         let id = start_request(ctx, company, sent).unwrap();
         set_rights(ctx, id, &[RightId::Access], "", sent).unwrap();
@@ -1189,7 +1161,7 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
-        let company = add(&ctx, "Orbit Mobile", "privacy@orbit.example", "");
+        let company = add_with(&ctx, "Orbit Mobile", "privacy@orbit.example", "");
         let sent = day("2025-10-01");
         let id = start_request(&ctx, company, sent).unwrap();
         set_rights(&ctx, id, &[RightId::Erasure], "", sent).unwrap();
@@ -1471,7 +1443,7 @@ mod tests {
 
     mod chunk_38h {
         use super::*;
-        use crate::export::tests::{add, day, marked, sent};
+        use crate::test_support::{add, day, noted, sent};
         use crate::{installed, set_residence, ID};
 
         fn ready() -> (tempfile::TempDir, freeorbit_core::Core) {
@@ -1536,7 +1508,7 @@ mod tests {
             let acked = mark(
                 &ctx,
                 id,
-                &marked(EventKind::Acknowledged, "2026-01-10", "", None),
+                &noted(EventKind::Acknowledged, "2026-01-10", "", None),
                 today,
             )
             .unwrap();
@@ -1574,7 +1546,7 @@ mod tests {
             let kettle = add(&ctx, "Bright Kettle");
             let id = sent(&ctx, kettle, "Letter", "");
             let today = day("2026-01-20");
-            let mut extended = marked(EventKind::Extended, "2026-01-20", "", None);
+            let mut extended = noted(EventKind::Extended, "2026-01-20", "", None);
             extended.value = Some("2026-01-20".into());
             assert!(mark(&ctx, id, &extended, today).is_err());
             extended.value = Some("2026-04-05".into());
@@ -1582,14 +1554,14 @@ mod tests {
             mark(
                 &ctx,
                 id,
-                &marked(EventKind::IdAsked, "2026-01-20", "", None),
+                &noted(EventKind::IdAsked, "2026-01-20", "", None),
                 today,
             )
             .unwrap();
             let proof = mark(
                 &ctx,
                 id,
-                &marked(EventKind::ProofSent, "2026-01-20", "", None),
+                &noted(EventKind::ProofSent, "2026-01-20", "", None),
                 today,
             )
             .unwrap();
@@ -1614,7 +1586,10 @@ mod tests {
             };
             crate::save_own(&ctx, Some(kettle), &edit, day("2026-03-01")).unwrap();
             let view = request(&ctx, id, day("2026-03-01")).unwrap();
-            assert!(view.follow.complaint.contains("privacy@company.example"));
+            assert!(view
+                .follow
+                .complaint
+                .contains("privacy@brightkettle.example"));
             assert!(!view.follow.complaint.contains("new@company.example"));
         }
 

@@ -22,7 +22,7 @@ use specta::Type;
 
 use crate::services::catalog::{Category, GuideBody, GuideSection, TaskGuide, TaskId};
 use crate::services::guide::shipped_for;
-use crate::services::guides::store::{found_guides, FoundGuide, StoredGuide};
+use crate::services::guide_store::found::{found_guides, FoundGuide, StoredGuide};
 use crate::services::scan::{load_visible, FoundService};
 pub use file::{load_catalog, GuideFile};
 

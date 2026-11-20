@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
@@ -17,14 +17,20 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   const [search, setSearch] = useState("");
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [removing, setRemoving] = useState<FoundService | null>(null);
-  const ordered = sortRows(rows);
-  const usedCategories = categories.filter((category) => rows.some((row) => row.categoryId === category.id));
+  // Sorted once per change of rows, and filtered and grouped once per change
+  // of the filters, not on every redraw, such as opening a row (PERF-011).
+  const ordered = useMemo(() => sortRows(rows), [rows]);
+  const usedCategories = useMemo(
+    () => categories.filter((category) => rows.some((row) => row.categoryId === category.id)),
+    [categories, rows],
+  );
   const category = usedCategories.some((option) => option.id === categoryFilter) ? categoryFilter : "all";
   // Reorder mode moves the whole list, so neither the filters nor the search apply there.
-  const { shown, hiddenMatches } = reordering
-    ? { shown: ordered, hiddenMatches: 0 }
-    : filterRows(ordered, search, category, statusFilter);
-  const groups = groupRows(shown);
+  const { shown, hiddenMatches } = useMemo(
+    () => (reordering ? { shown: ordered, hiddenMatches: 0 } : filterRows(ordered, search, category, statusFilter)),
+    [reordering, ordered, search, category, statusFilter],
+  );
+  const groups = useMemo(() => groupRows(shown), [shown]);
   const lead = leadGroup(groups, order);
   const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
   const selectedAt = shown.findIndex((row) => row.organization === selected?.organization);
@@ -50,14 +56,15 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     }
   }
 
-  function toggle(groupId: string) {
+  // Stable, so a memoized group does not redraw for a new function (PERF-011).
+  const toggle = useCallback((groupId: string) => {
     setCollapsed((before) => {
       const after = new Set(before);
       if (after.has(groupId)) after.delete(groupId);
       else after.add(groupId);
       return after;
     });
-  }
+  }, []);
 
   function searchAll() {
     setCategoryFilter("all");

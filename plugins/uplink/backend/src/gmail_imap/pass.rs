@@ -2,7 +2,7 @@
 //! one folder walk that signs in on its own and visits every distinct message
 //! once, in folder order, read-only: EXAMINE, and fetches with PEEK.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use futures::StreamExt;
@@ -15,6 +15,13 @@ use crate::mail::mbox;
 
 /// Messages fetched per round trip.
 const BATCH: u32 = 200;
+/// Messages whose key alone is fetched per round trip while a resumed pass
+/// skips what it has done. Each is a UID and a Message-ID, under 1 KB.
+const SKIM_BATCH: u32 = 2_000;
+/// Bodies fetched in one round trip for the copy, at most, and the sizes the
+/// server states for them may add up to this many bytes (PERF-039).
+const BODY_GROUP: usize = 50;
+const BODY_GROUP_BYTES: u64 = 8 * 1024 * 1024;
 
 /// The labels the read saved for each message.
 fn load_labels(ctx: &PluginContext) -> Result<BTreeMap<String, String>, PluginError> {
@@ -37,17 +44,20 @@ struct Place<'a> {
 }
 
 /// One folder walk: sign in on its own, then visit every distinct message
-/// once, in folder order, skipping the first `skip`. `fetch` reads one batch
-/// as each message's key and what `visit` needs, and `visit` gets the running
-/// count and returns false to stop. The steps run one `block_on` at a time, so
-/// `visit` can write to another server between messages. Returns how many
-/// were visited in all and whether `pause` stopped the pass.
+/// once, in folder order, skipping the first `skip`. The skipped messages are
+/// counted from their keys alone, so a resumed pass does not fetch again what
+/// it has done (PERF-038). `fetch` reads one batch as each message's key and
+/// what `visit` needs, and `visit` gets the running count, the message, and
+/// the rest of its batch still to visit, and returns false to stop. The steps
+/// run one `block_on` at a time, so `visit` can write to another server
+/// between messages. Returns how many were visited in all and whether `pause`
+/// stopped the pass.
 fn walk<T>(
     account: &Account,
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
     mut fetch: impl FnMut(&mut Place<'_>, u32, u32) -> Result<Vec<(String, T)>, ImapError>,
-    mut visit: impl FnMut(&mut Place<'_>, u64, &str, T) -> Result<bool, PluginError>,
+    mut visit: impl FnMut(&mut Place<'_>, u64, &str, T, &[(String, T)]) -> Result<bool, PluginError>,
 ) -> Result<(u64, bool), PluginError> {
     let wrap = |err: ImapError| PluginError::Other(err.to_string());
     let rt = imap::runtime().map_err(wrap)?;
@@ -58,8 +68,8 @@ fn walk<T>(
     let mut paused = false;
     'folders: for folder in &listed {
         let exists = rt
-            .block_on(session.examine(&crate::mailbox_name::encode(&folder.name)))
-            .map_err(|e| wrap(e.into()))?
+            .block_on(imap::examine(&mut session, &folder.name))
+            .map_err(wrap)?
             .exists;
         let mut place = Place {
             rt: &rt,
@@ -67,29 +77,49 @@ fn walk<T>(
             folder,
         };
         let mut start = 1u32;
+        // Skipping: each message's key only, counted and kept for the
+        // dedup as the full fetch would, up to the first message to visit.
+        while n < skip && start <= exists {
+            if pause() {
+                paused = true;
+                break 'folders;
+            }
+            let end = start.saturating_add(SKIM_BATCH - 1).min(exists);
+            let skimmed = rt
+                .block_on(fetch_keys(place.session, &folder.name, start, end))
+                .map_err(wrap)?;
+            start = end.saturating_add(1);
+            for (at, key) in skimmed {
+                if n == skip {
+                    start = at;
+                    break;
+                }
+                if keys.insert(key) {
+                    n += 1;
+                }
+            }
+        }
         while start <= exists {
             if pause() {
                 paused = true;
                 break 'folders;
             }
-            let end = (start + BATCH - 1).min(exists);
+            let end = start.saturating_add(BATCH - 1).min(exists);
             let batch = fetch(&mut place, start, end).map_err(wrap)?;
-            start = end + 1;
-            for (key, item) in batch {
-                if !keys.insert(key.clone()) {
-                    continue;
-                }
+            start = end.saturating_add(1);
+            let mut fresh: VecDeque<(String, T)> = batch
+                .into_iter()
+                .filter(|(key, _)| keys.insert(key.clone()))
+                .collect();
+            while let Some((key, item)) = fresh.pop_front() {
                 // A pause between messages, not only between batches: one
                 // message is fetched and copied at a time (PERF-004).
-                if n >= skip && pause() {
+                if pause() {
                     paused = true;
                     break 'folders;
                 }
                 n += 1;
-                if n <= skip {
-                    continue;
-                }
-                if !visit(&mut place, n, &key, item)? {
+                if !visit(&mut place, n, &key, item, fresh.make_contiguous())? {
                     break 'folders;
                 }
             }
@@ -109,27 +139,40 @@ pub(crate) fn each_message(
 ) -> Result<(u64, bool), PluginError> {
     let account = account(ctx)?;
     let labels = load_labels(ctx)?;
+    // Bodies fetched ahead with the one asked for, by UID, used up within
+    // their batch (PERF-039).
+    let mut bodies: BTreeMap<u32, Option<Vec<u8>>> = BTreeMap::new();
     walk(
         &account,
         skip,
         pause,
         |place, start, end| {
-            let heads = place.rt.block_on(fetch_heads(place.session, start, end))?;
-            Ok(heads
-                .into_iter()
-                .map(|head| (key_of(&head.header, &place.folder.name, head.uid), head))
-                .collect())
+            let folder = &place.folder.name;
+            place
+                .rt
+                .block_on(fetch_heads(place.session, folder, start, end))
         },
-        |place, _, key, head| {
+        |place, _, key, head, ahead| {
             let body = if stated_too_big(head.size) {
                 None
             } else {
-                place
-                    .rt
-                    .block_on(fetch_body(place.session, head.uid.unwrap_or(0)))
-                    .map(within_limit)
-                    .map_err(|err| PluginError::Other(err.to_string()))?
+                let uid = head.uid.unwrap_or(0);
+                if !bodies.contains_key(&uid) {
+                    let group = body_group(uid, head.size, ahead);
+                    bodies = place
+                        .rt
+                        .block_on(fetch_bodies(place.session, &group))
+                        .map_err(|err| PluginError::Other(err.to_string()))?;
+                }
+                match bodies.remove(&uid) {
+                    // Kept only when within the limit; None is a body past it.
+                    Some(kept) => kept,
+                    None => within_limit(Vec::new()),
+                }
             };
+            if ahead.is_empty() {
+                bodies.clear();
+            }
             let too_big = body.is_none();
             visit(&GmailMessage {
                 bytes: body.unwrap_or_default(),
@@ -145,6 +188,30 @@ pub(crate) fn each_message(
     )
 }
 
+/// The UIDs whose bodies one round trip fetches: `uid`, then the next ones
+/// still to visit in its batch, while the server's stated sizes stay within
+/// `BODY_GROUP_BYTES` and the count within `BODY_GROUP`. A body ruled out by
+/// its stated size, or with no UID, is left out.
+fn body_group(uid: u32, size: Option<u32>, ahead: &[(String, Head)]) -> Vec<u32> {
+    let mut group = vec![uid];
+    let mut bytes = u64::from(size.unwrap_or(0));
+    for (_, head) in ahead {
+        if group.len() >= BODY_GROUP {
+            break;
+        }
+        let (Some(next), false) = (head.uid, stated_too_big(head.size)) else {
+            continue;
+        };
+        let size = u64::from(head.size.unwrap_or(0));
+        if bytes + size > BODY_GROUP_BYTES {
+            break;
+        }
+        bytes += size;
+        group.push(next);
+    }
+    group
+}
+
 /// True when the server's stated size rules a body out before the fetch. A
 /// server that states none is not trusted to send a small one.
 fn stated_too_big(size: Option<u32>) -> bool {
@@ -156,7 +223,8 @@ fn within_limit(body: Vec<u8>) -> Option<Vec<u8>> {
     (body.len() <= MAX_MESSAGE).then_some(body)
 }
 
-/// Visit every distinct message's header block, for the scan.
+/// Visit every distinct message's header block, for the scan. A block over
+/// the limit is counted but not read.
 pub(crate) fn each_header(
     ctx: &PluginContext,
     skip: u64,
@@ -176,15 +244,17 @@ pub(crate) fn each_header(
                 .rt
                 .block_on(fetch_blocks(place.session, folder, start, end))
         },
-        |_, n, key, header: Vec<u8>| {
-            let text = String::from_utf8_lossy(&header);
-            // Borrowed lines: no copy per header line (PERF-007).
-            let lines: Vec<&str> = text.lines().collect();
-            let mut headers = mbox::unfold(&lines);
-            if let Some(list) = labels.get(key) {
-                headers.push(("X-Gmail-Labels".into(), list.clone()));
+        |_, n, key, header: Option<Vec<u8>>, _| {
+            if let Some(header) = header {
+                let text = String::from_utf8_lossy(&header);
+                // Borrowed lines: no copy per header line (PERF-007).
+                let lines: Vec<&str> = text.lines().collect();
+                let mut headers = mbox::unfold(&lines);
+                if let Some(list) = labels.get(key) {
+                    headers.push(("X-Gmail-Labels".into(), list.clone()));
+                }
+                visit(&headers);
             }
-            visit(&headers);
             progress(n);
             Ok(true)
         },
@@ -194,17 +264,52 @@ pub(crate) fn each_header(
 /// What the copy needs to know before it fetches a message's body.
 struct Head {
     uid: Option<u32>,
-    header: Vec<u8>,
     size: Option<u32>,
     flags: String,
     date: Option<String>,
 }
 
-async fn fetch_heads(session: &mut Imap, start: u32, end: u32) -> Result<Vec<Head>, ImapError> {
+/// The fetch items that give a message's key: its UID and Message-ID.
+const KEY_ITEMS: &str = "BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]";
+
+/// A message's key from its fetched Message-ID field, the same whichever
+/// fetch read it. A field over the header limit counts as none.
+fn key_from_field(field: Option<&[u8]>, folder: &str, uid: Option<u32>) -> String {
+    let field = field.filter(|field| field.len() <= MAX_HEADER_BLOCK);
+    key_of(field.unwrap_or_default(), folder, uid)
+}
+
+/// One batch of message numbers with their keys, for a resumed pass to skip.
+async fn fetch_keys(
+    session: &mut Imap,
+    folder: &str,
+    start: u32,
+    end: u32,
+) -> Result<Vec<(u32, String)>, ImapError> {
+    let mut fetch = session
+        .fetch(format!("{start}:{end}"), format!("(UID {KEY_ITEMS})"))
+        .await?;
+    let mut out = Vec::new();
+    while let Some(item) = fetch.next().await {
+        let item = item?;
+        out.push((
+            item.message,
+            key_from_field(item.header(), folder, item.uid),
+        ));
+    }
+    Ok(out)
+}
+
+async fn fetch_heads(
+    session: &mut Imap,
+    folder: &str,
+    start: u32,
+    end: u32,
+) -> Result<Vec<(String, Head)>, ImapError> {
     let mut fetch = session
         .fetch(
             format!("{start}:{end}"),
-            "(UID FLAGS INTERNALDATE RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])",
+            format!("(UID FLAGS INTERNALDATE RFC822.SIZE {KEY_ITEMS})"),
         )
         .await?;
     let mut out = Vec::new();
@@ -218,57 +323,68 @@ async fn fetch_heads(session: &mut Imap, start: u32, end: u32) -> Result<Vec<Hea
                 _ => {}
             }
         }
-        let header = item.header().unwrap_or_default();
-        out.push(Head {
-            uid: item.uid,
-            header: if header.len() > MAX_HEADER_BLOCK {
-                Vec::new()
-            } else {
-                header.to_vec()
+        let key = key_from_field(item.header(), folder, item.uid);
+        out.push((
+            key,
+            Head {
+                uid: item.uid,
+                size: item.size,
+                flags: format!("({})", flags.join(" ")),
+                date: item
+                    .internal_date()
+                    .map(|d| d.format("%d-%b-%Y %H:%M:%S %z").to_string()),
             },
-            size: item.size,
-            flags: format!("({})", flags.join(" ")),
-            date: item
-                .internal_date()
-                .map(|d| d.format("%d-%b-%Y %H:%M:%S %z").to_string()),
-        });
+        ));
     }
     Ok(out)
 }
 
-/// One batch of header blocks with their keys. A block over the limit is left out.
+/// One batch of header blocks with their keys. A block over the limit comes
+/// back as `None`, keyed by its Message-ID still, so the count and the dedup
+/// match a resumed pass's skim.
 async fn fetch_blocks(
     session: &mut Imap,
     folder: &str,
     start: u32,
     end: u32,
-) -> Result<Vec<(String, Vec<u8>)>, ImapError> {
+) -> Result<Vec<(String, Option<Vec<u8>>)>, ImapError> {
     let mut fetch = session
         .fetch(format!("{start}:{end}"), "(UID BODY.PEEK[HEADER])")
         .await?;
     let mut blocks = Vec::new();
     while let Some(item) = fetch.next().await {
         let item = item?;
-        let Some(header) = item.header() else {
-            continue;
-        };
-        if header.len() > MAX_HEADER_BLOCK {
-            continue;
-        }
-        blocks.push((key_of(header, folder, item.uid), header.to_vec()));
+        let header = item.header().unwrap_or_default();
+        let key = key_of(header, folder, item.uid);
+        let block =
+            (!header.is_empty() && header.len() <= MAX_HEADER_BLOCK).then(|| header.to_vec());
+        blocks.push((key, block));
     }
     Ok(blocks)
 }
 
-async fn fetch_body(session: &mut Imap, uid: u32) -> Result<Vec<u8>, ImapError> {
-    let mut fetch = session.uid_fetch(uid.to_string(), "BODY.PEEK[]").await?;
-    let mut body = Vec::new();
+/// The bodies of the messages with these UIDs, in one round trip.
+async fn fetch_bodies(
+    session: &mut Imap,
+    uids: &[u32],
+) -> Result<BTreeMap<u32, Option<Vec<u8>>>, ImapError> {
+    let set = uids
+        .iter()
+        .map(u32::to_string)
+        .collect::<Vec<_>>()
+        .join(",");
+    let mut fetch = session.uid_fetch(set, "(UID BODY.PEEK[])").await?;
+    let mut bodies = BTreeMap::new();
     while let Some(item) = fetch.next().await {
-        if let Some(bytes) = item?.body() {
-            body = bytes.to_vec();
+        let item = item?;
+        // A body past the limit is not kept, whatever size the server
+        // stated, so a group holds at most 50 bodies within it; it is noted
+        // as None, so it is not fetched again (SEC-106).
+        if let (Some(uid), Some(bytes)) = (item.uid, item.body()) {
+            bodies.insert(uid, within_limit(bytes.to_vec()));
         }
     }
-    Ok(body)
+    Ok(bodies)
 }
 
 #[cfg(test)]
@@ -288,5 +404,48 @@ mod tests {
         let body = vec![0u8; MAX_MESSAGE + 1];
         assert_eq!(within_limit(body), None);
         assert_eq!(within_limit(vec![1, 2]), Some(vec![1, 2]));
+    }
+
+    fn head(uid: Option<u32>, size: Option<u32>) -> (String, Head) {
+        let head = Head {
+            uid,
+            size,
+            flags: "()".into(),
+            date: None,
+        };
+        (String::new(), head)
+    }
+
+    /// PERF-039: one round trip carries the next bodies of the batch, up to
+    /// a count and a sum of stated sizes, and never one ruled out by its size.
+    #[test]
+    fn bodies_are_fetched_in_groups_capped_by_count_and_stated_size() {
+        let small: Vec<_> = (2..200).map(|uid| head(Some(uid), Some(1_000))).collect();
+        let group = body_group(1, Some(1_000), &small);
+        assert_eq!(group, (1..=BODY_GROUP as u32).collect::<Vec<_>>());
+
+        let big = (BODY_GROUP_BYTES / 3) as u32;
+        let ahead = vec![
+            head(Some(2), Some(big)),
+            head(Some(3), None),
+            head(None, Some(10)),
+            head(Some(4), Some(MAX_MESSAGE as u32 + 1)),
+            head(Some(5), Some(big)),
+            head(Some(6), Some(big)),
+        ];
+        assert_eq!(body_group(1, Some(big), &ahead), vec![1, 2, 5]);
+
+        // One body over the cap still goes, alone.
+        let huge = Some(BODY_GROUP_BYTES as u32 + 1);
+        assert_eq!(body_group(1, huge, &small), vec![1]);
+    }
+
+    #[test]
+    fn a_key_is_the_same_from_the_skim_and_the_full_fetch() {
+        let field = b"Message-ID: <A@b>\r\n\r\n";
+        assert_eq!(key_from_field(Some(field), "INBOX", Some(3)), "a@b");
+        assert_eq!(key_from_field(None, "INBOX", Some(3)), "<no-id:INBOX:3>");
+        let block = b"From: x@y\r\nMessage-ID: <A@b>\r\nSubject: s\r\n\r\n";
+        assert_eq!(key_of(block, "INBOX", Some(3)), "a@b");
     }
 }

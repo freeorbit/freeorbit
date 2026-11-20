@@ -14,9 +14,9 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 use crate::ai::cloud::{chat_url, service_problem, APP_NAME, SESSION_HEADER};
+use crate::ai::local::runner::Runner;
 use crate::ai::marked::marked_data;
 use crate::ai::mask::Masks;
-use crate::ai::runner::Runner;
 use crate::ai::stream::{read_data_lines, MAX_REPLY_BYTES, REPLY_LIMIT, STOPPED};
 use crate::ai::types::{ChatLine, ChatState, DraftState, Held, Speaker, Target};
 use crate::net::{no_redirect_client, random_key};
@@ -55,7 +55,7 @@ impl Chats {
     ) -> Result<T, CoreError> {
         let out = self.with(plugin_id, f);
         if let Some(changes) = self.changes.get().and_then(std::sync::Weak::upgrade) {
-            changes.note(plugin_id, "chat");
+            changes.note(plugin_id, crate::changes::CHAT);
         }
         out
     }
@@ -116,9 +116,11 @@ impl Chats {
             if let Some(line) = held.chat.lines.last_mut() {
                 match &mut line.sent {
                     // The model writes placeholders; the user reads the details.
+                    // Only the new part is filled, so a long reply costs no
+                    // more per chunk than a short one (PERF-009).
                     Some(sent) => {
                         sent.push_str(text);
-                        line.text = masks.fill(sent);
+                        masks.fill_more(sent, &mut line.text, &mut line.filled);
                     }
                     None => line.text.push_str(text),
                 }
@@ -553,7 +555,7 @@ mod tests {
             asked
         });
 
-        let ask = ModelRequest {
+        let request = ModelRequest {
             plugin_id: "sample".to_owned(),
             target: Target::Cloud {
                 address,
@@ -567,7 +569,7 @@ mod tests {
             turn: 0,
         };
 
-        assert_eq!(ask.whole_reply(), ("{}".to_owned(), None));
+        assert_eq!(request.whole_reply(), ("{}".to_owned(), None));
         assert_eq!(server.join().unwrap(), [true, false]);
     }
 }

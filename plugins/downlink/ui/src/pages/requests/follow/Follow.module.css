@@ -88,3 +88,9 @@
   min-height: 240px;
   resize: vertical;
 }
+
+/* The complaint leaves room for what the regulator wants with it, as the frame does. */
+.complaint {
+  min-height: 192px;
+  resize: vertical;
+}

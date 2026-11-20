@@ -10,7 +10,8 @@ export interface Changed {
 /**
  * What a page shows depends on: a plugin's data, or only some of its tables.
  * The app's own database is the plugin "app", with its "job" table for job
- * progress, and a plugin's chat is that plugin's "chat".
+ * progress, and a plugin's chat is that plugin's "chat". Core's names for
+ * them are held to these by `tools/check/data-changed.test.mjs`.
  */
 export interface Watch {
   plugin: string;
@@ -40,6 +41,18 @@ export function pluginJobs(plugin: string): Watch[] {
 /** A plugin's conversation with the assistant: replies, drafts, proposals. */
 export function pluginChat(plugin: string): Watch {
   return { plugin, tables: ["chat"] };
+}
+
+/** The least time between two reads, so a job's writes cost at most two a second (PERF-023). */
+export const GAP_MS = 500;
+
+/** The gap for a page that watches only a chat, so a reply streams (PERF-029). */
+export const CHAT_GAP_MS = 50;
+
+/** The least time between two reads of what `watches` shows. */
+export function gapFor(watches: Watch[]): number {
+  const chatOnly = watches.length > 0 && watches.every((watch) => watch.tables?.length === 1 && watch.tables[0] === "chat");
+  return chatOnly ? CHAT_GAP_MS : GAP_MS;
 }
 
 /** Whether a batch touches what any of `watches` shows. */

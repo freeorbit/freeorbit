@@ -4,7 +4,7 @@
 //! list, which has Fastmail and Proton.
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use crate::assess::{imap, states as d27};
 use crate::new_provider::{MARA, TOMAS};
@@ -97,7 +97,7 @@ pub fn all() -> Vec<Scenario> {
 }
 
 fn accept(core: &Core, address: &str) -> Result<(), CoreError> {
-    if let Some(refused) = gmail::use_address(&core.context(UPLINK)?, address)?.refused {
+    if let Some(refused) = uplink::use_address(&core.context(UPLINK)?, address)?.refused {
         return Err(other(format!("{address}: {refused}")));
     }
     core.set_journey_place(UPLINK, "prepare", "")?;
@@ -112,7 +112,7 @@ pub(crate) fn list_open(core: &Core) -> Result<(), CoreError> {
 
 fn picked(core: &Core, provider: &str) -> Result<(), CoreError> {
     list_open(core)?;
-    gmail::pick_provider(&core.context(UPLINK)?, provider)?;
+    uplink::pick_provider(&core.context(UPLINK)?, provider)?;
     core.set_journey_place(UPLINK, "prepare", "")?;
     Ok(())
 }
@@ -125,7 +125,7 @@ pub(crate) fn writable_picked(core: &Core) -> Result<(), CoreError> {
 /// shipped list never ships. The shipped list is never edited for it.
 fn pick_dropped(core: &Core) -> Result<(), CoreError> {
     writable_picked(core)?;
-    gmail::pick_provider_with(&core.context(UPLINK)?, "lanternmail", &super::list(1))?;
+    uplink::pick_provider_with(&core.context(UPLINK)?, "lanternmail", &super::list(1))?;
     Ok(())
 }
 
@@ -135,7 +135,7 @@ pub(crate) fn file_picked(core: &Core) -> Result<(), CoreError> {
 
 fn repicked(core: &Core) -> Result<(), CoreError> {
     crate::move_mail::states::mail_copied(core)?;
-    gmail::pick_provider(&core.context(UPLINK)?, "proton")?;
+    uplink::pick_provider(&core.context(UPLINK)?, "proton")?;
     core.set_journey_place(UPLINK, "prepare", "provider")?;
     Ok(())
 }
@@ -152,12 +152,12 @@ pub(crate) fn file_address_set(core: &Core) -> Result<(), CoreError> {
 
 pub(crate) fn own_domain_set(core: &Core) -> Result<(), CoreError> {
     imap::at_setup(core)?;
-    gmail::pick_provider(&core.context(UPLINK)?, "fastmail")?;
+    uplink::pick_provider(&core.context(UPLINK)?, "fastmail")?;
     accept(core, TOMAS)
 }
 
 pub(crate) fn ines_set(core: &Core) -> Result<(), CoreError> {
     d27::ines(core)?;
-    gmail::pick_provider(&core.context(UPLINK)?, "fastmail")?;
+    uplink::pick_provider(&core.context(UPLINK)?, "fastmail")?;
     accept(core, INES)
 }

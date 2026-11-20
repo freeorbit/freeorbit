@@ -10,7 +10,7 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use crate::services::catalog::{GuideBody, GuideSection, TaskGuide, TaskId};
 use crate::services::guide::{OwnGuide, OwnTab};
-use crate::services::guides::store::{FoundGuide, StoredGuide};
+use crate::services::guide_store::found::{FoundGuide, StoredGuide};
 use crate::services::scan::FoundService;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -68,7 +68,7 @@ pub fn export_checklist(ctx: &PluginContext, format_id: &str) -> Result<String, 
         (a.group_position, a.position, &a.name).cmp(&(b.group_position, b.position, &b.name))
     });
     let mut own = crate::services::guide::own_guides(ctx)?;
-    let found = crate::services::guides::store::found_guides(ctx)?;
+    let found = crate::services::guide_store::found::found_guides(ctx)?;
     let lines: Vec<Line> = rows
         .iter()
         .map(|row| {
@@ -457,7 +457,7 @@ mod tests {
         assert!(md.contains("| Netflix | Subscriptions | To do | Change email | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| \\=Harbor, \"Co\" \\| Ltd | Finance | Done | Change email | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | No |"));
         assert!(md.contains("| Lumen Ferry | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
-        assert!(md.contains("| spotify | Unsorted | To do | None | Change email: No; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
+        assert!(md.contains("| spotify | Unsorted | To do | None | Change email: Yes; Other emails: No; Unsubscribe: No; Delete account: No | No | Yes |"));
 
         let csv = export_checklist(&ctx, "csv").unwrap();
         assert_eq!(csv.lines().count(), 5);

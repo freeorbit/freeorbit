@@ -196,7 +196,7 @@ fn download_local(core: &Core) -> Result<(), CoreError> {
 /// Wait up to a minute for the model status to hold, failing on a failed download.
 fn wait(
     core: &Core,
-    done: impl Fn(&freeorbit_core::ai::models::ModelStatus) -> bool,
+    done: impl Fn(&freeorbit_core::ai::local::models::ModelStatus) -> bool,
 ) -> Result<(), CoreError> {
     let started = std::time::Instant::now();
     loop {

@@ -124,7 +124,7 @@ pub struct GuideTab {
     /// A guide the assistant found for this tab (GM-38).
     pub found: Option<FoundTab>,
     /// The user's flag on our guide or the found guide (GM-39.2).
-    pub flag: Option<crate::services::guides::flags::GuideFlag>,
+    pub flag: Option<crate::services::guide_store::flags::GuideFlag>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -233,32 +233,67 @@ pub(crate) struct OurGuide {
     pub(crate) checked: Option<String>,
 }
 
-/// Our guide for a task, if it covers it. The one place this is decided
-/// (MOD-200).
-pub(crate) fn our_guide(
+/// Our guide for a task, borrowed from the catalog, if it covers it. The one
+/// place this is decided (MOD-200).
+fn our_parts(
     service: &Service,
     task: TaskId,
-    recheck: Option<&crate::services::guides::flags::CheckedOurs>,
-) -> Option<OurGuide> {
-    let mut guide = match task {
-        TaskId::ChangeEmail if service.sections.is_empty() => return None,
-        TaskId::ChangeEmail => OurGuide {
-            sections: service.sections.clone(),
-            sources: service.sources.clone(),
-            checked: service.checked.clone(),
-        },
+) -> Option<(&[GuideSection], &[GuideSource], Option<&str>)> {
+    match task {
+        TaskId::ChangeEmail if service.sections.is_empty() => None,
+        TaskId::ChangeEmail => Some((
+            &service.sections,
+            &service.sources,
+            service.checked.as_deref(),
+        )),
         other => match service.task(other) {
             Some(TaskGuide::Covered {
                 sections,
                 sources,
                 checked,
-            }) => OurGuide {
-                sections: sections.clone(),
-                sources: sources.clone(),
-                checked: checked.clone().or_else(|| service.checked.clone()),
-            },
-            _ => return None,
+            }) => Some((
+                sections,
+                sources,
+                checked.as_deref().or(service.checked.as_deref()),
+            )),
+            _ => None,
         },
+    }
+}
+
+/// Whether our guide covers a task, with nothing copied (PERF-042).
+pub(crate) fn covers(service: &Service, task: TaskId) -> bool {
+    our_parts(service, task).is_some()
+}
+
+/// The day our guide for a task was last checked, a check's newer day
+/// winning: None when ours does not cover it, Some(None) when it has no day.
+pub(crate) fn our_checked(
+    service: &Service,
+    task: TaskId,
+    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
+) -> Option<Option<String>> {
+    let (_, _, checked) = our_parts(service, task)?;
+    Some(match recheck {
+        Some(again) if checked.is_none_or(|day| again.checked.as_str() > day) => {
+            Some(again.checked.clone())
+        }
+        _ => checked.map(str::to_owned),
+    })
+}
+
+/// Our guide for a task, if it covers it, copied with a check's newer day and
+/// pages (GM-39.9).
+pub(crate) fn our_guide(
+    service: &Service,
+    task: TaskId,
+    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
+) -> Option<OurGuide> {
+    let (sections, sources, checked) = our_parts(service, task)?;
+    let mut guide = OurGuide {
+        sections: sections.to_vec(),
+        sources: sources.to_vec(),
+        checked: checked.map(str::to_owned),
     };
     if let Some(again) = recheck {
         if guide
@@ -285,7 +320,7 @@ pub(crate) fn has_own(tabs: Option<&Vec<OwnTab>>, task: TaskId) -> bool {
 fn ours_for(
     service: Option<&Service>,
     task: TaskId,
-    recheck: Option<&crate::services::guides::flags::CheckedOurs>,
+    recheck: Option<&crate::services::guide_store::flags::CheckedOurs>,
 ) -> (OurTask, Vec<GuideSection>, Vec<GuideSource>, Option<String>) {
     let Some(service) = service else {
         return (OurTask::None, Vec::new(), Vec::new(), None);
@@ -323,9 +358,9 @@ pub fn service_guide_with(
     let suggested = suggested_task(service, category);
     let stored = load_all(ctx, organization)?;
     // Only this service's rows, read by its key (PERF-019).
-    let found = crate::services::guides::store::found_guides_of(ctx, organization)?;
-    let flags = crate::services::guides::flags::flags_of(ctx, organization)?;
-    let rechecked = crate::services::guides::flags::checked_ours_of(ctx, organization)?;
+    let found = crate::services::guide_store::found::found_guides_of(ctx, organization)?;
+    let flags = crate::services::guide_store::flags::flags_of(ctx, organization)?;
+    let rechecked = crate::services::guide_store::flags::checked_ours_of(ctx, organization)?;
     let mut tabs = Vec::new();
     for task in TaskId::ALL {
         let key = (organization.to_owned(), task);
@@ -455,17 +490,16 @@ pub fn clear_guide_with(
 
 /// The guide and the suggested task each row shows, against the shipped catalog.
 pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Result<(), PluginError> {
-    let own: BTreeSet<String> = ctx.with_db(|conn| {
+    let (own, found_rows) = ctx.with_db(|conn| {
         let mut stmt = conn.prepare("SELECT DISTINCT organization FROM own_guide")?;
         let keys = stmt.query_map([], |row| row.get::<_, String>(0))?;
-        Ok(keys.collect::<Result<_, _>>()?)
+        let own: BTreeSet<String> = keys.collect::<Result<_, _>>()?;
+        Ok((
+            own,
+            crate::services::guide_store::found::unchecked_organizations(conn)?,
+        ))
     })?;
-    let found_rows: BTreeSet<String> = crate::services::guides::store::found_guides(ctx)?
-        .values()
-        .filter(|guide| guide.checked.is_none())
-        .map(|guide| guide.organization.clone())
-        .collect();
-    let flagged: BTreeSet<String> = crate::services::guides::flags::flags(ctx)?
+    let flagged: BTreeSet<String> = crate::services::guide_store::flags::flags(ctx)?
         .into_keys()
         .map(|(organization, _)| organization)
         .collect();
@@ -494,8 +528,11 @@ pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Resul
 
 /// A found guide as its tab shows it. It is newer while its day, checked or
 /// found, is later than ours; with no guide of ours it is newer (GM-38.9).
-fn found_tab(guide: &crate::services::guides::store::FoundGuide, ours: Option<String>) -> FoundTab {
-    use crate::services::guides::store::StoredGuide;
+fn found_tab(
+    guide: &crate::services::guide_store::found::FoundGuide,
+    ours: Option<String>,
+) -> FoundTab {
+    use crate::services::guide_store::found::StoredGuide;
     let (sections, sources) = match &guide.guide {
         StoredGuide::Covered { sections, sources } => (sections.clone(), sources.clone()),
         StoredGuide::NotCovered => (Vec::new(), Vec::new()),
@@ -567,7 +604,7 @@ mod tests {
     // checked or found, is later; with no guide of ours it is newer.
     #[test]
     fn a_found_guide_is_newer_while_its_day_is_later() {
-        use crate::services::guides::store::{FoundGuide, StoredGuide};
+        use crate::services::guide_store::found::{FoundGuide, StoredGuide};
         let guide = |checked: Option<&str>| FoundGuide {
             organization: "northbank.test".into(),
             task: "change-email".into(),

@@ -5,7 +5,7 @@
 
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::PluginError;
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::move_mail::{self, states::read_d32};
 use super::prepared::{copy, folders, forwarding_on, move_done, read_zip, save, set_up};
@@ -90,9 +90,8 @@ fn imap_offered_live(core: &Core) -> Result<(), CoreError> {
 
 /// Approve the screens' GreenMail (or `port`) and sign in as `user`.
 fn connect(core: &Core, user: &str, port: u16) -> Result<(), CoreError> {
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)?;
-    let (names, _) = folders(core)?;
-    match gmail::copy_connect(&core.context(UPLINK)?, user, PASSWORD, &names)? {
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)?;
+    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD)? {
         Some(refused) => Err(other(refused)),
         None => Ok(()),
     }
@@ -124,12 +123,16 @@ fn copied_live(core: &Core) -> Result<(), CoreError> {
     screen(core)?;
     signed_in_as(core, &test_user(COPIED_USER), SCREEN_IMAP)?;
     copy(core, &folders(core)?.1)?;
-    save(core, gmail::MoveItem::Contacts, move_mail::SCRATCH_D32)?;
+    save(core, uplink::MoveItem::Contacts, move_mail::SCRATCH_D32)?;
     let ctx = core.context(UPLINK)?;
-    gmail::move_mark(&ctx, gmail::MoveItem::Contacts, gmail::ItemState::Imported)?;
-    let contacts = gmail::move_state(&ctx, &[])?.contacts_item.saved;
-    gmail::move_set_count(&ctx, gmail::MoveItem::Contacts, Some(contacts))?;
-    gmail::move_mark(&ctx, gmail::MoveItem::Calendar, gmail::ItemState::Skipped)?;
+    uplink::move_mark(
+        &ctx,
+        uplink::MoveItem::Contacts,
+        uplink::ItemState::Imported,
+    )?;
+    let contacts = uplink::move_state(&ctx, &[])?.contacts_item.saved;
+    uplink::move_set_count(&ctx, uplink::MoveItem::Contacts, Some(contacts))?;
+    uplink::move_mark(&ctx, uplink::MoveItem::Calendar, uplink::ItemState::Skipped)?;
     Ok(())
 }
 
@@ -149,7 +152,7 @@ fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     for folder in folders(core)?.0 {
         if folder != "Inbox" {
-            gmail::move_choose(&ctx, "folder", &folder, false)?;
+            uplink::move_choose(&ctx, "folder", &folder, false)?;
         }
     }
     // The stand-in must be up when the app opens, to carry the copy.
@@ -168,11 +171,11 @@ fn tell_live(core: &Core) -> Result<(), CoreError> {
     crate::read_scan(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "fastmail", USER)?;
     move_done(core, USER, super::notify::states::SCRATCH)?;
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = gmail::copy_connect(&core.context(UPLINK)?, USER, PASSWORD, &[])? {
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
+    if let Some(refused) = uplink::copy_connect(&core.context(UPLINK)?, USER, PASSWORD)? {
         return Err(other(refused));
     }
-    core.approve_host(UPLINK, gmail::TELL_HOST_ID, "127.0.0.1", SCREEN_SMTP)?;
+    core.approve_host(UPLINK, uplink::TELL_HOST_ID, "127.0.0.1", SCREEN_SMTP)?;
     core.set_journey_place(UPLINK, "accounts", "contacts")?;
     Ok(())
 }
@@ -187,8 +190,8 @@ fn watch_live(core: &Core) -> Result<(), CoreError> {
     move_done(core, &user, super::retire::states::SCRATCH)?;
     forwarding_on(core, true)?;
     let ctx = core.context(UPLINK)?;
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
-    if let Some(refused) = gmail::copy_connect(&ctx, &user, PASSWORD, &[])? {
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", SCREEN_IMAP)?;
+    if let Some(refused) = uplink::copy_connect(&ctx, &user, PASSWORD)? {
         return Err(other(refused));
     }
     let (now, _) = super::retire::inbox_later(&user);
@@ -196,8 +199,8 @@ fn watch_live(core: &Core) -> Result<(), CoreError> {
         crate::greenmail::deliver(SCREEN_SMTP, &user, &String::from_utf8_lossy(&raw))
             .map_err(other)?;
     }
-    gmail::run_watch_job(&ctx, &mut || false)?;
-    gmail::watch_decide(&ctx, super::retire::states::N3, false)?;
+    uplink::run_watch_job(&ctx, &mut || false)?;
+    uplink::watch_decide(&ctx, super::retire::states::N3, false)?;
     core.set_journey_place(UPLINK, "finish", "watch")?;
     Ok(())
 }

@@ -1,5 +1,5 @@
 /// <reference path="../../../devCatalog.d.ts" />
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 
 import {
   commands,
@@ -13,7 +13,7 @@ import { Button, ConfirmDialog, ErrorLine, Guide, GuideSources, Segmented } from
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { FlagButton, FlagMark } from "./Flag.tsx";
-import { switchOptions, type Shown } from "./foundView.ts";
+import { replaceKeptLine, switchOptions, type Shown } from "./foundView.ts";
 import { GuideEditor } from "./GuideEditor.tsx";
 import { seededFromFound, useReplaceFound } from "./useReplaceFound.tsx";
 import styles from "./ServiceGuide.module.css";
@@ -56,7 +56,7 @@ export function FoundGuide({
   const { busy, error, run } = useAction();
   // A found guide's tab id is its task: a built-in task's, or one the user added,
   // whose found guide has no flag (GM-36.4).
-  const replace = useReplaceFound(organization, tab.id, !!tab.own, `${name}, ${tab.label}`);
+  const replace = useReplaceFound(organization, tab.id, !!tab.own, replaceKeptLine(tab), `${name}, ${tab.label}`);
   const found = tab.found;
   if (!found) return null;
   const pick = [{ organization, task: tab.id }];
@@ -88,61 +88,35 @@ export function FoundGuide({
         <span>{mark(found)}</span>
       </div>
       {!tab.added && <FlagMark organization={organization} tab={tab} which="found" onChanged={() => void reload()} />}
-      <div className={styles.buttons}>
-        {!found.checked && (
-          <Button
-            size="small"
-            variant="primary"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await unwrap(commands.uplinkMarkGuidesChecked(pick));
-                await reload();
-              })
-            }
-          >
-            Mark checked
-          </Button>
-        )}
-        <Button size="small" disabled={busy} onClick={() => setEditing(true)}>
-          Edit
-        </Button>
-        <Button size="small" disabled={busy} onClick={() => setDiscarding(true)}>
-          Discard
-        </Button>
-        {ShipButton && found.checked && !tab.added && (
-          <Suspense fallback={null}>
-            <ShipButton organization={organization} name={name} />
-          </Suspense>
-        )}
-      </div>
-      {found.sections.length > 0 ? (
-        <Guide
-          sections={found.sections}
-          onOpenLink={onOpenLink}
-          footer={
-            <GuideSources
-              sources={found.sources}
-              checked={found.checked ?? found.found}
-              dateLabel={found.checked ? "Checked" : "Read"}
-              onOpen={onOpenLink}
-              action={
-                // Any found guide on a built-in task can be flagged; one not checked yet stays in Review (GM-39.12).
-                !tab.added && (
-                  <FlagButton organization={organization} name={name} tab={tab} which="found" onChanged={() => void reload()} />
-                )
-              }
-            />
-          }
-        />
-      ) : (
-        <p className={styles.mine}>The pages it read do not cover this task.</p>
-      )}
+      <FoundActions
+        organization={organization}
+        name={name}
+        checked={!!found.checked}
+        added={!!tab.added}
+        busy={busy}
+        onMarkChecked={() =>
+          void run(async () => {
+            await unwrap(commands.uplinkMarkGuidesChecked(pick));
+            await reload();
+          })
+        }
+        onEdit={() => setEditing(true)}
+        onDiscard={() => setDiscarding(true)}
+      />
+      <FoundSections
+        found={found}
+        onOpenLink={onOpenLink}
+        flag={
+          // Any found guide on a built-in task can be flagged; one not checked yet stays in Review (GM-39.12).
+          !tab.added && (
+            <FlagButton organization={organization} name={name} tab={tab} which="found" onChanged={() => void reload()} />
+          )
+        }
+      />
       <ErrorLine text={error} />
       {discarding && (
-        <ConfirmDialog
+        <DiscardFound
           title={`Discard the found guide for ${name}, ${tab.label}?`}
-          confirmLabel="Discard"
           busy={busy}
           onConfirm={() =>
             void run(async () => {
@@ -152,11 +126,101 @@ export function FoundGuide({
             })
           }
           onCancel={() => setDiscarding(false)}
-        >
-          <p>Only the found guide goes. Our guide and your own for this tab stay as they are.</p>
-          <p>This cannot be undone. A new run can fetch it again, at its cost.</p>
-        </ConfirmDialog>
+        />
       )}
     </>
+  );
+}
+
+// gm-accounts-found: Mark checked until it is checked, Edit, Discard, and in a
+// developer build Add to shipped catalog for a checked guide (MOD-218).
+function FoundActions({
+  organization,
+  name,
+  checked,
+  added,
+  busy,
+  onMarkChecked,
+  onEdit,
+  onDiscard,
+}: {
+  organization: string;
+  name: string;
+  checked: boolean;
+  /** The tab is a task the user added. */
+  added: boolean;
+  busy: boolean;
+  onMarkChecked: () => void;
+  onEdit: () => void;
+  onDiscard: () => void;
+}) {
+  return (
+    <div className={styles.buttons}>
+      {!checked && (
+        <Button size="small" variant="primary" disabled={busy} onClick={onMarkChecked}>
+          Mark checked
+        </Button>
+      )}
+      <Button size="small" disabled={busy} onClick={onEdit}>
+        Edit
+      </Button>
+      <Button size="small" disabled={busy} onClick={onDiscard}>
+        Discard
+      </Button>
+      {ShipButton && checked && !added && (
+        <Suspense fallback={null}>
+          <ShipButton organization={organization} name={name} />
+        </Suspense>
+      )}
+    </div>
+  );
+}
+
+/** The found guide's sections with its sources, or that its pages do not cover the task. */
+function FoundSections({
+  found,
+  onOpenLink,
+  flag,
+}: {
+  found: NonNullable<GuideTab["found"]>;
+  onOpenLink: (address: string) => void;
+  /** Flag as wrong, beside the sources. */
+  flag: ReactNode;
+}) {
+  if (found.sections.length === 0) return <p className={styles.mine}>The pages it read do not cover this task.</p>;
+  return (
+    <Guide
+      sections={found.sections}
+      onOpenLink={onOpenLink}
+      footer={
+        <GuideSources
+          sources={found.sources}
+          checked={found.checked ?? found.found}
+          dateLabel={found.checked ? "Checked" : "Read"}
+          onOpen={onOpenLink}
+          action={flag}
+        />
+      }
+    />
+  );
+}
+
+/** Asks before only the found guide goes (GM-38.13). */
+function DiscardFound({
+  title,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <ConfirmDialog title={title} confirmLabel="Discard" busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
+      <p>Only the found guide goes. Our guide and your own for this tab stay as they are.</p>
+      <p>This cannot be undone. A new run can fetch it again, at its cost.</p>
+    </ConfirmDialog>
   );
 }

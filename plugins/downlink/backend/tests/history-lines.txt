@@ -1,0 +1,47 @@
+# A request's status and history in the Wait timeline's words (D-DR-066,
+# MOD-185). The timeline (ui/.../wait/progressLines.ts) and the CSV export
+# (backend/src/export.rs) both test against this file, so a wording change or
+# a new event kind fails on both sides until both agree.
+#
+# Each line: what | kind | value | words. For an answer the value is "full"
+# or came/of; for an undo, the kind it took back. {date} is the value as a
+# date, which each side writes its own way. Notes are left out: each side
+# adds its own.
+status | not-sent | | Not sent
+status | sent | | Sent
+status | acknowledged | | Acknowledged
+status | waiting-on-id | | Waiting on your ID
+status | extended | | Extended
+status | answered-in-full | | Answered in full
+status | answered-in-part | | Answered in part
+status | refused | | Refused
+status | closed | | Closed
+event | acknowledged | | Acknowledged.
+event | acknowledged | NW-55102 | Acknowledged. Reference NW-55102.
+event | id-asked | | Asked for my ID.
+event | proof-sent | | Proof sent. The deadline started again.
+event | id-reply-sent | | Replied that the proof asked for is too much.
+event | extended | | Claimed more time.
+event | extended | 2026-04-05 | Claimed more time, to {date}.
+event | answered | full | Answered in full.
+event | answered | 3/6 | Answered in part: 3 of 6.
+event | refused | | Refused.
+event | refused | Not a customer | Refused: "Not a customer".
+event | reminder-sent | | Reminder sent.
+event | complaint-sent | | Complaint sent to the regulator.
+event | complaint-sent | TEST-REG-20417 | Complaint sent to the regulator. Reference TEST-REG-20417.
+event | regulator-replied | | The regulator replied.
+event | closed | done | Closed as done.
+event | closed | given-up | Closed: given up.
+event | reopened | | Reopened.
+event | undone | | Undid: a change.
+event | undone | acknowledged | Undid: acknowledged.
+event | undone | id-asked | Undid: asked for my ID.
+event | undone | proof-sent | Undid: proof sent.
+event | undone | id-reply-sent | Undid: the reply about proof.
+event | undone | extended | Undid: more time claimed.
+event | undone | answered | Undid: the answer.
+event | undone | refused | Undid: refused.
+event | undone | reminder-sent | Undid: reminder sent.
+event | undone | complaint-sent | Undid: complaint sent.
+event | undone | regulator-replied | Undid: the regulator's reply.

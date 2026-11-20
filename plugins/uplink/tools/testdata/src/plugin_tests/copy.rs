@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use freeorbit_core::Core;
 use freeorbit_plugin_api::JobRun;
-use freeorbit_uplink::{self as gmail, FolderState};
+use freeorbit_uplink::{self as uplink, FolderState};
 
 use crate::greenmail::DropProxy;
 use crate::new_provider::{MARA, PASSWORD};
@@ -28,22 +28,18 @@ fn ready(port: u16, user: &str) -> (tempfile::TempDir, Core) {
     crate::prepared::read_zip(&core, "Takeout.zip", &files).unwrap();
     crate::prepared::set_up(&core, "fastmail", user).unwrap();
     // `Receipts ✓` copies too: its name goes in modified UTF-7 (38j2).
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)
         .unwrap();
     (dir, core)
 }
 
-fn state(core: &Core) -> gmail::MoveState {
+fn state(core: &Core) -> uplink::MoveState {
     let jobs = core.jobs().unwrap();
-    gmail::move_state(&core.context(UPLINK).unwrap(), &jobs).unwrap()
+    uplink::move_state(&core.context(UPLINK).unwrap(), &jobs).unwrap()
 }
 
-fn copy(core: &Core) -> gmail::CopyView {
+fn copy(core: &Core) -> uplink::CopyView {
     state(core).copy.expect("Fastmail is copied over IMAP")
-}
-
-fn folder_names(core: &Core) -> Vec<String> {
-    state(core).folders.into_iter().map(|f| f.name).collect()
 }
 
 fn start(core: &Core) {
@@ -53,11 +49,11 @@ fn start(core: &Core) {
         .filter(|f| f.included)
         .map(|f| f.name)
         .collect();
-    gmail::copy_begin(&core.context(UPLINK).unwrap(), &included).unwrap();
+    uplink::copy_begin(&core.context(UPLINK).unwrap(), &included).unwrap();
 }
 
 fn run(core: &Core, pause: &mut dyn FnMut() -> bool) -> JobRun {
-    gmail::run_copy_job(&core.context(UPLINK).unwrap(), pause).unwrap()
+    uplink::run_copy_job(&core.context(UPLINK).unwrap(), pause).unwrap()
 }
 
 #[test]
@@ -65,13 +61,10 @@ fn a_wrong_password_is_refused_and_not_kept() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    let refused = gmail::copy_connect(&ctx, &user, "not-it", &folder_names(&core)).unwrap();
+    let refused = uplink::copy_connect(&ctx, &user, "not-it").unwrap();
     assert!(refused.unwrap().contains("did not accept"));
     assert!(!copy(&core).connected);
-    assert_eq!(
-        gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     let view = copy(&core);
     assert!(view.connected);
     let inbox = view.folders.iter().find(|f| f.name == "Inbox").unwrap();
@@ -93,7 +86,7 @@ fn folders_found_after_the_sign_in_are_still_copied() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     assert_eq!(run(&core, &mut || false), JobRun::Finished);
     let view = copy(&core);
@@ -121,7 +114,7 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     assert_eq!(run(&core, &mut || false), JobRun::Finished);
     let view = copy(&core);
@@ -152,7 +145,7 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
         "{created:?}"
     );
     assert!(!server.folder("Receipts &JxM-").is_empty());
-    assert_eq!(gmail::copy_count(&ctx).unwrap(), None);
+    assert_eq!(uplink::copy_count(&ctx).unwrap(), None);
     let counted = copy(&core);
     for folder in counted.folders.iter().filter(|f| f.included) {
         assert_eq!(folder.counted, Some(folder.count), "{}", folder.name);
@@ -160,10 +153,10 @@ fn every_ticked_folder_is_copied_and_counted_and_a_retry_adds_nothing() {
     assert!(counted.checked);
 
     // A second run of every folder adds no duplicates.
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     run(&core, &mut || false);
-    gmail::copy_count(&ctx).unwrap();
+    uplink::copy_count(&ctx).unwrap();
     for folder in copy(&core).folders.iter().filter(|f| f.included) {
         assert_eq!(
             folder.counted,
@@ -180,7 +173,7 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
     let proxy = DropProxy::start(server.imap_port, 4_000).unwrap();
     let (_dir, core) = ready(proxy.port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     run(&core, &mut || false);
     let failed = copy(&core);
@@ -193,12 +186,12 @@ fn a_dropped_connection_fails_the_folders_and_a_retry_finishes_without_duplicate
     assert!(failures
         .iter()
         .all(|f| f.message.starts_with("The connection dropped.")));
-    assert_eq!(state(&core).mail.state, gmail::ItemState::Failed);
+    assert_eq!(state(&core).mail.state, uplink::ItemState::Failed);
 
     proxy.stop_dropping();
     start(&core);
     assert_eq!(run(&core, &mut || false), JobRun::Finished);
-    gmail::copy_count(&ctx).unwrap();
+    uplink::copy_count(&ctx).unwrap();
     for folder in copy(&core).folders.iter().filter(|f| f.included) {
         assert_eq!(
             folder.state,
@@ -216,10 +209,10 @@ fn a_copy_that_loses_its_archive_leaves_no_folder_copying() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     std::fs::remove_file(core.data_dir().join("Takeout.zip")).unwrap();
-    assert!(gmail::run_copy_job(&ctx, &mut || false).is_err());
+    assert!(uplink::run_copy_job(&ctx, &mut || false).is_err());
     let folders = copy(&core).folders;
     assert!(folders.iter().all(|f| f.state != FolderState::Copying));
     assert!(folders
@@ -233,7 +226,7 @@ fn a_paused_copy_resumes_where_it_stopped() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     let mut calls = 0;
     assert_eq!(
@@ -244,7 +237,7 @@ fn a_paused_copy_resumes_where_it_stopped() {
         JobRun::Paused
     );
     assert_eq!(run(&core, &mut || false), JobRun::Finished);
-    gmail::copy_count(&ctx).unwrap();
+    uplink::copy_count(&ctx).unwrap();
     assert!(copy(&core).checked);
 }
 
@@ -253,14 +246,14 @@ fn a_new_archive_forgets_the_copy_but_keeps_the_sign_in() {
     let (server, user) = provider();
     let (_dir, core) = ready(server.imap_port, &user);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::copy_connect(&ctx, &user, PASSWORD, &folder_names(&core)).unwrap();
+    uplink::copy_connect(&ctx, &user, PASSWORD).unwrap();
     start(&core);
     run(&core, &mut || false);
-    gmail::clear_takeout(&ctx).unwrap();
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    uplink::clear_takeout(&ctx).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     let view = copy(&core);
     assert!(view.connected);
     assert!(view.folders.iter().all(|f| f.state != FolderState::Copied));
-    gmail::copy_disconnect(&ctx).unwrap();
+    uplink::copy_disconnect(&ctx).unwrap();
     assert!(!copy(&core).connected);
 }

@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::states::{F1, F10, F7, F9, LUMEN};
 use super::*;
@@ -110,7 +110,7 @@ fn markers_and_canaries_sit_only_where_allowed() {
 fn the_scanned_state_matches_the_manifest() {
     let (_dir, core) = build_state("gmail-discover-scanned");
     let ctx = core.context(UPLINK).unwrap();
-    let status = gmail::scan_status(&ctx, None).unwrap();
+    let status = uplink::scan_status(&ctx, None).unwrap();
     let manifest = rows(Profile::Tiny, DEFAULT_SEED);
     for found in &status.services {
         let expected = manifest
@@ -161,7 +161,7 @@ fn the_scanned_state_matches_the_manifest() {
 fn the_discover_states_hold_what_they_say() {
     let (_dir, core) = build_state("gmail-discover-ready");
     let ctx = core.context(UPLINK).unwrap();
-    assert!(gmail::scan_status(&ctx, None).unwrap().services.is_empty());
+    assert!(uplink::scan_status(&ctx, None).unwrap().services.is_empty());
     assert!(!hidden(&core, "accounts.scan"));
     let place = core.journey_place().unwrap().unwrap();
     assert_eq!(
@@ -175,9 +175,9 @@ fn the_discover_states_hold_what_they_say() {
         .jobs()
         .unwrap()
         .into_iter()
-        .find(|job| job.kind == gmail::SCAN_JOB_KIND)
+        .find(|job| job.kind == uplink::SCAN_JOB_KIND)
         .unwrap();
-    let status = gmail::scan_status(&ctx, Some(&job)).unwrap();
+    let status = uplink::scan_status(&ctx, Some(&job)).unwrap();
     // GM-13.6
     assert!(!status.services.is_empty(), "the rows so far");
     assert!(
@@ -189,7 +189,7 @@ fn the_discover_states_hold_what_they_say() {
 
     let (_dir, core) = build_state("gmail-discover-arranged");
     let ctx = core.context(UPLINK).unwrap();
-    let status = gmail::scan_status(&ctx, None).unwrap();
+    let status = uplink::scan_status(&ctx, None).unwrap();
     let find = |key: &str| {
         status
             .services
@@ -206,7 +206,7 @@ fn the_discover_states_hold_what_they_say() {
 
     let (_dir, core) = build_state("gmail-discover-added");
     let ctx = core.context(UPLINK).unwrap();
-    let status = gmail::scan_status(&ctx, None).unwrap();
+    let status = uplink::scan_status(&ctx, None).unwrap();
     let added: BTreeSet<&str> = status
         .services
         .iter()

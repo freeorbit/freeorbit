@@ -4,7 +4,7 @@
 //! held as done.
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::{files, Profile};
 use crate::new_provider::{self, Script, MARA, TOMAS};
@@ -132,7 +132,7 @@ pub(crate) fn ready(core: &Core, script: Script) -> Result<Option<MailboxStandIn
 /// `gmail-forward-pending`, with DS-GM-39's INBOX holding the confirmation.
 pub(crate) fn pending(core: &Core) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = ready(core, Script::InboxConfirm)?;
-    gmail::forward_step(&core.context(UPLINK)?, gmail::ForwardStep::Added)?;
+    uplink::forward_step(&core.context(UPLINK)?, uplink::ForwardStep::Added)?;
     Ok(d39)
 }
 
@@ -143,7 +143,7 @@ fn on(core: &Core, keep_copy: bool) -> Result<(), CoreError> {
 
 fn off(core: &Core) -> Result<(), CoreError> {
     on(core, true)?;
-    gmail::forward_step(&core.context(UPLINK)?, gmail::ForwardStep::Off)?;
+    uplink::forward_step(&core.context(UPLINK)?, uplink::ForwardStep::Off)?;
     Ok(())
 }
 
@@ -165,7 +165,7 @@ fn listed(core: &Core) -> Result<(), CoreError> {
 }
 
 /// The review row whose title or detail holds `text`.
-fn row_key(rows: &[gmail::ReviewRow], text: &str) -> Result<String, CoreError> {
+fn row_key(rows: &[uplink::ReviewRow], text: &str) -> Result<String, CoreError> {
     rows.iter()
         .find(|row| row.title.contains(text) || row.detail.contains(text) || row.key.contains(text))
         .map(|row| row.key.clone())
@@ -177,20 +177,20 @@ fn marked(core: &Core) -> Result<(), CoreError> {
     on(core, true)?;
     core.set_journey_place(UPLINK, "move", "filters")?;
     let ctx = core.context(UPLINK)?;
-    let review = gmail::move_state(&ctx, &[])?.review;
+    let review = uplink::move_state(&ctx, &[])?.review;
     for (text, mark) in [
-        ("alerts@northbank.test", gmail::Mark::Recreate),
-        ("Rechnung", gmail::Mark::Recreate),
-        ("weekly-digest.test", gmail::Mark::Ignore),
-        ("club-news.test", gmail::Mark::Ignore),
+        ("alerts@northbank.test", uplink::Mark::Recreate),
+        ("Rechnung", uplink::Mark::Recreate),
+        ("weekly-digest.test", uplink::Mark::Ignore),
+        ("club-news.test", uplink::Mark::Ignore),
     ] {
-        gmail::review_mark(&ctx, "filter", &row_key(&review.filters, text)?, Some(mark))?;
+        uplink::review_mark(&ctx, "filter", &row_key(&review.filters, text)?, Some(mark))?;
     }
-    gmail::review_mark(
+    uplink::review_mark(
         &ctx,
         "label",
         &row_key(&review.labels, "Money/Bank")?,
-        Some(gmail::Mark::Recreate),
+        Some(uplink::Mark::Recreate),
     )?;
     Ok(())
 }
@@ -199,7 +199,7 @@ fn marked(core: &Core) -> Result<(), CoreError> {
 /// Forwarding is on with a copy kept, as gm-move-filters-none draws it.
 pub(crate) fn nofilters_listed(core: &Core) -> Result<(), CoreError> {
     ready_with(core, Profile::NoFilters, Script::Ok)?;
-    gmail::forward_step(&core.context(UPLINK)?, gmail::ForwardStep::OnKeepingCopy)?;
+    uplink::forward_step(&core.context(UPLINK)?, uplink::ForwardStep::OnKeepingCopy)?;
     core.set_journey_place(UPLINK, "move", "filters")?;
     Ok(())
 }

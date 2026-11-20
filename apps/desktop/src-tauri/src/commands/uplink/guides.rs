@@ -8,7 +8,8 @@ use tauri::AppHandle;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{
-    GuidePick, GuideWhich, GuidesView, OwnGuide, TaskId, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
+    GuidePick, GuideWhich, GuidesRunKind, GuidesView, OwnGuide, TaskId, GUIDES_JOB_KIND,
+    GUIDES_TOOL_LINE,
 };
 use serde::Deserialize;
 use specta::Type;
@@ -58,25 +59,28 @@ pub async fn uplink_set_guide_ticks(
     app: AppHandle,
     ticks: Vec<GuideTick>,
 ) -> Result<GuidesView, CommandError> {
-    blocking(app, move |core| {
-        let ctx = core.context(UPLINK)?;
-        let changes: BTreeMap<String, bool> = ticks
-            .into_iter()
-            .map(|t| (t.organization, t.ticked))
-            .collect();
-        Ok(freeorbit_uplink::set_guide_ticks(&ctx, &changes)?)
-    })
-    .await
+    blocking(app, move |core| set_ticks(core, GuidesRunKind::Find, ticks)).await
+}
+
+/// Save one list's tick changes; the user's ticks stay (GM-36.3, GM-39.3).
+fn set_ticks(
+    core: &Core,
+    kind: GuidesRunKind,
+    ticks: Vec<GuideTick>,
+) -> Result<GuidesView, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    let changes: BTreeMap<String, bool> = ticks
+        .into_iter()
+        .map(|t| (t.organization, t.ticked))
+        .collect();
+    Ok(freeorbit_uplink::set_guide_ticks(&ctx, kind, &changes)?)
 }
 
 /// Start a run of either kind after its confirmation: the user's one yes
 /// covers its services (D-GM-119), and the run is a plugin job (GM-37).
 fn start_run(
     core: &Core,
-    start: fn(
-        &freeorbit_plugin_api::PluginContext,
-        u32,
-    ) -> Result<freeorbit_uplink::GuidesStarted, freeorbit_plugin_api::PluginError>,
+    kind: GuidesRunKind,
     cap_cents: u32,
     title: &str,
 ) -> Result<GuidesView, CommandError> {
@@ -90,8 +94,8 @@ fn start_run(
                 message: "A Guides run is already going.".into(),
             });
         }
-        let started = start(&ctx, cap_cents)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
+        let started = freeorbit_uplink::start_guides_run(&ctx, kind, cap_cents)?;
+        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         core.start_job(UPLINK, GUIDES_JOB_KIND, title, "accounts")?;
     }
     view(core)
@@ -106,12 +110,7 @@ pub async fn uplink_fetch_guides(
     cap_cents: u32,
 ) -> Result<GuidesView, CommandError> {
     blocking(app, move |core| {
-        start_run(
-            core,
-            freeorbit_uplink::start_guides_run,
-            cap_cents,
-            "Fetching guides",
-        )
+        start_run(core, GuidesRunKind::Find, cap_cents, "Fetching guides")
     })
     .await
 }
@@ -124,12 +123,7 @@ pub async fn uplink_set_guide_check_ticks(
     ticks: Vec<GuideTick>,
 ) -> Result<GuidesView, CommandError> {
     blocking(app, move |core| {
-        let ctx = core.context(UPLINK)?;
-        let changes: BTreeMap<String, bool> = ticks
-            .into_iter()
-            .map(|t| (t.organization, t.ticked))
-            .collect();
-        Ok(freeorbit_uplink::set_guide_check_ticks(&ctx, &changes)?)
+        set_ticks(core, GuidesRunKind::Check, ticks)
     })
     .await
 }
@@ -143,12 +137,7 @@ pub async fn uplink_check_guides(
     cap_cents: u32,
 ) -> Result<GuidesView, CommandError> {
     blocking(app, move |core| {
-        start_run(
-            core,
-            freeorbit_uplink::start_guide_check,
-            cap_cents,
-            "Checking guides",
-        )
+        start_run(core, GuidesRunKind::Check, cap_cents, "Checking guides")
     })
     .await
 }

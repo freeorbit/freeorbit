@@ -612,8 +612,9 @@ The design frames: where they live, how they are made, and the sizes they are ch
   // Each area's screen list, under its docs folder.
   "screens": "design/screens.md",
 
-  // The size a frame is drawn at, [width, height]. With design.source png it is the size the frames
-  // are exported at, and a website opens at it.
+  // The window a frame is drawn in, [width, height]: its picture is this wide, and as tall as the
+  // page, never shorter. With design.source png, the width the frames are exported at and their
+  // least height; a website opens at it.
   // Why: 1280 by 800 is a common laptop window and the size the Freeorbit frames were drawn and
   //      reviewed at; a frame is a still picture of one window.
   "size": [1280, 800],
@@ -864,7 +865,8 @@ The screen review: which screens a change reaches, and how they are shot.
 ```jsonc
 "screens": {
   // The project's module whose lists({ root, config, state, screens }) gives the light and deep
-  // lists.
+  // lists. What changed since a mark includes the working tree and untracked files, as git diff
+  // --name-only <mark> and git ls-files --others --exclude-standard give.
   "scope": "",
 
   // A shell command that prints the test-data scenario names, one a line.
@@ -1224,8 +1226,9 @@ The client's board, which shows each story, its status, and its acceptance lines
     // The link column for the pull request that finished the story; filled from CI later.
     "pr": "pr",
 
-    // The people column for who owns the story, assigned by hand on the board; setup makes it and
-    // sync never touches it.
+    // The people column for who owns an item, assigned by hand on the board: setup makes it, and
+    // sync never touches it on a story. On a work item it is sync's while board.workItems.people
+    // names anyone.
     "owner": "owner",
 
     // The status column where the client and the team say whether a story is approved; setup makes
@@ -1238,7 +1241,24 @@ The client's board, which shows each story, its status, and its acceptance lines
 
     // The file column holding the built screen of each screen-list row that names the story, once
     // the story is Built, while board.show.screenshots is on; sync owns it.
-    "screenshots": "built_screens"
+    "screenshots": "built_screens",
+
+    // The text column holding a work item's ID, such as W-ANL-07, by which sync finds it.
+    // Why: A work item is found by its own ID, never the Story ID column, so the story sync's
+    //      retire rule cannot reach it.
+    "workId": "work_id",
+
+    // The status column holding a work item's status, from its plan doc's status word.
+    "workStatus": "work_status",
+
+    // The text column holding who does a step, from its Who cell.
+    "workWho": "work_who",
+
+    // The text column holding a step's whole Status cell, when it says more than its status word.
+    "workNote": "work_note",
+
+    // The text column listing the stories a step unblocks, from its Unblocks cell.
+    "unblocks": "unblocks"
   },
 
   // Each column's title, which wf board setup --create gives it and setup names it by.
@@ -1272,7 +1292,22 @@ The client's board, which shows each story, its status, and its acceptance lines
     "frames": "Frames",
 
     // The Built screens column's title.
-    "screenshots": "Built screens"
+    "screenshots": "Built screens",
+
+    // The Work ID column's title.
+    "workId": "Work ID",
+
+    // The Work status column's title.
+    "workStatus": "Work status",
+
+    // The Who column's title.
+    "workWho": "Who",
+
+    // The Status note column's title.
+    "workNote": "Status note",
+
+    // The Unblocks column's title.
+    "unblocks": "Unblocks"
   },
 
   // Each status's label text on the board's status column.
@@ -1298,6 +1333,46 @@ The client's board, which shows each story, its status, and its acceptance lines
     //      label says Built and the client's own Client review column says when it is done (the
     //      owner's call, 2026-11-11).
     "done": "Built"
+  },
+
+  // Each plan status word's label on the Work status column.
+  // Why: A work item's status is a column of its own, so Build keeps meaning what it says for
+  //      stories, and a story's Drafting or Backlog is never stretched over the work before it.
+  "workStatuses": {
+    // The label for a finished step, and a phase whose steps all are; marked done.
+    "done": "Done",
+
+    // The label for a step in hand.
+    "now": "Now",
+
+    // The label for a step that can start as soon as someone picks it up.
+    "next": "Next",
+
+    // The label for a step that waits on an earlier one.
+    "later": "Later",
+
+    // The label for a step waiting on a named person, such as the client.
+    "waiting": "Waiting"
+  },
+
+  // Work items: work that is not a story, such as research, rounds of questions, or a trial, shown
+  // from each listed area's plan doc. Off while no plan is listed.
+  "workItems": {
+    // Each area with a plan doc, by its id, and the doc's path, such as { "document-analysis":
+    // "docs/areas/document-analysis/playbook.md" }. Empty turns work items off.
+    "plans": {},
+
+    // The group title of an area's work items; {area} is the area's name as its stories' groups
+    // show it. On a flat board each phase gets its own group, this title and the phase's.
+    "group": "{area} · Behind the scenes",
+
+    // Names a step's "Waiting on <name>" may give, each with their monday user id. While a step
+    // waits on one, sync puts them in its Owner, so monday tells them. Empty, and sync never writes
+    // Owner.
+    // Why: Sync never touched Owner; a step waiting on someone outside the work is the one place a
+    //      monday notification helps, so Owner on a work item is sync's only while this names
+    //      people (the owner's call, 2026-11-20).
+    "people": {}
   },
 
   // The Client review column's labels when setup --create makes it; after that, people add their

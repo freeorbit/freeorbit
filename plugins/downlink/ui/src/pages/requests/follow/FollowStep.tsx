@@ -145,7 +145,7 @@ function LetterBox({ view, mode, letter }: { view: RequestView; mode: FollowMode
       </div>
       <TextArea
         look="letter"
-        className={`${styles.letter} ${followStyles.letter}`}
+        className={`${styles.letter} ${mode === "complaint" ? followStyles.complaint : followStyles.letter}`}
         aria-label={mode === "reminder" ? "The reminder" : "The complaint"}
         value={letter.text}
         disabled={letter.busy}
@@ -287,7 +287,7 @@ function ComplaintStep({ view, letter }: { view: RequestView; letter: Letter }) 
             </Button>
           )}
           {regulator?.address && (
-            <Button disabled={busy} onClick={() => void letter.save()}>
+            <Button size="small" disabled={busy} onClick={() => void letter.save()}>
               <Icon name="print" />
               Save the letter
             </Button>

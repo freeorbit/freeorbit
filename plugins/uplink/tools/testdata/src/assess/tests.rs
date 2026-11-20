@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use freeorbit_uplink as gmail;
+use freeorbit_uplink as uplink;
 
 use super::*;
 use crate::takeout::inspect_takeout;
@@ -218,16 +218,16 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     // GM-01.2, GM-01.8, GM-01.4, GM-13.7
     let (dir, core) = build_state("gmail-assess-picked");
     let ctx = core.context(UPLINK).unwrap();
-    let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();
+    let file = ctx.file(uplink::FILE_KEY).unwrap().unwrap();
     assert_eq!(file.name, "takeout-20261028T000000Z-001.zip");
     let folder = dir.path().join(PATH_FOLDER);
     assert_eq!(
         file.bytes,
         std::fs::metadata(folder.join(&file.name)).unwrap().len()
     );
-    assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+    assert!(uplink::takeout_summary(&ctx).unwrap().is_none());
     let before = hashes(&folder);
-    gmail::read_takeout(&ctx, &mut || false).unwrap();
+    uplink::read_takeout(&ctx, &mut || false).unwrap();
     crate::read_scan(&ctx, &mut || false).unwrap();
     assert_eq!(
         hashes(&folder),
@@ -237,12 +237,12 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
 
     let (dir, core) = build_state("gmail-assess-parts-missing");
     let ctx = core.context(UPLINK).unwrap();
-    let file = ctx.file(gmail::FILE_KEY).unwrap().unwrap();
+    let file = ctx.file(uplink::FILE_KEY).unwrap().unwrap();
     // Picking 002 finds 001 beside it; the app names an archive by its first part.
     assert_eq!(file.name, "takeout-20261028T000000Z-001.zip");
     assert_eq!(file.parts, 2, "001 and 002 are found; 003 is absent");
     // GM-01.8: a missing last part cannot be seen, so the parts read are named.
-    let status = gmail::prepare_status(&ctx, None, None).unwrap();
+    let status = uplink::prepare_status(&ctx, None, None).unwrap();
     assert_eq!(
         status.file_last_part.as_deref(),
         Some("takeout-20261028T000000Z-002.zip")
@@ -254,7 +254,7 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
         .exists());
 
     let (_dir, core) = build_state("gmail-assess-empty");
-    let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap())
+    let summary = uplink::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -268,7 +268,7 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     );
 
     let (_dir, core) = build_state("gmail-assess-ines");
-    let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap())
+    let summary = uplink::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
     assert_eq!(
@@ -282,7 +282,7 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
     );
 
     let (dir, core) = build_state("gmail-assess-summary");
-    let summary = gmail::takeout_summary(&core.context(UPLINK).unwrap())
+    let summary = uplink::takeout_summary(&core.context(UPLINK).unwrap())
         .unwrap()
         .unwrap();
     let small = counts(&build(Profile::Small, DEFAULT_SEED));
@@ -304,8 +304,8 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
 
     let (dir, core) = build_state("gmail-assess-forgotten");
     let ctx = core.context(UPLINK).unwrap();
-    assert!(ctx.file(gmail::FILE_KEY).unwrap().is_none());
-    assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
+    assert!(ctx.file(uplink::FILE_KEY).unwrap().is_none());
+    assert!(uplink::takeout_summary(&ctx).unwrap().is_none());
     assert_eq!(
         hashes(&dir.path().join(PATH_FOLDER)).len(),
         before.len(),
@@ -364,14 +364,14 @@ fn a_read_cut_short_leaves_no_summary_and_no_checklist() {
     let (_dir, core) = build_state("gmail-assess-picked");
     let ctx = core.context(UPLINK).unwrap();
     let mut calls = 0;
-    let run = gmail::read_takeout(&ctx, &mut || {
+    let run = uplink::read_takeout(&ctx, &mut || {
         calls += 1;
         calls > 1
     })
     .unwrap();
     assert_eq!(run, freeorbit_plugin_api::JobRun::Paused);
-    assert!(gmail::takeout_summary(&ctx).unwrap().is_none());
-    assert!(gmail::scan_status(&ctx, None).unwrap().services.is_empty());
+    assert!(uplink::takeout_summary(&ctx).unwrap().is_none());
+    assert!(uplink::scan_status(&ctx, None).unwrap().services.is_empty());
     assert!(
         crate::read_scan(&ctx, &mut || false).is_err(),
         "no scan without a summary"

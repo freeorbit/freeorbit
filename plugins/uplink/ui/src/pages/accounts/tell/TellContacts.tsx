@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
 
 import {
   commands,
@@ -8,10 +8,11 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
+import { sameRow } from "../../../parts/sameRow.ts";
 import { messageRefused, searchPeople, tellHelp, tellPeople } from "./tellParts.ts";
 import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";
@@ -30,33 +31,8 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
     return error ? <ErrorLine text={error} className={styles.error} /> : <p className={styles.quiet}>Loading…</p>;
   }
 
-  if (tell.needsReread) {
-    return (
-      <div className={styles.box}>
-        <div className={styles.strong}>Read the archive again to list your contacts</div>
-        <p className={styles.quiet}>
-          This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
-        </p>
-        <div className={styles.row}>
-          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (tell.contactsNeedArchive) {
-    return (
-      <div className={styles.box}>
-        <div className={styles.strong}>Contacts come with a Takeout archive</div>
-        <p className={styles.quiet}>
-          Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list your contacts here.
-        </p>
-        <div className={styles.row}>
-          <Button onClick={() => openPart(PLUGIN, "prepare")}>Go to Prepare</Button>
-        </div>
-      </div>
-    );
-  }
+  const archive = archiveFirst(tell);
+  if (archive) return archive;
 
   const site = tell.siteName ?? "your provider";
   const from = tell.newAddress ?? "your new address";
@@ -73,15 +49,9 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
         {tellHelp(guided, site, from)}
       </StepHelp>
       {tell.needsSignIn && (
-        <div className={styles.box}>
-          <div className={styles.strong}>Connect to your new mailbox first</div>
-          <p className={styles.quiet}>
-            This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
-          </p>
-          <div className={styles.row}>
-            <Button onClick={() => openPart(PLUGIN, "move")}>Go to Move</Button>
-          </div>
-        </div>
+        <GoFirst title="Connect to your new mailbox first" part="move" label="Go to Move">
+          This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
+        </GoFirst>
       )}
       <SplitPanes
         pane={{ id: "uplink.tell", label: "Resize the list of who to tell" }}
@@ -150,6 +120,38 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   );
 }
 
+/** The box in place of the tab when the archive has no contacts to list: read again, or bring in a Takeout. */
+function archiveFirst(tell: Tell): ReactNode {
+  if (tell.needsReread) {
+    return (
+      <GoFirst title="Read the archive again to list your contacts" part="prepare" label="Go to Prepare">
+        This archive was read before contacts were kept for this step. Reading it again on Prepare lists them here.
+      </GoFirst>
+    );
+  }
+  if (tell.contactsNeedArchive) {
+    return (
+      <GoFirst title="Contacts come with a Takeout archive" part="prepare" label="Go to Prepare">
+        Gmail over IMAP gives mail only. Bring in a Takeout archive on Prepare to list your contacts here.
+      </GoFirst>
+    );
+  }
+  return null;
+}
+
+/** A box that sends the user to another part first: what is missing, why, and the button there. */
+function GoFirst({ title, part, label, children }: { title: string; part: "prepare" | "move"; label: string; children: ReactNode }) {
+  return (
+    <div className={styles.box}>
+      <div className={styles.strong}>{title}</div>
+      <p className={styles.quiet}>{children}</p>
+      <div className={styles.row}>
+        <Button onClick={() => openPart(PLUGIN, part)}>{label}</Button>
+      </div>
+    </div>
+  );
+}
+
 /** Who to tell: the search, pick all or none, and a row per contact. */
 function PickList({
   tell,
@@ -171,6 +173,13 @@ function PickList({
   run: RunTell;
 }) {
   const shown = useMemo(() => searchPeople(tell.people, search), [tell, search]);
+  // One handler for every row, so a re-read redraws only the rows that changed (PERF-030).
+  const latestRun = useRef(run);
+  latestRun.current = run;
+  const onPick = useCallback(
+    (email: string, picked: boolean) => void latestRun.current(() => unwrap(commands.uplinkTellPick([email], picked, false))),
+    [],
+  );
   return (
     <section className={styles.people}>
       <div className={styles.listHead}>
@@ -199,19 +208,12 @@ function PickList({
       <Rows className={styles.rows}>
         {shown.length === 0 && <p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
         {shown.map((person, n) => (
-          <PersonRow
-            key={`${person.email ?? person.name}-${n}`}
-            person={person}
-            busy={busy}
-            onToggle={() =>
-              person.email && void run(() => unwrap(commands.uplinkTellPick([person.email!], !person.picked, false)))
-            }
-          />
+          <PersonRow key={`${person.email ?? person.name}-${n}`} person={person} busy={busy} onPick={onPick} />
         ))}
       </Rows>
       {noEmail > 0 && (
         <p className={styles.hint}>
-          {noEmail} {noEmail === 1 ? "contact has" : "contacts have"} no email address and cannot be told.
+          {counted(noEmail, "contact has", "contacts have")} no email address and cannot be told.
         </p>
       )}
       <p className={styles.hint}>
@@ -275,7 +277,7 @@ function MessageBox({
               Back to the template
             </Button>
           ) : (
-            <Button disabled={busy || drafting || !addresses} onClick={onDraft}>
+            <Button size="small" disabled={busy || drafting || !addresses} onClick={onDraft}>
               {drafting ? "Drafting…" : "Draft with the assistant"}
             </Button>
           ))}
@@ -338,7 +340,7 @@ function SendActions({
     return (
       <>
         <p className={styles.done}>
-          Done. You said you told {picked} {picked === 1 ? "person" : "people"}. Pick more to tell them too.
+          Done. You said you told {counted(picked, "person", "people")}. Pick more to tell them too.
         </p>
         {finishRow}
       </>
@@ -366,7 +368,7 @@ function SendActions({
     return (
       <div className={styles.row}>
         <span className={styles.done}>
-          Done. Sent to {picked} {picked === 1 ? "person" : "people"} from {from}. Pick more to tell them too.
+          Done. Sent to {counted(picked, "person", "people")} from {from}. Pick more to tell them too.
         </span>
         <Button onClick={onResults}>See who was sent</Button>
         {finish}
@@ -378,7 +380,7 @@ function SendActions({
     <>
       <div className={styles.row}>
         <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0 || refused !== null} onClick={onConfirm}>
-          {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
+          {tell.sending ? "Sending…" : `Send to ${counted(pending.length, "person", "people")}`}
         </Button>
         {finish}
       </div>
@@ -421,21 +423,21 @@ function GuidedSteps({
       </li>
       <li>
         <StepNumber>2</StepNumber>
-        <Button disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
+        <Button size="small" disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
           {copied === "addresses" ? "Copied" : "Copy the addresses"}
         </Button>
         <span className={styles.hint}>paste all {pending.length} into Bcc, so people do not see each other</span>
       </li>
       <li>
         <StepNumber>3</StepNumber>
-        <Button onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
-        <Button onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
+        <Button size="small" onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
+        <Button size="small" onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
         <span className={styles.hint}>paste them, then send at {site}</span>
       </li>
       <li>
         <StepNumber>4</StepNumber>
-        <Button variant="primary" disabled={busy || pending.length === 0} onClick={onTold}>
-          I sent it to {pending.length} {pending.length === 1 ? "person" : "people"}
+        <Button variant="primary" size="small" disabled={busy || pending.length === 0} onClick={onTold}>
+          I sent it to {counted(pending.length, "person", "people")}
         </Button>
         <span className={styles.hint}>when it is sent</span>
       </li>
@@ -443,7 +445,11 @@ function GuidedSteps({
   );
 }
 
-function PersonRow({ person, busy, onToggle }: { person: TellPerson; busy: boolean; onToggle: () => void }) {
+type PersonRowProps = { person: TellPerson; busy: boolean; onPick: (email: string, picked: boolean) => void };
+
+/** One contact. Each read sends new objects, so a row compares what it shows (PERF-030). */
+const PersonRow = memo(function PersonRow({ person, busy, onPick }: PersonRowProps) {
+  const onToggle = () => person.email && onPick(person.email, !person.picked);
   const tag = person.outcome === "sent" ? "Sent" : person.outcome === "told" ? "Told" : person.outcome === "failed" ? "Failed" : null;
   return (
     <label className={person.email ? styles.person : `${styles.person} ${styles.off}`}>
@@ -455,4 +461,8 @@ function PersonRow({ person, busy, onToggle }: { person: TellPerson; busy: boole
       {tag && <span className={tag === "Failed" ? styles.hint : styles.done}>{tag}</span>}
     </label>
   );
+}, samePersonRow);
+
+function samePersonRow(a: PersonRowProps, b: PersonRowProps): boolean {
+  return a.busy === b.busy && a.onPick === b.onPick && sameRow(a.person, b.person);
 }

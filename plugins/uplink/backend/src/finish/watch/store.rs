@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::{self, params, Connection, OptionalExtension};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use super::{WatchProblem, WatchSender};
@@ -86,36 +86,102 @@ pub(super) fn save_proposals(
     Ok(())
 }
 
+/// The columns `proposal_org` reads, in its order.
+const PROPOSAL_COLUMNS: &str = "name, count, earliest, latest, kinds, domains, addresses";
+
+/// One `watch_proposal` row read into an Org, from its column `first` on in
+/// `PROPOSAL_COLUMNS`' order: the one place its columns are read (MOD-229).
+fn proposal_org(row: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<Org> {
+    let list = |at: usize| -> rusqlite::Result<BTreeSet<String>> {
+        Ok(crate::services::placement::split_list(
+            &row.get::<_, String>(first + at)?,
+        ))
+    };
+    Ok(Org {
+        name: row.get(first)?,
+        count: row.get::<_, i64>(first + 1)? as u64,
+        earliest: row.get(first + 2)?,
+        latest: row.get(first + 3)?,
+        kinds: list(4)?,
+        domains: list(5)?,
+        addresses: list(6)?,
+        ..Org::named(String::new())
+    })
+}
+
 /// The proposals already saved for these organizations, in any state.
 pub(super) fn proposals_found<'a>(
     conn: &Connection,
     organizations: impl Iterator<Item = &'a String>,
 ) -> Result<BTreeMap<String, Org>, PluginError> {
-    let mut stmt = conn.prepare_cached(
-        "SELECT name, count, earliest, latest, kinds, domains, addresses
-         FROM watch_proposal WHERE organization = ?1",
-    )?;
+    let mut stmt = conn.prepare_cached(&format!(
+        "SELECT {PROPOSAL_COLUMNS} FROM watch_proposal WHERE organization = ?1"
+    ))?;
     let mut found = BTreeMap::new();
     for organization in organizations {
         let row = stmt
-            .query_row([organization], |row| {
-                Ok(Org {
-                    name: row.get(0)?,
-                    count: row.get::<_, i64>(1)? as u64,
-                    earliest: row.get(2)?,
-                    latest: row.get(3)?,
-                    kinds: crate::services::placement::split_list(&row.get::<_, String>(4)?),
-                    domains: crate::services::placement::split_list(&row.get::<_, String>(5)?),
-                    addresses: crate::services::placement::split_list(&row.get::<_, String>(6)?),
-                    ..Org::named(String::new())
-                })
-            })
+            .query_row([organization], |row| proposal_org(row, 0))
             .optional()?;
         if let Some(org) = row {
             found.insert(organization.clone(), org);
         }
     }
     Ok(found)
+}
+
+/// The accepted proposals, by organization.
+pub(super) fn accepted_proposals(conn: &Connection) -> Result<BTreeMap<String, Org>, PluginError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT organization, {PROPOSAL_COLUMNS} FROM watch_proposal WHERE state = 'accepted'"
+    ))?;
+    let rows = stmt.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, proposal_org(row, 1)?))
+    })?;
+    Ok(rows.collect::<Result<BTreeMap<_, _>, _>>()?)
+}
+
+/// Accept or dismiss one proposal not accepted yet. Returns how many changed.
+pub(super) fn decide_proposal(
+    conn: &Connection,
+    organization: &str,
+    accept: bool,
+) -> Result<usize, PluginError> {
+    let state = if accept { "accepted" } else { "dismissed" };
+    Ok(conn.execute(
+        "UPDATE watch_proposal SET state = ?2 WHERE organization = ?1 AND state != 'accepted'",
+        params![organization, state],
+    )?)
+}
+
+/// Stop or start watching.
+pub(super) fn save_stopped(conn: &Connection, stopped: bool) -> Result<(), PluginError> {
+    ensure_state(conn)?;
+    conn.execute(
+        "UPDATE watch_state SET stopped = ?1 WHERE id = 1",
+        params![stopped as i64],
+    )?;
+    Ok(())
+}
+
+/// A newer Takeout was read today, local time.
+pub(super) fn save_archive_read(conn: &Connection) -> Result<(), PluginError> {
+    ensure_state(conn)?;
+    conn.execute(
+        "UPDATE watch_state SET archive_read = strftime('%Y-%m-%d', 'now', 'localtime') WHERE id = 1",
+        [],
+    )?;
+    Ok(())
+}
+
+/// The Prepare Takeout's owner, the old address forwarded mail names.
+pub(super) fn owner(conn: &Connection) -> Result<Option<String>, PluginError> {
+    Ok(conn
+        .query_row(
+            "SELECT address FROM takeout_owner WHERE id = 1",
+            [],
+            |row| row.get(0),
+        )
+        .optional()?)
 }
 
 /// Where the last check's Inbox read got to.

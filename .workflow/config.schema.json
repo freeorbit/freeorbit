@@ -941,7 +941,7 @@
         },
         "size": {
           "type": "array",
-          "description": "The size a frame is drawn at, [width, height]. With design.source png it is the size the frames are exported at, and a website opens at it. Default: [1280,800]. Why: 1280 by 800 is a common laptop window and the size the Freeorbit frames were drawn and reviewed at; a frame is a still picture of one window.",
+          "description": "The window a frame is drawn in, [width, height]: its picture is this wide, and as tall as the page, never shorter. With design.source png, the width the frames are exported at and their least height; a website opens at it. Default: [1280,800]. Why: 1280 by 800 is a common laptop window and the size the Freeorbit frames were drawn and reviewed at; a frame is a still picture of one window.",
           "default": [
             1280,
             800
@@ -1450,7 +1450,7 @@
       "properties": {
         "scope": {
           "type": "string",
-          "description": "The project's module whose lists({ root, config, state, screens }) gives the light and deep lists. Default: \"\".",
+          "description": "The project's module whose lists({ root, config, state, screens }) gives the light and deep lists. What changed since a mark includes the working tree and untracked files, as git diff --name-only <mark> and git ls-files --others --exclude-standard give. Default: \"\".",
           "default": ""
         },
         "scenarios": {
@@ -2012,7 +2012,7 @@
     },
     "board": {
       "type": "object",
-      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}}.",
+      "description": "The client's board, which shows each story, its status, and its acceptance lines; the repo writes and the board only shows. Default: {\"provider\":\"monday\",\"boardId\":\"\",\"tokenEnv\":\"MONDAY_API_TOKEN\",\"apiVersion\":\"2026-10\",\"branch\":\"main\",\"environment\":\"board\",\"columns\":{\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"},\"titles\":{\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"},\"statuses\":{\"drafting\":\"Drafting\",\"backlog\":\"Backlog\",\"planned\":\"Planned\",\"inProgress\":\"In progress\",\"checking\":\"Checking\",\"done\":\"Built\"},\"workStatuses\":{\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"},\"workItems\":{\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}},\"reviewLabels\":[\"Not ready\",\"Ready for review\",\"Approved\",\"Changes requested\"],\"reviewDone\":\"Approved\",\"frameMaxBytes\":5000000,\"screenshots\":{\"rows\":\"all\"},\"retiredGroup\":\"Retired\",\"bot\":{\"name\":\"Orbit\"},\"show\":{\"deliveryNotes\":true,\"frames\":true,\"screenshots\":true,\"clientQuestions\":true,\"analysisSamples\":false}}.",
       "default": {
         "provider": "monday",
         "boardId": "",
@@ -2030,7 +2030,12 @@
           "owner": "owner",
           "clientReview": "client_review",
           "frames": "frames",
-          "screenshots": "built_screens"
+          "screenshots": "built_screens",
+          "workId": "work_id",
+          "workStatus": "work_status",
+          "workWho": "work_who",
+          "workNote": "work_note",
+          "unblocks": "unblocks"
         },
         "titles": {
           "storyId": "Story ID",
@@ -2042,7 +2047,12 @@
           "owner": "Owner",
           "clientReview": "Client review",
           "frames": "Frames",
-          "screenshots": "Built screens"
+          "screenshots": "Built screens",
+          "workId": "Work ID",
+          "workStatus": "Work status",
+          "workWho": "Who",
+          "workNote": "Status note",
+          "unblocks": "Unblocks"
         },
         "statuses": {
           "drafting": "Drafting",
@@ -2051,6 +2061,18 @@
           "inProgress": "In progress",
           "checking": "Checking",
           "done": "Built"
+        },
+        "workStatuses": {
+          "done": "Done",
+          "now": "Now",
+          "next": "Next",
+          "later": "Later",
+          "waiting": "Waiting"
+        },
+        "workItems": {
+          "plans": {},
+          "group": "{area} · Behind the scenes",
+          "people": {}
         },
         "reviewLabels": [
           "Not ready",
@@ -2108,7 +2130,7 @@
         },
         "columns": {
           "type": "object",
-          "description": "Each field's column id on the board. Default: {\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\"}.",
+          "description": "Each field's column id on the board. Default: {\"storyId\":\"story_id\",\"area\":\"area\",\"status\":\"wf_status\",\"chunk\":\"chunk\",\"story\":\"story\",\"pr\":\"pr\",\"owner\":\"owner\",\"clientReview\":\"client_review\",\"frames\":\"frames\",\"screenshots\":\"built_screens\",\"workId\":\"work_id\",\"workStatus\":\"work_status\",\"workWho\":\"work_who\",\"workNote\":\"work_note\",\"unblocks\":\"unblocks\"}.",
           "default": {
             "storyId": "story_id",
             "area": "area",
@@ -2119,7 +2141,12 @@
             "owner": "owner",
             "clientReview": "client_review",
             "frames": "frames",
-            "screenshots": "built_screens"
+            "screenshots": "built_screens",
+            "workId": "work_id",
+            "workStatus": "work_status",
+            "workWho": "work_who",
+            "workNote": "work_note",
+            "unblocks": "unblocks"
           },
           "properties": {
             "storyId": {
@@ -2154,7 +2181,7 @@
             },
             "owner": {
               "type": "string",
-              "description": "The people column for who owns the story, assigned by hand on the board; setup makes it and sync never touches it. Default: \"owner\".",
+              "description": "The people column for who owns an item, assigned by hand on the board: setup makes it, and sync never touches it on a story. On a work item it is sync's while board.workItems.people names anyone. Default: \"owner\".",
               "default": "owner"
             },
             "clientReview": {
@@ -2171,13 +2198,38 @@
               "type": "string",
               "description": "The file column holding the built screen of each screen-list row that names the story, once the story is Built, while board.show.screenshots is on; sync owns it. Default: \"built_screens\".",
               "default": "built_screens"
+            },
+            "workId": {
+              "type": "string",
+              "description": "The text column holding a work item's ID, such as W-ANL-07, by which sync finds it. Default: \"work_id\". Why: A work item is found by its own ID, never the Story ID column, so the story sync's retire rule cannot reach it.",
+              "default": "work_id"
+            },
+            "workStatus": {
+              "type": "string",
+              "description": "The status column holding a work item's status, from its plan doc's status word. Default: \"work_status\".",
+              "default": "work_status"
+            },
+            "workWho": {
+              "type": "string",
+              "description": "The text column holding who does a step, from its Who cell. Default: \"work_who\".",
+              "default": "work_who"
+            },
+            "workNote": {
+              "type": "string",
+              "description": "The text column holding a step's whole Status cell, when it says more than its status word. Default: \"work_note\".",
+              "default": "work_note"
+            },
+            "unblocks": {
+              "type": "string",
+              "description": "The text column listing the stories a step unblocks, from its Unblocks cell. Default: \"unblocks\".",
+              "default": "unblocks"
             }
           },
           "additionalProperties": false
         },
         "titles": {
           "type": "object",
-          "description": "Each column's title, which wf board setup --create gives it and setup names it by. Default: {\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\"}.",
+          "description": "Each column's title, which wf board setup --create gives it and setup names it by. Default: {\"storyId\":\"Story ID\",\"area\":\"Area\",\"status\":\"Build\",\"chunk\":\"Chunk\",\"story\":\"Story\",\"pr\":\"PR\",\"owner\":\"Owner\",\"clientReview\":\"Client review\",\"frames\":\"Frames\",\"screenshots\":\"Built screens\",\"workId\":\"Work ID\",\"workStatus\":\"Work status\",\"workWho\":\"Who\",\"workNote\":\"Status note\",\"unblocks\":\"Unblocks\"}.",
           "default": {
             "storyId": "Story ID",
             "area": "Area",
@@ -2188,7 +2240,12 @@
             "owner": "Owner",
             "clientReview": "Client review",
             "frames": "Frames",
-            "screenshots": "Built screens"
+            "screenshots": "Built screens",
+            "workId": "Work ID",
+            "workStatus": "Work status",
+            "workWho": "Who",
+            "workNote": "Status note",
+            "unblocks": "Unblocks"
           },
           "properties": {
             "storyId": {
@@ -2240,6 +2297,31 @@
               "type": "string",
               "description": "The Built screens column's title. Default: \"Built screens\".",
               "default": "Built screens"
+            },
+            "workId": {
+              "type": "string",
+              "description": "The Work ID column's title. Default: \"Work ID\".",
+              "default": "Work ID"
+            },
+            "workStatus": {
+              "type": "string",
+              "description": "The Work status column's title. Default: \"Work status\".",
+              "default": "Work status"
+            },
+            "workWho": {
+              "type": "string",
+              "description": "The Who column's title. Default: \"Who\".",
+              "default": "Who"
+            },
+            "workNote": {
+              "type": "string",
+              "description": "The Status note column's title. Default: \"Status note\".",
+              "default": "Status note"
+            },
+            "unblocks": {
+              "type": "string",
+              "description": "The Unblocks column's title. Default: \"Unblocks\".",
+              "default": "Unblocks"
             }
           },
           "additionalProperties": false
@@ -2285,6 +2367,74 @@
               "type": "string",
               "description": "The label when every chunk row holding the story is in the done list: built, while Client review says whether the client approves. Default: \"Built\". Why: The repo knows when a story is built, not when the client accepts it, so the last build label says Built and the client's own Client review column says when it is done (the owner's call, 2026-11-11).",
               "default": "Built"
+            }
+          },
+          "additionalProperties": false
+        },
+        "workStatuses": {
+          "type": "object",
+          "description": "Each plan status word's label on the Work status column. Default: {\"done\":\"Done\",\"now\":\"Now\",\"next\":\"Next\",\"later\":\"Later\",\"waiting\":\"Waiting\"}. Why: A work item's status is a column of its own, so Build keeps meaning what it says for stories, and a story's Drafting or Backlog is never stretched over the work before it.",
+          "default": {
+            "done": "Done",
+            "now": "Now",
+            "next": "Next",
+            "later": "Later",
+            "waiting": "Waiting"
+          },
+          "properties": {
+            "done": {
+              "type": "string",
+              "description": "The label for a finished step, and a phase whose steps all are; marked done. Default: \"Done\".",
+              "default": "Done"
+            },
+            "now": {
+              "type": "string",
+              "description": "The label for a step in hand. Default: \"Now\".",
+              "default": "Now"
+            },
+            "next": {
+              "type": "string",
+              "description": "The label for a step that can start as soon as someone picks it up. Default: \"Next\".",
+              "default": "Next"
+            },
+            "later": {
+              "type": "string",
+              "description": "The label for a step that waits on an earlier one. Default: \"Later\".",
+              "default": "Later"
+            },
+            "waiting": {
+              "type": "string",
+              "description": "The label for a step waiting on a named person, such as the client. Default: \"Waiting\".",
+              "default": "Waiting"
+            }
+          },
+          "additionalProperties": false
+        },
+        "workItems": {
+          "type": "object",
+          "description": "Work items: work that is not a story, such as research, rounds of questions, or a trial, shown from each listed area's plan doc. Off while no plan is listed. Default: {\"plans\":{},\"group\":\"{area} · Behind the scenes\",\"people\":{}}.",
+          "default": {
+            "plans": {},
+            "group": "{area} · Behind the scenes",
+            "people": {}
+          },
+          "properties": {
+            "plans": {
+              "type": "object",
+              "description": "Each area with a plan doc, by its id, and the doc's path, such as { \"document-analysis\": \"docs/areas/document-analysis/playbook.md\" }. Empty turns work items off. Default: {}.",
+              "default": {},
+              "additionalProperties": true
+            },
+            "group": {
+              "type": "string",
+              "description": "The group title of an area's work items; {area} is the area's name as its stories' groups show it. On a flat board each phase gets its own group, this title and the phase's. Default: \"{area} · Behind the scenes\".",
+              "default": "{area} · Behind the scenes"
+            },
+            "people": {
+              "type": "object",
+              "description": "Names a step's \"Waiting on <name>\" may give, each with their monday user id. While a step waits on one, sync puts them in its Owner, so monday tells them. Empty, and sync never writes Owner. Default: {}. Why: Sync never touched Owner; a step waiting on someone outside the work is the one place a monday notification helps, so Owner on a work item is sync's only while this names people (the owner's call, 2026-11-20).",
+              "default": {},
+              "additionalProperties": true
             }
           },
           "additionalProperties": false

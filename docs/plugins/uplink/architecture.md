@@ -155,6 +155,8 @@ The provider list (GM-03) lives in the same `data/` folder, in one `providers.to
 
 GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many services in one run through core's Claude web task (D-APP-041), and replaces the catalog tool, which is removed in chunk 37d (D-GM-064). The code is in `backend/src/services/guides/`, and the screens in the Accounts page's `Guides` tab.
 
+What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, and the dates checks gave our guides. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
+
 - **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, in the checklist's order (GM-15). Nothing is cached, so a new scan or an added service shows at once.
 - **Request.** One web task per service (D-GM-071), built from a fixed struct.
   - It holds the service name, its public domains, the category, and the tasks its category asks (D-GM-057). A check adds the current sections and why they may be stale.
@@ -179,7 +181,7 @@ GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many servi
   - The repository copy is a folder picked in the dialog and remembered as a save folder for its `plugins/uplink/data/services` (D-GM-135). The app reads that folder's files and passes them in, so the plugin never sees the path.
   - `services/ship` builds the file with the TOML writer carried over from the catalog tool, proves it loads beside the other files, and writes it. Only the catalog and the checked found guides go in, never anything from the archive.
   - Its commands are in `dev-bindings.ts`, and the UI loads its dialog behind `__DEV_CATALOG__`, so an everyday build has none of it (D-GM-136).
-  - **In bulk** (GM-41.14 to 41.18, D-GM-148 to D-GM-151). The Guides tab's Ship view, behind the same flag, lists the services that have a checked found guide.
+  - **In bulk** (GM-41.14 to 41.18, D-GM-156 to D-GM-159). The Guides tab's Ship view, behind the same flag, lists the services that have a checked found guide.
   - `ship_candidates` runs the existing preview for each one against the repository copy's files, and sorts them into new, changed, and date only. Date only means the guides still match ours, so those are counted and hidden by default.
   - `ship_write_many` takes the ticked services. It builds and load-checks every file first, then writes the ones that pass, one `save_in_folder` each. It returns what was written and each failure with its error.
   - Both paths share `preview()`, so a service's file is the same as the single write would produce.

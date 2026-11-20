@@ -146,7 +146,7 @@ Shared React components that match the frames. The shell and every plugin UI use
   | --- | --- |
   | `controls/` | What the user changes: Button, Choice, Field, DateField, Select, Switch, FormRow |
   | `layout/` | How a page is laid out: PageHeader, PageTabs, PartLayout, PartHeader, ListDetail, SplitPanes, PaneHandle, BlockGrid, Box, GroupBox, PinnedFoot |
-  | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, Icon |
+  | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, NoWrap, Icon |
   | `feedback/` | State and answers: Status, Pill, Progress, ErrorLine, HelpStrip, ConfirmDialog |
   | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |
   | `hooks/` | Shared React hooks: `useCloseOnOutside`, and `useScrollFade`, which fades a scroll area with more below |
@@ -302,7 +302,8 @@ Each word has one meaning in code, docs, and screens (CS-NAME).
 | Source | A page a guide came from | A link button |
 | Service | One organization on the checklist | "Cloud service", a fixed phrase for a model at an address |
 | Job | Long work with progress that can pause | A task, or a chunk |
-| Task | One thing to do at a service, a tab of its guide, such as Change email or one the user added | A job |
+| Task | One thing to do at a service, a tab of its guide, such as Change email or one the user added | A job, or a web task |
+| Web task | One fixed request to Claude with its web tools, such as one service's search in a Guides run; code names it `web_task` | A task, which is a guide's tab |
 | Downlink | The built-in data requests plugin, id `downlink`, and its `downlink_*` commands | A download |
 | Company | One organization a Downlink user asks, from the shipped list, their own entry, or Uplink | A service, which is Uplink's word |
 | Request | One letter to a company asking for access, erasure, an end to marketing, or a correction | A model request |

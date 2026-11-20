@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use freeorbit_core::Core;
-use freeorbit_uplink::{self as gmail, ServiceStatus};
+use freeorbit_uplink::{self as uplink, ServiceStatus};
 
 use super::*;
 use crate::checklist_mailbox::Profile;
@@ -18,8 +18,8 @@ fn built(name: &str) -> (tempfile::TempDir, Core) {
     (dir, core)
 }
 
-fn rows(core: &Core) -> Vec<gmail::FoundService> {
-    gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+fn rows(core: &Core) -> Vec<uplink::FoundService> {
+    uplink::scan_status(&core.context(UPLINK).unwrap(), None)
         .unwrap()
         .services
 }
@@ -89,8 +89,8 @@ fn the_fixture_catalog_suggests_the_tasks_the_list_checks_name() {
     let ctx = core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
     let v2 = local::d23_catalog_v2(Profile::Tiny);
-    let opens = |row: &str, catalog: &gmail::Catalog| {
-        let guide = gmail::service_guide_with(&ctx, row, catalog).unwrap();
+    let opens = |row: &str, catalog: &uplink::Catalog| {
+        let guide = uplink::service_guide_with(&ctx, row, catalog).unwrap();
         let suggested: Vec<_> = guide
             .tabs
             .iter()
@@ -111,23 +111,23 @@ fn the_fixture_catalog_suggests_the_tasks_the_list_checks_name() {
     assert_eq!(opens(CORNER, &v1).1, ["unsubscribe"]);
     assert_eq!(opens(FACEBOOK, &v1).1, ["change-email"]);
     assert_eq!(opens(FACEBOOK, &v2).1, ["unsubscribe"]);
-    let clinic = gmail::service_guide_with(&ctx, CLINIC, &v1).unwrap();
+    let clinic = uplink::service_guide_with(&ctx, CLINIC, &v1).unwrap();
     assert!(clinic
         .tabs
         .iter()
-        .all(|tab| tab.ours == gmail::OurTask::None));
-    let clinic = gmail::service_guide_with(&ctx, CLINIC, &v2).unwrap();
-    assert_eq!(clinic.tab(CE).unwrap().ours, gmail::OurTask::Covered);
-    let spotify = gmail::service_guide_with(&ctx, SPOTIFY_ROW, &v1).unwrap();
+        .all(|tab| tab.ours == uplink::OurTask::None));
+    let clinic = uplink::service_guide_with(&ctx, CLINIC, &v2).unwrap();
+    assert_eq!(clinic.tab(CE).unwrap().ours, uplink::OurTask::Covered);
+    let spotify = uplink::service_guide_with(&ctx, SPOTIFY_ROW, &v1).unwrap();
     assert_eq!(
         spotify.tab(CE).unwrap().ours,
-        gmail::OurTask::Covered,
+        uplink::OurTask::Covered,
         "matched by name"
     );
-    let netflix = gmail::service_guide_with(&ctx, NETFLIX, &v1).unwrap();
+    let netflix = uplink::service_guide_with(&ctx, NETFLIX, &v1).unwrap();
     assert_eq!(
         netflix.tab("delete-account").unwrap().ours,
-        gmail::OurTask::NotCovered
+        uplink::OurTask::NotCovered
     );
     assert!(netflix.help.is_some());
 }
@@ -140,7 +140,7 @@ fn every_service_has_four_tabs_and_each_covered_tab_its_sources_and_date() {
     let ctx = core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
     for row in rows(&core) {
-        let guide = gmail::service_guide_with(&ctx, &row.organization, &v1).unwrap();
+        let guide = uplink::service_guide_with(&ctx, &row.organization, &v1).unwrap();
         let ours: Vec<&str> = guide
             .tabs
             .iter()
@@ -156,16 +156,16 @@ fn every_service_has_four_tabs_and_each_covered_tab_its_sources_and_date() {
         for tab in guide
             .tabs
             .iter()
-            .filter(|tab| tab.ours == gmail::OurTask::Covered)
+            .filter(|tab| tab.ours == uplink::OurTask::Covered)
         {
             assert!(!tab.shipped_sources.is_empty(), "{} {}", row.name, tab.id);
             assert!(tab.checked.is_some(), "{} {}", row.name, tab.id);
         }
     }
-    let digest = gmail::service_guide_with(&ctx, DIGEST, &v1).unwrap();
+    let digest = uplink::service_guide_with(&ctx, DIGEST, &v1).unwrap();
     assert_eq!(
         digest.tab("other-emails").unwrap().ours,
-        gmail::OurTask::NotCovered
+        uplink::OurTask::NotCovered
     );
 }
 
@@ -175,14 +175,14 @@ fn own_guides_sit_on_their_tabs_and_v2_marks_northbank_updated() {
     let ctx = core.context(UPLINK).unwrap();
     let v1 = local::d23_catalog(Profile::Tiny);
     let v2 = local::d23_catalog_v2(Profile::Tiny);
-    let own = |row: &str, tab: &str, catalog: &gmail::Catalog| {
-        gmail::service_guide_with(&ctx, row, catalog)
+    let own = |row: &str, tab: &str, catalog: &uplink::Catalog| {
+        uplink::service_guide_with(&ctx, row, catalog)
             .unwrap()
             .tab(tab)
             .and_then(|tab| tab.own.clone())
     };
     match own(NORTHBANK, CE, &v1).unwrap() {
-        gmail::OwnGuide::Sections { sections, sources } => {
+        uplink::OwnGuide::Sections { sections, sources } => {
             assert_eq!(sources.len(), 2);
             assert_eq!(sections.iter().map(|s| s.links.len()).sum::<usize>(), 2);
         }
@@ -190,21 +190,21 @@ fn own_guides_sit_on_their_tabs_and_v2_marks_northbank_updated() {
     }
     assert!(matches!(
         own(CLINIC, "unsubscribe", &v1),
-        Some(gmail::OwnGuide::Note { .. })
+        Some(uplink::OwnGuide::Note { .. })
     ));
     assert!(matches!(
         own(ODD, CE, &v1),
-        Some(gmail::OwnGuide::Note { .. })
+        Some(uplink::OwnGuide::Note { .. })
     ));
-    let etsy = gmail::service_guide_with(&ctx, ETSY, &v1).unwrap();
+    let etsy = uplink::service_guide_with(&ctx, ETSY, &v1).unwrap();
     let task = etsy.tabs.iter().find(|tab| tab.added).unwrap();
     assert_eq!(task.label, LOYALTY_TASK);
     assert!(task.own.is_some() && !task.suggested);
-    let before = gmail::service_guide_with(&ctx, NORTHBANK, &v1).unwrap();
+    let before = uplink::service_guide_with(&ctx, NORTHBANK, &v1).unwrap();
     assert!(!before.tab(CE).unwrap().ours_updated);
-    let after = gmail::service_guide_with(&ctx, NORTHBANK, &v2).unwrap();
+    let after = uplink::service_guide_with(&ctx, NORTHBANK, &v2).unwrap();
     assert!(after.tab(CE).unwrap().ours_updated);
-    let etsy_after = gmail::service_guide_with(&ctx, ETSY, &v2).unwrap();
+    let etsy_after = uplink::service_guide_with(&ctx, ETSY, &v2).unwrap();
     assert_eq!(
         etsy_after.tabs.iter().find(|t| t.added).unwrap().own,
         task.own
@@ -218,7 +218,7 @@ fn the_export_holds_every_service_and_no_mail_canary() {
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
     for format in ["markdown", "csv"] {
-        let text = gmail::export_checklist(&ctx, format).unwrap();
+        let text = uplink::export_checklist(&ctx, format).unwrap();
         let upper = text.to_uppercase();
         for kind in ["BODY", "SUBJECT", "ADDRESS", "UNSUBSCRIBE"] {
             assert!(
@@ -251,15 +251,15 @@ fn a_huge_note_is_whole_in_both_exports() {
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
     let note = huge_note();
-    gmail::save_guide(&ctx, CLINIC, CE, OwnGuide::Note { note: note.clone() }).unwrap();
-    let saved = gmail::service_guide(&ctx, CLINIC).unwrap();
+    uplink::save_guide(&ctx, CLINIC, CE, OwnGuide::Note { note: note.clone() }).unwrap();
+    let saved = uplink::service_guide(&ctx, CLINIC).unwrap();
     assert_eq!(
         saved.tab(CE).unwrap().own,
         Some(OwnGuide::Note { note: note.clone() })
     );
     let last_line = note.lines().rev().nth(1).unwrap();
     for format in ["markdown", "csv"] {
-        let text = gmail::export_checklist(&ctx, format).unwrap();
+        let text = uplink::export_checklist(&ctx, format).unwrap();
         for part in [
             "DLPH-D23-NOTE-HUGE-START",
             "DLPH-D23-NOTE-HUGE-END",
@@ -332,7 +332,7 @@ fn catalog_v2_shows_our_netflix_guide_was_updated_in_the_app() {
     // R-GM-89: the app reads the shipped catalog.
     let (_dir, core) = built("gmail-updates-catalog-v2");
     let ctx = core.context(UPLINK).unwrap();
-    let netflix = gmail::service_guide(&ctx, NETFLIX).unwrap();
+    let netflix = uplink::service_guide(&ctx, NETFLIX).unwrap();
     let tab = netflix.tab(CE).unwrap();
     assert_eq!(tab.own, Some(netflix_own()));
     assert!(tab.ours_updated, "Our guide was updated");
@@ -340,7 +340,7 @@ fn catalog_v2_shows_our_netflix_guide_was_updated_in_the_app() {
     let older = older_netflix().unwrap();
     let older = older.get("netflix").unwrap();
     assert_eq!(older.checked.as_deref(), Some(OLDER_CHECKED));
-    let shipped = gmail::shipped_catalog().get("netflix").unwrap();
+    let shipped = uplink::shipped_catalog().get("netflix").unwrap();
     assert_eq!(older.sections.len(), shipped.sections.len());
     let differing = older
         .sections
@@ -352,8 +352,8 @@ fn catalog_v2_shows_our_netflix_guide_was_updated_in_the_app() {
     // Saved over our guide as it still is, a guide shows no note (GM-39).
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
-    gmail::save_guide(&ctx, NETFLIX, CE, netflix_own()).unwrap();
-    let tab = gmail::service_guide(&ctx, NETFLIX).unwrap();
+    uplink::save_guide(&ctx, NETFLIX, CE, netflix_own()).unwrap();
+    let tab = uplink::service_guide(&ctx, NETFLIX).unwrap();
     assert!(!tab.tab(CE).unwrap().ours_updated);
 }
 
@@ -374,15 +374,15 @@ fn facebook_and_github_show_their_shipped_other_emails_in_the_app() {
         "{names:?}"
     );
     for row in [FACEBOOK, GITHUB] {
-        let guide = gmail::service_guide(&ctx, row).unwrap();
+        let guide = uplink::service_guide(&ctx, row).unwrap();
         assert_eq!(
             guide.tab("other-emails").unwrap().ours,
-            gmail::OurTask::Covered,
+            uplink::OurTask::Covered,
             "{row}"
         );
         assert_eq!(
             guide.tab("delete-account").unwrap().ours,
-            gmail::OurTask::NotCovered,
+            uplink::OurTask::NotCovered,
             "{row}"
         );
     }
@@ -445,7 +445,7 @@ fn each_export_reads_back_in_its_own_shape() {
     let (_dir, core) = built("gmail-updates-own-guides");
     let ctx = core.context(UPLINK).unwrap();
 
-    let csv = gmail::export_checklist(&ctx, "csv").unwrap();
+    let csv = uplink::export_checklist(&ctx, "csv").unwrap();
     let records = csv_records(&csv).expect("the CSV parses");
     let width = records[0].len();
     assert!(width > 1);
@@ -455,7 +455,7 @@ fn each_export_reads_back_in_its_own_shape() {
     }
     assert!(records.iter().flatten().any(|cell| cell == "Netflix"));
 
-    let markdown = gmail::export_checklist(&ctx, "markdown").unwrap();
+    let markdown = uplink::export_checklist(&ctx, "markdown").unwrap();
     let mut header: Option<usize> = None;
     for line in markdown.lines() {
         if line.starts_with('|') {

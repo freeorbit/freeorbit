@@ -7,7 +7,7 @@
 use freeorbit_core::{Core, CoreError};
 use freeorbit_plugin_api::{Plugin, PluginError};
 use freeorbit_uplink::{
-    self as gmail, GuideBody, GuideSection, OwnGuide, Uplink, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
+    self as uplink, GuideBody, GuideSection, OwnGuide, Uplink, GUIDES_JOB_KIND, GUIDES_TOOL_LINE,
 };
 
 use crate::checklist_mailbox::Profile;
@@ -61,8 +61,8 @@ fn base(core: &Core, key: Option<&str>) -> Result<(), CoreError> {
 fn run(core: &Core, cap_cents: u32, today: &str) -> Result<(), CoreError> {
     on_day(core, today, || {
         let ctx = core.context(UPLINK)?;
-        let started = gmail::start_guides_run(&ctx, cap_cents)?;
-        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)?;
+        let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, cap_cents)?;
+        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
         Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
         Ok(())
     })
@@ -84,10 +84,10 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
     run(core, 30, "2026-11-12")?;
     let ctx = core.context(UPLINK)?;
-    let found = gmail::guides_view(&ctx)?.lists.review;
-    let pick = |at: usize| -> Result<gmail::GuidePick, CoreError> {
+    let found = uplink::guides_view(&ctx)?.lists.review;
+    let pick = |at: usize| -> Result<uplink::GuidePick, CoreError> {
         let row = found.get(at).ok_or_else(|| other("too few found guides"))?;
-        Ok(gmail::GuidePick {
+        Ok(uplink::GuidePick {
             organization: row.organization.clone(),
             task: row.task.clone(),
         })
@@ -95,40 +95,40 @@ fn check_open(core: &Core) -> Result<(), CoreError> {
     // GT14: checked more than a year back; GT13: the same day a year back.
     let (old, boundary, unchecked) = (pick(0)?, pick(1)?, pick(2)?);
     on_day(core, "2026-11-12", || {
-        gmail::mark_guides_checked(&ctx, std::slice::from_ref(&old))
+        uplink::mark_guides_checked(&ctx, std::slice::from_ref(&old))
     })?;
     // GT13: flagged with no reason.
-    gmail::flag_guide(
+    uplink::flag_guide(
         &ctx,
         &old.organization,
-        gmail::TaskId::parse(&old.task).ok_or_else(|| other("not a built-in task"))?,
-        gmail::GuideWhich::Found,
+        uplink::TaskId::parse(&old.task).ok_or_else(|| other("not a built-in task"))?,
+        uplink::GuideWhich::Found,
         None,
     )?;
     on_day(core, "2026-11-13", || {
-        gmail::mark_guides_checked(&ctx, &[boundary])
+        uplink::mark_guides_checked(&ctx, &[boundary])
     })?;
     // GT17: a found guide not checked yet, flagged; it stays in Review.
-    gmail::flag_guide(
+    uplink::flag_guide(
         &ctx,
         &unchecked.organization,
-        gmail::TaskId::parse(&unchecked.task).ok_or_else(|| other("not a built-in task"))?,
-        gmail::GuideWhich::Found,
+        uplink::TaskId::parse(&unchecked.task).ok_or_else(|| other("not a built-in task"))?,
+        uplink::GuideWhich::Found,
         Some(FLAG_REASON),
     )?;
     // GT15: our guide flagged with the flag-reason canary.
-    gmail::flag_guide(
+    uplink::flag_guide(
         &ctx,
         "netflix.com",
-        gmail::TaskId::ChangeEmail,
-        gmail::GuideWhich::Ours,
+        uplink::TaskId::ChangeEmail,
+        uplink::GuideWhich::Ours,
         Some(FLAG_REASON),
     )?;
     // GT16: my own guide over ours; neither is listed (D-GM-129).
-    gmail::save_guide(
+    uplink::save_guide(
         &ctx,
         "github.com",
-        gmail::TaskId::ChangeEmail.id(),
+        uplink::TaskId::ChangeEmail.id(),
         OwnGuide::Sections {
             sections: vec![GuideSection {
                 heading: "My steps".into(),
@@ -154,7 +154,7 @@ fn no_claude(core: &Core) -> Result<(), CoreError> {
 
 fn stopped(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
-    gmail::start_guides_run(&core.context(UPLINK)?, 500)?;
+    uplink::start_guides_run(&core.context(UPLINK)?, uplink::GuidesRunKind::Find, 500)?;
     Ok(())
 }
 
@@ -174,15 +174,15 @@ fn review(core: &Core) -> Result<(), CoreError> {
     // The second run finishes within its cap (gm-guides-done).
     run(core, 500, "2026-11-13")?;
     let ctx = core.context(UPLINK)?;
-    let view = gmail::guides_view(&ctx)?;
+    let view = uplink::guides_view(&ctx)?;
     let first = view
         .lists
         .review
         .last()
         .ok_or_else(|| other("no found guide to check"))?;
-    gmail::mark_guides_checked(
+    uplink::mark_guides_checked(
         &ctx,
-        &[gmail::GuidePick {
+        &[uplink::GuidePick {
             organization: first.organization.clone(),
             task: first.task.clone(),
         }],
@@ -192,9 +192,9 @@ fn review(core: &Core) -> Result<(), CoreError> {
         .lists
         .review
         .iter()
-        .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail.id())
+        .find(|r| r.organization == OWN_OVER_FOUND && r.task == uplink::TaskId::ChangeEmail.id())
         .ok_or_else(|| other("no found guide on Amber Anchor"))?;
-    gmail::save_guide(
+    uplink::save_guide(
         &ctx,
         &own.organization,
         &own.task,
@@ -243,7 +243,7 @@ mod tests {
     #[test]
     fn a_refused_account_ends_the_run_without_the_key() {
         let (dir, core) = built("gmail-gtab-refused");
-        let view = gmail::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        let view = uplink::guides_view(&core.context(UPLINK).unwrap()).unwrap();
         let run = view.run.unwrap();
         assert_eq!(run.state, GuidesRunState::Refused);
         assert!(run.said.unwrap().contains("credit balance"));
@@ -278,7 +278,7 @@ mod tests {
     #[test]
     fn a_run_stops_before_the_cap() {
         let (_dir, core) = built("gmail-gtab-cap-reached");
-        let view = gmail::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        let view = uplink::guides_view(&core.context(UPLINK).unwrap()).unwrap();
         let run = view.run.unwrap();
         assert_eq!(run.state, GuidesRunState::AtCap);
         let started = run
@@ -297,6 +297,12 @@ mod tests {
             "the run stays within its cap (SEC-098)"
         );
         assert!(view.lists.find_new.iter().filter(|r| r.ticked).count() > 0);
+        // A service core would not start within its share waits, ticked; it
+        // is never failed for the cap (SEC-098).
+        assert!(run
+            .services
+            .iter()
+            .all(|s| !s.reason.as_deref().unwrap_or("").contains("cap")));
         for failed in run
             .services
             .iter()
@@ -319,7 +325,7 @@ mod tests {
     fn check_existing_lists_stale_and_flagged_guides() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let view = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
+        let view = on_day(&core, CHECK_TODAY, || uplink::guides_view(&ctx).unwrap());
         let found = view.lists.review.clone();
         let rows = &view.check;
         let netflix = rows
@@ -331,14 +337,16 @@ mod tests {
             .iter()
             .any(|t| t.why.starts_with("Flagged by you")));
         assert!(!rows.iter().any(|r| r.organization == "github.com"
-            && r.tasks.iter().any(|t| t.task == gmail::TaskId::ChangeEmail)));
+            && r.tasks
+                .iter()
+                .any(|t| t.task == uplink::TaskId::ChangeEmail)));
         assert!(rows
             .iter()
-            .any(|r| r.tasks.iter().any(|t| t.which == gmail::GuideWhich::Found)));
+            .any(|r| r.tasks.iter().any(|t| t.which == uplink::GuideWhich::Found)));
         assert_eq!(
             rows.iter()
                 .flat_map(|r| &r.tasks)
-                .filter(|t| t.which == gmail::GuideWhich::Found)
+                .filter(|t| t.which == uplink::GuideWhich::Found)
                 .count(),
             1,
             "the found guide checked a year to the day is not stale"
@@ -347,7 +355,7 @@ mod tests {
             assert!(!rows.iter().any(|r| {
                 r.organization == unchecked.organization
                     && r.tasks.iter().any(|t| {
-                        t.task.id() == unchecked.task && t.which == gmail::GuideWhich::Found
+                        t.task.id() == unchecked.task && t.which == uplink::GuideWhich::Found
                     })
             }));
         }
@@ -359,17 +367,18 @@ mod tests {
     fn a_stopped_check_leaves_the_guide_as_it_was() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let before = gmail::service_guide(&ctx, "netflix.com").unwrap();
+        let before = uplink::service_guide(&ctx, "netflix.com").unwrap();
         on_day(&core, CHECK_TODAY, || {
-            let started = gmail::start_guide_check(&ctx, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            let started =
+                uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || true).unwrap();
         });
-        let after = gmail::service_guide(&ctx, "netflix.com").unwrap();
+        let after = uplink::service_guide(&ctx, "netflix.com").unwrap();
         assert_eq!(after.tab("change-email"), before.tab("change-email"));
         assert!(after.tab("change-email").unwrap().flag.is_some());
-        let run = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
+        let run = on_day(&core, CHECK_TODAY, || uplink::guides_view(&ctx).unwrap())
             .run
             .unwrap();
         assert_eq!(run.state, GuidesRunState::Stopped);
@@ -381,7 +390,7 @@ mod tests {
     fn removing_a_flag_leaves_only_stale_guides() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let stale = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap())
+        let stale = on_day(&core, CHECK_TODAY, || uplink::guides_view(&ctx).unwrap())
             .check
             .into_iter()
             .flat_map(|r| {
@@ -389,11 +398,11 @@ mod tests {
                     .into_iter()
                     .map(move |t| (r.organization.clone(), t))
             })
-            .find(|(_, t)| t.which == gmail::GuideWhich::Found)
+            .find(|(_, t)| t.which == uplink::GuideWhich::Found)
             .unwrap();
-        gmail::unflag_guide(&ctx, &stale.0, stale.1.task).unwrap();
-        gmail::unflag_guide(&ctx, "netflix.com", gmail::TaskId::ChangeEmail).unwrap();
-        let rows = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap()).check;
+        uplink::unflag_guide(&ctx, &stale.0, stale.1.task).unwrap();
+        uplink::unflag_guide(&ctx, "netflix.com", uplink::TaskId::ChangeEmail).unwrap();
+        let rows = on_day(&core, CHECK_TODAY, || uplink::guides_view(&ctx).unwrap()).check;
         let still = rows
             .iter()
             .find(|r| r.organization == stale.0)
@@ -411,17 +420,18 @@ mod tests {
     fn a_check_keeps_or_replaces_and_clears_the_flag() {
         let (_dir, core) = built("gmail-gtab-check-open");
         let ctx = core.context(UPLINK).unwrap();
-        let before = gmail::service_guide(&ctx, "netflix.com").unwrap();
+        let before = uplink::service_guide(&ctx, "netflix.com").unwrap();
         let ours_before = before.tab("change-email").unwrap().clone();
         on_day(&core, CHECK_TODAY, || {
-            let started = gmail::start_guide_check(&ctx, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            let started =
+                uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500).unwrap();
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
                 .unwrap();
         });
-        let after = gmail::service_guide(&ctx, "netflix.com").unwrap();
+        let after = uplink::service_guide(&ctx, "netflix.com").unwrap();
         let ours_after = after.tab("change-email").unwrap();
         assert_eq!(
             ours_after.shipped, ours_before.shipped,
@@ -433,8 +443,8 @@ mod tests {
             ours_after.found.is_none(),
             "no new found guide when it still matches"
         );
-        let view = on_day(&core, CHECK_TODAY, || gmail::guides_view(&ctx).unwrap());
-        assert_eq!(view.run.unwrap().kind, gmail::GuidesRunKind::Check);
+        let view = on_day(&core, CHECK_TODAY, || uplink::guides_view(&ctx).unwrap());
+        assert_eq!(view.run.unwrap().kind, uplink::GuidesRunKind::Check);
         assert!(
             view.lists.review.iter().any(|r| r.found == CHECK_TODAY),
             "a changed found guide is back in Review"
@@ -449,17 +459,17 @@ mod tests {
         use crate::checklist_mailbox::{EXTRA_TASK, LOYALTY_TASK};
         let (_dir, core) = built("gmail-gtab-first-open");
         let ctx = core.context(UPLINK).unwrap();
-        let news = gmail::scan_status(&ctx, None)
+        let news = uplink::scan_status(&ctx, None)
             .unwrap()
             .services
             .into_iter()
             .find(|s| s.category_id == "newsletters")
             .unwrap()
             .organization;
-        gmail::add_task(&ctx, &news, EXTRA_TASK).unwrap();
-        gmail::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
-        gmail::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
-        let view = gmail::guides_view(&ctx).unwrap();
+        uplink::add_task(&ctx, &news, EXTRA_TASK).unwrap();
+        uplink::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
+        uplink::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
+        let view = uplink::guides_view(&ctx).unwrap();
         let row = |org: &str| {
             view.lists
                 .find_new
@@ -475,7 +485,7 @@ mod tests {
         );
         assert_eq!(newsletter.added[0].name, EXTRA_TASK);
         let netflix = row("netflix.com");
-        assert!(netflix.tasks.contains(&gmail::TaskId::DeleteAccount));
+        assert!(netflix.tasks.contains(&uplink::TaskId::DeleteAccount));
         assert!(netflix.added.iter().any(|t| t.name == LOYALTY_TASK));
         let ticks: Vec<_> = view
             .lists
@@ -488,17 +498,22 @@ mod tests {
                 )
             })
             .collect();
-        gmail::set_guide_ticks(&ctx, &ticks.into_iter().collect()).unwrap();
+        uplink::set_guide_ticks(
+            &ctx,
+            uplink::GuidesRunKind::Find,
+            &ticks.into_iter().collect(),
+        )
+        .unwrap();
         on_day(&core, "2026-11-13", || {
-            let started = gmail::start_guides_run(&ctx, 500).unwrap();
-            assert_eq!(started.tasks, 2);
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
+            assert_eq!(started.web_tasks, 2);
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
                 .unwrap();
         });
-        let guide = gmail::service_guide(&ctx, &news).unwrap();
+        let guide = uplink::service_guide(&ctx, &news).unwrap();
         let tab = guide
             .tabs
             .iter()
@@ -508,7 +523,7 @@ mod tests {
             tab.found.is_some(),
             "the found guide sits on the added task's tab"
         );
-        let review = gmail::guides_view(&ctx).unwrap().lists.review;
+        let review = uplink::guides_view(&ctx).unwrap().lists.review;
         assert!(review.iter().any(|r| r.label == EXTRA_TASK));
         assert!(review
             .iter()
@@ -526,11 +541,11 @@ mod tests {
         use crate::checklist_mailbox::LOYALTY_TASK;
         let (_dir, core) = built("gmail-gtab-first-open");
         let ctx = core.context(UPLINK).unwrap();
-        let added = gmail::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
+        let added = uplink::add_task(&ctx, "netflix.com", LOYALTY_TASK).unwrap();
         let id = added.tabs.iter().find(|t| t.added).unwrap().id.clone();
-        gmail::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
-        gmail::ask_guide_delete_account(&ctx, "netflix.com", false).unwrap();
-        let view = gmail::guides_view(&ctx).unwrap();
+        uplink::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
+        uplink::ask_guide_delete_account(&ctx, "netflix.com", false).unwrap();
+        let view = uplink::guides_view(&ctx).unwrap();
         let row = view
             .lists
             .find_new
@@ -544,17 +559,17 @@ mod tests {
             .iter()
             .map(|r| (r.organization.clone(), r.organization == "netflix.com"))
             .collect();
-        gmail::set_guide_ticks(&ctx, &ticks).unwrap();
+        uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
         on_day(&core, "2026-11-13", || {
-            let started = gmail::start_guides_run(&ctx, 500).unwrap();
-            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.tasks)
+            let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
+            core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
                 .unwrap();
             Uplink
                 .run_job(&ctx, GUIDES_JOB_KIND, &mut || false)
                 .unwrap();
         });
         let found = |ctx: &freeorbit_plugin_api::PluginContext| {
-            gmail::guides_view(ctx)
+            uplink::guides_view(ctx)
                 .unwrap()
                 .lists
                 .review
@@ -562,8 +577,8 @@ mod tests {
                 .any(|r| r.organization == "netflix.com" && r.task == id)
         };
         assert!(found(&ctx));
-        gmail::remove_task(&ctx, "netflix.com", &id).unwrap();
-        let again = gmail::add_task(&ctx, "netflix.com", "Another task").unwrap();
+        uplink::remove_task(&ctx, "netflix.com", &id).unwrap();
+        let again = uplink::add_task(&ctx, "netflix.com", "Another task").unwrap();
         let new = again.tabs.iter().find(|t| t.added).unwrap();
         assert!(
             new.found.is_none(),
@@ -577,7 +592,7 @@ mod tests {
     #[test]
     fn nothing_is_sent_before_fetch() {
         let (_dir, core) = built("gmail-gtab-first-open");
-        let view = gmail::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        let view = uplink::guides_view(&core.context(UPLINK).unwrap()).unwrap();
         assert!(view.run.is_none());
         assert!(view.lists.find_new.iter().any(|r| r.ticked));
         assert!(view.lists.review.is_empty());
@@ -589,11 +604,11 @@ mod tests {
     fn the_export_holds_found_guides_with_their_mark() {
         let (_dir, core) = built("gmail-gtab-review");
         let ctx = core.context(UPLINK).unwrap();
-        let markdown = gmail::export_checklist(&ctx, "markdown").unwrap();
+        let markdown = uplink::export_checklist(&ctx, "markdown").unwrap();
         assert!(markdown.contains("## Found by the assistant"));
         assert!(markdown.contains("Not checked yet."));
         assert!(markdown.contains("checked by you on"));
-        let csv = gmail::export_checklist(&ctx, "csv").unwrap();
+        let csv = uplink::export_checklist(&ctx, "csv").unwrap();
         assert!(csv.lines().next().unwrap().contains("Found guides"));
         assert!(csv.contains("Not checked yet."));
     }
@@ -603,7 +618,7 @@ mod tests {
     #[test]
     fn found_guides_are_kept_and_reviewed_newest_first() {
         let (_dir, core) = built("gmail-gtab-review");
-        let view = gmail::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        let view = uplink::guides_view(&core.context(UPLINK).unwrap()).unwrap();
         let review = &view.lists.review;
         assert!(review.len() >= 2);
         assert!(review.windows(2).all(|w| w[0].run >= w[1].run));
@@ -626,25 +641,27 @@ mod tests {
     fn discard_takes_only_the_found_guide() {
         let (_dir, core) = built("gmail-gtab-review");
         let ctx = core.context(UPLINK).unwrap();
-        let own = gmail::guides_view(&ctx)
+        let own = uplink::guides_view(&ctx)
             .unwrap()
             .lists
             .review
             .into_iter()
-            .find(|r| r.organization == OWN_OVER_FOUND && r.task == gmail::TaskId::ChangeEmail.id())
+            .find(|r| {
+                r.organization == OWN_OVER_FOUND && r.task == uplink::TaskId::ChangeEmail.id()
+            })
             .unwrap();
-        let before = gmail::service_guide(&ctx, &own.organization).unwrap();
-        let pick = gmail::GuidePick {
+        let before = uplink::service_guide(&ctx, &own.organization).unwrap();
+        let pick = uplink::GuidePick {
             organization: own.organization.clone(),
             task: own.task.clone(),
         };
-        let view = gmail::discard_found_guides(&ctx, &[pick]).unwrap();
+        let view = uplink::discard_found_guides(&ctx, &[pick]).unwrap();
         assert!(!view
             .lists
             .review
             .iter()
             .any(|r| r.organization == own.organization && r.task == own.task));
-        let after = gmail::service_guide(&ctx, &own.organization).unwrap();
+        let after = uplink::service_guide(&ctx, &own.organization).unwrap();
         assert_eq!(
             after.tab(&own.task).unwrap().own,
             before.tab(&own.task).unwrap().own

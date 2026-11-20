@@ -18,7 +18,9 @@ impl Clock {
     /// around it.
     pub fn system() -> Self {
         let zone = TimeZone::system();
-        let today = jiff::Timestamp::now().to_zoned(zone.clone()).date();
+        let today = jiff::Timestamp::now()
+            .to_zoned_datetime(zone.clone())
+            .date();
         Self { zone, today }
     }
 
@@ -76,14 +78,14 @@ const YEARS: std::ops::RangeInclusive<i16> = 1970..=2100;
 fn mail_time(value: &str, zone: &TimeZone) -> Option<(Date, i64)> {
     let value = value.trim();
     let instant = jiff::fmt::rfc2822::DateTimeParser::new()
-        .parse_zoned(value)
+        .parse_zoned_datetime(value)
         .ok()
-        .or_else(|| value.parse::<jiff::Zoned>().ok())
+        .or_else(|| value.parse::<jiff::ZonedDateTime>().ok())
         .or_else(|| {
             value
                 .parse::<jiff::Timestamp>()
                 .ok()
-                .map(|at| at.to_zoned(TimeZone::UTC))
+                .map(|at| at.to_zoned_datetime(TimeZone::UTC))
         });
     if let Some(sent) = instant {
         // The year as the sender wrote it decides whether it is a real date,
@@ -91,10 +93,14 @@ fn mail_time(value: &str, zone: &TimeZone) -> Option<(Date, i64)> {
         let at = sent.timestamp();
         return YEARS
             .contains(&sent.year())
-            .then(|| (at.to_zoned(zone.clone()).date(), at.as_second()));
+            .then(|| (at.to_zoned_datetime(zone.clone()).date(), at.as_second()));
     }
     let day = written_day(value)?;
-    let start = day.to_zoned(zone.clone()).ok()?.timestamp().as_second();
+    let start = day
+        .to_zoned_datetime(zone.clone())
+        .ok()?
+        .timestamp()
+        .as_second();
     Some((day, start))
 }
 

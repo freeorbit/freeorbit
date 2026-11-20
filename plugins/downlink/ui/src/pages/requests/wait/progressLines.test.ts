@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import type { RequestView } from "@freeorbit/plugin-client";
+import type { Event, RequestView, Status } from "@freeorbit/plugin-client";
 
-import { daysLeftLine, inDaysLine, missingCount, nextStep, rowStatus, timeline } from "./progressLines.ts";
+import { shortDate } from "../../../text/dates.ts";
+
+import { STATUS_LABEL, daysLeftLine, eventLine, inDaysLine, missingCount, nextStep, rowStatus, timeline } from "./progressLines.ts";
 
 const items = ["A copy of the data", "Why they use it", "Who they shared it with", "How long they keep it", "Where it came from, if not from you", "Your rights, and how to complain"];
 const view = (over: object) =>
@@ -111,4 +114,34 @@ test("after a reminder, a complaint, or closing, the next step says what comes (
     nextStep(view({ follow: follow({ closed: { outcome: "done", on: "2026-06-30", note: "" }, checkOn: "2027-01-12" }) }), "2026-07-01").what,
     "Next: check again on 12 Jan 2027",
   );
+});
+
+// D-DR-066, MOD-185: the timeline words each status and event as the CSV
+// export does; export.rs checks the export against the same file.
+test("the timeline words history as the export does", () => {
+  const golden = readFileSync(new URL("../../../../../backend/tests/history-lines.txt", import.meta.url), "utf8");
+  const rows = golden
+    .split("\n")
+    .filter((line) => line.trim() && !line.startsWith("#"))
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  assert.ok(rows.length > 0);
+  for (const [what, kind, value, words] of rows) {
+    if (what === "status") {
+      assert.equal(STATUS_LABEL[kind as Status], words, kind);
+      continue;
+    }
+    const answered = kind === "answered";
+    const undone = kind === "undone";
+    const part = answered ? value.split("/").map(Number) : [];
+    const event = {
+      id: 1,
+      kind,
+      on: "2026-03-01",
+      note: "",
+      value: answered || undone || !value ? null : value,
+      letter: undone && value ? value : null,
+    } as unknown as Event;
+    const answers = part.length === 2 ? [{ event: 1, came: part[0], of: part[1], full: false }] : [];
+    assert.equal(eventLine(event, answers), words.replace("{date}", value && shortDate(value)), `${kind} ${value}`);
+  }
 });

@@ -1,6 +1,6 @@
 use freeorbit_core::Core;
-use freeorbit_uplink as gmail;
-use gmail::TellOutcome;
+use freeorbit_uplink as uplink;
+use uplink::TellOutcome;
 
 use super::states::{self, emails_of};
 use super::*;
@@ -10,11 +10,11 @@ use crate::DEFAULT_SEED;
 
 const UPLINK: &str = freeorbit_uplink::ID;
 
-fn tell(core: &Core) -> gmail::Tell {
-    gmail::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
+fn tell(core: &Core) -> uplink::Tell {
+    uplink::tell_state(&core.context(UPLINK).unwrap(), &[]).unwrap()
 }
 
-fn outcome(tell: &gmail::Tell, name: &str) -> Option<TellOutcome> {
+fn outcome(tell: &uplink::Tell, name: &str) -> Option<TellOutcome> {
     tell.people
         .iter()
         .find(|p| p.name == name)
@@ -63,7 +63,7 @@ fn ready_lists_d36s_contacts_with_nothing_selected() {
     states::ready(&core, Script::Ok).unwrap();
     let tell = tell(&core);
     let mut gaps = Vec::new();
-    assert!(gmail::tell_to_send(&tell).is_empty(), "nothing selected");
+    assert!(uplink::tell_to_send(&tell).is_empty(), "nothing selected");
     for card in &CARDS {
         let listed = tell
             .people
@@ -115,12 +115,12 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
     let dir = tempfile::tempdir().unwrap();
     let core = crate::open(dir.path()).unwrap();
     let d39 = states::picked(&core, Script::SmtpMixed).unwrap().unwrap();
-    assert_eq!(gmail::tell_to_send(&tell(&core)).len(), 5, "5 recipients");
+    assert_eq!(uplink::tell_to_send(&tell(&core)).len(), 5, "5 recipients");
     assert!(
         d39.log().iter().all(|l| l.protocol != "SMTP"),
         "R-GM-140: no connection before Confirm"
     );
-    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let after = tell(&core);
     for (n, want) in [
         (1, TellOutcome::Sent),
@@ -158,7 +158,7 @@ fn the_picked_states_send_each_person_once_from_the_new_address() {
         assert_eq!(others, 2, "one message each (R-GM-139)");
     }
     let before = d39.log().len();
-    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let retried: Vec<String> = d39.log()[before..]
         .iter()
         .filter(|l| l.command == "RCPT")
@@ -227,7 +227,7 @@ fn each_smtp_reply_class_that_ends_a_send_keeps_what_was_sent() {
             "{class}: sent"
         );
         assert_eq!(
-            gmail::tell_to_send(&after).len(),
+            uplink::tell_to_send(&after).len(),
             offered,
             "{class}: offered for Retry"
         );
@@ -258,10 +258,10 @@ fn the_other_notify_states_hold_what_they_say() {
             "C{n}"
         );
     }
-    assert_eq!(gmail::tell_to_send(&held).len(), 3);
+    assert_eq!(uplink::tell_to_send(&held).len(), 3);
 
     let (_dir, core) = build("gmail-notify-copy-skipped");
-    let state = gmail::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
+    let state = uplink::move_state(&core.context(UPLINK).unwrap(), &[]).unwrap();
     assert!(state.check[1].skipped);
     assert!(!tell(&core).people.is_empty(), "read from the archive");
 
@@ -269,7 +269,7 @@ fn the_other_notify_states_hold_what_they_say() {
     let held = tell(&core);
     let with_email = held.people.iter().filter(|p| p.email.is_some()).count();
     assert_eq!(
-        gmail::tell_to_send(&held).len(),
+        uplink::tell_to_send(&held).len(),
         with_email,
         "every contact with an email"
     );
@@ -285,12 +285,12 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
         .unwrap();
     let picked = tell(&core);
     assert_eq!(picked.people.iter().filter(|p| p.picked).count(), 12);
-    assert_eq!(gmail::tell_to_send(&picked).len(), 12);
+    assert_eq!(uplink::tell_to_send(&picked).len(), 12);
     assert!(
         d39.log().iter().all(|l| l.protocol != "SMTP"),
         "nothing sent before Confirm"
     );
-    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let after = tell(&core);
     let count = |want| {
         after
@@ -312,13 +312,13 @@ fn twelve_two_failed_sends_ten_and_retries_only_c2_and_c4() {
             "C{n}"
         );
     }
-    let connected = gmail::move_state(&core.context(UPLINK).unwrap(), &[])
+    let connected = uplink::move_state(&core.context(UPLINK).unwrap(), &[])
         .unwrap()
         .copy
         .is_some_and(|c| c.connected);
     assert!(connected, "DS-GM-39's sign-in still stored");
     let before = d39.log().len();
-    gmail::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_tell_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
     let retried = d39.log()[before..]
         .iter()
         .filter(|l| l.command == "RCPT")

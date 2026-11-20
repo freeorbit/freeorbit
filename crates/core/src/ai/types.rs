@@ -27,6 +27,18 @@ pub struct ChatLine {
     /// masked. Never shown, and gone with the conversation.
     #[serde(skip)]
     pub(crate) sent: Option<String>,
+    /// How much of `sent` is filled into `text` for good, as a reply streams.
+    #[serde(skip)]
+    pub(crate) filled: Filled,
+}
+
+/// The part of a streamed reply already filled in: bytes of the masked text,
+/// and of the shown text they became. Only the rest is filled at each chunk
+/// (PERF-009).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(crate) struct Filled {
+    pub(crate) sent: usize,
+    pub(crate) text: usize,
 }
 
 impl ChatLine {
@@ -36,6 +48,7 @@ impl ChatLine {
             speaker,
             text,
             sent: None,
+            filled: Filled::default(),
         }
     }
 }
@@ -87,6 +100,9 @@ pub struct ToolAsk {
     pub tool: String,
     pub server: String,
     pub sending: Vec<String>,
+    /// The plugin's words for where its data comes from, such as "your
+    /// mail"; empty when it gave none (ARCH-008).
+    pub data_from: String,
 }
 
 /// A piece of text being written, apart from the conversation.

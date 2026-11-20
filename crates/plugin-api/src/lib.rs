@@ -23,7 +23,7 @@ use std::time::Duration;
 
 pub use assistant::{
     AssistantDraft, AssistantProposal, AssistantTopic, Masked, ProposalAsk, ProposalLink,
-    ProposalSection,
+    ProposalReplace, ProposalSection, ProposalWording,
 };
 pub use context::{AppDay, PluginContext};
 pub use error::{ManifestError, PluginError};

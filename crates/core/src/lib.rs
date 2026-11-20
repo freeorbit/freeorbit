@@ -77,9 +77,9 @@ pub struct Core {
     files: Arc<files::FileStore>,
     gate: Arc<jobs::Gate>,
     job_thread: Mutex<Option<JoinHandle<()>>>,
-    catalog: Mutex<ai::catalog::Catalog>,
-    download: Arc<ai::models::DownloadControl>,
-    runner: Arc<ai::runner::Runner>,
+    catalog: Mutex<ai::local::catalog::Catalog>,
+    download: Arc<ai::local::models::DownloadControl>,
+    runner: Arc<ai::local::runner::Runner>,
     chats: Arc<ai::chat::Chats>,
     claude_tasks: Arc<ai::claude::ClaudeTasks>,
     /// The plugins commands are using now, so a delete waits (SEC-101).
@@ -181,8 +181,8 @@ impl Core {
             job_thread: Mutex::new(Some(job_thread)),
             in_use: Arc::default(),
             changes: changes.clone(),
-            catalog: Mutex::new(ai::catalog::catalog_for(data_dir)),
-            download: Arc::new(ai::models::DownloadControl::default()),
+            catalog: Mutex::new(ai::local::catalog::catalog_for(data_dir)),
+            download: Arc::new(ai::local::models::DownloadControl::default()),
             runner: Arc::default(),
             chats: {
                 let chats = Arc::new(ai::chat::Chats::default());

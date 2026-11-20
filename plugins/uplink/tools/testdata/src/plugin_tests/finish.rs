@@ -5,7 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_core::Core;
-use freeorbit_uplink::{self as gmail, BackupState, RetireChoice, ServiceStatus};
+use freeorbit_uplink::{self as uplink, BackupState, RetireChoice, ServiceStatus};
 
 use crate::new_provider::{MARA, PASSWORD};
 use crate::prepared::provider_stand_in;
@@ -31,13 +31,10 @@ fn watching() -> (tempfile::TempDir, Core, MailboxStandIn, String) {
     let server = provider_stand_in(MARA).unwrap();
     let user = MARA.to_owned();
     let (dir, core) = ready("fastmail", &user);
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.imap_port)
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
     let ctx = core.context(UPLINK).unwrap();
-    assert_eq!(
-        gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     (dir, core, server, user)
 }
 
@@ -54,11 +51,11 @@ fn deliver(server: &MailboxStandIn, user: &str, mail: &Mail) {
 }
 
 fn check(core: &Core) {
-    gmail::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_watch_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
 }
 
-fn finish(core: &Core) -> gmail::Finish {
-    gmail::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap()
+fn finish(core: &Core) -> uplink::Finish {
+    uplink::finish_view(&core.context(UPLINK).unwrap(), &[]).unwrap()
 }
 
 fn pending(core: &Core) -> BTreeSet<String> {
@@ -74,8 +71,8 @@ fn names(list: &[&str]) -> BTreeSet<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn checklist(core: &Core) -> Vec<gmail::FoundService> {
-    gmail::scan_status(&core.context(UPLINK).unwrap(), None)
+fn checklist(core: &Core) -> Vec<uplink::FoundService> {
+    uplink::scan_status(&core.context(UPLINK).unwrap(), None)
         .unwrap()
         .services
 }
@@ -91,7 +88,7 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     let rows_before = checklist(&core).len();
     check(&core);
     let view = finish(&core);
-    assert_eq!(view.watch.mode, gmail::WatchMode::Mailbox);
+    assert_eq!(view.watch.mode, uplink::WatchMode::Mailbox);
     assert_eq!(view.watch.forwarded, 9, "N8 and N9 came straight");
     let newest = view
         .watch
@@ -110,8 +107,8 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
     );
 
     let ctx = core.context(UPLINK).unwrap();
-    gmail::watch_decide(&ctx, N3, false).unwrap();
-    gmail::watch_decide(&ctx, N2, true).unwrap();
+    uplink::watch_decide(&ctx, N3, false).unwrap();
+    uplink::watch_decide(&ctx, N2, true).unwrap();
     let rows = checklist(&core);
     let dropbox = rows
         .iter()
@@ -119,7 +116,7 @@ fn forwarded_mail_proposes_only_new_services_and_nothing_is_added_until_accepted
         .expect("accepted is a row");
     assert_eq!(dropbox.status, ServiceStatus::Todo);
     assert_eq!(dropbox.count, 1);
-    gmail::set_status(&ctx, N2, "done").unwrap();
+    uplink::set_status(&ctx, N2, "done").unwrap();
 
     deliver(&server, &user, &d37(3, 3));
     check(&core);
@@ -181,10 +178,7 @@ fn a_new_sign_in_or_a_pause_never_counts_mail_twice() {
     assert!(!first.is_empty(), "{:?}", finish(&core).watch);
 
     let ctx = core.context(UPLINK).unwrap();
-    assert_eq!(
-        gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     check(&core);
     assert_eq!(
         counts(&core),
@@ -200,7 +194,7 @@ fn a_new_sign_in_or_a_pause_never_counts_mail_twice() {
 
     deliver(&server, &user, &d37(6, 1));
     let mut asked = 0;
-    let run = gmail::run_watch_job(&ctx, &mut || {
+    let run = uplink::run_watch_job(&ctx, &mut || {
         asked += 1;
         asked > 1
     })
@@ -218,21 +212,21 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
     deliver(&server, &user, &d37(2, 1));
     check(&core);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::set_backup(&ctx, BackupState::Done).unwrap();
-    gmail::retire(&ctx, RetireChoice::Dormant).unwrap();
+    uplink::set_backup(&ctx, BackupState::Done).unwrap();
+    uplink::retire(&ctx, RetireChoice::Dormant).unwrap();
     assert_eq!(
         ctx.journey_status().unwrap(),
-        gmail::JourneyStatus::Finished
+        uplink::JourneyStatus::Finished
     );
 
     deliver(&server, &user, &d37(6, 1));
-    assert!(gmail::watch_should_check(&ctx).unwrap());
+    assert!(uplink::watch_should_check(&ctx).unwrap());
     check(&core);
     assert_eq!(pending(&core), names(&[N2, N6]));
 
-    gmail::watch_set_stopped(&ctx, true, &[]).unwrap();
+    uplink::watch_set_stopped(&ctx, true, &[]).unwrap();
     deliver(&server, &user, &d37(3, 2));
-    assert!(!gmail::watch_should_check(&ctx).unwrap());
+    assert!(!uplink::watch_should_check(&ctx).unwrap());
     check(&core);
     assert_eq!(
         pending(&core),
@@ -240,7 +234,7 @@ fn watching_goes_on_after_finishing_until_it_is_stopped() {
         "stopped proposes nothing and keeps what waits"
     );
 
-    gmail::watch_set_stopped(&ctx, false, &[]).unwrap();
+    uplink::watch_set_stopped(&ctx, false, &[]).unwrap();
     check(&core);
     assert!(pending(&core).contains(N3), "watching can start again");
 }
@@ -253,8 +247,8 @@ fn a_refused_sign_in_offers_a_newer_takeout() {
         .unwrap();
     check(&core);
     let watch = finish(&core).watch;
-    assert_eq!(watch.problem, Some(gmail::WatchProblem::Refused));
-    assert_eq!(watch.mode, gmail::WatchMode::Takeout);
+    assert_eq!(watch.problem, Some(uplink::WatchProblem::Refused));
+    assert_eq!(watch.mode, uplink::WatchMode::Takeout);
 }
 
 #[test]
@@ -265,15 +259,12 @@ fn a_new_sign_in_clears_a_refusal_and_the_watch_goes_on() {
         .unwrap();
     check(&core);
     assert!(
-        !gmail::watch_should_check(&ctx).unwrap(),
+        !uplink::watch_should_check(&ctx).unwrap(),
         "a refused password is not tried again by itself"
     );
-    assert_eq!(
-        gmail::copy_connect(&ctx, &user, PASSWORD, &[]).unwrap(),
-        None
-    );
+    assert_eq!(uplink::copy_connect(&ctx, &user, PASSWORD).unwrap(), None);
     assert_eq!(finish(&core).watch.problem, None);
-    assert!(gmail::watch_should_check(&ctx).unwrap());
+    assert!(uplink::watch_should_check(&ctx).unwrap());
 }
 
 #[test]
@@ -282,7 +273,7 @@ fn a_pause_stops_the_watch_between_batches() {
     deliver(&server, &user, &d37(1, 1));
     let ctx = core.context(UPLINK).unwrap();
     let mut asked = 0;
-    let run = gmail::run_watch_job(&ctx, &mut || {
+    let run = uplink::run_watch_job(&ctx, &mut || {
         asked += 1;
         asked > 1
     })
@@ -299,27 +290,27 @@ fn a_mailbox_with_no_listener_keeps_trying_and_a_good_check_clears_it() {
         .local_addr()
         .unwrap()
         .port();
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", closed)
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", closed)
         .unwrap();
     let ctx = core.context(UPLINK).unwrap();
     assert_eq!(
-        ctx.server_secret(gmail::COPY_HOST_ID, "new-mailbox-password")
+        ctx.server_secret(uplink::COPY_HOST_ID, "new-mailbox-password")
             .unwrap(),
         None,
         "a password stays with the server it was saved for"
     );
-    ctx.set_server_secret(gmail::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
+    ctx.set_server_secret(uplink::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
         .unwrap();
     check(&core);
     let watch = finish(&core).watch;
-    assert_eq!(watch.problem, Some(gmail::WatchProblem::Unreachable));
-    assert_eq!(watch.mode, gmail::WatchMode::Mailbox, "Check now stays");
+    assert_eq!(watch.problem, Some(uplink::WatchProblem::Unreachable));
+    assert_eq!(watch.mode, uplink::WatchMode::Mailbox, "Check now stays");
     assert!(watch.failed.is_some());
-    assert!(gmail::watch_should_check(&ctx).unwrap());
+    assert!(uplink::watch_should_check(&ctx).unwrap());
 
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", port)
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)
         .unwrap();
-    ctx.set_server_secret(gmail::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
+    ctx.set_server_secret(uplink::COPY_HOST_ID, "new-mailbox-password", PASSWORD)
         .unwrap();
     check(&core);
     let watch = finish(&core).watch;
@@ -335,9 +326,9 @@ fn proton() -> (tempfile::TempDir, Core) {
 fn read_watch_archive(core: &Core, files: &[(String, Vec<u8>)], name: &str) {
     let path = core.data_dir().join(name);
     write_file(&path, &zip_bytes(files, crate::DEFAULT_SEED).unwrap()).unwrap();
-    core.note_file(UPLINK, gmail::WATCH_FILE_KEY, &path)
+    core.note_file(UPLINK, uplink::WATCH_FILE_KEY, &path)
         .unwrap();
-    gmail::run_watch_takeout_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
+    uplink::run_watch_takeout_job(&core.context(UPLINK).unwrap(), &mut || false).unwrap();
 }
 
 #[test]
@@ -346,12 +337,12 @@ fn a_newer_takeout_proposes_new_senders_and_leaves_prepare_and_the_move_alone() 
     let (_dir, core) = proton();
     let ctx = core.context(UPLINK).unwrap();
     let watch = finish(&core).watch;
-    assert_eq!(watch.problem, Some(gmail::WatchProblem::NoImap));
-    assert!(!gmail::watch_should_check(&ctx).unwrap());
+    assert_eq!(watch.problem, Some(uplink::WatchProblem::NoImap));
+    assert!(!uplink::watch_should_check(&ctx).unwrap());
 
-    let summary_before = gmail::takeout_summary(&ctx).unwrap();
-    let file_before = ctx.file(gmail::FILE_KEY).unwrap().map(|f| f.name);
-    let move_before = format!("{:?}", gmail::move_state(&ctx, &[]).unwrap());
+    let summary_before = uplink::takeout_summary(&ctx).unwrap();
+    let file_before = ctx.file(uplink::FILE_KEY).unwrap().map(|f| f.name);
+    let move_before = format!("{:?}", uplink::move_state(&ctx, &[]).unwrap());
     let rows_before = checklist(&core).len();
 
     read_watch_archive(
@@ -360,13 +351,13 @@ fn a_newer_takeout_proposes_new_senders_and_leaves_prepare_and_the_move_alone() 
         "Takeout-newer.zip",
     );
     assert_eq!(pending(&core), names(&[N2, N3, N6]));
-    assert_eq!(gmail::takeout_summary(&ctx).unwrap(), summary_before);
+    assert_eq!(uplink::takeout_summary(&ctx).unwrap(), summary_before);
     assert_eq!(
-        ctx.file(gmail::FILE_KEY).unwrap().map(|f| f.name),
+        ctx.file(uplink::FILE_KEY).unwrap().map(|f| f.name),
         file_before
     );
     assert_eq!(
-        format!("{:?}", gmail::move_state(&ctx, &[]).unwrap()),
+        format!("{:?}", uplink::move_state(&ctx, &[]).unwrap()),
         move_before
     );
     assert_eq!(checklist(&core).len(), rows_before);
@@ -389,13 +380,13 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
     // GM-23.1
     let (_dir, core) = proton();
     let ctx = core.context(UPLINK).unwrap();
-    assert!(gmail::retire(&ctx, RetireChoice::Dormant).is_err());
+    assert!(uplink::retire(&ctx, RetireChoice::Dormant).is_err());
     assert_eq!(
         ctx.journey_status().unwrap(),
-        gmail::JourneyStatus::InProgress
+        uplink::JourneyStatus::InProgress
     );
 
-    gmail::set_backup(&ctx, BackupState::Skipped).unwrap();
+    uplink::set_backup(&ctx, BackupState::Skipped).unwrap();
     let view = finish(&core);
     assert_eq!(view.backup, BackupState::Skipped);
     assert!(view.backup_on.is_some());
@@ -405,7 +396,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
         .count();
     assert_eq!(view.to_do as usize, to_do, "the to-do rows");
 
-    gmail::retire(&ctx, RetireChoice::Deleted).unwrap();
+    uplink::retire(&ctx, RetireChoice::Deleted).unwrap();
     let view = finish(&core);
     assert_eq!(view.retired, Some(RetireChoice::Deleted));
     assert!(view
@@ -413,7 +404,7 @@ fn retire_waits_for_the_backup_and_either_choice_finishes() {
         .starts_with("https://myaccount.google.com/"));
     assert_eq!(
         ctx.journey_status().unwrap(),
-        gmail::JourneyStatus::Finished
+        uplink::JourneyStatus::Finished
     );
 }
 
@@ -423,13 +414,13 @@ fn still_to_do_counts_only_to_do_rows_including_added_names() {
     let ctx = core.context(UPLINK).unwrap();
     let marks = ["done", "skipped", "delete-account", "unsubscribe"];
     for (n, row) in checklist(&core).iter().enumerate() {
-        gmail::set_status(&ctx, &row.organization, marks[n % marks.len()]).unwrap();
+        uplink::set_status(&ctx, &row.organization, marks[n % marks.len()]).unwrap();
     }
     assert_eq!(finish(&core).to_do, 0, "retire-none-to-do");
-    gmail::add_service(&ctx, "Corner Bakery").unwrap();
+    uplink::add_service(&ctx, "Corner Bakery").unwrap();
     assert_eq!(finish(&core).to_do, 1, "retire-added-name-to-do");
-    gmail::set_backup(&ctx, BackupState::Done).unwrap();
-    gmail::retire(&ctx, RetireChoice::Dormant).unwrap();
+    uplink::set_backup(&ctx, BackupState::Done).unwrap();
+    uplink::retire(&ctx, RetireChoice::Dormant).unwrap();
 }
 
 #[test]
@@ -440,8 +431,8 @@ fn delete_knows_when_forwarding_is_on_and_move_is_not_checked() {
     let view = finish(&core);
     assert!(!view.forwarding_on);
     assert!(!view.move_checked, "nothing copied, so nothing checked");
-    gmail::forward_step(&ctx, gmail::ForwardStep::OnKeepingCopy).unwrap();
+    uplink::forward_step(&ctx, uplink::ForwardStep::OnKeepingCopy).unwrap();
     assert!(finish(&core).forwarding_on);
-    gmail::forward_step(&ctx, gmail::ForwardStep::Off).unwrap();
+    uplink::forward_step(&ctx, uplink::ForwardStep::Off).unwrap();
     assert!(!finish(&core).forwarding_on);
 }

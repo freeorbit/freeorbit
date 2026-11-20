@@ -1,5 +1,6 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
+import { counted } from "@freeorbit/ui-kit/format";
 
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -137,7 +138,7 @@ export function WaitStep({
     return (
       <div className={styles.panelBody}>
         <StepHelp stepId="wait-answer" title="About checking an answer">
-          {`A full answer has the six things below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
+          {`A full answer has the ${thingsBelow(view.answerItems.length)} below. Tick what ${name} sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.`}
         </StepHelp>
         <RightsAsk id={view.id} step="wait" />
         <Timeline view={view} onView={onView} />
@@ -146,7 +147,7 @@ export function WaitStep({
           <Panel inner className={stepStyles.noteBox}>
             <div className={styles.grow}>
               <div className={stepStyles.noteTitle}>
-                {missing} {missing === 1 ? "thing is" : "things are"} missing
+                {counted(missing, "thing is", "things are")} missing
               </div>
               <div className={stepStyles.noteText}>
                 A reminder can name {missing === 1 ? "it" : "them"}.
@@ -209,4 +210,10 @@ export function WaitStep({
       <Foot text="Each mark keeps its date, today unless you change it, and a note if you add one." close="Close the request" onClose={onClose} />
     </div>
   );
+}
+
+/** "the six things" for a copy, "the three things" for a deletion: the list's own length. */
+function thingsBelow(count: number): string {
+  const words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  return `${words[count] ?? count} ${count === 1 ? "thing" : "things"}`;
 }

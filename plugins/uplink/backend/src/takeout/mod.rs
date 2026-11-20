@@ -510,6 +510,91 @@ pub(crate) fn write_folder_sets(
 
 #[cfg(test)]
 mod tests {
+    use crate::{installed, ID};
+
+    /// D-APP-079: how long a Takeout read takes to stop once paused, on an
+    /// archive named by FREEORBIT_PERF_ARCHIVE (d27-huge, from
+    /// `freeorbit-testdata generate uplink d27-huge`). Run by hand:
+    /// `cargo test --release -p freeorbit-uplink time_a_paused_read -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing: needs FREEORBIT_PERF_ARCHIVE"]
+    fn time_a_paused_read() {
+        use std::time::{Duration, Instant};
+        let path = std::env::var("FREEORBIT_PERF_ARCHIVE").expect("FREEORBIT_PERF_ARCHIVE");
+        let (_dir, core) = installed();
+        core.note_file(ID, super::FILE_KEY, std::path::Path::new(&path))
+            .unwrap();
+        let ctx = core.context(ID).unwrap();
+        let pause_at: u32 = std::env::var("FREEORBIT_PERF_PAUSE_AT")
+            .map(|n| n.parse().unwrap())
+            .unwrap_or(u32::MAX);
+        let (mut calls, mut asked) = (0u32, None::<Instant>);
+        let start = Instant::now();
+        let run = super::read(&ctx, &mut || {
+            calls += 1;
+            if calls >= pause_at {
+                asked.get_or_insert_with(Instant::now);
+                return true;
+            }
+            false
+        })
+        .unwrap();
+        let stopped = asked.map(|at| at.elapsed()).unwrap_or(Duration::ZERO);
+        let domains: i64 = ctx
+            .with_db(|conn| {
+                Ok(conn.query_row("SELECT count(*) FROM takeout_domain", [], |r| r.get(0))?)
+            })
+            .unwrap_or(-1);
+        println!(
+            "read ran {:.1} s, {calls} pause checks, {domains} domains saved, {run:?}; pause to stop {} ms",
+            start.elapsed().as_secs_f64(),
+            stopped.as_millis()
+        );
+    }
+
+    // GM-01.13: an archive moved after it was picked is named in the step's
+    // status, which still loads, and a read says which file is gone.
+    #[test]
+    fn a_moved_archive_is_named_and_the_step_still_opens() {
+        let (dir, core) = installed();
+        let path = dir.path().join("takeout-001.zip");
+        std::fs::write(&path, b"x").unwrap();
+        core.note_file(ID, super::FILE_KEY, &path).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        let ctx = core.context(ID).unwrap();
+        let status = super::status(&ctx, None, None).unwrap();
+        assert!(status.file_missing);
+        assert_eq!(status.file_name.as_deref(), Some("takeout-001.zip"));
+        let err = super::read(&ctx, &mut || false).unwrap_err().to_string();
+        assert!(err.starts_with("takeout-001.zip is no longer"), "{err}");
+    }
+
+    // GM-01.5
+    #[test]
+    fn a_failed_read_leaves_no_summary() {
+        let (dir, core) = installed();
+        // A zip with no `Takeout/` folder: the reader's classes are in
+        // takeout/archive.rs; this checks only that a failure keeps nothing.
+        let path = dir.path().join("photos.zip");
+        {
+            use std::io::Write;
+            let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
+            writer
+                .start_file(
+                    "Photos/IMG_0001.jpg",
+                    zip::write::SimpleFileOptions::default(),
+                )
+                .unwrap();
+            writer.write_all(b"\xFF\xD8\xFF\xD9").unwrap();
+            writer.finish().unwrap();
+        }
+        core.note_file(ID, super::FILE_KEY, &path).unwrap();
+        let ctx = core.context(ID).unwrap();
+        let err = super::read(&ctx, &mut || false).unwrap_err();
+        assert!(err.to_string().contains("does not look like"));
+        assert!(super::summary(&ctx).unwrap().is_none());
+    }
+
     // GM-01.8
     #[test]
     fn the_last_part_is_named_beside_the_first() {

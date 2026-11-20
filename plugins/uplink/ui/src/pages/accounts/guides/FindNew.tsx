@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 
 import { Button, Checkbox, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
+import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
@@ -29,6 +30,8 @@ export function FindNew({
   onTick,
   onAskDelete,
   onFetch,
+  search,
+  category,
 }: {
   /** Find new, or Check existing, which checks guides the user has (GM-39). */
   kind?: "find" | "check";
@@ -42,48 +45,32 @@ export function FindNew({
   /** Ask Delete account for one service, or stop (GM-36.4). */
   onAskDelete?: (organization: string, on: boolean) => void;
   onFetch: () => void;
+  /** The search and category the view row holds (D-DS-053). */
+  search: string;
+  category: string;
 }) {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const categories = useMemo(() => groups(rows).map((group) => ({ value: group.id, label: group.label })), [rows]);
-  const shown = rows.filter(
-    (row) =>
-      (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(search.trim().toLowerCase()),
+  const shown = useMemo(() => {
+    const words = search.trim().toLowerCase();
+    return rows.filter((row) => (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(words));
+  }, [rows, category, search]);
+  const shownGroups = useMemo(() => groups(shown), [shown]);
+  // One handler for every row, so a tick or a re-read redraws only the rows that changed (PERF-014).
+  const latest = useRef({ onTick, onAskDelete });
+  latest.current = { onTick, onAskDelete };
+  const tickOne = useCallback(
+    (organization: string, on: boolean) => latest.current.onTick([{ organization, ticked: on }]),
+    [],
   );
-  const total = ticked(rows);
-  const open = (list: PickRow[]) => list.filter((row) => row.held === null);
+  const askDelete = useCallback(
+    (organization: string, on: boolean) => latest.current.onAskDelete?.(organization, on),
+    [],
+  );
   const tickAll = (list: PickRow[], on: boolean) =>
-    onTick(open(list).map((row) => ({ organization: row.organization, ticked: on })));
+    onTick(openRows(list).map((row) => ({ organization: row.organization, ticked: on })));
 
   return (
     <>
-      <div className={styles.filters}>
-        <TextField
-          aria-label="Search services"
-          placeholder={`Search ${services(rows.length)}`}
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-        <Select
-          label="Category"
-          options={[{ value: "", label: "All categories" }, ...categories]}
-          value={category}
-          onChange={setCategory}
-        />
-      </div>
-      {kind === "check" && (
-        <p className={styles.lead}>
-          Guides checked more than 12 months ago, or ones you flagged. Claude gets the current steps and may answer that
-          they still match: then only the checked date changes. Your own guides are never listed.
-        </p>
-      )}
-      {kind === "find" && firstOpen && (
-        <p className={styles.lead}>
-          After your first scan: {withGuide} services already have our guide. These {rows.length} do not, in your
-          checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
-          unsubscribe link comes from your mail.
-        </p>
-      )}
+      <Lead kind={kind} firstOpen={firstOpen} withGuide={withGuide} count={rows.length} />
       <Panel className={styles.listPanel}>
         <div className={styles.tickBar}>
           <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, true)}>
@@ -95,74 +82,200 @@ export function FindNew({
           <span className={styles.push}>Estimates are per service</span>
         </div>
         <div className={styles.scroll}>
-          {groups(shown).map((group) => {
-            const live = open(group.rows);
-            const on = live.filter((row) => row.ticked).length;
-            return (
-              <div key={group.id} role="group" aria-label={group.label}>
-                <div className={styles.groupRow}>
-                  <Checkbox
-                    checked={live.length > 0 && on === live.length}
-                    disabled={busy || live.length === 0}
-                    onChange={(event) => tickAll(group.rows, event.target.checked)}
-                  >
-                    <span className={styles.strong}>
-                      {group.label} · {on} of {live.length} ticked
-                    </span>
-                  </Checkbox>
-                  <span className={styles.cost}>{dollars(ticked(group.rows).cents)}</span>
-                </div>
-                {group.rows.map((row) => (
-                  <div key={row.organization} className={row.held ? styles.rowHeld : styles.row}>
-                    <div className={styles.pickCell}>
-                      <Checkbox
-                        checked={row.ticked && row.held === null}
-                        disabled={busy || row.held !== null}
-                        onChange={(event) =>
-                          onTick([
-                            {
-                              organization: row.organization,
-                              ticked: event.target.checked,
-                            },
-                          ])
-                        }
-                      >
-                        <span className={styles.name}>{row.name}</span>
-                        <span className={styles.why}>{row.line}</span>
-                      </Checkbox>
-                      {onAskDelete && (row.deleteOffered || row.deleteAsked) && (
-                        // gm-guides-find: Delete account added for this service only (GM-36.4).
-                        <Button
-                          variant="text"
-                          size="small"
-                          className={styles.deleteAsk}
-                          disabled={busy}
-                          onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
-                        >
-                          {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
-                        </Button>
-                      )}
-                    </div>
-                    <span className={styles.category}>{row.category}</span>
-                    <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
-                  </div>
-                ))}
-              </div>
-            );
-          })}
+          {shownGroups.map((group) => (
+            <div key={group.id} role="group" aria-label={group.label}>
+              <GroupHead label={group.label} rows={group.rows} busy={busy} onTickAll={tickAll} />
+              {group.rows.map((row) => (
+                <PickItem
+                  key={row.organization}
+                  row={row}
+                  busy={busy}
+                  onTick={tickOne}
+                  onAskDelete={onAskDelete ? askDelete : undefined}
+                />
+              ))}
+            </div>
+          ))}
           {shown.length === 0 && <p className={styles.empty}>No service matches.</p>}
         </div>
-        <div className={styles.foot}>
-          <span className={styles.strong}>{services(total.count)} ticked</span>
-          <span className={styles.secondary}>
-            about {dollars(total.cents)} · {kind === "check" ? "checking costs less than a new guide" : "an estimate"}
-          </span>
-          <span className={styles.secondary}>Cap {dollars(capCents)}</span>
-          <Button variant="primary" disabled={busy || total.count === 0} onClick={onFetch} className={styles.push}>
-            {kind === "check" ? "Check" : "Fetch"} {guides(total.guides)}
-          </Button>
-        </div>
+        <PickFoot kind={kind} rows={rows} capCents={capCents} busy={busy} onFetch={onFetch} />
       </Panel>
     </>
   );
+}
+
+/** The line above the list: what Check existing lists, or what a first Find new is (GM-35.3). */
+function Lead({
+  kind,
+  firstOpen,
+  withGuide,
+  count,
+}: {
+  kind: "find" | "check";
+  firstOpen: boolean;
+  withGuide: number;
+  count: number;
+}) {
+  if (kind === "check") {
+    return (
+      <p className={styles.lead}>
+        Guides checked more than 12 months ago, or ones you flagged. Claude gets the current steps and may answer that
+        they still match: then only the checked date changes. Your own guides are never listed.
+      </p>
+    );
+  }
+  if (!firstOpen) return null;
+  return (
+    <p className={styles.lead}>
+      After your first scan: {withGuide} services already have our guide. These {count} do not, in your
+      checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
+      unsubscribe link comes from your mail.
+    </p>
+  );
+}
+
+/** The rows a tick can change: those not held. */
+function openRows(list: PickRow[]): PickRow[] {
+  return list.filter((row) => row.held === null);
+}
+
+/** The categories a list's rows fall in, for its category menu. */
+export function categoryOptions(rows: PickRow[]): { value: string; label: string }[] {
+  return groups(rows).map((group) => ({ value: group.id, label: group.label }));
+}
+
+/** The list's search by name and its category, on the view row (D-DS-053). */
+export function Filters({
+  count,
+  search,
+  onSearch,
+  categories,
+  category,
+  onCategory,
+}: {
+  count: number;
+  search: string;
+  onSearch: (next: string) => void;
+  categories: { value: string; label: string }[];
+  category: string;
+  onCategory: (next: string) => void;
+}) {
+  return (
+    <div className={styles.filters}>
+      <TextField
+        aria-label="Search services"
+        placeholder={`Search ${services(count)}`}
+        value={search}
+        onChange={(event) => onSearch(event.target.value)}
+      />
+      <Select
+        label="Category"
+        options={[{ value: "", label: "All categories" }, ...categories]}
+        value={category}
+        onChange={onCategory}
+      />
+    </div>
+  );
+}
+
+/** A category's header: tick or untick its open rows, with their ticked total. */
+function GroupHead({
+  label,
+  rows,
+  busy,
+  onTickAll,
+}: {
+  label: string;
+  rows: PickRow[];
+  busy: boolean;
+  onTickAll: (list: PickRow[], on: boolean) => void;
+}) {
+  const live = openRows(rows);
+  const on = live.filter((row) => row.ticked).length;
+  return (
+    <div className={styles.groupRow}>
+      <Checkbox
+        checked={live.length > 0 && on === live.length}
+        disabled={busy || live.length === 0}
+        onChange={(event) => onTickAll(rows, event.target.checked)}
+      >
+        <span className={styles.strong}>
+          {label} · {on} of {live.length} ticked
+        </span>
+      </Checkbox>
+      <span className={styles.cost}>{dollars(ticked(rows).cents)}</span>
+    </div>
+  );
+}
+
+/** The list's foot: what is ticked, its estimate, the cap, and Fetch or Check (GM-36.6). */
+function PickFoot({
+  kind,
+  rows,
+  capCents,
+  busy,
+  onFetch,
+}: {
+  kind: "find" | "check";
+  rows: PickRow[];
+  capCents: number;
+  busy: boolean;
+  onFetch: () => void;
+}) {
+  const total = ticked(rows);
+  return (
+    <div className={styles.foot}>
+      <span className={styles.strong}>{services(total.count)} ticked</span>
+      <span className={styles.secondary}>
+        about {dollars(total.cents)} · {kind === "check" ? "checking costs less than a new guide" : "an estimate"}
+      </span>
+      <span className={styles.secondary}>Cap {dollars(capCents)}</span>
+      <Button variant="primary" disabled={busy || total.count === 0} onClick={onFetch} className={styles.push}>
+        {kind === "check" ? "Check" : "Fetch"} {guides(total.guides)}
+      </Button>
+    </div>
+  );
+}
+
+type PickItemProps = {
+  row: PickRow;
+  busy: boolean;
+  onTick: (organization: string, on: boolean) => void;
+  onAskDelete?: (organization: string, on: boolean) => void;
+};
+
+/** One service to tick. Each read makes new rows, so it compares what it shows (PERF-014). */
+const PickItem = memo(function PickItem({ row, busy, onTick, onAskDelete }: PickItemProps) {
+  return (
+    <div className={row.held ? styles.rowHeld : styles.row}>
+      <div className={styles.pickCell}>
+        <Checkbox
+          checked={row.ticked && row.held === null}
+          disabled={busy || row.held !== null}
+          onChange={(event) => onTick(row.organization, event.target.checked)}
+        >
+          <span className={styles.name}>{row.name}</span>
+          <span className={styles.why}>{row.line}</span>
+        </Checkbox>
+        {onAskDelete && (row.deleteOffered || row.deleteAsked) && (
+          // gm-guides-find: Delete account added for this service only (GM-36.4).
+          <Button
+            variant="text"
+            size="small"
+            className={styles.deleteAsk}
+            disabled={busy}
+            onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
+          >
+            {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
+          </Button>
+        )}
+      </div>
+      <span className={styles.category}>{row.category}</span>
+      <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
+    </div>
+  );
+}, samePickItem);
+
+function samePickItem(a: PickItemProps, b: PickItemProps): boolean {
+  return a.busy === b.busy && a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
 }

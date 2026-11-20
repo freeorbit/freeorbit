@@ -367,7 +367,16 @@ impl Session {
             || items.ends_with("RFC822)");
         self.log(
             command,
-            format!("{folder} {set}{}", if body { " body" } else { " headers" }),
+            format!(
+                "{folder} {set}{}",
+                if body {
+                    " body"
+                } else if items.contains("HEADER.FIELDS") {
+                    " field headers"
+                } else {
+                    " headers"
+                }
+            ),
             false,
         );
         for n in wanted {

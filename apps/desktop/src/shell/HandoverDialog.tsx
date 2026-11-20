@@ -1,20 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-
-import {
-  commands,
-  errorText,
-  notifyHandoverSent,
-  onOpenHandover,
-  unwrap,
-  type HandoverOffer,
-  type HandoverRequest,
-} from "@freeorbit/plugin-client";
-import { today } from "@freeorbit/plugin-client/today";
 import { Checkbox, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
-import { approvedItems, fieldsLine, itemDetail, itemName, sendLabel, startTicked, toggled } from "./handoverLines.ts";
+import { fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
 import styles from "./HandoverDialog.module.css";
+import { useHandoverOffer } from "./useHandoverOffer.ts";
 
 /**
  * app-handover (APP-37). A plugin's page asks for it, and the app shows every
@@ -24,61 +13,10 @@ import styles from "./HandoverDialog.module.css";
  * before it offers anything. Every name shown comes from core (SEC-050).
  */
 export function HandoverDialog() {
-  const [request, setRequest] = useState<HandoverRequest | null>(null);
-  const [offer, setOffer] = useState<HandoverOffer | null>(null);
-  const [ticked, setTicked] = useState<Set<string>>(() => new Set());
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  // Each open gets a number, so a late reply for an earlier open is dropped (ERR-016).
-  const opened = useRef(0);
-
-  useEffect(
-    () =>
-      onOpenHandover((next) => {
-        const at = ++opened.current;
-        setRequest(next);
-        setOffer(null);
-        setError(null);
-        unwrap(commands.handoverOffer(next.from, next.to, next.kind)).then(
-          (loaded) => {
-            if (at !== opened.current) return;
-            setOffer(loaded);
-            setTicked(startTicked(loaded));
-          },
-          (err: unknown) => {
-            if (at === opened.current) setError(errorText(err));
-          },
-        );
-      }),
-    [],
-  );
+  const { request, offer, ticked, busy, error, close, send, toggle } = useHandoverOffer();
 
   if (!request) return null;
-  const close = () => {
-    opened.current++;
-    setRequest(null);
-  };
   const count = ticked.size;
-
-  async function send() {
-    if (!offer) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const day = today();
-      const sent = await unwrap(
-        commands.handoverSend(offer.from, offer.to, offer.kind, approvedItems(offer, ticked), day),
-      );
-      notifyHandoverSent({ from: offer.from, to: offer.to, toName: offer.toName, kind: offer.kind, sent: sent.sent, day });
-      close();
-    } catch (err) {
-      setError(errorText(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const toggle = (key: string) => setTicked((before) => toggled(before, key));
 
   if (!offer) {
     return (

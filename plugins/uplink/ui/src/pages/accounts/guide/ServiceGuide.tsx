@@ -17,25 +17,17 @@ import {
   useAction,
   useAssistantActions,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Guide, GuideNote, GuideSources, GuideTabs, Icon, Inset, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, GuideTabs, Icon, Inset, Status } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { fromMailView, linkParts } from "./fromMail.ts";
 import type { EditMode } from "./GuideEditor.tsx";
-import { FlagButton, FlagMark } from "./Flag.tsx";
-import { FoundGuide, GuideSwitch } from "./FoundGuide.tsx";
-import { hasSwitch, opensOn, type Shown } from "./foundView.ts";
+import { TabGuide } from "./TabGuide.tsx";
 
 import styles from "./ServiceGuide.module.css";
 
 const EXPLAIN_LABEL = "Explain why it was flagged";
-
-/** Open a guide link: https in the browser, mailto as a draft the user sends. The guide draws any other address as text (D-APP-058). */
-export function openLink(address: string) {
-  if (address.toLowerCase().startsWith("mailto:")) void openMailDraft(address);
-  else void openWebAddress(address);
-}
 
 /**
  * The unsubscribe link from the user's own newest mail that has one (GM-16).
@@ -439,133 +431,5 @@ export function GuideView({
         </div>
       ))}
     </>
-  );
-}
-
-/** One tab: ours, theirs, their note, our sources' gap, or no guide (GM-16, GM-31, APP-24). */
-function TabGuide({
-  state,
-  tab,
-  name,
-  help,
-  ask,
-  onEdit,
-}: {
-  state: GuideState;
-  tab: GuideTab;
-  /** The service's name, for the found guide's dialogs. */
-  name: string;
-  help: string | null;
-  ask: { find: ReactNode; check: ReactNode };
-  onEdit?: (mode: EditMode) => void;
-}) {
-  const { viewingOurs, busy } = state;
-  const own = tab.own;
-  const ours = tab.ours === "covered";
-  const [shown, setShown] = useState<Shown | null>(() => opensOn(tab));
-  const organization = state.loaded?.organization ?? "";
-  const reload = () => void unwrap(commands.uplinkServiceGuide(organization)).then(state.saved);
-  const viewing = (viewingOurs && state.tab?.id === tab.id) || (shown === "ours" && !!tab.found);
-  // gm-accounts-found-mine: which guide is shown, with the switch beside it,
-  // and a found guide not checked yet named under Mine (GM-38.4).
-  const switcher = shown && hasSwitch(tab) && (
-    <>
-      <div className={styles.switchRow}>
-        <span className={styles.switchTitle}>
-          {shown === "mine" ? "Your own guide" : shown === "ours" ? "Our guide" : "Found by the assistant"}
-        </span>
-        <GuideSwitch tab={tab} shown={shown} onShow={setShown} />
-      </div>
-      {shown === "mine" && tab.found && !tab.found.checked && (
-        <p className={styles.mine}>A guide found on {shortDate(tab.found.found)} is here too, not checked yet. Yours is shown first.</p>
-      )}
-    </>
-  );
-  if (tab.found && shown === "found") {
-    return (
-      <div className={styles.guide}>
-        {switcher}
-        <FoundGuide organization={state.loaded?.organization ?? ""} name={name} tab={tab} onOpenLink={openLink} onChanged={state.saved} />
-      </div>
-    );
-  }
-  return (
-    <div className={styles.guide}>
-      {tab.found && switcher}
-      {own && !viewing ? (
-        own.kind === "note" ? (
-          <>
-            <GuideNote note={own.note} />
-            {ask.check}
-            <p className={styles.mine}>
-              {ours
-                ? "This note is yours. It stays on this computer. Use our guide brings ours back."
-                : "This note is yours. It stays on this computer. Use sections replaces it. Clear removes it."}
-            </p>
-          </>
-        ) : (
-          <>
-            <Guide
-              sections={own.sections}
-              onOpenLink={openLink}
-              stepsAction={ask.check}
-              footer={<GuideSources title="Sources for the first version" sources={own.sources ?? []} onOpen={openLink} />}
-            />
-            <p className={styles.mine}>
-              {ours
-                ? "This guide is yours. It stays on this computer. Use our guide brings ours back."
-                : "This guide is yours. It stays on this computer. Clear removes it."}
-            </p>
-          </>
-        )
-      ) : ours ? (
-        <>
-          <FlagMark organization={organization} tab={tab} which="ours" onChanged={reload} />
-          <Guide
-            sections={tab.shipped}
-            onOpenLink={openLink}
-            stepsAction={ask.check}
-            footer={
-              <GuideSources
-                sources={tab.shippedSources}
-                checked={tab.checked}
-                onOpen={openLink}
-                action={<FlagButton organization={organization} name={name} tab={tab} which="ours" onChanged={reload} />}
-              />
-            }
-          />
-        </>
-      ) : tab.ours === "not-covered" ? (
-        <div className={styles.none}>
-          <strong>Our sources do not cover this</strong>
-          <span>
-            The pages our guide came from say nothing about this task. Check your settings on the service, or write your own steps
-            for this tab.
-          </span>
-          <span className={styles.buttons}>
-            {help && (
-              <Button size="small" onClick={() => openLink(help)}>
-                Help on the service
-              </Button>
-            )}
-            <Button size="small" onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
-              Write my own
-            </Button>
-            {ask.find}
-          </span>
-        </div>
-      ) : (
-        <div className={styles.none}>
-          <strong>No guide yet</strong>
-          <span>Write the steps as you go, so they are here next time. They stay on this computer.</span>
-          <span className={styles.buttons}>
-            <Button size="small" onClick={() => onEdit?.("sections")} disabled={!onEdit || busy}>
-              Write a guide
-            </Button>
-            {ask.find}
-          </span>
-        </div>
-      )}
-    </div>
   );
 }

@@ -60,3 +60,14 @@ export function prepareSteps(
     },
   ];
 }
+
+/** Where the page opens: setup while a provider is picked and no address is kept, which is how a paused signup resumes (GM-06), else the size once the mail is read. */
+export function openingStep(status: PrepareStatus, setup: Setup | null): StepId {
+  if (setup && !setup.address) return "setup";
+  return status.phase === "ready" ? "size" : "connect";
+}
+
+/** Prepare is done when the archive is read, a provider is picked, and the new address is kept. Size of the job has nothing to do once it shows. */
+export function prepareDone(status: PrepareStatus | null, setup: Setup | null): boolean {
+  return status?.phase === "ready" && Boolean(setup?.address);
+}

@@ -129,22 +129,31 @@ fn sent_by(by: SentBy) -> &'static str {
 
 fn status(view: &RequestView, late_days: Option<i32>) -> String {
     let words = match view.status {
-        Status::NotSent => "Not sent",
-        Status::Sent => "Sent",
-        Status::Acknowledged => "Acknowledged",
-        Status::WaitingOnId => "Waiting on ID",
-        Status::Extended => "Extended",
-        Status::AnsweredInFull => "Answered in full",
-        Status::AnsweredInPart => "Answered in part",
-        Status::Refused => "Refused",
         Status::Closed => match view.follow.closed.as_ref().map(|closed| closed.outcome) {
             Some(CloseOutcome::GivenUp) => "Closed: given up",
             _ => "Closed as done",
         },
+        status => status_words(status),
     };
     match late_days {
         Some(days) if days > 0 => format!("{words}, late by {days} days"),
         _ => words.to_owned(),
+    }
+}
+
+/// A status in the Wait page's words (D-DR-066); the export says how a
+/// request closed where the page says only Closed.
+fn status_words(status: Status) -> &'static str {
+    match status {
+        Status::NotSent => "Not sent",
+        Status::Sent => "Sent",
+        Status::Acknowledged => "Acknowledged",
+        Status::WaitingOnId => "Waiting on your ID",
+        Status::Extended => "Extended",
+        Status::AnsweredInFull => "Answered in full",
+        Status::AnsweredInPart => "Answered in part",
+        Status::Refused => "Refused",
+        Status::Closed => "Closed",
     }
 }
 
@@ -170,44 +179,75 @@ fn history(view: &RequestView) -> String {
 }
 
 fn event_words(view: &RequestView, event: &Event) -> String {
-    let value = event.value.as_deref().unwrap_or_default();
-    let what = match event.kind {
-        EventKind::Acknowledged if !value.is_empty() => format!("Acknowledged, reference {value}."),
+    let answer = view
+        .answers
+        .iter()
+        .find(|count| count.event == event.id)
+        .filter(|count| !count.full)
+        .map(|count| (count.came, count.of));
+    let what = event_line(
+        event.kind,
+        event.value.as_deref().unwrap_or_default(),
+        event.letter.as_deref(),
+        answer,
+    );
+    match event.note.trim() {
+        "" => what,
+        note => format!("{what} Note: {note}"),
+    }
+}
+
+/// One event in the Wait timeline's words (D-DR-066), with its date as
+/// written in `value`. `answer` is what came of how many, for a part answer,
+/// and `undone` the kind an undo took back. `history-lines.txt` holds the
+/// timeline to the same words.
+fn event_line(
+    kind: EventKind,
+    value: &str,
+    undone: Option<&str>,
+    answer: Option<(u32, u32)>,
+) -> String {
+    match kind {
+        EventKind::Acknowledged if !value.is_empty() => format!("Acknowledged. Reference {value}."),
         EventKind::Acknowledged => "Acknowledged.".into(),
         EventKind::IdAsked => "Asked for my ID.".into(),
-        EventKind::ProofSent => "Proof sent.".into(),
+        EventKind::ProofSent => "Proof sent. The deadline started again.".into(),
         EventKind::IdReplySent => "Replied that the proof asked for is too much.".into(),
         EventKind::Extended if !value.is_empty() => format!("Claimed more time, to {value}."),
         EventKind::Extended => "Claimed more time.".into(),
-        EventKind::Answered => match view.answers.iter().find(|count| count.event == event.id) {
-            Some(count) if !count.full => {
-                format!("Answered in part: {} of {}.", count.came, count.of)
-            }
-            _ => "Answered in full.".into(),
+        EventKind::Answered => match answer {
+            Some((came, of)) => format!("Answered in part: {came} of {of}."),
+            None => "Answered in full.".into(),
         },
-        EventKind::Refused if !value.is_empty() => format!("Refused: {value}."),
+        EventKind::Refused if !value.is_empty() => format!("Refused: \"{value}\"."),
         EventKind::Refused => "Refused.".into(),
         EventKind::ReminderSent => "Reminder sent.".into(),
         EventKind::ComplaintSent if !value.is_empty() => {
-            format!("Complaint sent to the regulator, reference {value}.")
+            format!("Complaint sent to the regulator. Reference {value}.")
         }
         EventKind::ComplaintSent => "Complaint sent to the regulator.".into(),
         EventKind::RegulatorReplied => "The regulator replied.".into(),
         EventKind::Closed if value == "given-up" => "Closed: given up.".into(),
         EventKind::Closed => "Closed as done.".into(),
         EventKind::Reopened => "Reopened.".into(),
-        EventKind::Undone => format!(
-            "Undid: {}.",
-            event
-                .letter
-                .as_deref()
-                .unwrap_or("a change")
-                .replace('-', " ")
-        ),
-    };
-    match event.note.trim() {
-        "" => what,
-        note => format!("{what} Note: {note}"),
+        EventKind::Undone => format!("Undid: {}.", undone_words(undone)),
+    }
+}
+
+/// What an undo took back, from the kind it stored, such as "reminder-sent".
+fn undone_words(kind: Option<&str>) -> &'static str {
+    match kind.unwrap_or_default() {
+        "acknowledged" => "acknowledged",
+        "id-asked" => "asked for my ID",
+        "proof-sent" => "proof sent",
+        "id-reply-sent" => "the reply about proof",
+        "extended" => "more time claimed",
+        "answered" => "the answer",
+        "refused" => "refused",
+        "reminder-sent" => "reminder sent",
+        "complaint-sent" => "complaint sent",
+        "regulator-replied" => "the regulator's reply",
+        _ => "a change",
     }
 }
 
@@ -226,68 +266,127 @@ fn csv_cell(value: &str) -> String {
 }
 
 #[cfg(test)]
-pub(crate) mod tests {
-    use freeorbit_plugin_api::PluginContext;
-
+mod tests {
     use super::*;
-    use crate::companies::own::OwnCompany;
     use crate::laws::RightId;
-    use crate::requests::{
-        mark, mark_sent, set_details, set_letter, set_rights, start_request, Details, RequestMark,
-    };
-    use crate::{installed, save_own, set_residence, OwnSaved, ID};
+    use crate::requests::{mark, set_rights, start_request};
+    use crate::test_support::{add, day, noted, sent};
+    use crate::{installed, set_residence, ID};
 
-    pub(crate) fn day(text: &str) -> Date {
-        text.parse().unwrap()
-    }
-
-    pub(crate) fn add(ctx: &PluginContext, name: &str) -> u32 {
-        let own = OwnCompany {
-            name: name.into(),
-            email: "privacy@company.example".into(),
-            form: String::new(),
-            postal: String::new(),
-        };
-        match save_own(ctx, None, &own, day("2026-01-01")).unwrap() {
-            OwnSaved::Saved { company, .. } => company.id,
-            other => panic!("{other:?}"),
+    /// Every event kind and status. A new one fails to compile in `listed`
+    /// until it is here and in `history-lines.txt`.
+    const KINDS: [EventKind; 13] = [
+        EventKind::Acknowledged,
+        EventKind::IdAsked,
+        EventKind::ProofSent,
+        EventKind::IdReplySent,
+        EventKind::Extended,
+        EventKind::Answered,
+        EventKind::Refused,
+        EventKind::ReminderSent,
+        EventKind::ComplaintSent,
+        EventKind::RegulatorReplied,
+        EventKind::Closed,
+        EventKind::Reopened,
+        EventKind::Undone,
+    ];
+    const STATUSES: [Status; 9] = [
+        Status::NotSent,
+        Status::Sent,
+        Status::Acknowledged,
+        Status::WaitingOnId,
+        Status::Extended,
+        Status::AnsweredInFull,
+        Status::AnsweredInPart,
+        Status::Refused,
+        Status::Closed,
+    ];
+    #[allow(dead_code)]
+    fn listed(kind: EventKind, status: Status) {
+        match kind {
+            EventKind::Acknowledged
+            | EventKind::IdAsked
+            | EventKind::ProofSent
+            | EventKind::IdReplySent
+            | EventKind::Extended
+            | EventKind::Answered
+            | EventKind::Refused
+            | EventKind::ReminderSent
+            | EventKind::ComplaintSent
+            | EventKind::RegulatorReplied
+            | EventKind::Closed
+            | EventKind::Reopened
+            | EventKind::Undone => {}
+        }
+        match status {
+            Status::NotSent
+            | Status::Sent
+            | Status::Acknowledged
+            | Status::WaitingOnId
+            | Status::Extended
+            | Status::AnsweredInFull
+            | Status::AnsweredInPart
+            | Status::Refused
+            | Status::Closed => {}
         }
     }
 
-    pub(crate) fn marked(
-        kind: EventKind,
-        on: &str,
-        note: &str,
-        letter: Option<String>,
-    ) -> RequestMark {
-        RequestMark {
-            kind,
-            on: day(on),
-            note: note.into(),
-            value: None,
-            ticks: Vec::new(),
-            letter,
+    /// The kebab-case name a kind or status has in the bindings.
+    fn name(value: impl serde::Serialize) -> String {
+        #[derive(serde::Serialize)]
+        struct Named<T> {
+            n: T,
         }
+        let text = toml::to_string(&Named { n: value }).unwrap();
+        text.trim()
+            .trim_start_matches("n = ")
+            .trim_matches('"')
+            .to_owned()
     }
 
-    /// A sent request with this letter, under UK GDPR. It asks for the first
-    /// right no open request to the company asks for yet (DR-06).
-    pub(crate) fn sent(ctx: &PluginContext, company: u32, letter: &str, reference: &str) -> u32 {
-        let today = day("2026-01-05");
-        let id = start_request(ctx, company, today).unwrap();
-        RightId::ALL
-            .into_iter()
-            .find(|right| set_rights(ctx, id, &[*right], "", today).is_ok())
-            .expect("a right left to ask for");
-        let details = Details {
-            name: "Sam Rivera".into(),
-            account: "sam@example.org".into(),
-            reference: reference.into(),
-        };
-        set_details(ctx, id, &details, today).unwrap();
-        set_letter(ctx, id, Some(letter), today).unwrap();
-        mark_sent(ctx, id, today, SentBy::Email, today).unwrap();
-        id
+    /// D-DR-066, MOD-185: the export words each status and event as the Wait
+    /// timeline does; progressLines.test.ts checks the timeline against the
+    /// same file.
+    #[test]
+    fn the_export_words_history_as_the_timeline_does() {
+        let golden = include_str!("../tests/history-lines.txt");
+        let rows: Vec<Vec<&str>> = golden
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
+            .map(|line| line.splitn(4, '|').map(str::trim).collect())
+            .collect();
+        let mut kinds = std::collections::BTreeSet::new();
+        let mut statuses = std::collections::BTreeSet::new();
+        for row in &rows {
+            let [what, kind, value, words] = row[..] else {
+                panic!("{row:?}")
+            };
+            if what == "status" {
+                let status = STATUSES.into_iter().find(|s| name(s) == kind).expect(kind);
+                assert_eq!(status_words(status), words, "{kind}");
+                statuses.insert(kind);
+                continue;
+            }
+            let event = KINDS.into_iter().find(|k| name(k) == kind).expect(kind);
+            let (value, undone, answer) = match event {
+                EventKind::Answered => {
+                    let part = value
+                        .split_once('/')
+                        .map(|(came, of)| (came.parse().unwrap(), of.parse().unwrap()));
+                    ("", None, part)
+                }
+                EventKind::Undone => ("", Some(value).filter(|v| !v.is_empty()), None),
+                _ => (value, None, None),
+            };
+            assert_eq!(
+                event_line(event, value, undone, answer),
+                words.replace("{date}", value),
+                "{kind} {value}"
+            );
+            kinds.insert(kind);
+        }
+        assert_eq!(kinds.len(), KINDS.len(), "every event kind has a line");
+        assert_eq!(statuses.len(), STATUSES.len(), "every status has its words");
     }
 
     /// RFC 4180 back into rows, to prove the file round-trips.
@@ -326,7 +425,7 @@ pub(crate) mod tests {
         let letter = "Dear team,\r\nI ask for \"a copy\", please.\nΚαλημέρα مرحبا 🚀 e\u{301}\nDLCANARY-D13-1";
         let id = sent(&ctx, tricky, letter, "+44 ref");
         let today = day("2026-03-01");
-        let mut extended = marked(
+        let mut extended = noted(
             EventKind::Extended,
             "2026-01-20",
             "@ they need more time",
@@ -338,7 +437,7 @@ pub(crate) mod tests {
         mark(
             &ctx,
             id,
-            &marked(
+            &noted(
                 EventKind::Acknowledged,
                 "2026-01-10",
                 "DLCANARY-D13-2",
@@ -351,7 +450,7 @@ pub(crate) mod tests {
         mark(
             &ctx,
             id,
-            &marked(
+            &noted(
                 EventKind::ReminderSent,
                 "2026-01-25",
                 "",
@@ -363,7 +462,7 @@ pub(crate) mod tests {
         mark(
             &ctx,
             id,
-            &marked(
+            &noted(
                 EventKind::ComplaintSent,
                 "2026-01-25",
                 "",

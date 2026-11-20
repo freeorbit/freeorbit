@@ -11,6 +11,7 @@ use crate::mail::headers::{
     unsubscribe_links, UnsubscribeLink,
 };
 use crate::mail::limits::{keep, MAX_DISTINCT};
+use crate::services::web_address::under_domain;
 
 /// Longest name kept for a row. It comes from a stranger's header.
 const MAX_NAME: usize = 200;
@@ -79,9 +80,13 @@ pub(crate) fn absorb(
     }
     let (name, rank) = display_name(headers);
     let sent = header(headers, "date").and_then(|value| clock.sent(value));
-    let date = sent.as_ref().map(|(day, _)| day.clone());
     // A Date after today still counts the mail, and adds no year (GM-13.12).
-    let year_date = date.clone().filter(|day| !clock.is_future(day));
+    // Only the day kept is copied (PERF-043).
+    let year_date = sent
+        .as_ref()
+        .map(|(day, _)| day)
+        .filter(|day| !clock.is_future(day))
+        .cloned();
     let mut kinds = BTreeSet::new();
     add_kinds(&mut kinds, headers, wrote);
     let seen = seen_mailboxes(headers);
@@ -100,21 +105,8 @@ pub(crate) fn absorb(
             .entry(key.clone())
             .or_insert_with(|| Org::named(domain_name(&key)));
         org.count += 1;
-        // The newest dated mail with a link gives it, by instant (GM-16.17).
-        // Mail with no or a bad Date is never the newest (GM-16.20).
         if let (Some((link, off_site)), Some((day, at))) = (own_link(&links, &key), sent.as_ref()) {
-            let newer = org
-                .unsubscribe
-                .as_ref()
-                .is_none_or(|kept| kept.at.is_none_or(|kept_at| *at > kept_at));
-            if newer {
-                org.unsubscribe = Some(Unsubscribe {
-                    link,
-                    date: day.clone(),
-                    at: Some(*at),
-                    off_site,
-                });
-            }
+            org.note_link(link, off_site, day, *at);
         }
         org.kinds.extend(kinds.iter().cloned());
         for (address, host) in &seen {
@@ -126,27 +118,53 @@ pub(crate) fn absorb(
                 keep(&mut org.addresses, address.clone());
             }
         }
-        if let Some(name) = name.clone() {
-            if rank > org.name_rank {
-                org.name = name.chars().take(MAX_NAME).collect();
-                org.name_rank = rank;
-            }
+        if let Some(name) = &name {
+            org.note_name(name, rank);
         }
-        if let Some(date) = year_date.clone() {
-            let earlier = org
-                .earliest
-                .as_deref()
-                .is_none_or(|earliest| date.as_str() < earliest);
-            if earlier {
-                org.earliest = Some(date.clone());
-            }
-            let later = org
-                .latest
-                .as_deref()
-                .is_none_or(|latest| date.as_str() > latest);
-            if later {
-                org.latest = Some(date);
-            }
+        if let Some(day) = &year_date {
+            org.note_day(day);
+        }
+    }
+}
+
+/// Each update one message makes to its organization (MOD-173).
+impl Org {
+    /// The newest dated mail with a link gives it, by instant (GM-16.17).
+    /// Mail with no or a bad Date is never the newest (GM-16.20).
+    fn note_link(&mut self, link: String, off_site: bool, day: &str, at: i64) {
+        let newer = self
+            .unsubscribe
+            .as_ref()
+            .is_none_or(|kept| kept.at.is_none_or(|kept_at| at > kept_at));
+        if newer {
+            self.unsubscribe = Some(Unsubscribe {
+                link,
+                date: day.to_owned(),
+                at: Some(at),
+                off_site,
+            });
+        }
+    }
+
+    /// A display name ranked above the one kept replaces it.
+    fn note_name(&mut self, name: &str, rank: i64) {
+        if rank > self.name_rank {
+            self.name = name.chars().take(MAX_NAME).collect();
+            self.name_rank = rank;
+        }
+    }
+
+    /// Widen the earliest and latest days to take in `day`.
+    fn note_day(&mut self, day: &str) {
+        if self
+            .earliest
+            .as_deref()
+            .is_none_or(|earliest| day < earliest)
+        {
+            self.earliest = Some(day.to_owned());
+        }
+        if self.latest.as_deref().is_none_or(|latest| day > latest) {
+            self.latest = Some(day.to_owned());
         }
     }
 }
@@ -167,13 +185,12 @@ fn in_spam(headers: &[(String, String)]) -> bool {
 /// marked as the assistant marks a link (GM-16.17, D-GM-110), so a stranger's
 /// link is never shown as the service's own (SEC-052).
 fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<(String, bool)> {
-    let under = |host: &str, site: &str| host == site || host.ends_with(&format!(".{site}"));
     let on_site = |host: &str| {
-        under(host, key)
+        under_domain(host, key)
             || PLATFORM
                 .iter()
                 .chain(UNSUBSCRIBE_PLATFORMS)
-                .any(|platform| under(host, platform))
+                .any(|platform| under_domain(host, platform))
     };
     let pick = |web: bool, own: bool| {
         links
@@ -314,7 +331,7 @@ fn registrable(host: &str) -> Option<String> {
     }
     Some(with_generic_suffix(
         host,
-        crate::services::guide_proposal::site(host),
+        crate::services::web_address::site(host),
     ))
 }
 
@@ -368,9 +385,7 @@ mod org_key_tests {
 }
 
 fn is_listed(host: &str, roots: &[&str]) -> bool {
-    roots
-        .iter()
-        .any(|root| host == *root || host.ends_with(&format!(".{root}")))
+    roots.iter().any(|root| under_domain(host, root))
 }
 
 fn domain_name(org: &str) -> String {

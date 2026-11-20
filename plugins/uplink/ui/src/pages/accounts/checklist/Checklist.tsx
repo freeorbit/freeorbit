@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
@@ -10,6 +10,7 @@ import { type RowGroup } from "./checklistRows.ts";
 import { useChecklistView } from "./useChecklistView.ts";
 import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** The checklist tab's list and the open service beside it, with filters, reorder mode, and adding or removing a service. */
 export function Checklist({
@@ -25,6 +26,7 @@ export function Checklist({
   onAdd,
   onRemove,
   onGuideChanged,
+  progressNote,
 }: {
   rows: FoundService[];
   order: ListOrder;
@@ -38,83 +40,31 @@ export function Checklist({
   onAdd: (name: string) => Promise<ServiceAdded | null>;
   onRemove: (organization: string) => Promise<boolean>;
   onGuideChanged: () => void;
+  progressNote?: ReactNode;
 }) {
-  const {
-    reordering,
-    setReordering,
-    category,
-    setCategoryFilter,
-    statusFilter,
-    setStatusFilter,
-    search,
-    setSearch,
-    hiddenMatches,
-    searchAll,
-    collapsed,
-    removing,
-    setRemoving,
-    usedCategories,
-    shown,
-    groups,
-    lead,
-    selected,
-    setSelectedId,
-    next,
-    panel,
-    open,
-    toggle,
-    reveal,
-  } = useChecklistView(rows, order, categories);
+  const view = useChecklistView(rows, order, categories);
+  const { statusFilter, removing, setRemoving, selected, next, open } = view;
+  const move = useStable(onMove);
+  const moveGroup = useStable(onMoveGroup);
   const listFade = useScrollFade<HTMLDivElement>();
 
   return (
     <>
-      <Progress rows={rows} active={statusFilter} />
+      <Progress rows={rows} active={statusFilter} note={progressNote} />
       <ListDetail
         tight
         pane={{ id: "uplink.checklist", label: "Resize the service list" }}
         list={
-          <div
-            className={styles.listPanel}
-            ref={(node) => {
-              panel.current = node;
-              listFade(node);
-            }}
-          >
-            <ChecklistToolbar
-              order={order}
-              reordering={reordering}
-              busy={busy}
-              category={category}
-              categories={usedCategories}
-              status={statusFilter}
-              search={search}
-              onSearch={setSearch}
-              onCategory={setCategoryFilter}
-              onStatus={setStatusFilter}
-              onReordering={setReordering}
-              onReset={onReset}
-            />
-            {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
-            {groups.map((group, groupIndex) => (
-              <ServiceGroup
-                key={group.id}
-                group={group}
-                isLead={lead?.id === group.id}
-                position={groupIndex}
-                groupCount={groups.length}
-                reordering={reordering}
-                isCollapsed={!reordering && collapsed.has(group.id)}
-                selected={selected?.organization}
-                busy={busy}
-                onToggle={() => toggle(group.id)}
-                onSelect={setSelectedId}
-                onMove={onMove}
-                onMoveGroup={onMoveGroup}
-              />
-            ))}
-            <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={reveal} />
-          </div>
+          <ServiceList
+            view={view}
+            listFade={listFade}
+            order={order}
+            busy={busy}
+            onMove={move}
+            onMoveGroup={moveGroup}
+            onReset={onReset}
+            onAdd={onAdd}
+          />
         }
         detail={
           selected && (
@@ -149,6 +99,102 @@ export function Checklist({
   );
 }
 
+/** A function that keeps its identity while always calling the latest one given, for memoized rows (PERF-011). */
+function useStable<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
+  const latest = useRef(fn);
+  useLayoutEffect(() => {
+    latest.current = fn;
+  });
+  return useCallback((...args: A) => latest.current(...args), []);
+}
+
+/** The list panel: the toolbar, what an empty list says, the groups of services, and the add link. */
+function ServiceList({
+  view,
+  listFade,
+  order,
+  busy,
+  onMove,
+  onMoveGroup,
+  onReset,
+  onAdd,
+}: {
+  view: ReturnType<typeof useChecklistView>;
+  listFade: (node: HTMLDivElement | null) => void;
+  order: ListOrder;
+  busy: boolean;
+  onMove: (organization: string, direction: "earlier" | "later") => void;
+  onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
+  onReset: () => void;
+  onAdd: (name: string) => Promise<ServiceAdded | null>;
+}) {
+  const {
+    reordering,
+    setReordering,
+    category,
+    setCategoryFilter,
+    statusFilter,
+    setStatusFilter,
+    search,
+    setSearch,
+    hiddenMatches,
+    searchAll,
+    collapsed,
+    usedCategories,
+    shown,
+    groups,
+    lead,
+    selected,
+    setSelectedId,
+    panel,
+    toggle,
+    reveal,
+  } = view;
+  return (
+    <div
+      className={styles.listPanel}
+      ref={(node) => {
+        panel.current = node;
+        listFade(node);
+      }}
+    >
+      <ChecklistToolbar
+        order={order}
+        reordering={reordering}
+        busy={busy}
+        category={category}
+        categories={usedCategories}
+        status={statusFilter}
+        search={search}
+        onSearch={setSearch}
+        onCategory={setCategoryFilter}
+        onStatus={setStatusFilter}
+        onReordering={setReordering}
+        onReset={onReset}
+      />
+      {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
+      {groups.map((group, groupIndex) => (
+        <ServiceGroup
+          key={group.id}
+          group={group}
+          isLead={lead?.id === group.id}
+          position={groupIndex}
+          groupCount={groups.length}
+          reordering={reordering}
+          isCollapsed={!reordering && collapsed.has(group.id)}
+          selected={selected?.categoryId === group.id ? selected.organization : undefined}
+          busy={busy}
+          onToggle={toggle}
+          onSelect={setSelectedId}
+          onMove={onMove}
+          onMoveGroup={onMoveGroup}
+        />
+      ))}
+      <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={reveal} />
+    </div>
+  );
+}
+
 /** Removing a service the user added: what goes, and what does not (GM-14). */
 function RemoveServiceDialog({ row, busy, onConfirm, onCancel }: { row: FoundService; busy: boolean; onConfirm: () => void; onCancel: () => void }) {
   return (
@@ -169,7 +215,7 @@ function EmptyNote({ search, hiddenMatches, onSearchAll }: { search: string; hid
   return (
     <div className={styles.emptyFilter}>
       <p className={styles.emptyLine}>
-        No services match "{query}" in this filter. {hiddenMatches} more {hiddenMatches === 1 ? "matches" : "match"} in other statuses or categories.
+        No services match "{query}" in this filter. {counted(hiddenMatches, "more matches", "more match")} in other statuses or categories.
       </p>
       <Button variant="text" size="small" onClick={onSearchAll}>
         Search all services
@@ -259,8 +305,12 @@ function ChecklistToolbar({
   );
 }
 
-/** One group of services: a collapsing head and its rows, or arrows on both in reorder mode. */
-function ServiceGroup({
+/**
+ * One group of services: a collapsing head and its rows, or arrows on both in
+ * reorder mode. Memoized, so a tick, an open, or a keystroke redraws only the
+ * groups whose rows or selection changed (PERF-011).
+ */
+const ServiceGroup = memo(function ServiceGroup({
   group,
   isLead,
   position,
@@ -282,7 +332,7 @@ function ServiceGroup({
   isCollapsed: boolean;
   selected: string | undefined;
   busy: boolean;
-  onToggle: () => void;
+  onToggle: (groupId: string) => void;
   onSelect: (organization: string) => void;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
@@ -293,7 +343,7 @@ function ServiceGroup({
       label={label}
       count={group.rows.length}
       collapsed={!reordering && isCollapsed}
-      onToggle={onToggle}
+      onToggle={() => onToggle(group.id)}
       head={
         reordering ? (
           <div className={styles.groupHead}>
@@ -312,15 +362,7 @@ function ServiceGroup({
       {group.rows.map((row, rowIndex) => {
         const isSelected = row.organization === selected;
         const item = (
-          <SelectableRow
-            key={row.organization}
-            flat
-            title={row.name}
-            detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
-            trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
-            selected={isSelected}
-            onSelect={() => onSelect(row.organization)}
-          />
+          <ServiceRow key={row.organization} row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />
         );
         if (!reordering) return item;
         return (
@@ -341,7 +383,31 @@ function ServiceGroup({
       })}
     </ListGroup>
   );
-}
+});
+
+/** One service in the list, redrawn only when it or its selection changed (PERF-011). */
+const ServiceRow = memo(function ServiceRow({
+  row,
+  reordering,
+  selected,
+  onSelect,
+}: {
+  row: FoundService;
+  reordering: boolean;
+  selected: boolean;
+  onSelect: (organization: string) => void;
+}) {
+  return (
+    <SelectableRow
+      flat
+      title={row.name}
+      detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
+      trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
+      selected={selected}
+      onSelect={() => onSelect(row.organization)}
+    />
+  );
+});
 
 // Stays mounted while hidden, so a half-typed name survives reorder mode.
 /** The add link, its form, and the note when the name was already on the list. */
@@ -406,13 +472,16 @@ function AddService({
           </Button>
         </form>
       ) : (
-        <Button variant="text"
+        <Button
+          variant="text"
+          size="small"
           onClick={() => {
             setAdding(true);
             setListed(null);
           }}
         >
-          + Add a service
+          <Icon name="add" />
+          Add a service
         </Button>
       )}
     </>

@@ -3,7 +3,7 @@
 
 use freeorbit_core::Core;
 use freeorbit_plugin_api::JobRun;
-use freeorbit_uplink::{self as gmail, TellOutcome};
+use freeorbit_uplink::{self as uplink, TellOutcome};
 
 use crate::greenmail::DropProxy;
 use crate::new_provider::PASSWORD;
@@ -24,21 +24,21 @@ fn ready(provider: &str, address: &str) -> (tempfile::TempDir, Core) {
 /// Mara's new address (DS-GM-30).
 const NEW: &str = crate::new_provider::MARA;
 
-fn tell(core: &Core) -> gmail::Tell {
+fn tell(core: &Core) -> uplink::Tell {
     let ctx = core.context(UPLINK).unwrap();
-    let tell = gmail::tell_state(&ctx, &[]).unwrap();
+    let tell = uplink::tell_state(&ctx, &[]).unwrap();
     // PERF-024, MOD-227: the summary other pages read counts the same as the
     // whole list, wherever a test looks.
-    let summary = gmail::tell_summary(&ctx, &[]).unwrap();
+    let summary = uplink::tell_summary(&ctx, &[]).unwrap();
     let picked: Vec<_> = tell.people.iter().filter(|p| p.picked).collect();
-    let is = |p: &&gmail::TellPerson, o: gmail::TellOutcome| p.outcome == Some(o);
+    let is = |p: &&uplink::TellPerson, o: uplink::TellOutcome| p.outcome == Some(o);
     assert_eq!(summary.nobody, tell.nobody);
     assert_eq!(summary.picked, picked.len() as u64);
     assert_eq!(summary.pending, tell.pending);
     assert_eq!(
         summary.by_hand,
-        picked.iter().any(|p| is(p, gmail::TellOutcome::Told))
-            && !picked.iter().any(|p| is(p, gmail::TellOutcome::Sent))
+        picked.iter().any(|p| is(p, uplink::TellOutcome::Told))
+            && !picked.iter().any(|p| is(p, uplink::TellOutcome::Sent))
     );
     assert_eq!(summary.old_address, tell.old_address);
     tell
@@ -80,7 +80,7 @@ fn picks_and_the_edited_message_are_kept() {
     // GM-30.1, GM-20.1
     let (_dir, core) = ready("proton", NEW);
     let ctx = core.context(UPLINK).unwrap();
-    gmail::tell_pick_all(&ctx, true).unwrap();
+    uplink::tell_pick_all(&ctx, true).unwrap();
     let with_email = tell(&core)
         .people
         .iter()
@@ -90,15 +90,15 @@ fn picks_and_the_edited_message_are_kept() {
         tell(&core).people.iter().filter(|p| p.picked).count(),
         with_email
     );
-    gmail::tell_pick_all(&ctx, false).unwrap();
+    uplink::tell_pick_all(&ctx, false).unwrap();
     let three = first_emails(&core, 3);
-    gmail::tell_pick(&ctx, &three, true).unwrap();
+    uplink::tell_pick(&ctx, &three, true).unwrap();
     assert_eq!(tell(&core).people.iter().filter(|p| p.picked).count(), 3);
-    gmail::tell_set_message(&ctx, "Nouvelle adresse 👋", "مرحبا\nline two").unwrap();
+    uplink::tell_set_message(&ctx, "Nouvelle adresse 👋", "مرحبا\nline two").unwrap();
     let kept = tell(&core);
     assert_eq!(kept.subject, "Nouvelle adresse 👋");
     assert_eq!(kept.body, "مرحبا\nline two");
-    gmail::tell_finish_without(&ctx).unwrap();
+    uplink::tell_finish_without(&ctx).unwrap();
     let nobody = tell(&core);
     assert!(nobody.nobody);
     assert!(nobody.people.iter().all(|p| !p.picked));
@@ -109,9 +109,9 @@ fn at_proton_the_user_sends_it_and_only_the_addresses_are_recorded() {
     let (_dir, core) = ready("proton", NEW);
     let ctx = core.context(UPLINK).unwrap();
     let four = first_emails(&core, 4);
-    gmail::tell_pick(&ctx, &four, true).unwrap();
-    assert_eq!(gmail::tell_to_send(&tell(&core)).len(), 4);
-    assert_eq!(gmail::tell_mark_told(&ctx).unwrap(), 4);
+    uplink::tell_pick(&ctx, &four, true).unwrap();
+    assert_eq!(uplink::tell_to_send(&tell(&core)).len(), 4);
+    assert_eq!(uplink::tell_mark_told(&ctx).unwrap(), 4);
     let after = tell(&core);
     let told = after
         .people
@@ -119,7 +119,7 @@ fn at_proton_the_user_sends_it_and_only_the_addresses_are_recorded() {
         .filter(|p| p.outcome == Some(TellOutcome::Told))
         .count();
     assert_eq!(told, 4);
-    assert!(gmail::tell_to_send(&after).is_empty());
+    assert!(uplink::tell_to_send(&after).is_empty());
 }
 
 #[test]
@@ -127,20 +127,20 @@ fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
     let server = provider_stand_in(NEW).unwrap();
     let (_dir, core) = ready("fastmail", NEW);
     let ctx = core.context(UPLINK).unwrap();
-    core.approve_host(UPLINK, gmail::COPY_HOST_ID, "127.0.0.1", server.imap_port)
+    core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
-    gmail::copy_connect(&ctx, NEW, PASSWORD, &[]).unwrap();
+    uplink::copy_connect(&ctx, NEW, PASSWORD).unwrap();
     assert!(tell(&core).can_send);
     let eight = first_emails(&core, 8);
-    gmail::tell_pick(&ctx, &eight, true).unwrap();
+    uplink::tell_pick(&ctx, &eight, true).unwrap();
 
     // Each message is its own connection. The proxy drops it partway, so the
     // first send fails, the rest are not tried, and none is sent twice.
     let proxy = DropProxy::start(server.smtp_port, 400).unwrap();
-    core.approve_host(UPLINK, gmail::TELL_HOST_ID, "127.0.0.1", proxy.port)
+    core.approve_host(UPLINK, uplink::TELL_HOST_ID, "127.0.0.1", proxy.port)
         .unwrap();
     assert_eq!(
-        gmail::run_tell_job(&ctx, &mut || false).unwrap(),
+        uplink::run_tell_job(&ctx, &mut || false).unwrap(),
         JobRun::Finished
     );
     let first = tell(&core);
@@ -159,9 +159,9 @@ fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
     assert!(failed.iter().all(|p| !p.message.is_empty()));
 
     proxy.stop_dropping();
-    assert_eq!(gmail::tell_to_send(&first).len(), failed.len());
+    assert_eq!(uplink::tell_to_send(&first).len(), failed.len());
     assert_eq!(
-        gmail::run_tell_job(&ctx, &mut || false).unwrap(),
+        uplink::run_tell_job(&ctx, &mut || false).unwrap(),
         JobRun::Finished
     );
     let second = tell(&core);
@@ -171,7 +171,7 @@ fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
         .filter(|p| p.outcome == Some(TellOutcome::Sent))
         .count();
     assert_eq!(sent_now, 8);
-    assert!(gmail::tell_to_send(&second).is_empty());
+    assert!(uplink::tell_to_send(&second).is_empty());
 }
 
 #[test]
@@ -180,21 +180,21 @@ fn a_blank_or_blanks_only_subject_or_message_is_refused_with_the_reason() {
     let (_dir, core) = ready("fastmail", NEW);
     let ctx = core.context(UPLINK).unwrap();
     let two = first_emails(&core, 2);
-    gmail::tell_pick(&ctx, &two, true).unwrap();
+    uplink::tell_pick(&ctx, &two, true).unwrap();
     for (subject, body, why) in [
         ("", "Hi", "Write a subject before sending."),
         ("New address", " \n\t ", "Write a message before sending."),
         ("  ", "", "Write a subject and a message before sending."),
     ] {
-        gmail::tell_set_message(&ctx, subject, body).unwrap();
+        uplink::tell_set_message(&ctx, subject, body).unwrap();
         assert_eq!(
-            gmail::tell_message_refused(subject, body).as_deref(),
+            uplink::tell_message_refused(subject, body).as_deref(),
             Some(why)
         );
-        let err = gmail::run_tell_job(&ctx, &mut || false).unwrap_err();
+        let err = uplink::run_tell_job(&ctx, &mut || false).unwrap_err();
         assert!(err.to_string().contains(why), "{err}");
         assert!(tell(&core).people.iter().all(|p| p.outcome.is_none()));
     }
-    gmail::tell_set_message(&ctx, "New address", "Hi").unwrap();
-    assert_eq!(gmail::tell_message_refused("New address", "Hi"), None);
+    uplink::tell_set_message(&ctx, "New address", "Hi").unwrap();
+    assert_eq!(uplink::tell_message_refused("New address", "Hi"), None);
 }

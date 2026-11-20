@@ -5,7 +5,6 @@ import {
   commands,
   errorText,
   openAssistantPanel,
-  pickFile,
   PROVIDERS_ACTION,
   unwrap,
   useAction,
@@ -15,7 +14,6 @@ import {
   type PrepareStatus,
   type ProviderChoice,
   type ProviderRow,
-  type Setup as SetupState,
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
@@ -23,8 +21,10 @@ import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
 import { Bring } from "./BringTakeout.tsx";
-import { prepareSteps, type StepId } from "./prepareSteps.ts";
+import { openingStep, prepareDone, prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
+import { useArchiveActions } from "./useArchiveActions.ts";
+import { useProviderChoice } from "./useProviderChoice.ts";
 
 import { archiveLine, sizeLines } from "../../text/format.ts";
 import styles from "./Prepare.module.css";
@@ -42,96 +42,29 @@ const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "en
 // then the provider list (GM-01, GM-02, GM-03, GM-04), then the new account
 // (GM-06, GM-24). The page works with the assistant off.
 export function Prepare() {
-  const [choice, setChoice] = useState<ProviderChoice | null>(null);
-  const [setup, setSetup] = useState<SetupState | null>(null);
-  const [loaded, setLoaded] = useState(false);
   const [status, setStatus] = useState<PrepareStatus | null>(null);
   const [step, setStep] = useState<StepId>("connect");
-  const [selected, setSelected] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
+  const { choice, setup, setSetup, loaded, selected, setSelected, confirmPick } = useProviderChoice(setError, run);
   const opened = useRef(false);
-
-  useEffect(() => {
-    let gone = false;
-    void (async () => {
-      try {
-        await unwrap(commands.uplinkStartJourney());
-        const next = await unwrap(commands.uplinkProviderChoice());
-        const nextSetup = await unwrap(commands.uplinkSetup());
-        if (gone) return;
-        setChoice(next);
-        setSelected(next.pickedId ?? null);
-        setSetup(nextSetup);
-        setLoaded(true);
-      } catch (err) {
-        if (!gone) setError(errorText(err));
-      }
-    })();
-    return () => {
-      gone = true;
-    };
-  }, []);
 
   useLive(() => unwrap(commands.uplinkPrepareStatus()), pluginJobs(PLUGIN), {
     onData: setStatus,
     onError: (err) => setError(errorText(err)),
   });
 
-  // Open where the user left off. With a provider picked and no address yet,
-  // that is setup, which is how a paused signup resumes (GM-06).
+  // Open where the user left off, once the status and the setup are known.
   useEffect(() => {
     if (opened.current || !loaded || !status) return;
     opened.current = true;
-    if (setup && !setup.address) setStep("setup");
-    else setStep(status.phase === "ready" ? "size" : "connect");
+    setStep(openingStep(status, setup));
   }, [loaded, status, setup]);
 
-  const [pickError, setPickError] = useState<string | null>(null);
-
-  async function chooseArchive() {
-    setError(null);
-    const picked = await pickFile({
-      title: "Choose a Takeout archive",
-      filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
-    });
-    if (!picked) return;
-    // A refused pick is said beside the button that made it (E2E-035).
-    setPickError(null);
-    try {
-      setStatus(await unwrap(commands.uplinkNoteArchive(picked)));
-      setStep("connect");
-    } catch (err) {
-      setPickError(errorText(err));
-    }
-  }
-
-  async function readArchive() {
-    await run(async () => {
-      setStatus(await unwrap(commands.uplinkReadArchive()));
-      setStep("connect");
-    });
-  }
-
-  async function forgetArchive() {
-    await run(async () => {
-      setStatus(await unwrap(commands.uplinkForgetArchive()));
-      setStep("connect");
-    });
-  }
-
-  async function resumeRead() {
-    await run(async () => {
-      await unwrap(commands.resumeJobs(PLUGIN));
-      setStatus(await unwrap(commands.uplinkPrepareStatus()));
-    });
-  }
+  const { pickError, chooseArchive, readArchive, forgetArchive, resumeRead } = useArchiveActions({ setStatus, setStep, setError, run });
 
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const chosen = choice?.providers.find((row) => row.id === selected);
-  const phase = status?.phase;
-  // Prepare is done when the archive is read, a provider is picked, and the
-  // new address is kept. Size of the job has nothing to do once it shows.
-  const done = phase === "ready" && Boolean(setup?.address);
+  const done = prepareDone(status, setup);
 
   return (
     <div className={styles.page}>
@@ -204,16 +137,6 @@ export function Prepare() {
       </PartLayout>
     </div>
   );
-
-  async function confirmPick() {
-    if (!selected) return;
-    await run(async () => {
-      const next = await unwrap(commands.uplinkPickProvider(selected));
-      setChoice(next);
-      setSelected(next.pickedId ?? null);
-      setSetup(await unwrap(commands.uplinkSetup()));
-    });
-  }
 }
 
 function Size({
@@ -366,7 +289,7 @@ function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy:
       </p>
     );
   }
-  if (!status.fileName) return null;
+  if (!status.fileName) return <p className={styles.archiveLine}>Nothing brought in yet. Gmail is unchanged.</p>;
   return (
     <>
       <p className={styles.archiveLine}>{archiveLine(status)}</p>

@@ -127,6 +127,11 @@
   background: var(--color-bg);
 }
 
+/* Keyboard focus shows on the frame, as the ui-kit SearchField does (UI-018). */
+.ask:focus-within {
+  border-color: var(--color-accent);
+}
+
 .input {
   flex: 1;
   min-width: 0;

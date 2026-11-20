@@ -6,9 +6,11 @@ pub(crate) mod checklist;
 pub(crate) mod export;
 pub(crate) mod guide;
 pub(crate) mod guide_proposal;
+pub(crate) mod guide_store;
 pub(crate) mod guides;
 pub(crate) mod handover;
 pub(crate) mod placement;
 pub(crate) mod scan;
 #[cfg(feature = "dev-catalog")]
 pub(crate) mod ship;
+pub(crate) mod web_address;

@@ -2,6 +2,8 @@
 //! this struct, so there is nowhere for mail, a subject, a count, or an
 //! address to go (GM-37.1, SEC-MIN).
 
+use std::num::NonZeroU64;
+
 use freeorbit_plugin_api::WebTask;
 use serde::Serialize;
 
@@ -89,8 +91,9 @@ impl Request {
         request
     }
 
-    /// The web task core runs: page reads only on the service's domains.
-    pub fn task(&self) -> WebTask {
+    /// The web task core runs, held to `share` of the cap: page reads only
+    /// on the service's domains.
+    pub fn web_task(&self, share: NonZeroU64) -> WebTask {
         WebTask {
             tool_use: TOOL_LINE.to_owned(),
             system: PROMPT.to_owned(),
@@ -99,8 +102,7 @@ impl Request {
             max_searches: MAX_SEARCHES,
             max_fetches: MAX_FETCHES,
             fetch_domains: self.domains.clone(),
-            // The run sets each task's share of the cap before it is sent.
-            max_cost_micros: 0,
+            max_cost_micros: share,
         }
     }
 }
@@ -120,7 +122,7 @@ mod tests {
             "Finance",
             &[TaskId::ChangeEmail, TaskId::OtherEmails],
         );
-        let task = request.task();
+        let task = request.web_task(NonZeroU64::MIN);
         let data: serde_json::Value = serde_json::from_str(&task.data).unwrap();
         let keys: Vec<&str> = data
             .as_object()
@@ -147,7 +149,8 @@ mod tests {
     fn an_added_task_is_asked_by_name() {
         let request = Request::new("Northbank", &["northbank.test".to_owned()], "Finance", &[])
             .with_own(vec!["Close my loyalty card".into(), "B".repeat(200)]);
-        let data: serde_json::Value = serde_json::from_str(&request.task().data).unwrap();
+        let data: serde_json::Value =
+            serde_json::from_str(&request.web_task(NonZeroU64::MIN).data).unwrap();
         assert_eq!(data["own_tasks"][0], "Close my loyalty card");
         assert_eq!(
             data["own_tasks"][1].as_str().unwrap().chars().count(),
@@ -159,8 +162,8 @@ mod tests {
     // they may be stale; a flag says only that it was flagged, never why.
     #[test]
     fn a_check_sends_the_sections_and_why_but_no_reason() {
-        use super::super::flags::GuideWhich;
         use crate::services::catalog::GuideBody;
+        use crate::services::guide_store::flags::GuideWhich;
         let current = Current {
             task: TaskId::ChangeEmail,
             which: GuideWhich::Ours,
@@ -179,7 +182,7 @@ mod tests {
             "Finance",
             &[current],
         )
-        .task();
+        .web_task(NonZeroU64::MIN);
         let data: serde_json::Value = serde_json::from_str(&task.data).unwrap();
         assert_eq!(data["tasks"], serde_json::json!(["change-email"]));
         assert_eq!(data["check"][0]["why"], "The user flagged it as wrong.");

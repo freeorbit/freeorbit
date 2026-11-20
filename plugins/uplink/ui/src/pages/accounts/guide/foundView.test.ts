@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { GuideTab } from "@freeorbit/plugin-client";
 
-import { hasSwitch, opensOn } from "./foundView.ts";
+import { hasSwitch, opensOn, replaceKeptLine } from "./foundView.ts";
 
 function tab(parts: Partial<GuideTab>): GuideTab {
   return {
@@ -36,4 +36,11 @@ test("a tab opens on mine, then a newer found guide, then ours", () => {
   assert.equal(opensOn(tab({})), null);
   assert.equal(hasSwitch(tab({ ours: "covered", found: found(false) })), true);
   assert.equal(hasSwitch(tab({ found: found(false) })), false);
+});
+
+// UI-019, GM-38.13: replacing the user's guide promises a way back only when ours covers the tab.
+test("the replace dialog promises our guide back only when there is one", () => {
+  assert.match(replaceKeptLine(tab({ ours: "covered" })), /^Our guide stays/);
+  assert.match(replaceKeptLine(tab({ ours: "none" })), /^We have no guide for it/);
+  assert.match(replaceKeptLine(tab({ ours: "not-covered" })), /^We have no guide for it/);
 });

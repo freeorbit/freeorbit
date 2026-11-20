@@ -4,27 +4,10 @@
 use freeorbit_plugin_api::PluginContext;
 
 use super::*;
-use crate::companies::own::OwnCompany;
-use crate::{installed, save_own, set_residence, OwnSaved, ID};
-
-fn day(text: &str) -> Date {
-    text.parse().unwrap()
-}
+use crate::test_support::{add, day};
+use crate::{installed, set_residence, ID};
 
 const TODAY: &str = "2026-04-08";
-
-fn add(ctx: &PluginContext, name: &str) -> u32 {
-    let own = OwnCompany {
-        name: name.into(),
-        email: format!("privacy@{}.example", name.to_lowercase().replace(' ', "")),
-        form: String::new(),
-        postal: String::new(),
-    };
-    match save_own(ctx, None, &own, day(TODAY)).unwrap() {
-        OwnSaved::Saved { company, .. } => company.id,
-        other => panic!("{other:?}"),
-    }
-}
 
 /// An access request to a new company, with Rhea's details, not sent.
 fn drafted(ctx: &PluginContext, name: &str) -> u32 {

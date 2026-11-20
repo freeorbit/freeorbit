@@ -8,6 +8,265 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-043](closed/2026-W47.md#perf-043) | Low | verified | The scan clones each message's date before filtering it | plugins/uplink/backend/src/services/scan/organizations/mod.rs:85 |
+| [PERF-042](closed/2026-W47.md#perf-042) | Low | verified | The Guides view looks up and clones each row's shipped guide per task, and a tick builds the lists twice | plugins/uplink/backend/src/services/guides/list.rs:117 |
+| [PERF-041](closed/2026-W47.md#perf-041) | Low | verified | Per-row statements on the IMAP paths are not prepared once | plugins/uplink/backend/src/gmail_imap/mod.rs:438 |
+| [PERF-040](closed/2026-W47.md#perf-040) | Medium | verified | A copy pass reads every Message-ID of every destination folder with no paging or pause | plugins/uplink/backend/src/moving/copy/run.rs:291 |
+| [PERF-039](closed/2026-W47.md#perf-039) | High | verified | The Gmail copy fetches each message body in its own round trip | plugins/uplink/backend/src/gmail_imap/pass.rs:127 |
+| [SEC-105](closed/2026-W47.md#sec-105) | Low | verified | A web task with no share set runs with no cap in core | crates/plugin-api/src/web_task.rs:25 |
+| [SEC-104](closed/2026-W47.md#sec-104) | Low | verified | A task with no reply is counted without the pages it may have read | crates/core/src/ai/claude/task.rs:282 |
+| [ERR-080](closed/2026-W47.md#err-080) | Low | verified | The download slot is given back by hand in three places beside the guard written for it | crates/core/src/ai/local/models.rs:240 |
+| [CMT-063](closed/2026-W47.md#cmt-063) | Low | verified | The model data limit's comment says per request, but a proposal sends several blocks each cut on its own | crates/core/src/ai/marked.rs:5 |
+| [TEST-049](closed/2026-W47.md#test-049) | Low | verified | Uplink's lib.rs holds the tests for provider choice, the Takeout read, Tell, and a migration | plugins/uplink/backend/src/lib.rs:333 |
+| [MOD-244](closed/2026-W47.md#mod-244) | Info | verified | The registrable-domain rule lives in guide_proposal.rs and is used by the scan | plugins/uplink/backend/src/services/guide_proposal.rs:293 |
+| [MOD-245](closed/2026-W47.md#mod-245) | Low | verified | Companies regrew to 126 lines and writes its list refetch twice | plugins/downlink/ui/src/pages/prepare/Companies.tsx:19 |
+| [MOD-246](closed/2026-W47.md#mod-246) | Low | verified | guides::run::send_all is over 100 lines again | plugins/uplink/backend/src/services/guides/run.rs:213 |
+| [NAME-019](closed/2026-W47.md#name-019) | Low | verified | Task means both a guide's tab and a Claude web task in the same code | plugins/uplink/backend/src/services/guides/run.rs:29 |
+| [UI-019](closed/2026-W47.md#ui-019) | Low | verified | The replace-with-found-guide dialog always says our guide brings yours back | plugins/uplink/ui/src/pages/accounts/guide/useReplaceFound.tsx:50 |
+| [UI-018](closed/2026-W47.md#ui-018) | Low | verified | The assistant's question box draws its own framed field and shows no keyboard focus | apps/desktop/src/shell/assistant/AssistantPanel.tsx:333 |
+| [ARCH-008](closed/2026-W47.md#arch-008) | Medium | verified | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
+| [MOD-232](closed/2026-W47.md#mod-232) | Low | verified | Select all builds the whole Move view in the command just to get folder names | apps/desktop/src-tauri/src/commands/uplink/moving.rs:48 |
+| [MOD-203](closed/2026-W47.md#mod-203) | Low | verified | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
+| [CMT-064](closed/2026-W47.md#cmt-064) | Info | verified | saved_tool_servers has no comment | crates/core/src/ai/tool_server.rs:214 |
+| [E2E-012](#e2e-012) | Low | verified | A paused request's history still says "Due 2 Apr" | dr-requests-id |
+| [E2E-013](#e2e-013) | Low | verified | The Requests header says "Nothing needs you" while a check is due | Requests header |
+| [E2E-019](#e2e-019) | Low | verified | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |
+| [E2E-020](#e2e-020) | Low | verified | Copy the letter fails with a raw browser error, and the long letter's draft does not open | dr-requests-send |
+| [E2E-021](#e2e-021) | Info | verified | The scenarios use the real shipped company list, not the spec's test list | downlink scenarios |
+| [E2E-003](#e2e-003) | Medium | verified | Letter edits are lost when the user leaves the letter step any way but Next | dr-requests-letter |
+| [E2E-022](#e2e-022) | Medium | verified | Old Gmail address is accepted as the new address | uplink-setup |
+| [E2E-023](#e2e-023) | Medium | verified | A paused scan reads 0 of N while it shows the services it found | uplink-scan |
+| [E2E-024](#e2e-024) | Medium | verified | Next disappears when the filter leaves one service | uplink-checklist |
+| [E2E-025](#e2e-025) | Medium | verified | IMAP summary shows 0 contacts and 0 calendars as if counted | uplink-prepare-imap |
+| [E2E-026](#e2e-026) | Medium | verified | The failed folder is not shown before reconnecting, and the retry offers every folder | uplink-move-copy |
+| [E2E-027](#e2e-027) | Medium | verified | Retry the 4 asks to send, then says to connect on Move first | uplink-notify |
+| [E2E-028](#e2e-028) | Low | verified | The Watch step promises a stop it does not offer | uplink-finish-watch |
+| [E2E-029](#e2e-029) | Low | verified | The city-permits.gov.test row is named Gov | uplink-scan |
+| [E2E-030](#e2e-030) | Low | verified | Checklist Export gives no sign that it saved, or where | uplink-checklist |
+| [E2E-031](#e2e-031) | Low | verified | An archive with no mail shows counted zeros | uplink-prepare |
+| [E2E-032](#e2e-032) | Low | verified | Bring in your mail does not say contacts and calendars are read | uplink-prepare |
+| [E2E-033](#e2e-033) | Low | verified | Step tiles are cut off at 800 by 560 | uplink-move, uplink-prepare |
+| [E2E-034](#e2e-034) | Low | verified | A typed copy count is taken only on Enter | uplink-move-check |
+| [E2E-035](#e2e-035) | Low | verified | The missing-archive error sits far below the Choose button | uplink-prepare |
+| [E2E-036](#e2e-036) | Low | verified | A 64-character domain label is refused as not a full address | uplink-setup |
+| [E2E-037](#e2e-037) | Low | verified | A newer Takeout with nothing new says only Nothing to review | uplink-finish-watch |
+| [E2E-038](#e2e-038) | Low | verified | The saved mail file is not marked out of date after the folders change | uplink-move-mail |
+| [E2E-039](#e2e-039) | Low | verified | Saved mail file names the data folder, org.freeorbit.desktop | uplink-move-mail |
+| [E2E-040](#e2e-040) | Low | verified | No-send mode says sent, gives no copy feedback, and loses the edited message | uplink-notify |
+| [E2E-041](#e2e-041) | Low | verified | Calendar IMAP help reads Calendar are saved | uplink-move-calendar |
+| [E2E-042](#e2e-042) | Low | verified | A row with its own sections has no Check for newer steps | uplink-assistant |
+| [E2E-043](#e2e-043) | Low | verified | Replace dialog promises our guide on a row that has none | uplink-assistant |
+| [E2E-044](#e2e-044) | Low | verified | Ollama address applies only on leaving the field, and Gemma is still suggested | settings-ai, uplink-assistant |
+| [E2E-045](#e2e-045) | Info | verified | Scan rows show years, while GM-13 says earliest and latest date | uplink-scan |
+| [E2E-047](#e2e-047) | Info | verified | Split Takeout parts are picked one file at a time | uplink-prepare |
+| [E2E-048](#e2e-048) | Info | verified | There is no advanced mode setting, so the on and off runs cannot be done | settings |
+| [E2E-049](#e2e-049) | Info | verified | DS-DR-19 and DS-DR-20 test data disagree with the scenarios and the shipped catalog | uplink test data |
+| [E2E-051](#e2e-051) | Info | verified | A contact with two emails shows one address in Tell your contacts | uplink-notify |
+| [E2E-050](#e2e-050) | Info | verified | No late proposal on a finished Proton journey | uplink-finish-watch |
+| [TEST-010](closed/2026-W47.md#test-010) | Low | superseded | Freeorbit's frame checks moved into a kit extension with no test | tools/docs/freeorbit-docs.mjs:14 |
+| [MOD-121](closed/2026-W47.md#mod-121) | Info | superseded | wf.mjs spells the Who decides start marker by hand | freeorbit-workflow bin/wf.mjs:81 |
+| [CMT-025](closed/2026-W47.md#cmt-025) | Info | superseded | Three exported functions in the kit's ai.mjs have no doc comment | freeorbit-workflow lib/ai.mjs:39 |
+| [ERR-024](closed/2026-W47.md#err-024) | Low | superseded | wf scan reports a scanner that never ran as one that found something, and always exits 0 | freeorbit-workflow lib/review.mjs:54 |
+| [ERR-025](closed/2026-W47.md#err-025) | Info | superseded | wf scan diff --light with no commit wipes the scan folder, then fails in git | freeorbit-workflow bin/wf.mjs:112 |
+| [TEST-011](closed/2026-W47.md#test-011) | Info | superseded | The kit's scan failure paths, full mode, and the wf scan arguments have no test | freeorbit-workflow test/review.test.mjs:23 |
+| [MOD-122](closed/2026-W47.md#mod-122) | Info | superseded | structure-scan.py assumes Freeorbit's Rust and TypeScript layout and does not say so | freeorbit-workflow plugins/review/scripts/structure-scan.py:26 |
+| [CMT-026](closed/2026-W47.md#cmt-026) | Info | superseded | ledger_test.py's usage line names its old path | freeorbit-workflow plugins/review/scripts/ledger_test.py:4 |
+| [TEST-012](closed/2026-W47.md#test-012) | Low | superseded | The kit's docs check has no test for a synced doc that is missing | freeorbit-workflow lib/docsync.mjs:85 |
+| [MOD-124](closed/2026-W47.md#mod-124) | Info | superseded | A bad docs.synced entry stops doc:check instead of being listed with the other problems | freeorbit-workflow lib/docsync.mjs:53 |
+| [MOD-125](closed/2026-W47.md#mod-125) | Info | superseded | docProblems reads the project's copy two ways | freeorbit-workflow lib/docsync.mjs:57 |
+| [MOD-126](closed/2026-W47.md#mod-126) | Info | superseded | A helper sits between two imports in the kit's check.mjs | freeorbit-workflow lib/docs/check.mjs:17 |
+| [MOD-128](closed/2026-W47.md#mod-128) | Low | superseded | four-steps' chunk-start part runs the generator directly instead of through wf testdata | docs/workflow/four-steps.md:76 |
+| [NAME-011](closed/2026-W47.md#name-011) | Info | superseded | The kit's test-data-designer template still says plugin in one line | freeorbit-workflow plugins/testdata/agents/test-data-designer.md:77 |
+| [MOD-131](closed/2026-W47.md#mod-131) | Info | superseded | The hooks' prepare builds, caches, and starts services in one untested body | tools/testdata/app-hooks.mjs:36-92 |
+| [SEC-064](closed/2026-W47.md#sec-064) | Low | superseded | The guard blocks on a crash only through onFailure | kit plugins/core/hooks/guard.mjs main(), hooks.json:13 |
+| [SEC-065](closed/2026-W47.md#sec-065) | Low | superseded | The guard's secret check covers Read, not Grep or Glob | kit plugins/core/hooks/guard.mjs:144-152 |
+| [MOD-133](closed/2026-W47.md#mod-133) | Low | superseded | The secret-file patterns are written three times, and differ | kit guard.mjs:37, lib/ai.mjs:20-24, .claude/settings.json:4-9 |
+| [TEST-013](closed/2026-W47.md#test-013) | Low | superseded | The tester cannot list .cache/e2e itself, and Grep, Glob, and WebSearch are untested | kit guard.mjs:124, test/guard.test.mjs:38 |
+| [TEST-014](closed/2026-W47.md#test-014) | Low | superseded | The doc:check wiring of the table-cell check has no test | kit lib/docs/check.mjs:104-119 |
+| [MOD-134](closed/2026-W47.md#mod-134) | Low | superseded | captionLines runs twice per brief row, and item is shadowed | kit lib/screens/run.mjs:557-558 |
+| [SEC-066](closed/2026-W47.md#sec-066) | Medium | superseded | The chunk argument reached sh -c unquoted in wf ready and done | kit lib/tracks.mjs:60,73 |
+| [ERR-026](closed/2026-W47.md#err-026) | Medium | superseded | wf done quick passed committed app code when the merge base was missing | kit lib/tracks.mjs:28-29 |
+| [TEST-015](closed/2026-W47.md#test-015) | Low | superseded | changedFiles, the area track, and a hostile chunk had no test | kit test/tracks.test.mjs |
+| [ERR-027](closed/2026-W47.md#err-027) | Info | superseded | quickPaths' *.md matched only top-level Markdown | kit lib/defaults.mjs tracks.quickPaths |
+| [MOD-135](closed/2026-W47.md#mod-135) | Low | superseded | steps() holds about 70 lines with chained ternaries | kit lib/tracks.mjs:54-122 |
+| [MOD-136](closed/2026-W47.md#mod-136) | Low | superseded | The kit's AGENTS.md hard-coded log paths the config sets | kit docs/root/AGENTS.md |
+| [ERR-028](closed/2026-W47.md#err-028) | Low | superseded | A {{key}} with a digit or dash was left unfilled without an error | kit lib/docsync.mjs fill |
+| [ERR-029](closed/2026-W47.md#err-029) | Info | superseded | A config value with a line break could write marker lines into a synced doc | kit lib/docsync.mjs fill, lib/index.mjs |
+| [TEST-016](closed/2026-W47.md#test-016) | Low | superseded | Several sync and index paths had no test | kit test/docsync.test.mjs |
+| [MOD-137](closed/2026-W47.md#mod-137) | Info | superseded | The roles block was cut with a regex built from unescaped constants | kit lib/docsync.mjs planDocs |
+| [CMT-028](closed/2026-W47.md#cmt-028) | Info | superseded | The kit's tools table lost the Linux only link on systemd-run, and the picture rule assumed the design plugin | kit docs/workflow/tools.md, docs/root/AGENTS.md |
+| [MOD-138](closed/2026-W47.md#mod-138) | Low | superseded | Freeorbit's local security part collapsed each SEC rule's date into one sentence | docs/workflow/code-standards.md security part |
+| [ERR-030](closed/2026-W47.md#err-030) | Low | superseded | The threat-model check passed silently with no Architecture column | kit lib/docs/check.mjs checkThreatModel |
+| [MOD-139](closed/2026-W47.md#mod-139) | Info | superseded | The threat-model template's link only works one folder below docs | kit templates/threat-model.md |
+| [CMT-029](closed/2026-W47.md#cmt-029) | Info | superseded | A synced doc with no parts said to edit its wf:local parts | kit lib/docsync.mjs render |
+| [ERR-032](closed/2026-W47.md#err-032) | Low | superseded | wf tools passed with a list that yielded no tools | kit lib/tools.mjs runTools |
+| [ERR-033](closed/2026-W47.md#err-033) | Low | superseded | A failing git config in wf hooks install failed the package install | kit lib/hooks.mjs install |
+| [SEC-067](closed/2026-W47.md#sec-067) | Low | superseded | check.logs could point outside the project | kit lib/checks.mjs runChecks |
+| [CMT-030](closed/2026-W47.md#cmt-030) | Info | superseded | branches.md did not say a new scope must be in the config before its branch | kit docs/workflow/branches.md |
+| [TEST-017](closed/2026-W47.md#test-017) | Low | superseded | The shim, wf tools, the hooks command, and a bad protected pattern had no test | kit test/scripts.test.mjs |
+| [SEC-068](closed/2026-W47.md#sec-068) | Medium | superseded | wf init could write outside the project from a path in the answers | kit lib/init.mjs answerProblems, writeStarter |
+| [ERR-034](closed/2026-W47.md#err-034) | Medium | superseded | A bad package.json or settings file stopped init after it had written the docs | kit lib/init.mjs writeStarter |
+| [ERR-035](closed/2026-W47.md#err-035) | Low | superseded | init's starter files followed the answers when the project already had a config, and doubled ignore lines | kit lib/init.mjs writeStarter, withIgnore |
+| [ERR-036](closed/2026-W47.md#err-036) | Low | superseded | ai.tools was not checked, and leftover OpenCode files went unreported | kit lib/init.mjs, lib/doctor.mjs |
+| [ERR-037](closed/2026-W47.md#err-037) | Low | superseded | A detached HEAD passed the tracks' branch check | kit lib/tracks.mjs onBranch |
+| [TEST-018](closed/2026-W47.md#test-018) | Low | superseded | The png short-circuit, the fenced-code skip, and init's refusals had no test | kit test/ |
+| [SEC-069](closed/2026-W47.md#sec-069) | Medium | superseded | The ruleset's admin bypass was 'always', wider than merging a sole reviewer's pull request | kit lib/github.mjs ruleset |
+| [CMT-031](closed/2026-W47.md#cmt-031) | Low | superseded | The admin bypass did not say it fits only an organization's repository | kit lib/defaults.mjs REASONS |
+| [TEST-019](closed/2026-W47.md#test-019) | Low | superseded | Init's GitHub sync failing, roles lines with no email or handle, and the solo case had no test | kit test/init.test.mjs |
+| [SEC-070](closed/2026-W47.md#sec-070) | Medium | superseded | The web kind's db ran any SQL and psql backslash commands, with the address in argv | kit lib/app/driver.mjs db |
+| [SEC-071](closed/2026-W47.md#sec-071) | Medium | superseded | The driver could attach to another Chromium on the debugging port | kit lib/app/driver.mjs startWeb, chromiumArgs |
+| [SEC-072](closed/2026-W47.md#sec-072) | Low | superseded | The browser profile under /tmp was not checked as the user's own | kit lib/app/driver.mjs startWeb |
+| [SEC-073](closed/2026-W47.md#sec-073) | Low | superseded | The page picker matched an origin by prefix and fell back to any http page | kit lib/app/driver.mjs connectChromium |
+| [ERR-038](closed/2026-W47.md#err-038) | Low | superseded | A failed web start left units running, and go swallowed page errors | kit lib/app/driver.mjs startWeb, navigate, webProcessRssMb |
+| [TEST-020](closed/2026-W47.md#test-020) | Low | superseded | The page picker and db had no test, and phone rendering was lost across commands | kit lib/app/driver.mjs connectChromium, test/app.test.mjs |
+| [TEST-021](closed/2026-W47.md#test-021) | Low | superseded | The OpenCode filter had no test for the fallback, a disabled plugin's agent, or a project path | kit test/ai.test.mjs |
+| [ERR-039](closed/2026-W47.md#err-039) | Low | superseded | A malformed .claude/settings.json made ai:sync turn every kit plugin on | kit lib/ai.mjs enabledPlugins |
+| [MOD-141](closed/2026-W47.md#mod-141) | Low | superseded | ai:sync dropped any opencode.json path under the kit's plugins folder | kit lib/ai.mjs reconcile |
+| [CMT-032](closed/2026-W47.md#cmt-032) | Info | superseded | plan()'s doc comment omitted what it now returns | kit lib/ai.mjs plan |
+| [TEST-022](closed/2026-W47.md#test-022) | Low | superseded | A short, empty, or non-PNG picture had no test in the PNG frame check | kit lib/design/index.mjs, test/design.test.mjs |
+| [ERR-040](closed/2026-W47.md#err-040) | Low | superseded | The PNG check read only 'PNG' at bytes 1 to 3 | kit lib/design/index.mjs pngSize |
+| [ERR-041](closed/2026-W47.md#err-041) | Low | superseded | wf design check passed with no pictures, and read whole files or threw on a folder | kit lib/design/index.mjs checkPictures |
+| [TEST-023](closed/2026-W47.md#test-023) | Low | superseded | Nothing checked that real configs pass the schema | kit lib/configdoc.mjs, test/settings.test.mjs |
+| [TEST-024](closed/2026-W47.md#test-024) | Info | superseded | A top-level $schema had no unknownKeys test | kit lib/config.mjs unknownKeys |
+| [TEST-025](closed/2026-W47.md#test-025) | Low | superseded | No test showed a bad launch.json stops init before any write | kit test/init.test.mjs |
+| [ERR-042](closed/2026-W47.md#err-042) | Low | superseded | A launch.json holding a JSON array or null crashed init with a TypeError | kit lib/design/view.mjs withViewServer |
+| [MOD-142](closed/2026-W47.md#mod-142) | Info | superseded | The sheet address said localhost while the server binds 127.0.0.1 | kit lib/design/view.mjs viewAddress |
+| [ERR-043](closed/2026-W47.md#err-043) | Low | superseded | A lane named like an object key, such as 1-constructor, crashed wf ready | kit lib/tracks.mjs steps |
+| [ERR-044](closed/2026-W47.md#err-044) | Low | superseded | A Waits on cell of 'None.' or a dash read as a row name | kit lib/lanes.mjs waitsOn |
+| [ERR-045](closed/2026-W47.md#err-045) | Low | superseded | A lane could wait on itself | kit lib/lanes.mjs laneProblems |
+| [MOD-143](closed/2026-W47.md#mod-143) | Low | superseded | Started lanes were the first two build-order groups by position | kit lib/lanes.mjs laneProblems |
+| [SEC-074](closed/2026-W47.md#sec-074) | Low | superseded | --agreed was accepted outside a lane's wf done | kit lib/tracks.mjs runTrack |
+| [CMT-033](closed/2026-W47.md#cmt-033) | Info | superseded | steps()'s doc comment sat above LANE_ASKS | kit lib/tracks.mjs |
+| [TEST-026](closed/2026-W47.md#test-026) | Low | superseded | The lane checks had no test through doc:check, nor for the waits skip or a missing contract row | kit test/lanes.test.mjs |
+| [ERR-046](closed/2026-W47.md#err-046) | Medium | superseded | The kit's storyboard check read only tracked files, where the old extension read the disk | kit lib/design/docchecks.mjs |
+| [MOD-144](closed/2026-W47.md#mod-144) | Low | superseded | A frame in the wrong folder was also reported as missing its picture | kit lib/design/docchecks.mjs |
+| [TEST-027](closed/2026-W47.md#test-027) | Low | superseded | The frame checks had no test for a png in the wrong section, a name in two folders, or a storyboard on disk | kit test/docchecks.test.mjs |
+| [CMT-034](closed/2026-W47.md#cmt-034) | Info | superseded | Why an empty screen list skips the storyboard was not said | kit lib/design/docchecks.mjs |
+| [MOD-146](closed/2026-W47.md#mod-146) | High | superseded | The auto runner picked systemd when it was installed but no user manager ran | kit lib/app/runner.mjs runnerKind |
+| [ERR-047](closed/2026-W47.md#err-047) | Medium | superseded | The process runner's stop did not wait for the group to exit | kit lib/app/runner.mjs processRunner stop |
+| [ERR-048](closed/2026-W47.md#err-048) | Medium | superseded | A stale or reused pid file could have the process runner signal an unrelated group | kit lib/app/runner.mjs processRunner pid |
+| [TEST-028](closed/2026-W47.md#test-028) | Low | superseded | The process runner's stop test passed without the process dying | kit test/platform.test.mjs |
+| [MOD-148](closed/2026-W47.md#mod-148) | Low | superseded | wf app stop, status, and logs needed a browser installed | kit lib/app/driver.mjs appSettings |
+| [STD-014](closed/2026-W47.md#std-014) | Low | superseded | app.web.sandbox read as covering every Chromium launch | kit lib/settings.mjs, web-app-testing SKILL.md |
+| [MOD-147](closed/2026-W47.md#mod-147) | Low | superseded | An exited unit not yet reaped looked active | kit lib/app/runner.mjs processRunner active |
+| [ERR-049](closed/2026-W47.md#err-049) | Medium | superseded | wf try skipped stop when prepare failed, and a signal while starting left servers and GreenMail running | kit lib/try/index.mjs tryOnce |
+| [ERR-050](closed/2026-W47.md#err-050) | Medium | superseded | Closing a try window stopped an agent's stand-in model and screen GreenMail | tools/testdata/app-hooks.mjs stop |
+| [ERR-051](closed/2026-W47.md#err-051) | Medium | superseded | wf try --keep on a half-built folder opened an empty app | kit lib/try/index.mjs tryOnce |
+| [ERR-052](closed/2026-W47.md#err-052) | Medium | superseded | A no answer was lost from wf try's repeat command | kit lib/try/index.mjs againCommand |
+| [SEC-075](closed/2026-W47.md#sec-075) | Medium | superseded | wf try for a Tauri app would open real data off Linux | kit lib/try/open.mjs openApp |
+| [ERR-053](closed/2026-W47.md#err-053) | Low | superseded | A web server with no url that failed to start was silent | kit lib/try/open.mjs openApp |
+| [ERR-054](closed/2026-W47.md#err-054) | Low | superseded | wf try sent SIGTERM to the servers and did not wait | kit lib/try/open.mjs openApp |
+| [ERR-055](closed/2026-W47.md#err-055) | Low | superseded | An archive for an app scenario with no plugin gave a confusing error | tools/testdata/try-hooks.mjs plan |
+| [SEC-076](closed/2026-W47.md#sec-076) | Low | superseded | A relative app.try.home resolved against the current folder | kit lib/try/index.mjs tryHome |
+| [MOD-149](closed/2026-W47.md#mod-149) | Info | superseded | wf try matched inherited answer keys, and asked cargo for the profiles three times a run | kit lib/try/index.mjs, tools/testdata/try-hooks.mjs |
+| [MOD-154](closed/2026-W47.md#mod-154) | Medium | superseded | Kit: lib/app/driver.mjs is 905 lines, and driver() is one 661-line closure | freeorbit-workflow/lib/app/driver.mjs:226 |
+| [MOD-155](closed/2026-W47.md#mod-155) | Medium | superseded | Kit: the web start, server wait, browser flags, and helpers are written two or three times | freeorbit-workflow/lib/try/open.mjs:19 |
+| [MOD-156](closed/2026-W47.md#mod-156) | Medium | superseded | Kit: three DevTools clients, and the design one has no timeout and drops page errors | freeorbit-workflow/lib/design/chromium.mjs:56 |
+| [MOD-157](closed/2026-W47.md#mod-157) | Low | superseded | Kit: runBoard is 119 lines and plan is 99 | freeorbit-workflow/lib/board/index.mjs:469 |
+| [MOD-158](closed/2026-W47.md#mod-158) | Low | superseded | Kit: small shared helpers copied between modules | freeorbit-workflow/lib/decisions.mjs:46 |
+| [MOD-159](closed/2026-W47.md#mod-159) | Low | superseded | Kit: two directory locks in driver.mjs, the second untested and swallowing errors | freeorbit-workflow/lib/app/driver.mjs:477 |
+| [MOD-160](closed/2026-W47.md#mod-160) | Low | superseded | Kit: bin/wf.mjs holds feature logic that belongs in lib | freeorbit-workflow/bin/wf.mjs:269 |
+| [MOD-161](closed/2026-W47.md#mod-161) | Low | superseded | Kit: lib/ has 26 top-level code files | freeorbit-workflow/lib/config.mjs:1 |
+| [MOD-162](closed/2026-W47.md#mod-162) | Low | superseded | Kit: lib/board/index.mjs re-exports for the tests only | freeorbit-workflow/lib/board/index.mjs:37 |
+| [TEST-030](closed/2026-W47.md#test-030) | Medium | superseded | Kit: the structure and deps scan scripts have no tests | freeorbit-workflow/plugins/review/scripts/structure-scan.py:62 |
+| [ERR-058](closed/2026-W47.md#err-058) | Low | superseded | Kit: lib/screens/run.mjs keeps project and run state in module-level mutables | freeorbit-workflow/lib/screens/run.mjs:62 |
+| [ERR-059](closed/2026-W47.md#err-059) | Low | superseded | Kit: failure paths in the review and screen scripts that mislead or stick | freeorbit-workflow/plugins/review/scripts/ledger.py:299 |
+| [CMT-038](closed/2026-W47.md#cmt-038) | Low | superseded | Kit: comments that sit on the wrong function or no longer hold in board and driver | freeorbit-workflow/lib/board/index.mjs:161 |
+| [CMT-039](closed/2026-W47.md#cmt-039) | Low | superseded | Kit: exported functions with no comment or a comment on the wrong symbol | freeorbit-workflow/lib/app/runner.mjs:25 |
+| [CMT-040](closed/2026-W47.md#cmt-040) | Low | superseded | Kit: docs that no longer hold | freeorbit-workflow/README.md:12 |
+| [NAME-013](closed/2026-W47.md#name-013) | Low | superseded | Kit: lib/index.mjs is not lib's entry, and settings names two things | freeorbit-workflow/lib/index.mjs:1 |
+| [SEC-077](closed/2026-W47.md#sec-077) | Medium | superseded | Kit: the e2e tester's Bash guard checks path text the shell then expands | freeorbit-workflow/plugins/core/hooks/guard.mjs:44 |
+| [SEC-078](closed/2026-W47.md#sec-078) | Medium | superseded | Kit: the guard's --real and db/logs/reset checks are bypassed by quoting | freeorbit-workflow/plugins/core/hooks/guard.mjs:114 |
+| [SEC-079](closed/2026-W47.md#sec-079) | Medium | superseded | Kit: wf app screenshot paths write anywhere the user can write | freeorbit-workflow/lib/app/driver.mjs:716 |
+| [SEC-080](closed/2026-W47.md#sec-080) | Medium | superseded | Kit: the generated board-sync workflow runs unpinned actions beside the monday token | freeorbit-workflow/lib/github.mjs:143 |
+| [SEC-081](closed/2026-W47.md#sec-081) | Medium | superseded | Kit: client comments from monday reach a full-tool session unmarked and unbounded | freeorbit-workflow/lib/board/feedback.mjs:48 |
+| [SEC-082](closed/2026-W47.md#sec-082) | Low | superseded | Kit: the guard checks path strings, not what Glob, Grep, or a link reach | freeorbit-workflow/plugins/core/hooks/guard.mjs:161 |
+| [SEC-083](closed/2026-W47.md#sec-083) | Low | superseded | Kit: picture labels reach ImageMagick's label: and -annotate unchecked | freeorbit-workflow/lib/design/annotate.mjs:74 |
+| [SEC-084](closed/2026-W47.md#sec-084) | Info | superseded | Kit: gitleaks reports the synthetic test token in five test files | freeorbit-workflow/test/board-frames.test.mjs:109 |
+| [MOD-113](closed/2026-W47.md#mod-113) | Low | verified | app-testing guesses from test-env values when to start the stand-in, and misses the catalog key | .claude/skills/app-testing/scripts/app.mjs:379 |
+| [MOD-115](closed/2026-W47.md#mod-115) | Low | verified | The debug model list is replaced in two places | crates/core/src/ai/models.rs:113 |
+| [MOD-116](closed/2026-W47.md#mod-116) | Low | verified | The catalog JSON shape is read and written by hand | crates/core/src/ai/models.rs:131 |
+| [MOD-119](closed/2026-W47.md#mod-119) | Low | verified | The controls check walks the frames folder itself | tools/design/controls.mjs:183 |
+| [MOD-120](closed/2026-W47.md#mod-120) | Info | verified | Settings styles .address in two blocks | apps/desktop/src/routes/settings/Settings.module.css:18 |
+| [SEC-063](closed/2026-W47.md#sec-063) | Low | verified | The kit deploy key stays configured for the rest of each job, and the build header says the job holds no secrets | .github/workflows/build.yml:87 |
+| [MOD-129](closed/2026-W47.md#mod-129) | Info | verified | freeorbit.code-workspace is gitignored but still tracked | .gitignore:48, freeorbit.code-workspace:7 |
+| [MOD-041](closed/2026-W47.md#mod-041) | Low | verified | copy_pass is 136 lines | plugins/uplink/backend/src/moving/copy/run.rs:41 |
+| [MOD-173](closed/2026-W47.md#mod-173) | Info | verified | absorb is 79 lines and updates each organization's fields inline | plugins/uplink/backend/src/services/scan/organizations/mod.rs:71 |
+| [DEP-010](closed/2026-W47.md#dep-010) | Info | accepted-risk | More packages behind their newest release, beyond DEP-007's list | `direct-outdated.txt` |
+| [UI-013](closed/2026-W47.md#ui-013) | Low | verified | The flag mark says a guide is listed in Check existing when it is not | plugins/uplink/ui/src/pages/accounts/guide/Flag.tsx:48 |
+| [UI-014](closed/2026-W47.md#ui-014) | Low | verified | Counts say guides but count services | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:64 |
+| [TEST-040](closed/2026-W47.md#test-040) | Low | verified | The own-task reply rules and the Delete ask toggle have no unit tests | plugins/uplink/backend/src/services/guides/reply.rs:504 |
+| [NAME-004](closed/2026-W47.md#name-004) | Low | verified | Ask has four meanings in the assistant code | crates/core/src/ai/proposal.rs:71 |
+| [MOD-233](closed/2026-W47.md#mod-233) | Info | verified | The next-part labels are listed a second time | plugins/uplink/ui/src/parts/NextPart.tsx:7 |
+| [CMT-061](closed/2026-W47.md#cmt-061) | Info | verified | Four public test-data functions have no comment | plugins/uplink/tools/testdata/src/assess/imap.rs:170 |
+| [MOD-051](closed/2026-W47.md#mod-051) | Low | verified | A new plugin in test data also touches the stamp list and writes four stub entry points | tools/testdata/src/stamp.rs:16 |
+| [TYPES-002](closed/2026-W47.md#types-002) | Low | verified | Watched table and topic names are typed by hand on the client | packages/plugin-client/src/changes.ts:21 |
+| [TEST-046](closed/2026-W47.md#test-046) | Low | verified | useLive's 500 ms gap and trailing read have no test | packages/plugin-client/src/live.ts:21 |
+| [MOD-185](closed/2026-W47.md#mod-185) | Low | verified | A request's history is worded in Rust for the export and again in TypeScript, and they differ | plugins/downlink/backend/src/export.rs:130 |
+| [MOD-230](closed/2026-W47.md#mod-230) | Low | verified | The fold-once cache for the shipped list is written twice and folds differently | plugins/downlink/backend/src/companies/list.rs:58 |
+| [MOD-186](closed/2026-W47.md#mod-186) | Low | verified | Downlink's backend test helpers are copied, and the shared ones sit in the export module | plugins/downlink/backend/src/requests/mod.rs:600 |
+| [MOD-214](closed/2026-W47.md#mod-214) | Low | verified | The test-data tool's run is 162 lines and repeats argument parsing | tools/testdata/src/main.rs:47 |
+| [NAME-014](closed/2026-W47.md#name-014) | Low | verified | Test data imports the Uplink crate as gmail | tools/testdata/src/uplink/live_states.rs:8 |
+| [ERR-023](closed/2026-W47.md#err-023) | Low | verified | The download can stay running after a failed start | crates/core/src/ai/models.rs:543 |
+| [MOD-114](closed/2026-W47.md#mod-114) | Low | verified | The plain-file-name check is written twice, with no test | crates/core/src/ai/models.rs:122 |
+| [MOD-234](closed/2026-W47.md#mod-234) | Low | verified | The icon-and-input search field is built and styled three times | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.module.css:43 |
+| [CMT-060](closed/2026-W47.md#cmt-060) | Info | verified | The assistant panel's key comment sits above the pane handle | apps/desktop/src/shell/Shell.tsx:63 |
+| [MOD-235](closed/2026-W47.md#mod-235) | Low | verified | Shell finds the assistant panel through DOM sibling order | apps/desktop/src/shell/Shell.tsx:75 |
+| [MOD-236](closed/2026-W47.md#mod-236) | Low | verified | The model download percent is worked out twice | crates/core/src/ai/models.rs:126 |
+| [MOD-207](closed/2026-W47.md#mod-207) | Low | verified | crates/core/src/ai has five files about the downloaded model with no group | crates/core/src/ai/models.rs:1 |
+| [NAME-016](closed/2026-W47.md#name-016) | Low | verified | Module and component names no longer say what they hold | plugins/uplink/backend/src/services/guides/flags.rs:1 |
+| [MOD-238](closed/2026-W47.md#mod-238) | Low | verified | lists is 102 lines | plugins/uplink/backend/src/services/guides/list.rs:191 |
+| [CMT-062](closed/2026-W47.md#cmt-062) | Info | verified | Reads::read has no doc comment | plugins/uplink/backend/src/services/guides/list.rs:172 |
+| [MOD-201](closed/2026-W47.md#mod-201) | Low | verified | One Guides view reads the checklist three times and the found guides three times | plugins/uplink/backend/src/services/guides/view.rs:67 |
+| [MOD-229](closed/2026-W47.md#mod-229) | Low | verified | watch_proposal rows are read into an Org twice, and watch SQL still sits outside store.rs | plugins/uplink/backend/src/finish/watch/mod.rs:239 |
+| [MOD-228](closed/2026-W47.md#mod-228) | Low | verified | My own card is no one to tell is decided twice, in two different ways | plugins/uplink/backend/src/tell/mod.rs:278 |
+| [UI-016](closed/2026-W47.md#ui-016) | Low | verified | The watch step's two busy labels read one checking flag that covers both jobs | plugins/uplink/backend/src/finish/watch/mod.rs:119 |
+| [MOD-209](closed/2026-W47.md#mod-209) | Low | verified | The own-task query and the found-guide label are each written twice | plugins/uplink/backend/src/services/guide/tasks.rs:143 |
+| [MOD-204](closed/2026-W47.md#mod-204) | Low | verified | The URL checks are written in several places | plugins/uplink/backend/src/services/guides/reply.rs:329 |
+| [MOD-179](closed/2026-W47.md#mod-179) | Info | verified | Mailbox-name encoding is applied at each IMAP call site | plugins/uplink/backend/src/imap.rs:294 |
+| [MOD-240](closed/2026-W47.md#mod-240) | Low | verified | The Tell tab's watched tables are a hand-kept copy of what tell::state reads | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:22 |
+| [TEST-047](closed/2026-W47.md#test-047) | Low | verified | Memoized row comparators list each field by hand, untested | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:190 |
+| [MOD-202](closed/2026-W47.md#mod-202) | Low | verified | The Guides UI repeats backend wording and rules | plugins/uplink/ui/src/pages/accounts/guides/guidesText.ts:4 |
+| [MOD-174](closed/2026-W47.md#mod-174) | Info | verified | The same .nowrap rule is written in two modules | apps/desktop/src/parts/DialogText.module.css:29 |
+| [MOD-206](closed/2026-W47.md#mod-206) | Low | verified | Other components over 100 lines that the ledger does not hold | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:94 |
+| [MOD-231](closed/2026-W47.md#mod-231) | Low | verified | Two more components over 100 lines | apps/desktop/src/shell/HandoverDialog.tsx:26 |
+| [MOD-218](closed/2026-W47.md#mod-218) | Low | verified | FoundGuide grows past the function limit | plugins/uplink/ui/src/pages/accounts/guide/FoundGuide.tsx:41 |
+| [MOD-205](closed/2026-W47.md#mod-205) | Low | verified | Guides tab components are over 100 lines | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:41 |
+| [MOD-194](closed/2026-W47.md#mod-194) | Low | verified | ClaudeGroup mixes three screens in one 139-line component | apps/desktop/src/routes/settings/ClaudeGroup.tsx:33 |
+| [MOD-190](closed/2026-W47.md#mod-190) | Low | verified | LetterStep is over 100 lines again | plugins/downlink/ui/src/pages/requests/letter/LetterStep.tsx:16 |
+| [MOD-054](closed/2026-W47.md#mod-054) | Low | verified | FinishRetire holds three screens in one 142-line body | plugins/uplink/ui/src/pages/finish/FinishRetire.tsx:12 |
+| [MOD-042](closed/2026-W47.md#mod-042) | Low | verified | Prepare and Move are over the line | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:43 |
+| [MOD-110](closed/2026-W47.md#mod-110) | Low | verified | Long hooks and components mix state, pollers, and handlers in one body | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:9 |
+| [MOD-046](closed/2026-W47.md#mod-046) | Low | verified | Settings keeps Appearance and Storage inline while its other groups are their own files | apps/desktop/src/routes/settings/Settings.tsx:92 |
+| [MOD-153](closed/2026-W47.md#mod-153) | Info | verified | The ui-kit Select is one long component | packages/ui-kit/src/controls/Select/Select.tsx:20 |
+| [MOD-239](closed/2026-W47.md#mod-239) | Low | verified | FinishWatch is 110 lines | plugins/uplink/ui/src/pages/finish/FinishWatch.tsx:14 |
+| [MOD-241](closed/2026-W47.md#mod-241) | Low | verified | FindNew and Requests stay over 100 lines after the memo glue | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:22 |
+| [MOD-243](closed/2026-W47.md#mod-243) | Low | verified | The page-size estimate is written twice, with a bare 4 for characters a token | crates/core/src/ai/claude/task.rs:255 |
+| [TEST-048](closed/2026-W47.md#test-048) | Info | verified | Plugin tests check the replace dialog's English sentences instead of its shape | plugins/uplink/tools/testdata/src/plugin_tests/guide_proposal.rs:259 |
+| [PERF-034](closed/2026-W47.md#perf-034) | Low | verified | A pane drag writes storage and redraws the shell on every pointer move | packages/ui-kit/src/layout/PaneHandle/PaneHandle.tsx:60 |
+| [PERF-036](closed/2026-W47.md#perf-036) | Low | verified | The Guides view scans every found guide per run row, and every row per waiting service | plugins/uplink/backend/src/services/guides/view.rs:86 |
+| [PERF-035](closed/2026-W47.md#perf-035) | Medium | verified | Every checklist read parses every found guide's JSON to get a set of organization keys | plugins/uplink/backend/src/services/guide/mod.rs:463 |
+| [PERF-014](closed/2026-W47.md#perf-014) | Low | verified | Long lists draw every row and regroup on every render (Requests, Find new) | plugins/downlink/ui/src/pages/requests/Requests.tsx:62 |
+| [PERF-012](closed/2026-W47.md#perf-012) | Medium | verified | Contacts cross IPC on every poll of three Uplink pages, and the Tell tab redraws every row | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:45 |
+| [PERF-030](closed/2026-W47.md#perf-030) | High | verified | The Tell tab re-reads, re-sends, and redraws every contact on any Uplink write | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:70 |
+| [PERF-009](closed/2026-W47.md#perf-009) | Low | verified | A masked chat reply is refilled from the start on every streamed token | crates/core/src/ai/chat.rs:96 |
+| [PERF-029](closed/2026-W47.md#perf-029) | Medium | verified | The chat's words wait at least 150 ms before the panel hears of them, then come at most twice a second | crates/core/src/ai/chat.rs:57 |
+| [PERF-021](closed/2026-W47.md#perf-021) | Low | verified | Tool servers are listed one after another, and the hang-up has no time limit | crates/core/src/ai/tool_server.rs:197 |
+| [PERF-028](closed/2026-W47.md#perf-028) | High | verified | Every pause check during a scan locks the app database and runs a query, once per message | crates/core/src/jobs/mod.rs:240 |
+| [SEC-060](closed/2026-W47.md#sec-060) | Info | verified | A debug test catalog puts its model id, file name, and runner build into paths unchecked | crates/core/src/ai/models.rs:131 |
+| [DEP-024](closed/2026-W47.md#dep-024) | Low | verified | lettre 0.11.23: a bare LF or CR in a body is not dot-stuffed | RUSTSEC-2026-0561 |
+| [DEP-023](closed/2026-W47.md#dep-023) | Medium | verified | lettre 0.11.23: a whitespace-only EHLO reply makes the client panic | RUSTSEC-2026-0562 |
+| [DEP-022](closed/2026-W47.md#dep-022) | Medium | verified | lettre 0.11.23: an address with a quoted local part is delivered to a different mailbox | RUSTSEC-2026-0563 |
+| [DEP-020](closed/2026-W47.md#dep-020) | High | verified | lettre 0.11.23: an SMTP reply with no end fills memory | RUSTSEC-2026-0565 |
+| [DEP-019](closed/2026-W47.md#dep-019) | High | verified | lettre 0.11.23: on a STARTTLS connection, someone on the network can forge SMTP replies | RUSTSEC-2026-0560 |
+| [SEC-098](closed/2026-W47.md#sec-098) | Medium | verified | A run's cap is checked against 6 to 10 cent estimates, while one task can cost many times that | plugins/uplink/backend/src/services/guides/run.rs:242 |
+| [MOD-242](closed/2026-W47.md#mod-242) | Low | rejected | Three Uplink UI files past 400 lines after the split | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:1 |
+| [PERF-037](closed/2026-W47.md#perf-037) | Low | accepted-cost | Accounts compares each read as JSON to skip an unchanged redraw | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:55 |
+| [PERF-020](closed/2026-W47.md#perf-020) | Low | accepted-cost | Downlink export runs about six queries per request after reading them all | plugins/downlink/backend/src/export.rs:50 |
+| [PERF-013](closed/2026-W47.md#perf-013) | Low | accepted-cost | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
+| [PERF-010](closed/2026-W47.md#perf-010) | Low | accepted-cost | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
+| [STD-015](closed/2026-W47.md#std-015) | Low | accepted-risk | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
+| [SEC-007](closed/2026-W47.md#sec-007) | Low | accepted-risk | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [UI-017](closed/2026-W47.md#ui-017) | Low | verified | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
 | [CMT-059](closed/2026-W47.md#cmt-059) | Low | verified | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
 | [ERR-079](closed/2026-W47.md#err-079) | Low | verified | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |

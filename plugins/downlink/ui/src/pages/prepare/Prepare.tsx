@@ -29,6 +29,8 @@ function steps(residence: Residence | null, picked: Picked, companies: MyCompany
       title: "Where you live",
       icon: "residence",
       ...residenceStep(residence, picked),
+      // Prepare names the law beside the place; the overview does not (D-DS-057).
+      ...(residence?.law ? { note: `${residenceStep(residence).note}, ${residence.law.name}` } : {}),
     },
     {
       id: "companies",
@@ -92,16 +94,17 @@ export function Prepare() {
     });
   }
 
+  const partSteps = steps(residence, picked, companies);
   return (
     <div className={styles.page}>
       <PartHeader
         plugin="Downlink"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Prepare"
-        pill={<Pill tone={residence || picked ? "progress" : "none"}>{residence || picked ? "In progress" : "Not started"}</Pill>}
+        pill={<PreparePill steps={partSteps} started={Boolean(residence || picked)} />}
         lead="Say where you live, then pick the companies to ask."
       />
-      <PartLayout steps={steps(residence, picked, companies)} open={step} onOpen={setStep}>
+      <PartLayout steps={partSteps} open={step} onOpen={setStep}>
         {step === "residence" && (
           <WhereYouLive
             choices={choices}
@@ -124,4 +127,10 @@ export function Prepare() {
       </PartLayout>
     </div>
   );
+}
+
+/** Done once both steps are done, as the frames draw it (D-DS-057); else In progress once started. */
+function PreparePill({ steps: list, started }: { steps: PartStep<StepId>[]; started: boolean }) {
+  if (list.every((one) => one.state === "done")) return <Pill tone="done">Done</Pill>;
+  return <Pill tone={started ? "progress" : "none"}>{started ? "In progress" : "Not started"}</Pill>;
 }

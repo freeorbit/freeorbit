@@ -92,6 +92,38 @@ Acceptance:
 
 Flows live in `user-flows.md` for that area, as mermaid flowcharts. Name nodes in camelCase with no spaces. A flow step maps to one or more story IDs. Mention those IDs in the paragraph under the diagram.
 
+## Plan docs
+
+An area may have a plan doc for the work that is not a story: research, rounds of questions with a domain expert, a trial, the architecture. Start one from the kit's `templates/plan.md`.
+
+- **Only work that is not a story.** A step leaves behind knowledge, a decision, or a tool. What a person can check by using the product is a story, built in the order the build order gives, and never repeated as a step.
+- **It ends where the build order takes over.** A phase that would be "build these stories" is left out; a step that unblocks a story names it under Unblocks.
+- **Shown to the client.** With `board.workItems.plans` listing it, each phase and step is a work item on the client's board, apart from the stories. `npx wf doc:check` checks its shape.
+
+```markdown
+## Phase 1. Understand the documents
+
+Learn what the documents hold before deciding what to build.
+
+| ID | Step | Who | Status | Leaves behind | Unblocks |
+| --- | --- | --- | --- | --- | --- |
+| W-APP-01 | 1.1 Profile each sample document | Developer | Done | A profile of each | |
+| W-APP-02 | 1.2 Get the missing records from the expert | Expert, developer | Waiting on Glen: asked 2026-11-20 | A contract for records | APP-03 |
+```
+
+- **A phase.** A `## Phase N. Title` heading, numbered 1, 2, 3 in order, a new one last. Under it a one-sentence lead, then the table. Other `##` sections are the team's and are not read.
+- **A step.** `ID`, then `Step`, `Who`, and `Status`. `Leaves behind` and `Unblocks` are optional.
+  - `ID` is `W-<prefix>-<nn>`, never reused. A step keeps it when renumbered, so its board item keeps the client's replies.
+  - `Step` is the step's number under its phase, then what is done.
+  - `Unblocks` lists the story IDs the step unblocks, comma-separated.
+- **Status.** One of these words, then a comma or colon and anything the client should read, such as `Later: after 1.7`.
+  - **Done.** Finished.
+  - **Now.** In hand.
+  - **Next.** Can start as soon as someone picks it up.
+  - **Later.** Waits on an earlier step.
+  - **Waiting.** `Waiting on <name>`: waits on a person outside the work, such as the client.
+- **What the client reads.** A phase's title and lead, and a step's text, Who, and Status, so none holds an ID, a link, a backtick, or a file path. `Leaves behind` is the team's and may.
+
 ## Logs
 
 The append-only records live in `docs/log/`. They grow every chunk, so nobody reads one whole, and each keeps a shape that grep can find:
@@ -123,7 +155,7 @@ Where each note goes is the table in [AGENTS.md](../../AGENTS.md).
 
 - **ID.** `Q-NNN`, one counter across the open and resolved logs, never reused.
 - **Needs.** The role that answers it, from `roles`, or `client`, which the client's board asks on its story's item. A row under a chunk's heading is an open sign-off for `npx wf signoffs` until it moves out, except a `client` one, which never holds a merge.
-- **From.** Who raised it: a role, or `client (<channel>)`.
+- **From.** Who raised it: a role, `client (<channel>)`, or `team (<channel>)` for a teammate's comment on a board.
 - **Story.** The story IDs it touches, or `none`. **Raised** is the date.
 - **Detail.** The Question cell is one short sentence. More goes in one bullet per ID under the table, `- **Q-012.** ...`, with sub-bullets if needed.
 - **Revisit.** An untied question blocks nothing, so its detail says when to ask it again: a `Revisit when: ...` line on its bullet or a sub-bullet, or `--revisit "<when>"` on `npx wf question add`. `npx wf doc:facts status` lists each trigger for chunk start and the code review, and names the untied questions with none.

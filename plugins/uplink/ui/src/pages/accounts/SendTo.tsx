@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { onHandoverSent, openHandover, useHandoverTargets, type HandoverDone } from "@freeorbit/plugin-client";
-import { Button, Icon, Inset } from "@freeorbit/ui-kit";
+import { Button, counted, Icon, Inset } from "@freeorbit/ui-kit";
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -41,7 +41,7 @@ export function useSendTo(busy: boolean) {
 
 /** What went, once the user approved. The checklist is unchanged. */
 function SentLine({ sent }: { sent: HandoverDone }) {
-  const what = `${sent.sent} ${sent.sent === 1 ? "service" : "services"}`;
+  const what = counted(sent.sent, "service", "services");
   return (
     <Inset className={styles.sentLine} role="status">
       <Icon name="done" />

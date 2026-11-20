@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import {
   commands,
@@ -26,6 +26,7 @@ import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
 import styles from "./Accounts.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 type Tab = "checklist" | "scan" | "guides" | "contacts";
 
@@ -50,6 +51,11 @@ async function loadAccounts() {
   ]);
   const guides = app.assistantOn ? await unwrap(commands.uplinkGuides()) : null;
   return { scan, tell, fromGmail: prepare.mailFromGmail, guides };
+}
+
+/** `old` when `next` holds the same data, so React skips the redraw. */
+function keepIfSame<T>(old: T, next: T): T {
+  return JSON.stringify(old) === JSON.stringify(next) ? old : next;
 }
 
 /** The open tab: the one saved for this part, or the one the scan suggests. Null until that is known. */
@@ -92,6 +98,120 @@ function Note({ note }: { note: TabNote }) {
   return note.state ? <Status state={note.state}>{note.text}</Status> : <>{note.text}</>;
 }
 
+/** The tab row's tabs, each with its note. Guides shows only with the assistant on (GM-35.1). */
+function accountTabs(status: ScanStatus | null, guides: GuidesView | null, tellSummary: ReturnType<typeof tellStatus>) {
+  const phase = status?.phase ?? "need-archive";
+  const services = status?.services ?? [];
+  return [
+    { id: "scan" as const, label: "Scan", note: <Note note={status ? scanNote(phase, status.done, status.total) : null} /> },
+    {
+      id: "checklist" as const,
+      label: "Checklist",
+      note: <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />,
+    },
+    ...(guides ? [{ id: "guides" as const, label: "Guides", note: <Note note={guidesNote(guides)} /> }] : []),
+    { id: "contacts" as const, label: "Tell your contacts", note: <Note note={tellNote(tellSummary)} /> },
+  ];
+}
+
+/** The end of the tab row: the hidden help's way back, then Send to and Export once there are services. */
+function TabActions({
+  showHelp,
+  hasServices,
+  sendTo,
+  busy,
+  onShowHelp,
+  onExport,
+}: {
+  showHelp: boolean;
+  hasServices: boolean;
+  sendTo: ReactNode;
+  busy: boolean;
+  onShowHelp: () => void;
+  onExport: () => void;
+}) {
+  return (
+    <>
+      {/* A hidden help strip comes back from the end of the tab row, as gm-accounts-help-hidden draws it. */}
+      {showHelp && (
+        <Button variant="text" size="small" onClick={onShowHelp}>
+          About this step
+        </Button>
+      )}
+      {hasServices && (
+        <>
+          {sendTo}
+          <Button size="small" onClick={onExport} disabled={busy}>
+            <Icon name="export" size="small" />
+            Export
+          </Button>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The checklist tab: its help strip, the nudge to Guides, and the list once the scan has found services. */
+function ChecklistTab({
+  status,
+  busy,
+  actions,
+  help,
+  nudge,
+  toFind,
+  onFindGuides,
+}: {
+  status: ScanStatus | null;
+  busy: boolean;
+  actions: ReturnType<typeof useChecklistActions>;
+  help: ReturnType<typeof useHiddenHelp>;
+  nudge: ReturnType<typeof useHiddenHelp>;
+  toFind: number;
+  onFindGuides: () => void;
+}) {
+  const services = status?.services ?? [];
+  return (
+    <section className={styles.checklist}>
+      {help.hidden === false && (
+        <HelpStrip title="About the checklist" hidden={false} onHide={() => void help.set(true)} onShow={() => void help.set(false)}>
+          {CHECKLIST_HELP}
+        </HelpStrip>
+      )}
+      {services.length === 0 ? (
+        <p>The checklist fills in as the scan goes.</p>
+      ) : (
+        <Checklist
+          rows={services}
+          order={status?.order ?? "suggested"}
+          categories={status?.categories ?? []}
+          busy={busy}
+          onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
+          onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
+          onMove={(organization, direction) => void actions.moveService(organization, direction)}
+          onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
+          onReset={() => void actions.resetOrder()}
+          onAdd={actions.addService}
+          onRemove={actions.removeService}
+          onGuideChanged={() => void actions.refresh()}
+          progressNote={
+            toFind > 0 && nudge.hidden === false ? (
+              <>
+                <span>{counted(toFind, "service has", "services have")} no guide.</span>
+                <Button variant="text" size="small" onClick={onFindGuides}>
+                  Find guides
+                </Button>
+                <Button variant="text" size="small" onClick={() => void nudge.set(true)}>
+                  Hide
+                </Button>
+              </>
+            ) : undefined
+          }
+        />
+      )}
+    </section>
+  );
+}
+
 // gm-accounts. Three tabs: the scan, the checklist, and telling contacts, in that order (GM-13 to GM-20, GM-27, GM-31, GM-32).
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
@@ -104,17 +224,18 @@ export function Accounts() {
   const sendTo = useSendTo(busy);
 
   useLive(loadAccounts, pluginJobs(PLUGIN), {
+    // A read that changed nothing keeps the old values, so the 600-row
+    // checklist is not redrawn for another job's progress (PERF-011).
     onData: (next) => {
-      setStatus(next.scan);
-      setTell(next.tell);
+      setStatus((old) => keepIfSame(old, next.scan));
+      setTell((old) => keepIfSame(old, next.tell));
       setFromGmail(next.fromGmail);
-      setGuides(next.guides);
+      setGuides((old) => keepIfSame(old, next.guides));
       setError(null);
     },
     onError: (err) => setError(errorText(err)),
   });
 
-  const phase = status?.phase ?? "need-archive";
   const services = status?.services ?? [];
   const part = accountsPart(services, status?.phase, tell);
   const tellSummary = tellStatus(tell);
@@ -133,36 +254,18 @@ export function Accounts() {
         actions={part.state === "done" && <NextPart to="finish" />}
       />
       <PageTabs
-        tabs={[
-          { id: "scan", label: "Scan", note: <Note note={status ? scanNote(phase, status.done, status.total) : null} /> },
-          {
-            id: "checklist",
-            label: "Checklist",
-            note: <Note note={checklistLabel(services) ? { text: checklistLabel(services).trim() } : null} />,
-          },
-          ...(guides ? [{ id: "guides" as const, label: "Guides", note: <Note note={guidesNote(guides)} /> }] : []),
-          { id: "contacts", label: "Tell your contacts", note: <Note note={tellNote(tellSummary)} /> },
-        ]}
+        tabs={accountTabs(status, guides, tellSummary)}
         active={tab}
         onSelect={setTab}
         actions={
-          <>
-            {/* A hidden help strip comes back from the end of the tab row, as gm-accounts-help-hidden draws it. */}
-            {tab === "checklist" && help.hidden && (
-              <Button variant="text" size="small" onClick={() => void help.set(false)}>
-                About this step
-              </Button>
-            )}
-            {services.length > 0 && (
-              <>
-                {sendTo.buttons}
-                <Button size="small" onClick={() => void actions.exportChecklist()} disabled={busy}>
-                  <Icon name="export" size="small" />
-                  Export
-                </Button>
-              </>
-            )}
-          </>
+          <TabActions
+            showHelp={tab === "checklist" && Boolean(help.hidden)}
+            hasServices={services.length > 0}
+            sendTo={sendTo.buttons}
+            busy={busy}
+            onShowHelp={() => void help.set(false)}
+            onExport={() => void actions.exportChecklist()}
+          />
         }
       />
       {sendTo.line}
@@ -185,42 +288,15 @@ export function Accounts() {
       )}
 
       {tab === "checklist" && (
-        <section className={styles.checklist}>
-          {help.hidden === false && (
-            <HelpStrip title="About the checklist" hidden={false} onHide={() => void help.set(true)} onShow={() => void help.set(false)}>
-              {CHECKLIST_HELP}
-            </HelpStrip>
-          )}
-          {toFind > 0 && nudge.hidden === false && (
-            <p className={styles.nudge}>
-              {toFind === 1 ? "1 service has" : `${toFind} services have`} no guide.
-              <Button variant="text" size="small" onClick={() => setTab("guides")}>
-                Find guides
-              </Button>
-              <Button variant="text" size="small" onClick={() => void nudge.set(true)}>
-                Hide
-              </Button>
-            </p>
-          )}
-          {services.length === 0 ? (
-            <p>The checklist fills in as the scan goes.</p>
-          ) : (
-            <Checklist
-              rows={services}
-              order={status?.order ?? "suggested"}
-              categories={status?.categories ?? []}
-              busy={busy}
-              onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
-              onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
-              onMove={(organization, direction) => void actions.moveService(organization, direction)}
-              onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
-              onReset={() => void actions.resetOrder()}
-              onAdd={actions.addService}
-              onRemove={actions.removeService}
-              onGuideChanged={() => void actions.refresh()}
-            />
-          )}
-        </section>
+        <ChecklistTab
+          status={status}
+          busy={busy}
+          actions={actions}
+          help={help}
+          nudge={nudge}
+          toFind={toFind}
+          onFindGuides={() => setTab("guides")}
+        />
       )}
 
       {tab === "guides" && guides && <GuidesTab guides={guides} onGuides={setGuides} onChanged={() => void actions.refresh()} />}

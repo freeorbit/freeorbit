@@ -85,13 +85,12 @@ pub use services::guide::{
 pub use services::guide_proposal::{
     ask_with as guide_proposal_ask_with, subject_for as guide_subject, GUIDE_ACTION,
 };
+pub use services::guide_store::flags::{GuideFlag, GuideWhich};
 pub use services::guides::check::{GuideCheckRow, GuideCheckTask};
-pub use services::guides::flags::{GuideFlag, GuideWhich};
-pub use services::guides::list::{AddedTask, FindRow, FoundReviewRow, GuideLists};
+pub use services::guides::list::{AddedTask, FindRow, FindWhy, FoundReviewRow, GuideLists};
 pub use services::guides::request::TOOL_LINE as GUIDES_TOOL_LINE;
 pub use services::guides::run::{
-    start as start_guides_run, start_check as start_guide_check, Started as GuidesStarted,
-    JOB_KIND as GUIDES_JOB_KIND,
+    start as start_guides_run, Started as GuidesStarted, JOB_KIND as GUIDES_JOB_KIND,
 };
 pub use services::guides::store::{
     RunKind as GuidesRunKind, RunState as GuidesRunState, ServiceState as GuidesServiceState,
@@ -100,9 +99,8 @@ pub use services::guides::view::{
     ask_delete_account as ask_guide_delete_account, discard as discard_found_guides, flag_guide,
     guides as guides_view, mark_checked as mark_guides_checked,
     mark_run_seen as mark_guides_run_seen, running as guides_running, save_found_as_own,
-    set_check_ticks as set_guide_check_ticks, set_ticks as set_guide_ticks,
-    stop as stop_guides_run, stop_cut_run as stop_cut_guides_run, unflag_guide, GuidePick,
-    GuidesView, RunRow as GuidesRunRow, RunView as GuidesRunView,
+    set_ticks as set_guide_ticks, stop as stop_guides_run, stop_cut_run as stop_cut_guides_run,
+    unflag_guide, GuidePick, GuidesView, RunRow as GuidesRunRow, RunView as GuidesRunView,
 };
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,
@@ -116,8 +114,8 @@ pub use services::scan::{
 #[cfg(feature = "dev-catalog")]
 pub use services::ship::{ship_preview, ship_write, ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
 pub use shell::{
-    copy_folders, copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps,
-    move_view, read_archive_steps, start_scan_steps, tell_send_steps, MoveView,
+    copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps, move_view,
+    read_archive_steps, start_scan_steps, tell_send_steps, MoveView,
 };
 pub use takeout::archive::Snapshot as TakeoutSnapshot;
 pub use takeout::{
@@ -330,162 +328,5 @@ mod tests {
             Some(Duration::from_secs(15 * 60))
         );
         assert_eq!(Uplink::new().tick(&ctx, &[]).unwrap(), Vec::new());
-    }
-
-    #[test]
-    fn the_list_is_the_snapshot_in_file_order_with_nothing_picked() {
-        // GM-03.1, GM-03.2, GM-03.4
-        let (_dir, core) = installed();
-        let ctx = core.context(ID).unwrap();
-        let choice = provider_choice(&ctx).unwrap();
-        assert_eq!(choice.snapshot, "October 2026");
-        assert_eq!(choice.picked_id, None);
-        assert_eq!(
-            choice
-                .providers
-                .iter()
-                .map(|row| row.id.as_str())
-                .collect::<Vec<_>>(),
-            vec!["proton", "tuta", "mailfence", "zoho", "fastmail"]
-        );
-        for row in &choice.providers {
-            for fact in [
-                &row.privacy,
-                &row.price,
-                &row.domain,
-                &row.encryption,
-                &row.storage,
-            ] {
-                assert!(!fact.is_empty(), "{} is missing a fact", row.id);
-            }
-        }
-    }
-
-    #[test]
-    fn picking_again_replaces_the_pick() {
-        let (_dir, core) = installed();
-        let ctx = core.context(ID).unwrap();
-        let picked = pick_provider(&ctx, "mailfence").unwrap();
-        assert_eq!(picked.picked_id.as_deref(), Some("mailfence"));
-        let changed = pick_provider(&ctx, "zoho").unwrap();
-        assert_eq!(changed.picked_id.as_deref(), Some("zoho"));
-        assert_eq!(changed.providers.len(), 5);
-    }
-
-    #[test]
-    fn an_unknown_provider_is_refused() {
-        let (_dir, core) = installed();
-        let ctx = core.context(ID).unwrap();
-        assert!(pick_provider(&ctx, "no-such").is_err());
-        assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
-    }
-
-    /// D-APP-079: how long a Takeout read takes to stop once paused, on an
-    /// archive named by FREEORBIT_PERF_ARCHIVE (d27-huge, from
-    /// `freeorbit-testdata generate uplink d27-huge`). Run by hand:
-    /// `cargo test --release -p freeorbit-uplink time_a_paused_read -- --ignored --nocapture`.
-    #[test]
-    #[ignore = "timing: needs FREEORBIT_PERF_ARCHIVE"]
-    fn time_a_paused_read() {
-        use std::time::{Duration, Instant};
-        let path = std::env::var("FREEORBIT_PERF_ARCHIVE").expect("FREEORBIT_PERF_ARCHIVE");
-        let (_dir, core) = installed();
-        core.note_file(ID, takeout::FILE_KEY, std::path::Path::new(&path))
-            .unwrap();
-        let ctx = core.context(ID).unwrap();
-        let pause_at: u32 = std::env::var("FREEORBIT_PERF_PAUSE_AT")
-            .map(|n| n.parse().unwrap())
-            .unwrap_or(u32::MAX);
-        let (mut calls, mut asked) = (0u32, None::<Instant>);
-        let start = Instant::now();
-        let run = takeout::read(&ctx, &mut || {
-            calls += 1;
-            if calls >= pause_at {
-                asked.get_or_insert_with(Instant::now);
-                return true;
-            }
-            false
-        })
-        .unwrap();
-        let stopped = asked.map(|at| at.elapsed()).unwrap_or(Duration::ZERO);
-        let domains: i64 = ctx
-            .with_db(|conn| {
-                Ok(conn.query_row("SELECT count(*) FROM takeout_domain", [], |r| r.get(0))?)
-            })
-            .unwrap_or(-1);
-        println!(
-            "read ran {:.1} s, {calls} pause checks, {domains} domains saved, {run:?}; pause to stop {} ms",
-            start.elapsed().as_secs_f64(),
-            stopped.as_millis()
-        );
-    }
-
-    // GM-01.13: an archive moved after it was picked is named in the step's
-    // status, which still loads, and a read says which file is gone.
-    #[test]
-    fn a_moved_archive_is_named_and_the_step_still_opens() {
-        let (dir, core) = installed();
-        let path = dir.path().join("takeout-001.zip");
-        std::fs::write(&path, b"x").unwrap();
-        core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
-        std::fs::remove_file(&path).unwrap();
-        let ctx = core.context(ID).unwrap();
-        let status = takeout::status(&ctx, None, None).unwrap();
-        assert!(status.file_missing);
-        assert_eq!(status.file_name.as_deref(), Some("takeout-001.zip"));
-        let err = takeout::read(&ctx, &mut || false).unwrap_err().to_string();
-        assert!(err.starts_with("takeout-001.zip is no longer"), "{err}");
-    }
-
-    // GM-01.5
-    #[test]
-    fn a_failed_read_leaves_no_summary() {
-        let (dir, core) = installed();
-        // A zip with no `Takeout/` folder: the reader's classes are in
-        // takeout/archive.rs; this checks only that a failure keeps nothing.
-        let path = dir.path().join("photos.zip");
-        {
-            use std::io::Write;
-            let mut writer = zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
-            writer
-                .start_file(
-                    "Photos/IMG_0001.jpg",
-                    zip::write::SimpleFileOptions::default(),
-                )
-                .unwrap();
-            writer.write_all(b"\xFF\xD8\xFF\xD9").unwrap();
-            writer.finish().unwrap();
-        }
-        core.note_file(ID, takeout::FILE_KEY, &path).unwrap();
-        let ctx = core.context(ID).unwrap();
-        let err = takeout::read(&ctx, &mut || false).unwrap_err();
-        assert!(err.to_string().contains("does not look like"));
-        assert!(takeout::summary(&ctx).unwrap().is_none());
-    }
-
-    #[test]
-    fn a_pick_from_the_questionnaire_survives_the_migration() {
-        use freeorbit_plugin_api::rusqlite::Connection;
-
-        let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(crate::migrations::MIGRATIONS[0])
-            .unwrap();
-        conn.execute_batch(crate::migrations::MIGRATIONS[1])
-            .unwrap();
-        conn.execute(
-            "INSERT INTO provider_choice VALUES (1, 'strong', 'skip', 'skip', 'skip', 'skip', 'tuta')",
-            [],
-        )
-        .unwrap();
-        conn.execute_batch(crate::migrations::MIGRATIONS[2])
-            .unwrap();
-        let picked: String = conn
-            .query_row(
-                "SELECT provider_id FROM provider_pick WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert_eq!(picked, "tuta");
     }
 }

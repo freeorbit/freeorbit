@@ -9,6 +9,8 @@ use super::*;
 /// One task's own guide, for the export: the tab's name and what the user wrote.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct OwnTab {
+    /// The tab's id: a built-in task's, or `own-<n>` (GM-31).
+    pub(crate) id: String,
     pub(crate) label: String,
     pub(crate) added: bool,
     pub(crate) guide: Option<OwnGuide>,
@@ -29,18 +31,7 @@ pub(crate) fn own_guides(
                 ))
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        let mut stmt =
-            conn.prepare("SELECT organization, id, name FROM own_task ORDER BY position")?;
-        let tasks = stmt
-            .query_map([], |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                ))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok((guides, tasks))
+        Ok((guides, super::tasks::read_own_tasks(conn, None)?))
     })?;
     let mut by_tab: BTreeMap<(String, String), OwnGuide> = BTreeMap::new();
     for (organization, task, json) in guides {
@@ -56,6 +47,7 @@ pub(crate) fn own_guides(
         for organization in ours {
             let guide = by_tab.remove(&(organization.clone(), task.id().to_owned()));
             map.entry(organization).or_default().push(OwnTab {
+                id: task.id().to_owned(),
                 label: task.label().to_owned(),
                 added: false,
                 guide,
@@ -63,8 +55,9 @@ pub(crate) fn own_guides(
         }
     }
     for (organization, id, name) in tasks {
-        let guide = by_tab.remove(&(organization.clone(), id));
+        let guide = by_tab.remove(&(organization.clone(), id.clone()));
         map.entry(organization).or_default().push(OwnTab {
+            id,
             label: name,
             added: true,
             guide,

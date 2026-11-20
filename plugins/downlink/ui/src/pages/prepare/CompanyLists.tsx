@@ -174,7 +174,7 @@ function FromUplink({
                   <span className={styles.name}>{company.name}</span>
                   <span className={styles.detail}>{uplinkLine(company)}</span>
                 </span>
-                <Button disabled={busy} onClick={() => onEdit(company)}>
+                <Button size="small" disabled={busy} onClick={() => onEdit(company)}>
                   Add a contact
                 </Button>
               </li>
@@ -221,10 +221,10 @@ function YourList({
             </span>
             {company.editable && (
               <span className={styles.buttons}>
-                <Button disabled={busy} onClick={() => onEdit(company)}>
+                <Button size="small" disabled={busy} onClick={() => onEdit(company)}>
                   Edit
                 </Button>
-                <Button disabled={busy} onClick={() => onRemove(company)}>
+                <Button size="small" disabled={busy} onClick={() => onRemove(company)}>
                   Remove
                 </Button>
               </span>

@@ -98,3 +98,57 @@ pub fn pick_provider_with(
     })?;
     provider_choice_with(ctx, catalog)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{installed, ID};
+
+    #[test]
+    fn the_list_is_the_snapshot_in_file_order_with_nothing_picked() {
+        // GM-03.1, GM-03.2, GM-03.4
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let choice = provider_choice(&ctx).unwrap();
+        assert_eq!(choice.snapshot, "October 2026");
+        assert_eq!(choice.picked_id, None);
+        assert_eq!(
+            choice
+                .providers
+                .iter()
+                .map(|row| row.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["proton", "tuta", "mailfence", "zoho", "fastmail"]
+        );
+        for row in &choice.providers {
+            for fact in [
+                &row.privacy,
+                &row.price,
+                &row.domain,
+                &row.encryption,
+                &row.storage,
+            ] {
+                assert!(!fact.is_empty(), "{} is missing a fact", row.id);
+            }
+        }
+    }
+
+    #[test]
+    fn picking_again_replaces_the_pick() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        let picked = pick_provider(&ctx, "mailfence").unwrap();
+        assert_eq!(picked.picked_id.as_deref(), Some("mailfence"));
+        let changed = pick_provider(&ctx, "zoho").unwrap();
+        assert_eq!(changed.picked_id.as_deref(), Some("zoho"));
+        assert_eq!(changed.providers.len(), 5);
+    }
+
+    #[test]
+    fn an_unknown_provider_is_refused() {
+        let (_dir, core) = installed();
+        let ctx = core.context(ID).unwrap();
+        assert!(pick_provider(&ctx, "no-such").is_err());
+        assert_eq!(provider_choice(&ctx).unwrap().picked_id, None);
+    }
+}

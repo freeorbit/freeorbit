@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Button, ConfirmDialog, ErrorLine, Inset, TextField } from "@freeorbit/ui-kit";
 
-import { capCents, dollars, guides, ticked, type PickRow } from "./guidesText.ts";
+import { capCents, dollars, guides, roundDollars, ticked, type CapRange, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 // gm-guides-confirm. What is sent for each service, the estimate, and the cap
@@ -13,6 +13,7 @@ export function FetchDialog({
   kind = "find",
   rows,
   capCents: startCap,
+  capRange,
   busy,
   error,
   onFetch,
@@ -21,6 +22,7 @@ export function FetchDialog({
   kind?: "find" | "check";
   rows: PickRow[];
   capCents: number;
+  capRange: CapRange;
   busy: boolean;
   error: string | null;
   onFetch: (capCents: number) => void;
@@ -31,7 +33,8 @@ export function FetchDialog({
   const [tried, setTried] = useState(false);
   const picked = rows.filter((row) => row.ticked && row.held === null);
   const total = ticked(rows);
-  const cents = capCents(cap);
+  const cents = capCents(cap, capRange);
+  const outOfRange = `The cap takes ${roundDollars(capRange.min)} to ${roundDollars(capRange.max)}.`;
   const shown = all ? picked : picked.slice(0, 2);
   const check = kind === "check";
   const fetchLabel = `${check ? "Check" : "Fetch"} ${guides(total.guides)}`;
@@ -92,10 +95,11 @@ export function FetchDialog({
           <TextField aria-label="Stop at" value={cap} onChange={(event) => setCap(event.target.value)} />
         </span>
       </div>
-      <ErrorLine text={tried && cents === null ? "The cap takes $0.10 to $100." : error} />
+      <ErrorLine text={tried && cents === null ? outOfRange : error} />
       <p className={styles.muted}>
         No new service starts once the next one could pass the cap, and one already started stops at its share of it,
-        so a run stays within the cap. Billed to your Claude account.
+        so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step.
+        Billed to your Claude account.
       </p>
     </ConfirmDialog>
   );

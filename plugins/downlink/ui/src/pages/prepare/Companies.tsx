@@ -4,7 +4,7 @@ import { commands, errorText, type Handover, type MyCompany, unwrap, useAction }
 import { Button, ErrorLine, Icon, SearchField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
-import { countLine } from "../../text/companyLines.ts";
+import { addLabel, countLine, savedNote } from "../../text/companyLines.ts";
 import { RemoveDialog } from "../../parts/RemoveDialog.tsx";
 import { today } from "../../text/today.ts";
 import { AddCompany } from "./AddCompany.tsx";
@@ -32,55 +32,32 @@ export function Companies({
   const [note, setNote] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
   const found = useListSearch(query, setError);
+  // The list again after an edit or a removal, which change it on their own.
+  const reload = () =>
+    void unwrap(commands.downlinkMyCompanies())
+      .then(onCompanies)
+      .catch((err) => setError(errorText(err)));
 
-  async function addPicked() {
-    await run(async () => {
-      const before = new Set(companies.map((company) => company.id));
-      const next = await unwrap(commands.downlinkPickCompanies(picked, today()));
-      onCompanies(next);
+  const addPicked = () =>
+    run(async () => {
+      const next = await addAndOpen(companies, picked);
+      onCompanies(next.companies);
       setPicked([]);
       setQuery("");
-      // All the new ones are added, and the first new one opens (DR-03).
-      // They are added in pick order, so the lowest new id is the first picked.
-      const first = next.filter((company) => !before.has(company.id)).sort((a, b) => a.id - b.id)[0];
-      if (first) openRequests(PLUGIN, `company-${first.id}`);
-      else setNote("They are already on your list.");
+      if (!next.opened) setNote("They are already on your list.");
     });
-  }
 
-  if (editing) {
-    return (
-      <AddCompany
-        company={editing === "new" ? null : editing}
-        onDone={(saved, existing, listed) => {
-          setEditing(null);
-          unwrap(commands.downlinkMyCompanies())
-            .then(onCompanies)
-            .catch((err) => setError(errorText(err)));
-          if (saved)
-            setNote(
-              existing
-                ? `${saved.name} is already on your list.`
-                : listed
-                  ? `Saved ${saved.name}. It is ${listed} in the list, so it uses that entry, with the contact you typed.`
-                  : `Saved ${saved.name}.`,
-            );
-        }}
-      />
-    );
-  }
+  const edited = (saved: MyCompany | null, existing: boolean, listed?: string | null) => {
+    setEditing(null);
+    reload();
+    if (saved) setNote(savedNote(saved.name, existing, listed ?? null));
+  };
+  if (editing) return <AddCompany company={editing === "new" ? null : editing} onDone={edited} />;
 
   const searching = query.trim().length > 0;
   return (
     <section className={styles.step}>
-      <div className={styles.head}>
-        <h2 className={styles.title}>Companies</h2>
-        <span className={styles.muted}>{countLine(companies)}</span>
-      </div>
-      <StepHelp stepId="companies" title="About the company list">
-        The list comes from an open database of privacy contacts, checked before it ships. It can be out of date, and
-        the company's own privacy policy has the last word.
-      </StepHelp>
+      <CompaniesHead companies={companies} />
 
       <SearchField
         className={styles.search}
@@ -113,17 +90,12 @@ export function Companies({
         />
       )}
 
-      <div className={styles.actions}>
-        {searching && (
-          <Button variant="primary" disabled={busy || picked.length === 0} onClick={() => void addPicked()}>
-            {picked.length > 1 ? `Add ${picked.length} companies` : picked.length === 1 ? "Add 1 company" : "Add companies"}
-          </Button>
-        )}
-        <Button variant="text" size="small" onClick={() => setEditing("new")}>
-          <Icon name="add" />
-          Add one that is not listed
-        </Button>
-      </div>
+      <CompanyActions
+        picked={searching ? picked.length : null}
+        busy={busy}
+        onAdd={() => void addPicked()}
+        onNew={() => setEditing("new")}
+      />
       {note && <p className={styles.note} role="status">{note}</p>}
       <ErrorLine text={error} />
 
@@ -134,12 +106,67 @@ export function Companies({
           onRemoved={() => {
             setRemoving(null);
             setNote(`Removed ${removing.name}.`);
-            unwrap(commands.downlinkMyCompanies())
-              .then(onCompanies)
-              .catch((err) => setError(errorText(err)));
+            reload();
           }}
         />
       )}
     </section>
+  );
+}
+
+/**
+ * Add the picked list entries, and open the first new one (DR-03). They are
+ * added in pick order, so the lowest new id is the first picked. Returns the
+ * list and whether one opened; none opens when all were there already.
+ */
+async function addAndOpen(companies: MyCompany[], picked: string[]): Promise<{ companies: MyCompany[]; opened: boolean }> {
+  const before = new Set(companies.map((company) => company.id));
+  const next = await unwrap(commands.downlinkPickCompanies(picked, today()));
+  const first = next.filter((company) => !before.has(company.id)).sort((a, b) => a.id - b.id)[0];
+  if (first) openRequests(PLUGIN, `company-${first.id}`);
+  return { companies: next, opened: Boolean(first) };
+}
+
+/** The step's title, its count, and what the list is (DR-03). */
+function CompaniesHead({ companies }: { companies: MyCompany[] }) {
+  return (
+    <>
+      <div className={styles.head}>
+        <h2 className={styles.title}>Companies</h2>
+        <span className={styles.muted}>{countLine(companies)}</span>
+      </div>
+      <StepHelp stepId="companies" title="About the company list">
+        The list comes from an open database of privacy contacts, checked before it ships. It can be out of date, and
+        the company's own privacy policy has the last word.
+      </StepHelp>
+    </>
+  );
+}
+
+/** Add what is picked, shown while searching, and add one not on the list (DR-03, DR-04). */
+function CompanyActions({
+  picked,
+  busy,
+  onAdd,
+  onNew,
+}: {
+  /** How many are picked, or null when not searching. */
+  picked: number | null;
+  busy: boolean;
+  onAdd: () => void;
+  onNew: () => void;
+}) {
+  return (
+    <div className={styles.actions}>
+      {picked !== null && (
+        <Button variant="primary" disabled={busy || picked === 0} onClick={onAdd}>
+          {addLabel(picked)}
+        </Button>
+      )}
+      <Button variant="text" size="small" onClick={onNew}>
+        <Icon name="add" />
+        Add one that is not listed
+      </Button>
+    </div>
   );
 }

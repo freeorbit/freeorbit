@@ -5,8 +5,8 @@
 //! `ready`, which the others build from.
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
-use gmail::{ItemState, MoveItem};
+use freeorbit_uplink as uplink;
+use uplink::{ItemState, MoveItem};
 
 use super::{files, Profile, BODY, CARDS, PICKED, SUBJECT, TWELVE, TWELVE_FROM_D27};
 use crate::new_provider::{self, Script, MARA, TOMAS};
@@ -136,7 +136,7 @@ pub(crate) fn ready_with(
     set_up(core, provider, MARA)?;
     move_done(core, MARA, SCRATCH)?;
     if skip_contacts {
-        gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped)?;
+        uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped)?;
     }
     let d39 = new_provider::start(script, MARA).map_err(other)?;
     if let Some(server) = &d39 {
@@ -153,7 +153,7 @@ pub(crate) fn ready(core: &Core, script: Script) -> Result<Option<MailboxStandIn
 
 /// The addresses the app lists for these cards, by name.
 pub(crate) fn emails_of(core: &Core, numbers: &[u32]) -> Result<Vec<String>, CoreError> {
-    let tell = gmail::tell_state(&core.context(UPLINK)?, &[])?;
+    let tell = uplink::tell_state(&core.context(UPLINK)?, &[])?;
     numbers
         .iter()
         .map(|n| {
@@ -169,7 +169,7 @@ pub(crate) fn emails_of(core: &Core, numbers: &[u32]) -> Result<Vec<String>, Cor
 
 fn told_none(core: &Core) -> Result<(), CoreError> {
     ready(core, Script::Ok)?;
-    gmail::tell_finish_without(&core.context(UPLINK)?)?;
+    uplink::tell_finish_without(&core.context(UPLINK)?)?;
     Ok(())
 }
 
@@ -177,25 +177,25 @@ fn told_none(core: &Core) -> Result<(), CoreError> {
 pub(crate) fn picked(core: &Core, script: Script) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = ready(core, script)?;
     let ctx = core.context(UPLINK)?;
-    gmail::tell_pick(&ctx, &emails_of(core, &PICKED)?, true)?;
-    gmail::tell_set_message(&ctx, SUBJECT, BODY)?;
+    uplink::tell_pick(&ctx, &emails_of(core, &PICKED)?, true)?;
+    uplink::tell_set_message(&ctx, SUBJECT, BODY)?;
     Ok(d39)
 }
 
 /// Picked, then the send job run once against DS-GM-39 under `script`.
 pub(crate) fn sent(core: &Core, script: Script) -> Result<Option<MailboxStandIn>, CoreError> {
     let d39 = picked(core, script)?;
-    gmail::run_tell_job(&core.context(UPLINK)?, &mut || false)?;
+    uplink::run_tell_job(&core.context(UPLINK)?, &mut || false)?;
     Ok(d39)
 }
 
 fn by_hand(core: &Core) -> Result<(), CoreError> {
     ready(core, Script::Proton)?;
     let ctx = core.context(UPLINK)?;
-    gmail::tell_set_message(&ctx, SUBJECT, BODY)?;
-    gmail::tell_pick(&ctx, &emails_of(core, &[1, 2])?, true)?;
-    gmail::tell_mark_told(&ctx)?;
-    gmail::tell_pick(&ctx, &emails_of(core, &[3, 4, 7])?, true)?;
+    uplink::tell_set_message(&ctx, SUBJECT, BODY)?;
+    uplink::tell_pick(&ctx, &emails_of(core, &[1, 2])?, true)?;
+    uplink::tell_mark_told(&ctx)?;
+    uplink::tell_pick(&ctx, &emails_of(core, &[3, 4, 7])?, true)?;
     Ok(())
 }
 
@@ -224,7 +224,7 @@ pub(crate) fn twelve_picked(
         .iter()
         .filter_map(|n| CARDS[*n as usize - 1].told_at.map(str::to_owned))
         .collect();
-    let tell = gmail::tell_state(&ctx, &[])?;
+    let tell = uplink::tell_state(&ctx, &[])?;
     let plain = |email: &str| {
         email.is_ascii() && email.matches('@').count() == 1 && !email.contains(char::is_whitespace)
     };
@@ -240,8 +240,8 @@ pub(crate) fn twelve_picked(
     if emails.len() != TWELVE.len() + TWELVE_FROM_D27 {
         return Err(other("DS-GM-36 small lists 6 contacts with a plain email"));
     }
-    gmail::tell_pick(&ctx, &emails, true)?;
-    gmail::tell_set_message(&ctx, SUBJECT, BODY)?;
+    uplink::tell_pick(&ctx, &emails, true)?;
+    uplink::tell_set_message(&ctx, SUBJECT, BODY)?;
     Ok(d39)
 }
 
@@ -252,12 +252,12 @@ fn twelve_ai(core: &Core) -> Result<(), CoreError> {
 
 fn twelve_two_failed(core: &Core) -> Result<(), CoreError> {
     let _d39 = twelve_picked(core, Script::SmtpMixed)?;
-    gmail::run_tell_job(&core.context(UPLINK)?, &mut || false)?;
+    uplink::run_tell_job(&core.context(UPLINK)?, &mut || false)?;
     Ok(())
 }
 
 fn typical(core: &Core) -> Result<(), CoreError> {
     ready_with(core, Profile::Typical, Script::Ok, false)?;
-    gmail::tell_pick_all(&core.context(UPLINK)?, true)?;
+    uplink::tell_pick_all(&core.context(UPLINK)?, true)?;
     Ok(())
 }

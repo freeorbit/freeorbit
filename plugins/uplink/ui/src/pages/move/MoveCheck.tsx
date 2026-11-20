@@ -64,7 +64,7 @@ export function MoveCheck({
           busy={busy}
           onAccept={() => onAcceptFolder(folder.name)}
         >
-          <Button onClick={onRetry} disabled={busy || copy?.phase === "running"}>
+          <Button size="small" onClick={onRetry} disabled={busy || copy?.phase === "running"}>
             Retry the folder
           </Button>
         </DifferenceRow>
@@ -77,7 +77,7 @@ export function MoveCheck({
           busy={busy}
           onAccept={() => onAccept(row.item)}
         >
-          <Button onClick={() => onBack(row.item)}>Back to {NAMES[row.item]}</Button>
+          <Button size="small" onClick={() => onBack(row.item)}>Back to {NAMES[row.item]}</Button>
         </DifferenceRow>
       ))}
       <p className={styles.footnote}>
@@ -167,7 +167,7 @@ function DifferenceRow({
       <p className={styles.quiet}>{help}</p>
       <div className={styles.row}>
         {children}
-        <Button variant="primary" onClick={onAccept} disabled={busy}>
+        <Button size="small" variant="primary" onClick={onAccept} disabled={busy}>
           Accept and continue
         </Button>
       </div>

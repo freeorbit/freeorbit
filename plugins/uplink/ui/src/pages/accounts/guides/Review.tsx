@@ -14,8 +14,9 @@ import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { GuideEditor } from "../guide/GuideEditor.tsx";
+import { replaceKeptLine } from "../guide/foundView.ts";
 import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
-import { openLink } from "../guide/ServiceGuide.tsx";
+import { openLink } from "../guide/openLink.ts";
 import { guides, plural } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
@@ -100,7 +101,7 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
   const row = picks[at];
   const tab = guide && row ? foundTab(guide, row.task) : undefined;
   const label = row ? (row.label) : "";
-  const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, `${row?.name}, ${label}`);
+  const replace = useReplaceFound(row?.organization ?? "", row?.task ?? "change-email", !!tab?.own, tab ? replaceKeptLine(tab) : "", `${row?.name}, ${label}`);
 
   useEffect(() => {
     if (!row) return;
@@ -227,60 +228,22 @@ export function Review({
 
   return (
     <div className={styles.review}>
-      <Panel className={`${styles.listPanel} ${styles.reviewList}`}>
-        <div className={styles.scroll}>
-          {byRun(rows).map((group) => (
-            <div key={group.run} role="group" aria-label={`Run of ${group.found}`}>
-              <div className={styles.groupRow}>
-                <Checkbox
-                  checked={group.rows.every((row) => ticks.has(key(row)))}
-                  onChange={(event) => toggle(group.rows, event.target.checked)}
-                >
-                  <span className={styles.strong}>
-                    Run of {shortDate(group.found)} · {guides(group.rows.length)}
-                  </span>
-                </Checkbox>
-              </div>
-              {group.rows.map((row) => (
-                <div key={key(row)} className={shown && key(shown) === key(row) ? styles.rowOpen : styles.row}>
-                  <Checkbox checked={ticks.has(key(row))} onChange={(event) => toggle([row], event.target.checked)}>
-                    <span className={styles.name}>{row.name}</span>
-                    <span className={styles.why}>
-                      {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
-                    </span>
-                  </Checkbox>
-                  {row.warning && <span className={styles.waiting}>{row.warning}</span>}
-                  <Button variant="text" size="small" className={styles.push} onClick={() => setOpen(key(row))}>
-                    Open
-                  </Button>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div className={styles.footBar}>
-          <span className={styles.strong}>{picks.length} ticked</span>
-          <Button
-            size="small"
-            variant="primary"
-            disabled={busy || picks.length === 0}
-            onClick={() => onMarkChecked(picks)}
-          >
-            Mark checked
-          </Button>
-          <Button size="small" disabled={busy || picks.length === 0} onClick={() => setEditing(picked)}>
-            {picks.length > 0 ? `Edit ${picks.length}` : "Edit"}
-          </Button>
-          <Button size="small" disabled={busy || picks.length === 0} onClick={() => setAsking(true)}>
-            Discard
-          </Button>
-        </div>
-      </Panel>
+      <ReviewList
+        rows={rows}
+        ticks={ticks}
+        shown={shown ? key(shown) : null}
+        ticked={picks.length}
+        busy={busy}
+        onToggle={toggle}
+        onOpen={setOpen}
+        onMarkChecked={() => onMarkChecked(picks)}
+        onEdit={() => setEditing(picked)}
+        onDiscard={() => setAsking(true)}
+      />
       {shown && <Detail key={key(shown)} row={shown} />}
       {asking && (
-        <ConfirmDialog
-          title={`Discard ${guides(picks.length)}?`}
-          confirmLabel={`Discard ${guides(picks.length)}`}
+        <DiscardDialog
+          picked={picked}
           busy={busy}
           onConfirm={() => {
             setAsking(false);
@@ -288,11 +251,107 @@ export function Review({
             setTicks(new Set());
           }}
           onCancel={() => setAsking(false)}
-        >
-          <p>{named(picked)} leave Review and their services. Our guides and your own stay as they are.</p>
-          <p className={styles.muted}>This cannot be undone. A new run can fetch them again, at its cost.</p>
-        </ConfirmDialog>
+        />
       )}
     </div>
+  );
+}
+
+/** Review's list, by run, with its ticks and the foot's actions (GM-40.1). */
+function ReviewList({
+  rows,
+  ticks,
+  shown,
+  ticked,
+  busy,
+  onToggle,
+  onOpen,
+  onMarkChecked,
+  onEdit,
+  onDiscard,
+}: {
+  rows: FoundReviewRow[];
+  ticks: Set<string>;
+  /** The open row's key. */
+  shown: string | null;
+  ticked: number;
+  busy: boolean;
+  onToggle: (list: FoundReviewRow[], on: boolean) => void;
+  onOpen: (rowKey: string) => void;
+  onMarkChecked: () => void;
+  onEdit: () => void;
+  onDiscard: () => void;
+}) {
+  return (
+    <Panel className={`${styles.listPanel} ${styles.reviewList}`}>
+      <div className={styles.scroll}>
+        {byRun(rows).map((group) => (
+          <div key={group.run} role="group" aria-label={`Run of ${group.found}`}>
+            <div className={styles.groupRow}>
+              <Checkbox
+                checked={group.rows.every((row) => ticks.has(key(row)))}
+                onChange={(event) => onToggle(group.rows, event.target.checked)}
+              >
+                <span className={styles.strong}>
+                  Run of {shortDate(group.found)} · {guides(group.rows.length)}
+                </span>
+              </Checkbox>
+            </div>
+            {group.rows.map((row) => (
+              <div key={key(row)} className={shown === key(row) ? styles.rowOpen : styles.row}>
+                <Checkbox checked={ticks.has(key(row))} onChange={(event) => onToggle([row], event.target.checked)}>
+                  <span className={styles.name}>{row.name}</span>
+                  <span className={styles.why}>
+                    {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
+                  </span>
+                </Checkbox>
+                {row.warning && <span className={styles.waiting}>{row.warning}</span>}
+                <Button variant="text" size="small" className={styles.push} onClick={() => onOpen(key(row))}>
+                  Open
+                </Button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className={styles.footBar}>
+        <span className={styles.strong}>{ticked} ticked</span>
+        <Button size="small" variant="primary" disabled={busy || ticked === 0} onClick={onMarkChecked}>
+          Mark checked
+        </Button>
+        <Button size="small" disabled={busy || ticked === 0} onClick={onEdit}>
+          {ticked > 0 ? `Edit ${ticked}` : "Edit"}
+        </Button>
+        <Button size="small" disabled={busy || ticked === 0} onClick={onDiscard}>
+          Discard
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+// gm-guides-discard. Asks before the ticked found guides go (GM-40).
+function DiscardDialog({
+  picked,
+  busy,
+  onConfirm,
+  onCancel,
+}: {
+  picked: FoundReviewRow[];
+  busy: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  return (
+    <ConfirmDialog
+      title={`Discard ${guides(picked.length)}?`}
+      confirmLabel={`Discard ${guides(picked.length)}`}
+      busy={busy}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    >
+      <p>{named(picked)} leave Review and their services. Our guides and your own stay as they are.</p>
+      <p className={styles.muted}>This cannot be undone. A new run can fetch them again, at its cost.</p>
+    </ConfirmDialog>
   );
 }

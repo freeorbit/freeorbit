@@ -49,9 +49,15 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     }
 
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let session = rt.block_on(prepare_folders(&account, &mut work));
-    let mut session = match session {
-        Ok(session) => session,
+    let session = rt.block_on(prepare_folders(&account, &mut work, pause));
+    let session = match session {
+        Ok(Some(session)) => session,
+        Ok(None) => {
+            // Every new folder is made before the first pause check, so the
+            // destinations are kept as they are.
+            save_destinations(ctx, &work)?;
+            return Ok(JobRun::Paused);
+        }
         Err(err) => {
             fail_all(ctx, &mut work, &err)?;
             return Ok(JobRun::Finished);
@@ -60,83 +66,20 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     save_destinations(ctx, &work)?;
     set_states(ctx, &work, FolderState::Copying)?;
 
+    let mut copier = Copier {
+        ctx,
+        rt: &rt,
+        session,
+        work,
+        start,
+        total,
+        visited: 0,
+        stop: None,
+    };
     let mut seen = 0u64;
-    let mut visited = 0u64;
-    let mut stop: Option<ImapError> = None;
-    let save = |work: &BTreeMap<String, Work>, at: u64| -> Result<(), PluginError> {
-        // The status bar says how many are in, beside the share of the mail
-        // gone through (37n); it changes only at a checkpoint.
-        let copied: u64 = work.values().map(|item| item.copied).sum();
-        ctx.report(at, total, &copied_line(copied));
-        ctx.with_tx(|conn| {
-            conn.execute(
-                "INSERT INTO imap_progress (id, seen) VALUES (1, ?1)
-                 ON CONFLICT(id) DO UPDATE SET seen = ?1",
-                params![at as i64],
-            )?;
-            for (name, item) in work {
-                conn.execute(
-                    "UPDATE imap_folder SET copied = ?2, turned_away = ?3, new_folder = ?4 WHERE gmail = ?1",
-                    params![name, item.copied as i64, item.turned_away as i64, item.new_folder],
-                )?;
-            }
-            Ok(())
-        })
-    };
-    // One message into each ticked folder it is in. Returns false to stop.
-    let mut copy_one = |message: Incoming<'_>| -> Result<bool, PluginError> {
-        visited += 1;
-        let folders = mbox::folders_of(message.labels);
-        if message.too_big {
-            // Too large to hold for an append; counted as turned away.
-            for folder in &folders {
-                if let Some(item) = work.get_mut(folder).filter(|item| item.failed.is_none()) {
-                    item.turned_away += 1;
-                }
-            }
-        } else {
-            let id = imap::message_id(&message.bytes[..header_end(message.bytes)]);
-            for folder in &folders {
-                let Some(item) = work.get_mut(folder) else {
-                    continue;
-                };
-                if item.failed.is_some() {
-                    continue;
-                }
-                // One already on the server stands for one message here, so a
-                // second message with the same ID is still sent.
-                if let Some(left) = id.as_ref().and_then(|id| item.present.get_mut(id)) {
-                    if *left > 0 {
-                        *left -= 1;
-                        item.copied += 1;
-                        continue;
-                    }
-                }
-                let sent = rt.block_on(imap::append(
-                    &mut session,
-                    &item.destination,
-                    &message.flags,
-                    message.date.as_deref(),
-                    message.bytes,
-                ));
-                match sent {
-                    Ok(()) => item.copied += 1,
-                    Err(ImapError::No(_)) => item.turned_away += 1,
-                    Err(err) => {
-                        stop = Some(err);
-                        return Ok(false);
-                    }
-                }
-            }
-        }
-        if (start + visited).is_multiple_of(CHECKPOINT_EVERY) {
-            save(&work, start + visited)?;
-        }
-        Ok(true)
-    };
     let paused = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
         let (n, paused) = crate::gmail_imap::each_message(ctx, start, pause, &mut |message| {
-            copy_one(Incoming {
+            copier.message(Incoming {
                 bytes: &message.bytes,
                 labels: &message.labels,
                 flags: message.flags.clone(),
@@ -152,20 +95,27 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         let mut skip = start;
         archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
             mbox::messages::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
-                copy_one(Incoming {
-                    bytes: &message.bytes,
-                    labels: message.labels,
-                    flags: mbox::flags_of(message.labels),
-                    date: message.date.and_then(mbox::imap_date),
-                    too_big: message.too_big,
-                })
-                .map_err(std::io::Error::other)
+                copier
+                    .message(Incoming {
+                        bytes: &message.bytes,
+                        labels: message.labels,
+                        flags: mbox::flags_of(message.labels),
+                        date: message.date.and_then(mbox::imap_date),
+                        too_big: message.too_big,
+                    })
+                    .map_err(std::io::Error::other)
             })
             .map_err(read_failed)
         })?
     };
+    let Copier {
+        session,
+        mut work,
+        stop,
+        ..
+    } = copier;
     let paused = paused || stop.is_some();
-    save(&work, start + seen)?;
+    checkpoint(ctx, &work, start + seen, total)?;
     rt.block_on(imap::sign_out(session));
 
     if let Some(err) = stop {
@@ -177,6 +127,121 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
     }
     finish_folders(ctx, &work)?;
     Ok(JobRun::Finished)
+}
+
+/// A pass's copying, message by message (MOD-041): the folders' work, the
+/// signed-in session, and how far it has read.
+struct Copier<'a> {
+    ctx: &'a PluginContext,
+    rt: &'a tokio::runtime::Runtime,
+    session: imap::Imap,
+    work: BTreeMap<String, Work>,
+    /// Messages read before this pass.
+    start: u64,
+    total: u64,
+    /// Messages read in this pass.
+    visited: u64,
+    /// The error that stopped the copy, when one did.
+    stop: Option<ImapError>,
+}
+
+impl Copier<'_> {
+    /// One message into each ticked folder it is in. Returns false to stop.
+    fn message(&mut self, message: Incoming<'_>) -> Result<bool, PluginError> {
+        self.visited += 1;
+        let folders = mbox::folders_of(message.labels);
+        if message.too_big {
+            // Too large to hold for an append; counted as turned away.
+            for folder in &folders {
+                if let Some(item) = self
+                    .work
+                    .get_mut(folder)
+                    .filter(|item| item.failed.is_none())
+                {
+                    item.turned_away += 1;
+                }
+            }
+        } else if !self.send(&message, &folders) {
+            return Ok(false);
+        }
+        let at = self.start + self.visited;
+        if at.is_multiple_of(CHECKPOINT_EVERY) {
+            checkpoint(self.ctx, &self.work, at, self.total)?;
+        }
+        Ok(true)
+    }
+
+    /// Append one message to each of its folders not failed. A message already
+    /// on the server counts as copied. Returns false when the connection
+    /// failed, with the error kept in `stop`.
+    fn send(&mut self, message: &Incoming<'_>, folders: &[String]) -> bool {
+        let id = imap::message_id(&message.bytes[..header_end(message.bytes)]);
+        for folder in folders {
+            let Some(item) = self.work.get_mut(folder) else {
+                continue;
+            };
+            if item.failed.is_some() {
+                continue;
+            }
+            // One already on the server stands for one message here, so a
+            // second message with the same ID is still sent.
+            if let Some(left) = id.as_ref().and_then(|id| item.present.get_mut(id)) {
+                if *left > 0 {
+                    *left -= 1;
+                    item.copied += 1;
+                    continue;
+                }
+            }
+            let sent = self.rt.block_on(imap::append(
+                &mut self.session,
+                &item.destination,
+                &message.flags,
+                message.date.as_deref(),
+                message.bytes,
+            ));
+            match sent {
+                Ok(()) => item.copied += 1,
+                Err(ImapError::No(_)) => item.turned_away += 1,
+                Err(err) => {
+                    self.stop = Some(err);
+                    return false;
+                }
+            }
+        }
+        true
+    }
+}
+
+/// Keep the place and each folder's counts. The status bar says how many are
+/// in, beside the share of the mail gone through (37n); it changes only at a
+/// checkpoint.
+fn checkpoint(
+    ctx: &PluginContext,
+    work: &BTreeMap<String, Work>,
+    at: u64,
+    total: u64,
+) -> Result<(), PluginError> {
+    let copied: u64 = work.values().map(|item| item.copied).sum();
+    ctx.report(at, total, &copied_line(copied));
+    ctx.with_tx(|conn| {
+        conn.execute(
+            "INSERT INTO imap_progress (id, seen) VALUES (1, ?1)
+             ON CONFLICT(id) DO UPDATE SET seen = ?1",
+            params![at as i64],
+        )?;
+        let mut stmt = conn.prepare_cached(
+            "UPDATE imap_folder SET copied = ?2, turned_away = ?3, new_folder = ?4 WHERE gmail = ?1",
+        )?;
+        for (name, item) in work {
+            stmt.execute(params![
+                name,
+                item.copied as i64,
+                item.turned_away as i64,
+                item.new_folder
+            ])?;
+        }
+        Ok(())
+    })
 }
 
 /// A failed pass over the archive as a sentence. A failure of the copy itself
@@ -217,10 +282,12 @@ fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), Plugi
 }
 
 /// Sign in, make each new folder, and read what each folder already holds.
+/// `None`, signed out, when `pause` stopped the read.
 async fn prepare_folders(
     account: &imap::Account,
     work: &mut BTreeMap<String, Work>,
-) -> Result<imap::Imap, ImapError> {
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<Option<imap::Imap>, ImapError> {
     let mut session = imap::sign_in(account).await?;
     // A folder ticked after the sign-in gets its destination now (37n).
     if work.values().any(|item| item.destination.is_empty()) {
@@ -234,14 +301,20 @@ async fn prepare_folders(
             item.new_folder = !exists;
         }
     }
-    for item in work.values_mut() {
-        if item.new_folder {
-            imap::create(&mut session, &item.destination).await?;
-            item.new_folder = false;
-        }
-        item.present = imap::message_ids(&mut session, &item.destination).await?;
+    for item in work.values_mut().filter(|item| item.new_folder) {
+        imap::create(&mut session, &item.destination).await?;
+        item.new_folder = false;
     }
-    Ok(session)
+    for item in work.values_mut() {
+        match imap::message_ids(&mut session, &item.destination, pause).await? {
+            Some(present) => item.present = present,
+            None => {
+                imap::sign_out(session).await;
+                return Ok(None);
+            }
+        }
+    }
+    Ok(Some(session))
 }
 
 /// Keep each folder's destination, with what the copy worked out at sign-in.

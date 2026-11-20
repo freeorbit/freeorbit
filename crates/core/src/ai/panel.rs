@@ -7,7 +7,7 @@ use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_encrypted, ModelChoice};
 use crate::ai::cloud::is_cloud;
-use crate::ai::models::{ModelHome, ModelOption};
+use crate::ai::local::models::{ModelHome, ModelOption};
 use crate::ai::types::Target;
 use crate::{app::settings, Core, CoreError};
 

@@ -4,6 +4,7 @@
 //! never sees the key, and nothing it gets back is stored by core.
 
 use std::fmt;
+use std::num::NonZeroU64;
 
 /// One fixed request. Every field but `data` is the plugin's own, never typed
 /// by the user, so the request stays what the plugin's tool line says it sends.
@@ -24,8 +25,8 @@ pub struct WebTask {
     pub fetch_domains: Vec<String>,
     /// The most this task may cost, in millionths of a dollar: each round's
     /// reply is held to what is left, and the task stops before a round that
-    /// could pass it (SEC-098). Zero means no limit.
-    pub max_cost_micros: u64,
+    /// could pass it (SEC-098). Never zero, so no task runs uncapped (SEC-105).
+    pub max_cost_micros: NonZeroU64,
 }
 
 /// What came back. The plugin checks `reply` before it keeps any of it.
@@ -54,11 +55,17 @@ pub enum WebTaskError {
     /// This one task failed: a timeout, an overload, a refusal of the request,
     /// or a reply cut off. The next may still run (GM-37.9).
     Service(String),
+    /// Core sent nothing, since even the first round could pass the task's
+    /// share of the cap (SEC-098). Nothing was spent, and the run is at its cap.
+    OverShare(String),
 }
 
 impl fmt::Display for WebTaskError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let (Self::Unavailable(text) | Self::Account(text) | Self::Service(text)) = self;
+        let (Self::Unavailable(text)
+        | Self::Account(text)
+        | Self::Service(text)
+        | Self::OverShare(text)) = self;
         f.write_str(text)
     }
 }

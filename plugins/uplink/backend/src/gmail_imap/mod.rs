@@ -347,9 +347,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
             let mut done = 0u64;
             'folders: for folder in &listed {
                 let label = label_of(folder);
-                let mailbox = session
-                    .examine(&crate::mailbox_name::encode(&folder.name))
-                    .await?;
+                let mailbox = imap::examine(&mut session, &folder.name).await?;
                 // A page at a time, with a pause between pages, so a pause in
                 // All Mail stops within one page, not after the whole folder
                 // (PERF-004).
@@ -424,6 +422,9 @@ fn save_read(
     let mut bytes = 0u64;
     ctx.with_tx(|tx| {
         tx.execute("DELETE FROM gmail_imap_message", [])?;
+        // Prepared once for every message (PERF-041).
+        let mut insert =
+            tx.prepare_cached("INSERT INTO gmail_imap_message (id, labels) VALUES (?1, ?2)")?;
         for (key, message) in seen {
             let mut labels = message.labels.clone();
             if !message.read {
@@ -437,10 +438,7 @@ fn save_read(
                 domains.insert(domain.clone());
             }
             bytes += message.bytes;
-            tx.execute(
-                "INSERT INTO gmail_imap_message (id, labels) VALUES (?1, ?2)",
-                params![key, list],
-            )?;
+            insert.execute(params![key, list])?;
         }
         let contacts: i64 = tx.query_row("SELECT COUNT(*) FROM contact", [], |row| row.get(0))?;
         let calendars: i64 = tx.query_row("SELECT COUNT(*) FROM takeout_calendar", [], |row| {
@@ -570,7 +568,8 @@ mod tests {
         ] {
             assert!(!code.contains(write), "the Gmail side calls {write}");
         }
-        assert!(code.contains(".examine("));
+        // Folders open read-only, through imap's one wrapper (MOD-179).
+        assert!(code.contains("imap::examine("));
         assert!(code.contains("BODY.PEEK[]"));
     }
 

@@ -58,6 +58,7 @@ import {
   Wrench,
   type LucideIcon,
   Search,
+  X,
 } from "lucide-react";
 
 import styles from "./Icon.module.css";
@@ -75,6 +76,7 @@ const ICONS = {
   calendar: Calendar,
   catalog: LayoutGrid,
   checkCopy: ListChecks,
+  clear: X,
   company: Building2,
   contacts: Contact,
   copy: Copy,

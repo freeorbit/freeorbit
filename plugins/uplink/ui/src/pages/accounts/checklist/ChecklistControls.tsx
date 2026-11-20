@@ -1,5 +1,6 @@
 import { Button, Panel, Progress as ProgressBar, type ProgressTone, Select, Status } from "@freeorbit/ui-kit";
 import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
+import type { ReactNode } from "react";
 
 import styles from "./ChecklistControls.module.css";
 
@@ -15,8 +16,9 @@ export const STATUS_COUNTS: { id: FoundService["status"]; label: string; segment
 /** Each status's share of the bar, as the frames' done steps (MOD-099). */
 const SEGMENT_TONE: Record<string, ProgressTone> = { done: "done", unsubscribe: "done-mid", delete: "done-light", skipped: "muted" };
 
-/** The bar and counts above the checklist. The active status filter's count is bold. */
-export function Progress({ rows, active }: { rows: FoundService[]; active: string }) {
+/** The bar and counts above the checklist. The active status filter's count is bold.
+ * A note, such as how many services have no guide, takes the box's last row (gm-accounts-found). */
+export function Progress({ rows, active, note }: { rows: FoundService[]; active: string; note?: ReactNode }) {
   const total = rows.length;
   const counts = new Map<string, number>();
   for (const row of rows) counts.set(row.status, (counts.get(row.status) ?? 0) + 1);
@@ -44,6 +46,7 @@ export function Progress({ rows, active }: { rows: FoundService[]; active: strin
           );
         })}
       </div>
+      {note && <div className={styles.note}>{note}</div>}
     </Panel>
   );
 }

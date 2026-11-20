@@ -110,7 +110,7 @@ export const commands = {
 	/**  Ask the model to write an action's text. It arrives in `assistant_draft`. */
 	startAssistantDraft: (pluginId: string, actionId: string) => typedError<null, CommandError>(__TAURI_INVOKE("start_assistant_draft", { pluginId, actionId })),
 	/**  Ask for the topic's text rewritten in the user's words, from the panel's box. */
-	rewriteAssistantTopic: (pluginId: string, ask: string) => typedError<null, CommandError>(__TAURI_INVOKE("rewrite_assistant_topic", { pluginId, ask })),
+	rewriteAssistantTopic: (pluginId: string, words: string) => typedError<null, CommandError>(__TAURI_INVOKE("rewrite_assistant_topic", { pluginId, words })),
 	/**  How the plugin's draft stands. */
 	assistantDraft: (pluginId: string) => typedError<DraftState_Serialize, CommandError>(__TAURI_INVOKE("assistant_draft", { pluginId })),
 	/**  Forget a finished draft, once the page has it. */
@@ -574,13 +574,7 @@ export type AssistantProposal_Deserialize = {
 	sections: ProposalSection_Deserialize[],
 	/**  Only pages the connected tool returned. */
 	sources: ProposalLink[],
-	/**  Save would replace something the user wrote, so it asks first. */
-	replacesOwn: boolean,
-	/**
-	 *  The plugin ships its own guide for this, which stays when the user's
-	 *  is replaced. Without one, what is replaced cannot be brought back.
-	 */
-	hasOurs: boolean,
+	wording: ProposalWording_Deserialize,
 };
 
 /**  A model's reply, read into a proposal the user can save. */
@@ -590,13 +584,7 @@ export type AssistantProposal_Serialize = {
 	sections: ProposalSection_Serialize[],
 	/**  Only pages the connected tool returned. */
 	sources: ProposalLink[],
-	/**  Save would replace something the user wrote, so it asks first. */
-	replacesOwn: boolean,
-	/**
-	 *  The plugin ships its own guide for this, which stays when the user's
-	 *  is replaced. Without one, what is replaced cannot be brought back.
-	 */
-	hasOurs: boolean,
+	wording: ProposalWording_Serialize,
 };
 
 /**  Where the assistant stands, for the Assistant group in Settings. */
@@ -1225,8 +1213,10 @@ export type FindRow_Deserialize = {
 	categoryId: string,
 	/**  The tasks a run would ask, by id. */
 	tasks: TaskId[],
+	/**  Their names, in the same order, as their tabs show them (MOD-202). */
+	labels: string[],
 	/**  Why it is listed: no guide, or which tasks are missing. */
-	why: string,
+	why: FindWhy,
 	estimateCents: number,
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
@@ -1247,8 +1237,10 @@ export type FindRow_Serialize = {
 	categoryId: string,
 	/**  The tasks a run would ask, by id. */
 	tasks: TaskId[],
+	/**  Their names, in the same order, as their tabs show them (MOD-202). */
+	labels: string[],
 	/**  Why it is listed: no guide, or which tasks are missing. */
-	why: string,
+	why: FindWhy,
 	estimateCents: number,
 	ticked: boolean,
 	/**  Why it cannot be ticked, such as a service marked done (GM-36.2). */
@@ -1260,6 +1252,13 @@ export type FindRow_Serialize = {
 	/**  The user asked Delete account for this service from its row. */
 	deleteAsked: boolean,
 };
+
+/**  Why a service is in Find new (MOD-202). */
+export type FindWhy = 
+/**  No task it needs has a guide. */
+"no-guide" | 
+/**  Some tasks have a guide, and these do not. */
+"missing";
 
 export type Finish = Finish_Serialize | Finish_Deserialize;
 
@@ -1631,6 +1630,8 @@ export type GuideCheckRow_Serialize = {
 /**  One guide a check would ask about. */
 export type GuideCheckTask = {
 	task: TaskId,
+	/**  The task's name, as its tab shows it (MOD-202). */
+	label: string,
 	which: GuideWhich,
 	/**  Such as "Ours, checked Nov 2025 · older than 12 months". */
 	why: string,
@@ -1672,6 +1673,9 @@ export type GuideLists_Deserialize = {
 	review: FoundReviewRow_Deserialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**  The range a cap may take, in cents (D-GM-120). */
+	minCapCents: number,
+	maxCapCents: number,
 	/**
 	 *  Services that already have a guide for every task they need, for the
 	 *  line above a first Find new (GM-35.3).
@@ -1685,6 +1689,9 @@ export type GuideLists_Serialize = {
 	review: FoundReviewRow_Serialize[],
 	/**  The cap the next run starts with (GM-37.2). */
 	capCents: number,
+	/**  The range a cap may take, in cents (D-GM-120). */
+	minCapCents: number,
+	maxCapCents: number,
 	/**
 	 *  Services that already have a guide for every task they need, for the
 	 *  line above a first Find new (GM-35.3).
@@ -2794,6 +2801,16 @@ export type ProposalLink = {
 	leftOut: boolean,
 };
 
+/**  What Save asks before it replaces something the user wrote. */
+export type ProposalReplace = {
+	title: string,
+	/**  One paragraph each: what goes, and whether it can be brought back. */
+	lines: string[],
+	/**  The button that replaces, and the one that keeps what the user wrote. */
+	confirm: string,
+	keep: string,
+};
+
 /**  One section of a proposal. */
 export type ProposalSection = ProposalSection_Serialize | ProposalSection_Deserialize;
 
@@ -2863,6 +2880,48 @@ export type ProposalState_Serialize = {
 	view: AssistantProposal_Serialize | null,
 	/**  The reply came, and could not be read as a proposal. */
 	unreadable: boolean,
+};
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording = ProposalWording_Serialize | ProposalWording_Deserialize;
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording_Deserialize = {
+	/**  The Save button, such as "Save as my guide". */
+	save: string,
+	/**  The line under Save, such as what saving leaves as it was. */
+	note: string,
+	/**  Save would replace something the user wrote, so it asks this first. */
+	replace?: ProposalReplace | null,
+	/**
+	 *  The mark on a link off the expected sites, such as "Not a domain from
+	 *  your mail" (ARCH-008).
+	 */
+	marked: string,
+};
+
+/**
+ *  The plugin's own words around a proposal, so the shell and core carry
+ *  none of any plugin's (ARCH-008).
+ */
+export type ProposalWording_Serialize = {
+	/**  The Save button, such as "Save as my guide". */
+	save: string,
+	/**  The line under Save, such as what saving leaves as it was. */
+	note: string,
+	/**  Save would replace something the user wrote, so it asks this first. */
+	replace: ProposalReplace | null,
+	/**
+	 *  The mark on a link off the expected sites, such as "Not a domain from
+	 *  your mail" (ARCH-008).
+	 */
+	marked: string,
 };
 
 /**  The list in snapshot order, and the provider picked, if any. */
@@ -3690,6 +3749,11 @@ export type ToolAsk = {
 	tool: string,
 	server: string,
 	sending: string[],
+	/**
+	 *  The plugin's words for where its data comes from, such as "your
+	 *  mail"; empty when it gave none (ARCH-008).
+	 */
+	dataFrom: string,
 };
 
 /**  One tool on one server. */
@@ -3852,7 +3916,10 @@ export type Watch_Deserialize = {
 	providerName?: string | null,
 	newAddress?: string | null,
 	stopped: boolean,
+	/**  A check of the new mailbox is running. */
 	checking: boolean,
+	/**  A newer Takeout is being read, apart from a mailbox check (UI-016). */
+	readingTakeout: boolean,
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked?: string | null,
 	forwarded: number,
@@ -3876,7 +3943,10 @@ export type Watch_Serialize = {
 	providerName: string | null,
 	newAddress: string | null,
 	stopped: boolean,
+	/**  A check of the new mailbox is running. */
 	checking: boolean,
+	/**  A newer Takeout is being read, apart from a mailbox check (UI-016). */
+	readingTakeout: boolean,
 	/**  `YYYY-MM-DD HH:MM`, local time. */
 	checked: string | null,
 	forwarded: number,

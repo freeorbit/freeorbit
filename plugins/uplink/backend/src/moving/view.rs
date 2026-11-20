@@ -40,6 +40,17 @@ fn move_provider(
     Ok((provider, address))
 }
 
+/// The mail file's folder names, in the Move page's order, read without the
+/// rest of the view (MOD-232).
+pub(crate) fn folder_names(ctx: &PluginContext) -> Result<Vec<String>, PluginError> {
+    let (sets, choices) =
+        ctx.with_db(|conn| Ok((crate::takeout::load_folder_sets(conn)?, load_choices(conn)?)))?;
+    Ok(folder_choices(&sets, &choices)
+        .into_iter()
+        .map(|folder| folder.name)
+        .collect())
+}
+
 /// Each folder with its message count and whether it is in the mail file, Spam and Trash off until ticked (MOD-105).
 fn folder_choices(
     sets: &BTreeMap<String, u64>,

@@ -7,8 +7,8 @@
 use std::collections::BTreeSet;
 
 use freeorbit_core::{Core, CoreError};
-use freeorbit_uplink as gmail;
-use gmail::{ItemState, MoveItem};
+use freeorbit_uplink as uplink;
+use uplink::{ItemState, MoveItem};
 
 use super::{
     build, fault_point, struck, Profile, LEFT_OUT, SCRATCH_D32, SCRATCH_FILE, SCRATCH_IMAP,
@@ -168,8 +168,8 @@ pub(crate) fn read_d32(core: &Core, profile: Profile) -> Result<(), CoreError> {
             .join(format!("Takeout-d32-{}", profile.name()));
         assess::write_parts(&archive, assess::Form::Zip, &folder).map_err(other)?[0].clone()
     };
-    core.note_file(UPLINK, gmail::FILE_KEY, &first)?;
-    gmail::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    core.note_file(UPLINK, uplink::FILE_KEY, &first)?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "fastmail", MARA)?;
     core.set_journey_place(UPLINK, "move", "")?;
     Ok(())
@@ -185,18 +185,18 @@ fn copy_paused(core: &Core) -> Result<(), CoreError> {
     let server = provider_stand_in(MARA)?;
     sign_in(core, server.imap_port, MARA)?;
     let ctx = core.context(UPLINK)?;
-    gmail::copy_begin(&ctx, &folders(core)?.1)?;
-    let half = gmail::takeout_summary(&ctx)?.map_or(0, |s| s.messages) / 2;
+    uplink::copy_begin(&ctx, &folders(core)?.1)?;
+    let half = uplink::takeout_summary(&ctx)?.map_or(0, |s| s.messages) / 2;
     let mut calls = 0;
-    gmail::run_copy_job(&ctx, &mut || {
+    uplink::run_copy_job(&ctx, &mut || {
         calls += 1;
         calls > half
     })?;
     core.add_paused_job(
         UPLINK,
-        gmail::COPY_JOB_KIND,
-        gmail::COPY_JOB_TITLE,
-        gmail::MOVE_JOB_PART,
+        uplink::COPY_JOB_KIND,
+        uplink::COPY_JOB_TITLE,
+        uplink::MOVE_JOB_PART,
     )?;
     Ok(())
 }
@@ -232,7 +232,7 @@ pub(crate) fn mail_copied(core: &Core) -> Result<(), CoreError> {
 /// `gmail-move-mail-copied`, with its stand-in still up.
 pub(crate) fn mail_copied_kept(core: &Core) -> Result<MailboxStandIn, CoreError> {
     choosing(core)?;
-    gmail::move_choose(&core.context(UPLINK)?, "folder", LEFT_OUT, false)?;
+    uplink::move_choose(&core.context(UPLINK)?, "folder", LEFT_OUT, false)?;
     let server = provider_stand_in(MARA)?;
     sign_in(core, server.imap_port, MARA)?;
     copy(core, &folders(core)?.1)?;
@@ -244,12 +244,12 @@ fn all_copied(core: &Core) -> Result<(), CoreError> {
     mail_copied(core)?;
     let ctx = core.context(UPLINK)?;
     save(core, MoveItem::Contacts, SCRATCH_D32)?;
-    let state = gmail::move_state(&ctx, &[])?;
+    let state = uplink::move_state(&ctx, &[])?;
     let second = state
         .calendars
         .get(1)
         .ok_or_else(|| other("DS-GM-32 small has 2 calendars"))?;
-    gmail::move_choose(&ctx, "calendar", &second.name, false)?;
+    uplink::move_choose(&ctx, "calendar", &second.name, false)?;
     save(core, MoveItem::Calendar, SCRATCH_D32)?;
     core.set_journey_place(UPLINK, "move", "calendar")?;
     Ok(())
@@ -258,8 +258,8 @@ fn all_copied(core: &Core) -> Result<(), CoreError> {
 fn skipped_both(core: &Core) -> Result<(), CoreError> {
     mail_copied(core)?;
     let ctx = core.context(UPLINK)?;
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped)?;
-    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped)?;
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Skipped)?;
+    uplink::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped)?;
     core.set_journey_place(UPLINK, "move", "check")?;
     Ok(())
 }
@@ -277,7 +277,7 @@ pub(crate) fn counts_off_kept(core: &Core) -> Result<MailboxStandIn, CoreError> 
         .map_err(other)?;
     sign_in(core, server.imap_port, MARA)?;
     copy(core, &folders(core)?.1)?;
-    if let Some(problem) = gmail::copy_count(&core.context(UPLINK)?)? {
+    if let Some(problem) = uplink::copy_count(&core.context(UPLINK)?)? {
         return Err(other(problem));
     }
     core.set_journey_place(UPLINK, "move", "check")?;
@@ -312,7 +312,7 @@ fn file_contacts_saved(core: &Core) -> Result<(), CoreError> {
 
 fn file_imported(core: &Core) -> Result<(), CoreError> {
     file_saved(core)?;
-    gmail::move_mark(&core.context(UPLINK)?, MoveItem::Mail, ItemState::Imported)?;
+    uplink::move_mark(&core.context(UPLINK)?, MoveItem::Mail, ItemState::Imported)?;
     core.set_journey_place(UPLINK, "move", "check")?;
     Ok(())
 }
@@ -320,17 +320,17 @@ fn file_imported(core: &Core) -> Result<(), CoreError> {
 fn file_counts_typed(core: &Core) -> Result<(), CoreError> {
     file_imported(core)?;
     let ctx = core.context(UPLINK)?;
-    let saved = gmail::move_state(&ctx, &[])?.mail.saved;
-    gmail::move_set_count(
+    let saved = uplink::move_state(&ctx, &[])?.mail.saved;
+    uplink::move_set_count(
         &ctx,
         MoveItem::Mail,
         Some(saved.saturating_sub(TYPED_FEWER)),
     )?;
     save(core, MoveItem::Contacts, SCRATCH_FILE)?;
-    gmail::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported)?;
-    let contacts = gmail::move_state(&ctx, &[])?.contacts_item.saved;
-    gmail::move_set_count(&ctx, MoveItem::Contacts, Some(contacts))?;
-    gmail::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped)?;
+    uplink::move_mark(&ctx, MoveItem::Contacts, ItemState::Imported)?;
+    let contacts = uplink::move_state(&ctx, &[])?.contacts_item.saved;
+    uplink::move_set_count(&ctx, MoveItem::Contacts, Some(contacts))?;
+    uplink::move_mark(&ctx, MoveItem::Calendar, ItemState::Skipped)?;
     core.set_journey_place(UPLINK, "move", "check")?;
     Ok(())
 }
@@ -345,14 +345,14 @@ pub(crate) fn tomas_read(
     let ctx = core.context(UPLINK)?;
     core.approve_host(
         UPLINK,
-        gmail::GMAIL_IMAP_HOST_ID,
+        uplink::GMAIL_IMAP_HOST_ID,
         "127.0.0.1",
         gmail_side.imap_port,
     )?;
-    if let Some(problem) = gmail::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD)?.problem {
+    if let Some(problem) = uplink::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD)?.problem {
         return Err(other(problem));
     }
-    gmail::gmail_imap_read(&ctx, &mut || false)?;
+    uplink::gmail_imap_read(&ctx, &mut || false)?;
     crate::read_scan(&ctx, &mut || false)?;
     set_up(core, "fastmail", TOMAS)?;
     Ok(gmail_side)

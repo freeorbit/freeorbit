@@ -1,12 +1,5 @@
 import type { FindRow, GuideCheckRow, RunView, TaskId } from "@freeorbit/plugin-client";
-
-/** The built-in tasks' names, by id. */
-export const TASK_LABELS: Record<string, string> = {
-  "change-email": "Change email",
-  "other-emails": "Other emails",
-  unsubscribe: "Unsubscribe",
-  "delete-account": "Delete account",
-};
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** A row Find new or Check existing lists: a service, its line, and its tick. */
 export type PickRow = {
@@ -30,13 +23,13 @@ export type PickRow = {
 
 /** A Find new row's line: why it is listed, then the tasks a run would ask. */
 export function findRow(row: FindRow): PickRow {
-  const taskNames = [...row.tasks.map((task) => TASK_LABELS[task] ?? task), ...row.added.map((task) => task.name)];
+  const taskNames = [...row.labels, ...row.added.map((task) => task.name)];
   const tasks = taskNames.join(", ");
   const line = row.held
     ? `${row.held} · not listed for fetching`
-    : row.why === "No guide"
+    : row.why === "no-guide"
       ? `No guide · ${tasks}`
-      : row.why;
+      : `Missing ${tasks}`;
   return {
     ...row,
     held: row.held ?? null,
@@ -51,11 +44,11 @@ export function findRow(row: FindRow): PickRow {
 export function checkRow(row: GuideCheckRow): PickRow {
   // Tasks with the same reason share it, named before it when there are several.
   const reasons = new Map<string, string[]>();
-  for (const task of row.tasks) reasons.set(task.why, [...(reasons.get(task.why) ?? []), TASK_LABELS[task.task] ?? task.task]);
+  for (const task of row.tasks) reasons.set(task.why, [...(reasons.get(task.why) ?? []), task.label]);
   const parts = [...reasons].map(([why, tasks]) => (row.tasks.length > 1 ? `${tasks.join(", ")}: ${why}` : why));
   const line = row.held ? `${row.held} · not listed for checking` : parts.join(" · ");
   const tasks = row.tasks.map((task) => task.task);
-  return { ...row, held: row.held ?? null, tasks, taskNames: tasks.map((task) => TASK_LABELS[task] ?? task), line };
+  return { ...row, held: row.held ?? null, tasks, taskNames: row.tasks.map((task) => task.label), line };
 }
 
 /** Cents as dollars, such as "$0.93". */
@@ -63,15 +56,23 @@ export function dollars(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+/** Cents as dollars, with no cents when whole, such as "$100" or "$0.10". */
+export function roundDollars(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : dollars(cents);
+}
+
+/** The range a cap may take, in cents, as the Guides lists send it (D-GM-120). */
+export type CapRange = { min: number; max: number };
+
 /**
- * The cap the user typed, in cents, or null when it is out of range or not a
- * number. It takes $0.10 to $100, rounded to cents (D-GM-120).
+ * The cap the user typed, in cents, or null when it is out of the range the
+ * backend sends or not a number. It is rounded to cents (D-GM-120).
  */
-export function capCents(typed: string): number | null {
+export function capCents(typed: string, range: CapRange): number | null {
   const value = Number(typed.trim().replace(/^\$/, ""));
   if (typed.trim() === "" || !Number.isFinite(value)) return null;
   const cents = Math.round(value * 100);
-  return cents >= 10 && cents <= 10_000 ? cents : null;
+  return cents >= range.min && cents <= range.max ? cents : null;
 }
 
 /** Ticked rows, and their estimated total in cents (GM-36.6). */
@@ -91,7 +92,7 @@ export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" |
 
 /** A count with its noun, such as "1 step" or "4 steps". */
 export function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+  return counted(count, noun, `${noun}s`);
 }
 
 /** "1 service" or "12 services". */

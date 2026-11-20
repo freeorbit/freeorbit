@@ -140,7 +140,7 @@ function WhatItUses({
             trailing={
               <span className={styles.lineMeta}>
                 {!plugin.installed && (
-                  <Button
+                  <Button size="small"
                     className={styles.decline}
                     aria-pressed={declined.has(line.id)}
                     aria-label={`${declined.has(line.id) ? "Include" : "Decline"} ${line.title}`}

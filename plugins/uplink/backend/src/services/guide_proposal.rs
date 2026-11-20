@@ -7,9 +7,8 @@ use std::collections::BTreeSet;
 
 use freeorbit_plugin_api::{
     AssistantProposal, AssistantTopic, PluginContext, PluginError, ProposalAsk, ProposalLink,
-    ProposalSection,
+    ProposalReplace, ProposalSection, ProposalWording,
 };
-use psl::Psl;
 use serde::Deserialize;
 
 use crate::services::catalog::TaskId;
@@ -19,6 +18,7 @@ use crate::services::guide::{
 };
 use crate::services::placement::{classify, BareRow};
 use crate::services::scan;
+use crate::services::web_address::{page_key, site};
 
 pub const GUIDE_ACTION: &str = "guide-proposal";
 
@@ -232,6 +232,7 @@ pub fn ask_with(
             None => format!("{} {}", cut_name(&row.name), cut_name(&row.task)),
         },
         read_limit: READ_LIMIT,
+        data_from: "your mail".into(),
         instructions: INSTRUCTIONS.to_owned(),
         request: row_facts(&row),
     }))
@@ -276,9 +277,7 @@ fn parse_reply(reply: &str) -> Option<ReplyFile> {
 
 /// An https address in the form two mentions of one page share.
 fn same_page(address: &str) -> Option<String> {
-    let mut url = https_url(address)?;
-    url.set_fragment(None);
-    Some(url.as_str().trim_end_matches('/').to_owned())
+    https_url(address).map(page_key)
 }
 
 /// A proposal's sources: only pages a tool really read (GM-29). With none, a
@@ -289,15 +288,6 @@ fn kept_sources(sources: Vec<ReplyLink>, read: &[String]) -> Vec<ReplyLink> {
         .into_iter()
         .filter(|source| same_page(source.address.trim()).is_some_and(|page| pages.contains(&page)))
         .collect()
-}
-
-/// A host's registrable domain, in lower case. An IP address is its own.
-pub(crate) fn site(host: &str) -> String {
-    let host = host.trim_end_matches('.').to_lowercase();
-    psl::List
-        .domain(host.as_bytes())
-        .and_then(|domain| std::str::from_utf8(domain.as_bytes()).ok())
-        .map_or(host.clone(), str::to_owned)
 }
 
 /// The host of an address, as a browser reads it, with an international
@@ -378,13 +368,38 @@ pub fn read(
         })
         .collect();
     let tab = tab_of(ctx, organization, catalog::shipped())?;
+    let subject = format!("{}, {}", row.name, row.task);
+    let replaces_own = tab.as_ref().is_some_and(|tab| tab.own.is_some());
+    let has_ours = tab.as_ref().is_some_and(|tab| tab.ours == OurTask::Covered);
     Ok(Some(AssistantProposal {
-        subject: format!("{}, {}", row.name, row.task),
+        wording: wording(&subject, replaces_own, has_ours),
+        subject,
         sections,
         sources,
-        replaces_own: tab.as_ref().is_some_and(|tab| tab.own.is_some()),
-        has_ours: tab.as_ref().is_some_and(|tab| tab.ours == OurTask::Covered),
     }))
+}
+
+/// The panel's words for a guide proposal (GM-29). Replacing the user's own
+/// guide asks first, and says whether ours still brings one back.
+fn wording(subject: &str, replaces_own: bool, has_ours: bool) -> ProposalWording {
+    let kept = match has_ours {
+        true => "Our guide stays, and Use our guide still brings it back.",
+        false => "We have no guide for it, so what you wrote cannot be brought back.",
+    };
+    ProposalWording {
+        save: "Save as my guide".into(),
+        note: format!("Nothing on the left changes until you save, and {subject} is not marked done."),
+        replace: replaces_own.then(|| ProposalReplace {
+            title: format!("Replace your guide for {subject}?"),
+            lines: vec![
+                "The proposal takes the place of the guide you wrote. What you wrote is deleted from this computer.".into(),
+                format!("{kept} {subject} is not marked done."),
+            ],
+            confirm: "Replace".into(),
+            keep: "Keep mine".into(),
+        }),
+        marked: "Not a domain from your mail".into(),
+    }
 }
 
 /// A section as the user's guide stores it, without any link that is not https.
@@ -452,6 +467,23 @@ mod tests {
             label: "Page".to_owned(),
             address: address.to_owned(),
         }
+    }
+
+    // GM-29.12, ARCH-008: Save asks first only over the user's own guide, and
+    // says whether ours still brings one back.
+    #[test]
+    fn save_asks_before_it_replaces_and_says_what_comes_back() {
+        assert!(wording("Example, Change email", false, true)
+            .replace
+            .is_none());
+        let line = |has_ours| {
+            let replace = wording("Example, Change email", true, has_ours)
+                .replace
+                .unwrap();
+            replace.lines[1].clone()
+        };
+        assert!(line(true).starts_with("Our guide stays"));
+        assert!(line(false).starts_with("We have no guide for it"));
     }
 
     /// Only the host's registrable domain decides the mark (GM-29):

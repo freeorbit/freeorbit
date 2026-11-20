@@ -3,7 +3,8 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, SectionLabel, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Progress, SectionLabel, Status, useScrollFade } from "@freeorbit/ui-kit";
+import { counted } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../text/format.ts";
@@ -71,12 +72,14 @@ export function ScanTab({
                     : fromGmail
                       ? "Scanning your mail"
                       : "Scanning your Takeout"}
+                {phase === "running" && <Status state="progress">In progress</Status>}
               </div>
+              {/* The bar and what is read so far, as gm-accounts-scan draws them. */}
+              <Progress className={styles.bar} label={percent(status.done, status.total)} value={status.done} max={status.total} />
               <div className={styles.progressMeta}>
                 {status.total > 0
-                  ? `${status.done.toLocaleString("en-US")} of ${status.total.toLocaleString("en-US")}`
+                  ? `${status.done.toLocaleString("en-US")} of ${status.total.toLocaleString("en-US")} messages read · ${counted(services.length, "service", "services")} found so far`
                   : "Starting"}
-                {phase === "running" ? ` · ${percent(status.done, status.total)}` : ""}
               </div>
             </div>
             {phase === "running" && (

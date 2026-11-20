@@ -7,17 +7,17 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-19";
-/// The day this generator last matched the spec. Known gaps: S12 Spotify's
-/// shipped guide (`updates::shipped::KNOWN_GAPS`), and DS-GM-30's five one-gap
+pub const SPEC_UPDATED: &str = "2026-11-20";
+/// The day this generator last matched the spec. Known gaps: the shipped
+/// guides in `updates::shipped::KNOWN_GAPS`, and DS-GM-30's five one-gap
 /// provider lists for the build check.
-pub const GENERATOR_UPDATED: &str = "2026-11-19";
-pub const SPEC_FINGERPRINT: &str = "db564e1f117c597f";
+pub const GENERATOR_UPDATED: &str = "2026-11-20";
+pub const SPEC_FINGERPRINT: &str = "38651eb829e9b481";
 
 pub mod testkit;
 
 pub(crate) use freeorbit_testdata_base::{
-    greenmail, stand_in, MailServerSeed, ProfileInfo, Rng, TestDataPlugin, DEFAULT_SEED,
+    greenmail, stand_in, MailServerSeed, ProfileInfo, Rng, Stamp, TestDataPlugin, DEFAULT_SEED,
 };
 #[cfg(test)]
 pub(crate) use freeorbit_testdata_base::{stub_model, TEST_SECRETS_FILE};
@@ -192,12 +192,17 @@ pub fn plugin() -> TestDataPlugin {
     TestDataPlugin {
         id: freeorbit_uplink::ID,
         name: "Uplink",
+        stamp: Stamp {
+            spec_updated: SPEC_UPDATED,
+            generator_updated: GENERATOR_UPDATED,
+            spec_fingerprint: SPEC_FINGERPRINT,
+        },
         profiles: PROFILES,
         generate,
         formats: &["zip", "tgz"],
         write_fixtures: fixtures::write_fixtures,
-        shape_check,
-        choose_archive,
+        shape_check: Some(shape_check),
+        choose_archive: Some(choose_archive),
         scenarios: scenarios::all,
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,

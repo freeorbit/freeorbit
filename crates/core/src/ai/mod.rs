@@ -4,18 +4,14 @@
 
 pub mod actions;
 pub mod assistant;
-pub mod catalog;
 pub mod chat;
 pub mod claude;
 pub mod cloud;
-mod fetch;
-pub(crate) mod machine;
+pub mod local;
 pub(crate) mod marked;
 pub mod mask;
-pub mod models;
 pub mod panel;
 pub mod proposal;
-pub(crate) mod runner;
 pub(crate) mod stream;
 pub mod tool_server;
 pub mod tool_uses;

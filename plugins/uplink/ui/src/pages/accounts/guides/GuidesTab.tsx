@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   commands,
@@ -10,15 +10,17 @@ import {
   SETTINGS,
   type GuidePick,
   type GuidesView,
+  type RunView,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, HelpStrip, Panel, Segmented, Status } from "@freeorbit/ui-kit";
+import { ErrorLine, HelpStrip, Segmented } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { FetchDialog } from "./FetchDialog.tsx";
-import { FindNew } from "./FindNew.tsx";
+import { categoryOptions, Filters, FindNew } from "./FindNew.tsx";
+import { NoClaude } from "./NoClaude.tsx";
 import { Review } from "./Review.tsx";
 import { RunPanel, RunSummary } from "./RunPanel.tsx";
-import { TASK_LABELS, checkRow, findRow, services } from "./guidesText.ts";
+import { checkRow, findRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 type View = "find" | "check" | "review";
@@ -26,6 +28,46 @@ type View = "find" | "check" | "review";
 const HELP =
   "Claude looks up the steps for the services you tick. It gets each service's name, its web domains, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.";
 
+
+/**
+ * The tab's actions: `act` runs a command and hands down the view it returns,
+ * and `startRun` starts a Find new or Check existing run (ERR-068).
+ */
+function useGuidesAction(onGuides: (next: GuidesView) => void, onChanged: () => void) {
+  const action = useAction();
+  const act = (command: () => Promise<GuidesView>) =>
+    void action.run(async () => {
+      onGuides(await command());
+      onChanged();
+    });
+  const startRun = (kind: "find" | "check", cap: number, done: () => void) =>
+    void action.run(async () => {
+      const next = await unwrap(kind === "check" ? commands.uplinkCheckGuides(cap) : commands.uplinkFetchGuides(cap));
+      onGuides(next);
+      done();
+    });
+  return { ...action, act, startRun };
+}
+
+/** Whether Claude is connected, null until it is read. */
+function useClaudeConnected(onError: (text: string) => void): boolean | null {
+  const [connected, setConnected] = useState<boolean | null>(null);
+  // Connecting Claude is in the app's settings, so it changes there.
+  useLive(() => unwrap(commands.claudeState()), SETTINGS, {
+    onData: (claude) => setConnected(claude.connected),
+    onError: (err) => onError(errorText(err)),
+  });
+  return connected;
+}
+
+/** Whether the latest run is going or its summary waits, and on which view it shows. */
+function runPlace(last: GuidesView["run"]): { going: boolean; ended: boolean; runsOn: View } {
+  const going = last?.state === "running";
+  // The summary stays until the user goes back from it, also across opens (ERR-069).
+  const ended = !!last && !going && !last.seen;
+  // A run shows on the view that started it: Find new or Check existing.
+  return { going, ended, runsOn: last?.kind === "check" ? "check" : "find" };
+}
 
 /** Where the tab opens: Find new while it lists any, then Review, then Check existing (GM-35.3). */
 function firstView(view: GuidesView): View {
@@ -47,111 +89,53 @@ export function GuidesTab({
   onGuides: (next: GuidesView) => void;
   onChanged: () => void;
 }) {
-  const [connected, setConnected] = useState<boolean | null>(null);
   const [view, setView] = useState<View>(() => firstView(guides));
   const [asking, setAsking] = useState<null | "find" | "check">(null);
-  const { busy, error, setError, run } = useAction();
+  // The list's search and category, on the view row (D-DS-053).
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const { busy, error, setError, act, startRun } = useGuidesAction(onGuides, onChanged);
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
-
-  // Connecting Claude is in the app's settings, so it changes there.
-  useLive(() => unwrap(commands.claudeState()), SETTINGS, {
-    onData: (claude) => setConnected(claude.connected),
-    onError: (err) => setError(errorText(err)),
-  });
-
-  const act = (action: () => Promise<GuidesView>) =>
-    void run(async () => {
-      onGuides(await action());
-      onChanged();
-    });
+  const connected = useClaudeConnected(setError);
 
   if (connected === null) return <ErrorLine text={error} />;
   const { lists, check, run: last } = guides;
-  const going = last?.state === "running";
-  // The summary stays until the user goes back from it, also across opens (ERR-069).
-  const ended = last && !going && !last.seen;
-  // A run shows on the view that started it: Find new or Check existing.
-  const runsOn: View = last?.kind === "check" ? "check" : "find";
+  const { going, ended, runsOn } = runPlace(last);
   const findRows = lists.findNew.map(findRow);
   const checkRows = check.map(checkRow);
+  const helpStrip = <GuidesHelp help={help} />;
+  const listRows = view === "find" ? findRows : view === "check" ? checkRows : null;
+  const filters =
+    listRows && !(runsOn === view && (going || ended)) ? (
+      <Filters
+        count={listRows.length}
+        search={search}
+        onSearch={setSearch}
+        categories={categoryOptions(listRows)}
+        category={category}
+        onCategory={setCategory}
+      />
+    ) : null;
 
-  const helpStrip = help.hidden === false && (
-    <HelpStrip
-      title="About finding guides"
-      hidden={false}
-      onHide={() => void help.set(true)}
-      onShow={() => void help.set(false)}
-    >
-      {HELP}
-    </HelpStrip>
-  );
-
-  if (!connected) {
-    // gm-guides-no-claude: says so, with Settings, and lists the services with no ticks (GM-35.7).
-    return (
-      <section className={styles.tab}>
-        {helpStrip}
-        <Panel className={styles.panel}>
-          <Status state="none">
-            <span className={styles.strong}>Claude is not connected</span>
-          </Status>
-          <p className={styles.secondary}>
-            Finding guides in bulk uses Claude and its web search. Connect Claude with your API key in Settings, under
-            Assistant. Until then you can write a guide yourself on any service, or use Find a guide one at a time with
-            the model you have.
-          </p>
-          <div className={styles.buttons}>
-            <Button variant="primary" onClick={() => (window.location.hash = "#/settings")}>
-              Open Settings
-            </Button>
-          </div>
-        </Panel>
-        <p className={styles.label}>{services(lists.findNew.length)} have no guide</p>
-        <Panel className={styles.listPanel}>
-          <div className={styles.scroll}>
-            {lists.findNew.map((row) => (
-              <div key={row.organization} className={styles.row}>
-                <span>
-                  <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
-                </span>
-                <span className={styles.why}>{row.tasks.map((task) => TASK_LABELS[task] ?? task).join(", ")}</span>
-              </div>
-            ))}
-          </div>
-        </Panel>
-      </section>
-    );
-  }
+  if (!connected) return <NoClaude help={helpStrip} rows={lists.findNew} />;
 
   return (
     <section className={styles.tab}>
       {helpStrip}
-      <div className={styles.views}>
-        <Segmented
-          label="Guides view"
-          options={[
-            { value: "find", label: `Find new · ${lists.findNew.length}` },
-            { value: "check", label: `Check existing · ${check.length}` },
-            { value: "review", label: `Review · ${lists.review.length}` },
-          ]}
-          value={view}
-          onChange={setView}
-        />
-        {view === "review" && <span className={styles.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
-      </div>
-      {view === runsOn && going && last && (
-        <RunPanel run={last} busy={busy} onStop={() => act(() => unwrap(commands.uplinkStopGuides()))} />
-      )}
-      {view === runsOn && !going && ended && last && (
-        <RunSummary
+      <ViewSwitch
+        counts={{ find: lists.findNew.length, check: check.length, review: lists.review.length }}
+        view={view}
+        onView={setView}
+        tools={filters}
+      />
+      {view === runsOn && (going || ended) && last && (
+        <LastRun
           run={last}
+          going={going}
+          busy={busy}
           newGuides={lists.review.filter((row) => row.run === last.id).length}
-          onReview={() => {
-            act(() => unwrap(commands.uplinkGuidesRunSeen(last.id)));
-            setView("review");
-          }}
-          onSettings={() => (window.location.hash = "#/settings")}
-          onBack={() => act(() => unwrap(commands.uplinkGuidesRunSeen(last.id)))}
+          act={act}
+          onReview={() => setView("review")}
         />
       )}
       {view === "find" && !(runsOn === "find" && (going || ended)) && (
@@ -164,6 +148,8 @@ export function GuidesTab({
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
           onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
           onFetch={() => setAsking("find")}
+          search={search}
+          category={category}
         />
       )}
       {view === "check" && !(runsOn === "check" && (going || ended)) && (
@@ -177,6 +163,8 @@ export function GuidesTab({
           busy={busy || going}
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideCheckTicks(ticks)))}
           onFetch={() => setAsking("check")}
+          search={search}
+          category={category}
         />
       )}
       {view === "review" && (
@@ -193,21 +181,91 @@ export function GuidesTab({
           kind={asking}
           rows={asking === "check" ? checkRows : findRows}
           capCents={lists.capCents}
+          capRange={{ min: lists.minCapCents, max: lists.maxCapCents }}
           busy={busy}
           error={error}
           onCancel={() => setAsking(null)}
-          onFetch={(cap) =>
-            void run(async () => {
-              const next = await unwrap(
-                asking === "check" ? commands.uplinkCheckGuides(cap) : commands.uplinkFetchGuides(cap),
-              );
-              onGuides(next);
-              setAsking(null);
-            })
-          }
+          onFetch={(cap) => startRun(asking, cap, () => setAsking(null))}
         />
       )}
       {!asking && <ErrorLine text={error} />}
     </section>
+  );
+}
+
+/** The tab's help strip, until the user hides it. */
+function GuidesHelp({ help }: { help: ReturnType<typeof useHiddenHelp> }) {
+  if (help.hidden !== false) return null;
+  return (
+    <HelpStrip
+      title="About finding guides"
+      hidden={false}
+      onHide={() => void help.set(true)}
+      onShow={() => void help.set(false)}
+    >
+      {HELP}
+    </HelpStrip>
+  );
+}
+
+/** Find new, Check existing, or Review, each with its count. */
+function ViewSwitch({
+  counts,
+  view,
+  onView,
+  tools,
+}: {
+  counts: Record<View, number>;
+  view: View;
+  onView: (next: View) => void;
+  /** Find new's and Check existing's search and category, at the row's end. */
+  tools: ReactNode;
+}) {
+  return (
+    <div className={styles.views}>
+      <Segmented
+        label="Guides view"
+        options={[
+          { value: "find", label: `Find new · ${counts.find}` },
+          { value: "check", label: `Check existing · ${counts.check}` },
+          { value: "review", label: `Review · ${counts.review}` },
+        ]}
+        value={view}
+        onChange={onView}
+      />
+      {view === "review" && <span className={styles.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
+      {tools && <div className={styles.viewTools}>{tools}</div>}
+    </div>
+  );
+}
+
+/** The latest run on the view that started it: its progress while it goes, then its summary. */
+function LastRun({
+  run,
+  going,
+  busy,
+  newGuides,
+  act,
+  onReview,
+}: {
+  run: RunView;
+  going: boolean;
+  busy: boolean;
+  newGuides: number;
+  act: (action: () => Promise<GuidesView>) => void;
+  onReview: () => void;
+}) {
+  if (going) return <RunPanel run={run} busy={busy} onStop={() => act(() => unwrap(commands.uplinkStopGuides()))} />;
+  return (
+    <RunSummary
+      run={run}
+      newGuides={newGuides}
+      onReview={() => {
+        act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)));
+        onReview();
+      }}
+      onSettings={() => (window.location.hash = "#/settings")}
+      onBack={() => act(() => unwrap(commands.uplinkGuidesRunSeen(run.id)))}
+    />
   );
 }

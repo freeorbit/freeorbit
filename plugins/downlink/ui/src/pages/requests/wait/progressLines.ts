@@ -3,6 +3,7 @@ import type { StatusState } from "@freeorbit/ui-kit";
 
 import { dayMonth, shortDate } from "../../../text/dates.ts";
 import { daysBetween, wayWords } from "./dueLines.ts";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** A status in the words the page uses (DR-10). Late is shown, never chosen. */
 export const STATUS_LABEL: Record<Status, string> = {
@@ -19,7 +20,7 @@ export const STATUS_LABEL: Record<Status, string> = {
 
 /** "Late 6 days", or "Late 1 day". */
 export function lateLine(days: number): string {
-  return `Late ${days} ${days === 1 ? "day" : "days"}`;
+  return `Late ${counted(days, "day", "days")}`;
 }
 
 /** The short status a list row or the Wait stage shows, and its color. */
@@ -143,7 +144,7 @@ export function nextStep(view: RequestView, today: string): { what: string; late
       return { what: "Next: paused until you send proof", late: false };
     case "answered-in-part": {
       const missing = missingCount(view);
-      return { what: `Next: ask for the ${missing} missing ${missing === 1 ? "thing" : "things"}, or complain`, late: Boolean(view.lateDays) };
+      return { what: `Next: ask for the ${counted(missing, "missing thing", "missing things")}, or complain`, late: Boolean(view.lateDays) };
     }
     case "refused":
       return { what: "Next: you can complain to the regulator", late: false };
@@ -159,14 +160,14 @@ export function nextStep(view: RequestView, today: string): { what: string; late
 export function daysLeftLine(due: string, today: string): string {
   const days = daysBetween(today, due);
   if (days <= 0) return "due today";
-  return `${days} ${days === 1 ? "day" : "days"} left`;
+  return `${counted(days, "day", "days")} left`;
 }
 
 /** "In 5 days", for a request due soon on the overview (dr-overview). */
 export function inDaysLine(due: string, today: string): string {
   const days = daysBetween(today, due);
   if (days <= 0) return "Due today";
-  return `In ${days} ${days === 1 ? "day" : "days"}`;
+  return `In ${counted(days, "day", "days")}`;
 }
 
 /** How many things of a full answer did not come, from the last answer by date (MOD-060). */

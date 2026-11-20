@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { PrepareStatus, Setup } from "@freeorbit/plugin-client";
 
-import { prepareSteps, type StepId } from "./prepareSteps.ts";
+import { openingStep, prepareSteps, type StepId } from "./prepareSteps.ts";
 
 const status = (over: object) => ({ phase: "none", mailFromGmail: false, ...over }) as unknown as PrepareStatus;
 const step = (id: StepId, steps: ReturnType<typeof prepareSteps>) => steps.find((item) => item.id === id);
@@ -28,4 +28,16 @@ test("setup needs a provider, then waits, then shows the address", () => {
   assert.equal(step("setup", prepareSteps(null, undefined, null, "setup"))?.note, "Needs a provider picked.");
   assert.equal(step("setup", prepareSteps(null, "Proton", null, "setup"))?.state, "waiting");
   assert.equal(step("setup", prepareSteps(null, "Proton", setup, "setup"))?.note, "me@new.example");
+});
+
+test("the page opens on setup while the address waits, else on the size once the mail is read", () => {
+  const waiting = { address: null } as unknown as Setup;
+  const kept = { address: { address: "me@new.example" } } as unknown as Setup;
+  const rows: [string, PrepareStatus, Setup | null, StepId][] = [
+    ["nothing read, no provider", status({}), null, "connect"],
+    ["read, no provider", status({ phase: "ready" }), null, "size"],
+    ["a paused signup", status({ phase: "ready" }), waiting, "setup"],
+    ["the address kept, still reading", status({ phase: "reading" }), kept, "connect"],
+  ];
+  for (const [what, from, setup, open] of rows) assert.equal(openingStep(from, setup), open, what);
 });
