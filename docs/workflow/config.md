@@ -612,8 +612,9 @@ The design frames: where they live, how they are made, and the sizes they are ch
   // Each area's screen list, under its docs folder.
   "screens": "design/screens.md",
 
-  // The size a frame is drawn at, [width, height]. With design.source png it is the size the frames
-  // are exported at, and a website opens at it.
+  // The window a frame is drawn in, [width, height]: its picture is this wide, and as tall as the
+  // page, never shorter. With design.source png, the width the frames are exported at and their
+  // least height; a website opens at it.
   // Why: 1280 by 800 is a common laptop window and the size the Freeorbit frames were drawn and
   //      reviewed at; a frame is a still picture of one window.
   "size": [1280, 800],
