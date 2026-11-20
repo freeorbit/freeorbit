@@ -66,6 +66,8 @@ pub struct Snapshot {
     pub contact_list: Vec<crate::takeout::contacts::Contact>,
     /// The user's own Gmail address, the most common Delivered-To or To.
     pub owner: Option<String>,
+    /// What each file read holds, in the order read (D-GM-151).
+    pub file_classes: Vec<Vec<Class>>,
 }
 
 /// What is said when no archive has been picked.
@@ -112,27 +114,51 @@ pub fn kind_of(name: &str) -> Result<ArchiveKind, PluginError> {
     }
 }
 
-/// Open the archive picked under `key`, every part in order. `missing` is the
-/// line to show when there is none.
-pub fn open(
-    ctx: &PluginContext,
-    key: &str,
-    missing: &str,
-) -> Result<(Vec<File>, ArchiveKind), PluginError> {
-    let not_there = || PluginError::Other(missing.to_owned());
-    let info = ctx.file(key)?.ok_or_else(not_there)?;
-    let kind = kind_of(&info.name)?;
-    let files = ctx.open_file(key)?;
-    if files.is_empty() {
-        return Err(not_there());
-    }
-    Ok((files, kind))
+/// One chosen file of an archive, opened, with how it is packed: a Takeout's
+/// files may come from several exports, packed apart (D-GM-151).
+pub struct Part {
+    pub file: File,
+    pub kind: ArchiveKind,
 }
 
-/// Read every part of an archive, opened in order.
+/// Open every file chosen under `key`, in the order chosen. `missing` is the
+/// line to show when there is none.
+pub fn open(ctx: &PluginContext, key: &str, missing: &str) -> Result<Vec<Part>, PluginError> {
+    let entries = crate::takeout::chosen::in_use(ctx, key)?;
+    if entries.is_empty() {
+        return Err(PluginError::Other(missing.to_owned()));
+    }
+    open_entries(ctx, key, &entries)
+}
+
+/// Open the named entries under `key`, in that order.
+pub fn open_entries(
+    ctx: &PluginContext,
+    key: &str,
+    entries: &[u32],
+) -> Result<Vec<Part>, PluginError> {
+    let listed = ctx.files(key)?;
+    let kinds = entries
+        .iter()
+        .map(|entry| {
+            let file = listed
+                .iter()
+                .find(|file| file.entry == *entry)
+                .ok_or_else(|| PluginError::Other("That file is no longer chosen.".into()))?;
+            kind_of(&file.name)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let files = ctx.open_entries(key, entries)?;
+    Ok(files
+        .into_iter()
+        .zip(kinds)
+        .map(|(file, kind)| Part { file, kind })
+        .collect())
+}
+
+/// Read every chosen file of an archive, in order.
 pub fn read_files(
-    files: &mut [File],
-    kind: ArchiveKind,
+    files: &mut [Part],
     resume: &Resume,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64, u64),
@@ -140,38 +166,23 @@ pub fn read_files(
     if pause() {
         return Ok(empty_paused(resume));
     }
-    read_listed(files, kind, resume, pause, progress)
+    read_listed(files, resume, pause, progress)
 }
 
 fn read_listed(
-    files: &mut [File],
-    kind: ArchiveKind,
+    files: &mut [Part],
     resume: &Resume,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<Snapshot, PluginError> {
-    let plans = list_all(files, kind)?;
-    let mut paths = Vec::new();
-    let mut bytes_total = 0u64;
-    let mut mailbox_bytes = 0u64;
-    let mut mail_files = 0u64;
-    let mut contact_files = 0u64;
-    let mut calendar_files = 0u64;
-    for item in plans.iter().flatten() {
-        paths.push(item.path.clone());
-        if let Some(class) = item.class {
-            bytes_total += item.size;
-            match class {
-                Class::Mail => {
-                    mailbox_bytes += item.size;
-                    mail_files += 1;
-                }
-                Class::Contacts => contact_files += 1,
-                Class::Calendars => calendar_files += 1,
-                Class::Filters => {}
-            }
-        }
-    }
+    let plans = list_all(files)?;
+    let Tally {
+        file_classes,
+        mut paths,
+        bytes_total,
+        mailbox_bytes,
+        missing,
+    } = Tally::of(&plans);
     progress(0, bytes_total);
 
     let mut contacts = 0u64;
@@ -182,7 +193,7 @@ fn read_listed(
     let mut contact_cards = ContactFiles::new(MAX_CONTACTS_KEPT);
     let mut mail = MailScan::new(resume);
     let mut bytes_done = 0u64;
-    let paused = walk(files, kind, &plans, &mut |path, class, size, mut entry| {
+    let paused = walk(files, &plans, &mut |path, class, size, mut entry| {
         match class {
             Class::Contacts => {
                 contacts += read_contacts(&mut entry, path, &mut contact_cards)?;
@@ -211,16 +222,6 @@ fn read_listed(
         Ok(false)
     })?;
 
-    let mut missing = Vec::new();
-    if mail_files == 0 {
-        missing.push("mail".into());
-    }
-    if contact_files == 0 {
-        missing.push("contacts".into());
-    }
-    if calendar_files == 0 {
-        missing.push("calendars".into());
-    }
     paths.sort();
     Ok(Snapshot {
         messages: mail.messages,
@@ -243,7 +244,55 @@ fn read_listed(
         contact_list: contact_cards.pick(),
         owner: crate::mail::headers::top_address(&mail.delivered_to)
             .or_else(|| crate::mail::headers::top_address(&mail.to)),
+        file_classes,
     })
+}
+
+/// What the listing says before anything is read (MOD-253): each file's
+/// classes, every path, the bytes to read, the mail's size, and the kinds
+/// no file holds.
+struct Tally {
+    file_classes: Vec<Vec<Class>>,
+    paths: Vec<String>,
+    bytes_total: u64,
+    mailbox_bytes: u64,
+    missing: Vec<String>,
+}
+
+impl Tally {
+    fn of(plans: &[Vec<Listed>]) -> Self {
+        let mut tally = Self {
+            file_classes: plans
+                .iter()
+                .map(|plan| plan.iter().filter_map(|item| item.class).collect())
+                .collect(),
+            paths: Vec::new(),
+            bytes_total: 0,
+            mailbox_bytes: 0,
+            missing: Vec::new(),
+        };
+        let mut seen = BTreeSet::new();
+        for item in plans.iter().flatten() {
+            tally.paths.push(item.path.clone());
+            if let Some(class) = item.class {
+                tally.bytes_total += item.size;
+                if class == Class::Mail {
+                    tally.mailbox_bytes += item.size;
+                }
+                seen.insert(class as u8);
+            }
+        }
+        for (class, name) in [
+            (Class::Mail, "mail"),
+            (Class::Contacts, "contacts"),
+            (Class::Calendars, "calendars"),
+        ] {
+            if !seen.contains(&(class as u8)) {
+                tally.missing.push(name.into());
+            }
+        }
+        tally
+    }
 }
 
 /// Count and read one vCard file. Returns how many cards it has.
@@ -294,13 +343,12 @@ fn read_filters<R: Read>(
 /// Visit each entry of one class, in archive order, with its path. `visit`
 /// returns true to stop early, and so does this.
 pub fn each_entry(
-    files: &mut [File],
-    kind: ArchiveKind,
+    files: &mut [Part],
     class: Class,
     visit: &mut dyn FnMut(&str, &mut dyn Read) -> Result<bool, PluginError>,
 ) -> Result<bool, PluginError> {
-    let plans = list_all(files, kind)?;
-    walk(files, kind, &plans, &mut |path, found, _, entry| {
+    let plans = list_all(files)?;
+    walk(files, &plans, &mut |path, found, _, entry| {
         if found == class {
             visit(path, entry)
         } else {
@@ -309,16 +357,11 @@ pub fn each_entry(
     })
 }
 
-/// List every part. An archive with no Takeout folder is refused here.
-fn list_all(files: &mut [File], kind: ArchiveKind) -> Result<Vec<Vec<Listed>>, PluginError> {
+/// List every chosen file. An archive with no Takeout folder is refused here.
+fn list_all(files: &mut [Part]) -> Result<Vec<Vec<Listed>>, PluginError> {
     let mut plans = Vec::new();
-    for file in files.iter_mut() {
-        file.seek(SeekFrom::Start(0))
-            .map_err(|_| INCOMPLETE.to_owned())?;
-        plans.push(match kind {
-            ArchiveKind::Zip => list_zip(file)?,
-            ArchiveKind::Tgz => list_tgz(file)?,
-        });
+    for part in files.iter_mut() {
+        plans.push(list_part(part)?);
     }
     let takeout = plans
         .iter()
@@ -337,15 +380,15 @@ type Visit<'a> = dyn FnMut(&str, Class, u64, &mut dyn Read) -> Result<bool, Plug
 
 /// Go through every classified entry of every part, in archive order.
 fn walk(
-    files: &mut [File],
-    kind: ArchiveKind,
+    files: &mut [Part],
     plans: &[Vec<Listed>],
     visit: &mut Visit<'_>,
 ) -> Result<bool, PluginError> {
-    for (file, plan) in files.iter_mut().zip(plans) {
+    for (part, plan) in files.iter_mut().zip(plans) {
+        let file = &mut part.file;
         file.seek(SeekFrom::Start(0))
             .map_err(|_| INCOMPLETE.to_owned())?;
-        let stopped = match kind {
+        let stopped = match part.kind {
             ArchiveKind::Zip => walk_zip(file, plan, visit)?,
             ArchiveKind::Tgz => walk_tgz(file, visit)?,
         };
@@ -411,6 +454,18 @@ fn empty_paused(resume: &Resume) -> Snapshot {
         filters: None,
         contact_list: Vec::new(),
         owner: None,
+        file_classes: Vec::new(),
+    }
+}
+
+/// List one chosen file's entries, from its start.
+pub(crate) fn list_part(part: &mut Part) -> Result<Vec<Listed>, String> {
+    part.file
+        .seek(SeekFrom::Start(0))
+        .map_err(|_| INCOMPLETE.to_owned())?;
+    match part.kind {
+        ArchiveKind::Zip => list_zip(&mut part.file),
+        ArchiveKind::Tgz => list_tgz(&mut part.file),
     }
 }
 
@@ -517,10 +572,9 @@ mod tests {
     }
 
     fn read_kind(name: &str, kind: ArchiveKind) -> Result<Snapshot, PluginError> {
-        let mut opened = File::open(crate::fixture(name)).unwrap();
+        let file = File::open(crate::fixture(name)).unwrap();
         read_files(
-            std::slice::from_mut(&mut opened),
-            kind,
+            &mut [Part { file, kind }],
             &Resume::fresh(),
             &mut || false,
             &mut |_, _| {},
@@ -553,10 +607,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("takeout.zip");
         std::fs::write(&path, bytes).unwrap();
-        let mut opened = File::open(&path).unwrap();
+        let file = File::open(&path).unwrap();
         read_files(
-            std::slice::from_mut(&mut opened),
-            ArchiveKind::Zip,
+            &mut [Part {
+                file,
+                kind: ArchiveKind::Zip,
+            }],
             &Resume::fresh(),
             &mut || false,
             &mut |_, _| {},
@@ -665,20 +721,18 @@ mod tests {
                 );
             }
         }
-        // `takeout-parts` A part of 0 bytes: the parts join (the core's
-        // test), and the read fails. Naming the part is not done yet.
+        // `takeout-parts` A part of 0 bytes: chosen with the others, and the
+        // read fails. Naming the part is not done yet.
         let dir = tempfile::tempdir().unwrap();
         let (first, empty) = (dir.path().join("t-001.zip"), dir.path().join("t-002.zip"));
         std::fs::write(&first, zip_of(&[(MBOX, ONE_MESSAGE)], &[])).unwrap();
         std::fs::write(&empty, b"").unwrap();
-        let mut parts = vec![File::open(&first).unwrap(), File::open(&empty).unwrap()];
-        let read = read_files(
-            &mut parts,
-            ArchiveKind::Zip,
-            &Resume::fresh(),
-            &mut || false,
-            &mut |_, _| {},
-        );
+        let zip = |path: &std::path::Path| Part {
+            file: File::open(path).unwrap(),
+            kind: ArchiveKind::Zip,
+        };
+        let mut parts = vec![zip(&first), zip(&empty)];
+        let read = read_files(&mut parts, &Resume::fresh(), &mut || false, &mut |_, _| {});
         assert_eq!(
             read.unwrap_err().to_string(),
             INCOMPLETE,
@@ -688,11 +742,14 @@ mod tests {
 
     #[test]
     fn a_tgz_read_reports_its_progress() {
-        let mut files = vec![File::open(crate::fixture("takeout-deep-path.tgz")).unwrap()];
+        let file = File::open(crate::fixture("takeout-deep-path.tgz")).unwrap();
+        let mut files = vec![Part {
+            file,
+            kind: ArchiveKind::Tgz,
+        }];
         let mut last = (0, 0);
         read_files(
             &mut files,
-            ArchiveKind::Tgz,
             &Resume::fresh(),
             &mut || false,
             &mut |done, total| last = (done, total),

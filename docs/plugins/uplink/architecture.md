@@ -14,6 +14,9 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
 | IMAP with an app password | Power user, an option marked Advanced | A live, read-only view of the mailbox.<br>• While connected, it is the mail source<br>• It feeds the job size, scan, and copy, in place of an archive<br>• No contacts or calendars | GM-26 |
 
 - The Takeout path is read-only by nature: the plugin reads a file the user downloaded. The read is the `takeout-read` job. Core keeps the path. The plugin sees the file name, the size, and a read-only handle.
+- A Takeout comes as several files, and the user chooses each (D-GM-149). The plugin notes what each holds, peeking at a `.zip`'s names; a `.tgz` is known once read.
+  - Mail comes from one export (D-GM-151). Another export's mail is refused before the read, and asks to replace the mail after it, until Accounts' scan (D-GM-157).
+  - A file added after the read is read alone, and its counts added (D-GM-152). A replacement reads every file again, and changes nothing until it is whole (GM-01.16).
 - IMAP opens folders read-only. The app password is in the keychain and is never shown again.
 - The server is one the user types, filled in with `imap.gmail.com`, and approved like the new mailbox's (the manifest's `gmail-imap` line is `user_entered`). Decided 2026-10-30.
 - The read (`gmail-imap-read`, in `gmail_imap/mod.rs`) lists every folder and fetches each message's Message-ID, flags, size, and sender with PEEK.

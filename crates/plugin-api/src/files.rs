@@ -14,23 +14,57 @@ use std::fs::File;
 
 use crate::error::PluginError;
 
+/// One file the user chose under a key. A key holds an ordered list of them
+/// (D-APP-083): a Takeout comes as several files, chosen one by one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApprovedFile {
+    /// Its number, never used again for another file.
+    pub entry: u32,
     pub name: String,
     pub bytes: u64,
-    /// 1 for a single archive. More when the picked file is one numbered part
-    /// and the other parts are in the same folder.
-    pub parts: u32,
+    /// The export it belongs to, from its name: `takeout-<stamp>` for
+    /// `takeout-<stamp>-1-002.zip`. A name with no part number is its own
+    /// export (D-GM-159).
+    pub export: String,
+    /// The set within the export, such as 1 for `-1-002.zip`. None when the
+    /// name has no set number.
+    pub set: Option<u32>,
+    /// The part number, such as 2 for `-002.zip`. None for a name without one.
+    pub part: Option<u32>,
     /// The file is no longer where the user picked it: moved or deleted. The
     /// name is kept so the plugin can say which file, and the size is 0.
     pub missing: bool,
 }
 
+/// A file of a chosen file's export that sits beside it, not chosen yet. The
+/// plugin can offer it, and core adds it only when the user says (D-GM-153).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OfferedFile {
+    pub name: String,
+    pub bytes: u64,
+}
+
 pub trait ApprovedFiles: Send + Sync {
+    /// The first file chosen under the key, for a key that holds one.
     fn info(&self, plugin_id: &str, key: &str) -> Result<Option<ApprovedFile>, PluginError>;
 
-    /// Read-only handles, in part order. Empty when nothing is picked.
+    /// Every file chosen under the key, in the order they were chosen.
+    fn list(&self, plugin_id: &str, key: &str) -> Result<Vec<ApprovedFile>, PluginError>;
+
+    /// Read-only handles to every file under the key, in list order. Empty
+    /// when nothing is chosen.
     fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError>;
+
+    /// Read-only handles to the named entries, in the order given.
+    fn open_entries(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        entries: &[u32],
+    ) -> Result<Vec<File>, PluginError>;
+
+    /// The chosen files' exports' other files beside them, not chosen yet.
+    fn offered(&self, plugin_id: &str, key: &str) -> Result<Vec<OfferedFile>, PluginError>;
 
     /// Open the save target's `.part` file for writing. `append` keeps what
     /// an earlier, uncommitted write left there, otherwise it starts empty.

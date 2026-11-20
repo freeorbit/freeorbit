@@ -131,6 +131,12 @@ pub fn all() -> Vec<Scenario> {
             build: disconnected,
         },
         Scenario {
+            name: "gmail-imap-over-takeout",
+            about: "As Tomás: his DS-GM-28 Takeout (small) is read, then Gmail is connected to DS-GM-28 small. Mail counts come from IMAP, and the Takeout is forgotten at once.",
+            states: &["gmail-imap-over-takeout"],
+            build: over_takeout,
+        },
+        Scenario {
             name: "gmail-imap-at-setup",
             about: "From gmail-imap-scanned: Proton Mail is picked, and Set up is open with no address entered.",
             states: &["gmail-imap-at-setup"],
@@ -199,6 +205,47 @@ fn connect_and_read(core: &Core) -> Result<MailboxStandIn, CoreError> {
     }
     uplink::gmail_imap_read(&core.context(UPLINK)?, &mut || false)?;
     Ok(server)
+}
+
+/// Tomás's Takeout read first, then Gmail connected: mail comes from one
+/// source, so IMAP's mail takes over and the archive is forgotten at once
+/// (GM-01.12, D-GM-158).
+fn over_takeout(core: &Core) -> Result<(), CoreError> {
+    let server = stand_in(Profile::Small)?;
+    offered(core)?;
+    let mut files: Vec<(String, Vec<u8>)> = super::build(Profile::Small, DEFAULT_SEED)
+        .files()
+        .cloned()
+        .collect();
+    for (path, bytes) in files.iter_mut() {
+        if path == super::MBOX {
+            *bytes = mbox(&messages(Profile::Small, DEFAULT_SEED), Owner::Tomas);
+        }
+    }
+    let path = core
+        .data_dir()
+        .join("DLPH-D28-takeout")
+        .join(super::part_name(1, super::Form::Zip));
+    let zip = crate::takeout::zip_bytes(&files, DEFAULT_SEED).map_err(other)?;
+    crate::takeout::write_file(&path, &zip).map_err(other)?;
+    super::files::choose(core, &[path])?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    // Signed in as the app does, applying what the sign-in decides: the
+    // archive that was the mail source is forgotten.
+    let ctx = core.context(UPLINK)?;
+    core.approve_host(
+        UPLINK,
+        uplink::GMAIL_IMAP_HOST_ID,
+        "127.0.0.1",
+        server.imap_port,
+    )?;
+    let signed_in = uplink::gmail_imap_connect(&ctx, USER, PASSWORD)?;
+    if let Some(problem) = signed_in.problem {
+        return Err(other(problem));
+    }
+    core.apply(UPLINK, &signed_in.steps)?;
+    uplink::gmail_imap_read(&core.context(UPLINK)?, &mut || false)?;
+    Ok(())
 }
 
 fn connected(core: &Core) -> Result<(), CoreError> {

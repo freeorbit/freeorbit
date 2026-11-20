@@ -2,6 +2,7 @@
 //! removing it, carrying out its steps, and keeping its journey place, hand
 //! overs, hidden help, and the files the user picked for it.
 
+pub(crate) mod chosen;
 pub(crate) mod files;
 pub(crate) mod handover;
 pub(crate) mod help;

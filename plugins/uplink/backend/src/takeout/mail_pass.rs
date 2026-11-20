@@ -3,14 +3,13 @@
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::File;
 use std::io::Read;
 
 use freeorbit_plugin_api::PluginError;
 
 use crate::mail::limits::{keep, tally};
 use crate::mail::mbox::{HeaderScan, MboxScan, MessageHeaders, Pull};
-use crate::takeout::archive::{each_entry, ArchiveKind, Class, Resume, CHUNK, INCOMPLETE};
+use crate::takeout::archive::{each_entry, Class, Part, Resume, CHUNK, INCOMPLETE};
 
 /// A reader that counts the bytes read through it.
 struct Counted<'a, R> {
@@ -128,8 +127,7 @@ impl MailScan {
 /// Returns how many messages were passed (including the skip) and whether it paused.
 /// Bodies are not kept.
 pub fn scan_mail(
-    files: &mut [File],
-    kind: ArchiveKind,
+    files: &mut [Part],
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
     progress: &mut dyn FnMut(u64),
@@ -142,7 +140,7 @@ pub fn scan_mail(
         seen: 0,
         skip_left: skip,
     };
-    let paused = each_entry(files, kind, Class::Mail, &mut |_, entry| {
+    let paused = each_entry(files, Class::Mail, &mut |_, entry| {
         Ok(pass.read(entry, pause, progress, visit)?)
     })?;
     Ok((pass.seen, paused))

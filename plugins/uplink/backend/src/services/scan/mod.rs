@@ -249,10 +249,9 @@ pub fn read_in(
     let (end, paused) = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
         crate::gmail_imap::each_header(ctx, skip, pause, &mut progress, &mut visit)?
     } else {
-        let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
+        let mut files = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
         crate::takeout::mail_pass::scan_mail(
             &mut files,
-            kind,
             skip,
             pause,
             &mut progress,

@@ -115,13 +115,19 @@ pub use services::scan::{
 pub use services::ship::{ship_preview, ship_write, ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
 pub use shell::{
     copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps, move_view,
-    read_archive_steps, start_scan_steps, tell_send_steps, MoveView,
+    read_archive_steps, read_new_files_steps, start_scan_steps, tell_send_steps, MoveView,
 };
 pub use takeout::archive::Snapshot as TakeoutSnapshot;
+pub use takeout::chosen::{
+    files_added as takeout_files_added, keep_mail_steps as keep_takeout_mail_steps,
+    remove_steps as remove_takeout_file_steps, replace_mail_steps as replace_takeout_mail_steps,
+    retired_steps as retired_takeout_file_steps,
+};
 pub use takeout::{
     clear as clear_takeout, inspect as inspect_takeout, read as read_takeout,
-    status as prepare_status, summary as takeout_summary, PrepareStatus, ReadPhase, TakeoutSummary,
-    FILE_KEY, JOB_KIND, JOB_PART, JOB_TITLE,
+    status as prepare_status, summary as takeout_summary, ChosenFile, FilesAdded,
+    OfferedArchiveFile, PrepareStatus, ReadPhase, ReplaceAsk, TakeoutSummary, FILE_KEY, JOB_KIND,
+    JOB_PART, JOB_TITLE,
 };
 pub use tell::{
     finish_without as tell_finish_without, mark_told as tell_mark_told,
@@ -269,7 +275,10 @@ impl Plugin for Uplink {
         ctx: &PluginContext,
         jobs: &[JobSnapshot],
     ) -> Result<Vec<CoreStep>, PluginError> {
-        finish::watch::tick(ctx, jobs)
+        // Files a replaced mail retired are forgotten (D-GM-158).
+        let mut steps = takeout::chosen::retired_steps(ctx)?;
+        steps.extend(finish::watch::tick(ctx, jobs)?);
+        Ok(steps)
     }
 }
 

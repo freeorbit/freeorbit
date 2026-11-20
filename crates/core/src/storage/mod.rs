@@ -113,6 +113,8 @@ mod released_migrations {
         "ee1f49160188efe9",
         // Chunk 37a: Claude's spend by local month (APP-44.10).
         "8f4644afc77212dc",
+        // Chunk 37o1: a key's chosen files as a list (D-APP-083).
+        "441a442b83375bb4",
     ];
 
     #[test]

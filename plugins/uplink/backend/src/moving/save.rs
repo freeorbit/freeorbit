@@ -22,11 +22,11 @@ pub fn run(
 ) -> Result<JobRun, PluginError> {
     let item =
         MoveItem::from_job(kind).ok_or_else(|| PluginError::Other(format!("no job `{kind}`")))?;
-    let (mut files, kind) = archive::open(ctx, crate::takeout::FILE_KEY, CHOOSE_ARCHIVE)?;
+    let mut files = archive::open(ctx, crate::takeout::FILE_KEY, CHOOSE_ARCHIVE)?;
     match item {
-        MoveItem::Mail => save_mail(ctx, &mut files, kind, pause),
-        MoveItem::Contacts => save_contacts(ctx, &mut files, kind),
-        MoveItem::Calendar => save_calendars(ctx, &mut files, kind),
+        MoveItem::Mail => save_mail(ctx, &mut files, pause),
+        MoveItem::Contacts => save_contacts(ctx, &mut files),
+        MoveItem::Calendar => save_calendars(ctx, &mut files),
     }
 }
 
@@ -49,8 +49,7 @@ fn finish(ctx: &PluginContext, item: MoveItem, saved: u64) -> Result<JobRun, Plu
 /// Copy the ticked folders' messages into one mbox file, resumably.
 fn save_mail(
     ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: archive::ArchiveKind,
+    files: &mut [archive::Part],
     pause: &mut dyn FnMut() -> bool,
 ) -> Result<JobRun, PluginError> {
     let state = state(ctx, &[])?;
@@ -78,13 +77,12 @@ fn save_mail(
             )
             .optional()?)
     })?;
-    let done =
-        write_mail(ctx, files, kind, pause, &included, total, start).and_then(|(paused, mark)| {
-            if !paused {
-                ctx.commit_file(MAIL_TARGET)?;
-            }
-            Ok((paused, mark))
-        });
+    let done = write_mail(ctx, files, pause, &included, total, start).and_then(|(paused, mark)| {
+        if !paused {
+            ctx.commit_file(MAIL_TARGET)?;
+        }
+        Ok((paused, mark))
+    });
     match done {
         Ok((true, _)) => Ok(JobRun::Paused),
         Ok((false, mark)) => finish(ctx, MoveItem::Mail, mark.written),
@@ -104,8 +102,7 @@ fn save_mail(
 /// Returns whether the job paused, and how far it got.
 fn write_mail(
     ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: archive::ArchiveKind,
+    files: &mut [archive::Part],
     pause: &mut dyn FnMut() -> bool,
     included: &BTreeSet<String>,
     total: u64,
@@ -138,7 +135,7 @@ fn write_mail(
         })
         .map_err(std::io::Error::other)
     };
-    archive::each_entry(files, kind, Class::Mail, &mut |_, entry| {
+    archive::each_entry(files, Class::Mail, &mut |_, entry| {
         paused = messages::copy_messages(
             entry,
             &mut skip,
@@ -160,20 +157,16 @@ fn write_mail(
 /// One vCard file. When the archive has an "All Contacts" file, only that is
 /// saved, because Takeout repeats each contact in its group files. One entry
 /// is held at a time, so the total can be any size.
-fn save_contacts(
-    ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: archive::ArchiveKind,
-) -> Result<JobRun, PluginError> {
+fn save_contacts(ctx: &PluginContext, files: &mut [archive::Part]) -> Result<JobRun, PluginError> {
     let mut has_all = false;
-    archive::each_entry(files, kind, Class::Contacts, &mut |path, _| {
+    archive::each_entry(files, Class::Contacts, &mut |path, _| {
         has_all = is_all_contacts(path);
         Ok(has_all)
     })?;
     let cards = ctx.save_file(CONTACTS_TARGET, |file| {
         let mut out = BufWriter::new(file);
         let mut cards = 0u64;
-        archive::each_entry(files, kind, Class::Contacts, &mut |path, entry| {
+        archive::each_entry(files, Class::Contacts, &mut |path, entry| {
             if has_all && !is_all_contacts(path) {
                 return Ok(false);
             }
@@ -200,11 +193,7 @@ fn is_all_contacts(path: &str) -> bool {
 }
 
 /// One iCal file per ticked calendar, named after the calendar.
-fn save_calendars(
-    ctx: &PluginContext,
-    files: &mut [std::fs::File],
-    kind: archive::ArchiveKind,
-) -> Result<JobRun, PluginError> {
+fn save_calendars(ctx: &PluginContext, files: &mut [archive::Part]) -> Result<JobRun, PluginError> {
     let state = state(ctx, &[])?;
     let off: BTreeSet<String> = state
         .calendars
@@ -214,7 +203,7 @@ fn save_calendars(
         .collect();
     let mut events = 0u64;
     let mut written: BTreeSet<String> = BTreeSet::new();
-    archive::each_entry(files, kind, Class::Calendars, &mut |path, entry| {
+    archive::each_entry(files, Class::Calendars, &mut |path, entry| {
         let name = archive::calendar_name(path);
         if off.contains(&name) {
             return Ok(false);

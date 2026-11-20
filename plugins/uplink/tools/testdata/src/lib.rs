@@ -7,12 +7,12 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-20";
+pub const SPEC_UPDATED: &str = "2026-11-21";
 /// The day this generator last matched the spec. Known gaps: the shipped
 /// guides in `updates::shipped::KNOWN_GAPS`, and DS-GM-30's five one-gap
 /// provider lists for the build check.
-pub const GENERATOR_UPDATED: &str = "2026-11-20";
-pub const SPEC_FINGERPRINT: &str = "38651eb829e9b481";
+pub const GENERATOR_UPDATED: &str = "2026-11-21";
+pub const SPEC_FINGERPRINT: &str = "8089c57a9fecc64a";
 
 pub mod testkit;
 
@@ -344,6 +344,9 @@ fn fill_mail_server(port: u16) -> Result<String, String> {
 fn choose_archive(core: &Core, path: &Path, read_it: bool) -> Result<String, String> {
     let uplink = plugin().id;
     core.note_file(uplink, freeorbit_uplink::FILE_KEY, path)
+        .map_err(|e| e.to_string())?;
+    // The export's other numbered parts beside it, as "Add them" adds them.
+    core.add_offered(uplink, freeorbit_uplink::FILE_KEY)
         .map_err(|e| e.to_string())?;
     let ctx = core.context(uplink).map_err(|e| e.to_string())?;
     freeorbit_uplink::clear_takeout(&ctx).map_err(|e| e.to_string())?;

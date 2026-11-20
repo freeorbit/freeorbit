@@ -2,20 +2,23 @@
 //! The archive is read in place. Forgetting drops the plugin's copy of the
 //! path and the summary, and does not change the file.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
-use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
+use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 pub(crate) mod archive;
+pub(crate) mod chosen;
 pub(crate) mod contacts;
 pub(crate) mod filters;
 pub(crate) mod mail_pass;
+mod read;
 mod tgz;
 
 use archive::Resume;
+pub use chosen::{ChosenFile, FilesAdded, OfferedArchiveFile, ReplaceAsk};
 
 pub const FILE_KEY: &str = "takeout";
 pub const JOB_KIND: &str = "takeout-read";
@@ -54,18 +57,30 @@ pub enum ReadPhase {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct PrepareStatus {
+    /// The first chosen file's name, or with several, the export's.
     pub file_name: Option<String>,
-    /// A JavaScript number holds this size exactly.
+    /// All the chosen files' sizes, added. A JavaScript number holds it exactly.
     #[specta(type = specta_typescript::Number)]
     pub file_bytes: u64,
+    /// How many files are chosen.
     pub file_parts: u32,
-    /// The last part's name when the archive came in numbered parts, so the
-    /// summary names the parts it read (GM-01.8). Parts run from 1 with no
-    /// gap, so the first and last name them all.
+    /// The last chosen file's name when there are several, so the summary
+    /// names the files it read (GM-01.8).
     pub file_last_part: Option<String>,
-    /// The picked archive is no longer where it was picked: moved or deleted.
-    /// The step names it and offers to choose it again or forget it (GM-01.13).
+    /// A chosen file is no longer where it was chosen: moved or deleted.
+    /// The step names it and offers to choose it again or forget the
+    /// archive (GM-01.13).
     pub file_missing: bool,
+    /// Each chosen file, what it holds, and whether it was read (D-GM-149).
+    pub files: Vec<ChosenFile>,
+    /// The chosen exports' other files beside them (D-GM-153).
+    pub offered: Vec<OfferedArchiveFile>,
+    /// Parts left out of a chosen set, by name (D-GM-150).
+    pub gaps: Vec<String>,
+    /// A file with another export's mail, waiting on the user (D-GM-152).
+    pub replace: Option<ReplaceAsk>,
+    /// Why the files last added were refused, each with its name (D-GM-151).
+    pub refused: Vec<String>,
     pub phase: ReadPhase,
     #[specta(type = specta_typescript::Number)]
     pub done: u64,
@@ -82,22 +97,6 @@ pub struct PrepareStatus {
     pub extras: Option<ReadPhase>,
     /// Why reading the archive stopped, beside mail from Gmail.
     pub extras_problem: Option<String>,
-}
-
-/// The name of part `parts` of an archive whose first part is `first`, such
-/// as `takeout-003.zip` for `takeout-001.zip`. None for a single archive.
-fn last_part(first: &str, parts: u32) -> Option<String> {
-    if parts < 2 {
-        return None;
-    }
-    let lower = first.to_ascii_lowercase();
-    let ext = [".tar.gz", ".tgz", ".zip"]
-        .into_iter()
-        .find(|ext| lower.ends_with(ext))?;
-    let stem = &first[..first.len() - ext.len()];
-    let (head, number) = stem.rsplit_once('-')?;
-    (number.len() == 3 && number.chars().all(|c| c.is_ascii_digit()))
-        .then(|| format!("{head}-{parts:03}{}", &first[stem.len()..]))
 }
 
 /// Forget the archive. While Gmail over IMAP is connected, only what the
@@ -119,7 +118,12 @@ pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
 /// archive, or a new Gmail connection, is a new snapshot, so none of that
 /// applies to it.
 pub(crate) fn clear_all(ctx: &PluginContext) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
+    ctx.with_db(clear_read)
+}
+
+/// `clear_all` within a transaction the caller holds.
+pub(crate) fn clear_read(conn: &Connection) -> Result<(), PluginError> {
+    {
         conn.execute_batch(
             "DELETE FROM takeout_summary;
              DELETE FROM takeout_progress;
@@ -139,11 +143,14 @@ pub(crate) fn clear_all(ctx: &PluginContext) -> Result<(), PluginError> {
              DELETE FROM contact;
              DELETE FROM tell_pick;
              DELETE FROM archive_extras;
-             DELETE FROM gmail_imap_message;",
+             DELETE FROM gmail_imap_message;
+             DELETE FROM takeout_mail_export;
+             DELETE FROM takeout_refused;
+             UPDATE takeout_file SET state = 'chosen' WHERE state = 'read';",
         )?;
         crate::moving::copy::clear(conn)?;
         Ok(())
-    })
+    }
 }
 
 /// Forget what an archive added beside Gmail over IMAP, and say so in the summary.
@@ -181,7 +188,8 @@ pub fn status(
     job: Option<&JobSnapshot>,
     gmail_job: Option<&JobSnapshot>,
 ) -> Result<PrepareStatus, PluginError> {
-    let file = ctx.file(FILE_KEY)?;
+    let chosen = chosen::view(ctx)?;
+    let file = chosen.files.first();
     let summary = summary(ctx)?;
     let (mail_from_gmail, extras_read) = ctx.with_db(|conn| {
         Ok((
@@ -206,14 +214,22 @@ pub fn status(
         None => (0, 0, String::new()),
     };
     let phase = phase_of(job, summary.is_some(), file.is_some() && !mail_from_gmail);
+    let several = chosen.files.len() > 1;
     Ok(PrepareStatus {
-        file_name: file.as_ref().map(|file| file.name.clone()),
-        file_bytes: file.as_ref().map(|file| file.bytes).unwrap_or(0),
-        file_parts: file.as_ref().map(|file| file.parts).unwrap_or(0),
-        file_last_part: file
-            .as_ref()
-            .and_then(|file| last_part(&file.name, file.parts)),
-        file_missing: file.as_ref().is_some_and(|file| file.missing),
+        file_name: file.map(|file| file.name.clone()),
+        file_bytes: chosen.files.iter().map(|file| file.bytes).sum(),
+        file_parts: chosen.files.len() as u32,
+        file_last_part: chosen
+            .files
+            .last()
+            .filter(|_| several)
+            .map(|file| file.name.clone()),
+        file_missing: chosen.files.iter().any(|file| file.missing),
+        files: chosen.files.clone(),
+        offered: chosen.offered,
+        gaps: chosen.gaps,
+        replace: chosen.replace,
+        refused: chosen.refused,
         phase,
         done,
         total,
@@ -241,169 +257,11 @@ fn phase_of(job: Option<&JobSnapshot>, read: bool, noted: bool) -> ReadPhase {
 
 /// Read the picked archive for the shape check, saving nothing.
 pub fn inspect(ctx: &PluginContext) -> Result<archive::Snapshot, PluginError> {
-    let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
-    archive::read_files(
-        &mut files,
-        kind,
-        &Resume::fresh(),
-        &mut || false,
-        &mut |_, _| {},
-    )
+    let mut files = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
+    archive::read_files(&mut files, &Resume::fresh(), &mut || false, &mut |_, _| {})
 }
 
-/// Read the picked archive. A pause keeps the messages already counted.
-/// With mail coming from Gmail over IMAP, the archive adds only its
-/// contacts, calendars, and filters, and the mail summary stays Gmail's.
-pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    let beside_imap = ctx.with_db(crate::gmail_imap::mail_is_from_gmail)?;
-    let finished = if beside_imap {
-        ctx.with_db(archive_extras_read)?
-    } else {
-        summary(ctx)?.is_some()
-    };
-    if finished {
-        return Ok(JobRun::Finished);
-    }
-    let resume = if beside_imap {
-        Resume::fresh()
-    } else {
-        load_resume(ctx)?
-    };
-    let (mut files, kind) = archive::open(ctx, FILE_KEY, archive::CHOOSE_ARCHIVE)?;
-    let snap = archive::read_files(&mut files, kind, &resume, pause, &mut |done, total| {
-        ctx.report(done, total, "Reading the archive");
-    })?;
-    if snap.paused {
-        if !beside_imap {
-            // One commit, so a pause saves all of it or none (ERR-074).
-            ctx.with_tx(|conn| {
-                save_progress(conn, snap.messages, &snap.domains)?;
-                write_folder_sets(conn, &snap.folder_sets)
-            })?;
-        }
-        return Ok(JobRun::Paused);
-    }
-    // The summary marks the read finished, so it lands in the same commit as
-    // everything the read found: a quit between them cannot strand the job
-    // with a summary and no contacts (ERR-074).
-    ctx.with_tx(|conn| {
-        if !beside_imap {
-            save_summary(conn, &snap)?;
-            write_folder_sets(conn, &snap.folder_sets)?;
-        }
-        conn.execute("DELETE FROM takeout_filter", [])?;
-        conn.execute(
-            "INSERT INTO takeout_filter_file (id, present) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET present = ?1",
-            params![snap.filters.is_some()],
-        )?;
-        for (n, filter) in snap.filters.iter().flatten().enumerate() {
-            conn.execute(
-                "INSERT INTO takeout_filter (n, criteria, action, forwards) VALUES (?1, ?2, ?3, ?4)",
-                params![n as i64, filter.criteria, filter.action, filter.forwards],
-            )?;
-        }
-        conn.execute("DELETE FROM contact", [])?;
-        for (n, card) in snap.contact_list.iter().enumerate() {
-            conn.execute(
-                "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",
-                params![n as i64, card.name, card.emails.join("\n")],
-            )?;
-        }
-        if !beside_imap {
-            conn.execute("DELETE FROM takeout_owner", [])?;
-            if let Some(owner) = &snap.owner {
-                conn.execute(
-                    "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)",
-                    params![owner],
-                )?;
-            }
-        }
-        conn.execute("DELETE FROM takeout_calendar", [])?;
-        for (name, events) in &snap.calendar_list {
-            conn.execute(
-                "INSERT OR REPLACE INTO takeout_calendar (name, events) VALUES (?1, ?2)",
-                params![name, *events as i64],
-            )?;
-        }
-        if beside_imap {
-            conn.execute("INSERT OR REPLACE INTO archive_extras (id) VALUES (1)", [])?;
-            let missing = [
-                (snap.contacts == 0, "contacts"),
-                (snap.calendars == 0, "calendars"),
-            ]
-            .iter()
-            .filter(|(gone, _)| *gone)
-            .map(|(_, name)| *name)
-            .collect::<Vec<_>>()
-            .join(",");
-            conn.execute(
-                "UPDATE takeout_summary SET contacts = ?1, calendars = ?2, missing = ?3",
-                params![snap.contacts as i64, snap.calendars as i64, missing],
-            )?;
-        }
-        Ok(())
-    })?;
-    Ok(JobRun::Finished)
-}
-
-fn load_resume(ctx: &PluginContext) -> Result<Resume, PluginError> {
-    ctx.with_db(|conn| {
-        let messages: Option<i64> = conn
-            .query_row(
-                "SELECT messages FROM takeout_progress WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let mut stmt = conn.prepare("SELECT domain FROM takeout_domain")?;
-        let domains = stmt
-            .query_map([], |row| row.get::<_, String>(0))?
-            .collect::<Result<BTreeSet<_>, _>>()?;
-        Ok(Resume {
-            messages: messages.unwrap_or(0) as u64,
-            domains,
-            folder_sets: load_folder_sets(conn)?,
-        })
-    })
-}
-
-fn save_progress(
-    conn: &Connection,
-    messages: u64,
-    domains: &BTreeSet<String>,
-) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO takeout_progress (id, messages) VALUES (1, ?1)
-         ON CONFLICT(id) DO UPDATE SET messages = ?1",
-        params![messages as i64],
-    )?;
-    conn.execute("DELETE FROM takeout_domain", [])?;
-    for domain in domains {
-        conn.execute(
-            "INSERT INTO takeout_domain (domain) VALUES (?1)",
-            params![domain],
-        )?;
-    }
-    Ok(())
-}
-
-fn save_summary(conn: &Connection, snap: &archive::Snapshot) -> Result<(), PluginError> {
-    write_summary(
-        conn,
-        &TakeoutSummary {
-            messages: snap.messages,
-            mailbox_bytes: snap.mailbox_bytes,
-            contacts: snap.contacts,
-            calendars: snap.calendars,
-            service_estimate: snap.domains.len() as u64,
-            missing: snap.missing.clone(),
-        },
-    )?;
-    conn.execute("DELETE FROM takeout_progress", [])?;
-    conn.execute("DELETE FROM takeout_domain", [])?;
-    Ok(())
-}
+pub use read::read;
 
 /// The one writer of the summary, for the archive read and Gmail's read.
 pub(crate) fn write_summary(
@@ -429,7 +287,7 @@ pub(crate) fn write_summary(
     Ok(())
 }
 
-fn load_summary(
+pub(crate) fn load_summary(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<Option<TakeoutSummary>, PluginError> {
     let row = conn
@@ -593,20 +451,5 @@ mod tests {
         let err = super::read(&ctx, &mut || false).unwrap_err();
         assert!(err.to_string().contains("does not look like"));
         assert!(super::summary(&ctx).unwrap().is_none());
-    }
-
-    // GM-01.8
-    #[test]
-    fn the_last_part_is_named_beside_the_first() {
-        assert_eq!(
-            super::last_part("takeout-20261028T000000Z-001.zip", 3).as_deref(),
-            Some("takeout-20261028T000000Z-003.zip")
-        );
-        assert_eq!(
-            super::last_part("Takeout-001.TAR.GZ", 12).as_deref(),
-            Some("Takeout-012.TAR.GZ")
-        );
-        assert_eq!(super::last_part("takeout-001.zip", 1), None, "one archive");
-        assert_eq!(super::last_part("takeout.zip", 2), None, "not numbered");
     }
 }

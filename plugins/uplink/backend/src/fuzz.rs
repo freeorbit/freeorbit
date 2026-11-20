@@ -4,7 +4,7 @@
 use std::fs::{self, File};
 
 use crate::mail::mbox::{MboxScan, Pull};
-use crate::takeout::archive::{read_files, ArchiveKind, Resume};
+use crate::takeout::archive::{read_files, ArchiveKind, Part, Resume};
 
 /// Messages read between looks at the pause, as the job does.
 const PULL: u64 = 100;
@@ -31,8 +31,7 @@ pub fn archive(data: &[u8]) {
     }
     if let Ok(file) = File::open(&path) {
         let _ = read_files(
-            &mut [file],
-            kind,
+            &mut [Part { file, kind }],
             &Resume::fresh(),
             &mut || false,
             &mut |_, _| {},

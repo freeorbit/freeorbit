@@ -150,7 +150,7 @@ RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=1SU\r\nTZNAME:AEDT\r\nEND:DAYLIGHT\r\nEND:VTI
 
 /// One iCalendar file with a VTIMEZONE, timed events in Sydney, every
 /// seventh a weekly RRULE and every fifth an all-day DATE event (R-GM-51).
-fn calendar(index: u64, events: u64) -> Vec<u8> {
+pub(crate) fn calendar(index: u64, events: u64) -> Vec<u8> {
     let mut out = String::from(
         "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Freeorbit testdata DS-GM-27//EN\r\nCALSCALE:GREGORIAN\r\n",
     );

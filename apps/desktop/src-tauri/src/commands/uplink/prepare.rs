@@ -2,7 +2,7 @@
 //! address (GM-01 to GM-06).
 
 use crate::commands::blocking;
-use std::path::Path;
+use std::path::PathBuf;
 use tauri::AppHandle;
 
 use freeorbit_core::Core;
@@ -50,6 +50,8 @@ pub async fn uplink_provider_choice(app: AppHandle) -> Result<ProviderChoice, Co
 
 fn prepare_view(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
+    // Files a replaced mail retired are forgotten at once (D-GM-158).
+    core.apply(UPLINK, &freeorbit_uplink::retired_takeout_file_steps(&ctx)?)?;
     let archive = job(core, JOB_KIND)?;
     let gmail = job(core, GMAIL_IMAP_JOB_KIND)?;
     Ok(freeorbit_uplink::prepare_status(
@@ -66,7 +68,104 @@ pub async fn uplink_prepare_status(app: AppHandle) -> Result<PrepareStatus, Comm
     blocking(app, prepare_view).await
 }
 
-/// Remember an archive the user picked. This does not read it (GM-01).
+/// What adding Takeout files did: Prepare, and a line for each file refused.
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ArchiveFilesAdded {
+    pub status: PrepareStatus,
+    pub refused: Vec<String>,
+}
+
+/// Keep the files the plugin allows, take the rest off, and once the read
+/// has run, read the new ones alone (D-GM-149, D-GM-151, D-GM-152).
+fn files_added(
+    core: &Core,
+    added: &[freeorbit_plugin_api::ApprovedFile],
+) -> Result<ArchiveFilesAdded, CommandError> {
+    let ctx = core.context(UPLINK)?;
+    let outcome = freeorbit_uplink::takeout_files_added(&ctx, added)?;
+    core.apply(UPLINK, &outcome.steps)?;
+    if outcome.read_new {
+        core.apply(UPLINK, &freeorbit_uplink::read_new_files_steps())?;
+    }
+    Ok(ArchiveFilesAdded {
+        status: prepare_view(core)?,
+        refused: outcome.refused,
+    })
+}
+
+/// Add the Takeout files the user chose. Nothing is read until Read, or,
+/// after the read, until the new files are read alone (GM-01).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_add_archive_files(
+    app: AppHandle,
+    paths: Vec<String>,
+) -> Result<ArchiveFilesAdded, CommandError> {
+    blocking(app, move |core| {
+        let paths: Vec<PathBuf> = paths.iter().map(PathBuf::from).collect();
+        let added = core.add_files(UPLINK, FILE_KEY, &paths)?;
+        files_added(core, &added)
+    })
+    .await
+}
+
+/// Add the chosen exports' other files beside them, on the user's word (D-GM-153).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_add_offered_files(app: AppHandle) -> Result<ArchiveFilesAdded, CommandError> {
+    blocking(app, move |core| {
+        let added = core.add_offered(UPLINK, FILE_KEY)?;
+        files_added(core, &added)
+    })
+    .await
+}
+
+/// Take one chosen file off the list, before the read (D-GM-152).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_remove_archive_file(
+    app: AppHandle,
+    entry: u32,
+) -> Result<PrepareStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        core.apply(
+            UPLINK,
+            &freeorbit_uplink::remove_takeout_file_steps(&ctx, entry)?,
+        )?;
+        prepare_view(core)
+    })
+    .await
+}
+
+/// Keep the mail read: the file with another export's mail comes off (D-GM-152).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_keep_mail(app: AppHandle) -> Result<PrepareStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        core.apply(UPLINK, &freeorbit_uplink::keep_takeout_mail_steps(&ctx)?)?;
+        prepare_view(core)
+    })
+    .await
+}
+
+/// Replace the mail with the waiting file's export, and read every file
+/// again; the old export's files are forgotten at once (D-GM-152, D-GM-158).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_replace_mail(app: AppHandle) -> Result<PrepareStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        core.apply(UPLINK, &freeorbit_uplink::replace_takeout_mail_steps(&ctx)?)?;
+        prepare_view(core)
+    })
+    .await
+}
+
+/// Remember the one archive the user picked, in place of any chosen before.
+/// This does not read it (GM-01).
 #[tauri::command]
 #[specta::specta]
 pub async fn uplink_note_archive(
@@ -74,9 +173,9 @@ pub async fn uplink_note_archive(
     path: String,
 ) -> Result<PrepareStatus, CommandError> {
     blocking(app, move |core| {
-        core.apply(UPLINK, &freeorbit_uplink::drop_archive_steps())?;
-        core.note_file(UPLINK, FILE_KEY, Path::new(&path))?;
-        prepare_view(core)
+        core.apply(UPLINK, &freeorbit_uplink::forget_archive_steps())?;
+        let added = core.add_files(UPLINK, FILE_KEY, &[PathBuf::from(path)])?;
+        Ok(files_added(core, &added)?.status)
     })
     .await
 }

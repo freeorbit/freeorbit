@@ -355,8 +355,27 @@ export const commands = {
 	setHelpHidden: (pluginId: string, stepId: string, hidden: boolean) => typedError<string[], CommandError>(__TAURI_INVOKE("set_help_hidden", { pluginId, stepId, hidden })),
 	/**  The Takeout file, the read, and the summary (GM-01, GM-02). */
 	uplinkPrepareStatus: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_prepare_status")),
-	/**  Remember an archive the user picked. This does not read it (GM-01). */
+	/**
+	 *  Remember the one archive the user picked, in place of any chosen before.
+	 *  This does not read it (GM-01).
+	 */
 	uplinkNoteArchive: (path: string) => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_note_archive", { path })),
+	/**
+	 *  Add the Takeout files the user chose. Nothing is read until Read, or,
+	 *  after the read, until the new files are read alone (GM-01).
+	 */
+	uplinkAddArchiveFiles: (paths: string[]) => typedError<ArchiveFilesAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_archive_files", { paths })),
+	/**  Add the chosen exports' other files beside them, on the user's word (D-GM-153). */
+	uplinkAddOfferedFiles: () => typedError<ArchiveFilesAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_offered_files")),
+	/**  Take one chosen file off the list, before the read (D-GM-152). */
+	uplinkRemoveArchiveFile: (entry: number) => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_remove_archive_file", { entry })),
+	/**  Keep the mail read: the file with another export's mail comes off (D-GM-152). */
+	uplinkKeepMail: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_keep_mail")),
+	/**
+	 *  Replace the mail with the waiting file's export, and read every file
+	 *  again; the old export's files are forgotten at once (D-GM-152, D-GM-158).
+	 */
+	uplinkReplaceMail: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_replace_mail")),
 	/**  Read the picked archive from the start (GM-01, GM-02). */
 	uplinkReadArchive: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_read_archive")),
 	/**  Forget the archive and the summary. The file on disk is left as it is (GM-01, GM-02). */
@@ -529,6 +548,21 @@ export type AppState = {
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
 export type Appearance = "light" | "dark";
+
+/**  What adding Takeout files did: Prepare, and a line for each file refused. */
+export type ArchiveFilesAdded = ArchiveFilesAdded_Serialize | ArchiveFilesAdded_Deserialize;
+
+/**  What adding Takeout files did: Prepare, and a line for each file refused. */
+export type ArchiveFilesAdded_Deserialize = {
+	status: PrepareStatus_Deserialize,
+	refused: string[],
+};
+
+/**  What adding Takeout files did: Prepare, and a line for each file refused. */
+export type ArchiveFilesAdded_Serialize = {
+	status: PrepareStatus_Serialize,
+	refused: string[],
+};
 
 export type AssistantPanel = AssistantPanel_Serialize | AssistantPanel_Deserialize;
 
@@ -750,6 +784,41 @@ export type Choice = {
 	/**  Messages in the folder, or events in the calendar. */
 	count: number,
 	included: boolean,
+};
+
+/**  One chosen file, as Prepare lists it. */
+export type ChosenFile = ChosenFile_Serialize | ChosenFile_Deserialize;
+
+/**  One chosen file, as Prepare lists it. */
+export type ChosenFile_Deserialize = {
+	entry: number,
+	name: string,
+	/**  A JavaScript number holds this size exactly. */
+	bytes: number,
+	/**
+	 *  What it holds: `mail`, `contacts`, `calendars`. None until known: a
+	 *  `.tgz` is only listed by reading it whole (D-GM-154).
+	 */
+	kinds?: string[] | null,
+	read: boolean,
+	/**  No longer where it was chosen (GM-01.13). */
+	missing: boolean,
+};
+
+/**  One chosen file, as Prepare lists it. */
+export type ChosenFile_Serialize = {
+	entry: number,
+	name: string,
+	/**  A JavaScript number holds this size exactly. */
+	bytes: number,
+	/**
+	 *  What it holds: `mail`, `contacts`, `calendars`. None until known: a
+	 *  `.tgz` is only listed by reading it whole (D-GM-154).
+	 */
+	kinds: string[] | null,
+	read: boolean,
+	/**  No longer where it was chosen (GM-01.13). */
+	missing: boolean,
 };
 
 /**  Claude's group in Settings. It never holds the key. */
@@ -2530,6 +2599,12 @@ export type Offer = {
 	account: string,
 };
 
+/**  A file of a chosen export, beside it and not chosen yet (D-GM-153). */
+export type OfferedArchiveFile = {
+	name: string,
+	bytes: number,
+};
+
 /**  Where a company on the list came from. */
 export type Origin = "list" | "own" | "uplink";
 
@@ -2719,21 +2794,33 @@ export type PluginSummary_Serialize = {
 export type PrepareStatus = PrepareStatus_Serialize | PrepareStatus_Deserialize;
 
 export type PrepareStatus_Deserialize = {
+	/**  The first chosen file's name, or with several, the export's. */
 	fileName?: string | null,
-	/**  A JavaScript number holds this size exactly. */
+	/**  All the chosen files' sizes, added. A JavaScript number holds it exactly. */
 	fileBytes: number,
+	/**  How many files are chosen. */
 	fileParts: number,
 	/**
-	 *  The last part's name when the archive came in numbered parts, so the
-	 *  summary names the parts it read (GM-01.8). Parts run from 1 with no
-	 *  gap, so the first and last name them all.
+	 *  The last chosen file's name when there are several, so the summary
+	 *  names the files it read (GM-01.8).
 	 */
 	fileLastPart?: string | null,
 	/**
-	 *  The picked archive is no longer where it was picked: moved or deleted.
-	 *  The step names it and offers to choose it again or forget it (GM-01.13).
+	 *  A chosen file is no longer where it was chosen: moved or deleted.
+	 *  The step names it and offers to choose it again or forget the
+	 *  archive (GM-01.13).
 	 */
 	fileMissing: boolean,
+	/**  Each chosen file, what it holds, and whether it was read (D-GM-149). */
+	files: ChosenFile_Deserialize[],
+	/**  The chosen exports' other files beside them (D-GM-153). */
+	offered: OfferedArchiveFile[],
+	/**  Parts left out of a chosen set, by name (D-GM-150). */
+	gaps: string[],
+	/**  A file with another export's mail, waiting on the user (D-GM-152). */
+	replace?: ReplaceAsk | null,
+	/**  Why the files last added were refused, each with its name (D-GM-151). */
+	refused: string[],
 	phase: ReadPhase,
 	done: number,
 	total: number,
@@ -2753,21 +2840,33 @@ export type PrepareStatus_Deserialize = {
 };
 
 export type PrepareStatus_Serialize = {
+	/**  The first chosen file's name, or with several, the export's. */
 	fileName: string | null,
-	/**  A JavaScript number holds this size exactly. */
+	/**  All the chosen files' sizes, added. A JavaScript number holds it exactly. */
 	fileBytes: number,
+	/**  How many files are chosen. */
 	fileParts: number,
 	/**
-	 *  The last part's name when the archive came in numbered parts, so the
-	 *  summary names the parts it read (GM-01.8). Parts run from 1 with no
-	 *  gap, so the first and last name them all.
+	 *  The last chosen file's name when there are several, so the summary
+	 *  names the files it read (GM-01.8).
 	 */
 	fileLastPart: string | null,
 	/**
-	 *  The picked archive is no longer where it was picked: moved or deleted.
-	 *  The step names it and offers to choose it again or forget it (GM-01.13).
+	 *  A chosen file is no longer where it was chosen: moved or deleted.
+	 *  The step names it and offers to choose it again or forget the
+	 *  archive (GM-01.13).
 	 */
 	fileMissing: boolean,
+	/**  Each chosen file, what it holds, and whether it was read (D-GM-149). */
+	files: ChosenFile_Serialize[],
+	/**  The chosen exports' other files beside them (D-GM-153). */
+	offered: OfferedArchiveFile[],
+	/**  Parts left out of a chosen set, by name (D-GM-150). */
+	gaps: string[],
+	/**  A file with another export's mail, waiting on the user (D-GM-152). */
+	replace: ReplaceAsk | null,
+	/**  Why the files last added were refused, each with its name (D-GM-151). */
+	refused: string[],
 	phase: ReadPhase,
 	done: number,
 	total: number,
@@ -2994,6 +3093,17 @@ export type RegulatorView_Serialize = {
 	complaintPage: string,
 	/**  For a complaint by post, where the law file gives one (DR-13). */
 	address: string | null,
+};
+
+/**
+ *  A file with another export's mail, added after the read: the step asks
+ *  whether to replace the mail (D-GM-152).
+ */
+export type ReplaceAsk = {
+	name: string,
+	/**  The export the read mail came from. */
+	export: string,
+	messages: number,
 };
 
 /**  What the user marks a company did, with its own field (DR-10, DR-11). */

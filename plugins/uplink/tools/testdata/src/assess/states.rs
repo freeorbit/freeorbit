@@ -26,12 +26,18 @@ pub const NAMES: &[&str] = &[
     "gmail-assess-ines",
     "gmail-assess-summary",
     "gmail-assess-forgotten",
+    "gmail-assess-files",
+    "gmail-assess-files-gap",
+    "gmail-assess-files-refused",
+    "gmail-assess-files-replace",
+    "gmail-assess-file-gone",
     "gmail-imap-offered",
     "gmail-imap-refused",
     "gmail-imap-connected",
     "gmail-imap-scanned",
     "gmail-imap-disconnected",
     "gmail-imap-at-setup",
+    "gmail-imap-over-takeout",
     "gmail-discover-ready",
     "gmail-discover-paused",
     "gmail-discover-scanned",
@@ -50,7 +56,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-assess-parts-missing",
-            about: "DS-GM-27 large's part 002 is picked, with 001 beside it and 003 absent. Only two parts are noted: a missing last part cannot be seen until the read.",
+            about: "DS-GM-27 large's part 002 is chosen, then 001 beside it offered and added; 003 is absent. Read: the summary names the files read, since a missing last part cannot be seen.",
             states: &["gmail-assess-parts-missing"],
             build: parts_missing,
         },
@@ -79,6 +85,7 @@ pub fn all() -> Vec<Scenario> {
             build: forgotten,
         },
     ];
+    list.extend(super::files::all());
     list.extend(super::imap::all());
     list
 }
@@ -101,7 +108,7 @@ pub(crate) fn write_d27(
 fn pick(core: &Core, profile: Profile) -> Result<PathBuf, CoreError> {
     gmail_prepare_started(core)?;
     let parts = write_d27(core, profile, Form::Zip)?;
-    core.note_file(UPLINK, uplink::FILE_KEY, &parts[0])?;
+    super::files::choose(core, &parts)?;
     Ok(parts[0].clone())
 }
 
@@ -121,7 +128,10 @@ fn parts_missing(core: &Core) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let parts = write_d27(core, Profile::Large, Form::Zip)?;
     std::fs::remove_file(&parts[2])?;
-    core.note_file(UPLINK, uplink::FILE_KEY, &parts[1])?;
+    super::files::choose(core, &parts[1..2])?;
+    super::files::add_offered(core)?;
+    uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
+    core.set_journey_place(UPLINK, "prepare", "")?;
     Ok(())
 }
 

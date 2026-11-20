@@ -90,10 +90,9 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         seen = n.saturating_sub(start);
         paused
     } else {
-        let (mut files, kind) =
-            archive::open(ctx, crate::takeout::FILE_KEY, archive::CHOOSE_ARCHIVE)?;
+        let mut files = archive::open(ctx, crate::takeout::FILE_KEY, archive::CHOOSE_ARCHIVE)?;
         let mut skip = start;
-        archive::each_entry(&mut files, kind, Class::Mail, &mut |_, entry| {
+        archive::each_entry(&mut files, Class::Mail, &mut |_, entry| {
             mbox::messages::each_message(entry, &mut skip, &mut seen, pause, &mut |message| {
                 copier
                     .message(Incoming {

@@ -164,7 +164,13 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `gmail-updates-downlink-sent` | `gmail-updates-downlink-sent › go #/plugins/downlink` | DS-GM-23 after three services were sent to Downlink, shown in Downlink, since Uplink shows a send only in the session that made it (38c). |
 | `gmail-updates-typical` | `gmail-updates-typical › go #/plugins/uplink/accounts` | DS-GM-23 typical: 180 services, 60 handled (38c). |
 | `gmail-assess-picked` | `gmail-assess-picked › go #/plugins/uplink/prepare` | DS-GM-27 small picked from the path-canary folder; name and size shown, nothing read (38d1). |
-| `gmail-assess-parts-missing` | `gmail-assess-parts-missing › go #/plugins/uplink/prepare` | DS-GM-27 large's part 002 picked, with 001 beside it and 003 absent (38d1). |
+| `gmail-assess-parts-missing` | `gmail-assess-parts-missing › go #/plugins/uplink/prepare` | DS-GM-27 large's 002 chosen, then 001 offered and added; 003 absent; read (37o1). |
+| `gmail-assess-files` | `gmail-assess-files › go #/plugins/uplink/prepare` | Large's 001 and contacts-only chosen, 002 and 003 offered, nothing read; gm-prepare-files' state, drawn in 37o2 (37o1). |
+| `gmail-assess-files-gap` | `gmail-assess-files-gap › go #/plugins/uplink/prepare` | Large's 001 and 003 chosen, 002 named missing; gm-prepare-files-gap's state, drawn in 37o2 (37o1). |
+| `gmail-assess-files-refused` | `gmail-assess-files-refused › go #/plugins/uplink/prepare` | Small chosen, later refused for its mail; gm-prepare-files-refused's state, drawn in 37o2 (37o1). |
+| `gmail-assess-files-replace` | `gmail-assess-files-replace › go #/plugins/uplink/prepare` | After the read, later waits to replace the mail; gm-prepare-files-replace's state, drawn in 37o2 (37o1). |
+| `gmail-assess-file-gone` | `gmail-assess-file-gone › go #/plugins/uplink/prepare` | After the read, small's file moved away; named, with choose again or forget (37o1). |
+| `gmail-imap-over-takeout` | `gmail-imap-over-takeout › go #/plugins/uplink/prepare` | As Tomás, his Takeout read, then Gmail connected; mail from IMAP, the Takeout forgotten (37o1). |
 | `gmail-assess-empty` | `gmail-assess-empty › go #/plugins/uplink/prepare` | DS-GM-27 empty read: the summary of zeros (38d1). |
 | `gmail-assess-ines` | `gmail-assess-ines › go #/plugins/uplink/prepare` | DS-GM-27 ines read: 7 messages from 2 services, no contacts or calendar (38d1). |
 | `gmail-assess-summary` | `gmail-assess-summary › go #/plugins/uplink/prepare` | DS-GM-27 small read: 619 messages, 60 contacts, and 2 calendars; Spam, Trash, and Drafts are counted, not listed (38d1). |

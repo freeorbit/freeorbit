@@ -9,6 +9,8 @@
 //! Spam, Trash, and Drafts, so the summary counts them too (GM-02). The
 //! same seed and profile give the same bytes.
 
+pub mod exports;
+pub mod files;
 pub mod fixtures;
 pub mod imap;
 pub mod people;
@@ -225,8 +227,8 @@ impl Archive {
     }
 }
 
-/// Build a profile: the mail split evenly over its parts at message
-/// boundaries, the contacts in part 1, and the calendars in part 2 when
+/// Build a profile: the contacts and calendars in part 1, and the mail split
+/// evenly at message boundaries over the other parts, or in part 1 when
 /// there is one. `empty` and `ines` have an empty contacts file and no
 /// calendar (core.md, `assess/data.md`).
 pub fn build(profile: Profile, seed: u64) -> Archive {
@@ -244,15 +246,18 @@ pub fn build_split(profile: Profile, seed: u64, count: usize) -> Archive {
     } else {
         Owner::Mara
     };
-    let each = mail.len().div_ceil(count).max(1);
-    for (n, part) in parts.iter_mut().enumerate() {
-        let start = (n * each).min(mail.len());
-        let end = ((n + 1) * each).min(mail.len());
-        part.push((MBOX.to_owned(), mbox(&mail[start..end], owner)));
+    // Split, part 001 holds the contacts and calendars and no mail, and the
+    // mail is shared out over the rest, as Takeout splits a big export
+    // (`assess/data.md`, Profiles).
+    let mail_parts = if count > 1 { 1..count } else { 0..1 };
+    let each = mail.len().div_ceil(mail_parts.len()).max(1);
+    for (i, n) in mail_parts.enumerate() {
+        let start = (i * each).min(mail.len());
+        let end = ((i + 1) * each).min(mail.len());
+        parts[n].push((MBOX.to_owned(), mbox(&mail[start..end], owner)));
     }
     parts[0].push((people::CONTACTS.to_owned(), people::contacts(people)));
-    let calendar_part = usize::from(count > 1);
-    parts[calendar_part].extend(people::calendars(people));
+    parts[0].extend(people::calendars(people));
     Archive {
         profile,
         seed,

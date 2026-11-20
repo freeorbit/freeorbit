@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 7d4857a8 on 2026-11-20, diff, plus uncommitted changes.
+Last reviewed: 67052da6 on 2026-11-21, diff, plus uncommitted changes.
 Deep reviewed: 7d4857a8 on 2026-11-20.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `7d4857a8..67052da6` and uncommitted | 2026-11-21 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -59,7 +61,9 @@ Three groups, by what is left to do:
 
 ### Fixed, waiting for review
 
-None.
+| ID | Severity | Status | Title | Where |
+| --- | --- | --- | --- | --- |
+| [MOD-253](#mod-253) | Low | fixed | read_listed is past 100 lines and holds four jobs | plugins/uplink/backend/src/takeout/archive.rs:172 |
 
 ## Open
 
@@ -552,5 +556,20 @@ None.
 
 ## Fixed, waiting for review
 
-None.
+### MOD-253
+
+**read_listed is past 100 lines and holds four jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC (guideline) |
+| Note | 2026-11-21: Tally::of holds the listing's sums; read_listed is 78 lines. |
+| Found | 2026-11-21 |
+| Evidence | read_listed is 105 lines: it tallies the planned items, reads each entry by class in the walk closure, works out the missing classes, and builds the Snapshot. 37o1's per-file classes took it past 100. |
+| Why it matters | A reader holds the tally, the per-class closure, and the result fields in view at once. |
+| Suggestion | Pull the planned-item tally (bytes, file counts, paths) and the missing list into a small helper beside it. |
+| Decision | Accept, fix now, 2026-11-21. |
 

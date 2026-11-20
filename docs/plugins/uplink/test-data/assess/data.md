@@ -60,6 +60,6 @@ Each starts from an empty app home, AI off, no model, fixed today 2026-11-13. Th
 | `gmail-imap-connected` | Connected; folders and counts shown; password saved |
 | `gmail-imap-scanned` | From connected: summary continued, scan finished; Move's contacts and calendar not started |
 | `gmail-imap-disconnected` | From scanned: disconnected; scan rows kept |
-| `gmail-imap-over-takeout` | Tomás's DS-GM-28 Takeout read, then DS-GM-28 `small` connected; mail counts from IMAP, contacts and calendars from the Takeout |
+| `gmail-imap-over-takeout` | Tomás's DS-GM-28 Takeout read, then DS-GM-28 `small` connected; mail counts from IMAP; the Takeout's files and summary forgotten at once (D-GM-158) |
  From scanned: one provider picked; on Set up, no address entered |
 | `gmail-assess-summary` | DS-GM-27 `small` read and the summary shown; the user has not chosen to continue |

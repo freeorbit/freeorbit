@@ -5,8 +5,10 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 
 use freeorbit_plugin_api::{
-    ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, Capability, PluginError,
+    ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, Capability, OfferedFile, PluginError,
 };
+
+use super::chosen::{self, Row};
 use rusqlite::{params, OptionalExtension};
 
 use crate::error::CoreError;
@@ -28,50 +30,58 @@ impl FileStore {
         self.app_db.lock().map_err(|_| PluginError::StorageLock)
     }
 
-    /// The path picked under `key`, read under the lock, which is dropped
+    /// The files chosen under `key`, read under the lock, which is dropped
     /// before any disk work so a slow folder never stalls the database (ERR-060).
-    fn picked_path(&self, plugin_id: &str, key: &str) -> Result<Option<String>, PluginError> {
-        Ok(self
-            .lock()?
-            .query_row(
-                "SELECT path FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
-                params![plugin_id, key],
-                |row| row.get(0),
-            )
-            .optional()?)
+    fn chosen(&self, plugin_id: &str, key: &str) -> Result<Vec<Row>, PluginError> {
+        chosen::rows(&*self.lock()?, plugin_id, key)
     }
 }
 
 impl ApprovedFiles for FileStore {
     fn info(&self, plugin_id: &str, key: &str) -> Result<Option<ApprovedFile>, PluginError> {
-        let Some(path) = self.picked_path(plugin_id, key)? else {
-            return Ok(None);
-        };
-        let path = Path::new(&path);
-        if !path.is_file() {
-            // Moved or deleted since it was picked: say so by name, so the
-            // plugin can offer to pick it again or forget it (GM-01).
-            return Ok(Some(ApprovedFile {
-                name: file_name(path),
-                bytes: 0,
-                parts: 1,
-                missing: true,
-            }));
-        }
-        let parts = parts_of(path).map_err(PluginError::Other)?;
-        Ok(Some(describe(&parts)?))
+        Ok(self.chosen(plugin_id, key)?.first().map(chosen::describe))
+    }
+
+    fn list(&self, plugin_id: &str, key: &str) -> Result<Vec<ApprovedFile>, PluginError> {
+        Ok(self
+            .chosen(plugin_id, key)?
+            .iter()
+            .map(chosen::describe)
+            .collect())
     }
 
     fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError> {
-        let Some(path) = self.picked_path(plugin_id, key)? else {
-            return Ok(Vec::new());
-        };
-        let parts = parts_of(Path::new(&path)).map_err(PluginError::Other)?;
-        let mut files = Vec::with_capacity(parts.len());
-        for part in parts {
-            files.push(File::open(&part).map_err(|err| moved_file(err, &part))?);
-        }
-        Ok(files)
+        self.chosen(plugin_id, key)?
+            .iter()
+            .map(|row| File::open(&row.path).map_err(|err| moved_file(err, &row.path)))
+            .collect()
+    }
+
+    fn open_entries(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        entries: &[u32],
+    ) -> Result<Vec<File>, PluginError> {
+        let rows = self.chosen(plugin_id, key)?;
+        entries
+            .iter()
+            .map(|entry| {
+                let row = rows
+                    .iter()
+                    .find(|row| row.entry == *entry)
+                    .ok_or_else(|| PluginError::Other("That file is no longer chosen.".into()))?;
+                File::open(&row.path).map_err(|err| moved_file(err, &row.path))
+            })
+            .collect()
+    }
+
+    fn offered(&self, plugin_id: &str, key: &str) -> Result<Vec<OfferedFile>, PluginError> {
+        let rows = self.chosen(plugin_id, key)?;
+        Ok(chosen::offered(&rows)
+            .into_iter()
+            .map(|(_, file)| file)
+            .collect())
     }
 
     fn create(&self, plugin_id: &str, key: &str, append: bool) -> Result<File, PluginError> {
@@ -319,57 +329,10 @@ pub fn save_target(
     Ok(path.map(PathBuf::from))
 }
 
-/// Check a file the user picked and describe it: its real path and what a
-/// plugin sees. Disk work only, so it runs without the database lock.
-fn describe_pick(path: &Path) -> Result<(PathBuf, ApprovedFile), CoreError> {
-    let meta = std::fs::metadata(path).map_err(|err| {
-        CoreError::Plugin(PluginError::Other(
-            if err.kind() == std::io::ErrorKind::NotFound {
-                "That file is not there. It may have been moved or deleted. Choose the archive again."
-            } else {
-                "Choose an archive that is on this computer."
-            }
-            .into(),
-        ))
-    })?;
-    if !meta.is_file() {
-        return Err(CoreError::Plugin(PluginError::Other(
-            "Choose an archive file, not a folder.".into(),
-        )));
-    }
-    let canonical = path.canonicalize()?;
-    let parts = parts_of(&canonical).map_err(PluginError::Other)?;
-    let described = describe(&parts)?;
-    Ok((canonical, described))
-}
-
-/// Record a described pick. Replaces any earlier file under the same key.
-fn record_file(
-    db: &rusqlite::Connection,
-    plugin_id: &str,
-    key: &str,
-    canonical: &Path,
-    described: &ApprovedFile,
-) -> Result<(), CoreError> {
-    db.execute(
-        "INSERT INTO approved_file (plugin_id, key, path, name, bytes)
-         VALUES (?1, ?2, ?3, ?4, ?5)
-         ON CONFLICT(plugin_id, key) DO UPDATE SET path = ?3, name = ?4, bytes = ?5",
-        params![
-            plugin_id,
-            key,
-            canonical.to_string_lossy().as_ref(),
-            described.name.as_str(),
-            described.bytes as i64,
-        ],
-    )?;
-    Ok(())
-}
-
-/// Drop one picked file. The file on disk stays.
+/// Drop every file chosen under a key. The files on disk stay.
 pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Result<(), CoreError> {
     db.execute(
-        "DELETE FROM approved_file WHERE plugin_id = ?1 AND key = ?2",
+        "DELETE FROM approved_file_entry WHERE plugin_id = ?1 AND key = ?2",
         params![plugin_id, key],
     )?;
     Ok(())
@@ -378,7 +341,7 @@ pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Res
 /// Drop everything a plugin picked or was approved for.
 pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
-        "DELETE FROM approved_file WHERE plugin_id = ?1",
+        "DELETE FROM approved_file_entry WHERE plugin_id = ?1",
         params![plugin_id],
     )?;
     db.execute(
@@ -392,100 +355,11 @@ pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), C
     Ok(())
 }
 
-fn describe(parts: &[PathBuf]) -> Result<ApprovedFile, PluginError> {
-    let first = parts
-        .first()
-        .ok_or_else(|| PluginError::Other("Choose an archive that is on this computer.".into()))?;
-    let mut bytes = 0u64;
-    for part in parts {
-        bytes += std::fs::metadata(part)
-            .map_err(|err| moved_file(err, part))?
-            .len();
-    }
-    Ok(ApprovedFile {
-        name: file_name(first),
-        bytes,
-        parts: parts.len() as u32,
-        missing: false,
-    })
-}
-
-/// A path's file name, for the user; never the folder it is in.
-fn file_name(path: &Path) -> String {
-    path.file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "archive".to_owned())
-}
-
-/// The picked file, plus numbered siblings (`name-001.zip` …) when the name
-/// has that shape. A gap is an error. A file without a part number is alone.
-fn parts_of(path: &Path) -> Result<Vec<PathBuf>, String> {
-    let name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().into_owned())
-        .ok_or_else(|| "Choose an archive file, not a folder.".to_owned())?;
-    let Some((head, _num, ext)) = split_part(&name) else {
-        return Ok(vec![path.to_owned()]);
-    };
-    let parent = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
-    let unreadable = || {
-        "Freeorbit could not read the folder this file is in. Check you can open it, then choose the file again.".to_owned()
-    };
-    let mut found = Vec::new();
-    for entry in std::fs::read_dir(parent).map_err(|_| unreadable())? {
-        let entry = entry.map_err(|_| unreadable())?;
-        let sibling = entry.file_name().to_string_lossy().into_owned();
-        if let Some((sib_head, n, sib_ext)) = split_part(&sibling) {
-            if sib_head.eq_ignore_ascii_case(&head) && sib_ext == ext {
-                found.push((n, entry.path()));
-            }
-        }
-    }
-    found.sort_by_key(|(n, _)| *n);
-    if found.is_empty() {
-        return Ok(vec![path.to_owned()]);
-    }
-    let max = found.last().map(|(n, _)| *n).unwrap_or(1);
-    for expected in 1..=max {
-        if !found.iter().any(|(n, _)| *n == expected) {
-            return Err(format!("Part {expected} of {max} is missing."));
-        }
-    }
-    Ok(found.into_iter().map(|(_, path)| path).collect())
-}
-
-/// `prefix`, part number, and extension (`zip`, `tgz`, or `tar.gz`).
-fn split_part(name: &str) -> Option<(String, u32, String)> {
-    let lower = name.to_ascii_lowercase();
-    let (stem, ext) = if let Some(stem) = lower.strip_suffix(".tar.gz") {
-        (stem, "tar.gz")
-    } else if let Some(stem) = lower.strip_suffix(".tgz") {
-        (stem, "tgz")
-    } else {
-        let stem = lower.strip_suffix(".zip")?;
-        (stem, "zip")
-    };
-    let (head, num) = stem.rsplit_once('-')?;
-    if num.len() != 3 || !num.chars().all(|c| c.is_ascii_digit()) {
-        return None;
-    }
-    let n: u32 = num.parse().ok()?;
-    if n == 0 || head.is_empty() {
-        return None;
-    }
-    Some((head.to_owned(), n, ext.to_owned()))
-}
-
-/// The plain reason for a picked file that has gone, as after a restore on
-/// another computer (APP-21).
 fn moved_file(error: std::io::Error, path: &Path) -> PluginError {
     if error.kind() == std::io::ErrorKind::NotFound {
         PluginError::Other(format!(
             "{} is no longer where you picked it. Pick it again, or forget it.",
-            file_name(path)
+            chosen::file_name(path)
         ))
     } else {
         error.into()
@@ -493,7 +367,8 @@ fn moved_file(error: std::io::Error, path: &Path) -> PluginError {
 }
 
 impl Core {
-    /// Remember a file the user picked. The plugin can read it, and cannot see the path.
+    /// Remember the one file the user picked under a key, in place of any
+    /// before it. The plugin can read it, and cannot see the path.
     pub fn note_file(
         &self,
         plugin_id: &str,
@@ -501,9 +376,71 @@ impl Core {
         path: &Path,
     ) -> Result<ApprovedFile, CoreError> {
         self.require_on(plugin_id)?;
-        let (canonical, described) = describe_pick(path)?;
-        record_file(&*self.app_db()?, plugin_id, key, &canonical, &described)?;
-        Ok(described)
+        let pick = chosen::check_pick(path)?;
+        let db = self.app_db()?;
+        forget_file(&db, plugin_id, key)?;
+        let entry = chosen::add_rows(&db, plugin_id, key, std::slice::from_ref(&pick))?[0];
+        Ok(chosen::describe(&Row {
+            entry,
+            path: pick.0,
+            name: pick.1,
+        }))
+    }
+
+    /// Add the files the user chose to the key's list (D-GM-149). One
+    /// chosen already, by path or by its bytes, is kept once (D-GM-159).
+    /// Returns the files added.
+    pub fn add_files(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        paths: &[PathBuf],
+    ) -> Result<Vec<ApprovedFile>, CoreError> {
+        self.require_on(plugin_id)?;
+        let picks = paths
+            .iter()
+            .map(|path| chosen::check_pick(path))
+            .collect::<Result<Vec<_>, _>>()?;
+        let rows = chosen::rows(&*self.app_db()?, plugin_id, key)?;
+        let picks = chosen::new_picks(&rows, picks);
+        self.add_checked(plugin_id, key, picks)
+    }
+
+    /// Add every file the key offers: the chosen exports' other files beside
+    /// them, on the user's word (D-GM-153). Returns the files added.
+    pub fn add_offered(&self, plugin_id: &str, key: &str) -> Result<Vec<ApprovedFile>, CoreError> {
+        self.require_on(plugin_id)?;
+        let rows = chosen::rows(&*self.app_db()?, plugin_id, key)?;
+        let picks = chosen::offered(&rows)
+            .into_iter()
+            .map(|(path, file)| (path, file.name, file.bytes))
+            .collect();
+        let picks = chosen::new_picks(&rows, picks);
+        self.add_checked(plugin_id, key, picks)
+    }
+
+    fn add_checked(
+        &self,
+        plugin_id: &str,
+        key: &str,
+        picks: Vec<(PathBuf, String, u64)>,
+    ) -> Result<Vec<ApprovedFile>, CoreError> {
+        let entries = chosen::add_rows(&*self.app_db()?, plugin_id, key, &picks)?;
+        Ok(entries
+            .into_iter()
+            .zip(picks)
+            .map(|(entry, (path, name, _))| chosen::describe(&Row { entry, path, name }))
+            .collect())
+    }
+
+    /// Take one file off the key's list. The file on disk stays.
+    pub fn remove_file(&self, plugin_id: &str, key: &str, entry: u32) -> Result<(), CoreError> {
+        self.require_on(plugin_id)?;
+        self.app_db()?.execute(
+            "DELETE FROM approved_file_entry WHERE plugin_id = ?1 AND key = ?2 AND entry = ?3",
+            params![plugin_id, key, entry],
+        )?;
+        Ok(())
     }
 
     /// Remember where the user chose to save, a file or a folder. The plugin
@@ -552,96 +489,11 @@ impl Core {
         save_target(&db, plugin_id, key)
     }
 
-    /// Forget a picked file. The file on disk is left as it is.
+    /// Forget every file chosen under a key. The files on disk are left as they are.
     pub fn forget_file(&self, plugin_id: &str, key: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         let db = self.app_db()?;
         forget_file(&db, plugin_id, key)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_plain_name_is_one_file() {
-        let path = Path::new("/tmp/takeout.zip");
-        assert!(split_part("takeout.zip").is_none());
-        assert!(split_part(path.file_name().unwrap().to_str().unwrap()).is_none());
-    }
-
-    #[test]
-    fn a_numbered_name_splits() {
-        let (head, n, ext) = split_part("Takeout-20260101T000000Z-001.zip").unwrap();
-        assert_eq!(head, "takeout-20260101t000000z");
-        assert_eq!(n, 1);
-        assert_eq!(ext, "zip");
-        assert!(split_part("Takeout-001.tar.gz").is_some());
-        assert!(split_part("Takeout-001.tgz").is_some());
-    }
-
-    /// The `takeout-parts` input classes of Uplink's `formats.md` that the
-    /// pick decides (R-GM-95): which files on disk join the picked one. A part
-    /// of 0 bytes joins, and the archive reader refuses it.
-    #[test]
-    fn each_takeout_parts_class_joins_its_own_parts() {
-        type Row = (
-            &'static str,
-            &'static [&'static str],
-            &'static str,
-            Result<&'static [&'static str], &'static str>,
-        );
-        const ROWS: &[Row] = &[
-            (
-                "All parts present",
-                &["t-001.tgz", "t-002.tgz", "t-003.tgz"],
-                "t-002.tgz",
-                Ok(&["t-001.tgz", "t-002.tgz", "t-003.tgz"]),
-            ),
-            (
-                "Last part absent",
-                &["t-001.zip", "t-002.zip"],
-                "t-002.zip",
-                Ok(&["t-001.zip", "t-002.zip"]),
-            ),
-            (
-                "A middle part absent",
-                &["t-001.zip", "t-003.zip"],
-                "t-003.zip",
-                Err("Part 2 of 3"),
-            ),
-            (
-                "Two exports in one folder",
-                &[
-                    "t-20261028T000000Z-001.zip",
-                    "t-20261028T000000Z-002.zip",
-                    "t-20261113T000000Z-001.zip",
-                    "t-20261113T000000Z-002.zip",
-                    "t-20261113T000000Z-003.zip",
-                ],
-                "t-20261028T000000Z-001.zip",
-                Ok(&["t-20261028T000000Z-001.zip", "t-20261028T000000Z-002.zip"]),
-            ),
-        ];
-        for (class, files, picked, want) in ROWS {
-            let dir = tempfile::tempdir().unwrap();
-            for name in *files {
-                std::fs::write(dir.path().join(name), b"part").unwrap();
-            }
-            let got = parts_of(&dir.path().join(picked));
-            match (got, want) {
-                (Ok(parts), Ok(names)) => {
-                    let got: Vec<String> = parts
-                        .iter()
-                        .map(|p| p.file_name().unwrap().to_string_lossy().into_owned())
-                        .collect();
-                    assert_eq!(got, *names, "{class}");
-                }
-                (Err(err), Err(reason)) => assert!(err.contains(reason), "{class}: {err}"),
-                (got, want) => panic!("{class}: got {got:?}, want {want:?}"),
-            }
-        }
     }
 }
 
