@@ -203,3 +203,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-20: deep review at 1e865405: 67 fixes verified, 4 reopened, 17 new findings; Ken accepted 21 into chunk 37y and DEP-010 as a risk.
 - 2026-11-20: 37y started and done on `app/37y-deep-review-fixes`, with the IMAP lane merged in: the 21 deep-review findings fixed, and SEC-106, CMT-064 and PERF-043 from its light review; a resumed Gmail copy of 60,000 messages 1,289 s to 45 s; deep screen review, 51 screens accepted and 229 left open for 37z.
 - 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.
+- 2026-11-21: GM-41.19 to GM-41.22 added: own guides saved from a side-panel proposal can be added to the shipped catalog, folded into 37s (D-GM-160 to D-GM-163); frames to update at 37s start.

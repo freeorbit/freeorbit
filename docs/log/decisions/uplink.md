@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-163 | 2026-11-21 | GM-41: an own guide edited after Save can still be added; the preview says it was edited since found, and the file keeps the first version's sources. | An edit is often a fix, and the preview shows the whole file before anything is written. Ken, 2026-11-21. | active |
+| D-GM-162 | 2026-11-21 | GM-41: Add to shipped catalog also takes my own guide saved from a side-panel proposal (GM-29) that still has a source; a hand-written guide is left out. | Side-panel guides are found as a Guides run's are, and sources are the evidence the catalog needs. Ken, 2026-11-21. | active |
+| D-GM-161 | 2026-11-21 | GM-41: own guides from the side panel go into chunk 37s, before it is built, sharing its preview and write. | 37s is still only a plan, and one preview path serves both kinds. Ken, 2026-11-21. | active |
+| D-GM-160 | 2026-11-21 | GM-41: for an own guide saved from a proposal, Save is the check; the date it was saved is the checked date written to the file. | Save comes after reading the proposal, so a second Mark checked step would add nothing. Ken, 2026-11-21. | active |
 | D-GM-148 | 2026-11-20 | The Fetch confirmation says a run may pass the cap by a few cents at most, for what Claude reads in its last step. | SEC-098: search results and re-reads within a round cannot be counted ahead; each page is held to 4,000 tokens. Ken, 2026-11-20. | active |
 | D-GM-159 | 2026-11-19 | GM-41 bulk: every file is checked before any is written; those that pass are written one by one, and those that fail are listed with their error. | Each file is its own write, so none is half written, and one bad file holds back no other. Ken, 2026-11-19. | active |
 | D-GM-158 | 2026-11-19 | GM-41 bulk: services whose guides still match ours are left out and counted; one tick puts them back. | Writing them changes only the checked date and sources, a diff with nothing to review. Ken, 2026-11-19. | active |

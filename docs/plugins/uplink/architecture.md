@@ -185,6 +185,8 @@ What this tab and a service's guide tabs both read is in `backend/src/services/g
   - `ship_candidates` runs the existing preview for each one against the repository copy's files, and sorts them into new, changed, and date only. Date only means the guides still match ours, so those are counted and hidden by default.
   - `ship_write_many` takes the ticked services. It builds and load-checks every file first, then writes the ones that pass, one `save_in_folder` each. It returns what was written and each failure with its error.
   - Both paths share `preview()`, so a service's file is the same as the single write would produce.
+  - **Own guides from the side panel** (GM-41.19 to 41.22, D-GM-160 to D-GM-163). `preview()` also takes an own guide for one of our tasks that has a source; its checked date is the date it was saved.
+  - `own_guide` has no saved date or edit mark today, so 37s adds a migration: `saved_on`, set by a proposal's Save, and `edited`, set by a later editor Save. Rows saved before it have no `saved_on` and are left out until saved again.
   - Two more dev-only commands in `apps/desktop/src-tauri/src/commands/uplink/ship.rs` read the folder once and pass the files in. The UI is `guide/ship/ShipList.tsx`, loaded lazily like `ShipButton`.
 - **Stand-in.** `tools/testdata-base` gets a stand-in Claude that answers the Messages API with canned search and fetch blocks and replies built from the synthetic services, including a refusal, a wrong key, no credit, a page off the service's domains, and a planted link (D-GM-075).
 
