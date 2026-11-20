@@ -249,7 +249,7 @@ function Progress({
                 </Button>
               )}
               {!folder.included && folder.state !== "copied" && (
-                <Button
+                <Button size="small"
                   disabled={idle}
                   onClick={() => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, true)))}
                 >

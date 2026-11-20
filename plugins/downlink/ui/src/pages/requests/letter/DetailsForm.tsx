@@ -58,7 +58,7 @@ export function DetailsForm({ view, onSaved }: { view: RequestView; onSaved: (sa
           <span className={styles.grow}>
             Use your details from {offer.company}: {[offer.name, offer.account].filter(Boolean).join(", ")}
           </span>
-          <Button disabled={busy} onClick={() => setDetails({ ...details, name: offer.name, account: offer.account })}>
+          <Button size="small" disabled={busy} onClick={() => setDetails({ ...details, name: offer.name, account: offer.account })}>
             Use them
           </Button>
         </Panel>

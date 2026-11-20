@@ -8,6 +8,10 @@
   color: var(--color-text-secondary);
 }
 
+.bar {
+  margin: var(--space-2) 0 var(--space-1);
+}
+
 .progressHead {
   display: flex;
   align-items: center;
@@ -15,7 +19,16 @@
   gap: var(--space-4);
 }
 
+/* The title, bar, and counts take the room the button leaves, so the bar runs up to it. */
+.progressHead > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
 .progressTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text);
   font-weight: var(--font-weight-strong);
 }
@@ -44,13 +57,20 @@
   padding-top: var(--space-2);
 }
 
+/* The found list sits in its own box, as gm-accounts-scan draws it. */
 .list {
   flex: 1 1 auto;
   min-height: 0;
   list-style: none;
   margin: 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
   padding: 0;
   overflow: auto;
+}
+
+.list li:first-child {
+  border-top: 0;
 }
 
 .list li {
@@ -58,7 +78,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding: var(--space-1) 0;
+  padding: var(--space-1) var(--space-3);
   border-top: var(--border-width) solid var(--color-border);
 }
 

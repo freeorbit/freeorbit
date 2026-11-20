@@ -54,7 +54,7 @@ export function UpdatesGroup() {
       <FormRow label="Version" note={checkedNote(state, newest)}>
         <div className={styles.buttons}>
           <span>{state.version}</span>
-          <Button disabled={busy || !state.available} onClick={check}>
+          <Button size="small" disabled={busy || !state.available} onClick={check}>
             {busy ? "Checking…" : "Check now"}
           </Button>
         </div>
@@ -63,7 +63,7 @@ export function UpdatesGroup() {
         <FormRow label="Update" note={ready.notes ?? undefined}>
           <div className={styles.buttons}>
             <span>Version {ready.version} is ready</span>
-            <Button variant="primary" onClick={() => setInstalling(ready)}>
+            <Button size="small" variant="primary" onClick={() => setInstalling(ready)}>
               <Icon name="download" />
               Install
             </Button>

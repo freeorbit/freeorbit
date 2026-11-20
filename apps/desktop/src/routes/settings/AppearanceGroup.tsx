@@ -124,7 +124,7 @@ export function AppearanceGroup({ busy, save }: Props) {
         </FormRow>
       ))}
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
-        <Button disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
+        <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults
         </Button>
       </FormRow>

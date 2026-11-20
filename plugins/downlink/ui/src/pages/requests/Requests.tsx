@@ -56,7 +56,7 @@ export function Requests() {
         lead={rows ? headerLine(rows, today()) : ""}
         actions={
           rows?.some((row) => row.request != null) && (
-            <Button disabled={exporting} onClick={() => void exportAll()}>
+            <Button size="small" disabled={exporting} onClick={() => void exportAll()}>
               <Icon name="export" />
               Export
             </Button>

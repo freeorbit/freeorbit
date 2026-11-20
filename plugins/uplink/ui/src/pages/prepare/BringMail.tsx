@@ -197,7 +197,7 @@ function Connected({
           <Icon name="retry" size="small" />
           Count again
         </Button>
-        <Button
+        <Button size="small"
           disabled={busy}
           onClick={() => void run(async () => onStatus(await unwrap(commands.uplinkImapDisconnect())))}
         >

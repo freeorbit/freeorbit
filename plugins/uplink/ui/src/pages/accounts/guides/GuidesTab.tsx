@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import {
   commands,
@@ -16,7 +16,7 @@ import { ErrorLine, HelpStrip, Segmented } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { FetchDialog } from "./FetchDialog.tsx";
-import { FindNew } from "./FindNew.tsx";
+import { categoryOptions, Filters, FindNew } from "./FindNew.tsx";
 import { NoClaude } from "./NoClaude.tsx";
 import { Review } from "./Review.tsx";
 import { RunPanel, RunSummary } from "./RunPanel.tsx";
@@ -91,6 +91,9 @@ export function GuidesTab({
 }) {
   const [view, setView] = useState<View>(() => firstView(guides));
   const [asking, setAsking] = useState<null | "find" | "check">(null);
+  // The list's search and category, on the view row (D-DS-053).
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
   const { busy, error, setError, act, startRun } = useGuidesAction(onGuides, onChanged);
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
   const connected = useClaudeConnected(setError);
@@ -101,6 +104,18 @@ export function GuidesTab({
   const findRows = lists.findNew.map(findRow);
   const checkRows = check.map(checkRow);
   const helpStrip = <GuidesHelp help={help} />;
+  const listRows = view === "find" ? findRows : view === "check" ? checkRows : null;
+  const filters =
+    listRows && !(runsOn === view && (going || ended)) ? (
+      <Filters
+        count={listRows.length}
+        search={search}
+        onSearch={setSearch}
+        categories={categoryOptions(listRows)}
+        category={category}
+        onCategory={setCategory}
+      />
+    ) : null;
 
   if (!connected) return <NoClaude help={helpStrip} rows={lists.findNew} />;
 
@@ -111,6 +126,7 @@ export function GuidesTab({
         counts={{ find: lists.findNew.length, check: check.length, review: lists.review.length }}
         view={view}
         onView={setView}
+        tools={filters}
       />
       {view === runsOn && (going || ended) && last && (
         <LastRun
@@ -132,6 +148,8 @@ export function GuidesTab({
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
           onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
           onFetch={() => setAsking("find")}
+          search={search}
+          category={category}
         />
       )}
       {view === "check" && !(runsOn === "check" && (going || ended)) && (
@@ -145,6 +163,8 @@ export function GuidesTab({
           busy={busy || going}
           onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideCheckTicks(ticks)))}
           onFetch={() => setAsking("check")}
+          search={search}
+          category={category}
         />
       )}
       {view === "review" && (
@@ -193,10 +213,13 @@ function ViewSwitch({
   counts,
   view,
   onView,
+  tools,
 }: {
   counts: Record<View, number>;
   view: View;
   onView: (next: View) => void;
+  /** Find new's and Check existing's search and category, at the row's end. */
+  tools: ReactNode;
 }) {
   return (
     <div className={styles.views}>
@@ -211,6 +234,7 @@ function ViewSwitch({
         onChange={onView}
       />
       {view === "review" && <span className={styles.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
+      {tools && <div className={styles.viewTools}>{tools}</div>}
     </div>
   );
 }

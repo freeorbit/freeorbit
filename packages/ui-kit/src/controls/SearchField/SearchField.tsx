@@ -4,7 +4,8 @@ import styles from "./SearchField.module.css";
 /**
  * A search box: the search icon and a bare input in one border, the frames'
  * `.field` with `.i-search`. Escape clears it (MOD-234). The label is the
- * placeholder too, unless a placeholder is given.
+ * placeholder too, unless a placeholder is given. While it holds text an X
+ * clears it, as the frames draw it (D-DS-054).
  */
 export function SearchField({
   value,
@@ -35,6 +36,11 @@ export function SearchField({
           }
         }}
       />
+      {value !== "" && (
+        <button type="button" className={styles.clear} aria-label="Clear the search" title="Clear the search" onClick={() => onChange("")}>
+          <Icon name="clear" size="small" />
+        </button>
+      )}
     </label>
   );
 }

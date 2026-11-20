@@ -57,7 +57,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
         >
           <div className={styles.buttons}>
             <span className={styles.plainValue}>{service.address}</span>
-            <Button disabled={busy} onClick={() => act(() => unwrap(commands.checkCloud()))}>
+            <Button size="small" disabled={busy} onClick={() => act(() => unwrap(commands.checkCloud()))}>
               Check again
             </Button>
           </div>
@@ -68,7 +68,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
         <FormRow label="API key" note="Removing the key takes this model off the lists. Plugins using it go back to the default.">
           <div className={styles.buttons}>
             <Status state="done">Saved in your keychain</Status>
-            <Button disabled={busy} onClick={() => act(() => unwrap(commands.removeCloudKey()))}>
+            <Button size="small" disabled={busy} onClick={() => act(() => unwrap(commands.removeCloudKey()))}>
               Remove
             </Button>
           </div>
@@ -112,7 +112,7 @@ export function CloudGroup({ isDefault, onChange }: { isDefault: boolean; onChan
             value={key}
             onChange={(event) => setKey(event.target.value)}
           />
-          <Button
+          <Button size="small"
             variant="primary"
             disabled={busy || !address.trim() || !model.trim() || !key.trim()}
             onClick={() => act(() => unwrap(commands.connectCloud(address, model, key)))}

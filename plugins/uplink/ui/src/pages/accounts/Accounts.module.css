@@ -44,13 +44,3 @@
   overflow-wrap: anywhere;
 }
 
-/* gm-accounts-found: the line under the progress that opens the Guides tab (GM-35.4). */
-.nudge {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}

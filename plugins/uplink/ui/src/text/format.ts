@@ -45,7 +45,7 @@ export function bringNote(phase: ReadPhase | undefined): string {
     case "ready":
       return "Done. Read-only.";
     default:
-      return "Not yet";
+      return "Not started";
   }
 }
 
@@ -60,7 +60,7 @@ export function sizeNote(
     return `${counted(summary.messages, "message", "messages")}${live ? ", live" : ""}. About ${counted(summary.serviceEstimate, "service", "services")}, an estimate.${live ? "" : " A snapshot."}`;
   }
   if (phase === "running" || phase === "paused") return "Reading…";
-  return "Not yet";
+  return "After your mail is brought in.";
 }
 
 /** Where a saved file went: its name, and its whole folder so the user can find it. */

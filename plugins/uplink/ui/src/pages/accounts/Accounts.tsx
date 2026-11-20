@@ -177,17 +177,6 @@ function ChecklistTab({
           {CHECKLIST_HELP}
         </HelpStrip>
       )}
-      {toFind > 0 && nudge.hidden === false && (
-        <p className={styles.nudge}>
-          {counted(toFind, "service has", "services have")} no guide.
-          <Button variant="text" size="small" onClick={onFindGuides}>
-            Find guides
-          </Button>
-          <Button variant="text" size="small" onClick={() => void nudge.set(true)}>
-            Hide
-          </Button>
-        </p>
-      )}
       {services.length === 0 ? (
         <p>The checklist fills in as the scan goes.</p>
       ) : (
@@ -204,6 +193,19 @@ function ChecklistTab({
           onAdd={actions.addService}
           onRemove={actions.removeService}
           onGuideChanged={() => void actions.refresh()}
+          progressNote={
+            toFind > 0 && nudge.hidden === false ? (
+              <>
+                <span>{counted(toFind, "service has", "services have")} no guide.</span>
+                <Button variant="text" size="small" onClick={onFindGuides}>
+                  Find guides
+                </Button>
+                <Button variant="text" size="small" onClick={() => void nudge.set(true)}>
+                  Hide
+                </Button>
+              </>
+            ) : undefined
+          }
         />
       )}
     </section>

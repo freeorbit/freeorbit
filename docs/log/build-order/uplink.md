@@ -201,3 +201,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-20: 37x started and done: pages held to 4,000 tokens and counted in each Guides task's share, a task that cannot start leaves the run at its cap with its service ticked, the fetch dialog's honest margin (D-GM-148), the guide proposal's words sent by Uplink, quick-xml 0.42 and jiff 1.0; light review, MOD-243 and TEST-048 fixed; screen review deferred.
 - 2026-11-20: deep review at 1e865405: 67 fixes verified, 4 reopened, 17 new findings; Ken accepted 21 into chunk 37y and DEP-010 as a risk.
 - 2026-11-20: 37y started and done on `app/37y-deep-review-fixes`, with the IMAP lane merged in: the 21 deep-review findings fixed, and SEC-106, CMT-064 and PERF-043 from its light review; a resumed Gmail copy of 60,000 messages 1,289 s to 45 s; deep screen review, 51 screens accepted and 229 left open for 37z.
+- 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.

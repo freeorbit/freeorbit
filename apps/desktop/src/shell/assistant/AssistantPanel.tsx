@@ -344,7 +344,7 @@ function AskForm({
         value={question}
         onChange={(event) => onQuestion(event.target.value)}
       />
-      <Button type="submit" disabled={busy || !canAsk || !question.trim()}>
+      <Button size="small" type="submit" disabled={busy || !canAsk || !question.trim()}>
         Ask
       </Button>
     </form>

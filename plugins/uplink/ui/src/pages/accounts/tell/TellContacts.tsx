@@ -277,7 +277,7 @@ function MessageBox({
               Back to the template
             </Button>
           ) : (
-            <Button disabled={busy || drafting || !addresses} onClick={onDraft}>
+            <Button size="small" disabled={busy || drafting || !addresses} onClick={onDraft}>
               {drafting ? "Drafting…" : "Draft with the assistant"}
             </Button>
           ))}
@@ -423,20 +423,20 @@ function GuidedSteps({
       </li>
       <li>
         <StepNumber>2</StepNumber>
-        <Button disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
+        <Button size="small" disabled={pending.length === 0} onClick={() => void onCopy("addresses", pending.map((p) => p.email).join(", "))}>
           {copied === "addresses" ? "Copied" : "Copy the addresses"}
         </Button>
         <span className={styles.hint}>paste all {pending.length} into Bcc, so people do not see each other</span>
       </li>
       <li>
         <StepNumber>3</StepNumber>
-        <Button onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
-        <Button onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
+        <Button size="small" onClick={() => void onCopy("subject", subject)}>{copied === "subject" ? "Copied" : "Copy the subject"}</Button>
+        <Button size="small" onClick={() => void onCopy("message", body)}>{copied === "message" ? "Copied" : "Copy the message"}</Button>
         <span className={styles.hint}>paste them, then send at {site}</span>
       </li>
       <li>
         <StepNumber>4</StepNumber>
-        <Button variant="primary" disabled={busy || pending.length === 0} onClick={onTold}>
+        <Button variant="primary" size="small" disabled={busy || pending.length === 0} onClick={onTold}>
           I sent it to {counted(pending.length, "person", "people")}
         </Button>
         <span className={styles.hint}>when it is sent</span>

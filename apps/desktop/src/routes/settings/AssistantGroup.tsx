@@ -57,7 +57,7 @@ export function AssistantGroup() {
             <div className={styles.buttons}>
               <span>{download.size ? `${download.label}, ${download.size}` : download.label}</span>
               <Pill tone="progress">Downloading</Pill>
-              <Button onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
+              <Button size="small" onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
             </div>
             <Progress className={styles.progress} label="Downloaded so far" value={download.percent} max={100} tone="accent" />
           </div>
@@ -144,11 +144,11 @@ function ModelRow({
           ) : (
             <span>None found</span>
           )}
-          <Button disabled={looking} onClick={onLook}>
+          <Button size="small" disabled={looking} onClick={onLook}>
             Check again
           </Button>
           {canRemove && (
-            <Button variant="danger" onClick={onRemove}>
+            <Button size="small" variant="danger" onClick={onRemove}>
               Remove
             </Button>
           )}
@@ -185,7 +185,7 @@ function DownloadRow({
           onChange={onPick}
         />
         {option.recommended && <Pill tone="accent">Recommended</Pill>}
-        <Button onClick={() => onDownload(option.id)}>
+        <Button size="small" onClick={() => onDownload(option.id)}>
           {failed ? (
             "Try again"
           ) : (

@@ -22,7 +22,7 @@ export function StorageGroup({ folder, folderError, onChange, onBackup, onRestor
             <Icon name="folder" />
             {folder ? folder.path : "Reading the folder…"}
           </span>
-          <Button disabled={!folder} onClick={onChange}>
+          <Button size="small" disabled={!folder} onClick={onChange}>
             <Icon name="folder" />
             Change
           </Button>
@@ -36,11 +36,11 @@ export function StorageGroup({ folder, folderError, onChange, onBackup, onRestor
         } Saves what your plugins stored, to a file you pick.`}
       >
         <div className={styles.buttons}>
-          <Button onClick={onBackup}>
+          <Button size="small" onClick={onBackup}>
             <Icon name="archive" />
             Back up now
           </Button>
-          <Button onClick={onRestore}>Restore</Button>
+          <Button size="small" onClick={onRestore}>Restore</Button>
         </div>
       </FormRow>
     </GroupBox>

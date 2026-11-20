@@ -67,7 +67,7 @@ export function Settings() {
       <div className={styles.form}>
         <GroupBox title="Privacy" icon="privacy">
           <FormRow label="Privacy promise" note="What Freeorbit does with your data.">
-            <Button onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
+            <Button size="small" onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
           </FormRow>
         </GroupBox>
 

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 
 import { Button, Checkbox, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
@@ -30,6 +30,8 @@ export function FindNew({
   onTick,
   onAskDelete,
   onFetch,
+  search,
+  category,
 }: {
   /** Find new, or Check existing, which checks guides the user has (GM-39). */
   kind?: "find" | "check";
@@ -43,10 +45,10 @@ export function FindNew({
   /** Ask Delete account for one service, or stop (GM-36.4). */
   onAskDelete?: (organization: string, on: boolean) => void;
   onFetch: () => void;
+  /** The search and category the view row holds (D-DS-053). */
+  search: string;
+  category: string;
 }) {
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const categories = useMemo(() => groups(rows).map((group) => ({ value: group.id, label: group.label })), [rows]);
   const shown = useMemo(() => {
     const words = search.trim().toLowerCase();
     return rows.filter((row) => (category === "" || row.categoryId === category) && row.name.toLowerCase().includes(words));
@@ -68,14 +70,6 @@ export function FindNew({
 
   return (
     <>
-      <Filters
-        count={rows.length}
-        search={search}
-        onSearch={setSearch}
-        categories={categories}
-        category={category}
-        onCategory={setCategory}
-      />
       <Lead kind={kind} firstOpen={firstOpen} withGuide={withGuide} count={rows.length} />
       <Panel className={styles.listPanel}>
         <div className={styles.tickBar}>
@@ -145,8 +139,13 @@ function openRows(list: PickRow[]): PickRow[] {
   return list.filter((row) => row.held === null);
 }
 
-/** The list's toolbar: search by name, and pick a category. */
-function Filters({
+/** The categories a list's rows fall in, for its category menu. */
+export function categoryOptions(rows: PickRow[]): { value: string; label: string }[] {
+  return groups(rows).map((group) => ({ value: group.id, label: group.label }));
+}
+
+/** The list's search by name and its category, on the view row (D-DS-053). */
+export function Filters({
   count,
   search,
   onSearch,
