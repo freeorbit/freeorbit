@@ -696,3 +696,7 @@ Acceptance:
 - A service whose guides still match ours is left out, and the list says how many. One tick puts them back in.
 - Every file is checked before any is written. The ones that pass are written, and each one that fails is named with why, so none is left half written. Risk: high (irreversible)
 - Adding several writes the same file for each service as adding it on its own, and writes only the ticked services' files. Risk: high (privacy)
+- Add to shipped catalog also shows on my own guide for one of our tasks when I saved it from a side-panel proposal (GM-29) and it still has a source. A guide I wrote by hand, or one whose sources I all removed, does not show it.
+- For such a guide, Save was the check: the date I saved it is the checked date in the file, with no Mark checked.
+- If I edited it after Save, the preview says it was edited since it was found, and the file keeps the sources for the first version (GM-31). Risk: high (evidence)
+- The Shipping list includes these guides, and each row says whether its guide came from a Guides run or the side panel.
