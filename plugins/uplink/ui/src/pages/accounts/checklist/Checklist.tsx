@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
@@ -10,6 +10,7 @@ import { type RowGroup } from "./checklistRows.ts";
 import { useChecklistView } from "./useChecklistView.ts";
 import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** The checklist tab's list and the open service beside it, with filters, reorder mode, and adding or removing a service. */
 export function Checklist({
@@ -41,6 +42,8 @@ export function Checklist({
 }) {
   const view = useChecklistView(rows, order, categories);
   const { statusFilter, removing, setRemoving, selected, next, open } = view;
+  const move = useStable(onMove);
+  const moveGroup = useStable(onMoveGroup);
   const listFade = useScrollFade<HTMLDivElement>();
 
   return (
@@ -55,8 +58,8 @@ export function Checklist({
             listFade={listFade}
             order={order}
             busy={busy}
-            onMove={onMove}
-            onMoveGroup={onMoveGroup}
+            onMove={move}
+            onMoveGroup={moveGroup}
             onReset={onReset}
             onAdd={onAdd}
           />
@@ -92,6 +95,15 @@ export function Checklist({
       )}
     </>
   );
+}
+
+/** A function that keeps its identity while always calling the latest one given, for memoized rows (PERF-011). */
+function useStable<A extends unknown[]>(fn: (...args: A) => void): (...args: A) => void {
+  const latest = useRef(fn);
+  useLayoutEffect(() => {
+    latest.current = fn;
+  });
+  return useCallback((...args: A) => latest.current(...args), []);
 }
 
 /** The list panel: the toolbar, what an empty list says, the groups of services, and the add link. */
@@ -168,9 +180,9 @@ function ServiceList({
           groupCount={groups.length}
           reordering={reordering}
           isCollapsed={!reordering && collapsed.has(group.id)}
-          selected={selected?.organization}
+          selected={selected?.categoryId === group.id ? selected.organization : undefined}
           busy={busy}
-          onToggle={() => toggle(group.id)}
+          onToggle={toggle}
           onSelect={setSelectedId}
           onMove={onMove}
           onMoveGroup={onMoveGroup}
@@ -201,7 +213,7 @@ function EmptyNote({ search, hiddenMatches, onSearchAll }: { search: string; hid
   return (
     <div className={styles.emptyFilter}>
       <p className={styles.emptyLine}>
-        No services match "{query}" in this filter. {hiddenMatches} more {hiddenMatches === 1 ? "matches" : "match"} in other statuses or categories.
+        No services match "{query}" in this filter. {counted(hiddenMatches, "more matches", "more match")} in other statuses or categories.
       </p>
       <Button variant="text" size="small" onClick={onSearchAll}>
         Search all services
@@ -291,8 +303,12 @@ function ChecklistToolbar({
   );
 }
 
-/** One group of services: a collapsing head and its rows, or arrows on both in reorder mode. */
-function ServiceGroup({
+/**
+ * One group of services: a collapsing head and its rows, or arrows on both in
+ * reorder mode. Memoized, so a tick, an open, or a keystroke redraws only the
+ * groups whose rows or selection changed (PERF-011).
+ */
+const ServiceGroup = memo(function ServiceGroup({
   group,
   isLead,
   position,
@@ -314,7 +330,7 @@ function ServiceGroup({
   isCollapsed: boolean;
   selected: string | undefined;
   busy: boolean;
-  onToggle: () => void;
+  onToggle: (groupId: string) => void;
   onSelect: (organization: string) => void;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
@@ -325,7 +341,7 @@ function ServiceGroup({
       label={label}
       count={group.rows.length}
       collapsed={!reordering && isCollapsed}
-      onToggle={onToggle}
+      onToggle={() => onToggle(group.id)}
       head={
         reordering ? (
           <div className={styles.groupHead}>
@@ -344,15 +360,7 @@ function ServiceGroup({
       {group.rows.map((row, rowIndex) => {
         const isSelected = row.organization === selected;
         const item = (
-          <SelectableRow
-            key={row.organization}
-            flat
-            title={row.name}
-            detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
-            trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
-            selected={isSelected}
-            onSelect={() => onSelect(row.organization)}
-          />
+          <ServiceRow key={row.organization} row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />
         );
         if (!reordering) return item;
         return (
@@ -373,7 +381,31 @@ function ServiceGroup({
       })}
     </ListGroup>
   );
-}
+});
+
+/** One service in the list, redrawn only when it or its selection changed (PERF-011). */
+const ServiceRow = memo(function ServiceRow({
+  row,
+  reordering,
+  selected,
+  onSelect,
+}: {
+  row: FoundService;
+  reordering: boolean;
+  selected: boolean;
+  onSelect: (organization: string) => void;
+}) {
+  return (
+    <SelectableRow
+      flat
+      title={row.name}
+      detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
+      trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
+      selected={selected}
+      onSelect={() => onSelect(row.organization)}
+    />
+  );
+});
 
 // Stays mounted while hidden, so a half-typed name survives reorder mode.
 /** The add link, its form, and the note when the name was already on the list. */

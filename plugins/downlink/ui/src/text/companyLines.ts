@@ -1,6 +1,7 @@
 import type { Contact, Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
 import { monthYear, shortDate } from "./dates.ts";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** The ways to reach a company, in one short line (DR-03). */
 export function contactLine(contact: Contact): string {
@@ -61,7 +62,7 @@ export function uplinkLine(company: MyCompany): string {
 
 /** "11 services arrived from Uplink", the first half of the hand-over line. */
 export function arrivedTitle(handover: Handover): string {
-  return `${handover.sent} ${handover.sent === 1 ? "service" : "services"} arrived from Uplink`;
+  return `${counted(handover.sent, "service", "services")} arrived from Uplink`;
 }
 
 /** "4 Nov 2026 · names and domains only · 2 were already here". */
@@ -72,4 +73,16 @@ export function arrivedDetail(handover: Handover): string {
   const skipped = handover.sent - handover.added - handover.already;
   if (skipped > 0) parts.push(`${skipped} you removed before ${skipped === 1 ? "was" : "were"} left out`);
   return parts.join(" · ");
+}
+
+/** What saving a company says: already listed, matched to a list entry, or saved (DR-04). */
+export function savedNote(name: string, existing: boolean, listed: string | null): string {
+  if (existing) return `${name} is already on your list.`;
+  if (listed) return `Saved ${name}. It is ${listed} in the list, so it uses that entry, with the contact you typed.`;
+  return `Saved ${name}.`;
+}
+
+/** The add button under the search: "Add 3 companies", "Add 1 company", or "Add companies" with none picked. */
+export function addLabel(picked: number): string {
+  return picked === 0 ? "Add companies" : `Add ${counted(picked, "company", "companies")}`;
 }

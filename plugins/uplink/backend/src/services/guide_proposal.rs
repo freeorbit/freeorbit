@@ -9,7 +9,6 @@ use freeorbit_plugin_api::{
     AssistantProposal, AssistantTopic, PluginContext, PluginError, ProposalAsk, ProposalLink,
     ProposalReplace, ProposalSection, ProposalWording,
 };
-use psl::Psl;
 use serde::Deserialize;
 
 use crate::services::catalog::TaskId;
@@ -19,7 +18,7 @@ use crate::services::guide::{
 };
 use crate::services::placement::{classify, BareRow};
 use crate::services::scan;
-use crate::services::web_address::page_key;
+use crate::services::web_address::{page_key, site};
 
 pub const GUIDE_ACTION: &str = "guide-proposal";
 
@@ -233,6 +232,7 @@ pub fn ask_with(
             None => format!("{} {}", cut_name(&row.name), cut_name(&row.task)),
         },
         read_limit: READ_LIMIT,
+        data_from: "your mail".into(),
         instructions: INSTRUCTIONS.to_owned(),
         request: row_facts(&row),
     }))
@@ -288,15 +288,6 @@ fn kept_sources(sources: Vec<ReplyLink>, read: &[String]) -> Vec<ReplyLink> {
         .into_iter()
         .filter(|source| same_page(source.address.trim()).is_some_and(|page| pages.contains(&page)))
         .collect()
-}
-
-/// A host's registrable domain, in lower case. An IP address is its own.
-pub(crate) fn site(host: &str) -> String {
-    let host = host.trim_end_matches('.').to_lowercase();
-    psl::List
-        .domain(host.as_bytes())
-        .and_then(|domain| std::str::from_utf8(domain.as_bytes()).ok())
-        .map_or(host.clone(), str::to_owned)
 }
 
 /// The host of an address, as a browser reads it, with an international
@@ -407,6 +398,7 @@ fn wording(subject: &str, replaces_own: bool, has_ours: bool) -> ProposalWording
             confirm: "Replace".into(),
             keep: "Keep mine".into(),
         }),
+        marked: "Not a domain from your mail".into(),
     }
 }
 

@@ -1,5 +1,6 @@
 import { commands, type RequestView, unwrap, useAction } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Panel } from "@freeorbit/ui-kit";
+import { counted } from "@freeorbit/ui-kit/format";
 
 import { StepHelp } from "../../../parts/StepHelp.tsx";
 import { RightsAsk } from "../assistant.tsx";
@@ -146,7 +147,7 @@ export function WaitStep({
           <Panel inner className={stepStyles.noteBox}>
             <div className={styles.grow}>
               <div className={stepStyles.noteTitle}>
-                {missing} {missing === 1 ? "thing is" : "things are"} missing
+                {counted(missing, "thing is", "things are")} missing
               </div>
               <div className={stepStyles.noteText}>
                 A reminder can name {missing === 1 ? "it" : "them"}.

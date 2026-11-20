@@ -18,7 +18,7 @@ export function copyNote(copy: CopyView, fromGmail: boolean): { note: string; st
     case "paused":
       return { note: "Copying paused", state: "waiting" };
     case "failed":
-      return { note: `${failed} ${failed === 1 ? "folder" : "folders"} failed. Retry it.`, state: "failed" };
+      return { note: `${counted(failed, "folder", "folders")} failed. Retry it.`, state: "failed" };
     case "done":
       return { note: `Done. ${copied.toLocaleString()} of ${copy.copies.toLocaleString()} copied.`, state: "done" };
     case "ready":
@@ -40,7 +40,7 @@ export function copyPill(copy: CopyView): { label: string; tone: StatusState } {
     case "paused":
       return { label: "Paused", tone: "waiting" };
     case "failed":
-      return { label: `${failed.length} ${failed.length === 1 ? "folder" : "folders"} failed`, tone: "failed" };
+      return { label: `${counted(failed.length, "folder", "folders")} failed`, tone: "failed" };
     case "done":
       return { label: "Done", tone: "done" };
     case "ready":
@@ -113,7 +113,7 @@ export function reviewNote(review: Review): { note: string; state?: StatusState 
 
 /** The line over the progress: what the copy is doing, never "Copied" for folders still to go. */
 export function leadLine(phase: CopyPhase, ticked: CopyFolder[], address: string): string {
-  const folders = (n: number) => `${n} ${n === 1 ? "folder" : "folders"}`;
+  const folders = (n: number) => counted(n, "folder", "folders");
   const done = ticked.filter((f) => f.state === "copied").length;
   const failed = ticked.filter((f) => f.state === "failed").length;
   if (phase === "running") return `Copying ${folders(ticked.length)} to ${address}.`;

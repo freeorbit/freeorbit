@@ -26,6 +26,7 @@ import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
 import styles from "./Accounts.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 type Tab = "checklist" | "scan" | "guides" | "contacts";
 
@@ -178,7 +179,7 @@ function ChecklistTab({
       )}
       {toFind > 0 && nudge.hidden === false && (
         <p className={styles.nudge}>
-          {toFind === 1 ? "1 service has" : `${toFind} services have`} no guide.
+          {counted(toFind, "service has", "services have")} no guide.
           <Button variant="text" size="small" onClick={onFindGuides}>
             Find guides
           </Button>

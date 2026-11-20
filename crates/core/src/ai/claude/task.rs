@@ -223,8 +223,8 @@ const MIN_ROUND_TOKENS: u64 = 1_024;
 /// Hold the next round's reply to what is left of the task's limit: the
 /// request is counted as read in full, every search left as run, and every
 /// fetch left as a full page, so only what a search returns and Claude's
-/// re-reads within the round are not counted ahead (SEC-098). A task with no
-/// limit is left as it is.
+/// re-reads within the round are not counted ahead (SEC-098). Every task has
+/// a limit (SEC-105).
 fn fit_to_budget(
     body: &mut Value,
     task: &WebTask,
@@ -232,9 +232,6 @@ fn fit_to_budget(
     spent: u64,
     first: bool,
 ) -> Result<(), WebTaskError> {
-    if task.max_cost_micros == 0 {
-        return Ok(());
-    }
     let used = usage.server_tool_use;
     let searches = uses_left(task.max_searches, used.web_search_requests);
     let fetches = match task.fetch_domains.is_empty() {
@@ -248,6 +245,7 @@ fn fit_to_budget(
     );
     let left = task
         .max_cost_micros
+        .get()
         .saturating_sub(spent)
         .saturating_sub(fixed);
     let tokens = output_tokens_within(left).min(u64::from(MAX_TOKENS));
@@ -280,10 +278,13 @@ impl ClaudeTasks {
             let reply = match send(key, &body, true, TASK_LIMIT) {
                 Ok(reply) => reply,
                 Err(Failure::NoReply) => {
-                    let sent = body.to_string().chars().count();
-                    let estimate = estimate_micros(sent, task.max_searches, MAX_TOKENS);
-                    self.count(estimate, true);
-                    *cost += estimate;
+                    // No usage came, and the round may have read pages and
+                    // run searches before it stopped: count all that was left
+                    // of the task's share, the most it could have cost, so a
+                    // run's cap holds (SEC-104).
+                    let unspent = task.max_cost_micros.get().saturating_sub(*cost);
+                    self.count(unspent, true);
+                    *cost += unspent;
                     return Err(failed("Claude did not answer. Try again later."));
                 }
                 Err(Failure::Said { words, account, .. }) => return Err(said(account, words)),
@@ -331,6 +332,7 @@ mod tests {
     use super::*;
 
     fn task(max_cost_micros: u64) -> WebTask {
+        let max_cost_micros = std::num::NonZeroU64::new(max_cost_micros).expect("a limit");
         WebTask {
             tool_use: "find-guides".into(),
             system: "Find the help page.".into(),
@@ -349,9 +351,6 @@ mod tests {
     #[test]
     fn a_round_is_held_to_the_tasks_limit() {
         let mut body = json!({ "max_tokens": MAX_TOKENS, "messages": [] });
-        fit_to_budget(&mut body, &task(0), &Usage::default(), 0, true).unwrap();
-        assert_eq!(body["max_tokens"], MAX_TOKENS, "no limit: as it was");
-
         fit_to_budget(&mut body, &task(500_000), &Usage::default(), 0, true).unwrap();
         assert_eq!(
             body["max_tokens"], MAX_TOKENS,
@@ -362,7 +361,7 @@ mod tests {
         let tokens = body["max_tokens"].as_u64().unwrap();
         assert!(tokens < u64::from(MAX_TOKENS) && tokens >= MIN_ROUND_TOKENS);
         let worst = estimate_micros(
-            body.to_string().chars().count() + page_chars(task(0).max_fetches),
+            body.to_string().chars().count() + page_chars(task(1).max_fetches),
             3,
             u32::try_from(tokens).unwrap(),
         );

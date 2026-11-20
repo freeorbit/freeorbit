@@ -129,7 +129,7 @@ fn smtp_sends_one_each_and_a_retry_sends_only_the_failed() {
     let ctx = core.context(UPLINK).unwrap();
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", server.imap_port)
         .unwrap();
-    uplink::copy_connect(&ctx, NEW, PASSWORD, &[]).unwrap();
+    uplink::copy_connect(&ctx, NEW, PASSWORD).unwrap();
     assert!(tell(&core).can_send);
     let eight = first_emails(&core, 8);
     uplink::tell_pick(&ctx, &eight, true).unwrap();

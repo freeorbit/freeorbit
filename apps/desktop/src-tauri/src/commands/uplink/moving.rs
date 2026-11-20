@@ -149,8 +149,7 @@ pub async fn uplink_copy_connect(
     blocking(app, move |core| {
         core.approve_host(UPLINK, COPY_HOST_ID, &server, port)?;
         let ctx = core.context(UPLINK)?;
-        let folders = freeorbit_uplink::copy_folders(&move_view(core)?.state);
-        let refused = freeorbit_uplink::copy_connect(&ctx, &user, &password, &folders)?;
+        let refused = freeorbit_uplink::copy_connect(&ctx, &user, &password)?;
         Ok(ConnectResult {
             view: move_view(core)?,
             refused,

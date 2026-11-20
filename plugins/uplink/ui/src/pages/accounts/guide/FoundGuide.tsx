@@ -13,7 +13,7 @@ import { Button, ConfirmDialog, ErrorLine, Guide, GuideSources, Segmented } from
 import { shortDate } from "@freeorbit/ui-kit/format";
 
 import { FlagButton, FlagMark } from "./Flag.tsx";
-import { switchOptions, type Shown } from "./foundView.ts";
+import { replaceKeptLine, switchOptions, type Shown } from "./foundView.ts";
 import { GuideEditor } from "./GuideEditor.tsx";
 import { seededFromFound, useReplaceFound } from "./useReplaceFound.tsx";
 import styles from "./ServiceGuide.module.css";
@@ -56,7 +56,7 @@ export function FoundGuide({
   const { busy, error, run } = useAction();
   // A found guide's tab id is its task: a built-in task's, or one the user added,
   // whose found guide has no flag (GM-36.4).
-  const replace = useReplaceFound(organization, tab.id, !!tab.own, `${name}, ${tab.label}`);
+  const replace = useReplaceFound(organization, tab.id, !!tab.own, replaceKeptLine(tab), `${name}, ${tab.label}`);
   const found = tab.found;
   if (!found) return null;
   const pick = [{ organization, task: tab.id }];

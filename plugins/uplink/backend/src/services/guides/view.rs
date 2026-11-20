@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::check::{check_rows, GuideCheckRow};
-use super::list::{lists, GuideLists, Reads, FIRST_CAP_CENTS};
+use super::list::{apply_ticks, lists, GuideLists, Reads};
 use super::store::{self, RunKind, RunState, ServiceState};
 use crate::services::catalog::{shipped, TaskId};
 use crate::services::guide_store::flags::{self, GuideWhich};
@@ -73,6 +73,25 @@ pub fn guides(ctx: &PluginContext) -> Result<GuidesView, PluginError> {
 /// The view, from the checklist and found guides read once (MOD-201).
 fn guides_from(ctx: &PluginContext, reads: &Reads) -> Result<GuidesView, PluginError> {
     let lists = lists(ctx, shipped(), reads)?;
+    let check = check_list(ctx, reads)?;
+    view_of(ctx, reads, lists, check)
+}
+
+/// Check existing's rows, without what each would send.
+fn check_list(ctx: &PluginContext, reads: &Reads) -> Result<Vec<GuideCheckRow>, PluginError> {
+    Ok(check_rows(ctx, shipped(), reads)?
+        .into_iter()
+        .map(|(row, _)| row)
+        .collect())
+}
+
+/// The view from lists already built, with the latest run.
+fn view_of(
+    ctx: &PluginContext,
+    reads: &Reads,
+    lists: GuideLists,
+    check: Vec<GuideCheckRow>,
+) -> Result<GuidesView, PluginError> {
     let names: BTreeMap<&str, (&str, &str)> = reads
         .services
         .iter()
@@ -136,10 +155,6 @@ fn guides_from(ctx: &PluginContext, reads: &Reads) -> Result<GuidesView, PluginE
             })
             .collect(),
     });
-    let check = check_rows(ctx, shipped(), reads, lists.cap_cents)?
-        .into_iter()
-        .map(|(row, _)| row)
-        .collect();
     Ok(GuidesView { lists, check, run })
 }
 
@@ -152,29 +167,15 @@ pub fn set_ticks(
     changes: &BTreeMap<String, bool>,
 ) -> Result<GuidesView, PluginError> {
     let reads = Reads::read(ctx)?;
-    let mut ticks: BTreeMap<String, bool> = match kind {
-        RunKind::Find => lists(ctx, shipped(), &reads)?
-            .find_new
-            .into_iter()
-            .filter(|row| row.held.is_none())
-            .map(|row| (row.organization, row.ticked))
-            .collect(),
-        RunKind::Check => {
-            let cap = ctx.with_db(store::last_cap)?.unwrap_or(FIRST_CAP_CENTS);
-            check_rows(ctx, shipped(), &reads, cap)?
-                .into_iter()
-                .filter(|(row, _)| row.held.is_none())
-                .map(|(row, _)| (row.organization, row.ticked))
-                .collect()
-        }
+    // Both lists are built once, ticked in place, and drawn (PERF-042).
+    let mut lists = lists(ctx, shipped(), &reads)?;
+    let mut check = check_list(ctx, &reads)?;
+    let ticks = match kind {
+        RunKind::Find => apply_ticks(&mut lists.find_new, changes),
+        RunKind::Check => apply_ticks(&mut check, changes),
     };
-    for (organization, ticked) in changes {
-        if let Some(tick) = ticks.get_mut(organization) {
-            *tick = *ticked;
-        }
-    }
     ctx.with_tx(|conn| store::set_ticks(conn, kind, &ticks))?;
-    guides_from(ctx, &reads)
+    view_of(ctx, &reads, lists, check)
 }
 
 /// Ask Delete account for one service from its Find new row, or stop asking

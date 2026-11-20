@@ -141,14 +141,8 @@ fn time_the_gmail_scan_resumed_at_90_percent() {
 fn time_the_gmail_copy() {
     let s = setup();
     let ctx = s.core.context(UPLINK).unwrap();
-    let names: Vec<String> = uplink::move_state(&ctx, &[])
-        .unwrap()
-        .folders
-        .into_iter()
-        .map(|f| f.name)
-        .collect();
     assert_eq!(
-        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap(),
+        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD).unwrap(),
         None
     );
     let included = uplink::move_state(&ctx, &[])

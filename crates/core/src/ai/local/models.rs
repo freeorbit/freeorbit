@@ -80,12 +80,14 @@ impl DownloadControl {
         self.running.load(Ordering::SeqCst)
     }
 
-    /// Claim the one download slot. Two commands can run at once on the
-    /// blocking pool, so only the one that flips the flag goes on (SEC-102).
-    fn claim(&self) -> bool {
+    /// Claim the one download slot, given back when the guard drops. Two
+    /// commands can run at once on the blocking pool, so only the one that
+    /// flips the flag goes on (SEC-102).
+    fn claim(self: &Arc<Self>) -> Option<NotRunning> {
         self.running
             .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
             .is_ok()
+            .then(|| NotRunning(self.clone()))
     }
 
     pub(crate) fn should_stop(&self) -> bool {
@@ -141,6 +143,9 @@ struct DownloadRun {
     control: Arc<DownloadControl>,
     /// One write per quarter second, not one per network read (PERF-016).
     throttle: jobs::Throttle,
+    /// The download slot, given back however the run ends, or when a thread
+    /// that never started drops it (ERR-023, ERR-080).
+    _slot: NotRunning,
 }
 
 impl DownloadRun {
@@ -203,8 +208,6 @@ impl DownloadRun {
 
     /// Run to the end, and leave the job list and settings saying how it went.
     fn run(self) {
-        // However this ends, the download no longer runs (ERR-023).
-        let _done = NotRunning(self.control.clone());
         // A panic here must not leave the job looking as if it still runs.
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.work()))
             .unwrap_or_else(|_| {
@@ -403,25 +406,19 @@ impl Core {
 
     /// Note the download and start its thread, unless one is under way.
     fn begin_download(&self, model: CatalogModel) -> Result<(), CoreError> {
-        if !self.download.claim() {
+        let Some(slot) = self.download.claim() else {
             return Err(CoreError::Refused("A download is already running.".into()));
-        }
-        // Anything that fails from here gives the slot back (ERR-023, SEC-102).
-        let prepared = (|| -> Result<_, CoreError> {
+        };
+        // Anything that fails from here drops the slot (ERR-023, SEC-102).
+        // The catalog is read before the job row is written, so its failure
+        // leaves no row behind (ERR-080).
+        let runner = self.catalog()?.runner;
+        {
             let db = self.app_db()?;
             jobs::delete_job(&db, jobs::APP_JOBS, DOWNLOAD_KIND)?;
             jobs::start(&db, jobs::APP_JOBS, DOWNLOAD_KIND, "Downloading model", "")?;
             settings::set(&db, settings::DOWNLOADING_MODEL, &model.id)?;
-            drop(db);
-            Ok(self.catalog()?.runner)
-        })();
-        let runner = match prepared {
-            Ok(runner) => runner,
-            Err(error) => {
-                self.download.running.store(false, Ordering::SeqCst);
-                return Err(error);
-            }
-        };
+        }
         self.download.cancel.store(false, Ordering::SeqCst);
         self.download.pause.store(false, Ordering::SeqCst);
         let run = DownloadRun {
@@ -431,12 +428,19 @@ impl Core {
             model,
             control: self.download.clone(),
             throttle: jobs::Throttle::default(),
+            _slot: slot,
         };
         let started = std::thread::Builder::new()
             .name("freeorbit-download".into())
             .spawn(move || run.run());
         if let Err(error) = started {
-            self.download.running.store(false, Ordering::SeqCst);
+            // The run was dropped with its slot. Clear the row it started, so
+            // no Download looks under way, unless another start has claimed
+            // the slot and written its own row since (ERR-080). The spawn's
+            // error is what is returned.
+            if let (Some(_slot), Ok(db)) = (self.download.claim(), self.app_db()) {
+                finish(&db);
+            }
             return Err(error.into());
         }
         Ok(())
@@ -482,13 +486,13 @@ impl Core {
         let model = self.catalog_model(model_id)?;
         // Hold the download slot while the files go, so no download starts
         // into the folder being removed (SEC-102).
-        if !self.download.claim() {
+        let Some(slot) = self.download.claim() else {
             return Err(CoreError::Refused(
                 "Wait for the download to finish.".into(),
             ));
-        }
+        };
         let removed = self.remove_model_files(model_id, &model);
-        self.download.running.store(false, Ordering::SeqCst);
+        drop(slot);
         removed?;
         self.clear_plugin_models(model_id)?;
         settings::app_state(&*self.app_db()?)
@@ -521,10 +525,11 @@ mod tests {
     use super::*;
 
     // SEC-102: of two starts at once, only one claims the download slot.
+    // ERR-080: the slot comes back when its guard drops, and only then.
     #[test]
     fn only_one_start_claims_the_download() {
         let control = Arc::new(DownloadControl::default());
-        let claims: Vec<bool> = (0..8)
+        let claims: Vec<Option<NotRunning>> = (0..8)
             .map(|_| {
                 let control = control.clone();
                 std::thread::spawn(move || control.claim())
@@ -533,7 +538,11 @@ mod tests {
             .into_iter()
             .map(|thread| thread.join().unwrap())
             .collect();
-        assert_eq!(claims.iter().filter(|claimed| **claimed).count(), 1);
+        assert_eq!(claims.iter().filter(|claimed| claimed.is_some()).count(), 1);
+        assert!(control.is_running());
+        drop(claims);
+        assert!(!control.is_running());
+        assert!(control.claim().is_some());
     }
 
     // PERF-016 and APP-13: a new whole percent is written at once, so a

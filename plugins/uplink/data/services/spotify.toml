@@ -4,3 +4,28 @@ id = "spotify"
 name = "Spotify"
 category = "subscriptions"
 domains = ["spotify.com"]
+checked = "2026-11-19"
+
+[[source]]
+label = "Change your email address - Spotify Support"
+address = "https://support.spotify.com/us/article/change-email-address/"
+
+[[section]]
+heading = "On the Spotify website"
+steps = ["Go to Edit personal info.", "Under Email, enter your new email address.", "Confirm your password.", "Click Save profile."]
+
+[[section.link]]
+label = "Edit personal info"
+address = "https://www.spotify.com/account/profile/"
+
+[[section]]
+heading = "In the Spotify app"
+steps = ["Tap your profile picture at the top.", "Tap Settings and privacy.", "Tap Account.", "Tap your email to edit it."]
+
+[[section]]
+heading = "Don't recognize the email address?"
+text = """If you think your email address changed without your permission, see Spotify's "Think your account's been hacked?" page."""
+
+[[section.link]]
+label = "Think your account's been hacked?"
+address = "https://support.spotify.com/us/article/hacked-account-help/"

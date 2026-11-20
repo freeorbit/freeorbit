@@ -153,15 +153,6 @@ pub fn move_view<E: From<PluginError>>(
     })
 }
 
-/// Every mail folder on the move page, for the copy to sign in against.
-pub fn copy_folders(state: &MoveState) -> Vec<String> {
-    state
-        .folders
-        .iter()
-        .map(|folder| folder.name.clone())
-        .collect()
-}
-
 /// The folders the user ticked, which the copy takes (GM-07).
 pub fn ticked_folders(state: &MoveState) -> BTreeSet<String> {
     state

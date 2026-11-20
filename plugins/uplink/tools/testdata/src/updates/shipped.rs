@@ -107,13 +107,9 @@ pub fn gaps(catalog: &Catalog) -> Vec<String> {
 
 /// Gaps the shipped catalog has today, which the owner is to decide on.
 /// The check fails on any other gap, and its test on one of these once it is
-/// fixed, so this list only shrinks. S12 Spotify's is the one `discover/`
-/// adds (`gmail-discover-added`), kept beside Netflix's as the owner
-/// chose for that one.
-pub const KNOWN_GAPS: &[&str] = &[
-    "S1 Netflix: Change email with steps",
-    "S12 Spotify: any guide, matched by name",
-];
+/// fixed, so this list only shrinks. S12 Spotify's closed in 37y, when
+/// Spotify shipped a guide.
+pub const KNOWN_GAPS: &[&str] = &["S1 Netflix: Change email with steps"];
 
 /// Refuse to build a state when the shipped catalog lacks a need.
 pub fn check() -> Result<(), CoreError> {

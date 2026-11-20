@@ -141,7 +141,7 @@ pub(crate) fn each_message(
     let labels = load_labels(ctx)?;
     // Bodies fetched ahead with the one asked for, by UID, used up within
     // their batch (PERF-039).
-    let mut bodies: BTreeMap<u32, Vec<u8>> = BTreeMap::new();
+    let mut bodies: BTreeMap<u32, Option<Vec<u8>>> = BTreeMap::new();
     walk(
         &account,
         skip,
@@ -164,7 +164,11 @@ pub(crate) fn each_message(
                         .block_on(fetch_bodies(place.session, &group))
                         .map_err(|err| PluginError::Other(err.to_string()))?;
                 }
-                within_limit(bodies.remove(&uid).unwrap_or_default())
+                match bodies.remove(&uid) {
+                    // Kept only when within the limit; None is a body past it.
+                    Some(kept) => kept,
+                    None => within_limit(Vec::new()),
+                }
             };
             if ahead.is_empty() {
                 bodies.clear();
@@ -363,7 +367,7 @@ async fn fetch_blocks(
 async fn fetch_bodies(
     session: &mut Imap,
     uids: &[u32],
-) -> Result<BTreeMap<u32, Vec<u8>>, ImapError> {
+) -> Result<BTreeMap<u32, Option<Vec<u8>>>, ImapError> {
     let set = uids
         .iter()
         .map(u32::to_string)
@@ -373,8 +377,11 @@ async fn fetch_bodies(
     let mut bodies = BTreeMap::new();
     while let Some(item) = fetch.next().await {
         let item = item?;
+        // A body past the limit is not kept, whatever size the server
+        // stated, so a group holds at most 50 bodies within it; it is noted
+        // as None, so it is not fetched again (SEC-106).
         if let (Some(uid), Some(bytes)) = (item.uid, item.body()) {
-            bodies.insert(uid, bytes.to_vec());
+            bodies.insert(uid, within_limit(bytes.to_vec()));
         }
     }
     Ok(bodies)

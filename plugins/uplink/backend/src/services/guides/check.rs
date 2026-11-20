@@ -8,10 +8,10 @@ use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use super::list::{default_ticks, held, Pick, Reads};
+use super::list::{default_ticks, held, next_cap, Pick, Reads};
 use super::store;
 use crate::services::catalog::{Catalog, GuideSection, Service, TaskId};
-use crate::services::guide::{has_own, our_guide, shipped_for, OwnTab};
+use crate::services::guide::{has_own, our_checked, our_guide, shipped_for, OwnTab};
 use crate::services::guide_store::flags::{self, CheckedOurs, GuideFlag, GuideWhich};
 use crate::services::guide_store::found::{FoundGuide, StoredGuide};
 use crate::services::guide_store::today;
@@ -45,8 +45,14 @@ pub struct GuideCheckRow {
 }
 
 impl Pick for GuideCheckRow {
+    fn organization(&self) -> &str {
+        &self.organization
+    }
     fn estimate(&self) -> u32 {
         self.estimate_cents
+    }
+    fn ticked(&self) -> bool {
+        self.ticked
     }
     fn held(&self) -> bool {
         self.held.is_some()
@@ -146,24 +152,31 @@ fn stale_tasks(
             continue;
         }
         let flag = flags.get(&key);
-        let picked = match found.get(&(organization.to_owned(), task.id().to_owned())) {
+        let recheck = checked.get(&key);
+        let found = found.get(&(organization.to_owned(), task.id().to_owned()));
+        // The day first, so only a listed guide's sections are copied (PERF-042).
+        let picked = match found {
             // Not checked yet: it stays in Review (GM-39.8, GM-39.12).
             Some(guide) if guide.checked.is_none() => None,
-            Some(guide) => {
-                let sections = match &guide.guide {
-                    StoredGuide::Covered { sections, .. } => sections.clone(),
-                    StoredGuide::NotCovered => Vec::new(),
-                };
-                Some((GuideWhich::Found, sections, guide.checked.clone()))
-            }
+            Some(guide) => Some((GuideWhich::Found, guide.checked.clone())),
             None => service
-                .and_then(|s| our_guide(s, task, checked.get(&key)))
-                .map(|ours| (GuideWhich::Ours, ours.sections, ours.checked)),
+                .and_then(|s| our_checked(s, task, recheck))
+                .map(|day| (GuideWhich::Ours, day)),
         };
-        let Some((which, sections, day)) = picked else {
+        let Some((which, day)) = picked else {
             continue;
         };
         if let Some(why) = why(which, day.as_deref(), flag, today) {
+            let sections = match (which, found) {
+                (GuideWhich::Found, Some(guide)) => match &guide.guide {
+                    StoredGuide::Covered { sections, .. } => sections.clone(),
+                    StoredGuide::NotCovered => Vec::new(),
+                },
+                _ => service
+                    .and_then(|s| our_guide(s, task, recheck))
+                    .map(|ours| ours.sections)
+                    .unwrap_or_default(),
+            };
             out.push((
                 GuideCheckTask {
                     task,
@@ -184,12 +197,11 @@ fn stale_tasks(
 }
 
 /// Check existing's rows, in the checklist's order, with the default ticks
-/// up to the cap, and what each would send.
+/// up to the next run's cap, and what each would send.
 pub(super) fn check_rows(
     ctx: &PluginContext,
     catalog: &Catalog,
     reads: &Reads,
-    cap_cents: u32,
 ) -> Result<Vec<(GuideCheckRow, Vec<Current>)>, PluginError> {
     let Reads {
         services,
@@ -199,7 +211,8 @@ pub(super) fn check_rows(
     } = reads;
     let flags = flags::flags(ctx)?;
     let checked = flags::checked_ours(ctx)?;
-    let ticks = ctx.with_db(|conn| store::ticks(conn, store::RunKind::Check))?;
+    let (ticks, cap_cents) =
+        ctx.with_db(|conn| Ok((store::ticks(conn, store::RunKind::Check)?, next_cap(conn)?)))?;
     let today = today(ctx);
     let mut rows = Vec::new();
     for row in services {

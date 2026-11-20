@@ -1,4 +1,5 @@
 import type { AssistantSettings, FoundModels, ModelOption, ModelStatus } from "@freeorbit/plugin-client";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** What the Model row says under the list. */
 export function modelNote(found: FoundModels, settings: AssistantSettings, freed: string | null, looking: boolean): string {
@@ -14,7 +15,7 @@ export function modelNote(found: FoundModels, settings: AssistantSettings, freed
       : "Ollama is not answering at the address below. Start it, then check again.";
   }
   if (served === 0) return "Ollama is answering, and has no models yet. Pull one, then check again.";
-  const count = served === 1 ? "1 model" : `${served} models`;
+  const count = counted(served, "model", "models");
   const where = settings.onThisComputer ? "on this computer" : "at that address";
   return `${count} found in Ollama ${where}. Every plugin uses this one unless you pick another.`;
 }

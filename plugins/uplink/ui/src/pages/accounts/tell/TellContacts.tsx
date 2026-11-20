@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -213,7 +213,7 @@ function PickList({
       </Rows>
       {noEmail > 0 && (
         <p className={styles.hint}>
-          {noEmail} {noEmail === 1 ? "contact has" : "contacts have"} no email address and cannot be told.
+          {counted(noEmail, "contact has", "contacts have")} no email address and cannot be told.
         </p>
       )}
       <p className={styles.hint}>
@@ -340,7 +340,7 @@ function SendActions({
     return (
       <>
         <p className={styles.done}>
-          Done. You said you told {picked} {picked === 1 ? "person" : "people"}. Pick more to tell them too.
+          Done. You said you told {counted(picked, "person", "people")}. Pick more to tell them too.
         </p>
         {finishRow}
       </>
@@ -368,7 +368,7 @@ function SendActions({
     return (
       <div className={styles.row}>
         <span className={styles.done}>
-          Done. Sent to {picked} {picked === 1 ? "person" : "people"} from {from}. Pick more to tell them too.
+          Done. Sent to {counted(picked, "person", "people")} from {from}. Pick more to tell them too.
         </span>
         <Button onClick={onResults}>See who was sent</Button>
         {finish}
@@ -380,7 +380,7 @@ function SendActions({
     <>
       <div className={styles.row}>
         <Button variant="primary" disabled={busy || !tell.canSend || pending.length === 0 || refused !== null} onClick={onConfirm}>
-          {tell.sending ? "Sending…" : `Send to ${pending.length} ${pending.length === 1 ? "person" : "people"}`}
+          {tell.sending ? "Sending…" : `Send to ${counted(pending.length, "person", "people")}`}
         </Button>
         {finish}
       </div>
@@ -437,7 +437,7 @@ function GuidedSteps({
       <li>
         <StepNumber>4</StepNumber>
         <Button variant="primary" disabled={busy || pending.length === 0} onClick={onTold}>
-          I sent it to {pending.length} {pending.length === 1 ? "person" : "people"}
+          I sent it to {counted(pending.length, "person", "people")}
         </Button>
         <span className={styles.hint}>when it is sent</span>
       </li>

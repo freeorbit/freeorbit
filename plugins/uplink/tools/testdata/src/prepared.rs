@@ -87,8 +87,7 @@ pub(crate) fn folders(core: &Core) -> Result<(Vec<String>, BTreeSet<String>), Co
 /// Sign in to the provider stand-in at `port` as `user`, as Move's sign-in does.
 pub(crate) fn sign_in(core: &Core, port: u16, user: &str) -> Result<(), CoreError> {
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", port)?;
-    let (names, _) = folders(core)?;
-    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD, &names)? {
+    match uplink::copy_connect(&core.context(UPLINK)?, user, PASSWORD)? {
         Some(refused) => Err(other(refused)),
         None => Ok(()),
     }
@@ -173,7 +172,7 @@ pub(crate) fn connect_new_mailbox(
 ) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
     core.approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", d39.imap_port)?;
-    if let Some(refused) = uplink::copy_connect(&ctx, user, PASSWORD, &[])? {
+    if let Some(refused) = uplink::copy_connect(&ctx, user, PASSWORD)? {
         return Err(other(refused));
     }
     core.approve_host(UPLINK, uplink::TELL_HOST_ID, "127.0.0.1", d39.smtp_port)?;

@@ -57,6 +57,9 @@ pub struct ProposalAsk {
     pub search: String,
     /// How many of the results a read tool may open.
     pub read_limit: u32,
+    /// Where the plugin's data comes from, such as "your mail", for the
+    /// line that says nothing else from it goes to a tool (ARCH-008).
+    pub data_from: String,
     pub instructions: String,
     pub request: String,
 }
@@ -109,6 +112,9 @@ pub struct ProposalWording {
     pub note: String,
     /// Save would replace something the user wrote, so it asks this first.
     pub replace: Option<ProposalReplace>,
+    /// The mark on a link off the expected sites, such as "Not a domain from
+    /// your mail" (ARCH-008).
+    pub marked: String,
 }
 
 /// What Save asks before it replaces something the user wrote.

@@ -231,12 +231,7 @@ fn the_copy_reads_gmail_and_writes_the_new_mailbox() {
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
-    let names: Vec<String> = moving(&s.core)
-        .folders
-        .into_iter()
-        .map(|f| f.name)
-        .collect();
-    let refused = uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap();
+    let refused = uplink::copy_connect(&ctx, MARA, NEW_PASSWORD).unwrap();
     assert_eq!(refused, None);
     let included: BTreeSet<String> = moving(&s.core)
         .folders
@@ -393,13 +388,8 @@ fn the_copy_fetches_bodies_several_at_a_time() {
     let s = setup();
     connect(&s);
     let ctx = s.core.context(UPLINK).unwrap();
-    let names: Vec<String> = moving(&s.core)
-        .folders
-        .into_iter()
-        .map(|f| f.name)
-        .collect();
     assert_eq!(
-        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap(),
+        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD).unwrap(),
         None
     );
     let included: BTreeSet<String> = moving(&s.core)
@@ -440,13 +430,8 @@ fn a_pause_stops_reading_a_large_destination_between_pages() {
         .approve_host(UPLINK, uplink::COPY_HOST_ID, "127.0.0.1", full.imap_port)
         .unwrap();
     let ctx = s.core.context(UPLINK).unwrap();
-    let names: Vec<String> = moving(&s.core)
-        .folders
-        .into_iter()
-        .map(|f| f.name)
-        .collect();
     assert_eq!(
-        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD, &names).unwrap(),
+        uplink::copy_connect(&ctx, MARA, NEW_PASSWORD).unwrap(),
         None
     );
     uplink::copy_begin(&ctx, &BTreeSet::from(["Inbox".to_owned()])).unwrap();

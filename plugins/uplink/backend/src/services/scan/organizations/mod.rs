@@ -80,9 +80,13 @@ pub(crate) fn absorb(
     }
     let (name, rank) = display_name(headers);
     let sent = header(headers, "date").and_then(|value| clock.sent(value));
-    let date = sent.as_ref().map(|(day, _)| day.clone());
     // A Date after today still counts the mail, and adds no year (GM-13.12).
-    let year_date = date.clone().filter(|day| !clock.is_future(day));
+    // Only the day kept is copied (PERF-043).
+    let year_date = sent
+        .as_ref()
+        .map(|(day, _)| day)
+        .filter(|day| !clock.is_future(day))
+        .cloned();
     let mut kinds = BTreeSet::new();
     add_kinds(&mut kinds, headers, wrote);
     let seen = seen_mailboxes(headers);
@@ -327,7 +331,7 @@ fn registrable(host: &str) -> Option<String> {
     }
     Some(with_generic_suffix(
         host,
-        crate::services::guide_proposal::site(host),
+        crate::services::web_address::site(host),
     ))
 }
 

@@ -1,4 +1,5 @@
 import type { FindRow, GuideCheckRow, RunView, TaskId } from "@freeorbit/plugin-client";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** A row Find new or Check existing lists: a service, its line, and its tick. */
 export type PickRow = {
@@ -91,7 +92,7 @@ export function ticked(rows: Pick<PickRow, "ticked" | "held" | "estimateCents" |
 
 /** A count with its noun, such as "1 step" or "4 steps". */
 export function plural(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
+  return counted(count, noun, `${noun}s`);
 }
 
 /** "1 service" or "12 services". */

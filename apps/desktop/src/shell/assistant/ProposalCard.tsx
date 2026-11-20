@@ -71,8 +71,8 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
     <Panel inner className={styles.question}>
       <strong>{asking.label}?</strong>
       <p className={styles.note}>
-        This goes to {asking.tool} on {new URL(asking.server).hostname}, and nothing else from your
-        mail:
+        This goes to {asking.tool} on {new URL(asking.server).hostname}, and nothing else
+        {asking.dataFrom ? ` from ${asking.dataFrom}` : ""}:
       </p>
       {asking.sending.map((line) => (
         <div key={line} className={styles.sending}>
@@ -93,8 +93,7 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
   );
 }
 
-// A plugin's proposal, such as Uplink's guide (gm-accounts-ai, GM-29), in the
-// guide's own box, so what shows here is what Save stores. An address shows
+// A plugin's proposal, in the box of what it proposes, so what shows here is what Save stores. An address shows
 // whole and does not open, and the marks come from the plugin's check, not from
 // a model. The words around it are the plugin's own (ARCH-008).
 export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposal: ProposalState }) {
@@ -153,7 +152,7 @@ export function ProposalCard({ pluginId, proposal }: { pluginId: string; proposa
                 <strong className={styles.host}>{link.host}</strong>
                 {link.after}
               </div>
-              {link.marked && <Status state="waiting">Not a domain from your mail</Status>}
+              {link.marked && <Status state="waiting">{wording.marked}</Status>}
               {link.leftOut && <Status state="waiting">Not https, so Save leaves it out</Status>}
             </div>
           );

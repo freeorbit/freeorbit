@@ -52,3 +52,29 @@ mod released_migrations {
         freeorbit_plugin_api::assert_released_migrations(super::MIGRATIONS, RELEASED);
     }
 }
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_pick_from_the_questionnaire_survives_the_migration() {
+        use freeorbit_plugin_api::rusqlite::Connection;
+
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute_batch(super::MIGRATIONS[0]).unwrap();
+        conn.execute_batch(super::MIGRATIONS[1]).unwrap();
+        conn.execute(
+            "INSERT INTO provider_choice VALUES (1, 'strong', 'skip', 'skip', 'skip', 'skip', 'tuta')",
+            [],
+        )
+        .unwrap();
+        conn.execute_batch(super::MIGRATIONS[2]).unwrap();
+        let picked: String = conn
+            .query_row(
+                "SELECT provider_id FROM provider_pick WHERE id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(picked, "tuta");
+    }
+}

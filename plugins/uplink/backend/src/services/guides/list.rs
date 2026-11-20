@@ -11,9 +11,9 @@ use specta::Type;
 use super::run::{MAX_CAP_CENTS, MIN_CAP_CENTS};
 use super::store;
 use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
-use crate::services::catalog::{Catalog, Category, TaskId};
+use crate::services::catalog::{Catalog, Category, Service, TaskId};
 use crate::services::checklist::ServiceStatus;
-use crate::services::guide::{all_own_tasks, has_own, our_guide, own_guides, shipped_for, OwnTab};
+use crate::services::guide::{all_own_tasks, covers, has_own, own_guides, shipped_for, OwnTab};
 use crate::services::guide_store::found::{found_guides, FoundGuide, StoredGuide};
 use crate::services::scan::{load_visible, FoundService};
 
@@ -106,18 +106,19 @@ pub struct GuideLists {
     pub with_guide: u32,
 }
 
-/// Whether a task already has a guide: mine, ours that covers it, or one found.
+/// Whether a task already has a guide: mine, ours that covers it, or one
+/// found. The row's shipped service is looked up once by the caller, and ours
+/// is tested with nothing copied (PERF-042).
 fn has_guide(
     task: TaskId,
     row: &FoundService,
-    catalog: &Catalog,
+    service: Option<&Service>,
     own: Option<&Vec<OwnTab>>,
     found: &BTreeMap<(String, String), FoundGuide>,
 ) -> bool {
-    let mine = has_own(own, task);
-    let ours =
-        shipped_for(row, catalog).is_some_and(|service| our_guide(service, task, None).is_some());
-    mine || ours || found.contains_key(&(row.organization.clone(), task.id().to_owned()))
+    has_own(own, task)
+        || service.is_some_and(|service| covers(service, task))
+        || found.contains_key(&(row.organization.clone(), task.id().to_owned()))
 }
 
 /// Why a row's status keeps it unticked (GM-36.2).
@@ -144,14 +145,22 @@ fn estimate(tasks: usize, own_costs: &[u64]) -> u32 {
 
 /// A row a run can tick: Find new's and Check existing's.
 pub(super) trait Pick {
+    fn organization(&self) -> &str;
     fn estimate(&self) -> u32;
+    fn ticked(&self) -> bool;
     fn held(&self) -> bool;
     fn tick(&mut self, on: bool);
 }
 
 impl Pick for FindRow {
+    fn organization(&self) -> &str {
+        &self.organization
+    }
     fn estimate(&self) -> u32 {
         self.estimate_cents
+    }
+    fn ticked(&self) -> bool {
+        self.ticked
     }
     fn held(&self) -> bool {
         self.held.is_some()
@@ -159,6 +168,41 @@ impl Pick for FindRow {
     fn tick(&mut self, on: bool) {
         self.ticked = on;
     }
+}
+
+/// The rows a run would send, each with its estimate: ticked and not held.
+/// The one read of a list's ticked rows, for either kind (MOD-203).
+pub(super) fn ticked<'a, R: Pick + 'a>(
+    rows: impl IntoIterator<Item = &'a R>,
+) -> Vec<(String, u32)> {
+    rows.into_iter()
+        .filter(|row| row.ticked() && !row.held())
+        .map(|row| (row.organization().to_owned(), row.estimate()))
+        .collect()
+}
+
+/// Apply the user's tick changes to a list's rows, and return every row's
+/// tick to save. A held row is left out and stays unticked (GM-36.2).
+pub(super) fn apply_ticks<'a, R: Pick + 'a>(
+    rows: impl IntoIterator<Item = &'a mut R>,
+    changes: &BTreeMap<String, bool>,
+) -> BTreeMap<String, bool> {
+    let mut ticks = BTreeMap::new();
+    for row in rows.into_iter().filter(|row| !row.held()) {
+        if let Some(&on) = changes.get(row.organization()) {
+            row.tick(on);
+        }
+        ticks.insert(row.organization().to_owned(), row.ticked());
+    }
+    ticks
+}
+
+/// The cap the lists' default ticks and the next run start from: the last
+/// run's, or the first. The one place it is read (MOD-203).
+pub(super) fn next_cap(
+    conn: &freeorbit_plugin_api::rusqlite::Connection,
+) -> Result<u32, PluginError> {
+    Ok(store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS))
 }
 
 /// Tick down the order while the total stays within the cap, stopping at the
@@ -225,7 +269,7 @@ pub(super) fn lists(
     let (ticks, cap_cents, own_costs, delete_asked) = ctx.with_db(|conn| {
         Ok((
             store::ticks(conn, store::RunKind::Find)?,
-            store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS),
+            next_cap(conn)?,
             store::finished_costs(conn)?,
             store::delete_asked(conn)?,
         ))
@@ -290,7 +334,8 @@ impl Asks<'_> {
         let category = Category::parse(&row.category_id).unwrap_or(Category::Unsorted);
         let mut asked = tasks_for(category);
         let tabs = self.reads.own.get(&row.organization);
-        let has = |task: TaskId| has_guide(task, row, self.catalog, tabs, &self.reads.found);
+        let service = shipped_for(row, self.catalog);
+        let has = |task: TaskId| has_guide(task, row, service, tabs, &self.reads.found);
         // Delete account is asked only when the user added it from the row.
         let delete_offered = !has(TaskId::DeleteAccount);
         let delete_asked = self.delete_asked.contains(&row.organization);

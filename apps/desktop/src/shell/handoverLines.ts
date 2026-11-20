@@ -1,5 +1,5 @@
 import type { HandoverApproved, HandoverItem, HandoverOffer } from "@freeorbit/plugin-client";
-import { joinAnd } from "@freeorbit/ui-kit/format";
+import { joinAnd, counted } from "@freeorbit/ui-kit/format";
 
 /** An item's name, the first value of its `name` field. */
 export function itemName(item: HandoverItem): string {
@@ -28,7 +28,7 @@ export function fieldsLine(fields: string[]): string {
 /** "Send 11 services", or "Send 1 service". */
 export function sendLabel(count: number, kind: string): string {
   const one = kind.replace(/s$/, "");
-  return `Send ${count} ${count === 1 ? one : kind}`;
+  return `Send ${counted(count, one, kind)}`;
 }
 
 /** The keys that start ticked, as a set: a tick is one lookup (MOD-221). */
