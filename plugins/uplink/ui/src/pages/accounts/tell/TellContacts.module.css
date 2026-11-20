@@ -59,6 +59,13 @@
   background: var(--color-surface);
 }
 
+/* The message and the results sit in a panel, as the frames' `.panel`. */
+.message,
+.results {
+  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
+  box-shadow: var(--panel-shadow, var(--shadow-card));
+}
+
 .box {
   margin-bottom: var(--space-3);
   border: var(--border-width) solid var(--color-border);
@@ -90,10 +97,6 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
-
-.input,
-
-.input:focus,
 
 .body {
   resize: vertical;

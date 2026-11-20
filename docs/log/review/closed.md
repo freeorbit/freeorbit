@@ -8,6 +8,26 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-043](closed/2026-W47.md#perf-043) | Low | verified | The scan clones each message's date before filtering it | plugins/uplink/backend/src/services/scan/organizations/mod.rs:85 |
+| [PERF-042](closed/2026-W47.md#perf-042) | Low | verified | The Guides view looks up and clones each row's shipped guide per task, and a tick builds the lists twice | plugins/uplink/backend/src/services/guides/list.rs:117 |
+| [PERF-041](closed/2026-W47.md#perf-041) | Low | verified | Per-row statements on the IMAP paths are not prepared once | plugins/uplink/backend/src/gmail_imap/mod.rs:438 |
+| [PERF-040](closed/2026-W47.md#perf-040) | Medium | verified | A copy pass reads every Message-ID of every destination folder with no paging or pause | plugins/uplink/backend/src/moving/copy/run.rs:291 |
+| [PERF-039](closed/2026-W47.md#perf-039) | High | verified | The Gmail copy fetches each message body in its own round trip | plugins/uplink/backend/src/gmail_imap/pass.rs:127 |
+| [SEC-105](closed/2026-W47.md#sec-105) | Low | verified | A web task with no share set runs with no cap in core | crates/plugin-api/src/web_task.rs:25 |
+| [SEC-104](closed/2026-W47.md#sec-104) | Low | verified | A task with no reply is counted without the pages it may have read | crates/core/src/ai/claude/task.rs:282 |
+| [ERR-080](closed/2026-W47.md#err-080) | Low | verified | The download slot is given back by hand in three places beside the guard written for it | crates/core/src/ai/local/models.rs:240 |
+| [CMT-063](closed/2026-W47.md#cmt-063) | Low | verified | The model data limit's comment says per request, but a proposal sends several blocks each cut on its own | crates/core/src/ai/marked.rs:5 |
+| [TEST-049](closed/2026-W47.md#test-049) | Low | verified | Uplink's lib.rs holds the tests for provider choice, the Takeout read, Tell, and a migration | plugins/uplink/backend/src/lib.rs:333 |
+| [MOD-244](closed/2026-W47.md#mod-244) | Info | verified | The registrable-domain rule lives in guide_proposal.rs and is used by the scan | plugins/uplink/backend/src/services/guide_proposal.rs:293 |
+| [MOD-245](closed/2026-W47.md#mod-245) | Low | verified | Companies regrew to 126 lines and writes its list refetch twice | plugins/downlink/ui/src/pages/prepare/Companies.tsx:19 |
+| [MOD-246](closed/2026-W47.md#mod-246) | Low | verified | guides::run::send_all is over 100 lines again | plugins/uplink/backend/src/services/guides/run.rs:213 |
+| [NAME-019](closed/2026-W47.md#name-019) | Low | verified | Task means both a guide's tab and a Claude web task in the same code | plugins/uplink/backend/src/services/guides/run.rs:29 |
+| [UI-019](closed/2026-W47.md#ui-019) | Low | verified | The replace-with-found-guide dialog always says our guide brings yours back | plugins/uplink/ui/src/pages/accounts/guide/useReplaceFound.tsx:50 |
+| [UI-018](closed/2026-W47.md#ui-018) | Low | verified | The assistant's question box draws its own framed field and shows no keyboard focus | apps/desktop/src/shell/assistant/AssistantPanel.tsx:333 |
+| [ARCH-008](closed/2026-W47.md#arch-008) | Medium | verified | The shell and core carry the Gmail plugin's guide wording | `ProposalCard.tsx:29` |
+| [MOD-232](closed/2026-W47.md#mod-232) | Low | verified | Select all builds the whole Move view in the command just to get folder names | apps/desktop/src-tauri/src/commands/uplink/moving.rs:48 |
+| [MOD-203](closed/2026-W47.md#mod-203) | Low | verified | Find and Check repeat the same start, queue, and tick code | plugins/uplink/backend/src/services/guides/run.rs:36 |
+| [CMT-064](closed/2026-W47.md#cmt-064) | Info | verified | saved_tool_servers has no comment | crates/core/src/ai/tool_server.rs:214 |
 | [E2E-012](#e2e-012) | Low | verified | A paused request's history still says "Due 2 Apr" | dr-requests-id |
 | [E2E-013](#e2e-013) | Low | verified | The Requests header says "Nothing needs you" while a check is due | Requests header |
 | [E2E-019](#e2e-019) | Low | verified | A double full stop, and Write a reminder shown twice | dr-requests-letter, dr-requests-extended |

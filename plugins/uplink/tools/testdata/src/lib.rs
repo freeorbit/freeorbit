@@ -7,12 +7,12 @@
 //! of the spec folder without its rules or gaps, so a later edit on the same day
 //! still fails the check in `stamp.rs`.
 
-pub const SPEC_UPDATED: &str = "2026-11-19";
+pub const SPEC_UPDATED: &str = "2026-11-20";
 /// The day this generator last matched the spec. Known gaps: the shipped
 /// guides in `updates::shipped::KNOWN_GAPS`, and DS-GM-30's five one-gap
 /// provider lists for the build check.
-pub const GENERATOR_UPDATED: &str = "2026-11-19";
-pub const SPEC_FINGERPRINT: &str = "db564e1f117c597f";
+pub const GENERATOR_UPDATED: &str = "2026-11-20";
+pub const SPEC_FINGERPRINT: &str = "38651eb829e9b481";
 
 pub mod testkit;
 

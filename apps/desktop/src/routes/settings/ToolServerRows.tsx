@@ -53,10 +53,10 @@ export function ToolServerRows() {
             <div key={server.address}>
               <div className={styles.buttons}>
                 <span className={styles.address}>{server.address}</span>
-                <Button disabled={busy} onClick={check}>
+                <Button size="small" disabled={busy} onClick={check}>
                   Check again
                 </Button>
-                <Button disabled={busy} onClick={() => remove(server.address)}>
+                <Button size="small" disabled={busy} onClick={() => remove(server.address)}>
                   Remove
                 </Button>
               </div>
@@ -78,7 +78,7 @@ export function ToolServerRows() {
               value={address}
               onChange={(event) => setAddress(event.target.value)}
             />
-            <Button disabled={busy || !address.trim()} onClick={connect}>
+            <Button size="small" disabled={busy || !address.trim()} onClick={connect}>
               Connect
             </Button>
           </div>

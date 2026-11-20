@@ -129,7 +129,7 @@ export function MoveItemStep(props: {
                 Resume
               </Button>
             ) : (
-              <Button
+              <Button size="small"
                 variant={hasFile && !stale ? "quiet" : "primary"}
                 onClick={props.onSave}
                 disabled={props.busy || saving || !props.canSave}
@@ -159,6 +159,7 @@ export function MoveItemStep(props: {
               </span>
             ) : (
               <Button
+                size="small"
                 variant={state === "saved" ? "primary" : "quiet"}
                 onClick={() => props.onMark("imported")}
                 disabled={props.busy || state !== "saved"}

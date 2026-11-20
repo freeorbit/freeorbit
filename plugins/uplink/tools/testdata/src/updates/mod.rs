@@ -35,6 +35,8 @@ pub const CORNER: &str = "corner-shop.test";
 pub const DIGEST: &str = "weekly-digest.test";
 pub const GITHUB: &str = "github.com";
 pub const ODD: &str = "odd-sender.test";
+/// A service added by name that no shipped guide covers.
+pub const LUMEN: &str = "Lumen Credit Union";
 /// S12's row key, as adding it by name makes it.
 #[cfg(test)]
 pub const SPOTIFY_ROW: &str = "added:spotify";
@@ -71,6 +73,12 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-updates-midway, with Downlink installed and on. Nothing sent yet.",
             states: &["gmail-updates-downlink-on"],
             build: downlink_on,
+        },
+        Scenario {
+            name: "gmail-updates-downlink-added",
+            about: "From gmail-updates-downlink-on: Lumen Credit Union added by name, with no guide. Nothing sent yet.",
+            states: &["gmail-updates-downlink-added"],
+            build: downlink_added,
         },
         Scenario {
             name: "gmail-updates-downlink-sent",
@@ -314,6 +322,13 @@ fn downlink_on(core: &Core) -> Result<(), CoreError> {
     midway(core)?;
     core.install(freeorbit_downlink::ID, &[])?;
     core.set_journey_place(UPLINK, "accounts", "checklist")?;
+    Ok(())
+}
+
+/// Downlink on, and a service added by name that no guide covers (GM-33).
+fn downlink_added(core: &Core) -> Result<(), CoreError> {
+    downlink_on(core)?;
+    uplink::add_service(&core.context(UPLINK)?, LUMEN)?;
     Ok(())
 }
 

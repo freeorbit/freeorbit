@@ -48,7 +48,7 @@ export function ForwardMail({
         <Pill tone={forward.turnedOn ? "done" : forward.added ? "waiting" : "none"}>{pill}</Pill>
         {forward.turnedOn && (
           <span className={styles.headAction}>
-            <Button onClick={() => setTurningOff(!turningOff)}>Steps to turn it off</Button>
+            <Button size="small" onClick={() => setTurningOff(!turningOff)}>Steps to turn it off</Button>
           </span>
         )}
       </div>
@@ -115,7 +115,7 @@ export function ForwardMail({
                 <>
                   <p className={styles.quiet}>It can take a few minutes. Look in Spam if it does not show.</p>
                   <div className={styles.row}>
-                    <Button variant="primary" disabled={busy} onClick={() => step("confirmed")}>
+                    <Button size="small" variant="primary" disabled={busy} onClick={() => step("confirmed")}>
                       I confirmed it
                     </Button>
                   </div>

@@ -25,6 +25,12 @@
   min-width: 12rem;
 }
 
+/* The search and category take the rest of the view row (D-DS-053). */
+.viewTools {
+  flex: 1;
+  min-width: 18rem;
+}
+
 .listPanel {
   display: flex;
   flex: 1;

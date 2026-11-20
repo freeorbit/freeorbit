@@ -48,7 +48,7 @@ export function ClaudeConnect({ shown, action, onState }: Props) {
       >
         <div className={styles.buttons}>
           <KeyField label="Claude API key" value={key} onChange={setKey} />
-          <Button
+          <Button size="small"
             variant="primary"
             disabled={busy || !key.trim()}
             onClick={() => {

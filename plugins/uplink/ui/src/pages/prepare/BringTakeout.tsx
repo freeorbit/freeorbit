@@ -56,7 +56,7 @@ export function Bring({
           <Button onClick={onChoose} disabled={busy}>
             Choose the archive
           </Button>
-          <Button onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
+          <Button size="small" onClick={() => void openWebAddress(TAKEOUT_PAGE)}>
             Open Google Takeout
             <Icon name="external" />
           </Button>

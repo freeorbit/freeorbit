@@ -197,7 +197,7 @@ function RequestTitle({ row, view, busy, onRemove }: { row: RequestRow; view: Re
       <span className={styles.muted}>{view?.rights.length ? row.asked.join(", ") : contactLine(row.company.contact)}</span>
       {!closed && (
         <span className={styles.pushRight}>
-          <Button variant="danger" disabled={busy} onClick={onRemove}>
+          <Button variant="danger" size="small" disabled={busy} onClick={onRemove}>
             Remove
           </Button>
         </span>

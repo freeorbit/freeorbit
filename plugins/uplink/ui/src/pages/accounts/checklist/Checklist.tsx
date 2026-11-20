@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
@@ -26,6 +26,7 @@ export function Checklist({
   onAdd,
   onRemove,
   onGuideChanged,
+  progressNote,
 }: {
   rows: FoundService[];
   order: ListOrder;
@@ -39,6 +40,7 @@ export function Checklist({
   onAdd: (name: string) => Promise<ServiceAdded | null>;
   onRemove: (organization: string) => Promise<boolean>;
   onGuideChanged: () => void;
+  progressNote?: ReactNode;
 }) {
   const view = useChecklistView(rows, order, categories);
   const { statusFilter, removing, setRemoving, selected, next, open } = view;
@@ -48,7 +50,7 @@ export function Checklist({
 
   return (
     <>
-      <Progress rows={rows} active={statusFilter} />
+      <Progress rows={rows} active={statusFilter} note={progressNote} />
       <ListDetail
         tight
         pane={{ id: "uplink.checklist", label: "Resize the service list" }}
@@ -470,13 +472,16 @@ function AddService({
           </Button>
         </form>
       ) : (
-        <Button variant="text"
+        <Button
+          variant="text"
+          size="small"
           onClick={() => {
             setAdding(true);
             setListed(null);
           }}
         >
-          + Add a service
+          <Icon name="add" />
+          Add a service
         </Button>
       )}
     </>

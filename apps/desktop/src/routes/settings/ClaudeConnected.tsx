@@ -16,7 +16,7 @@ export function ClaudeConnected({ shown, busy, error, onRemove }: Props) {
       <FormRow label="API key" note="Never shown again. Removing it leaves every plugin's data, and the guides already found, as they were.">
         <div className={styles.buttons}>
           <Status state="done">Saved in your keychain</Status>
-          <Button disabled={busy} onClick={onRemove} aria-label="Remove Claude key">
+          <Button size="small" disabled={busy} onClick={onRemove} aria-label="Remove Claude key">
             Remove
           </Button>
         </div>

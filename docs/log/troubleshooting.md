@@ -756,3 +756,28 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The run starts a service when what is left covers its 6 to 10 cent estimate, but core's worst case for a first round (four 4,000-token pages, three searches, a minimal reply) is about 8 cents. Core refused before sending anything, and the run counted that as a failure.
 - **Fix.** Core returns `WebTaskError::OverShare` when it stops before the first round. The run puts that service back to Waiting, starts nothing more, and ends at its cap, so the rest stay ticked (GM-37.13). A stop after a round still fails the task.
 - **Check.** `cargo test -p freeorbit-testdata-uplink --lib guides_tab` passes; `a_run_stops_before_the_cap` checks that no service fails for the cap.
+
+### Downlink's detail fields sit lower than the frame, and the letter box is cut
+
+2026-11-20. Fixed, in 37z.
+
+- **Symptom.** In the 37z deep run, Downlink's letter, reminder, and complaint screens cut their letter box or the regulator list at the panel's foot, where the frames show them whole.
+- **Cause.** Two shared differences. `Requests.module.css` kept selector lists whose rules were removed when the fields moved into the ui-kit, so `.input` merged into `.correction` and took its 8px top margin, and the focus and placeholder selectors joined `.form`. `TellContacts.module.css` had the same leftover. Separately, the ui-kit's flat `SelectableRow` had 8px padding and a 4px gap between title and detail, where the frames' list rows are compact: about 12px more on every two-line row.
+- **Fix.** The leftover selectors are removed in both files, and flat rows take 4px padding and no gap (D-DS-045).
+- **Check.** A selector line ending in a comma before a blank line finds none: `for f in $(git ls-files '*.css'); do awk 'p ~ /,[ \t]*$/ && /^[ \t]*$/ {print FILENAME": "p} {p=$0}' "$f"; done`. `npx wf screens dr-requests-letter` shows the whole letter box.
+
+### gm-move-check-imap shoots before the count
+
+2026-11-20. Fixed, in 37z.
+
+- **Symptom.** The screen showed every folder "Not counted" with Count again dimmed, though the Reach waits `until Same`.
+- **Cause.** The Contacts row already reads "Same." from its typed count, so the wait ended at once, mid-count.
+- **Fix.** The Reach waits `until "Next: Accounts"`, which shows only once the check is done.
+
+### wf ask record adds every decision again when run twice
+
+2026-11-20. Worked around, in 37z.
+
+- **Symptom.** After `npx wf ask record 37z-drifts` was run a second time, `design.md` held D-DS-046 to 059 twice, as D-DS-060 to 073.
+- **Cause.** `ask record` writes a new decision for each answer marked `record`, and keeps no note of what it already wrote. The first run had refused one answer as too long; running it again to see that line recorded the rest again.
+- **Workaround.** The duplicate rows were deleted by hand, and the refused one added with `npx wf decision add`. Run `ask record` once; read its output, and add a refused one by hand.

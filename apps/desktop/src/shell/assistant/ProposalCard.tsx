@@ -80,10 +80,10 @@ function ToolQuestion({ pluginId, asking }: { pluginId: string; asking: ToolAsk 
         </div>
       ))}
       <div className={styles.questionButtons}>
-        <Button variant="primary" disabled={busy} onClick={() => answer(true)}>
+        <Button size="small" variant="primary" disabled={busy} onClick={() => answer(true)}>
           Send
         </Button>
-        <Button disabled={busy} onClick={() => answer(false)}>
+        <Button size="small" disabled={busy} onClick={() => answer(false)}>
           Not this time
         </Button>
       </div>

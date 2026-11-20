@@ -6,8 +6,10 @@
   padding: var(--space-3);
   /* A row or the add field scrolled into view keeps its border and focus ring. */
   scroll-padding-block: var(--space-3);
-  background: var(--color-surface);
+  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   border-radius: var(--radius-large);
+  background: var(--color-surface);
+  box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 
 .listBar {

@@ -289,7 +289,7 @@ function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy:
       </p>
     );
   }
-  if (!status.fileName) return null;
+  if (!status.fileName) return <p className={styles.archiveLine}>Nothing brought in yet. Gmail is unchanged.</p>;
   return (
     <>
       <p className={styles.archiveLine}>{archiveLine(status)}</p>
