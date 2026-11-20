@@ -209,7 +209,7 @@ fn connect_and_read(core: &Core) -> Result<MailboxStandIn, CoreError> {
 
 /// Tomás's Takeout read first, then Gmail connected: mail comes from one
 /// source, so IMAP's mail takes over and the archive is forgotten at once
-/// (GM-01.12, D-GM-158).
+/// (GM-01.12, D-GM-166).
 fn over_takeout(core: &Core) -> Result<(), CoreError> {
     let server = stand_in(Profile::Small)?;
     offered(core)?;

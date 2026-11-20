@@ -205,6 +205,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.
 - 2026-11-21: GM-41.19 to GM-41.22 added: own guides saved from a side-panel proposal can be added to the shipped catalog, folded into 37s (D-GM-160 to D-GM-163); frames to update at 37s start.
 - 2026-11-21: 37o started on `app/37o-several-takeouts`: the user chooses the Takeout files in a list, with the export's other files offered and what each holds named (D-GM-149 to D-GM-155); GM-01 rewritten, frames next.
-- 2026-11-21: GM-01's frames accepted and its test data refreshed (D-GM-156 to D-GM-159); 37o split into 37o1 (backend, in progress) and 37o2 (Prepare's list).
-- 2026-11-21: 37o1 built: core keeps a key's chosen files as a list and offers the export's others (D-APP-083); Uplink peeks each file's kinds, keeps mail from one export, reads files added later alone, and replaces the mail only once the new read is whole; six new scenarios; Uplink's data model written (D-GM-161).
+- 2026-11-21: GM-01's frames accepted and its test data refreshed (D-GM-164 to D-GM-167); 37o split into 37o1 (backend, in progress) and 37o2 (Prepare's list).
+- 2026-11-21: 37o1 built: core keeps a key's chosen files as a list and offers the export's others (D-APP-083); Uplink peeks each file's kinds, keeps mail from one export, reads files added later alone, and replaces the mail only once the new read is whole; six new scenarios; Uplink's data model written (D-GM-169).
 - 2026-11-21: 37o1 done: light review, MOD-253 fixed; light screen review left the five Prepare screens with Add more files open for 37o2. 37o2 next.

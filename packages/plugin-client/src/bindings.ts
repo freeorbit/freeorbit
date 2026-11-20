@@ -373,7 +373,7 @@ export const commands = {
 	uplinkKeepMail: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_keep_mail")),
 	/**
 	 *  Replace the mail with the waiting file's export, and read every file
-	 *  again; the old export's files are forgotten at once (D-GM-152, D-GM-158).
+	 *  again; the old export's files are forgotten at once (D-GM-152, D-GM-166).
 	 */
 	uplinkReplaceMail: () => typedError<PrepareStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_replace_mail")),
 	/**  Read the picked archive from the start (GM-01, GM-02). */

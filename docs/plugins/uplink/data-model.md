@@ -1,6 +1,6 @@
 # Uplink: data model
 
-What Uplink keeps, how it is shaped, and what removes it (D-GM-161). It describes the schema at HEAD, from `plugins/uplink/backend/migrations/` and the code that reads and writes it.
+What Uplink keeps, how it is shaped, and what removes it (D-GM-169). It describes the schema at HEAD, from `plugins/uplink/backend/migrations/` and the code that reads and writes it.
 
 ## Where it lives
 
@@ -647,7 +647,7 @@ Nothing here expires on a timer. A row stays until a user action replaces or cle
 | --- | --- | --- |
 | Read the archive again, or forget it (GM-01) | Every archive, scan, and move table, `contact`, `tell_pick`, and the IMAP copy's progress.<br>• `takeout_file` rows go back to chosen<br>• Forgetting drops core's list, and those rows at the next add<br>• While Gmail over IMAP is connected: only contacts, calendars, and filters<br>• After a Gmail disconnect: the Gmail account and folders too | `takeout::clear`, `clear_all`, `clear_extras` |
 | Add a file after the read (D-GM-152) | Nothing: what it holds is added to what was read | `takeout::read` |
-| Replace the mail (D-GM-152, D-GM-158) | The old export's files off core's list, then everything a read again clears | `chosen::replace_mail_steps` |
+| Replace the mail (D-GM-152, D-GM-166) | The old export's files off core's list, then everything a read again clears | `chosen::replace_mail_steps` |
 | Connect Gmail over IMAP when the archive was the source (GM-26) | The same as forgetting the archive, through `clear_all` | `gmail_imap::connect` |
 | Disconnect Gmail | The keychain password only; what was read stays | `gmail_imap::disconnect` |
 | Scan again (GM-13) | `found_service` and `scan_progress`. A category or reorder the user set stays | `scan::clear` |

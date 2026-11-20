@@ -1,6 +1,6 @@
 //! Reading the chosen Takeout files (GM-01, GM-02). The first read reads
 //! every file chosen; a file added after it is read alone, and what it holds
-//! is added to what was read (D-GM-152, D-GM-156). Mail comes from one
+//! is added to what was read (D-GM-152, D-GM-164). Mail comes from one
 //! export (D-GM-151).
 
 use std::collections::BTreeSet;

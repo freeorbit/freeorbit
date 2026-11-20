@@ -13,7 +13,7 @@ CREATE TABLE takeout_mail_export (
     export TEXT NOT NULL
 );
 -- Why the files last added were refused, shown until the next add, removal,
--- or read (D-GM-151, D-GM-157).
+-- or read (D-GM-151, D-GM-165).
 CREATE TABLE takeout_refused (
     n INTEGER PRIMARY KEY,
     line TEXT NOT NULL

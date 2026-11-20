@@ -275,7 +275,7 @@ impl Plugin for Uplink {
         ctx: &PluginContext,
         jobs: &[JobSnapshot],
     ) -> Result<Vec<CoreStep>, PluginError> {
-        // Files a replaced mail retired are forgotten (D-GM-158).
+        // Files a replaced mail retired are forgotten (D-GM-166).
         let mut steps = takeout::chosen::retired_steps(ctx)?;
         steps.extend(finish::watch::tick(ctx, jobs)?);
         Ok(steps)

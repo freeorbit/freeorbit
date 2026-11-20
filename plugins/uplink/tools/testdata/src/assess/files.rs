@@ -1,7 +1,7 @@
 //! The chosen-files states of `assess/data.md` (GM-01, 37o): files chosen
 //! one by one, the export's other files offered, a part left out, another
 //! export's mail refused or waiting to replace, and a chosen file moved
-//! away (D-GM-149 to D-GM-159).
+//! away (D-GM-149 to D-GM-155 and D-GM-164 to D-GM-167).
 
 use std::path::PathBuf;
 
@@ -144,7 +144,7 @@ mod tests {
 
     fn status(core: &freeorbit_core::Core) -> uplink::PrepareStatus {
         let ctx = core.context(UPLINK).unwrap();
-        // As Prepare does before it shows the step: retired files go (D-GM-158).
+        // As Prepare does before it shows the step: retired files go (D-GM-166).
         core.apply(UPLINK, &uplink::retired_takeout_file_steps(&ctx).unwrap())
             .unwrap();
         uplink::prepare_status(&ctx, None, None).unwrap()
@@ -253,7 +253,7 @@ mod tests {
         );
     }
 
-    // GM-01.15, D-GM-152, D-GM-156: a file added after the read is read alone.
+    // GM-01.15, D-GM-152, D-GM-164: a file added after the read is read alone.
     #[test]
     fn a_file_added_after_the_read_is_read_alone() {
         let (dir, core) = build_state("gmail-assess-summary");
@@ -271,7 +271,7 @@ mod tests {
         assert_eq!(after.calendars, before.calendars + 1);
     }
 
-    // GM-01.15, GM-01.16, D-GM-158: another export's mail after the read
+    // GM-01.15, GM-01.16, D-GM-166: another export's mail after the read
     // asks first; keeping changes nothing, and replacing reads the new
     // export and forgets the old one's files.
     #[test]
@@ -314,7 +314,7 @@ mod tests {
         );
     }
 
-    // D-GM-157: once Accounts' scan has run, a file with mail is refused.
+    // D-GM-165: once Accounts' scan has run, a file with mail is refused.
     #[test]
     fn mail_cannot_be_added_once_the_scan_has_run() {
         let (dir, core) = build_state("gmail-assess-summary");
@@ -341,7 +341,7 @@ mod tests {
             .exists());
     }
 
-    // GM-01.12, D-GM-158: Gmail connected over a Takeout takes the mail,
+    // GM-01.12, D-GM-166: Gmail connected over a Takeout takes the mail,
     // and the Takeout's files and summary are forgotten at once.
     #[test]
     fn gmail_over_a_takeout_forgets_the_takeout() {

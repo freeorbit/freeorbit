@@ -31,7 +31,7 @@ pub(crate) struct Named {
 /// The export, set, and part a name holds. `takeout-<stamp>-1-002.zip` is
 /// export `takeout-<stamp>`, set 1, part 2; `takeout-<stamp>-002.zip` has no
 /// set. A name with no part number, such as `mail-backup.zip` or a browser's
-/// `-001 (1).zip` copy, is its own export (D-GM-159).
+/// `-001 (1).zip` copy, is its own export (D-GM-167).
 pub(crate) fn named(name: &str) -> Named {
     let alone = || Named {
         export: name.to_owned(),
@@ -148,7 +148,7 @@ pub(crate) fn file_name(path: &Path) -> String {
 
 /// The picks not chosen already: not the same path, and not the same bytes
 /// as a chosen file of the same size, such as a browser's second copy
-/// (D-GM-159). A pick given twice is kept once.
+/// (D-GM-167). A pick given twice is kept once.
 pub(crate) fn new_picks(
     chosen: &[Row],
     picks: Vec<(PathBuf, String, u64)>,

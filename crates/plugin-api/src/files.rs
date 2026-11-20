@@ -24,7 +24,7 @@ pub struct ApprovedFile {
     pub bytes: u64,
     /// The export it belongs to, from its name: `takeout-<stamp>` for
     /// `takeout-<stamp>-1-002.zip`. A name with no part number is its own
-    /// export (D-GM-159).
+    /// export (D-GM-167).
     pub export: String,
     /// The set within the export, such as 1 for `-1-002.zip`. None when the
     /// name has no set number.

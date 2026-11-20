@@ -50,7 +50,7 @@ pub async fn uplink_provider_choice(app: AppHandle) -> Result<ProviderChoice, Co
 
 fn prepare_view(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
-    // Files a replaced mail retired are forgotten at once (D-GM-158).
+    // Files a replaced mail retired are forgotten at once (D-GM-166).
     core.apply(UPLINK, &freeorbit_uplink::retired_takeout_file_steps(&ctx)?)?;
     let archive = job(core, JOB_KIND)?;
     let gmail = job(core, GMAIL_IMAP_JOB_KIND)?;
@@ -152,7 +152,7 @@ pub async fn uplink_keep_mail(app: AppHandle) -> Result<PrepareStatus, CommandEr
 }
 
 /// Replace the mail with the waiting file's export, and read every file
-/// again; the old export's files are forgotten at once (D-GM-152, D-GM-158).
+/// again; the old export's files are forgotten at once (D-GM-152, D-GM-166).
 #[tauri::command]
 #[specta::specta]
 pub async fn uplink_replace_mail(app: AppHandle) -> Result<PrepareStatus, CommandError> {

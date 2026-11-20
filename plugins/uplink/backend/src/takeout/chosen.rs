@@ -1,6 +1,6 @@
 //! The Takeout files the user chose (GM-01): what each holds, the export's
 //! other files beside them, a part left out, and the rule that mail comes
-//! from one export (D-GM-149 to D-GM-159).
+//! from one export (D-GM-149 to D-GM-155 and D-GM-164 to D-GM-167).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -73,7 +73,7 @@ fn other_export(name: &str) -> String {
     )
 }
 
-/// A refusal's line for a file with mail once Accounts' scan has run (D-GM-157).
+/// A refusal's line for a file with mail once Accounts' scan has run (D-GM-165).
 fn after_scan(name: &str) -> String {
     format!(
         "{name} was not added: it holds mail, and Accounts has already scanned your mail. To change the mail, forget the archive and start again."
@@ -132,7 +132,7 @@ pub(crate) fn in_use(ctx: &PluginContext, key: &str) -> Result<Vec<u32>, PluginE
 }
 
 /// The retired files come off core's list: forgotten once the mail that
-/// replaced them is read (D-GM-158).
+/// replaced them is read (D-GM-166).
 pub fn retired_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> {
     ctx.with_db(|conn| {
         let retired: Vec<u32> = rows(conn)?
@@ -175,7 +175,7 @@ pub(crate) fn mail_export(conn: &Connection) -> Result<Option<String>, PluginErr
         .optional()?)
 }
 
-/// Accounts' scan has started on the mail (D-GM-157).
+/// Accounts' scan has started on the mail (D-GM-165).
 fn scanned(conn: &Connection) -> Result<bool, PluginError> {
     Ok(conn.query_row(
         "SELECT EXISTS(SELECT 1 FROM scan_progress) OR EXISTS(SELECT 1 FROM found_service)",
@@ -467,7 +467,7 @@ fn waiting_entry(ctx: &PluginContext) -> Result<Option<u32>, PluginError> {
 /// Replace the mail with the waiting file's export: every file but the old
 /// export's is read again from the start. What was read stays until that
 /// read succeeds (GM-01.16); then the old export's files are retired and
-/// forgotten at once (D-GM-152, D-GM-158).
+/// forgotten at once (D-GM-152, D-GM-166).
 pub fn replace_mail_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> {
     let changed = ctx.with_db(|conn| {
         Ok(conn.execute(

@@ -25,4 +25,4 @@ The shared rules are in [core.md](../core.md) and [formats.md](../formats.md).
 
 ## Gaps
 
-No open gaps: the 2026-11-21 refresh's questions are answered in GM-01 and D-GM-156 to D-GM-159.
+No open gaps: the 2026-11-21 refresh's questions are answered in GM-01 and D-GM-164 to D-GM-167.

@@ -46,7 +46,7 @@ mod released_migrations {
         // Chunk 37m2: where the mailbox watch read to (D-GM-140).
         "4656e9bf16a1be80",
         // Chunk 37o1: the chosen Takeout files and the mail's export (D-GM-149).
-        "6e5bc8fc75721600",
+        "c542e1292f2f9bd3",
     ];
 
     #[test]

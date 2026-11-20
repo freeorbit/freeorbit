@@ -388,7 +388,7 @@ impl Core {
     }
 
     /// Add the files the user chose to the key's list (D-GM-149). One
-    /// chosen already, by path or by its bytes, is kept once (D-GM-159).
+    /// chosen already, by path or by its bytes, is kept once (D-GM-167).
     /// Returns the files added.
     pub fn add_files(
         &self,
