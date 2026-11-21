@@ -70,6 +70,32 @@ The rules below hold for any database. The conventions of the one a project uses
 The conventions of the database this project uses, from the kit's `templates/data-engines/<engine>.md`, and any rule the project adds. Step 3 copies the engine's file here when the store is picked; the IDs keep their engine prefix, such as `PG-` or `SQLITE-`.
 
 <!-- wf:local data -->
+### SQLite
+
+The project's database is SQLite, through rusqlite with bundled SQLite: core's `app.sqlite`, and one `plugin.sqlite` per plugin. These hold beside the general data rules (from the kit's templates/data-engines/sqlite.md, added 2026-11-21).
+
+- **Table names.** Singular, such as `company` and `request`.
+- **SQLITE-FK.** Every connection runs `PRAGMA foreign_keys = ON` before its first query, since SQLite leaves foreign keys off by default on each connection.
+- **SQLITE-STRICT.** A guideline, not a hard rule. A new table is `STRICT`, so a column holds only its type.
+  - A table that is not strict uses SQLite's own type names, `INTEGER`, `REAL`, `TEXT`, `BLOB`, and a check such as `check (typeof(x) = 'integer')` where the type matters.
+- **SQLITE-KEY.** A primary key that is not an `INTEGER PRIMARY KEY` is declared `not null`, since SQLite lets such a key hold null.
+  - `AUTOINCREMENT` where an id is held outside its table, as DATA-KEY says, since a plain `INTEGER PRIMARY KEY` may give a deleted row's id again.
+  - `WITHOUT ROWID` only for a small table with a composite or text key.
+- **SQLITE-TIME.** In place of DATA-TYPE's types, an instant is ISO 8601 text in UTC to the second, such as `2026-11-21T10:00:00Z`, with `check (x like '____-__-__T__:__:__Z')`. A day is `YYYY-MM-DD` text, the user's local day, with `check (x like '____-__-__')`. A month is `YYYY-MM`. A duration is an integer with its unit in the name, such as `_ms`.
+- **SQLITE-BOOL.** A flag is `integer not null check (x in (0, 1))`, with a default.
+- **SQLITE-QUOTE.** A string is in single quotes, such as `default 'active'`; double quotes name a column, and a missing one silently becomes a string.
+
+This project adds:
+
+- **FREE-FILE.** Each database is its own file, so a row that refers to another file's row, such as a plugin's note on one of core's chosen files, cannot have a foreign key. Its data model lists it under Exceptions, against DATA-FK, and says what clears it when the other row goes.
+- **FREE-JSON.** A JSON column has `check (json_valid(x))`, and `json_type(x) = 'array'` or `'object'` for its shape. A list the app filters or matches on is a child table instead (D-APP-085).
+- **FREE-START.** Each crate's schema starts from one migration, `0001-schema.sql`, made before the first release (D-APP-084). After it, DATA-MIGRATE holds in full.
+- **FREE-NAME.** Constraints and indexes are named as DATA-CONSTRAINT says: `fk_<table>_<column>`, `check_<table>_<what>`, `unique_<table>_<columns>`, and `index_<table>_on_<columns>`.
+- **FREE-STORE.** Each data-model part's SQL lives in one store module for that part, which owns its queries and their row mapping (D-APP-087).
+- **FREE-SQL.** SQL is a string literal beside the Rust that runs it (D-APP-088).
+  - `format!` builds SQL only from names held in constants in the same module, and says so in a comment. Every value is a bound parameter.
+  - A long or multi-statement query may go in a `.sql` file beside its store module, read with `include_str!`.
+  - `tools/check/sql-schema.mjs` prepares every literal against its crate's migrated schema, in the full check. A statement it cannot prepare fails the check.
 <!-- /wf:local data -->
 
 ## Sources

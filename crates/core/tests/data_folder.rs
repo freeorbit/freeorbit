@@ -797,8 +797,11 @@ fn a_restore_asks_again_and_forgets_a_tool_server_elsewhere() {
     db.execute_batch(
         "INSERT INTO tool_server (address) VALUES ('https://tools.example.test/mcp'),
              ('http://127.0.0.1:8931/mcp');
-         INSERT INTO plugin_tool_use (plugin_id, use_id, permission, server, tool)
-             VALUES ('sample', 'search', 'allow', 'https://tools.example.test/mcp', 'web');",
+         INSERT INTO plugin_tool_use (plugin_id, use_id, permission)
+             VALUES ('sample', 'search', 'allow');
+         INSERT INTO plugin_tool_choice (plugin_id, use_id, tool_server_id, tool)
+             SELECT 'sample', 'search', id, 'web' FROM tool_server
+             WHERE address = 'https://tools.example.test/mcp';",
     )
     .unwrap();
     drop(db);
@@ -817,14 +820,14 @@ fn a_restore_asks_again_and_forgets_a_tool_server_elsewhere() {
         .map(Result::unwrap)
         .collect();
     assert_eq!(left, ["http://127.0.0.1:8931/mcp"]);
-    let (permission, server): (String, Option<String>) = db
+    let (permission, choices): (String, i64) = db
         .query_row(
-            "SELECT permission, server FROM plugin_tool_use",
+            "SELECT permission, (SELECT count(*) FROM plugin_tool_choice) FROM plugin_tool_use",
             [],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )
         .unwrap();
-    assert_eq!((permission.as_str(), server), ("ask", None));
+    assert_eq!((permission.as_str(), choices), ("ask", 0));
 }
 
 #[test]

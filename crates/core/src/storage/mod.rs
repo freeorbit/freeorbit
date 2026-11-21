@@ -34,7 +34,9 @@ pub fn app_migration_count() -> usize {
 pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     fs::create_dir_all(data_dir)?;
     keep_private(data_dir);
-    open_with(&app_db_path(data_dir), APP_MIGRATIONS)
+    let conn = open_with(&app_db_path(data_dir), APP_MIGRATIONS)?;
+    crate::app::settings::ensure_rows(&conn)?;
+    Ok(conn)
 }
 
 /// Keep the data folder from other accounts on this computer (SEC-STORE). A
@@ -99,22 +101,8 @@ mod released_migrations {
     /// migration is never edited, removed, or moved once listed here: a new
     /// one goes at the end of the list, and its fingerprint is added here.
     const RELEASED: &[&str] = &[
-        "09d572957158becd",
-        "424458ac79628918",
-        "5e2ac9961f2a95a7",
-        "669e0ffd4e373d88",
-        "65d9a2ee806eef9c",
-        "8a7c5ff735211e5b",
-        "bcc7867e330bba40",
-        "aa11a43854badd31",
-        "0eb130e828a6b26b",
-        "341b584356166144",
-        // Chunk 38i: the order journeys were last used in (APP-11.4).
-        "ee1f49160188efe9",
-        // Chunk 37a: Claude's spend by local month (APP-44.10).
-        "8f4644afc77212dc",
-        // Chunk 37o1: a key's chosen files as a list (D-APP-083).
-        "441a442b83375bb4",
+        // Chunk 38t: the schema reset before release (D-APP-084).
+        "e35c8966726af5e5",
     ];
 
     #[test]

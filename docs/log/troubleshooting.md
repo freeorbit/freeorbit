@@ -795,3 +795,13 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
   - Renumber the branch's clashing IDs past `main`'s highest, on the branch before the rebase, where every one of them is its own. Then delete the old-numbered rows the union merge keeps.
   - Before a merge, fetch `main` and compare its decision IDs with the branch's.
   - Clean up only once `gh pr view` says the PR is merged.
+
+### Connecting a cloud service says the keychain could not be reached
+
+2026-11-21. Fixed in 38t, while resetting core's schema.
+
+- **Symptom.** After the reset, every test that connects a cloud service failed with "The system keychain could not be reached.", though the keychain stand-in worked.
+- **Cause.**
+  - `TrackedSecrets` records each keychain entry's name in `app.sqlite`, under the owner `app` for the app's own keys, such as the cloud and Claude keys.
+  - The new table's foreign key to `plugin` refused `app`, which is no plugin. `cloud.rs` maps any error from the secret store to that keychain message, so the database error was hidden.
+- **Fix.** `keychain_entry.plugin_id` is null for the app's own entries, with a unique index on `(ifnull(plugin_id, ''), secret_name)`, as `job` does for the app's jobs. When a foreign key is added, look for rows owned by `app` (`RESERVED_ID`), which has no `plugin` row.

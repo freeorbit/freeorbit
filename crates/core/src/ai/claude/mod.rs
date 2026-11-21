@@ -33,7 +33,7 @@ const KEY_NAME: &str = "claude_api_key";
 /// Claude's id in the Model list.
 const CHAT_ID: &str = "claude";
 /// The setting that says the user confirmed sending to Anthropic.
-pub(crate) const CONFIRMED: &str = "claude_confirmed";
+pub(crate) const CONFIRMED: settings::Setting = settings::CLAUDE_CONFIRMED;
 const LOCKED: &str = "The system keychain could not be reached.";
 const CHECK_LIMIT: Duration = Duration::from_secs(30);
 

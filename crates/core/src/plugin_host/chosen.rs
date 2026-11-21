@@ -82,8 +82,8 @@ fn digits(text: &str, len: usize) -> bool {
 /// lock; the disk work that follows runs after it is dropped (ERR-060).
 pub(crate) fn rows(db: &Connection, plugin_id: &str, key: &str) -> Result<Vec<Row>, PluginError> {
     let mut stmt = db.prepare(
-        "SELECT entry, path, name FROM approved_file_entry
-         WHERE plugin_id = ?1 AND key = ?2 ORDER BY entry",
+        "SELECT id, path, name FROM approved_file
+         WHERE plugin_id = ?1 AND file_key = ?2 ORDER BY id",
     )?;
     let rows = stmt
         .query_map(params![plugin_id, key], |row| {
@@ -233,8 +233,8 @@ pub(crate) fn repoint_moved(
         match moved {
             Some(row) => {
                 db.execute(
-                    "UPDATE approved_file_entry SET path = ?1, bytes = ?2
-                     WHERE plugin_id = ?3 AND key = ?4 AND entry = ?5",
+                    "UPDATE approved_file SET path = ?1, size_bytes = ?2
+                     WHERE plugin_id = ?3 AND file_key = ?4 AND id = ?5",
                     params![
                         pick.0.to_string_lossy().as_ref(),
                         pick.2 as i64,
@@ -261,7 +261,7 @@ pub(crate) fn add_rows(
     let mut entries = Vec::with_capacity(picks.len());
     for (path, name, bytes) in picks {
         db.execute(
-            "INSERT INTO approved_file_entry (plugin_id, key, path, name, bytes)
+            "INSERT INTO approved_file (plugin_id, file_key, path, name, size_bytes)
              VALUES (?1, ?2, ?3, ?4, ?5)",
             params![
                 plugin_id,

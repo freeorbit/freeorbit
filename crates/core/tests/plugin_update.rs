@@ -101,20 +101,6 @@ fn wider_access_on_an_account_counts_as_new() {
 }
 
 #[test]
-fn a_plugin_installed_before_lines_were_kept_is_not_held_back() {
-    let dir = tempfile::tempdir().unwrap();
-    open_with(dir.path(), BASE).install("sample", &[]).unwrap();
-    let db = rusqlite::Connection::open(dir.path().join("app.sqlite")).unwrap();
-    db.execute_batch("DELETE FROM approved_line; UPDATE plugin_state SET lines_recorded = 0;")
-        .unwrap();
-    drop(db);
-
-    let core = open_with(dir.path(), &updated());
-    assert!(summary(&core).enabled);
-    assert!(summary(&core).new_lines.is_empty());
-}
-
-#[test]
 fn a_plugin_that_is_not_installed_shows_no_new_lines() {
     let dir = tempfile::tempdir().unwrap();
     let core = open_with(dir.path(), BASE);

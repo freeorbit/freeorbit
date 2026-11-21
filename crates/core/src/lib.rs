@@ -230,7 +230,7 @@ impl Core {
             .iter()
             .chain(look::KEYS)
         {
-            settings::clear(&db, key)?;
+            settings::clear(&db, *key)?;
         }
         settings::app_state(&db)
     }
@@ -374,7 +374,8 @@ impl Core {
         manifest: &Manifest,
     ) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let mut stmt = db.prepare("SELECT tool_id FROM declined_ai_tool WHERE plugin_id = ?1")?;
+        let mut stmt =
+            db.prepare("SELECT tool_id FROM plugin_declined_ai_tool WHERE plugin_id = ?1")?;
         let stored: HashSet<String> = stmt
             .query_map(params![manifest.id], |row| row.get(0))?
             .collect::<Result<_, _>>()?;

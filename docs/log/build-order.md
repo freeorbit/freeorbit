@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-20: 37y done; 37z in progress; 37z, 36 and 19j still to come |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-21: 38t done: core's data model reset (D-APP-084 to D-APP-088); 38u and 38v next, then 36 and 19j |
 | [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-21: 37o done: several Takeout files chosen one by one; 38s next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-20: 37y done: Companies split, counts grouped |
 
@@ -21,8 +21,7 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-| Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- |
+None.
 
 ### Waiting
 
@@ -34,6 +33,8 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
+| 38u. Downlink data model reset | none | Downlink | Downlink's `data-model.md`, then its schema rebuilt from one starting migration to it, with its queries, tests, and test data. | None | Not started | D-APP-084 to D-APP-088: SQL into one store module per part. After 38t. |
+| 38v. Uplink data model reset | none | Uplink | Uplink's model split into part files with a `service` root (D-GM-170), then its schema rebuilt from one starting migration to it, with its queries, tests, and test data. | None | Not started | D-APP-084 to D-APP-088, D-GM-170: SQL into one store module per part. After 38u; may split into lanes. Also PERF-048: Prepare status lists the chosen files' folders on each refetch. |
 | 38s. 37z review fixes | none | Uplink, App, Downlink | The 22 findings Ken accepted from the 37z deep review: SEC-107 to SEC-109 (unreadable Claude usage, an empty body copied, the category sent unshown), PERF-044 (a pause waits on running web tasks, Medium), PERF-047, SEC-106, MOD-247, PERF-011 and PERF-038 (finished), MOD-248, MOD-250 to MOD-252, ERR-081, UI-020, UI-021, CMT-065 to CMT-069, and TEST-050. Also: `gm-finish-watch` shows the machine's clock in "Checked on … at HH:MM", so it differs at every screen run; its scenario takes a fixed time. | None | Not started | Ken, 2026-11-20, at 37z's review. MOD-249, NAME-020, PERF-045 and PERF-046 deferred. |
 | 38r. Redraw the 37z frames | none | Uplink, Downlink | Redraw the frames whose app the 37z screen review kept: the Explain button (D-DS-047), assistant-open Accounts (D-DS-048), the Read-only archive box (D-DS-050), the category menu (D-DS-052), the Tell privacy note (D-DS-055), Move Checked with Next (D-DS-056), Save the letter (D-DS-058), and the guide editor (D-DS-060). Render them, and accept their screens. | None | Not started | Ken, 2026-11-20, at 37z's screen review. |
 | 37s. Bulk add to shipped catalog | GM-41 | Uplink | A developer build's Ship view on the Guides tab: tick checked found guides, and own guides saved from a side-panel proposal, and write their catalog files in one go, with one preview and per-file failures. | None | Not started | Ahead of 36, which is blocked. Frames gm-guides-shiplist and gm-guides-ship-many (D-GM-156 to D-GM-159); own guides from the side panel added 2026-11-21 (D-GM-160 to D-GM-163), with each Ship row naming its source, so chunk start updates gm-guides-shiplist and the single preview's frame. |

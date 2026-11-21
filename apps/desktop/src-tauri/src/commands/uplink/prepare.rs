@@ -51,7 +51,10 @@ pub async fn uplink_provider_choice(app: AppHandle) -> Result<ProviderChoice, Co
 fn prepare_view(core: &Core) -> Result<PrepareStatus, CommandError> {
     let ctx = core.context(UPLINK)?;
     // Files a replaced mail retired are forgotten at once (D-GM-166).
-    core.apply(UPLINK, &freeorbit_uplink::retired_takeout_file_steps(&ctx)?)?;
+    let retired = freeorbit_uplink::retired_takeout_file_steps(&ctx)?;
+    if !retired.is_empty() {
+        core.apply(UPLINK, &retired)?;
+    }
     let archive = job(core, JOB_KIND)?;
     let gmail = job(core, GMAIL_IMAP_JOB_KIND)?;
     Ok(freeorbit_uplink::prepare_status(

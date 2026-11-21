@@ -120,6 +120,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/story-changes.md](app/story-changes.md) | When each `APP-` acceptance line was added or changed, and its decision. |
 | [app/user-flows.md](app/user-flows.md) | Mermaid flows for the app shell. |
 | [app/architecture.md](app/architecture.md) | Step 3: stack, plugin API and manifest, commands and permissions, jobs, data, backup, updates, the optional assistant. |
+| [app/data-model.md](app/data-model.md) | Step 3: what core keeps in `app.sqlite`: settings, plugins and what they were allowed, journeys, files and hosts, jobs. |
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |
 | [app/hot-paths.md](app/hot-paths.md) | Where the product spends its time: budgets, how large the data gets, each hot path with its files, and known costs. |
 | [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |

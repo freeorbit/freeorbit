@@ -21,8 +21,11 @@ export interface Watch {
 /** Job progress, in the app's own database. */
 export const JOBS: Watch = { plugin: "app", tables: ["job"] };
 
-/** The app's settings, read by model status and Claude's state. */
-export const SETTINGS: Watch = { plugin: "app", tables: ["settings", "claude_spend"] };
+/** The app's settings, read by model status and Claude's state, and each plugin's own model. */
+export const SETTINGS: Watch = {
+  plugin: "app",
+  tables: ["app_setting", "app_state", "plugin", "local_model_ready", "cloud_address_confirmed", "claude_spend"],
+};
 
 /** A plugin's own data, for a page that shows no job's progress. */
 export function pluginData(plugin: string): Watch[] {

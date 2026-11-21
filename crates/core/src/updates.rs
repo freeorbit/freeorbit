@@ -64,14 +64,10 @@ fn required_lines(manifest: &Manifest) -> Vec<(String, String)> {
 pub(crate) fn record_lines(conn: &Connection, manifest: &Manifest) -> Result<(), CoreError> {
     for (line, _) in required_lines(manifest) {
         conn.execute(
-            "INSERT OR IGNORE INTO approved_line (plugin_id, line) VALUES (?1, ?2)",
+            "INSERT OR IGNORE INTO plugin_approved_line (plugin_id, line) VALUES (?1, ?2)",
             params![manifest.id, line],
         )?;
     }
-    conn.execute(
-        "UPDATE plugin_state SET lines_recorded = 1 WHERE id = ?1",
-        params![manifest.id],
-    )?;
     Ok(())
 }
 
@@ -79,21 +75,21 @@ impl Core {
     /// What an updated plugin asks for that the user has not accepted.
     pub(crate) fn new_lines(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let recorded: bool = db
+        let installed: bool = db
             .query_row(
-                "SELECT lines_recorded FROM plugin_state WHERE id = ?1 AND installed = 1",
+                "SELECT is_installed FROM plugin WHERE id = ?1",
                 params![manifest.id],
                 |row| row.get(0),
             )
-            // Only a missing row means not recorded; a failed read is an error,
+            // Only a missing row means not installed; a failed read is an error,
             // so a plugin is never let on past lines it has not shown (SEC-054).
             .optional()?
             .unwrap_or(false);
-        if !recorded {
+        if !installed {
             return Ok(Vec::new());
         }
         let mut query =
-            db.prepare("SELECT 1 FROM approved_line WHERE plugin_id = ?1 AND line = ?2")?;
+            db.prepare("SELECT 1 FROM plugin_approved_line WHERE plugin_id = ?1 AND line = ?2")?;
         let mut lines = Vec::new();
         for (line, label) in required_lines(manifest) {
             if !query.exists(params![manifest.id, line])? {
@@ -104,25 +100,12 @@ impl Core {
     }
 
     /// At launch, turn off any plugin with a line the user has not accepted.
-    /// A plugin from before lines were kept starts from what it asks for now.
     pub(crate) fn hold_plugins_with_new_lines(&self) -> Result<(), CoreError> {
         for plugin in &self.plugins {
             let manifest = plugin.manifest();
-            {
-                let db = self.app_db()?;
-                let unrecorded = db.query_row(
-                    "SELECT COUNT(*) FROM plugin_state
-                     WHERE id = ?1 AND installed = 1 AND lines_recorded = 0",
-                    params![manifest.id],
-                    |row| row.get::<_, i64>(0),
-                )?;
-                if unrecorded > 0 {
-                    record_lines(&db, manifest)?;
-                }
-            }
             if !self.new_lines(manifest)?.is_empty() {
                 self.app_db()?.execute(
-                    "UPDATE plugin_state SET enabled = 0 WHERE id = ?1",
+                    "UPDATE plugin SET is_enabled = 0 WHERE id = ?1",
                     params![manifest.id],
                 )?;
                 self.pause_plugin_jobs(&manifest.id)?;
@@ -140,7 +123,7 @@ impl Core {
         let db = self.app_db()?;
         record_lines(&db, &manifest)?;
         db.execute(
-            "UPDATE plugin_state SET enabled = 1 WHERE id = ?1",
+            "UPDATE plugin SET is_enabled = 1 WHERE id = ?1",
             params![plugin_id],
         )?;
         Ok(())
@@ -148,31 +131,26 @@ impl Core {
 
     /// Whether the user allows the check at launch. Off until they do (APP-20).
     pub fn update_check_allowed(&self) -> Result<bool, CoreError> {
-        let value = settings::get(&*self.app_db()?, settings::UPDATE_CHECK)?;
-        Ok(value.as_deref() == Some("on"))
+        settings::get_flag(&*self.app_db()?, settings::UPDATE_CHECK)
     }
 
     /// Allow or stop the update check.
     pub fn set_update_check(&self, allowed: bool) -> Result<(), CoreError> {
-        settings::set(
-            &*self.app_db()?,
-            settings::UPDATE_CHECK,
-            if allowed { "on" } else { "off" },
-        )
+        settings::set_flag(&*self.app_db()?, settings::UPDATE_CHECK, allowed)
     }
 
     /// When the app last asked for an update, as Unix seconds.
     pub fn last_update_check(&self) -> Result<Option<u32>, CoreError> {
-        let value = settings::get(&*self.app_db()?, settings::LAST_UPDATE_CHECK)?;
-        Ok(value.and_then(|text| text.parse().ok()))
+        let seconds = settings::get_instant(&*self.app_db()?, settings::LAST_UPDATE_CHECK)?;
+        Ok(seconds.and_then(|seconds| seconds.try_into().ok()))
     }
 
     /// Record that the check ran.
     pub fn note_update_check(&self) -> Result<(), CoreError> {
-        settings::set(
+        settings::set_instant(
             &*self.app_db()?,
             settings::LAST_UPDATE_CHECK,
-            &settings::now_seconds().to_string(),
+            settings::now_seconds(),
         )
     }
 }

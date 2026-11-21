@@ -152,8 +152,11 @@ pub(crate) fn saved_use(
 ) -> Result<(ToolPermission, Option<ToolChoice>), CoreError> {
     let row: Option<(String, Option<String>, Option<String>)> = db
         .query_row(
-            "SELECT permission, server, tool FROM plugin_tool_use
-             WHERE plugin_id = ?1 AND use_id = ?2",
+            "SELECT plugin_tool_use.permission, tool_server.address, plugin_tool_choice.tool
+             FROM plugin_tool_use
+             LEFT JOIN plugin_tool_choice USING (plugin_id, use_id)
+             LEFT JOIN tool_server ON tool_server.id = plugin_tool_choice.tool_server_id
+             WHERE plugin_tool_use.plugin_id = ?1 AND plugin_tool_use.use_id = ?2",
             params![plugin_id, use_id],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
@@ -176,17 +179,22 @@ pub(crate) fn save_use(
     choice: Option<&ToolChoice>,
 ) -> Result<(), CoreError> {
     db.execute(
-        "INSERT INTO plugin_tool_use (plugin_id, use_id, permission, server, tool)
-         VALUES (?1, ?2, ?3, ?4, ?5)
-         ON CONFLICT(plugin_id, use_id) DO UPDATE SET permission = ?3, server = ?4, tool = ?5",
-        params![
-            plugin_id,
-            use_id,
-            permission.id(),
-            choice.map(|c| &c.server),
-            choice.map(|c| &c.tool)
-        ],
+        "INSERT INTO plugin_tool_use (plugin_id, use_id, permission) VALUES (?1, ?2, ?3)
+         ON CONFLICT(plugin_id, use_id) DO UPDATE SET permission = ?3",
+        params![plugin_id, use_id, permission.id()],
     )?;
+    db.execute(
+        "DELETE FROM plugin_tool_choice WHERE plugin_id = ?1 AND use_id = ?2",
+        params![plugin_id, use_id],
+    )?;
+    if let Some(choice) = choice {
+        // A tool on a server no longer saved is no choice at all.
+        db.execute(
+            "INSERT INTO plugin_tool_choice (plugin_id, use_id, tool_server_id, tool)
+             SELECT ?1, ?2, id, ?4 FROM tool_server WHERE address = ?3",
+            params![plugin_id, use_id, choice.server, choice.tool],
+        )?;
+    }
     Ok(())
 }
 

@@ -56,11 +56,11 @@ impl Core {
         if !flags.enabled {
             return Err(PermissionError::TurnedOff(plugin_id.to_owned()).into());
         }
-        // `used` orders journeys by when each was last moved in (APP-11.4).
+        // `use_order` orders journeys by when each was last moved in (APP-11.4).
         self.app_db()?.execute(
-            "INSERT INTO journey_place (plugin_id, part, item, used)
-             VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(used), 0) + 1 FROM journey_place))
-             ON CONFLICT(plugin_id) DO UPDATE SET part = ?2, item = ?3, used = excluded.used",
+            "INSERT INTO journey_place (plugin_id, part, item, use_order)
+             VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(use_order), 0) + 1 FROM journey_place))
+             ON CONFLICT(plugin_id) DO UPDATE SET part = ?2, item = ?3, use_order = excluded.use_order",
             params![plugin_id, part, item],
         )?;
         Ok(JourneyPlace {
@@ -90,11 +90,11 @@ impl Core {
         let rows: Vec<(JourneyPlace, bool)> = {
             let db = self.app_db()?;
             let mut stmt = db.prepare(
-                "SELECT journey_place.plugin_id, part, item, plugin_state.enabled
+                "SELECT journey_place.plugin_id, part, item, plugin.is_enabled
                  FROM journey_place
-                 JOIN plugin_state ON plugin_state.id = journey_place.plugin_id
-                 WHERE plugin_state.installed = 1
-                 ORDER BY used DESC, journey_place.plugin_id",
+                 JOIN plugin ON plugin.id = journey_place.plugin_id
+                 WHERE plugin.is_installed = 1
+                 ORDER BY use_order DESC",
             )?;
             let rows = stmt.query_map([], |row| {
                 Ok((

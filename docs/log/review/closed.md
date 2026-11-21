@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-007](closed/2026-W47.md#sec-007) | Low | accepted-risk | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
+| [MOD-253](closed/2026-W47.md#mod-253) | Low | verified | read_listed is past 100 lines and holds four jobs | plugins/uplink/backend/src/takeout/archive.rs:172 |
 | [PERF-043](closed/2026-W47.md#perf-043) | Low | verified | The scan clones each message's date before filtering it | plugins/uplink/backend/src/services/scan/organizations/mod.rs:85 |
 | [PERF-042](closed/2026-W47.md#perf-042) | Low | verified | The Guides view looks up and clones each row's shipped guide per task, and a tick builds the lists twice | plugins/uplink/backend/src/services/guides/list.rs:117 |
 | [PERF-041](closed/2026-W47.md#perf-041) | Low | verified | Per-row statements on the IMAP paths are not prepared once | plugins/uplink/backend/src/gmail_imap/mod.rs:438 |
@@ -266,7 +268,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [PERF-013](closed/2026-W47.md#perf-013) | Low | accepted-cost | A streaming chat re-sends and re-parses the whole conversation every 200 ms | apps/desktop/src/shell/assistant/useAssistantPanel.ts:40 |
 | [PERF-010](closed/2026-W47.md#perf-010) | Low | accepted-cost | The app ships one 708 KB script plus woff fonts no webview loads | apps/desktop/src/main.tsx:3 |
 | [STD-015](closed/2026-W47.md#std-015) | Low | accepted-risk | Kit: a sign-off bypass line can be forged with an admin's handle | freeorbit-workflow/lib/signoffs.mjs:61 |
-| [SEC-007](closed/2026-W47.md#sec-007) | Low | accepted-risk | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [UI-017](closed/2026-W47.md#ui-017) | Low | verified | The header gap for the assistant button is a fixed inline style | apps/desktop/src/shell/Shell.tsx:45 |
 | [CMT-059](closed/2026-W47.md#cmt-059) | Low | verified | Comments still say poll where a read now follows change events | crates/core/src/ai/models.rs:332 |
 | [ERR-079](closed/2026-W47.md#err-079) | Low | verified | The shipped-list parser is public and returns a bare String | plugins/downlink/backend/src/companies/list.rs:117 |

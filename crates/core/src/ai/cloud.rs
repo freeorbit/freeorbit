@@ -60,11 +60,6 @@ fn cloud_id(model: &str) -> String {
     format!("{CLOUD_PREFIX}{model}")
 }
 
-/// The setting that says the user confirmed this address.
-fn confirmed_key(address: &str) -> String {
-    format!("cloud_confirmed:{address}")
-}
-
 /// Whether a piece of an address names an API version, such as `v1beta`.
 fn is_version(part: &str) -> bool {
     part.strip_prefix('v')
@@ -170,10 +165,9 @@ impl Core {
     /// The saved service, without its key.
     pub fn cloud_service(&self) -> Result<CloudService, CoreError> {
         let db = self.app_db()?;
-        let address = settings::get(&db, settings::CLOUD_ADDRESS)?;
-        let model = settings::get(&db, settings::CLOUD_MODEL)?;
+        let (address, model) = settings::cloud(&db)?.unzip();
         let confirmed = match &address {
-            Some(address) => settings::get_flag(&db, &confirmed_key(address))?,
+            Some(address) => settings::is_cloud_confirmed(&db, address)?,
             None => false,
         };
         drop(db);
@@ -219,8 +213,7 @@ impl Core {
             )
             .map_err(|_| CoreError::Refused(LOCKED.into()))?;
         let db = self.app_db()?;
-        settings::set(&db, settings::CLOUD_ADDRESS, address)?;
-        settings::set(&db, settings::CLOUD_MODEL, model)?;
+        settings::set_cloud(&db, Some((address, model)))?;
         drop(db);
         self.cloud_service()
     }
@@ -242,7 +235,7 @@ impl Core {
         let Some(address) = &service.address else {
             return Err(CoreError::Refused("Connect a cloud service first.".into()));
         };
-        settings::set_flag(&*self.app_db()?, &confirmed_key(address), true)?;
+        settings::confirm_cloud(&*self.app_db()?, address)?;
         self.cloud_service()
     }
 
