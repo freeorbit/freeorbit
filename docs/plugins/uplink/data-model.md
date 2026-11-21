@@ -18,7 +18,7 @@ One SQLite file per plugin, owned by core and opened for Uplink alone.
   - Mail bodies: mail is read from the archive or Gmail each time it is needed.
   - The service catalog and the provider list: they ship in `plugins/uplink/data/`.
   - Saved mail, contacts, and calendar files: they go to save targets the user picked.
-- **Core's tables.** The picked archive, save targets, hosts, and jobs are in core's `app.sqlite`, such as `approved_file`. They are in the [app architecture](../../app/architecture.md#data-on-disk), not here.
+- **Core's tables.** The picked archive, save targets, hosts, and jobs are in core's `app.sqlite`, such as `approved_file`, in the [app data model](../../app/data-model.md). They are in the [app architecture](../../app/architecture.md#data-on-disk), not here.
 
 ## Entities
 
@@ -152,7 +152,7 @@ Types are SQLite's. A flag is an INTEGER, 0 or 1. A day is text, `YYYY-MM-DD` in
 | kinds | TEXT | yes | | A list of `mail`, `contacts`, `calendars`. NULL until known: a `.tgz` is known once read |
 | state | TEXT | no | | `chosen`, `read`, or `replace`: another export's mail, waiting on the user |
 
-The chosen files' paths and names are core's, in its `approved_file_entry`; Uplink keeps only the entry. A row core no longer lists is dropped at the next add.
+The chosen files' paths and names are core's, in its `approved_file`; Uplink keeps only its id, the entry. A row core no longer lists is dropped at the next add.
 
 ### takeout_mail_export
 

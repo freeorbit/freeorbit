@@ -62,10 +62,10 @@ pub fn add(
     let month = local_month(db, at_seconds)?;
     let estimated_micros = if estimated { micros } else { 0 };
     db.execute(
-        "INSERT INTO claude_spend (month, micros, estimated_micros) VALUES (?1, ?2, ?3)
+        "INSERT INTO claude_spend (month, spent_usd_micros, estimated_usd_micros) VALUES (?1, ?2, ?3)
          ON CONFLICT(month) DO UPDATE SET
-           micros = micros + excluded.micros,
-           estimated_micros = estimated_micros + excluded.estimated_micros",
+           spent_usd_micros = spent_usd_micros + excluded.spent_usd_micros,
+           estimated_usd_micros = estimated_usd_micros + excluded.estimated_usd_micros",
         params![month, micros as i64, estimated_micros as i64],
     )?;
     Ok(())
@@ -74,7 +74,7 @@ pub fn add(
 /// Every month with spend, newest first.
 pub(crate) fn months(db: &Connection) -> Result<Vec<MonthSpend>, CoreError> {
     let mut statement =
-        db.prepare("SELECT month, micros, estimated_micros FROM claude_spend ORDER BY month DESC")?;
+        db.prepare("SELECT month, spent_usd_micros, estimated_usd_micros FROM claude_spend ORDER BY month DESC")?;
     let rows = statement.query_map([], |row| {
         Ok(MonthSpend {
             month: row.get(0)?,
@@ -91,7 +91,7 @@ mod tests {
 
     fn db() -> Connection {
         let db = Connection::open_in_memory().unwrap();
-        db.execute_batch(include_str!("../../../migrations/0012-claude-spend.sql"))
+        db.execute_batch(include_str!("../../../migrations/0001-schema.sql"))
             .unwrap();
         db
     }

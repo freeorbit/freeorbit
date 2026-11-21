@@ -160,7 +160,7 @@ Copying mail and scanning run as background jobs in core. A model download shows
 
   | Path | Holds |
   | --- | --- |
-  | `app.sqlite` | Settings and the catalog state |
+  | `app.sqlite` | Settings and the catalog state, as the [app data model](data-model.md) says |
   | `plugins/<id>/` | One folder per plugin: its own SQLite file and any files it keeps (an imported mbox index, a checklist export) |
   | `models/` | Downloaded models and the runner |
 

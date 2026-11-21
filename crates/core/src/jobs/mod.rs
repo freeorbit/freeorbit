@@ -306,25 +306,32 @@ pub(crate) fn report(
     total: u64,
     message: &str,
 ) -> Result<(), CoreError> {
+    let (owner, kind) = owner_kind(id);
     db.execute(
-        "UPDATE job SET done = ?2, total = ?3, message = ?4 WHERE id = ?1",
-        params![id, done as i64, total as i64, message],
+        "UPDATE job SET done_count = ?3, total_count = ?4, message = ?5
+         WHERE ifnull(plugin_id, '') = ?1 AND kind = ?2",
+        params![owner, kind, done as i64, total as i64, message],
     )?;
     Ok(())
 }
 
 /// Mark a job failed, with the reason the user sees.
 pub(crate) fn set_failed(db: &Connection, id: &str, message: &str) -> Result<(), CoreError> {
+    let (owner, kind) = owner_kind(id);
     db.execute(
-        "UPDATE job SET state = 'failed', message = ?2 WHERE id = ?1",
-        params![id, message],
+        "UPDATE job SET state = 'failed', message = ?3 WHERE ifnull(plugin_id, '') = ?1 AND kind = ?2",
+        params![owner, kind, message],
     )?;
     Ok(())
 }
 
 /// Mark a job paused, so it can carry on later.
 pub(crate) fn set_paused(db: &Connection, id: &str) -> Result<(), CoreError> {
-    db.execute("UPDATE job SET state = 'paused' WHERE id = ?1", params![id])?;
+    let (owner, kind) = owner_kind(id);
+    db.execute(
+        "UPDATE job SET state = 'paused' WHERE ifnull(plugin_id, '') = ?1 AND kind = ?2",
+        params![owner, kind],
+    )?;
     Ok(())
 }
 
@@ -340,20 +347,23 @@ pub fn pause_interrupted(db: &Connection) -> Result<(), CoreError> {
 /// Every job, for the shell's status bar and the pages.
 pub fn list(db: &Connection) -> Result<Vec<JobSnapshot>, CoreError> {
     let mut stmt = db.prepare(
-        "SELECT id, plugin_id, kind, title, part, state, done, total, message FROM job ORDER BY id",
+        "SELECT ifnull(plugin_id, ?1), kind, title, part, state, done_count, total_count, message
+         FROM job ORDER BY id",
     )?;
     let rows = stmt
-        .query_map([], |row| {
+        .query_map(params![APP_JOBS], |row| {
+            let plugin_id: String = row.get(0)?;
+            let kind: String = row.get(1)?;
             Ok(JobSnapshot {
-                id: row.get(0)?,
-                plugin_id: row.get(1)?,
-                kind: row.get(2)?,
-                title: row.get(3)?,
-                part: row.get(4)?,
-                state: parse_state(&row.get::<_, String>(5)?),
-                done: row.get::<_, i64>(6)? as u64,
-                total: row.get::<_, i64>(7)? as u64,
-                message: row.get(8)?,
+                id: job_id(&plugin_id, &kind),
+                plugin_id,
+                kind,
+                title: row.get(2)?,
+                part: row.get(3)?,
+                state: parse_state(&row.get::<_, String>(4)?),
+                done: row.get::<_, i64>(5)? as u64,
+                total: row.get::<_, i64>(6)? as u64,
+                message: row.get(7)?,
             })
         })?
         .collect::<Result<Vec<_>, _>>()?;
@@ -370,11 +380,11 @@ pub fn start(
 ) -> Result<JobSnapshot, CoreError> {
     let id = job_id(plugin_id, kind);
     db.execute(
-        "INSERT INTO job (id, plugin_id, kind, state, title, part, done, total, message)
-         VALUES (?1, ?2, ?3, 'running', ?4, ?5, 0, 0, '')
-         ON CONFLICT(id) DO UPDATE SET
-            state = 'running', title = ?4, part = ?5, done = 0, total = 0, message = ''",
-        params![id, plugin_id, kind, title, part],
+        "INSERT INTO job (plugin_id, kind, state, title, part)
+         VALUES (?1, ?2, 'running', ?3, ?4)
+         ON CONFLICT(ifnull(plugin_id, ''), kind) DO UPDATE SET
+            state = 'running', title = ?3, part = ?4, done_count = 0, total_count = 0, message = ''",
+        params![owner(plugin_id), kind, title, part],
     )?;
     Ok(snapshot(db, &id)?.expect("the job was just written"))
 }
@@ -406,8 +416,8 @@ pub fn delete_plugin(db: &Connection, plugin_id: &str) -> Result<(), CoreError> 
 /// Drop one job from the list.
 pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), CoreError> {
     db.execute(
-        "DELETE FROM job WHERE id = ?1",
-        params![job_id(plugin_id, kind)],
+        "DELETE FROM job WHERE ifnull(plugin_id, '') = ?1 AND kind = ?2",
+        params![owner(plugin_id).unwrap_or(""), kind],
     )?;
     Ok(())
 }
@@ -415,9 +425,21 @@ pub fn delete_job(db: &Connection, plugin_id: &str, kind: &str) -> Result<(), Co
 /// The owner of jobs that are the app's, not a plugin's. No plugin can use it.
 pub(crate) const APP_JOBS: &str = freeorbit_plugin_api::RESERVED_ID;
 
-/// The job row's id for a plugin's kind of job: one row per kind.
+/// A job's id outside the database, for a plugin's kind of job: one row per
+/// kind. The row is keyed by its owner and kind (docs/app/data-model.md).
 pub fn job_id(plugin_id: &str, kind: &str) -> String {
     format!("{plugin_id}:{kind}")
+}
+
+/// The job row's plugin: None for the app's own jobs.
+fn owner(plugin_id: &str) -> Option<&str> {
+    (plugin_id != APP_JOBS).then_some(plugin_id)
+}
+
+/// A job id's owner as the unique index reads it ('' for the app), and its kind.
+fn owner_kind(id: &str) -> (&str, &str) {
+    let (plugin_id, kind) = id.split_once(':').unwrap_or((id, ""));
+    (owner(plugin_id).unwrap_or(""), kind)
 }
 
 fn snapshot(db: &Connection, id: &str) -> Result<Option<JobSnapshot>, CoreError> {
@@ -440,9 +462,10 @@ fn set_state(env: &JobEnv, id: &str, state: JobState) -> Result<(), CoreError> {
         JobState::Running => "running",
         JobState::Failed => "failed",
     };
+    let (owner, kind) = owner_kind(id);
     db.execute(
-        "UPDATE job SET state = ?2 WHERE id = ?1",
-        params![id, label],
+        "UPDATE job SET state = ?3 WHERE ifnull(plugin_id, '') = ?1 AND kind = ?2",
+        params![owner, kind, label],
     )?;
     Ok(())
 }
@@ -516,7 +539,7 @@ fn parse_state(value: &str) -> JobState {
 pub fn flags_query(db: &Connection, plugin_id: &str) -> Result<PluginFlags, CoreError> {
     let row = db
         .query_row(
-            "SELECT installed, enabled FROM plugin_state WHERE id = ?1",
+            "SELECT is_installed, is_enabled FROM plugin WHERE id = ?1",
             params![plugin_id],
             |row| Ok((row.get::<_, bool>(0)?, row.get::<_, bool>(1)?)),
         )

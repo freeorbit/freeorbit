@@ -219,7 +219,7 @@ impl DownloadRun {
         let cancelled = self.control.cancel.load(Ordering::SeqCst);
         match outcome {
             Ok(()) => {
-                let _ = settings::set(&db, &ready_key(&self.model.id), "true");
+                let _ = settings::set_model_ready(&db, &self.model.id, true);
                 if matches!(settings::get(&db, settings::DEFAULT_MODEL), Ok(None)) {
                     let _ = settings::set(&db, settings::DEFAULT_MODEL, &self.model.id);
                 }
@@ -248,11 +248,6 @@ impl Drop for NotRunning {
     fn drop(&mut self) {
         self.0.running.store(false, Ordering::SeqCst);
     }
-}
-
-/// The setting that says a model was downloaded and seen to answer.
-fn ready_key(model_id: &str) -> String {
-    format!("model_ready:{model_id}")
 }
 
 /// Clear the job row and the note of which model it was for.
@@ -322,8 +317,7 @@ impl Core {
     pub(crate) fn ready_models(&self) -> Result<Vec<(String, String)>, CoreError> {
         let mut ready = Vec::new();
         for model in self.catalog()?.models {
-            let key = ready_key(&model.id);
-            let flagged = settings::get_flag(&*self.app_db()?, &key)?;
+            let flagged = settings::is_model_ready(&*self.app_db()?, &model.id)?;
             if flagged && model_path(&self.data_dir, &model).is_file() {
                 ready.push((model.id, model.label));
             }
@@ -507,7 +501,7 @@ impl Core {
             fs::remove_dir_all(folder)?;
         }
         let db = self.app_db()?;
-        settings::clear(&db, &ready_key(&model.id))?;
+        settings::set_model_ready(&db, &model.id, false)?;
         if settings::get(&db, settings::DEFAULT_MODEL)?.as_deref() == Some(model_id) {
             settings::clear(&db, settings::DEFAULT_MODEL)?;
         }

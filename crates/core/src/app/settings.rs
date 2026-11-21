@@ -1,5 +1,6 @@
-//! App settings: one row per key in `app.sqlite`. A missing key is the
-//! fresh-install default, so a new setting needs no migration.
+//! App settings: typed columns in `app.sqlite`'s single rows (docs/app/data-model.md).
+//! `app_setting` holds the user's choices and `app_state` what the app last did.
+//! Each column's fresh-install default is in the schema.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -9,19 +10,209 @@ use specta::Type;
 
 use crate::error::CoreError;
 
-pub const PRIVACY_ACCEPTED: &str = "privacy_accepted";
-pub const ASSISTANT_ON: &str = "assistant_on";
-pub const APPEARANCE: &str = "appearance";
-pub const ACCENT: &str = "accent";
-pub const LAST_BACKUP: &str = "last_backup";
-pub const RESTORED_FROM: &str = "restored_from";
-pub const OLLAMA_ADDRESS: &str = "ollama_address";
-pub const DEFAULT_MODEL: &str = "default_model";
-pub const CLOUD_ADDRESS: &str = "cloud_address";
-pub const CLOUD_MODEL: &str = "cloud_model";
-pub const DOWNLOADING_MODEL: &str = "downloading_model";
-pub const UPDATE_CHECK: &str = "update_check";
-pub const LAST_UPDATE_CHECK: &str = "last_update_check";
+/// One setting: its table, its column, and the SQL that puts it back to its
+/// fresh-install default. Every name is a constant here, never user text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Setting {
+    table: &'static str,
+    column: &'static str,
+    default: &'static str,
+}
+
+impl Setting {
+    /// A user's choice, in `app_setting`.
+    pub(crate) const fn choice(column: &'static str, default: &'static str) -> Self {
+        Self {
+            table: "app_setting",
+            column,
+            default,
+        }
+    }
+
+    /// Something the app last did, in `app_state`; null until it happens.
+    const fn state(column: &'static str) -> Self {
+        Self {
+            table: "app_state",
+            column,
+            default: "NULL",
+        }
+    }
+}
+
+pub const PRIVACY_ACCEPTED: Setting = Setting::choice("is_privacy_accepted", "0");
+pub const ASSISTANT_ON: Setting = Setting::choice("is_assistant_on", "0");
+pub const APPEARANCE: Setting = Setting::choice("appearance", "'dark'");
+pub const ACCENT: Setting = Setting::choice("accent", "'blue'");
+pub const OLLAMA_ADDRESS: Setting = Setting::choice("ollama_address", "'http://127.0.0.1:11434'");
+pub const DEFAULT_MODEL: Setting = Setting::choice("default_model", "NULL");
+pub const UPDATE_CHECK: Setting = Setting::choice("is_update_check_on", "0");
+pub const CLAUDE_CONFIRMED: Setting = Setting::choice("is_claude_confirmed", "0");
+pub const LAST_BACKUP: Setting = Setting::state("last_backup_at");
+pub const RESTORED_FROM: Setting = Setting::state("restored_backup_made_at");
+pub const LAST_UPDATE_CHECK: Setting = Setting::state("last_update_check_at");
+pub const DOWNLOADING_MODEL: Setting = Setting::state("downloading_model_id");
+
+/// Make the single rows, so every read finds them. Run when the file opens.
+pub(crate) fn ensure_rows(conn: &Connection) -> Result<(), CoreError> {
+    conn.execute_batch(
+        "INSERT OR IGNORE INTO app_setting (id) VALUES (1);
+         INSERT OR IGNORE INTO app_state (id) VALUES (1);",
+    )?;
+    Ok(())
+}
+
+/// Now, as Unix seconds, for the instants kept in settings.
+pub(crate) fn now_seconds() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
+
+/// One saved text setting; None when it is null.
+pub fn get(conn: &Connection, setting: Setting) -> Result<Option<String>, CoreError> {
+    let sql = format!(
+        "SELECT {} FROM {} WHERE id = 1",
+        setting.column, setting.table
+    );
+    Ok(conn
+        .query_row(&sql, [], |row| row.get::<_, Option<String>>(0))
+        .optional()?
+        .flatten())
+}
+
+/// Put a setting back to its fresh-install default.
+pub fn clear(conn: &Connection, setting: Setting) -> Result<(), CoreError> {
+    let sql = format!(
+        "UPDATE {} SET {} = {} WHERE id = 1",
+        setting.table, setting.column, setting.default
+    );
+    conn.execute(&sql, [])?;
+    Ok(())
+}
+
+/// Save one text setting.
+pub fn set(conn: &Connection, setting: Setting, value: &str) -> Result<(), CoreError> {
+    let sql = format!(
+        "UPDATE {} SET {} = ?1 WHERE id = 1",
+        setting.table, setting.column
+    );
+    conn.execute(&sql, params![value])?;
+    Ok(())
+}
+
+pub fn get_flag(conn: &Connection, setting: Setting) -> Result<bool, CoreError> {
+    let sql = format!(
+        "SELECT {} FROM {} WHERE id = 1",
+        setting.column, setting.table
+    );
+    Ok(conn
+        .query_row(&sql, [], |row| row.get::<_, bool>(0))
+        .optional()?
+        .unwrap_or(false))
+}
+
+pub fn set_flag(conn: &Connection, setting: Setting, on: bool) -> Result<(), CoreError> {
+    let sql = format!(
+        "UPDATE {} SET {} = ?1 WHERE id = 1",
+        setting.table, setting.column
+    );
+    conn.execute(&sql, params![on])?;
+    Ok(())
+}
+
+/// An instant setting, as Unix seconds.
+pub fn get_instant(conn: &Connection, setting: Setting) -> Result<Option<u64>, CoreError> {
+    let sql = format!(
+        "SELECT CAST(unixepoch({}) AS INTEGER) FROM {} WHERE id = 1",
+        setting.column, setting.table
+    );
+    Ok(conn
+        .query_row(&sql, [], |row| row.get::<_, Option<i64>>(0))
+        .optional()?
+        .flatten()
+        .and_then(|seconds| u64::try_from(seconds).ok()))
+}
+
+/// Save an instant, given as Unix seconds, as ISO 8601 UTC text (SQLITE-TIME).
+pub fn set_instant(conn: &Connection, setting: Setting, seconds: u64) -> Result<(), CoreError> {
+    let sql = format!(
+        "UPDATE {} SET {} = strftime('%Y-%m-%dT%H:%M:%SZ', ?1, 'unixepoch') WHERE id = 1",
+        setting.table, setting.column
+    );
+    conn.execute(&sql, params![i64::try_from(seconds).unwrap_or(i64::MAX)])?;
+    Ok(())
+}
+
+/// Whether the user confirmed sending to this cloud address.
+pub fn is_cloud_confirmed(conn: &Connection, address: &str) -> Result<bool, CoreError> {
+    Ok(conn
+        .query_row(
+            "SELECT 1 FROM cloud_address_confirmed WHERE address = ?1",
+            params![address],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some())
+}
+
+/// The user confirmed sending to this cloud address.
+pub fn confirm_cloud(conn: &Connection, address: &str) -> Result<(), CoreError> {
+    conn.execute(
+        "INSERT OR IGNORE INTO cloud_address_confirmed (address) VALUES (?1)",
+        params![address],
+    )?;
+    Ok(())
+}
+
+/// Whether a local model was downloaded and seen to answer.
+pub fn is_model_ready(conn: &Connection, model_id: &str) -> Result<bool, CoreError> {
+    Ok(conn
+        .query_row(
+            "SELECT 1 FROM local_model_ready WHERE model_id = ?1",
+            params![model_id],
+            |_| Ok(()),
+        )
+        .optional()?
+        .is_some())
+}
+
+/// Note a local model as ready, or forget it.
+pub fn set_model_ready(conn: &Connection, model_id: &str, ready: bool) -> Result<(), CoreError> {
+    if ready {
+        conn.execute(
+            "INSERT OR IGNORE INTO local_model_ready (model_id) VALUES (?1)",
+            params![model_id],
+        )?;
+    } else {
+        conn.execute(
+            "DELETE FROM local_model_ready WHERE model_id = ?1",
+            params![model_id],
+        )?;
+    }
+    Ok(())
+}
+
+/// The cloud service's address and model, set together, or both cleared.
+pub fn set_cloud(conn: &Connection, cloud: Option<(&str, &str)>) -> Result<(), CoreError> {
+    let (address, model) = cloud.unzip();
+    conn.execute(
+        "UPDATE app_setting SET cloud_address = ?1, cloud_model = ?2 WHERE id = 1",
+        params![address, model],
+    )?;
+    Ok(())
+}
+
+/// The cloud service's address and model, when one is set.
+pub fn cloud(conn: &Connection) -> Result<Option<(String, String)>, CoreError> {
+    Ok(conn
+        .query_row(
+            "SELECT cloud_address, cloud_model FROM app_setting
+             WHERE id = 1 AND cloud_address IS NOT NULL",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
 
 /// Light or Dark (APP-22). Dark until the user changes it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -55,48 +246,6 @@ pub struct AppState {
     pub accent: Accent,
     /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
     pub look: crate::app::look::Look,
-}
-
-/// Now, as Unix seconds, for the dates kept in settings.
-pub(crate) fn now_seconds() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
-}
-
-/// One saved setting.
-pub fn get(conn: &Connection, key: &str) -> Result<Option<String>, CoreError> {
-    Ok(conn
-        .query_row(
-            "SELECT value FROM settings WHERE key = ?1",
-            params![key],
-            |row| row.get(0),
-        )
-        .optional()?)
-}
-
-/// Forget a setting, so it is back to its fresh-install default.
-pub fn clear(conn: &Connection, key: &str) -> Result<(), CoreError> {
-    conn.execute("DELETE FROM settings WHERE key = ?1", params![key])?;
-    Ok(())
-}
-
-/// Save one setting.
-pub fn set(conn: &Connection, key: &str, value: &str) -> Result<(), CoreError> {
-    conn.execute(
-        "INSERT INTO settings (key, value) VALUES (?1, ?2)
-         ON CONFLICT(key) DO UPDATE SET value = ?2",
-        params![key, value],
-    )?;
-    Ok(())
-}
-
-pub fn get_flag(conn: &Connection, key: &str) -> Result<bool, CoreError> {
-    Ok(get(conn, key)?.as_deref() == Some("true"))
-}
-
-pub fn set_flag(conn: &Connection, key: &str, on: bool) -> Result<(), CoreError> {
-    set(conn, key, if on { "true" } else { "false" })
 }
 
 /// The stored word for an appearance.

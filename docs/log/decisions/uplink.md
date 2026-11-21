@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-170 | 2026-11-21 | A service table roots Uplink's model: integer id, unique organization, kept across rescans. Scan results, status, placement, rank, own tasks, and guides reference it by foreign key, cascading. | Replaces matching on organization text with no foreign keys (DATA-FK, DATA-KEY), and still keeps what the user set across a rescan (GM-17, GM-18). | active |
 | D-GM-169 | 2026-11-21 | Uplink's whole data model is written in 37o1, in docs/plugins/uplink/data-model.md, from the kit's template. | Kit v1.9 asks for it when an area's data is next touched; Ken chose the whole model over a part. Ken, 37o1, 2026-11-21. | active |
 | D-GM-168 | 2026-11-21 | 37o splits in two: 37o1 builds the chosen-files backend, its rules, and scenarios; 37o2 builds Prepare's file list and dialogs and reaches their frames. | Each part gets its own review and PR, as 37b was split (D-GM-123). Ken, 37o start, 2026-11-21. | active |
 | D-GM-167 | 2026-11-21 | G-GM-18. A file whose name lost the export's stamp (mail-backup.zip), or a browser's second copy (-001 (1).zip)? No stamp: its own export; copies not offered | A renamed file is its own export, so its mail beside another's is refused. A (1) copy is not offered; picked by hand, a byte match is listed once. | active |

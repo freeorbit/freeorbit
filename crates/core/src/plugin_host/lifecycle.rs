@@ -32,18 +32,18 @@ impl Core {
             let mut db = self.app_db()?;
             let tx = db.transaction()?;
             tx.execute(
-                "INSERT INTO plugin_state (id, installed, enabled, approved_version)
+                "INSERT INTO plugin (id, is_installed, is_enabled, approved_version)
                  VALUES (?1, 1, 1, ?2)
-                 ON CONFLICT(id) DO UPDATE SET installed = 1, enabled = 1, approved_version = ?2",
+                 ON CONFLICT(id) DO UPDATE SET is_installed = 1, is_enabled = 1, approved_version = ?2",
                 params![plugin_id, version],
             )?;
             tx.execute(
-                "DELETE FROM declined_ai_tool WHERE plugin_id = ?1",
+                "DELETE FROM plugin_declined_ai_tool WHERE plugin_id = ?1",
                 params![plugin_id],
             )?;
             for action_id in &declined_actions {
                 tx.execute(
-                    "INSERT INTO declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
+                    "INSERT INTO plugin_declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
                     params![plugin_id, action_id],
                 )?;
             }
@@ -79,7 +79,7 @@ impl Core {
             ));
         }
         self.app_db()?.execute(
-            "UPDATE plugin_state SET enabled = ?2 WHERE id = ?1",
+            "UPDATE plugin SET is_enabled = ?2 WHERE id = ?1",
             params![plugin_id, enabled],
         )?;
         if !enabled {
@@ -107,7 +107,7 @@ impl Core {
             self.clear_plugin_work(plugin_id)?;
         }
         self.app_db()?.execute(
-            "UPDATE plugin_state SET installed = 0, enabled = 0 WHERE id = ?1",
+            "UPDATE plugin SET is_installed = 0, is_enabled = 0 WHERE id = ?1",
             params![plugin_id],
         )?;
         Ok(())
@@ -176,7 +176,7 @@ impl Core {
     /// The keychain keys this plugin has stored.
     pub(crate) fn recorded_keys(&self, plugin_id: &str) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let mut stmt = db.prepare("SELECT key FROM plugin_secret WHERE plugin_id = ?1")?;
+        let mut stmt = db.prepare("SELECT secret_name FROM keychain_entry WHERE plugin_id = ?1")?;
         let keys = stmt
             .query_map(params![plugin_id], |row| row.get(0))?
             .collect::<Result<Vec<String>, _>>()?;

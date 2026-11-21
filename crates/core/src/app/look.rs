@@ -1,18 +1,18 @@
 //! The user's own look (APP-26), on top of Light or Dark and the accent
 //! (APP-22): a color scheme, density, font, text size, and corners. Each is
-//! a settings row, and a missing row is the default. The shell sets each one
+//! a column of `app_setting`, whose default is the fresh install's. The shell sets each one
 //! as an attribute on the page root, and `tokens.css` swaps values for it.
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::app::settings::{get, set};
+use crate::app::settings::{get, set, Setting};
 use crate::error::CoreError;
 
-/// One APP-26 choice: its settings key, and its value names in order, the default first.
+/// One APP-26 choice: its column and default, and its value names in order, the default first.
 macro_rules! choice {
-    ($(#[$doc:meta])* $name:ident, $key:literal, $($variant:ident = $text:literal),+ $(,)?) => {
+    ($(#[$doc:meta])* $name:ident, $column:literal, $default:literal, $($variant:ident = $text:literal),+ $(,)?) => {
         $(#[$doc])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
         #[serde(rename_all = "kebab-case")]
@@ -21,7 +21,7 @@ macro_rules! choice {
         }
 
         impl $name {
-            const KEY: &'static str = $key;
+            const KEY: Setting = Setting::choice($column, $default);
             const ALL: &'static [($name, &'static str)] = &[$(($name::$variant, $text)),+];
 
             pub fn name(self) -> &'static str {
@@ -43,28 +43,32 @@ macro_rules! choice {
 choice!(
     /// The greys behind everything. Breeze is neutral, Sage is tinted green.
     Scheme,
-    "scheme",
+    "look_scheme",
+    "'breeze'",
     Breeze = "breeze",
     Sage = "sage"
 );
 choice!(
     /// Compact puts more rows on a screen.
     Density,
-    "density",
+    "look_density",
+    "'comfortable'",
     Comfortable = "comfortable",
     Compact = "compact"
 );
 choice!(
     /// The bundled Noto Sans, or the desktop's own font.
     Font,
-    "font",
+    "look_font",
+    "'noto'",
     Noto = "noto",
     System = "system"
 );
 choice!(
     /// The text size. Normal is the default.
     TextSize,
-    "text_size",
+    "look_text_size",
+    "'normal'",
     Normal = "normal",
     Small = "small",
     Large = "large"
@@ -72,7 +76,8 @@ choice!(
 choice!(
     /// Corner roundness. Breeze is the default.
     Corners,
-    "corners",
+    "look_corners",
+    "'breeze'",
     Breeze = "breeze",
     Square = "square",
     Round = "round"
@@ -110,7 +115,7 @@ pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
 }
 
 /// Every APP-26 key, for a reset to defaults.
-pub const KEYS: &[&str] = &[
+pub const KEYS: &[Setting] = &[
     Scheme::KEY,
     Density::KEY,
     Font::KEY,

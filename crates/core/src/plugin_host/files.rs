@@ -260,7 +260,7 @@ impl FileStore {
         let db = self.lock()?;
         let row: Option<(String, bool)> = db
             .query_row(
-                "SELECT path, folder FROM save_target WHERE plugin_id = ?1 AND key = ?2",
+                "SELECT path, is_folder FROM save_target WHERE plugin_id = ?1 AND target_key = ?2",
                 params![plugin_id, key],
                 |row| Ok((row.get(0)?, row.get(1)?)),
             )
@@ -306,8 +306,8 @@ pub fn note_save_target(
         place.canonicalize()?.join(name)
     };
     db.execute(
-        "INSERT INTO save_target (plugin_id, key, path, folder) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(plugin_id, key) DO UPDATE SET path = ?3, folder = ?4",
+        "INSERT INTO save_target (plugin_id, target_key, path, is_folder) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT(plugin_id, target_key) DO UPDATE SET path = ?3, is_folder = ?4",
         params![plugin_id, key, canonical.to_string_lossy().as_ref(), folder],
     )?;
     Ok(())
@@ -321,7 +321,7 @@ pub fn save_target(
 ) -> Result<Option<PathBuf>, CoreError> {
     let path: Option<String> = db
         .query_row(
-            "SELECT path FROM save_target WHERE plugin_id = ?1 AND key = ?2",
+            "SELECT path FROM save_target WHERE plugin_id = ?1 AND target_key = ?2",
             params![plugin_id, key],
             |row| row.get(0),
         )
@@ -332,7 +332,7 @@ pub fn save_target(
 /// Drop every file chosen under a key. The files on disk stay.
 pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Result<(), CoreError> {
     db.execute(
-        "DELETE FROM approved_file_entry WHERE plugin_id = ?1 AND key = ?2",
+        "DELETE FROM approved_file WHERE plugin_id = ?1 AND file_key = ?2",
         params![plugin_id, key],
     )?;
     Ok(())
@@ -341,7 +341,7 @@ pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Res
 /// Drop everything a plugin picked or was approved for.
 pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
     db.execute(
-        "DELETE FROM approved_file_entry WHERE plugin_id = ?1",
+        "DELETE FROM approved_file WHERE plugin_id = ?1",
         params![plugin_id],
     )?;
     db.execute(
@@ -443,7 +443,7 @@ impl Core {
     pub fn remove_file(&self, plugin_id: &str, key: &str, entry: u32) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         self.app_db()?.execute(
-            "DELETE FROM approved_file_entry WHERE plugin_id = ?1 AND key = ?2 AND entry = ?3",
+            "DELETE FROM approved_file WHERE plugin_id = ?1 AND file_key = ?2 AND id = ?3",
             params![plugin_id, key, entry],
         )?;
         Ok(())

@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 67052da6 on 2026-11-21, diff, plus uncommitted changes.
+Last reviewed: 22c194e on 2026-11-21, diff, plus uncommitted changes.
 Deep reviewed: 7d4857a8 on 2026-11-20.
-Deferred: 1 times, last at d6424caa on 2026-11-21.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `67052da6..22c194e` and uncommitted | 2026-11-21 | diff |
 | `7d4857a8..67052da6` and uncommitted | 2026-11-21 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-048](#perf-048) | Low | deferred | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
@@ -63,9 +65,26 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-253](#mod-253) | Low | fixed | read_listed is past 100 lines and holds four jobs | plugins/uplink/backend/src/takeout/archive.rs:172 |
+| [PERF-049](#perf-049) | Low | fixed | Reading the Prepare status takes the plugin database's write lock | apps/desktop/src-tauri/src/commands/uplink/prepare.rs:50 |
+| [PERF-050](#perf-050) | Low | fixed | keychain_entry and job have no index usable on plain plugin_id | crates/core/migrations/0001-schema.sql:95 |
 
 ## Open
+
+### PERF-048
+
+**Prepare status lists the chosen files' folders and stats each file on every refetch**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC, PERF-BOUND |
+| Found | 2026-11-21 |
+| Evidence | `view` calls `ctx.files` and `ctx.offered_files`; core `describe` (`crates/core/src/plugin_host/chosen.rs:104`) stats each chosen file and `offered` (`chosen.rs:282-325`) runs `read_dir` on each chosen file's folder. `Prepare.tsx:52` refetches `uplinkPrepareStatus` on every plugin job change; Accounts and Overview call it too. |
+| Why it matters | Before, the status did one stat; now each refetch lists whole folders, usually Downloads, up to four times a second during a Takeout read. A large folder or a slow mount costs on every refetch; nothing is measured. |
+| Suggestion | Compute the offered list only when the step shows it or when files are added or removed, or cache it until then; time `prepare_status` with a 5,000-entry folder against the 200 ms page budget. |
+| Decision | Defer to 38v, Uplink's reset, 2026-11-21. |
 
 ### PERF-046
 
@@ -556,20 +575,37 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-253
+### PERF-049
 
-**read_listed is past 100 lines and holds four jobs**
+**Reading the Prepare status takes the plugin database's write lock**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-FUNC (guideline) |
-| Note | 2026-11-21: Tally::of holds the listing's sums; read_listed is 78 lines. |
+| Rule | PERF-HOLD |
+| Note | Fixed 2026-11-21: retired_steps selects retired entries and deletes only when there are some; prepare_view applies only a non-empty list. |
 | Found | 2026-11-21 |
-| Evidence | read_listed is 105 lines: it tallies the planned items, reads each entry by class in the walk closure, works out the missing classes, and builds the Snapshot. 37o1's per-file classes took it past 100. |
-| Why it matters | A reader holds the tally, the per-class closure, and the result fields in view at once. |
-| Suggestion | Pull the planned-item tally (bytes, file counts, paths) and the missing list into a small helper beside it. |
+| Evidence | `prepare_view` calls `core.apply(UPLINK, &retired_takeout_file_steps(&ctx)?)` before every read; `retired_steps` (`plugins/uplink/backend/src/takeout/chosen.rs:138-154`) runs `DELETE FROM takeout_file WHERE state = 'retired'` each time, though retired rows exist only briefly after a replace. |
+| Why it matters | Each refetch, up to four a second during a read, takes the write lock for a delete that almost never deletes anything, contending with the read job's checkpoint transactions. |
+| Suggestion | Delete only when a retired row exists, or forget retired rows once in the read job's finishing transaction in `takeout/read.rs`. |
+| Decision | Accept, fix now, 2026-11-21. |
+
+### PERF-050
+
+**keychain_entry and job have no index usable on plain plugin_id**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-INDEX |
+| Note | Fixed 2026-11-21: index_keychain_entry_on_plugin_id and index_job_on_plugin_id in 0001-schema.sql. |
+| Found | 2026-11-21 |
+| Evidence | Both tables are indexed only on `ifnull(plugin_id, '')` (lines 95 and 198) yet have `plugin_id REFERENCES plugin (id) ON DELETE CASCADE`; `lifecycle.rs:179` filters `keychain_entry` on `plugin_id = ?1` and `jobs/mod.rs:412` deletes from `job` on `plugin_id = ?1`. |
+| Why it matters | The expression index cannot serve a plain `plugin_id` filter or the cascade's lookup on a plugin delete, so both scan the table. Tens of rows today, so negligible, but a gap against the rule. |
+| Suggestion | Add `index_keychain_entry_on_plugin_id` and `index_job_on_plugin_id` in 0001-schema.sql (not yet released), or list the exception in the data model. |
 | Decision | Accept, fix now, 2026-11-21. |
 

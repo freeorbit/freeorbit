@@ -317,6 +317,15 @@
         ]
       },
       {
+        "name": "sql schema",
+        "command": "node --no-warnings tools/check/sql-schema.mjs",
+        "paths": [
+          "crates/**",
+          "plugins/*/backend/**",
+          "tools/check/sql-schema.mjs"
+        ]
+      },
+      {
         "name": "rust tests",
         "command": "node tools/check/rust-tests.mjs",
         "slow": true

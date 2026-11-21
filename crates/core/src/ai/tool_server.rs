@@ -215,7 +215,7 @@ impl Core {
     /// added, whether or not they answer now (CMT-064).
     pub(crate) fn saved_tool_servers(&self) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let mut stmt = db.prepare("SELECT address FROM tool_server ORDER BY rowid")?;
+        let mut stmt = db.prepare("SELECT address FROM tool_server ORDER BY id")?;
         let rows = stmt.query_map([], |row| row.get(0))?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
@@ -288,12 +288,9 @@ impl Core {
     /// the server changes.
     pub fn remove_tool_server(&self, address: &str) -> Result<(), CoreError> {
         let db = self.app_db()?;
+        // The schema takes each tool picked on it (plugin_tool_choice).
         db.execute(
             "DELETE FROM tool_server WHERE address = ?1",
-            params![address],
-        )?;
-        db.execute(
-            "UPDATE plugin_tool_use SET server = NULL, tool = NULL WHERE server = ?1",
             params![address],
         )?;
         Ok(())

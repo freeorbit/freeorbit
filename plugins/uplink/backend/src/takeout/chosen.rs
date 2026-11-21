@@ -134,15 +134,17 @@ pub(crate) fn in_use(ctx: &PluginContext, key: &str) -> Result<Vec<u32>, PluginE
 }
 
 /// The retired files come off core's list: forgotten once the mail that
-/// replaced them is read (D-GM-166).
+/// replaced them is read (D-GM-166). The status reads this on each refetch,
+/// so it writes only when a retired file is there (PERF-049).
 pub fn retired_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> {
     ctx.with_db(|conn| {
-        let retired: Vec<u32> = rows(conn)?
-            .into_iter()
-            .filter(|(_, (_, state))| state == "retired")
-            .map(|(entry, _)| entry)
-            .collect();
-        conn.execute("DELETE FROM takeout_file WHERE state = 'retired'", [])?;
+        let retired: Vec<u32> = conn
+            .prepare("SELECT entry FROM takeout_file WHERE state = 'retired'")?
+            .query_map([], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        if !retired.is_empty() {
+            conn.execute("DELETE FROM takeout_file WHERE state = 'retired'", [])?;
+        }
         Ok(retired
             .into_iter()
             .map(|entry| CoreStep::RemoveFile {

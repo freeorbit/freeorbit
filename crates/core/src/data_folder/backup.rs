@@ -100,10 +100,10 @@ impl Core {
             let _ = fs::remove_file(&part);
         }
         result?;
-        settings::set(
+        settings::set_instant(
             &*self.app_db()?,
             settings::LAST_BACKUP,
-            &settings::now_seconds().to_string(),
+            settings::now_seconds(),
         )
     }
 
@@ -143,13 +143,13 @@ impl Core {
     /// A restore that finished, once, for the dialog after the restart.
     pub fn take_restored(&self) -> Result<Option<Restored>, CoreError> {
         let db = self.app_db()?;
-        let made = settings::get(&db, settings::RESTORED_FROM)?;
-        let Some(made) = made.and_then(|text| text.parse().ok()) else {
+        let made = settings::get_instant(&db, settings::RESTORED_FROM)?;
+        let Some(made) = made.and_then(|seconds| seconds.try_into().ok()) else {
             settings::clear(&db, settings::RESTORED_FROM)?;
             return Ok(None);
         };
         let saved = saved_keys(&db)?;
-        let cloud_address = settings::get(&db, settings::CLOUD_ADDRESS)?;
+        let cloud_address = settings::cloud(&db)?.map(|(address, _)| address);
         drop(db);
         let restored = Restored {
             made,
@@ -192,8 +192,8 @@ impl Core {
 
     /// When the last backup was made, as Unix seconds.
     pub fn last_backup(&self) -> Result<Option<u32>, CoreError> {
-        let made = settings::get(&*self.app_db()?, settings::LAST_BACKUP)?;
-        Ok(made.and_then(|text| text.parse().ok()))
+        let made = settings::get_instant(&*self.app_db()?, settings::LAST_BACKUP)?;
+        Ok(made.and_then(|seconds| seconds.try_into().ok()))
     }
 }
 
@@ -336,9 +336,9 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
     let conn = storage::open_app_db(data_dir)?;
     keep_secret_list(&conn, &replaced)?;
     distrust_restored_settings(&conn)?;
-    if let Some(made) = made {
-        settings::set(&conn, settings::RESTORED_FROM, made.trim())?;
-        settings::set(&conn, settings::LAST_BACKUP, made.trim())?;
+    if let Some(made) = made.and_then(|text| text.trim().parse().ok()) {
+        settings::set_instant(&conn, settings::RESTORED_FROM, made)?;
+        settings::set_instant(&conn, settings::LAST_BACKUP, made)?;
     }
     drop(conn);
     fs::remove_dir_all(&replaced).or_else(ignore_missing)?;
@@ -363,12 +363,9 @@ fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
         .prepare("SELECT address FROM tool_server")?
         .query_map([], |row| row.get(0))?
         .collect::<Result<_, _>>()?;
+    // A tool server's removal takes each tool picked on it (plugin_tool_choice).
     for address in saved.iter().filter(|address| !on_this_computer(address)) {
         conn.execute("DELETE FROM tool_server WHERE address = ?1", [address])?;
-        conn.execute(
-            "UPDATE plugin_tool_use SET server = NULL, tool = NULL WHERE server = ?1",
-            [address],
-        )?;
     }
     Ok(())
 }
@@ -395,9 +392,18 @@ fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError>
     }
     let old = Connection::open_with_flags(old, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     for (plugin_id, key) in saved_keys(&old)? {
+        // The app's own entries are null; the restored data may predate a
+        // plugin, so its row is added to say it is known.
+        let owner = (plugin_id != freeorbit_plugin_api::RESERVED_ID).then_some(&plugin_id);
+        if let Some(plugin_id) = owner {
+            conn.execute(
+                "INSERT OR IGNORE INTO plugin (id) VALUES (?1)",
+                params![plugin_id],
+            )?;
+        }
         conn.execute(
-            "INSERT OR IGNORE INTO plugin_secret (plugin_id, key) VALUES (?1, ?2)",
-            params![plugin_id, key],
+            "INSERT OR IGNORE INTO keychain_entry (plugin_id, secret_name) VALUES (?1, ?2)",
+            params![owner, key],
         )?;
     }
     Ok(())
