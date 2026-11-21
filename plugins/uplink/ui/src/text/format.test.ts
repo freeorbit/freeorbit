@@ -7,7 +7,10 @@ import {
   appPassword,
   archiveLine,
   dayLabel,
+  gapLine,
+  kindsLabel,
   missingArchiveLine,
+  offerLine,
   rowLine,
   savedWhere,
   sizeLines,
@@ -30,12 +33,32 @@ test("an app password loses white space of every kind", () => {
   assert.equal(appPassword(" \u3000\u2009 "), "", "nothing left");
 });
 
-// GM-01.8
-test("the summary names the parts it read", () => {
-  const status = (fileLastPart: string | null) =>
-    ({ fileName: "takeout-001.zip", fileBytes: 2048, fileParts: 3, fileLastPart }) as PrepareStatus;
-  assert.match(archiveLine(status("takeout-003.zip")), /takeout-001\.zip to takeout-003\.zip, 3 parts/);
+// GM-01.8: the summary names the files it read, by their export when they share one.
+test("the summary names the files it read", () => {
+  const status = (fileLastPart: string | null, fileExport: string | null = null) =>
+    ({ fileName: "takeout-001.zip", fileBytes: 2048, fileParts: 3, fileLastPart, fileExport }) as PrepareStatus;
+  assert.match(archiveLine(status("mail-backup.zip")), /takeout-001\.zip to mail-backup\.zip, 3 files/);
+  assert.equal(
+    archiveLine(status("takeout-003.zip", "takeout")),
+    "Read-only. takeout, 3 files, 2 KB. The files are unchanged.",
+  );
   assert.equal(archiveLine({ ...status(null), fileParts: 1 }), "Read-only. takeout-001.zip, 2 KB. The file is unchanged.");
+});
+
+// GM-01.2, GM-01.3, GM-01.8 (D-GM-150, D-GM-153, D-GM-154)
+test("the chosen files' lines say what each holds, what is offered, and what is left out", () => {
+  assert.equal(kindsLabel(["contacts", "mail"]), "Mail, Contacts");
+  assert.equal(kindsLabel(["calendars"]), "Calendar");
+  assert.equal(kindsLabel([]), "No mail, contacts, or calendars");
+  assert.equal(kindsLabel(null), "Known once read");
+  assert.equal(offerLine([{ name: "t-2-001.zip", bytes: 2048 }]), "1 more file from this export is in this folder: t-2-001.zip, 2 KB.");
+  assert.equal(
+    offerLine([{ name: "a", bytes: 1 }, { name: "b", bytes: 1 }, { name: "c", bytes: 1 }]),
+    "3 more files from this export are in this folder: a, b, and c.",
+  );
+  assert.equal(offerLine(Array(4).fill({ name: "x", bytes: 1 })), "4 more files from this export are in this folder.");
+  assert.equal(gapLine(["t-002.zip"]), "t-002.zip is not in the list, so what it holds would not be read. Add it, or read without it.");
+  assert.match(gapLine(["a", "b"]), /^a and b are not in the list, so what they hold/);
 });
 
 test("a row says its kinds, then which guide it has", () => {

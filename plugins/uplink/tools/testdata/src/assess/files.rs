@@ -328,17 +328,28 @@ mod tests {
         );
     }
 
-    // GM-01.13: a moved file is named, with the way back.
+    // GM-01.13: a moved file is named, with the way back; chosen again by
+    // name, it takes its old entry's place and keeps what was read.
     #[test]
-    fn a_moved_file_is_named() {
+    fn a_moved_file_is_named_and_can_be_chosen_again() {
         let (dir, core) = build_state("gmail-assess-file-gone");
-        let status = status(&core);
-        assert!(status.file_missing && status.files[0].missing);
-        assert!(!dir
-            .path()
-            .join(PATH_FOLDER)
-            .join(&status.files[0].name)
-            .exists());
+        let before = status(&core);
+        assert!(before.file_missing && before.files[0].missing);
+        let name = before.files[0].name.clone();
+        assert!(!dir.path().join(PATH_FOLDER).join(&name).exists());
+        let added = choose(&core, &[dir.path().join("moved-away").join(&name)]).unwrap();
+        assert!(added.refused.is_empty());
+        let after = status(&core);
+        assert_eq!(
+            names(&after),
+            [name.as_str()],
+            "listed once, not added beside"
+        );
+        assert!(
+            !after.file_missing && after.files[0].read,
+            "what was read is kept"
+        );
+        assert_eq!(after.summary, before.summary);
     }
 
     // GM-01.12, D-GM-166: Gmail connected over a Takeout takes the mail,

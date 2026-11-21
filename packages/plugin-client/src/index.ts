@@ -4,6 +4,7 @@ export {
   openMailDraft,
   openWebAddress,
   pickFile,
+  pickFiles,
   pickFolder,
   pickSaveTarget,
   pickedName,

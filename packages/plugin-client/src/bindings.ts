@@ -2801,6 +2801,13 @@ export type PrepareStatus_Deserialize = {
 	/**  How many files are chosen. */
 	fileParts: number,
 	/**
+	 *  The one export every chosen file belongs to, to name them by; None
+	 *  with files of several exports or none.
+	 */
+	fileExport?: string | null,
+	/**  Files added after the read are being read (D-GM-152). */
+	readingNew: boolean,
+	/**
 	 *  The last chosen file's name when there are several, so the summary
 	 *  names the files it read (GM-01.8).
 	 */
@@ -2846,6 +2853,13 @@ export type PrepareStatus_Serialize = {
 	fileBytes: number,
 	/**  How many files are chosen. */
 	fileParts: number,
+	/**
+	 *  The one export every chosen file belongs to, to name them by; None
+	 *  with files of several exports or none.
+	 */
+	fileExport: string | null,
+	/**  Files added after the read are being read (D-GM-152). */
+	readingNew: boolean,
 	/**
 	 *  The last chosen file's name when there are several, so the summary
 	 *  names the files it read (GM-01.8).
@@ -3104,6 +3118,8 @@ export type ReplaceAsk = {
 	/**  The export the read mail came from. */
 	export: string,
 	messages: number,
+	/**  The user said replace, and every file is being read again. */
+	reading: boolean,
 };
 
 /**  What the user marks a company did, with its own field (DR-10, DR-11). */

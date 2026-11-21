@@ -2,7 +2,7 @@
 
 Last reviewed: 67052da6 on 2026-11-21, diff, plus uncommitted changes.
 Deep reviewed: 7d4857a8 on 2026-11-20.
-Deferred: none.
+Deferred: 1 times, last at d6424caa on 2026-11-21.
 
 ## Light runs
 

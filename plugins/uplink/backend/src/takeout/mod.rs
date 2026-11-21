@@ -64,6 +64,11 @@ pub struct PrepareStatus {
     pub file_bytes: u64,
     /// How many files are chosen.
     pub file_parts: u32,
+    /// The one export every chosen file belongs to, to name them by; None
+    /// with files of several exports or none.
+    pub file_export: Option<String>,
+    /// Files added after the read are being read (D-GM-152).
+    pub reading_new: bool,
     /// The last chosen file's name when there are several, so the summary
     /// names the files it read (GM-01.8).
     pub file_last_part: Option<String>,
@@ -219,6 +224,9 @@ pub fn status(
         file_name: file.map(|file| file.name.clone()),
         file_bytes: chosen.files.iter().map(|file| file.bytes).sum(),
         file_parts: chosen.files.len() as u32,
+        file_export: chosen.export.clone(),
+        reading_new: summary.is_some()
+            && archive_job.is_some_and(|job| job.state == JobState::Running),
         file_last_part: chosen
             .files
             .last()

@@ -16,7 +16,7 @@ export interface FileFilter {
  * person would give the system pickers, as the link stub does for links
  * (e2e-test skill). An answer not set opens the real picker.
  */
-type PickStubWindow = { __freeorbitPickStub?: { file?: string; folder?: string; save?: string } };
+type PickStubWindow = { __freeorbitPickStub?: { file?: string; files?: string[]; folder?: string; save?: string } };
 
 function stubbed(kind: "file" | "folder" | "save"): string | undefined {
   return (globalThis as PickStubWindow).__freeorbitPickStub?.[kind];
@@ -28,6 +28,16 @@ export async function pickFile(options: { title: string; filters?: FileFilter[] 
   if (stub !== undefined) return stub;
   const picked = await open({ multiple: false, directory: false, ...options });
   return typeof picked === "string" ? picked : null;
+}
+
+/** Ask for one or more existing files, chosen together. Empty when the user cancels. */
+export async function pickFiles(options: { title: string; filters?: FileFilter[] }): Promise<string[]> {
+  const stub = (globalThis as PickStubWindow).__freeorbitPickStub;
+  if (stub?.files !== undefined) return stub.files;
+  if (stub?.file !== undefined) return [stub.file];
+  const picked = await open({ multiple: true, directory: false, ...options });
+  if (Array.isArray(picked)) return picked;
+  return typeof picked === "string" ? [picked] : [];
 }
 
 /** Ask for one folder. Null when the user cancels. */

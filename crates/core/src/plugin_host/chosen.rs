@@ -215,6 +215,41 @@ fn read_full(file: &mut File, buf: &mut [u8]) -> std::io::Result<usize> {
     Ok(filled)
 }
 
+/// Point a chosen entry whose file is gone at a pick of the same name, so a
+/// moved file chosen again keeps its entry (GM-01.13). Returns the picks
+/// left to add.
+pub(crate) fn repoint_moved(
+    db: &Connection,
+    plugin_id: &str,
+    key: &str,
+    rows: &[Row],
+    picks: Vec<(PathBuf, String, u64)>,
+) -> Result<Vec<(PathBuf, String, u64)>, CoreError> {
+    let mut left = Vec::with_capacity(picks.len());
+    for pick in picks {
+        let moved = rows
+            .iter()
+            .find(|row| row.name == pick.1 && !row.path.is_file());
+        match moved {
+            Some(row) => {
+                db.execute(
+                    "UPDATE approved_file_entry SET path = ?1, bytes = ?2
+                     WHERE plugin_id = ?3 AND key = ?4 AND entry = ?5",
+                    params![
+                        pick.0.to_string_lossy().as_ref(),
+                        pick.2 as i64,
+                        plugin_id,
+                        key,
+                        row.entry
+                    ],
+                )?;
+            }
+            None => left.push(pick),
+        }
+    }
+    Ok(left)
+}
+
 /// Add checked picks after the key's last entry. Each gets a number never
 /// used before.
 pub(crate) fn add_rows(

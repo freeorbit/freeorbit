@@ -20,7 +20,8 @@ import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@fr
 import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { BringMail } from "./BringMail.tsx";
-import { Bring } from "./BringTakeout.tsx";
+import { Bring, ReplaceMailDialog } from "./BringTakeout.tsx";
+import { chosenStyles } from "./ChosenFiles.tsx";
 import { openingStep, prepareDone, prepareSteps, type StepId } from "./prepareSteps.ts";
 import { Setup } from "./Setup.tsx";
 import { useArchiveActions } from "./useArchiveActions.ts";
@@ -60,7 +61,8 @@ export function Prepare() {
     setStep(openingStep(status, setup));
   }, [loaded, status, setup]);
 
-  const { pickError, chooseArchive, readArchive, forgetArchive, resumeRead } = useArchiveActions({ setStatus, setStep, setError, run });
+  const archive = useArchiveActions({ setStatus, setStep, setError, run });
+  const { pickError, chooseFiles, readArchive, forgetArchive } = archive;
 
   const picked = choice?.providers.find((row) => row.id === choice.pickedId);
   const chosen = choice?.providers.find((row) => row.id === selected);
@@ -68,6 +70,12 @@ export function Prepare() {
 
   return (
     <div className={styles.page}>
+      <ReplaceMailDialog
+        status={status}
+        busy={busy}
+        onKeep={() => void archive.keepMail()}
+        onReplace={() => void archive.replaceMail()}
+      />
       <PartHeader
         plugin="Uplink"
         pluginHref={`#/plugins/${PLUGIN}`}
@@ -81,7 +89,14 @@ export function Prepare() {
         open={step}
         onOpen={setStep}
         aside={
-          status && <ArchiveAside status={status} busy={busy} onForget={() => void forgetArchive()} />
+          status && (
+            <ArchiveAside
+              status={status}
+              busy={busy}
+              onAdd={() => void chooseFiles()}
+              onForget={() => void forgetArchive()}
+            />
+          )
         }
       >
           {/* The first step always offers Gmail over IMAP beside the archive, tagged Advanced (GM-26, APP-19). */}
@@ -90,7 +105,7 @@ export function Prepare() {
               status={status}
               busy={busy}
               onStatus={setStatus}
-              onChoose={() => void chooseArchive()}
+              onChoose={() => void chooseFiles()}
               onRead={() => void readArchive()}
               onForget={() => void forgetArchive()}
               run={run}
@@ -99,10 +114,14 @@ export function Prepare() {
                   status={status}
                   busy={busy}
                   pickError={pickError}
-                  onChoose={() => void chooseArchive()}
-                  onRead={() => void readArchive()}
-                  onForget={() => void forgetArchive()}
-                  onResume={() => void resumeRead()}
+                  actions={{
+                    onChoose: () => void chooseFiles(),
+                    onAddOffered: () => void archive.addOffered(),
+                    onRemove: (entry) => void archive.removeFile(entry),
+                    onRead: () => void readArchive(),
+                    onForget: () => void forgetArchive(),
+                    onResume: () => void archive.resumeRead(),
+                  }}
                 />
               }
             />
@@ -280,7 +299,17 @@ function Providers({
 }
 
 /** The line beside the steps: which Gmail or which archive this works from. */
-function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy: boolean; onForget: () => void }) {
+function ArchiveAside({
+  status,
+  busy,
+  onAdd,
+  onForget,
+}: {
+  status: PrepareStatus;
+  busy: boolean;
+  onAdd: () => void;
+  onForget: () => void;
+}) {
   if (status.mailFromGmail) {
     return (
       <p className={styles.archiveLine}>
@@ -289,13 +318,22 @@ function ArchiveAside({ status, busy, onForget }: { status: PrepareStatus; busy:
       </p>
     );
   }
-  if (!status.fileName) return <p className={styles.archiveLine}>Nothing brought in yet. Gmail is unchanged.</p>;
+  // Until the read, the chosen files are only listed in the step (gm-prepare-files).
+  if (!status.fileName || !status.summary) {
+    return <p className={styles.archiveLine}>Nothing brought in yet. Gmail is unchanged.</p>;
+  }
   return (
     <>
       <p className={styles.archiveLine}>{archiveLine(status)}</p>
-      <Button variant="text" size="small" onClick={onForget} disabled={busy}>
-        Forget this archive
-      </Button>
+      {/* Files added after the read are read alone (D-GM-152); gm-prepare's aside. */}
+      <div className={chosenStyles.asideActions}>
+        <Button variant="text" size="small" onClick={onAdd} disabled={busy}>
+          Add more files
+        </Button>
+        <Button variant="text" size="small" onClick={onForget} disabled={busy}>
+          Forget this archive
+        </Button>
+      </div>
     </>
   );
 }

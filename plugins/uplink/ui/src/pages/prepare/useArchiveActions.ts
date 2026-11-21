@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { commands, errorText, pickFile, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
+import { commands, errorText, pickFiles, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../plugin.ts";
 import type { StepId } from "./prepareSteps.ts";
@@ -13,25 +13,37 @@ interface ArchiveHost {
   run: (action: () => Promise<unknown>) => Promise<boolean>;
 }
 
-/** Choosing, reading, forgetting, and resuming the Takeout archive, with a refused pick's error kept apart. */
+/**
+ * Choosing the Takeout's files, reading them, and forgetting them (GM-01,
+ * D-GM-149 to D-GM-155): a refused pick's error is kept apart, beside the
+ * button that made it (E2E-035). Why a file was refused by the rules comes
+ * back in the status, so it stays in view.
+ */
 export function useArchiveActions({ setStatus, setStep, setError, run }: ArchiveHost) {
   const [pickError, setPickError] = useState<string | null>(null);
 
-  async function chooseArchive() {
+  async function chooseFiles() {
     setError(null);
-    const picked = await pickFile({
-      title: "Choose a Takeout archive",
+    const picked = await pickFiles({
+      title: "Choose your Takeout's files",
       filters: [{ name: "Takeout archive", extensions: ["zip", "tgz", "gz"] }],
     });
-    if (!picked) return;
-    // A refused pick is said beside the button that made it (E2E-035).
+    if (picked.length === 0) return;
     setPickError(null);
     try {
-      setStatus(await unwrap(commands.uplinkNoteArchive(picked)));
+      setStatus((await unwrap(commands.uplinkAddArchiveFiles(picked))).status);
       setStep("connect");
     } catch (err) {
       setPickError(errorText(err));
     }
+  }
+
+  async function addOffered() {
+    await run(async () => setStatus((await unwrap(commands.uplinkAddOfferedFiles())).status));
+  }
+
+  async function removeFile(entry: number) {
+    await run(async () => setStatus(await unwrap(commands.uplinkRemoveArchiveFile(entry))));
   }
 
   async function readArchive() {
@@ -55,5 +67,23 @@ export function useArchiveActions({ setStatus, setStep, setError, run }: Archive
     });
   }
 
-  return { pickError, chooseArchive, readArchive, forgetArchive, resumeRead };
+  async function keepMail() {
+    await run(async () => setStatus(await unwrap(commands.uplinkKeepMail())));
+  }
+
+  async function replaceMail() {
+    await run(async () => setStatus(await unwrap(commands.uplinkReplaceMail())));
+  }
+
+  return {
+    pickError,
+    chooseFiles,
+    addOffered,
+    removeFile,
+    readArchive,
+    forgetArchive,
+    resumeRead,
+    keepMail,
+    replaceMail,
+  };
 }
