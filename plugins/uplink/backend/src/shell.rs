@@ -59,6 +59,19 @@ pub fn read_archive_steps() -> Vec<CoreStep> {
     steps
 }
 
+/// Read the files chosen since the read, alone, adding what they hold to
+/// what was read (D-GM-152).
+pub fn read_new_files_steps() -> Vec<CoreStep> {
+    vec![
+        delete_job(crate::takeout::JOB_KIND),
+        start_job(
+            crate::takeout::JOB_KIND,
+            crate::takeout::JOB_TITLE,
+            crate::takeout::JOB_PART,
+        ),
+    ]
+}
+
 /// Forget the archive and all that was read from it (GM-01, GM-02).
 pub fn forget_archive_steps() -> Vec<CoreStep> {
     let mut steps = drop_archive_steps();

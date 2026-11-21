@@ -15,4 +15,6 @@ pub enum CoreStep {
     Plugin { step: String },
     /// Forget a file the user picked. The file on disk is left as it is.
     ForgetFile { key: String },
+    /// Take one chosen file off a key's list. The file on disk is left as it is.
+    RemoveFile { key: String, entry: u32 },
 }

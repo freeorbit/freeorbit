@@ -157,18 +157,18 @@ pub fn file_name(profile: Profile) -> String {
 pub(crate) fn read_d32(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
     let archive = build(profile, DEFAULT_SEED);
-    let first = if archive.parts.len() == 1 {
+    let chosen = if archive.parts.len() == 1 {
         let path = core.data_dir().join(file_name(profile));
         let files: Vec<_> = archive.files().cloned().collect();
         write_file(&path, &zip_bytes(&files, DEFAULT_SEED).map_err(other)?).map_err(other)?;
-        path
+        vec![path]
     } else {
         let folder = core
             .data_dir()
             .join(format!("Takeout-d32-{}", profile.name()));
-        assess::write_parts(&archive, assess::Form::Zip, &folder).map_err(other)?[0].clone()
+        assess::write_parts(&archive, assess::Form::Zip, &folder).map_err(other)?
     };
-    core.note_file(UPLINK, uplink::FILE_KEY, &first)?;
+    assess::files::choose(core, &chosen)?;
     uplink::read_takeout(&core.context(UPLINK)?, &mut || false)?;
     set_up(core, "fastmail", MARA)?;
     core.set_journey_place(UPLINK, "move", "")?;

@@ -139,6 +139,9 @@ Copying mail and scanning run as background jobs in core. A model download shows
 - Jobs report progress to the shell status bar and to the block on the plugin overview.
 - The runner is one background thread, started when the app opens. A job id is `{plugin-id}:{kind}`. Quitting marks a running job paused. Turning a plugin off pauses its jobs and waits until the thread is outside that plugin.
 - The first job reads a Takeout archive. The user picks the file in a dialog. Core stores the path. The plugin sees the name, the size, and a read-only handle, and never the path.
+- A key holds a list of picked files, each with an entry number never used again (D-APP-083). A Takeout comes as several files, and the user chooses each.
+  - Core reads each file's export and part from its name. It offers the export's other files beside a chosen one, and adds them only on the user's word.
+  - Core never joins files by itself. A file picked twice, by path or by bytes, is kept once.
 - A plugin writes a file only to a save target: a file or a folder the user picked in a save dialog. No manifest line is needed, because the user's pick is the approval.
   - Core stores the path under a key. The plugin opens that one file for writing, or creates a plain-named file inside that one folder.
   - The plugin never sees the path. The app may show it to the user.

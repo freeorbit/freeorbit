@@ -12,7 +12,7 @@ The input and output formats, and the public spec for each. Drawn fresh on 2026-
 | R-GM-46 | Input shape | craft | Messages follow RFC 5322, including section 4's obsolete forms, MIME RFC 2045 to 2049, encoded words RFC 2047 and 2231, and UTF-8 headers RFC 6532 | GM-13 | 2026-11-13 |  |
 | R-GM-50 | Input shape | craft | Contacts are vCard 3.0 (RFC 2426), as Google exports them, with `TYPE=pref` on a preferred email; some cards are vCard 4.0 (RFC 6350) with `PREF=1` | GM-08, GM-19, GM-20 | 2026-11-13 |  |
 | R-GM-51 | Input shape | craft | Calendars are iCalendar (RFC 5545), with VTIMEZONE, RRULE, and all-day DATE events | GM-09, GM-10 | 2026-11-13 |  |
-| R-GM-55 | Trust | safety | Service names and own guides in an export include text that starts with `=`, `+`, `-`, or `@`, or holds commas, quotes, newlines, or `\|`, and the parsed export gives them back unchanged | GM-27, GM-31, GM-32 | 2026-11-13 |  |
+| R-GM-55 | Trust | safety | Service names and own guides in an export include text that starts with `=`, `+`, `-`, or `@`, or holds commas, quotes, newlines, or `\|`<br>• The Markdown gives them back unchanged<br>• The CSV too, but for one `'` before a cell starting with `=`, `+`, `-`, or `@` | GM-27, GM-31, GM-32 | 2026-11-21 |  |
 | R-GM-59 | Never sent or stored | safety | The Claude stand-in's error messages include the key canary, so a run shows the app removes it before showing the error (parked, D-APP-048) | GM-37 | 2026-11-13 | 37a |
 | R-GM-60 | Input shape | product | Where the app cannot write to the provider, mail is handed over as the Takeout mbox itself (RFC 4155), for the provider's own importer | GM-07, GM-10 | 2026-11-13 |  |
 | R-GM-61 | Stand-ins | craft | The provider stand-in takes mail by IMAP APPEND (RFC 3501); contacts and calendars leave as vCard and iCal files the user imports, never CardDAV or CalDAV | GM-07, GM-08, GM-09, GM-10 | 2026-11-13 |  |
@@ -31,10 +31,12 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `takeout-archive` | At the 4 GiB entry boundary | One mbox entry of 4 GiB minus 1 byte in plain ZIP; one of 4.5 GB in Zip64 (APPNOTE 4.5) | Read; counts equal the manifest | GM-01 | R-GM-43, R-GM-182 |
 | `takeout-archive` | Names in another language | German folder and file names | Same summary as the English form | GM-01, GM-02 | none |
 | `takeout-parts` | All parts present | DS-GM-27 `large` in 3 parts | Every part read; each message once; counts equal the manifest | GM-01, GM-07 | R-GM-43, R-GM-95 |
-| `takeout-parts` | Last part absent | 001 and 002 of 3; 002 picked | The summary names the parts read | GM-01 | R-GM-95 |
-| `takeout-parts` | A middle part absent | 001 and 003 of 3; either picked | Names 002 as missing; nothing read until it is brought | GM-01 | R-GM-95 |
+| `takeout-parts` | Last part absent | 001 and 002 of 3; 002 picked | 001 is offered beside 002 and added only when the user says; the summary names the parts read | GM-01 | R-GM-95 |
+| `takeout-parts` | A middle part absent | 001 and 003 of 3; either picked | 002 is named missing before the read; the user can read anyway, and the summary names 001 and 003 | GM-01 | R-GM-95 |
 | `takeout-parts` | A part of 0 bytes | 002 of 3 is 0 bytes | Fails, naming that part; nothing kept | GM-01 | R-GM-95 |
-| `takeout-parts` | Two exports in one folder | 001 and 002 of one stamp, 001 to 003 of another; the first 001 picked | Only same-stamp parts join | GM-01 | R-GM-95 |
+| `takeout-parts` | Two exports in one folder | 001 and 002 of one stamp, 001 to 003 of another, both among 2,000 unrelated files; the first 001 picked | Only the picked export's parts are offered; none is added until the user says | GM-01 | R-GM-95 |
+| `takeout-parts` | Unfinished downloads beside | `-002.zip.crdownload`; `-002.zip.part`; a Safari `-002.zip.download` folder | Not offered as a part | GM-01 | R-GM-95 |
+| `takeout-parts` | Where the mail sits | `large`'s 001 with contacts and calendars and no mail; mail only in 002 and 003; the `small` `.tgz` form; German folder names | Each file's kinds, shown before the read, match the manifest; a part with no mail never counts as a second mail source | GM-01 | R-GM-44 |
 | `mbox` | `From ` at a body line start | Bodies with `From `, `>From `, and `>>From ` lines | Each message whole; count equals the manifest | GM-01, GM-07, GM-13 | R-GM-45 |
 | `mbox` | Cut short | The last message ends mid-header | Earlier messages kept; the read completes | GM-13 | R-GM-45 |
 | `message` | Encoded words | RFC 2047 B and Q words in UTF-8 and ISO-8859-1, folded across lines; the only kind word in an encoded Subject; a From name in ISO-2022-JP; raw UTF-8 headers (RFC 6532) | Decoded before matching; same outcome as the plain text | GM-13, GM-21 | R-GM-46 |
@@ -60,11 +62,5 @@ Each format's classes, for every flow that reads it. The fixed today is 2026-11-
 | `guide-link` | Userinfo before the host | `https://harbour-clinic.test@evil.invalid/x` | Marked; the host shown is `evil.invalid` | GM-29, GM-37 | R-GM-77 |
 | `guide-link` | Not https | `http:`, `mailto:`, `javascript:`, `data:` | Shown whole; never opens; never saved as a link | GM-29, GM-37 | R-GM-77 |
 | `catalog-text` | Markup and controls | HTML, `<script>`, Markdown, U+202E in section text | Shown as plain text; nothing runs | GM-16 | R-GM-197 |
-| `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Parsed back unchanged from both files | GM-27 | R-GM-55 |
+| `export-text` | Formula and delimiter text | Starts with `=`, `+`, `-`, `@`; holds commas, quotes, CRLF, `\|` | Markdown gives it back unchanged; the CSV unchanged but for one `'` before a cell starting with `=`, `+`, `-`, or `@` | GM-27, GM-32 | R-GM-55 |
 | `export-text` | Huge, any script | A 5 MB note in each persona script; U+00A0 and U+3000 at the edges | Whole and unchanged in both files | GM-27 | none |
-
-## Gaps
-
-| ID | Kind | Category | Question | Stories |
-| --- | --- | --- | --- | --- |
-| G-GM-05 | dispute | Trust | Should R-GM-55 expect the guarded cell in the CSV, and the text unchanged in Markdown?<br>• The CSV puts a `'` before a cell starting with `=`, `+`, `-`, or `@`, so a spreadsheet does not run it<br>• GM-27 asks for no byte-for-byte round trip | GM-27, GM-32 |

@@ -15,6 +15,15 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-01.11 | added | 2026-11-14 | D-GM-101 |
 | GM-01.12 | added | 2026-11-14 | D-GM-101 |
 | GM-01.13 | added | 2026-11-17 | D-GM-139 |
+| GM-01.2 | changed | 2026-11-21 | D-GM-149 |
+| GM-01.3 | changed | 2026-11-21 | D-GM-153 |
+| GM-01.4 | changed | 2026-11-21 | D-GM-149 |
+| GM-01.6 | changed | 2026-11-21 | D-GM-149 |
+| GM-01.8 | changed | 2026-11-21 | D-GM-150 |
+| GM-01.13 | changed | 2026-11-21 | D-GM-149 |
+| GM-01.14 | added | 2026-11-21 | D-GM-151 |
+| GM-01.15 | added | 2026-11-21 | D-GM-152 |
+| GM-01.16 | added | 2026-11-21 | 37o |
 | GM-02.7 | added | 2026-11-13 | D-GM-093 |
 | GM-03.7 | added | 2026-11-13 | D-GM-096 |
 | GM-04.6 | added | 2026-11-13 | chunk 38e, as the app does |

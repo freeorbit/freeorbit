@@ -52,14 +52,18 @@ pub fn write_tgz(built: &Built, path: &Path) -> Result<(), String> {
     write_file(path, &bytes)
 }
 
-/// Read an archive the way the app does: core approves it and finds its
-/// numbered parts, then the plugin reads it, in a throwaway data folder.
+/// Read an archive the way the app does: core approves it and the export's
+/// other numbered parts beside it, then the plugin reads it, in a throwaway
+/// data folder.
 pub fn inspect_takeout(path: &Path) -> Result<TakeoutSnapshot, String> {
     let uplink = freeorbit_uplink::ID;
     let data = tempfile::tempdir().map_err(|err| err.to_string())?;
     let core = crate::open(data.path()).map_err(|err| err.to_string())?;
     core.install(uplink, &[]).map_err(|err| err.to_string())?;
     core.note_file(uplink, FILE_KEY, path)
+        .map_err(|err| err.to_string())?;
+    // The export's other numbered parts beside it, as "Add them" adds them.
+    core.add_offered(uplink, FILE_KEY)
         .map_err(|err| err.to_string())?;
     let ctx = core.context(uplink).map_err(|err| err.to_string())?;
     freeorbit_uplink::inspect_takeout(&ctx).map_err(|err| err.to_string())
@@ -109,7 +113,7 @@ fn mtime(seed: u64) -> u64 {
     1_761_619_200 + (seed % 86_400)
 }
 
-pub(super) fn zip_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
+pub(crate) fn zip_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8>, String> {
     zip_with(files, zip_options(seed))
 }
 
@@ -163,7 +167,7 @@ pub(super) fn tgz_bytes(files: &[(String, Vec<u8>)], seed: u64) -> Result<Vec<u8
     Ok(cursor.into_inner())
 }
 
-pub(super) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
+pub(crate) fn write_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             std::fs::create_dir_all(parent).map_err(|err| err.to_string())?;

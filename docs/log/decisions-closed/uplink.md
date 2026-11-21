@@ -4,6 +4,7 @@ Decisions in uplink that a later one replaced, with what replaced them. Cite one
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-093 | 2026-11-13 | Mailbox size is messages and bytes, Spam, Trash, and Drafts included; a missing part is brought first, and the summary names the parts read; no Mail folder gives zero mail. | Ken accepted the 38d test-data draft's answers, 2026-11-13. | superseded by D-GM-155 |
 | D-GM-056 | 2026-11-04 | Publishing is a hand-started publish.yml with a tag input; staging adds a fixed footer with the supported systems and, until the host exists, that it does not self-update. | Pressing Run stays the approval for every release step. | moved to D-ST-087 |
 | D-GM-054 | 2026-11-03 | Chunk 22. A draft guide stays outside `data/services/` until `accept`, so only reviewed guides ship. Commands are built first, and the TUI follows one real batch of 5 services. | A wrong step cannot reach users through a missed review, and a real batch may change the flow the TUI would sit on. | superseded by D-GM-064 |
 | D-GM-049 | 2026-11-02 | Work repeated a third time becomes a small script that reads the repo's shape, needs no new dependency, and reports facts. | One session hand-wrote about 45 check commands and 42 ledger edits, and one edit misplaced 22 findings. | moved to D-WF-089 |

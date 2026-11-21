@@ -590,7 +590,7 @@ fn the_saved_file_holds_every_selected_message_from_every_part() {
         &dir.path().join("split"),
     )
     .unwrap();
-    core.note_file(UPLINK, uplink::FILE_KEY, &parts[1]).unwrap();
+    assess::files::choose(&core, &parts).unwrap();
     let ctx = core.context(UPLINK).unwrap();
     uplink::read_takeout(&ctx, &mut || false).unwrap();
     crate::prepared::set_up(&core, "proton", MARA).unwrap();

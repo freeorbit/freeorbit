@@ -102,9 +102,28 @@ impl PluginContext {
         self.files.info(&self.plugin_id, key)
     }
 
-    /// Read-only handles for that file, in part order.
+    /// Read-only handles for every file under the key, in list order.
     pub fn open_file(&self, key: &str) -> Result<Vec<std::fs::File>, PluginError> {
         self.files.open(&self.plugin_id, key)
+    }
+
+    /// Every file chosen under the key, in the order they were chosen.
+    pub fn files(&self, key: &str) -> Result<Vec<ApprovedFile>, PluginError> {
+        self.files.list(&self.plugin_id, key)
+    }
+
+    /// Read-only handles for the named entries under the key, in that order.
+    pub fn open_entries(
+        &self,
+        key: &str,
+        entries: &[u32],
+    ) -> Result<Vec<std::fs::File>, PluginError> {
+        self.files.open_entries(&self.plugin_id, key, entries)
+    }
+
+    /// The chosen files' exports' other files beside them, not chosen yet.
+    pub fn offered_files(&self, key: &str) -> Result<Vec<crate::files::OfferedFile>, PluginError> {
+        self.files.offered(&self.plugin_id, key)
     }
 
     /// Write the file the user picked in a save dialog under this key, whole

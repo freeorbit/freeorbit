@@ -27,7 +27,7 @@ pub use assistant::{
 };
 pub use context::{AppDay, PluginContext};
 pub use error::{ManifestError, PluginError};
-pub use files::{ApprovedFile, ApprovedFiles};
+pub use files::{ApprovedFile, ApprovedFiles, OfferedFile};
 pub use handover::{HandoverFields, HandoverItem, HandoverKind, HandoverReceipt};
 pub use hosts::{ApprovedHost, ApprovedHosts};
 pub use jobs::{JobProgress, JobRun, JobSnapshot, JobState, SilentProgress};

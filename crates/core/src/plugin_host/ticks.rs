@@ -23,6 +23,7 @@ impl Core {
                     self.plugin(plugin_id)?.run_step(&ctx, step)?;
                 }
                 CoreStep::ForgetFile { key } => self.forget_file(plugin_id, key)?,
+                CoreStep::RemoveFile { key, entry } => self.remove_file(plugin_id, key, *entry)?,
             }
         }
         Ok(())

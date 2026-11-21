@@ -41,7 +41,7 @@ fn read_archive(core: &Core, profile: Profile) {
     let folder = core.data_dir().join(format!("d27-{}", profile.name()));
     let parts =
         assess::write_parts(&assess::build(profile, DEFAULT_SEED), Form::Zip, &folder).unwrap();
-    core.note_file(UPLINK, uplink::FILE_KEY, &parts[0]).unwrap();
+    crate::assess::files::choose(core, &parts).unwrap();
     let ctx = core.context(UPLINK).unwrap();
     uplink::clear_takeout(&ctx).unwrap();
     uplink::read_takeout(&ctx, &mut || false).unwrap();

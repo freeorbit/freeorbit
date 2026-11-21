@@ -237,16 +237,24 @@ fn the_assess_states_hold_what_they_say_and_leave_the_archive_alone() {
 
     let (dir, core) = build_state("gmail-assess-parts-missing");
     let ctx = core.context(UPLINK).unwrap();
-    let file = ctx.file(uplink::FILE_KEY).unwrap().unwrap();
-    // Picking 002 finds 001 beside it; the app names an archive by its first part.
-    assert_eq!(file.name, "takeout-20261028T000000Z-001.zip");
-    assert_eq!(file.parts, 2, "001 and 002 are found; 003 is absent");
-    // GM-01.8: a missing last part cannot be seen, so the parts read are named.
+    // 002 was chosen, then 001 beside it offered and added (GM-01.3).
     let status = uplink::prepare_status(&ctx, None, None).unwrap();
+    let names: Vec<&str> = status.files.iter().map(|f| f.name.as_str()).collect();
     assert_eq!(
-        status.file_last_part.as_deref(),
-        Some("takeout-20261028T000000Z-002.zip")
+        names,
+        [
+            "takeout-20261028T000000Z-002.zip",
+            "takeout-20261028T000000Z-001.zip"
+        ]
     );
+    // GM-01.8: a missing last part cannot be seen, so the files read are named.
+    assert!(status.files.iter().all(|f| f.read));
+    assert!(status.gaps.is_empty(), "a last part left out is not a gap");
+    assert!(
+        status.offered.is_empty(),
+        "nothing else of the export is beside them"
+    );
+    assert!(uplink::takeout_summary(&ctx).unwrap().is_some());
     assert!(!dir
         .path()
         .join(PATH_FOLDER)
