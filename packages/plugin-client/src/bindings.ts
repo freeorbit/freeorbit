@@ -2533,9 +2533,12 @@ export type MyCompany_Deserialize = {
 	name: string,
 	contact: Contact_Deserialize,
 	origin: Origin,
-	/**  When the list entry was checked, for a company from the list. */
+	/**  When the matched list entry was checked. None when it matched none. */
 	checked?: string | null,
-	/**  The domains it arrived with from Uplink (DR-05). Empty for others. */
+	/**
+	 *  Its registered domains: from Uplink, or from its typed email and
+	 *  form address (DR-04, DR-05).
+	 */
 	domains: string[],
 	/**  It takes its contact from the shipped list (DR-03, DR-05). */
 	matched: boolean,
@@ -2552,9 +2555,12 @@ export type MyCompany_Serialize = {
 	name: string,
 	contact: Contact_Serialize,
 	origin: Origin,
-	/**  When the list entry was checked, for a company from the list. */
+	/**  When the matched list entry was checked. None when it matched none. */
 	checked: string | null,
-	/**  The domains it arrived with from Uplink (DR-05). Empty for others. */
+	/**
+	 *  Its registered domains: from Uplink, or from its typed email and
+	 *  form address (DR-04, DR-05).
+	 */
 	domains: string[],
 	/**  It takes its contact from the shipped list (DR-03, DR-05). */
 	matched: boolean,

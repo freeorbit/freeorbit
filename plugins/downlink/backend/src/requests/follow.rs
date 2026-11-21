@@ -2,7 +2,6 @@
 //! closing and reopening, and the check after an erasure (DR-12 to DR-15).
 //! The letters themselves are in `follow_letters`.
 
-use freeorbit_plugin_api::rusqlite::{params, Connection};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -10,7 +9,7 @@ use specta::Type;
 use super::follow_letters::{attachments, complaint_letter, reminder_letter, Source};
 use super::insert_request;
 use super::progress::{ordered, Event, EventKind, Status};
-use super::store::{insert_event, rights_text, stored};
+use super::store::{self, insert_event, stored};
 use super::view::{request, RequestView};
 use crate::dates::Date;
 use crate::laws::RightId;
@@ -282,7 +281,7 @@ pub fn close(
             Some(outcome.as_str()),
             None,
         )?;
-        set_check_day(tx, id, check)?;
+        store::set_check_day(tx, id, check)?;
         Ok(())
     })?;
     request(ctx, id, today)
@@ -330,7 +329,7 @@ pub fn set_check(
             "The check cannot be before today.".into(),
         ));
     }
-    ctx.with_db(|conn| set_check_day(conn, id, check_on))?;
+    ctx.with_db(|conn| store::set_check_day(conn, id, check_on))?;
     request(ctx, id, today)
 }
 
@@ -349,22 +348,11 @@ pub fn check_again(ctx: &PluginContext, id: u32, today: Date) -> Result<RequestV
     let fresh = ctx.with_tx(|tx| {
         let company = stored(tx, id)?.company_id;
         let fresh = insert_request(tx, lives.as_ref(), company, today)?;
-        tx.execute(
-            "UPDATE request SET rights = ?2 WHERE id = ?1",
-            params![fresh, rights_text(&[RightId::Access])],
-        )?;
-        set_check_day(tx, id, None)?;
+        store::set_rights(tx, fresh, &[RightId::Access], "")?;
+        store::set_check_day(tx, id, None)?;
         Ok(fresh)
     })?;
     request(ctx, fresh, today)
-}
-
-fn set_check_day(conn: &Connection, id: u32, check_on: Option<Date>) -> Result<(), PluginError> {
-    conn.execute(
-        "UPDATE request SET check_on = ?2 WHERE id = ?1",
-        params![id, check_on.map(|day| day.to_string())],
-    )?;
-    Ok(())
 }
 
 /// The default check: six months after closing, the month-end case kept by `add_months`.

@@ -1,12 +1,13 @@
 //! The companies on the user's list, stored in the plugin's database:
 //! picked from the shipped list (DR-03), or added by the user (DR-04).
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::own::{blank_to_none, check_own, OwnCompany, OwnProblems};
+use super::store::{self, NewCompany};
 use super::{contact_domains, fold, Existing};
 use crate::dates::Date;
 
@@ -20,7 +21,7 @@ pub enum Origin {
 }
 
 impl Origin {
-    fn as_str(self) -> &'static str {
+    pub(crate) fn as_str(self) -> &'static str {
         match self {
             Origin::List => "list",
             Origin::Own => "own",
@@ -28,7 +29,7 @@ impl Origin {
         }
     }
 
-    fn parse(text: &str) -> Self {
+    pub(crate) fn parse(text: &str) -> Self {
         match text {
             "own" => Origin::Own,
             "uplink" => Origin::Uplink,
@@ -54,9 +55,10 @@ pub struct MyCompany {
     pub name: String,
     pub contact: Contact,
     pub origin: Origin,
-    /// When the list entry was checked, for a company from the list.
+    /// When the matched list entry was checked. None when it matched none.
     pub checked: Option<String>,
-    /// The domains it arrived with from Uplink (DR-05). Empty for others.
+    /// Its registered domains: from Uplink, or from its typed email and
+    /// form address (DR-04, DR-05).
     pub domains: Vec<String>,
     /// It takes its contact from the shipped list (DR-03, DR-05).
     pub matched: bool,
@@ -81,34 +83,9 @@ pub enum OwnSaved {
     Problems { problems: OwnProblems },
 }
 
-fn read_company(
-    row: &freeorbit_plugin_api::rusqlite::Row<'_>,
-) -> freeorbit_plugin_api::rusqlite::Result<MyCompany> {
-    let origin = Origin::parse(&row.get::<_, String>(5)?);
-    let matched = row.get::<_, Option<String>>(8)?.is_some();
-    Ok(MyCompany {
-        id: row.get(0)?,
-        name: row.get(1)?,
-        contact: Contact {
-            email: row.get(2)?,
-            form: row.get(3)?,
-            postal: row.get(4)?,
-        },
-        origin,
-        checked: row.get(6)?,
-        domains: row
-            .get::<_, String>(7)?
-            .lines()
-            .map(str::to_owned)
-            .collect(),
-        matched,
-        editable: is_editable(origin, matched),
-    })
-}
-
 /// The one rule for which companies the user can edit (MOD-082). The SQL in
-/// `save_own` holds the same rule, so an edit cannot get past it.
-fn is_editable(origin: Origin, matched: bool) -> bool {
+/// `store::update_own` holds the same rule, so an edit cannot get past it.
+pub(crate) fn is_editable(origin: Origin, matched: bool) -> bool {
     match origin {
         Origin::Own => true,
         Origin::Uplink => !matched,
@@ -116,23 +93,15 @@ fn is_editable(origin: Origin, matched: bool) -> bool {
     }
 }
 
-const SELECT: &str =
-    "SELECT id, name, email, form, postal, origin, checked, domains, slug FROM company";
-
 /// The companies on the user's list, in name order (DR-03, DR-04).
 pub fn my_companies(ctx: &PluginContext) -> Result<Vec<MyCompany>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut statement = conn.prepare(&format!("{SELECT} ORDER BY name COLLATE NOCASE, id"))?;
-        let rows = statement.query_map([], read_company)?;
-        Ok(rows.collect::<Result<_, _>>()?)
-    })
+    ctx.with_db(|conn| Ok(store::all(conn)?))
 }
 
 /// One company on the user's list, by id.
 pub fn my_company(ctx: &PluginContext, id: u32) -> Result<MyCompany, PluginError> {
     ctx.with_db(|conn| {
-        conn.query_row(&format!("{SELECT} WHERE id = ?1"), [id], read_company)
-            .optional()?
+        store::find(conn, id)?
             .ok_or_else(|| PluginError::Other("That company is no longer on your list.".into()))
     })
 }
@@ -143,10 +112,7 @@ fn by_name(
     except: Option<u32>,
 ) -> Result<Option<MyCompany>, PluginError> {
     let wanted = fold(name.trim());
-    let mut statement = conn.prepare(&format!("{SELECT} ORDER BY id"))?;
-    let rows = statement.query_map([], read_company)?;
-    for company in rows {
-        let company = company?;
+    for company in store::all_by_id(conn)? {
         if Some(company.id) != except && fold(company.name.trim()) == wanted {
             return Ok(Some(company));
         }
@@ -174,18 +140,18 @@ pub fn pick(
                 continue;
             }
             existing.add(&company.name, Some(slug), &[]);
-            tx.execute(
-                "INSERT INTO company (name, email, form, postal, origin, slug, checked, added)
-                 VALUES (?1, ?2, ?3, ?4, 'list', ?5, ?6, ?7)",
-                params![
-                    company.name,
-                    company.email,
-                    company.form,
-                    company.postal,
-                    company.slug,
-                    list.imported,
-                    today.to_string()
-                ],
+            store::insert(
+                tx,
+                &NewCompany {
+                    name: &company.name,
+                    email: company.email.as_deref(),
+                    form: company.form.as_deref(),
+                    postal: company.postal.as_deref(),
+                    origin: Origin::List,
+                    listed: Some((&company.slug, &list.imported)),
+                    domains: &[],
+                    added: today,
+                },
             )?;
         }
         Ok(())
@@ -212,10 +178,11 @@ pub fn save_own(
         blank_to_none(&input.postal),
     );
     // Its registered domains, so a later hand-over finds it (DR-04, DR-05).
-    let domains = contact_domains(contact.0.as_deref(), contact.1.as_deref()).join("\n");
+    let domains = contact_domains(contact.0.as_deref(), contact.1.as_deref());
     let list = ctx.with_db(|conn| Ok(super::list::current(conn)))?;
     let list = &*list;
-    let saved = ctx.with_db(|conn| {
+    // The company and its domains are saved together, or not at all (PERF-052).
+    let saved = ctx.with_tx(|conn| {
         if let Some(existing) = by_name(conn, &name, id)? {
             return Ok(Err(existing));
         }
@@ -229,39 +196,33 @@ pub fn save_own(
         };
         let id = match id {
             Some(id) => {
-                let changed = conn.execute(
-                    "UPDATE company SET name = ?2, email = ?3, form = ?4, postal = ?5, domains = ?6
-                     WHERE id = ?1
-                       AND (origin = 'own' OR (origin = 'uplink' AND slug IS NULL))",
-                    params![id, name, contact.0, contact.1, contact.2, domains],
+                let changed = store::update_own(
+                    conn,
+                    id,
+                    &name,
+                    (contact.0.as_deref(), contact.1.as_deref(), contact.2.as_deref()),
+                    &domains,
                 )?;
-                if changed == 0 {
+                if !changed {
                     return Err(PluginError::Other(
                         "Only a company you added, or one from Uplink with no list contact, can be edited here.".into(),
                     ));
                 }
                 id
             }
-            None => {
-                conn.execute(
-                    "INSERT INTO company
-                        (name, email, form, postal, origin, slug, checked, domains, added)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-                    params![
-                        name,
-                        contact.0,
-                        contact.1,
-                        contact.2,
-                        Origin::Own.as_str(),
-                        listed.map(|entry| entry.slug.as_str()),
-                        listed.map(|_| list.imported.as_str()),
-                        domains,
-                        today.to_string()
-                    ],
-                )?;
-                u32::try_from(conn.last_insert_rowid())
-                    .map_err(|_| PluginError::Other("The list is too long to add more.".into()))?
-            }
+            None => store::insert(
+                conn,
+                &NewCompany {
+                    name: &name,
+                    email: contact.0.as_deref(),
+                    form: contact.1.as_deref(),
+                    postal: contact.2.as_deref(),
+                    origin: Origin::Own,
+                    listed: listed.map(|entry| (entry.slug.as_str(), list.imported.as_str())),
+                    domains: &domains,
+                    added: today,
+                },
+            )?,
         };
         Ok(Ok((id, listed.map(|entry| entry.name.clone()))))
     })?;
@@ -277,11 +238,7 @@ pub fn save_own(
 }
 
 fn company(ctx: &PluginContext, id: u32) -> Result<Option<MyCompany>, PluginError> {
-    ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(&format!("{SELECT} WHERE id = ?1"), [id], read_company)
-            .optional()?)
-    })
+    ctx.with_db(|conn| Ok(store::find(conn, id)?))
 }
 
 #[cfg(test)]

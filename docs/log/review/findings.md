@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 22c194e on 2026-11-21, diff, plus uncommitted changes.
-Deep reviewed: 7d4857a8 on 2026-11-20.
+Last reviewed: ae0109bd on 2026-11-21, diff, plus uncommitted changes.
+Deep reviewed: ae0109bd on 2026-11-21.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `67052da6..22c194e` and uncommitted | 2026-11-21 | diff |
-| `7d4857a8..67052da6` and uncommitted | 2026-11-21 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,16 +26,22 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
+| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
+| [MOD-258](#mod-258) | Low | accepted | Takeout filter and contact keys are MAX(n) + 1 from a table name passed in | plugins/uplink/backend/src/takeout/read.rs:297 |
+| [MOD-256](#mod-256) | Low | accepted | takeout_file.state has five values in code, three in the model | plugins/uplink/backend/src/takeout/chosen.rs:231 |
+| [MOD-261](#mod-261) | Low | accepted | PluginContext::open_file is used only by a core test | crates/plugin-api/src/context.rs:106 |
+| [PERF-054](#perf-054) | Low | accepted | SQLite connections open with no busy timeout | crates/core/src/storage/mod.rs:84 |
+| [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
+| [PERF-047](#perf-047) | Low | accepted | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
 | [PERF-048](#perf-048) | Low | deferred | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [PERF-038](#perf-038) | High | accepted | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
-| [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
 | [MOD-247](#mod-247) | Info | accepted | Counts are pluralised by hand across pages while the ui-kit has counted | packages/ui-kit/src/text/format.ts:7 |
 | [SEC-106](#sec-106) | Low | accepted | A grouped Gmail body fetch holds up to 50 unchecked bodies before the size check | plugins/uplink/backend/src/gmail_imap/pass.rs fetch_bodies |
-| [PERF-047](#perf-047) | Low | accepted | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
 | [PERF-044](#perf-044) | Medium | accepted | Pausing a Guides run waits for every web task already running | plugins/uplink/backend/src/services/guides/run.rs:288 |
 | [CMT-069](#cmt-069) | Info | accepted | switchOptions has no comment | plugins/uplink/ui/src/pages/accounts/guide/foundView.ts:17 |
 | [MOD-252](#mod-252) | Info | accepted | SelectableRow's flat style is declared in two places | packages/ui-kit/src/content/SelectableRow/SelectableRow.module.css:65 |
@@ -65,10 +68,150 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-049](#perf-049) | Low | fixed | Reading the Prepare status takes the plugin database's write lock | apps/desktop/src-tauri/src/commands/uplink/prepare.rs:50 |
-| [PERF-050](#perf-050) | Low | fixed | keychain_entry and job have no index usable on plain plugin_id | crates/core/migrations/0001-schema.sql:95 |
+| [TEST-051](#test-051) | Low | fixed | The interrupted-removal test no longer makes a partial removal | plugins/downlink/backend/src/remove.rs:233 |
+| [CMT-071](#cmt-071) | Low | fixed | get_flag and set_flag have no comment | crates/core/src/app/settings.rs:103 |
+| [CMT-070](#cmt-070) | Low | fixed | Company comments no longer hold after the store move | plugins/downlink/backend/src/companies/mine.rs:58 |
+| [NAME-021](#name-021) | Low | fixed | right_id and law_id end in _id but refer to no table | plugins/downlink/backend/migrations/0001-schema.sql:103 |
+| [MOD-260](#mod-260) | Low | fixed | A received day after the sent day is held only by the app | plugins/downlink/backend/migrations/0001-schema.sql:84 |
+| [MOD-259](#mod-259) | Low | fixed | Column checks in the new schemas have no names | plugins/downlink/backend/migrations/0001-schema.sql:9 |
+| [MOD-257](#mod-257) | Low | fixed | The Requests store's edge leaks both ways | plugins/downlink/backend/src/requests/rows.rs:80 |
+| [MOD-255](#mod-255) | Low | fixed | Downlink's Sensitive data leaves out the correction text and references | docs/plugins/downlink/data-model.md:208 |
+| [MOD-254](#mod-254) | Low | fixed | Downlink's data model and schema disagree in places | docs/plugins/downlink/data-model.md:8 |
+| [PERF-053](#perf-053) | Low | fixed | Company search calls the backend on each keystroke and reads every company's domains | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:12 |
+| [PERF-052](#perf-052) | Low | fixed | Saving an own company and adding chosen files commit each write alone | plugins/downlink/backend/src/companies/mine.rs:183 |
+| [PERF-051](#perf-051) | Low | fixed | Downlink's hand-over and move prepare a statement per row | plugins/downlink/backend/src/companies/store.rs:99 |
 
 ## Open
+
+### UI-022
+
+**Prepare's chosen-files list draws its own framed table and ! badge**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Found | 2026-11-21 |
+| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
+| Why it matters | The next table, in either plugin, draws its own frame again. |
+| Suggestion | Add Table and the badge to ui-kit and use them here. |
+| Decision | Defer, 2026-11-21. |
+
+### MOD-262
+
+**Uplink's Prepare is 114 lines and wires the archive actions twice**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-21 |
+| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
+| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
+| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
+| Decision | Defer, 2026-11-21. |
+
+### MOD-258
+
+**Takeout filter and contact keys are MAX(n) + 1 from a table name passed in**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | DATA-KEY |
+| Found | 2026-11-21 |
+| Evidence | `next(table)` runs `format!("SELECT COALESCE(MAX(n) + 1, 0) FROM {table}")` for takeout_filter and contact, whose `n` is the key; the name is a closure argument, not a module constant. |
+| Why it matters | DATA-KEY forbids max(id) + 1; FREE-SQL allows format! only from constants; the sql schema check skips it. |
+| Suggestion | In 38v, let the database assign `n` or add a position column. |
+| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
+
+### MOD-256
+
+**takeout_file.state has five values in code, three in the model**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DATA |
+| Found | 2026-11-21 |
+| Evidence | The model and 0027 say chosen, read, replace; code also writes `replacing` (`chosen.rs:495`) and `retired` (`read.rs:156`); bare strings compared in three files, and the waiting test written three times. |
+| Why it matters | The model misses two states, and a new state has to be found by string search. |
+| Suggestion | In 38v, hold the states with a column check and one enum with `is_waiting()`; add them to the model. |
+| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
+
+### MOD-261
+
+**PluginContext::open_file is used only by a core test**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Found | 2026-11-21 |
+| Evidence | `open_file` and `ApprovedFiles::open` (`files.rs:56`) have one caller, `crates/core/tests/core.rs:520`; Uplink reads through `open_entries`. |
+| Why it matters | A trait method and its implementation stay alive for one test since D-APP-083. |
+| Suggestion | Remove both and point the test at `open_entries`. |
+| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
+
+### PERF-054
+
+**SQLite connections open with no busy timeout**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-CONN |
+| Found | 2026-11-21 |
+| Evidence | `open_with` sets WAL, foreign_keys and secure_delete, never `busy_timeout`; writes share one `Mutex<Connection>` per file. |
+| Why it matters | A second connection, or `wal_checkpoint(TRUNCATE)` in Downlink's `remove.rs:96`, fails at once on a lock instead of waiting; one connection per file today, so the risk is small. |
+| Suggestion | Call `conn.busy_timeout(...)` in `open_with`, its value a budget in hot-paths.md. |
+| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
+
+### PERF-011
+
+**The 600-row checklist re-renders whole on every poll and tick**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-RENDER |
+| Note | Fixed in 37p, 2026-11-19: Accounts keeps the old scan, tell, and guides values when a read changed nothing (keepIfSame), so another job's progress no longer redraws the checklist. 2026-11-20 deep review: the poll redraw is gone, but each tick, open and search keystroke still re-sorts and redraws all rows; ServiceGroup and SelectableRow are not memoized (useChecklistView.ts:20-31, Checklist.tsx:162-178, :344-356). Fixed in 37y (2026-11-20, 37y): sort, filter and group in useMemo; ServiceGroup and ServiceRow memoized with stable handlers; selection passed only to its group. 2026-11-20 deep review: a tick still redraws every shown row, since each poll gives new row objects and ServiceRow is memo'd on identity (Checklist.tsx:389). Compare with sameRow, as FindNew does. 2026-11-21 deep review: partly addressed (unchanged reads keep status; rows memoized), but useChecklistActions.ts:25 sets a fresh ScanStatus after a tick, so the row memos miss and up to 600 rows redraw. |
+| Found | 2026-11-18 |
+| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
+| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
+| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
+| Decision | Accept, fix in chunk 38s, 2026-11-20. |
+
+### PERF-047
+
+**The end of the Takeout read and 'I sent it' prepare a statement per row**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Note | 2026-11-21 deep review: still per-row execute at takeout/read.rs:306, 318, 324, 395 and 172, and the new takeout/chosen.rs:224 and 270 (files_added). |
+| Found | 2026-11-20 |
+| Evidence | conn.execute in loops at takeout/mod.rs:300, :307, :323, :382, :502; tell/mod.rs:535; gmail_imap/mod.rs:283. |
+| Why it matters | Within budget (17 ms at d27-huge), but PERF-031, -032 and -041 fixed the same pattern elsewhere. |
+| Suggestion | prepare_cached once per loop. |
+| Decision | Accept, fix in chunk 38s, 2026-11-20. |
 
 ### PERF-048
 
@@ -167,23 +310,6 @@ Three groups, by what is left to do:
 | Suggestion | Keep each folder's place (folder index and last UID, as each_new_header does with ReadTo), or fetch only MESSAGE-ID during the skip. Settles: time a resumed Gmail scan at 90% of d27-huge against GreenMail. |
 | Decision | Accept, fix in chunk 38s, 2026-11-20. |
 
-### PERF-011
-
-**The 600-row checklist re-renders whole on every poll and tick**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37p, 2026-11-19: Accounts keeps the old scan, tell, and guides values when a read changed nothing (keepIfSame), so another job's progress no longer redraws the checklist. 2026-11-20 deep review: the poll redraw is gone, but each tick, open and search keystroke still re-sorts and redraws all rows; ServiceGroup and SelectableRow are not memoized (useChecklistView.ts:20-31, Checklist.tsx:162-178, :344-356). Fixed in 37y (2026-11-20, 37y): sort, filter and group in useMemo; ServiceGroup and ServiceRow memoized with stable handlers; selection passed only to its group. 2026-11-20 deep review: a tick still redraws every shown row, since each poll gives new row objects and ServiceRow is memo'd on identity (Checklist.tsx:389). Compare with sameRow, as FindNew does. |
-| Found | 2026-11-18 |
-| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
-| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
-| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
 ### MOD-247
 
 **Counts are pluralised by hand across pages while the ui-kit has counted**
@@ -216,22 +342,6 @@ Three groups, by what is left to do:
 | Evidence | fetch_bodies inserts every body the server returns; within_limit (MAX_MESSAGE) runs later per message; the 8 MiB group cap uses the server's stated RFC822.SIZE, which the code says it does not trust. |
 | Why it matters | Before PERF-039 one unchecked body was in memory at a time; a server that understates sizes can now put 50 in memory at once. The server is Gmail, so the risk is small. |
 | Suggestion | Drop a body over MAX_MESSAGE as it is inserted, or stop reading the group once the bytes received pass BODY_GROUP_BYTES. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-047
-
-**The end of the Takeout read and 'I sent it' prepare a statement per row**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Found | 2026-11-20 |
-| Evidence | conn.execute in loops at takeout/mod.rs:300, :307, :323, :382, :502; tell/mod.rs:535; gmail_imap/mod.rs:283. |
-| Why it matters | Within budget (17 ms at d27-huge), but PERF-031, -032 and -041 fixed the same pattern elsewhere. |
-| Suggestion | prepare_cached once per loop. |
 | Decision | Accept, fix in chunk 38s, 2026-11-20. |
 
 ### PERF-044
@@ -575,9 +685,179 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### PERF-049
+### TEST-051
 
-**Reading the Prepare status takes the plugin database's write lock**
+**The interrupted-removal test no longer makes a partial removal**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | The test says requests are deleted before the company row fails; since the reset they go by cascade, and its BEFORE DELETE trigger aborts before any cascade. The skip-list insert before it is not checked. |
+| Why it matters | It describes a state the code cannot reach, and leaves the one partial write unchecked. |
+| Suggestion | Abort from an AFTER DELETE ON request trigger, assert skipped_company is unchanged, and fix the comment. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### CMT-071
+
+**get_flag and set_flag have no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | Both are `pub fn` with no doc line; every sibling has one. |
+| Why it matters | CS-CMT asks a one-line comment on each public function. |
+| Suggestion | Add one line to each. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### CMT-070
+
+**Company comments no longer hold after the store move**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `mine.rs:85-86` says the SQL in `save_own` holds the rule (now `store::update_own`); `checked` says 'for a company from the list' and `domains` 'from Uplink, empty for others', but matched own companies have both. |
+| Why it matters | They send a reader to the wrong function and describe two fields the UI reads wrongly. |
+| Suggestion | Point at `store::update_own`; reword `checked` and `domains`. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### NAME-021
+
+**right_id and law_id end in _id but refer to no table**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | DATA-NAME |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `request_right.right_id` is one of four fixed values; `request.law_id` is an id in the shipped laws file. |
+| Why it matters | A reader expects a foreign key behind each `_id`. |
+| Suggestion | Rename to `request_right.kind` and `request.law_code`, or list them under Exceptions. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### MOD-260
+
+**A received day after the sent day is held only by the app**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | DATA-CHECK |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `requests/mod.rs:502-510` refuses received before sent, and dates on an unsent request; the schema checks only each day's format. |
+| Why it matters | A restore or later import could store a received day with no send, or one before it. |
+| Suggestion | Add `check_request_received`: received_on is null, or sent_on is set and received_on >= sent_on; add it to the model. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### MOD-259
+
+**Column checks in the new schemas have no names**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | FREE-NAME |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | Table-level checks are named (`check_request_sent`); column checks, such as `origin`, `status`, every LIKE day check, and core's `appearance` and flag checks, are not. |
+| Why it matters | The two schemas hold FREE-NAME only in part. |
+| Suggestion | Name each column check, or say in FREE-NAME that it covers table-level constraints only. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### MOD-257
+
+**The Requests store's edge leaks both ways**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | FREE-STORE |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `rows.rs:80` builds `format!("{SELECT} ORDER BY id")` from the store's constant, outside the store; `law_of`, a laws lookup with no SQL, sits in `requests/store.rs:444`. |
+| Why it matters | A reviewer reading store.rs misses the rows.rs query, and looks for a laws lookup in the wrong module. |
+| Suggestion | Add `store::all_requests`; move `law_of` beside the laws. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### MOD-255
+
+**Downlink's Sensitive data leaves out the correction text and references**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-DATA |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | The user's own data lists residence, company_detail, letters, drafts, and event notes and letters, but not `request.correction` (the user's words, a canary in `remove.rs:144`), `company.reference`, or `request_event.reference`. |
+| Why it matters | A field missing from Sensitive data is one a later export, log or assistant feature may treat as public. |
+| Suggestion | Add request.correction to the user's own; list company.reference and request_event.reference as identifiers for the user. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### MOD-254
+
+**Downlink's data model and schema disagree in places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DATA |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | The model says 12 tables in 4 parts; the schema has 11. `list_checked_on` says null when not from the list, yet own and Uplink matches have it (`store.rs:110`). Three `<> ''` checks (skipped_company.value, request.country_code, residence.country_code) are missing from the model. `docs/app/data-model.md:3` still says Downlink's comes from 38u. |
+| Why it matters | CS-DATA keeps model and schema in step; a reader trusting the count or the null note is misled. |
+| Suggestion | Make it 11; null note 'matched no list entry'; add the three checks; link Downlink's model from the app's. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### PERF-053
+
+**Company search calls the backend on each keystroke and reads every company's domains**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-INPUT |
+| Note | Fixed in 38u, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `useListSearch` calls `downlinkSearchCompanies` on each query change with no pause; `search.rs:44-52` runs `store::match_keys`, which adds a correlated `group_concat` of domains the search never uses, then folds every name. |
+| Why it matters | Up to 500 companies read and folded before scanning 5,000 entries, per keystroke, unmeasured against the 100 ms budget. |
+| Suggestion | Wait for a pause of about 150 ms before calling, and give search a store query of `list_slug` and `name` only. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
+
+### PERF-052
+
+**Saving an own company and adding chosen files commit each write alone**
 
 | Field | Value |
 | --- | --- |
@@ -585,27 +865,27 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | PERF-HOLD |
-| Note | Fixed 2026-11-21: retired_steps selects retired entries and deletes only when there are some; prepare_view applies only a non-empty list. |
+| Note | Fixed in 38u, 2026-11-21. |
 | Found | 2026-11-21 |
-| Evidence | `prepare_view` calls `core.apply(UPLINK, &retired_takeout_file_steps(&ctx)?)` before every read; `retired_steps` (`plugins/uplink/backend/src/takeout/chosen.rs:138-154`) runs `DELETE FROM takeout_file WHERE state = 'retired'` each time, though retired rows exist only briefly after a replace. |
-| Why it matters | Each refetch, up to four a second during a read, takes the write lock for a delete that almost never deletes anything, contending with the read job's checkpoint transactions. |
-| Suggestion | Delete only when a retired row exists, or forget retired rows once in the read job's finishing transaction in `takeout/read.rs`. |
-| Decision | Accept, fix now, 2026-11-21. |
+| Evidence | `save_own` runs under `with_db`; `store::update_own` does an UPDATE, a DELETE of domains and up to two INSERTs, each autocommitted. Core `add_rows` (`plugin_host/chosen.rs:262-275`) and `repoint_moved` (`:235`) write one row each, outside a transaction. |
+| Why it matters | About 5 ms a sync: 10 parts cost about 50 ms; a failure between update_own's DELETE and INSERTs leaves the company with no domains. |
+| Suggestion | Run `save_own` in `ctx.with_tx`; wrap `add_rows` and `repoint_moved` in one transaction. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
 
-### PERF-050
+### PERF-051
 
-**keychain_entry and job have no index usable on plain plugin_id**
+**Downlink's hand-over and move prepare a statement per row**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | PERF-INDEX |
-| Note | Fixed 2026-11-21: index_keychain_entry_on_plugin_id and index_job_on_plugin_id in 0001-schema.sql. |
+| Rule | PERF-LOOP |
+| Note | Fixed in 38u, 2026-11-21. |
 | Found | 2026-11-21 |
-| Evidence | Both tables are indexed only on `ifnull(plugin_id, '')` (lines 95 and 198) yet have `plugin_id REFERENCES plugin (id) ON DELETE CASCADE`; `lifecycle.rs:179` filters `keychain_entry` on `plugin_id = ?1` and `jobs/mod.rs:412` deletes from `job` on `plugin_id = ?1`. |
-| Why it matters | The expression index cannot serve a plain `plugin_id` filter or the cascade's lookup on a plugin delete, so both scan the table. Tens of rows today, so negligible, but a gap against the rule. |
-| Suggestion | Add `index_keychain_entry_on_plugin_id` and `index_job_on_plugin_id` in 0001-schema.sql (not yet released), or list the exception in the data model. |
-| Decision | Accept, fix now, 2026-11-21. |
+| Evidence | `handover.rs:87-111` calls `store::insert` per service; `insert` and `add_domains` use `conn.execute`/`prepare` per call; `moves.rs:24-42` calls `move_unsent` per unsent request. Both run inside one transaction. |
+| Why it matters | Up to 600 services (about 1,200 preparations) or 1,200 requests per run; within budget but against the rule, as PERF-031 and PERF-047. |
+| Suggestion | Use `prepare_cached` in `insert`, `add_domains` and `move_unsent`. |
+| Decision | Accept, fix now in 38u, 2026-11-21. |
 

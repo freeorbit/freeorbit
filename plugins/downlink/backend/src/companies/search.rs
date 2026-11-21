@@ -42,14 +42,9 @@ pub fn search(ctx: &PluginContext, query: &str) -> Result<ListSearch, PluginErro
         .map(|lives| lives.country)
         .unwrap_or_default();
     let (slugs, names) = ctx.with_db(|conn| {
-        let mut statement = conn.prepare("SELECT slug, name FROM company")?;
-        let rows = statement.query_map([], |row| {
-            Ok((row.get::<_, Option<String>>(0)?, row.get::<_, String>(1)?))
-        })?;
         let mut slugs = std::collections::HashSet::new();
         let mut names = std::collections::HashSet::new();
-        for row in rows {
-            let (slug, name) = row?;
+        for (slug, name) in super::store::slugs_and_names(conn)? {
             slugs.extend(slug);
             names.insert(fold(name.trim()));
         }

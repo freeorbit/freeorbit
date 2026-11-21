@@ -122,3 +122,5 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-20: 37u started and done on `app/ui-splits`: the components the review named are split to 100 lines or under, Guides labels and the cap range come from the backend (MOD-202), and a ui-kit NoWrap replaces two .nowrap copies; light review; screen review deferred.
 - 2026-11-20: 37y started and done on `app/37y-deep-review-fixes`, with the IMAP lane merged in: the 21 deep-review findings fixed, and SEC-106, CMT-064 and PERF-043 from its light review; a resumed Gmail copy of 60,000 messages 1,289 s to 45 s; deep screen review, 51 screens accepted and 229 left open for 37z.
 - 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.
+- 2026-11-21: 38u started on `downlink/data-model-reset`: Downlink's data model and schema reset (D-APP-084 to D-APP-088).
+- 2026-11-21: 38u done: Downlink's plugin.sqlite reset to one 0001-schema.sql of 11 STRICT tables (data-model.md, D-DR-067), its SQL in three store modules; deep review fixed 13 findings, and the sql schema check now fills constant templates (D-APP-090).

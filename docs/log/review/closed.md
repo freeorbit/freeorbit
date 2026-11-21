@@ -8,6 +8,9 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-018](closed/2026-W47.md#std-018) | Info | verified | The sql schema check skips queries built from a store's constant | tools/check/sql-schema.mjs:109 |
+| [PERF-050](closed/2026-W47.md#perf-050) | Low | verified | keychain_entry and job have no index usable on plain plugin_id | crates/core/migrations/0001-schema.sql:95 |
+| [PERF-049](closed/2026-W47.md#perf-049) | Low | verified | Reading the Prepare status takes the plugin database's write lock | apps/desktop/src-tauri/src/commands/uplink/prepare.rs:50 |
 | [SEC-007](closed/2026-W47.md#sec-007) | Low | accepted-risk | The app's backup and data-folder commands take raw paths from the webview | `data.rs:47` |
 | [MOD-253](closed/2026-W47.md#mod-253) | Low | verified | read_listed is past 100 lines and holds four jobs | plugins/uplink/backend/src/takeout/archive.rs:172 |
 | [PERF-043](closed/2026-W47.md#perf-043) | Low | verified | The scan clones each message's date before filtering it | plugins/uplink/backend/src/services/scan/organizations/mod.rs:85 |

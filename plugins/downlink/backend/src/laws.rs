@@ -309,6 +309,12 @@ pub fn shipped() -> &'static Laws {
     LAWS.get_or_init(|| Laws::parse(LAW_FILES, COUNTRIES).expect("the shipped law data is valid"))
 }
 
+/// The shipped law with this id, or None for a request kept by hand or a
+/// law this build no longer ships (MOD-257).
+pub(crate) fn law_of(law_id: Option<&str>) -> Option<&'static Law> {
+    law_id.and_then(|id| shipped().law(id))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

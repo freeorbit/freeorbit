@@ -225,6 +225,8 @@ pub(crate) fn repoint_moved(
     rows: &[Row],
     picks: Vec<(PathBuf, String, u64)>,
 ) -> Result<Vec<(PathBuf, String, u64)>, CoreError> {
+    // One commit for every moved pick (PERF-052).
+    let tx = db.unchecked_transaction()?;
     let mut left = Vec::with_capacity(picks.len());
     for pick in picks {
         let moved = rows
@@ -232,21 +234,22 @@ pub(crate) fn repoint_moved(
             .find(|row| row.name == pick.1 && !row.path.is_file());
         match moved {
             Some(row) => {
-                db.execute(
+                tx.prepare_cached(
                     "UPDATE approved_file SET path = ?1, size_bytes = ?2
                      WHERE plugin_id = ?3 AND file_key = ?4 AND id = ?5",
-                    params![
-                        pick.0.to_string_lossy().as_ref(),
-                        pick.2 as i64,
-                        plugin_id,
-                        key,
-                        row.entry
-                    ],
-                )?;
+                )?
+                .execute(params![
+                    pick.0.to_string_lossy().as_ref(),
+                    pick.2 as i64,
+                    plugin_id,
+                    key,
+                    row.entry
+                ])?;
             }
             None => left.push(pick),
         }
     }
+    tx.commit()?;
     Ok(left)
 }
 
@@ -258,21 +261,24 @@ pub(crate) fn add_rows(
     key: &str,
     picks: &[(PathBuf, String, u64)],
 ) -> Result<Vec<u32>, CoreError> {
+    // Every pick lands in one commit, or none does (PERF-052).
+    let tx = db.unchecked_transaction()?;
     let mut entries = Vec::with_capacity(picks.len());
     for (path, name, bytes) in picks {
-        db.execute(
+        tx.prepare_cached(
             "INSERT INTO approved_file (plugin_id, file_key, path, name, size_bytes)
              VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![
-                plugin_id,
-                key,
-                path.to_string_lossy().as_ref(),
-                name,
-                *bytes as i64
-            ],
-        )?;
-        entries.push(db.last_insert_rowid() as u32);
+        )?
+        .execute(params![
+            plugin_id,
+            key,
+            path.to_string_lossy().as_ref(),
+            name,
+            *bytes as i64
+        ])?;
+        entries.push(tx.last_insert_rowid() as u32);
     }
+    tx.commit()?;
     Ok(entries)
 }
 

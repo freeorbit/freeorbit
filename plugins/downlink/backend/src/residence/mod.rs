@@ -2,7 +2,8 @@
 //! regulator (DR-02). A country no law covers is kept too, for records kept
 //! by hand with no due date.
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
+mod store;
+
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
@@ -138,15 +139,7 @@ fn choices_in(laws: &Laws) -> Vec<CountryChoice> {
 
 /// Where the user lives, or None before they say.
 pub fn residence(ctx: &PluginContext) -> Result<Option<Residence>, PluginError> {
-    let stored: Option<(String, Option<String>)> = ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT country, state FROM residence WHERE id = 1",
-                [],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?)
-    })?;
+    let stored = ctx.with_db(|conn| Ok(store::read(conn)?))?;
     Ok(stored.and_then(|(country, state)| view(shipped(), &country, state.as_deref())))
 }
 
@@ -187,11 +180,7 @@ pub fn set_residence(
     // The place and the unsent requests that follow it change together, or
     // neither does.
     ctx.with_tx(|tx| {
-        tx.execute(
-            "INSERT INTO residence (id, country, state) VALUES (1, ?1, ?2)
-             ON CONFLICT(id) DO UPDATE SET country = excluded.country, state = excluded.state",
-            params![residence.country, residence.state],
-        )?;
+        store::save(tx, &residence.country, residence.state.as_deref())?;
         crate::requests::follow_move(tx, &residence)?;
         Ok(())
     })?;
