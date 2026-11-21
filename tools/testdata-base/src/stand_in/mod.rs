@@ -9,7 +9,7 @@
 //! own on a free port instead (37l), so binaries run side by side keep apart:
 //! each serves its own plugins' scripts and its own runner file.
 
-mod claude;
+pub mod claude;
 mod files;
 pub mod mailbox;
 mod script;

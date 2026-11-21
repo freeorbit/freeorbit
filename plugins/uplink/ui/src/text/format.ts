@@ -125,7 +125,7 @@ function missingLine(key: string): string {
   return MISSING[key] ?? `${key} was not in this archive.`;
 }
 
-/** Size of the job: what was counted, and in words what was not there, with no zero shown as counted (DS-GM-27 `ines`, DS-GM-28). */
+/** Size of the job: what was counted, and in words what was not there, with no zero shown as counted (DS-GM-27, DS-GM-28). */
 export function sizeLines(summary: TakeoutSummary, live: boolean): { counts: string[]; notes: string[] } {
   const missing = new Set(summary.missing);
   const counts: string[] = [];
@@ -169,7 +169,6 @@ export function subtitle(row: FoundService): string {
 
 const WROTE = "you wrote to them";
 
-/** A list in words: "a, b and c". */
 /** The text with its first letter in capitals. */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);

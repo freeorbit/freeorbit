@@ -19,7 +19,7 @@ use crate::ai::local::fetch::{download_client, fetch, find_server, unpack_runner
 use crate::ai::local::runner::check_model;
 use crate::data_folder::copy::MODELS;
 use crate::storage::sizes::format_bytes;
-use crate::{app::settings, jobs, Core, CoreError};
+use crate::{jobs, storage::settings, Core, CoreError};
 
 const DOWNLOAD_KIND: &str = "model-download";
 

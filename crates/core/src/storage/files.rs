@@ -178,6 +178,23 @@ pub(crate) fn set_host(
     Ok(())
 }
 
+/// Every approved server: its plugin, host line, and host name.
+pub(crate) fn hosts(db: &Connection) -> Result<Vec<(String, String, String)>> {
+    db.prepare("SELECT plugin_id, host_id, host FROM approved_host")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(CoreError::from)
+}
+
+/// Forget the server approved for one host line.
+pub(crate) fn delete_host(db: &Connection, plugin_id: &str, host_id: &str) -> Result<()> {
+    db.execute(
+        "DELETE FROM approved_host WHERE plugin_id = ?1 AND host_id = ?2",
+        params![plugin_id, host_id],
+    )?;
+    Ok(())
+}
+
 /// Forget every save target, as a restored backup must: nothing is written
 /// until the user chooses again (SEC-TRUST).
 pub(crate) fn clear_save_targets(db: &Connection) -> Result<()> {

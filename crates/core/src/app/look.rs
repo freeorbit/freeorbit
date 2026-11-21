@@ -7,8 +7,8 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::app::settings::{get, set, Setting};
 use crate::error::CoreError;
+use crate::storage::settings::{get, set, Setting};
 
 /// One APP-26 choice: its column and default, and its value names in order, the default first.
 macro_rules! choice {

@@ -869,3 +869,38 @@ fn the_data_folder_is_for_this_account_alone() {
     let mode = fs::metadata(&folder).unwrap().permissions().mode();
     assert_eq!(mode & 0o777, 0o700);
 }
+
+#[test]
+fn a_restore_forgets_a_server_elsewhere_so_no_password_follows_it() {
+    // SEC-110: a backup may not pick where a password goes; a server off this
+    // computer is entered again, one on it stays.
+    let old = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    let backup = files.path().join("backup.age");
+    let secrets = Arc::new(MemorySecrets::default());
+    let core = seeded(old.path(), &secrets);
+    drop(core);
+    let db = rusqlite::Connection::open(old.path().join("app.sqlite")).unwrap();
+    db.execute_batch(
+        "INSERT INTO approved_host (plugin_id, host_id, host, port)
+             VALUES ('sample', 'new-mailbox-smtp', 'smtp.example.test', 465),
+                    ('sample', 'new-mailbox-imap', '127.0.0.1', 3143);",
+    )
+    .unwrap();
+    drop(db);
+    let core = open(old.path(), &secrets);
+    core.back_up(PASSPHRASE, &backup).unwrap();
+    core.stage_restore(&backup, PASSPHRASE).unwrap();
+    drop(core);
+    assert_eq!(ready(old.path()), old.path());
+    drop(open(old.path(), &secrets));
+    let db = rusqlite::Connection::open(old.path().join("app.sqlite")).unwrap();
+    let left: Vec<String> = db
+        .prepare("SELECT host_id FROM approved_host ORDER BY host_id")
+        .unwrap()
+        .query_map([], |row| row.get(0))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(left, ["new-mailbox-imap"]);
+}

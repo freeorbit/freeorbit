@@ -47,7 +47,7 @@ pub fn open_app_db(data_dir: &Path) -> Result<Connection, CoreError> {
     fs::create_dir_all(data_dir)?;
     keep_private(data_dir);
     let conn = open_with(&app_db_path(data_dir), APP_MIGRATIONS)?;
-    crate::app::settings::ensure_rows(&conn)?;
+    settings::ensure_rows(&conn)?;
     Ok(conn)
 }
 

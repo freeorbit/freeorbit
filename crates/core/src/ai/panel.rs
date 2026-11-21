@@ -9,7 +9,7 @@ use crate::ai::cloud::is_cloud;
 use crate::ai::local::models::{ModelHome, ModelOption};
 use crate::ai::types::Target;
 use crate::storage::plugins;
-use crate::{app::settings, Core, CoreError};
+use crate::{storage::settings, Core, CoreError};
 
 /// A plugin's suggested model, as a fixed card. No model's words reach it.
 #[derive(Debug, Clone, Serialize, Type)]

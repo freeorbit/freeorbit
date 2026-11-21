@@ -6,6 +6,7 @@ import { archiveLine, gapLine, missingArchiveLine } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { ChosenFiles, OfferLine, RefusedLine, chosenStyles } from "./ChosenFiles.tsx";
 import styles from "./Prepare.module.css";
+import { counted } from "@freeorbit/ui-kit/format";
 
 /** What the Takeout box can do. */
 export interface BringActions {
@@ -194,7 +195,7 @@ export function ReplaceMailDialog({
     >
       <p>
         {replace.name} holds mail from another export. Mail comes from one export, so its mail would replace the{" "}
-        {replace.messages.toLocaleString()} messages read from {replace.export}, and every file is read again.
+        {counted(replace.messages, "message", "messages")} read from {replace.export}, and every file is read again.
       </p>
       <p className={chosenStyles.foot}>The files and Gmail are not changed.</p>
     </ConfirmDialog>

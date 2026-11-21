@@ -152,6 +152,13 @@ function TabActions({
 }
 
 /** The checklist tab: its help strip, the nudge to Guides, and the list once the scan has found services. */
+/** The empty checklist's line, from the scan's phase (UI-023). */
+function emptyChecklistLine(phase: ScanStatus["phase"] | undefined): string {
+  if (phase === "done") return "The scan found no services in your mail.";
+  if (phase === "running" || phase === "paused") return "The checklist fills in as the scan goes.";
+  return "Scan your mail, and the checklist fills in as the scan goes.";
+}
+
 function ChecklistTab({
   status,
   busy,
@@ -178,7 +185,7 @@ function ChecklistTab({
         </HelpStrip>
       )}
       {services.length === 0 ? (
-        <p>The checklist fills in as the scan goes.</p>
+        <p>{emptyChecklistLine(status?.phase)}</p>
       ) : (
         <Checklist
           rows={services}
@@ -212,7 +219,7 @@ function ChecklistTab({
   );
 }
 
-// gm-accounts. Three tabs: the scan, the checklist, and telling contacts, in that order (GM-13 to GM-20, GM-27, GM-31, GM-32).
+// gm-accounts. Four tabs: the scan, the checklist, Guides, and telling contacts, in that order; Guides shows only with the assistant on (GM-13 to GM-20, GM-27, GM-31, GM-32, GM-35).
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
   const [status, setStatus] = useState<ScanStatus | null>(null);

@@ -4,7 +4,7 @@ import {
   percent,
 } from "@freeorbit/plugin-client";
 import { Button, ErrorLine, Icon, Panel, Pill, Progress, SectionLabel, Status, useScrollFade } from "@freeorbit/ui-kit";
-import { counted } from "@freeorbit/ui-kit/format";
+import { counted, grouped } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
 import { subtitle } from "../../text/format.ts";
@@ -78,7 +78,7 @@ export function ScanTab({
               <Progress className={styles.bar} label={percent(status.done, status.total)} value={status.done} max={status.total} />
               <div className={styles.progressMeta}>
                 {status.total > 0
-                  ? `${status.done.toLocaleString("en-US")} of ${status.total.toLocaleString("en-US")} messages read · ${counted(services.length, "service", "services")} found so far`
+                  ? `${grouped(status.done)} of ${grouped(status.total)} messages read · ${counted(services.length, "service", "services")} found so far`
                   : "Starting"}
               </div>
             </div>
@@ -107,7 +107,7 @@ export function ScanTab({
           <SectionLabel>{phase === "done" ? "Found, newest first" : "Found so far, newest first"}</SectionLabel>
           <ServiceList rows={services} />
           <div className={styles.footer}>
-            <p>{phase === "done" ? "The checklist fills in as the scan goes." : "The checklist fills in as the scan goes. You can work on it now."}</p>
+            <p>{phase === "done" ? "The scan is finished. Every service it found is on the checklist." : "The checklist fills in as the scan goes. You can work on it now."}</p>
             <Button onClick={onOpenChecklist}>Open checklist</Button>
           </div>
         </section>

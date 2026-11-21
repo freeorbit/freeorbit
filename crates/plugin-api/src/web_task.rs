@@ -92,5 +92,13 @@ impl From<WebTaskError> for WebTaskFailed {
 
 /// Core's side of a web task.
 pub trait WebTasks: Send + Sync {
-    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed>;
+    /// Run the task, ending early once `stop` is set, as a job's pause does.
+    /// A task stopped mid-round counts all that was left of its share, as one
+    /// with no reply does (PERF-044, SEC-104).
+    fn run(
+        &self,
+        plugin_id: &str,
+        task: &WebTask,
+        stop: &std::sync::atomic::AtomicBool,
+    ) -> Result<WebTaskReply, WebTaskFailed>;
 }

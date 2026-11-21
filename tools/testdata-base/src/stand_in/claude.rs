@@ -139,6 +139,11 @@ fn header<'a>(head: &'a str, name: &str) -> Option<&'a str> {
 /// tests get it at once (37h).
 pub const GUIDE_PACE: Duration = Duration::from_millis(1500);
 
+/// A task name a test gives a service so its guide request is held for
+/// [`HOLD`], at either address, and a pause can catch it in flight (TEST-054).
+pub const HELD_TASK: &str = "Held for the pause test";
+pub const HOLD: Duration = Duration::from_secs(5);
+
 /// The status and body for one `/v1/messages` request, and how long the
 /// `/paced` address holds it: [`GUIDE_PACE`] for a guide reply, else none.
 pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, String, Duration) {

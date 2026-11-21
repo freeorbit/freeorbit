@@ -4,6 +4,7 @@ import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@fre
 import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
+import { sameRow } from "../../../parts/sameRow.ts";
 import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { type RowGroup } from "./checklistRows.ts";
@@ -386,17 +387,14 @@ const ServiceGroup = memo(function ServiceGroup({
 });
 
 /** One service in the list, redrawn only when it or its selection changed (PERF-011). */
-const ServiceRow = memo(function ServiceRow({
-  row,
-  reordering,
-  selected,
-  onSelect,
-}: {
+type ServiceRowProps = {
   row: FoundService;
   reordering: boolean;
   selected: boolean;
   onSelect: (organization: string) => void;
-}) {
+};
+
+const ServiceRow = memo(function ServiceRow({ row, reordering, selected, onSelect }: ServiceRowProps) {
   return (
     <SelectableRow
       flat
@@ -407,7 +405,13 @@ const ServiceRow = memo(function ServiceRow({
       onSelect={() => onSelect(row.organization)}
     />
   );
-});
+}, sameServiceRow);
+
+/** A row redraws only when what it shows changed: each read gives new row
+ * objects, so a tick no longer redraws every row (PERF-011). */
+function sameServiceRow(a: ServiceRowProps, b: ServiceRowProps): boolean {
+  return a.reordering === b.reordering && a.selected === b.selected && a.onSelect === b.onSelect && sameRow(a.row, b.row);
+}
 
 // Stays mounted while hidden, so a half-typed name survives reorder mode.
 /** The add link, its form, and the note when the name was already on the list. */

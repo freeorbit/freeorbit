@@ -36,7 +36,7 @@ use crate::data_folder::copy::{
     REPLACED, STAGING,
 };
 use crate::error::CoreError;
-use crate::{app::settings, storage, Core};
+use crate::{storage, storage::settings, Core};
 
 /// A restore just finished: when its backup was made, and what to connect
 /// again, since a backup holds no key or password (APP-21).
@@ -360,6 +360,14 @@ fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
         settings::clear(conn, settings::OLLAMA_ADDRESS)?;
     }
     storage::plugins::ask_every_tool_use(conn)?;
+    // A server a plugin was given, such as a mail server, is entered again
+    // unless it is on this computer, so a backup cannot pick where a
+    // password goes (SEC-110).
+    for (plugin_id, host_id, host) in storage::files::hosts(conn)? {
+        if !is_this_computer(&host) {
+            storage::files::delete_host(conn, &plugin_id, &host_id)?;
+        }
+    }
     // A tool server's removal takes each tool picked on it (plugin_tool_choice).
     for address in storage::plugins::tool_servers(conn)?
         .iter()

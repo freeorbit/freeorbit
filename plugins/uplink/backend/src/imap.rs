@@ -453,6 +453,32 @@ pub async fn message_ids(
     Ok(Some(ids))
 }
 
+/// The UID of message number `number` in the examined folder; none when the
+/// folder holds fewer (PERF-058).
+pub async fn uid_at(imap: &mut Imap, number: u32) -> Result<Option<u32>, ImapError> {
+    let mut fetch = imap.fetch(number.to_string(), "(UID)").await?;
+    let mut uid = None;
+    while let Some(item) = fetch.next().await {
+        uid = uid.or(item?.uid);
+    }
+    Ok(uid)
+}
+
+/// How many messages in the examined folder have a UID past `last`, read as
+/// UIDs alone. `UID FETCH n:*` also returns the newest message when none is
+/// newer, so the UIDs are filtered (PERF-038).
+pub async fn uids_after(imap: &mut Imap, last: u32) -> Result<u32, ImapError> {
+    let from = last.saturating_add(1);
+    let mut fetch = imap.uid_fetch(format!("{from}:*"), "(UID)").await?;
+    let mut newer = 0;
+    while let Some(item) = fetch.next().await {
+        if item?.uid.is_some_and(|uid| uid > last) {
+            newer += 1;
+        }
+    }
+    Ok(newer)
+}
+
 /// Open a folder to read, its name encoded as IMAP sends it. Every IMAP call
 /// that names a folder goes through one of these wrappers, so none forgets
 /// the encoding (MOD-179).

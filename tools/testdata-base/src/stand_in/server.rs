@@ -101,6 +101,9 @@ pub fn respond(script: &Script, request: &str) -> (&'static str, &'static str, S
             None => ("400 Bad Request", "text/plain", String::new()),
         },
         (true, "/v1/messages") => {
+            if body.contains(super::claude::HELD_TASK) {
+                std::thread::sleep(super::claude::HOLD);
+            }
             let (status, answer, _) = super::claude::messages(script, head, body);
             (status, "application/json", answer)
         }

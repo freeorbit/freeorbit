@@ -14,6 +14,8 @@ mod released_migrations {
     const RELEASED: &[&str] = &[
         // Chunk 38v: the schema reset before release (D-APP-084).
         "c4e1384d0bc9f9f7",
+        // Chunk 38s: a Gmail read keeps each page and its place (PERF-038, PERF-055).
+        "eee98923351cd05c",
     ];
 
     #[test]

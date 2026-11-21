@@ -1,6 +1,6 @@
 import type { CopyFolder, CopyPhase, CopyView, Forward, ItemStatus, MoveItem, Review } from "@freeorbit/plugin-client";
 import { percent } from "@freeorbit/plugin-client/format";
-import { counted } from "@freeorbit/ui-kit/format";
+import { counted, grouped } from "@freeorbit/ui-kit/format";
 import type { StatusState } from "@freeorbit/ui-kit";
 
 export const NAMES: Record<MoveItem, string> = { mail: "Mail", contacts: "Contacts", calendar: "Calendar" };
@@ -20,10 +20,12 @@ export function copyNote(copy: CopyView, fromGmail: boolean): { note: string; st
     case "failed":
       return { note: `${counted(failed, "folder", "folders")} failed. Retry it.`, state: "failed" };
     case "done":
-      return { note: `Done. ${copied.toLocaleString()} of ${copy.copies.toLocaleString()} copied.`, state: "done" };
+      return { note: `Done. ${grouped(copied)} of ${grouped(copy.copies)} copied.`, state: "done" };
     case "ready":
       return {
-        note: fromGmail ? `Ready. ${ticked.length} folders, from Gmail over IMAP.` : `Ready. ${ticked.length} folders.`,
+        note: fromGmail
+          ? `Ready. ${counted(ticked.length, "folder", "folders")}, from Gmail over IMAP.`
+          : `Ready. ${counted(ticked.length, "folder", "folders")}.`,
         state: "waiting",
       };
     default:
@@ -84,8 +86,13 @@ export function copyResult(folder: CopyFolder, site: string) {
   if (folder.counted === null || folder.counted === undefined) return "Count again to check.";
   const diff = folder.counted - folder.count;
   if (diff === 0) return "Same.";
-  const text = `${Math.abs(diff).toLocaleString()} ${diff < 0 ? "fewer" : "more"} at ${site}.`;
+  const text = `${countDifference(diff, `at ${site}`)}.`;
   return folder.accepted ? `${text} Accepted.` : text;
+}
+
+/** A count's difference in words, such as "3 fewer at Fastmail" (MOD-250). */
+export function countDifference(diff: number, where: string): string {
+  return `${grouped(Math.abs(diff))} ${diff < 0 ? "fewer" : "more"} ${where}`;
 }
 
 /** The Forward step's note in the step list. */

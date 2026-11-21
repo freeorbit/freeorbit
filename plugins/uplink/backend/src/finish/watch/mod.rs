@@ -276,7 +276,8 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
                 ImapError::Refused => WatchProblem::Refused,
                 _ => WatchProblem::Unreachable,
             };
-            ctx.with_db(|conn| save_check(conn, Some(problem), None))?;
+            let at = crate::mail::day::checked_now(ctx);
+            ctx.with_db(|conn| save_check(conn, &at, Some(problem), None))?;
             return Ok(JobRun::Finished);
         }
     };
@@ -285,6 +286,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
     // changed) replaces them (D-GM-140).
     let adds = matches!((since, reached), (Some(was), Some(now)) if was.validity == now.validity);
     let known = checked_against(ctx)?;
+    let at = crate::mail::day::checked_now(ctx);
     // The proposals, the count, and where the read got to land together, so a
     // quit between them cannot count the same mail twice (ERR-076).
     ctx.with_tx(|conn| {
@@ -294,7 +296,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         } else {
             forwarded
         };
-        save_check(conn, None, Some(total))?;
+        save_check(conn, &at, None, Some(total))?;
         save_read_to(conn, reached)
     })?;
     Ok(JobRun::Finished)
@@ -332,9 +334,11 @@ pub fn run_takeout(
         return Ok(JobRun::Paused);
     }
     let known = checked_against(ctx)?;
+    // The app's today, as backup and retire keep theirs (MOD-270).
+    let today = crate::mail::day::Clock::today_text(ctx);
     ctx.with_tx(|conn| {
         save_proposals(conn, orgs, false, &known)?;
-        save_archive_read(conn)
+        save_archive_read(conn, &today)
     })?;
     Ok(JobRun::Finished)
 }

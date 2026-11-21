@@ -189,8 +189,14 @@ impl PluginContext {
 
     /// Run one fixed request to Claude with its web tools (APP-44). Core checks
     /// the task's tool line, holds the key, and counts the spend.
-    pub fn web_task(&self, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed> {
-        self.web.run(&self.plugin_id, task)
+    /// A web task that ends early once `stop` is set, so a paused job does
+    /// not wait for it (PERF-044).
+    pub fn web_task(
+        &self,
+        task: &WebTask,
+        stop: &std::sync::atomic::AtomicBool,
+    ) -> Result<WebTaskReply, WebTaskFailed> {
+        self.web.run(&self.plugin_id, task, stop)
     }
 
     pub fn plugin_id(&self) -> &str {

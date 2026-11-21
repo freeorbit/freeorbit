@@ -14,6 +14,7 @@ export function opensOn(tab: GuideTab): Shown | null {
   return tab.found ? "found" : null;
 }
 
+/** The guides a tab's switch offers, in order. */
 export function switchOptions(tab: GuideTab): { value: Shown; label: string }[] {
   const options: { value: Shown; label: string }[] = [];
   if (tab.own) options.push({ value: "mine", label: "Mine" });

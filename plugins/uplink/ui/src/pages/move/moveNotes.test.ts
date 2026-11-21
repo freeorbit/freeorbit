@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { CopyFolder, CopyView, ItemStatus } from "@freeorbit/plugin-client";
 
-import { copyMatches, copyNote, copyPill, copyResult, itemNote, leadLine } from "./moveNotes.ts";
+import { copyMatches, copyNote, copyPill, copyResult, countDifference, itemNote, leadLine } from "./moveNotes.ts";
 
 const folder = (fields: Partial<CopyFolder>) =>
   ({ included: true, state: "pending", copied: 0, count: 0, counted: null, accepted: false, ...fields }) as CopyFolder;
@@ -40,8 +40,8 @@ test("the copy note and pill follow the backend's phase", () => {
 
 test("only a ready note names Gmail", () => {
   const ready = view({ phase: "ready", folders: [folder({})] });
-  assert.equal(copyNote(ready, true).note, "Ready. 1 folders, from Gmail over IMAP.");
-  assert.equal(copyNote(ready, false).note, "Ready. 1 folders.");
+  assert.equal(copyNote(ready, true).note, "Ready. 1 folder, from Gmail over IMAP.");
+  assert.equal(copyNote(ready, false).note, "Ready. 1 folder.");
 });
 
 test("a saved item's note follows its state", () => {
@@ -62,4 +62,15 @@ test("the copy's lead line never says Copied for folders still to go", () => {
   const failed = [folder("copied"), folder("failed")];
   assert.equal(leadLine("failed", failed, "a@b.test"), "Copied 1 of 2 folders to a@b.test. 1 failed.");
   assert.equal(leadLine("done", [folder("copied")], "a@b.test"), "Copied 1 folder to a@b.test.");
+});
+
+// MOD-250: one sentence for a count's difference, on Check the copy and the copy's rows.
+test("a count's difference is one sentence, grouped and signed", () => {
+  assert.equal(countDifference(-3, "at Fastmail"), "3 fewer at Fastmail");
+  assert.equal(countDifference(1204, "in Proton"), "1,204 more in Proton");
+});
+
+// MOD-247: one folder is one folder.
+test("the ready note counts its folders", () => {
+  assert.equal(copyNote(view({ folders: [folder({})] }), false).note, "Ready. 1 folder.");
 });

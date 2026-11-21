@@ -2,7 +2,7 @@
 
 Each service on the checklist, what the scan or the mailbox watch saw of it, and what the user set on it: status, category, place, and their own tasks and guides (GM-13 to GM-18, GM-21, GM-31, GM-32).
 
-`service` is the root of the model: every per-service table, here and in [Guides](guides.md), cascades from it (D-GM-170, D-GM-171). Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/store.rs`.
+`service` is the root of the model: every per-service table, here and in [Guides](guides.md), cascades from it (D-GM-170, D-GM-171). Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/store/`.
 
 ```mermaid
 erDiagram

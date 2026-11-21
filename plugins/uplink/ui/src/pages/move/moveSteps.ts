@@ -93,7 +93,7 @@ export function moveSteps(state: MoveState, site: string): MoveStep[] {
       icon: "mail",
       ...(copy
         ? copyNote(copy, state.mailFromGmail)
-        : fromArchive(state.mail, `${state.messagesInFile.toLocaleString()} messages`)),
+        : fromArchive(state.mail, `${counted(state.messagesInFile, "message", "messages")}`)),
     },
     {
       id: "contacts",

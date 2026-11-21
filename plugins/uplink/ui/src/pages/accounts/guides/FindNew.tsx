@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
-import { Button, Checkbox, Select, TextField, Panel } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
@@ -127,8 +127,8 @@ function Lead({
   if (!firstOpen) return null;
   return (
     <p className={styles.lead}>
-      After your first scan: {withGuide} services already have our guide. These {count} do not, in your
-      checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
+      After your first scan: {counted(withGuide, "service already has", "services already have")} our guide.{" "}
+      {count === 1 ? "This one does not" : `These ${grouped(count)} do not`}, in your checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
       unsubscribe link comes from your mail.
     </p>
   );

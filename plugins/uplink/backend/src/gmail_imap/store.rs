@@ -1,12 +1,13 @@
 //! The Gmail over IMAP part's SQL (FREE-STORE, D-APP-087): the tables
-//! `gmail_imap_account`, `gmail_imap_folder`, and `gmail_imap_message`, as
+//! `gmail_imap_account`, `gmail_imap_folder`, `gmail_imap_message`, and a read
+//! under way's `gmail_imap_read` and `gmail_imap_progress`, as
 //! docs/plugins/uplink/data-model/gmail-imap.md says.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Result};
 
-use super::GmailFolder;
+use super::{GmailFolder, Place, Seen};
 
 /// The Gmail login; none unless mail comes from Gmail.
 pub(crate) fn username(conn: &Connection) -> Result<Option<String>> {
@@ -27,11 +28,14 @@ pub(crate) fn save_username(conn: &Connection, username: &str) -> Result<()> {
     Ok(())
 }
 
-/// Stop taking mail from Gmail: the account and its folders go.
+/// Stop taking mail from Gmail: the account, its folders, and a read under
+/// way go.
 pub(crate) fn forget_account(conn: &Connection) -> Result<()> {
     conn.execute_batch(
         "DELETE FROM gmail_imap_account;
-         DELETE FROM gmail_imap_folder;",
+         DELETE FROM gmail_imap_folder;
+         DELETE FROM gmail_imap_read;
+         DELETE FROM gmail_imap_progress;",
     )
 }
 
@@ -58,43 +62,146 @@ pub(crate) fn save_folders(conn: &Connection, folders: &[GmailFolder]) -> Result
     Ok(())
 }
 
-/// Each message's labels, by its key. `list` turns the stored labels into
-/// the form the readers take.
+fn read_labels(text: &str) -> Result<BTreeSet<String>> {
+    serde_json::from_str(text).map_err(|err| {
+        freeorbit_plugin_api::rusqlite::Error::FromSqlConversionFailure(
+            1,
+            freeorbit_plugin_api::rusqlite::types::Type::Text,
+            Box::new(err),
+        )
+    })
+}
+
+fn labels_json(labels: &BTreeSet<String>) -> Result<String> {
+    serde_json::to_string(labels)
+        .map_err(|err| freeorbit_plugin_api::rusqlite::Error::ToSqlConversionFailure(Box::new(err)))
+}
+
+/// Each message's labels, by its key, as the last finished read saved them,
+/// `Unread` among them. `list` turns them into the form the readers take.
 pub(crate) fn labels(
     conn: &Connection,
     list: impl Fn(&BTreeSet<String>) -> String,
 ) -> Result<BTreeMap<String, String>> {
     let mut stmt = conn.prepare("SELECT message_id, labels FROM gmail_imap_message")?;
     let rows = stmt.query_map([], |row| {
-        let text: String = row.get(1)?;
-        let labels: BTreeSet<String> = serde_json::from_str(&text).map_err(|err| {
-            freeorbit_plugin_api::rusqlite::Error::FromSqlConversionFailure(
-                1,
-                freeorbit_plugin_api::rusqlite::types::Type::Text,
-                Box::new(err),
-            )
-        })?;
-        Ok((row.get(0)?, list(&labels)))
+        Ok((row.get(0)?, list(&read_labels(&row.get::<_, String>(1)?)?)))
     })?;
     rows.collect()
 }
 
-/// Replace the messages, one cached insert each (PERF-041).
-pub(crate) fn save_messages<'a>(
-    conn: &Connection,
-    messages: impl Iterator<Item = (&'a str, &'a BTreeSet<String>)>,
-) -> Result<()> {
+/// Replace the messages the scan and the copy read with a finished read's,
+/// one cached insert each (PERF-041); a read under way is forgotten.
+pub(crate) fn save_messages(conn: &Connection, messages: &BTreeMap<String, Seen>) -> Result<()> {
     conn.execute("DELETE FROM gmail_imap_message", [])?;
     let mut insert =
         conn.prepare_cached("INSERT INTO gmail_imap_message (message_id, labels) VALUES (?1, ?2)")?;
-    for (key, labels) in messages {
-        let labels = serde_json::Value::from_iter(labels.iter().cloned()).to_string();
-        insert.execute(params![key, labels])?;
+    for (key, message) in messages {
+        let mut labels = message.labels.clone();
+        if !message.read {
+            labels.insert("Unread".to_owned());
+        }
+        insert.execute(params![key, labels_json(&labels)?])?;
     }
+    clear_read(conn)
+}
+
+/// Every message a read under way has read so far, by its key.
+pub(crate) fn read_so_far(conn: &Connection) -> Result<BTreeMap<String, Seen>> {
+    let mut stmt = conn.prepare(
+        "SELECT message_id, labels, is_read, size_bytes, from_domain FROM gmail_imap_read",
+    )?;
+    let rows = stmt.query_map([], |row| {
+        Ok((
+            row.get(0)?,
+            Seen {
+                labels: read_labels(&row.get::<_, String>(1)?)?,
+                read: row.get(2)?,
+                bytes: row.get::<_, i64>(3)? as u64,
+                domain: row.get(4)?,
+            },
+        ))
+    })?;
+    rows.collect()
+}
+
+/// A page's checkpoint: the messages it touched, as they stand now, and where
+/// the read got to, in the caller's transaction, so a pause costs one page
+/// (PERF-055).
+pub(crate) fn save_page<'a>(
+    conn: &Connection,
+    touched: impl Iterator<Item = (&'a str, &'a Seen)>,
+    place: &Place,
+) -> Result<()> {
+    let mut upsert = conn.prepare_cached(
+        "INSERT INTO gmail_imap_read (message_id, labels, is_read, size_bytes, from_domain)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (message_id) DO UPDATE SET
+            labels = excluded.labels, is_read = excluded.is_read,
+            size_bytes = excluded.size_bytes, from_domain = excluded.from_domain",
+    )?;
+    for (key, message) in touched {
+        upsert.execute(params![
+            key,
+            labels_json(&message.labels)?,
+            message.read,
+            message.bytes as i64,
+            message.domain
+        ])?;
+    }
+    conn.prepare_cached(
+        "INSERT INTO gmail_imap_progress
+            (id, folder_name, uid_validity, last_uid, next_number, message_count,
+             folder_message_count)
+         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)
+         ON CONFLICT (id) DO UPDATE SET
+            folder_name = excluded.folder_name, uid_validity = excluded.uid_validity,
+            last_uid = excluded.last_uid, next_number = excluded.next_number,
+            message_count = excluded.message_count,
+            folder_message_count = excluded.folder_message_count",
+    )?
+    .execute(params![
+        place.folder,
+        place.validity,
+        place.last_uid,
+        place.next,
+        place.done as i64,
+        place.in_folder as i64
+    ])?;
     Ok(())
 }
 
+/// Where a read under way got to.
+pub(crate) fn place(conn: &Connection) -> Result<Option<Place>> {
+    conn.query_row(
+        "SELECT folder_name, uid_validity, last_uid, next_number, message_count,
+                folder_message_count
+         FROM gmail_imap_progress WHERE id = 1",
+        [],
+        |row| {
+            Ok(Place {
+                folder: row.get(0)?,
+                validity: row.get(1)?,
+                last_uid: row.get(2)?,
+                next: row.get(3)?,
+                done: row.get::<_, i64>(4)? as u64,
+                in_folder: row.get::<_, i64>(5)? as u64,
+            })
+        },
+    )
+    .optional()
+}
+
+/// Forget a read under way: the rows it read and where it got to.
+pub(crate) fn clear_read(conn: &Connection) -> Result<()> {
+    conn.execute_batch(
+        "DELETE FROM gmail_imap_read;
+         DELETE FROM gmail_imap_progress;",
+    )
+}
+
+/// Forget the messages read, and any read under way.
 pub(crate) fn clear_messages(conn: &Connection) -> Result<()> {
     conn.execute("DELETE FROM gmail_imap_message", [])?;
-    Ok(())
+    clear_read(conn)
 }

@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU64;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
+use std::time::Duration;
 
 use freeorbit_plugin_api::{
     JobRun, PluginContext, PluginError, WebTask, WebTaskError, WebTaskFailed, WebTaskReply,
@@ -28,6 +30,8 @@ pub const JOB_KIND: &str = "guides-run";
 pub const MIN_CAP_CENTS: u32 = 10;
 pub const MAX_CAP_CENTS: u32 = 10_000;
 const AT_ONCE: usize = 3;
+/// How often a run waiting on its web tasks looks for a pause (PERF-044).
+const PAUSE_POLL: Duration = Duration::from_millis(250);
 /// The most one service's web task may cost, in millionths of a dollar. Each
 /// running web task holds its limit against the cap, so a run never passes
 /// it (SEC-098).
@@ -231,20 +235,32 @@ fn send_all(
         next: 0,
         flying: Vec::new(),
     };
+    // Set by a pause, so the web tasks running end at once and the job
+    // stops within core's wait for it, not after their rounds (PERF-044).
+    let stop = AtomicBool::new(false);
     std::thread::scope(|scope| -> Result<(), PluginError> {
         let (send, receive) = mpsc::channel::<(usize, Result<WebTaskReply, WebTaskFailed>)>();
         loop {
             while let Some((index, web_task)) = sending.start_next(ctx, run, pause)? {
                 let send = send.clone();
+                let stop = &stop;
                 scope.spawn(move || {
-                    let _ = send.send((index, ctx.web_task(&web_task)));
+                    let _ = send.send((index, ctx.web_task(&web_task, stop)));
                 });
             }
             if sending.flying.is_empty() {
                 break;
             }
-            let Ok((index, answer)) = receive.recv() else {
-                break;
+            let (index, answer) = match receive.recv_timeout(PAUSE_POLL) {
+                Ok(answered) => answered,
+                Err(mpsc::RecvTimeoutError::Timeout) => {
+                    if !stop.load(Ordering::Relaxed) && pause() {
+                        stop.store(true, Ordering::Relaxed);
+                        sending.ending = Some(Ending::Stopped(None));
+                    }
+                    continue;
+                }
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
             };
             sending.answered(ctx, run, index, answer)?;
         }

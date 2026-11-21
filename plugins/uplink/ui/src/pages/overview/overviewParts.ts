@@ -16,6 +16,7 @@ import { bringNote, sizeNote } from "../../text/format.ts";
 import { tellStatus } from "../accounts/tell/tellStatus.ts";
 import { copyNote } from "../move/moveNotes.ts";
 import { checkNote, checkWaitsFor, moveSteps } from "../move/moveSteps.ts";
+import { counted, grouped } from "@freeorbit/ui-kit/format";
 
 export const NOT_STARTED = "Not started";
 
@@ -205,7 +206,7 @@ export function prepareSummary(provider: string | undefined, address: string | u
 export function moveSummary(state: MoveState, site: string): string | null {
   const copy = state.copy ?? null;
   if (copy && copy.phase === "running" && copy.total > 0) {
-    return `Copying mail. ${copy.done.toLocaleString()} of ${copy.total.toLocaleString()} messages. ${percent(copy.done, copy.total)}`;
+    return `Copying mail. ${grouped(copy.done)} of ${counted(copy.total, "message", "messages")}. ${percent(copy.done, copy.total)}`;
   }
   if (!copy && state.mail.state === "saved") {
     return `Your mail file is saved. Import it in ${site}, then come back and say it is done.`;

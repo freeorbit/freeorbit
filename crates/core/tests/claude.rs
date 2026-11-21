@@ -3,6 +3,7 @@
 
 use std::io::Read;
 use std::path::Path;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use freeorbit_core::ai::tool_uses::ToolPermission;
@@ -59,6 +60,16 @@ fn stand_in() -> &'static Seen {
             if body.contains("GARBLE-THIS") {
                 // A body that is not JSON reads as no reply, as a timeout does.
                 return send_reply(&mut stream, "200 OK", "not json");
+            }
+            if body.contains("HOLD-THIS") {
+                // A round that takes its time, as a web search can (PERF-044).
+                std::thread::sleep(std::time::Duration::from_secs(5));
+            }
+            if body.contains("NO-USAGE-THIS") {
+                // An answer whose cost is missing (SEC-107).
+                let reply = json!({ "model": request["model"], "stop_reason": "end_turn",
+                    "content": [{ "type": "text", "text": "{\"found\":true}" }] });
+                return send_reply(&mut stream, "200 OK", &reply.to_string());
             }
             if body.contains("DECLINE-THIS") {
                 let reply = json!({ "stop_reason": "refusal", "content": [],
@@ -137,7 +148,11 @@ fn a_refused_key_is_not_kept_and_its_words_hold_no_part_of_it() {
         assert!(!said.contains(&run.iter().collect::<String>()), "{said}");
     }
     assert!(!core.claude().unwrap().connected);
-    assert!(core.context("sample").unwrap().web_task(&task()).is_err());
+    assert!(core
+        .context("sample")
+        .unwrap()
+        .web_task(&task(), &AtomicBool::new(false))
+        .is_err());
 }
 
 #[test]
@@ -165,19 +180,22 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
     let ctx = core.context("sample").unwrap();
 
     // Ask each time (the default): refused until the user says yes, once.
-    assert!(ctx.web_task(&task()).is_err());
+    assert!(ctx.web_task(&task(), &AtomicBool::new(false)).is_err());
     core.allow_claude_tasks("sample", LINE, 1).unwrap();
-    let reply = ctx.web_task(&task()).unwrap();
+    let reply = ctx.web_task(&task(), &AtomicBool::new(false)).unwrap();
     assert_eq!(reply.reply, r#"{"found":true}"#);
     assert_eq!(reply.fetched, ["https://help.example.test/a"]);
     assert_eq!(reply.searches, 1);
-    assert!(ctx.web_task(&task()).is_err(), "a yes covers one task");
+    assert!(
+        ctx.web_task(&task(), &AtomicBool::new(false)).is_err(),
+        "a yes covers one task"
+    );
 
     // Off: refused, and nothing is sent.
     core.set_tool_use("sample", LINE, ToolPermission::Off, None)
         .unwrap();
     let sent = stand_in().lock().unwrap().len();
-    assert!(ctx.web_task(&task()).is_err());
+    assert!(ctx.web_task(&task(), &AtomicBool::new(false)).is_err());
     assert_eq!(stand_in().lock().unwrap().len(), sent);
 
     // The task went with its data marked, the web tools within its limits.
@@ -202,7 +220,11 @@ fn a_task_follows_its_line_and_its_spend_outlives_the_key() {
     assert_eq!(after.spend, before);
     core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
         .unwrap();
-    let said = ctx.web_task(&task()).unwrap_err().error.to_string();
+    let said = ctx
+        .web_task(&task(), &AtomicBool::new(false))
+        .unwrap_err()
+        .error
+        .to_string();
     assert!(said.contains("not connected"), "{said}");
 }
 
@@ -273,7 +295,7 @@ fn a_task_that_fails_after_a_paid_round_reports_its_cost() {
     let failed = core
         .context("sample")
         .unwrap()
-        .web_task(&declined)
+        .web_task(&declined, &AtomicBool::new(false))
         .unwrap_err();
     assert!(failed.cost_micros > 0);
     assert!(failed.error.to_string().contains("Not this one."));
@@ -295,7 +317,69 @@ fn a_task_with_no_reply_counts_its_whole_share() {
     let failed = core
         .context("sample")
         .unwrap()
-        .web_task(&silent)
+        .web_task(&silent, &AtomicBool::new(false))
         .unwrap_err();
     assert_eq!(failed.cost_micros, silent.max_cost_micros.get());
+}
+
+#[test]
+fn a_reply_with_no_usage_counts_its_whole_share_and_stops() {
+    // SEC-107: a reply whose cost cannot be read is not free: the run counts
+    // all that was left of the task's share, as with no reply, and the task
+    // stops rather than use the reply.
+    let _serial = serial();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
+    core.connect_claude(KEY).unwrap();
+    core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
+        .unwrap();
+    let mut unpriced = task();
+    unpriced.data = "NO-USAGE-THIS".into();
+    let failed = core
+        .context("sample")
+        .unwrap()
+        .web_task(&unpriced, &AtomicBool::new(false))
+        .unwrap_err();
+    assert_eq!(failed.cost_micros, unpriced.max_cost_micros.get());
+    assert!(failed
+        .error
+        .to_string()
+        .contains("did not say what it cost"));
+}
+
+#[test]
+fn a_stop_ends_a_running_task_at_once_and_counts_its_share() {
+    // PERF-044: a job's pause sets the stop; the task running ends within a
+    // poll, not after its round, and counts all that was left of its share,
+    // as one with no reply does (SEC-104).
+    let _serial = serial();
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.set_assistant_on(true).unwrap();
+    core.connect_claude(KEY).unwrap();
+    core.set_tool_use("sample", LINE, ToolPermission::Allow, None)
+        .unwrap();
+    let mut held = task();
+    held.data = "HOLD-THIS".into();
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    let ctx = core.context("sample").unwrap();
+    let started = std::time::Instant::now();
+    let failed = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        });
+        ctx.web_task(&held, &stop).unwrap_err()
+    });
+    assert!(
+        started.elapsed() < std::time::Duration::from_secs(2),
+        "{:?}",
+        started.elapsed()
+    );
+    assert_eq!(failed.cost_micros, held.max_cost_micros.get());
+    assert!(failed
+        .error
+        .to_string()
+        .contains("Stopped before it finished"));
 }

@@ -7,7 +7,7 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
@@ -165,7 +165,7 @@ function Ready({
               }
             />
             <span className={styles.choiceName}>{folder.name}</span>
-            <span>{folder.count.toLocaleString()}</span>
+            <span>{grouped(folder.count)}</span>
             <span>{folder.included ? destination(folder) : "Left out"}</span>
           </label>
         ))}
@@ -220,7 +220,7 @@ function Progress({
       <div className={styles.progressBox}>
         <div className={styles.progressHead}>
           <span className={styles.strong}>
-            {copied.toLocaleString()} of {copy.copies.toLocaleString()} copies
+            {grouped(copied)} of {grouped(copy.copies)} copies
           </span>
           {copy.phase === "running" && <span className={styles.done}>{percent(copy.done, total)}</span>}
         </div>
@@ -236,7 +236,7 @@ function Progress({
         {copy.folders.map((folder) => (
           <div key={folder.name} className={folder.included ? styles.folderRow : `${styles.folderRow} ${styles.off}`}>
             <span className={styles.choiceName}>{folder.name}</span>
-            <span>{folder.count.toLocaleString()}</span>
+            <span>{grouped(folder.count)}</span>
             {folder.state === "copied" ? (
               <Status state="done">{status(folder, copy.phase === "paused")}</Status>
             ) : (
@@ -290,7 +290,7 @@ function status(folder: CopyFolder, paused: boolean) {
     case "copied":
       return folder.turnedAway > 0 ? `Copied. ${folder.message}` : "Copied";
     case "copying":
-      return `${paused ? "Paused" : "Copying"}, ${folder.copied.toLocaleString()} so far`;
+      return `${paused ? "Paused" : "Copying"}, ${grouped(folder.copied)} so far`;
     case "failed":
       return `Failed. ${folder.message}`;
     case "left-out":
@@ -309,8 +309,8 @@ export function CopyCheckRows({ copy, site }: { copy: CopyView; site: string }) 
         .map((folder) => (
           <tr key={folder.name}>
             <td className={styles.strong}>{folder.name}</td>
-            <td>{folder.count.toLocaleString()}</td>
-            <td>{folder.counted === null || folder.counted === undefined ? "Not counted" : folder.counted.toLocaleString()}</td>
+            <td>{grouped(folder.count)}</td>
+            <td>{folder.counted === null || folder.counted === undefined ? "Not counted" : grouped(folder.counted)}</td>
             <td>{copyMatches(folder) ? <Status state="done">{copyResult(folder, site)}</Status> : copyResult(folder, site)}</td>
           </tr>
         ))}

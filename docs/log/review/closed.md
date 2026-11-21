@@ -8,6 +8,26 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-051](closed/2026-W47.md#perf-051) | Low | verified | Downlink's hand-over and move prepare a statement per row | plugins/downlink/backend/src/companies/store.rs:99 |
+| [PERF-053](closed/2026-W47.md#perf-053) | Low | verified | Company search calls the backend on each keystroke and reads every company's domains | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:12 |
+| [MOD-254](closed/2026-W47.md#mod-254) | Low | verified | Downlink's data model and schema disagree in places | docs/plugins/downlink/data-model.md:8 |
+| [MOD-255](closed/2026-W47.md#mod-255) | Low | verified | Downlink's Sensitive data leaves out the correction text and references | docs/plugins/downlink/data-model.md:208 |
+| [MOD-257](closed/2026-W47.md#mod-257) | Low | verified | The Requests store's edge leaks both ways | plugins/downlink/backend/src/requests/rows.rs:80 |
+| [MOD-259](closed/2026-W47.md#mod-259) | Low | verified | Column checks in the new schemas have no names | plugins/downlink/backend/migrations/0001-schema.sql:9 |
+| [MOD-260](closed/2026-W47.md#mod-260) | Low | verified | A received day after the sent day is held only by the app | plugins/downlink/backend/migrations/0001-schema.sql:84 |
+| [NAME-021](closed/2026-W47.md#name-021) | Low | verified | right_id and law_id end in _id but refer to no table | plugins/downlink/backend/migrations/0001-schema.sql:103 |
+| [CMT-070](closed/2026-W47.md#cmt-070) | Low | verified | Company comments no longer hold after the store move | plugins/downlink/backend/src/companies/mine.rs:58 |
+| [TEST-051](closed/2026-W47.md#test-051) | Low | verified | The interrupted-removal test no longer makes a partial removal | plugins/downlink/backend/src/remove.rs:233 |
+| [PERF-054](closed/2026-W47.md#perf-054) | Low | verified | SQLite connections open with no busy timeout | crates/core/src/storage/mod.rs:84 |
+| [MOD-261](closed/2026-W47.md#mod-261) | Low | verified | PluginContext::open_file is used only by a core test | crates/plugin-api/src/context.rs:106 |
+| [MOD-263](closed/2026-W47.md#mod-263) | Low | verified | The jobs, files and journeys stores depend on the code that calls them | crates/core/src/storage/jobs.rs:9 |
+| [MOD-264](closed/2026-W47.md#mod-264) | Low | verified | The five stores return two error types, so callers wrap each result | crates/core/src/storage/files.rs:11 |
+| [MOD-265](closed/2026-W47.md#mod-265) | Low | verified | The app's own owner being null is decided in four places | crates/core/src/storage/plugins.rs:159 |
+| [TEST-052](closed/2026-W47.md#test-052) | Low | verified | The all-or-none commit of chosen files has no test | crates/core/src/plugin_host/chosen.rs:216 |
+| [MOD-256](closed/2026-W47.md#mod-256) | Low | verified | takeout_file.state has five values in code, three in the model | plugins/uplink/backend/src/takeout/chosen.rs:231 |
+| [MOD-258](closed/2026-W47.md#mod-258) | Low | verified | Takeout filter and contact keys are MAX(n) + 1 from a table name passed in | plugins/uplink/backend/src/takeout/read.rs:297 |
+| [PERF-047](closed/2026-W47.md#perf-047) | Low | verified | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
+| [MOD-267](closed/2026-W47.md#mod-267) | Low | verified | guide_store/store.rs is 639 lines and holds the runs and the guide rows | plugins/uplink/backend/src/services/guide_store/store.rs:405 |
 | [PERF-048](closed/2026-W47.md#perf-048) | Low | accepted-cost | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
 | [CMT-071](closed/2026-W47.md#cmt-071) | Low | verified | get_flag and set_flag have no comment | crates/core/src/app/settings.rs:103 |
 | [PERF-052](closed/2026-W47.md#perf-052) | Low | verified | Saving an own company and adding chosen files commit each write alone | plugins/downlink/backend/src/companies/mine.rs:183 |

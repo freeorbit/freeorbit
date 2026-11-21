@@ -23,7 +23,7 @@ pub use task::ClaudeTasks;
 use crate::ai::assistant::ModelChoice;
 use crate::ai::types::Target;
 use crate::app::secrets::service_name;
-use crate::app::settings;
+use crate::storage::settings;
 use crate::{Core, CoreError};
 use client::{send, Failure};
 use messages::{read_usage, test_body};

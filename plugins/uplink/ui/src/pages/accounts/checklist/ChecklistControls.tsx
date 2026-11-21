@@ -16,7 +16,7 @@ export const STATUS_COUNTS: { id: FoundService["status"]; label: string; segment
 /** Each status's share of the bar, as the frames' done steps (MOD-099). */
 const SEGMENT_TONE: Record<string, ProgressTone> = { done: "done", unsubscribe: "done-mid", delete: "done-light", skipped: "muted" };
 
-/** The bar and counts above the checklist. The active status filter's count is bold.
+/** The bar and counts above the checklist. The active status filter's count is bold; Done keeps its icon in place of bold.
  * A note, such as how many services have no guide, takes the box's last row (gm-accounts-found). */
 export function Progress({ rows, active, note }: { rows: FoundService[]; active: string; note?: ReactNode }) {
   const total = rows.length;

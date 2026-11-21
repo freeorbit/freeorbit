@@ -48,7 +48,7 @@ pub struct AssistantDraft {
 }
 
 /// A structured proposal to ask for. The app calls the user's tool with
-/// `service`, if one is connected, and a model writes the reply.
+/// `search`, if one is connected, and a model writes the reply.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProposalAsk {
     /// What the user pressed, as the panel shows it.

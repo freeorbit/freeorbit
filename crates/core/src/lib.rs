@@ -26,8 +26,9 @@ use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
-use app::{look, settings};
+use app::look;
 use plugin_host::{files, permissions};
+use storage::settings;
 
 pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
 pub use app::look::{Corners, Density, Font, Look, Scheme, TextSize};
@@ -35,12 +36,12 @@ use app::secrets::TrackedSecrets;
 pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
 };
-pub use app::settings::{Accent, AppState, Appearance};
 pub use error::{CoreError, PermissionError};
 pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
 pub use plugin_host::journey::{PausedJourney, PluginReady};
 use plugin_host::permissions::PluginFlags;
 pub use storage::journeys::JourneyPlace;
+pub use storage::settings::{Accent, AppState, Appearance};
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
