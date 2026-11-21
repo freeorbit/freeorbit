@@ -10,14 +10,12 @@ use std::sync::{Arc, Mutex};
 
 pub use freeorbit_plugin_api::{SecretError, SecretStore};
 use keyring::v1::{Entry, Error as KeyringError};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 
 /// Every key a plugin saved, as `(plugin_id, key)`, from the list
 /// [`TrackedSecrets`] keeps in `db`. Never a value.
-pub(crate) fn saved_keys(db: &Connection) -> rusqlite::Result<Vec<(String, String)>> {
-    db.prepare("SELECT ifnull(plugin_id, 'app'), secret_name FROM keychain_entry ORDER BY 1, 2")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
+pub(crate) fn saved_keys(db: &Connection) -> Result<Vec<(String, String)>, crate::CoreError> {
+    crate::storage::plugins::keychain_entries(db)
 }
 
 /// The service [`freeorbit_plugin_api::PluginContext`] uses for one plugin.
@@ -192,9 +190,8 @@ impl TrackedSecrets {
 }
 
 /// The keychain entry's plugin: None for the app's own, such as the cloud key.
-fn entry_owner(service: &str) -> Option<String> {
-    let plugin_id = plugin_id_from_service(service);
-    (plugin_id != freeorbit_plugin_api::RESERVED_ID).then(|| plugin_id.to_owned())
+fn entry_owner(service: &str) -> Option<&str> {
+    crate::storage::owner_of(plugin_id_from_service(service))
 }
 
 impl SecretStore for TrackedSecrets {
@@ -204,23 +201,14 @@ impl SecretStore for TrackedSecrets {
 
     fn set(&self, service: &str, key: &str, value: &str) -> Result<(), SecretError> {
         self.inner.set(service, key, value)?;
-        self.db()?
-            .execute(
-                "INSERT INTO keychain_entry (plugin_id, secret_name) VALUES (?1, ?2)
-                 ON CONFLICT DO NOTHING",
-                params![entry_owner(service), key],
-            )
+        crate::storage::plugins::add_keychain_entry(&*self.db()?, entry_owner(service), key)
             .map_err(|err| SecretError::Store(err.to_string()))?;
         Ok(())
     }
 
     fn delete(&self, service: &str, key: &str) -> Result<(), SecretError> {
         self.inner.delete(service, key)?;
-        self.db()?
-            .execute(
-                "DELETE FROM keychain_entry WHERE ifnull(plugin_id, '') = ?1 AND secret_name = ?2",
-                params![entry_owner(service).unwrap_or_default(), key],
-            )
+        crate::storage::plugins::remove_keychain_entry(&*self.db()?, entry_owner(service), key)
             .map_err(|err| SecretError::Store(err.to_string()))?;
         Ok(())
     }

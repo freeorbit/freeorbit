@@ -156,3 +156,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-20: 37z done: four deep screen runs settled all 312 screens (none left open); shared faults fixed (field margin, row height D-DS-045, button sizes, panel borders), seven drifts coded to their frames and eight kept for 38r's redraws; deep review at 7d4857a8, 22 findings accepted into 38s and 4 deferred.
 - 2026-11-21: 38t started on `app/data-model-reset`: schemas reset before release to the 2026-11-21 data standards (D-APP-084 to D-APP-086), core first.
 - 2026-11-21: 38t done: app.sqlite reset to one 0001-schema.sql of 18 STRICT tables (docs/app/data-model.md); inline SQL plus the `sql schema` check (D-APP-087, D-APP-088); light review fixed PERF-049 and PERF-050, deferred PERF-048 to 38v.
+- 2026-11-21: 38w started on `app/core-store-modules`: core's SQL into one store module per data-model part (D-APP-087, D-APP-089).
+- 2026-11-21: 38w done: core's SQL in five store modules in storage/ (D-APP-091), one error type and one owner rule; 1 s busy timeout (PERF-054); open_file removed (MOD-261); light review fixed MOD-263 to MOD-265 and TEST-052.

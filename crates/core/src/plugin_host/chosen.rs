@@ -9,16 +9,10 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use freeorbit_plugin_api::{ApprovedFile, OfferedFile, PluginError};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 
 use crate::error::CoreError;
-
-/// One chosen file as stored: its entry, path, and name.
-pub(crate) struct Row {
-    pub(crate) entry: u32,
-    pub(crate) path: PathBuf,
-    pub(crate) name: String,
-}
+use crate::storage::files::{self as files_store, Row};
 
 /// What a file's name says: its export, set, and part.
 #[derive(Debug, PartialEq, Eq)]
@@ -81,20 +75,7 @@ fn digits(text: &str, len: usize) -> bool {
 /// The chosen files under a key, in entry order. Read under the database
 /// lock; the disk work that follows runs after it is dropped (ERR-060).
 pub(crate) fn rows(db: &Connection, plugin_id: &str, key: &str) -> Result<Vec<Row>, PluginError> {
-    let mut stmt = db.prepare(
-        "SELECT id, path, name FROM approved_file
-         WHERE plugin_id = ?1 AND file_key = ?2 ORDER BY id",
-    )?;
-    let rows = stmt
-        .query_map(params![plugin_id, key], |row| {
-            Ok(Row {
-                entry: row.get(0)?,
-                path: PathBuf::from(row.get::<_, String>(1)?),
-                name: row.get(2)?,
-            })
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(rows)
+    Ok(files_store::chosen(db, plugin_id, key)?)
 }
 
 /// What a plugin sees of one chosen file. A file no longer where it was
@@ -233,19 +214,7 @@ pub(crate) fn repoint_moved(
             .iter()
             .find(|row| row.name == pick.1 && !row.path.is_file());
         match moved {
-            Some(row) => {
-                tx.prepare_cached(
-                    "UPDATE approved_file SET path = ?1, size_bytes = ?2
-                     WHERE plugin_id = ?3 AND file_key = ?4 AND id = ?5",
-                )?
-                .execute(params![
-                    pick.0.to_string_lossy().as_ref(),
-                    pick.2 as i64,
-                    plugin_id,
-                    key,
-                    row.entry
-                ])?;
-            }
+            Some(row) => files_store::repoint(&tx, plugin_id, key, row.entry, &pick.0, pick.2)?,
             None => left.push(pick),
         }
     }
@@ -265,18 +234,9 @@ pub(crate) fn add_rows(
     let tx = db.unchecked_transaction()?;
     let mut entries = Vec::with_capacity(picks.len());
     for (path, name, bytes) in picks {
-        tx.prepare_cached(
-            "INSERT INTO approved_file (plugin_id, file_key, path, name, size_bytes)
-             VALUES (?1, ?2, ?3, ?4, ?5)",
-        )?
-        .execute(params![
-            plugin_id,
-            key,
-            path.to_string_lossy().as_ref(),
-            name,
-            *bytes as i64
-        ])?;
-        entries.push(tx.last_insert_rowid() as u32);
+        entries.push(files_store::add_chosen(
+            &tx, plugin_id, key, path, name, *bytes,
+        )?);
     }
     tx.commit()?;
     Ok(entries)
@@ -333,6 +293,28 @@ pub(crate) fn offered(chosen: &[Row]) -> Vec<(PathBuf, OfferedFile)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // TEST-052, PERF-052: picks land in one commit, or none does.
+    #[test]
+    fn adding_picks_stops_whole_when_one_fails() {
+        let db = Connection::open_in_memory().unwrap();
+        db.execute_batch(include_str!("../../migrations/0001-schema.sql"))
+            .unwrap();
+        db.execute_batch(
+            "INSERT INTO plugin (id) VALUES ('sample');
+             CREATE TEMP TRIGGER stop_second BEFORE INSERT ON approved_file
+             WHEN (SELECT COUNT(*) FROM approved_file) >= 1
+             BEGIN SELECT RAISE(ABORT, 'stopped'); END;",
+        )
+        .unwrap();
+        let pick = |name: &str| (PathBuf::from(format!("/tmp/{name}")), name.to_owned(), 1);
+        let picks = [pick("takeout-001.zip"), pick("takeout-002.zip")];
+        assert!(add_rows(&db, "sample", "takeout", &picks).is_err());
+        let kept: i64 = db
+            .query_row("SELECT COUNT(*) FROM approved_file", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(kept, 0, "the first pick went back with the second");
+    }
 
     #[test]
     fn a_name_gives_its_export_set_and_part() {

@@ -3,11 +3,12 @@
 //! user chooses Ask each time, Allow, or Off for each plugin.
 
 use freeorbit_plugin_api::{ToolKind, ToolUse};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::ai::tool_server::ToolCall;
+use crate::storage::plugins;
 use crate::{Core, CoreError};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -150,18 +151,7 @@ pub(crate) fn saved_use(
     plugin_id: &str,
     use_id: &str,
 ) -> Result<(ToolPermission, Option<ToolChoice>), CoreError> {
-    let row: Option<(String, Option<String>, Option<String>)> = db
-        .query_row(
-            "SELECT plugin_tool_use.permission, tool_server.address, plugin_tool_choice.tool
-             FROM plugin_tool_use
-             LEFT JOIN plugin_tool_choice USING (plugin_id, use_id)
-             LEFT JOIN tool_server ON tool_server.id = plugin_tool_choice.tool_server_id
-             WHERE plugin_tool_use.plugin_id = ?1 AND plugin_tool_use.use_id = ?2",
-            params![plugin_id, use_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-        )
-        .optional()?;
-    let Some((permission, server, tool)) = row else {
+    let Some((permission, server, tool)) = plugins::tool_use(db, plugin_id, use_id)? else {
         return Ok((ToolPermission::default(), None));
     };
     let choice = server
@@ -178,24 +168,13 @@ pub(crate) fn save_use(
     permission: ToolPermission,
     choice: Option<&ToolChoice>,
 ) -> Result<(), CoreError> {
-    db.execute(
-        "INSERT INTO plugin_tool_use (plugin_id, use_id, permission) VALUES (?1, ?2, ?3)
-         ON CONFLICT(plugin_id, use_id) DO UPDATE SET permission = ?3",
-        params![plugin_id, use_id, permission.id()],
-    )?;
-    db.execute(
-        "DELETE FROM plugin_tool_choice WHERE plugin_id = ?1 AND use_id = ?2",
-        params![plugin_id, use_id],
-    )?;
-    if let Some(choice) = choice {
-        // A tool on a server no longer saved is no choice at all.
-        db.execute(
-            "INSERT INTO plugin_tool_choice (plugin_id, use_id, tool_server_id, tool)
-             SELECT ?1, ?2, id, ?4 FROM tool_server WHERE address = ?3",
-            params![plugin_id, use_id, choice.server, choice.tool],
-        )?;
-    }
-    Ok(())
+    plugins::save_tool_use(
+        db,
+        plugin_id,
+        use_id,
+        permission.id(),
+        choice.map(|choice| (choice.server.as_str(), choice.tool.as_str())),
+    )
 }
 
 /// The first line of this kind, as a step, when it may run.

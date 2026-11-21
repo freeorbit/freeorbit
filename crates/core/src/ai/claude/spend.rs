@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
@@ -42,15 +42,6 @@ fn cents(micros: i64) -> u32 {
     u32::try_from((micros.max(0) + 5_000) / 10_000).unwrap_or(u32::MAX)
 }
 
-/// The local month a moment falls in, by SQLite's own calendar.
-fn local_month(db: &Connection, at_seconds: u64) -> Result<String, CoreError> {
-    Ok(db.query_row(
-        "SELECT strftime('%Y-%m', ?1, 'unixepoch', 'localtime')",
-        params![at_seconds as i64],
-        |row| row.get(0),
-    )?)
-}
-
 /// Add a reply's cost to its month. The test generator also writes its
 /// spend record through this (DS-APP-5).
 pub fn add(
@@ -59,30 +50,21 @@ pub fn add(
     micros: u64,
     estimated: bool,
 ) -> Result<(), CoreError> {
-    let month = local_month(db, at_seconds)?;
+    let month = settings::local_month(db, at_seconds)?;
     let estimated_micros = if estimated { micros } else { 0 };
-    db.execute(
-        "INSERT INTO claude_spend (month, spent_usd_micros, estimated_usd_micros) VALUES (?1, ?2, ?3)
-         ON CONFLICT(month) DO UPDATE SET
-           spent_usd_micros = spent_usd_micros + excluded.spent_usd_micros,
-           estimated_usd_micros = estimated_usd_micros + excluded.estimated_usd_micros",
-        params![month, micros as i64, estimated_micros as i64],
-    )?;
-    Ok(())
+    settings::add_spend(db, &month, micros, estimated_micros)
 }
 
 /// Every month with spend, newest first.
 pub(crate) fn months(db: &Connection) -> Result<Vec<MonthSpend>, CoreError> {
-    let mut statement =
-        db.prepare("SELECT month, spent_usd_micros, estimated_usd_micros FROM claude_spend ORDER BY month DESC")?;
-    let rows = statement.query_map([], |row| {
-        Ok(MonthSpend {
-            month: row.get(0)?,
-            cents: cents(row.get(1)?),
-            estimated_cents: cents(row.get(2)?),
+    Ok(settings::spend_months(db)?
+        .into_iter()
+        .map(|(month, spent, estimated)| MonthSpend {
+            month,
+            cents: cents(spent),
+            estimated_cents: cents(estimated),
         })
-    })?;
-    Ok(rows.collect::<Result<_, _>>()?)
+        .collect())
 }
 
 #[cfg(test)]

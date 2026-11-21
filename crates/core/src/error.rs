@@ -47,3 +47,17 @@ pub enum PermissionError {
         kind: String,
     },
 }
+
+/// A store's failure, as a plugin call reports it: storage stays storage,
+/// and anything else is its sentence (MOD-264).
+impl From<CoreError> for PluginError {
+    fn from(error: CoreError) -> Self {
+        match error {
+            CoreError::Storage(error) => PluginError::Storage(error),
+            CoreError::StorageLock => PluginError::StorageLock,
+            CoreError::Io(error) => PluginError::Io(error),
+            CoreError::Plugin(error) => error,
+            other => PluginError::Other(other.to_string()),
+        }
+    }
+}

@@ -8,8 +8,9 @@ use freeorbit_plugin_api::{
     ApprovedFile, ApprovedFiles, ApprovedHost, ApprovedHosts, Capability, OfferedFile, PluginError,
 };
 
-use super::chosen::{self, Row};
-use rusqlite::{params, OptionalExtension};
+use super::chosen;
+use crate::storage::files as files_store;
+use crate::storage::files::Row;
 
 use crate::error::CoreError;
 use crate::Core;
@@ -48,13 +49,6 @@ impl ApprovedFiles for FileStore {
             .iter()
             .map(chosen::describe)
             .collect())
-    }
-
-    fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError> {
-        self.chosen(plugin_id, key)?
-            .iter()
-            .map(|row| File::open(&row.path).map_err(|err| moved_file(err, &row.path)))
-            .collect()
     }
 
     fn open_entries(
@@ -194,17 +188,8 @@ fn private_file() -> std::fs::OpenOptions {
 impl ApprovedHosts for FileStore {
     fn host(&self, plugin_id: &str, host_id: &str) -> Result<Option<ApprovedHost>, PluginError> {
         let db = self.lock()?;
-        let row: Option<(String, i64)> = db
-            .query_row(
-                "SELECT host, port FROM approved_host WHERE plugin_id = ?1 AND host_id = ?2",
-                params![plugin_id, host_id],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        Ok(row.map(|(host, port)| ApprovedHost {
-            host,
-            port: port as u16,
-        }))
+        let row = files_store::host(&db, plugin_id, host_id)?;
+        Ok(row.map(|(host, port)| ApprovedHost { host, port }))
     }
 }
 
@@ -227,12 +212,7 @@ pub fn approve_host(
             "Enter a server name such as imap.example.com.".into(),
         )));
     }
-    db.execute(
-        "INSERT INTO approved_host (plugin_id, host_id, host, port) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(plugin_id, host_id) DO UPDATE SET host = ?3, port = ?4",
-        params![plugin_id, host_id, host, port],
-    )?;
-    Ok(())
+    files_store::set_host(db, plugin_id, host_id, &host, port)
 }
 
 impl FileStore {
@@ -258,14 +238,7 @@ impl FileStore {
 
     fn target(&self, plugin_id: &str, key: &str) -> Result<(PathBuf, bool), PluginError> {
         let db = self.lock()?;
-        let row: Option<(String, bool)> = db
-            .query_row(
-                "SELECT path, is_folder FROM save_target WHERE plugin_id = ?1 AND target_key = ?2",
-                params![plugin_id, key],
-                |row| Ok((row.get(0)?, row.get(1)?)),
-            )
-            .optional()?;
-        row.map(|(path, folder)| (PathBuf::from(path), folder))
+        files_store::save_target(&db, plugin_id, key)?
             .ok_or_else(|| PluginError::Other("Choose where to save it first.".into()))
     }
 }
@@ -305,12 +278,7 @@ pub fn note_save_target(
             .ok_or_else(|| CoreError::Plugin(PluginError::Other("Choose a file name.".into())))?;
         place.canonicalize()?.join(name)
     };
-    db.execute(
-        "INSERT INTO save_target (plugin_id, target_key, path, is_folder) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT(plugin_id, target_key) DO UPDATE SET path = ?3, is_folder = ?4",
-        params![plugin_id, key, canonical.to_string_lossy().as_ref(), folder],
-    )?;
-    Ok(())
+    files_store::set_save_target(db, plugin_id, key, &canonical, folder)
 }
 
 /// Where a save target points, for the app to show. Plugins never get this.
@@ -319,40 +287,7 @@ pub fn save_target(
     plugin_id: &str,
     key: &str,
 ) -> Result<Option<PathBuf>, CoreError> {
-    let path: Option<String> = db
-        .query_row(
-            "SELECT path FROM save_target WHERE plugin_id = ?1 AND target_key = ?2",
-            params![plugin_id, key],
-            |row| row.get(0),
-        )
-        .optional()?;
-    Ok(path.map(PathBuf::from))
-}
-
-/// Drop every file chosen under a key. The files on disk stay.
-pub fn forget_file(db: &rusqlite::Connection, plugin_id: &str, key: &str) -> Result<(), CoreError> {
-    db.execute(
-        "DELETE FROM approved_file WHERE plugin_id = ?1 AND file_key = ?2",
-        params![plugin_id, key],
-    )?;
-    Ok(())
-}
-
-/// Drop everything a plugin picked or was approved for.
-pub fn forget_plugin(db: &rusqlite::Connection, plugin_id: &str) -> Result<(), CoreError> {
-    db.execute(
-        "DELETE FROM approved_file WHERE plugin_id = ?1",
-        params![plugin_id],
-    )?;
-    db.execute(
-        "DELETE FROM save_target WHERE plugin_id = ?1",
-        params![plugin_id],
-    )?;
-    db.execute(
-        "DELETE FROM approved_host WHERE plugin_id = ?1",
-        params![plugin_id],
-    )?;
-    Ok(())
+    Ok(files_store::save_target(db, plugin_id, key)?.map(|(path, _)| path))
 }
 
 fn moved_file(error: std::io::Error, path: &Path) -> PluginError {
@@ -378,7 +313,7 @@ impl Core {
         self.require_on(plugin_id)?;
         let pick = chosen::check_pick(path)?;
         let db = self.app_db()?;
-        forget_file(&db, plugin_id, key)?;
+        files_store::forget_key(&db, plugin_id, key)?;
         let entry = chosen::add_rows(&db, plugin_id, key, std::slice::from_ref(&pick))?[0];
         Ok(chosen::describe(&Row {
             entry,
@@ -442,11 +377,7 @@ impl Core {
     /// Take one file off the key's list. The file on disk stays.
     pub fn remove_file(&self, plugin_id: &str, key: &str, entry: u32) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
-        self.app_db()?.execute(
-            "DELETE FROM approved_file WHERE plugin_id = ?1 AND file_key = ?2 AND id = ?3",
-            params![plugin_id, key, entry],
-        )?;
-        Ok(())
+        files_store::remove_chosen(&*self.app_db()?, plugin_id, key, entry)
     }
 
     /// Remember where the user chose to save, a file or a folder. The plugin
@@ -499,7 +430,7 @@ impl Core {
     pub fn forget_file(&self, plugin_id: &str, key: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         let db = self.app_db()?;
-        forget_file(&db, plugin_id, key)
+        files_store::forget_key(&db, plugin_id, key)
     }
 }
 

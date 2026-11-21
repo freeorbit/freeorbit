@@ -83,7 +83,7 @@ The one program the user installs.
 
 The services every plugin shares.
 
-- Storage: one SQLite file for the app and one per plugin. The app's schema is in `crates/core/migrations/`, and `storage/` opens a file and runs its migrations.
+- Storage: one SQLite file for the app and one per plugin. The app's schema is in `crates/core/migrations/`, and `storage/` opens a file, runs its migrations, and holds all of core's SQL, one store module per data-model part (D-APP-091).
 - Permissions: every plugin call is checked against the manifest the user approved.
 - Jobs: long work with checkpoints, so it resumes after a quit or a reboot.
 - Secrets: keychain entries, scoped per plugin.
@@ -96,12 +96,12 @@ Folders group what belongs together (D-APP-037). Each module carries its own `im
 
 | Folder | Holds |
 | --- | --- |
-| `storage/` | Opening a database and running its migrations; `paths.rs` for where each file is; `sizes.rs` for folder sizes and how a size reads |
+| `storage/` | Opening a database and running its migrations:<br>• `paths.rs`: where each file is<br>• `sizes.rs`: folder sizes, and how a size reads<br>• One store per part of [the data model](data-model.md): `settings.rs`, `plugins.rs`, `journeys.rs`, `files.rs`, `jobs.rs` |
 | `plugin_host/` | What core does for a plugin: permissions, lifecycle, ticks, its journey place, hand-overs, hidden help, and the files the user picked |
-| `app/` | The user's own app state: settings, their look, and the secret store |
+| `app/` | The user's own app state: their look and the secret store; `settings` is re-exported from `storage/` |
 | `ai/` | The assistant |
 | `data_folder/` | Backup, restore, and moving the folder |
-| `jobs/` | The job thread and its rows in `mod.rs`; `control.rs` for starting, pausing, resuming, and dropping jobs |
+| `jobs/` | The job thread in `mod.rs`, its rows in `storage/jobs.rs`; `control.rs` for starting, pausing, resuming, and dropping jobs |
 
 Core knows nothing about Gmail or any other plugin.
 

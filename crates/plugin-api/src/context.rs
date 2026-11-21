@@ -102,11 +102,6 @@ impl PluginContext {
         self.files.info(&self.plugin_id, key)
     }
 
-    /// Read-only handles for every file under the key, in list order.
-    pub fn open_file(&self, key: &str) -> Result<Vec<std::fs::File>, PluginError> {
-        self.files.open(&self.plugin_id, key)
-    }
-
     /// Every file chosen under the key, in the order they were chosen.
     pub fn files(&self, key: &str) -> Result<Vec<ApprovedFile>, PluginError> {
         self.files.list(&self.plugin_id, key)

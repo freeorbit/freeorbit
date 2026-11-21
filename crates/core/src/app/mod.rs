@@ -2,4 +2,4 @@
 
 pub mod look;
 pub mod secrets;
-pub mod settings;
+pub use crate::storage::settings;

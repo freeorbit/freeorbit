@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use freeorbit_plugin_api::JobSnapshot;
 
-use crate::{jobs, Core, CoreError};
+use crate::{Core, CoreError};
 
 /// How long a pause waits for a job to reach its next checkpoint.
 const IDLE_WAIT: Duration = Duration::from_secs(30);
@@ -17,7 +17,7 @@ impl Core {
     /// Every job the app knows, with its progress.
     pub fn jobs(&self) -> Result<Vec<JobSnapshot>, CoreError> {
         let db = self.app_db()?;
-        jobs::list(&db)
+        crate::storage::jobs::list(&db)
     }
 
     /// Start a job, or start it again from the beginning of the shell's row.
@@ -30,11 +30,11 @@ impl Core {
         part: &str,
     ) -> Result<JobSnapshot, CoreError> {
         self.require_on(plugin_id)?;
-        let id = jobs::job_id(plugin_id, kind);
+        let id = crate::storage::jobs::job_id(plugin_id, kind);
         self.gate.clear_pause(&id);
         let snap = {
             let db = self.app_db()?;
-            jobs::start(&db, plugin_id, kind, title, part)?
+            crate::storage::jobs::start(&db, plugin_id, kind, title, part)?
         };
         self.gate.wake();
         Ok(snap)
@@ -51,8 +51,8 @@ impl Core {
     ) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         let db = self.app_db()?;
-        jobs::start(&db, plugin_id, kind, title, part)?;
-        jobs::pause_plugin(&db, plugin_id)
+        crate::storage::jobs::start(&db, plugin_id, kind, title, part)?;
+        crate::storage::jobs::pause_plugin(&db, plugin_id)
     }
 
     /// Continue paused jobs for one plugin (APP-11).
@@ -61,7 +61,7 @@ impl Core {
         self.gate.clear_plugin(plugin_id);
         {
             let db = self.app_db()?;
-            jobs::resume_plugin(&db, plugin_id)?;
+            crate::storage::jobs::resume_plugin(&db, plugin_id)?;
         }
         self.gate.wake();
         Ok(())
@@ -72,7 +72,7 @@ impl Core {
     pub fn pause_plugin_jobs(&self, plugin_id: &str) -> Result<(), CoreError> {
         let ids: Vec<String> = {
             let db = self.app_db()?;
-            jobs::list(&db)?
+            crate::storage::jobs::list(&db)?
                 .into_iter()
                 .filter(|job| job.plugin_id == plugin_id)
                 .map(|job| job.id)
@@ -83,7 +83,7 @@ impl Core {
         }
         {
             let db = self.app_db()?;
-            jobs::pause_plugin(&db, plugin_id)?;
+            crate::storage::jobs::pause_plugin(&db, plugin_id)?;
         }
         Ok(())
     }
@@ -127,11 +127,11 @@ impl Core {
 
     /// Drop one job row after it has stopped.
     pub fn delete_job(&self, plugin_id: &str, kind: &str) -> Result<(), CoreError> {
-        let id = jobs::job_id(plugin_id, kind);
+        let id = crate::storage::jobs::job_id(plugin_id, kind);
         self.gate.pause(&id);
         {
             let db = self.app_db()?;
-            jobs::delete_job(&db, plugin_id, kind)?;
+            crate::storage::jobs::delete_job(&db, plugin_id, kind)?;
         }
         self.gate.wait_idle(plugin_id, DELETE_WAIT);
         Ok(())

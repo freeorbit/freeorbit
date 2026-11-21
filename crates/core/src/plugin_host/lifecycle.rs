@@ -5,13 +5,10 @@ use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
 
 use freeorbit_plugin_api::{Manifest, PluginError};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 
 use crate::ai::tool_uses::{save_use, ToolPermission};
-use crate::{
-    jobs, plugin_host::files, plugin_host::help, service_name, storage, updates, Core, CoreError,
-    PermissionError,
-};
+use crate::{service_name, storage, updates, Core, CoreError, PermissionError};
 
 /// A tool line's id in "what it will use" (APP-33).
 const TOOL_LINE: &str = "tool:";
@@ -31,26 +28,9 @@ impl Core {
         {
             let mut db = self.app_db()?;
             let tx = db.transaction()?;
-            tx.execute(
-                "INSERT INTO plugin (id, is_installed, is_enabled, approved_version)
-                 VALUES (?1, 1, 1, ?2)
-                 ON CONFLICT(id) DO UPDATE SET is_installed = 1, is_enabled = 1, approved_version = ?2",
-                params![plugin_id, version],
-            )?;
-            tx.execute(
-                "DELETE FROM plugin_declined_ai_tool WHERE plugin_id = ?1",
-                params![plugin_id],
-            )?;
-            for action_id in &declined_actions {
-                tx.execute(
-                    "INSERT INTO plugin_declined_ai_tool (plugin_id, tool_id) VALUES (?1, ?2)",
-                    params![plugin_id, action_id],
-                )?;
-            }
-            tx.execute(
-                "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
-                params![plugin_id],
-            )?;
+            storage::plugins::install(&tx, plugin_id, &version)?;
+            storage::plugins::set_declined_ai_tools(&tx, plugin_id, &declined_actions)?;
+            storage::plugins::clear_tool_uses(&tx, plugin_id)?;
             for line_id in declined_lines {
                 if let Some(use_id) = line_id.strip_prefix(TOOL_LINE) {
                     save_use(&tx, plugin_id, use_id, ToolPermission::Off, None)?;
@@ -78,10 +58,7 @@ impl Core {
                 "This version asks for something new. Accept it to turn the plugin on.".into(),
             ));
         }
-        self.app_db()?.execute(
-            "UPDATE plugin SET is_enabled = ?2 WHERE id = ?1",
-            params![plugin_id, enabled],
-        )?;
+        storage::plugins::set_enabled(&*self.app_db()?, plugin_id, enabled)?;
         if !enabled {
             self.pause_plugin_jobs(plugin_id)?;
         }
@@ -106,11 +83,7 @@ impl Core {
             self.clear_journey_place(plugin_id)?;
             self.clear_plugin_work(plugin_id)?;
         }
-        self.app_db()?.execute(
-            "UPDATE plugin SET is_installed = 0, is_enabled = 0 WHERE id = ?1",
-            params![plugin_id],
-        )?;
-        Ok(())
+        storage::plugins::uninstall(&*self.app_db()?, plugin_id)
     }
 
     /// Delete the plugin folder and its keychain entries (APP-08).
@@ -138,15 +111,11 @@ impl Core {
     /// Forget the plugin's files, jobs, and hidden help.
     pub(crate) fn clear_plugin_work(&self, plugin_id: &str) -> Result<(), CoreError> {
         let db = self.app_db()?;
-        files::forget_plugin(&db, plugin_id)?;
-        jobs::delete_plugin(&db, plugin_id)?;
-        help::clear_plugin(&db, plugin_id)?;
+        storage::files::forget_plugin(&db, plugin_id)?;
+        crate::storage::jobs::delete_plugin(&db, plugin_id)?;
+        storage::journeys::clear_hidden_help(&db, plugin_id)?;
         self.chats.clear(plugin_id);
-        db.execute(
-            "DELETE FROM plugin_tool_use WHERE plugin_id = ?1",
-            params![plugin_id],
-        )?;
-        Ok(())
+        storage::plugins::clear_tool_uses(&db, plugin_id)
     }
 
     /// The plugin's database, opened and migrated on first use.
@@ -175,12 +144,7 @@ impl Core {
 
     /// The keychain keys this plugin has stored.
     pub(crate) fn recorded_keys(&self, plugin_id: &str) -> Result<Vec<String>, CoreError> {
-        let db = self.app_db()?;
-        let mut stmt = db.prepare("SELECT secret_name FROM keychain_entry WHERE plugin_id = ?1")?;
-        let keys = stmt
-            .query_map(params![plugin_id], |row| row.get(0))?
-            .collect::<Result<Vec<String>, _>>()?;
-        Ok(keys)
+        storage::plugins::keychain_names(&*self.app_db()?, plugin_id)
     }
 
     /// Delete every keychain entry this plugin stored.

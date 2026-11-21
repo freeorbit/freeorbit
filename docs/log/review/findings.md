@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: ae0109bd on 2026-11-21, diff, plus uncommitted changes.
+Last reviewed: 411084b7 on 2026-11-21, diff, plus uncommitted changes.
 Deep reviewed: ae0109bd on 2026-11-21.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `ae0109bd..411084b7` and uncommitted | 2026-11-21 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,12 +28,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
+| [ERR-082](#err-082) | Low | deferred | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [MOD-258](#mod-258) | Low | accepted | Takeout filter and contact keys are MAX(n) + 1 from a table name passed in | plugins/uplink/backend/src/takeout/read.rs:297 |
 | [MOD-256](#mod-256) | Low | accepted | takeout_file.state has five values in code, three in the model | plugins/uplink/backend/src/takeout/chosen.rs:231 |
-| [MOD-261](#mod-261) | Low | accepted | PluginContext::open_file is used only by a core test | crates/plugin-api/src/context.rs:106 |
-| [PERF-054](#perf-054) | Low | accepted | SQLite connections open with no busy timeout | crates/core/src/storage/mod.rs:84 |
 | [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
 | [PERF-047](#perf-047) | Low | accepted | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
 | [PERF-048](#perf-048) | Low | deferred | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
@@ -68,8 +70,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-052](#test-052) | Low | fixed | The all-or-none commit of chosen files has no test | crates/core/src/plugin_host/chosen.rs:216 |
+| [MOD-265](#mod-265) | Low | fixed | The app's own owner being null is decided in four places | crates/core/src/storage/plugins.rs:159 |
+| [MOD-264](#mod-264) | Low | fixed | The five stores return two error types, so callers wrap each result | crates/core/src/storage/files.rs:11 |
+| [MOD-263](#mod-263) | Low | fixed | The jobs, files and journeys stores depend on the code that calls them | crates/core/src/storage/jobs.rs:9 |
+| [MOD-261](#mod-261) | Low | fixed | PluginContext::open_file is used only by a core test | crates/plugin-api/src/context.rs:106 |
+| [PERF-054](#perf-054) | Low | fixed | SQLite connections open with no busy timeout | crates/core/src/storage/mod.rs:84 |
 | [TEST-051](#test-051) | Low | fixed | The interrupted-removal test no longer makes a partial removal | plugins/downlink/backend/src/remove.rs:233 |
-| [CMT-071](#cmt-071) | Low | fixed | get_flag and set_flag have no comment | crates/core/src/app/settings.rs:103 |
 | [CMT-070](#cmt-070) | Low | fixed | Company comments no longer hold after the store move | plugins/downlink/backend/src/companies/mine.rs:58 |
 | [NAME-021](#name-021) | Low | fixed | right_id and law_id end in _id but refer to no table | plugins/downlink/backend/migrations/0001-schema.sql:103 |
 | [MOD-260](#mod-260) | Low | fixed | A received day after the sent day is held only by the app | plugins/downlink/backend/migrations/0001-schema.sql:84 |
@@ -78,10 +85,41 @@ Three groups, by what is left to do:
 | [MOD-255](#mod-255) | Low | fixed | Downlink's Sensitive data leaves out the correction text and references | docs/plugins/downlink/data-model.md:208 |
 | [MOD-254](#mod-254) | Low | fixed | Downlink's data model and schema disagree in places | docs/plugins/downlink/data-model.md:8 |
 | [PERF-053](#perf-053) | Low | fixed | Company search calls the backend on each keystroke and reads every company's domains | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:12 |
-| [PERF-052](#perf-052) | Low | fixed | Saving an own company and adding chosen files commit each write alone | plugins/downlink/backend/src/companies/mine.rs:183 |
 | [PERF-051](#perf-051) | Low | fixed | Downlink's hand-over and move prepare a statement per row | plugins/downlink/backend/src/companies/store.rs:99 |
 
 ## Open
+
+### MOD-266
+
+**mark_value is 89 lines and both refuses and builds the value**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-21 |
+| Evidence | Eight arms only refuse; three build the stored value. |
+| Why it matters | A reader holds the refusals and the value rules together. |
+| Suggestion | Split into refuse() and value_of(). |
+| Decision | Defer, 2026-11-21. |
+
+### ERR-082
+
+**Downlink's mark checks a read view, then writes in a separate lock**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Found | 2026-11-21 |
+| Evidence | mark reads the view, runs its refusals (complaint or ID reply already sent), then inserts in a later with_tx; mark_sent guards in the write too (ERR-009), mark does not. |
+| Why it matters | Two overlapping marks could both pass the check and write two events. |
+| Suggestion | Check and insert in one transaction, or guard the insert. |
+| Decision | Defer, 2026-11-21. |
 
 ### UI-022
 
@@ -146,38 +184,6 @@ Three groups, by what is left to do:
 | Why it matters | The model misses two states, and a new state has to be found by string search. |
 | Suggestion | In 38v, hold the states with a column check and one enum with `is_waiting()`; add them to the model. |
 | Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
-
-### MOD-261
-
-**PluginContext::open_file is used only by a core test**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Found | 2026-11-21 |
-| Evidence | `open_file` and `ApprovedFiles::open` (`files.rs:56`) have one caller, `crates/core/tests/core.rs:520`; Uplink reads through `open_entries`. |
-| Why it matters | A trait method and its implementation stay alive for one test since D-APP-083. |
-| Suggestion | Remove both and point the test at `open_entries`. |
-| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
-
-### PERF-054
-
-**SQLite connections open with no busy timeout**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-CONN |
-| Found | 2026-11-21 |
-| Evidence | `open_with` sets WAL, foreign_keys and secure_delete, never `busy_timeout`; writes share one `Mutex<Connection>` per file. |
-| Why it matters | A second connection, or `wal_checkpoint(TRUNCATE)` in Downlink's `remove.rs:96`, fails at once on a lock instead of waiting; one connection per file today, so the risk is small. |
-| Suggestion | Call `conn.busy_timeout(...)` in `open_with`, its value a budget in hot-paths.md. |
-| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
 
 ### PERF-011
 
@@ -685,6 +691,108 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### TEST-052
+
+**The all-or-none commit of chosen files has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | add_rows and repoint_moved commit in one transaction (PERF-052); no test fails a pick midway. |
+| Why it matters | A later edit to the loop could drop the all-or-none rule unnoticed. |
+| Suggestion | One test that fails the second insert and asserts no row stays. |
+| Decision | Accept, fix now in 38w, 2026-11-21. |
+
+### MOD-265
+
+**The app's own owner being null is decided in four places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | storage/jobs.rs owner() maps APP_JOBS to None; app/secrets.rs entry_owner maps RESERVED_ID; backup.rs repeats the test; plugins.rs writes the literal 'app' in SQL. |
+| Why it matters | A change to the reserved id misses the SQL literal. |
+| Suggestion | One owner helper in storage/mod.rs, and bind RESERVED_ID as a parameter. |
+| Decision | Accept, fix now in 38w, 2026-11-21. |
+
+### MOD-264
+
+**The five stores return two error types, so callers wrap each result**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | files.rs and plugins.rs return rusqlite::Result; jobs, journeys and settings return CoreError; about 15 callers add Ok(store::...?), and plugin_host/files.rs keeps forwarders that only call the store. |
+| Why it matters | Each new store function adds a wrapper at each caller. |
+| Suggestion | Return CoreError from every store and call it directly where a forwarder adds nothing. |
+| Decision | Accept, fix now in 38w, 2026-11-21. |
+
+### MOD-263
+
+**The jobs, files and journeys stores depend on the code that calls them**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | storage/jobs.rs imports crate::jobs::{job_id, parse_state, APP_JOBS}; storage/files.rs imports plugin_host::chosen::Row; storage/journeys.rs imports plugin_host::journey::JourneyPlace; jobs/mod.rs re-exports storage::jobs, so the two import each other and each function has two paths; parse_state became pub(crate) only for the store. |
+| Why it matters | The job row mapping is split across two modules in a cycle, against one store per part (D-APP-091). |
+| Suggestion | Move job_id, APP_JOBS, parse_state, Row and JourneyPlace into their stores; callers import from storage; drop the re-export. |
+| Decision | Accept, fix now in 38w, 2026-11-21. |
+
+### MOD-261
+
+**PluginContext::open_file is used only by a core test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `open_file` and `ApprovedFiles::open` (`files.rs:56`) have one caller, `crates/core/tests/core.rs:520`; Uplink reads through `open_entries`. |
+| Why it matters | A trait method and its implementation stay alive for one test since D-APP-083. |
+| Suggestion | Remove both and point the test at `open_entries`. |
+| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
+
+### PERF-054
+
+**SQLite connections open with no busy timeout**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-CONN |
+| Note | Fixed in 38w, 2026-11-21. |
+| Found | 2026-11-21 |
+| Evidence | `open_with` sets WAL, foreign_keys and secure_delete, never `busy_timeout`; writes share one `Mutex<Connection>` per file. |
+| Why it matters | A second connection, or `wal_checkpoint(TRUNCATE)` in Downlink's `remove.rs:96`, fails at once on a lock instead of waiting; one connection per file today, so the risk is small. |
+| Suggestion | Call `conn.busy_timeout(...)` in `open_with`, its value a budget in hot-paths.md. |
+| Decision | Accept, fix in 38w (core store modules), 2026-11-21. |
+
 ### TEST-051
 
 **The interrupted-removal test no longer makes a partial removal**
@@ -700,23 +808,6 @@ Three groups, by what is left to do:
 | Evidence | The test says requests are deleted before the company row fails; since the reset they go by cascade, and its BEFORE DELETE trigger aborts before any cascade. The skip-list insert before it is not checked. |
 | Why it matters | It describes a state the code cannot reach, and leaves the one partial write unchecked. |
 | Suggestion | Abort from an AFTER DELETE ON request trigger, assert skipped_company is unchanged, and fix the comment. |
-| Decision | Accept, fix now in 38u, 2026-11-21. |
-
-### CMT-071
-
-**get_flag and set_flag have no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38u, 2026-11-21. |
-| Found | 2026-11-21 |
-| Evidence | Both are `pub fn` with no doc line; every sibling has one. |
-| Why it matters | CS-CMT asks a one-line comment on each public function. |
-| Suggestion | Add one line to each. |
 | Decision | Accept, fix now in 38u, 2026-11-21. |
 
 ### CMT-070
@@ -853,23 +944,6 @@ Three groups, by what is left to do:
 | Evidence | `useListSearch` calls `downlinkSearchCompanies` on each query change with no pause; `search.rs:44-52` runs `store::match_keys`, which adds a correlated `group_concat` of domains the search never uses, then folds every name. |
 | Why it matters | Up to 500 companies read and folded before scanning 5,000 entries, per keystroke, unmeasured against the 100 ms budget. |
 | Suggestion | Wait for a pause of about 150 ms before calling, and give search a store query of `list_slug` and `name` only. |
-| Decision | Accept, fix now in 38u, 2026-11-21. |
-
-### PERF-052
-
-**Saving an own company and adding chosen files commit each write alone**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-HOLD |
-| Note | Fixed in 38u, 2026-11-21. |
-| Found | 2026-11-21 |
-| Evidence | `save_own` runs under `with_db`; `store::update_own` does an UPDATE, a DELETE of domains and up to two INSERTs, each autocommitted. Core `add_rows` (`plugin_host/chosen.rs:262-275`) and `repoint_moved` (`:235`) write one row each, outside a transaction. |
-| Why it matters | About 5 ms a sync: 10 parts cost about 50 ms; a failure between update_own's DELETE and INSERTs leaves the company with no domains. |
-| Suggestion | Run `save_own` in `ctx.with_tx`; wrap `add_rows` and `repoint_moved` in one transaction. |
 | Decision | Accept, fix now in 38u, 2026-11-21. |
 
 ### PERF-051
