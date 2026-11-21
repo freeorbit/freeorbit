@@ -214,3 +214,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-21: 38v done: model in eight parts with a `service` root (D-GM-172), one starting migration, SQL in eight store modules; light review (MOD-267 fixed), deep screen run (291 accepted, 21 to Q-140). 38s next.
 - 2026-11-21: 38s started on `uplink/38s-review-fixes`: the 22 37z review fixes; category shown (SEC-109), pause cancels web tasks (PERF-044), filters per Guides list (ERR-081) (D-GM-173). Then 38r, then 37s, one at a time (Ken).
 - 2026-11-22: 38s done: the 22 37z fixes and 17 of the deep review's 20 (PERF-055, ERR-083, SEC-110 among them); screen review deferred. 38r next.
+- 2026-11-22: 38r started on `design/38r-redraw-frames`: redraw the 8 frames the 37z screen review kept (D-DS-047 to D-DS-060), and read the Q-140 screens they show (Ken).
+- 2026-11-22: 38r done: 21 frames redrawn to the app (D-DS-047 to D-DS-060, D-DS-062); 18 of 21 screens accepted, 3 left open under Q-140. 37s next.

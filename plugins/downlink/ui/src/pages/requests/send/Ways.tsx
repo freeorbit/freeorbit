@@ -130,6 +130,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
           <WayRow way="post" detail={postal.replace(/\s*\n\s*/g, ", ")}>
             {copyButton("post")}
             <Button size="small" disabled={busy} onClick={() => void save()}>
+              <Icon name="print" />
               Save the letter
             </Button>
           </WayRow>

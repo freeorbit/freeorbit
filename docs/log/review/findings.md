@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: f57a703f on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 55310517 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| 55310517 plus uncommitted (38r) | 2026-11-22 | recorded, no passes: frames, docs, and one icon line in Ways.tsx (Ken) |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
