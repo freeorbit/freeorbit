@@ -88,13 +88,12 @@ pub(crate) fn save_stopped(conn: &Connection, stopped: bool) -> Result<()> {
     Ok(())
 }
 
-/// A newer Takeout was read today, local time.
-pub(crate) fn save_archive_read(conn: &Connection) -> Result<()> {
+/// A newer Takeout was read on `day`, the app's today (MOD-270).
+pub(crate) fn save_archive_read(conn: &Connection, day: &str) -> Result<()> {
     ensure_state(conn)?;
     conn.execute(
-        "UPDATE watch_state SET archive_read_on = strftime('%Y-%m-%d', 'now', 'localtime')
-         WHERE id = 1",
-        [],
+        "UPDATE watch_state SET archive_read_on = ?1 WHERE id = 1",
+        [day],
     )?;
     Ok(())
 }
@@ -140,19 +139,20 @@ pub(crate) fn clear_problem(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Record a mailbox check now. A failed one keeps the last good count.
+/// Record a mailbox check at `checked_at`. A failed one keeps the last
+/// good count.
 pub(crate) fn save_check(
     conn: &Connection,
+    checked_at: &str,
     problem: Option<&str>,
     forwarded: Option<u64>,
 ) -> Result<()> {
     ensure_state(conn)?;
     conn.execute(
-        "UPDATE watch_state SET problem = ?1,
-            checked_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now'),
-            forwarded_count = coalesce(?2, forwarded_count)
+        "UPDATE watch_state SET problem = ?1, checked_at = ?2,
+            forwarded_count = coalesce(?3, forwarded_count)
          WHERE id = 1",
-        params![problem, forwarded.map(|n| n as i64)],
+        params![problem, checked_at, forwarded.map(|n| n as i64)],
     )?;
     Ok(())
 }

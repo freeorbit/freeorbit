@@ -11,7 +11,7 @@ use freeorbit_plugin_api::{AccountAccess, Manifest};
 use rusqlite::Connection;
 
 use crate::storage::plugins;
-use crate::{app::settings, Core, CoreError, PermissionError};
+use crate::{storage::settings, Core, CoreError, PermissionError};
 
 /// Each line that needs the user's approval: a stable key, and its wording.
 fn required_lines(manifest: &Manifest) -> Vec<(String, String)> {

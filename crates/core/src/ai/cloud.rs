@@ -19,7 +19,7 @@ use crate::ai::claude::{is_claude, ADDRESS as CLAUDE_ADDRESS};
 use crate::ai::types::Target;
 use crate::app::secrets::service_name;
 use crate::net::{no_redirect_client, random_key};
-use crate::{app::settings, Core, CoreError};
+use crate::{storage::settings, Core, CoreError};
 use freeorbit_plugin_api::RESERVED_ID;
 
 /// Marks a model id as the cloud model, so it never meets an Ollama name.

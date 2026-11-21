@@ -29,7 +29,7 @@ fn load_labels(ctx: &PluginContext) -> Result<BTreeMap<String, String>, PluginEr
 }
 
 /// The session and the folder a pass is on, for its fetch and visit steps.
-struct Place<'a> {
+struct OnFolder<'a> {
     rt: &'a Runtime,
     session: &'a mut Imap,
     folder: &'a Folder,
@@ -48,8 +48,8 @@ fn walk<T>(
     account: &Account,
     skip: u64,
     pause: &mut dyn FnMut() -> bool,
-    mut fetch: impl FnMut(&mut Place<'_>, u32, u32) -> Result<Vec<(String, T)>, ImapError>,
-    mut visit: impl FnMut(&mut Place<'_>, u64, &str, T, &[(String, T)]) -> Result<bool, PluginError>,
+    mut fetch: impl FnMut(&mut OnFolder<'_>, u32, u32) -> Result<Vec<(String, T)>, ImapError>,
+    mut visit: impl FnMut(&mut OnFolder<'_>, u64, &str, T, &[(String, T)]) -> Result<bool, PluginError>,
 ) -> Result<(u64, bool), PluginError> {
     let wrap = |err: ImapError| PluginError::Other(err.to_string());
     let rt = imap::runtime().map_err(wrap)?;
@@ -63,7 +63,7 @@ fn walk<T>(
             .block_on(imap::examine(&mut session, &folder.name))
             .map_err(wrap)?
             .exists;
-        let mut place = Place {
+        let mut place = OnFolder {
             rt: &rt,
             session: &mut session,
             folder,
@@ -159,13 +159,22 @@ pub(crate) fn each_message(
                 match bodies.remove(&uid) {
                     // Kept only when within the limit; None is a body past it.
                     Some(kept) => kept,
-                    None => within_limit(Vec::new()),
+                    // The server returned no body for it, as when it was
+                    // deleted mid-copy, or the group's bytes ran out: asked
+                    // alone once more, else turned away, never appended
+                    // empty (SEC-108).
+                    None => place
+                        .rt
+                        .block_on(fetch_bodies(place.session, &[uid]))
+                        .map_err(|err| PluginError::Other(err.to_string()))?
+                        .remove(&uid)
+                        .flatten(),
                 }
             };
             if ahead.is_empty() {
                 bodies.clear();
             }
-            let too_big = body.is_none();
+            let no_body = body.is_none();
             visit(&GmailMessage {
                 bytes: body.unwrap_or_default(),
                 labels: labels
@@ -174,7 +183,7 @@ pub(crate) fn each_message(
                     .unwrap_or_else(|| label_of(place.folder).unwrap_or_default()),
                 flags: head.flags,
                 date: head.date,
-                too_big,
+                no_body,
             })
         },
     )
@@ -355,6 +364,12 @@ async fn fetch_blocks(
     Ok(blocks)
 }
 
+/// Whether a returned body is kept: one asked for, while the bytes already
+/// kept are within the group's budget (SEC-106).
+fn keeps(asked: &[u32], uid: u32, held: u64) -> bool {
+    asked.contains(&uid) && held < BODY_GROUP_BYTES
+}
+
 /// The bodies of the messages with these UIDs, in one round trip.
 async fn fetch_bodies(
     session: &mut Imap,
@@ -367,14 +382,22 @@ async fn fetch_bodies(
         .join(",");
     let mut fetch = session.uid_fetch(set, "(UID BODY.PEEK[])").await?;
     let mut bodies = BTreeMap::new();
+    let mut held = 0u64;
     while let Some(item) = fetch.next().await {
         let item = item?;
-        // A body past the limit is not kept, whatever size the server
-        // stated, so a group holds at most 50 bodies within it; it is noted
-        // as None, so it is not fetched again (SEC-106).
-        if let (Some(uid), Some(bytes)) = (item.uid, item.body()) {
-            bodies.insert(uid, within_limit(bytes.to_vec()));
+        let (Some(uid), Some(bytes)) = (item.uid, item.body()) else {
+            continue;
+        };
+        // Only the UIDs asked for are kept, and the bytes kept stop at the
+        // group's budget, whatever sizes the server stated; a body left out
+        // is asked for alone when its turn comes (SEC-106). A body past the
+        // limit is noted as None, so it is not fetched again.
+        if !keeps(uids, uid, held) {
+            continue;
         }
+        let kept = within_limit(bytes.to_vec());
+        held += kept.as_ref().map_or(0, |body| body.len() as u64);
+        bodies.insert(uid, kept);
     }
     Ok(bodies)
 }
@@ -389,6 +412,16 @@ mod tests {
         assert!(stated_too_big(Some(MAX_MESSAGE as u32 + 1)));
         assert!(!stated_too_big(Some(MAX_MESSAGE as u32)));
         assert!(!stated_too_big(Some(0)));
+    }
+
+    // SEC-106: a body not asked for, or past the group's bytes, is not kept;
+    // the one left out is asked for alone when its turn comes (SEC-108).
+    #[test]
+    fn a_group_keeps_only_asked_bodies_within_its_bytes() {
+        assert!(keeps(&[7, 8], 8, 0));
+        assert!(!keeps(&[7, 8], 9, 0));
+        assert!(keeps(&[7, 8], 8, BODY_GROUP_BYTES - 1));
+        assert!(!keeps(&[7, 8], 8, BODY_GROUP_BYTES));
     }
 
     #[test]

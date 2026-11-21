@@ -461,3 +461,89 @@ fn a_pause_stops_reading_a_large_destination_between_pages() {
         .iter()
         .any(|l| l.detail == "INBOX 501:520 field headers"));
 }
+
+/// How many messages the FETCHes in a stretch of the stand-in's log read,
+/// a UID check counting one.
+fn fetches(log: &[crate::stand_in::mailbox::Logged]) -> u32 {
+    log.iter()
+        .filter(|l| l.command.eq_ignore_ascii_case("FETCH"))
+        .filter_map(|l| l.detail.strip_suffix(" headers"))
+        .map(|rest| rest.strip_suffix(" field").unwrap_or(rest))
+        .filter_map(|rest| rest.rsplit_once(' ').map(|(_, set)| set.to_owned()))
+        .map(|set| {
+            let (from, to) = set.split_once(':').unwrap_or((&set, &set));
+            to.parse::<u32>().unwrap() - from.parse::<u32>().unwrap() + 1
+        })
+        .sum()
+}
+
+/// PERF-038: a Gmail read paused partway keeps what it read and where, and
+/// the next read goes on past it, fetching fewer messages than a read from
+/// the start, and ends with what a read in one go gives.
+#[test]
+fn a_paused_gmail_read_goes_on_from_its_place() {
+    let whole = setup();
+    let from_start = whole._gmail.log().len();
+    connect(&whole);
+    let whole_fetches = fetches(&whole._gmail.log()[from_start..]);
+
+    let s = setup();
+    let ctx = s.core.context(UPLINK).unwrap();
+    let signed_in = uplink::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD).unwrap();
+    assert_eq!(signed_in.problem, None);
+    let mut calls = 0;
+    let first = uplink::gmail_imap_read(&ctx, &mut || {
+        calls += 1;
+        calls == 2
+    })
+    .unwrap();
+    assert_eq!(first, freeorbit_plugin_api::JobRun::Paused);
+    assert!(
+        prepare(&s.core).summary.is_none(),
+        "no summary while paused"
+    );
+    let before = s._gmail.log().len();
+    let second = uplink::gmail_imap_read(&ctx, &mut || false).unwrap();
+    assert_eq!(second, freeorbit_plugin_api::JobRun::Finished);
+    let resumed = fetches(&s._gmail.log()[before..]);
+    assert!(
+        resumed < whole_fetches,
+        "{resumed} messages fetched after the pause, {whole_fetches} from the start"
+    );
+
+    let summary = prepare(&s.core).summary.expect("the read finished");
+    let one_go = prepare(&whole.core).summary.unwrap();
+    assert_eq!(summary, one_go, "the same summary as a read in one go");
+    assert_eq!(moving(&s.core).folders, moving(&whole.core).folders);
+}
+
+/// ERR-083: signing in again over a paused read starts the read over: none
+/// of the read before is kept, and the summary is what one read gives.
+#[test]
+fn signing_in_again_starts_a_paused_read_over() {
+    let whole = setup();
+    let from_start = whole._gmail.log().len();
+    connect(&whole);
+    let whole_fetches = fetches(&whole._gmail.log()[from_start..]);
+
+    let s = setup();
+    let ctx = s.core.context(UPLINK).unwrap();
+    uplink::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD).unwrap();
+    let mut calls = 0;
+    let first = uplink::gmail_imap_read(&ctx, &mut || {
+        calls += 1;
+        calls == 2
+    })
+    .unwrap();
+    assert_eq!(first, freeorbit_plugin_api::JobRun::Paused);
+    let signed_in = uplink::gmail_imap_connect(&ctx, imap::USER, imap::PASSWORD).unwrap();
+    assert_eq!(signed_in.problem, None);
+    let before = s._gmail.log().len();
+    uplink::gmail_imap_read(&ctx, &mut || false).unwrap();
+    let again = fetches(&s._gmail.log()[before..]);
+    assert_eq!(again, whole_fetches, "the read started over");
+    assert_eq!(
+        prepare(&s.core).summary.unwrap(),
+        prepare(&whole.core).summary.unwrap()
+    );
+}

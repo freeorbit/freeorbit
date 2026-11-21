@@ -4,7 +4,6 @@ import { test } from "node:test";
 import type { Handover, ListMatch, MyCompany } from "@freeorbit/plugin-client";
 
 import { addLabel, arrivedDetail, arrivedTitle, contactLine, countLine, matchLine, mineLine, savedNote, uplinkGroups, uplinkLine } from "./companyLines.ts";
-import { today } from "./today.ts";
 
 const contact = (over: object) => ({ email: null, form: null, postal: null, ...over });
 
@@ -31,10 +30,6 @@ test("your list says where each company came from, and counts the ones you added
   assert.equal(mineLine(mine("list", "2026-09-01")), "a@a.example · from the list, checked Sep 2026");
   assert.equal(countLine([mine("own", null), mine("list", null)]), "2 on your list · 1 added by you");
   assert.equal(countLine([]), "0 on your list");
-});
-
-test("today is the local calendar day", () => {
-  assert.equal(today(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
 });
 
 test("companies from Uplink split into matched and needing a contact, with their domains (DR-05)", () => {

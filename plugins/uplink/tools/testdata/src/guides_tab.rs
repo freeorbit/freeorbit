@@ -237,6 +237,57 @@ mod tests {
         out
     }
 
+    // TEST-054, PERF-044, D-GM-173: a pause while a web task runs stops the
+    // run at once, not after the task's round; the service it was on fails
+    // as stopped and is unticked, to be asked again.
+    #[test]
+    fn a_pause_stops_a_running_web_task_at_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = crate::open(dir.path()).unwrap();
+        base(&core, Some(KEY)).unwrap();
+        let ctx = core.context(UPLINK).unwrap();
+        let first = uplink::guides_view(&ctx).unwrap().lists.find_new[0]
+            .organization
+            .clone();
+        uplink::add_task(&ctx, &first, stand_in::claude::HELD_TASK).unwrap();
+        let ticks: std::collections::BTreeMap<String, bool> = uplink::guides_view(&ctx)
+            .unwrap()
+            .lists
+            .find_new
+            .iter()
+            .map(|row| (row.organization.clone(), row.organization == first))
+            .collect();
+        uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Find, &ticks).unwrap();
+        let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Find, 500).unwrap();
+        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)
+            .unwrap();
+        let begun = std::time::Instant::now();
+        let pause_at = std::time::Duration::from_millis(400);
+        Uplink
+            .run_job(&ctx, GUIDES_JOB_KIND, &mut || begun.elapsed() > pause_at)
+            .unwrap();
+        assert!(
+            begun.elapsed() < stand_in::claude::HOLD / 2,
+            "stopped after {:?}",
+            begun.elapsed()
+        );
+        let view = uplink::guides_view(&ctx).unwrap();
+        let run = view.run.unwrap();
+        assert_eq!(run.state, GuidesRunState::Stopped);
+        let service = run
+            .services
+            .iter()
+            .find(|s| s.organization == first)
+            .unwrap();
+        assert_eq!(service.state, GuidesServiceState::Failed);
+        assert!(view
+            .lists
+            .find_new
+            .iter()
+            .find(|row| row.organization == first)
+            .is_some_and(|row| !row.ticked));
+    }
+
     // GM-37.8, GM-37.19, R-GM-25: a refused account stops the run with
     // Claude's words, keeps the rest ticked, and the key is in no file but
     // the keychain stand-in.

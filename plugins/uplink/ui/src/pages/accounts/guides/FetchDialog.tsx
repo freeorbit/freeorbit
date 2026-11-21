@@ -67,7 +67,7 @@ export function FetchDialog({
           <span key={row.organization} className={styles.sentRow}>
             <span className={styles.strong}>{row.name}</span>
             <span className={styles.secondary}>
-              {row.organization} · {row.taskNames.join(", ")}
+              {row.organization} · {row.category} · {row.taskNames.join(", ")}
             </span>
           </span>
         ))}

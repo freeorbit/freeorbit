@@ -56,7 +56,7 @@ export function MailStep({
           footnote="A message with more than one folder stays in the file if any of them is ticked."
         />
       }
-      saveLine={`Save your mail as one file. ${state.messagesInFile.toLocaleString()} messages.`}
+      saveLine={`Save your mail as one file. ${counted(state.messagesInFile, "message", "messages")}.`}
       outOfDate={state.mail.saved !== state.messagesInFile ? "The folders changed since this file was saved. Save it again so the file matches." : null}
       saveLabel="Save the mail file"
       canSave={state.messagesInFile > 0}

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
-import { Button, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, counted, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { permissionLines } from "./permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";
@@ -248,7 +248,9 @@ function NewLines({
   const [keptOff, setKeptOff] = useState(false);
   return (
     <div className={styles.newLines}>
-      <div className={styles.keptTitle}>This version asks for one more thing</div>
+      <div className={styles.keptTitle}>
+        This version asks for {lines.length === 1 ? "one more thing" : counted(lines.length, "more thing", "more things")}
+      </div>
       <p className={styles.keptDetail}>
         The app updated, and {name} stays off until you decide. Your data is kept either way.
       </p>

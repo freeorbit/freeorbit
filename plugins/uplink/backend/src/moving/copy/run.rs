@@ -76,7 +76,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                 labels: &message.labels,
                 flags: message.flags.clone(),
                 date: message.date.clone(),
-                too_big: message.too_big,
+                no_body: message.no_body,
             })
         })?;
         seen = n.saturating_sub(start);
@@ -92,7 +92,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
                         labels: message.labels,
                         flags: mbox::flags_of(message.labels),
                         date: message.date.and_then(mbox::imap_date),
-                        too_big: message.too_big,
+                        no_body: message.too_big,
                     })
                     .map_err(std::io::Error::other)
             })
@@ -141,8 +141,9 @@ impl Copier<'_> {
     fn message(&mut self, message: Incoming<'_>) -> Result<bool, PluginError> {
         self.visited += 1;
         let folders = mbox::folders_of(message.labels);
-        if message.too_big {
-            // Too large to hold for an append; counted as turned away.
+        if message.no_body {
+            // Too large to hold for an append, or the server gave no body:
+            // counted as turned away (SEC-108).
             for folder in &folders {
                 if let Some(item) = self
                     .work
@@ -336,7 +337,7 @@ struct Incoming<'a> {
     labels: &'a str,
     flags: String,
     date: Option<String>,
-    too_big: bool,
+    no_body: bool,
 }
 
 /// The status bar's words for a copy under way.

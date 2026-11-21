@@ -11,8 +11,13 @@ export function sameRow(a: object, b: object): boolean {
   return keys.every((key) => sameValue(left[key], right[key]));
 }
 
+/** Equal values: the same value, lists equal item by item, and plain objects
+ * equal field by field, such as a row's added tasks (PERF-059). */
 function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, n) => item === b[n]);
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, n) => sameValue(item, b[n]));
+  if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+    return sameRow(a, b);
+  }
   return false;
 }

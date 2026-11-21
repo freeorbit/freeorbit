@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, Icon, Pill, type StatusState, StepNumber } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Icon, Pill, type StatusState, StepNumber } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -253,7 +253,7 @@ export function Choices({
             <Checkbox checked={row.included} disabled={busy} onChange={() => onToggle(row)} />
             <span className={styles.choiceName}>{row.name}</span>
             <span>
-              {row.count.toLocaleString()}
+              {grouped(row.count)}
               {unit}
             </span>
             <span>{row.included ? "Included" : "Left out"}</span>

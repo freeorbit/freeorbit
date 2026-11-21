@@ -83,27 +83,37 @@ pub(crate) fn test_body() -> Value {
 }
 
 /// The token counts a reply carries. With server tools they are the sum of
-/// every step in the reply.
+/// every step in the reply. A count sent as null reads as zero (SEC-107).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 pub(crate) struct Usage {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) input_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) cache_creation_input_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) cache_read_input_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) output_tokens: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "default_if_null")]
     pub(crate) server_tool_use: ServerToolUse,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 pub(crate) struct ServerToolUse {
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) web_search_requests: u64,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "zero_if_null")]
     pub(crate) web_fetch_requests: u64,
+}
+
+fn zero_if_null<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
+    Ok(Option::<u64>::deserialize(deserializer)?.unwrap_or(0))
+}
+
+fn default_if_null<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<ServerToolUse, D::Error> {
+    Ok(Option::<ServerToolUse>::deserialize(deserializer)?.unwrap_or_default())
 }
 
 impl Usage {
@@ -172,9 +182,15 @@ pub(crate) fn read_reply(body: &Value) -> Reply {
     }
 }
 
-/// The reply's usage, or none when it has none.
+/// The reply's usage, or none when it has none, it cannot be read, or it
+/// gives neither token count, which would read as free (SEC-107).
 pub(crate) fn read_usage(body: &Value) -> Option<Usage> {
-    serde_json::from_value(body.get("usage")?.clone()).ok()
+    let usage = body.get("usage")?;
+    let counted = |field: &str| usage.get(field).is_some_and(Value::is_u64);
+    if !counted("input_tokens") && !counted("output_tokens") {
+        return None;
+    }
+    serde_json::from_value(usage.clone()).ok()
 }
 
 /// Every address Claude read, in order, each once.
@@ -220,6 +236,23 @@ mod tests {
             fetch_domains: vec!["help.example.com".into()],
             max_cost_micros: std::num::NonZeroU64::MAX,
         }
+    }
+
+    // SEC-107: a count sent as null reads as zero; no usage at all is none.
+    #[test]
+    fn a_null_count_is_zero_and_no_usage_is_none() {
+        let usage = read_usage(&json!({ "usage": {
+            "input_tokens": 10, "output_tokens": null, "server_tool_use": null } }))
+        .unwrap();
+        assert_eq!((usage.input_tokens, usage.output_tokens), (10, 0));
+        assert_eq!(usage.server_tool_use, ServerToolUse::default());
+        assert_eq!(read_usage(&json!({ "content": [] })), None);
+        assert_eq!(read_usage(&json!({ "usage": "none" })), None);
+        assert_eq!(read_usage(&json!({ "usage": {} })), None);
+        assert_eq!(
+            read_usage(&json!({ "usage": { "input_tokens": null, "output_tokens": null } })),
+            None
+        );
     }
 
     #[test]

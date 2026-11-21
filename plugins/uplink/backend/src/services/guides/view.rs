@@ -119,11 +119,13 @@ fn view_of(
     }
     let summary = |organization: &str| -> Option<String> {
         let &(tasks, sources) = found_in_run.get(organization)?;
-        let plural = |n: usize, word: &str| format!("{n} {word}{}", if n == 1 { "" } else { "s" });
+        // As the ui-kit's counted: the noun for one and for many (MOD-247).
+        let counted =
+            |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
         Some(format!(
             "{}, {}",
-            plural(tasks, "task"),
-            plural(sources, "source")
+            counted(tasks, "task", "tasks"),
+            counted(sources, "source", "sources")
         ))
     };
     let run = run.map(|run| RunView {

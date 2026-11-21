@@ -5,7 +5,7 @@ What Uplink keeps in its `plugin.sqlite`, how it is shaped, and what removes it 
 ## At a glance
 
 - **Store.** SQLite, `plugins/uplink/plugin.sqlite` in the data folder, through rusqlite with bundled SQLite, following the data standards and their SQLite part. Every table is `STRICT`. Core opens it with WAL, foreign keys, and `secure_delete` on.
-- **Size.** 53 tables in 8 parts. The largest is `gmail_imap_message`, up to 250,000 rows; then `takeout_domain`, `service`, and its scan facts, a few thousand each.
+- **Size.** 55 tables in 8 parts. The largest is `gmail_imap_message`, up to 250,000 rows; then `takeout_domain`, `service`, and its scan facts, a few thousand each.
 - **Main things kept.** What the archive or Gmail held, each service on the checklist with what the user set on it, the guides found for it, how the move to the new mailbox stands, and who was told.
 - **The root.** `service` holds every checklist row: scanned, added by name, or proposed by the mailbox watch (D-GM-170, D-GM-171). Every per-service table has a foreign key to it, on delete cascade.
 - **Who else reads it.** Core reads `journey` through the plugin API (APP-09). Uplink keeps core's `approved_file.id` in `takeout_file` (FREE-FILE). Nothing else reads this file.
@@ -20,7 +20,7 @@ Each part's tables are in its own file, in the order a user meets them.
 | --- | --- | --- | --- |
 | [Journey and provider](data-model/journey-and-provider.md) | Whether the journey runs, the provider picked, and the new address | journey, provider_pick, new_address | APP-09, GM-04, GM-06 |
 | [Archive read](data-model/archive-read.md) | The Takeout files chosen, and what reading them found | takeout_file, takeout_mail_export, takeout_refused, takeout_progress, takeout_domain, takeout_summary, takeout_folder_set, takeout_calendar, takeout_filter_file, takeout_filter, takeout_owner, contact, contact_email, extra_archive | GM-01, GM-02, GM-07, GM-09, GM-12, GM-19 |
-| [Gmail over IMAP](data-model/gmail-imap.md) | The Gmail login, its folders, and its messages' labels | gmail_imap_account, gmail_imap_folder, gmail_imap_message | GM-26 |
+| [Gmail over IMAP](data-model/gmail-imap.md) | The Gmail login, its folders, its messages' labels, and a read under way | gmail_imap_account, gmail_imap_folder, gmail_imap_message, gmail_imap_read, gmail_imap_progress | GM-26 |
 | [Checklist](data-model/checklist.md) | Each service, what the scan or the watch saw of it, and what the user set | scan_progress, service, service_scan, service_domain, service_address, service_kind, category_rank, own_task, own_guide | GM-13 to GM-18, GM-21, GM-31, GM-32 |
 | [Guides](data-model/guides.md) | Guide runs, the guides they found and checked, flags, and ticks | guide_run, guide_run_service, found_guide, checked_guide, guide_flag, guide_tick, guide_check_tick, guide_delete_ask | GM-35 to GM-41 |
 | [Move](data-model/move.md) | The saves, the IMAP copy, the counts checked, and the review | move_choice, move_item, move_mail_progress, move_check, imap_account, imap_folder, imap_progress, review_mark, forward_state | GM-07 to GM-12 |
@@ -49,7 +49,7 @@ What is not in the file:
 | --- | --- | --- |
 | DATA-JSON, D-APP-085 | `gmail_imap_message.labels`, a JSON array the copy matches on | 250,000 messages with a few labels each would be a million child rows, written in one pass; the copy reads every message anyway (D-GM-171) |
 | DATA-FK, FREE-FILE | `takeout_file.approved_file_id`, core's `approved_file.id` | Core's file. A row core no longer lists is dropped at the next add |
-| DATA-TIME | Progress and checkpoint rows: `takeout_progress`, `scan_progress`, `move_mail_progress`, `imap_progress`, `imap_folder`, `watch_state`, and `guide_run_service` | A pass rewrites them many times a second, and nothing reads when |
+| DATA-TIME | Progress and checkpoint rows: `takeout_progress`, `scan_progress`, `gmail_imap_progress`, `move_mail_progress`, `imap_progress`, `imap_folder`, `watch_state`, and `guide_run_service` | A pass rewrites them many times a second, and nothing reads when |
 | DATA-TIME | Rows a read or a scan replaces whole: the Archive read and Gmail tables, `service_scan` and its children | They are deleted and written again, never changed |
 | DATA-TIME | Rows a step sets whole: `move_item`, `move_check`, `move_choice`, `review_mark`, `forward_state`, `tell_result`, `category_rank`, the Guides tables, and the Finish rows | Each holds the day the stories show where they need one, such as `flagged_on` or `set_on`; nothing reads when else |
 
@@ -64,6 +64,7 @@ Each query a hot path in [hot-paths.md](../../app/hot-paths.md) runs, and the in
 | Save the scan: delete the archive's `service_scan` rows, then one cached insert per organization and its domains, addresses, and kinds (PERF-031) | unique_service_organization; the children's keys lead with service_id | Scan and grouping |
 | The scan and the copy read every `gmail_imap_message` | Whole read, by design | Scan and grouping; Copy and save |
 | Save a Gmail read: one cached insert per message (PERF-041) | Primary key on message_id | IMAP read |
+| A Gmail read's page lands with its place, one cached upsert per message (PERF-055) | gmail_imap_read's primary key | IMAP read |
 | A copy checkpoint updates one `imap_folder` and `imap_progress` | Primary keys | Copy and save |
 | Open Accounts: every shown `service` with its scan facts and kinds | unique_service_organization; service_scan's key | Checklist and its commands |
 | A status, a category move, or a reorder writes one `service` row | unique_service_organization | Checklist and its commands |
@@ -139,6 +140,9 @@ Nothing here expires on a timer. A row stays until a user action replaces or cle
 
 ## Migrations
 
-One starting migration, `plugins/uplink/backend/migrations/0001-schema.sql`, made before the first release (FREE-START, D-APP-084). No code moves the old schema's rows: Ken deletes the data folder once and reseeds. `build.rs` compiles it into the binary, and core runs it with `rusqlite_migration` when it opens the file. After it, DATA-MIGRATE holds in full: a test in `migrations.rs` holds the fingerprint of each released migration.
+One starting migration, `plugins/uplink/backend/migrations/0001-schema.sql`, made before the first release (FREE-START, D-APP-084). No code moves the old schema's rows: Ken deletes the data folder once and reseeds.
+
+- **Since.** `0002-gmail-read-place.sql` (38s, PERF-038, PERF-055) adds two tables, so no row is copied.
+- **How they run.** `build.rs` compiles them into the binary, and core runs them with `rusqlite_migration` when it opens the file. DATA-MIGRATE holds in full: a test in `migrations.rs` holds the fingerprint of each released migration.
 
 - **A large table.** `gmail_imap_message`, `takeout_domain`, `contact`, and the scan facts are refilled from the source by the next read or scan, so a later migration that changes them can empty them instead of copying them.

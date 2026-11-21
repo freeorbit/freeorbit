@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 
 import {
   commands,
@@ -26,7 +26,7 @@ import styles from "./Guides.module.css";
 type View = "find" | "check" | "review";
 
 const HELP =
-  "Claude looks up the steps for the services you tick. It gets each service's name, its web domains, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.";
+  "Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.";
 
 
 /**
@@ -69,6 +69,20 @@ function runPlace(last: GuidesView["run"]): { going: boolean; ended: boolean; ru
   return { going, ended, runsOn: last?.kind === "check" ? "check" : "find" };
 }
 
+/** Each list's search and category, on the view row (D-DS-053). Find new and
+ * Check existing keep their own, so switching back finds a list as it was
+ * left, and neither gets a category only the other lists (ERR-081, D-GM-173). */
+function useGuidesFilters(view: View) {
+  const [filters, setFilters] = useState<Record<"find" | "check", { search: string; category: string }>>({
+    find: { search: "", category: "" },
+    check: { search: "", category: "" },
+  });
+  const list = view === "check" ? "check" : "find";
+  const set = (field: "search" | "category") => (value: string) =>
+    setFilters((all) => ({ ...all, [list]: { ...all[list], [field]: value } }));
+  return { ...filters[list], onSearch: set("search"), onCategory: set("category") };
+}
+
 /** Where the tab opens: Find new while it lists any, then Review, then Check existing (GM-35.3). */
 function firstView(view: GuidesView): View {
   if (view.lists.findNew.length > 0) return "find";
@@ -91,29 +105,30 @@ export function GuidesTab({
 }) {
   const [view, setView] = useState<View>(() => firstView(guides));
   const [asking, setAsking] = useState<null | "find" | "check">(null);
-  // The list's search and category, on the view row (D-DS-053).
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const { search, category, onSearch, onCategory } = useGuidesFilters(view);
   const { busy, error, setError, act, startRun } = useGuidesAction(onGuides, onChanged);
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
   const connected = useClaudeConnected(setError);
+  // Mapped once a read, so FindNew's row memos hit across renders (PERF-059).
+  const findRows = useMemo(() => guides.lists.findNew.map(findRow), [guides.lists.findNew]);
+  const checkRows = useMemo(() => guides.check.map(checkRow), [guides.check]);
 
   if (connected === null) return <ErrorLine text={error} />;
   const { lists, check, run: last } = guides;
   const { going, ended, runsOn } = runPlace(last);
-  const findRows = lists.findNew.map(findRow);
-  const checkRows = check.map(checkRow);
+  // The run's panel or summary takes this view's place (MOD-248).
+  const runShown = runsOn === view && (going || ended);
   const helpStrip = <GuidesHelp help={help} />;
   const listRows = view === "find" ? findRows : view === "check" ? checkRows : null;
   const filters =
-    listRows && !(runsOn === view && (going || ended)) ? (
+    listRows && !runShown ? (
       <Filters
         count={listRows.length}
         search={search}
-        onSearch={setSearch}
+        onSearch={onSearch}
         categories={categoryOptions(listRows)}
         category={category}
-        onCategory={setCategory}
+        onCategory={onCategory}
       />
     ) : null;
 
@@ -128,7 +143,7 @@ export function GuidesTab({
         onView={setView}
         tools={filters}
       />
-      {view === runsOn && (going || ended) && last && (
+      {runShown && last && (
         <LastRun
           run={last}
           going={going}
@@ -138,31 +153,14 @@ export function GuidesTab({
           onReview={() => setView("review")}
         />
       )}
-      {view === "find" && !(runsOn === "find" && (going || ended)) && (
-        <FindNew
-          rows={findRows}
-          capCents={lists.capCents}
-          withGuide={lists.withGuide}
-          firstOpen={!last}
-          busy={busy}
-          onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
-          onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
-          onFetch={() => setAsking("find")}
-          search={search}
-          category={category}
-        />
-      )}
-      {view === "check" && !(runsOn === "check" && (going || ended)) && (
-        // gm-guides-check: guides older than 12 months, or flagged (GM-39).
-        <FindNew
-          kind="check"
-          rows={checkRows}
-          capCents={lists.capCents}
-          withGuide={0}
-          firstOpen={false}
-          busy={busy || going}
-          onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideCheckTicks(ticks)))}
-          onFetch={() => setAsking("check")}
+      {(view === "find" || view === "check") && !runShown && (
+        <TickList
+          view={view}
+          rows={view === "check" ? checkRows : findRows}
+          guides={guides}
+          busy={busy || (view === "check" && going)}
+          act={act}
+          onFetch={() => setAsking(view)}
           search={search}
           category={category}
         />
@@ -190,6 +188,59 @@ export function GuidesTab({
       )}
       {!asking && <ErrorLine text={error} />}
     </section>
+  );
+}
+
+/** Find new's or Check existing's tickable list (GM-36, GM-39). */
+function TickList({
+  view,
+  rows,
+  guides,
+  busy,
+  act,
+  onFetch,
+  search,
+  category,
+}: {
+  view: "find" | "check";
+  rows: Parameters<typeof FindNew>[0]["rows"];
+  guides: GuidesView;
+  busy: boolean;
+  act: (action: () => Promise<GuidesView>) => void;
+  onFetch: () => void;
+  search: string;
+  category: string;
+}) {
+  if (view === "check") {
+    // gm-guides-check: guides older than 12 months, or flagged (GM-39).
+    return (
+      <FindNew
+        kind="check"
+        rows={rows}
+        capCents={guides.lists.capCents}
+        withGuide={0}
+        firstOpen={false}
+        busy={busy}
+        onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideCheckTicks(ticks)))}
+        onFetch={onFetch}
+        search={search}
+        category={category}
+      />
+    );
+  }
+  return (
+    <FindNew
+      rows={rows}
+      capCents={guides.lists.capCents}
+      withGuide={guides.lists.withGuide}
+      firstOpen={!guides.run}
+      busy={busy}
+      onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
+      onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
+      onFetch={onFetch}
+      search={search}
+      category={category}
+    />
   );
 }
 

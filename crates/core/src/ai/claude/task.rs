@@ -4,6 +4,7 @@
 //! part of the reply.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -13,7 +14,7 @@ use freeorbit_plugin_api::{
 use rusqlite::Connection;
 use serde_json::{json, Value};
 
-use super::client::{send, Failure};
+use super::client::{send_until, Failure};
 use super::messages::{
     cap_web_tools, page_chars, read_reply, read_usage, task_body, Reply, Usage, MAX_WEB_USES,
 };
@@ -22,7 +23,7 @@ use super::spend::SpendLog;
 use super::{saved_key, CONFIRMED};
 use crate::ai::marked::marked_data;
 use crate::ai::tool_uses::{saved_use, ToolPermission};
-use crate::app::settings;
+use crate::storage::settings;
 
 /// At most this many tasks run at once for one plugin.
 const MAX_RUNNING: u32 = 3;
@@ -197,19 +198,27 @@ impl ClaudeTasks {
 }
 
 impl WebTasks for ClaudeTasks {
-    fn run(&self, plugin_id: &str, task: &WebTask) -> Result<WebTaskReply, WebTaskFailed> {
+    fn run(
+        &self,
+        plugin_id: &str,
+        task: &WebTask,
+        stop: &AtomicBool,
+    ) -> Result<WebTaskReply, WebTaskFailed> {
         self.line_allows(plugin_id, &task.tool_use, false)?;
         let key = self.key()?;
         let _running = self.start(plugin_id)?;
         self.line_allows(plugin_id, &task.tool_use, true)?;
         let mut cost = 0;
-        self.send_rounds(task, &key, &mut cost)
+        self.send_rounds(task, &key, &mut cost, stop)
             .map_err(|error| WebTaskFailed {
                 error,
                 cost_micros: cost,
             })
     }
 }
+
+/// A web task a pause ended.
+const STOPPED: &str = "Stopped before it finished.";
 
 /// What is left of a task's searches or fetches. The caps hold across rounds,
 /// not per round (SEC-095).
@@ -262,12 +271,22 @@ fn fit_to_budget(
 }
 
 impl ClaudeTasks {
+    /// A round whose cost is not known, with no reply, stopped, or with no
+    /// readable usage, counts all that was left of the task's share, so a
+    /// run's cap holds (SEC-104, SEC-107, PERF-044).
+    fn count_rest_of_share(&self, task: &WebTask, cost: &mut u64) {
+        let unspent = task.max_cost_micros.get().saturating_sub(*cost);
+        self.count(unspent, true);
+        *cost += unspent;
+    }
+
     /// Send the task, and its paused rounds, adding each round's cost to `cost`.
     fn send_rounds(
         &self,
         task: &WebTask,
         key: &str,
         cost: &mut u64,
+        stop: &AtomicBool,
     ) -> Result<WebTaskReply, WebTaskError> {
         let schema: Value = serde_json::from_str(&task.schema)
             .map_err(|_| failed("The plugin's reply shape could not be read."))?;
@@ -275,21 +294,36 @@ impl ClaudeTasks {
         let mut usage = Usage::default();
         for round in 0..MAX_ROUNDS {
             fit_to_budget(&mut body, task, &usage, *cost, round == 0)?;
-            let reply = match send(key, &body, true, TASK_LIMIT) {
+            if stop.load(Ordering::Relaxed) {
+                return Err(failed(STOPPED));
+            }
+            let Some(sent) = send_until(key, &body, TASK_LIMIT, stop) else {
+                // Stopped mid-round, which may have read pages already: count
+                // all that was left of the share, as with no reply (PERF-044).
+                self.count_rest_of_share(task, cost);
+                return Err(failed(STOPPED));
+            };
+            let reply = match sent {
                 Ok(reply) => reply,
                 Err(Failure::NoReply) => {
                     // No usage came, and the round may have read pages and
                     // run searches before it stopped: count all that was left
                     // of the task's share, the most it could have cost, so a
                     // run's cap holds (SEC-104).
-                    let unspent = task.max_cost_micros.get().saturating_sub(*cost);
-                    self.count(unspent, true);
-                    *cost += unspent;
+                    self.count_rest_of_share(task, cost);
                     return Err(failed("Claude did not answer. Try again later."));
                 }
                 Err(Failure::Said { words, account, .. }) => return Err(said(account, words)),
             };
-            let round = read_usage(&reply).unwrap_or_default();
+            let Some(round) = read_usage(&reply) else {
+                // A reply whose cost cannot be read is counted as the no-reply
+                // case: all that was left of the task's share, and the task
+                // stops, so a run's cap holds (SEC-107).
+                self.count_rest_of_share(task, cost);
+                return Err(failed(
+                    "Claude's reply did not say what it cost, so the task stopped.",
+                ));
+            };
             self.count(cost_micros(&round), false);
             *cost += cost_micros(&round);
             usage = usage.add(round);

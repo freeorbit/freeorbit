@@ -8,7 +8,7 @@ use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
-use crate::app::settings;
+use crate::storage::settings;
 use crate::CoreError;
 
 /// Where Claude's replies are counted: the app database. Chat and web tasks

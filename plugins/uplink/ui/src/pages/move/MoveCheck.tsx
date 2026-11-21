@@ -5,7 +5,7 @@ import { Button, Icon, Panel, Pill, Status, TextField } from "@freeorbit/ui-kit"
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
-import { copyResult, NAMES } from "./moveNotes.ts";
+import { copyResult, countDifference, NAMES } from "./moveNotes.ts";
 import { savedCount } from "./MoveItemStep.tsx";
 import { checkPill, openDifferences } from "./moveSteps.ts";
 import styles from "./MoveSteps.module.css";
@@ -177,8 +177,7 @@ function DifferenceRow({
 
 /** How far the typed count is from the saved one, in words. */
 function difference(row: CheckRow, site: string) {
-  const diff = (row.typed ?? 0) - (row.saved ?? 0);
-  return `${Math.abs(diff).toLocaleString()} ${diff < 0 ? "fewer" : "more"} in ${site}`;
+  return countDifference((row.typed ?? 0) - (row.saved ?? 0), `in ${site}`);
 }
 
 /** The Result cell for one item. */

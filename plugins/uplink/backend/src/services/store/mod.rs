@@ -2,12 +2,26 @@
 //! facts and their domains, addresses, and kinds, the user's order, and own
 //! tasks and guides, as docs/plugins/uplink/data-model/checklist.md says. The
 //! page names a service by its organization; `service.id` stays in here.
+//! This file holds the scan facts and the watch's proposals, which share
+//! SCAN_SELECT; `order` and `own` hold the rest (MOD-273).
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Result, Row};
 
 use crate::services::scan::{Org, Unsubscribe};
+
+mod order;
+mod own;
+
+pub(crate) use order::{
+    add_service, added, added_order, categories, category_ranks, positions, remove_added,
+    reset_order, set_category, set_category_ranks, set_positions, set_status, statuses,
+};
+pub(crate) use own::{
+    add_task, clear_own_guide, own_guides, own_guides_of, own_tasks, remove_task, rename_task,
+    save_own_guide, task_of, with_own_guide,
+};
 
 /// Where the archive's scan facts come from, beside the watch's.
 const ARCHIVE: &str = "archive";
@@ -282,112 +296,6 @@ fn prune(conn: &Connection) -> Result<()> {
     Ok(())
 }
 
-/// Each status the user set, by organization. A service with none is to do.
-pub(crate) fn statuses(conn: &Connection) -> Result<BTreeMap<String, String>> {
-    conn.prepare("SELECT organization, status FROM service WHERE status <> 'todo'")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Record a status (GM-17). How many rows changed.
-pub(crate) fn set_status(conn: &Connection, organization: &str, status: &str) -> Result<usize> {
-    conn.execute(
-        "UPDATE service SET status = ?2 WHERE organization = ?1",
-        params![organization, status],
-    )
-}
-
-/// Added services by organization, with the name as typed (GM-32).
-pub(crate) fn added(conn: &Connection) -> Result<BTreeMap<String, String>> {
-    conn.prepare("SELECT organization, added_name FROM service WHERE added_name IS NOT NULL")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Each added service's place in the order added, first lowest (GM-15).
-pub(crate) fn added_order(conn: &Connection) -> Result<BTreeMap<String, i64>> {
-    conn.prepare("SELECT organization, id FROM service WHERE added_name IS NOT NULL")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Add a service by name, keyed `added:` and the name in lower case.
-pub(crate) fn add_service(conn: &Connection, organization: &str, name: &str) -> Result<()> {
-    conn.execute(
-        "INSERT INTO service (organization, added_name) VALUES (?1, ?2)",
-        params![organization, name],
-    )?;
-    Ok(())
-}
-
-/// Remove an added service, and by cascade every row of it (GM-32, SEC-100).
-/// How many were removed: none for a service the user did not add.
-pub(crate) fn remove_added(conn: &Connection, organization: &str) -> Result<usize> {
-    conn.execute(
-        "DELETE FROM service WHERE organization = ?1 AND added_name IS NOT NULL",
-        [organization],
-    )
-}
-
-/// The categories the user moved services to, by organization (GM-14).
-pub(crate) fn categories(conn: &Connection) -> Result<BTreeMap<String, String>> {
-    conn.prepare("SELECT organization, category FROM service WHERE category IS NOT NULL")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Move a service to a category, at the suggested place in it (GM-14).
-pub(crate) fn set_category(conn: &Connection, organization: &str, category: &str) -> Result<()> {
-    conn.execute(
-        "UPDATE service SET category = ?2, position = NULL WHERE organization = ?1",
-        params![organization, category],
-    )?;
-    Ok(())
-}
-
-/// Each service's place in its category, once the user reordered (GM-15).
-pub(crate) fn positions(conn: &Connection) -> Result<BTreeMap<String, i64>> {
-    conn.prepare("SELECT organization, position FROM service WHERE position IS NOT NULL")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Give each service in a group its place, in the group's order.
-pub(crate) fn set_positions(conn: &Connection, group: &[String]) -> Result<()> {
-    let mut update =
-        conn.prepare_cached("UPDATE service SET position = ?2 WHERE organization = ?1")?;
-    for (position, organization) in group.iter().enumerate() {
-        update.execute(params![organization, position as i64])?;
-    }
-    Ok(())
-}
-
-/// The user's order of the categories (GM-15).
-pub(crate) fn category_ranks(conn: &Connection) -> Result<BTreeMap<String, i64>> {
-    conn.prepare("SELECT category, position FROM category_rank")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// Replace the category order.
-pub(crate) fn set_category_ranks(conn: &Connection, order: &[&str]) -> Result<()> {
-    conn.execute("DELETE FROM category_rank", [])?;
-    let mut insert =
-        conn.prepare_cached("INSERT INTO category_rank (category, position) VALUES (?1, ?2)")?;
-    for (position, category) in order.iter().enumerate() {
-        insert.execute(params![category, position as i64])?;
-    }
-    Ok(())
-}
-
-/// Back to the suggested order (GM-15).
-pub(crate) fn reset_order(conn: &Connection) -> Result<()> {
-    conn.execute_batch(
-        "DELETE FROM category_rank;
-         UPDATE service SET position = NULL WHERE position IS NOT NULL;",
-    )
-}
-
 /// The watch's facts for each proposal among these organizations, in any state.
 pub(crate) fn proposals_found<'a>(
     conn: &Connection,
@@ -470,138 +378,6 @@ pub(crate) fn decide_proposal(
          WHERE organization = ?1 AND proposal_state IN ('pending', 'dismissed')",
         params![organization, if accept { "accepted" } else { "dismissed" }],
     )
-}
-
-/// A tab's task: a built-in task's id, or the id of a task the user added,
-/// from its tab id `own-<id>`.
-pub(crate) fn task_of(tab: &str) -> (Option<&str>, Option<i64>) {
-    match tab.strip_prefix("own-").and_then(|n| n.parse().ok()) {
-        Some(id) => (None, Some(id)),
-        None => (Some(tab), None),
-    }
-}
-
-/// Own tasks as (organization, tab id, name), each service's in the order
-/// added: every service's, or one's (MOD-209).
-pub(crate) fn own_tasks(
-    conn: &Connection,
-    only: Option<&str>,
-) -> Result<Vec<(String, String, String)>> {
-    conn.prepare_cached(
-        "SELECT service.organization, 'own-' || own_task.id, own_task.name
-         FROM own_task JOIN service ON service.id = own_task.service_id
-         WHERE ?1 IS NULL OR service.organization = ?1
-         ORDER BY service.organization, own_task.id",
-    )?
-    .query_map([only], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
-    .collect()
-}
-
-/// Add a task to a service (GM-31).
-pub(crate) fn add_task(conn: &Connection, organization: &str, name: &str) -> Result<()> {
-    conn.execute(
-        "INSERT INTO own_task (service_id, name)
-         SELECT id, ?2 FROM service WHERE organization = ?1",
-        params![organization, name],
-    )?;
-    Ok(())
-}
-
-/// Rename a task the user added.
-pub(crate) fn rename_task(
-    conn: &Connection,
-    organization: &str,
-    tab: &str,
-    name: &str,
-) -> Result<()> {
-    conn.execute(
-        "UPDATE own_task SET name = ?3
-         WHERE id = ?2 AND service_id = (SELECT id FROM service WHERE organization = ?1)",
-        params![organization, task_of(tab).1, name],
-    )?;
-    Ok(())
-}
-
-/// Remove a task the user added; its own guide, found guide, and flag go by
-/// cascade, so a task added later never inherits them (ERR-071).
-pub(crate) fn remove_task(conn: &Connection, organization: &str, tab: &str) -> Result<()> {
-    conn.execute(
-        "DELETE FROM own_task
-         WHERE id = ?2 AND service_id = (SELECT id FROM service WHERE organization = ?1)",
-        params![organization, task_of(tab).1],
-    )?;
-    Ok(())
-}
-
-/// Every own guide as (organization, tab id, guide JSON).
-pub(crate) fn own_guides(conn: &Connection) -> Result<Vec<(String, String, String)>> {
-    conn.prepare(
-        "SELECT service.organization, coalesce(own_guide.task, 'own-' || own_guide.own_task_id),
-                own_guide.guide
-         FROM own_guide JOIN service ON service.id = own_guide.service_id",
-    )?
-    .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
-    .collect()
-}
-
-/// One service's own guides as (tab id, guide JSON, our sections' fingerprint).
-pub(crate) fn own_guides_of(
-    conn: &Connection,
-    organization: &str,
-) -> Result<Vec<(String, String, String)>> {
-    conn.prepare_cached(
-        "SELECT coalesce(own_guide.task, 'own-' || own_guide.own_task_id), own_guide.guide,
-                own_guide.ours_fingerprint
-         FROM own_guide JOIN service ON service.id = own_guide.service_id
-         WHERE service.organization = ?1",
-    )?
-    .query_map([organization], |row| {
-        Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-    })?
-    .collect()
-}
-
-/// The organizations with an own guide on any tab.
-pub(crate) fn with_own_guide(conn: &Connection) -> Result<BTreeSet<String>> {
-    conn.prepare(
-        "SELECT DISTINCT service.organization
-         FROM own_guide JOIN service ON service.id = own_guide.service_id",
-    )?
-    .query_map([], |row| row.get(0))?
-    .collect()
-}
-
-/// Save the user's guide on one tab.
-pub(crate) fn save_own_guide(
-    conn: &Connection,
-    organization: &str,
-    tab: &str,
-    guide: &str,
-    ours_fingerprint: &str,
-) -> Result<()> {
-    let (task, own_task_id) = task_of(tab);
-    conn.execute(
-        "INSERT INTO own_guide (service_id, task, own_task_id, guide, ours_fingerprint)
-         SELECT id, ?2, ?3, ?4, ?5 FROM service WHERE organization = ?1
-         ON CONFLICT (service_id, task) DO UPDATE SET
-            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint
-         ON CONFLICT (own_task_id) DO UPDATE SET
-            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint",
-        params![organization, task, own_task_id, guide, ours_fingerprint],
-    )?;
-    Ok(())
-}
-
-/// Remove the user's guide on one tab: Clear, or "Use our guide".
-pub(crate) fn clear_own_guide(conn: &Connection, organization: &str, tab: &str) -> Result<()> {
-    let (task, own_task_id) = task_of(tab);
-    conn.execute(
-        "DELETE FROM own_guide
-         WHERE service_id = (SELECT id FROM service WHERE organization = ?1)
-           AND (task = ?2 OR own_task_id = ?3)",
-        params![organization, task, own_task_id],
-    )?;
-    Ok(())
 }
 
 /// Test seeding: a scanned organization's row and facts, as a scan saves them.

@@ -57,7 +57,7 @@ pub(crate) struct GmailMessage {
     pub(crate) labels: String,
     pub(crate) flags: String,
     pub(crate) date: Option<String>,
-    pub(crate) too_big: bool,
+    pub(crate) no_body: bool,
 }
 
 /// Mail comes from Gmail over IMAP while an account is kept.
@@ -136,6 +136,9 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     if !was_origin {
         crate::takeout::clear_all(ctx)?;
     }
+    // A read under way belongs to the sign-in before; the read starts over
+    // (ERR-083).
+    ctx.with_db(|conn| Ok(store::clear_read(conn)?))?;
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
     ctx.with_tx(|conn| {
         store::save_username(conn, &account.user)?;
@@ -278,90 +281,230 @@ fn label_list(labels: &BTreeSet<String>) -> String {
 
 /// What the read learns about one message.
 #[derive(Default)]
-struct Seen {
-    labels: BTreeSet<String>,
-    read: bool,
-    bytes: u64,
-    domain: Option<String>,
+pub(crate) struct Seen {
+    pub(crate) labels: BTreeSet<String>,
+    pub(crate) read: bool,
+    pub(crate) bytes: u64,
+    pub(crate) domain: Option<String>,
+}
+
+/// Where a read under way got to: folders before `folder`, in the server's
+/// order, are read whole, and `folder` up to `last_uid`, message number
+/// `next` being the next to read (PERF-038, PERF-058).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Place {
+    pub(crate) folder: String,
+    pub(crate) validity: u32,
+    pub(crate) last_uid: u32,
+    pub(crate) next: u32,
+    /// Messages counted in all, and in `folder`.
+    pub(crate) done: u64,
+    pub(crate) in_folder: u64,
+}
+
+/// How the read goes on in the folder it stopped in (TEST-053).
+#[derive(Debug, PartialEq, Eq)]
+struct FolderStart {
+    number: u32,
+    last_uid: u32,
+    done: u64,
+    in_folder: u64,
+}
+
+/// Where a read goes on in `place`'s folder, now holding `exists` messages
+/// under `validity`. `newer` is None when message `next - 1` is still the
+/// last one read, else how many have a UID past it. A changed UIDVALIDITY
+/// reads the folder whole again, with its earlier count taken back.
+fn folder_start(place: &Place, validity: u32, exists: u32, newer: Option<u32>) -> FolderStart {
+    if validity == 0 || validity != place.validity {
+        return FolderStart {
+            number: 1,
+            last_uid: 0,
+            done: place.done.saturating_sub(place.in_folder),
+            in_folder: 0,
+        };
+    }
+    let number = match newer {
+        None => place.next,
+        Some(newer) => exists.saturating_sub(newer).saturating_add(1),
+    };
+    FolderStart {
+        number,
+        last_uid: place.last_uid,
+        done: place.done,
+        in_folder: place.in_folder,
+    }
 }
 
 /// The read job: every folder's Message-IDs, flags, sizes, and senders,
 /// merged into one entry per message. It saves the summary and the folder
 /// sets the move and the scan use, and each message's labels for the copy.
-/// A pause starts the read over next time.
+/// Each page is kept as it is read, so a pause costs one page and the next
+/// read goes on past it (PERF-038, PERF-055).
 pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
     let account = account(ctx)?;
     let rt = imap::runtime().map_err(|err| PluginError::Other(err.to_string()))?;
-    let mut paused = false;
     // The counts saved at sign-in give the total at once, with no round trip
     // per folder before the first progress (PERF-004).
     let saved: u64 = view(ctx)?.folders.iter().map(|folder| folder.count).sum();
-    let messages = rt
-        .block_on(async {
-            let mut session = imap::sign_in(&account).await?;
-            let (listed, _) = imap::folders(&mut session).await?;
-            let total = if saved > 0 {
-                saved
-            } else {
-                let mut sum = 0;
-                for folder in &listed {
-                    sum += imap::count(&mut session, &folder.name).await?;
-                }
-                sum
-            };
-            let mut seen: BTreeMap<String, Seen> = BTreeMap::new();
-            let mut done = 0u64;
-            'folders: for folder in &listed {
-                let label = label_of(folder);
-                let mailbox = imap::examine(&mut session, &folder.name).await?;
-                // A page at a time, with a pause between pages, so a pause in
-                // All Mail stops within one page, not after the whole folder
-                // (PERF-004).
-                let mut start = 1;
-                while start <= mailbox.exists {
-                    if pause() {
-                        paused = true;
-                        break 'folders;
-                    }
-                    let end = mailbox.exists.min(start + imap::HEADER_BATCH - 1);
-                    let mut fetch = session
-                        .fetch(
-                            format!("{start}:{end}"),
-                            "(UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM)])",
-                        )
-                        .await?;
-                    while let Some(item) = fetch.next().await {
-                        let item = item?;
-                        let header = item.header().unwrap_or_default();
-                        let entry = seen
-                            .entry(key_of(header, &folder.name, item.uid))
-                            .or_default();
-                        if let Some(label) = &label {
-                            entry.labels.insert(label.clone());
-                        }
-                        if item.flags().any(|f| f == async_imap::types::Flag::Seen) {
-                            entry.read = true;
-                        }
-                        entry.bytes = entry.bytes.max(u64::from(item.size.unwrap_or(0)));
-                        if entry.domain.is_none() {
-                            entry.domain = from_domain(header);
-                        }
-                        done += 1;
-                    }
-                    drop(fetch);
-                    ctx.report(done, total, "Reading Gmail");
-                    start = end + 1;
-                }
-            }
-            imap::sign_out(session).await;
-            Ok::<_, ImapError>(seen)
-        })
-        .map_err(|err| PluginError::Other(err.to_string()))?;
+    let place = ctx.with_db(|conn| Ok(store::place(conn)?))?;
+    let so_far = match &place {
+        Some(place) => {
+            // Where it got to shows before the rows read so far load.
+            ctx.report(place.done, saved, "Reading Gmail");
+            ctx.with_db(|conn| Ok(store::read_so_far(conn)?))?
+        }
+        None => {
+            ctx.with_db(|conn| Ok(store::clear_read(conn)?))?;
+            BTreeMap::new()
+        }
+    };
+    let (messages, paused) =
+        rt.block_on(read_folders(ctx, &account, saved, place, so_far, pause))?;
     if paused {
         return Ok(JobRun::Paused);
     }
     save_read(ctx, &account.user, &messages)?;
     Ok(JobRun::Finished)
+}
+
+/// Read every folder's headers a page at a time, from `place` when a read
+/// under way left one, keeping each page as it goes. Returns what was read,
+/// and whether a pause stopped it.
+async fn read_folders(
+    ctx: &PluginContext,
+    account: &Account,
+    saved: u64,
+    place: Option<Place>,
+    mut seen: BTreeMap<String, Seen>,
+    pause: &mut dyn FnMut() -> bool,
+) -> Result<(BTreeMap<String, Seen>, bool), PluginError> {
+    let imap_failed = |err: ImapError| PluginError::Other(err.to_string());
+    let mut session = imap::sign_in(account).await.map_err(imap_failed)?;
+    let (listed, _) = imap::folders(&mut session).await.map_err(imap_failed)?;
+    let total = if saved > 0 {
+        saved
+    } else {
+        let mut sum = 0;
+        for folder in &listed {
+            sum += imap::count(&mut session, &folder.name)
+                .await
+                .map_err(imap_failed)?;
+        }
+        sum
+    };
+    // A place in a folder the server no longer lists starts the read over.
+    let place = place.filter(|place| listed.iter().any(|folder| folder.name == place.folder));
+    if place.is_none() && !seen.is_empty() {
+        seen.clear();
+        ctx.with_db(|conn| Ok(store::clear_read(conn)?))?;
+    }
+    let mut done = place.as_ref().map_or(0, |place| place.done);
+    let mut skipping = place.is_some();
+    for folder in &listed {
+        let resume = place.as_ref().filter(|place| place.folder == folder.name);
+        if skipping && resume.is_none() {
+            // Read whole before the pause.
+            continue;
+        }
+        skipping = false;
+        let label = label_of(folder);
+        let mailbox = imap::examine(&mut session, &folder.name)
+            .await
+            .map_err(imap_failed)?;
+        let validity = mailbox.uid_validity.unwrap_or(0);
+        let mut start = FolderStart {
+            number: 1,
+            last_uid: 0,
+            done,
+            in_folder: 0,
+        };
+        if let Some(place) = resume {
+            // The message before the next is checked by one fetch; only when
+            // it moved is the rest of the folder counted (PERF-058).
+            let same = validity > 0 && validity == place.validity;
+            let newer = match same && place.next > 1 {
+                true => match imap::uid_at(&mut session, place.next - 1)
+                    .await
+                    .map_err(imap_failed)?
+                {
+                    Some(uid) if uid == place.last_uid => None,
+                    _ => Some(
+                        imap::uids_after(&mut session, place.last_uid)
+                            .await
+                            .map_err(imap_failed)?,
+                    ),
+                },
+                false => None,
+            };
+            start = folder_start(place, validity, mailbox.exists, newer);
+        }
+        let FolderStart {
+            number: mut first,
+            mut last_uid,
+            done: counted,
+            mut in_folder,
+        } = start;
+        done = counted;
+        // A page at a time, with a pause between pages, so a pause in All
+        // Mail stops within one page, not after the whole folder (PERF-004).
+        while first <= mailbox.exists {
+            if pause() {
+                imap::sign_out(session).await;
+                return Ok((seen, true));
+            }
+            let end = mailbox.exists.min(first + imap::HEADER_BATCH - 1);
+            let mut fetch = session
+                .fetch(
+                    format!("{first}:{end}"),
+                    "(UID FLAGS RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID FROM)])",
+                )
+                .await
+                .map_err(|err| imap_failed(err.into()))?;
+            let mut touched = Vec::new();
+            while let Some(item) = fetch.next().await {
+                let item = item.map_err(|err| imap_failed(err.into()))?;
+                last_uid = last_uid.max(item.uid.unwrap_or(0));
+                let header = item.header().unwrap_or_default();
+                let key = key_of(header, &folder.name, item.uid);
+                let entry = seen.entry(key.clone()).or_default();
+                if let Some(label) = &label {
+                    entry.labels.insert(label.clone());
+                }
+                if item.flags().any(|f| f == async_imap::types::Flag::Seen) {
+                    entry.read = true;
+                }
+                entry.bytes = entry.bytes.max(u64::from(item.size.unwrap_or(0)));
+                if entry.domain.is_none() {
+                    entry.domain = from_domain(header);
+                }
+                touched.push(key);
+                done += 1;
+                in_folder += 1;
+            }
+            drop(fetch);
+            first = end + 1;
+            // This page lands with where the read got to, in one commit
+            // (ERR-074), so a pause or a quit costs at most one page.
+            let place = Place {
+                folder: folder.name.clone(),
+                validity,
+                last_uid,
+                next: first,
+                done,
+                in_folder,
+            };
+            ctx.with_tx(|tx| {
+                let rows = touched
+                    .iter()
+                    .filter_map(|key| seen.get(key).map(|seen| (key.as_str(), seen)));
+                Ok(store::save_page(tx, rows, &place)?)
+            })?;
+            ctx.report(done, total, "Reading Gmail");
+        }
+    }
+    imap::sign_out(session).await;
+    Ok((seen, false))
 }
 
 fn from_domain(header: &[u8]) -> Option<String> {
@@ -387,8 +530,7 @@ fn save_read(
     let mut domains = BTreeSet::new();
     let mut bytes = 0u64;
     ctx.with_tx(|tx| {
-        let mut labelled: Vec<(&str, BTreeSet<String>)> = Vec::with_capacity(seen.len());
-        for (key, message) in seen {
+        for message in seen.values() {
             let mut labels = message.labels.clone();
             if !message.read {
                 labels.insert("Unread".into());
@@ -401,9 +543,8 @@ fn save_read(
                 domains.insert(domain.clone());
             }
             bytes += message.bytes;
-            labelled.push((key, labels));
         }
-        store::save_messages(tx, labelled.iter().map(|(key, labels)| (*key, labels)))?;
+        store::save_messages(tx, seen)?;
         let contacts = crate::takeout::store::contacts_count(tx)?;
         let calendars = crate::takeout::store::calendars(tx)?.len() as u64;
         let extras = crate::takeout::archive_extras_read(tx)?;
@@ -432,6 +573,40 @@ fn save_read(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // TEST-053: where a read goes on in the folder it stopped in: past its
+    // place when the folder is as it was, from the tail when messages moved,
+    // and from message 1, with that folder's count taken back, when its
+    // UIDVALIDITY changed.
+    #[test]
+    fn a_read_goes_on_from_its_place_or_reads_the_folder_again() {
+        let place = Place {
+            folder: "All Mail".into(),
+            validity: 7,
+            last_uid: 900,
+            next: 501,
+            done: 1_200,
+            in_folder: 500,
+        };
+        let cases = [
+            ("as it was", 7, 1_000, None, (501, 900, 1_200, 500)),
+            ("messages moved", 7, 990, Some(480), (511, 900, 1_200, 500)),
+            ("UIDVALIDITY changed", 8, 1_000, None, (1, 0, 700, 0)),
+            ("no UIDVALIDITY", 0, 1_000, None, (1, 0, 700, 0)),
+        ];
+        for (case, validity, exists, newer, (number, last_uid, done, in_folder)) in cases {
+            assert_eq!(
+                folder_start(&place, validity, exists, newer),
+                FolderStart {
+                    number,
+                    last_uid,
+                    done,
+                    in_folder
+                },
+                "{case}"
+            );
+        }
+    }
 
     #[test]
     fn a_new_source_stops_the_archive_and_forgets_it_before_reading_gmail() {

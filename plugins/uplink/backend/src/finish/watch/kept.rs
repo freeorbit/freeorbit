@@ -103,9 +103,9 @@ pub(super) fn save_stopped(conn: &Connection, stopped: bool) -> Result<(), Plugi
     Ok(crate::finish::store::save_stopped(conn, stopped)?)
 }
 
-/// A newer Takeout was read today, local time.
-pub(super) fn save_archive_read(conn: &Connection) -> Result<(), PluginError> {
-    Ok(crate::finish::store::save_archive_read(conn)?)
+/// A newer Takeout was read on `day`, the app's today.
+pub(super) fn save_archive_read(conn: &Connection, day: &str) -> Result<(), PluginError> {
+    Ok(crate::finish::store::save_archive_read(conn, day)?)
 }
 
 /// The Prepare Takeout's owner, the old address forwarded mail names.
@@ -211,6 +211,7 @@ pub(crate) fn clear_problem(conn: &Connection) -> Result<(), PluginError> {
 /// Record a mailbox check. A failed one keeps the last good count.
 pub(super) fn save_check(
     conn: &Connection,
+    checked_at: &str,
     problem: Option<WatchProblem>,
     forwarded: Option<u64>,
 ) -> Result<(), PluginError> {
@@ -218,12 +219,30 @@ pub(super) fn save_check(
         WatchProblem::Refused => "refused",
         _ => "unreachable",
     });
-    Ok(crate::finish::store::save_check(conn, problem, forwarded)?)
+    Ok(crate::finish::store::save_check(
+        conn, checked_at, problem, forwarded,
+    )?)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // 38s: with the app's fixed day, a check reads as that day at 09:14
+    // local, so the Watch step's screen says the same at every run.
+    #[test]
+    fn a_check_on_a_fixed_day_reads_the_same_each_time() {
+        let (_dir, core) = crate::installed();
+        core.set_today(Some("2026-11-05")).unwrap();
+        let ctx = core.context(crate::ID).unwrap();
+        let at = crate::mail::day::checked_now(&ctx);
+        assert_eq!(at, crate::mail::day::checked_now(&ctx));
+        let zone = crate::mail::day::Clock::system().zone;
+        assert_eq!(
+            crate::mail::day::local_minute(&at, &zone).as_deref(),
+            Some("2026-11-05 09:14")
+        );
+    }
 
     // TEST-045, D-GM-140: where a read got to is kept as it was saved, a
     // missing one is none, and a new sign-in forgets it.

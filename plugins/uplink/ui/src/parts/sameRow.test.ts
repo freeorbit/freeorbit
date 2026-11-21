@@ -12,3 +12,12 @@ test("rows compare by every field, lists item by item", () => {
   assert.ok(!sameRow(row, { ...row, message: "new" }));
   assert.ok(!sameRow(row, { ...row, tasks: ["delete"] }));
 });
+
+// PERF-059: a row's list of objects, such as its added tasks, compares field
+// by field, so a re-read row with the same tasks is the same row.
+test("lists of objects compare field by field", () => {
+  const row = { name: "Northbank", added: [{ id: "own-1", name: "Close my card" }] };
+  assert.ok(sameRow(row, { ...row, added: [{ id: "own-1", name: "Close my card" }] }));
+  assert.ok(!sameRow(row, { ...row, added: [{ id: "own-1", name: "Close the card" }] }));
+  assert.ok(!sameRow(row, { ...row, added: [] }));
+});

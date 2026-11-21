@@ -85,6 +85,22 @@ pub fn instant_second(text: &str) -> Option<i64> {
         .map(|at| at.as_second())
 }
 
+/// The instant of a check now, as it is kept. With the app's fixed day, as
+/// tests and test states set (D-WF-045), it is that day at 09:14 in this
+/// zone, so a screen of it reads the same at every run (38s).
+pub fn checked_now(ctx: &freeorbit_plugin_api::PluginContext) -> String {
+    let fixed = ctx.today().and_then(|day| {
+        let day: Date = day.parse().ok()?;
+        let at = day
+            .at(9, 14, 0, 0)
+            .to_zoned_datetime(TimeZone::system())
+            .ok()?;
+        Some(at.timestamp())
+    });
+    let at = fixed.unwrap_or_else(jiff::Timestamp::now);
+    at.strftime("%Y-%m-%dT%H:%M:%SZ").to_string()
+}
+
 /// A kept instant as `YYYY-MM-DD HH:MM` in this zone, as the page shows it.
 pub fn local_minute(text: &str, zone: &TimeZone) -> Option<String> {
     let at = text.parse::<jiff::Timestamp>().ok()?;

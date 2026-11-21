@@ -3,6 +3,7 @@
 //! stand-in's loopback address from the environment (`tools/testdata`).
 
 use std::io::Read;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use reqwest::blocking::Response;
@@ -11,7 +12,7 @@ use serde_json::Value;
 
 use super::messages::{error_words, API_VERSION, FALLBACK_BETA};
 use crate::ai::cloud::{scrub_key, APP_NAME};
-use crate::net::no_redirect_client;
+use crate::net::{no_redirect_async_client, no_redirect_client};
 
 /// Where Claude is, as the panel and Settings name it.
 pub(crate) const ADDRESS: &str = "https://api.anthropic.com";
@@ -78,20 +79,25 @@ pub(crate) fn post(
     let status = reply.status().as_u16();
     let mut bytes = Vec::new();
     let _ = reply.take(MAX_REPLY_BYTES).read_to_end(&mut bytes);
-    let words = serde_json::from_slice::<Value>(&bytes)
+    Err(refusal(status, &bytes, key))
+}
+
+/// Claude's refusal of a request, in its own words without the key.
+fn refusal(status: u16, bytes: &[u8], key: &str) -> Failure {
+    let words = serde_json::from_slice::<Value>(bytes)
         .ok()
         .as_ref()
         .and_then(error_words)
         .unwrap_or_else(|| format!("status {status}"));
     let account = matches!(status, 401 | 403) || words.contains("credit balance");
-    Err(Failure::Said {
+    Failure::Said {
         status,
         account,
         words: scrub_key(&words, key)
             .chars()
             .take(MAX_WORDS_CHARS)
             .collect(),
-    })
+    }
 }
 
 /// Send one body to `/v1/messages` and read the reply as JSON.
@@ -107,5 +113,63 @@ pub(crate) fn send(
         .take(MAX_REPLY_BYTES)
         .read_to_end(&mut bytes)
         .map_err(|_| Failure::NoReply)?;
+    serde_json::from_slice(&bytes).map_err(|_| Failure::NoReply)
+}
+
+/// How often a waiting request looks at its stop.
+const STOP_POLL: Duration = Duration::from_millis(200);
+
+/// `send`, ended at once when `stop` is set: the request is dropped, which
+/// closes its connection, so nothing is left running (PERF-044, PERF-056).
+/// None when stopped.
+pub(crate) fn send_until(
+    key: &str,
+    body: &Value,
+    timeout: Duration,
+    stop: &AtomicBool,
+) -> Option<Result<Value, Failure>> {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .ok()?;
+    runtime.block_on(async {
+        let mut request = Box::pin(send_async(key, body, timeout));
+        loop {
+            match tokio::time::timeout(STOP_POLL, &mut request).await {
+                Ok(answer) => return Some(answer),
+                Err(_) if stop.load(Ordering::Relaxed) => return None,
+                Err(_) => {}
+            }
+        }
+    })
+}
+
+/// One request on the async client, read as JSON within the reply limit.
+async fn send_async(key: &str, body: &Value, timeout: Duration) -> Result<Value, Failure> {
+    let base = address();
+    let client = no_redirect_async_client(&base, CONNECT_LIMIT).ok_or(Failure::NoReply)?;
+    let mut reply = client
+        .post(format!("{base}/v1/messages"))
+        .timeout(timeout)
+        .header(USER_AGENT, APP_NAME)
+        .header(CONTENT_TYPE, "application/json")
+        .header("anthropic-version", API_VERSION)
+        .header("x-api-key", key)
+        .header("anthropic-beta", FALLBACK_BETA)
+        .body(body.to_string())
+        .send()
+        .await
+        .map_err(|_| Failure::NoReply)?;
+    let status = reply.status();
+    let mut bytes = Vec::new();
+    while let Some(chunk) = reply.chunk().await.map_err(|_| Failure::NoReply)? {
+        if bytes.len() as u64 + chunk.len() as u64 > MAX_REPLY_BYTES {
+            return Err(Failure::NoReply);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    if !status.is_success() {
+        return Err(refusal(status.as_u16(), &bytes, key));
+    }
     serde_json::from_slice(&bytes).map_err(|_| Failure::NoReply)
 }
