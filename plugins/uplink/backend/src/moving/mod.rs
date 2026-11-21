@@ -6,7 +6,6 @@
 //!
 //! Gmail is never changed. The archive is only read.
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -16,6 +15,7 @@ use crate::provider::providers::MailCopy;
 pub(crate) mod copy;
 pub(crate) mod review;
 mod save;
+pub(crate) mod store;
 pub(crate) mod view;
 pub use save::run;
 
@@ -214,14 +214,7 @@ pub fn choose(
     if kind != "folder" && kind != "calendar" {
         return Err(PluginError::Other(format!("no move choice `{kind}`")));
     }
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO move_choice (kind, name, included) VALUES (?1, ?2, ?3)
-             ON CONFLICT(kind, name) DO UPDATE SET included = ?3",
-            params![kind, name, included],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(store::save_choices(conn, kind, &[name], included)?))
 }
 
 /// Tick or clear every folder at once, in one commit. Ticking all leaves
@@ -236,17 +229,13 @@ fn choose_folders(
     names: &[String],
     included: bool,
 ) -> Result<(), PluginError> {
+    let names: Vec<&str> = names
+        .iter()
+        .map(String::as_str)
+        .filter(|name| !(included && view::OFF_BY_DEFAULT.contains(name)))
+        .collect();
     ctx.with_tx(|conn| {
-        let mut stmt = conn.prepare_cached(
-            "INSERT INTO move_choice (kind, name, included) VALUES ('folder', ?1, ?2)
-             ON CONFLICT(kind, name) DO UPDATE SET included = ?2",
-        )?;
-        for name in names {
-            if included && view::OFF_BY_DEFAULT.contains(&name.as_str()) {
-                continue;
-            }
-            stmt.execute(params![name, included])?;
-        }
+        store::save_choices(conn, "folder", &names, included)?;
         Ok(())
     })
 }
@@ -255,10 +244,9 @@ fn choose_folders(
 /// progress, and its check.
 pub fn begin_save(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError> {
     ctx.with_db(|conn| {
-        conn.execute("DELETE FROM move_item WHERE item = ?1", params![item.id()])?;
-        conn.execute("DELETE FROM move_check WHERE item = ?1", params![item.id()])?;
+        store::clear_item(conn, item.id())?;
         if item == MoveItem::Mail {
-            conn.execute("DELETE FROM move_mail_progress", [])?;
+            store::clear_mail_progress(conn)?;
         }
         Ok(())
     })
@@ -271,10 +259,7 @@ pub fn mark(ctx: &PluginContext, item: MoveItem, state: ItemState) -> Result<(),
     ctx.with_db(|conn| {
         match state {
             ItemState::Imported => {
-                let changed = conn.execute(
-                    "UPDATE move_item SET state = 'imported', provider_id = ?2 WHERE item = ?1",
-                    params![item.id(), provider],
-                )?;
+                let changed = store::save_item_imported(conn, item.id(), provider.as_deref())?;
                 if changed == 0 {
                     return Err(PluginError::Other(
                         "Save the file before you import it.".into(),
@@ -282,16 +267,10 @@ pub fn mark(ctx: &PluginContext, item: MoveItem, state: ItemState) -> Result<(),
                 }
             }
             ItemState::Skipped => {
-                conn.execute(
-                    "INSERT INTO move_item (item, state, saved) VALUES (?1, 'skipped', 0)
-                     ON CONFLICT(item) DO UPDATE SET state = 'skipped', saved = 0",
-                    params![item.id()],
-                )?;
-                conn.execute("DELETE FROM move_check WHERE item = ?1", params![item.id()])?;
+                store::save_item_skipped(conn, item.id())?;
             }
             ItemState::NotStarted => {
-                conn.execute("DELETE FROM move_item WHERE item = ?1", params![item.id()])?;
-                conn.execute("DELETE FROM move_check WHERE item = ?1", params![item.id()])?;
+                store::clear_item(conn, item.id())?;
             }
             _ => {
                 return Err(PluginError::Other(
@@ -310,25 +289,12 @@ pub fn set_count(
     item: MoveItem,
     typed: Option<u64>,
 ) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO move_check (item, typed, accepted) VALUES (?1, ?2, 0)
-             ON CONFLICT(item) DO UPDATE SET typed = ?2, accepted = 0",
-            params![item.id(), typed.map(|n| n as i64)],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(store::save_typed(conn, item.id(), typed)?))
 }
 
 /// Accept a difference and go on (GM-10).
 pub fn accept(ctx: &PluginContext, item: MoveItem) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE move_check SET accepted = 1 WHERE item = ?1",
-            params![item.id()],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(store::accept_check(conn, item.id())?))
 }
 
 #[cfg(test)]
@@ -337,13 +303,11 @@ mod choose_all_tests {
 
     fn picked(ctx: &PluginContext) -> Vec<(String, bool)> {
         ctx.with_db(|conn| {
-            let mut stmt = conn.prepare(
-                "SELECT name, included FROM move_choice WHERE kind = 'folder' ORDER BY name",
-            )?;
-            let rows = stmt
-                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(rows)
+            Ok(store::choices(conn)?
+                .into_iter()
+                .filter(|((kind, _), _)| kind == "folder")
+                .map(|((_, name), included)| (name, included))
+                .collect())
         })
         .unwrap()
     }

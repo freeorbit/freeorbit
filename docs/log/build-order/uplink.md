@@ -210,3 +210,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-21: 37o1 done: light review, MOD-253 fixed; light screen review left the five Prepare screens with Add more files open for 37o2. 37o2 next.
 - 2026-11-21: 37o2 started on `app/37o2-chosen-files-prepare`: Prepare's file list, the offer, gap and refused lines, the replace dialog, and Add more files; a moved file chosen again keeps its entry; the step's note before the read kept as the app's (D-DS-061).
 - 2026-11-21: 37o2 done: code review deferred; light screen review accepted the Prepare screens and the four new frames. 37o done; 38s next.
+- 2026-11-21: 38v started on `uplink/data-model-reset`: Uplink's data model split into parts with a `service` root, and its schema reset (D-APP-084 to D-APP-091, D-GM-170).
+- 2026-11-21: 38v done: model in eight parts with a `service` root (D-GM-172), one starting migration, SQL in eight store modules; light review (MOD-267 fixed), deep screen run (291 accepted, 21 to Q-140). 38s next.

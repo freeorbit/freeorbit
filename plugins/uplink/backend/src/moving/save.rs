@@ -4,7 +4,6 @@
 use std::collections::BTreeSet;
 use std::io::{BufWriter, Seek, SeekFrom, Write};
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::view::state;
@@ -33,13 +32,9 @@ pub fn run(
 /// Mark an item saved with its count, and drop the mail checkpoint.
 fn finish(ctx: &PluginContext, item: MoveItem, saved: u64) -> Result<JobRun, PluginError> {
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO move_item (item, state, saved) VALUES (?1, 'saved', ?2)
-             ON CONFLICT(item) DO UPDATE SET state = 'saved', saved = ?2",
-            params![item.id(), saved as i64],
-        )?;
+        super::store::save_item_saved(conn, item.id(), saved)?;
         if item == MoveItem::Mail {
-            conn.execute("DELETE FROM move_mail_progress", [])?;
+            super::store::clear_mail_progress(conn)?;
         }
         Ok(())
     })?;
@@ -63,19 +58,13 @@ fn save_mail(
         .map(|s| s.messages)
         .unwrap_or(0);
     let start = ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT seen, written, bytes FROM move_mail_progress WHERE id = 1",
-                [],
-                |row| {
-                    Ok(CopyMark {
-                        seen: row.get::<_, i64>(0)? as u64,
-                        written: row.get::<_, i64>(1)? as u64,
-                        bytes: row.get::<_, i64>(2)? as u64,
-                    })
-                },
-            )
-            .optional()?)
+        Ok(
+            super::store::mail_progress(conn)?.map(|(seen, written, bytes)| CopyMark {
+                seen,
+                written,
+                bytes,
+            }),
+        )
     })?;
     let done = write_mail(ctx, files, pause, &included, total, start).and_then(|(paused, mark)| {
         if !paused {
@@ -89,10 +78,7 @@ fn save_mail(
         Err(err) => {
             // No partial file is left, and the next save starts over (D-GM-102).
             let _ = ctx.discard_file(MAIL_TARGET);
-            let _ = ctx.with_db(|conn| {
-                conn.execute("DELETE FROM move_mail_progress", [])?;
-                Ok(())
-            });
+            let _ = ctx.with_db(|conn| Ok(super::store::clear_mail_progress(conn)?));
             Err(err)
         }
     }
@@ -126,12 +112,12 @@ fn write_mail(
     let mut save = |mark: CopyMark| -> std::io::Result<()> {
         ctx.report(mark.seen, total, "Saving the mail file");
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO move_mail_progress (id, seen, written, bytes) VALUES (1, ?1, ?2, ?3)
-                 ON CONFLICT(id) DO UPDATE SET seen = ?1, written = ?2, bytes = ?3",
-                params![mark.seen as i64, mark.written as i64, mark.bytes as i64],
-            )?;
-            Ok(())
+            Ok(super::store::save_mail_progress(
+                conn,
+                mark.seen,
+                mark.written,
+                mark.bytes,
+            )?)
         })
         .map_err(std::io::Error::other)
     };

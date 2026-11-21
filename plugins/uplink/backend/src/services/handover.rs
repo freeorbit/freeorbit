@@ -71,7 +71,6 @@ fn is_host(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use freeorbit_core::Core;
-    use freeorbit_plugin_api::rusqlite::params;
 
     use super::*;
     use crate::installed;
@@ -79,17 +78,28 @@ mod tests {
     fn seed(core: &Core, organization: &str, name: &str, domains: &str) {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                // The unsubscribe link carries a canary, so the check below
-                // shows it is never handed over (GM-16, GM-33).
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                     unsubscribe, unsubscribe_date)
-                 VALUES (?1, ?2, 0, 3, NULL, NULL, 'invoice', ?3, 'DLPH-CANARY-a@harbor.test',
-                     'https://list.test/u/DLPH-CANARY-unsub', '2026-11-03')",
-                params![organization, name, domains],
-            )?;
-            Ok(())
+            // The unsubscribe link carries a canary, so the check below
+            // shows it is never handed over (GM-16, GM-33).
+            let org = crate::services::scan::Org {
+                unsubscribe: Some(crate::services::scan::Unsubscribe {
+                    link: "https://list.test/u/DLPH-CANARY-unsub".to_owned(),
+                    date: "2026-11-03".to_owned(),
+                    at: None,
+                    off_site: false,
+                }),
+                ..crate::services::store::test_org(
+                    name,
+                    3,
+                    "invoice",
+                    domains,
+                    "DLPH-CANARY-a@harbor.test",
+                )
+            };
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                organization,
+                &org,
+            )?)
         })
         .unwrap();
     }

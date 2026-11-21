@@ -7,7 +7,6 @@
 
 use std::collections::BTreeSet;
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -39,8 +38,6 @@ pub use tidy::web_address;
 const UNREADABLE_GUIDE: &str = "Your saved guide could not be read. Clear it, then write it again.";
 /// The longest task name kept, far past any real one.
 const MAX_TASK_NAME: usize = 300;
-/// The prefix of a task the user added, so it never meets one of ours.
-const OWN_TASK: &str = "own-";
 
 /// What the user wrote: sections, or one pasted note. Never both (GM-31).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -449,13 +446,13 @@ pub fn save_guide_with(
     let json = serde_json::to_string(&guide).map_err(|err| PluginError::Other(err.to_string()))?;
     let seen = fingerprint(&shipped_on(service, tab));
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO own_guide (organization, task, guide, ours_fingerprint) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(organization, task) DO UPDATE
-                SET guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint",
-            params![organization, tab, json, seen],
-        )?;
-        Ok(())
+        Ok(crate::services::store::save_own_guide(
+            conn,
+            organization,
+            tab,
+            &json,
+            &seen,
+        )?)
     })?;
     service_guide_with(ctx, organization, catalog)
 }
@@ -479,11 +476,11 @@ pub fn clear_guide_with(
     shipped_service(ctx, organization, catalog)?;
     require_tab(ctx, organization, tab)?;
     ctx.with_db(|conn| {
-        conn.execute(
-            "DELETE FROM own_guide WHERE organization = ?1 AND task = ?2",
-            params![organization, tab],
-        )?;
-        Ok(())
+        Ok(crate::services::store::clear_own_guide(
+            conn,
+            organization,
+            tab,
+        )?)
     })?;
     service_guide_with(ctx, organization, catalog)
 }
@@ -491,11 +488,8 @@ pub fn clear_guide_with(
 /// The guide and the suggested task each row shows, against the shipped catalog.
 pub(crate) fn mark_rows(ctx: &PluginContext, rows: &mut [FoundService]) -> Result<(), PluginError> {
     let (own, found_rows) = ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT DISTINCT organization FROM own_guide")?;
-        let keys = stmt.query_map([], |row| row.get::<_, String>(0))?;
-        let own: BTreeSet<String> = keys.collect::<Result<_, _>>()?;
         Ok((
-            own,
+            crate::services::store::with_own_guide(conn)?,
             crate::services::guide_store::found::unchecked_organizations(conn)?,
         ))
     })?;
@@ -649,14 +643,18 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         let (dir, core) = crate::installed();
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES ('first-harbor-bank.test', 'First Harbor', 0, 3, NULL, NULL, 'invoice',
-                         'first-harbor-bank.test', '')",
-                [],
-            )?;
-            Ok(())
+            let org = crate::services::store::test_org(
+                "First Harbor",
+                3,
+                "invoice",
+                "first-harbor-bank.test",
+                "",
+            );
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                "first-harbor-bank.test",
+                &org,
+            )?)
         })
         .unwrap();
         (dir, core)
@@ -945,13 +943,12 @@ steps = ["Sign in.", "Open Profile.", "Change the email. DLPH-OUR-GUIDE-v1-2"]
         let (_dir, core) = installed();
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES ('netflix.com', 'Netflix', 0, 2, NULL, NULL, 'receipt', 'netflix.com', '')",
-                [],
-            )?;
-            Ok(())
+            let org = crate::services::store::test_org("Netflix", 2, "receipt", "netflix.com", "");
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                "netflix.com",
+                &org,
+            )?)
         })
         .unwrap();
         let guide = |org: &str| {

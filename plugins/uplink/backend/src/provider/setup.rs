@@ -6,7 +6,6 @@
 //! user controls. Nothing is saved until "Use this address", so
 //! leaving the step is the pause.
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
@@ -51,21 +50,10 @@ pub fn setup(ctx: &PluginContext) -> Result<Option<Setup>, PluginError> {
 /// The picked provider's setup, against this catalog.
 pub fn setup_with(ctx: &PluginContext, catalog: &Catalog) -> Result<Option<Setup>, PluginError> {
     let (picked, saved) = ctx.with_db(|conn| {
-        let picked = conn
-            .query_row(
-                "SELECT provider_id FROM provider_pick WHERE id = 1",
-                [],
-                |row| row.get::<_, String>(0),
-            )
-            .optional()?;
-        let saved = conn
-            .query_row(
-                "SELECT address, provider_id FROM new_address WHERE id = 1",
-                [],
-                |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
-            )
-            .optional()?;
-        Ok((picked, saved))
+        Ok((
+            super::store::picked(conn)?,
+            super::store::new_address(conn)?,
+        ))
     })?;
     // A pick that left the snapshot is shown as no pick, as on the list.
     let Some(provider) = picked.and_then(|id| catalog.get(&id).ok()) else {
@@ -107,15 +95,7 @@ pub fn use_address_with(
             "Pick a provider before entering the new address.".into(),
         ));
     };
-    let owner: Option<String> = ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT address FROM takeout_owner WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?)
-    })?;
+    let owner = ctx.with_db(|conn| Ok(crate::takeout::store::owner(conn)?))?;
     let checked = check_address(input, &current.example)
         .and_then(|address| refuse_old(address, owner.as_deref()));
     let address = match checked {
@@ -128,12 +108,11 @@ pub fn use_address_with(
         }
     };
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO new_address (id, address, provider_id) VALUES (1, ?1, ?2)
-             ON CONFLICT(id) DO UPDATE SET address = ?1, provider_id = ?2",
-            params![address, current.provider_id],
-        )?;
-        Ok(())
+        Ok(super::store::save_new_address(
+            conn,
+            &address,
+            &current.provider_id,
+        )?)
     })?;
     Ok(UseAddress {
         setup: setup_with(ctx, catalog)?,

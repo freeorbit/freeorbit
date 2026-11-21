@@ -153,7 +153,15 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/story-changes.md](plugins/uplink/story-changes.md) | When each `GM-` acceptance line was added or changed, and its decision. |
 | [plugins/uplink/user-flows.md](plugins/uplink/user-flows.md) | Mermaid flows per phase. |
 | [plugins/uplink/architecture.md](plugins/uplink/architecture.md) | Step 3: Takeout and IMAP, writing to each provider, scan, catalog, monitor. |
-| [plugins/uplink/data-model.md](plugins/uplink/data-model.md) | Step 3: every table in Uplink's SQLite file, its indexes, sensitive fields, and what deletes each. |
+| [plugins/uplink/data-model.md](plugins/uplink/data-model.md) | Step 3: what Uplink keeps in its `plugin.sqlite`: its eight parts, indexes, sensitive fields, and what deletes each. |
+| [plugins/uplink/data-model/journey-and-provider.md](plugins/uplink/data-model/journey-and-provider.md) | Uplink's model, Journey and provider part: the journey row, the provider picked, the new address. |
+| [plugins/uplink/data-model/archive-read.md](plugins/uplink/data-model/archive-read.md) | Uplink's model, Archive read part: the Takeout files chosen and what reading them found. |
+| [plugins/uplink/data-model/gmail-imap.md](plugins/uplink/data-model/gmail-imap.md) | Uplink's model, Gmail over IMAP part: the login, its folders, and each message's labels. |
+| [plugins/uplink/data-model/checklist.md](plugins/uplink/data-model/checklist.md) | Uplink's model, Checklist part: the service root, its scan facts, and what the user set. |
+| [plugins/uplink/data-model/guides.md](plugins/uplink/data-model/guides.md) | Uplink's model, Guides part: guide runs, found and checked guides, flags, and ticks. |
+| [plugins/uplink/data-model/move.md](plugins/uplink/data-model/move.md) | Uplink's model, Move part: saves, the IMAP copy, counts checked, and the review. |
+| [plugins/uplink/data-model/tell.md](plugins/uplink/data-model/tell.md) | Uplink's model, Tell part: who to tell, the message, and each result. |
+| [plugins/uplink/data-model/finish.md](plugins/uplink/data-model/finish.md) | Uplink's model, Finish part: the mailbox watch, the final backup, and Gmail's retirement. |
 | [plugins/uplink/test-data/README.md](plugins/uplink/test-data/README.md) | Step 3: the Uplink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |
 | [plugins/uplink/test-data/core.md](plugins/uplink/test-data/core.md) | Uplink test-data rules every area shares, and the sources, personas, and size profiles. |
 | [plugins/uplink/test-data/shared/README.md](plugins/uplink/test-data/shared/README.md) | Uplink test data every flow area shares: sources, personas, size profiles, the new-provider stand-ins (DS-GM-39), and shared journey states. |

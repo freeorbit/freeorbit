@@ -9,7 +9,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -195,29 +194,18 @@ pub fn connect(
     ctx.with_tx(|conn| {
         // The same mailbox signed in again keeps what was copied and what
         // failed, so a retry copies only what is missing (GM-10).
-        let same = load_user(conn)?.is_some_and(|before| before.eq_ignore_ascii_case(&account.user));
+        let same =
+            load_user(conn)?.is_some_and(|before| before.eq_ignore_ascii_case(&account.user));
         // The copy keeps the provider it went to, for after a re-pick (GM-04.7).
-        let picked: Option<String> = conn
-            .query_row("SELECT provider_id FROM provider_pick WHERE id = 1", [], |row| row.get(0))
-            .optional()?;
-        conn.execute(
-            "INSERT INTO imap_account (id, user, provider_id) VALUES (1, ?1, ?2)
-             ON CONFLICT(id) DO UPDATE SET user = ?1, provider_id = ?2",
-            params![account.user, picked],
-        )?;
+        let picked = crate::provider::store::picked(conn)?;
+        crate::moving::store::save_imap_account(conn, &account.user, picked.as_deref())?;
         if !same {
-            conn.execute("DELETE FROM imap_folder", [])?;
-            conn.execute("DELETE FROM imap_progress", [])?;
+            crate::moving::store::clear_copy(conn)?;
         }
         crate::finish::watch::clear_problem(conn)?;
         for name in folders {
             let (dest, exists) = imap::destination(name, &existing, &delimiter);
-            conn.execute(
-                "INSERT INTO imap_folder (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
-                 VALUES (?1, ?2, ?3, 'pending', 0, 0, '', NULL, 0)
-                 ON CONFLICT(gmail) DO UPDATE SET dest = ?2, new_folder = ?3",
-                params![name, dest, !exists],
-            )?;
+            crate::moving::store::save_folder_dest(conn, name, &dest, !exists)?;
         }
         Ok(())
     })?;
@@ -228,36 +216,24 @@ pub fn connect(
 /// Mail already copied stays in the new mailbox.
 pub fn disconnect(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.delete_secret(PASSWORD_KEY)?;
-    ctx.with_db(|conn| {
-        conn.execute_batch(
-            "DELETE FROM imap_account; DELETE FROM imap_folder; DELETE FROM imap_progress;",
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(crate::moving::store::forget_imap_account(conn)?))
 }
 
 /// Before the copy job starts, or a retry: every ticked folder that is not
 /// copied goes back to pending, and the pass starts from the first message.
 pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
-        conn.execute("DELETE FROM imap_progress", [])?;
+        crate::moving::store::clear_imap_progress(conn)?;
         // A folder found after the sign-in has no row yet: it gets one with no
         // destination, which the copy works out once it signs in, so a ticked
         // folder is never passed over without a word (37n).
-        let mut add = conn.prepare_cached(
-            "INSERT OR IGNORE INTO imap_folder (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
-             VALUES (?1, '', 0, 'pending', 0, 0, '', NULL, 0)",
-        )?;
         for name in included {
-            add.execute(params![name])?;
+            crate::moving::store::add_folder(conn, name)?;
         }
-        drop(add);
-        let mut stmt = conn.prepare("SELECT gmail, state, turned_away FROM imap_folder")?;
-        let rows = stmt
-            .query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?, row.get::<_, i64>(2)?))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
+        let rows: Vec<(String, String, u64)> = crate::moving::store::imap_folders(conn)?
+            .into_iter()
+            .map(|(name, row)| (name, row.state, row.turned_away))
+            .collect();
         for (name, state, turned_away) in rows {
             // A copied folder with turned-away mail is tried again: the pass
             // skips what the server already holds (GM-07.10).
@@ -268,10 +244,7 @@ pub fn begin(ctx: &PluginContext, included: &BTreeSet<String>) -> Result<(), Plu
             } else {
                 "left-out"
             };
-            conn.execute(
-                "UPDATE imap_folder SET state = ?2, message = '', turned_away = CASE WHEN ?2 = 'copied' THEN turned_away ELSE 0 END WHERE gmail = ?1",
-                params![name, next],
-            )?;
+            crate::moving::store::restart_folder(conn, &name, next)?;
         }
         Ok(())
     })
@@ -303,10 +276,7 @@ pub fn count(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     };
     ctx.with_tx(|conn| {
         for (name, n) in counted {
-            conn.execute(
-                "UPDATE imap_folder SET accepted = CASE WHEN counted = ?2 THEN accepted ELSE 0 END, counted = ?2 WHERE gmail = ?1",
-                params![name, n as i64],
-            )?;
+            crate::moving::store::save_server_count(conn, &name, n)?;
         }
         Ok(())
     })?;
@@ -315,20 +285,13 @@ pub fn count(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
 
 /// Accept a folder whose count differs, so the check can finish.
 pub fn accept(ctx: &PluginContext, folder: &str) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE imap_folder SET accepted = 1 WHERE gmail = ?1 AND counted IS NOT NULL",
-            params![folder],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(crate::moving::store::accept_folder(conn, folder)?))
 }
 
 /// Forget the copy's folders and progress. The sign-in stays. Used when the
 /// archive changes, since the folders are the archive's.
 pub fn clear(conn: &freeorbit_plugin_api::rusqlite::Connection) -> Result<(), PluginError> {
-    conn.execute_batch("DELETE FROM imap_folder; DELETE FROM imap_progress;")?;
-    Ok(())
+    Ok(crate::moving::store::clear_copy(conn)?)
 }
 
 struct Row {
@@ -378,57 +341,39 @@ pub(crate) fn copied_elsewhere(
     picked: Option<&str>,
 ) -> Result<Option<(String, u64)>, PluginError> {
     ctx.with_db(|conn| {
-        let copied_to: Option<String> = conn
-            .query_row(
-                "SELECT provider_id FROM imap_account WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?
-            .flatten();
-        let copied: i64 = conn.query_row(
-            "SELECT COALESCE(SUM(copied), 0) FROM imap_folder",
-            [],
-            |row| row.get(0),
-        )?;
+        let copied_to = crate::moving::store::imap_provider(conn)?;
+        let copied = crate::moving::store::copied_total(conn)?;
         Ok(copied_to
             .filter(|id| Some(id.as_str()) != picked && copied > 0)
-            .map(|id| (id, copied as u64)))
+            .map(|id| (id, copied)))
     })
 }
 
 fn load_user(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<Option<String>, PluginError> {
-    Ok(conn
-        .query_row("SELECT user FROM imap_account WHERE id = 1", [], |row| {
-            row.get(0)
-        })
-        .optional()?)
+    Ok(crate::moving::store::imap_username(conn)?)
 }
 
 fn load_folders(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, Row>, PluginError> {
-    let mut stmt = conn.prepare(
-        "SELECT gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted FROM imap_folder",
-    )?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
+    Ok(crate::moving::store::imap_folders(conn)?
+        .into_iter()
+        .map(|(name, row)| {
+            (
+                name,
                 Row {
-                    destination: row.get(1)?,
-                    new_folder: row.get(2)?,
-                    state: parse_state(&row.get::<_, String>(3)?),
-                    copied: row.get::<_, i64>(4)? as u64,
-                    turned_away: row.get::<_, i64>(5)? as u64,
-                    message: row.get(6)?,
-                    counted: row.get::<_, Option<i64>>(7)?.map(|n| n as u64),
-                    accepted: row.get(8)?,
+                    destination: row.dest_folder,
+                    new_folder: row.is_new_folder,
+                    state: parse_state(&row.state),
+                    copied: row.copied,
+                    turned_away: row.turned_away,
+                    message: row.note,
+                    counted: row.server_count,
+                    accepted: row.is_accepted,
                 },
-            ))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+            )
+        })
+        .collect())
 }

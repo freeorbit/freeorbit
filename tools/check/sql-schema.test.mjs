@@ -40,7 +40,7 @@ test("a format! template is counted, not checked, and plain words are not SQL", 
   );
 });
 
-test("a template on the file's own constant is filled and checked; another name is a warning", () => {
+test("a template on the file's own constant is filled and checked; another name fails", () => {
   const source = [
     'const SELECT: &str = "SELECT id, name FROM item";',
     'const OTHER: &\'static str = r"SELECT 1";',
@@ -57,9 +57,11 @@ test("a template on the file's own constant is filled and checked; another name 
   );
   const { root, dir } = crate(source);
   const result = checkCrate(root, dir);
-  assert.equal(result.failures.length, 1, "the filled WHERE names a column the schema lacks");
-  assert.equal(result.failures[0].line, 4);
-  assert.equal(result.warnings.length, 1);
+  assert.deepEqual(
+    result.failures.map((f) => f.line).sort(),
+    [4, 5],
+    "the filled WHERE names a column the schema lacks, and {table} is no constant (D-APP-090)",
+  );
 });
 
 function crate(rust) {

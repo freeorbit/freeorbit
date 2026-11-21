@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{CoreStep, JobRun, PluginContext, PluginError};
 use futures::StreamExt;
 use serde::{Deserialize, Serialize};
@@ -19,6 +19,7 @@ use specta::Type;
 use crate::imap::{self, Account, Folder, ImapError};
 
 mod pass;
+pub(crate) mod store;
 use crate::mail::mbox;
 pub(crate) use pass::{each_header, each_message};
 
@@ -61,30 +62,13 @@ pub(crate) struct GmailMessage {
 
 /// Mail comes from Gmail over IMAP while an account is kept.
 pub fn mail_is_from_gmail(conn: &Connection) -> Result<bool, PluginError> {
-    Ok(conn
-        .query_row("SELECT 1 FROM gmail_imap_account WHERE id = 1", [], |_| {
-            Ok(())
-        })
-        .optional()?
-        .is_some())
+    Ok(store::username(conn)?.is_some())
 }
 
 /// The Gmail sign-in as Prepare shows it.
 pub fn view(ctx: &PluginContext) -> Result<GmailImap, PluginError> {
     let server = ctx.host(HOST_ID)?.map(|s| s.host);
-    let (user, folders) = ctx.with_db(|conn| {
-        let user = load_user(conn)?;
-        let mut stmt = conn.prepare("SELECT name, count FROM gmail_imap_folder ORDER BY n")?;
-        let folders = stmt
-            .query_map([], |row| {
-                Ok(GmailFolder {
-                    name: row.get(0)?,
-                    count: row.get::<_, i64>(1)? as u64,
-                })
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok((user, folders))
-    })?;
+    let (user, folders) = ctx.with_db(|conn| Ok((load_user(conn)?, store::folders(conn)?)))?;
     let connected = user.is_some() && ctx.server_secret(HOST_ID, PASSWORD_KEY)?.is_some();
     Ok(GmailImap {
         server,
@@ -154,11 +138,7 @@ pub fn connect(ctx: &PluginContext, user: &str, password: &str) -> Result<SignIn
     }
     ctx.set_server_secret(HOST_ID, PASSWORD_KEY, &password)?;
     ctx.with_tx(|conn| {
-        conn.execute(
-            "INSERT INTO gmail_imap_account (id, user) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET user = ?1",
-            params![account.user],
-        )?;
+        store::save_username(conn, &account.user)?;
         save_folders(conn, &folders)
     })?;
     Ok(SignIn {
@@ -193,8 +173,7 @@ pub(crate) fn connected(ctx: &PluginContext) -> Result<bool, PluginError> {
 /// Stop taking mail from Gmail, for an archive brought in after a
 /// disconnect. The caller forgets the mail read from Gmail.
 pub(crate) fn forget_gmail_as_mail(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute_batch("DELETE FROM gmail_imap_account; DELETE FROM gmail_imap_folder;")?;
-    Ok(())
+    Ok(store::forget_account(conn)?)
 }
 
 /// The kept sign-in for Gmail.
@@ -210,13 +189,7 @@ pub(crate) fn account(ctx: &PluginContext) -> Result<Account, PluginError> {
 }
 
 fn load_user(conn: &Connection) -> Result<Option<String>, PluginError> {
-    Ok(conn
-        .query_row(
-            "SELECT user FROM gmail_imap_account WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?)
+    Ok(store::username(conn)?)
 }
 
 /// What a Gmail folder stands for, as a Takeout label. `None` is All Mail,
@@ -279,14 +252,7 @@ fn shown_name(folder: &Folder) -> String {
 }
 
 fn save_folders(conn: &Connection, folders: &[GmailFolder]) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM gmail_imap_folder", [])?;
-    for (n, folder) in folders.iter().enumerate() {
-        conn.execute(
-            "INSERT INTO gmail_imap_folder (n, name, count) VALUES (?1, ?2, ?3)",
-            params![n as i64, folder.name, folder.count as i64],
-        )?;
-    }
-    Ok(())
+    Ok(store::save_folders(conn, folders)?)
 }
 
 /// The key a message is known by across folders: its Message-ID, or the
@@ -421,10 +387,7 @@ fn save_read(
     let mut domains = BTreeSet::new();
     let mut bytes = 0u64;
     ctx.with_tx(|tx| {
-        tx.execute("DELETE FROM gmail_imap_message", [])?;
-        // Prepared once for every message (PERF-041).
-        let mut insert =
-            tx.prepare_cached("INSERT INTO gmail_imap_message (id, labels) VALUES (?1, ?2)")?;
+        let mut labelled: Vec<(&str, BTreeSet<String>)> = Vec::with_capacity(seen.len());
         for (key, message) in seen {
             let mut labels = message.labels.clone();
             if !message.read {
@@ -438,12 +401,11 @@ fn save_read(
                 domains.insert(domain.clone());
             }
             bytes += message.bytes;
-            insert.execute(params![key, list])?;
+            labelled.push((key, labels));
         }
-        let contacts: i64 = tx.query_row("SELECT COUNT(*) FROM contact", [], |row| row.get(0))?;
-        let calendars: i64 = tx.query_row("SELECT COUNT(*) FROM takeout_calendar", [], |row| {
-            row.get(0)
-        })?;
+        store::save_messages(tx, labelled.iter().map(|(key, labels)| (*key, labels)))?;
+        let contacts = crate::takeout::store::contacts_count(tx)?;
+        let calendars = crate::takeout::store::calendars(tx)?.len() as u64;
         let extras = crate::takeout::archive_extras_read(tx)?;
         let missing = if extras {
             Vec::new()
@@ -455,18 +417,14 @@ fn save_read(
             &crate::takeout::TakeoutSummary {
                 messages: seen.len() as u64,
                 mailbox_bytes: bytes,
-                contacts: contacts as u64,
-                calendars: calendars as u64,
+                contacts,
+                calendars,
                 service_estimate: domains.len() as u64,
                 missing,
             },
         )?;
         crate::takeout::write_folder_sets(tx, &sets)?;
-        tx.execute(
-            "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET address = ?1",
-            params![owner.to_ascii_lowercase()],
-        )?;
+        crate::takeout::store::save_owner(tx, Some(&owner.to_ascii_lowercase()))?;
         Ok(())
     })
 }

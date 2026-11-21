@@ -24,7 +24,7 @@ The first build does not use the Gmail API or Google sign-in. There is no Google
   - One entry per Message-ID, so a message in three folders is one message with three labels, in the same form as the archive's `X-Gmail-Labels`.
   - It saves the same summary and folder sets as the archive read, and each message's labels for the copy.
 - The scan and the copy each visit every distinct message once, in folder order, from their own read-only Gmail session. The copy writes to the new mailbox from a second session.
-- Connecting forgets an earlier archive's mail. An archive brought in while Gmail is connected adds only contacts, calendars, and filters (`archive_extras`). Disconnecting forgets the password and keeps what was read, scanned, or copied. An archive brought in after a disconnect becomes the mail source again.
+- Connecting forgets an earlier archive's mail. An archive brought in while Gmail is connected adds only contacts, calendars, and filters (`extra_archive`). Disconnecting forgets the password and keeps what was read, scanned, or copied. An archive brought in after a disconnect becomes the mail source again.
 - Disconnecting forgets the app password, or the path to the archive, and keeps Gmail unchanged.
 
 A Takeout archive is a snapshot. Mail that arrives after the export is not in it. The monitor phase covers that from the new mailbox (below).
@@ -158,7 +158,7 @@ The provider list (GM-03) lives in the same `data/` folder, in one `providers.to
 
 GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many services in one run through core's Claude web task (D-APP-041), and replaces the catalog tool, which is removed in chunk 37d (D-GM-064). The code is in `backend/src/services/guides/`, and the screens in the Accounts page's `Guides` tab.
 
-What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, and the dates checks gave our guides. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
+What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, the dates checks gave our guides, and the Guides part's SQL, `store.rs`. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
 
 - **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, in the checklist's order (GM-15). Nothing is cached, so a new scan or an added service shows at once.
 - **Request.** One web task per service (D-GM-071), built from a fixed struct.
@@ -205,7 +205,7 @@ GM-21 watches the new mailbox, not Gmail, because forwarded Gmail lands there.
 - **From a newer Takeout.** Where the new mailbox has no IMAP (Proton, Tuta), is not signed in, refuses the sign-in, or cannot be reached, the user can bring in a newer Takeout.
   - It is kept under its own file key, `takeout-watch`. Only messages newer than the Prepare archive's newest are read.
   - The Prepare archive, its scan, and the move are not touched.
-- **Proposals** use the scan's organization rules and are kept in `watch_proposal` as pending, accepted, or dismissed. An accepted one shows as a checklist row with its domains, so the catalog still names it and attaches its guide.
+- **Proposals** use the scan's organization rules and are kept as `service` rows with a proposal state, pending, accepted, or dismissed, and their facts in `service_scan` (D-GM-171). An accepted one shows as a checklist row with its domains, so the catalog still names it and attaches its guide.
 - **Retire** records the backup and the choice. Either choice sets the journey to finished.
 
 ## What the plugin never does

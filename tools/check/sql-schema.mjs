@@ -7,7 +7,7 @@
 // their own tables. A literal with `{` is a `format!` template and is counted,
 // not checked, unless each `{NAME}` in it is a string constant of the same
 // file: then it is filled and prepared like the rest. A `{name}` that is not
-// one is a warning until Uplink's stores land in 38v, then a failure (FREE-SQL). It reads the repo's shape, not any one feature.
+// one fails the check (FREE-SQL, D-APP-090). It reads the repo's shape, not any one feature.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -202,14 +202,14 @@ export function crates(root) {
   return found.sort();
 }
 
-/** Check one crate: { checked, templates, failures and warnings: [{ file, line, error }] }. */
+/** Check one crate: { checked, templates, failures: [{ file, line, error }] }. A template naming no constant of its file is a failure (D-APP-090). */
 export function checkCrate(root, crate) {
   const db = migrated(join(crate, "migrations"));
-  const result = { checked: 0, templates: 0, failures: [], warnings: [] };
+  const result = { checked: 0, templates: 0, failures: [] };
   for (const file of rustFiles(join(crate, "src"))) {
     const { checked, templates, unknown } = statements(readFileSync(file, "utf8"));
     result.templates += templates;
-    for (const { line, error } of unknown) result.warnings.push({ file: relative(root, file), line, error });
+    for (const { line, error } of unknown) result.failures.push({ file: relative(root, file), line, error });
     for (const { sql, line } of checked) {
       result.checked += 1;
       const error = prepareError(db, sql);
@@ -224,11 +224,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = process.cwd();
   let failed = 0;
   for (const crate of crates(root)) {
-    const { checked, templates, failures, warnings } = checkCrate(root, crate);
+    const { checked, templates, failures } = checkCrate(root, crate);
     const name = relative(root, crate);
     console.log(`${failures.length ? "FAIL" : "ok  "} ${name}: ${checked} statements prepared, ${templates} format! templates not checked`);
     for (const { file, line, error } of failures) console.log(`     ${file}:${line}: ${error}`);
-    for (const { file, line, error } of warnings) console.log(`WARN ${file}:${line}: ${error}`);
     failed += failures.length;
   }
   process.exit(failed ? 1 : 0);

@@ -3,7 +3,6 @@
 
 use std::collections::BTreeMap;
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
 use super::{account, load_folders, FolderState};
@@ -27,14 +26,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
 /// A folder never stays on Pending or Copying once the job has failed, so
 /// each one shows why (CS-ERR).
 fn unstick_folders(ctx: &PluginContext, message: &str) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE imap_folder SET state = 'failed', message = ?1
-             WHERE state IN ('pending', 'copying')",
-            params![message],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(crate::moving::store::unstick_folders(conn, message)?))
 }
 
 /// One pass over where mail comes from.
@@ -223,23 +215,18 @@ fn checkpoint(
     let copied: u64 = work.values().map(|item| item.copied).sum();
     ctx.report(at, total, &copied_line(copied));
     ctx.with_tx(|conn| {
-        conn.execute(
-            "INSERT INTO imap_progress (id, seen) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET seen = ?1",
-            params![at as i64],
-        )?;
-        let mut stmt = conn.prepare_cached(
-            "UPDATE imap_folder SET copied = ?2, turned_away = ?3, new_folder = ?4 WHERE gmail = ?1",
-        )?;
-        for (name, item) in work {
-            stmt.execute(params![
-                name,
-                item.copied as i64,
-                item.turned_away as i64,
-                item.new_folder
-            ])?;
-        }
-        Ok(())
+        Ok(crate::moving::store::save_copy_checkpoint(
+            conn,
+            at,
+            work.iter().map(|(name, item)| {
+                (
+                    name.as_str(),
+                    item.copied,
+                    item.turned_away,
+                    item.new_folder,
+                )
+            }),
+        )?)
     })
 }
 
@@ -253,12 +240,10 @@ fn read_failed(err: std::io::Error) -> PluginError {
 /// The folders still to copy, and how far the mail has been read.
 fn load_work(ctx: &PluginContext) -> Result<(BTreeMap<String, Work>, u64), PluginError> {
     let (rows, start) = ctx.with_db(|conn| {
-        let start: Option<i64> = conn
-            .query_row("SELECT seen FROM imap_progress WHERE id = 1", [], |row| {
-                row.get(0)
-            })
-            .optional()?;
-        Ok((load_folders(conn)?, start.unwrap_or(0) as u64))
+        Ok((
+            load_folders(conn)?,
+            crate::moving::store::imap_progress(conn)?.unwrap_or(0),
+        ))
     })?;
     let work = rows
         .iter()
@@ -322,10 +307,8 @@ fn save_destinations(
     work: &BTreeMap<String, Work>,
 ) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
-        let mut stmt = conn
-            .prepare_cached("UPDATE imap_folder SET dest = ?2, new_folder = 0 WHERE gmail = ?1")?;
         for (name, item) in work {
-            stmt.execute(params![name, item.destination])?;
+            crate::moving::store::save_destination(conn, name, &item.destination)?;
         }
         Ok(())
     })
@@ -340,12 +323,9 @@ fn finish_folders(ctx: &PluginContext, work: &BTreeMap<String, Work>) -> Result<
             } else {
                 String::new()
             };
-            conn.execute(
-                "UPDATE imap_folder SET state = 'copied', message = ?2 WHERE gmail = ?1",
-                params![name, message],
-            )?;
+            crate::moving::store::save_folder_state(conn, name, "copied", Some(&message))?;
         }
-        conn.execute("DELETE FROM imap_progress", [])?;
+        crate::moving::store::clear_imap_progress(conn)?;
         Ok(())
     })
 }
@@ -395,9 +375,12 @@ fn fail_all(
     ctx.with_tx(|conn| {
         for (name, item) in work.iter_mut() {
             item.failed = Some(message.clone());
-            conn.execute(
-                "UPDATE imap_folder SET state = 'failed', message = ?2, copied = ?3, turned_away = ?4 WHERE gmail = ?1",
-                params![name, message, item.copied as i64, item.turned_away as i64],
+            crate::moving::store::save_folder_failed(
+                conn,
+                name,
+                &message,
+                item.copied,
+                item.turned_away,
             )?;
         }
         Ok(())
@@ -412,10 +395,7 @@ fn set_states(
     let state = state_id(state);
     ctx.with_tx(|conn| {
         for name in work.keys() {
-            conn.execute(
-                "UPDATE imap_folder SET state = ?2 WHERE gmail = ?1",
-                params![name, state],
-            )?;
+            crate::moving::store::save_folder_state(conn, name, state, None)?;
         }
         Ok(())
     })
@@ -458,12 +438,11 @@ mod tests {
         let (_dir, core) = crate::installed();
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute_batch(
-                "INSERT INTO imap_folder
-                    (gmail, dest, new_folder, state, copied, turned_away, message, counted, accepted)
-                 VALUES ('Inbox', 'INBOX', 0, 'pending', 0, 0, '', NULL, 0),
-                        ('Sent', 'Sent', 0, 'copied', 4, 0, '', NULL, 0)",
-            )?;
+            use crate::moving::store;
+            store::save_folder_dest(conn, "Inbox", "INBOX", false)?;
+            store::save_folder_dest(conn, "Sent", "Sent", false)?;
+            store::save_folder_state(conn, "Sent", "copied", None)?;
+            store::save_copy_checkpoint(conn, 0, std::iter::once(("Sent", 4, 0, false)))?;
             Ok(())
         })
         .unwrap();

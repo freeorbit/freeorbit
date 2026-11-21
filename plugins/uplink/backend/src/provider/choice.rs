@@ -1,7 +1,6 @@
 //! The provider list and the pick (GM-03, GM-04). One row holds the pick.
 //! Picking again replaces it and leaves any copied mail where it is.
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
@@ -41,16 +40,7 @@ pub fn provider_choice_with(
     ctx: &PluginContext,
     catalog: &Catalog,
 ) -> Result<ProviderChoice, PluginError> {
-    let picked_id = ctx.with_db(|conn| {
-        let picked = conn
-            .query_row(
-                "SELECT provider_id FROM provider_pick WHERE id = 1",
-                [],
-                |row| row.get::<_, String>(0),
-            )
-            .optional()?;
-        Ok(picked)
-    })?;
+    let picked_id = ctx.with_db(|conn| Ok(super::store::picked(conn)?))?;
     Ok(ProviderChoice {
         snapshot: catalog.snapshot.clone(),
         note: catalog.note.clone(),
@@ -88,14 +78,7 @@ pub fn pick_provider_with(
     catalog: &Catalog,
 ) -> Result<ProviderChoice, PluginError> {
     catalog.get(provider_id)?;
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO provider_pick (id, provider_id) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET provider_id = ?1",
-            params![provider_id],
-        )?;
-        Ok(())
-    })?;
+    ctx.with_db(|conn| Ok(super::store::save_pick(conn, provider_id)?))?;
     provider_choice_with(ctx, catalog)
 }
 

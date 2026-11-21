@@ -7,7 +7,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobRun, JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -153,13 +152,7 @@ impl Org {
 /// Drops the scan. A category the user set, and any reorder, stay so the
 /// next scan of the same organizations keeps them.
 pub fn clear(ctx: &PluginContext) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute_batch(
-            "DELETE FROM found_service;
-             DELETE FROM scan_progress;",
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(crate::services::store::clear_archive_scan(conn)?))
 }
 
 /// The scan tab: its phase, its progress, and the rows so far.
@@ -272,29 +265,13 @@ pub fn read_in(
 }
 
 fn finished(ctx: &PluginContext) -> Result<bool, PluginError> {
-    ctx.with_db(|conn| {
-        let flag: Option<i64> = conn
-            .query_row(
-                "SELECT finished FROM scan_progress WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
-        Ok(flag == Some(1))
-    })
+    let progress = ctx.with_db(|conn| Ok(crate::services::store::scan_progress(conn)?))?;
+    Ok(progress.is_some_and(|(_, finished)| finished))
 }
 
 fn progress_messages(ctx: &PluginContext) -> Result<u64, PluginError> {
-    ctx.with_db(|conn| {
-        let n: Option<i64> = conn
-            .query_row(
-                "SELECT messages FROM scan_progress WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
-        Ok(n.unwrap_or(0) as u64)
-    })
+    let progress = ctx.with_db(|conn| Ok(crate::services::store::scan_progress(conn)?))?;
+    Ok(progress.map_or(0, |(messages, _)| messages))
 }
 
 fn save(
@@ -303,130 +280,20 @@ fn save(
     done: bool,
     orgs: &BTreeMap<String, Org>,
 ) -> Result<(), PluginError> {
-    ctx.with_tx(|tx| {
-        tx.execute("DELETE FROM found_service", [])?;
-        tx.execute("DELETE FROM scan_progress", [])?;
-        tx.execute(
-            "INSERT INTO scan_progress (id, messages, finished) VALUES (1, ?1, ?2)",
-            params![messages as i64, if done { 1 } else { 0 }],
-        )?;
-        // Prepared once for every organization (PERF-031).
-        let mut insert = tx.prepare_cached(
-            "INSERT INTO found_service
-                (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                 unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
-        )?;
-        for (organization, org) in orgs {
-            let kinds = crate::services::placement::join_list(&org.kinds);
-            insert.execute(params![
-                organization,
-                org.name,
-                org.name_rank,
-                org.count as i64,
-                org.earliest,
-                org.latest,
-                kinds,
-                crate::services::placement::join_list(&org.domains),
-                crate::services::placement::join_list(&org.addresses),
-                org.unsubscribe.as_ref().map(|u| u.link.as_str()),
-                org.unsubscribe.as_ref().map(|u| u.date.as_str()),
-                org.unsubscribe.as_ref().and_then(|u| u.at),
-                org.unsubscribe.as_ref().is_some_and(|u| u.off_site),
-            ])?;
-        }
-        Ok(())
-    })
+    ctx.with_tx(|tx| Ok(crate::services::store::save_scan(tx, messages, done, orgs)?))
 }
 
 /// The unsubscribe link the scan kept for one organization, if any (GM-16).
-/// The scan owns `found_service`, so this is its one reader for the guide.
 pub(crate) fn unsubscribe_for(
     ctx: &PluginContext,
     organization: &str,
 ) -> Result<Option<Unsubscribe>, PluginError> {
-    ctx.with_db(|conn| {
-        let found = conn
-            .query_row(
-                "SELECT unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site
-                 FROM found_service WHERE organization = ?1",
-                [organization],
-                |row| {
-                    Ok(kept_link(
-                        row.get(0)?,
-                        row.get(1)?,
-                        row.get(2)?,
-                        row.get(3)?,
-                    ))
-                },
-            )
-            .optional()?;
-        Ok(found.flatten())
-    })
-}
-
-/// A stored link and its date, kept only together, with its instant and mark.
-fn kept_link(
-    link: Option<String>,
-    date: Option<String>,
-    at: Option<i64>,
-    off_site: bool,
-) -> Option<Unsubscribe> {
-    match (link, date) {
-        (Some(link), Some(date)) => Some(Unsubscribe {
-            link,
-            date,
-            at,
-            off_site,
-        }),
-        _ => None,
-    }
+    ctx.with_db(|conn| Ok(crate::services::store::unsubscribe_for(conn, organization)?))
 }
 
 fn load_all(ctx: &PluginContext) -> Result<BTreeMap<String, Org>, PluginError> {
-    load_where(ctx, "", [])
+    ctx.with_db(|conn| Ok(crate::services::store::scanned(conn)?))
 }
-
-/// The found organizations a WHERE clause keeps, read in the database so a
-/// page reads only what it shows (PERF-005).
-fn load_where<P: freeorbit_plugin_api::rusqlite::Params>(
-    ctx: &PluginContext,
-    filter: &str,
-    params: P,
-) -> Result<BTreeMap<String, Org>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(&format!(
-            "SELECT organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                    unsubscribe, unsubscribe_date, unsubscribe_at, unsubscribe_off_site
-             FROM found_service {filter}"
-        ))?;
-        let rows = stmt.query_map(params, |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                Org {
-                    name: row.get(1)?,
-                    name_rank: row.get(2)?,
-                    count: row.get::<_, i64>(3)? as u64,
-                    earliest: row.get(4)?,
-                    latest: row.get(5)?,
-                    kinds: crate::services::placement::split_list(&row.get::<_, String>(6)?),
-                    domains: crate::services::placement::split_list(&row.get::<_, String>(7)?),
-                    addresses: crate::services::placement::split_list(&row.get::<_, String>(8)?),
-                    unsubscribe: kept_link(row.get(9)?, row.get(10)?, row.get(11)?, row.get(12)?),
-                },
-            ))
-        })?;
-        let mut map = BTreeMap::new();
-        for row in rows {
-            let (key, org) = row?;
-            map.insert(key, org);
-        }
-        Ok(map)
-    })
-}
-
-/// [`is_visible`] as SQL, for reading only the shown rows (PERF-005).
-const VISIBLE: &str = "WHERE count >= 2 OR kinds <> ''";
 
 /// Whether a row with this many messages and kinds is shown (GM-13).
 pub(crate) fn is_visible(org: &Org) -> bool {
@@ -436,19 +303,13 @@ pub(crate) fn is_visible(org: &Org) -> bool {
 /// Organizations the scan found, shown or not, so the watch does not
 /// propose one the archive already had.
 pub(crate) fn scanned_keys(ctx: &PluginContext) -> Result<BTreeSet<String>, PluginError> {
-    Ok(load_all(ctx)?.into_keys().collect())
+    ctx.with_db(|conn| Ok(crate::services::store::scanned_keys(conn)?))
 }
 
 /// The newest message date in the Prepare archive's scan, `YYYY-MM-DD`.
 pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, PluginError> {
     // One value, read in the database (PERF-005): Finish shows it on each read.
-    ctx.with_db(|conn| {
-        Ok(
-            conn.query_row("SELECT MAX(latest) FROM found_service", [], |row| {
-                row.get(0)
-            })?,
-        )
-    })
+    ctx.with_db(|conn| Ok(crate::services::store::newest_scanned(conn)?))
 }
 
 /// The rows on the checklist, and the names the user added.
@@ -460,7 +321,7 @@ pub(crate) type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
 pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
     // `is_visible`'s rule, read in the database (PERF-005, MOD-227); a test
     // holds the two together.
-    let mut map = load_where(ctx, VISIBLE, [])?;
+    let mut map = ctx.with_db(|conn| Ok(crate::services::store::scanned_visible(conn)?))?;
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
         map.entry(organization).or_insert(org);
     }
@@ -497,8 +358,8 @@ pub(crate) fn visible_row(
         }));
     }
     // One row by its key, not every row read to find it (PERF-005).
-    let found = load_where(ctx, "WHERE organization = ?1", [organization])?
-        .remove(organization)
+    let found = ctx
+        .with_db(|conn| Ok(crate::services::store::scanned_one(conn, organization)?))?
         .filter(is_visible);
     let org = match found {
         Some(org) => Some(org),
@@ -602,12 +463,8 @@ mod visible_tests {
                 ("many.test", 9, "newsletter"),
                 ("zero.test", 0, ""),
             ] {
-                conn.execute(
-                    "INSERT INTO found_service
-                        (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                     VALUES (?1, ?1, 0, ?2, NULL, NULL, ?3, ?1, '')",
-                    freeorbit_plugin_api::rusqlite::params![organization, count, kinds],
-                )?;
+                let kinds: Vec<&str> = kinds.split(',').filter(|k| !k.is_empty()).collect();
+                crate::services::store::seed_found(conn, organization, count, &kinds)?;
             }
             Ok(())
         })
@@ -618,7 +475,11 @@ mod visible_tests {
             .filter(|(_, org)| is_visible(org))
             .map(|(organization, _)| organization)
             .collect();
-        let mut by_sql: Vec<String> = load_where(&ctx, VISIBLE, []).unwrap().into_keys().collect();
+        let mut by_sql: Vec<String> = ctx
+            .with_db(|conn| Ok(crate::services::store::scanned_visible(conn)?))
+            .unwrap()
+            .into_keys()
+            .collect();
         by_rule.sort();
         by_sql.sort();
         assert_eq!(by_sql, by_rule);

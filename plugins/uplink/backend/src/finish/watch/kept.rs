@@ -1,9 +1,10 @@
 //! What the mailbox watch keeps: its proposals, its state row, and where its
 //! last Inbox read got to (D-GM-140). Split from the watch's runs (MOD-224).
+//! The SQL is in the Checklist and Finish stores (FREE-STORE).
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{self, params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use super::{WatchProblem, WatchSender};
@@ -63,50 +64,9 @@ pub(super) fn save_proposals(
         {
             continue;
         }
-        conn.execute(
-            "INSERT INTO watch_proposal
-                (organization, name, count, earliest, latest, kinds, domains, addresses, state)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'pending')
-             ON CONFLICT(organization) DO UPDATE SET
-                count = excluded.count, earliest = excluded.earliest,
-                latest = excluded.latest, kinds = excluded.kinds,
-                domains = excluded.domains, addresses = excluded.addresses",
-            params![
-                organization,
-                org.name,
-                org.count as i64,
-                org.earliest,
-                org.latest,
-                crate::services::placement::join_list(&org.kinds),
-                crate::services::placement::join_list(&org.domains),
-                crate::services::placement::join_list(&org.addresses),
-            ],
-        )?;
+        crate::services::store::save_proposal(conn, &organization, &org)?;
     }
     Ok(())
-}
-
-/// The columns `proposal_org` reads, in its order.
-const PROPOSAL_COLUMNS: &str = "name, count, earliest, latest, kinds, domains, addresses";
-
-/// One `watch_proposal` row read into an Org, from its column `first` on in
-/// `PROPOSAL_COLUMNS`' order: the one place its columns are read (MOD-229).
-fn proposal_org(row: &rusqlite::Row<'_>, first: usize) -> rusqlite::Result<Org> {
-    let list = |at: usize| -> rusqlite::Result<BTreeSet<String>> {
-        Ok(crate::services::placement::split_list(
-            &row.get::<_, String>(first + at)?,
-        ))
-    };
-    Ok(Org {
-        name: row.get(first)?,
-        count: row.get::<_, i64>(first + 1)? as u64,
-        earliest: row.get(first + 2)?,
-        latest: row.get(first + 3)?,
-        kinds: list(4)?,
-        domains: list(5)?,
-        addresses: list(6)?,
-        ..Org::named(String::new())
-    })
 }
 
 /// The proposals already saved for these organizations, in any state.
@@ -114,30 +74,15 @@ pub(super) fn proposals_found<'a>(
     conn: &Connection,
     organizations: impl Iterator<Item = &'a String>,
 ) -> Result<BTreeMap<String, Org>, PluginError> {
-    let mut stmt = conn.prepare_cached(&format!(
-        "SELECT {PROPOSAL_COLUMNS} FROM watch_proposal WHERE organization = ?1"
-    ))?;
-    let mut found = BTreeMap::new();
-    for organization in organizations {
-        let row = stmt
-            .query_row([organization], |row| proposal_org(row, 0))
-            .optional()?;
-        if let Some(org) = row {
-            found.insert(organization.clone(), org);
-        }
-    }
-    Ok(found)
+    Ok(crate::services::store::proposals_found(
+        conn,
+        organizations,
+    )?)
 }
 
 /// The accepted proposals, by organization.
 pub(super) fn accepted_proposals(conn: &Connection) -> Result<BTreeMap<String, Org>, PluginError> {
-    let mut stmt = conn.prepare(&format!(
-        "SELECT organization, {PROPOSAL_COLUMNS} FROM watch_proposal WHERE state = 'accepted'"
-    ))?;
-    let rows = stmt.query_map([], |row| {
-        Ok((row.get::<_, String>(0)?, proposal_org(row, 1)?))
-    })?;
-    Ok(rows.collect::<Result<BTreeMap<_, _>, _>>()?)
+    Ok(crate::services::store::accepted_proposals(conn)?)
 }
 
 /// Accept or dismiss one proposal not accepted yet. Returns how many changed.
@@ -146,59 +91,38 @@ pub(super) fn decide_proposal(
     organization: &str,
     accept: bool,
 ) -> Result<usize, PluginError> {
-    let state = if accept { "accepted" } else { "dismissed" };
-    Ok(conn.execute(
-        "UPDATE watch_proposal SET state = ?2 WHERE organization = ?1 AND state != 'accepted'",
-        params![organization, state],
+    Ok(crate::services::store::decide_proposal(
+        conn,
+        organization,
+        accept,
     )?)
 }
 
 /// Stop or start watching.
 pub(super) fn save_stopped(conn: &Connection, stopped: bool) -> Result<(), PluginError> {
-    ensure_state(conn)?;
-    conn.execute(
-        "UPDATE watch_state SET stopped = ?1 WHERE id = 1",
-        params![stopped as i64],
-    )?;
-    Ok(())
+    Ok(crate::finish::store::save_stopped(conn, stopped)?)
 }
 
 /// A newer Takeout was read today, local time.
 pub(super) fn save_archive_read(conn: &Connection) -> Result<(), PluginError> {
-    ensure_state(conn)?;
-    conn.execute(
-        "UPDATE watch_state SET archive_read = strftime('%Y-%m-%d', 'now', 'localtime') WHERE id = 1",
-        [],
-    )?;
-    Ok(())
+    Ok(crate::finish::store::save_archive_read(conn)?)
 }
 
 /// The Prepare Takeout's owner, the old address forwarded mail names.
 pub(super) fn owner(conn: &Connection) -> Result<Option<String>, PluginError> {
-    Ok(conn
-        .query_row(
-            "SELECT address FROM takeout_owner WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?)
+    Ok(crate::takeout::store::owner(conn)?)
 }
 
 /// Where the last check's Inbox read got to.
 pub(super) fn read_to(conn: &Connection) -> Result<Option<imap::ReadTo>, PluginError> {
-    Ok(conn
-        .query_row(
-            "SELECT inbox_validity, inbox_last_uid FROM watch_state WHERE id = 1",
-            [],
-            |row| Ok((row.get::<_, Option<i64>>(0)?, row.get::<_, Option<i64>>(1)?)),
-        )
-        .optional()?
-        .and_then(|(validity, last)| {
+    Ok(
+        crate::finish::store::read_to(conn)?.and_then(|(validity, last)| {
             Some(imap::ReadTo {
-                validity: u32::try_from(validity?).ok()?,
-                last_uid: u32::try_from(last?).ok()?,
+                validity: u32::try_from(validity).ok()?,
+                last_uid: u32::try_from(last).ok()?,
             })
-        }))
+        }),
+    )
 }
 
 /// Remember where this check's Inbox read got to, for the next one.
@@ -206,27 +130,15 @@ pub(super) fn save_read_to(
     conn: &Connection,
     reached: Option<imap::ReadTo>,
 ) -> Result<(), PluginError> {
-    ensure_state(conn)?;
-    conn.execute(
-        "UPDATE watch_state SET inbox_validity = ?1, inbox_last_uid = ?2 WHERE id = 1",
-        params![
-            reached.map(|to| i64::from(to.validity)),
-            reached.map(|to| i64::from(to.last_uid))
-        ],
-    )?;
-    Ok(())
+    Ok(crate::finish::store::save_read_to(
+        conn,
+        reached.map(|to| (i64::from(to.validity), i64::from(to.last_uid))),
+    )?)
 }
 
 /// The forwarded count the last check saved, which a read of new mail adds to.
 pub(super) fn saved_forwarded(conn: &Connection) -> Result<u64, PluginError> {
-    Ok(conn
-        .query_row(
-            "SELECT forwarded FROM watch_state WHERE id = 1",
-            [],
-            |row| row.get::<_, i64>(0),
-        )
-        .optional()?
-        .unwrap_or(0) as u64)
+    Ok(crate::finish::store::forwarded(conn)?)
 }
 
 /// Google's own mail: google.com and its subdomains (GM-21.12). Gmail sends
@@ -240,25 +152,17 @@ pub(super) fn watch_senders(
     conn: &Connection,
     state: &str,
 ) -> Result<Vec<WatchSender>, PluginError> {
-    let mut stmt = conn.prepare(
-        "SELECT organization, name, count, earliest, kinds, addresses
-         FROM watch_proposal WHERE state = ?1 ORDER BY earliest, name",
-    )?;
-    let rows = stmt.query_map([state], |row| {
-        Ok(WatchSender {
-            organization: row.get(0)?,
-            name: row.get(1)?,
-            count: row.get::<_, i64>(2)? as u64,
-            earliest: row.get(3)?,
-            kinds: crate::services::placement::labels_in_order(
-                &crate::services::placement::split_list(&row.get::<_, String>(4)?),
-            ),
-            address: crate::services::placement::split_list(&row.get::<_, String>(5)?)
-                .into_iter()
-                .next(),
+    Ok(crate::services::store::proposals_in(conn, state)?
+        .into_iter()
+        .map(|(organization, org)| WatchSender {
+            organization,
+            name: org.name,
+            count: org.count,
+            earliest: org.earliest,
+            kinds: crate::services::placement::labels_in_order(&org.kinds),
+            address: org.addresses.into_iter().next(),
         })
-    })?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        .collect())
 }
 
 pub(super) struct Stored {
@@ -269,24 +173,12 @@ pub(super) struct Stored {
     pub(super) archive_read: Option<String>,
 }
 
-/// The watch's one state row, or a fresh one when there is none yet.
+/// The watch's one state row, or a fresh one when there is none yet. The
+/// last check is shown as `YYYY-MM-DD HH:MM` in the user's zone.
 pub(super) fn load_state(conn: &Connection) -> Result<Stored, PluginError> {
-    let row = conn
-        .query_row(
-            "SELECT stopped, checked, forwarded, problem, archive_read FROM watch_state WHERE id = 1",
-            [],
-            |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, Option<String>>(1)?,
-                    row.get::<_, i64>(2)?,
-                    row.get::<_, Option<String>>(3)?,
-                    row.get::<_, Option<String>>(4)?,
-                ))
-            },
-        )
-        .optional()?;
-    let Some((stopped, checked, forwarded, problem, archive_read)) = row else {
+    let Some((stopped, checked, forwarded, problem, archive_read)) =
+        crate::finish::store::watch_state(conn)?
+    else {
         return Ok(Stored {
             stopped: false,
             checked: None,
@@ -300,32 +192,20 @@ pub(super) fn load_state(conn: &Connection) -> Result<Stored, PluginError> {
         Some("unreachable") => Some(WatchProblem::Unreachable),
         _ => None,
     };
+    let zone = crate::mail::day::Clock::system().zone;
     Ok(Stored {
-        stopped: stopped == 1,
-        checked,
-        forwarded: forwarded as u64,
+        stopped,
+        checked: checked.and_then(|at| crate::mail::day::local_minute(&at, &zone)),
+        forwarded,
         problem,
         archive_read,
     })
 }
 
-/// Make the state row, so an UPDATE has a row to change.
-pub(super) fn ensure_state(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO watch_state (id, stopped, forwarded) VALUES (1, 0, 0) ON CONFLICT(id) DO NOTHING",
-        [],
-    )?;
-    Ok(())
-}
-
 /// Forget why the last check failed, and where it read to, because the
 /// sign-in changed: the next check reads the new Inbox afresh (D-GM-140).
 pub(crate) fn clear_problem(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute(
-        "UPDATE watch_state SET problem = NULL, inbox_validity = NULL, inbox_last_uid = NULL",
-        [],
-    )?;
-    Ok(())
+    Ok(crate::finish::store::clear_problem(conn)?)
 }
 
 /// Record a mailbox check. A failed one keeps the last good count.
@@ -334,19 +214,11 @@ pub(super) fn save_check(
     problem: Option<WatchProblem>,
     forwarded: Option<u64>,
 ) -> Result<(), PluginError> {
-    ensure_state(conn)?;
     let problem = problem.map(|p| match p {
         WatchProblem::Refused => "refused",
         _ => "unreachable",
     });
-    conn.execute(
-        "UPDATE watch_state SET problem = ?1,
-            checked = strftime('%Y-%m-%d %H:%M', 'now', 'localtime'),
-            forwarded = COALESCE(?2, forwarded)
-         WHERE id = 1",
-        params![problem, forwarded.map(|n| n as i64)],
-    )?;
-    Ok(())
+    Ok(crate::finish::store::save_check(conn, problem, forwarded)?)
 }
 
 #[cfg(test)]

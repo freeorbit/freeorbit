@@ -5,11 +5,12 @@
 
 use std::collections::BTreeSet;
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{ApprovedFile, JobRun, PluginContext, PluginError};
 
 use super::archive::{self, Class, Resume, Snapshot};
 use super::chosen::{self, kinds_from};
+use super::store::{self, FileState, StoredFile};
 use super::{
     archive_extras_read, load_folder_sets, load_summary, write_folder_sets, write_summary,
 };
@@ -30,7 +31,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
     let stored = ctx.with_db(chosen::rows)?;
     let replacing = stored
         .iter()
-        .find(|(_, (_, state))| state == "replacing")
+        .find(|(_, file)| file.state == FileState::Replacing)
         .map(|(entry, _)| *entry);
     if let Some(entry) = replacing {
         return replace(ctx, entry, &listed, &stored, pause);
@@ -40,7 +41,7 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
         .filter(|file| {
             stored
                 .get(&file.entry)
-                .is_none_or(|(_, state)| state == "chosen")
+                .is_none_or(|file| file.state == FileState::Chosen)
         })
         .collect();
     if unread.is_empty() {
@@ -91,14 +92,10 @@ pub fn read(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobR
         }
         save_extras(conn, &snap, first, beside_imap)?;
         for (file, classes) in unread.iter().zip(&snap.file_classes) {
-            mark(conn, file.entry, classes, "read")?;
+            mark(conn, file.entry, classes, FileState::Read)?;
         }
         if let Some(export) = &export {
-            conn.execute(
-                "INSERT INTO takeout_mail_export (id, export) VALUES (1, ?1)
-                 ON CONFLICT(id) DO UPDATE SET export = ?1",
-                params![export],
-            )?;
+            store::save_mail_export(conn, export)?;
         }
         Ok(())
     })?;
@@ -113,7 +110,7 @@ fn replace(
     ctx: &PluginContext,
     waiting: u32,
     listed: &[ApprovedFile],
-    stored: &std::collections::BTreeMap<u32, (Option<String>, String)>,
+    stored: &std::collections::BTreeMap<u32, StoredFile>,
     pause: &mut dyn FnMut() -> bool,
 ) -> Result<JobRun, PluginError> {
     let new = listed
@@ -133,7 +130,7 @@ fn replace(
         .filter(|file| {
             stored
                 .get(&file.entry)
-                .is_none_or(|(_, state)| state != "retired")
+                .is_none_or(|file| file.state != FileState::Retired)
         })
         .collect();
     let entries: Vec<u32> = kept.iter().map(|file| file.entry).collect();
@@ -150,38 +147,28 @@ fn replace(
         save_mail(conn, &snap, true)?;
         save_extras(conn, &snap, true, false)?;
         for (file, classes) in kept.iter().zip(&snap.file_classes) {
-            mark(conn, file.entry, classes, "read")?;
+            mark(conn, file.entry, classes, FileState::Read)?;
         }
         for file in listed.iter().filter(|file| retired(file)) {
-            mark(conn, file.entry, &[], "retired")?;
+            mark(conn, file.entry, &[], FileState::Retired)?;
         }
         if let Some(export) = &export {
-            conn.execute(
-                "INSERT INTO takeout_mail_export (id, export) VALUES (1, ?1)
-                 ON CONFLICT(id) DO UPDATE SET export = ?1",
-                params![export],
-            )?;
+            store::save_mail_export(conn, export)?;
         }
         Ok(())
     })?;
     Ok(JobRun::Finished)
 }
 
-/// Record one file's kinds and state.
-fn mark(conn: &Connection, entry: u32, classes: &[Class], state: &str) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO takeout_file (entry, kinds, state) VALUES (?1, ?2, ?3)
-         ON CONFLICT(entry) DO UPDATE SET kinds = COALESCE(?2, kinds), state = ?3",
-        params![
-            entry,
-            (!classes.is_empty() || state == "read").then(|| kinds_from(classes)
-                .into_iter()
-                .collect::<Vec<_>>()
-                .join(",")),
-            state
-        ],
-    )?;
-    Ok(())
+/// Record one file's state, and its kinds once read or any are known.
+fn mark(
+    conn: &Connection,
+    entry: u32,
+    classes: &[Class],
+    state: FileState,
+) -> Result<(), PluginError> {
+    let kinds = (!classes.is_empty() || state == FileState::Read).then(|| kinds_from(classes));
+    Ok(store::save_file(conn, entry, kinds.as_ref(), state)?)
 }
 
 /// The one export the mail comes from: the read's, or the first file found
@@ -239,25 +226,12 @@ fn save_mail(conn: &Connection, snap: &Snapshot, first: bool) -> Result<(), Plug
         },
     };
     write_summary(conn, &summary)?;
-    conn.execute("DELETE FROM takeout_progress", [])?;
+    store::clear_progress(conn)?;
     // The services found are kept, so a later read's add to them.
-    save_domains(conn, &snap.domains)?;
+    store::save_domains(conn, &snap.domains)?;
     write_folder_sets(conn, &snap.folder_sets)?;
-    let owner: Option<String> = conn
-        .query_row(
-            "SELECT address FROM takeout_owner WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?;
-    if first || owner.is_none() {
-        conn.execute("DELETE FROM takeout_owner", [])?;
-        if let Some(owner) = &snap.owner {
-            conn.execute(
-                "INSERT INTO takeout_owner (id, address) VALUES (1, ?1)",
-                params![owner],
-            )?;
-        }
+    if first || store::owner(conn)?.is_none() {
+        store::save_owner(conn, snap.owner.as_deref())?;
     }
     Ok(())
 }
@@ -277,54 +251,15 @@ fn save_extras(
     beside_imap: bool,
 ) -> Result<(), PluginError> {
     if first {
-        conn.execute_batch(
-            "DELETE FROM takeout_filter; DELETE FROM contact; DELETE FROM takeout_calendar;",
-        )?;
+        store::clear_extras_read(conn)?;
     }
-    let had_filters: bool = conn
-        .query_row(
-            "SELECT present FROM takeout_filter_file WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?
-        .unwrap_or(false);
-    conn.execute(
-        "INSERT INTO takeout_filter_file (id, present) VALUES (1, ?1)
-         ON CONFLICT(id) DO UPDATE SET present = ?1",
-        params![(had_filters && !first) || snap.filters.is_some()],
-    )?;
-    // Each query written out, so the sql schema check reads it (FREE-SQL);
-    // the keys themselves are MOD-258's, for 38v.
-    let next =
-        |sql: &str| -> Result<i64, PluginError> { Ok(conn.query_row(sql, [], |row| row.get(0))?) };
-    let start = next("SELECT COALESCE(MAX(n) + 1, 0) FROM takeout_filter")?;
-    for (n, filter) in snap.filters.iter().flatten().enumerate() {
-        conn.execute(
-            "INSERT INTO takeout_filter (n, criteria, action, forwards) VALUES (?1, ?2, ?3, ?4)",
-            params![
-                start + n as i64,
-                filter.criteria,
-                filter.action,
-                filter.forwards
-            ],
-        )?;
-    }
-    let start = next("SELECT COALESCE(MAX(n) + 1, 0) FROM contact")?;
-    for (n, card) in snap.contact_list.iter().enumerate() {
-        conn.execute(
-            "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",
-            params![start + n as i64, card.name, card.emails.join("\n")],
-        )?;
-    }
-    for (name, events) in &snap.calendar_list {
-        conn.execute(
-            "INSERT OR REPLACE INTO takeout_calendar (name, events) VALUES (?1, ?2)",
-            params![name, *events as i64],
-        )?;
-    }
+    let had_filters = store::has_filter_file(conn)?;
+    store::save_has_filter_file(conn, (had_filters && !first) || snap.filters.is_some())?;
+    store::add_filters(conn, snap.filters.as_deref().unwrap_or_default())?;
+    store::add_contacts(conn, &snap.contact_list)?;
+    store::add_calendars(conn, &snap.calendar_list)?;
     if beside_imap {
-        conn.execute("INSERT OR REPLACE INTO archive_extras (id) VALUES (1)", [])?;
+        store::save_extra_archive(conn)?;
         let (contacts, calendars) = if first {
             (snap.contacts, snap.calendars)
         } else {
@@ -334,31 +269,15 @@ fn save_extras(
                 old.as_ref().map_or(0, |s| s.calendars) + snap.calendars,
             )
         };
-        let missing = [(contacts == 0, "contacts"), (calendars == 0, "calendars")]
-            .iter()
-            .filter(|(gone, _)| *gone)
-            .map(|(_, name)| *name)
-            .collect::<Vec<_>>()
-            .join(",");
-        conn.execute(
-            "UPDATE takeout_summary SET contacts = ?1, calendars = ?2, missing = ?3",
-            params![contacts as i64, calendars as i64, missing],
-        )?;
+        store::save_extra_counts(conn, contacts, calendars)?;
     }
     Ok(())
 }
 
 pub(super) fn load_resume(ctx: &PluginContext) -> Result<Resume, PluginError> {
     ctx.with_db(|conn| {
-        let messages: Option<i64> = conn
-            .query_row(
-                "SELECT messages FROM takeout_progress WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
         Ok(Resume {
-            messages: messages.unwrap_or(0) as u64,
+            messages: store::progress(conn)?.unwrap_or(0),
             domains: load_domains(conn)?,
             folder_sets: load_folder_sets(conn)?,
         })
@@ -366,11 +285,7 @@ pub(super) fn load_resume(ctx: &PluginContext) -> Result<Resume, PluginError> {
 }
 
 fn load_domains(conn: &Connection) -> Result<BTreeSet<String>, PluginError> {
-    let mut stmt = conn.prepare("SELECT domain FROM takeout_domain")?;
-    let domains = stmt
-        .query_map([], |row| row.get::<_, String>(0))?
-        .collect::<Result<BTreeSet<_>, _>>()?;
-    Ok(domains)
+    Ok(store::domains(conn)?)
 }
 
 fn save_progress(
@@ -378,21 +293,6 @@ fn save_progress(
     messages: u64,
     domains: &BTreeSet<String>,
 ) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO takeout_progress (id, messages) VALUES (1, ?1)
-         ON CONFLICT(id) DO UPDATE SET messages = ?1",
-        params![messages as i64],
-    )?;
-    save_domains(conn, domains)
-}
-
-fn save_domains(conn: &Connection, domains: &BTreeSet<String>) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM takeout_domain", [])?;
-    for domain in domains {
-        conn.execute(
-            "INSERT INTO takeout_domain (domain) VALUES (?1)",
-            params![domain],
-        )?;
-    }
-    Ok(())
+    store::save_progress(conn, messages)?;
+    Ok(store::save_domains(conn, domains)?)
 }

@@ -7,6 +7,6 @@ pub(crate) mod list;
 pub(crate) mod reply;
 pub(crate) mod request;
 pub(crate) mod run;
-pub(crate) mod store;
+pub(crate) use crate::services::guide_store::store;
 pub(crate) mod tasks;
 pub(crate) mod view;

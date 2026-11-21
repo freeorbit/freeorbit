@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-048](closed/2026-W47.md#perf-048) | Low | accepted-cost | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
 | [CMT-071](closed/2026-W47.md#cmt-071) | Low | verified | get_flag and set_flag have no comment | crates/core/src/app/settings.rs:103 |
 | [PERF-052](closed/2026-W47.md#perf-052) | Low | verified | Saving an own company and adding chosen files commit each write alone | plugins/downlink/backend/src/companies/mine.rs:183 |
 | [STD-018](closed/2026-W47.md#std-018) | Info | verified | The sql schema check skips queries built from a store's constant | tools/check/sql-schema.mjs:109 |

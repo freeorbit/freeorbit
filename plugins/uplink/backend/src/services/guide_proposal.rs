@@ -761,12 +761,13 @@ mod tests {
         let (_dir, core) = crate::installed();
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute_batch(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES ('github.com', 'Github', 0, 2, NULL, NULL, 'verify', 'github.com', ''),
-                        ('once.test', 'Once', 0, 1, NULL, NULL, '', 'once.test', '')",
+            use crate::services::store::{seed_scanned, test_org};
+            seed_scanned(
+                conn,
+                "github.com",
+                &test_org("Github", 2, "verify", "github.com", ""),
             )?;
+            seed_scanned(conn, "once.test", &test_org("Once", 1, "", "once.test", ""))?;
             Ok(())
         })
         .unwrap();

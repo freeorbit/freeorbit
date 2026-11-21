@@ -385,41 +385,19 @@ fn check_row(
 fn load_choices(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<(String, String), bool>, PluginError> {
-    let mut stmt = conn.prepare("SELECT kind, name, included FROM move_choice")?;
-    let rows = stmt
-        .query_map([], |row| Ok(((row.get(0)?, row.get(1)?), row.get(2)?)))?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+    Ok(super::store::choices(conn)?)
 }
 
 fn load_items(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, StoredItem>, PluginError> {
-    let mut stmt = conn.prepare("SELECT item, state, saved, provider_id FROM move_item")?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get(0)?,
-                (row.get(1)?, row.get::<_, i64>(2)? as u64, row.get(3)?),
-            ))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+    Ok(super::store::items(conn)?)
 }
 
 fn load_checks(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> Result<BTreeMap<String, (Option<u64>, bool)>, PluginError> {
-    let mut stmt = conn.prepare("SELECT item, typed, accepted FROM move_check")?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get(0)?,
-                (row.get::<_, Option<i64>>(1)?.map(|n| n as u64), row.get(2)?),
-            ))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+    Ok(super::store::checks(conn)?)
 }
 
 #[cfg(test)]

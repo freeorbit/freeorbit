@@ -653,6 +653,7 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** `target/debug/freeorbit-desktop` was built before migration 0021 was added. The scenario is built by the testdata binary, which knew 21 migrations, so the old app found its plugin database ahead of its own migrations and refused it. `cargo test` had not rebuilt the desktop binary.
 - **Fix.** `cargo build -p freeorbit-desktop`, then run the screens again. After adding a migration, build the desktop binary before a screen run.
 - **Check.** `pnpm -s app db uplink "PRAGMA user_version"` matches the count in `plugins/uplink/backend/migrations/`, and the screens reach their state.
+- **Again, 38v, 2026-11-21.** A deep run on virtual displays failed every screen with only "could not start"; `journalctl --user -u freeorbit-agent-app-1` showed the setup panic with this message. The schema reset to one migration, and the desktop binary was older. Same fix.
 
 ### A screen run hangs after WebKitWebProcess segfaults in the NVIDIA driver
 

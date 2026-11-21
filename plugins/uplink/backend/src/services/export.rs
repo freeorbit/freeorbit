@@ -407,7 +407,6 @@ fn csv_cell(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use freeorbit_core::Core;
-    use freeorbit_plugin_api::rusqlite::params;
 
     use super::*;
     use crate::installed;
@@ -415,17 +414,22 @@ mod tests {
     fn seed(core: &Core, organization: &str, name: &str, kinds: &str, addresses: &str) {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                // The unsubscribe link carries a canary, so the checks below
-                // show it is never exported (GM-16, GM-27).
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses,
-                     unsubscribe, unsubscribe_date)
-                 VALUES (?1, ?2, 0, 3, NULL, NULL, ?3, ?1, ?4,
-                     'https://list.test/u/DLPH-CANARY-unsub', '2026-11-03')",
-                params![organization, name, kinds, addresses],
-            )?;
-            Ok(())
+            // The unsubscribe link carries a canary, so the checks below
+            // show it is never exported (GM-16, GM-27).
+            let org = crate::services::scan::Org {
+                unsubscribe: Some(crate::services::scan::Unsubscribe {
+                    link: "https://list.test/u/DLPH-CANARY-unsub".to_owned(),
+                    date: "2026-11-03".to_owned(),
+                    at: None,
+                    off_site: false,
+                }),
+                ..crate::services::store::test_org(name, 3, kinds, organization, addresses)
+            };
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                organization,
+                &org,
+            )?)
         })
         .unwrap();
     }

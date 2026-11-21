@@ -1,7 +1,6 @@
 //! The send job of Tell (GM-20): one message to each person picked, over
 //! SMTP from the new mailbox, and the outcome kept per person.
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 use lettre::message::{header::ContentType, Mailbox};
 use lettre::transport::smtp::authentication::Credentials;
@@ -159,12 +158,9 @@ fn record(
         Err(why) => ("failed", why),
     };
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO tell_result (email, name, state, message) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(email) DO UPDATE SET state = ?3, message = ?4, name = ?2",
-            params![email.to_ascii_lowercase(), name, state, message],
-        )?;
-        Ok(())
+        Ok(super::store::save_result(
+            conn, email, name, state, &message,
+        )?)
     })
 }
 

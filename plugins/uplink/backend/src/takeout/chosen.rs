@@ -4,12 +4,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{ApprovedFile, CoreStep, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use super::archive::{self, Class};
+use super::store::{self, FileState, StoredFile};
 use super::FILE_KEY;
 
 /// One chosen file, as Prepare lists it.
@@ -82,20 +83,6 @@ fn after_scan(name: &str) -> String {
     )
 }
 
-/// Kinds as stored: a comma list, or NULL when not known.
-fn kinds_text(kinds: &BTreeSet<&'static str>) -> String {
-    kinds.iter().copied().collect::<Vec<_>>().join(",")
-}
-
-fn kinds_of(text: Option<String>) -> Option<BTreeSet<String>> {
-    text.map(|text| {
-        text.split(',')
-            .filter(|k| !k.is_empty())
-            .map(str::to_owned)
-            .collect()
-    })
-}
-
 /// The kinds a class list holds.
 pub(crate) fn kinds_from(classes: &[Class]) -> BTreeSet<&'static str> {
     classes
@@ -108,10 +95,6 @@ pub(crate) fn kinds_from(classes: &[Class]) -> BTreeSet<&'static str> {
         })
         .collect()
 }
-
-/// A file waiting to replace the mail, asked (`replace`) or being read
-/// (`replacing`), and an old export's file the replacement retired.
-const NOT_IN_USE: [&str; 3] = ["replace", "replacing", "retired"];
 
 /// The entries the mail and its contacts come from: every chosen file but
 /// one waiting to replace the mail or retired by it.
@@ -127,7 +110,7 @@ pub(crate) fn in_use(ctx: &PluginContext, key: &str) -> Result<Vec<u32>, PluginE
         .filter(|file| {
             stored
                 .get(&file.entry)
-                .is_none_or(|(_, state)| !NOT_IN_USE.contains(&state.as_str()))
+                .is_none_or(|file| file.state.is_in_use())
         })
         .map(|file| file.entry)
         .collect())
@@ -138,13 +121,7 @@ pub(crate) fn in_use(ctx: &PluginContext, key: &str) -> Result<Vec<u32>, PluginE
 /// so it writes only when a retired file is there (PERF-049).
 pub fn retired_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> {
     ctx.with_db(|conn| {
-        let retired: Vec<u32> = conn
-            .prepare("SELECT entry FROM takeout_file WHERE state = 'retired'")?
-            .query_map([], |row| row.get(0))?
-            .collect::<Result<_, _>>()?;
-        if !retired.is_empty() {
-            conn.execute("DELETE FROM takeout_file WHERE state = 'retired'", [])?;
-        }
+        let retired = store::take_retired(conn)?;
         Ok(retired
             .into_iter()
             .map(|entry| CoreStep::RemoveFile {
@@ -156,36 +133,18 @@ pub fn retired_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> 
 }
 
 /// Each chosen file's stored kinds and state, by entry.
-pub(crate) fn rows(
-    conn: &Connection,
-) -> Result<BTreeMap<u32, (Option<String>, String)>, PluginError> {
-    let mut stmt = conn.prepare("SELECT entry, kinds, state FROM takeout_file")?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((row.get::<_, u32>(0)?, (row.get(1)?, row.get(2)?)))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+pub(crate) fn rows(conn: &Connection) -> Result<BTreeMap<u32, StoredFile>, PluginError> {
+    Ok(store::files(conn)?)
 }
 
 /// The export the read mail came from, if the read has run.
 pub(crate) fn mail_export(conn: &Connection) -> Result<Option<String>, PluginError> {
-    Ok(conn
-        .query_row(
-            "SELECT export FROM takeout_mail_export WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?)
+    Ok(store::mail_export(conn)?)
 }
 
 /// Accounts' scan has started on the mail (D-GM-165).
 fn scanned(conn: &Connection) -> Result<bool, PluginError> {
-    Ok(conn.query_row(
-        "SELECT EXISTS(SELECT 1 FROM scan_progress) OR EXISTS(SELECT 1 FROM found_service)",
-        [],
-        |row| row.get(0),
-    )?)
+    Ok(crate::services::store::scan_started(conn)?)
 }
 
 /// Peek at one file's names: what it holds, nothing read (D-GM-154). A
@@ -221,14 +180,12 @@ pub fn files_added(ctx: &PluginContext, added: &[ApprovedFile]) -> Result<FilesA
         // dropped; core never gives its number to another file.
         let live: BTreeSet<u32> = listed.iter().map(|file| file.entry).collect();
         for entry in rows(conn)?.keys().filter(|entry| !live.contains(entry)) {
-            conn.execute("DELETE FROM takeout_file WHERE entry = ?1", params![entry])?;
+            store::delete_file(conn, *entry)?;
         }
-        conn.execute("DELETE FROM takeout_refused", [])?;
+        store::clear_refused(conn)?;
         let mut current = current_mail_export(conn, &listed, added)?;
         let scan_ran = scanned(conn)?;
-        let mut waiting = rows(conn)?
-            .values()
-            .any(|(_, state)| state == "replace" || state == "replacing");
+        let mut waiting = rows(conn)?.values().any(|file| file.state.is_waiting());
         let mut out = FilesAdded {
             refused: Vec::new(),
             steps: Vec::new(),
@@ -236,7 +193,7 @@ pub fn files_added(ctx: &PluginContext, added: &[ApprovedFile]) -> Result<FilesA
         };
         for (file, kinds) in &peeked {
             let has_mail = kinds.as_ref().is_some_and(|k| k.contains(MAIL));
-            let mut state = "chosen";
+            let mut state = FileState::Chosen;
             if has_mail && !from_gmail {
                 let other = current
                     .as_deref()
@@ -249,10 +206,7 @@ pub fn files_added(ctx: &PluginContext, added: &[ApprovedFile]) -> Result<FilesA
                     None
                 };
                 if let Some(line) = refusal {
-                    conn.execute(
-                        "INSERT INTO takeout_refused (n, line) VALUES (?1, ?2)",
-                        params![out.refused.len() as i64, line],
-                    )?;
+                    store::add_refused(conn, &line)?;
                     out.refused.push(line);
                     out.steps.push(CoreStep::RemoveFile {
                         key: FILE_KEY.to_owned(),
@@ -261,17 +215,14 @@ pub fn files_added(ctx: &PluginContext, added: &[ApprovedFile]) -> Result<FilesA
                     continue;
                 }
                 if other {
-                    state = "replace";
+                    state = FileState::Replace;
                     waiting = true;
                 } else if current.is_none() {
                     current = Some(file.export.clone());
                 }
             }
-            conn.execute(
-                "INSERT INTO takeout_file (entry, kinds, state) VALUES (?1, ?2, ?3)",
-                params![file.entry, kinds.as_ref().map(kinds_text), state],
-            )?;
-            if state == "chosen" && read_done {
+            store::save_file(conn, file.entry, kinds.as_ref(), state)?;
+            if state == FileState::Chosen && read_done {
                 out.read_new = true;
             }
         }
@@ -294,9 +245,8 @@ fn current_mail_export(
         .iter()
         .filter(|file| !added.iter().any(|a| a.entry == file.entry))
         .find(|file| {
-            stored.get(&file.entry).is_some_and(|(kinds, state)| {
-                !NOT_IN_USE.contains(&state.as_str())
-                    && kinds_of(kinds.clone()).is_some_and(|k| k.contains(MAIL))
+            stored.get(&file.entry).is_some_and(|stored| {
+                stored.state.is_in_use() && stored.kinds.as_ref().is_some_and(|k| k.contains(MAIL))
             })
         })
         .map(|file| file.export.clone()))
@@ -316,17 +266,12 @@ pub(crate) struct View {
 
 /// Why the files last added were refused, until the next add, removal, or read.
 pub(crate) fn refused(conn: &Connection) -> Result<Vec<String>, PluginError> {
-    let mut stmt = conn.prepare("SELECT line FROM takeout_refused ORDER BY n")?;
-    let lines = stmt
-        .query_map([], |row| row.get(0))?
-        .collect::<Result<Vec<String>, _>>()?;
-    Ok(lines)
+    Ok(store::refused(conn)?)
 }
 
 /// Clear the refusals once the user acts again.
 pub(crate) fn clear_refused(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM takeout_refused", [])?;
-    Ok(())
+    Ok(store::clear_refused(conn)?)
 }
 
 pub(crate) fn view(ctx: &PluginContext) -> Result<View, PluginError> {
@@ -342,19 +287,19 @@ pub(crate) fn view(ctx: &PluginContext) -> Result<View, PluginError> {
     let mut files = Vec::new();
     let mut replace = None;
     for file in &listed {
-        let (kinds, state) = stored
-            .get(&file.entry)
-            .cloned()
-            .unwrap_or((None, "chosen".to_owned()));
-        if state == "retired" {
+        let StoredFile { kinds, state } = stored.get(&file.entry).cloned().unwrap_or(StoredFile {
+            kinds: None,
+            state: FileState::Chosen,
+        });
+        if state == FileState::Retired {
             continue;
         }
-        if state == "replace" || state == "replacing" {
+        if state.is_waiting() {
             replace = Some(ReplaceAsk {
                 name: file.name.clone(),
                 export: export.clone().unwrap_or_default(),
                 messages,
-                reading: state == "replacing",
+                reading: state == FileState::Replacing,
             });
             continue;
         }
@@ -362,8 +307,8 @@ pub(crate) fn view(ctx: &PluginContext) -> Result<View, PluginError> {
             entry: file.entry,
             name: file.name.clone(),
             bytes: file.bytes,
-            kinds: kinds_of(kinds).map(|k| k.into_iter().collect()),
-            read: state == "read",
+            kinds: kinds.map(|k| k.into_iter().map(str::to_owned).collect()),
+            read: state == FileState::Read,
             missing: file.missing,
         });
     }
@@ -439,7 +384,7 @@ pub fn remove_steps(ctx: &PluginContext, entry: u32) -> Result<Vec<CoreStep>, Pl
     let read = ctx.with_db(|conn| {
         Ok(rows(conn)?
             .get(&entry)
-            .is_some_and(|(_, state)| state == "read"))
+            .is_some_and(|file| file.state == FileState::Read))
     })?;
     if read {
         return Err(PluginError::Other(
@@ -447,7 +392,7 @@ pub fn remove_steps(ctx: &PluginContext, entry: u32) -> Result<Vec<CoreStep>, Pl
         ));
     }
     ctx.with_db(|conn| {
-        conn.execute("DELETE FROM takeout_file WHERE entry = ?1", params![entry])?;
+        store::delete_file(conn, entry)?;
         clear_refused(conn)
     })?;
     Ok(vec![CoreStep::RemoveFile {
@@ -475,10 +420,10 @@ fn waiting_entry(ctx: &PluginContext) -> Result<Option<u32>, PluginError> {
     ctx.with_db(|conn| {
         let entry = rows(conn)?
             .into_iter()
-            .find(|(_, (_, state))| state == "replace" || state == "replacing")
+            .find(|(_, file)| file.state.is_waiting())
             .map(|(entry, _)| entry);
         if let Some(entry) = entry {
-            conn.execute("DELETE FROM takeout_file WHERE entry = ?1", params![entry])?;
+            store::delete_file(conn, entry)?;
         }
         clear_refused(conn)?;
         Ok(entry)
@@ -490,12 +435,7 @@ fn waiting_entry(ctx: &PluginContext) -> Result<Option<u32>, PluginError> {
 /// read succeeds (GM-01.16); then the old export's files are retired and
 /// forgotten at once (D-GM-152, D-GM-166).
 pub fn replace_mail_steps(ctx: &PluginContext) -> Result<Vec<CoreStep>, PluginError> {
-    let changed = ctx.with_db(|conn| {
-        Ok(conn.execute(
-            "UPDATE takeout_file SET state = 'replacing' WHERE state IN ('replace', 'replacing')",
-            [],
-        )?)
-    })?;
+    let changed = ctx.with_db(|conn| Ok(store::start_replacing(conn)?))?;
     if changed == 0 {
         return Err(PluginError::Other(
             "No file is waiting to replace the mail.".into(),

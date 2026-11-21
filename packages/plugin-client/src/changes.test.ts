@@ -5,9 +5,9 @@ import { CHAT_GAP_MS, GAP_MS, gapFor, pluginChat, pluginJobs, touches } from "./
 
 // D-APP-081: a page refetches only for the data it shows.
 test("a batch touches a watch on its plugin, its tables, or any table", () => {
-  const scan = [{ plugin: "uplink", tables: ["found_service"] }];
+  const scan = [{ plugin: "uplink", tables: ["service_scan"] }];
   assert.ok(touches(scan, [{ plugin: "uplink" }]));
-  assert.ok(touches(scan, [{ plugin: "uplink", tables: ["found_service", "service_status"] }]));
+  assert.ok(touches(scan, [{ plugin: "uplink", tables: ["service_scan", "service"] }]));
   assert.ok(!touches(scan, [{ plugin: "uplink", tables: ["contact"] }]));
   assert.ok(!touches(scan, [{ plugin: "downlink" }]));
   assert.ok(touches([{ plugin: "uplink", tables: ["*"] }], [{ plugin: "uplink", tables: ["contact"] }]));
