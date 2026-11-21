@@ -693,6 +693,18 @@ How the agent runs and drives the app, for screenshots, the screen review, and t
   // Tauri only: the identifier the app's data folder is named after.
   "bundleId": "",
 
+  // Tauri only: the shell command that builds the debug binary, such as cargo build -p app; wf
+  // screens runs it before it shoots, so an old build never fails every screen.
+  // Why: Freeorbit shot two full deep runs, about 35 minutes, on a build made before a schema
+  //      change, and every screen failed to start; a rebuild step in the skill was skipped twice
+  //      (2026-11-20, 2026-11-21). A build the run does itself cannot be skipped, and an up-to-date
+  //      one costs a few seconds.
+  "build": "",
+
+  // Tauri only, without app.build: globs of the tracked files the binary is built from, such as
+  // **/*.rs and **/migrations/**; wf screens refuses a binary older than one, unless --stale-app.
+  "sources": [],
+
   // Tauri only: how the driver starts Vite.
   "vite": {
     // The folder Vite runs in, from the project root.

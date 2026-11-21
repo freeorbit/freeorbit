@@ -217,6 +217,7 @@
     "doc": "docs/app/app-testing.md",
     "name": "freeorbit",
     "binary": "target/debug/freeorbit-desktop",
+    "build": "cargo build -p freeorbit-desktop",
     "bundleId": "org.freeorbit.desktop",
     "vite": {
       "cwd": "apps/desktop"
