@@ -5,7 +5,6 @@
 
 use std::collections::BTreeMap;
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -62,20 +61,13 @@ impl ServiceStatus {
 
 /// Every status the user has set, by row.
 pub fn statuses(ctx: &PluginContext) -> Result<BTreeMap<String, ServiceStatus>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT organization, status FROM service_status")?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?;
-        let mut map = BTreeMap::new();
-        for row in rows {
-            let (organization, status) = row?;
-            if let Some(status) = ServiceStatus::parse(&status) {
-                map.insert(organization, status);
-            }
-        }
-        Ok(map)
-    })
+    let stored = ctx.with_db(|conn| Ok(super::store::statuses(conn)?))?;
+    Ok(stored
+        .into_iter()
+        .filter_map(|(organization, status)| {
+            ServiceStatus::parse(&status).map(|status| (organization, status))
+        })
+        .collect())
 }
 
 /// Record a status. The organization has to be on the checklist.
@@ -88,11 +80,7 @@ pub fn set_status(
         .ok_or_else(|| PluginError::Other(format!("no status `{status_id}`")))?;
     require_visible(ctx, organization)?;
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO service_status (organization, status) VALUES (?1, ?2)
-             ON CONFLICT(organization) DO UPDATE SET status = excluded.status",
-            params![organization, status.id()],
-        )?;
+        super::store::set_status(conn, organization, status.id())?;
         Ok(())
     })
 }
@@ -111,28 +99,13 @@ pub struct AddedService {
 
 /// Added services by key, with the name as the user typed it.
 pub fn added(ctx: &PluginContext) -> Result<BTreeMap<String, String>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT organization, name FROM added_service")?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?;
-        let mut map = BTreeMap::new();
-        for row in rows {
-            let (organization, name) = row?;
-            map.insert(organization, name);
-        }
-        Ok(map)
-    })
+    ctx.with_db(|conn| Ok(super::store::added(conn)?))
 }
 
 /// Each added service's place in the order the user added them, first
 /// added lowest (GM-15).
 pub(crate) fn added_order(ctx: &PluginContext) -> Result<BTreeMap<String, i64>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT organization, rowid FROM added_service")?;
-        let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
-        Ok(rows.collect::<Result<_, _>>()?)
-    })
+    ctx.with_db(|conn| Ok(super::store::added_order(conn)?))
 }
 
 /// Add a service by name. A name already on the checklist, ignoring case
@@ -154,51 +127,24 @@ pub fn add_service(ctx: &PluginContext, name: &str) -> Result<AddedService, Plug
         });
     }
     let organization = format!("{ADDED_PREFIX}{wanted}");
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO added_service (organization, name) VALUES (?1, ?2)",
-            params![organization, name],
-        )?;
-        Ok(())
-    })?;
+    ctx.with_db(|conn| Ok(super::store::add_service(conn, &organization, name)?))?;
     Ok(AddedService {
         organization,
         already_listed: false,
     })
 }
 
-/// Remove a service the user added, with its status, category, and place.
-/// A service the scan found cannot be removed.
+/// Remove a service the user added, with its status, category, place, and
+/// every row of it, the Guides tab's too, by cascade (SEC-100). A service
+/// the scan found cannot be removed.
 pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
-    if !added(ctx)?.contains_key(organization) {
+    let removed = ctx.with_db(|conn| Ok(super::store::remove_added(conn, organization)?))?;
+    if removed == 0 {
         return Err(PluginError::Other(
             "Only a service you added can be removed.".into(),
         ));
     }
-    ctx.with_tx(|conn| {
-        for table in [
-            "added_service",
-            "service_status",
-            "service_placement",
-            "service_rank",
-            "own_guide",
-            "own_task",
-            // The Guides tab's rows for it leave nothing behind (SEC-100).
-            "found_guide",
-            "guide_delete_ask",
-            "guide_flag",
-            "checked_guide",
-            "guide_tick",
-            "guide_check_tick",
-            "guide_run_service",
-        ] {
-            conn.execute(
-                &format!("DELETE FROM {table} WHERE organization = ?1"),
-                [organization],
-            )?;
-        }
-        Ok(())
-    })
+    Ok(())
 }
 
 /// Refuse a row that is not on the checklist.
@@ -222,14 +168,14 @@ mod tests {
 
     fn seed(core: &Core, organization: &str, kinds: &str, count: i64) {
         let ctx = core.context(crate::ID).unwrap();
+        let kinds: Vec<&str> = kinds.split(',').filter(|k| !k.is_empty()).collect();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES (?1, ?1, 0, ?2, NULL, NULL, ?3, '', '')",
-                params![organization, count, kinds],
-            )?;
-            Ok(())
+            Ok(crate::services::store::seed_found(
+                conn,
+                organization,
+                count as u64,
+                &kinds,
+            )?)
         })
         .unwrap();
     }
@@ -367,31 +313,41 @@ mod tests {
         let added = add_service(&ctx, "Lumen Ferry").unwrap();
         let org = added.organization.clone();
         ctx.with_tx(|conn| {
-            conn.execute("INSERT INTO guide_tick (organization, ticked) VALUES (?1, 1)", [&org])?;
-            conn.execute("INSERT INTO guide_check_tick (organization, ticked) VALUES (?1, 1)", [&org])?;
-            conn.execute(
-                "INSERT INTO guide_run (id, started, cap_cents, state) VALUES (1, '2026-11-18', 100, 'done')",
-                [],
+            let mut ticks = BTreeMap::new();
+            ticks.insert(org.clone(), true);
+            crate::services::guide_store::store::set_ticks(
+                conn,
+                crate::services::guide_store::store::RunKind::Find,
+                &ticks,
             )?;
-            conn.execute(
-                "INSERT INTO guide_run_service (run, organization, position, state, estimate_cents) VALUES (1, ?1, 0, 'done', 1)",
-                [&org],
+            crate::services::guide_store::store::set_ticks(
+                conn,
+                crate::services::guide_store::store::RunKind::Check,
+                &ticks,
+            )?;
+            crate::services::guide_store::store::start_run(
+                conn,
+                crate::services::guide_store::store::RunKind::Find,
+                "2026-11-18",
+                100,
+                &[(org.clone(), 1)],
             )?;
             Ok(())
         })
         .unwrap();
         remove_service(&ctx, &org).unwrap();
-        for table in ["guide_tick", "guide_check_tick", "guide_run_service"] {
-            let left: i64 = ctx
-                .with_db(|conn| {
-                    Ok(conn.query_row(
-                        &format!("SELECT count(*) FROM {table} WHERE organization = ?1"),
-                        [&org],
-                        |r| r.get(0),
-                    )?)
-                })
-                .unwrap();
-            assert_eq!(left, 0, "{table}");
-        }
+        // Every row of it went by cascade: none is left in any table that
+        // names a service.
+        let left: i64 = ctx
+            .with_db(|conn| {
+                Ok(conn.query_row(
+                    "SELECT (SELECT count(*) FROM guide_tick) + (SELECT count(*) FROM guide_check_tick)
+                        + (SELECT count(*) FROM guide_run_service) + (SELECT count(*) FROM service)",
+                    [],
+                    |r| r.get(0),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(left, 0);
     }
 }

@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use freeorbit_plugin_api::{rusqlite, PluginContext, PluginError};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -77,21 +77,7 @@ fn read_flags(
     conn: &Connection,
     only: Option<&str>,
 ) -> Result<BTreeMap<(String, TaskId), GuideFlag>, PluginError> {
-    let rows: Vec<(String, String, String, Option<String>, String)> = conn
-        .prepare(
-            "SELECT organization, task, which, reason, flagged FROM guide_flag
-             WHERE ?1 IS NULL OR organization = ?1",
-        )?
-        .query_map([only], |row| {
-            Ok((
-                row.get(0)?,
-                row.get(1)?,
-                row.get(2)?,
-                row.get(3)?,
-                row.get(4)?,
-            ))
-        })?
-        .collect::<Result<_, _>>()?;
+    let rows = crate::services::guide_store::store::flag_rows(conn, only)?;
     Ok(rows
         .into_iter()
         .filter_map(|(organization, task, which, reason, flagged)| {
@@ -121,24 +107,20 @@ pub fn flag(
         .filter(|r| !r.is_empty())
         .map(|r| r.chars().take(MAX_REASON_CHARS).collect::<String>());
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO guide_flag (organization, task, which, reason, flagged)
-             VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (organization, task) DO UPDATE SET
-               which = excluded.which, reason = excluded.reason, flagged = excluded.flagged",
-            params![organization, task.id(), which.id(), reason, today(ctx)],
-        )?;
-        Ok(())
+        crate::services::guide_store::store::save_flag(
+            conn,
+            organization,
+            task.id(),
+            which.id(),
+            reason.as_deref(),
+            &today(ctx),
+        )
     })
 }
 
 /// Take a flag off; a check's answer does the same (GM-39.6).
 pub fn unflag(conn: &Connection, organization: &str, task: TaskId) -> Result<(), PluginError> {
-    conn.execute(
-        "DELETE FROM guide_flag WHERE organization = ?1 AND task = ?2",
-        params![organization, task.id()],
-    )?;
-    Ok(())
+    crate::services::guide_store::store::delete_flag(conn, organization, task.id())
 }
 
 /// The dates and sources checks gave our guides, by service and task.
@@ -161,15 +143,7 @@ fn checked_ours_where(
     only: Option<&str>,
 ) -> Result<BTreeMap<(String, TaskId), CheckedOurs>, PluginError> {
     ctx.with_db(|conn| {
-        let rows: Vec<(String, String, String, String)> = conn
-            .prepare(
-                "SELECT organization, task, checked, sources FROM checked_guide
-                 WHERE ?1 IS NULL OR organization = ?1",
-            )?
-            .query_map([only], |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
-            })?
-            .collect::<Result<_, _>>()?;
+        let rows = crate::services::guide_store::store::checked_rows(conn, only)?;
         Ok(rows
             .into_iter()
             .filter_map(|(organization, task, checked, sources)| {
@@ -191,11 +165,11 @@ pub fn keep_checked_ours(
 ) -> Result<(), PluginError> {
     let sources =
         serde_json::to_string(sources).map_err(|err| PluginError::Other(err.to_string()))?;
-    conn.execute(
-        "INSERT INTO checked_guide (organization, task, checked, sources) VALUES (?1, ?2, ?3, ?4)
-         ON CONFLICT (organization, task) DO UPDATE SET
-           checked = excluded.checked, sources = excluded.sources",
-        params![organization, task.id(), checked, sources],
-    )?;
-    Ok(())
+    crate::services::guide_store::store::save_checked(
+        conn,
+        organization,
+        task.id(),
+        checked,
+        &sources,
+    )
 }

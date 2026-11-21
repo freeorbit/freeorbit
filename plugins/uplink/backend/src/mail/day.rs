@@ -71,6 +71,30 @@ impl Clock {
 /// Years a Date may name. Earlier or later is a broken clock, not a mail.
 const YEARS: std::ops::RangeInclusive<i16> = 1970..=2100;
 
+/// An instant as it is kept, ISO 8601 UTC to the second (SQLITE-TIME), from
+/// Unix seconds. None for a second out of range.
+pub fn instant_text(second: i64) -> Option<String> {
+    let at = jiff::Timestamp::from_second(second).ok()?;
+    Some(at.strftime("%Y-%m-%dT%H:%M:%SZ").to_string())
+}
+
+/// Unix seconds from a kept instant.
+pub fn instant_second(text: &str) -> Option<i64> {
+    text.parse::<jiff::Timestamp>()
+        .ok()
+        .map(|at| at.as_second())
+}
+
+/// A kept instant as `YYYY-MM-DD HH:MM` in this zone, as the page shows it.
+pub fn local_minute(text: &str, zone: &TimeZone) -> Option<String> {
+    let at = text.parse::<jiff::Timestamp>().ok()?;
+    Some(
+        at.to_zoned_datetime(zone.clone())
+            .strftime("%Y-%m-%d %H:%M")
+            .to_string(),
+    )
+}
+
 /// A Date header's day in `zone` and its instant in Unix seconds: the instant
 /// when it has one (RFC 5322, or ISO 8601 with an offset), else the day as
 /// written, from its start in `zone`. A Date is a stranger's text, so a bad

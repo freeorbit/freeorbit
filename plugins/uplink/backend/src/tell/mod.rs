@@ -9,7 +9,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -17,6 +16,7 @@ use specta::Type;
 use crate::provider::providers::{self, MailCopy};
 
 mod send;
+pub(crate) mod store;
 pub use send::run;
 
 /// SMTP with implicit TLS, which every listed provider takes.
@@ -133,51 +133,17 @@ struct SavedTell {
 }
 
 fn load_saved(conn: &freeorbit_plugin_api::rusqlite::Connection) -> Result<SavedTell, PluginError> {
-    let mut stmt = conn.prepare("SELECT name, emails FROM contact ORDER BY n")?;
-    let contacts = stmt
-        .query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
-    let mut stmt = conn.prepare("SELECT email FROM tell_pick")?;
-    let picks = stmt
-        .query_map([], |row| row.get::<_, String>(0))?
-        .collect::<Result<BTreeSet<_>, _>>()?;
-    let message: Option<(String, String, bool)> = conn
-        .query_row(
-            "SELECT subject, body, drafted FROM tell_message WHERE id = 1",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-        )
-        .optional()?;
-    let mut stmt = conn.prepare("SELECT email, state, message FROM tell_result")?;
-    let results = stmt
-        .query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                (row.get::<_, String>(1)?, row.get::<_, String>(2)?),
-            ))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    let owner: Option<String> = conn
-        .query_row(
-            "SELECT address FROM takeout_owner WHERE id = 1",
-            [],
-            |row| row.get(0),
-        )
-        .optional()?;
-    let nobody: Option<bool> = conn
-        .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
-            row.get(0)
-        })
-        .optional()?;
+    let contacts = crate::takeout::store::contacts(conn)?
+        .into_iter()
+        .map(|card| (card.name, card.emails.join("\n")))
+        .collect();
     Ok(SavedTell {
         contacts,
-        picks,
-        message,
-        results,
-        owner,
-        nobody: nobody.unwrap_or(false),
+        picks: store::picks(conn)?,
+        message: store::message(conn)?,
+        results: store::results(conn)?,
+        owner: crate::takeout::store::owner(conn)?,
+        nobody: store::nobody_told(conn)?,
     })
 }
 
@@ -207,29 +173,16 @@ pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary
     let new_address =
         crate::provider::setup::setup(ctx)?.and_then(|s| s.address.map(|a| a.address));
     ctx.with_db(|conn| {
-        let owner: Option<String> = conn
-            .query_row(
-                "SELECT address FROM takeout_owner WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()?;
+        let owner = crate::takeout::store::owner(conn)?;
         // My own card is no one to tell (GM-19.5), so a pick of it does not
         // count, by the same rule the list leaves it out by (MOD-228).
         let own = [owner.as_deref(), new_address.as_deref()];
         let mine = own_card_keys(conn, own)?;
-        let states: Vec<Option<String>> = conn
-            .prepare(
-                "SELECT p.email, r.state FROM tell_pick p
-                 LEFT JOIN tell_result r ON r.email = p.email",
-            )?
-            .query_map([], |row| Ok((row.get::<_, String>(0)?, row.get(1)?)))?
-            .filter_map(|row| match row {
-                Ok((email, _)) if mine.contains(&email) => None,
-                Ok((_, state)) => Some(Ok(state)),
-                Err(err) => Some(Err(err)),
-            })
-            .collect::<Result<_, _>>()?;
+        let states: Vec<Option<String>> = store::pick_states(conn)?
+            .into_iter()
+            .filter(|(email, _)| !mine.contains(email))
+            .map(|(_, state)| state)
+            .collect();
         let count = |state: &str| {
             states
                 .iter()
@@ -239,12 +192,7 @@ pub fn summary(ctx: &PluginContext, _jobs: &[JobSnapshot]) -> Result<TellSummary
         let picked = states.len() as u64;
         let sent = count("sent");
         let told = count("told");
-        let nobody = conn
-            .query_row("SELECT nobody FROM tell_done WHERE id = 1", [], |row| {
-                row.get::<_, bool>(0)
-            })
-            .optional()?
-            .unwrap_or(false);
+        let nobody = store::nobody_told(conn)?;
         let old_address = owner;
         Ok(TellSummary {
             nobody,
@@ -275,19 +223,18 @@ fn pick_key(emails: &str) -> Option<String> {
 }
 
 /// The pick keys of my own cards, read without building the contact list
-/// (PERF-024): SQL finds the cards that name an own address anywhere, and
+/// (PERF-024): SQL finds the cards that hold an own address, and
 /// `is_own_card` decides.
 fn own_card_keys(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
     own: [Option<&str>; 2],
 ) -> Result<BTreeSet<String>, PluginError> {
     let mut keys = BTreeSet::new();
-    let mut stmt = conn
-        .prepare_cached("SELECT emails FROM contact WHERE instr(lower(emails), lower(?1)) > 0")?;
     for address in own.into_iter().flatten() {
-        let cards = stmt
-            .query_map([address], |row| row.get::<_, String>(0))?
-            .collect::<Result<Vec<_>, _>>()?;
+        let cards: Vec<String> = crate::takeout::store::cards_with(conn, address)?
+            .into_iter()
+            .map(|emails| emails.join("\n"))
+            .collect();
         keys.extend(
             cards
                 .iter()
@@ -430,43 +377,25 @@ fn parse_outcome(state: &str) -> Outcome {
 /// Pick or unpick people by address.
 pub fn pick(ctx: &PluginContext, emails: &[String], picked: bool) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
-        conn.execute("DELETE FROM tell_done", [])?;
-        // One statement, prepared once for every address (PERF-032).
-        let mut stmt = conn.prepare_cached(if picked {
-            "INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)"
-        } else {
-            "DELETE FROM tell_pick WHERE email = ?1"
-        })?;
-        for email in emails {
-            stmt.execute(params![email.to_ascii_lowercase()])?;
-        }
-        Ok(())
+        Ok(store::save_picks(
+            conn,
+            emails.iter().map(String::as_str),
+            picked,
+        )?)
     })
 }
 
 /// Pick or unpick everyone with an address.
 pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
     ctx.with_tx(|conn| {
-        conn.execute("DELETE FROM tell_pick", [])?;
+        store::clear_picks(conn)?;
         if picked {
-            conn.execute("DELETE FROM tell_done", [])?;
-            let mut stmt = conn.prepare("SELECT emails FROM contact")?;
-            let firsts = stmt
-                .query_map([], |row| row.get::<_, String>(0))?
-                .collect::<Result<Vec<_>, _>>()?
+            let firsts: Vec<String> = crate::takeout::store::contacts(conn)?
                 .into_iter()
-                .filter_map(|emails| {
-                    emails
-                        .split('\n')
-                        .find(|e| !e.is_empty())
-                        .map(str::to_ascii_lowercase)
-                })
-                .collect::<Vec<_>>();
-            let mut insert =
-                conn.prepare_cached("INSERT OR IGNORE INTO tell_pick (email) VALUES (?1)")?;
-            for email in firsts {
-                insert.execute(params![email])?;
-            }
+                .filter_map(|card| card.emails.into_iter().find(|e| !e.is_empty()))
+                .map(|email| email.to_ascii_lowercase())
+                .collect();
+            store::save_picks(conn, firsts.iter().map(String::as_str), true)?;
         }
         Ok(())
     })
@@ -474,13 +403,10 @@ pub fn pick_all(ctx: &PluginContext, picked: bool) -> Result<(), PluginError> {
 
 /// Save the subject and body the user wrote.
 pub fn set_message(ctx: &PluginContext, subject: &str, body: &str) -> Result<(), PluginError> {
+    // A saved edit keeps whether the body was the assistant's draft.
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO tell_message (id, subject, body) VALUES (1, ?1, ?2)
-             ON CONFLICT(id) DO UPDATE SET subject = ?1, body = ?2",
-            params![subject, body],
-        )?;
-        Ok(())
+        let drafted = store::message(conn)?.is_some_and(|(_, _, drafted)| drafted);
+        Ok(store::save_message(conn, subject, body, drafted)?)
     })
 }
 
@@ -488,12 +414,8 @@ pub fn set_message(ctx: &PluginContext, subject: &str, body: &str) -> Result<(),
 pub fn use_draft(ctx: &PluginContext, body: &str) -> Result<(), PluginError> {
     let subject = state(ctx, &[])?.subject;
     ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO tell_message (id, subject, body, drafted) VALUES (1, ?1, ?2, 1)
-             ON CONFLICT(id) DO UPDATE SET body = ?2, drafted = 1",
-            params![subject, body],
-        )?;
-        Ok(())
+        let subject = store::message(conn)?.map_or(subject, |(subject, _, _)| subject);
+        Ok(store::save_message(conn, &subject, body, true)?)
     })
 }
 
@@ -502,24 +424,16 @@ pub fn use_template(ctx: &PluginContext) -> Result<(), PluginError> {
     let tell = state(ctx, &[])?;
     let body = template(tell.old_address.as_deref(), tell.new_address.as_deref());
     ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE tell_message SET body = ?1, drafted = 0 WHERE id = 1",
-            params![body],
-        )?;
+        if let Some((subject, _, _)) = store::message(conn)? {
+            store::save_message(conn, &subject, &body, false)?;
+        }
         Ok(())
     })
 }
 
 /// "Finish without telling anyone" (GM-19). Picks are cleared.
 pub fn finish_without(ctx: &PluginContext) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute("DELETE FROM tell_pick", [])?;
-        conn.execute(
-            "INSERT INTO tell_done (id, nobody) VALUES (1, 1) ON CONFLICT(id) DO UPDATE SET nobody = 1",
-            [],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(store::save_nobody_told(conn)?))
 }
 
 /// "I sent it": everyone picked who has not been told is recorded as told.
@@ -532,15 +446,14 @@ pub fn mark_told(ctx: &PluginContext) -> Result<u64, PluginError> {
         .filter(|p| p.email.is_some() && p.still_to_tell())
         .collect();
     ctx.with_tx(|conn| {
+        // One cached statement for everyone picked (PERF-047).
         for person in &picked {
-            conn.execute(
-                "INSERT INTO tell_result (email, name, state, message) VALUES (?1, '', 'told', '')
-                 ON CONFLICT(email) DO UPDATE SET state = 'told', message = '', name = ''",
-                params![person
-                    .email
-                    .as_deref()
-                    .unwrap_or_default()
-                    .to_ascii_lowercase()],
+            store::save_result(
+                conn,
+                person.email.as_deref().unwrap_or_default(),
+                "",
+                "told",
+                "",
             )?;
         }
         Ok(())
@@ -609,10 +522,23 @@ mod tests {
         state(&ctx, &[]).expect("an empty Tell reads only watched tables");
         hide(false);
         ctx.with_db(|conn| {
-            conn.execute_batch(
-                "INSERT INTO takeout_summary (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
-                 VALUES (1, 7, 700, 1, 0, 1, '');
-                 INSERT INTO contact (n, name, emails) VALUES (1, 'Ada Lane', 'ada@example.test');",
+            crate::takeout::store::save_summary(
+                conn,
+                &crate::takeout::TakeoutSummary {
+                    messages: 7,
+                    mailbox_bytes: 700,
+                    contacts: 1,
+                    calendars: 0,
+                    service_estimate: 1,
+                    missing: Vec::new(),
+                },
+            )?;
+            crate::takeout::store::add_contacts(
+                conn,
+                &[crate::takeout::contacts::Contact {
+                    name: "Ada Lane".into(),
+                    emails: vec!["ada@example.test".into()],
+                }],
             )?;
             Ok(())
         })
@@ -634,16 +560,16 @@ mod tests {
             let tx = conn.unchecked_transaction()?;
             for n in 0..5_000 {
                 let email = format!("person{n:04}@example.test");
-                tx.execute(
-                    "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",
-                    freeorbit_plugin_api::rusqlite::params![n, format!("Person {n:04}"), email],
+                crate::takeout::store::add_contacts(
+                    &tx,
+                    &[crate::takeout::contacts::Contact {
+                        name: format!("Person {n:04}"),
+                        emails: vec![email.clone()],
+                    }],
                 )?;
-                tx.execute("INSERT INTO tell_pick (email) VALUES (?1)", [&email])?;
+                store::save_picks(&tx, std::iter::once(email.as_str()), true)?;
                 if n % 2 == 0 {
-                    tx.execute(
-                        "INSERT INTO tell_result (email, name, state, message) VALUES (?1, '', 'sent', '')",
-                        [&email],
-                    )?;
+                    store::save_result(&tx, &email, "", "sent", "")?;
                 }
             }
             tx.commit()?;
@@ -667,12 +593,22 @@ mod tests {
     #[test]
     fn my_card_is_mine_whichever_address_it_lists_first() {
         let conn = freeorbit_plugin_api::rusqlite::Connection::open_in_memory().unwrap();
-        conn.execute_batch(
-            "CREATE TABLE contact (n INTEGER PRIMARY KEY, name TEXT NOT NULL, emails TEXT NOT NULL);
-             INSERT INTO contact (name, emails) VALUES
-               ('Mara', 'mara.work@example.test' || char(10) || 'Mara@Gmail.test'),
-               ('Theo', 'theo@example.test' || char(10) || 'theo.mara@gmail.test.example'),
-               ('Ines', 'ines@example.test');",
+        conn.execute_batch(crate::migrations::MIGRATIONS[0])
+            .unwrap();
+        let card = |name: &str, emails: &[&str]| crate::takeout::contacts::Contact {
+            name: name.into(),
+            emails: emails.iter().map(|e| (*e).to_owned()).collect(),
+        };
+        crate::takeout::store::add_contacts(
+            &conn,
+            &[
+                card("Mara", &["mara.work@example.test", "Mara@Gmail.test"]),
+                card(
+                    "Theo",
+                    &["theo@example.test", "theo.mara@gmail.test.example"],
+                ),
+                card("Ines", &["ines@example.test"]),
+            ],
         )
         .unwrap();
         let own = [Some("mara@gmail.test"), Some("mara@newmail.example.net")];

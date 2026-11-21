@@ -3,7 +3,7 @@
 //! read, a newer Takeout. Neither replaces the Prepare archive or touches the
 //! move. Nothing is added to the checklist until the user accepts it.
 
-mod store;
+mod kept;
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -18,8 +18,8 @@ use crate::mail::day::Clock;
 use crate::mail::headers::{header, headers_named, mailboxes};
 use crate::provider::providers::{self, MailCopy};
 use crate::services::scan::{self, organizations, Org};
-pub(crate) use store::clear_problem;
-use store::{
+pub(crate) use kept::clear_problem;
+use kept::{
     accepted_proposals, checked_against, decide_proposal, load_state, owner, read_to,
     save_archive_read, save_check, save_proposals, save_read_to, save_stopped, saved_forwarded,
     watch_senders,

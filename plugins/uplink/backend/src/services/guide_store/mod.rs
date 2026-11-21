@@ -5,6 +5,8 @@
 
 pub(crate) mod flags;
 pub(crate) mod found;
+pub(crate) mod runs;
+pub(crate) mod store;
 
 use freeorbit_plugin_api::PluginContext;
 

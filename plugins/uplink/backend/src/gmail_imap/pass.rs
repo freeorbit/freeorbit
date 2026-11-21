@@ -25,15 +25,7 @@ const BODY_GROUP_BYTES: u64 = 8 * 1024 * 1024;
 
 /// The labels the read saved for each message.
 fn load_labels(ctx: &PluginContext) -> Result<BTreeMap<String, String>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT id, labels FROM gmail_imap_message")?;
-        let rows = stmt
-            .query_map([], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-            })?
-            .collect::<Result<BTreeMap<_, _>, _>>()?;
-        Ok(rows)
-    })
+    ctx.with_db(|conn| Ok(super::store::labels(conn, super::label_list)?))
 }
 
 /// The session and the folder a pass is on, for its fetch and visit steps.

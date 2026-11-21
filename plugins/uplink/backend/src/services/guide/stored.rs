@@ -21,17 +21,10 @@ pub(crate) fn own_guides(
     ctx: &PluginContext,
 ) -> Result<BTreeMap<String, Vec<OwnTab>>, PluginError> {
     let (guides, tasks) = ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT organization, task, guide FROM own_guide")?;
-        let guides = stmt
-            .query_map([], |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, String>(2)?,
-                ))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
-        Ok((guides, super::tasks::read_own_tasks(conn, None)?))
+        Ok((
+            crate::services::store::own_guides(conn)?,
+            super::tasks::read_own_tasks(conn, None)?,
+        ))
     })?;
     let mut by_tab: BTreeMap<(String, String), OwnGuide> = BTreeMap::new();
     for (organization, task, json) in guides {
@@ -72,15 +65,8 @@ pub(super) fn load_all(
     ctx: &PluginContext,
     organization: &str,
 ) -> Result<BTreeMap<String, (OwnGuide, String)>, PluginError> {
-    let rows: Vec<(String, String, String)> = ctx.with_db(|conn| {
-        let mut stmt = conn.prepare(
-            "SELECT task, guide, ours_fingerprint FROM own_guide WHERE organization = ?1",
-        )?;
-        let rows = stmt.query_map([organization], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-        })?;
-        Ok(rows.collect::<Result<Vec<_>, _>>()?)
-    })?;
+    let rows =
+        ctx.with_db(|conn| Ok(crate::services::store::own_guides_of(conn, organization)?))?;
     rows.into_iter()
         .map(|(task, json, seen)| Ok((task, (parse(&json)?, seen))))
         .collect()

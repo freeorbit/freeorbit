@@ -1,6 +1,5 @@
 //! Tasks the user adds to a service, after ours (GM-31).
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 
 use super::*;
@@ -24,18 +23,7 @@ pub fn add_task_with(
 ) -> Result<ServiceGuide, PluginError> {
     shipped_service(ctx, organization, catalog)?;
     if let Some(name) = free_name(ctx, organization, name, None)? {
-        ctx.with_db(|conn| {
-            let next: i64 = conn.query_row(
-                "SELECT COALESCE(MAX(position), 0) + 1 FROM own_task WHERE organization = ?1",
-                [organization],
-                |row| row.get(0),
-            )?;
-            conn.execute(
-                "INSERT INTO own_task (organization, id, name, position) VALUES (?1, ?2, ?3, ?4)",
-                params![organization, format!("{OWN_TASK}{next}"), name, next],
-            )?;
-            Ok(())
-        })?;
+        ctx.with_db(|conn| Ok(crate::services::store::add_task(conn, organization, &name)?))?;
     }
     service_guide_with(ctx, organization, catalog)
 }
@@ -71,11 +59,12 @@ pub fn rename_task_with(
         PluginError::Other("Give the task a name, one no other tab of this service has.".into())
     })?;
     ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE own_task SET name = ?3 WHERE organization = ?1 AND id = ?2",
-            params![organization, tab, name],
-        )?;
-        Ok(())
+        Ok(crate::services::store::rename_task(
+            conn,
+            organization,
+            tab,
+            &name,
+        )?)
     })?;
     service_guide_with(ctx, organization, catalog)
 }
@@ -98,21 +87,13 @@ pub fn remove_task_with(
 ) -> Result<ServiceGuide, PluginError> {
     shipped_service(ctx, organization, catalog)?;
     require_own_task(ctx, organization, tab)?;
+    // Its guides go by cascade, so a task added later never inherits them (ERR-071).
     ctx.with_db(|conn| {
-        conn.execute(
-            "DELETE FROM own_task WHERE organization = ?1 AND id = ?2",
-            params![organization, tab],
-        )?;
-        conn.execute(
-            "DELETE FROM own_guide WHERE organization = ?1 AND task = ?2",
-            params![organization, tab],
-        )?;
-        // Its found guide goes too, so a task added later never inherits it (ERR-071).
-        conn.execute(
-            "DELETE FROM found_guide WHERE organization = ?1 AND task = ?2",
-            params![organization, tab],
-        )?;
-        Ok(())
+        Ok(crate::services::store::remove_task(
+            conn,
+            organization,
+            tab,
+        )?)
     })?;
     service_guide_with(ctx, organization, catalog)
 }
@@ -170,12 +151,7 @@ pub(super) fn read_own_tasks(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
     only: Option<&str>,
 ) -> Result<Vec<(String, String, String)>, PluginError> {
-    let mut stmt = conn.prepare(
-        "SELECT organization, id, name FROM own_task
-         WHERE ?1 IS NULL OR organization = ?1 ORDER BY organization, position",
-    )?;
-    let rows = stmt.query_map([only], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
-    Ok(rows.collect::<Result<Vec<_>, _>>()?)
+    Ok(crate::services::store::own_tasks(conn, only)?)
 }
 
 /// Refuse a tab the service does not have.

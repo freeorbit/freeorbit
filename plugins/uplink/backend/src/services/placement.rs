@@ -8,7 +8,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use freeorbit_plugin_api::rusqlite::params;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -289,17 +288,12 @@ pub fn set_category(
     let category = Category::parse(category_id)
         .ok_or_else(|| PluginError::Other(format!("no category `{category_id}`")))?;
     require_service(ctx, organization)?;
-    ctx.with_tx(|conn| {
-        conn.execute(
-            "INSERT INTO service_placement (organization, category) VALUES (?1, ?2)
-             ON CONFLICT(organization) DO UPDATE SET category = excluded.category",
-            params![organization, category.id()],
-        )?;
-        conn.execute(
-            "DELETE FROM service_rank WHERE organization = ?1",
-            [organization],
-        )?;
-        Ok(())
+    ctx.with_db(|conn| {
+        Ok(crate::services::store::set_category(
+            conn,
+            organization,
+            category.id(),
+        )?)
     })
 }
 
@@ -364,27 +358,13 @@ pub fn move_category(
         return Ok(());
     }
     order.swap(index, target as usize);
-    ctx.with_tx(|conn| {
-        conn.execute("DELETE FROM category_rank", [])?;
-        for (position, item) in order.iter().enumerate() {
-            conn.execute(
-                "INSERT INTO category_rank (category, position) VALUES (?1, ?2)",
-                params![item.id(), position as i64],
-            )?;
-        }
-        Ok(())
-    })
+    let ids: Vec<&str> = order.iter().map(|item| item.id()).collect();
+    ctx.with_tx(|conn| Ok(crate::services::store::set_category_ranks(conn, &ids)?))
 }
 
 /// Go back to the suggested order (GM-15).
 pub fn reset_order(ctx: &PluginContext) -> Result<(), PluginError> {
-    ctx.with_db(|conn| {
-        conn.execute_batch(
-            "DELETE FROM category_rank;
-             DELETE FROM service_rank;",
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(crate::services::store::reset_order(conn)?))
 }
 
 fn direction_delta(direction: &str) -> Result<isize, PluginError> {
@@ -409,16 +389,7 @@ fn swap(order: &mut [String], organization: &str, delta: isize) {
 }
 
 fn write_service_ranks(ctx: &PluginContext, group: &[String]) -> Result<(), PluginError> {
-    ctx.with_tx(|conn| {
-        for (position, organization) in group.iter().enumerate() {
-            conn.execute(
-                "INSERT INTO service_rank (organization, position) VALUES (?1, ?2)
-                 ON CONFLICT(organization) DO UPDATE SET position = excluded.position",
-                params![organization, position as i64],
-            )?;
-        }
-        Ok(())
-    })
+    ctx.with_tx(|conn| Ok(crate::services::store::set_positions(conn, group)?))
 }
 
 fn require_service(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
@@ -438,20 +409,13 @@ fn require_in(rows: &[BareRow], organization: &str) -> Result<(), PluginError> {
 
 /// The categories the user moved rows to, by row key (GM-14).
 pub(crate) fn choices(ctx: &PluginContext) -> Result<BTreeMap<String, Category>, PluginError> {
-    ctx.with_db(|conn| {
-        let mut stmt = conn.prepare("SELECT organization, category FROM service_placement")?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?;
-        let mut map = BTreeMap::new();
-        for row in rows {
-            let (organization, category) = row?;
-            if let Some(category) = Category::parse(&category) {
-                map.insert(organization, category);
-            }
-        }
-        Ok(map)
-    })
+    let stored = ctx.with_db(|conn| Ok(crate::services::store::categories(conn)?))?;
+    Ok(stored
+        .into_iter()
+        .filter_map(|(organization, category)| {
+            Category::parse(&category).map(|category| (organization, category))
+        })
+        .collect())
 }
 
 struct StoredRanks {
@@ -461,28 +425,9 @@ struct StoredRanks {
 
 fn ranks(ctx: &PluginContext) -> Result<StoredRanks, PluginError> {
     ctx.with_db(|conn| {
-        let mut categories = BTreeMap::new();
-        let mut stmt = conn.prepare("SELECT category, position FROM category_rank")?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-        })?;
-        for row in rows {
-            let (category, position) = row?;
-            categories.insert(category, position);
-        }
-        drop(stmt);
-        let mut services = BTreeMap::new();
-        let mut stmt = conn.prepare("SELECT organization, position FROM service_rank")?;
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-        })?;
-        for row in rows {
-            let (organization, position) = row?;
-            services.insert(organization, position);
-        }
         Ok(StoredRanks {
-            categories,
-            services,
+            categories: crate::services::store::category_ranks(conn)?,
+            services: crate::services::store::positions(conn)?,
         })
     })
 }
@@ -494,19 +439,6 @@ fn read_bare(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
         .iter()
         .map(|(organization, org)| org.bare(organization))
         .collect())
-}
-
-/// A stored comma list as a set.
-pub fn split_list(value: &str) -> BTreeSet<String> {
-    let mut set = BTreeSet::new();
-    if !value.is_empty() {
-        set.extend(value.split(',').map(|item| item.to_owned()));
-    }
-    set
-}
-
-pub fn join_list(values: &BTreeSet<String>) -> String {
-    values.iter().cloned().collect::<Vec<_>>().join(",")
 }
 
 #[cfg(test)]
@@ -547,12 +479,9 @@ mod tests {
     fn accept(core: &freeorbit_core::Core, organization: &str, kinds: &str) {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO watch_proposal
-                    (organization, name, count, earliest, latest, kinds, domains, addresses, state)
-                 VALUES (?1, ?1, 1, NULL, NULL, ?2, '', '', 'accepted')",
-                [organization, kinds],
-            )?;
+            let org = crate::services::store::test_org(organization, 1, kinds, "", "");
+            crate::services::store::save_proposal(conn, organization, &org)?;
+            crate::services::store::decide_proposal(conn, organization, true)?;
             Ok(())
         })
         .unwrap();
@@ -561,13 +490,12 @@ mod tests {
     fn seed(core: &freeorbit_core::Core, organization: &str, name: &str, kinds: &str) {
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES (?1, ?2, 0, 1, NULL, NULL, ?3, '', '')",
-                [organization, name, kinds],
-            )?;
-            Ok(())
+            let org = crate::services::store::test_org(name, 1, kinds, "", "");
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                organization,
+                &org,
+            )?)
         })
         .unwrap();
     }
@@ -651,13 +579,18 @@ mod tests {
         let (_dir, core) = installed();
         let ctx = core.context(crate::ID).unwrap();
         ctx.with_db(|conn| {
-            conn.execute(
-                "INSERT INTO found_service
-                    (organization, name, name_rank, count, earliest, latest, kinds, domains, addresses)
-                 VALUES ('other.test', 'Other', 0, 2, NULL, NULL, '', 'other.test', 'service@paypal.com')",
-                [],
-            )?;
-            Ok(())
+            let org = crate::services::store::test_org(
+                "Other",
+                2,
+                "",
+                "other.test",
+                "service@paypal.com",
+            );
+            Ok(crate::services::store::seed_scanned(
+                conn,
+                "other.test",
+                &org,
+            )?)
         })
         .unwrap();
         let status = crate::scan_status(&ctx, None).unwrap();

@@ -1,0 +1,134 @@
+# Uplink data model: Checklist
+
+Each service on the checklist, what the scan or the mailbox watch saw of it, and what the user set on it: status, category, place, and their own tasks and guides (GM-13 to GM-18, GM-21, GM-31, GM-32).
+
+`service` is the root of the model: every per-service table, here and in [Guides](guides.md), cascades from it (D-GM-170, D-GM-171). Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/store.rs`.
+
+```mermaid
+erDiagram
+  service ||--o| service_scan : "seen as"
+  service_scan ||--o{ service_domain : "sent from"
+  service_scan ||--o{ service_address : "sent by"
+  service_scan ||--o{ service_kind : "kinds of mail"
+  service ||--o{ own_task : "user's tabs"
+  service ||--o{ own_guide : "user's guides"
+  own_task ||--o| own_guide : "guide for"
+```
+
+The Guides part's tables also hang from `service`; [guides.md](guides.md) draws them.
+
+## service
+
+One checklist row, or a sender the scan or the watch saw that is not shown. Kept across a rescan, so what the user set stays (GM-17, GM-18).
+
+- **A scanned row** is keyed by the organization's domain, and has scan facts from the archive.
+- **An added row** is keyed `added:` and the name in lower case (GM-32). A domain has no colon, so the two never meet.
+- **A watch proposal** has a proposal state, and scan facts from the watch (GM-21).
+- **Shown on the checklist:** an added row; an accepted proposal; a row whose scan facts have two or more messages or a kind of mail. The rest are kept for what the user set, and so the watch does not propose a sender the archive had.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| id | integer | no | primary key autoincrement | Held by running guide runs, so never given again. Added rows show in id order, the order added |
+| organization | text | no | unique_service_organization, check (organization <> '') | The page's key for the row |
+| added_name | text | yes | | The name as the user typed it. Check `check_service_added`: set exactly when organization starts `added:` |
+| proposal_state | text | yes | check in ('pending', 'accepted', 'dismissed') | Null: not a watch proposal. An accepted one stays accepted |
+| status | text | no | default 'todo', check in ('todo', 'done', 'skipped', 'delete-account', 'unsubscribe') | GM-17 |
+| category | text | yes | | A category id, such as `finance`, that the user moved it to. Null: the catalog's, or the suggested one (GM-14) |
+| position | integer | yes | check >= 0 | Its place inside its category, once the user reordered. Null: the suggested order (GM-15) |
+| created_at | text | no | instant check | |
+| updated_at | text | no | instant check | |
+
+## service_scan
+
+What mail from a service showed: its best name, how much, when, and its newest unsubscribe link. One row a service at most. A rescan deletes the archive's rows, with their children by cascade, and writes them again; the watch writes its own (D-GM-171).
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | primary key, foreign key to service, on delete cascade | |
+| source | text | no | check in ('archive', 'watch') | Who saw it. The archive's scan replaces the watch's for the same service |
+| name | text | no | check length 1 to 200 | The best display name seen |
+| name_rank | integer | no | check >= 0 | How good that name is; a higher one replaces it |
+| message_count | integer | no | check >= 0 | |
+| first_on | text | yes | day check | Null: no message had a Date header |
+| last_on | text | yes | day check | As first_on |
+| unsubscribe_url | text | yes | | The newest List-Unsubscribe link (GM-16). Null: none seen |
+| unsubscribe_on | text | yes | day check | That mail's day |
+| unsubscribe_at | text | yes | instant check | That mail's instant, so the newest wins (GM-16.17). Null: the mail had no Date header |
+| is_unsubscribe_off_site | integer | no | default 0 | The link is off the service's site (GM-16.17) |
+
+Check `check_service_scan_unsubscribe`: unsubscribe_on is set exactly when unsubscribe_url is, and unsubscribe_at and is_unsubscribe_off_site only then.
+
+## service_domain
+
+A sending domain seen for a service. A child table, since the guide and the hand-over match on it (D-APP-085).
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | foreign key to service_scan, on delete cascade | |
+| domain | text | no | check (domain <> '') | |
+
+Primary key (service_id, domain).
+
+## service_address
+
+A service address that wrote to the user. A child table, as service_domain.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | foreign key to service_scan, on delete cascade | |
+| address | text | no | check (address <> '') | |
+
+Primary key (service_id, address).
+
+## service_kind
+
+A kind of mail seen from a service, such as an invoice. A child table, since the checklist shows a row by it and the catalog's category matches on it.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | foreign key to service_scan, on delete cascade | |
+| kind | text | no | check in ('signup', 'welcome', 'verify', 'security', 'receipt', 'invoice', 'statement', 'order', 'shipping', 'subscription', 'newsletter', 'wrote') | |
+
+Primary key (service_id, kind).
+
+## category_rank
+
+The user's order of the categories (GM-15). No rows: the suggested order.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| category | text | no | primary key | A category id |
+| position | integer | no | unique, check >= 0 | |
+
+## own_task
+
+A task tab the user added to a service (GM-31). Shown after our four tabs, in id order. Its tab id is `own-<id>`.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| id | integer | no | primary key autoincrement | Held in the tab's id, so never given again |
+| service_id | integer | no | foreign key to service, on delete cascade | |
+| name | text | no | check length 1 to 300 | Unique on its service, ignoring case: unique_own_task_service_id_name on (service_id, name collate nocase) |
+| updated_at | text | no | instant check | |
+
+## own_guide
+
+The user's own guide on one tab of a service (GM-31).
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| id | integer | no | primary key | |
+| service_id | integer | no | foreign key to service, on delete cascade | |
+| task | text | yes | check in the four built-in task ids | Null: an own task's guide |
+| own_task_id | integer | yes | foreign key to own_task, on delete cascade | Check `check_own_guide_task`: exactly one of task and own_task_id |
+| guide | text | no | json object check | Sections with any sources, or one pasted note |
+| ours_fingerprint | text | no | | FNV-1a of our sections when saved, for "Our guide was updated" |
+| updated_at | text | no | instant check | |
+
+Unique on (service_id, task) and on (own_task_id).
+
+## Single rows
+
+| Table | What its one row says | Fields, each with its type, null, and default |
+| --- | --- | --- |
+| scan_progress | How far the scan got. `id integer primary key`, check `check_scan_progress_one_row` (id = 1). No row: not started | message_count integer, not null, check >= 0<br>• is_finished integer, not null, default 0 |

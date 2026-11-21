@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 411084b7 on 2026-11-21, diff, plus uncommitted changes.
+Last reviewed: f82caaec on 2026-11-21, diff, plus uncommitted changes.
 Deep reviewed: ae0109bd on 2026-11-21.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `411084b7..f82caaec` and uncommitted | 2026-11-21 | diff |
 | `ae0109bd..411084b7` and uncommitted | 2026-11-21 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -32,11 +33,7 @@ Three groups, by what is left to do:
 | [ERR-082](#err-082) | Low | deferred | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
-| [MOD-258](#mod-258) | Low | accepted | Takeout filter and contact keys are MAX(n) + 1 from a table name passed in | plugins/uplink/backend/src/takeout/read.rs:297 |
-| [MOD-256](#mod-256) | Low | accepted | takeout_file.state has five values in code, three in the model | plugins/uplink/backend/src/takeout/chosen.rs:231 |
 | [PERF-011](#perf-011) | Low | accepted | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
-| [PERF-047](#perf-047) | Low | accepted | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
-| [PERF-048](#perf-048) | Low | deferred | Prepare status lists the chosen files' folders and stats each file on every refetch | plugins/uplink/backend/src/takeout/chosen.rs:330 |
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
@@ -70,6 +67,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-267](#mod-267) | Low | fixed | guide_store/store.rs is 639 lines and holds the runs and the guide rows | plugins/uplink/backend/src/services/guide_store/store.rs:405 |
+| [PERF-047](#perf-047) | Low | fixed | The end of the Takeout read and 'I sent it' prepare a statement per row | plugins/uplink/backend/src/takeout/mod.rs:300 |
+| [MOD-258](#mod-258) | Low | fixed | Takeout filter and contact keys are MAX(n) + 1 from a table name passed in | plugins/uplink/backend/src/takeout/read.rs:297 |
+| [MOD-256](#mod-256) | Low | fixed | takeout_file.state has five values in code, three in the model | plugins/uplink/backend/src/takeout/chosen.rs:231 |
 | [TEST-052](#test-052) | Low | fixed | The all-or-none commit of chosen files has no test | crates/core/src/plugin_host/chosen.rs:216 |
 | [MOD-265](#mod-265) | Low | fixed | The app's own owner being null is decided in four places | crates/core/src/storage/plugins.rs:159 |
 | [MOD-264](#mod-264) | Low | fixed | The five stores return two error types, so callers wrap each result | crates/core/src/storage/files.rs:11 |
@@ -153,38 +154,6 @@ Three groups, by what is left to do:
 | Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
 | Decision | Defer, 2026-11-21. |
 
-### MOD-258
-
-**Takeout filter and contact keys are MAX(n) + 1 from a table name passed in**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | DATA-KEY |
-| Found | 2026-11-21 |
-| Evidence | `next(table)` runs `format!("SELECT COALESCE(MAX(n) + 1, 0) FROM {table}")` for takeout_filter and contact, whose `n` is the key; the name is a closure argument, not a module constant. |
-| Why it matters | DATA-KEY forbids max(id) + 1; FREE-SQL allows format! only from constants; the sql schema check skips it. |
-| Suggestion | In 38v, let the database assign `n` or add a position column. |
-| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
-
-### MOD-256
-
-**takeout_file.state has five values in code, three in the model**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DATA |
-| Found | 2026-11-21 |
-| Evidence | The model and 0027 say chosen, read, replace; code also writes `replacing` (`chosen.rs:495`) and `retired` (`read.rs:156`); bare strings compared in three files, and the waiting test written three times. |
-| Why it matters | The model misses two states, and a new state has to be found by string search. |
-| Suggestion | In 38v, hold the states with a column check and one enum with `is_waiting()`; add them to the model. |
-| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
-
 ### PERF-011
 
 **The 600-row checklist re-renders whole on every poll and tick**
@@ -201,39 +170,6 @@ Three groups, by what is left to do:
 | Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
 | Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
 | Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-047
-
-**The end of the Takeout read and 'I sent it' prepare a statement per row**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Note | 2026-11-21 deep review: still per-row execute at takeout/read.rs:306, 318, 324, 395 and 172, and the new takeout/chosen.rs:224 and 270 (files_added). |
-| Found | 2026-11-20 |
-| Evidence | conn.execute in loops at takeout/mod.rs:300, :307, :323, :382, :502; tell/mod.rs:535; gmail_imap/mod.rs:283. |
-| Why it matters | Within budget (17 ms at d27-huge), but PERF-031, -032 and -041 fixed the same pattern elsewhere. |
-| Suggestion | prepare_cached once per loop. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-048
-
-**Prepare status lists the chosen files' folders and stats each file on every refetch**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC, PERF-BOUND |
-| Found | 2026-11-21 |
-| Evidence | `view` calls `ctx.files` and `ctx.offered_files`; core `describe` (`crates/core/src/plugin_host/chosen.rs:104`) stats each chosen file and `offered` (`chosen.rs:282-325`) runs `read_dir` on each chosen file's folder. `Prepare.tsx:52` refetches `uplinkPrepareStatus` on every plugin job change; Accounts and Overview call it too. |
-| Why it matters | Before, the status did one stat; now each refetch lists whole folders, usually Downloads, up to four times a second during a Takeout read. A large folder or a slow mount costs on every refetch; nothing is measured. |
-| Suggestion | Compute the offered list only when the step shows it or when files are added or removed, or cache it until then; time `prepare_status` with a 5,000-entry folder against the 200 ms page budget. |
-| Decision | Defer to 38v, Uplink's reset, 2026-11-21. |
 
 ### PERF-046
 
@@ -690,6 +626,74 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-267
+
+**guide_store/store.rs is 639 lines and holds the runs and the guide rows**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in 38v, 2026-11-21: the run types moved to guide_store/runs.rs; every Guides SQL statement stays in store.rs (FREE-STORE), now 518 lines. |
+| Found | 2026-11-21 |
+| Evidence | Lines 1-403 hold the run types and SQL (ServiceState, RunState, RunKind, Run, start_run, end_run, ticks, delete_asked); 405-638 the found-guide, flag, and checked-guide SQL. structure.txt: 639 lines, over 600. |
+| Why it matters | Past the 600-line flag line; a change to a found guide is looked for in a file mostly about runs. |
+| Suggestion | Split at line 405: the run types and functions into guide_store/runs.rs, the found, flag, and checked SQL kept in store.rs as the Guides part's store. |
+| Decision | Accept, fix now, 2026-11-21. |
+
+### PERF-047
+
+**The end of the Takeout read and 'I sent it' prepare a statement per row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Note | 2026-11-21 deep review: still per-row execute at takeout/read.rs:306, 318, 324, 395 and 172, and the new takeout/chosen.rs:224 and 270 (files_added). Fixed in 38v, 2026-11-21: the Takeout read, files_added, Gmail folders, and I sent it each run one prepare_cached statement per loop, in the store modules. |
+| Found | 2026-11-20 |
+| Evidence | conn.execute in loops at takeout/mod.rs:300, :307, :323, :382, :502; tell/mod.rs:535; gmail_imap/mod.rs:283. |
+| Why it matters | Within budget (17 ms at d27-huge), but PERF-031, -032 and -041 fixed the same pattern elsewhere. |
+| Suggestion | prepare_cached once per loop. |
+| Decision | Accept, fix in chunk 38s, 2026-11-20. |
+
+### MOD-258
+
+**Takeout filter and contact keys are MAX(n) + 1 from a table name passed in**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | DATA-KEY |
+| Note | Fixed in 38v, 2026-11-21: takeout_filter and contact ids are assigned by the database; next() and its format! are gone. |
+| Found | 2026-11-21 |
+| Evidence | `next(table)` runs `format!("SELECT COALESCE(MAX(n) + 1, 0) FROM {table}")` for takeout_filter and contact, whose `n` is the key; the name is a closure argument, not a module constant. |
+| Why it matters | DATA-KEY forbids max(id) + 1; FREE-SQL allows format! only from constants; the sql schema check skips it. |
+| Suggestion | In 38v, let the database assign `n` or add a position column. |
+| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
+
+### MOD-256
+
+**takeout_file.state has five values in code, three in the model**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DATA |
+| Note | Fixed in 38v, 2026-11-21: one FileState enum with is_waiting and is_in_use (takeout/store.rs), and a check on takeout_file.state; the five states are in the model. |
+| Found | 2026-11-21 |
+| Evidence | The model and 0027 say chosen, read, replace; code also writes `replacing` (`chosen.rs:495`) and `retired` (`read.rs:156`); bare strings compared in three files, and the waiting test written three times. |
+| Why it matters | The model misses two states, and a new state has to be found by string search. |
+| Suggestion | In 38v, hold the states with a column check and one enum with `is_waiting()`; add them to the model. |
+| Decision | Accept, fix in 38v (Uplink reset), 2026-11-21. |
 
 ### TEST-052
 

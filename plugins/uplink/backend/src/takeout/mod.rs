@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{JobSnapshot, JobState, PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -15,6 +15,7 @@ pub(crate) mod contacts;
 pub(crate) mod filters;
 pub(crate) mod mail_pass;
 mod read;
+pub(crate) mod store;
 mod tgz;
 
 use archive::Resume;
@@ -126,60 +127,30 @@ pub(crate) fn clear_all(ctx: &PluginContext) -> Result<(), PluginError> {
     ctx.with_db(clear_read)
 }
 
-/// `clear_all` within a transaction the caller holds.
+/// `clear_all` within a transaction the caller holds: this part's tables,
+/// and the scan, move, picks, and Gmail messages taken from what was read.
 pub(crate) fn clear_read(conn: &Connection) -> Result<(), PluginError> {
-    {
-        conn.execute_batch(
-            "DELETE FROM takeout_summary;
-             DELETE FROM takeout_progress;
-             DELETE FROM takeout_domain;
-             DELETE FROM takeout_folder_set;
-             DELETE FROM takeout_calendar;
-             DELETE FROM found_service;
-             DELETE FROM scan_progress;
-             DELETE FROM move_item;
-             DELETE FROM move_check;
-             DELETE FROM move_mail_progress;
-             DELETE FROM move_choice;
-             DELETE FROM takeout_filter_file;
-             DELETE FROM takeout_filter;
-             DELETE FROM review_mark;
-             DELETE FROM takeout_owner;
-             DELETE FROM contact;
-             DELETE FROM tell_pick;
-             DELETE FROM archive_extras;
-             DELETE FROM gmail_imap_message;
-             DELETE FROM takeout_mail_export;
-             DELETE FROM takeout_refused;
-             UPDATE takeout_file SET state = 'chosen' WHERE state = 'read';",
-        )?;
-        crate::moving::copy::clear(conn)?;
-        Ok(())
-    }
+    store::clear_read(conn)?;
+    crate::services::store::clear_archive_scan(conn)?;
+    crate::moving::store::clear_all(conn)?;
+    crate::tell::store::clear_picks(conn)?;
+    crate::gmail_imap::store::clear_messages(conn)?;
+    crate::moving::copy::clear(conn)?;
+    Ok(())
 }
 
 /// Forget what an archive added beside Gmail over IMAP, and say so in the summary.
 fn clear_extras(conn: &Connection) -> Result<(), PluginError> {
-    conn.execute_batch(
-        "DELETE FROM archive_extras;
-         DELETE FROM contact;
-         DELETE FROM tell_pick;
-         DELETE FROM takeout_calendar;
-         DELETE FROM takeout_filter_file;
-         DELETE FROM takeout_filter;
-         DELETE FROM move_item WHERE item IN ('contacts', 'calendar');
-         UPDATE takeout_summary SET contacts = 0, calendars = 0, missing = 'contacts,calendars';",
-    )?;
+    store::clear_extras(conn)?;
+    crate::tell::store::clear_picks(conn)?;
+    crate::moving::store::clear_contacts_and_calendars(conn)?;
     Ok(())
 }
 
 /// An archive brought in beside Gmail over IMAP has been read for its
 /// contacts, calendars, and filters.
 pub(crate) fn archive_extras_read(conn: &Connection) -> Result<bool, PluginError> {
-    Ok(conn
-        .query_row("SELECT 1 FROM archive_extras WHERE id = 1", [], |_| Ok(()))
-        .optional()?
-        .is_some())
+    Ok(store::extra_archive_read(conn)?)
 }
 
 pub fn summary(ctx: &PluginContext) -> Result<Option<TakeoutSummary>, PluginError> {
@@ -276,87 +247,21 @@ pub(crate) fn write_summary(
     conn: &Connection,
     summary: &TakeoutSummary,
 ) -> Result<(), PluginError> {
-    conn.execute(
-        "INSERT INTO takeout_summary
-            (id, messages, mailbox_bytes, contacts, calendars, service_estimate, missing)
-         VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6)
-         ON CONFLICT(id) DO UPDATE SET
-            messages = ?1, mailbox_bytes = ?2, contacts = ?3, calendars = ?4,
-            service_estimate = ?5, missing = ?6",
-        params![
-            summary.messages as i64,
-            summary.mailbox_bytes as i64,
-            summary.contacts as i64,
-            summary.calendars as i64,
-            summary.service_estimate as i64,
-            summary.missing.join(","),
-        ],
-    )?;
-    Ok(())
+    Ok(store::save_summary(conn, summary)?)
 }
 
-pub(crate) fn load_summary(
-    conn: &freeorbit_plugin_api::rusqlite::Connection,
-) -> Result<Option<TakeoutSummary>, PluginError> {
-    let row = conn
-        .query_row(
-            "SELECT messages, mailbox_bytes, contacts, calendars, service_estimate, missing
-             FROM takeout_summary WHERE id = 1",
-            [],
-            |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    row.get::<_, i64>(1)?,
-                    row.get::<_, i64>(2)?,
-                    row.get::<_, i64>(3)?,
-                    row.get::<_, i64>(4)?,
-                    row.get::<_, String>(5)?,
-                ))
-            },
-        )
-        .optional()?;
-    let Some((messages, mailbox_bytes, contacts, calendars, estimate, missing)) = row else {
-        return Ok(None);
-    };
-    let missing = if missing.is_empty() {
-        Vec::new()
-    } else {
-        missing.split(',').map(|part| part.to_owned()).collect()
-    };
-    Ok(Some(TakeoutSummary {
-        messages: messages as u64,
-        mailbox_bytes: mailbox_bytes as u64,
-        contacts: contacts as u64,
-        calendars: calendars as u64,
-        service_estimate: estimate as u64,
-        missing,
-    }))
+pub(crate) fn load_summary(conn: &Connection) -> Result<Option<TakeoutSummary>, PluginError> {
+    Ok(store::summary(conn)?)
 }
 
 /// Messages per set of folders, kept through a pause and after the read.
-pub(crate) fn load_folder_sets(
-    conn: &freeorbit_plugin_api::rusqlite::Connection,
-) -> Result<BTreeMap<String, u64>, PluginError> {
-    let mut stmt = conn.prepare("SELECT folders, messages FROM takeout_folder_set")?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
-    Ok(rows)
+pub(crate) fn load_folder_sets(conn: &Connection) -> Result<BTreeMap<String, u64>, PluginError> {
+    Ok(store::folder_sets(conn)?)
 }
 
 /// Each calendar in the archive with its event count, by name (MOD-105).
-pub(crate) fn load_calendars(
-    conn: &freeorbit_plugin_api::rusqlite::Connection,
-) -> Result<Vec<(String, u64)>, PluginError> {
-    let mut stmt = conn.prepare("SELECT name, events FROM takeout_calendar ORDER BY name")?;
-    let rows = stmt
-        .query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)? as u64))
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(rows)
+pub(crate) fn load_calendars(conn: &Connection) -> Result<Vec<(String, u64)>, PluginError> {
+    Ok(store::calendars(conn)?)
 }
 
 /// The one writer of the folder sets, for the archive read and Gmail's read.
@@ -364,14 +269,7 @@ pub(crate) fn write_folder_sets(
     conn: &Connection,
     sets: &BTreeMap<String, u64>,
 ) -> Result<(), PluginError> {
-    conn.execute("DELETE FROM takeout_folder_set", [])?;
-    for (folders, messages) in sets {
-        conn.execute(
-            "INSERT INTO takeout_folder_set (folders, messages) VALUES (?1, ?2)",
-            params![folders, *messages as i64],
-        )?;
-    }
-    Ok(())
+    Ok(store::save_folder_sets(conn, sets)?)
 }
 
 #[cfg(test)]
@@ -415,6 +313,38 @@ mod tests {
             "read ran {:.1} s, {calls} pause checks, {domains} domains saved, {run:?}; pause to stop {} ms",
             start.elapsed().as_secs_f64(),
             stopped.as_millis()
+        );
+    }
+
+    /// PERF-048: how long Prepare's status takes with a chosen file in a
+    /// 5,000-entry folder, against the 200 ms page budget: 2.6 ms in a debug
+    /// build on 2026-11-21, so the offered list is not cached. Run by hand:
+    /// `cargo test -p freeorbit-uplink time_prepare_status -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing"]
+    fn time_prepare_status_in_a_big_folder() {
+        let (dir, core) = installed();
+        let folder = dir.path().join("Downloads");
+        std::fs::create_dir(&folder).unwrap();
+        for n in 0..5_000 {
+            std::fs::write(folder.join(format!("file-{n:04}.pdf")), b"x").unwrap();
+        }
+        for part in 2..=4 {
+            let name = format!("takeout-20261019T081234Z-1-{part:03}.zip");
+            std::fs::write(folder.join(name), b"x").unwrap();
+        }
+        let path = folder.join("takeout-20261019T081234Z-1-001.zip");
+        std::fs::write(&path, b"x").unwrap();
+        core.note_file(ID, super::FILE_KEY, &path).unwrap();
+        let ctx = core.context(ID).unwrap();
+        let start = std::time::Instant::now();
+        for _ in 0..20 {
+            let status = super::status(&ctx, None, None).unwrap();
+            assert_eq!(status.offered.len(), 3);
+        }
+        println!(
+            "prepare status, 5,000-entry folder: {:?} each",
+            start.elapsed() / 20
         );
     }
 
