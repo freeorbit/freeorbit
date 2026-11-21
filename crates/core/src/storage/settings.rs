@@ -1,4 +1,4 @@
-//! App settings: typed columns in `app.sqlite`'s single rows (docs/app/data-model.md).
+//! App settings: typed columns in `app.sqlite`'s single rows, the Settings part's store (FREE-STORE, D-APP-091, docs/app/data-model.md#settings).
 //! `app_setting` holds the user's choices and `app_state` what the app last did.
 //! Each column's fresh-install default is in the schema.
 
@@ -293,4 +293,39 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
         accent: accent(conn)?,
         look: crate::app::look::read(conn)?,
     })
+}
+
+/// The local month a moment falls in, `YYYY-MM`, by SQLite's own calendar.
+pub(crate) fn local_month(db: &Connection, at_seconds: u64) -> Result<String, CoreError> {
+    Ok(db.query_row(
+        "SELECT strftime('%Y-%m', ?1, 'unixepoch', 'localtime')",
+        params![at_seconds as i64],
+        |row| row.get(0),
+    )?)
+}
+
+/// Add to a month's Claude spend, in millionths of a dollar (APP-44).
+pub(crate) fn add_spend(
+    db: &Connection,
+    month: &str,
+    micros: u64,
+    estimated_micros: u64,
+) -> Result<(), CoreError> {
+    db.execute(
+        "INSERT INTO claude_spend (month, spent_usd_micros, estimated_usd_micros) VALUES (?1, ?2, ?3)
+         ON CONFLICT(month) DO UPDATE SET
+           spent_usd_micros = spent_usd_micros + excluded.spent_usd_micros,
+           estimated_usd_micros = estimated_usd_micros + excluded.estimated_usd_micros",
+        params![month, micros as i64, estimated_micros as i64],
+    )?;
+    Ok(())
+}
+
+/// Every month with Claude spend, newest first: month, spent, and estimated micros.
+pub(crate) fn spend_months(db: &Connection) -> Result<Vec<(String, i64, i64)>, CoreError> {
+    let mut statement = db.prepare(
+        "SELECT month, spent_usd_micros, estimated_usd_micros FROM claude_spend ORDER BY month DESC",
+    )?;
+    let rows = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }

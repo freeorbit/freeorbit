@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-071](closed/2026-W47.md#cmt-071) | Low | verified | get_flag and set_flag have no comment | crates/core/src/app/settings.rs:103 |
+| [PERF-052](closed/2026-W47.md#perf-052) | Low | verified | Saving an own company and adding chosen files commit each write alone | plugins/downlink/backend/src/companies/mine.rs:183 |
 | [STD-018](closed/2026-W47.md#std-018) | Info | verified | The sql schema check skips queries built from a store's constant | tools/check/sql-schema.mjs:109 |
 | [PERF-050](closed/2026-W47.md#perf-050) | Low | verified | keychain_entry and job have no index usable on plain plugin_id | crates/core/migrations/0001-schema.sql:95 |
 | [PERF-049](closed/2026-W47.md#perf-049) | Low | verified | Reading the Prepare status takes the plugin database's write lock | apps/desktop/src-tauri/src/commands/uplink/prepare.rs:50 |

@@ -1,6 +1,6 @@
 # App: data model
 
-What core keeps in `app.sqlite`, how it is shaped, and what removes it. Chunk 38t rebuilds the schema from this, as one starting migration (D-APP-084), and the code review checks it against this and the [data standards](../workflow/data-standards.md). Each plugin's own file has its own model: [Uplink](../plugins/uplink/data-model.md) and [Downlink](../plugins/downlink/data-model.md).
+What core keeps in `app.sqlite`, how it is shaped, and what removes it. Each part's SQL is in its store module in `crates/core/src/storage/` (D-APP-091). Chunk 38t rebuilds the schema from this, as one starting migration (D-APP-084), and the code review checks it against this and the [data standards](../workflow/data-standards.md). Each plugin's own file has its own model: [Uplink](../plugins/uplink/data-model.md) and [Downlink](../plugins/downlink/data-model.md).
 
 ## At a glance
 

@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use freeorbit_plugin_api::Migration;
 use rusqlite::Connection;
@@ -13,10 +14,21 @@ use rusqlite_migration::{Migrations, M};
 
 use crate::error::CoreError;
 
+pub mod files;
+pub mod jobs;
+pub mod journeys;
 pub mod paths;
+pub mod plugins;
+pub mod settings;
 pub mod sizes;
 
 use paths::{app_db_path, plugin_db_path, plugin_dir};
+
+/// The plugin a row belongs to: None for the app's own rows, which the
+/// schema keeps with a null `plugin_id` (docs/app/data-model.md, MOD-265).
+pub(crate) fn owner_of(plugin_id: &str) -> Option<&str> {
+    (plugin_id != freeorbit_plugin_api::RESERVED_ID).then_some(plugin_id)
+}
 
 /// Each plugin's open database, by plugin id.
 pub type PluginDbs = Arc<Mutex<HashMap<String, Arc<Mutex<Connection>>>>>;
@@ -81,8 +93,13 @@ pub fn open_plugin_db(
     open_with(&plugin_db_path(data_dir, plugin_id), migrations)
 }
 
+/// How long a statement waits on another connection's lock before it fails:
+/// the hot-paths doc's budget for a database lock (PERF-054).
+const BUSY_WAIT: Duration = Duration::from_secs(1);
+
 fn open_with(path: &Path, migrations: &'static [Migration]) -> Result<Connection, CoreError> {
     let mut conn = Connection::open(path)?;
+    conn.busy_timeout(BUSY_WAIT)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "foreign_keys", "ON")?;
     // Deleted rows are overwritten, not left in free pages, so text the user

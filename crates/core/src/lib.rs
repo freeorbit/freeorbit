@@ -14,7 +14,7 @@ pub mod plugin_host;
 pub mod storage;
 mod updates;
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
@@ -22,7 +22,7 @@ use std::thread::JoinHandle;
 use std::time::Instant;
 
 use freeorbit_plugin_api::{Capability, Manifest, Plugin, PluginContext, SilentProgress};
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::Serialize;
 use specta::Type;
 
@@ -38,8 +38,9 @@ pub use app::secrets::{
 pub use app::settings::{Accent, AppState, Appearance};
 pub use error::{CoreError, PermissionError};
 pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
-pub use plugin_host::journey::{JourneyPlace, PausedJourney, PluginReady};
+pub use plugin_host::journey::{PausedJourney, PluginReady};
 use plugin_host::permissions::PluginFlags;
+pub use storage::journeys::JourneyPlace;
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -142,7 +143,7 @@ impl Core {
         let app_db = Arc::new(Mutex::new(app_conn));
         {
             let db = app_db.lock().map_err(|_| CoreError::StorageLock)?;
-            jobs::pause_interrupted(&db)?;
+            crate::storage::jobs::pause_interrupted(&db)?;
         }
         let secrets = Arc::new(TrackedSecrets::new(secrets, app_db.clone()));
         let files = Arc::new(files::FileStore::new(app_db.clone()));
@@ -373,12 +374,7 @@ impl Core {
         &self,
         manifest: &Manifest,
     ) -> Result<Vec<String>, CoreError> {
-        let db = self.app_db()?;
-        let mut stmt =
-            db.prepare("SELECT tool_id FROM plugin_declined_ai_tool WHERE plugin_id = ?1")?;
-        let stored: HashSet<String> = stmt
-            .query_map(params![manifest.id], |row| row.get(0))?
-            .collect::<Result<_, _>>()?;
+        let stored = storage::plugins::declined_ai_tools(&*self.app_db()?, &manifest.id)?;
         Ok(manifest
             .ai_actions
             .iter()

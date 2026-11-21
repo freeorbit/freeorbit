@@ -11,13 +11,13 @@ use rmcp::service::RunningService;
 use rmcp::transport::streamable_http_client::StreamableHttpClientTransportConfig;
 use rmcp::transport::StreamableHttpClientTransport;
 use rmcp::{RoleClient, ServiceExt};
-use rusqlite::params;
 use serde::Serialize;
 use serde_json::{json, Value};
 use specta::Type;
 
 use crate::ai::assistant::{address_host, check_address, is_encrypted, is_this_computer};
 use crate::net::no_redirect_async_client;
+use crate::storage::plugins;
 use crate::{Core, CoreError};
 
 /// How long a listing may take. A tool runs for longer.
@@ -214,10 +214,7 @@ impl Core {
     /// The tool server addresses kept in settings, in the order they were
     /// added, whether or not they answer now (CMT-064).
     pub(crate) fn saved_tool_servers(&self) -> Result<Vec<String>, CoreError> {
-        let db = self.app_db()?;
-        let mut stmt = db.prepare("SELECT address FROM tool_server ORDER BY id")?;
-        let rows = stmt.query_map([], |row| row.get(0))?;
-        Ok(rows.collect::<Result<_, _>>()?)
+        plugins::tool_servers(&*self.app_db()?)
     }
 
     /// The saved servers and what each offers now. With the assistant off this
@@ -277,23 +274,15 @@ impl Core {
                 "That server has no tool that takes a piece of text.".into(),
             ));
         }
-        self.app_db()?.execute(
-            "INSERT OR IGNORE INTO tool_server (address) VALUES (?1)",
-            params![url.as_str()],
-        )?;
+        plugins::add_tool_server(&*self.app_db()?, url.as_str())?;
         self.tool_servers_with(Some((url.as_str(), listing)))
     }
 
     /// Forget a server, and any line that picked one of its tools. Nothing on
     /// the server changes.
     pub fn remove_tool_server(&self, address: &str) -> Result<(), CoreError> {
-        let db = self.app_db()?;
         // The schema takes each tool picked on it (plugin_tool_choice).
-        db.execute(
-            "DELETE FROM tool_server WHERE address = ?1",
-            params![address],
-        )?;
-        Ok(())
+        plugins::remove_tool_server(&*self.app_db()?, address)
     }
 }
 

@@ -1,7 +1,6 @@
 //! What the assistant panel shows for a plugin (APP-29, APP-30, APP-31): its
 //! instructions, the model it uses, and the plugin's recommendation.
 
-use rusqlite::{params, OptionalExtension};
 use serde::Serialize;
 use specta::Type;
 
@@ -9,6 +8,7 @@ use crate::ai::assistant::{address_host, check_address, is_encrypted, ModelChoic
 use crate::ai::cloud::is_cloud;
 use crate::ai::local::models::{ModelHome, ModelOption};
 use crate::ai::types::Target;
+use crate::storage::plugins;
 use crate::{app::settings, Core, CoreError};
 
 /// A plugin's suggested model, as a fixed card. No model's words reach it.
@@ -42,14 +42,7 @@ impl Core {
     /// The model a plugin uses: its own choice, or the default from Settings.
     pub fn plugin_model(&self, plugin_id: &str) -> Result<Option<String>, CoreError> {
         let db = self.app_db()?;
-        let own: Option<String> = db
-            .query_row(
-                "SELECT assistant_model FROM plugin WHERE id = ?1",
-                params![plugin_id],
-                |row| row.get(0),
-            )
-            .optional()?
-            .flatten();
+        let own = plugins::assistant_model(&db, plugin_id)?;
         Ok(match own {
             Some(model) => Some(model),
             None => settings::get(&db, settings::DEFAULT_MODEL)?,
@@ -60,10 +53,7 @@ impl Core {
     pub fn set_plugin_model(&self, plugin_id: &str, model: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
         self.require_confirmed(model)?;
-        self.app_db()?.execute(
-            "UPDATE plugin SET assistant_model = ?2 WHERE id = ?1",
-            params![plugin_id, model],
-        )?;
+        plugins::set_assistant_model(&*self.app_db()?, plugin_id, model)?;
         // The chat reads the model to mark a fresh start, so the panel hears
         // of the change and reads the chat again (APP-31, D-APP-081).
         self.chats.with_change(plugin_id, |_| ())
@@ -71,21 +61,13 @@ impl Core {
 
     /// Forget every plugin's choice of a model that has gone.
     pub(crate) fn clear_plugin_models(&self, model: &str) -> Result<(), CoreError> {
-        self.app_db()?.execute(
-            "UPDATE plugin SET assistant_model = NULL WHERE assistant_model = ?1",
-            params![model],
-        )?;
-        Ok(())
+        plugins::clear_assistant_model(&*self.app_db()?, model)
     }
 
     /// Stop suggesting a model for this plugin (APP-30).
     pub fn dismiss_model_tip(&self, plugin_id: &str) -> Result<(), CoreError> {
         self.require_on(plugin_id)?;
-        self.app_db()?.execute(
-            "UPDATE plugin SET is_model_tip_dismissed = 1 WHERE id = ?1",
-            params![plugin_id],
-        )?;
-        Ok(())
+        plugins::dismiss_model_tip(&*self.app_db()?, plugin_id)
     }
 
     /// Where this plugin's questions go, or None when no model is chosen.
@@ -126,15 +108,7 @@ impl Core {
         if self.plugin_model(plugin_id)?.is_some() {
             return Ok(None);
         }
-        let dismissed: bool = self
-            .app_db()?
-            .query_row(
-                "SELECT is_model_tip_dismissed FROM plugin WHERE id = ?1",
-                params![plugin_id],
-                |row| row.get(0),
-            )
-            .optional()?
-            .unwrap_or(false);
+        let dismissed = plugins::is_model_tip_dismissed(&*self.app_db()?, plugin_id)?;
         let status = self.model_status()?;
         let option = status
             .options

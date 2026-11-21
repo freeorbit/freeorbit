@@ -51,10 +51,6 @@ pub trait ApprovedFiles: Send + Sync {
     /// Every file chosen under the key, in the order they were chosen.
     fn list(&self, plugin_id: &str, key: &str) -> Result<Vec<ApprovedFile>, PluginError>;
 
-    /// Read-only handles to every file under the key, in list order. Empty
-    /// when nothing is chosen.
-    fn open(&self, plugin_id: &str, key: &str) -> Result<Vec<File>, PluginError>;
-
     /// Read-only handles to the named entries, in the order given.
     fn open_entries(
         &self,

@@ -17,6 +17,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | The scan | Bound by the disk, like the read, with progress at least every second | Progress writes: one a message before 37m1, each a synced commit of about 5 ms on ext4; at most four a second after (PERF-003) |
 | A copy or a save | Bound by the network or the disk, with a checkpoint at least every 64 messages | Not measured yet |
 | Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | A Takeout read paused at 97% of `d27-huge`, 1,497 domains to save, on ext4: 7,540 ms before 37m1, 17 ms after (one transaction, PERF-002) |
+| Waiting on a database lock | 1 s, then the statement fails, so a wait never outlasts a pause (PERF-054) | Not measured: one connection a file today |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 
 ## How large the data gets

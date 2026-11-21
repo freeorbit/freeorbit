@@ -8,8 +8,9 @@
 //! hold a plugin back.
 
 use freeorbit_plugin_api::{AccountAccess, Manifest};
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::Connection;
 
+use crate::storage::plugins;
 use crate::{app::settings, Core, CoreError, PermissionError};
 
 /// Each line that needs the user's approval: a stable key, and its wording.
@@ -63,10 +64,7 @@ fn required_lines(manifest: &Manifest) -> Vec<(String, String)> {
 /// Store every required line as approved.
 pub(crate) fn record_lines(conn: &Connection, manifest: &Manifest) -> Result<(), CoreError> {
     for (line, _) in required_lines(manifest) {
-        conn.execute(
-            "INSERT OR IGNORE INTO plugin_approved_line (plugin_id, line) VALUES (?1, ?2)",
-            params![manifest.id, line],
-        )?;
+        plugins::approve_line(conn, &manifest.id, &line)?;
     }
     Ok(())
 }
@@ -75,28 +73,18 @@ impl Core {
     /// What an updated plugin asks for that the user has not accepted.
     pub(crate) fn new_lines(&self, manifest: &Manifest) -> Result<Vec<String>, CoreError> {
         let db = self.app_db()?;
-        let installed: bool = db
-            .query_row(
-                "SELECT is_installed FROM plugin WHERE id = ?1",
-                params![manifest.id],
-                |row| row.get(0),
-            )
-            // Only a missing row means not installed; a failed read is an error,
-            // so a plugin is never let on past lines it has not shown (SEC-054).
-            .optional()?
-            .unwrap_or(false);
+        // Only a missing row means not installed; a failed read is an error,
+        // so a plugin is never let on past lines it has not shown (SEC-054).
+        let installed = plugins::flags(&db, &manifest.id)?.is_some_and(|(installed, _)| installed);
         if !installed {
             return Ok(Vec::new());
         }
-        let mut query =
-            db.prepare("SELECT 1 FROM plugin_approved_line WHERE plugin_id = ?1 AND line = ?2")?;
-        let mut lines = Vec::new();
-        for (line, label) in required_lines(manifest) {
-            if !query.exists(params![manifest.id, line])? {
-                lines.push(label);
-            }
-        }
-        Ok(lines)
+        let approved = plugins::approved_lines(&db, &manifest.id)?;
+        Ok(required_lines(manifest)
+            .into_iter()
+            .filter(|(line, _)| !approved.contains(line))
+            .map(|(_, label)| label)
+            .collect())
     }
 
     /// At launch, turn off any plugin with a line the user has not accepted.
@@ -104,10 +92,7 @@ impl Core {
         for plugin in &self.plugins {
             let manifest = plugin.manifest();
             if !self.new_lines(manifest)?.is_empty() {
-                self.app_db()?.execute(
-                    "UPDATE plugin SET is_enabled = 0 WHERE id = ?1",
-                    params![manifest.id],
-                )?;
+                plugins::set_enabled(&*self.app_db()?, &manifest.id, false)?;
                 self.pause_plugin_jobs(&manifest.id)?;
             }
         }
@@ -122,11 +107,7 @@ impl Core {
         }
         let db = self.app_db()?;
         record_lines(&db, &manifest)?;
-        db.execute(
-            "UPDATE plugin SET is_enabled = 1 WHERE id = ?1",
-            params![plugin_id],
-        )?;
-        Ok(())
+        plugins::set_enabled(&db, plugin_id, true)
     }
 
     /// Whether the user allows the check at launch. Off until they do (APP-20).

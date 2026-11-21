@@ -119,7 +119,7 @@ pub(crate) enum ModelHome {
 
 /// The job row of the download.
 fn job_id() -> String {
-    jobs::job_id(jobs::APP_JOBS, DOWNLOAD_KIND)
+    crate::storage::jobs::job_id(crate::storage::jobs::APP_JOBS, DOWNLOAD_KIND)
 }
 
 /// The whole percent of `total` that `done` is, 0 while the total is unknown.
@@ -161,7 +161,7 @@ impl DownloadRun {
             return;
         };
         let message = format!("{} of {}", format_bytes(done), format_bytes(total));
-        let _ = jobs::report(&db, &job_id(), done, total, &message);
+        let _ = crate::storage::jobs::report(&db, &job_id(), done, total, &message);
     }
 
     /// The runner program, fetched and unpacked unless it is already here.
@@ -231,10 +231,10 @@ impl DownloadRun {
                 finish(&db);
             }
             Err(Stop::Asked) => {
-                let _ = jobs::set_paused(&db, &job_id());
+                let _ = crate::storage::jobs::set_paused(&db, &job_id());
             }
             Err(Stop::Failed(message)) => {
-                let _ = jobs::set_failed(&db, &job_id(), &message);
+                let _ = crate::storage::jobs::set_failed(&db, &job_id(), &message);
             }
         }
     }
@@ -252,7 +252,7 @@ impl Drop for NotRunning {
 
 /// Clear the job row and the note of which model it was for.
 fn finish(db: &Connection) {
-    let _ = jobs::delete_job(db, jobs::APP_JOBS, DOWNLOAD_KIND);
+    let _ = crate::storage::jobs::delete_job(db, crate::storage::jobs::APP_JOBS, DOWNLOAD_KIND);
     let _ = settings::clear(db, settings::DOWNLOADING_MODEL);
 }
 
@@ -359,7 +359,9 @@ impl Core {
             .collect();
         let db = self.app_db()?;
         let model_id = settings::get(&db, settings::DOWNLOADING_MODEL)?;
-        let job = jobs::list(&db)?.into_iter().find(|job| job.id == job_id());
+        let job = crate::storage::jobs::list(&db)?
+            .into_iter()
+            .find(|job| job.id == job_id());
         let download = model_id.zip(job).map(|(id, job)| {
             let label = catalog
                 .models
@@ -409,8 +411,14 @@ impl Core {
         let runner = self.catalog()?.runner;
         {
             let db = self.app_db()?;
-            jobs::delete_job(&db, jobs::APP_JOBS, DOWNLOAD_KIND)?;
-            jobs::start(&db, jobs::APP_JOBS, DOWNLOAD_KIND, "Downloading model", "")?;
+            crate::storage::jobs::delete_job(&db, crate::storage::jobs::APP_JOBS, DOWNLOAD_KIND)?;
+            crate::storage::jobs::start(
+                &db,
+                crate::storage::jobs::APP_JOBS,
+                DOWNLOAD_KIND,
+                "Downloading model",
+                "",
+            )?;
             settings::set(&db, settings::DOWNLOADING_MODEL, &model.id)?;
         }
         self.download.cancel.store(false, Ordering::SeqCst);
@@ -443,7 +451,7 @@ impl Core {
     /// Carry on a download a quit interrupted, if the assistant is still on.
     pub(crate) fn resume_model_download(&self) -> Result<(), CoreError> {
         let model_id = settings::get(&*self.app_db()?, settings::DOWNLOADING_MODEL)?;
-        let job = jobs::list(&*self.app_db()?)?
+        let job = crate::storage::jobs::list(&*self.app_db()?)?
             .into_iter()
             .find(|job| job.id == job_id());
         let paused = job.is_some_and(|job| job.state == freeorbit_plugin_api::JobState::Paused);

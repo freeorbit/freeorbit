@@ -517,7 +517,10 @@ fn a_picked_file_that_is_gone_is_named_as_missing() {
     assert!(gone.missing);
     assert_eq!(gone.name, "takeout-001.zip");
     assert_eq!(gone.bytes, 0);
-    let err = ctx.open_file("picked").unwrap_err().to_string();
+    let err = ctx
+        .open_entries("picked", &[gone.entry])
+        .unwrap_err()
+        .to_string();
     assert!(err.contains("no longer where you picked it"), "{err}");
 
     core.apply(

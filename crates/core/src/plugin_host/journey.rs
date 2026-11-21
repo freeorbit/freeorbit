@@ -1,21 +1,11 @@
 //! Where the user left a journey, so the next launch can offer to resume
 //! (APP-09, APP-10, APP-11).
 
-use rusqlite::params;
 use serde::Serialize;
 use specta::Type;
 
+use crate::storage::journeys::{self, JourneyPlace};
 use crate::{Core, CoreError, PermissionError};
-
-/// Where a journey was left (APP-09, APP-10, APP-11). An empty part is the
-/// overview. The item is the step inside a part, empty until a part page sets it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct JourneyPlace {
-    pub plugin_id: String,
-    pub part: String,
-    pub item: String,
-}
 
 /// Whether a paused journey's plugin can open now (APP-11.5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
@@ -56,18 +46,13 @@ impl Core {
         if !flags.enabled {
             return Err(PermissionError::TurnedOff(plugin_id.to_owned()).into());
         }
-        // `use_order` orders journeys by when each was last moved in (APP-11.4).
-        self.app_db()?.execute(
-            "INSERT INTO journey_place (plugin_id, part, item, use_order)
-             VALUES (?1, ?2, ?3, (SELECT COALESCE(MAX(use_order), 0) + 1 FROM journey_place))
-             ON CONFLICT(plugin_id) DO UPDATE SET part = ?2, item = ?3, use_order = excluded.use_order",
-            params![plugin_id, part, item],
-        )?;
-        Ok(JourneyPlace {
+        let place = JourneyPlace {
             plugin_id: plugin_id.to_owned(),
             part: part.to_owned(),
             item: item.to_owned(),
-        })
+        };
+        journeys::set_place(&*self.app_db()?, &place)?;
+        Ok(place)
     }
 
     /// The last-used journey whose plugin is installed and on, which a part
@@ -87,27 +72,7 @@ impl Core {
     /// that, so launch can offer to turn it on or approve; an uninstalled one
     /// is not listed (APP-11.5).
     pub fn paused_journeys(&self) -> Result<Vec<PausedJourney>, CoreError> {
-        let rows: Vec<(JourneyPlace, bool)> = {
-            let db = self.app_db()?;
-            let mut stmt = db.prepare(
-                "SELECT journey_place.plugin_id, part, item, plugin.is_enabled
-                 FROM journey_place
-                 JOIN plugin ON plugin.id = journey_place.plugin_id
-                 WHERE plugin.is_installed = 1
-                 ORDER BY use_order DESC",
-            )?;
-            let rows = stmt.query_map([], |row| {
-                Ok((
-                    JourneyPlace {
-                        plugin_id: row.get(0)?,
-                        part: row.get(1)?,
-                        item: row.get(2)?,
-                    },
-                    row.get(3)?,
-                ))
-            })?;
-            rows.collect::<Result<_, _>>()?
-        };
+        let rows = journeys::installed_places(&*self.app_db()?)?;
         rows.into_iter()
             // A plugin this build does not ship has nothing to resume into (ERR-062).
             .filter(|(place, _)| self.plugin(&place.plugin_id).is_ok())
@@ -129,10 +94,6 @@ impl Core {
 
     /// Forget where this plugin's journey was left.
     pub(crate) fn clear_journey_place(&self, plugin_id: &str) -> Result<(), CoreError> {
-        self.app_db()?.execute(
-            "DELETE FROM journey_place WHERE plugin_id = ?1",
-            params![plugin_id],
-        )?;
-        Ok(())
+        journeys::clear_place(&*self.app_db()?, plugin_id)
     }
 }

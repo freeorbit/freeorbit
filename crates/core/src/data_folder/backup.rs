@@ -16,7 +16,7 @@ use flate2::write::GzEncoder;
 use flate2::Compression;
 use freeorbit_plugin_api::cap_tar_records;
 use reqwest::Url;
-use rusqlite::{params, Connection, OpenFlags};
+use rusqlite::{Connection, OpenFlags};
 use tar::{Archive, EntryType};
 use unicode_normalization::UnicodeNormalization;
 
@@ -350,7 +350,8 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
 /// until the user starts it again, a server off this computer has to be entered
 /// again, and every tool line asks first.
 fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
-    conn.execute_batch("DELETE FROM job; DELETE FROM save_target;")?;
+    storage::jobs::delete_all(conn)?;
+    storage::files::clear_save_targets(conn)?;
     let address = settings::get(conn, settings::OLLAMA_ADDRESS)?;
     if address
         .as_deref()
@@ -358,14 +359,13 @@ fn distrust_restored_settings(conn: &Connection) -> Result<(), CoreError> {
     {
         settings::clear(conn, settings::OLLAMA_ADDRESS)?;
     }
-    conn.execute("UPDATE plugin_tool_use SET permission = 'ask'", [])?;
-    let saved: Vec<String> = conn
-        .prepare("SELECT address FROM tool_server")?
-        .query_map([], |row| row.get(0))?
-        .collect::<Result<_, _>>()?;
+    storage::plugins::ask_every_tool_use(conn)?;
     // A tool server's removal takes each tool picked on it (plugin_tool_choice).
-    for address in saved.iter().filter(|address| !on_this_computer(address)) {
-        conn.execute("DELETE FROM tool_server WHERE address = ?1", [address])?;
+    for address in storage::plugins::tool_servers(conn)?
+        .iter()
+        .filter(|address| !on_this_computer(address))
+    {
+        storage::plugins::remove_tool_server(conn, address)?;
     }
     Ok(())
 }
@@ -394,17 +394,11 @@ fn keep_secret_list(conn: &Connection, replaced: &Path) -> Result<(), CoreError>
     for (plugin_id, key) in saved_keys(&old)? {
         // The app's own entries are null; the restored data may predate a
         // plugin, so its row is added to say it is known.
-        let owner = (plugin_id != freeorbit_plugin_api::RESERVED_ID).then_some(&plugin_id);
+        let owner = storage::owner_of(&plugin_id);
         if let Some(plugin_id) = owner {
-            conn.execute(
-                "INSERT OR IGNORE INTO plugin (id) VALUES (?1)",
-                params![plugin_id],
-            )?;
+            storage::plugins::know(conn, plugin_id)?;
         }
-        conn.execute(
-            "INSERT OR IGNORE INTO keychain_entry (plugin_id, secret_name) VALUES (?1, ?2)",
-            params![owner, key],
-        )?;
+        storage::plugins::add_keychain_entry(conn, owner, &key)?;
     }
     Ok(())
 }
