@@ -124,3 +124,4 @@ Downlink's risk, budgets, and Types. One ask page for Ken, marked only where wro
 - 2026-11-20: 37z done across Uplink and Downlink screens; 38r (frame redraws) and 38s (review fixes) added.
 - 2026-11-21: 38u started on `downlink/data-model-reset`: Downlink's data model and schema reset (D-APP-084 to D-APP-088).
 - 2026-11-21: 38u done: Downlink's plugin.sqlite reset to one 0001-schema.sql of 11 STRICT tables (data-model.md, D-DR-067), its SQL in three store modules; deep review fixed 13 findings, and the sql schema check now fills constant templates (D-APP-090).
+- 2026-11-22: 38r done: dr-requests-complaint gets Save the letter (D-DS-058), and the send step its print icon too (D-DS-062).

@@ -13,13 +13,18 @@
     <span class="pill s-progress">In progress</span>
   </header>
 
+  <!-- D-DS-048: with the assistant open, the tabs keep their counts on one
+       line and the step's links move under them; the list keeps its width. -->
   <nav class="tabs">
     <span class="tab">Scan <span class="status s-done">Done</span></span>
     <span class="tab active">Checklist <span class="status">90 of 142</span></span>
+    <span class="tab">Guides <span class="status">29 to find</span></span>
     <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="small accent-text push" style="align-self: center">About this step</span>
-    <span class="btn small" style="align-self: center"><span class="i i-file-down"></span>Export</span>
   </nav>
+  <div class="hstack tight mb-2" style="justify-content: flex-end">
+    <span class="small accent-text">About this step</span>
+    <span class="btn small"><span class="i i-file-down"></span>Export</span>
+  </div>
 
   <div class="panel tight hstack mb-4" style="gap: var(--space-4)">
     <div class="progress" style="width: 130px"><span class="s-done" style="width: 45%"></span><span class="soft" style="width: 6%"></span><span class="soft" style="width: 4%"></span><span class="faint" style="width: 8%"></span></div>
@@ -30,7 +35,7 @@
     <span class="small strong">To do 52</span>
   </div>
 
-  <div class="split" style="grid-template-columns: 250px 1fr">
+  <div class="split" style="grid-template-columns: 320px 1fr">
     <section class="panel tight fill">
       <div class="field placeholder hstack tight mb-2"><span class="i i-search"></span>Search by name or domain</div>
       <div class="hstack tight">
@@ -67,12 +72,12 @@
         <span class="btn small outline">Explain why it was flagged</span>
       </div>
 
-      <div class="guide mt-2">
+      <div class="guide mt-2" style="overflow: auto; overflow-wrap: anywhere">
         <div class="guide-sec">
           <div class="guide-head"><span class="chev"></span>Where to change it</div>
           <div class="guide-body">
             <p>chase.com › Profile &amp; settings › Contact info</p>
-            <div class="hstack"><span class="btn small out">Contact info </span><span class="btn small out">Security settings </span></div>
+            <div class="hstack" style="flex-wrap: wrap"><span class="btn small out">Contact info </span><span class="btn small out">Security settings </span></div>
           </div>
         </div>
         <div class="guide-sec">

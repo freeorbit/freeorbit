@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-062 | 2026-11-22 | Save the letter shows the print icon on both the send and the complaint step, in the app and the frames. | One control, one look; the controls check found it drawn two ways after 38r (Ken, 2026-11-22). | active |
 | D-DS-061 | 2026-11-21 | Before the read, the first step's note: the frames' Not started, or the app's Chosen. Not read yet.? Keep the app, redraw the frames | Chosen. Not read yet. says files are waiting, which Not started hides; the three gm-prepare-files frames get the app's words. | active |
 | D-DS-060 | 2026-11-20 | The guide editor keeps its numbered steps, arrows, link-button row, and sources footer; gm-guides-edit is redrawn to match (37z). | Those controls came with the editor stories after the frame was drawn; Ken chose to keep the app, 2026-11-20. | active |
 | D-DS-059 | 2026-11-20 | With the assistant open, request rows keep the status on the right and wrap names; the frame stacks the status under the name. Which? Follow the frame | Code follows the frame, with the Accounts layout question above, in the same new chunk. | active |

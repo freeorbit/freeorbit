@@ -65,34 +65,38 @@
         <span class="small muted">Change email</span>
         <span class="small muted push">Found by the assistant on 13 Nov 2026</span>
       </div>
-      <div class="guide guide-edit mt-3">
-        <div class="hstack tight" style="padding: var(--space-2) var(--space-3)">
-          <span class="seg"><span class="on">Sections</span><span>One note</span></span>
-          <span class="small muted push">Saving makes it your own guide.</span>
-        </div>
+      <!-- D-DS-060: the editor as built: numbered steps with ×, move arrows, a link-button row, and the found sources below. -->
+      <p class="mt-2">Saving makes it your own guide, with the found sources kept.</p>
+      <div class="hstack tight mt-2">
+        <span class="seg"><span class="on">Sections</span><span>One note</span></span>
+        <span class="small muted">Change, add, move, or remove sections.</span>
+      </div>
+      <div class="guide guide-edit mt-2">
         <div class="guide-sec">
           <div class="guide-head">
             <span class="chev"></span>
             <span class="field" style="width: 240px; font-weight: 400">Steps</span>
             <span class="seg"><span>Paragraph</span><span class="on">Steps</span></span>
-            <span class="small muted push" style="font-weight: 400">Remove</span>
+            <span class="arrows push"><span class="arrow dim">↑</span><span class="arrow dim">↓</span></span>
+            <span class="small muted" style="font-weight: 400">Remove</span>
           </div>
           <div class="guide-body vstack" style="gap: var(--space-2)">
-            <div class="field">Sign in at northbank.test and open Settings.</div>
-            <div class="field">Choose Personal details, then Email.</div>
-            <div class="field">Enter your new address and choose Save.</div>
-            <div class="field">Open the link Northbank sends to the new address.</div>
+            <div class="hstack tight"><span class="badge">1</span><span class="field grow">Sign in at northbank.test and open Settings.</span><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="badge">2</span><span class="field grow">Choose Personal details, then Email.</span><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="badge">3</span><span class="field grow">Enter your new address and choose Save.</span><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="badge">4</span><span class="field grow">Open the link Northbank sends to the new address.</span><span class="small muted">×</span></div>
             <a class="small">+ Add a step</a>
+            <div class="hstack tight"><span class="field" style="width: 150px">Contact details</span><span class="field grow">https://www.northbank.test/settings/contact</span><span class="small muted">×</span></div>
+            <a class="small">+ Add a link button</a>
           </div>
         </div>
-        <div class="guide-sources">
-          <span class="sources-label">Sources</span>
-          <a>Update your contact details ×</a>
-          <a>Online banking settings ×</a>
-          <span class="checked">Read 13 Nov 2026</span>
-        </div>
       </div>
-      <div class="hstack tight mt-3 small"><a>+ Add a section</a></div>
+      <div class="hstack tight mt-3 small" style="flex-wrap: wrap">
+        <a>+ Add a section</a>
+        <span class="muted push">Sources for the first version</span>
+        <a>Update your contact details ×</a>
+        <a>Online banking settings ×</a>
+      </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3); flex-wrap: wrap">
         <span class="btn small" style="opacity: 0.5">Back</span>
         <span class="small muted">The guide stays on this computer.</span>
