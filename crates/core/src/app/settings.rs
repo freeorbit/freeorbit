@@ -100,6 +100,7 @@ pub fn set(conn: &Connection, setting: Setting, value: &str) -> Result<(), CoreE
     Ok(())
 }
 
+/// One saved flag; false when its row is missing.
 pub fn get_flag(conn: &Connection, setting: Setting) -> Result<bool, CoreError> {
     let sql = format!(
         "SELECT {} FROM {} WHERE id = 1",
@@ -111,6 +112,7 @@ pub fn get_flag(conn: &Connection, setting: Setting) -> Result<bool, CoreError> 
         .unwrap_or(false))
 }
 
+/// Save one flag.
 pub fn set_flag(conn: &Connection, setting: Setting, on: bool) -> Result<(), CoreError> {
     let sql = format!(
         "UPDATE {} SET {} = ?1 WHERE id = 1",

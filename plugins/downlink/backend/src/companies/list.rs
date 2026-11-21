@@ -144,17 +144,8 @@ pub fn shipped() -> &'static CompanyList {
 pub(crate) fn current(
     conn: &freeorbit_plugin_api::rusqlite::Connection,
 ) -> std::borrow::Cow<'static, CompanyList> {
-    use freeorbit_plugin_api::rusqlite::OptionalExtension;
     if cfg!(debug_assertions) {
-        let text: Option<String> = conn
-            .query_row(
-                "SELECT toml FROM test_company_list WHERE id = 1",
-                [],
-                |row| row.get(0),
-            )
-            .optional()
-            .ok()
-            .flatten();
+        let text = super::store::test_list(conn).ok().flatten();
         if let Some(list) = text.and_then(|text| parse(&text).ok()) {
             return std::borrow::Cow::Owned(list);
         }
@@ -174,14 +165,7 @@ pub fn load_test_list(
         ));
     }
     parse(text)?;
-    ctx.with_db(|conn| {
-        conn.execute(
-            "INSERT INTO test_company_list (id, toml) VALUES (1, ?1)
-             ON CONFLICT(id) DO UPDATE SET toml = excluded.toml",
-            [text],
-        )?;
-        Ok(())
-    })
+    ctx.with_db(|conn| Ok(super::store::save_test_list(conn, text)?))
 }
 
 #[cfg(test)]

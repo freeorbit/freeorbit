@@ -174,6 +174,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/downlink/user-stories.md](plugins/downlink/user-stories.md) | `DR-` stories, grouped by block. |
 | [plugins/downlink/story-changes.md](plugins/downlink/story-changes.md) | When each `DR-` acceptance line was added or changed, and its decision. |
 | [plugins/downlink/user-flows.md](plugins/downlink/user-flows.md) | Mermaid flows per block, and the hand-over from Uplink. |
+| [plugins/downlink/data-model.md](plugins/downlink/data-model.md) | Step 3: what Downlink keeps in its `plugin.sqlite`: residence, companies and their domains, requests with their rights and events. |
 | [plugins/downlink/design/screens.md](plugins/downlink/design/screens.md) | Downlink frames, mapped to `DR-` stories. |
 | [plugins/downlink/architecture.md](plugins/downlink/architecture.md) | Step 3: storage, dates and deadlines, law data, the company list, sending without sending, the hand-over. |
 | [plugins/downlink/test-data/README.md](plugins/downlink/test-data/README.md) | Step 3: the Downlink test-data folder, written blind from stories and flows.<br>• One file per flow area: rules, datasets, fixtures, journey states, gaps<br>• `core.md` holds shared rules and personas; the README indexes the areas |

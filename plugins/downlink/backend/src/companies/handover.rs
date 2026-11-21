@@ -7,12 +7,13 @@
 
 use std::collections::{HashMap, HashSet};
 
-use freeorbit_plugin_api::rusqlite::{params, OptionalExtension};
 use freeorbit_plugin_api::{HandoverFields, HandoverReceipt, PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
 use super::list::{CompanyList, ListedCompany};
+use super::mine::Origin;
+use super::store::{self, NewCompany};
 use super::{fold, host, registered, Existing, Skipped};
 use crate::dates::Date;
 
@@ -95,43 +96,29 @@ pub(crate) fn receive_with(
                 continue;
             }
             existing.add(&service.name, slug, &service.domains);
-            let domains = service.domains.join("\n");
-            match matched {
-                Some(company) => {
-                    tx.execute(
-                        "INSERT INTO company
-                            (name, email, form, postal, origin, slug, checked, domains, added)
-                         VALUES (?1, ?2, ?3, ?4, 'uplink', ?5, ?6, ?7, ?8)",
-                        params![
-                            service.name,
-                            company.email,
-                            company.form,
-                            company.postal,
-                            company.slug,
-                            list.imported,
-                            domains,
-                            day.to_string()
-                        ],
-                    )?;
-                }
-                None => {
-                    tx.execute(
-                        "INSERT INTO company (name, origin, domains, added)
-                         VALUES (?1, 'uplink', ?2, ?3)",
-                        params![service.name, domains, day.to_string()],
-                    )?;
-                }
-            }
+            store::insert(
+                tx,
+                &NewCompany {
+                    name: &service.name,
+                    email: matched.and_then(|company| company.email.as_deref()),
+                    form: matched.and_then(|company| company.form.as_deref()),
+                    postal: matched.and_then(|company| company.postal.as_deref()),
+                    origin: Origin::Uplink,
+                    listed: matched.map(|company| (company.slug.as_str(), list.imported.as_str())),
+                    domains: &service.domains,
+                    added: day,
+                },
+            )?;
             receipt.added += 1;
         }
-        tx.execute(
-            "INSERT INTO handover (received, sent, added, already) VALUES (?1, ?2, ?3, ?4)",
-            params![
-                day.to_string(),
-                services.len() as u32,
-                receipt.added,
-                receipt.already
-            ],
+        store::save_handover(
+            tx,
+            &Handover {
+                received: day.to_string(),
+                sent: services.len() as u32,
+                added: receipt.added,
+                already: receipt.already,
+            },
         )?;
         Ok(receipt)
     })
@@ -139,22 +126,7 @@ pub(crate) fn receive_with(
 
 /// The last hand-over, if there was one.
 pub fn last(ctx: &PluginContext) -> Result<Option<Handover>, PluginError> {
-    ctx.with_db(|conn| {
-        Ok(conn
-            .query_row(
-                "SELECT received, sent, added, already FROM handover ORDER BY id DESC LIMIT 1",
-                [],
-                |row| {
-                    Ok(Handover {
-                        received: row.get(0)?,
-                        sent: row.get(1)?,
-                        added: row.get(2)?,
-                        already: row.get(3)?,
-                    })
-                },
-            )
-            .optional()?)
-    })
+    ctx.with_db(|conn| Ok(store::last_handover(conn)?))
 }
 
 /// The name and domains of one item. Any other field is dropped. An item
@@ -267,11 +239,11 @@ mod tests {
     /// The company of this name, with its slug.
     fn slug_of(ctx: &PluginContext, name: &str) -> Option<String> {
         ctx.with_db(|conn| {
-            Ok(
-                conn.query_row("SELECT slug FROM company WHERE name = ?1", [name], |row| {
-                    row.get::<_, Option<String>>(0)
-                })?,
-            )
+            Ok(conn.query_row(
+                "SELECT list_slug FROM company WHERE name = ?1",
+                [name],
+                |row| row.get::<_, Option<String>>(0),
+            )?)
         })
         .unwrap()
     }
@@ -546,8 +518,11 @@ mod tests {
         let dump: String = ctx
             .with_db(|conn| {
                 let mut statement = conn.prepare(
-                    "SELECT name || ifnull(email,'') || ifnull(form,'') || ifnull(postal,'')
-                        || ifnull(slug,'') || domains || added FROM company",
+                    "SELECT name || ifnull(email, '') || ifnull(form_address, '')
+                        || ifnull(postal_address, '') || ifnull(list_slug, '')
+                        || ifnull((SELECT group_concat(domain, '') FROM company_domain
+                                   WHERE company_domain.company_id = company.id), '')
+                        || added_on FROM company",
                 )?;
                 let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
                 Ok(rows.collect::<Result<Vec<_>, _>>()?.concat())

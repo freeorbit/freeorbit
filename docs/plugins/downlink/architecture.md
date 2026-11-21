@@ -44,23 +44,12 @@ plugins/downlink/
 
 ## Storage
 
-One SQLite file, with numbered migrations like Uplink's.
-
-| Table | Holds |
-| --- | --- |
-| `residence` | One row: the country code, or a country not covered |
-| `company` | Name, email, web form, postal address, where it came from (list, own, Uplink), the list entry's slug and check date, domains, the user's reference number |
-| `company_detail` | The user's name and the address or account they use with that company (DR-07) |
-| `request` | Company, the rights asked, the correction text, the law id and the country it was made under, the letter as sent, the way it was sent |
-| `request_event` | One row per status change: the status, its date, a note, and any value it carries (new due date, the reason, the ticks of a part answer) |
-| `follow_up` | A reminder or a complaint: its letter as sent, its date, the regulator's reference |
-| `check_later` | The check date after an erasure (DR-15) |
-| `handover` | When services came from Uplink, and how many (DR-05) |
+One SQLite file, its tables and what removes them in [data-model.md](data-model.md), with its SQL in one store module per part: `companies/store.rs`, `requests/store.rs`, and `residence/store.rs` (D-APP-087).
 
 - **Status is the last event.** The current status of a request is its last `request_event`, so the history and the status cannot disagree. Reopen (DR-14) adds an event with the status before the close.
 - **Late is never stored.** It is worked out from the events and today's date each time the overview or a request is read (DR-01, DR-09).
 - **What it keeps.** No reply text, no file a company sent, and no ID document. The pasted text for DR-18 lives only in the assistant's memory.
-- **Remove** (DR-17) deletes the company or request rows and their events, letters, and checks in one transaction. A company's only request takes the company with it. Core opens every database with `secure_delete` on, and the remove empties the write-ahead log after, so removed text is not left in the file.
+- **Remove** (DR-17) deletes the company or request rows and their events, letters, and checks in one transaction. Removing a company's only request keeps the company (D-DR-059). Core opens every database with `secure_delete` on, and the remove empties the write-ahead log after, so removed text is not left in the file.
 
 ## Dates and deadlines
 

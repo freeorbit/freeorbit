@@ -1,13 +1,13 @@
 //! What a change of where I live does to requests not sent yet, and the
 //! note it leaves on a letter in my own words (DR-02, DR-07).
 
-use freeorbit_plugin_api::rusqlite::{params, Connection};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::PluginError;
 use serde::Serialize;
 use specta::Type;
 
-use super::store::{law_of, read, Stored, WrittenUnder, SELECT};
-use crate::laws::Law;
+use super::store::{move_unsent, unsent, Stored, WrittenUnder};
+use crate::laws::{law_of, Law};
 use crate::residence::Residence;
 
 /// Where the user lives changed: every request not sent yet takes the new
@@ -21,12 +21,7 @@ pub(crate) fn follow_move(conn: &Connection, lives: &Residence) -> Result<(), Pl
     let now = new_law.map_or(WrittenUnder::ByHand, |law| {
         WrittenUnder::Law(law.name.clone())
     });
-    let unsent: Vec<Stored> = {
-        let mut statement = conn.prepare(&format!("{SELECT} WHERE sent_on IS NULL"))?;
-        let rows = statement.query_map([], read)?.collect::<Result<_, _>>()?;
-        rows
-    };
-    for row in unsent {
+    for row in unsent(conn)? {
         let own_words = row.edited && row.letter.is_some();
         let moved_from = own_words
             .then(|| {
@@ -37,16 +32,13 @@ pub(crate) fn follow_move(conn: &Connection, lives: &Residence) -> Result<(), Pl
                 })
             })
             .filter(|from| *from != now);
-        conn.execute(
-            "UPDATE request SET law_id = ?2, country = ?3, state = ?4, moved_from = ?5
-             WHERE id = ?1 AND sent_on IS NULL",
-            params![
-                row.id,
-                new_law.map(|law| &law.id),
-                lives.country,
-                lives.state,
-                moved_from.as_ref().map(WrittenUnder::as_stored)
-            ],
+        move_unsent(
+            conn,
+            row.id,
+            new_law.map(|law| law.id.as_str()),
+            &lives.country,
+            lives.state.as_deref(),
+            moved_from.as_ref(),
         )?;
     }
     Ok(())

@@ -232,7 +232,8 @@ None of these knows any feature.
   - No doc-tests run, as the workspace has none; `cargo test --workspace --doc` runs one if it is written. Plain `cargo test --workspace` still runs everything, one binary after another.
 - The `sql schema` step runs `tools/check/sql-schema.mjs` (FREE-SQL, D-APP-088), in about a second.
   - For each crate with `migrations/` beside `src/`, it runs the migrations into an in-memory SQLite through Node's own `node:sqlite`.
-  - It prepares every SQL string literal in `src/` outside test modules, so a table or column the schema lacks fails, even in code no test runs. `format!` templates are counted, not checked.
+  - It prepares every SQL string literal in `src/` outside test modules, so a table or column the schema lacks fails, even in code no test runs.
+  - A `format!` template has each `{NAME}` filled from the file's string constants, then is prepared too. One with `{}` is counted, not checked, and a name that is not a constant warns until 38v, then fails (D-APP-090).
 - `pnpm test:times` runs each Rust test binary through `tools/check/test-times.mjs`, writes every test's time to `.cache/test-times.json`, prints the slowest ten, and names a test over 5 s without failing (D-APP-074). It sets `RUSTC_BOOTSTRAP=1` for that run only, for libtest's per-test times. It is not a `pnpm check` step.
 - `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
 - `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.

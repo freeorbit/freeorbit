@@ -16,10 +16,11 @@ use super::progress::{
     answered_in_full, came, days_late, deadline, ordered, owes_answer, received, status, Deadline,
     Event, EventKind, Status,
 };
-use super::store::{details_for, events_for, law_of, offer_for, stored, Stored};
+use super::store::{details_for, events_for, offer_for, stored, Stored};
 use super::SentBy;
 use crate::companies::mine::{my_company, Contact, MyCompany};
 use crate::dates::{due_date, Date};
+use crate::laws::law_of;
 use crate::laws::{plain, shipped, Law, RightId};
 use crate::residence::RegulatorView;
 
@@ -350,13 +351,7 @@ pub fn letter_check(
 /// Whether the request is still here, with its company on the list. A caller
 /// that treats a gone request as nothing asks this first (ERR-017).
 pub fn request_exists(ctx: &PluginContext, id: u32) -> Result<bool, PluginError> {
-    ctx.with_db(|conn| {
-        Ok(conn.query_row(
-            "SELECT EXISTS (SELECT 1 FROM request JOIN company ON company.id = request.company_id WHERE request.id = ?1)",
-            [id],
-            |row| row.get(0),
-        )?)
-    })
+    ctx.with_db(|conn| super::store::exists(conn, id))
 }
 
 /// A request with what its follow-up letters are filled from.

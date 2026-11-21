@@ -137,9 +137,7 @@ impl Plugin for Downlink {
 
 /// What the overview shows, read afresh on each open (DR-01).
 pub fn overview(ctx: &PluginContext) -> Result<Overview, PluginError> {
-    let companies: u32 = ctx.with_db(|conn| {
-        Ok(conn.query_row("SELECT COUNT(*) FROM company", [], |row| row.get(0))?)
-    })?;
+    let companies = ctx.with_db(|conn| Ok(companies::store::count(conn)?))?;
     Ok(Overview {
         residence: residence(ctx)?,
         companies,

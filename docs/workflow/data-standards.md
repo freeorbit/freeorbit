@@ -90,12 +90,12 @@ This project adds:
 - **FREE-FILE.** Each database is its own file, so a row that refers to another file's row, such as a plugin's note on one of core's chosen files, cannot have a foreign key. Its data model lists it under Exceptions, against DATA-FK, and says what clears it when the other row goes.
 - **FREE-JSON.** A JSON column has `check (json_valid(x))`, and `json_type(x) = 'array'` or `'object'` for its shape. A list the app filters or matches on is a child table instead (D-APP-085).
 - **FREE-START.** Each crate's schema starts from one migration, `0001-schema.sql`, made before the first release (D-APP-084). After it, DATA-MIGRATE holds in full.
-- **FREE-NAME.** Constraints and indexes are named as DATA-CONSTRAINT says: `fk_<table>_<column>`, `check_<table>_<what>`, `unique_<table>_<columns>`, and `index_<table>_on_<columns>`.
+- **FREE-NAME.** Constraints and indexes are named as DATA-CONSTRAINT says: `fk_<table>_<column>`, `check_<table>_<what>`, `unique_<table>_<columns>`, and `index_<table>_on_<columns>`. A check written on one column stays unnamed, since SQLite's error shows its expression and so its column; a check across columns, or a table's one-row check, is named (MOD-259).
 - **FREE-STORE.** Each data-model part's SQL lives in one store module for that part, which owns its queries and their row mapping (D-APP-087).
 - **FREE-SQL.** SQL is a string literal beside the Rust that runs it (D-APP-088).
   - `format!` builds SQL only from names held in constants in the same module, and says so in a comment. Every value is a bound parameter.
   - A long or multi-statement query may go in a `.sql` file beside its store module, read with `include_str!`.
-  - `tools/check/sql-schema.mjs` prepares every literal against its crate's migrated schema, in the full check. A statement it cannot prepare fails the check.
+  - `tools/check/sql-schema.mjs` prepares every literal against its crate's migrated schema, in the full check, a template filled from the file's constants (D-APP-090). A statement it cannot prepare fails the check.
 <!-- /wf:local data -->
 
 ## Sources

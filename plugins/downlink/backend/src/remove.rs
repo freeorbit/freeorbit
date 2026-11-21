@@ -4,14 +4,15 @@
 //! write-ahead log is emptied after, so the removed text is not left in the
 //! file. A letter already sent is not unsent, and nobody is contacted.
 
-use freeorbit_plugin_api::rusqlite::{Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::Serialize;
 use specta::Type;
 
-use crate::companies::{contact_domains, Skipped};
+use crate::companies::{self, contact_domains, Skipped};
 use crate::dates::Date;
 use crate::export::Target;
+use crate::requests;
 
 /// What a removal takes, for the dialog to say before it asks.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -34,24 +35,15 @@ fn scope(conn: &Connection, target: Target) -> Result<(u32, bool), PluginError> 
     let missing = || PluginError::Other("That is no longer on your list.".into());
     match target {
         Target::Company { id } => {
-            let found: Option<u32> = conn
-                .query_row("SELECT id FROM company WHERE id = ?1", [id], |row| {
-                    row.get(0)
-                })
-                .optional()?;
-            Ok((found.ok_or_else(missing)?, true))
+            if !companies::store::exists(conn, id)? {
+                return Err(missing());
+            }
+            Ok((id, true))
         }
         // Removing a request keeps the company and its details for its next
         // letter, even when it was the only one (DR-17, D-DR-059).
         Target::Request { id } => {
-            let company: u32 = conn
-                .query_row(
-                    "SELECT company_id FROM request WHERE id = ?1",
-                    [id],
-                    |row| row.get(0),
-                )
-                .optional()?
-                .ok_or_else(missing)?;
+            let company = requests::store::company_of(conn, id)?.ok_or_else(missing)?;
             Ok((company, false))
         }
     }
@@ -61,20 +53,13 @@ fn scope(conn: &Connection, target: Target) -> Result<(u32, bool), PluginError> 
 pub fn removal(ctx: &PluginContext, target: Target) -> Result<Removal, PluginError> {
     ctx.with_db(|conn| {
         let (company_id, company_goes) = scope(conn, target)?;
-        let company: String = conn.query_row(
-            "SELECT name FROM company WHERE id = ?1",
-            [company_id],
-            |row| row.get(0),
-        )?;
-        let (filter, id) = match target {
-            Target::Request { id } => ("id = ?1", id),
-            Target::Company { id } => ("company_id = ?1", id),
+        let company = companies::store::name(conn, company_id)?;
+        let request = match target {
+            Target::Request { id } => Some(id),
+            Target::Company { .. } => None,
         };
-        let (requests, sent, check_on): (u32, u32, Option<String>) = conn.query_row(
-            &format!("SELECT COUNT(*), COUNT(sent_on), MIN(check_on) FROM request WHERE {filter}"),
-            [id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
-        )?;
+        let (requests, sent, check_on) =
+            requests::store::removal_counts(conn, request, company_id)?;
         Ok(Removal {
             company,
             company_goes,
@@ -93,20 +78,13 @@ pub fn remove(ctx: &PluginContext, target: Target) -> Result<(), PluginError> {
         let (company, company_goes) = scope(conn, target)?;
         let tx = conn.unchecked_transaction()?;
         if let Target::Request { id } = target {
-            tx.execute("DELETE FROM request WHERE id = ?1", [id])?;
+            requests::store::delete(&tx, id)?;
         }
         if company_goes {
-            let (name, email, form, domains): (String, Option<String>, Option<String>, String) = tx
-                .query_row(
-                    "SELECT name, email, form, domains FROM company WHERE id = ?1",
-                    [company],
-                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
-                )?;
-            let mut all: Vec<String> = domains.lines().map(str::to_owned).collect();
+            let (name, email, form, mut all) = companies::store::removal_keys(&tx, company)?;
             all.extend(contact_domains(email.as_deref(), form.as_deref()));
             Skipped::add(&tx, &name, &all)?;
-            tx.execute("DELETE FROM request WHERE company_id = ?1", [company])?;
-            tx.execute("DELETE FROM company WHERE id = ?1", [company])?;
+            companies::store::delete(&tx, company)?;
         }
         tx.commit()?;
         empty_log(conn)
@@ -252,8 +230,9 @@ mod tests {
 
     #[test]
     fn a_removal_stopped_partway_removes_nothing() {
-        // DR-17, d30-interrupt: never half. The company's row fails to go
-        // after its requests have been deleted in the same transaction.
+        // DR-17, d30-interrupt: never half. The removal stops inside the
+        // cascade, after the company's name went on the skip list and its
+        // first request was deleted, in the same transaction (TEST-051).
         let (_dir, core) = installed();
         let ctx = core.context(ID).unwrap();
         set_residence(&ctx, "GB", None).unwrap();
@@ -262,7 +241,7 @@ mod tests {
         sent(&ctx, quillon, "Letter DLCANARY-D30-103", "");
         ctx.with_db(|conn| {
             conn.execute_batch(
-                "CREATE TEMP TRIGGER stop_removal BEFORE DELETE ON company \
+                "CREATE TEMP TRIGGER stop_removal AFTER DELETE ON request \
                  BEGIN SELECT RAISE(ABORT, 'stopped'); END;",
             )?;
             Ok(())
@@ -282,5 +261,11 @@ mod tests {
             ("Quillon Bank", 2),
             "the company and both requests are still there"
         );
+        let skipped: u32 = ctx
+            .with_db(|conn| {
+                Ok(conn.query_row("SELECT COUNT(*) FROM skipped_company", [], |row| row.get(0))?)
+            })
+            .unwrap();
+        assert_eq!(skipped, 0, "the skip list is as it was");
     }
 }

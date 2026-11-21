@@ -294,14 +294,11 @@ fn save_extras(
          ON CONFLICT(id) DO UPDATE SET present = ?1",
         params![(had_filters && !first) || snap.filters.is_some()],
     )?;
-    let next = |table: &str| -> Result<i64, PluginError> {
-        Ok(conn.query_row(
-            &format!("SELECT COALESCE(MAX(n) + 1, 0) FROM {table}"),
-            [],
-            |row| row.get(0),
-        )?)
-    };
-    let start = next("takeout_filter")?;
+    // Each query written out, so the sql schema check reads it (FREE-SQL);
+    // the keys themselves are MOD-258's, for 38v.
+    let next =
+        |sql: &str| -> Result<i64, PluginError> { Ok(conn.query_row(sql, [], |row| row.get(0))?) };
+    let start = next("SELECT COALESCE(MAX(n) + 1, 0) FROM takeout_filter")?;
     for (n, filter) in snap.filters.iter().flatten().enumerate() {
         conn.execute(
             "INSERT INTO takeout_filter (n, criteria, action, forwards) VALUES (?1, ?2, ?3, ?4)",
@@ -313,7 +310,7 @@ fn save_extras(
             ],
         )?;
     }
-    let start = next("contact")?;
+    let start = next("SELECT COALESCE(MAX(n) + 1, 0) FROM contact")?;
     for (n, card) in snap.contact_list.iter().enumerate() {
         conn.execute(
             "INSERT INTO contact (n, name, emails) VALUES (?1, ?2, ?3)",

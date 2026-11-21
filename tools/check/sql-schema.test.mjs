@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { checkCrate, crates, statements, stringLiterals } from "./sql-schema.mjs";
+import { checkCrate, constants, crates, statements, stringLiterals } from "./sql-schema.mjs";
 
 test("literals are read as Rust reads them, outside comments and test modules", () => {
   const source = [
@@ -38,6 +38,28 @@ test("a format! template is counted, not checked, and plain words are not SQL", 
     checked.map((s) => s.sql),
     ["UPDATE t SET x = ?1"],
   );
+});
+
+test("a template on the file's own constant is filled and checked; another name is a warning", () => {
+  const source = [
+    'const SELECT: &str = "SELECT id, name FROM item";',
+    'const OTHER: &\'static str = r"SELECT 1";',
+    'db.prepare(&format!("{SELECT} ORDER BY id"));',
+    'db.prepare(&format!("{SELECT} WHERE label = ?1"));',
+    'db.execute(&format!("DELETE FROM {table}"), []);',
+  ].join("\n");
+  assert.deepEqual([...constants(source).keys()], ["SELECT", "OTHER"]);
+  const { checked, unknown } = statements(source);
+  assert.ok(checked.some((s) => s.sql === "SELECT id, name FROM item ORDER BY id" && s.line === 3));
+  assert.deepEqual(
+    unknown.map((u) => u.line),
+    [5],
+  );
+  const { root, dir } = crate(source);
+  const result = checkCrate(root, dir);
+  assert.equal(result.failures.length, 1, "the filled WHERE names a column the schema lacks");
+  assert.equal(result.failures[0].line, 4);
+  assert.equal(result.warnings.length, 1);
 });
 
 function crate(rust) {

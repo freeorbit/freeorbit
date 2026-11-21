@@ -5,7 +5,9 @@
 // so a table or column the schema no longer has fails here, even in code no
 // test runs. Literals in a `#[cfg(test)]` module are left out, since tests make
 // their own tables. A literal with `{` is a `format!` template and is counted,
-// not checked. It reads the repo's shape, not any one feature.
+// not checked, unless each `{NAME}` in it is a string constant of the same
+// file: then it is filled and prepared like the rest. A `{name}` that is not
+// one is a warning until Uplink's stores land in 38v, then a failure (FREE-SQL). It reads the repo's shape, not any one feature.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -16,7 +18,7 @@ const STATEMENT = /^\s*(SELECT|INSERT|UPDATE|DELETE|WITH|REPLACE|CREATE|ALTER|DR
 
 /**
  * Each string literal in Rust source outside test modules, with the line it
- * starts on: { text, line }. Comments, char literals, and raw strings are
+ * starts on and its offset: { text, line, at }. Comments, char literals, and raw strings are
  * read as Rust does; `\` at a line end drops the newline and the indent after.
  */
 export function stringLiterals(source) {
@@ -44,6 +46,7 @@ export function stringLiterals(source) {
     } else if (/^r#*"/.test(source.slice(i, i + 8)) && !/\w/.test(source[i - 1] ?? "")) {
       const hashes = source.slice(i + 1).match(/^#*/)[0];
       const start = line;
+      const startAt = i;
       i += 2 + hashes.length;
       const close = `"${hashes}`;
       let text = "";
@@ -52,9 +55,10 @@ export function stringLiterals(source) {
         step();
       }
       i += close.length;
-      if (testFrom === null) found.push({ text, line: start });
+      if (testFrom === null) found.push({ text, line: start, at: startAt });
     } else if (source[i] === '"') {
       const start = line;
+      const startAt = i;
       step();
       let text = "";
       while (i < source.length && source[i] !== '"') {
@@ -75,7 +79,7 @@ export function stringLiterals(source) {
         }
       }
       step();
-      if (testFrom === null) found.push({ text, line: start });
+      if (testFrom === null) found.push({ text, line: start, at: startAt });
     } else if (/^'(\\.|[^\\'])'/.test(source.slice(i, i + 4)) || /^'\\u\{/.test(source.slice(i, i + 4))) {
       const end = source.indexOf("'", i + 2);
       while (i <= end) step();
@@ -100,16 +104,41 @@ export function stringLiterals(source) {
   return found;
 }
 
-/** The statements among a file's literals: { sql, line } to check, and how many are templates. */
-export function statements(source) {
-  const checked = [];
-  let templates = 0;
-  for (const { text, line } of stringLiterals(source)) {
-    if (!STATEMENT.test(text)) continue;
-    if (text.includes("{")) templates += 1;
-    else checked.push({ sql: text, line });
+/** The file's string constants, `const NAME: &str = "...";`, by name. */
+export function constants(source, literals = stringLiterals(source)) {
+  const found = new Map();
+  for (const match of source.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*:\s*&(?:'static\s+)?str\s*=\s*/g)) {
+    const end = match.index + match[0].length;
+    const literal = literals.find((each) => each.at === end || (each.at > end && !source.slice(end, each.at).trim()));
+    if (literal) found.set(match[1], literal.text);
   }
-  return { checked, templates };
+  return found;
+}
+
+/**
+ * The statements among a file's literals: { sql, line } to check, how many
+ * are templates left unchecked, and { line, error } for a `{name}` that is
+ * not a constant of the file.
+ */
+export function statements(source) {
+  const literals = stringLiterals(source);
+  const known = constants(source, literals);
+  const checked = [];
+  const unknown = [];
+  let templates = 0;
+  for (const { text, line } of literals) {
+    const missing = [];
+    const filled = text.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (whole, name) => {
+      if (known.has(name)) return known.get(name);
+      missing.push(name);
+      return whole;
+    });
+    if (!STATEMENT.test(filled)) continue;
+    if (missing.length) unknown.push({ line, error: `{${missing.join("}, {")}} is not a string constant of this file (FREE-SQL)` });
+    else if (filled.includes("{")) templates += 1;
+    else checked.push({ sql: filled, line });
+  }
+  return { checked, templates, unknown };
 }
 
 /** Prepare one statement; a batch runs inside a savepoint that is rolled back. Returns the error, or null. */
@@ -173,13 +202,14 @@ export function crates(root) {
   return found.sort();
 }
 
-/** Check one crate: { checked, templates, failures: [{ file, line, error }] }. */
+/** Check one crate: { checked, templates, failures and warnings: [{ file, line, error }] }. */
 export function checkCrate(root, crate) {
   const db = migrated(join(crate, "migrations"));
-  const result = { checked: 0, templates: 0, failures: [] };
+  const result = { checked: 0, templates: 0, failures: [], warnings: [] };
   for (const file of rustFiles(join(crate, "src"))) {
-    const { checked, templates } = statements(readFileSync(file, "utf8"));
+    const { checked, templates, unknown } = statements(readFileSync(file, "utf8"));
     result.templates += templates;
+    for (const { line, error } of unknown) result.warnings.push({ file: relative(root, file), line, error });
     for (const { sql, line } of checked) {
       result.checked += 1;
       const error = prepareError(db, sql);
@@ -194,10 +224,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const root = process.cwd();
   let failed = 0;
   for (const crate of crates(root)) {
-    const { checked, templates, failures } = checkCrate(root, crate);
+    const { checked, templates, failures, warnings } = checkCrate(root, crate);
     const name = relative(root, crate);
     console.log(`${failures.length ? "FAIL" : "ok  "} ${name}: ${checked} statements prepared, ${templates} format! templates not checked`);
     for (const { file, line, error } of failures) console.log(`     ${file}:${line}: ${error}`);
+    for (const { file, line, error } of warnings) console.log(`WARN ${file}:${line}: ${error}`);
     failed += failures.length;
   }
   process.exit(failed ? 1 : 0);

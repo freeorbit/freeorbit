@@ -1,5 +1,7 @@
-//! How a request is stored: its row in the plugin's database, and the
-//! details kept per company (DR-06 to DR-08).
+//! The Requests part's SQL and row mapping (FREE-STORE, D-APP-087): the
+//! tables `request`, `request_right`, `request_event`, and `company_detail`,
+//! as docs/plugins/downlink/data-model.md#requests says. The pages see an
+//! event's one `value`; here it is the column its kind keeps (D-DR-067).
 
 use std::collections::HashMap;
 
@@ -7,11 +9,11 @@ use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Row}
 use freeorbit_plugin_api::PluginError;
 
 use super::letter::Details;
-use super::progress::{Event, EventKind};
+use super::progress::{ticks, Event, EventKind};
 use super::view::Offer;
-use super::SentBy;
+use super::{Draft, SentBy};
 use crate::dates::Date;
-use crate::laws::{shipped, Law, RightId};
+use crate::laws::RightId;
 
 pub(super) struct Stored {
     pub(super) id: u32,
@@ -49,22 +51,6 @@ pub(super) enum WrittenUnder {
 }
 
 impl WrittenUnder {
-    /// As the `moved_from` column holds it: the law's name, or empty for by hand.
-    pub(super) fn as_stored(&self) -> &str {
-        match self {
-            WrittenUnder::Law(name) => name,
-            WrittenUnder::ByHand => "",
-        }
-    }
-
-    fn from_stored(text: String) -> Self {
-        if text.is_empty() {
-            WrittenUnder::ByHand
-        } else {
-            WrittenUnder::Law(text)
-        }
-    }
-
     /// The law's name, or None for by hand.
     pub(super) fn law(&self) -> Option<&str> {
         match self {
@@ -74,39 +60,33 @@ impl WrittenUnder {
     }
 }
 
-/// The rights as stored: their ids, comma-separated, always in `RightId::ALL` order.
-pub(super) fn rights_text(rights: &[RightId]) -> String {
-    RightId::ALL
-        .into_iter()
-        .filter(|right| rights.contains(right))
-        .map(RightId::as_str)
-        .collect::<Vec<_>>()
-        .join(",")
-}
-
-pub(super) fn parse_rights(text: &str) -> Vec<RightId> {
-    text.split(',').filter_map(RightId::parse).collect()
-}
-
-pub(super) const SELECT: &str = "SELECT id, company_id, rights, correction, law_id, letter, edited, sent_on, sent_by, received_on, check_on, sent_to, id_reply_draft, complaint_draft, moved_from FROM request";
+pub(super) const SELECT: &str = "SELECT id, company_id, \
+     (SELECT group_concat(kind) FROM request_right WHERE request_id = request.id), \
+     correction, law_code, letter, is_edited, sent_on, sent_by, received_on, check_on, sent_to, \
+     id_reply_draft, complaint_draft, is_moved, moved_from_law FROM request";
 
 /// One `request` row, in the column order of [`SELECT`].
-pub(super) fn read(
-    row: &freeorbit_plugin_api::rusqlite::Row<'_>,
-) -> freeorbit_plugin_api::rusqlite::Result<Stored> {
-    let rights: String = row.get(2)?;
+pub(super) fn read(row: &Row<'_>) -> freeorbit_plugin_api::rusqlite::Result<Stored> {
+    let rights: Option<String> = row.get(2)?;
     let sent_on: Option<String> = row.get(7)?;
     let sent_by: Option<String> = row.get(8)?;
     let received_on: Option<String> = row.get(9)?;
     let check_on: Option<String> = row.get(10)?;
+    let moved_from_law: Option<String> = row.get(15)?;
+    let mut rights: Vec<RightId> = rights
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(RightId::parse)
+        .collect();
+    rights.sort_by_key(|right| RightId::ALL.iter().position(|all| all == right));
     Ok(Stored {
         id: row.get(0)?,
         company_id: row.get(1)?,
-        rights: parse_rights(&rights),
-        correction: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
+        rights,
+        correction: row.get(3)?,
         law_id: row.get(4)?,
         letter: row.get(5)?,
-        edited: row.get::<_, i64>(6)? != 0,
+        edited: row.get(6)?,
         sent_on: sent_on.and_then(|text| text.parse().ok()),
         sent_by: sent_by.as_deref().and_then(SentBy::parse),
         received_on: received_on.and_then(|text| text.parse().ok()),
@@ -115,41 +95,272 @@ pub(super) fn read(
         id_reply_draft: row.get(12)?,
         complaint_draft: row.get(13)?,
         moved_from: row
-            .get::<_, Option<String>>(14)?
-            .map(WrittenUnder::from_stored),
+            .get::<_, bool>(14)?
+            .then(|| moved_from_law.map_or(WrittenUnder::ByHand, WrittenUnder::Law)),
     })
 }
 
 /// The request with this id, or "That request is no longer here."
 pub(super) fn stored(conn: &Connection, id: u32) -> Result<Stored, PluginError> {
+    // SELECT is a constant above (FREE-SQL).
     conn.query_row(&format!("{SELECT} WHERE id = ?1"), [id], read)
         .optional()?
         .ok_or_else(|| PluginError::Other("That request is no longer here.".into()))
 }
 
-/// The details kept for a company, and its reference. Empty where none are kept.
-pub(super) fn details_for(conn: &Connection, company_id: u32) -> Result<Details, PluginError> {
-    let found: Option<(String, String)> = conn
+/// Every request not sent yet (DR-02).
+pub(super) fn unsent(conn: &Connection) -> Result<Vec<Stored>, PluginError> {
+    // SELECT is a constant above (FREE-SQL).
+    let mut statement = conn.prepare(&format!("{SELECT} WHERE sent_on IS NULL"))?;
+    let rows = statement.query_map([], read)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Every request, in the order made (MOD-066, MOD-257).
+pub(super) fn all_requests(conn: &Connection) -> Result<Vec<Stored>, PluginError> {
+    // SELECT is a constant above (FREE-SQL).
+    let mut statement = conn.prepare(&format!("{SELECT} ORDER BY id"))?;
+    let rows = statement.query_map([], read)?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// The ids of a company's requests other than `except`.
+pub(super) fn others_of(
+    conn: &Connection,
+    company_id: u32,
+    except: u32,
+) -> Result<Vec<u32>, PluginError> {
+    let mut statement =
+        conn.prepare("SELECT id FROM request WHERE company_id = ?1 AND id != ?2")?;
+    let rows = statement.query_map(params![company_id, except], |row| row.get(0))?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// The company a request is to, if the request is still here.
+pub(crate) fn company_of(conn: &Connection, id: u32) -> Result<Option<u32>, PluginError> {
+    Ok(conn
         .query_row(
-            "SELECT name, account FROM company_detail WHERE company_id = ?1",
-            [company_id],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .optional()?;
-    let reference: Option<String> = conn
-        .query_row(
-            "SELECT reference FROM company WHERE id = ?1",
-            [company_id],
+            "SELECT company_id FROM request WHERE id = ?1",
+            [id],
             |row| row.get(0),
         )
-        .optional()?
-        .flatten();
-    let (name, account) = found.unwrap_or_default();
+        .optional()?)
+}
+
+/// Whether a request is still here, with its company on the list (ERR-017).
+pub(super) fn exists(conn: &Connection, id: u32) -> Result<bool, PluginError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM request JOIN company ON company.id = request.company_id
+                        WHERE request.id = ?1)",
+        [id],
+        |row| row.get(0),
+    )?)
+}
+
+/// Start a request under where the user lives; its new id.
+pub(super) fn insert(
+    conn: &Connection,
+    company_id: u32,
+    law_id: Option<&str>,
+    country: &str,
+    state: Option<&str>,
+    created: Date,
+) -> Result<u32, PluginError> {
+    conn.execute(
+        "INSERT INTO request (company_id, law_code, country_code, state_code, created_on)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+        params![company_id, law_id, country, state, created.to_string()],
+    )?;
+    u32::try_from(conn.last_insert_rowid())
+        .map_err(|_| PluginError::Other("There are too many requests to add more.".into()))
+}
+
+/// What a request asks for, and the correction it names (DR-06).
+pub(super) fn set_rights(
+    conn: &Connection,
+    id: u32,
+    rights: &[RightId],
+    correction: &str,
+) -> Result<(), PluginError> {
+    conn.execute("DELETE FROM request_right WHERE request_id = ?1", [id])?;
+    let mut statement =
+        conn.prepare("INSERT INTO request_right (request_id, kind) VALUES (?1, ?2)")?;
+    for right in RightId::ALL
+        .into_iter()
+        .filter(|right| rights.contains(right))
+    {
+        statement.execute(params![id, right.as_str()])?;
+    }
+    conn.execute(
+        "UPDATE request SET correction = ?2 WHERE id = ?1",
+        params![id, correction],
+    )?;
+    Ok(())
+}
+
+/// Keep the user's words, or None for the template. Either answers the note
+/// to check the letter after a move (DR-02, DR-07).
+pub(super) fn set_letter(
+    conn: &Connection,
+    id: u32,
+    text: Option<&str>,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "UPDATE request SET letter = ?2, is_edited = ?3, is_moved = 0, moved_from_law = NULL
+         WHERE id = ?1",
+        params![id, text, text.is_some()],
+    )?;
+    Ok(())
+}
+
+/// Mark a request sent, keeping the letter and the address it went to. False
+/// when it was already sent, so a second Mark sent changes nothing (ERR-009).
+pub(super) fn mark_sent(
+    conn: &Connection,
+    id: u32,
+    letter: &str,
+    sent: Date,
+    by: SentBy,
+    sent_to: Option<&str>,
+) -> Result<bool, PluginError> {
+    let changed = conn.execute(
+        "UPDATE request SET letter = ?2, sent_on = ?3, sent_by = ?4, sent_to = ?5
+         WHERE id = ?1 AND sent_on IS NULL",
+        params![id, letter, sent.to_string(), by.as_str(), sent_to],
+    )?;
+    Ok(changed > 0)
+}
+
+/// Keep the user's edit of the ID reply or the complaint, or None to drop it (DR-11, DR-13).
+pub(super) fn set_draft(
+    conn: &Connection,
+    id: u32,
+    which: Draft,
+    text: Option<&str>,
+) -> Result<(), PluginError> {
+    let sql = match which {
+        Draft::IdReply => "UPDATE request SET id_reply_draft = ?2 WHERE id = ?1",
+        Draft::Complaint => "UPDATE request SET complaint_draft = ?2 WHERE id = ?1",
+    };
+    conn.execute(sql, params![id, text])?;
+    Ok(())
+}
+
+/// When to check again after a closed erasure, or None (DR-15).
+pub(super) fn set_check_day(
+    conn: &Connection,
+    id: u32,
+    check_on: Option<Date>,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "UPDATE request SET check_on = ?2 WHERE id = ?1",
+        params![id, check_on.map(|day| day.to_string())],
+    )?;
+    Ok(())
+}
+
+/// The day the letter went and the day the company got it (DR-08, DR-09).
+pub(super) fn set_dates(
+    conn: &Connection,
+    id: u32,
+    sent: Date,
+    received: Option<Date>,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "UPDATE request SET sent_on = ?2, received_on = ?3 WHERE id = ?1",
+        params![id, sent.to_string(), received.map(|day| day.to_string())],
+    )?;
+    Ok(())
+}
+
+/// An unsent request under where the user lives now, remembering what an
+/// edited letter was written under (DR-02).
+pub(super) fn move_unsent(
+    conn: &Connection,
+    id: u32,
+    law_id: Option<&str>,
+    country: &str,
+    state: Option<&str>,
+    moved_from: Option<&WrittenUnder>,
+) -> Result<(), PluginError> {
+    // Called once per unsent request in one move, so the statement is cached (PERF-051).
+    conn.prepare_cached(
+        "UPDATE request SET law_code = ?2, country_code = ?3, state_code = ?4, is_moved = ?5,
+             moved_from_law = ?6
+         WHERE id = ?1 AND sent_on IS NULL",
+    )?
+    .execute(params![
+        id,
+        law_id,
+        country,
+        state,
+        moved_from.is_some(),
+        moved_from.and_then(WrittenUnder::law)
+    ])?;
+    Ok(())
+}
+
+/// How many requests a removal takes, how many were sent, and the earliest
+/// check among them (DR-17): one request, or every request to a company.
+pub(crate) fn removal_counts(
+    conn: &Connection,
+    request: Option<u32>,
+    company: u32,
+) -> Result<(u32, u32, Option<String>), PluginError> {
+    let read = |row: &Row<'_>| Ok((row.get(0)?, row.get(1)?, row.get(2)?));
+    Ok(match request {
+        Some(id) => conn.query_row(
+            "SELECT COUNT(*), COUNT(sent_on), MIN(check_on) FROM request WHERE id = ?1",
+            [id],
+            read,
+        )?,
+        None => conn.query_row(
+            "SELECT COUNT(*), COUNT(sent_on), MIN(check_on) FROM request WHERE company_id = ?1",
+            [company],
+            read,
+        )?,
+    })
+}
+
+/// Remove a request; its rights and events go by cascade (DR-17).
+pub(crate) fn delete(conn: &Connection, id: u32) -> Result<(), PluginError> {
+    conn.execute("DELETE FROM request WHERE id = ?1", [id])?;
+    Ok(())
+}
+
+/// The details kept for a company, and its reference. Empty where none are kept.
+pub(super) fn details_for(conn: &Connection, company_id: u32) -> Result<Details, PluginError> {
+    let found: Option<(Option<String>, Option<String>, Option<String>)> = conn
+        .query_row(
+            "SELECT company_detail.holder_name, company_detail.account, company.reference
+             FROM company LEFT JOIN company_detail ON company_detail.company_id = company.id
+             WHERE company.id = ?1",
+            [company_id],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+        )
+        .optional()?;
+    let (name, account, reference) = found.unwrap_or_default();
     Ok(Details {
-        name,
-        account,
+        name: name.unwrap_or_default(),
+        account: account.unwrap_or_default(),
         reference: reference.unwrap_or_default(),
     })
+}
+
+/// Keep the name and account a company knows the user by (DR-07).
+pub(super) fn save_details(
+    conn: &Connection,
+    company_id: u32,
+    name: &str,
+    account: &str,
+) -> Result<(), PluginError> {
+    conn.execute(
+        "INSERT INTO company_detail (company_id, holder_name, account) VALUES (?1, ?2, ?3)
+         ON CONFLICT(company_id) DO UPDATE SET holder_name = excluded.holder_name,
+             account = excluded.account",
+        params![company_id, name, account],
+    )?;
+    Ok(())
 }
 
 /// The name and address most recently used with another company, if any were
@@ -157,11 +368,11 @@ pub(super) fn details_for(conn: &Connection, company_id: u32) -> Result<Details,
 pub(super) fn offer_for(conn: &Connection, company_id: u32) -> Result<Option<Offer>, PluginError> {
     Ok(conn
         .query_row(
-            "SELECT company.name, company_detail.name, company_detail.account
+            "SELECT company.name, company_detail.holder_name, company_detail.account
              FROM company_detail JOIN company ON company.id = company_detail.company_id
              WHERE company_detail.company_id != ?1
-               AND (company_detail.name != '' OR company_detail.account != '')
-             ORDER BY company_detail.updated DESC, company_detail.company_id DESC LIMIT 1",
+               AND (company_detail.holder_name != '' OR company_detail.account != '')
+             ORDER BY company_detail.updated_at DESC, company_detail.company_id DESC LIMIT 1",
             [company_id],
             |row| {
                 Ok(Offer {
@@ -177,7 +388,7 @@ pub(super) fn offer_for(conn: &Connection, company_id: u32) -> Result<Option<Off
 /// The details kept for every company, in one query, for the Requests list (MOD-066).
 pub(super) fn all_details(conn: &Connection) -> Result<HashMap<u32, Details>, PluginError> {
     let mut statement = conn.prepare(
-        "SELECT company.id, company_detail.name, company_detail.account, company.reference
+        "SELECT company.id, company_detail.holder_name, company_detail.account, company.reference
          FROM company LEFT JOIN company_detail ON company_detail.company_id = company.id",
     )?;
     let rows = statement.query_map([], |row| {
@@ -193,12 +404,22 @@ pub(super) fn all_details(conn: &Connection) -> Result<HashMap<u32, Details>, Pl
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
+/// An event's columns as the pages see them: request, id, kind, day, note,
+/// its one value, and its letter. The checks let only the column its kind
+/// keeps be set, so `coalesce` reads that one; an undo's letter is the kind
+/// of the event it took back (DR-10).
+const EVENTS: &str = "SELECT event.request_id, event.id, event.kind, event.happened_on, event.note, \
+     coalesce(event.reference, event.extended_to_on, \
+         (SELECT group_concat(value) FROM json_each(event.answered_ticks)), \
+         event.refusal_reason, event.outcome, CAST(event.undone_event_id AS TEXT)), \
+     coalesce(undone.kind, event.letter) \
+     FROM request_event AS event LEFT JOIN request_event AS undone ON undone.id = event.undone_event_id";
+
 /// What happened to every request, in one query, each in the order entered (MOD-066).
 pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, PluginError> {
-    let mut statement = conn.prepare(
-        "SELECT request_id, id, kind, on_date, note, value, letter FROM request_event ORDER BY id",
-    )?;
-    let rows = statement.query_map([], |row| Ok((row.get::<_, u32>(0)?, event_row(row, 1)?)))?;
+    // EVENTS is a constant above (FREE-SQL).
+    let mut statement = conn.prepare(&format!("{EVENTS} ORDER BY event.id"))?;
+    let rows = statement.query_map([], |row| Ok((row.get::<_, u32>(0)?, event_row(row)?)))?;
     let mut all: HashMap<u32, Vec<Event>> = HashMap::new();
     for row in rows {
         let (request, event) = row?;
@@ -212,39 +433,48 @@ pub(super) fn all_events(conn: &Connection) -> Result<HashMap<u32, Vec<Event>>, 
         .collect())
 }
 
-/// One `request_event` row from column `at` on: id, kind, day, note, value, letter.
-/// A kind or a day this build cannot read is skipped.
-fn event_row(row: &Row<'_>, at: usize) -> freeorbit_plugin_api::rusqlite::Result<Option<Event>> {
-    let kind: String = row.get(at + 1)?;
-    let on: String = row.get(at + 2)?;
+/// One event, from the columns of [`EVENTS`]. A kind or a day this build
+/// cannot read is skipped.
+fn event_row(row: &Row<'_>) -> freeorbit_plugin_api::rusqlite::Result<Option<Event>> {
+    let kind: String = row.get(2)?;
+    let on: String = row.get(3)?;
     Ok(match (EventKind::parse(&kind), on.parse()) {
         (Some(kind), Ok(on)) => Some(Event {
-            id: row.get(at)?,
+            id: row.get(1)?,
             kind,
             on,
-            note: row.get(at + 3)?,
-            value: row.get(at + 4)?,
-            letter: row.get(at + 5)?,
+            note: row.get(4)?,
+            value: row.get(5)?,
+            letter: row.get(6)?,
         }),
         _ => None,
     })
 }
 
-pub(super) fn law_of(law_id: Option<&str>) -> Option<&'static Law> {
-    law_id.and_then(|id| shipped().law(id))
-}
-
 /// What happened to a request, in the order it was entered.
 pub(super) fn events_for(conn: &Connection, request: u32) -> Result<Vec<Event>, PluginError> {
-    let mut statement = conn.prepare(
-        "SELECT id, kind, on_date, note, value, letter FROM request_event WHERE request_id = ?1 ORDER BY id",
-    )?;
-    let rows = statement.query_map([request], |row| event_row(row, 0))?;
+    // EVENTS is a constant above (FREE-SQL).
+    let mut statement = conn.prepare(&format!(
+        "{EVENTS} WHERE event.request_id = ?1 ORDER BY event.id"
+    ))?;
+    let rows = statement.query_map([request], event_row)?;
     let mut events = Vec::new();
     for event in rows {
         events.extend(event?);
     }
     Ok(without_undone(events))
+}
+
+/// The day of a request's first event, if it has one.
+pub(super) fn first_event_day(
+    conn: &Connection,
+    request: u32,
+) -> Result<Option<String>, PluginError> {
+    Ok(conn.query_row(
+        "SELECT MIN(happened_on) FROM request_event WHERE request_id = ?1",
+        [request],
+        |row| row.get(0),
+    )?)
 }
 
 /// The events with each undone one left out. The Undone events stay, so the
@@ -261,8 +491,9 @@ fn without_undone(events: Vec<Event>) -> Vec<Event> {
         .collect()
 }
 
-/// Record one event on a request. `letter` is the letter as sent, for a
-/// reminder or a complaint (DR-13).
+/// Record one event on a request. `value` goes in the column its kind
+/// keeps, and `letter` is the letter as sent, for a reminder or a complaint
+/// (DR-13); an undo names the event it takes back in `value` (D-DR-067).
 pub(super) fn insert_event(
     conn: &Connection,
     request: u32,
@@ -272,9 +503,31 @@ pub(super) fn insert_event(
     value: Option<&str>,
     letter: Option<&str>,
 ) -> Result<(), PluginError> {
+    let only = |kinds: &[EventKind]| value.filter(|_| kinds.contains(&kind));
+    let answered = (kind == EventKind::Answered).then(|| {
+        let list: Vec<String> = ticks(value).iter().map(u32::to_string).collect();
+        format!("[{}]", list.join(","))
+    });
+    let undone: Option<u32> = only(&[EventKind::Undone]).and_then(|id| id.parse().ok());
+    let letter =
+        letter.filter(|_| matches!(kind, EventKind::ReminderSent | EventKind::ComplaintSent));
     conn.execute(
-        "INSERT INTO request_event (request_id, kind, on_date, note, value, letter) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![request, kind.as_str(), on.to_string(), note.trim(), value, letter],
+        "INSERT INTO request_event (request_id, kind, happened_on, note, reference, extended_to_on,
+             answered_ticks, refusal_reason, outcome, undone_event_id, letter)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+        params![
+            request,
+            kind.as_str(),
+            on.to_string(),
+            note.trim(),
+            only(&[EventKind::Acknowledged, EventKind::ComplaintSent]),
+            only(&[EventKind::Extended]),
+            answered,
+            only(&[EventKind::Refused]),
+            only(&[EventKind::Closed]),
+            undone,
+            letter
+        ],
     )?;
     Ok(())
 }

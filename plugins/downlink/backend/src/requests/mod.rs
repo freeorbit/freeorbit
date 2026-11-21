@@ -9,15 +9,16 @@ pub(crate) mod letter;
 mod moves;
 mod progress;
 mod rows;
-mod store;
+pub(crate) mod store;
 mod view;
 
-use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension};
+use freeorbit_plugin_api::rusqlite::Connection;
 use freeorbit_plugin_api::{PluginContext, PluginError};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::dates::Date;
+use crate::laws::law_of;
 use crate::laws::RightId;
 use crate::residence::Residence;
 pub use files::{save_follow_file, save_letter_file, LETTER_FILE};
@@ -30,7 +31,7 @@ pub(crate) use moves::follow_move;
 pub use moves::MoveNote;
 pub use progress::{Deadline, Event, EventKind, Status};
 pub use rows::{requests, RequestRow};
-use store::{insert_event, law_of, rights_text, stored, Stored};
+use store::{insert_event, stored, Stored};
 pub use view::{
     due_for, letter_check, new_choices, request, request_exists, ways, AnswerCount, Due,
     LastAnswer, NewChoices, Offer, Periods, RequestView, RightChoice,
@@ -46,7 +47,7 @@ pub enum SentBy {
 }
 
 impl SentBy {
-    fn as_str(self) -> &'static str {
+    pub(super) fn as_str(self) -> &'static str {
         match self {
             SentBy::Email => "email",
             SentBy::Form => "form",
@@ -54,7 +55,7 @@ impl SentBy {
         }
     }
 
-    fn parse(text: &str) -> Option<Self> {
+    pub(super) fn parse(text: &str) -> Option<Self> {
         match text {
             "email" => Some(SentBy::Email),
             "form" => Some(SentBy::Form),
@@ -86,31 +87,19 @@ pub(super) fn insert_request(
     let lives = lives.ok_or_else(|| {
         PluginError::Other("Say where you live first. It decides the law a letter uses.".into())
     })?;
-    let known: Option<u32> = conn
-        .query_row(
-            "SELECT id FROM company WHERE id = ?1",
-            [company_id],
-            |row| row.get(0),
-        )
-        .optional()?;
-    if known.is_none() {
+    if !crate::companies::store::exists(conn, company_id)? {
         return Err(PluginError::Other(
             "That company is no longer on your list.".into(),
         ));
     }
-    conn.execute(
-        "INSERT INTO request (company_id, rights, law_id, country, state, created)
-         VALUES (?1, '', ?2, ?3, ?4, ?5)",
-        params![
-            company_id,
-            lives.law.as_ref().map(|law| &law.id),
-            lives.country,
-            lives.state,
-            today.to_string()
-        ],
-    )?;
-    u32::try_from(conn.last_insert_rowid())
-        .map_err(|_| PluginError::Other("There are too many requests to add more.".into()))
+    store::insert(
+        conn,
+        company_id,
+        lives.law.as_ref().map(|law| law.id.as_str()),
+        &lives.country,
+        lives.state.as_deref(),
+        today,
+    )
 }
 
 fn not_sent(row: &Stored) -> Result<(), PluginError> {
@@ -142,10 +131,7 @@ pub fn set_rights(
         )));
     }
     ctx.with_db(|conn| {
-        conn.execute(
-            "UPDATE request SET rights = ?2, correction = ?3 WHERE id = ?1",
-            params![id, rights_text(rights), correction.trim()],
-        )?;
+        store::set_rights(conn, id, rights, correction.trim())?;
         Ok(())
     })?;
     request(ctx, id, today)
@@ -161,16 +147,17 @@ pub fn set_details(
     ctx.with_db(|conn| {
         let row = stored(conn, id)?;
         not_sent(&row)?;
-        conn.execute(
-            "INSERT INTO company_detail (company_id, name, account, updated) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT(company_id) DO UPDATE SET name = excluded.name, account = excluded.account,
-               updated = excluded.updated",
-            params![row.company_id, details.name.trim(), details.account.trim(), today.to_string()],
+        store::save_details(
+            conn,
+            row.company_id,
+            details.name.trim(),
+            details.account.trim(),
         )?;
         let reference = details.reference.trim();
-        conn.execute(
-            "UPDATE company SET reference = ?2 WHERE id = ?1",
-            params![row.company_id, (!reference.is_empty()).then_some(reference)],
+        crate::companies::store::set_reference(
+            conn,
+            row.company_id,
+            (!reference.is_empty()).then_some(reference),
         )?;
         Ok(())
     })?;
@@ -186,13 +173,9 @@ pub fn set_letter(
 ) -> Result<RequestView, PluginError> {
     ctx.with_db(|conn| {
         not_sent(&stored(conn, id)?)?;
-        conn.execute(
-            // Saving the letter, or going back to the template, answers the
-            // note to check it after a move (DR-02).
-            "UPDATE request SET letter = ?2, edited = ?3, moved_from = NULL WHERE id = ?1",
-            params![id, text, i64::from(text.is_some())],
-        )?;
-        Ok(())
+        // Saving the letter, or going back to the template, answers the
+        // note to check it after a move (DR-02).
+        store::set_letter(conn, id, text)
     })?;
     request(ctx, id, today)
 }
@@ -229,14 +212,9 @@ pub fn mark_sent(
         SentBy::Form => contact.form.as_deref(),
         SentBy::Post => contact.postal.as_deref(),
     };
-    let changed = ctx.with_db(|conn| {
-        Ok(conn.execute(
-            "UPDATE request SET letter = ?2, sent_on = ?3, sent_by = ?4, sent_to = ?5
-             WHERE id = ?1 AND sent_on IS NULL",
-            params![id, view.letter, sent.to_string(), by.as_str(), sent_to],
-        )?)
-    })?;
-    if changed == 0 {
+    let changed =
+        ctx.with_db(|conn| store::mark_sent(conn, id, &view.letter, sent, by, sent_to))?;
+    if !changed {
         return Err(PluginError::Other(
             "This letter is already marked sent.".into(),
         ));
@@ -309,10 +287,7 @@ pub fn mark(
         )?;
         // A reference the company gives goes in later letters to them (DR-10).
         if let (EventKind::Acknowledged, Some(reference)) = (mark.kind, &value) {
-            tx.execute(
-                "UPDATE company SET reference = ?2 WHERE id = ?1",
-                params![view.company.id, reference],
-            )?;
+            crate::companies::store::set_reference(tx, view.company.id, Some(reference))?;
         }
         Ok(())
     })?;
@@ -345,20 +320,10 @@ pub fn set_draft(
             "The complaint is already marked sent.".into(),
         ));
     }
-    let column = match which {
-        Draft::IdReply => "id_reply_draft",
-        Draft::Complaint => "complaint_draft",
-    };
     let text = text
         .map(str::trim_end)
         .filter(|text| !text.trim().is_empty());
-    ctx.with_db(|conn| {
-        conn.execute(
-            &format!("UPDATE request SET {column} = ?2 WHERE id = ?1"),
-            params![id, text],
-        )?;
-        Ok(())
-    })?;
+    ctx.with_db(|conn| store::set_draft(conn, id, which, text))?;
     request(ctx, id, today)
 }
 
@@ -407,12 +372,7 @@ pub(super) fn open_of_kind(
     rights: &[RightId],
     today: Date,
 ) -> Result<Option<RightId>, PluginError> {
-    let others: Vec<u32> = ctx.with_db(|conn| {
-        let mut statement =
-            conn.prepare("SELECT id FROM request WHERE company_id = ?1 AND id != ?2")?;
-        let rows = statement.query_map(params![company_id, except], |row| row.get(0))?;
-        Ok(rows.collect::<Result<_, _>>()?)
-    })?;
+    let others = ctx.with_db(|conn| store::others_of(conn, company_id, except))?;
     for other in others {
         let view = request(ctx, other, today)?;
         if view.status == Status::Closed {
@@ -516,12 +476,14 @@ fn mark_value(
                     .join(","),
             )
         }
-        _ => mark
+        // Only these kinds keep a value of their own (D-DR-067).
+        EventKind::Acknowledged | EventKind::ComplaintSent | EventKind::Refused => mark
             .value
             .as_deref()
             .map(str::trim)
             .filter(|text| !text.is_empty())
             .map(str::to_owned),
+        _ => None,
     };
     Ok(value)
 }
@@ -548,15 +510,7 @@ pub fn set_dates(
         if row.sent_on.is_none() {
             return Err(PluginError::Other("Mark the letter sent first.".into()));
         }
-        let first: Option<String> = conn
-            .query_row(
-                "SELECT MIN(on_date) FROM request_event WHERE request_id = ?1",
-                [id],
-                |row| row.get(0),
-            )
-            .optional()?
-            .flatten();
-        if first
+        if store::first_event_day(conn, id)?
             .and_then(|text| text.parse::<Date>().ok())
             .is_some_and(|first| first < sent)
         {
@@ -564,11 +518,7 @@ pub fn set_dates(
                 "Something the company did is marked before that day. Change that first.".into(),
             ));
         }
-        conn.execute(
-            "UPDATE request SET sent_on = ?2, received_on = ?3 WHERE id = ?1",
-            params![id, sent.to_string(), received.map(|day| day.to_string())],
-        )?;
-        Ok(())
+        store::set_dates(conn, id, sent, received)
     })?;
     request(ctx, id, today)
 }

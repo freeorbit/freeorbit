@@ -7,6 +7,7 @@ pub(crate) mod list;
 pub(crate) mod mine;
 pub(crate) mod own;
 pub(crate) mod search;
+pub(crate) mod store;
 
 /// Text folded for matching: lower case, with accents taken off ("Ü" is "u").
 /// The text is decomposed first (NFD), so an accent typed as its own mark
@@ -85,12 +86,7 @@ impl Skipped {
         conn: &freeorbit_plugin_api::rusqlite::Connection,
     ) -> freeorbit_plugin_api::rusqlite::Result<Self> {
         let mut skipped = Self::default();
-        let mut statement = conn.prepare("SELECT kind, value FROM skipped")?;
-        let rows = statement.query_map([], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?;
-        for row in rows {
-            let (kind, value) = row?;
+        for (kind, value) in store::skipped(conn)? {
             if kind == "domain" {
                 skipped.domains.insert(value);
             } else {
@@ -117,16 +113,10 @@ impl Skipped {
         domains: &[String],
     ) -> freeorbit_plugin_api::rusqlite::Result<()> {
         if domains.is_empty() {
-            conn.execute(
-                "INSERT OR IGNORE INTO skipped (kind, value) VALUES ('name', ?1)",
-                [fold(name.trim())],
-            )?;
+            store::skip(conn, "name", &fold(name.trim()))?;
         }
         for domain in domains {
-            conn.execute(
-                "INSERT OR IGNORE INTO skipped (kind, value) VALUES ('domain', ?1)",
-                [registered(domain)],
-            )?;
+            store::skip(conn, "domain", &registered(domain))?;
         }
         Ok(())
     }
@@ -148,19 +138,12 @@ impl Existing {
         conn: &freeorbit_plugin_api::rusqlite::Connection,
     ) -> freeorbit_plugin_api::rusqlite::Result<Self> {
         let mut existing = Self::default();
-        let mut statement = conn.prepare("SELECT slug, name, domains FROM company")?;
-        let rows = statement.query_map([], |row| {
-            Ok((
-                row.get::<_, Option<String>>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-            ))
-        })?;
-        for row in rows {
-            let (slug, name, domains) = row?;
+        for (slug, name, domains) in store::match_keys(conn)? {
             existing.slugs.extend(slug);
             existing.names.insert(fold(name.trim()));
-            existing.domains.extend(domains.lines().map(registered));
+            existing
+                .domains
+                .extend(domains.iter().map(|domain| registered(domain)));
         }
         Ok(existing)
     }

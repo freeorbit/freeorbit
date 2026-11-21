@@ -10,11 +10,11 @@ use specta::Type;
 use super::follow::{closed_of, offers, CloseOutcome, Offers};
 use super::letter::{details_blanks, Details};
 use super::progress::{ordered, Event, EventKind, Status};
-use super::store::{all_details, all_events, law_of, read, Stored, SELECT};
+use super::store::{all_details, all_events, all_requests, Stored};
 use super::view::{choices, progress_of};
 use crate::companies::mine::{my_companies, MyCompany};
 use crate::dates::Date;
-use crate::laws::{Law, RightId};
+use crate::laws::{law_of, Law, RightId};
 
 /// One row of the Requests list: a request, or a company with none yet.
 #[derive(Debug, Clone, Serialize, Type)]
@@ -76,11 +76,8 @@ fn row_offers(
 pub fn requests(ctx: &PluginContext, today: Date) -> Result<Vec<RequestRow>, PluginError> {
     let companies = my_companies(ctx)?;
     // Three queries in all, then each company's requests by its id (MOD-066).
-    let (stored, details, mut events) = ctx.with_db(|conn| {
-        let mut statement = conn.prepare(&format!("{SELECT} ORDER BY id"))?;
-        let rows: Vec<Stored> = statement.query_map([], read)?.collect::<Result<_, _>>()?;
-        Ok((rows, all_details(conn)?, all_events(conn)?))
-    })?;
+    let (stored, details, mut events) =
+        ctx.with_db(|conn| Ok((all_requests(conn)?, all_details(conn)?, all_events(conn)?)))?;
     let mut by_company: HashMap<u32, Vec<Stored>> = HashMap::new();
     for row in stored {
         by_company.entry(row.company_id).or_default().push(row);

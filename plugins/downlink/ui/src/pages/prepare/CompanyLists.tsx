@@ -6,7 +6,10 @@ import { Button, Checkbox, Icon, Inset } from "@freeorbit/ui-kit";
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
 
-/** The shipped list's matches for what the user typed, read as they type (DR-03). */
+/** How long typing pauses before the list is searched, so each keystroke does not (PERF-053). */
+const SEARCH_PAUSE_MS = 150;
+
+/** The shipped list's matches for what the user typed, read once typing pauses (DR-03). */
 export function useListSearch(query: string, onError: (text: string) => void): ListSearch | null {
   const [found, setFound] = useState<ListSearch | null>(null);
   useEffect(() => {
@@ -15,15 +18,18 @@ export function useListSearch(query: string, onError: (text: string) => void): L
       return;
     }
     let gone = false;
-    unwrap(commands.downlinkSearchCompanies(query))
-      .then((next) => {
-        if (!gone) setFound(next);
-      })
-      .catch((err) => {
-        if (!gone) onError(errorText(err));
-      });
+    const wait = setTimeout(() => {
+      unwrap(commands.downlinkSearchCompanies(query))
+        .then((next) => {
+          if (!gone) setFound(next);
+        })
+        .catch((err) => {
+          if (!gone) onError(errorText(err));
+        });
+    }, SEARCH_PAUSE_MS);
     return () => {
       gone = true;
+      clearTimeout(wait);
     };
   }, [query]);
   return found;
