@@ -401,7 +401,13 @@ impl Core {
             .iter()
             .map(|path| chosen::check_pick(path))
             .collect::<Result<Vec<_>, _>>()?;
-        let rows = chosen::rows(&*self.app_db()?, plugin_id, key)?;
+        let db = self.app_db()?;
+        let rows = chosen::rows(&db, plugin_id, key)?;
+        // A file chosen again by name after it moved takes its old entry's
+        // place, keeping what was read from it (GM-01.13).
+        let picks = chosen::repoint_moved(&db, plugin_id, key, &rows, picks)?;
+        let rows = chosen::rows(&db, plugin_id, key)?;
+        drop(db);
         let picks = chosen::new_picks(&rows, picks);
         self.add_checked(plugin_id, key, picks)
     }

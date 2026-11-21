@@ -48,6 +48,8 @@ pub struct ReplaceAsk {
     pub export: String,
     #[specta(type = specta_typescript::Number)]
     pub messages: u64,
+    /// The user said replace, and every file is being read again.
+    pub reading: bool,
 }
 
 /// What adding files did: each refused file with why.
@@ -306,6 +308,8 @@ pub(crate) struct View {
     pub gaps: Vec<String>,
     pub replace: Option<ReplaceAsk>,
     pub refused: Vec<String>,
+    /// The one export every listed file belongs to.
+    pub export: Option<String>,
 }
 
 /// Why the files last added were refused, until the next add, removal, or read.
@@ -348,6 +352,7 @@ pub(crate) fn view(ctx: &PluginContext) -> Result<View, PluginError> {
                 name: file.name.clone(),
                 export: export.clone().unwrap_or_default(),
                 messages,
+                reading: state == "replacing",
             });
             continue;
         }
@@ -368,12 +373,26 @@ pub(crate) fn view(ctx: &PluginContext) -> Result<View, PluginError> {
             bytes: file.bytes,
         })
         .collect();
+    let shown: Vec<&ApprovedFile> = listed
+        .iter()
+        .filter(|file| files.iter().any(|f| f.entry == file.entry))
+        .collect();
+    let one_export = shown
+        .first()
+        .filter(|first| first.part.is_some())
+        .map(|first| first.export.clone())
+        .filter(|export| {
+            shown
+                .iter()
+                .all(|file| file.part.is_some() && file.export.eq_ignore_ascii_case(export))
+        });
     Ok(View {
         files,
         offered,
         gaps: gaps(&listed),
         replace,
         refused,
+        export: one_export,
     })
 }
 

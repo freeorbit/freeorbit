@@ -11,10 +11,45 @@ import type { StatusState } from "@freeorbit/ui-kit";
 import { counted, joinAnd } from "@freeorbit/ui-kit/format";
 
 /** A file's size, and how many parts it came in. */
-export function fileSizeLabel(bytes: number, parts: number): string {
+export function fileSizeLabel(bytes: number, files: number): string {
   const size = formatBytes(bytes);
-  if (parts > 1) return `${parts} parts, ${size}`;
+  if (files > 1) return `${files} files, ${size}`;
   return size;
+}
+
+const KIND_NAMES: [string, string][] = [
+  ["mail", "Mail"],
+  ["contacts", "Contacts"],
+  ["calendars", "Calendar"],
+];
+
+/** What one chosen file holds, as its row says it (D-GM-154). Null until known: a .tgz is only known once read. */
+export function kindsLabel(kinds: string[] | null | undefined): string {
+  if (kinds == null) return "Known once read";
+  const names = KIND_NAMES.filter(([kind]) => kinds.includes(kind)).map(([, name]) => name);
+  return names.length > 0 ? names.join(", ") : "No mail, contacts, or calendars";
+}
+
+/** Names as a list: "a", "a and b", "a, b, and c". */
+function listed(names: string[]): string {
+  if (names.length <= 2) return names.join(" and ");
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+
+/** The export's other files beside the chosen ones, offered and not added (D-GM-153). */
+export function offerLine(offered: { name: string; bytes: number }[]): string {
+  const [file] = offered;
+  if (offered.length === 1 && file) {
+    return `1 more file from this export is in this folder: ${file.name}, ${formatBytes(file.bytes)}.`;
+  }
+  const names = offered.length <= 3 ? `: ${listed(offered.map((file) => file.name))}` : "";
+  return `${offered.length} more files from this export are in this folder${names}.`;
+}
+
+/** Parts left out of a chosen set, named before the read (D-GM-150). */
+export function gapLine(gaps: string[]): string {
+  const is = gaps.length === 1 ? "is" : "are";
+  return `${listed(gaps)} ${is} not in the list, so what ${gaps.length === 1 ? "it holds" : "they hold"} would not be read. Add ${gaps.length === 1 ? "it" : "them"}, or read without ${gaps.length === 1 ? "it" : "them"}.`;
 }
 
 /** What the sign-in says when a typed app password is only white space. */
@@ -70,13 +105,13 @@ export function savedWhere(path: string): string {
   return `${path.slice(at + 1)} in ${path.slice(0, at) || "/"}`;
 }
 
-/** The Prepare overview's line about the archive. */
+/** The Prepare overview's line about the archive: its export's name with several files, or the first and last file read (GM-01.8). */
 export function archiveLine(status: PrepareStatus): string {
   const first = status.fileName ?? "Takeout archive";
-  // A missing last part cannot be seen, so the parts read are named (GM-01.8).
-  const name = status.fileLastPart ? `${first} to ${status.fileLastPart}` : first;
+  const several = status.fileParts > 1;
+  const name = several && status.fileExport ? status.fileExport : status.fileLastPart ? `${first} to ${status.fileLastPart}` : first;
   const size = fileSizeLabel(status.fileBytes, status.fileParts);
-  return `Read-only. ${name}, ${size}. The file is unchanged.`;
+  return `Read-only. ${name}, ${size}. ${several ? "The files are" : "The file is"} unchanged.`;
 }
 
 const MISSING: Record<string, string> = {

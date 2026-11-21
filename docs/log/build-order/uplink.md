@@ -208,3 +208,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-21: GM-01's frames accepted and its test data refreshed (D-GM-164 to D-GM-167); 37o split into 37o1 (backend, in progress) and 37o2 (Prepare's list).
 - 2026-11-21: 37o1 built: core keeps a key's chosen files as a list and offers the export's others (D-APP-083); Uplink peeks each file's kinds, keeps mail from one export, reads files added later alone, and replaces the mail only once the new read is whole; six new scenarios; Uplink's data model written (D-GM-169).
 - 2026-11-21: 37o1 done: light review, MOD-253 fixed; light screen review left the five Prepare screens with Add more files open for 37o2. 37o2 next.
+- 2026-11-21: 37o2 started on `app/37o2-chosen-files-prepare`: Prepare's file list, the offer, gap and refused lines, the replace dialog, and Add more files; a moved file chosen again keeps its entry; the step's note before the read kept as the app's (D-DS-061).
+- 2026-11-21: 37o2 done: code review deferred; light screen review accepted the Prepare screens and the four new frames. 37o done; 38s next.

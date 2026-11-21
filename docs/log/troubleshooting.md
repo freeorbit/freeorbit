@@ -781,3 +781,17 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** After `npx wf ask record 37z-drifts` was run a second time, `design.md` held D-DS-046 to 059 twice, as D-DS-060 to 073.
 - **Cause.** `ask record` writes a new decision for each answer marked `record`, and keeps no note of what it already wrote. The first run had refused one answer as too long; running it again to see that line recorded the rest again.
 - **Workaround.** The duplicate rows were deleted by hand, and the refused one added with `npx wf decision add`. Run `ask record` once; read its output, and add a refused one by hand.
+
+### Two branches take the same decision IDs, and the merge keeps both rows
+
+2026-11-21. Fixed in PR 244, while merging 37o1.
+
+- **Symptom.** `gh pr merge` refused PR 244 with a conflict. `main` held D-GM-156 to D-GM-163 from 37s, and 37o's branch held D-GM-156 to D-GM-161 for other decisions. After a renumber and a rebase, `uplink.md` held 37o's six rows twice, under the old and the new numbers.
+- **Cause.**
+  - `npx wf decision add` takes the next free ID in the checkout it runs in. Two branches open at once each take the same next IDs.
+  - The decision logs merge with `merge=union`, so a rebase keeps both sides' rows, the renumbered ones and the old ones.
+  - The merge command chained the branch clean-up after `gh pr merge`, which deleted the branch and closed the PR though the merge had failed.
+- **Fix.**
+  - Renumber the branch's clashing IDs past `main`'s highest, on the branch before the rebase, where every one of them is its own. Then delete the old-numbered rows the union merge keeps.
+  - Before a merge, fetch `main` and compare its decision IDs with the branch's.
+  - Clean up only once `gh pr view` says the PR is merged.
