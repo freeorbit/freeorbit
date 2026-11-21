@@ -39,7 +39,7 @@
   }
 </style>
 <style>
-  .pick.shrow { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 110px) auto; }
+  .pick.shrow { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 110px) 110px; }
   @media (max-width: 1100px) { .pick.shrow { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); } .pick.shrow .when { display: none; } }
 </style>
 </head>
@@ -61,16 +61,17 @@
     <div class="gbar">
       <span class="seg"><span class="">Find new · 29</span><span class="">Check existing · 9</span><span class="">Review · 9</span><span class="on">Ship · 5</span></span>
       <span class="pill accent">Developer build</span>
-      <span class="small muted">Checked found guides that would change your repository copy at ~/src/freeorbit.</span>
+      <span class="small muted">Checked found guides, and your own from the side panel, that would change your copy at ~/src/freeorbit.</span>
     </div>
     <section class="panel tight glist">
       <div class="scroll">
+        <!-- D-GM-162: each row names where its guide came from; a side-panel guide shows the day it was saved (D-GM-160). -->
         <div class="pick shrow head"><span class="box-check part"></span><span>Service</span><span>File</span><span class="when"></span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Chase</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email, Other emails</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 13 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Northbank</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · not in our catalog</span></span><span class="small status s-done">New file</span><span class="small muted when">Checked 13 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Spotify</span> <span class="small muted">Subscriptions</span><br><span class="small secondary">Change email</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 19 Nov</span></div>
-        <div class="pick shrow"><span class="box-check"></span><span><span class="medium">Wise</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 12 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">PayPal</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Delete account stays here</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 11 Nov</span></div>
+        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Chase</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email, Other emails · Guides run</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 13 Nov</span></div>
+        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Northbank</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · not in our catalog</span></span><span class="small status s-done">New file</span><span class="small muted when">Checked 13 Nov</span></div>
+        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Spotify</span> <span class="small muted">Subscriptions</span><br><span class="small secondary">Change email · Side panel, edited since</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Saved 19 Nov</span></div>
+        <div class="pick shrow"><span class="box-check"></span><span><span class="medium">Wise</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 12 Nov</span></div>
+        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">PayPal</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · Delete account stays here</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 11 Nov</span></div>
         <div class="pick shrow off"><span class="box-check no"></span><span><span class="small">3 services still match our guides: only their checked date would change.</span></span><span class="small accent-text">Show them</span><span class="when"></span></div>
       </div>
       <div class="gfoot">

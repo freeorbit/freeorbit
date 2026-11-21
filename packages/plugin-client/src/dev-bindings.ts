@@ -8,19 +8,33 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 export const commands = {
 	/**  What Add to shipped catalog would write for a service (gm-guides-ship). */
 	uplinkShipPreview: (organization: string) => typedError<ShipDialog_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_preview", { organization })),
-	/**
-	 *  Remember the repository copy the user picked. It must hold the plugin's
-	 *  services folder (D-GM-135).
-	 */
 	uplinkShipChooseRepo: (organization: string, path: string) => typedError<ShipDialog_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_choose_repo", { organization, path })),
-	/**  Write the file the dialog showed. Nothing is committed (GM-41.5). */
-	uplinkShipWrite: (organization: string) => typedError<ShipPreview_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_write", { organization })),
+	/**
+	 *  Write the files the preview showed, one service or several: each checked
+	 *  first, the ones that pass written whole, each failure named (D-GM-159).
+	 *  Nothing is committed (GM-41.5).
+	 */
+	uplinkShipWrite: (shown: ShipShown_Deserialize[]) => typedError<ShipWritten_Serialize[], CommandError>(__TAURI_INVOKE("uplink_ship_write", { shown })),
+	/**  The Shipping list, in a developer build only (GM-41.14). */
+	uplinkShipList: () => typedError<ShipList_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_list")),
+	/**  Pick the repository copy from the Shipping list. */
+	uplinkShipListChooseRepo: (path: string) => typedError<ShipList_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_list_choose_repo", { path })),
+	/**  The tabs of a service whose side-panel guide can be added (GM-41.19). */
+	uplinkShipPanelTasks: (organization: string) => typedError<string[], CommandError>(__TAURI_INVOKE("uplink_ship_panel_tasks", { organization })),
 };
 
 /* Types */
 export type CommandError = {
 	message: string,
 };
+
+/**  What a write does to a service's file (D-GM-157). */
+export type ShipChange = "new" | "changed" | 
+/**
+ *  The guides still match ours: only checked dates and sources change
+ *  (D-GM-158).
+ */
+"date-only";
 
 /**  The dialog: the repository copy picked, if any, and the file it would write. */
 export type ShipDialog = ShipDialog_Serialize | ShipDialog_Deserialize;
@@ -39,11 +53,36 @@ export type ShipDialog_Serialize = {
 	preview: ShipPreview_Serialize | null,
 };
 
+/**
+ *  The Shipping list (gm-guides-shiplist): the repository copy picked, if
+ *  any, and each service whose file would change (D-GM-156).
+ */
+export type ShipList = ShipList_Serialize | ShipList_Deserialize;
+
+/**
+ *  The Shipping list (gm-guides-shiplist): the repository copy picked, if
+ *  any, and each service whose file would change (D-GM-156).
+ */
+export type ShipList_Deserialize = {
+	repo?: string | null,
+	rows: ShipRow_Deserialize[],
+};
+
+/**
+ *  The Shipping list (gm-guides-shiplist): the repository copy picked, if
+ *  any, and each service whose file would change (D-GM-156).
+ */
+export type ShipList_Serialize = {
+	repo: string | null,
+	rows: ShipRow_Serialize[],
+};
+
 /**  What the dialog shows before anything is written (gm-guides-ship). */
 export type ShipPreview = ShipPreview_Serialize | ShipPreview_Deserialize;
 
 /**  What the dialog shows before anything is written (gm-guides-ship). */
 export type ShipPreview_Deserialize = {
+	organization: string,
 	name: string,
 	/**  Such as `chase.toml`. */
 	fileName: string,
@@ -56,17 +95,24 @@ export type ShipPreview_Deserialize = {
 	before?: string | null,
 	/**  The file as it will be written. */
 	after: string,
-	/**  The newest checked date among the guides written. */
+	change: ShipChange,
+	/**  The newest checked or saved date among the guides written. */
 	checked: string,
+	source: ShipSource,
+	/**  A side-panel guide was edited after Save (D-GM-163). */
+	edited: boolean,
 	/**
-	 *  Found guides that stay on this computer, by task name: Delete account
-	 *  and the user's own tasks (GM-41.4, GM-41.9).
+	 *  Task names that stay on this computer: Delete account and the user's
+	 *  own tasks (GM-41.4, GM-41.9).
 	 */
 	leftOut: string[],
+	/**  Sources off the service's domains, marked (D-GM-175). */
+	offSite: string[],
 };
 
 /**  What the dialog shows before anything is written (gm-guides-ship). */
 export type ShipPreview_Serialize = {
+	organization: string,
 	name: string,
 	/**  Such as `chase.toml`. */
 	fileName: string,
@@ -79,13 +125,103 @@ export type ShipPreview_Serialize = {
 	before: string | null,
 	/**  The file as it will be written. */
 	after: string,
-	/**  The newest checked date among the guides written. */
+	change: ShipChange,
+	/**  The newest checked or saved date among the guides written. */
 	checked: string,
+	source: ShipSource,
+	/**  A side-panel guide was edited after Save (D-GM-163). */
+	edited: boolean,
 	/**
-	 *  Found guides that stay on this computer, by task name: Delete account
-	 *  and the user's own tasks (GM-41.4, GM-41.9).
+	 *  Task names that stay on this computer: Delete account and the user's
+	 *  own tasks (GM-41.4, GM-41.9).
 	 */
 	leftOut: string[],
+	/**  Sources off the service's domains, marked (D-GM-175). */
+	offSite: string[],
+};
+
+/**
+ *  One service on the Shipping list (gm-guides-shiplist): its preview, or
+ *  why it cannot be written.
+ */
+export type ShipRow = ShipRow_Serialize | ShipRow_Deserialize;
+
+/**
+ *  One service on the Shipping list (gm-guides-shiplist): its preview, or
+ *  why it cannot be written.
+ */
+export type ShipRow_Deserialize = {
+	organization: string,
+	name: string,
+	category: string,
+	/**  The tasks whose guides go in, by name. */
+	tasks: string[],
+	preview?: ShipPreview_Deserialize | null,
+	problem?: string | null,
+};
+
+/**
+ *  One service on the Shipping list (gm-guides-shiplist): its preview, or
+ *  why it cannot be written.
+ */
+export type ShipRow_Serialize = {
+	organization: string,
+	name: string,
+	category: string,
+	/**  The tasks whose guides go in, by name. */
+	tasks: string[],
+	preview: ShipPreview_Serialize | null,
+	problem: string | null,
+};
+
+/**
+ *  One service the user is writing, with the file the preview showed it
+ *  replacing, so a change since is caught (D-GM-177).
+ */
+export type ShipShown = ShipShown_Serialize | ShipShown_Deserialize;
+
+/**
+ *  One service the user is writing, with the file the preview showed it
+ *  replacing, so a change since is caught (D-GM-177).
+ */
+export type ShipShown_Deserialize = {
+	organization: string,
+	before?: string | null,
+};
+
+/**
+ *  One service the user is writing, with the file the preview showed it
+ *  replacing, so a change since is caught (D-GM-177).
+ */
+export type ShipShown_Serialize = {
+	organization: string,
+	before: string | null,
+};
+
+/**  Where a file's guides came from (D-GM-162). */
+export type ShipSource = 
+/**  Found guides from a Guides run, marked checked. */
+"run" | 
+/**  The user's own guides saved from a side-panel proposal. */
+"panel" | "both";
+
+/**  What a write did for one service: written, or why not (D-GM-159). */
+export type ShipWritten = ShipWritten_Serialize | ShipWritten_Deserialize;
+
+/**  What a write did for one service: written, or why not (D-GM-159). */
+export type ShipWritten_Deserialize = {
+	organization: string,
+	name: string,
+	fileName?: string | null,
+	problem?: string | null,
+};
+
+/**  What a write did for one service: written, or why not (D-GM-159). */
+export type ShipWritten_Serialize = {
+	organization: string,
+	name: string,
+	fileName: string | null,
+	problem: string | null,
 };
 
 /* Tauri Specta runtime */

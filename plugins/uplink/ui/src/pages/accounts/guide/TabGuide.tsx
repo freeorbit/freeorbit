@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 
 import { commands, unwrap, type GuideTab } from "@freeorbit/plugin-client";
 import { Button, Guide, GuideNote, GuideSources } from "@freeorbit/ui-kit";
@@ -12,6 +12,10 @@ import { openLink } from "./openLink.ts";
 import type { GuideState } from "./ServiceGuide.tsx";
 
 import styles from "./ServiceGuide.module.css";
+
+// Add to shipped catalog on my own side-panel guide, in a developer build only
+// (GM-41.19, D-GM-136): an everyday bundle drops the import.
+const ShipButton = __DEV_CATALOG__ ? lazy(() => import("./ship/ShipButton.tsx")) : null;
 
 /** One tab: ours, theirs, their note, our sources' gap, or no guide (GM-16, GM-31, APP-24). */
 export function TabGuide({
@@ -50,7 +54,18 @@ export function TabGuide({
     <div className={styles.guide}>
       {tab.found && switcher}
       {own && !viewing ? (
-        <OwnGuide own={own} ours={ours} check={ask.check} />
+        <OwnGuide
+          own={own}
+          ours={ours}
+          check={ask.check}
+          ship={
+            ShipButton && (
+              <Suspense fallback={null}>
+                <ShipButton organization={organization} name={name} task={tab.id} />
+              </Suspense>
+            )
+          }
+        />
       ) : ours ? (
         <>
           <FlagMark organization={organization} tab={tab} which="ours" onChanged={reload} />
@@ -100,7 +115,18 @@ function Switcher({ tab, shown, onShow }: { tab: GuideTab; shown: Shown; onShow:
 }
 
 /** The user's own note or sections, with what Clear or Use our guide would do. */
-function OwnGuide({ own, ours, check }: { own: NonNullable<GuideTab["own"]>; ours: boolean; check: ReactNode }) {
+function OwnGuide({
+  own,
+  ours,
+  check,
+  ship,
+}: {
+  own: NonNullable<GuideTab["own"]>;
+  ours: boolean;
+  check: ReactNode;
+  /** Add to shipped catalog, in a developer build only. */
+  ship: ReactNode;
+}) {
   if (own.kind === "note") {
     return (
       <>
@@ -120,7 +146,7 @@ function OwnGuide({ own, ours, check }: { own: NonNullable<GuideTab["own"]>; our
         sections={own.sections}
         onOpenLink={openLink}
         stepsAction={check}
-        footer={<GuideSources title="Sources for the first version" sources={own.sources ?? []} onOpen={openLink} />}
+        footer={<GuideSources title="Sources for the first version" sources={own.sources ?? []} onOpen={openLink} action={ship || undefined} />}
       />
       <p className={styles.mine}>
         {ours

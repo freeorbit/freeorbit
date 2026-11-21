@@ -11,7 +11,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const TRACES = ["shipped catalog", "uplink_ship", "Developer build"];
+const TRACES = ["shipped catalog", "uplink_ship", "Developer build", "Ship · ", "Side panel, edited"];
 
 function bundle(env) {
   const out = mkdtempSync(join(tmpdir(), "freeorbit-dev-catalog-"));

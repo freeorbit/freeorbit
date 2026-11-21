@@ -216,3 +216,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-22: 38s done: the 22 37z fixes and 17 of the deep review's 20 (PERF-055, ERR-083, SEC-110 among them); screen review deferred. 38r next.
 - 2026-11-22: 38r started on `design/38r-redraw-frames`: redraw the 8 frames the 37z screen review kept (D-DS-047 to D-DS-060), and read the Q-140 screens they show (Ken).
 - 2026-11-22: 38r done: 21 frames redrawn to the app (D-DS-047 to D-DS-060, D-DS-062); 18 of 21 screens accepted, 3 left open under Q-140. 37s next.
+- 2026-11-22: 37s started on `uplink/37s-ship-view`: the Ship view and own guides from the side panel (GM-41, D-GM-156 to D-GM-163).
+- 2026-11-22: 38x added, not started: the five screens Q-140 holds open after 37s (Ken).
+- 2026-11-22: 37s done: the Ship view and own side-panel guides in the shipped catalog (GM-41, D-GM-174 to D-GM-178); light review fixed 7; 5 screens to 38x.

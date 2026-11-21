@@ -237,16 +237,22 @@ pub fn dev_specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::ship::uplink_ship_preview,
         commands::uplink::ship::uplink_ship_choose_repo,
         commands::uplink::ship::uplink_ship_write,
+        commands::uplink::ship::uplink_ship_list,
+        commands::uplink::ship::uplink_ship_list_choose_repo,
+        commands::uplink::ship::uplink_ship_panel_tasks,
     ])
 }
 
 /// The names `dev_specta_builder` answers, so one handler can send each call
 /// to the builder that has it.
 #[cfg(feature = "dev-catalog")]
-const DEV_COMMANDS: [&str; 3] = [
+const DEV_COMMANDS: [&str; 6] = [
     "uplink_ship_preview",
     "uplink_ship_choose_repo",
     "uplink_ship_write",
+    "uplink_ship_list",
+    "uplink_ship_list_choose_repo",
+    "uplink_ship_panel_tasks",
 ];
 
 /// Write the TypeScript bindings the UI is typed against. The file is replaced

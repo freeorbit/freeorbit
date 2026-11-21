@@ -703,3 +703,4 @@ Acceptance:
 - For such a guide, Save was the check: the date I saved it is the checked date in the file, with no Mark checked.
 - If I edited it after Save, the preview says it was edited since it was found, and the file keeps the sources for the first version (GM-31). Risk: high (evidence)
 - The Shipping list includes these guides, and each row says whether its guide came from a Guides run or the side panel.
+- If my copy's file for a service changed after the preview showed it, that file is not written, and it is named with why. Risk: high (irreversible)

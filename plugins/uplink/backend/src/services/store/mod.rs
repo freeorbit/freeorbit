@@ -22,6 +22,8 @@ pub(crate) use own::{
     add_task, clear_own_guide, own_guides, own_guides_of, own_tasks, remove_task, rename_task,
     save_own_guide, task_of, with_own_guide,
 };
+#[cfg(feature = "dev-catalog")]
+pub(crate) use own::{panel_guides, PanelGuide};
 
 /// Where the archive's scan facts come from, beside the watch's.
 const ARCHIVE: &str = "archive";
