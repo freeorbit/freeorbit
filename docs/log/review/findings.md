@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 55310517 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 42ccbb6b on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `55310517..42ccbb6b` and uncommitted (37s) | 2026-11-22 | diff |
 | 55310517 plus uncommitted (38r) | 2026-11-22 | recorded, no passes: frames, docs, and one icon line in Ways.tsx (Ken) |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
 | [PERF-057](#perf-057) | Low | deferred | Each Claude round and chat question builds a new HTTP client and connection | crates/core/src/ai/claude/client.rs:61 |
@@ -48,6 +50,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-248](#mod-248) | Low | fixed | GuidesTab is past 100 lines again and makes the same run check four times | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:83 |
+| [MOD-278](#mod-278) | Low | fixed | ship/tests.rs is 692 lines | plugins/uplink/backend/src/services/ship/tests.rs |
+| [CMT-073](#cmt-073) | Info | fixed | uplink_ship_choose_repo has no doc comment | apps/desktop/src-tauri/src/commands/uplink/ship.rs |
+| [MOD-277](#mod-277) | Low | fixed | ship_list, ship_panel_tasks, and the desktop commands repeat lookups | plugins/uplink/backend/src/services/ship/mod.rs |
+| [MOD-276](#mod-276) | Low | fixed | ShipView is about 120 lines, and Choose-repo and the status mapping are written twice | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipView.tsx |
+| [MOD-275](#mod-275) | Low | fixed | ShipMany retypes the services folder path | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipMany.tsx |
+| [PERF-060](#perf-060) | Medium | fixed | The Shipping list parses the whole catalog once per candidate service | plugins/uplink/backend/src/services/ship/mod.rs |
 | [DATA-001](#data-001) | Info | fixed | The model leaves out gmail_imap_message.is_read's check | docs/plugins/uplink/data-model/gmail-imap.md:25 |
 | [UI-023](#ui-023) | Low | fixed | The empty checklist says it fills in as the scan goes, whatever the scan's state | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:180 |
 | [NAME-022](#name-022) | Low | fixed | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
@@ -79,7 +88,6 @@ Three groups, by what is left to do:
 | [MOD-251](#mod-251) | Low | fixed | Move pages group numbers with the machine's locale, not the ui-kit's grouped | plugins/uplink/ui/src/pages/move/moveNotes.ts:23 |
 | [MOD-250](#mod-250) | Low | fixed | The N fewer or more count sentence is written twice | plugins/uplink/ui/src/pages/move/MoveCheck.tsx:179 |
 | [ERR-081](#err-081) | Low | fixed | The Guides search and category carry over between Find new and Check existing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:95 |
-| [MOD-248](#mod-248) | Low | fixed | GuidesTab is past 100 lines again and makes the same run check four times | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:83 |
 | [SEC-109](#sec-109) | Low | fixed | The Guides confirmation and the manifest leave out that each service's category is sent | plugins/uplink/backend/src/services/guides/request.rs:34 |
 | [SEC-108](#sec-108) | Low | fixed | A body the server does not return is copied as an empty message and counted as copied | plugins/uplink/backend/src/gmail_imap/pass.rs:167 |
 | [SEC-107](#sec-107) | Low | fixed | A Claude reply whose usage cannot be read counts as free | crates/core/src/ai/claude/task.rs:292 |
@@ -88,6 +96,22 @@ Three groups, by what is left to do:
 | [PERF-038](#perf-038) | High | fixed | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
 
 ## Open
+
+### MOD-279
+
+**specta_builder is 201 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | CS-FUNC |
+| Found | 2026-11-22 |
+| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
+| Why it matters | It grows with each command. |
+| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
+| Decision | Defer, 2026-11-22. |
 
 ### MOD-274
 
@@ -333,6 +357,125 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-248
+
+**GuidesTab is past 100 lines again and makes the same run check four times**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | Fixed in 38s, 2026-11-22; deep review confirmed. 2026-11-22 light review (37s): GuidesTab is 101 lines again with the Ship view; the fix has not held. Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-20 |
+| Evidence | 111 lines (MOD-205 cut it to 91). The view-row filters (D-DS-053) added state and a filters block; `runsOn === view && (going \|\| ended)` is written four ways at :109, :131, :141, :155. |
+| Why it matters | One rule decides whether the filters, the run panel and each list show, and a change has to be made in four places that already read differently. |
+| Suggestion | Compute runShown once and move the filters into a useGuidesFilters hook. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-278
+
+**ship/tests.rs is 692 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SIZE |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | 19 tests, pure preview cases mixed with folder-write cases (tests.rs:321-360, 536-690). |
+| Why it matters | It grows with every ship rule. |
+| Suggestion | Move the folder and write tests to their own file. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### CMT-073
+
+**uplink_ship_choose_repo has no doc comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | ship.rs:123-125; its neighbours each have one. |
+| Why it matters | The one command in the file with no purpose line. |
+| Suggestion | One line, as uplink_ship_list_choose_repo has. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-277
+
+**ship_list, ship_panel_tasks, and the desktop commands repeat lookups**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD, CS-BOIL |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | The found and panel get(...).unwrap_or(&none) pair three times (mod.rs Sources::preview, ship_panel_tasks, ship_list); ship.rs dialog() and list() repeat the folder, files, and repo steps. |
+| Why it matters | Each new view of the ship data copies the lookup again. |
+| Suggestion | Add Sources::for_org returning both slices; share the folder-and-files step in ship.rs. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-276
+
+**ShipView is about 120 lines, and Choose-repo and the status mapping are written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC, CS-MOD |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | ShipView.tsx:16-135 one component; chooseRepo and its pickFolder title in ShipView and ShipButton; change to Status state in ShipView and ShipMany. |
+| Why it matters | The next change to the picker or the status mapping touches two files. |
+| Suggestion | Split rows and footer out of ShipView; share a ChooseRepo piece and a changeState helper in shipList.ts. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-275
+
+**ShipMany retypes the services folder path**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | ShipMany.tsx:61 writes plugins/uplink/data/services; SERVICES_FOLDER (ship/mod.rs) holds it, and ShipButton reads preview.path. Closed MOD-217 was this in ShipButton. |
+| Why it matters | A rename updates one and not the other. |
+| Suggestion | Take the folder from the rows' preview.path, or a folder field on ShipList. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### PERF-060
+
+**The Shipping list parses the whole catalog once per candidate service**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | PERF-LOOP, CS-LIST |
+| Note | Fixed in 37s, 2026-11-22. |
+| Found | 2026-11-22 |
+| Evidence | ship_list (mod.rs:213-227) calls preview per row with a pick, and preview calls load_catalog(files) each time (file.rs:23); ship_write does the same per shown service; the Guides tab refetches the Ship count with the guides (GuidesTab.tsx useShipCount). Developer build only. |
+| Why it matters | Work is rows with a pick times catalog files, up to 600 rows, on the Guides tab's open path in a dev build. |
+| Suggestion | Parse the catalog once per command and pass it into preview; give the Ship count a path that skips building previews. |
+| Decision | Accept, fix now, 2026-11-22. |
 
 ### DATA-001
 
@@ -859,23 +1002,6 @@ Three groups, by what is left to do:
 | Evidence | GuidesTab holds one search and one category for both lists; setView resets neither; each menu offers only its own list's categories. |
 | Why it matters | A category picked in Find new that Check existing lacks leaves Check existing empty under a menu with no matching choice. |
 | Suggestion | Clear the filter on a view switch, or hold it per view. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### MOD-248
-
-**GuidesTab is past 100 lines again and makes the same run check four times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | 111 lines (MOD-205 cut it to 91). The view-row filters (D-DS-053) added state and a filters block; `runsOn === view && (going \|\| ended)` is written four ways at :109, :131, :141, :155. |
-| Why it matters | One rule decides whether the filters, the run panel and each list show, and a change has to be made in four places that already read differently. |
-| Suggestion | Compute runShown once and move the filters into a useGuidesFilters hook. |
 | Decision | Accept, fix in chunk 38s, 2026-11-20. |
 
 ### SEC-109

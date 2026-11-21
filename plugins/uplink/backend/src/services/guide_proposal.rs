@@ -14,7 +14,7 @@ use serde::Deserialize;
 use crate::services::catalog::TaskId;
 use crate::services::catalog::{self, Catalog, GuideBody, GuideLink, GuideSection, GuideSource};
 use crate::services::guide::{
-    label_or_address, save_guide_with, service_guide_with, GuideTab, OurTask, OwnGuide,
+    label_or_address, save_guide_from, service_guide_with, GuideTab, OurTask, OwnGuide,
 };
 use crate::services::placement::{classify, BareRow};
 use crate::services::scan;
@@ -450,7 +450,7 @@ pub fn save(
     let sections = file.sections.into_iter().map(saved_section).collect();
     let guide = OwnGuide::Sections { sections, sources };
     let (organization, tab) = split_subject(organization);
-    save_guide_with(ctx, organization, tab, guide, catalog::shipped())?;
+    save_guide_from(ctx, organization, tab, guide, catalog::shipped(), true)?;
     Ok(())
 }
 

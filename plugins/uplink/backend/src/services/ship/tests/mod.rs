@@ -2,9 +2,11 @@
 //! services on `.test` only (GM-41.7).
 
 use super::*;
-use crate::services::catalog::{GuideBody, GuideLink, GuideSource};
+use crate::services::catalog::{GuideBody, GuideLink, GuideSection, GuideSource};
 use crate::services::checklist::ServiceStatus;
 use crate::services::guide::GuideState;
+use crate::services::guide::OwnGuide;
+use crate::services::guide_store::found::StoredGuide;
 
 /// A row as the scan left it, with mail-only facts that must never be written.
 fn row(name: &str, organization: &str, category: &str) -> FoundService {
@@ -100,7 +102,7 @@ fn a_checked_guide_replaces_ours_in_the_services_file() {
         vec![section("Where to change it", "Open Account › Email.", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "work"), &[guide], &repo()).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "work"), &[guide], &[], &repo()).unwrap();
     assert_eq!(shown.file_name, "lumen.toml");
     assert_eq!(shown.path, "plugins/uplink/data/services/lumen.toml");
     assert_eq!(shown.before.as_deref(), Some(LUMEN));
@@ -130,6 +132,7 @@ fn nothing_from_the_mail_is_written() {
         let shown = preview(
             &row("Lumen", "lumen", "work"),
             std::slice::from_ref(&guide),
+            &[],
             &files,
         )
         .unwrap();
@@ -163,7 +166,7 @@ fn delete_account_and_own_tasks_are_left_out() {
             Some("2026-11-13"),
         ),
     ];
-    let shown = preview(&row("Lumen", "lumen", "work"), &guides, &repo()).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "work"), &guides, &[], &repo()).unwrap();
     assert_eq!(shown.left_out, ["Close the shared vault", "Delete account"]);
     assert!(!shown.after.contains("Close it."));
     assert!(!shown.after.contains("Vault it."));
@@ -180,7 +183,7 @@ fn a_matching_guide_changes_only_the_date_and_sources() {
         vec![section("  Where to change it ", " Open Profile.  ", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "work"), &[same], &repo()).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "work"), &[same], &[], &repo()).unwrap();
     assert!(
         shown.after.contains("steps = [\"Open Profile.\"]"),
         "{}",
@@ -194,7 +197,7 @@ fn a_matching_guide_changes_only_the_date_and_sources() {
         vec![section("Where to change it", "open profile.", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "work"), &[cased], &repo()).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "work"), &[cased], &[], &repo()).unwrap();
     assert!(shown.after.contains("open profile."), "case counts");
 }
 
@@ -207,7 +210,7 @@ fn the_catalogs_category_wins() {
         vec![section("A", "Mute it.", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "finance"), &[guide], &repo()).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "finance"), &[guide], &[], &repo()).unwrap();
     assert!(shown.after.contains("category = \"work\""));
     assert!(shown.after.contains("id = \"other-emails\""));
 }
@@ -226,7 +229,7 @@ fn a_new_service_takes_domains_only_from_its_guide() {
         )],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen Dock", "lumen", "work"), &[guide], &[]).unwrap();
+    let shown = preview(&row("Lumen Dock", "lumen", "work"), &[guide], &[], &[]).unwrap();
     assert_eq!(shown.file_name, "lumen-dock.toml");
     assert_eq!(shown.before, None);
     assert!(
@@ -242,7 +245,13 @@ fn a_new_service_takes_domains_only_from_its_guide() {
         vec![section("S", "Go.", None)],
         Some("2026-11-13"),
     );
-    let err = preview(&row("Lumen Dock", "lumen", "unsorted"), &[unsorted], &[]).unwrap_err();
+    let err = preview(
+        &row("Lumen Dock", "lumen", "unsorted"),
+        &[unsorted],
+        &[],
+        &[],
+    )
+    .unwrap_err();
     assert!(err.to_string().contains("category"), "{err}");
 }
 
@@ -255,7 +264,7 @@ fn an_unchecked_guide_is_not_written() {
         vec![section("A", "New.", None)],
         None,
     );
-    let err = preview(&row("Lumen", "lumen", "work"), &[guide], &repo()).unwrap_err();
+    let err = preview(&row("Lumen", "lumen", "work"), &[guide], &[], &repo()).unwrap_err();
     assert!(err.to_string().contains("no checked found guide"), "{err}");
 }
 
@@ -276,7 +285,7 @@ fn a_clash_with_another_file_is_refused() {
     let other =
         "id = \"other\"\nname = \"Other\"\ncategory = \"work\"\ndomains = [\"help.lumen.test\"]\n";
     let files = vec![("other.toml".to_owned(), other.to_owned())];
-    let err = preview(&row("Lumen Dock", "lumen", "work"), &[guide], &files).unwrap_err();
+    let err = preview(&row("Lumen Dock", "lumen", "work"), &[guide], &[], &files).unwrap_err();
     assert!(err.to_string().contains("do not load"), "{err}");
 }
 
@@ -291,7 +300,7 @@ fn what_the_guides_do_not_touch_stays() {
         vec![section("Where to change it", "Open Account › Email.", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "work"), &[guide], &files).unwrap();
+    let shown = preview(&row("Lumen", "lumen", "work"), &[guide], &[], &files).unwrap();
     assert!(
         shown.after.contains("domains = [\"lumen.test\"]"),
         "{}",
@@ -304,46 +313,176 @@ fn what_the_guides_do_not_touch_stays() {
     );
 }
 
-// GM-41.13 (R-GM-239): the preview writes nothing, and Write replaces only that
-// service's file in the picked folder.
+/// An own guide saved from a side-panel proposal on Change email, with one
+/// link and the given sources.
+fn panel(link: &str, sources: &[&str], saved: &str, is_edited: bool) -> PanelPick {
+    PanelPick {
+        task: "change-email".into(),
+        guide: OwnGuide::Sections {
+            sections: vec![section(
+                "Where I changed it",
+                "Open Profile, then Email.",
+                Some(link),
+            )],
+            sources: sources
+                .iter()
+                .map(|address| GuideSource {
+                    label: "Panel page".into(),
+                    address: (*address).into(),
+                })
+                .collect(),
+        },
+        saved: saved.into(),
+        is_edited,
+    }
+}
+
+// GM-41.19, D-GM-174: on one task my side-panel guide wins over a checked
+// found guide; the found guides on other tasks still go in.
 #[test]
-fn write_changes_only_that_services_file() {
-    let (dir, core) = crate::installed();
-    let ctx = core.context(crate::ID).unwrap();
-    let folder = dir.path().join("services");
-    std::fs::create_dir(&folder).unwrap();
-    let other =
-        "id = \"other\"\nname = \"Other\"\ncategory = \"work\"\ndomains = [\"other.test\"]\n";
-    std::fs::write(folder.join("lumen.toml"), LUMEN).unwrap();
-    std::fs::write(folder.join("other.toml"), other).unwrap();
-    core.note_save_target(crate::ID, SHIP_TARGET, &folder, true)
-        .unwrap();
-    let mut files = repo();
-    files.push(("other.toml".into(), other.into()));
-    let guide = found(
+fn a_side_panel_guide_wins_on_its_task() {
+    let ce = found(
         "change-email",
         "Change email",
-        vec![section("Where to change it", "Open Account › Email.", None)],
+        vec![section("Found heading", "Found step.", None)],
         Some("2026-11-13"),
     );
-    let shown = preview(&row("Lumen", "lumen", "work"), &[guide], &files).unwrap();
-    assert_eq!(
-        std::fs::read_to_string(folder.join("lumen.toml")).unwrap(),
-        LUMEN
+    let other = found(
+        "other-emails",
+        "Other emails",
+        vec![section("Alerts", "Open Alerts.", None)],
+        Some("2026-11-13"),
     );
-    write(&ctx, &shown).unwrap();
-    assert_eq!(
-        std::fs::read_to_string(folder.join("lumen.toml")).unwrap(),
+    let own = panel(
+        "https://help.lumen.test/email",
+        &["https://help.lumen.test/p"],
+        "2026-11-11",
+        false,
+    );
+    let shown = preview(
+        &row("Lumen", "lumen", "work"),
+        &[ce, other],
+        &[own],
+        &repo(),
+    )
+    .unwrap();
+    assert!(
+        shown.after.contains("Where I changed it"),
+        "{}",
         shown.after
     );
-    assert_eq!(
-        std::fs::read_to_string(folder.join("other.toml")).unwrap(),
-        other
-    );
-    let mut names: Vec<_> = std::fs::read_dir(&folder)
-        .unwrap()
-        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
-        .collect();
-    names.sort();
-    assert_eq!(names, ["lumen.toml", "other.toml"]);
+    assert!(!shown.after.contains("Found heading"));
+    assert!(shown.after.contains("Alerts"));
+    assert_eq!(shown.source, ShipSource::Both);
 }
+
+// GM-41.19: a guide written by hand, or with every source removed, is not
+// offered; neither is a pasted note.
+#[test]
+fn a_side_panel_guide_with_no_source_is_not_offered() {
+    let bare = panel("https://help.lumen.test/email", &[], "2026-11-11", false);
+    let note = PanelPick {
+        guide: OwnGuide::Note {
+            note: "Open Profile.".into(),
+        },
+        ..bare.clone()
+    };
+    for own in [bare, note] {
+        assert!(preview(&row("Lumen", "lumen", "work"), &[], &[own], &repo()).is_err());
+    }
+}
+
+// GM-41.20, GM-41.21 (D-GM-160, D-GM-163): Save is the check, so the day of
+// Save is the checked date, and an edit since is said.
+#[test]
+fn the_day_of_save_is_the_checked_date() {
+    let own = panel(
+        "https://help.lumen.test/email",
+        &["https://help.lumen.test/p"],
+        "2026-11-11",
+        true,
+    );
+    let shown = preview(&row("Lumen", "lumen", "work"), &[], &[own], &repo()).unwrap();
+    assert!(
+        shown.after.contains("checked = \"2026-11-11\""),
+        "{}",
+        shown.after
+    );
+    assert_eq!(shown.checked, "2026-11-11");
+    assert!(shown.edited);
+    assert_eq!(shown.source, ShipSource::Panel);
+}
+
+// GM-41.11, D-GM-175: for a service the catalog lacks, a side-panel source
+// off the mail's domains is kept and marked, never written as a domain.
+#[test]
+fn an_off_site_side_panel_source_is_not_a_domain() {
+    let own = panel(
+        "https://help.lumen.test/email",
+        &["https://help.lumen.test/p", "https://elsewhere.test/lumen"],
+        "2026-11-11",
+        false,
+    );
+    let shown = preview(&row("Lumen Dock", "lumen", "work"), &[], &[own], &[]).unwrap();
+    assert!(
+        shown.after.contains("domains = [\"help.lumen.test\"]"),
+        "{}",
+        shown.after
+    );
+    assert!(shown.after.contains("https://elsewhere.test/lumen"));
+    assert_eq!(shown.off_site, ["https://elsewhere.test/lumen"]);
+    assert_eq!(shown.change, ShipChange::New);
+}
+
+// GM-41.15, D-GM-157, D-GM-158: a file is new, changed, or date only.
+#[test]
+fn each_file_is_new_changed_or_date_only() {
+    let same = |text: &str| {
+        found(
+            "change-email",
+            "Change email",
+            vec![section("Where to change it", text, None)],
+            Some("2026-11-13"),
+        )
+    };
+    let ours = LUMEN
+        .lines()
+        .find_map(|line| line.strip_prefix("steps = [\""))
+        .and_then(|rest| rest.strip_suffix("\"]"))
+        .map(|step| format!("  {step}  "))
+        .expect("LUMEN has one step");
+    let shown = preview(&row("Lumen", "lumen", "work"), &[same(&ours)], &[], &repo()).unwrap();
+    assert_eq!(shown.change, ShipChange::DateOnly, "{}", shown.after);
+    let changed = preview(
+        &row("Lumen", "lumen", "work"),
+        &[same("Something else.")],
+        &[],
+        &repo(),
+    )
+    .unwrap();
+    assert_eq!(changed.change, ShipChange::Changed);
+}
+
+// D-GM-177: a guide's link off the service's own domains, or a source that
+// is not https, fails the file's check.
+#[test]
+fn a_link_off_its_domains_fails_the_check() {
+    let off = panel(
+        "https://elsewhere.test/email",
+        &["https://help.lumen.test/p"],
+        "2026-11-11",
+        false,
+    );
+    let err = preview(&row("Lumen", "lumen", "work"), &[], &[off], &repo()).unwrap_err();
+    assert!(err.to_string().contains("not an https page on"), "{err}");
+    let plain = panel(
+        "https://help.lumen.test/email",
+        &["http://help.lumen.test/p"],
+        "2026-11-11",
+        false,
+    );
+    let err = preview(&row("Lumen", "lumen", "work"), &[], &[plain], &repo()).unwrap_err();
+    assert!(err.to_string().contains("not an https page"), "{err}");
+}
+
+mod write;

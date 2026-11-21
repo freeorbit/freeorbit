@@ -16,6 +16,8 @@ mod released_migrations {
         "c4e1384d0bc9f9f7",
         // Chunk 38s: a Gmail read keeps each page and its place (PERF-038, PERF-055).
         "eee98923351cd05c",
+        // Chunk 37s: own guides keep when a side-panel proposal was saved (D-GM-178).
+        "b046e54142651062",
     ];
 
     #[test]

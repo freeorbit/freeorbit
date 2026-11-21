@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-21
+Updated: 2026-11-22
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -25,7 +25,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30 |
 | [discover.md](discover.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
-| [guides-tab.md](guides-tab.md) | Find guides in bulk | DS-GM-40 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
+| [guides-tab/](guides-tab/README.md) | Find guides in bulk | DS-GM-40 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32 | GM-07, GM-08, GM-09, GM-10, GM-26 |
 | [notify.md](notify.md) | Notify contacts | DS-GM-36 | GM-19, GM-20, GM-30 |
 | [provider.md](provider.md) | Choose a provider; Set up the new account | DS-GM-30 | GM-03, GM-04, GM-06, GM-24 |
@@ -105,6 +105,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-22, 37s.** The Shipping list and side-panel guides (GM-41): DS-GM-40 gains GT18 to GT20 and a catalog copy, `gmail-gtab-ship-list`, three ship fixtures; R-GM-238 and R-GM-239 edited; G-GM-19 to G-GM-22 asked (D-GM-174 to D-GM-177); guides-tab split into a folder. GM-41.
 - **2026-11-21, 37o.** The user chooses the Takeout files: offered parts, files of several exports with mail from one, read anyway with a part missing, replacing the mail after the read; DS-GM-27 gains `later` and `contacts-only`, six new states, `arc-two-exports`; R-GM-55, R-GM-95, R-GM-96 proposed edits; G-GM-15 to G-GM-18 asked. GM-01.
 - **2026-11-19, 37q.** GM-18 gains the search line as GM-18.3, proved by the checklist search test; the AI-off line moves to GM-18.7 with its row. No data changed. (GM-18)
 - **2026-11-17, 37d.** GM-41 drawn lean (D-GM-138): R-GM-238 and R-GM-239 proved by the plugin's ship tests on synthetic `.test` services; R-GM-86 points at the bundle check; GM-41.13 added; G-GM-12 to G-GM-14 answered. Held back: the designer's scratch git repo, GT18 to GT22, two developer-only states, and two fixtures. (GM-41)

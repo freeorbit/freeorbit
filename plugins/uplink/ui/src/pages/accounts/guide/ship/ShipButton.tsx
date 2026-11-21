@@ -1,19 +1,34 @@
 import { useEffect, useState } from "react";
 
-import { pickFolder, unwrap, useAction } from "@freeorbit/plugin-client";
+import { unwrap, useAction } from "@freeorbit/plugin-client";
 import { commands, type ShipDialog as Loaded } from "@freeorbit/plugin-client/dev-bindings";
 import { Button, ConfirmDialog, ErrorLine, Pill } from "@freeorbit/ui-kit";
-import { shortDate } from "@freeorbit/ui-kit/format";
 
-import { lineDiff } from "./lineDiff.ts";
+import { chooseRepo, ChooseRepoPrompt } from "./ChooseRepo.tsx";
+import { ShipFile } from "./ShipFile.tsx";
 import styles from "./Ship.module.css";
 
 // gm-guides-ship. Add to shipped catalog, in a developer build only (GM-41,
 // D-GM-134): the service's file in the repository copy, now and after. This
 // module is loaded only behind __DEV_CATALOG__, so an everyday bundle has none
 // of it (D-GM-136).
-export default function ShipButton({ organization, name }: { organization: string; name: string }) {
+//
+// With `task`, it is on my own guide and shows only when that guide was saved
+// from a side-panel proposal and still has a source (GM-41.19, D-GM-162).
+export default function ShipButton({ organization, name, task }: { organization: string; name: string; task?: string }) {
   const [open, setOpen] = useState(false);
+  const [offered, setOffered] = useState(task === undefined);
+  useEffect(() => {
+    if (task === undefined) return;
+    let live = true;
+    void unwrap(commands.uplinkShipPanelTasks(organization))
+      .then((tasks) => live && setOffered(tasks.includes(task)))
+      .catch(() => live && setOffered(false));
+    return () => {
+      live = false;
+    };
+  }, [organization, task]);
+  if (!offered) return null;
   return (
     <>
       <Button size="small" onClick={() => setOpen(true)}>
@@ -32,13 +47,9 @@ function ShipDialog({ organization, name, onClose }: { organization: string; nam
     void run(async () => setLoaded(await unwrap(commands.uplinkShipPreview(organization))));
     // Loaded once, when the dialog opens.
   }, [organization]);
-  const chooseRepo = () =>
-    void run(async () => {
-      const path = await pickFolder({ title: "Your copy of the Freeorbit repository" });
-      if (path) setLoaded(await unwrap(commands.uplinkShipChooseRepo(organization, path)));
-    });
+  const onChoose = () =>
+    void run(() => chooseRepo(async (path) => setLoaded(await unwrap(commands.uplinkShipChooseRepo(organization, path)))));
   const preview = loaded?.preview ?? null;
-  const diff = preview ? lineDiff(preview.before ?? "", preview.after) : null;
   const same = preview !== null && preview.before === preview.after;
 
   if (written) {
@@ -65,59 +76,26 @@ function ShipDialog({ organization, name, onClose }: { organization: string; nam
       busy={busy}
       confirmDisabled={!preview || same}
       confirmLabel={preview ? `Write ${preview.fileName}` : "Write"}
-      extra={loaded?.repo ? { label: "Change folder", onClick: chooseRepo } : undefined}
+      extra={loaded?.repo ? { label: "Change folder", onClick: onChoose } : undefined}
       onConfirm={() =>
         void run(async () => {
-          const done = await unwrap(commands.uplinkShipWrite(organization));
-          setWritten(done.fileName);
+          if (!preview) return;
+          const [done] = await unwrap(commands.uplinkShipWrite([{ organization, before: preview.before }]));
+          if (done?.problem) throw new Error(done.problem);
+          setWritten(done?.fileName ?? preview.fileName);
         })
       }
       onCancel={onClose}
     >
-      {loaded && !loaded.repo && (
-        <>
-          <p className={styles.secondary}>Choose your copy of the Freeorbit repository. The file is written into its services folder.</p>
-          <Button onClick={chooseRepo} disabled={busy}>
-            Choose the repository folder
-          </Button>
-        </>
-      )}
-      {preview && diff && (
+      {loaded && !loaded.repo && <ChooseRepoPrompt why="The file is written into its services folder." busy={busy} onChoose={onChoose} />}
+      {preview && (
         <>
           <p className={styles.secondary}>
             Writes <strong>{preview.path}</strong> in your repository copy at {loaded?.repo}. Nothing is committed: land it on a branch by pull
             request.
           </p>
-          <div className={styles.ship}>
-            <div>
-              <div className={styles.label}>{preview.before === null ? "Now, not in the catalog" : "Now"}</div>
-              <pre className={styles.code}>
-                {diff.before.map((line, n) => (
-                  <span key={n} className={line.changed ? styles.del : undefined}>
-                    {line.text + "\n"}
-                  </span>
-                ))}
-              </pre>
-            </div>
-            <div>
-              <div className={styles.label}>After, checked by you {shortDate(preview.checked)}</div>
-              <pre className={styles.code}>
-                {diff.after.map((line, n) => (
-                  <span key={n} className={line.changed ? styles.add : undefined}>
-                    {line.text + "\n"}
-                  </span>
-                ))}
-              </pre>
-            </div>
-          </div>
-          <p className={styles.note}>
-            Written: name, public domains, category, the guide's tasks, sources, and the checked date. Never written: message counts, kinds,
-            mail dates, addresses, your unsubscribe links, or your flags.
-          </p>
+          <ShipFile preview={preview} />
           {same && <p className={styles.note}>Your copy already holds this file, so there is nothing to write.</p>}
-          {preview.leftOut.length > 0 && (
-            <p className={styles.note}>Stays on this computer: {preview.leftOut.join(", ")}. Our guides never cover these.</p>
-          )}
         </>
       )}
       <ErrorLine text={error} />

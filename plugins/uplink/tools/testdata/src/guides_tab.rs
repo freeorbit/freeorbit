@@ -1,4 +1,4 @@
-//! The `gmail-gtab-` states of `guides-tab.md`, DS-GM-40: DS-GM-23's `small`
+//! The `gmail-gtab-` states of `guides-tab/data.md`, DS-GM-40: DS-GM-23's `small`
 //! archive scanned, the assistant on, and Claude connected to the stand-in,
 //! with runs made through the plugin's own job against it (GM-35 to GM-38,
 //! GM-40). Dates come from each app's own day (37g); the app opened on a
@@ -38,6 +38,7 @@ pub fn all() -> Vec<Scenario> {
         Scenario { name: "gmail-gtab-cap-reached", about: "A run with a $0.10 cap that ended when the next service's estimate would pass it; the rest stay ticked.", states: &["gmail-gtab-cap-reached"], build: cap_reached },
         Scenario { name: "gmail-gtab-check-open", about: "DS-GM-40 for Check existing, on 2027-11-13: our guides a year old, found guides checked 2026-11-12 and 2026-11-13, our Netflix guide flagged with the flag-reason canary, an own guide over ours on GitHub, and a found guide not checked yet, flagged.", states: &["gmail-gtab-check-open", "gmail-gtab-check-confirm"], build: check_open },
         Scenario { name: "gmail-gtab-review", about: "Two runs on 2026-11-10 and 2026-11-13, their guides not checked, one marked checked, and an own guide written later on one found guide's tab.", states: &["gmail-gtab-review"], build: review },
+        Scenario { name: "gmail-gtab-ship-list", about: "A developer build's Shipping list (GM-41): gmail-gtab-review, then the newer run's found guides marked checked on 2026-11-12, a side-panel guide saved 2026-11-11 and edited since, one hand-written and one with its sources removed, and a scratch copy of the catalog picked.", states: &["gmail-gtab-ship-list"], build: ship_list },
     ]
 }
 
@@ -209,6 +210,132 @@ fn review(core: &Core) -> Result<(), CoreError> {
             sources: Vec::new(),
         },
     )?;
+    Ok(())
+}
+
+/// The save-folder key a developer build's Add to shipped catalog writes
+/// through (`freeorbit_uplink::SHIP_TARGET`, compiled only with dev-catalog).
+const SHIP_TARGET: &str = "dev-catalog-services";
+
+/// gmail-gtab-ship-list (DS-GM-40, GM-41): the review state, then the newer
+/// run's found guides checked, side-panel guides as GT19 and GT20 say, and a
+/// scratch copy of the catalog picked (R-GM-41). The Shipping list itself
+/// shows only in a developer build (D-GM-137).
+fn ship_list(core: &Core) -> Result<(), CoreError> {
+    review(core)?;
+    let ctx = core.context(UPLINK)?;
+    let view = uplink::guides_view(&ctx)?;
+    let newest = view
+        .lists
+        .review
+        .iter()
+        .map(|r| r.run)
+        .max()
+        .unwrap_or_default();
+    let picks: Vec<uplink::GuidePick> = view
+        .lists
+        .review
+        .iter()
+        .filter(|r| r.run == newest && r.organization != OWN_OVER_FOUND)
+        .map(|r| uplink::GuidePick {
+            organization: r.organization.clone(),
+            task: r.task.clone(),
+        })
+        .collect();
+    on_day(core, "2026-11-12", || {
+        uplink::mark_guides_checked(&ctx, &picks)
+    })?;
+    // GT19 and GT20's second: services with no guide found, given a side-panel
+    // guide each.
+    let mut free = view
+        .lists
+        .find_new
+        .iter()
+        .map(|row| row.organization.clone())
+        .filter(|org| org.ends_with(".test"));
+    let edited = free.next().ok_or_else(|| other("no service for GT19"))?;
+    let stripped = free.next().ok_or_else(|| other("no service for GT20"))?;
+    for org in [&edited, &stripped] {
+        save_panel_guide(&ctx, org)?;
+    }
+    // Saved on 2026-11-11, so the edit below is later (D-GM-160, D-GM-163).
+    ctx.with_db(|conn| {
+        conn.execute(
+            "UPDATE own_guide SET proposal_saved_at = '2026-11-11T01:00:00Z'
+             WHERE proposal_saved_at IS NOT NULL",
+            [],
+        )?;
+        Ok(())
+    })?;
+    rewrite_panel_guide(&ctx, &edited, true)?;
+    rewrite_panel_guide(&ctx, &stripped, false)?;
+    let copy = core.data_dir().join("repository-copy");
+    let services = copy.join("plugins/uplink/data/services");
+    std::fs::create_dir_all(&services).map_err(other)?;
+    let shipped = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/services");
+    for entry in std::fs::read_dir(&shipped).map_err(other)? {
+        let path = entry.map_err(other)?.path();
+        if let Some(name) = path.file_name() {
+            std::fs::copy(&path, services.join(name)).map_err(other)?;
+        }
+    }
+    std::fs::write(
+        services.join("README.md"),
+        "DS-GM-40's scratch catalog copy (R-GM-41).\n",
+    )
+    .map_err(other)?;
+    core.note_save_target(UPLINK, SHIP_TARGET, &services, true)?;
+    Ok(())
+}
+
+/// Save a side-panel proposal for `org`'s Change email, as GM-29's Save as
+/// my guide does, with two sources on the service's own domain.
+fn save_panel_guide(ctx: &freeorbit_plugin_api::PluginContext, org: &str) -> Result<(), CoreError> {
+    let page = |n: u32| format!("https://help.{org}/DLPH-D40-PANEL-{n}");
+    let reply = serde_json::json!({
+        "sections": [{
+            "heading": "Where to change it",
+            "steps": ["Sign in and open Profile.", "Choose Email, then enter the new address."],
+            "links": [{ "label": "Profile", "address": page(1) }],
+        }],
+        "sources": [
+            { "label": "Change your email", "address": page(1) },
+            { "label": "Account help", "address": page(2) },
+        ],
+    })
+    .to_string();
+    let subject = uplink::guide_subject(org, uplink::TaskId::ChangeEmail.id());
+    Uplink.assistant_save_proposal(
+        ctx,
+        uplink::GUIDE_ACTION,
+        &subject,
+        &reply,
+        &[page(1), page(2)],
+    )?;
+    Ok(())
+}
+
+/// Edit a side-panel guide after Save: a changed step, or every source
+/// removed (GT19, GT20).
+fn rewrite_panel_guide(
+    ctx: &freeorbit_plugin_api::PluginContext,
+    org: &str,
+    keep_sources: bool,
+) -> Result<(), CoreError> {
+    let tab = uplink::TaskId::ChangeEmail.id();
+    let guide = uplink::service_guide(ctx, org)?;
+    let Some(OwnGuide::Sections {
+        mut sections,
+        sources,
+    }) = guide.tab(tab).and_then(|t| t.own.clone())
+    else {
+        return Err(other("no side-panel guide to edit"));
+    };
+    if let Some(GuideBody::Steps { steps }) = sections.first_mut().map(|s| &mut s.body) {
+        steps.push("DLPH-D40-CANARY-EDITED-0001 Confirm the code it sends.".into());
+    }
+    let sources = if keep_sources { sources } else { Vec::new() };
+    uplink::save_guide(ctx, org, tab, OwnGuide::Sections { sections, sources })?;
     Ok(())
 }
 
@@ -647,6 +774,44 @@ mod tests {
         assert!(view.run.is_none());
         assert!(view.lists.find_new.iter().any(|r| r.ticked));
         assert!(view.lists.review.is_empty());
+    }
+
+    // GM-41.14, GM-41.19, GM-41.21, R-GM-41: the Shipping list's state holds
+    // checked found guides, a side-panel guide edited since with its
+    // sources, one with every source removed, and a scratch catalog copy.
+    #[test]
+    fn the_ship_list_state_holds_its_guides_and_a_copy() {
+        let (dir, core) = built("gmail-gtab-ship-list");
+        let ctx = core.context(UPLINK).unwrap();
+        let view = uplink::guides_view(&ctx).unwrap();
+        assert!(view
+            .lists
+            .review
+            .iter()
+            .all(|r| r.found != "2026-11-13" || r.organization == OWN_OVER_FOUND));
+        let mut with_sources = 0;
+        let mut without = 0;
+        for row in uplink::scan_status(&ctx, None).unwrap().services {
+            let guide = uplink::service_guide(&ctx, &row.organization).unwrap();
+            if let Some(OwnGuide::Sections { sections, sources }) = guide
+                .tab(uplink::TaskId::ChangeEmail.id())
+                .and_then(|t| t.own.clone())
+            {
+                if sources.is_empty() {
+                    without += 1;
+                } else {
+                    with_sources += 1;
+                    assert!(format!("{sections:?}").contains("DLPH-D40-CANARY-EDITED-0001"));
+                }
+            }
+        }
+        // GT19 with its sources; GT20: the one stripped, and Amber Anchor by hand.
+        assert_eq!((with_sources, without), (1, 2));
+        let copy = dir
+            .path()
+            .join("repository-copy/plugins/uplink/data/services");
+        assert!(copy.join("README.md").is_file());
+        assert!(copy.join("chase.toml").is_file());
     }
 
     // GM-38.5: a found guide is in the export only with its mark, as the

@@ -123,6 +123,7 @@ The user's own guide on one tab of a service (GM-31).
 | own_task_id | integer | yes | foreign key to own_task, on delete cascade | Check `check_own_guide_task`: exactly one of task and own_task_id |
 | guide | text | no | json object check | Sections with any sources, or one pasted note |
 | ours_fingerprint | text | no | | FNV-1a of our sections when saved, for "Our guide was updated" |
+| proposal_saved_at | text | yes | instant check, `check_own_guide_proposal_saved_at` | When it was saved from a side-panel proposal (GM-41, D-GM-178). Null: written by hand. An edit keeps it; `updated_at` later means edited since. Migration 0003 |
 | updated_at | text | no | instant check | |
 
 Unique on (service_id, task) and on (own_task_id).

@@ -3,7 +3,7 @@
 Flows: Guided account updates; Advanced options (the export)
 Covers: GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34
 
-The checklist, one service's task tabs, the user's own guides, the export, and Send to Downlink, all with AI off. DS-GM-23 and its states are also the base of [the assistant](../assistant.md) and [the Guides tab](../guides-tab.md).
+The checklist, one service's task tabs, the user's own guides, the export, and Send to Downlink, all with AI off. DS-GM-23 and its states are also the base of [the assistant](../assistant.md) and [the Guides tab](../guides-tab/README.md).
 
 | File | Holds |
 | --- | --- |

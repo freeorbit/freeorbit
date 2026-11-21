@@ -112,7 +112,10 @@ pub use services::scan::{
     JOB_KIND as SCAN_JOB_KIND, JOB_PART as SCAN_JOB_PART, JOB_TITLE as SCAN_JOB_TITLE,
 };
 #[cfg(feature = "dev-catalog")]
-pub use services::ship::{ship_preview, ship_write, ShipPreview, SERVICES_FOLDER, SHIP_TARGET};
+pub use services::ship::{
+    ship_list, ship_panel_tasks, ship_preview, ship_write, ShipChange, ShipPreview, ShipRow,
+    ShipShown, ShipSource, ShipWritten, SERVICES_FOLDER, SHIP_TARGET,
+};
 pub use shell::{
     copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps, move_view,
     read_archive_steps, read_new_files_steps, start_scan_steps, tell_send_steps, MoveView,

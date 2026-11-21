@@ -104,25 +104,68 @@ pub(crate) fn with_own_guide(conn: &Connection) -> Result<BTreeSet<String>> {
     .collect()
 }
 
-/// Save the user's guide on one tab.
+/// Save the user's guide on one tab. A guide saved from a side-panel
+/// proposal stamps `proposal_saved_at`; an edit keeps the stamp it had, so a
+/// later `updated_at` says it was edited since (D-GM-178).
 pub(crate) fn save_own_guide(
     conn: &Connection,
     organization: &str,
     tab: &str,
     guide: &str,
     ours_fingerprint: &str,
+    from_proposal: bool,
 ) -> Result<()> {
     let (task, own_task_id) = task_of(tab);
     conn.execute(
-        "INSERT INTO own_guide (service_id, task, own_task_id, guide, ours_fingerprint)
-         SELECT id, ?2, ?3, ?4, ?5 FROM service WHERE organization = ?1
+        "INSERT INTO own_guide (service_id, task, own_task_id, guide, ours_fingerprint, proposal_saved_at)
+         SELECT id, ?2, ?3, ?4, ?5,
+                CASE WHEN ?6 THEN strftime('%Y-%m-%dT%H:%M:%SZ', 'now') END
+         FROM service WHERE organization = ?1
          ON CONFLICT (service_id, task) DO UPDATE SET
-            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint
+            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint,
+            proposal_saved_at = coalesce(excluded.proposal_saved_at, own_guide.proposal_saved_at)
          ON CONFLICT (own_task_id) DO UPDATE SET
-            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint",
-        params![organization, task, own_task_id, guide, ours_fingerprint],
+            guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint,
+            proposal_saved_at = coalesce(excluded.proposal_saved_at, own_guide.proposal_saved_at)",
+        params![organization, task, own_task_id, guide, ours_fingerprint, from_proposal],
     )?;
     Ok(())
+}
+
+/// An own guide on a built-in task that was saved from a side-panel
+/// proposal (GM-41, D-GM-162). Read only by a developer build.
+#[cfg(feature = "dev-catalog")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PanelGuide {
+    pub organization: String,
+    pub task: String,
+    pub guide: String,
+    /// When the proposal was saved, an instant.
+    pub saved_at: String,
+    /// Changed after that Save (D-GM-163).
+    pub is_edited: bool,
+}
+
+/// Every own guide on a built-in task saved from a side-panel proposal.
+#[cfg(feature = "dev-catalog")]
+pub(crate) fn panel_guides(conn: &Connection) -> Result<Vec<PanelGuide>> {
+    conn.prepare(
+        "SELECT service.organization, own_guide.task, own_guide.guide,
+                own_guide.proposal_saved_at, own_guide.updated_at > own_guide.proposal_saved_at
+         FROM own_guide JOIN service ON service.id = own_guide.service_id
+         WHERE own_guide.task IS NOT NULL AND own_guide.proposal_saved_at IS NOT NULL
+         ORDER BY service.organization, own_guide.task",
+    )?
+    .query_map([], |row| {
+        Ok(PanelGuide {
+            organization: row.get(0)?,
+            task: row.get(1)?,
+            guide: row.get(2)?,
+            saved_at: row.get(3)?,
+            is_edited: row.get(4)?,
+        })
+    })?
+    .collect()
 }
 
 /// Remove the user's guide on one tab: Clear, or "Use our guide".

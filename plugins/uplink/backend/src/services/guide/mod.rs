@@ -438,6 +438,19 @@ pub fn save_guide_with(
     guide: OwnGuide,
     catalog: &Catalog,
 ) -> Result<ServiceGuide, PluginError> {
+    save_guide_from(ctx, organization, tab, guide, catalog, false)
+}
+
+/// Save the user's guide, marked as saved from a side-panel proposal when
+/// `from_proposal` (GM-41, D-GM-178). An edit keeps the mark it had.
+pub(crate) fn save_guide_from(
+    ctx: &PluginContext,
+    organization: &str,
+    tab: &str,
+    guide: OwnGuide,
+    catalog: &Catalog,
+    from_proposal: bool,
+) -> Result<ServiceGuide, PluginError> {
     let (service, _) = shipped_service(ctx, organization, catalog)?;
     require_tab(ctx, organization, tab)?;
     let Some(guide) = tidy(guide)? else {
@@ -452,6 +465,7 @@ pub fn save_guide_with(
             tab,
             &json,
             &seen,
+            from_proposal,
         )?)
     })?;
     service_guide_with(ctx, organization, catalog)

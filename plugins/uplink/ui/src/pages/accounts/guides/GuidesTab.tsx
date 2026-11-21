@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { lazy, Suspense, type ReactNode, useEffect, useMemo, useState } from "react";
 
 import {
   commands,
@@ -23,7 +23,11 @@ import { RunPanel, RunSummary } from "./RunPanel.tsx";
 import { checkRow, findRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
-type View = "find" | "check" | "review";
+// The Shipping list, in a developer build only (GM-41.14, D-GM-136): an
+// everyday bundle drops the import, so none of its code or text ships.
+const ShipView = __DEV_CATALOG__ ? lazy(() => import("../guide/ship/ShipView.tsx")) : null;
+
+type View = "find" | "check" | "review" | "ship";
 
 const HELP =
   "Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.";
@@ -83,6 +87,24 @@ function useGuidesFilters(view: View) {
   return { ...filters[list], onSearch: set("search"), onCategory: set("category") };
 }
 
+/** The Ship view's count in a developer build, refetched with the guides;
+ * null in an everyday one, which has no Ship view (D-GM-156). */
+function useShipCount(guides: GuidesView): [number | null, (count: number) => void] {
+  const [count, setCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!__DEV_CATALOG__) return;
+    let live = true;
+    void import("../guide/ship/shipCount.ts")
+      .then((module) => module.shipCount())
+      .then((next) => live && setCount(next))
+      .catch(() => live && setCount(0));
+    return () => {
+      live = false;
+    };
+  }, [guides]);
+  return [count, setCount];
+}
+
 /** Where the tab opens: Find new while it lists any, then Review, then Check existing (GM-35.3). */
 function firstView(view: GuidesView): View {
   if (view.lists.findNew.length > 0) return "find";
@@ -109,6 +131,7 @@ export function GuidesTab({
   const { busy, error, setError, act, startRun } = useGuidesAction(onGuides, onChanged);
   const help = useHiddenHelp(PLUGIN, "accounts.guides");
   const connected = useClaudeConnected(setError);
+  const [shipCount, setShipCount] = useShipCount(guides);
   // Mapped once a read, so FindNew's row memos hit across renders (PERF-059).
   const findRows = useMemo(() => guides.lists.findNew.map(findRow), [guides.lists.findNew]);
   const checkRows = useMemo(() => guides.check.map(checkRow), [guides.check]);
@@ -138,7 +161,7 @@ export function GuidesTab({
     <section className={styles.tab}>
       {helpStrip}
       <ViewSwitch
-        counts={{ find: lists.findNew.length, check: check.length, review: lists.review.length }}
+        counts={{ find: lists.findNew.length, check: check.length, review: lists.review.length, ship: shipCount }}
         view={view}
         onView={setView}
         tools={filters}
@@ -165,15 +188,8 @@ export function GuidesTab({
           category={category}
         />
       )}
-      {view === "review" && (
-        <Review
-          rows={lists.review}
-          busy={busy}
-          onMarkChecked={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkMarkGuidesChecked(picks)))}
-          onDiscard={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkDiscardFoundGuides(picks)))}
-          onEdited={() => act(() => unwrap(commands.uplinkGuides()))}
-        />
-      )}
+      {view === "review" && <ReviewView rows={lists.review} busy={busy} act={act} />}
+      {view === "ship" && <ShipPane onCount={setShipCount} />}
       {asking && (
         <FetchDialog
           kind={asking}
@@ -259,6 +275,37 @@ function GuidesHelp({ help }: { help: ReturnType<typeof useHiddenHelp> }) {
   );
 }
 
+/** Review, with its actions as commands (GM-40). */
+function ReviewView({
+  rows,
+  busy,
+  act,
+}: {
+  rows: GuidesView["lists"]["review"];
+  busy: boolean;
+  act: (action: () => Promise<GuidesView>) => void;
+}) {
+  return (
+    <Review
+      rows={rows}
+      busy={busy}
+      onMarkChecked={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkMarkGuidesChecked(picks)))}
+      onDiscard={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkDiscardFoundGuides(picks)))}
+      onEdited={() => act(() => unwrap(commands.uplinkGuides()))}
+    />
+  );
+}
+
+/** The Shipping list, in a developer build only (GM-41.14). */
+function ShipPane({ onCount }: { onCount: (count: number) => void }) {
+  if (!ShipView) return null;
+  return (
+    <Suspense fallback={null}>
+      <ShipView onCount={onCount} />
+    </Suspense>
+  );
+}
+
 /** Find new, Check existing, or Review, each with its count. */
 function ViewSwitch({
   counts,
@@ -266,7 +313,8 @@ function ViewSwitch({
   onView,
   tools,
 }: {
-  counts: Record<View, number>;
+  /** Ship's is null outside a developer build, which has no Ship view. */
+  counts: Record<Exclude<View, "ship">, number> & { ship: number | null };
   view: View;
   onView: (next: View) => void;
   /** Find new's and Check existing's search and category, at the row's end. */
@@ -280,6 +328,8 @@ function ViewSwitch({
           { value: "find", label: `Find new · ${counts.find}` },
           { value: "check", label: `Check existing · ${counts.check}` },
           { value: "review", label: `Review · ${counts.review}` },
+          // An everyday bundle drops this, words and all (D-GM-136).
+          ...(__DEV_CATALOG__ && counts.ship !== null ? [{ value: "ship" as const, label: `Ship · ${counts.ship}` }] : []),
         ]}
         value={view}
         onChange={onView}

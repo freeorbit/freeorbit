@@ -172,7 +172,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/notify.md](plugins/uplink/test-data/notify.md) | Uplink test data for Notify contacts: DS-GM-36 and its states. |
 | [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters: DS-GM-35, a folder of one-screen files. |
 | [plugins/uplink/test-data/updates/README.md](plugins/uplink/test-data/updates/README.md) | Uplink test data for Guided account updates: the checklist, task tabs, own guides, the export, and Send to Downlink (DS-GM-23), a folder of one-screen files. |
-| [plugins/uplink/test-data/guides-tab.md](plugins/uplink/test-data/guides-tab.md) | Uplink test data for the Guides tab (Find guides in bulk): parked until 37b, its rules only. |
+| [plugins/uplink/test-data/guides-tab/](plugins/uplink/test-data/guides-tab/README.md) | Uplink test data for the Guides tab (Find guides in bulk) and the Shipping list (GM-41). |
 | [plugins/uplink/test-data/move/README.md](plugins/uplink/test-data/move/README.md) | Uplink test data for Move mail, contacts, and calendar: DS-GM-32, a folder of one-screen files. |
 | [plugins/uplink/test-data/provider.md](plugins/uplink/test-data/provider.md) | Uplink test data for Choose a provider and Set up: DS-GM-30. |
 | [plugins/uplink/test-data/retire/README.md](plugins/uplink/test-data/retire/README.md) | Uplink test data for Monitor stragglers and Retire Gmail, a folder of one-screen files. |
