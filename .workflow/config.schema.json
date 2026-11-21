@@ -1030,7 +1030,7 @@
     },
     "app": {
       "type": "object",
-      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"try\":{\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"},\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
+      "description": "How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester. Default: {\"runner\":\"auto\",\"kind\":\"tauri\",\"doc\":\"\",\"name\":\"\",\"binary\":\"\",\"bundleId\":\"\",\"build\":\"\",\"sources\":[],\"vite\":{\"cwd\":\".\",\"command\":[\"pnpm\",\"vite\",\"--port\",\"1420\",\"--strictPort\"],\"url\":\"http://localhost:1420/\"},\"memoryMax\":\"1500M\",\"runtimeMaxSec\":900,\"inspectorPort\":9333,\"instanceEnv\":\"WF_APP_INSTANCE\",\"sizeEnv\":\"\",\"hooks\":\"\",\"try\":{\"command\":[\"pnpm\",\"tauri\",\"dev\"],\"home\":\"\"},\"databases\":{},\"web\":{\"url\":\"\",\"servers\":[],\"debugPort\":9444,\"size\":null,\"sizes\":{\"desktop\":[1440,900],\"tablet\":[768,1024],\"mobile\":[390,844]},\"headless\":true,\"sandbox\":true}}.",
       "default": {
         "runner": "auto",
         "kind": "tauri",
@@ -1038,6 +1038,8 @@
         "name": "",
         "binary": "",
         "bundleId": "",
+        "build": "",
+        "sources": [],
         "vite": {
           "cwd": ".",
           "command": [
@@ -1117,6 +1119,16 @@
           "type": "string",
           "description": "Tauri only: the identifier the app's data folder is named after. Default: \"\".",
           "default": ""
+        },
+        "build": {
+          "type": "string",
+          "description": "Tauri only: the shell command that builds the debug binary, such as cargo build -p app; wf screens runs it before it shoots, so an old build never fails every screen. Default: \"\". Why: Freeorbit shot two full deep runs, about 35 minutes, on a build made before a schema change, and every screen failed to start; a rebuild step in the skill was skipped twice (2026-11-20, 2026-11-21). A build the run does itself cannot be skipped, and an up-to-date one costs a few seconds.",
+          "default": ""
+        },
+        "sources": {
+          "type": "array",
+          "description": "Tauri only, without app.build: globs of the tracked files the binary is built from, such as **/*.rs and **/migrations/**; wf screens refuses a binary older than one, unless --stale-app. Default: [].",
+          "default": []
         },
         "vite": {
           "type": "object",
