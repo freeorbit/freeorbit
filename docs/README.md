@@ -34,6 +34,7 @@ The workflow kit's docs, synced by `npx wf docs sync`:
 | [workflow/branches.md](workflow/branches.md) | Branch names, pull requests, squash merges, and the hooks that keep work off the base branch. |
 | [workflow/build-order.md](workflow/build-order.md) | How an area's build order is made and kept: chunks, the rules for their order, and each status word. |
 | [workflow/code-standards.md](workflow/code-standards.md) | The rules code is written and reviewed against, and the severity scale. It grows only by findings the reviewer accepts. |
+| [workflow/data-standards.md](workflow/data-standards.md) | The data rules for schemas, migrations, and data models: names, keys, types, integrity, lifecycle, and the project's own database's conventions. |
 | [workflow/efficiency.md](workflow/efficiency.md) | The efficiency hypothesis and how it is tested. |
 | [workflow/four-steps.md](workflow/four-steps.md) | The four steps for each area, the tracks, chunk start and end, and the check of stories against frames. |
 | [workflow/ids.md](workflow/ids.md) | Every ID the workflow makes, its pattern, and where it is defined; npx wf id finds one. |

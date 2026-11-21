@@ -450,6 +450,14 @@ The code review: its rubric, threat model, hot paths, scans, and models.
   //      growth.largeDoc (2026-11-18).
   "performanceRubric": "docs/workflow/performance-standards.md",
 
+  // The DATA- rules the structure pass checks schemas, migrations, and data models against: names,
+  // keys, types, integrity, and the project's own database's conventions.
+  // Why: Freeorbit and Atlas NX each made their schemas with no shared conventions: mixed singular
+  //      and plural names, unchecked text dates and flags, no row times (2026-11-21). A model reads
+  //      as data structure, so the structure pass checks it; injection and personal data stay with
+  //      security, indexes and migrations' cost with performance.
+  "dataRubric": "docs/workflow/data-standards.md",
+
   // The threat model a security review starts from; drafted at the first area's Step 3.
   "threatModel": "",
 
