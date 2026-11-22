@@ -6,40 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -58,21 +24,21 @@
   <div class="ghost mt-2" style="height: 64px"></div>
   <div class="ghost mt-3" style="flex: 1"></div>
 </main>
-<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog">
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true">
   <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Fetch guides for 12 services?</h2></div>
-  <p class="secondary">Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked.</p>
-  <div class="fo-SectionLabel-label mt-3">What is sent, for each service</div>
-  <div class="fo-Box-inset small">
-    <div class="kv"><span class="strong">Northbank</span><span class="secondary">northbank.test · Finance · Change email, Other emails</span>
-    <span class="strong">Wise</span><span class="secondary">wise.example · Finance · Change email, Other emails</span>
-    <span class="strong">and 10 more</span><span class="accent-text">Show all 12</span></div>
+  <p class="gm-Guides-secondary">Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked.</p>
+  <p class="gm-Guides-label">What is sent, for each service</p>
+  <div class="fo-Box-inset gm-Guides-sent">
+    <span class="gm-Guides-sentRow"><span class="gm-Guides-strong">Northbank</span><span class="gm-Guides-secondary">northbank.test · Finance · Change email, Other emails</span></span>
+    <span class="gm-Guides-sentRow"><span class="gm-Guides-strong">Wise</span><span class="gm-Guides-secondary">wise.example · Finance · Change email, Other emails</span></span>
+    <span class="gm-Guides-sentRow"><span class="gm-Guides-strong">and 10 more</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Show all 12</button></span>
   </div>
-  <p class="small muted mt-2">Never sent: your mail, subjects, message counts, or any address.</p>
-  <div class="hstack mt-3" style="gap: var(--space-4); flex-wrap: wrap">
-    <span><span class="small secondary">Estimate</span><br><span class="strong">about $0.93</span></span>
-    <span><span class="small secondary">Stop at</span><br><input type="text" class="fo-Field-field" style="display: inline-block; min-width: 96px" value="$5.00"></span>
+  <p class="gm-Guides-muted">Never sent: your mail, subjects, message counts, or any address.</p>
+  <div class="gm-Guides-capRow">
+    <span class="gm-Guides-field"><span class="gm-Guides-secondary">Estimate</span><span class="gm-Guides-strong">about $0.93</span></span>
+    <span class="gm-Guides-field"><span class="gm-Guides-secondary">Stop at</span><input type="text" class="fo-Field-field" aria-label="Stop at" value="$5.00"></span>
   </div>
-  <p class="small muted mt-2">No new service starts once the next one could pass the cap, and one already started stops at its share of it, so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step. Billed to your Claude account.</p>
+  <p class="gm-Guides-muted">No new service starts once the next one could pass the cap, and one already started stops at its share of it, so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step. Billed to your Claude account.</p>
   <div class="fo-ConfirmDialog-actions">
     <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
     <button type="button" class="fo-Button-button fo-Button-primary">Fetch 12 guides</button>

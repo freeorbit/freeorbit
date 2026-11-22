@@ -6,47 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
-<style>
-  .ship { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
-  .code { white-space: pre-wrap; margin: 0; }
-  .code .del { color: var(--color-status-failed); }
-  .code .add { color: var(--color-status-done); }
-  @media (max-width: 1100px) { .ship { grid-template-columns: minmax(0, 1fr); } .ship .code { max-height: 18vh; overflow-y: auto; } }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -68,42 +27,42 @@
     <div class="ghost grow"></div>
   </div>
 </main>
-<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" style="width: min(880px, calc(100vw - 48px))" role="alertdialog">
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true" style="--dialog-width: 880px">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Add Spotify to the shipped catalog?</h2><span class="fo-Pill-pill fo-Pill-accent">Developer build</span></div>
   <!-- D-GM-160, D-GM-163, D-GM-176: my own guide saved from the side panel, edited since. -->
-  <div class="hstack tight"><h2 class="h2">Add Spotify to the shipped catalog?</h2><span class="fo-Pill-pill fo-Pill-accent push">Developer build</span></div>
-  <p class="secondary">Writes <span class="strong">plugins/uplink/data/services/spotify.toml</span> in your repository copy at ~/src/freeorbit. Nothing is committed: land it on a branch by pull request.</p>
-  <p class="fo-Status-status fo-Status-waiting mt-2"><span class="i i-clock"></span><span>Your own guide, from the side panel. You edited it since it was found: the file holds your edits and the sources still in it.</span></p>
-  <div class="ship mt-3">
-    <div><div class="fo-SectionLabel-label">Now</div>
-<pre class="fo-Box-inset small code">id = "spotify"
-name = "Spotify"
-category = "subscriptions"
-domains = ["spotify.com"]
-<span class="del">checked = "2025-08-21"</span>
-
-[[source]]
-<span class="del">label = "Account help"</span>
-<span class="del">address = "https://support.spotify.com/account"</span>
-
-[[section]]
-heading = "Where to change it"
-<span class="del">text = "Account overview › Edit profile"</span></pre></div>
-    <div><div class="fo-SectionLabel-label">After, saved by you 19 Nov 2026</div>
-<pre class="fo-Box-inset small code">id = "spotify"
-name = "Spotify"
-category = "subscriptions"
-domains = ["spotify.com"]
-<span class="add">checked = "2026-11-19"</span>
-
-[[source]]
-<span class="add">label = "Change your email address"</span>
-<span class="add">address = "https://support.spotify.com/email"</span>
-
-[[section]]
-heading = "Where to change it"
-<span class="add">text = "Profile › Edit profile › Email"</span></pre></div>
+  <p class="gm-Ship-secondary">Writes <strong>plugins/uplink/data/services/spotify.toml</strong> in your repository copy at ~/src/freeorbit. Nothing is committed: land it on a branch by pull request.</p>
+  <p class="gm-Ship-panel">Your own guide, from the side panel. You edited it since it was found: the file holds your edits and the sources still in it.</p>
+  <div class="gm-Ship-ship">
+    <div><div class="gm-Ship-label">Now</div><pre class="gm-Ship-code"><span>id = "spotify"
+</span><span>name = "Spotify"
+</span><span>category = "subscriptions"
+</span><span>domains = ["spotify.com"]
+</span><span class="gm-Ship-del">checked = "2025-08-21"
+</span><span>
+</span><span>[[source]]
+</span><span class="gm-Ship-del">label = "Account help"
+</span><span class="gm-Ship-del">address = "https://support.spotify.com/account"
+</span><span>
+</span><span>[[section]]
+</span><span>heading = "Where to change it"
+</span><span class="gm-Ship-del">text = "Account overview › Edit profile"
+</span></pre></div>
+    <div><div class="gm-Ship-label">After, saved by you 19 Nov 2026</div><pre class="gm-Ship-code"><span>id = "spotify"
+</span><span>name = "Spotify"
+</span><span>category = "subscriptions"
+</span><span>domains = ["spotify.com"]
+</span><span class="gm-Ship-add">checked = "2026-11-19"
+</span><span>
+</span><span>[[source]]
+</span><span class="gm-Ship-add">label = "Change your email address"
+</span><span class="gm-Ship-add">address = "https://support.spotify.com/email"
+</span><span>
+</span><span>[[section]]
+</span><span>heading = "Where to change it"
+</span><span class="gm-Ship-add">text = "Profile › Edit profile › Email"
+</span></pre></div>
   </div>
-  <p class="small muted mt-2">Written: name, public domains, category, the guide's tasks, sources, and the day you saved it. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
+  <p class="gm-Ship-note">Written: name, public domains, category, the guide's tasks, sources, and the day you saved it. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
   <div class="fo-ConfirmDialog-actions">
     <button type="button" class="fo-Button-button fo-Button-quiet">Change folder</button>
     <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>

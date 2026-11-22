@@ -6,40 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -106,18 +72,10 @@
         <h2 class="h2">Chase</h2>
         <span class="fo-Pill-pill fo-Pill-neutral">Finance</span>
         <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-text" aria-haspopup="listbox" aria-expanded="false"><span>Change category</span><span class="i i-chevron-down"></span></button></div>
-        <span class="small accent-text push hstack tight" style="gap: var(--space-1)"><span class="i i-pencil"></span>Edit guide</span>
+        <span class="gm-ServiceGuide-actions push"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-pencil"></span>Edit guide</button></span>
       </div>
 
-      <div class="fo-Box-inset vstack tight mt-3 small" style="align-items: flex-start">
-        <div class="hstack tight" style="align-self: stretch">
-          <span class="strong">Why it is on your list</span>
-          <span class="secondary">214 messages · 2019–2025 · sign-up, statement</span>
-          <span class="fo-Pill-pill fo-Pill-neutral push">chase.com</span>
-          <span class="fo-Pill-pill fo-Pill-neutral">+2</span>
-        </div>
-        <button type="button" class="fo-Button-button fo-Button-outline fo-Button-small">Explain why it was flagged</button>
-      </div>
+      <div class="fo-Box-inset gm-ServiceGuide-why mt-3"><strong>Why it is on your list</strong><span class="gm-ServiceGuide-facts">214 messages · 2019–2025 · sign-up, statement</span><span class="gm-ServiceGuide-chips"><span class="gm-ServiceGuide-chip">chase.com</span><button type="button" class="gm-ServiceGuide-chip gm-ServiceGuide-more" aria-label="Show 2 more">+2</button></span><button type="button" class="fo-Button-button fo-Button-quiet">Explain why it was flagged</button></div>
 
       <div class="fo-GuideTabs-box mt-2">
         <div class="fo-GuideTabs-row">
@@ -127,14 +85,10 @@
           <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Delete account</button></div>
           <button type="button" class="fo-GuideTabs-add"><span class="i i-plus"></span>Add a task</button>
         </div>
-        <div class="fo-GuideTabs-body" role="tabpanel"><div class="fo-Guide-box"><div class="found-mark small">
-          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>You flagged this guide: “The menu is called Account now.”</span></span>
-          <span class="small accent-text push">Remove the flag</span>
-        </div>
-        <div class="hstack small" style="padding: var(--space-2) var(--space-3); gap: var(--space-3); flex-wrap: wrap">
-          <span class="muted">It is listed in Check existing, so a check can look for newer steps. Your reason stays on this computer and is never sent.</span>
-        </div>
-        <section class="fo-Guide-section">
+        <div class="fo-GuideTabs-body" role="tabpanel"><div class="gm-ServiceGuide-guide">
+        <div class="gm-ServiceGuide-foundMark"><span>You flagged this guide: “The menu is called Account now.”</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-ServiceGuide-flagEnd">Remove the flag</button></div>
+        <p class="gm-ServiceGuide-mine">It is listed in Check existing, so a check can look for newer steps. Your reason stays on this computer and is never sent.</p>
+        <div class="fo-Guide-box"><section class="fo-Guide-section">
           <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Where to change it</span></button></div>
           <div class="fo-Guide-body">
             <p class="fo-Guide-text">chase.com › Profile &amp; settings › Contact info</p>
@@ -161,7 +115,7 @@
           <button type="button" class="fo-Guide-sourceLink">Chase login and alerts help</button>
           <button type="button" class="fo-Guide-sourceLink">Update your account</button>
           <span class="fo-Guide-checked">Checked 4 Nov 2026</span>
-        </div></div></div>
+        </div></div></div></div>
       </div>
 
       <div class="fo-SectionLabel-label pin">What did you do?</div>
