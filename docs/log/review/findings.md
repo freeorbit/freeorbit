@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 325bc182 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 1a7d7a91 on 2026-11-22, diff.
 Deep reviewed: 348f8438 on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `325bc182..1a7d7a91` | 2026-11-22 | diff |
 | `0e1a311a..325bc182` and uncommitted | 2026-11-22 | diff |
 | `348f8438..0e1a311a` and uncommitted | 2026-11-22 | diff |
 
@@ -29,6 +30,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
+| [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
 | [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
 | [MOD-290](#mod-290) | Low | deferred | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |
 | [MOD-289](#mod-289) | Low | deferred | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
@@ -61,6 +64,38 @@ Three groups, by what is left to do:
 | [MOD-282](#mod-282) | Low | fixed | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 
 ## Open
+
+### MOD-293
+
+**styles.input is named in two forms and no rule defines it**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Found | 2026-11-22 |
+| Evidence | TellContacts passes styles.input to its search and subject fields, and ConnectForm passes styles.input to its fields. Neither module.css has an .input rule, so pages.css has no gm-TellContacts-input or gm-ConnectForm-input and the class is undefined at run time. |
+| Why it matters | A reader expects a rule behind the name, and the fields' width comes from elsewhere. |
+| Suggestion | Remove the class from both, or add the rule each was meant to have. |
+| Decision | Defer, 2026-11-22. |
+
+### UI-025
+
+**Tell results: the failed count sits mid-row, not beside the sent count**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Found | 2026-11-22 |
+| Evidence | In the results head, .listHead > :nth-child(2) and .push both take margin-left: auto, so the '2 failed' status floats to the middle of the row between '10 of 12 sent' and the button. The app's screen gm-accounts-tell-sent shows it there. |
+| Why it matters | The count reads as detached from the result it qualifies. The frame before 39a5 drew it beside the sent count. |
+| Suggestion | Give the status no auto margin, so it sits after the title, and keep the button pushed to the end. |
+| Decision | Defer, 2026-11-22. |
 
 ### NAME-023
 
