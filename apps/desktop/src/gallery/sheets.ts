@@ -10,7 +10,7 @@ import { confirmDialog, helpStrip, lines, pill, placeholder, progress, status } 
 import { calendar, dateField, field, formRow, searchField } from "./samples/fields.tsx";
 import { guide, guideTabs, overviewBlock, reply } from "./samples/guides.tsx";
 import { boxes, frames, groupBox, headers, panes, partLayout, tabs } from "./samples/layout.tsx";
-import { cardAndJoined, menu, select, tickAndRadio, toggle } from "./samples/picks.tsx";
+import { cardAndJoined, menu, select, selectOpen, tickAndRadio, toggle } from "./samples/picks.tsx";
 import type { Sheet } from "./types.ts";
 
 export const SHEETS: Sheet[] = [
@@ -22,6 +22,7 @@ export const SHEETS: Sheet[] = [
   { id: "dates", title: "Dates", pieces: [dateField] },
   { id: "calendar", title: "The calendar", pieces: [calendar] },
   { id: "select", title: "Select", pieces: [select] },
+  { id: "select-open", title: "Select, open", pieces: [selectOpen] },
   { id: "ticks", title: "Tick boxes and radios", pieces: [tickAndRadio] },
   { id: "cards", title: "Cards and joined buttons", pieces: [cardAndJoined] },
   { id: "switch", title: "Switch and Menu", pieces: [toggle, menu] },

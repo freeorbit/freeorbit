@@ -34,9 +34,10 @@ const CALIBRATION = `<!doctype html><meta charset="utf-8"><body style="margin:0;
 <p style="font:12px sans-serif">Handgloves</p><p style="font:13px monospace">Handgloves 0123</p>
 <div style="width:101px;height:33px;border:1px solid #3daee9;border-radius:5px"></div>`;
 
-// Run in a screen: lay each sample alone on whole pixels, so where it sits on
-// the sheet cannot change its picture, and say the box each one takes with
-// whatever it draws outside itself, such as a ring or a menu.
+// Run in a screen: lay each sample alone on whole pixels in a layer of its
+// own, so where it sits cannot change its picture: a gradient's dither and a
+// curve's edge follow the layer they are painted in. Say the box each one
+// takes with whatever it draws outside itself, such as a ring or a menu.
 const LAY_OUT = `(() => {
   const margin = 12;
   const all = [...document.querySelectorAll("[data-sample]")].map((sample) => {
@@ -57,14 +58,22 @@ const LAY_OUT = `(() => {
       size: [Math.ceil(own.width), Math.ceil(own.height)],
     };
   });
+  const ground = getComputedStyle(document.body).backgroundColor;
   const host = document.createElement("div");
-  for (const each of all) host.append(each.drawn);
+  for (const each of all) {
+    each.layer = document.createElement("div");
+    each.layer.append(each.drawn);
+    host.append(each.layer);
+  }
   document.body.replaceChildren(host);
   for (const root of [document.documentElement, document.body]) Object.assign(root.style, { display: "block", height: "auto", overflow: "visible" });
   let y = 0;
-  const boxes = all.map(({ drawn, key, before, after, size }) => {
-    Object.assign(drawn.style, { position: "absolute", margin: "0", left: margin + before[0] + "px", top: y + margin + before[1] + "px", width: size[0] + "px", height: size[1] + "px" });
-    const box = [0, y, before[0] + after[0] + margin * 2, before[1] + after[1] + margin * 2];
+  const boxes = all.map(({ layer, drawn, key, before, after, size }) => {
+    const wide = before[0] + after[0] + margin * 2;
+    const high = before[1] + after[1] + margin * 2;
+    Object.assign(layer.style, { position: "absolute", left: "0", top: y + "px", width: wide + "px", height: high + "px", overflow: "hidden", background: ground, willChange: "transform" });
+    Object.assign(drawn.style, { position: "absolute", margin: "0", left: margin + before[0] + "px", top: margin + before[1] + "px", width: size[0] + "px", height: size[1] + "px" });
+    const box = [0, y, wide, high];
     y += box[3];
     return { key, box };
   });
@@ -143,6 +152,19 @@ export function inForce(decisions, id) {
   return /^D-[A-Z]+-\d+$/.test(id ?? "") && decisions.split("\n").some((line) => line.startsWith(`| ${id} |`) && line.trimEnd().endsWith("| active |"));
 }
 
+/**
+ * Which changes `--show` pairs: each with the labels of its two pictures, and
+ * only where main drew that sample, so a picture an older run left is never
+ * shown as a before (ERR-087).
+ */
+export function pairsToShow(changed, onMain) {
+  // A picture's label is up to three letters or digits.
+  return changed
+    .slice(0, 99)
+    .map((key, n) => ({ key, before: `${n + 1}B`, after: `${n + 1}A` }))
+    .filter(({ key }) => onMain.has(key));
+}
+
 /** Main's screens and their styles, written under the cache so the same code can shoot them. */
 function screensOnMain() {
   const root = join(WORK, "main");
@@ -159,19 +181,16 @@ function screensOnMain() {
 /** Writes each changed sample before and after, and the spec that shows them as pairs. */
 async function show(changed) {
   if (changed.length === 0) return console.log("No picture changed. A new sample has no before: see it on pnpm design:pieces' page.");
-  // A picture's label is up to three letters or digits.
   const shown = changed.slice(0, 99);
-  await takePictures({ root: screensOnMain(), keep: new Map(shown.map((key, n) => [key, `${n + 1}B`])), into: WORK });
+  const main = await takePictures({ root: screensOnMain(), keep: new Map(shown.map((key, n) => [key, `${n + 1}B`])), into: WORK });
   await takePictures({ keep: new Map(shown.map((key, n) => [key, `${n + 1}A`])), into: WORK });
   const pictures = [];
   const pairs = [];
-  shown.forEach((key, n) => {
-    const [before, after] = [`${n + 1}B`, `${n + 1}A`];
-    const image = (label) => `.cache/view/snapshots/${label}.png`;
-    if (!existsSync(join(ROOT, image(before)))) return;
+  const image = (label) => `.cache/view/snapshots/${label}.png`;
+  for (const { key, before, after } of pairsToShow(changed, main.samples)) {
     pictures.push({ label: before, name: `${key}, on main`, image: image(before) }, { label: after, name: `${key}, now`, image: image(after) });
     pairs.push([before, after]);
-  });
+  }
   writeFileSync(join(WORK, "spec.json"), `${JSON.stringify({ out: ".cache/view/snapshots/changes.png", pictures, pairs }, null, 2)}\n`);
   console.log(`${pairs.length} of ${changed.length} changes, before and after: npx wf design annotate .cache/view/snapshots/spec.json --ask`);
 }

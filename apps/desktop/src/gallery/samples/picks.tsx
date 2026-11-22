@@ -24,7 +24,14 @@ export const select: PieceSamples = {
     { title: "disabled", node: <Select label="Theme" disabled value="todo" options={STATUSES} onChange={nothing} /> },
     { title: "small", node: <Select label="Model" look="small" value="" placeholder="Pick a model" options={STATUSES} onChange={nothing} /> },
     ...states("text", <Select label="Move to" look="text" value="todo" shows="Change category" options={STATUSES} onChange={nothing} />, "hover pressed", "button"),
+  ],
+};
+
+export const selectOpen: PieceSamples = {
+  piece: "Select",
+  samples: [
     { title: "open", node: status("Open status"), act: [{ click: "button" }], box: { height: 170 } },
+    { title: "open, an item pressed", node: status("Pressed status"), act: [{ click: "button" }], box: { height: 170 }, show: ['[aria-selected="false"]', "pressed"] },
     {
       title: "open, with a search and groups",
       span: 2,

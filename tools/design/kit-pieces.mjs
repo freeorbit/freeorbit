@@ -164,7 +164,8 @@ async function main() {
   );
   const problems = results.filter((result) => !result.ok).map((result) => result.line);
   if (check) problems.push(...extra.map((name) => `${name} is a gallery screen no sheet draws. Run pnpm design:pieces.`));
-  else problems.push(...(await tooTall(files)));
+  // In the check too, on the files as they stand (TEST-057).
+  problems.push(...(await tooTall(files.filter(({ path }) => existsSync(path)))));
   const count = drawn.sheets.reduce((sum, sheet) => sum + sheet.samples.length, 0);
   console.log(problems.length ? problems.join("\n") : `${check ? "The gallery is in step" : "Wrote the gallery"}: ${count} samples on ${files.length} screens.`);
   if (problems.length) process.exit(1);

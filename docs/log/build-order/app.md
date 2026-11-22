@@ -90,13 +90,11 @@ The gallery, and what keeps it true.
 
 ### 39b2
 
-The gates that read the spec.
+Screens use the pieces, and one check holds it.
 
-- **Gate: spec in step.** The check reads the spec's docs as they are (D-DS-108). A piece, form, size, or token in the ui-kit and not in the spec, or the reverse, fails.
-- **Gate: state coverage.** Each piece lists the states it can be in, and needs a style and a gallery sample for each. Ken sees the list.
-- **Gate: page styles.** A count for each file of color, border, fill, corner, and font lines, which may fall and never rise (D-DS-113).
-- **Gate: raw controls.** A raw `button` fails too; today's eight are allowed, each with its reason (D-DS-115).
-- **Gate: allow lists.** Every entry names a decision; D-DS-116 covers the 20 there at the start.
+- **One check: screens use the pieces** (D-DS-136). A screen that draws its own control or box fails. The shell waits for 36 (gap 31).
+- **Not built.** State coverage (D-DS-135), spec in step, page-style counts, and allow-list decisions (D-DS-136): measured, mostly noise.
+- **Raw controls.** A raw `button` fails too; today's are allowed, each with its reason (D-DS-115).
 - **Gaps.** One label spacing (43, D-DS-117), and the raw-size count becomes the rule (21, D-DS-118).
 - **Spacing.** A page places with space tokens (D-DS-114); MOD-297 is rejected on it.
 - **A token for the ring drawn inside** (MOD-301, deferred from 39b1's review): five styles write the same calc.
@@ -276,3 +274,8 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-23: 39b1's light code review found nothing for security or performance. Ken accepted MOD-299 and TEST-056, both fixed with a test that fails without the fix, rejected MOD-300, and deferred MOD-301, the inset ring token, to 39b2.
 - 2026-11-23: Ken deferred 39b1's screen review (ask page `screens-run`), so no screen was shot. The screens never accepted, 39c's 22 and the gallery's 34, leave the due list at the merge (the kit fault in the troubleshooting log); whether they run by name, as `39b-start` said for the 22, is asked of Ken.
 - 2026-11-23: 39b1 done: Ken deferred the 56 never-accepted screens too, kept by name in Q-141. Next is 39b2.
+- 2026-11-23: 39b1 merged as PR 268 (main `e168db78`) on Ken's yes. 39b2 started on `design/39b2-gates`.
+- 2026-11-23: Ken answered `39b2-start`: ten as recommended (D-DS-126 to 134), and no check of each state: screens must use the pieces (D-DS-135). The ten are applied. The fixes exposed a position-dependent hash in 39b1's picture check, fixed with a test; the baseline was shot again from main's screens.
+- 2026-11-23: Ken picked the one check on `39b2-check` (D-DS-136), built in the controls step: 40 boxes and eight raw controls allowed as they were. Replayed over 40 merges it stops two hand-drawn boxes. The page had said three: the third was a misreading of selectors sharing a rule, fixed with a test.
+- 2026-11-23: 39b2's deep review found 27 and confirmed 13 fixes. Ken had six fixed here, took SEC-111's risk, retired DEP-003 and DEP-018, deferred nine, and put the rest in two new Uplink chunks before 36: 39d (Tell and Accounts tell the truth), then 39e (long lists, timed).
+- 2026-11-23: 39b2 done. Ken deferred its screen review, and with it the 57 never-accepted screens, kept by name in Q-141. 39d is next.

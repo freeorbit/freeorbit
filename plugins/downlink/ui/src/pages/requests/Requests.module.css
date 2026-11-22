@@ -359,15 +359,6 @@ label.choice {
   margin: 0;
 }
 
-/* Checkboxes in the accent, at the frames' size. */
-.panel input[type="checkbox"] {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 0 0 0;
-  accent-color: var(--color-accent-strong);
-}
-
 .stepFill > .sectionTop {
   margin-top: 0;
 }

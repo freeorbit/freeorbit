@@ -172,6 +172,12 @@
   color: var(--color-text);
 }
 
+/* Pressed, as a row on a raised box (D-DS-129). */
+.option:active:not(.selected) {
+  background: var(--color-border-strong);
+  color: var(--color-text);
+}
+
 /* The selected item, as everywhere: a tinted fill with an accent border. */
 .selected {
   border-color: var(--color-accent-strong);

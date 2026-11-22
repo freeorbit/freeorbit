@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 4ed05390 on 2026-11-23, diff.
-Deep reviewed: 37a1781d on 2026-11-22.
+Last reviewed: db1356d9 on 2026-11-23, diff.
+Deep reviewed: db1356d9 on 2026-11-23.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `b9085e13..152d4952` and uncommitted | 2026-11-23 | diff |
-| `37a1781d..a7a64bb3` and uncommitted | 2026-11-22 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,7 +26,27 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-301](#mod-301) | Info | deferred | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
+| [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
+| [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
+| [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
+| [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
+| [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
+| [PERF-071](#perf-071) | Low | deferred | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
+| [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
+| [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
+| [PERF-067](#perf-067) | Low | deferred | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
+| [PERF-069](#perf-069) | Low | accepted | The checklist sets up its scroll fade again on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:157 |
+| [PERF-066](#perf-066) | Low | accepted | One contact pick reads and sends the whole Tell state twice | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:32 |
+| [PERF-065](#perf-065) | Low | accepted | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
+| [PERF-064](#perf-064) | High | accepted | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
+| [PERF-063](#perf-063) | High | accepted | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
+| [MOD-305](#mod-305) | Low | accepted | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
+| [UI-032](#ui-032) | Medium | accepted | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
+| [ERR-086](#err-086) | Medium | accepted | A page's read error and action error share one slot | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:251 |
+| [ERR-085](#err-085) | Medium | accepted | A failed Send shows no error | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:120 |
+| [ERR-084](#err-084) | Medium | accepted | Tell more people is undone by the next read while anyone has failed | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:72 |
+| [UI-031](#ui-031) | Medium | accepted | Retry confirms only the failed count and emails everyone still to tell | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:135 |
+| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -46,7 +63,6 @@ Three groups, by what is left to do:
 | [PERF-057](#perf-057) | Low | deferred | Each Claude round and chat question builds a new HTTP client and connection | crates/core/src/ai/claude/client.rs:61 |
 | [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
 | [ERR-082](#err-082) | Low | deferred | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
-| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
@@ -60,37 +76,352 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [TEST-056](#test-056) | Low | fixed | The spec reminder's generated-file branch is untested for the gallery | tools/design/spec-reminder.mjs:32 |
-| [MOD-299](#mod-299) | Low | fixed | The still page's motion rules are written twice | apps/desktop/src/gallery/GalleryScreen.tsx:13 |
-| [ARCH-013](#arch-013) | Info | fixed | NoPlugin is shared from inside a route's file | apps/desktop/src/routes/plugin/PluginPart.tsx:6 |
-| [MOD-298](#mod-298) | Low | fixed | The failed load with Try again is hand-written on six screens | plugins/uplink/ui/src/pages/move/Move.tsx:73 |
-| [UI-029](#ui-029) | Medium | fixed | A failed company search keeps its loading bar moving beside the error | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:78 |
-| [UI-028](#ui-028) | Medium | fixed | Scan shows Nothing to scan yet as a Placeholder above a list that has rows | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:45 |
-| [MOD-294](#mod-294) | Medium | fixed | The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:74 |
-| [CMT-078](#cmt-078) | Low | fixed | InfoRow's comment calls it a label and value | packages/ui-kit/src/content/InfoList/InfoList.tsx:26 |
-| [CMT-077](#cmt-077) | Low | fixed | GuideTabs says its class only places the text Buttons, but it changes their padding and gap | packages/ui-kit/src/content/GuideTabs/GuideTabs.module.css:52 |
-| [CMT-079](#cmt-079) | Low | fixed | theme-audit still says frame.css's sizes wait for chunk 39a | tools/design/theme-audit.mjs:19 |
-| [MOD-296](#mod-296) | Low | fixed | The frame check's falling-count machinery is spent: every count is zero | tools/design/frame-check.mjs:98 |
-| [UI-027](#ui-027) | Low | fixed | GuideTabs' task-name field is a bare input, not the ui-kit's TextField | packages/ui-kit/src/content/GuideTabs/GuideTabs.tsx:65 |
-| [UI-026](#ui-026) | Low | fixed | Table's framed form and Reply set Table's own look tokens, so a look's values never reach them | packages/ui-kit/src/content/Table/Table.module.css:46 |
+| [MOD-304](#mod-304) | Low | fixed | Native checkbox styles are left on three pages that use the ui-kit's Checkbox | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:88 |
+| [CMT-080](#cmt-080) | Low | fixed | project-structure's ui-kit and design-tool lists lack pieces and tools | docs/app/project-structure.md:148 |
+| [MOD-303](#mod-303) | Low | fixed | The stale-frame check walks the frames folder itself | tools/design/frame-markup.mjs:133 |
+| [TEST-057](#test-057) | Low | fixed | The gallery's fit-the-window limit is not in pnpm check | tools/design/kit-pieces.mjs:167 |
+| [ERR-087](#err-087) | Low | fixed | design:snapshots --show can pair a change with an older run's picture | tools/design/snapshots.mjs:173 |
+| [MOD-302](#mod-302) | Medium | fixed | A style change puts every screen on the deep list through the generated stylesheets | tools/design/screen-scope.mjs:28 |
+| [MOD-301](#mod-301) | Info | fixed | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
 
 ## Open
 
-### MOD-301
+### NAME-024
 
-**The inside focus ring is the same calc in five styles**
+**Choices names both a ui-kit piece and Move's table of ticks**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
-| Severity | Info |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Found | 2026-11-23 |
+| Evidence | Move exports Choices, as the ui-kit does. |
+| Why it matters | An import of Choices in Uplink means one of two things. |
+| Suggestion | Rename Move's to IncludeTable. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### MOD-307
+
+**Downlink copies a labelled form row between two pages, beside FormRow**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Found | 2026-11-23 |
+| Evidence | formRow, formLabel, and formField here and in Requests.module.css:225, with other widths. |
+| Why it matters | The copies do not follow a change to the piece. |
+| Suggestion | Give FormRow htmlFor and the width it lacks. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### MOD-306
+
+**The numbered step row is written in three files and two stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
 | Confidence | medium |
 | Rule | CS-MOD |
 | Found | 2026-11-23 |
-| Evidence | `calc(-1 * var(--focus-ring-width))` in ListGroup, ListDetail, and PartLayout (D-DS-124), and before them in Guide and Choice. |
-| Why it matters | D-DS-124 is one rule, and each piece holds its own copy of it. |
-| Suggestion | Add a `--focus-ring-inset` token to tokens.css and theming.md. |
-| Decision | Defer to 39b2's token work, 2026-11-23. |
+| Evidence | NumberedStep, Setup.tsx:57, and Followup.tsx:73, with `.step` and `.body` copied. |
+| Why it matters | A change to a numbered step is made in each copy. |
+| Suggestion | One piece, in Uplink's parts or the ui-kit. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### UI-033
+
+**Four panes are blank while loading or cannot retry a failed load**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Found | 2026-11-23 |
+| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
+| Why it matters | Requests and the providers can be left only by leaving the page. |
+| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### PERF-072
+
+**Add a company calls the backend on every keystroke**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-INPUT |
+| Found | 2026-11-23 |
+| Evidence | downlinkCheckOwn runs on each character with no pause, each reading flags from the app database. |
+| Why it matters | A 200-character address is 200 calls and queries. |
+| Suggestion | Wait for a pause, as useListSearch does. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-071
+
+**A tick in the hand-over dialog redraws every item**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | Every offered item is mapped with a new onChange, up to 600. |
+| Why it matters | One tick's cost grows with the checklist. |
+| Suggestion | A memoized row with a stable toggle. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-070
+
+**A change to one request redraws all Requests rows**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | A reload makes new row objects, so each shallow memo fails, up to 1,200; the header line is worked out each render. |
+| Why it matters | One mark redraws the whole list. |
+| Suggestion | Compare what a row shows, and memoize the header line. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-068
+
+**Review redraws and regroups every found guide on one tick**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
+| Why it matters | A tick costs the whole list against 100 ms. |
+| Suggestion | Memoize the groups and the rows. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-067
+
+**Scan's found list redraws every service for each progress report**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | ServiceList has no memo and a new status comes up to twice a second: 1,200 row renders a second at 600 rows. |
+| Why it matters | The main thread repeats work that grows with the checklist. |
+| Suggestion | Memoize the rows with sameRow. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-069
+
+**The checklist sets up its scroll fade again on every render**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | A new callback ref each render, so useScrollFade makes new observers and reads the layout each commit. |
+| Why it matters | Each small update forces a layout read of the list. |
+| Suggestion | One ref with useCallback. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-066
+
+**One contact pick reads and sends the whole Tell state twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Found | 2026-11-23 |
+| Evidence | The command returns the state and its write triggers a second read, with a summary call beside it: about 1 MB a tick at 5,000 contacts. |
+| Why it matters | The second read repeats the first and crowds the tick's 100 ms. |
+| Suggestion | Return an acknowledgement, or skip the read after the page's own write. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-065
+
+**Typing the message or subject walks every contact**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | Each character redraws TellContacts: tellPeople's four filters and up to 5,000 elements. |
+| Why it matters | An edit costs work for contacts it does not change. |
+| Suggestion | Memoize the people and PickList, or keep the draft in MessageBox. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-064
+
+**Searching contacts remounts the rows, whose keys hold the filtered position**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | The key ends in the index within the filtered list, so each keystroke can remount up to 5,000 rows. Read, not timed. |
+| Why it matters | Typing does mount work that grows with the contacts. |
+| Suggestion | Key by an identity fixed before filtering. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-063
+
+**One tick redraws every row of Tell's contacts and Find new**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Found | 2026-11-23 |
+| Evidence | The row memo compares busy, which useAction sets and clears around each tick: up to 10,000 renders at 5,000 contacts, and FindNew.tsx:296 the same. Read, not timed. |
+| Why it matters | A tick has 100 ms, and this grows with the list. |
+| Suggestion | Keep busy out of each row's props. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### MOD-305
+
+**Move and useTell are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-23 |
+| Evidence | 104 and 102 lines (structure scan); MOD-249 lists neither. |
+| Why it matters | The two Tell state bugs sit among nine other concerns in one body. |
+| Suggestion | A MoveStep component and a useTellSend hook. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### UI-032
+
+**Accounts shows an unknown scan state as Nothing to scan yet**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Found | 2026-11-23 |
+| Evidence | `status?.phase ?? "need-archive"`, and the Checklist's empty text reads the same null (Accounts.tsx:180). It lasts while reads load or fail. |
+| Why it matters | A user with a finished scan is told there is no mail and sent to import it. |
+| Suggestion | With no status, draw the loading Placeholder or LoadFailed. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-086
+
+**A page's read error and action error share one slot**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Found | 2026-11-23 |
+| Evidence | A successful read clears the slot that action failures use here. In Move, Finish, Prepare, useTell, and Downlink's Requests a failed read sets it and a good read never clears it. |
+| Why it matters | A failed Export's message can vanish within half a second, and a recovered page keeps a red line. |
+| Suggestion | Keep a load error apart from the action's, perhaps in useLive. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-085
+
+**A failed Send shows no error**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-ERR |
+| Found | 2026-11-23 |
+| Evidence | send sets showResults before the command runs; a rejection goes to the action's error, which Results never draws (TellContacts.tsx:43). The main tab never draws tell.problem. |
+| Why it matters | A confirmed send shows 0 of N sent, with no reason and no Retry. |
+| Suggestion | Give Results the action's error, and show tell.problem on the main tab. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-084
+
+**Tell more people is undone by the next read while anyone has failed**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Found | 2026-11-23 |
+| Evidence | Every read sets showResults when anyone picked has failed, and reads follow each pick, each message save, and 30 s. |
+| Why it matters | After one failure the user cannot stay where the button takes them. |
+| Suggestion | Open Results only on the first read or when sending ends, with a test. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### UI-031
+
+**Retry confirms only the failed count and emails everyone still to tell**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Found | 2026-11-23 |
+| Evidence | `count={failed.length}`, while the dialog lists `stillToTell` (26) and the job sends `to_send`, the same still-to-tell set (tell/mod.rs:467, send.rs:31). Checked in the code. |
+| Why it matters | With someone picked after a failure, or left by a paused send, "Send to 2 people?" sends three messages, which cannot be taken back. |
+| Suggestion | Count from stillToTell, as the main tab does, with a test against what is sent. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### MOD-262
+
+**Uplink's Prepare is 114 lines and wires the archive actions twice**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-23: still holds, now 121 lines (Prepare.tsx:45). |
+| Found | 2026-11-21 |
+| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
+| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
+| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
+| Decision | Defer, 2026-11-21. |
 
 ### UI-022
 
@@ -349,22 +680,6 @@ Three groups, by what is left to do:
 | Suggestion | Check and insert in one transaction, or guard the insert. |
 | Decision | Defer, 2026-11-21. |
 
-### MOD-262
-
-**Uplink's Prepare is 114 lines and wires the archive actions twice**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-21 |
-| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
-| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
-| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
-| Decision | Defer, 2026-11-21. |
-
 ### PERF-046
 
 **Gmail sign-in and the copy's count send one STATUS per folder**
@@ -498,179 +813,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### TEST-056
+### MOD-304
 
-**The spec reminder's generated-file branch is untested for the gallery**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in 39b1: two asserts in spec-reminder.test.mjs. |
-| Found | 2026-11-23 |
-| Evidence | The branch now also matches pages.css and frames/app/gallery/, and `spec-reminder.test.mjs` checks only kit.css. |
-| Why it matters | The next branch matches those paths too, so a regression would tell an agent to edit a generated frame by hand. |
-| Suggestion | Add two asserts to the existing test. |
-| Decision | Accept, fix in 39b1, 2026-11-23. |
-
-### MOD-299
-
-**The still page's motion rules are written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 39b1: STILL is in gallery/shown.ts, and kit-css.test.mjs fails when it differs from frame.css. |
-| Found | 2026-11-23 |
-| Evidence | `STILL` zeroes four motion tokens and pauses animations, as `docs/design/frames/shared/frame.css:11-27` does. |
-| Why it matters | The gallery screen and the static page must draw alike. A motion token added to one and not the other makes them drift, and nothing compares them. |
-| Suggestion | Export the rules from `gallery/shown.ts`, which Node reads as it is, and add a test that fails when they differ from frame.css. |
-| Decision | Accept, fix in 39b1, 2026-11-23. |
-
-### ARCH-013
-
-**NoPlugin is shared from inside a route's file**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-22: NoPlugin is its own file in routes/plugin. |
-| Found | 2026-11-22 |
-| Evidence | PluginPart imports NoPlugin from PluginOverview.tsx, which exports it only so that the other route can draw it. |
-| Why it matters | One route depends on another route's file for a shared component. |
-| Suggestion | Move NoPlugin to its own file in routes/plugin. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-298
-
-**The failed load with Try again is hand-written on six screens**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-22: LoadFailed in the ui-kit draws the six, and useLive returns reload for Move, Finish, and Tell. |
-| Found | 2026-11-22 |
-| Evidence | Move, Finish, Tell, the ship list, the hand-over dialog, and launch each write their own read again and a failed Placeholder with Try again. Move and Finish also split their useLive handler by hand. |
-| Why it matters | A change to how a failed load recovers must be made in six places. |
-| Suggestion | Return a reload from useLive, or add a small load-failed helper over Placeholder, when a seventh screen needs it. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### UI-029
-
-**A failed company search keeps its loading bar moving beside the error**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | Found by the main session; the stuck Searching line predates 39c, which turned it into a moving bar. 2026-11-22: useListSearch keeps its own failure, which ends the loading state and clears when a search works. Re-tested in the app. |
-| Found | 2026-11-22 |
-| Evidence | useListSearch reports a failed search through onError and leaves found null, so Results draws the loading Placeholder for good. A later search that works does not clear the error either. Both reproduced in the app with a stubbed search. |
-| Why it matters | The screen says it is still searching when it has stopped, and after it recovers it still shows the failure. |
-| Suggestion | End the loading state when the search fails, leaving the error line, and clear that error when a search succeeds. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### UI-028
-
-**Scan shows Nothing to scan yet as a Placeholder above a list that has rows**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-UI |
-| Note | Found by the main session while checking the passes' drafts; no pass raised it. 2026-11-22: with rows, Scan draws the small start box; the Placeholder only with none. Reproduced and re-tested in the app. |
-| Found | 2026-11-22 |
-| Evidence | With no archive, add a service on the empty checklist (D-DS-106) and open Scan: the need-archive Placeholder fills the upper pane and Found so far lists the added service under it. Reproduced in the app on gmail-fresh. The need-archive branch does not look at the rows. |
-| Why it matters | The spec says a Placeholder never sits beside a list that has rows (D-DS-100). 39c makes the state reachable before any scan, and the big empty message contradicts the list under it. |
-| Suggestion | With rows, draw need-archive as the small start box with its line and button, as before 39c and as the idle state does. Keep the Placeholder for no rows. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-294
-
-**The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SHARE |
-| Note | 2026-11-22, 39c: the six copies are gone; the pages draw the ui-kit's RefusedLine, and the structure pass found no copy left. |
-| Found | 2026-11-22 |
-| Evidence | The same 16px round mark and its row are written in ChosenFiles, MoveSteps, Setup, ConnectForm, TellContacts, and Downlink's Companies styles, and MoveItemStep.tsx inlines the markup twice. The copies differ in alignment, margins, and text color. |
-| Why it matters | Both plugins draw one design-system element six ways, so a change to the badge, or a look that restyles it, must find every copy, and they already disagree. |
-| Suggestion | Add a refused-line piece to the ui-kit, holding the mark and its text, and replace the six copies. UI-022 closes with it. |
-| Decision | Accept, fix in 39c (D-DS-102), 2026-11-22. |
-
-### CMT-078
-
-**InfoRow's comment calls it a label and value**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | The comment says one label and value in an info list. InfoRow takes title, detail, and trailing. |
-| Why it matters | A reader looking for a key and value row would pick this piece for the wrong job. |
-| Suggestion | One row of an info list: its title, a supporting line, and a trailing status or action. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### CMT-077
-
-**GuideTabs says its class only places the text Buttons, but it changes their padding and gap**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | The comment says this is only their place in the row. The rule below sets gap and padding, overriding the Button's own. |
-| Why it matters | The comment says the Button is untouched when its size is changed. |
-| Suggestion | Say in the comment that the row sets their padding and why, or keep only the place here. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### CMT-079
-
-**theme-audit still says frame.css's sizes wait for chunk 39a**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-CMT |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | The header says frame.css's sizes wait for chunk 39a, and checkSizes skips the frames area. frame.css still holds 11 raw width and height values nothing checks. |
-| Why it matters | The exemption has no end anyone can check, and the chunk it names is done. |
-| Suggestion | Bring frame.css under the page-size count with its number in theme-allow.json. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-296
-
-**The frame check's falling-count machinery is spent: every count is zero**
+**Native checkbox styles are left on three pages that use the ui-kit's Checkbox**
 
 | Field | Value |
 | --- | --- |
@@ -678,44 +823,112 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-DEAD |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | frame-allow.json holds an empty styleBlocks. The --update path, raised, the under-the-allowed branch of countLine, and their tests can only write the empty list again. |
-| Why it matters | The tool, its JSON file, its flag, and two tests carry an allow-list that can never hold anything. The rule is now only that a style block holds no look value. |
-| Suggestion | Fail when a block holds a look value, and remove frame-allow.json, --update, raised, and the count tests. Note it against D-DS-094. |
-| Decision | Accept, fix now, 2026-11-22. |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | `.choice input`, TellContacts `.person input`, and Downlink Requests' checkbox rule style the hidden native input. |
+| Why it matters | They draw nothing and their comment says they do. |
+| Suggestion | Delete the three rules. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
 
-### UI-027
+### CMT-080
 
-**GuideTabs' task-name field is a bare input, not the ui-kit's TextField**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | GuideTabs renders <input className={styles.field}>, and .field sets only width and max-width. No global input rule exists. |
-| Why it matters | The field shows the browser's default border, padding, and focus outline, and a look's --field-* values do not reach it. |
-| Suggestion | Use TextField size small with .field for its width only. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### UI-026
-
-**Table's framed form and Reply set Table's own look tokens, so a look's values never reach them**
+**project-structure's ui-kit and design-tool lists lack pieces and tools**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-THEME |
-| Note | 2026-11-22: fixed in 39a6. |
-| Found | 2026-11-22 |
-| Evidence | Table.module.css sets --table-head-padding and --table-cell-padding on .framed, the table itself, and Reply.module.css sets --table-font-size on .reply. A look sets those tokens on :root, and the nearer value wins. |
-| Why it matters | A look that sets table padding changes plain tables and not framed ones, and one that sets the table's font size never reaches a reply. |
-| Suggestion | Give the framed form its own knobs read with fallbacks, and have Reply pass a size to Table instead of writing its token. List the knobs in content.md. |
-| Decision | Accept, fix now, 2026-11-22. |
+| Rule | CS-CMT |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | No Placeholder, RefusedLine, Link, Table, Tooltip, Menu, or SearchField, and no kit-css, frame-check, or spec-reminder. |
+| Why it matters | The doc that says where a piece lives says these do not exist, which invites a second copy. |
+| Suggestion | Point the list at docs/design/pieces and name the tools. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
+
+### MOD-303
+
+**The stale-frame check walks the frames folder itself**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | Its own frameFiles, as frame-check.mjs:54 has another, where controls.mjs uses the kit's (MOD-119). |
+| Why it matters | What counts as a frame is known in several places. |
+| Suggestion | Use the kit's reader and leave out the gallery. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
+
+### TEST-057
+
+**The gallery's fit-the-window limit is not in pnpm check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | tooTall runs only without --check, and the check runs --check. |
+| Why it matters | A spacing change can leave samples below the fold, where the screen review does not see them. |
+| Suggestion | Run it in both modes. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
+
+### ERR-087
+
+**design:snapshots --show can pair a change with an older run's picture**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | Pictures are named by position in a folder never cleared, and the only guard is that the before file exists. |
+| Why it matters | The designer could approve a change beside another sample's picture. |
+| Suggestion | Clear the pictures before shooting. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
+
+### MOD-302
+
+**A style change puts every screen on the deep list through the generated stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-ADD |
+| Note | Fixed in 39b2, 2026-11-23. |
+| Found | 2026-11-23 |
+| Evidence | EVERY matches frames/shared/, and kit.css and pages.css are rebuilt with any style. 39b1's scope listed 378 screens as reached through them. |
+| Why it matters | A one-line page style asks for a deep screen review of every screen. |
+| Suggestion | Leave the two generated files out of the reach, since their sources carry it, with a test. |
+| Decision | Accept, fix in 39b2, 2026-11-23. |
+
+### MOD-301
+
+**The inside focus ring is the same calc in five styles**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 39b2: breeze.css defines --focus-ring-inset and the five styles read it (D-DS-132). |
+| Found | 2026-11-23 |
+| Evidence | `calc(-1 * var(--focus-ring-width))` in ListGroup, ListDetail, and PartLayout (D-DS-124), and before them in Guide and Choice. |
+| Why it matters | D-DS-124 is one rule, and each piece holds its own copy of it. |
+| Suggestion | Add a `--focus-ring-inset` token to tokens.css and theming.md. |
+| Decision | Defer to 39b2's token work, 2026-11-23. |
 

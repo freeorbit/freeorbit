@@ -34,13 +34,18 @@ None.
 
 None.
 
+## 39d
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-142 | Retry: does it send only to the people it failed for, as its help says, or to everyone still to tell, as it does? | designer | developer | GM-20 | 2026-11-23 |
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-139 | dr-requests-letter-ai: after a reword the assistant shows a fixed line, not the frame's reply. Redraw the frame, or have the app reply? | designer | developer | DR-20 | 2026-11-19 |
 | Q-138 | app-settings and app-settings-custom show the data folder as plain text and Check now off. Redraw the frames, or wait for 19j? | designer | developer | APP-18, APP-20 | 2026-11-19 |
-| Q-132 | Should Move's folder table be one bordered table with status icons, as gm-move draws, or keep the app's separate rows? | designer | developer | GM-07 | 2026-11-15 |
 | Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
 | Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
 | Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 |
@@ -86,7 +91,6 @@ None.
 | Q-094 | Are the SMTP servers right? | owner | developer | none | 2026-10-30 |
 | Q-095 | Does Gmail over IMAP match the Takeout and leave Gmail unchanged? | owner | developer | GM-26 | 2026-10-30 |
 | Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 |
-| Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 |
 | Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 |
 | Q-120 | Once Gmail is connected over IMAP, should Bring in your mail offer a Takeout box for contacts and calendars, as the app does, or the frame's After this step note? | designer | developer | GM-01, GM-26 | 2026-11-15 |
 | Q-124 | Downlink's overview: the About text names the four rights in the frame and not the app, and the app gives every block row the tallest row's height. Which? | designer | developer | DR-01 | 2026-11-15 |
@@ -98,7 +102,7 @@ None.
 | Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
 | Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
 | Q-140 | 40 screens the 37f deep run flagged but no one has read in full, among them Catalog boxes and Accounts assistant panes cut short. Which are faults? | designer | developer | none | 2026-11-19 |
-| Q-141 | 56 screens have never been shot and accepted, 39c's 22 and the gallery's 34, and leave the due list when 39b1 merges. Does any hold a fault? | designer | developer | none | 2026-11-23 |
+| Q-141 | 57 screens have never been shot and accepted, 39c's 22 and the gallery's 35, and leave the due list at each merge after a deferral. Does any hold a fault? | designer | developer | none | 2026-11-23 |
 
 - **Q-139.** The app says "The reworded letter is beside yours. Nothing changes until you choose Use this." where the frame shows the model's reply naming what it kept. Found in 37f's rerun; the address field clipping there is fixed.
   - Revisit when: the next Downlink assistant chunk, or the designer's next frame review.
@@ -209,7 +213,6 @@ None.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
-- **Q-099.** Revisit when: when wf check feels slow on a docs-only or UI-only branch; time each step with wf check --all first
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
 - **Q-120.** Revisit when: the next chunk that changes Prepare's Bring in your mail step
 - **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
@@ -225,7 +228,6 @@ None.
 - **Q-128.** dr-requests-letter-moved, -dates, -complaint, -answered, -extended, -id-reply, -reminder. DR-07.4 asks for "Use the template", which the app shows faint while the letter is the template. DR-01.3 makes answered in part past its due date late, so "Late 14 days" fits. The rest is colour, width, and wording.
 - **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
-- **Q-132.** Ken put it off on 38j2's start page, 2026-11-15; the rest of Q-118 is D-GM-107. Revisit when: the next chunk that changes Move's Mail step.
 - **Q-134.** Revisit when: a chunk touches the IMAP copy stand-in or GreenMail
 - **Q-135.** Revisit when: a chunk touches the model download or pause_all_jobs, or a user reports a move refused while downloading
 - **Q-140.** Revisit when: a screen-fix chunk starts, or the next deep screen run; wf screens scope --names open lists them
@@ -234,9 +236,9 @@ None.
 - **Q-140.** 38r's read, 2026-11-22: 18 of its 21 screens accepted. Left open, as likely app faults at 1280x800 (Ken): gm-accounts-tell-guided (steps 3 and 4 run past the message panel, no scroll sign; a stray "." line in the body), gm-accounts-ai-find and gm-ai-tool-ask (with the assistant open the detail is squeezed: "No guide yet" clipped, Write and Find out of view). Their frames also predate D-DS-048's layout.
 - **Q-140.** 37s's deep run, 2026-11-22: 241 accepted; left open with the three above, as faults (Ken): gmail-assess-file-gone (a moved Takeout file still reads "0 B. The file is unchanged", with no choose again or forget) and gm-accounts-edit-guide (Cancel and Save out of view under a cut-off empty section). All five go to chunk 38x.
 - **Q-140.** 38x, 2026-11-22: the five named faults are fixed and accepted. The other screens were accepted at 38z2 on a pixel comparison with a pre-38z baseline, not read against their frames, so whether any of them is a fault is still open.
-- **Q-141.** Revisit when: the next screen review run, 39b2's included: run them by name beside it
-- **Q-141.** Ken deferred them with 39b1's review, 2026-11-23. A deferral keeps only screens that have a mark (the kit fault in the troubleshooting log), so their names are kept here.
-  - The gallery's 34: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
+- **Q-141.** Revisit when: the next screen review run: run them by name beside it
+- **Q-141.** Ken deferred them with 39b1's review, and again with 39b2's, both 2026-11-23. A deferral keeps only screens that have a mark (the kit fault in the troubleshooting log), so their names are kept here.
+  - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.
   - 39c's, Uplink Accounts and Guides: `gm-accounts-checklist-none`, `gm-accounts-scan-needs-archive`, `gm-accounts-scan-none`, `gm-accounts-tell-loading`, `gm-accounts-tell-needs-archive`, `gm-guides-find-none`, `gm-guides-review-none`, `gm-guides-shiplist-none`.

@@ -10,9 +10,11 @@
 //
 //     pnpm design:frames
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { designPaths, frameFiles } from "freeorbit-workflow/lib/design/frames.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const FRAMES = join(ROOT, "docs/design/frames");
@@ -51,17 +53,6 @@ export function readFrame(html, known) {
   return { unknown: [...unknown], inline, counted };
 }
 
-function frameFiles(dir) {
-  const out = [];
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      if (path !== SHARED) out.push(...frameFiles(path));
-    } else if (entry.name.endsWith(".html")) out.push(path);
-  }
-  return out.sort();
-}
-
 function knownClasses() {
   const read = (name) => readFileSync(join(SHARED, name), "utf8");
   return new Set(["kit.css", "pages.css", "frame.css", "icons.css"].flatMap((name) => [...classesIn(read(name))]));
@@ -70,7 +61,7 @@ function knownClasses() {
 function main() {
   const known = knownClasses();
   const problems = [];
-  for (const path of frameFiles(FRAMES)) {
+  for (const { html: path } of frameFiles(designPaths(ROOT))) {
     const file = relative(ROOT, path);
     const { unknown, inline, counted } = readFrame(readFileSync(path, "utf8"), known);
     for (const cls of unknown) problems.push(`${file}: class "${cls}" is in no shared stylesheet`);

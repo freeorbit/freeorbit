@@ -104,7 +104,7 @@ A size only one piece uses is that piece's own token, with its default in the pi
 
 Compact density leaves the small, tight, and row heights as they are, since they sit at the 24px floor (D-DS-088). A row is `--row-height` where it holds text beside a small control, and `--control-height` where it is a control's own row.
 
-These sizes are still raw in app and page styles, so a new piece must not copy them without asking (gaps 20 and 21):
+A page may use a raw size for layout. Their count may fall and never rise without a decision (D-DS-118, [theming.md](theming.md)). A new piece copies none of these without asking:
 
 | What | Raw size |
 | --- | --- |

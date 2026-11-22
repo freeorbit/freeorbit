@@ -54,7 +54,7 @@ A search box: the search icon and a bare input inside one frame.
 
 - **Drawn as** a frame in `--color-line-input` on `--color-bg`, `--control-height` tall, with a muted icon.
 - **Label.** The label is the placeholder too, unless a placeholder is given.
-- **Clear.** While it holds text, an X at its end clears it (D-DS-054), with a [Tooltip](content.md#tooltip) under it.
+- **Clear.** While it holds text, an X at its end clears it, one text color stronger on hover (D-DS-054, D-DS-128), with a [Tooltip](content.md#tooltip) under it.
 - **Keyboard.** Escape clears it.
 - **A look sets** nothing of its own (gap 28).
 

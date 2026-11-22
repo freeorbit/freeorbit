@@ -620,7 +620,7 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -1450,15 +1450,6 @@ label.dr-Requests-choice {
 
 .dr-Requests-box > p {
   margin: 0;
-}
-
-/* Checkboxes in the accent, at the frames' size. */
-.dr-Requests-panel input[type="checkbox"] {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin: 0 0 0;
-  accent-color: var(--color-accent-strong);
 }
 
 .dr-Requests-stepFill > .dr-Requests-sectionTop {
@@ -3037,7 +3028,7 @@ label.dr-Requests-choice {
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -3228,7 +3219,7 @@ label.dr-Requests-choice {
 .gm-TellContacts-label {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -3277,11 +3268,6 @@ label.dr-Requests-choice {
 
 .gm-TellContacts-person + .gm-TellContacts-person {
   border-top: var(--border-width) solid var(--color-border);
-}
-
-.gm-TellContacts-person input {
-  margin: 0;
-  accent-color: var(--color-accent);
 }
 
 .gm-TellContacts-off {
@@ -3439,7 +3425,7 @@ label.dr-Requests-choice {
   margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -3568,7 +3554,7 @@ label.dr-Requests-choice {
 .gm-Finish-keptLabel {
   margin: var(--space-3) 0 var(--space-2);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -3644,7 +3630,7 @@ label.dr-Requests-choice {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -3665,13 +3651,6 @@ label.dr-Requests-choice {
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
   cursor: pointer;
-}
-
-.gm-MoveSteps-choice input {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: var(--color-accent);
 }
 
 .gm-MoveSteps-choiceHead {
@@ -3890,7 +3869,7 @@ label.dr-Requests-choice {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -4360,7 +4339,7 @@ label.dr-Requests-choice {
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 

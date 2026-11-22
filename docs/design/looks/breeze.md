@@ -125,6 +125,7 @@ The rules are in [states.md](../states.md). These are Breeze's values for them.
 | Token | Value | Use |
 | --- | --- | --- |
 | `--focus-ring-width`, `--focus-ring-gap` | 2px, 1px | The focus ring and its gap. |
+| `--focus-ring-inset` | The width, negative | The ring drawn inside, where a box would cut it. |
 | `--color-pressed` | The surface mixed 18% toward `--color-shade` | A pressed control's fill. |
 | `--color-pressed-accent` | The soft accent mixed 18% toward `--color-shade` | A pressed primary button or on switch. |
 | `--color-refused` | The secondary text color | A refused value's border. |

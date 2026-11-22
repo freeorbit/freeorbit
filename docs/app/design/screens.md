@@ -84,6 +84,7 @@ Every piece in every form and state, on a screen only a debug build has (D-DS-11
 | `app-gallery-dates` | none | `gmail-fresh › go #/gallery/dates` | Dates, in every form and state. |
 | `app-gallery-calendar` | none | `gmail-fresh › go #/gallery/calendar` | The calendar, in every form and state. |
 | `app-gallery-select` | none | `gmail-fresh › go #/gallery/select` | Select, in every form and state. |
+| `app-gallery-select-open` | none | `gmail-fresh › go #/gallery/select-open` | Select, open, in every form and state. |
 | `app-gallery-ticks` | none | `gmail-fresh › go #/gallery/ticks` | Tick boxes and radios, in every form and state. |
 | `app-gallery-cards` | none | `gmail-fresh › go #/gallery/cards` | Cards and joined buttons, in every form and state. |
 | `app-gallery-switch` | none | `gmail-fresh › go #/gallery/switch` | Switch and Menu, in every form and state. |

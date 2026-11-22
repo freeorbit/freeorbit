@@ -88,7 +88,7 @@ A service guide (APP-24): one framed box of sections, each open at first.
 | Section header | A chevron, a strong heading, and, when closed, a faint small summary such as "2 steps · 1 link" |
 | Body | A paragraph, or numbered steps, each with a [StepNumber](#stepnumber), indented `--space-7` |
 | Links | Quiet buttons with an outbound arrow, which wrap, each with a [Tooltip](#tooltip) of its address |
-| Sources | Under the last section: small named links, each with a [Tooltip](#tooltip) of its whole address, and the date it was checked at the right |
+| Sources (`GuideSources`) | Under the last section: small named links, each with a [Tooltip](#tooltip) of its whole address, and the date it was checked at the right |
 
 - **A link that does not open**, such as an `http` one, shows as plain text: its label and address.
 - **Note.** `GuideNote` shows one pasted note in the same box, with no sections or buttons.
@@ -161,7 +161,7 @@ Words that go somewhere: a path step, a job in the status bar, a link inside a n
 A short line shown above one piece on hover and on keyboard focus, such as an icon-only button's name or a whole address.
 
 - **Drawn as** a small framed box `--space-1` above its piece, on `--layer-tip`, at most `--tip-max-width` (320px) wide, in small text.
-- **Place.** `place="below"` puts it under the piece, where there is no room above, as at the top of a page.
+- **Place.** `above` is the default. `place="below"` puts it under the piece, where there is no room above, as at the top of a page.
 - **Words only.** It never holds anything to click, and the pointer passes through it.
 - **Read aloud.** The piece is told the line describes it. With no text there is no line, and the piece keeps its place and its focus.
 - **Never the system's own tip.** A `title` ignores the theme and the keyboard.

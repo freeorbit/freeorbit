@@ -221,3 +221,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-22: 37s done: the Ship view and own side-panel guides in the shipped catalog (GM-41, D-GM-174 to D-GM-178); light review fixed 7; 5 screens to 38x.
 - 2026-11-22: 38x started on `uplink/38x-screen-faults`: the five screens the 38r, 37s, and 38z2 screen reads left open.
 - 2026-11-22: 38x done: the five Q-140 screens fixed and accepted, with gm-accounts and gm-accounts-own-guide re-read; D-GM-179 for the open service beside the assistant; light review fixed CMT-075, MOD-283, and MOD-284; one core chat test failed once under load and is logged as open in troubleshooting.
+- 2026-11-23: 39d and 39e added before 36 on Ken's word, from 39b2's deep review (ask page `39b2-findings`): first Tell and Accounts telling the truth, then long lists.

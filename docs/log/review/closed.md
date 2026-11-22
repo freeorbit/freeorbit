@@ -8,6 +8,22 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-003](closed/2026-W48.md#dep-003) | High | superseded | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
+| [DEP-018](closed/2026-W48.md#dep-018) | Low | superseded | picomatch 4.0.7 has a regex denial-of-service advisory, build-time only | pnpm-lock.yaml:780 |
+| [SEC-111](closed/2026-W48.md#sec-111) | Low | accepted-risk | npx wf can fetch an unrelated npm package where the kit is not installed | .workflow/config.json:364 |
+| [UI-026](closed/2026-W48.md#ui-026) | Low | verified | Table's framed form and Reply set Table's own look tokens, so a look's values never reach them | packages/ui-kit/src/content/Table/Table.module.css:46 |
+| [UI-027](closed/2026-W48.md#ui-027) | Low | verified | GuideTabs' task-name field is a bare input, not the ui-kit's TextField | packages/ui-kit/src/content/GuideTabs/GuideTabs.tsx:65 |
+| [MOD-296](closed/2026-W48.md#mod-296) | Low | verified | The frame check's falling-count machinery is spent: every count is zero | tools/design/frame-check.mjs:98 |
+| [CMT-079](closed/2026-W48.md#cmt-079) | Low | verified | theme-audit still says frame.css's sizes wait for chunk 39a | tools/design/theme-audit.mjs:19 |
+| [CMT-077](closed/2026-W48.md#cmt-077) | Low | verified | GuideTabs says its class only places the text Buttons, but it changes their padding and gap | packages/ui-kit/src/content/GuideTabs/GuideTabs.module.css:52 |
+| [CMT-078](closed/2026-W48.md#cmt-078) | Low | verified | InfoRow's comment calls it a label and value | packages/ui-kit/src/content/InfoList/InfoList.tsx:26 |
+| [MOD-294](closed/2026-W48.md#mod-294) | Medium | verified | The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:74 |
+| [UI-028](closed/2026-W48.md#ui-028) | Medium | verified | Scan shows Nothing to scan yet as a Placeholder above a list that has rows | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:45 |
+| [UI-029](closed/2026-W48.md#ui-029) | Medium | verified | A failed company search keeps its loading bar moving beside the error | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:78 |
+| [MOD-298](closed/2026-W48.md#mod-298) | Low | verified | The failed load with Try again is hand-written on six screens | plugins/uplink/ui/src/pages/move/Move.tsx:73 |
+| [ARCH-013](closed/2026-W48.md#arch-013) | Info | verified | NoPlugin is shared from inside a route's file | apps/desktop/src/routes/plugin/PluginPart.tsx:6 |
+| [MOD-299](closed/2026-W48.md#mod-299) | Low | verified | The still page's motion rules are written twice | apps/desktop/src/gallery/GalleryScreen.tsx:13 |
+| [TEST-056](closed/2026-W48.md#test-056) | Low | verified | The spec reminder's generated-file branch is untested for the gallery | tools/design/spec-reminder.mjs:32 |
 | [MOD-300](closed/2026-W48.md#mod-300) | Info | rejected | The gallery's types.ts also holds two helpers | apps/desktop/src/gallery/types.ts:39 |
 | [MOD-297](closed/2026-W48.md#mod-297) | Low | rejected | The column that lets a Placeholder fill its pane is written five times | packages/ui-kit/src/feedback/Placeholder/Placeholder.module.css:4 |
 | [UI-030](closed/2026-W47.md#ui-030) | Low | rejected | Tell's No contacts match stays a paragraph | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:219 |
@@ -396,7 +412,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [TEST-045](closed/2026-W47.md#test-045) | Low | verified | The new-mail read has no test for a changed UIDVALIDITY, a new sign-in, or a pause | plugins/uplink/tools/testdata/src/plugin_tests/finish.rs:127 |
 | [ERR-076](closed/2026-W47.md#err-076) | Low | verified | A watch check saves its proposals and its read-to point in two commits, and counts now add | plugins/uplink/backend/src/finish/watch.rs:302 |
 | [SEC-103](closed/2026-W47.md#sec-103) | Low | verified | The new-mail Inbox read can loop over a huge server-supplied UID range | plugins/uplink/backend/src/imap.rs:356 |
-| [DEP-018](closed/2026-W47.md#dep-018) | Low | accepted-risk | picomatch 4.0.7 has a regex denial-of-service advisory, build-time only | pnpm-lock.yaml:780 |
 | [PERF-022](closed/2026-W47.md#perf-022) | High | verified | Guides ticks, a run's start, Mark checked, and Discard commit one row at a time | plugins/uplink/backend/src/services/guides/view.rs:158 |
 | [PERF-018](closed/2026-W47.md#perf-018) | High | verified | Update check writes to the app database on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:83 |
 | [PERF-017](closed/2026-W47.md#perf-017) | Medium | verified | Moving a checklist row, and each watch proposal, commits one row at a time | plugins/uplink/backend/src/services/placement.rs:411 |
@@ -567,7 +582,6 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 | [MOD-105](closed/2026-W45.md#mod-105) | Low | verified | moving::view::state is 132 lines and queries Takeout's table itself | plugins/uplink/backend/src/moving/view.rs:41 |
 | [SEC-058](closed/2026-W45.md#sec-058) | Info | verified | The model and runner download follows redirects to any https host | crates/core/src/ai/fetch.rs:36 |
 | [SEC-057](closed/2026-W45.md#sec-057) | Low | verified | Uninstall with delete and Delete data go ahead while a job is still running | crates/core/src/lib.rs:482 |
-| [DEP-003](closed/2026-W44.md#dep-003) | High | accepted-risk | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
 | [NAME-008](closed/2026-W45.md#name-008) | Low | verified | Task has no line in the word list | docs/app/project-structure.md:228 |
 | [MOD-060](closed/2026-W45.md#mod-060) | Low | verified | The UI works out a request's status rules again, and picks the last answer in a different order from Rust | plugins/downlink/ui/src/pages/requests/DueBox.tsx:59 |
 | [MOD-071](closed/2026-W45.md#mod-071) | Low | verified | FollowStep holds two screens, and RequestPanel holds the path | plugins/downlink/ui/src/pages/requests/follow/FollowStep.tsx:35 |

@@ -17,9 +17,11 @@
 //
 //     pnpm design:stale
 
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { designPaths, frameFiles } from "freeorbit-workflow/lib/design/frames.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const FRAMES = join(ROOT, "docs/design/frames");
@@ -129,18 +131,16 @@ export function staleMarkup(html, gallery) {
   return [...found];
 }
 
-/** Every frame but the generated ones: the shared pages and the gallery's screens. */
-function frameFiles(dir = FRAMES) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return entry.name === "shared" || relative(FRAMES, path) === join("app", "gallery") ? [] : frameFiles(path);
-    return entry.name.endsWith(".html") ? [path] : [];
-  });
+/** Every frame but the gallery's generated screens, as the kit lists frames (MOD-303). */
+function handDrawn() {
+  return frameFiles(designPaths(ROOT))
+    .filter(({ area, section }) => !(area === "app" && section === "gallery"))
+    .map(({ html }) => html);
 }
 
 function main() {
   const gallery = galleryMarkup(readFileSync(join(FRAMES, "shared/pieces.html"), "utf8"));
-  const problems = frameFiles()
+  const problems = handDrawn()
     .sort()
     .flatMap((path) => staleMarkup(readFileSync(path, "utf8"), gallery).map((line) => `${relative(ROOT, path)}: ${line}`));
   if (problems.length > 0) {

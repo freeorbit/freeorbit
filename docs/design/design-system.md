@@ -146,7 +146,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 
 - Each piece is drawn once, in the ui-kit, and the app and every plugin use it from there (CS-SHARE, 2026-11-08). A page does not draw its own button, field, choice, menu, tab, or box, or resize one with its own class. A size or a state a piece lacks is added to the piece.
 - In the frames, one control is drawn one way: the same words carry the same icons in every frame.
-- `pnpm check` runs `pnpm design:controls`, which fails on a page style that draws its own framed control and on a control drawn two ways in the frames. A deliberate exception goes in `tools/design/controls-allow.json` with its reason.
+- `pnpm check` runs `pnpm design:controls`, which fails a screen that draws its own control or box (D-DS-136) and a control drawn two ways in the frames. A deliberate exception goes in `tools/design/controls-allow.json` with its reason.
 
 What each piece holds is the same in every look. How a look draws it is in that look's file, through the piece's component tokens. Each ui-kit piece's forms, sizes, and tokens are in [pieces/](pieces).
 

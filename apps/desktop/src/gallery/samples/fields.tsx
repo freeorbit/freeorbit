@@ -30,6 +30,7 @@ export const searchField: PieceSamples = {
     { title: "focus", node: search, show: ["", "focus"] },
     { title: "holding text", node: <SearchField value="bright" onChange={nothing} label="Search by name or domain" /> },
     { title: "its clear, focus", node: <SearchField value="bright" onChange={nothing} label="Search by name or domain" />, show: ["button", "focus"] },
+    { title: "its clear, hover", node: <SearchField value="bright" onChange={nothing} label="Search by name or domain" />, show: ["button", "hover"] },
   ],
 };
 

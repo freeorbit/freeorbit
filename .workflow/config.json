@@ -373,7 +373,16 @@
       },
       {
         "name": "kit styles",
-        "command": "pnpm --silent design:kit --check && pnpm --silent design:pieces --check"
+        "command": "pnpm --silent design:kit --check && pnpm --silent design:pieces --check",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/frames/**",
+          "tools/design/**",
+          "package.json",
+          "pnpm-lock.yaml"
+        ]
       },
       {
         "name": "frames",
@@ -385,7 +394,16 @@
       },
       {
         "name": "gallery pictures",
-        "command": "pnpm --silent design:snapshots"
+        "command": "pnpm --silent design:snapshots",
+        "paths": [
+          "apps/desktop/src/**",
+          "packages/**",
+          "plugins/*/ui/**",
+          "docs/design/frames/**",
+          "tools/design/**",
+          "package.json",
+          "pnpm-lock.yaml"
+        ]
       }
     ]
   }
