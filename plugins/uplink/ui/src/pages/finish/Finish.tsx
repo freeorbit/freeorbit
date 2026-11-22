@@ -12,7 +12,7 @@ import {
   type Finish as FinishState,
   type RetireChoice,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { ErrorLine, LoadFailed, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { FinishBackup } from "./FinishBackup.tsx";
@@ -29,7 +29,7 @@ export function Finish() {
   const { busy, error, setError, run: act } = useAction();
   const placed = useRef(false);
 
-  useLive(() => unwrap(commands.uplinkFinish()), pluginJobs(PLUGIN), {
+  const reload = useLive(() => unwrap(commands.uplinkFinish()), pluginJobs(PLUGIN), {
     onData: (next) => {
       setFinish(next);
       if (!placed.current) {
@@ -55,6 +55,11 @@ export function Finish() {
     if (saved === "watch" || saved === "backup" || saved === "retire") setStep(saved);
     else if (state.watch.pending.length > 0) setStep("watch");
     else setStep(state.backup === "not-started" ? "backup" : "retire");
+  }
+
+  function retry() {
+    setError(null);
+    reload();
   }
 
   function open(next: StepId) {
@@ -111,7 +116,9 @@ export function Finish() {
           <ErrorLine text={error} className={styles.error} />
         </PartLayout>
       )}
-      {!finish && <ErrorLine text={error} className={styles.error} />}
+      {!finish && error && (
+        <LoadFailed title="Could not load Finish" error={error} onRetry={retry} />
+      )}
     </div>
   );
 }

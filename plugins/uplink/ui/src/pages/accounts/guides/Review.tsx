@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel, Placeholder } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -224,7 +224,13 @@ export function Review({
       />
     );
   }
-  if (rows.length === 0) return <p className={styles.empty}>Nothing to check: every found guide is checked.</p>;
+  if (rows.length === 0) {
+    return (
+      <Placeholder state="empty" icon="checkCopy" title="Nothing to check">
+        Every found guide is checked.
+      </Placeholder>
+    );
+  }
 
   return (
     <div className={styles.review}>

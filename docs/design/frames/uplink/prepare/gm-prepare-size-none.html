@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-prepare-size-none</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="gmail">
+<main class="content">
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
+    <h1 class="fo-PageHeader-title">Prepare</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
+    <p class="fo-PageHeader-barLead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+  </header>
+
+  <div class="split" style="grid-template-columns: 260px 1fr">
+    <div class="fo-PartLayout-steps">
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">After your mail is brought in.</span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Needs a provider picked.</span></span></span></button>
+      <div class="fo-PartLayout-aside">
+        <p class="gm-Prepare-archiveLine">Nothing brought in yet. Gmail is unchanged.</p>
+      </div>
+    </div>
+
+    <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
+      <div class="gm-Prepare-emptyStep" style="flex: 1">
+        <h2 class="gm-Prepare-detailTitle">Size of the job</h2>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About this step</div>
+          <p class="fo-HelpStrip-body">These counts are a snapshot of the archive. The service count is an estimate.</p>
+        </div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
+<div class="fo-Placeholder-placeholder" role="status">
+  <span class="fo-Placeholder-icon"><span class="i i-gauge lg"></span></span>
+  <p class="fo-Placeholder-title">Nothing is read yet</p>
+  <p class="fo-Placeholder-text">The size of the job is shown after the archive is read.</p>
+</div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

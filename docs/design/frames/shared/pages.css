@@ -4,9 +4,11 @@
  * pnpm design:kit. A class is <area>-<File>-<class> (docs/design/frames.md).
  */
 
-.app-appState-opening {
-  margin: var(--space-6);
-  color: var(--color-text-muted);
+/* The whole window, until the app's state is known. */
+.app-appState-launch {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 .app-DataDialogs-fields {
   display: flex;
@@ -897,11 +899,6 @@ label.dr-Companies-row {
   gap: var(--space-2);
 }
 
-.dr-Companies-empty {
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .dr-Companies-actions {
   display: flex;
   flex-wrap: wrap;
@@ -944,31 +941,6 @@ label.dr-Companies-row {
 
 .dr-Companies-input {
   resize: vertical;
-}
-
-/* A value the app will not take. Not the danger color: nothing is deleted. */
-
-.dr-Companies-refusedLine {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-small);
-}
-
-.dr-Companies-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-top: 0;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
 }
 
 .dr-Companies-contactNeeded {
@@ -1042,11 +1014,6 @@ label.dr-Companies-row {
   font-size: var(--font-size-small);
 }
 
-.dr-Prepare-empty {
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .dr-Prepare-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1074,6 +1041,12 @@ label.dr-Companies-row {
 .dr-Prepare-notCovered p {
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
+}
+
+/* Before where you live is set, the Placeholder fills the step under its title. */
+.dr-Prepare-emptyStep {
+  display: flex;
+  flex-direction: column;
 }
 /* The Requests page fills the window, as Uplink's Accounts does. */
 .dr-Requests-page {
@@ -1171,10 +1144,6 @@ label.dr-Companies-row {
   color: var(--color-accent);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-normal);
-}
-
-.dr-Requests-empty {
-  color: var(--color-text-secondary);
 }
 
 .dr-Requests-path {
@@ -2185,16 +2154,6 @@ label.dr-Requests-choice {
   gap: var(--space-2);
 }
 
-.gm-Checklist-emptyFilter {
-  margin: var(--space-3) var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.gm-Checklist-emptyLine {
-  margin: 0 0 var(--space-1);
-}
-
 .gm-Checklist-rowStatus {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -2295,6 +2254,12 @@ label.dr-Requests-choice {
   margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
+}
+
+/* With no row, the Placeholder fills the list between the toolbar and Add a service. */
+.gm-Checklist-listEmpty {
+  display: flex;
+  flex-direction: column;
 }
 /* The checklist's progress bar, filter and category menus, and reorder arrows. */
 
@@ -3044,11 +3009,6 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-.gm-Guides-empty {
-  margin: var(--space-4) 0;
-  color: var(--color-text-muted);
-}
-
 .gm-Guides-panel,
 .gm-Guides-detail {
   display: flex;
@@ -3135,6 +3095,12 @@ label.dr-Requests-choice {
 .gm-Guides-deleteAsk {
   align-self: flex-end;
 }
+
+/* With no row, the Placeholder fills the list between the ticks and Fetch. */
+.gm-Guides-scrollEmpty {
+  display: flex;
+  flex-direction: column;
+}
 /* Who to tell on the left, the message on the right. One column below the
    breakpoint, with the list keeping its own height (APP-25). */
 /* At full width the tab fills the window and each side scrolls on its own,
@@ -3189,8 +3155,7 @@ label.dr-Requests-choice {
 }
 
 .gm-TellContacts-message,
-.gm-TellContacts-results,
-.gm-TellContacts-box {
+.gm-TellContacts-results {
   border-radius: var(--radius-large);
   padding: var(--space-4);
   background: var(--color-surface);
@@ -3201,11 +3166,6 @@ label.dr-Requests-choice {
 .gm-TellContacts-results {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   box-shadow: var(--panel-shadow, var(--shadow-card));
-}
-
-.gm-TellContacts-box {
-  margin-bottom: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
 }
 
 .gm-TellContacts-listHead {
@@ -3363,27 +3323,6 @@ label.dr-Requests-choice {
 /* The result keeps room for its reason; the address wraps first. */
 .gm-TellContacts-result {
   min-width: 16ch;
-}
-
-/* A failure: the "!" pattern, not the danger color. */
-.gm-TellContacts-refused {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.gm-TellContacts-mark {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
 }
 
 .gm-TellContacts-error {
@@ -3761,27 +3700,9 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-/* A value the app will not take. Not the danger color: nothing is deleted. */
+/* Where the RefusedLine sits under what was refused. */
 .gm-MoveSteps-refusedLine {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-small);
-}
-
-.gm-MoveSteps-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
+  margin-top: var(--space-2);
 }
 
 .gm-MoveSteps-footnote {
@@ -4163,28 +4084,9 @@ label.dr-Requests-choice {
   margin-top: var(--space-3);
 }
 
-/* A refused file or a part left out: a "!" mark and quiet text, as the frames draw it. */
+/* Where the RefusedLine sits under what was refused. */
 .gm-ChosenFiles-refused {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.gm-ChosenFiles-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
+  margin-top: var(--space-3);
 }
 
 /* Add more files and Forget this archive, one under the other beside the steps. */
@@ -4292,6 +4194,12 @@ label.dr-Requests-choice {
 .gm-Prepare-titleRow .gm-Prepare-detailTitle {
   margin: 0;
 }
+
+/* A step with nothing to show: the Placeholder fills what is under its head. */
+.gm-Prepare-emptyStep {
+  display: flex;
+  flex-direction: column;
+}
 /* The "After this step" box sits at the bottom of the pane. */
 .gm-Setup-pane {
   display: flex;
@@ -4316,12 +4224,6 @@ label.dr-Requests-choice {
 .gm-Setup-forProvider {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-}
-
-.gm-Setup-intro {
-  margin: var(--space-2) 0 var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
 }
 
 .gm-Setup-steps {
@@ -4384,28 +4286,9 @@ label.dr-Requests-choice {
   max-width: 100%;
 }
 
-/* A value the app will not take. Not the danger color: nothing is deleted. */
-
+/* Where the RefusedLine sits under what was refused. */
 .gm-Setup-refusedLine {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-small);
-}
-
-.gm-Setup-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
+  margin-top: var(--space-2);
 }
 
 .gm-Setup-kept {
@@ -4437,6 +4320,12 @@ label.dr-Requests-choice {
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
 }
+
+/* With no provider picked, the Placeholder fills the step under its title. */
+.gm-Setup-emptyStep {
+  display: flex;
+  flex-direction: column;
+}
 /* The sign-in form for a mail server: fields, the refused line, and the approval box. */
 .gm-ConnectForm-label {
   margin: var(--space-3) 0 var(--space-2);
@@ -4461,31 +4350,6 @@ label.dr-Requests-choice {
 
 .gm-ConnectForm-formWide {
   grid-column: 2;
-}
-
-/* A value the app will not take. Not the danger color: nothing is deleted. */
-
-.gm-ConnectForm-refusedLine {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-small);
-}
-
-.gm-ConnectForm-mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-top: 0;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
 }
 
 .gm-ConnectForm-approve {

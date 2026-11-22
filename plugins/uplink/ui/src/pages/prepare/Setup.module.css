@@ -24,12 +24,6 @@
   font-size: var(--font-size-small);
 }
 
-.intro {
-  margin: var(--space-2) 0 var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
-}
-
 .steps {
   display: flex;
   flex-direction: column;
@@ -90,28 +84,9 @@
   max-width: 100%;
 }
 
-/* A value the app will not take. Not the danger color: nothing is deleted. */
-
+/* Where the RefusedLine sits under what was refused. */
 .refusedLine {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-small);
-}
-
-.mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
+  margin-top: var(--space-2);
 }
 
 .kept {
@@ -142,4 +117,10 @@
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-caps);
   text-transform: uppercase;
+}
+
+/* With no provider picked, the Placeholder fills the step under its title. */
+.emptyStep {
+  display: flex;
+  flex-direction: column;
 }

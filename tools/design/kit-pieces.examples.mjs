@@ -8,7 +8,7 @@ const nothing = () => {};
 /** @returns {{ piece: string, title: string, node: unknown }[]} */
 export function examples(kit, h) {
   const { Button, Choices, TextField, TextArea, SearchField, Select, Checkbox, Radio, OptionCard, Segmented, Switch, FormRow } = kit;
-  const { Status, Pill, Progress, HelpStrip, ErrorLine, Placeholder } = kit;
+  const { Status, Pill, Progress, HelpStrip, ErrorLine, Placeholder, LoadFailed, RefusedLine } = kit;
   const { SelectableRow, ListGroup, InfoList, InfoRow, StepNumber, SectionLabel, Table, TableRow, TextLink, Tooltip, Icon } = kit;
   const { PageTabs, Panel, Inset, Rows, Row, GroupBox } = kit;
   const text = (words) => h("span", null, words);
@@ -92,6 +92,16 @@ export function examples(kit, h) {
     },
     { piece: "ErrorLine", title: "what went wrong", node: h(ErrorLine, { text: "The password was refused. Check it, then try again." }) },
     {
+      piece: "RefusedLine",
+      title: "a refused value",
+      node: h(RefusedLine, null, "This is not a full address. It needs a name, an @, and a domain, such as name@proton.me."),
+    },
+    {
+      piece: "RefusedLine",
+      title: "one of many rows, not announced",
+      node: h(RefusedLine, { announce: false }, "Failed. The connection dropped."),
+    },
+    {
       piece: "Placeholder",
       title: "empty",
       node: h(Placeholder, { state: "empty", icon: "checkCopy", title: "No services yet", action: h(Button, { variant: "primary" }, "Scan the archive") }, "Scan your archive to find the services tied to this address."),
@@ -101,6 +111,11 @@ export function examples(kit, h) {
       piece: "Placeholder",
       title: "failed",
       node: h(Placeholder, { state: "failed", title: "Could not read the archive", action: h(Button, null, "Try again") }, "The file was moved or renamed since you chose it."),
+    },
+    {
+      piece: "Placeholder",
+      title: "failed load, as LoadFailed draws it",
+      node: h(LoadFailed, { title: "Could not load the move", error: "The app could not read its saved data. Restart it and try again.", onRetry: () => {} }),
     },
     {
       piece: "Placeholder",

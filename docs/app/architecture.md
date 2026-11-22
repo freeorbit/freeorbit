@@ -117,7 +117,7 @@ Pages learn of changes by events, not by polling (D-APP-080, D-APP-081):
 
 - **Core hears every write.** SQLite's update and commit hooks on each plugin's database and the app's tell core which tables changed. A read or a write rolled back is not a change. The chat, held in memory, notes its own change as each reply chunk arrives.
 - **One event at most every 150 ms.** The desktop app sends each batch to the window as `data-changed`: each plugin with its tables, or `app` for the app's own, such as `job` for progress.
-- **`useLive` in the plugin client.** A page names what it shows, such as `pluginData("uplink")` or `pluginChat("uplink")`. It refetches when a batch touches that, and every 30 s as a fallback.
+- **`useLive` in the plugin client.** A page names what it shows, such as `pluginData("uplink")` or `pluginChat("uplink")`. It refetches when a batch touches that, and every 30 s as a fallback. It returns `reload`, which a failed load's Try again calls: the same read, paced the same way.
 
 Core sits between the command and the plugin. A command gets the plugin's context from `Core::context`, which runs the check first, so a command cannot skip it. Before a call runs, core checks:
 

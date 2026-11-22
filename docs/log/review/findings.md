@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 37a1781d on 2026-11-22, diff.
+Last reviewed: b9085e13 on 2026-11-22, diff.
 Deep reviewed: 37a1781d on 2026-11-22.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `37a1781d..a7a64bb3` and uncommitted | 2026-11-22 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,8 +28,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-297](#mod-297) | Low | deferred | The column that lets a Placeholder fill its pane is written five times | packages/ui-kit/src/feedback/Placeholder/Placeholder.module.css:4 |
+| [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
-| [MOD-294](#mod-294) | Medium | deferred | The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:74 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
 | [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
 | [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
@@ -42,7 +45,6 @@ Three groups, by what is left to do:
 | [PERF-057](#perf-057) | Low | deferred | Each Claude round and chat question builds a new HTTP client and connection | crates/core/src/ai/claude/client.rs:61 |
 | [MOD-266](#mod-266) | Low | deferred | mark_value is 89 lines and both refuses and builds the value | plugins/downlink/backend/src/requests/mod.rs:400 |
 | [ERR-082](#err-082) | Low | deferred | Downlink's mark checks a read view, then writes in a separate lock | plugins/downlink/backend/src/requests/mod.rs:248 |
-| [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
@@ -57,6 +59,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-013](#arch-013) | Info | fixed | NoPlugin is shared from inside a route's file | apps/desktop/src/routes/plugin/PluginPart.tsx:6 |
+| [MOD-298](#mod-298) | Low | fixed | The failed load with Try again is hand-written on six screens | plugins/uplink/ui/src/pages/move/Move.tsx:73 |
+| [UI-029](#ui-029) | Medium | fixed | A failed company search keeps its loading bar moving beside the error | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:78 |
+| [UI-028](#ui-028) | Medium | fixed | Scan shows Nothing to scan yet as a Placeholder above a list that has rows | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:45 |
+| [MOD-294](#mod-294) | Medium | fixed | The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:74 |
 | [CMT-078](#cmt-078) | Low | fixed | InfoRow's comment calls it a label and value | packages/ui-kit/src/content/InfoList/InfoList.tsx:26 |
 | [CMT-077](#cmt-077) | Low | fixed | GuideTabs says its class only places the text Buttons, but it changes their padding and gap | packages/ui-kit/src/content/GuideTabs/GuideTabs.module.css:52 |
 | [CMT-079](#cmt-079) | Low | fixed | theme-audit still says frame.css's sizes wait for chunk 39a | tools/design/theme-audit.mjs:19 |
@@ -65,6 +72,39 @@ Three groups, by what is left to do:
 | [UI-026](#ui-026) | Low | fixed | Table's framed form and Reply set Table's own look tokens, so a look's values never reach them | packages/ui-kit/src/content/Table/Table.module.css:46 |
 
 ## Open
+
+### MOD-297
+
+**The column that lets a Placeholder fill its pane is written five times**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | Uplink's Prepare and Setup emptyStep, Checklist listEmpty, Guides scrollEmpty, and Downlink's Prepare emptyStep each declare display flex and a column, because the piece's flex 1 fills only inside a flex column. |
+| Why it matters | Each new empty state needs another copy and often a conditional class name. |
+| Suggestion | Give the layout pieces, or Placeholder, a way to fill a block parent, so pages stop declaring the wrapper. |
+| Decision | Defer to 39b, with its page-spacing gate, 2026-11-22. |
+
+### UI-022
+
+**Prepare's chosen-files list draws its own framed table and ! badge**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | 2026-11-22, 39c: the ! badge half is done by RefusedLine (MOD-294). The framed table is still the page's own. |
+| Found | 2026-11-21 |
+| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
+| Why it matters | The next table, in either plugin, draws its own frame again. |
+| Suggestion | Add Table and the badge to ui-kit and use them here. |
+| Decision | Defer, 2026-11-21. |
 
 ### MOD-295
 
@@ -80,22 +120,6 @@ Three groups, by what is left to do:
 | Evidence | ChosenFiles.tsx exports its styles as chosenStyles. It never uses .buttons, .foot, or .asideActions itself; BringTakeout uses .buttons and .foot eight times, and Prepare uses .asideActions. |
 | Why it matters | Three components share one component's stylesheet, so a file name does not say where Prepare's aside layout lives. |
 | Suggestion | Move .buttons, .foot, and .asideActions into Prepare.module.css and drop the re-export. |
-| Decision | Defer, 2026-11-22. |
-
-### MOD-294
-
-**The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-SHARE |
-| Found | 2026-11-22 |
-| Evidence | The same 16px round mark and its row are written in ChosenFiles, MoveSteps, Setup, ConnectForm, TellContacts, and Downlink's Companies styles, and MoveItemStep.tsx inlines the markup twice. The copies differ in alignment, margins, and text color. |
-| Why it matters | Both plugins draw one design-system element six ways, so a change to the badge, or a look that restyles it, must find every copy, and they already disagree. |
-| Suggestion | Add a refused-line piece to the ui-kit, holding the mark and its text, and replace the six copies. UI-022 closes with it. |
 | Decision | Defer, 2026-11-22. |
 
 ### MOD-293
@@ -322,22 +346,6 @@ Three groups, by what is left to do:
 | Suggestion | Check and insert in one transaction, or guard the insert. |
 | Decision | Defer, 2026-11-21. |
 
-### UI-022
-
-**Prepare's chosen-files list draws its own framed table and ! badge**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-21 |
-| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
-| Why it matters | The next table, in either plugin, draws its own frame again. |
-| Suggestion | Add Table and the badge to ui-kit and use them here. |
-| Decision | Defer, 2026-11-21. |
-
 ### MOD-262
 
 **Uplink's Prepare is 114 lines and wires the archive actions twice**
@@ -486,6 +494,91 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### ARCH-013
+
+**NoPlugin is shared from inside a route's file**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-22: NoPlugin is its own file in routes/plugin. |
+| Found | 2026-11-22 |
+| Evidence | PluginPart imports NoPlugin from PluginOverview.tsx, which exports it only so that the other route can draw it. |
+| Why it matters | One route depends on another route's file for a shared component. |
+| Suggestion | Move NoPlugin to its own file in routes/plugin. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-298
+
+**The failed load with Try again is hand-written on six screens**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-22: LoadFailed in the ui-kit draws the six, and useLive returns reload for Move, Finish, and Tell. |
+| Found | 2026-11-22 |
+| Evidence | Move, Finish, Tell, the ship list, the hand-over dialog, and launch each write their own read again and a failed Placeholder with Try again. Move and Finish also split their useLive handler by hand. |
+| Why it matters | A change to how a failed load recovers must be made in six places. |
+| Suggestion | Return a reload from useLive, or add a small load-failed helper over Placeholder, when a seventh screen needs it. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### UI-029
+
+**A failed company search keeps its loading bar moving beside the error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Found by the main session; the stuck Searching line predates 39c, which turned it into a moving bar. 2026-11-22: useListSearch keeps its own failure, which ends the loading state and clears when a search works. Re-tested in the app. |
+| Found | 2026-11-22 |
+| Evidence | useListSearch reports a failed search through onError and leaves found null, so Results draws the loading Placeholder for good. A later search that works does not clear the error either. Both reproduced in the app with a stubbed search. |
+| Why it matters | The screen says it is still searching when it has stopped, and after it recovers it still shows the failure. |
+| Suggestion | End the loading state when the search fails, leaving the error line, and clear that error when a search succeeds. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### UI-028
+
+**Scan shows Nothing to scan yet as a Placeholder above a list that has rows**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-UI |
+| Note | Found by the main session while checking the passes' drafts; no pass raised it. 2026-11-22: with rows, Scan draws the small start box; the Placeholder only with none. Reproduced and re-tested in the app. |
+| Found | 2026-11-22 |
+| Evidence | With no archive, add a service on the empty checklist (D-DS-106) and open Scan: the need-archive Placeholder fills the upper pane and Found so far lists the added service under it. Reproduced in the app on gmail-fresh. The need-archive branch does not look at the rows. |
+| Why it matters | The spec says a Placeholder never sits beside a list that has rows (D-DS-100). 39c makes the state reachable before any scan, and the big empty message contradicts the list under it. |
+| Suggestion | With rows, draw need-archive as the small start box with its line and button, as before 39c and as the idle state does. Keep the Placeholder for no rows. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-294
+
+**The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Note | 2026-11-22, 39c: the six copies are gone; the pages draw the ui-kit's RefusedLine, and the structure pass found no copy left. |
+| Found | 2026-11-22 |
+| Evidence | The same 16px round mark and its row are written in ChosenFiles, MoveSteps, Setup, ConnectForm, TellContacts, and Downlink's Companies styles, and MoveItemStep.tsx inlines the markup twice. The copies differ in alignment, margins, and text color. |
+| Why it matters | Both plugins draw one design-system element six ways, so a change to the badge, or a look that restyles it, must find every copy, and they already disagree. |
+| Suggestion | Add a refused-line piece to the ui-kit, holding the mark and its text, and replace the six copies. UI-022 closes with it. |
+| Decision | Accept, fix in 39c (D-DS-102), 2026-11-22. |
 
 ### CMT-078
 

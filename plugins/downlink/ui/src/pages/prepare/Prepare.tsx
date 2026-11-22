@@ -10,7 +10,7 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { PartHeader, PartLayout, Pill, type PartStep } from "@freeorbit/ui-kit";
+import { PartHeader, PartLayout, type PartStep, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { uplinkGroups } from "../../text/companyLines.ts";
@@ -119,9 +119,11 @@ export function Prepare() {
           (residence ? (
             <Companies companies={companies} handover={handover} onCompanies={setCompanies} />
           ) : (
-            <section>
+            <section className={styles.emptyStep}>
               <h2 className={styles.title}>Companies</h2>
-              <p className={styles.empty}>Say where you live first. It decides the law each letter uses.</p>
+              <Placeholder state="empty" icon="residence" title="Say where you live first">
+                It decides the law each letter uses.
+              </Placeholder>
             </section>
           ))}
       </PartLayout>

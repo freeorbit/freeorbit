@@ -20,6 +20,13 @@
   color: var(--color-danger);
 }
 
+/* A searched word, a path, or a reason can be long, and wraps. */
+.title,
+.text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .title {
   margin: 0;
   font-size: var(--font-size-heading);
@@ -27,7 +34,7 @@
 }
 
 .text {
-  max-width: var(--placeholder-width, 340px);
+  max-width: min(100%, var(--placeholder-width, 340px));
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

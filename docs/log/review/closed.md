@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-030](closed/2026-W47.md#ui-030) | Low | rejected | Tell's No contacts match stays a paragraph | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:219 |
 | [MOD-282](closed/2026-W47.md#mod-282) | Low | verified | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 | [MOD-281](closed/2026-W47.md#mod-281) | Low | verified | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
 | [DEP-025](closed/2026-W47.md#dep-025) | Low | verified | url 2.5.8: Url::origin() overflows the stack on nested blob: URLs | RUSTSEC-2026-0592 |

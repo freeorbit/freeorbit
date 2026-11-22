@@ -1,4 +1,4 @@
-import { Checkbox, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
+import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
 import { fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
@@ -13,7 +13,7 @@ import { useHandoverOffer } from "./useHandoverOffer.ts";
  * before it offers anything. Every name shown comes from core (SEC-050).
  */
 export function HandoverDialog() {
-  const { request, offer, ticked, busy, error, close, send, toggle } = useHandoverOffer();
+  const { request, offer, ticked, busy, error, close, retry, send, toggle } = useHandoverOffer();
 
   if (!request) return null;
   const count = ticked.size;
@@ -21,7 +21,11 @@ export function HandoverDialog() {
   if (!offer) {
     return (
       <ConfirmDialog title="Send a list" tone="primary" busy={busy} confirmDisabled confirmLabel="Send" onConfirm={() => {}} onCancel={close}>
-        {error ? <ErrorLine text={error} /> : <p className={styles.lead}>Loading the list…</p>}
+        {error ? (
+          <LoadFailed title="Could not load the list" error={error} onRetry={retry} />
+        ) : (
+          <Placeholder state="loading">Loading the list…</Placeholder>
+        )}
       </ConfirmDialog>
     );
   }

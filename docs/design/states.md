@@ -29,7 +29,7 @@ A piece follows its kind.
 - **The shared selection** is a border in `--color-accent-strong` with a `--color-accent-soft` fill. Where a border would move the piece, the line is drawn inside it.
 - **Primary and solid danger buttons.** Hover flattens the fill, and pressed mixes it toward `--color-shade`: `--color-pressed-accent` for primary.
 - **Disabled never fades.** No opacity. A ticked box or an on switch that is disabled fills with `--color-border-strong`. Say why nearby.
-- **Refused never uses the danger color.** The line under the control, with its "!" badge, says what is wrong.
+- **Refused never uses the danger color.** The [RefusedLine](pieces/feedback.md#refusedline) under the control says what is wrong.
 - **Busy** is a button waiting on its own action: a turning `running` mark before the label, muted words, and no clicks. It keeps its place and its frame.
 
 ### Motion
@@ -58,4 +58,4 @@ Where a piece's shape makes its kind's rule impossible, it does this instead. No
 
 ## Not built yet
 
-Busy is built for Button only. [Placeholder](pieces/feedback.md#placeholder) draws loading, empty, failed, and paused, and is not built (gap 11).
+Busy is built for Button only. A pane that is loading, empty, failed, or paused draws a [Placeholder](pieces/feedback.md#placeholder).

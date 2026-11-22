@@ -520,6 +520,33 @@
 </div>
 </section>
 <section>
+<h2>RefusedLine</h2>
+<div class="sample">
+<p class="sample-title">a refused value</p>
+<div class="sample-drawn"><p role="alert" class="fo-RefusedLine-line"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">This is not a full address. It needs a name, an @, and a domain, such as name@proton.me.</span></p></div>
+<pre>&lt;p role="alert" class="fo-RefusedLine-line"&gt;
+  &lt;span class="fo-RefusedLine-mark" aria-hidden="true"&gt;
+    !
+  &lt;/span&gt;
+  &lt;span class="fo-RefusedLine-words"&gt;
+    This is not a full address. It needs a name, an @, and a domain, such as name@proton.me.
+  &lt;/span&gt;
+&lt;/p&gt;</pre>
+</div>
+<div class="sample">
+<p class="sample-title">one of many rows, not announced</p>
+<div class="sample-drawn"><p class="fo-RefusedLine-line"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">Failed. The connection dropped.</span></p></div>
+<pre>&lt;p class="fo-RefusedLine-line"&gt;
+  &lt;span class="fo-RefusedLine-mark" aria-hidden="true"&gt;
+    !
+  &lt;/span&gt;
+  &lt;span class="fo-RefusedLine-words"&gt;
+    Failed. The connection dropped.
+  &lt;/span&gt;
+&lt;/p&gt;</pre>
+</div>
+</section>
+<section>
 <h2>Placeholder</h2>
 <div class="sample">
 <p class="sample-title">empty</p>
@@ -568,6 +595,27 @@
   &lt;/p&gt;
   &lt;p class="fo-Placeholder-text"&gt;
     The file was moved or renamed since you chose it.
+  &lt;/p&gt;
+  &lt;div class="fo-Placeholder-actions"&gt;
+    &lt;button type="button" class="fo-Button-button fo-Button-quiet"&gt;
+      Try again
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</pre>
+</div>
+<div class="sample">
+<p class="sample-title">failed load, as LoadFailed draws it</p>
+<div class="sample-drawn"><div class="fo-Placeholder-placeholder fo-Placeholder-failed" role="alert"><span class="fo-Placeholder-icon"><span class="i i-circle-alert lg"></span></span><p class="fo-Placeholder-title">Could not load the move</p><p class="fo-Placeholder-text">The app could not read its saved data. Restart it and try again.</p><div class="fo-Placeholder-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Try again</button></div></div></div>
+<pre>&lt;div class="fo-Placeholder-placeholder fo-Placeholder-failed" role="alert"&gt;
+  &lt;span class="fo-Placeholder-icon"&gt;
+    &lt;span class="i i-circle-alert lg"&gt;
+    &lt;/span&gt;
+  &lt;/span&gt;
+  &lt;p class="fo-Placeholder-title"&gt;
+    Could not load the move
+  &lt;/p&gt;
+  &lt;p class="fo-Placeholder-text"&gt;
+    The app could not read its saved data. Restart it and try again.
   &lt;/p&gt;
   &lt;div class="fo-Placeholder-actions"&gt;
     &lt;button type="button" class="fo-Button-button fo-Button-quiet"&gt;

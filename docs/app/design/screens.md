@@ -9,6 +9,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
 | `app-privacy` | APP-01, APP-02, APP-21 | `first-run` | First run, one full screen, no shell.<br>• Four promises, then "Continue to the catalog"<br>• A "Restore from a backup" link<br>• The same promise opens again from Settings; no model prompt |
+| `app-launch` | APP-21 | cannot: the load ends inside the 300 ms the Placeholder waits | Launch while the app's state loads, with no shell.<br>• A loading Placeholder: "Opening Freeorbit…" (39c) |
 | `app-catalog-install` | APP-03, APP-04 | `fresh › go #/catalog` | Catalog with nothing installed.<br>• Built in: Uplink, selected, and Downlink, each "Not installed"; then Coming later<br>• Detail: description, and the Built in, version, and Works without AI pills<br>• "What it will use": each line's reach, a Decline button, and its word<br>• Install and Not now; installing does not turn the assistant on |
 | `app-catalog` | APP-09, APP-11 | `gmail-fresh › go #/catalog` | Catalog with Uplink installed.<br>• Installed lists Uplink, then Built in lists Downlink<br>• Detail: description and pills, a "Your move" row with Open<br>• "What it will use" with its words and no Decline<br>• "Tools it can use" with Ask each time<br>• Turn off, which hides it and keeps the data, and Uninstall |
 | `app-catalog-off` | APP-06 | `gmail-fresh › go #/catalog › click "Turn off"` | Plugin turned off.<br>• The sidebar says none turned on<br>• The row says turned off and the data is kept, with an Off pill<br>• "Your data is kept" with Turn on, then "While it is off"<br>• Delete data and Uninstall; deleting does not touch Gmail |
@@ -17,6 +18,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-confirm-delete-data` | APP-08 | `gmail-fresh › go #/catalog › click "Turn off" › click "Delete data"` | Dialog over the catalog: what is deleted from this computer, and what is not.<br>• The plugin supplies the lines; this frame shows Uplink's<br>• The checklist, mail headers, Gmail itself, the new provider, backup files<br>• Cancel, or Delete data |
 | `app-catalog-tools` | APP-33 | `gmail-ask-why-no-model › go #/catalog` | Chunk 25: `app-catalog` with the assistant on.<br>• "Tools it can use": Search the web on Ask each time<br>• Read a web page on Allow<br>• Each says which tool it uses and where |
 | `app-catalog-new-permission` | APP-05 | `gmail-update-asks-more › go #/catalog` | After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off. |
+| `app-not-found` | APP-10 | `gmail-fresh › go #/plugins/uplinks` | An address with no plugin behind it.<br>• A failed Placeholder: "No plugin called uplinks", and where to pick one<br>• No Try again, since nothing can load (39c) |
 
 ## Settings
 
@@ -56,6 +58,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-move-folder` | APP-18 | `gmail-fresh › go #/settings › eval "window.__freeorbitPickStub = { folder: '/tmp/freeorbit-agent/moved-here' }" › click Change` | Dialog over settings. From and to, then what happens: jobs pause, the app restarts, the old folder is deleted. Cancel, or Move. |
 | `app-use-folder` | APP-18 | `app-other-folder › go #/settings › eval "window.__freeorbitPickStub = { folder: '/tmp/freeorbit-agent/data/org.freeorbit.desktop/other/Freeorbit' }" › click Change` | Dialog over settings when the picked folder already holds Freeorbit data (APP-18.7): nothing is copied over it; Use this folder restarts on it. Drawn from the app (D-APP-062). |
 | `app-folder-missing` | APP-18 | `folder-missing` | Full screen, no shell. The folder the app expected is not there. Try again, or Use another folder. |
+| `app-launch-failed` | APP-18 | cannot: a data folder that is there and cannot be read comes from the machine, not a scenario | Launch when the app cannot read its data, with no shell.<br>• A failed Placeholder: what failed, the reason, and Try again (39c) |
 | `app-settings-update` | APP-20 | `update-ready › go #/settings › click "Check now" › until "is ready"` | The Updates group with a version ready, what it changes, and Install. |
 | `app-confirm-update` | APP-20 | `update-ready › go #/settings › click "Check now" › until "is ready" › click Install` | Dialog over settings, with a job running.<br>• What pauses, the signature check, the restart, and a plugin needing an answer<br>• "Running now" lists every running job's title, from any plugin<br>• The app names no plugin itself<br>• With nothing running, that line goes and the button says Install<br>• Not now, or Pause and install |
 
@@ -65,6 +68,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | --- | --- | --- | --- |
 | `app-handover` | APP-37, GM-33, DR-05 | `gmail-updates-downlink-on › go #/plugins/uplink/accounts › click "Send to Downlink"` | Dialog over Uplink's Accounts, with the Uplink and Downlink icons and an arrow.<br>• Send services to Downlink: a copy of what is ticked, once<br>• Neither plugin reads the other<br>• Every service in a scrolling list: name, domains, checkbox, and a ticked count<br>• Two skipped in Uplink are unticked; one the user added has no domain<br>• Only what is shown goes, and nothing leaves the computer<br>• Cancel and "Send 11 services" |
 | `app-handover-sent` | APP-37, GM-33 | `gmail-updates-downlink-on › go #/plugins/uplink/accounts › click "Send to Downlink" › click "Send 11 services"` | Uplink's Accounts after a send.<br>• Under the tabs: 11 services sent to Downlink on 4 Nov<br>• Names and domains only; Downlink shows which were new<br>• Open Downlink, and the checklist unchanged |
+| `app-handover-loading` | APP-37 | cannot: the list loads inside the 300 ms the Placeholder waits | The hand-over dialog while its list loads.<br>• A loading Placeholder in the dialog's body; Send waits (39c) |
 
 ## Screens with no frame
 

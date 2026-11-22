@@ -32,11 +32,6 @@
   font-size: var(--font-size-small);
 }
 
-.empty {
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -64,4 +59,10 @@
 .notCovered p {
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);
+}
+
+/* Before where you live is set, the Placeholder fills the step under its title. */
+.emptyStep {
+  display: flex;
+  flex-direction: column;
 }

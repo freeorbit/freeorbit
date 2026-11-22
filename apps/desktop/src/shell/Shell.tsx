@@ -123,6 +123,11 @@ function JourneyPlace() {
   useEffect(() => {
     const match = /^\/plugins\/([^/]+)(?:\/([^/]+))?$/.exec(pathname);
     if (!match) return;
+    // An address with no plugin behind it has no place to keep, and the page says so (D-DS-105).
+    if (!findPlugin(match[1] ?? "")) {
+      setError(null);
+      return;
+    }
     desired.current = { pluginId: match[1] ?? "", part: match[2] ?? "" };
 
     function save() {

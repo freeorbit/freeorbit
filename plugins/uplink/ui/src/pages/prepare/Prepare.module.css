@@ -95,3 +95,9 @@
 .titleRow .detailTitle {
   margin: 0;
 }
+
+/* A step with nothing to show: the Placeholder fills what is under its head. */
+.emptyStep {
+  display: flex;
+  flex-direction: column;
+}

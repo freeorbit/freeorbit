@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, ErrorLine, Icon, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, Placeholder, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -25,10 +25,11 @@ type RunTell = (action: () => Promise<Tell>) => Promise<unknown>;
 // confirms, and nothing goes anywhere but their own new mailbox.
 export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const flow = useTell(onChange);
-  const { tell, busy, error, run, send } = flow;
+  const { tell, busy, error, run, retry, send } = flow;
 
   if (!tell) {
-    return error ? <ErrorLine text={error} className={styles.error} /> : <p className={styles.quiet}>Loading…</p>;
+    if (!error) return <Placeholder state="loading">Loading your contacts…</Placeholder>;
+    return <LoadFailed title="Could not load your contacts" error={error} onRetry={retry} />;
   }
 
   const archive = archiveFirst(tell);
@@ -139,16 +140,21 @@ function archiveFirst(tell: Tell): ReactNode {
   return null;
 }
 
-/** A box that sends the user to another part first: what is missing, why, and the button there. */
+/** What is missing before this tab can work, with the button to the part that has it. */
 function GoFirst({ title, part, label, children }: { title: string; part: "prepare" | "move"; label: string; children: ReactNode }) {
   return (
-    <div className={styles.box}>
-      <div className={styles.strong}>{title}</div>
-      <p className={styles.quiet}>{children}</p>
-      <div className={styles.row}>
-        <Button onClick={() => openPart(PLUGIN, part)}>{label}</Button>
-      </div>
-    </div>
+    <Placeholder
+      state="empty"
+      icon="contacts"
+      title={title}
+      action={
+        <Button variant="primary" onClick={() => openPart(PLUGIN, part)}>
+          {label}
+        </Button>
+      }
+    >
+      {children}
+    </Placeholder>
   );
 }
 

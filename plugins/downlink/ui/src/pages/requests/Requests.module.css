@@ -96,10 +96,6 @@
   font-weight: var(--font-weight-normal);
 }
 
-.empty {
-  color: var(--color-text-secondary);
-}
-
 .path {
   display: flex;
   flex-wrap: wrap;

@@ -11,13 +11,13 @@ import {
   type ScanStatus,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Placeholder, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { NextPart } from "../../parts/NextPart.tsx";
 import { checklistLabel } from "../../text/format.ts";
 import { accountsPart } from "../overview/overviewParts.ts";
-import { Checklist } from "./checklist/Checklist.tsx";
+import { AddService, Checklist } from "./checklist/Checklist.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
 import { guidesNote, scanNote, tellNote, type TabNote } from "./tabLabels.ts";
@@ -151,14 +151,15 @@ function TabActions({
   );
 }
 
-/** The checklist tab: its help strip, the nudge to Guides, and the list once the scan has found services. */
-/** The empty checklist's line, from the scan's phase (UI-023). */
-function emptyChecklistLine(phase: ScanStatus["phase"] | undefined): string {
-  if (phase === "done") return "The scan found no services in your mail.";
-  if (phase === "running" || phase === "paused") return "The checklist fills in as the scan goes.";
-  return "Scan your mail, and the checklist fills in as the scan goes.";
+/** The empty checklist's words, from the scan's phase (UI-023). */
+function emptyChecklist(phase: ScanStatus["phase"] | undefined): { title: string; text: string } {
+  if (phase === "done") return { title: "No services found", text: "The scan found no services in your mail." };
+  const title = "No services yet";
+  if (phase === "running" || phase === "paused") return { title, text: "The checklist fills in as the scan goes." };
+  return { title, text: "Scan your mail, and the checklist fills in as the scan goes." };
 }
 
+/** The checklist tab: its help strip, the nudge to Guides, and the list, or what an empty one says. */
 function ChecklistTab({
   status,
   busy,
@@ -177,6 +178,7 @@ function ChecklistTab({
   onFindGuides: () => void;
 }) {
   const services = status?.services ?? [];
+  const empty = emptyChecklist(status?.phase);
   return (
     <section className={styles.checklist}>
       {help.hidden === false && (
@@ -185,7 +187,15 @@ function ChecklistTab({
         </HelpStrip>
       )}
       {services.length === 0 ? (
-        <p>{emptyChecklistLine(status?.phase)}</p>
+        <>
+          <Placeholder state="empty" icon="checkCopy" title={empty.title}>
+            {empty.text}
+          </Placeholder>
+          {/* A service can be added by name before the scan finds any (GM-32.1, D-DS-106). */}
+          <div>
+            <AddService busy={busy} onAdd={actions.addService} />
+          </div>
+        </>
       ) : (
         <Checklist
           rows={services}

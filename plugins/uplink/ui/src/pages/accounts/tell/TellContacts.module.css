@@ -52,8 +52,7 @@
 }
 
 .message,
-.results,
-.box {
+.results {
   border-radius: var(--radius-large);
   padding: var(--space-4);
   background: var(--color-surface);
@@ -64,11 +63,6 @@
 .results {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   box-shadow: var(--panel-shadow, var(--shadow-card));
-}
-
-.box {
-  margin-bottom: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
 }
 
 .listHead {
@@ -226,27 +220,6 @@
 /* The result keeps room for its reason; the address wraps first. */
 .result {
   min-width: 16ch;
-}
-
-/* A failure: the "!" pattern, not the danger color. */
-.refused {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.mark {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
 }
 
 .error {

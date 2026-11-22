@@ -18,6 +18,8 @@ import {
   type PluginSummary_Serialize as PluginSummary,
 } from "@freeorbit/plugin-client";
 
+import { LoadFailed, Placeholder } from "@freeorbit/ui-kit";
+
 import styles from "./appState.module.css";
 
 interface Loaded {
@@ -96,8 +98,24 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const getPlace = useCallback(() => placeRef.current, []);
   const getPaused = useCallback(() => pausedRef.current, []);
 
-  if (error) return <p role="alert">Freeorbit could not read its data folder: {error}</p>;
-  if (!loaded) return <p className={styles.opening}>Opening Freeorbit…</p>;
+  if (error) {
+    const retry = () => {
+      setError(null);
+      void refresh();
+    };
+    return (
+      <div className={styles.launch}>
+        <LoadFailed title="Freeorbit could not read its data folder" error={error} onRetry={retry} />
+      </div>
+    );
+  }
+  if (!loaded) {
+    return (
+      <div className={styles.launch}>
+        <Placeholder state="loading">Opening Freeorbit…</Placeholder>
+      </div>
+    );
+  }
 
   // tokens.css swaps values for each of these (APP-22, APP-26).
   const root = document.documentElement.dataset;

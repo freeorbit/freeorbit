@@ -45,7 +45,7 @@ A line of text, or a box of several lines.
 
 - **Drawn as** a frame in `--color-line-input` on `--color-bg`. The placeholder is `--color-text-faint`.
 - **Label.** A label sits beside it, or it takes an `aria-label`.
-- **Refused.** `invalid` draws the refused border. The line under it that says why is the page's, as in [the design system](../design-system.md#pieces).
+- **Refused.** `invalid` draws the refused border. The line under it that says why is a [RefusedLine](feedback.md#refusedline).
 - **A look sets** `--field-border`, `--field-radius` (default `--radius`), `--field-padding`, and `--field-fill`.
 
 ## SearchField

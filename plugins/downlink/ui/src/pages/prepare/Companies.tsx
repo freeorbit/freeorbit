@@ -31,7 +31,7 @@ export function Companies({
   const [removing, setRemoving] = useState<MyCompany | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const { busy, error, setError, run } = useAction();
-  const found = useListSearch(query, setError);
+  const { found, failed } = useListSearch(query);
   // The list again after an edit or a removal, which change it on their own.
   const reload = () =>
     void unwrap(commands.downlinkMyCompanies())
@@ -70,16 +70,19 @@ export function Companies({
       />
 
       {searching ? (
-        <Results
-          found={found}
-          picked={picked}
-          onPicked={setPicked}
-          onListed={(name) => {
-            // Picking one already on the list opens the list, with a line saying it is there (DR-03, E2E-017).
-            setQuery("");
-            setNote(`${name} is already on your list.`);
-          }}
-        />
+        // A failed search is not still searching: only its error shows (UI-029).
+        !failed && (
+          <Results
+            found={found}
+            picked={picked}
+            onPicked={setPicked}
+            onListed={(name) => {
+              // Picking one already on the list opens the list, with a line saying it is there (DR-03, E2E-017).
+              setQuery("");
+              setNote(`${name} is already on your list.`);
+            }}
+          />
+        )
       ) : (
         <CompanyLists
           companies={companies}
@@ -97,7 +100,7 @@ export function Companies({
         onNew={() => setEditing("new")}
       />
       {note && <p className={styles.note} role="status">{note}</p>}
-      <ErrorLine text={error} />
+      <ErrorLine text={error ?? failed} />
 
       {removing && (
         <RemoveDialog

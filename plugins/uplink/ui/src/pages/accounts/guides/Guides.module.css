@@ -136,11 +136,6 @@
   font-size: var(--font-size-small);
 }
 
-.empty {
-  margin: var(--space-4) 0;
-  color: var(--color-text-muted);
-}
-
 .panel,
 .detail {
   display: flex;
@@ -226,4 +221,10 @@
 
 .deleteAsk {
   align-self: flex-end;
+}
+
+/* With no row, the Placeholder fills the list between the ticks and Fetch. */
+.scrollEmpty {
+  display: flex;
+  flex-direction: column;
 }

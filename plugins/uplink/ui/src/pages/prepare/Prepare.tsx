@@ -15,7 +15,7 @@ import {
   type ProviderChoice,
   type ProviderRow,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, OptionCard, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { NextPart } from "../../parts/NextPart.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -151,7 +151,14 @@ export function Prepare() {
               onUse={() => void confirmPick()}
             />
           )}
-          {step === "choose" && !choice && !error && <p>Loading the providers…</p>}
+          {step === "choose" && !choice && !error && (
+            <div className={styles.choose}>
+              <div className={styles.titleRow}>
+                <h2 className={styles.detailTitle}>Choose a provider</h2>
+              </div>
+              <Placeholder state="loading">Loading the providers…</Placeholder>
+            </div>
+          )}
           <ErrorLine text={error} className={styles.error} />
       </PartLayout>
     </div>
@@ -173,14 +180,18 @@ function Size({
   const live = Boolean(status?.mailFromGmail);
   const lines = summary ? sizeLines(summary, live) : null;
   return (
-    <div>
+    <div className={summary ? undefined : styles.emptyStep}>
       <h2 className={styles.detailTitle}>Size of the job</h2>
       <StepHelp stepId="prepare.size">
         {live
           ? "These counts were read from Gmail when it was connected. The service count is an estimate."
           : "These counts are a snapshot of the archive. The service count is an estimate."}
       </StepHelp>
-      {!summary && <p className={styles.intro}>This is shown after the archive is read.</p>}
+      {!summary && (
+        <Placeholder state="empty" icon="size" title="Nothing is read yet">
+          The size of the job is shown after the archive is read.
+        </Placeholder>
+      )}
       {lines && (
         <>
           <p className={styles.intro}>

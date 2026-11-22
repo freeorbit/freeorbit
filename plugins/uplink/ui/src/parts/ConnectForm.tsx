@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress } from "@freeorbit/plugin-client";
-import { Button, Icon, Panel, TextField } from "@freeorbit/ui-kit";
+import { Button, Icon, Panel, RefusedLine, TextField } from "@freeorbit/ui-kit";
 
 import { appPassword, NO_APP_PASSWORD, splitServer } from "../text/format.ts";
 import styles from "./ConnectForm.module.css";
@@ -78,12 +78,7 @@ export function ConnectForm({
           onChange={edited(setPassword)}
         />
         {problem && (
-          <p className={`${styles.refusedLine} ${styles.formWide}`} role="alert">
-            <span className={styles.mark} aria-hidden="true">
-              !
-            </span>
-            {problem}
-          </p>
+          <RefusedLine className={styles.formWide}>{problem}</RefusedLine>
         )}
         {appPasswordPage && (
           <div className={styles.formWide}>

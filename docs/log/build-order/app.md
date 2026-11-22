@@ -68,9 +68,10 @@ One set of styles for the frames and the ui-kit (D-DS-064), split in three at it
 Placeholder on every empty, loading, failed, and paused state (D-DS-067, gap 11). Added 2026-11-22 at Ken's ask.
 
 - **Step 2 first.** Each screen's frame is redrawn with the Placeholder, and the designer accepts it, before its page changes.
-- **About 17 places** in the app, Uplink, and Downlink draw their own line today. The chunk start lists them from the code, with each one's frame and story.
+- **23 places** fill their pane and move (D-DS-100). A line beside other content stays a line. Each place gets a frame, accepted first (D-DS-101); only the checklist search had one.
 - **Order.** After 39a, so a frame is redrawn once, in the shared styles. Before 39b, so the state check covers Placeholder from its first run.
-- **Loading in a frame.** A loading Placeholder is hidden for its first 300ms, so a frame rendered at once shows nothing. The chunk settles how a frame draws it, such as rendering after the wait.
+- **Loading in a frame.** A loading Placeholder waits 300ms in the app. `frame.css` sets the wait to 0, so a frame shows it (D-DS-104).
+- **Taken in too.** RefusedLine for MOD-294 (D-DS-102), and Try again where a failed load can run again (D-DS-103). Panes that are blank while loading are gap 45.
 
 ### 39b
 
@@ -82,6 +83,7 @@ The gallery and the gates that need the spec as data (D-DS-065, D-DS-066).
 - **Gate: page styles.** A page style that sets a color, border, font, or corner fails; so does a raw `button` or `input` in a page.
 - **Gate: gallery snapshots.** Every piece and state, for each look, theme, and density; a changed picture needs the designer's yes.
 - **Gate: allow lists.** A new allow-list entry names a decision.
+- **From 39c.** MOD-297: five pages write the same column so a Placeholder fills its pane. It is settled with the page-spacing question.
 
 ### 38i
 
@@ -244,3 +246,9 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-22: 39a6 built: four agents redrew 48 frames in worktrees (Downlink wait 9 and ask 13, Uplink checklist 14, Prepare and assistant 12). `frame.css` now draws no piece and no page part, at 12.7 KB from 43 KB before 39a2. A duplicate panel rule in it, which cancelled the inner panel's padding, is gone, and six page rules that color an icon by `svg` also match a frame's icon span.
 - 2026-11-22: Ken accepted the redrawn frames on 14 before-and-after pairs (ask page `39a6-samples`), and pinned Add a task in gm-accounts: a grey box. 15 frames still wrote it as a bare button, from before 39a4 made it a text Button; they now write the Button's classes.
 - 2026-11-22: 39a6 done: deep review since 39a1 with no security or performance finding and eight structure ones, six fixed and MOD-294 (the refused mark drawn six times) and MOD-295 deferred; the frame check now fails any look value in a style block (D-DS-099). Three blind readers compared 61 screens with their frames, 34 the same and the rest state, data, or wording the frames keep; two timeline frames gained the late mark the app shows. All 322 screens are accepted.
+- 2026-11-22: 39c started on `design/39c-placeholder`. The code has 23 panes to move, not about 17, and one had a frame. Ken took every recommendation on the start page (`39c-start`): the 23 only, a new frame for each, RefusedLine, Try again, and a 0ms wait in frames (D-DS-100 to D-DS-104). Blank loading panes became gap 45, and Q-120, Q-125, Q-126, Q-127, and Q-132 stay parked, since 39c changes none of what they ask.
+- 2026-11-22: 39c's Step 2 drawn: RefusedLine in the ui-kit and on the pieces page, 22 new frames, the checklist search and seven refused-line frames redrawn. The 14 new frames a scenario can open were shot in the app before any page changed. They showed two drifts: two error lines for an unknown plugin, and no Add a service on an empty checklist (GM-32.1).
+- 2026-11-22: Ken accepted 39c's 27 changed or new frames (ask page `39c-frames`). The six copies of the refused mark are gone: the pages draw RefusedLine, and the seven screens that show it were shot again.
+- 2026-11-22: Ken accepted the words and both drift fixes (`39c-words`, D-DS-105, D-DS-106). The 23 places draw Placeholder and gap 11 is closed. The states no scenario reaches were forced in the app with a stubbed command: loading, failed, and Try again on Move, Finish, Tell, launch, hand-over, and the ship list in a developer build.
+- 2026-11-22: 39c's light review: nothing new in security or performance. Six findings triaged: UI-028, UI-029, MOD-298 (LoadFailed, and `reload` from useLive), and ARCH-013 fixed, MOD-297 deferred to 39b, UI-030 rejected. MOD-294 is fixed.
+- 2026-11-22: 39c done: gap 11 closed, with 182 frames. Ken deferred the chunk-end screen review (`screens-run`), so the 344 screens it reaches through shared code stay due for the next run, 39b's at the earliest. The changed screens a scenario opens were compared with their frames by the main session while building, not by blind readers, and none is accepted.

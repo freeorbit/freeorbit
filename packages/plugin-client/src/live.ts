@@ -1,5 +1,5 @@
 import { listen } from "@tauri-apps/api/event";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { gapFor, touches, type Changed, type Watch } from "./changes";
 import { pace } from "./pace";
@@ -27,13 +27,17 @@ const FALLBACK_MS = 30_000;
  * page shows the last state and a busy job cannot set the pace (D-APP-080,
  * PERF-023, PERF-029). The latest `command` and handlers are used on
  * each run, so callers can pass inline functions.
+ *
+ * Returns `reload`, which asks for the same read again, paced as any other,
+ * for a failed load's Try again (MOD-298).
  */
 export function useLive<T>(
   command: () => Promise<T>,
   watches: Watch | Watch[],
   handlers: PollHandlers<T>,
   on = true,
-): void {
+): () => void {
+  const wanted = useRef<(() => void) | null>(null);
   const latest = useRef({ command, handlers, watches: [watches].flat() });
   latest.current = { command, handlers, watches: [watches].flat() };
 
@@ -52,13 +56,17 @@ export function useLive<T>(
       gapFor(latest.current.watches),
       FALLBACK_MS,
     );
+    wanted.current = reads.want;
     const stop = listen<Changed[]>(DATA_CHANGED, (event) => {
       if (touches(event.payload, latest.current.watches)) reads.want();
     });
     return () => {
       gone = true;
       reads.stop();
+      wanted.current = null;
       void stop.then((unlisten) => unlisten());
     };
   }, [on]);
+
+  return useCallback(() => wanted.current?.(), []);
 }
