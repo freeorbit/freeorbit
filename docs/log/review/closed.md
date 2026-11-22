@@ -8,6 +8,9 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-282](closed/2026-W47.md#mod-282) | Low | verified | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
+| [MOD-281](closed/2026-W47.md#mod-281) | Low | verified | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
+| [DEP-025](closed/2026-W47.md#dep-025) | Low | verified | url 2.5.8: Url::origin() overflows the stack on nested blob: URLs | RUSTSEC-2026-0592 |
 | [MOD-291](closed/2026-W47.md#mod-291) | Low | verified | design:frames --update can raise a count, so the falling-only rule has a way round | tools/design/frame-check.mjs:93 |
 | [MOD-292](closed/2026-W47.md#mod-292) | Low | verified | The breakpoint check reads only the min-width: and max-width: forms | tools/design/theme-audit.mjs |
 | [CMT-076](closed/2026-W47.md#cmt-076) | Low | verified | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |

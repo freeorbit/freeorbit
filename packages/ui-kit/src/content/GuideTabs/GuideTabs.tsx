@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { Button } from "../../controls/Button/Button.tsx";
+import { TextField } from "../../controls/Field/Field.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./GuideTabs.module.css";
 
@@ -62,7 +63,8 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false, childre
               add();
             }}
           >
-            <input
+            <TextField
+              size="small"
               className={styles.field}
               aria-label="Task name"
               placeholder="Task name"

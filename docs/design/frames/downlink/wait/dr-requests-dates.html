@@ -18,7 +18,7 @@
 
   <div class="split">
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">5 companies</span></div>
       <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">1</span></button>
       <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Wait">
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data, Delete my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 28 May</span></span></span></button>
@@ -30,56 +30,62 @@
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
       </div></div>
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small mt-2"><span class="i i-plus"></span>Add a company</button>
     </section>
 
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Larkspur Rail</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-        <span class="small muted">A copy of my data, Delete my data</span>
-        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
-      </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 28 Apr</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 28 May</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>If needed</span></span></li></ol>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About the deadline</div>
-          <p class="fo-HelpStrip-body">Larkspur Rail must answer within one month of getting your request. It can take up to two more months for a complex request, if it tells you why within the first month. If the date passes, you can send a reminder or complain.</p>
+      <section class="dr-Requests-panel">
+        <div class="dr-Requests-titleRow">
+          <h2 class="dr-Requests-title">Larkspur Rail</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
+          <span class="dr-Requests-muted">A copy of my data, Delete my data</span>
+          <span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="fo-Box-inset hstack mt-3" style="gap: var(--space-5)">
-        <div><div class="fo-SectionLabel-label" style="margin: 0">Due</div><div class="h3">28 May 2026</div></div>
-        <div><div class="fo-SectionLabel-label" style="margin: 0">Left</div><div class="h3 fo-Status-progress">14 days</div></div>
-        <div class="grow small secondary">One month from the day they got it. Sent 28 Apr through their web form, so they got it that day.</div>
-      </div>
-      <div class="box mt-2" style="padding: var(--space-4); max-width: 640px">
-        <div class="medium">Change the dates</div>
-        <div class="mt-3">
-          <div class="fo-FormRow-row"><span class="fo-FormRow-label">Sent on:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="28 Apr 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div></div></div></div>
-          <div class="fo-FormRow-row"><span class="fo-FormRow-label">They got it on:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="28 Apr 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div></div><p class="fo-FormRow-note">The same day for email and web forms. For post, the day it arrived, if you know it.</p></div></div>
+        <ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 28 Apr</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 28 May</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>If needed</span></span></li></ol>
+        <div class="dr-Requests-panelBody">
+          <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+            <div class="fo-HelpStrip-copy">
+              <div class="fo-HelpStrip-title">About the deadline</div>
+              <p class="fo-HelpStrip-body">Larkspur Rail must answer within one month of getting your request. It can take up to two more months for a complex request, if it tells you why within the first month. If the date passes, you can send a reminder or complain.</p>
+            </div>
+            <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+          </aside>
+          <div>
+            <div class="fo-Box-inset dr-Wait-dueBox">
+              <div><div class="dr-Wait-dueLabel">Due</div><div class="dr-Wait-dueValue">28 May 2026</div></div>
+              <div><div class="dr-Wait-dueLabel">Left</div><div class="dr-Wait-dueLeft">14 days</div></div>
+              <div class="dr-Wait-dueWords">One month from the day they got it. Sent 28 Apr through their web form, so they got it that day.</div>
+            </div>
+            <div class="fo-Box-panel fo-Box-inner dr-Requests-box">
+              <div class="dr-Requests-boxTitle">Change the dates</div>
+              <div class="dr-Requests-formRow"><label class="dr-Requests-formLabel">Sent on:</label><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="28 Apr 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div></div>
+              <div class="dr-Requests-formRow"><label class="dr-Requests-formLabel">They got it on:</label><div class="dr-Requests-formField"><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="28 Apr 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div><p class="dr-Requests-muted">The same day for email and web forms. For post, the day it arrived, if you know it.</p></div></div>
+              <p class="dr-Wait-duePreview">Then it is due 28 May 2026.</p>
+              <div class="dr-Requests-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Save</button><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button></div>
+            </div>
+          </div>
+          <div class="dr-Requests-label">Progress</div>
+          <ol class="dr-Timeline-timeline" aria-label="Progress">
+            <li><span class="dr-Timeline-when">28 Apr</span><span class="dr-Timeline-what">Sent through their web form. Due 28 May.</span></li>
+            <li><span class="dr-Timeline-when">30 Apr</span><span class="dr-Timeline-what">Acknowledged. Reference TEST-REF-LR-01.</span></li>
+            <li class="dr-Timeline-next"><span class="dr-Timeline-what">Next: answer due 28 May · 14 days left</span></li>
+          </ol>
+          <div><button type="button" class="fo-Button-button fo-Button-text">Undo the last change</button></div>
+          <div>
+            <div class="dr-Requests-label">Mark what Larkspur Rail did</div>
+            <div class="dr-Requests-buttons">
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Asked for my ID</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Claimed more time</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Answered</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Refused</button>
+            </div>
+          </div>
+          <div class="dr-Requests-actions dr-Wait-footNote">
+            <span class="dr-Requests-faint">Each mark keeps its date, today unless you change it, and a note if you add one.</span>
+            <button type="button" class="fo-Button-button fo-Button-quiet dr-Requests-pushRight">Close the request</button>
+          </div>
         </div>
-        <p class="small secondary mt-2">Then it is due 28 May 2026.</p>
-        <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Save</button><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button></div>
-      </div>
-      <div class="fo-SectionLabel-label mt-4">Progress</div>
-      <ol class="timeline mt-1" aria-label="Progress">
-        <li><span class="when">28 Apr</span><span class="what">Sent through their web form. Due 28 May.</span></li>
-        <li><span class="when">30 Apr</span><span class="what">Acknowledged. Reference TEST-REF-LR-01.</span></li>
-        <li class="next"><span class="what">Next: answer due 28 May · 14 days left</span></li>
-      </ol>
-      <div><button type="button" class="fo-Button-button fo-Button-text">Undo the last change</button></div>
-      <div class="fo-SectionLabel-label mt-4">Mark what Larkspur Rail did</div>
-      <div class="fo-Button-choices fo-Button-tight" role="group">
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Asked for my ID</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Claimed more time</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Answered</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Refused</button>
-      </div>
-      <div class="hstack divider foot-pinned" style="margin-top: auto; padding-top: var(--space-3)">
-        <span class="small muted">Each mark keeps its date, today unless you change it, and a note if you add one.</span>
-        <button type="button" class="fo-Button-button fo-Button-quiet push">Close the request</button>
-      </div>
+      </section>
     </section>
   </div>
 </main>

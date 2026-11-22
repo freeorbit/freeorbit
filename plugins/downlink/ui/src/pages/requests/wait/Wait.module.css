@@ -103,7 +103,7 @@
   gap: var(--space-3);
 }
 
-.noteBox > svg {
+.noteBox > :is(svg, :global(.i)) {
   flex: none;
   color: var(--color-text-secondary);
 }
@@ -123,7 +123,7 @@
   gap: var(--space-2);
 }
 
-.pausedNote > svg {
+.pausedNote > :is(svg, :global(.i)) {
   flex: none;
   color: var(--color-status-waiting);
 }

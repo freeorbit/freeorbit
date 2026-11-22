@@ -1,6 +1,4 @@
 .reply {
-  /* Its table is small text, to fit the assistant panel. */
-  --table-font-size: var(--font-size-small);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

@@ -5,20 +5,18 @@
 //   - a class is in kit.css, pages.css, frame.css, or icons.css, or the frame's
 //     own style block defines it;
 //   - an inline style sets layout only, never a look value such as a color;
-//   - the look values in a frame's own style block are counted, and a frame's
-//     count may only fall. The counts are in frame-allow.json.
+//   - a frame's own style block sets layout only too. Every block's look
+//     values were moved onto the pages' own styles in chunk 39a5 (D-DS-098).
 //
-//     pnpm design:frames            fail on any of the three
-//     pnpm design:frames --update   write the counts that fell; it refuses one that rose
+//     pnpm design:frames
 
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const FRAMES = join(ROOT, "docs/design/frames");
 const SHARED = join(FRAMES, "shared");
-const ALLOW = join(ROOT, "tools/design/frame-allow.json");
 
 /** A property that says where a thing sits or how big it is, not how it looks. */
 const LAYOUT =
@@ -53,18 +51,6 @@ export function readFrame(html, known) {
   return { unknown: [...unknown], inline, counted };
 }
 
-/** A frame's count against the one allowed: a line when it rose, or when it can be lowered. */
-export function countLine(name, counted, allowed) {
-  if (counted > allowed) return { ok: false, line: `${name}: its style block holds ${counted} look values, over the ${allowed} allowed. Use a shared piece, or a layout value.` };
-  if (counted < allowed) return { ok: false, line: `${name}: its style block holds ${counted} look values, under the ${allowed} allowed. Run pnpm design:frames --update.` };
-  return { ok: true, line: "" };
-}
-
-/** The frames whose count is over the one allowed. --update never writes these, so a count only falls. */
-export function raised(counts, allowed) {
-  return Object.keys(counts).filter((name) => counts[name] > (allowed[name] ?? 0));
-}
-
 function frameFiles(dir) {
   const out = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -83,27 +69,13 @@ function knownClasses() {
 
 function main() {
   const known = knownClasses();
-  const allow = JSON.parse(readFileSync(ALLOW, "utf8"));
-  const counts = {};
   const problems = [];
   for (const path of frameFiles(FRAMES)) {
-    const name = basename(path, ".html");
+    const file = relative(ROOT, path);
     const { unknown, inline, counted } = readFrame(readFileSync(path, "utf8"), known);
-    for (const cls of unknown) problems.push(`${relative(ROOT, path)}: class "${cls}" is in no shared stylesheet`);
-    for (const found of inline) problems.push(`${relative(ROOT, path)}: an inline style sets a look value: ${found}`);
-    if (counted > 0) counts[name] = counted;
-    const { ok, line } = countLine(name, counted, allow.styleBlocks[name] ?? 0);
-    if (!ok) problems.push(line);
-  }
-  if (process.argv.includes("--update")) {
-    const over = raised(counts, allow.styleBlocks);
-    if (over.length > 0) {
-      console.error(`Not written: a count may only fall, and these rose: ${over.join(", ")}. Use a shared piece, or a layout value.`);
-      process.exit(1);
-    }
-    writeFileSync(ALLOW, `${JSON.stringify({ ...allow, styleBlocks: counts }, null, 2)}\n`);
-    console.log(`Wrote ${relative(ROOT, ALLOW)}: ${Object.keys(counts).length} frames with a style block.`);
-    return;
+    for (const cls of unknown) problems.push(`${file}: class "${cls}" is in no shared stylesheet`);
+    for (const found of inline) problems.push(`${file}: an inline style sets a look value: ${found}`);
+    if (counted > 0) problems.push(`${file}: its style block sets ${counted} look values. A frame's style block holds layout only; use the page's own class.`);
   }
   if (problems.length > 0) {
     console.error(problems.join("\n"));

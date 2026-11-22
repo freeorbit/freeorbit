@@ -17,8 +17,8 @@
   </header>
 
   <div class="split">
-    <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+    <section class="fo-Box-panel fo-Box-tight fill" style="gap: var(--space-2)">
+      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Which requests"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">5 companies</span></div>
       <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Follow up</span><span class="fo-ListGroup-count">3</span></button>
       <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Follow up">
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late 34 days</span></span></span></button>
@@ -30,26 +30,28 @@
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Extended to 2 Jun</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">Stop marketing</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 20 May</span></span></span></button>
       </div></div>
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-plus"></span>Add a company</button>
     </section>
 
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Bright Kettle</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-        <span class="small muted">A copy of my data</span>
-        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
-      </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 10 Mar</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Complaint</span></span></li></ol>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About complaining</div>
-          <p class="fo-HelpStrip-body">The regulator for where you live takes complaints for free. It can order a company to answer, but it may take months, and it does not act as your lawyer. You send the complaint through its own page.</p>
+      <section class="dr-Requests-panel">
+        <div class="dr-Requests-titleRow">
+          <h2 class="dr-Requests-title">Bright Kettle</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
+          <span class="dr-Requests-muted">A copy of my data</span>
+          <span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="hstack mt-3"><span class="small secondary">To the Information Commissioner’s Office</span><span class="small accent-text push">Use the template</span></div>
-      <textarea class="fo-Field-field fo-Field-letter mt-1" style="min-height: 120px; max-height: 200px; display: block; width: 100%">To the Information Commissioner’s Office,
+        <ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 10 Mar</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><button type="button" class="dr-Requests-pathButton" aria-label="Go to Wait"><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late</span></span></button></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Complaint</span></span></li></ol>
+        <div class="dr-Requests-panelBody">
+          <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+            <div class="fo-HelpStrip-copy">
+              <div class="fo-HelpStrip-title">About complaining</div>
+              <p class="fo-HelpStrip-body">The regulator for where you live takes complaints for free. It can order a company to answer, but it may take months, and it does not act as your lawyer. You send the complaint through its own page.</p>
+            </div>
+            <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+          </aside>
+          <div class="dr-Requests-letterHead"><span class="dr-Requests-letterLabel">To the Information Commissioner’s Office</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small dr-Requests-pushRight">Use the template</button></div>
+          <textarea class="fo-Field-field fo-Field-letter dr-Requests-letter dr-Follow-complaint" aria-label="The complaint">To the Information Commissioner’s Office,
 
 I complain about Bright Kettle, which has not answered my request for a copy of my personal data under article 15 of the UK GDPR.
 
@@ -60,19 +62,21 @@ I complain about Bright Kettle, which has not answered my request for a copy of 
 I ask you to look into this and to require Bright Kettle to answer.
 
 Rhea Marlow, rhea.marlow@example.com</textarea>
-      <div class="fo-SectionLabel-label mt-3">What the regulator usually wants with it</div>
-      <div class="fo-Box-rows fo-Box-plain small">
-        <div class="fo-Box-row fo-Box-compact"><span class="i i-circle-check fo-Status-done"></span><span class="fo-Box-grow">Your request, as sent on 10 Mar</span><span class="muted">Downlink kept it. Save it to attach.</span></div>
-        <div class="fo-Box-row fo-Box-compact"><span class="i i-circle-dashed"></span><span class="fo-Box-grow">A reminder</span><span class="muted">You did not send one. It is not required.</span></div>
-        <div class="fo-Box-row fo-Box-compact"><span class="i i-circle-dashed"></span><span class="fo-Box-grow">Any reply from Bright Kettle</span><span class="muted">None came. You keep replies yourself.</span></div>
-      </div>
-      <div class="hstack mt-3" style="flex-wrap: wrap">
-        <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-copy"></span>Copy</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-wrap">Open the complaint page<span class="i i-external-link"></span></button>
-        <!-- D-DS-058: Save the letter, on one row with the others. -->
-        <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-printer"></span>Save the letter</button>
-        <button type="button" class="fo-Button-button fo-Button-primary">Mark complaint sent</button>
-      </div>
+          <div class="dr-Requests-label">What the regulator usually wants with it</div>
+          <ul class="dr-Follow-attachments">
+            <li class="dr-Follow-kept"><span class="i i-circle-check fo-Status-done"></span><span class="dr-Requests-grow">Your request, as sent on 10 Mar</span><span class="dr-Requests-muted">Downlink kept it. Save it to attach.</span></li>
+            <li><span class="i i-circle-dashed muted"></span><span class="dr-Requests-grow">A reminder</span><span class="dr-Requests-muted">You did not send one. It is not required.</span></li>
+            <li><span class="i i-circle-dashed muted"></span><span class="dr-Requests-grow">Any reply from Bright Kettle</span><span class="dr-Requests-muted">None came. You keep replies yourself.</span></li>
+          </ul>
+          <div class="dr-Requests-buttons dr-Requests-stepFoot">
+            <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-copy"></span>Copy</button>
+            <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-external-link"></span>Open the complaint page</button>
+            <!-- D-DS-058: Save the letter, on one row with the others. -->
+            <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-printer"></span>Save the letter</button>
+            <button type="button" class="fo-Button-button fo-Button-primary">Mark complaint sent</button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 </main>

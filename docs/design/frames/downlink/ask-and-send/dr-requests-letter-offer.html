@@ -17,8 +17,8 @@
   </header>
 
   <div class="split">
-    <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">4 companies</span></div>
+    <section class="fo-Box-panel fo-Box-tight fill" style="gap: var(--space-2)">
+      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Which requests"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">4 companies</span></div>
       <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">1</span></button>
       <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Wait">
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 20 May</span></span></span></button>
@@ -29,32 +29,34 @@
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
       </div></div>
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-plus"></span>Add a company</button>
     </section>
 
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Larkspur Rail</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-        <span class="small muted">A copy of my data</span>
-        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
-      </div>
-      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li></ol>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About the letter</div>
-          <p class="fo-HelpStrip-body">The template is the wording the law asks for, filled in for Larkspur Rail. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.</p>
+      <section class="dr-Requests-panel">
+        <div class="dr-Requests-titleRow">
+          <h2 class="dr-Requests-title">Larkspur Rail</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
+          <span class="dr-Requests-muted">A copy of my data</span>
+          <span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="mt-3" style="max-width: 640px">
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="box fo-FormRow-control" style="padding: var(--space-2) var(--space-3)"><span class="small secondary grow">Use your details from Bright Kettle: Rhea Marlow, rhea.marlow+shop@example.com</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Use them</button></div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Your name:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" placeholder="Your full name"></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Address you use with them:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" placeholder="The email or account Larkspur Rail knows you by"></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Reference:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" placeholder="Optional, such as a customer number"><p class="fo-FormRow-note">Add only what Larkspur Rail already has.</p></div></div>
-      </div>
-      <div class="hstack mt-3"><span class="small secondary">The letter</span><span class="small muted">From the template</span></div>
-      <textarea class="fo-Field-field fo-Field-letter mt-1" style="flex: 1; min-height: 96px; max-height: none; display: block; width: 100%">14 May 2026
+        <ol class="dr-Requests-path" aria-label="Where this request is"><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li></ol>
+        <div class="dr-Requests-letterStep">
+          <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+            <div class="fo-HelpStrip-copy">
+              <div class="fo-HelpStrip-title">About the letter</div>
+              <p class="fo-HelpStrip-body">The template is the wording the law asks for, filled in for Larkspur Rail. It asks only for what they need to find you, and it needs no reason for asking. Edit anything.</p>
+            </div>
+            <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+          </aside>
+          <div class="dr-Requests-form">
+            <div class="fo-Box-panel fo-Box-inner dr-Letter-offer"><span class="dr-Requests-grow">Use your details from Bright Kettle: Rhea Marlow, rhea.marlow+shop@example.com</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Use them</button></div>
+            <div class="dr-Requests-formRow"><label for="letter-name" class="dr-Requests-formLabel">Your name:</label><div class="dr-Requests-formField"><input type="text" id="letter-name" class="fo-Field-field dr-Requests-input" placeholder="Your full name"></div></div>
+            <div class="dr-Requests-formRow"><label for="letter-account" class="dr-Requests-formLabel">Address you use with them:</label><div class="dr-Requests-formField"><input type="text" id="letter-account" class="fo-Field-field dr-Requests-input" placeholder="The email or account Larkspur Rail knows you by"></div></div>
+            <div class="dr-Requests-formRow"><label for="letter-reference" class="dr-Requests-formLabel">Reference:</label><div class="dr-Requests-formField"><input type="text" id="letter-reference" class="fo-Field-field dr-Requests-input" placeholder="Optional, such as a customer number"><p class="dr-Requests-muted">Add only what Larkspur Rail already has.</p></div></div>
+          </div>
+          <div class="dr-Requests-letterHead"><span class="dr-Requests-letterLabel">The letter</span><span class="dr-Requests-muted">From the template</span></div>
+          <textarea class="fo-Field-field fo-Field-letter dr-Requests-letter" aria-label="The letter">14 May 2026
 
 Dear Larkspur Rail privacy team,
 
@@ -67,12 +69,14 @@ Please answer without undue delay, and at the latest within one month of receivi
 
 Kind regards,
 [your name]</textarea>
-      <p class="small faint mt-1">The template's wording is what the law asks for. Your edits stay yours.</p>
-      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
-        <span class="small muted">Your name and the address you use with them are still blank. You can send without them.</span>
-        <button type="button" class="fo-Button-button fo-Button-quiet push">Back</button>
-        <button type="button" class="fo-Button-button fo-Button-primary">Next: send it<span class="i i-chevron-right"></span></button>
-      </div>
+          <p class="dr-Requests-faint">The template's wording is what the law asks for. Your edits stay yours.</p>
+          <div class="dr-Requests-actions">
+            <span class="dr-Requests-muted">Your name and the address you use with them are still blank. You can send without them.</span>
+            <button type="button" class="fo-Button-button fo-Button-quiet">Back</button>
+            <button type="button" class="fo-Button-button fo-Button-primary">Next: send it<span class="i i-chevron-right"></span></button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 </main>

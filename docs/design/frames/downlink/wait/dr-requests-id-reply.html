@@ -18,7 +18,7 @@
 
   <div class="split">
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">4 companies</span></div>
+      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">4 companies</span></div>
       <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">1</span></button>
       <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Wait">
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on your ID</span></span></span></button>
@@ -29,41 +29,45 @@
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
       </div></div>
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small mt-2"><span class="i i-plus"></span>Add a company</button>
     </section>
 
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Bright Kettle</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-        <span class="small muted">A copy of my data</span>
-        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
-      </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 20 Apr</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Paused for ID</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>If needed</span></span></li></ol>
-      <div class="mt-2"><a class="small">About this step</a></div>
-      <ol class="timeline mt-3" aria-label="Progress">
-        <li><span class="when">20 Apr</span><span class="what">Sent by email. Was due 20 May, paused.</span></li>
-        <li><span class="when">27 Apr</span><span class="what">Asked for my ID: "a passport scan".</span></li>
-        <li class="next"><span class="what">Next: paused until you send proof</span></li>
-      </ol>
-      <div><button type="button" class="fo-Button-button fo-Button-text">Undo the last change</button></div>
-      <div class="fo-Box-inset mt-3 hstack tight"><span class="i md i-circle-pause fo-Status-waiting"></span><span>The deadline is paused. It starts again, one month, from the day you send proof.</span></div>
-      <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-quiet">I sent proof</button><span class="small muted">Then it is due one month from that day.</span></div>
-      <div class="mt-3">
-        <div class="box" style="padding: var(--space-4)">
-          <div class="medium">This asks for too much</div>
-          <p class="small secondary mt-1">A passport is rarely needed for an online account. Downlink can write a reply that offers a reply from your account's address instead.</p>
-          <textarea class="fo-Field-field fo-Field-letter mt-2" style="min-height: 0; display: block; width: 100%">Dear Bright Kettle privacy team,
+      <section class="dr-Requests-panel">
+        <div class="dr-Requests-titleRow">
+          <h2 class="dr-Requests-title">Bright Kettle</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
+          <span class="dr-Requests-muted">A copy of my data</span>
+          <span class="dr-Requests-pushRight"><button type="button" class="fo-Button-button fo-Button-danger fo-Button-small">Remove</button></span>
+        </div>
+        <ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 20 Apr</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Paused for ID</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>If needed</span></span></li></ol>
+        <div class="dr-Requests-panelBody">
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-show">About this step</button>
+          <ol class="dr-Timeline-timeline" aria-label="Progress">
+            <li><span class="dr-Timeline-when">20 Apr</span><span class="dr-Timeline-what">Sent by email. Was due 20 May, paused.</span></li>
+            <li><span class="dr-Timeline-when">27 Apr</span><span class="dr-Timeline-what">Asked for my ID: "a passport scan".</span></li>
+            <li class="dr-Timeline-next"><span class="dr-Timeline-what">Next: paused until you send proof</span></li>
+          </ol>
+          <div><button type="button" class="fo-Button-button fo-Button-text">Undo the last change</button></div>
+          <div class="dr-Wait-idBox">
+            <div class="fo-Box-inset dr-Wait-pausedNote"><span class="i i-circle-pause md fo-Status-waiting"></span><span>The deadline is paused. It starts again, one month, from the day you send proof.</span></div>
+            <div class="dr-Requests-buttons"><button type="button" class="fo-Button-button fo-Button-quiet">I sent proof</button><span class="dr-Requests-muted">Then it is due one month from that day.</span></div>
+            <div class="fo-Box-panel fo-Box-inner dr-Requests-box">
+              <div class="dr-Requests-boxTitle">This asks for too much</div>
+              <p class="dr-Requests-muted">A passport is rarely needed for an online account. Downlink can write a reply that offers a reply from your account's address instead.</p>
+              <pre class="dr-Wait-sentLetter">Dear Bright Kettle privacy team,
 
 You asked for a scan of my passport for my request of 20 April 2026. The UK GDPR lets you ask only for what you need to be sure it is me. I am writing from the address I use with you, which should be enough.
 
 Kind regards,
-Rhea Marlow</textarea>
-          <div class="hstack tight mt-2"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the reply</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-mail-plus"></span>Open as a draft</button><span class="form-label push">On:</span><div class="fo-DateField-box" style="white-space: nowrap"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="14 May 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Mark reply sent</button></div>
-          <p class="small muted mt-1">Marking it sent adds it to the progress, with this date. The deadline stays paused.</p>
+Rhea Marlow</pre>
+              <div class="dr-Requests-buttons"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the reply</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-mail-plus"></span>Open as a draft</button><span class="dr-Requests-inlineField"><label>On:</label><div class="fo-DateField-box"><span class="fo-Tooltip-anchor"><input type="text" class="fo-Field-field fo-DateField-input" placeholder="18 Oct 2026" value="14 May 2026"></span><button type="button" class="fo-DateField-open" aria-label="Pick a day from a calendar" aria-expanded="false"><span class="i i-calendar"></span></button></div></span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Mark reply sent</button></div>
+              <p class="dr-Requests-muted">Marking it sent adds it to the progress, with this date. The deadline stays paused.</p>
+            </div>
+            <p class="dr-Requests-faint">Downlink never asks for, keeps, or attaches an ID document.</p>
+          </div>
         </div>
-      </div>
-      <p class="small faint mt-3"><span class="i i-id-card"></span> Downlink never asks for, keeps, or attaches an ID document.</p>
+      </section>
     </section>
   </div>
 </main>

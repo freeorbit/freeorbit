@@ -17,54 +17,61 @@
 
   <div class="split">
     <div>
-      <div class="fo-SectionLabel-label">Installed</div>
-      <button type="button" class="fo-SelectableRow-row fo-SelectableRow-selected" role="option" aria-selected="true">
-        <span class="fo-SelectableRow-leading"><span class="i md i-mail" style="align-self: flex-start"></span></span>
-        <span class="fo-SelectableRow-text">
-          <span class="fo-SelectableRow-title">Uplink</span>
-          <span class="fo-SelectableRow-detail">Needs your OK. Your data is kept.</span>
-        </span>
-        <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Your OK</span></span>
-      </button>
-
-      <div class="fo-SectionLabel-label mt-5">Coming later</div>
-      <div class="vstack tight">
-        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Drive</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
-        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
+      <div class="app-Catalog-group">
+        <div class="fo-SectionLabel-label">Installed</div>
+        <div role="listbox" aria-label="Installed" class="app-Catalog-choices">
+          <button type="button" class="fo-SelectableRow-row fo-SelectableRow-selected" role="option" aria-selected="true">
+            <span class="fo-SelectableRow-leading"><span class="i md i-mail"></span></span>
+            <span class="fo-SelectableRow-text">
+              <span class="fo-SelectableRow-title">Uplink</span>
+              <span class="fo-SelectableRow-detail">Needs your OK. Your data is kept.</span>
+            </span>
+            <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Your OK</span></span>
+          </button>
+        </div>
+      </div>
+      <div class="app-Catalog-group">
+        <div class="fo-SectionLabel-label">Coming later</div>
+        <div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Drive</div><div class="app-Catalog-laterDetail">Not built yet.</div></div>
+        <div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Photos</div><div class="app-Catalog-laterDetail">Not built yet.</div></div>
       </div>
     </div>
 
     <section class="fo-Box-panel fill">
-      <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
-      <div class="hstack tight mt-2">
-        <span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Off until you accept</span></span>
+      <h2 class="app-Catalog-name"><span class="i md i-mail"></span>Uplink</h2>
+      <div class="app-Catalog-facts">
+        <span class="fo-Pill-pill fo-Pill-neutral">Off until you accept</span>
         <span class="fo-Pill-pill fo-Pill-neutral">Version 0.2.0</span>
       </div>
 
-      <div class="box mt-4" style="padding: var(--space-4)">
-        <div class="fo-InfoList-title">This version asks for one more thing</div>
-        <div class="fo-InfoList-detail">The app updated, and Uplink stays off until you decide. Your data is kept either way.</div>
-        <div class="fo-SectionLabel-label accent mt-3">New</div>
-        <ul class="fo-Box-inset vstack tight">
+      <div class="app-Catalog-newLines">
+        <div class="app-Catalog-keptTitle">This version asks for one more thing</div>
+        <p class="app-Catalog-keptDetail">The app updated, and Uplink stays off until you decide. Your data is kept either way.</p>
+        <p class="app-Catalog-keptLabel">New</p>
+        <ul class="app-Catalog-consequence">
           <li>Network: read your calendar server, to check the calendar move.</li>
         </ul>
-        <div class="hstack tight mt-3">
+        <div class="app-Catalog-newLinesActions">
           <button type="button" class="fo-Button-button fo-Button-primary">Accept and turn on</button>
           <button type="button" class="fo-Button-button fo-Button-quiet">Keep it off</button>
         </div>
       </div>
 
-      <div class="fo-SectionLabel-label mt-4">While it is off</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row"><span class="medium">Connects to Gmail</span><span class="fo-InfoList-trailing push">No</span></div>
-        <div class="fo-Box-row"><span class="medium">Shows in the sidebar</span><span class="fo-InfoList-trailing push">No</span></div>
-        <div class="fo-Box-row"><span class="medium">Saved on this computer</span><span class="fo-InfoList-trailing push accent-text">38 MB, kept</span></div>
+      <div class="app-Catalog-uses">
+        <div class="fo-SectionLabel-label">While it is off</div>
+        <ul class="fo-InfoList-list fo-Box-rows" aria-label="While it is off">
+          <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Connects to Gmail</div></div><div class="fo-InfoList-trailing">No</div></li>
+          <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Shows in the sidebar</div></div><div class="fo-InfoList-trailing">No</div></li>
+          <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Saved on this computer</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-tag">38 MB, kept</span></div></li>
+        </ul>
       </div>
 
-      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-4)">
-        <span class="small muted">Deleting data does not touch your Gmail.</span>
-        <button type="button" class="fo-Button-button fo-Button-danger push">Delete data</button>
-        <button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button>
+      <div class="app-Catalog-bar">
+        <span class="app-Catalog-hint">Deleting data does not touch your Gmail.</span>
+        <div class="app-Catalog-barActions">
+          <button type="button" class="fo-Button-button fo-Button-danger">Delete data</button>
+          <button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button>
+        </div>
       </div>
     </section>
   </div>

@@ -70,13 +70,13 @@
         <button type="button" class="fo-Button-button fo-Button-outline fo-Button-small">Explain why it was flagged</button>
       </div>
 
-      <div class="guide mt-2" style="padding: var(--space-3) var(--space-3)">
-        <div class="small strong">No guide yet</div>
-        <p class="small secondary mt-1">Write the steps as you go, so they are here next time. They stay on this computer.</p>
-        <div class="hstack tight mt-2">
+      <div class="gm-ServiceGuide-none mt-2">
+        <strong>No guide yet</strong>
+        <span>Write the steps as you go, so they are here next time. They stay on this computer.</span>
+        <span class="gm-ServiceGuide-buttons">
           <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Write a guide</button>
           <button type="button" class="fo-Button-button fo-Button-outline fo-Button-small">Find a guide</button>
-        </div>
+        </span>
       </div>
 
       <div class="fo-Button-choices fo-Button-tight" style="margin-top: auto; padding-top: var(--space-3)" role="group">
@@ -91,29 +91,30 @@
 </main>
 
 <aside class="ai-panel">
-  <div class="hstack tight" style="min-height: 32px">
-    <span class="h3">Assistant</span>
-  </div>
-  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
-  <div class="small muted mt-2">What this helper is told</div>
-  <div class="fo-SectionLabel-label mt-2">About: Harbour Clinic, change email</div>
-  <div class="fo-AssistantPanel-you mt-2">Find a guide</div>
-  <div class="guide mt-3" style="padding: var(--space-3)">
-    <div class="small strong">Search the web?</div>
-    <p class="small secondary mt-1">This goes to web_search on 127.0.0.1, and nothing else from your mail:</p>
-    <div class="fo-Box-inset small mt-2">Harbour Clinic change account email address</div>
-    <div class="hstack tight mt-3">
-      <button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Send</button>
-      <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Not this time</button>
+<div class="vstack grow" style="gap: var(--space-2); min-height: 0">
+  <h2 class="fo-AssistantPanel-title">Assistant</h2>
+  <div class="fo-AssistantPanel-row"><div class="fo-AssistantPanel-grow"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
+  <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">What this helper is told</button>
+  <div class="fo-AssistantPanel-topic">About: Harbour Clinic, change email</div>
+  <div class="fo-AssistantPanel-lines">
+    <div class="fo-AssistantPanel-you">Find a guide</div>
+    <div class="fo-Box-panel fo-Box-inner fo-ProposalCard-question" style="padding: var(--space-3) var(--space-4)">
+      <strong>Search the web?</strong>
+      <p class="fo-ProposalCard-note">This goes to web_search on 127.0.0.1, and nothing else from your mail:</p>
+      <div class="fo-ProposalCard-sending">Harbour Clinic change account email address</div>
+      <div class="fo-ProposalCard-questionButtons">
+        <button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Send</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Not this time</button>
+      </div>
+      <p class="fo-ProposalCard-note">You can change this for each plugin in the Catalog.</p>
     </div>
-    <p class="small faint mt-2">You can change this for each plugin in the Catalog.</p>
   </div>
-
-  <div class="ask" style="margin-top: auto">
-    <span class="grow small faint">Ask about this proposal</span>
-    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
-  </div>
-  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+  <form class="fo-AssistantPanel-ask">
+    <input class="fo-AssistantPanel-input" aria-label="Ask the assistant" placeholder="Ask about this proposal">
+    <button type="submit" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Ask</button>
+  </form>
+  <p class="fo-AssistantPanel-faint">Runs on this computer. Nothing is sent anywhere.</p>
+</div>
 </aside>
 <script src="../../shared/shell.js"></script>
 </body>

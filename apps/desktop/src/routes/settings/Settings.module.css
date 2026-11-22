@@ -46,7 +46,7 @@
   overflow-wrap: anywhere;
 }
 
-.path svg {
+.path :is(svg, :global(.i)) {
   color: var(--color-text-muted);
 }
 

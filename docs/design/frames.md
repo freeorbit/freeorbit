@@ -88,8 +88,7 @@ A frame follows the rule a page follows (D-DS-091). `pnpm design:frames` checks 
 
 - **Known classes only.** A class in none of `kit.css`, `pages.css`, `frame.css`, and `icons.css` fails, unless the frame's own style block defines it.
 - **Layout only, inline.** An inline style may set a width, a height, a padding, or where something sits. A color, a border, a font, or an opacity fails. A custom property, such as a swatch's color, is data and passes.
-- **A style block holds layout only.** No frame's style block holds a look value now (D-DS-098), and `tools/design/frame-allow.json` is empty; the check fails the first one added (D-DS-094). Eight frames keep a block for layout alone.
-- **A new frame** gets no entry, so its style block holds layout only.
+- **A style block holds layout only.** The check fails a look value in a frame's own style block, as inline (D-DS-098, D-DS-099). Eight frames keep a block for layout alone.
 
 ### What a frame adds
 
@@ -100,9 +99,9 @@ A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.j
 - **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
 - **A link first in the stylesheets.** A frame links `kit.css`, then `pages.css`, then `frame.css`, so a page style wins over a piece and a layout helper over both.
 
-### Not moved yet
+### What frame.css still holds
 
-Some page parts still draw from `frame.css` under their old names, in frames that had no style block: the shell, Downlink's request path, timeline, and history, six Prepare provider cards, and the checklist's suggested-task line. They are in [the gap register](gaps.md).
+`frame.css` draws no piece and no page part now (D-DS-098). It holds the shell that `shell.js` draws, the assistant panel's outer frame, the ghost blocks behind a dialog, the layout helpers such as `hstack`, `split`, and `fill`, and the text helpers such as `small` and `muted`.
 
 ## Frames
 

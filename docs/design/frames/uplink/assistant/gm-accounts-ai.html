@@ -117,64 +117,69 @@
 </main>
 
 <aside class="ai-panel">
-  <div class="hstack tight" style="min-height: 32px">
-    <span class="h3">Assistant</span>
-  </div>
-  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
-  <div class="small muted mt-2">What this helper is told</div>
-  <div class="fo-SectionLabel-label mt-2">About: Chase, a proposal</div>
-  <div class="fo-AssistantPanel-you mt-2">Check for newer steps</div>
-  <div class="tool-line mt-3"><span class="i i-search"></span>Used your tool: web_search</div>
-  <div class="fo-Guide-box mt-2">
-    <section class="fo-Guide-section">
-      <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Where to change it</span></button></div>
-      <div class="fo-Guide-body">
-        <p class="fo-Guide-text">Profile &amp; settings, then Contact info.</p>
-        <div class="link-row">
-          <div class="link-label">Contact info</div>
-          <div class="address">https://<span class="host">secure.chase.com</span>/profile/contact</div>
-        </div>
-        <div class="link-row">
-          <div class="link-label">Help with your email</div>
-          <div class="address">https://<span class="host">chase-help.example</span>/email</div>
-          <div class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Not a domain from your mail</span></div>
-        </div>
-      </div>
-    </section>
-    <section class="fo-Guide-section">
-      <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Steps</span></button></div>
-      <div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList">
-        <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Sign in and open Profile &amp; settings.</span></li>
-        <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Choose Contact info, then Email address.</span></li>
-      </ol></div>
-    </section>
-    <section class="fo-Guide-section">
-      <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">If the code does not arrive</span></button></div>
+<div class="vstack" style="gap: var(--space-2); flex: none">
+  <h2 class="fo-AssistantPanel-title">Assistant</h2>
+  <div class="fo-AssistantPanel-row"><div class="fo-AssistantPanel-grow"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
+  <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">What this helper is told</button>
+  <div class="fo-AssistantPanel-topic">About: Chase, a proposal</div>
+  <div class="fo-AssistantPanel-lines">
+    <div class="fo-AssistantPanel-you">Check for newer steps</div>
+    <div class="fo-ProposalCard-card">
+      <div><p class="fo-ProposalCard-toolLine"><span class="i i-search"></span>Used your tool: web_search</p></div>
+      <div class="fo-Guide-box">
+        <section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Where to change it</span></button></div>
+          <div class="fo-Guide-body">
+            <p class="fo-Guide-text">Profile &amp; settings, then Contact info.</p>
+            <div class="fo-Guide-linkRows">
+              <div class="fo-ProposalCard-link">
+                <div>Contact info</div>
+                <div class="fo-ProposalCard-address">https://<strong class="fo-ProposalCard-host">secure.chase.com</strong>/profile/contact</div>
+              </div>
+              <div class="fo-ProposalCard-link">
+                <div>Help with your email</div>
+                <div class="fo-ProposalCard-address">https://<strong class="fo-ProposalCard-host">chase-help.example</strong>/email</div>
+                <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Not a domain from your mail</span></span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Steps</span></button></div>
           <div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList">
-            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Look in Spam at the new address.</span></li>
-            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Wait ten minutes, then choose Send a new code.</span></li>
+            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Sign in and open Profile &amp; settings.</span></li>
+            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Choose Contact info, then Email address.</span></li>
           </ol></div>
-    </section>
-    <section class="fo-Guide-section">
-      <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Sources</span></button></div>
-      <div class="fo-Guide-body">
-        <div class="link-row">
-          <div class="link-label">Chase login and alerts help</div>
-          <div class="address">https://<span class="host">www.chase.com</span>/personal/mobile-online-banking/login-alerts</div>
-        </div>
+        </section>
+        <section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">If the code does not arrive</span></button></div>
+              <div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList">
+                <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Look in Spam at the new address.</span></li>
+                <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Wait ten minutes, then choose Send a new code.</span></li>
+              </ol></div>
+        </section>
+        <section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Sources</span></button></div>
+          <div class="fo-Guide-body">
+            <div class="fo-Guide-linkRows">
+              <div class="fo-ProposalCard-link">
+                <div>Chase login and alerts help</div>
+                <div class="fo-ProposalCard-address">https://<strong class="fo-ProposalCard-host">www.chase.com</strong>/personal/mobile-online-banking/login-alerts</div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+      <div><button type="button" class="fo-Button-button fo-Button-primary">Save as my guide</button></div>
+      <p class="fo-ProposalCard-note">Check each address first. Nothing on the left changes until you save, and Chase is not marked done.</p>
+    </div>
   </div>
-  <div class="hstack mt-3">
-    <button type="button" class="fo-Button-button fo-Button-primary">Save as my guide</button>
-  </div>
-  <p class="small faint mt-2">Check each address first. Nothing on the left changes until you save, and Chase is not marked done.</p>
-
-  <div class="ask" style="margin-top: auto">
-    <span class="grow small faint">Check for newer steps</span>
-    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
-  </div>
-  <p class="small faint mt-3">Runs on this computer. The topic goes to your tool.</p>
+  <form class="fo-AssistantPanel-ask">
+    <input class="fo-AssistantPanel-input" aria-label="Ask the assistant" placeholder="Check for newer steps">
+    <button type="submit" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Ask</button>
+  </form>
+  <p class="fo-AssistantPanel-faint">Runs on this computer. The topic goes to your tool.</p>
+</div>
 </aside>
 <script src="../../shared/shell.js"></script>
 </body>

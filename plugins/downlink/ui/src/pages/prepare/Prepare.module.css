@@ -57,7 +57,7 @@
   font-weight: var(--font-weight-strong);
 }
 
-.notCoveredTitle :global(svg) {
+.notCoveredTitle :is(svg, :global(.i)) {
   color: var(--color-status-waiting);
 }
 
