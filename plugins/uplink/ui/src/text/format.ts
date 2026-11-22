@@ -225,6 +225,22 @@ export function splitServer(text: string): { host: string; port: number } {
   return { host: trimmed, port: loopback ? 3143 : 993 };
 }
 
+/** The first chosen file that was moved or deleted since it was chosen, if any (GM-01.13). */
+export function movedFile(status: PrepareStatus) {
+  return status.files.find((file) => file.missing);
+}
+
+/**
+ * The line beside Prepare's steps: the archive this works from, or, when a
+ * chosen file has been moved or deleted since, that file by name with what
+ * to do (GM-01.13). A file that is gone has no size, so it is never called
+ * unchanged.
+ */
+export function archiveAsideLine(status: PrepareStatus): string {
+  const moved = movedFile(status);
+  return moved ? missingArchiveLine(moved.name) : archiveLine(status);
+}
+
 /** The picked archive is gone from where it was picked (GM-01.13). */
 export function missingArchiveLine(name: string): string {
   return `${name} is no longer where you picked it. It may have been moved or deleted. Choose it again, or forget it.`;

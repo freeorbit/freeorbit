@@ -33,6 +33,14 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* The editor fills the pane, so its footer stays in view (Q-140). */
+.editingPane {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .editing {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

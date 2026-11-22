@@ -18,6 +18,8 @@
 
 .detail {
   --legend-bg: var(--color-surface);
+  /* A piece inside can tell a narrow item pane from a wide one. */
+  container: detail / inline-size;
   display: flex;
   flex-direction: column;
   min-width: 0;

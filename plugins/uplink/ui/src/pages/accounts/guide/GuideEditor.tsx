@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import {
   commands,
@@ -10,12 +10,13 @@ import {
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, Segmented, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, PinnedFoot, Segmented, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { buttonAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
+import { type EditMode, type EditorFooter, GuideFooter, keptLine, leadLine, ModeRow } from "./GuideEditorParts.tsx";
 
-export type EditMode = "sections" | "note";
+export type { EditMode } from "./GuideEditorParts.tsx";
 
 interface DraftLink {
   key: number;
@@ -193,6 +194,48 @@ function SourceChips({ sources, onRemove }: { sources: GuideSource[]; onRemove: 
   );
 }
 
+/** The sections being edited, then Add a section and the guide's sources. */
+function SectionsBody({
+  draft,
+  tried,
+  sources,
+  onSources,
+}: {
+  draft: ReturnType<typeof useDraftSections>;
+  tried: boolean;
+  sources: GuideSource[];
+  onSources: (update: (before: GuideSource[]) => GuideSource[]) => void;
+}) {
+  const { sections, setSections, change, move, setForm } = draft;
+  return (
+    <>
+      {sections.length > 0 && (
+        <div className={styles.box}>
+          {sections.map((section, index) => (
+            <SectionEditor
+              key={section.key}
+              section={section}
+              first={index === 0}
+              last={index === sections.length - 1}
+              tried={tried}
+              onChange={(update) => change(index, update)}
+              onForm={(form) => setForm(index, form)}
+              onMove={(by) => move(index, by)}
+              onRemove={() => setSections((before) => before.filter((_, n) => n !== index))}
+            />
+          ))}
+        </div>
+      )}
+      <span className={styles.addRow}>
+        <Button variant="text" size="small" onClick={() => setSections((before) => [...before, emptySection()])}>
+          + Add a section
+        </Button>
+        <SourceChips sources={sources} onRemove={(source) => onSources((before) => before.filter((kept) => kept !== source))} />
+      </span>
+    </>
+  );
+}
+
 /** Edit guide, Write a guide, Edit, and Use sections (GM-31, `gm-accounts-edit-guide`). */
 export function GuideEditor({
   organization,
@@ -212,12 +255,13 @@ export function GuideEditor({
   saveTo?: (guide: OwnGuide) => Promise<Loaded>;
   /** The footer's words and buttons, when another flow owns the editor, such
    * as Review's Save and next (gm-guides-edit). */
-  footer?: { start?: ReactNode; note?: string; cancel?: string; beforeSave?: ReactNode; save?: string };
+  footer?: EditorFooter;
   onSaved: (guide: Loaded) => void;
   onCancel: () => void;
 }) {
   const [mode, setMode] = useState<EditMode>(start);
-  const { sections, setSections, change, move, setForm } = useDraftSections(tab);
+  const draft = useDraftSections(tab);
+  const { sections, setSections } = draft;
   const [sources, setSources] = useState<GuideSource[]>(tab.own?.kind === "sections" ? (tab.own.sources ?? []) : []);
   const [note, setNote] = useState(tab.own?.kind === "note" ? tab.own.note : "");
   const [name, setName] = useState(tab.label);
@@ -226,12 +270,6 @@ export function GuideEditor({
 
   const ours = tab.ours === "covered";
   const fromOurs = ours && tab.own?.kind !== "sections";
-  const lead =
-    mode === "note"
-      ? "One note in place of sections, kept as you write it."
-      : fromOurs
-        ? "Starts from our guide. Change, add, move, or remove sections."
-        : "Change, add, move, or remove sections.";
 
   async function save() {
     if (mode === "sections" && sections.some((section) => section.links.some(badAddress))) {
@@ -255,83 +293,40 @@ export function GuideEditor({
     await run(async () => onSaved(await unwrap(commands.uplinkRemoveTask(organization, tab.id))));
   }
 
+  const foot = (
+    <GuideFooter
+      footer={footer}
+      note={keptLine(tab.added, ours)}
+      busy={busy}
+      onCancel={onCancel}
+      onSave={() => void save()}
+    />
+  );
+
+  // The footer stays in view while a long guide scrolls above it (Q-140, gm-accounts-edit-guide).
   return (
-    <div className={styles.editor}>
-      {tab.added && <TaskNameRow label={tab.label} name={name} busy={busy} onName={setName} onRemove={() => void remove()} />}
-      <div className={styles.mode}>
-        <Segmented
-          label="Kind of guide"
-          options={[
-            { value: "sections", label: "Sections" },
-            { value: "note", label: "One note" },
-          ]}
-          value={mode}
-          onChange={setMode}
-        />
-        <span className={styles.lead}>{lead}</span>
+    <PinnedFoot foot={foot}>
+      <div className={styles.editor}>
+        {tab.added && <TaskNameRow label={tab.label} name={name} busy={busy} onName={setName} onRemove={() => void remove()} />}
+        <ModeRow mode={mode} lead={leadLine(mode, fromOurs)} onMode={setMode} />
+
+        {mode === "note" ? (
+          <TextArea
+            className={`${styles.field} ${styles.note}`}
+            aria-label="Your note"
+            placeholder="Paste or write what you found"
+            value={note}
+            rows={10}
+            autoFocus
+            onChange={(event) => setNote(event.target.value)}
+          />
+        ) : (
+          <SectionsBody draft={draft} tried={tried} sources={sources} onSources={setSources} />
+        )}
+
+        <ErrorLine text={error} className={styles.error} />
       </div>
-
-      {mode === "note" ? (
-        <TextArea
-          className={`${styles.field} ${styles.note}`}
-          aria-label="Your note"
-          placeholder="Paste or write what you found"
-          value={note}
-          rows={10}
-          autoFocus
-          onChange={(event) => setNote(event.target.value)}
-        />
-      ) : (
-        <>
-          {sections.length > 0 && (
-            <div className={styles.box}>
-              {sections.map((section, index) => (
-                <SectionEditor
-                  key={section.key}
-                  section={section}
-                  first={index === 0}
-                  last={index === sections.length - 1}
-                  tried={tried}
-                  onChange={(update) => change(index, update)}
-                  onForm={(form) => setForm(index, form)}
-                  onMove={(by) => move(index, by)}
-                  onRemove={() => setSections((before) => before.filter((_, n) => n !== index))}
-                />
-              ))}
-            </div>
-          )}
-          <span className={styles.addRow}>
-            <Button variant="text" size="small"
-              onClick={() => setSections((before) => [...before, emptySection()])}
-            >
-              + Add a section
-            </Button>
-            <SourceChips sources={sources} onRemove={(source) => setSources((before) => before.filter((kept) => kept !== source))} />
-          </span>
-        </>
-      )}
-
-      <ErrorLine text={error} className={styles.error} />
-
-      <div className={styles.footer}>
-        {footer?.start}
-        <span className={styles.footnote}>
-          {footer?.note ??
-            (tab.added
-              ? "Your task stays on this computer. Our four tasks stay as they are."
-              : ours
-                ? "Yours stays on this computer. Use our guide brings ours back."
-                : "Yours stays on this computer. Clear removes it.")}
-        </span>
-        <Button onClick={onCancel} disabled={busy}>
-          {footer?.cancel ?? "Cancel"}
-        </Button>
-        {footer?.beforeSave}
-        <Button variant="primary" onClick={() => void save()} disabled={busy}>
-          {footer?.save ?? "Save"}
-        </Button>
-      </div>
-    </div>
+    </PinnedFoot>
   );
 }
 

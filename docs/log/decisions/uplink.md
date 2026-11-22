@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-179 | 2026-11-22 | With the assistant open in the smallest wide window, the open service does not fit. What gives way? The guide keeps its room; the pane scrolls | The guide box always shows its title, line, and buttons. When the pane is too short, it scrolls as one, and the status buttons may sit just below the fold. | active |
 | D-GM-178 | 2026-11-22 | GM-41: own_guide keeps proposal_saved_at, an instant, null for a hand-written guide; edited since Save means updated_at is later (migration 0003). | One fact, no flag to keep in step. Ken, 2026-11-22. | active |
 | D-GM-177 | 2026-11-22 | GM-41: a file fails its check when it is not valid catalog text, is read-only, has a link failing the https and own-domain checks, or changed after the preview. | Each would leave a bad or unseen overwrite. G-GM-22, Ken, 2026-11-22. | active |
 | D-GM-176 | 2026-11-22 | GM-41: a side-panel guide's file holds only the sources still in the guide; a source removed after Save is left out. | Matches the line that a guide with every source removed is not offered. G-GM-21, Ken, 2026-11-22. | active |

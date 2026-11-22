@@ -219,3 +219,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-22: 37s started on `uplink/37s-ship-view`: the Ship view and own guides from the side panel (GM-41, D-GM-156 to D-GM-163).
 - 2026-11-22: 38x added, not started: the five screens Q-140 holds open after 37s (Ken).
 - 2026-11-22: 37s done: the Ship view and own side-panel guides in the shipped catalog (GM-41, D-GM-174 to D-GM-178); light review fixed 7; 5 screens to 38x.
+- 2026-11-22: 38x started on `uplink/38x-screen-faults`: the five screens the 38r, 37s, and 38z2 screen reads left open.
+- 2026-11-22: 38x done: the five Q-140 screens fixed and accepted, with gm-accounts and gm-accounts-own-guide re-read; D-GM-179 for the open service beside the assistant; light review fixed CMT-075, MOD-283, and MOD-284; one core chat test failed once under load and is logged as open in troubleshooting.

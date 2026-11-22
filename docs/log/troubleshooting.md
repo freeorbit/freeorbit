@@ -171,6 +171,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Testing speed
 
+### A core chat test failed once in the full check and passes alone
+
+2026-11-22. Open.
+
+- **Symptom.** `pnpm check --all` failed once with `ai::chat::tests::a_refused_json_mode_is_asked_again_without_it`: left `("", Some("The cloud service did not answer. Check it in Settings, then try again."))`, right `("{}", None)`.
+- **Cause.** Not found. The chunk changed no Rust. The test talks to a local stand-in server, and the full check runs four test binaries at once, so a slow answer under load is the likely cause.
+- **What was done.** The test passed three times alone and the full check passed on the next run. If it fails again, look at the stand-in's timeout in `crates/core/src/ai/chat.rs` near line 572.
+
 ### Adding an own company folded the whole shipped list each time
 
 2026-11-17. Fixed.
