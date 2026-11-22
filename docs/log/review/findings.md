@@ -1,18 +1,14 @@
 # Review findings
 
-Last reviewed: 6f548f77 on 2026-11-22, diff.
-Deep reviewed: 348f8438 on 2026-11-22.
+Last reviewed: d76bea61 on 2026-11-22, diff.
+Deep reviewed: d76bea61 on 2026-11-22.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `325bc182..1a7d7a91` | 2026-11-22 | diff |
-| `0e1a311a..325bc182` and uncommitted | 2026-11-22 | diff |
-| `348f8438..0e1a311a` and uncommitted | 2026-11-22 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
