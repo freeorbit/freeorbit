@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>app-resume</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .narrow { max-width: 640px; }
@@ -11,22 +12,22 @@
 </head>
 <body data-plugins="both">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Continue</div>
-    <h1 class="title">Continue your move?</h1>
-    <p class="lead">You left Uplink on Accounts, at Chase.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Continue</span></span></nav>
+    <h1 class="fo-PageHeader-title">Continue your move?</h1>
+    <p class="fo-PageHeader-barLead">You left Uplink on Accounts, at Chase.</p>
   </header>
 
   <div class="hstack narrow">
-    <span class="btn primary">Resume</span>
-    <span class="btn">Not now</span>
+    <button type="button" class="fo-Button-button fo-Button-primary">Resume</button>
+    <button type="button" class="fo-Button-button fo-Button-quiet">Not now</button>
   </div>
 
   <div class="vstack narrow mt-5" style="gap: var(--space-2)">
-    <div class="label">Also paused</div>
+    <div class="fo-SectionLabel-label">Also paused</div>
     <div class="other">
       <span>You left Downlink on Requests.</span>
-      <span class="btn small text">Resume this instead</span>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Resume this instead</button>
     </div>
   </div>
 </main>

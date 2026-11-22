@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-backup</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
-    <h1 class="title">Settings</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
+    <h1 class="fo-PageHeader-title">Settings</h1>
   </header>
   <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
     <div class="ghost" style="height: 96px"></div>
@@ -18,32 +19,32 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Back up your data</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Back up your data</h2></div>
     <p class="secondary">Choose a passphrase of at least 12 characters. It locks the backup file, and you need it to restore.</p>
 
-    <div class="form mt-3">
-      <div class="form-row"><span class="form-label">Passphrase:</span><div><span class="field" style="display: block">••••••••••••••••</span></div></div>
-      <div class="form-row"><span class="form-label">Again:</span><div><span class="field" style="display: block">••••••••••••••••</span></div></div>
+    <div class="mt-3">
+      <div class="fo-FormRow-row"><span class="fo-FormRow-label">Passphrase:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block" value="••••••••••••••••"></div></div>
+      <div class="fo-FormRow-row"><span class="fo-FormRow-label">Again:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block" value="••••••••••••••••"></div></div>
     </div>
 
-    <div class="label accent mt-4">In the backup</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label accent mt-4">In the backup</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>Your settings</li>
       <li>What your plugins saved, and where your move stands</li>
     </ul>
 
-    <div class="label mt-4">Not in the backup</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label mt-4">Not in the backup</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
     </ul>
 
     <p class="small muted mt-3">The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
 
-    <div class="dialog-actions">
-      <span class="btn">Cancel</span>
-      <span class="btn primary"><span class="i i-archive"></span>Choose where to save</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-primary"><span class="i i-archive"></span>Choose where to save</button>
     </div>
   </div>
 </div>

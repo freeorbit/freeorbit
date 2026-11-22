@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>dr-confirm-remove</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-shell="none">
 <aside class="shell"></aside>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
   </header>
 
   <div class="split mt-3">
@@ -19,15 +20,15 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Remove this request to Netflix?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Remove this request to Netflix?</h2></div>
     <p class="secondary">The letter as sent, its dates, your notes, and the check on 14 May are deleted from Freeorbit. Netflix stays on your list, with its details for a later letter. Backups made before today still hold them.</p>
     <p class="small muted mt-3">A letter you already sent is not unsent, and this does not contact Netflix. To keep a record, export it first.</p>
-    <div class="dialog-actions" style="margin-top: var(--space-7)">
-      <span class="btn">Export first</span>
-      <span class="btn">Keep it</span>
-      <span class="btn danger-solid">Remove</span>
+    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-7)">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Export first</button>
+      <button type="button" class="fo-Button-button fo-Button-quiet">Keep it</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Remove</button>
     </div>
   </div>
 </div>

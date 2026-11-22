@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-ship-panel</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -48,17 +49,17 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">29 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="ghost mt-2" style="height: 40px"></div>
   <div class="hstack mt-3" style="gap: var(--space-4); align-items: stretch; flex: 1">
@@ -66,14 +67,14 @@
     <div class="ghost grow"></div>
   </div>
 </main>
-<div class="overlay"><div class="dialog" style="width: min(880px, calc(100vw - 48px))">
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" style="width: min(880px, calc(100vw - 48px))" role="alertdialog">
   <!-- D-GM-160, D-GM-163, D-GM-176: my own guide saved from the side panel, edited since. -->
-  <div class="hstack tight"><h2 class="h2">Add Spotify to the shipped catalog?</h2><span class="pill accent push">Developer build</span></div>
+  <div class="hstack tight"><h2 class="h2">Add Spotify to the shipped catalog?</h2><span class="fo-Pill-pill fo-Pill-accent push">Developer build</span></div>
   <p class="secondary">Writes <span class="strong">plugins/uplink/data/services/spotify.toml</span> in your repository copy at ~/src/freeorbit. Nothing is committed: land it on a branch by pull request.</p>
-  <p class="small status s-waiting mt-2">Your own guide, from the side panel. You edited it since it was found: the file holds your edits and the sources still in it.</p>
+  <p class="fo-Status-status fo-Status-waiting mt-2"><span class="i i-clock"></span><span>Your own guide, from the side panel. You edited it since it was found: the file holds your edits and the sources still in it.</span></p>
   <div class="ship mt-3">
-    <div><div class="label">Now</div>
-<pre class="inset small code">id = "spotify"
+    <div><div class="fo-SectionLabel-label">Now</div>
+<pre class="fo-Box-inset small code">id = "spotify"
 name = "Spotify"
 category = "subscriptions"
 domains = ["spotify.com"]
@@ -86,8 +87,8 @@ domains = ["spotify.com"]
 [[section]]
 heading = "Where to change it"
 <span class="del">text = "Account overview › Edit profile"</span></pre></div>
-    <div><div class="label">After, saved by you 19 Nov 2026</div>
-<pre class="inset small code">id = "spotify"
+    <div><div class="fo-SectionLabel-label">After, saved by you 19 Nov 2026</div>
+<pre class="fo-Box-inset small code">id = "spotify"
 name = "Spotify"
 category = "subscriptions"
 domains = ["spotify.com"]
@@ -102,10 +103,10 @@ heading = "Where to change it"
 <span class="add">text = "Profile › Edit profile › Email"</span></pre></div>
   </div>
   <p class="small muted mt-2">Written: name, public domains, category, the guide's tasks, sources, and the day you saved it. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
-  <div class="dialog-actions">
-    <span class="btn">Change folder</span>
-    <span class="btn">Cancel</span>
-    <span class="btn primary">Write spotify.toml</span>
+  <div class="fo-ConfirmDialog-actions">
+    <button type="button" class="fo-Button-button fo-Button-quiet">Change folder</button>
+    <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+    <button type="button" class="fo-Button-button fo-Button-primary">Write spotify.toml</button>
   </div>
 </div></div>
 <script src="../../shared/shell.js"></script>

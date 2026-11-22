@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <title>gm-accounts-other-emails</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab active">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
-  <div class="help">
-    <div class="grow">
-      <div class="help-title">About the checklist</div>
-      <p class="help-body">Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.</p>
+  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+    <div class="fo-HelpStrip-copy">
+      <div class="fo-HelpStrip-title">About the checklist</div>
+      <p class="fo-HelpStrip-body">Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.</p>
     </div>
-    <span class="help-hide">Hide</span>
-  </div>
+    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+  </aside>
 
-  <div class="panel tight hstack mb-4" style="gap: var(--space-5)">
-    <div class="progress" style="width: 300px"><span class="s-done" style="width: 45%"></span><span class="soft" style="width: 6%"></span><span class="soft" style="width: 4%"></span><span class="faint" style="width: 8%"></span></div>
-    <span class="small status s-done">Done 64</span>
+  <div class="fo-Box-panel tight hstack mb-4 fo-Box-tight" style="gap: var(--space-5)">
+    <div class="fo-Progress-bar" style="width: 300px"><span class="fo-Progress-done" style="width: 45%"></span><span class="fo-Progress-done-mid" style="width: 6%"></span><span class="fo-Progress-done-light" style="width: 4%"></span><span class="fo-Progress-muted" style="width: 8%"></span></div>
+    <span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done 64</span></span>
     <span class="small secondary">Unsubscribe 9</span>
     <span class="small secondary">Delete account 6</span>
     <span class="small secondary">Skipped 11</span>
@@ -38,80 +39,80 @@
   </div>
 
   <div class="split">
-    <section class="panel tight fill">
-      <div class="field placeholder hstack tight mb-2"><span class="i i-search"></span>Search by name or domain</div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <label class="fo-SearchField-search mb-2"><span class="i i-search"></span><input type="search" placeholder="Search by name or domain"></label>
       <div class="hstack tight">
-        <span class="select">All categories</span>
-        <span class="select">To do</span>
-        <span class="btn small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></span>
+        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
+        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>To do</span><span class="i i-chevron-down"></span></button></div>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></button>
       </div>
 
-      <div class="group-head"><span class="chev"></span>Finance · Suggested first<span class="count">3</span></div>
-      <div class="rows bordered">
-        <div class="row compact open"><div class="grow"><div class="row-title">Chase</div><div class="row-detail">Sign-up and statement mail</div><div class="row-tag">Change email suggested</div></div><span class="row-trail">To do</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Wise</div><div class="row-detail">Receipts</div><div class="row-tag">Change email suggested</div></div><span class="row-trail">To do</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Visa card rewards</div><div class="row-detail">Newsletter and sign-up mail</div><div class="row-tag">Unsubscribe suggested</div></div><span class="row-trail">To do</span></div>
-      </div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Finance · Suggested first</span><span class="fo-ListGroup-count">3</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Finance · Suggested first">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Chase</span><span class="fo-SelectableRow-detail">Sign-up and statement mail</span><span class="row-tag">Change email suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Wise</span><span class="fo-SelectableRow-detail">Receipts</span><span class="row-tag">Change email suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Visa card rewards</span><span class="fo-SelectableRow-detail">Newsletter and sign-up mail</span><span class="row-tag">Unsubscribe suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
+      </div></div>
 
-      <div class="group-head"><span class="chev closed"></span>Government<span class="count">2</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="false"><span class="i i-chevron-right"></span><span class="fo-ListGroup-label">Government</span><span class="fo-ListGroup-count">2</span></button></div>
 
-      <div class="group-head"><span class="chev"></span>Unsorted<span class="count">1</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">Sign-up mail. No guide yet.</div></div><span class="row-trail">To do</span></div>
-      </div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Unsorted</span><span class="fo-ListGroup-count">1</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Unsorted">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Riverside Climbing</span><span class="fo-SelectableRow-detail">Sign-up mail. No guide yet.</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
+      </div></div>
 
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a service</a>
     </section>
 
-    <section class="panel tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill">
       <div class="hstack tight">
         <h2 class="h2">Chase</h2>
-        <span class="pill">Finance</span>
-        <span class="small accent-text caret">Change category </span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Finance</span>
+        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-text" aria-haspopup="listbox" aria-expanded="false"><span>Change category</span><span class="i i-chevron-down"></span></button></div>
         <span class="small accent-text push hstack tight" style="gap: var(--space-1)"><span class="i i-pencil"></span>Edit guide</span>
       </div>
 
-      <div class="inset hstack tight mt-3 small">
+      <div class="fo-Box-inset hstack tight mt-3 small">
         <span class="strong">Why it is on your list</span>
         <span class="secondary">214 messages · 2019–2025 · sign-up, statement</span>
-        <span class="chip push">chase.com</span>
-        <span class="chip">+2</span>
+        <span class="fo-Pill-pill fo-Pill-neutral push">chase.com</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">+2</span>
       </div>
 
-      <div class="guide mt-2">
-        <nav class="task-tabs">
-          <span class="tab">Change email<span class="suggested">Suggested</span></span>
-          <span class="tab active">Other emails</span>
-          <span class="tab">Unsubscribe</span>
-          <span class="tab">Delete account</span>
-          <span class="add hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a task</span>
-        </nav>
-        <div class="guide-sec">
-          <div class="guide-head"><span class="chev"></span>Other email addresses</div>
-          <div class="guide-body">
-            <p>Alert and statement addresses are changed under Profile &amp; settings, then Alerts.</p>
-            <div class="hstack"><span class="btn small out">Alerts </span></div>
+      <div class="fo-GuideTabs-box mt-2">
+        <div class="fo-GuideTabs-row">
+          <div class="fo-GuideTabs-tabs" role="tablist" aria-label="Tasks"><button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Change email<span class="fo-GuideTabs-suggested">Suggested</span></button>
+          <button type="button" class="fo-GuideTabs-tab fo-GuideTabs-active" role="tab" aria-selected="true">Other emails</button>
+          <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Unsubscribe</button>
+          <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Delete account</button></div>
+          <button type="button" class="fo-GuideTabs-add"><span class="i i-plus"></span>Add a task</button>
+        </div>
+        <div class="fo-GuideTabs-body" role="tabpanel"><div class="fo-Guide-box"><section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Other email addresses</span></button></div>
+          <div class="fo-Guide-body">
+            <p class="fo-Guide-text">Alert and statement addresses are changed under Profile &amp; settings, then Alerts.</p>
+            <div class="fo-Guide-links"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Alerts <span class="i i-external-link"></span></button></div>
           </div>
-        </div>
-        <div class="guide-sources">
-          <span class="sources-label">Sources</span>
-          <a>Chase alerts help</a>
-          <span class="checked">Checked 2 Nov 2026</span>
-        </div>
+        </section>
+        <div class="fo-Guide-sources">
+          <span class="fo-Guide-sourcesTitle">Sources</span>
+          <button type="button" class="fo-Guide-sourceLink">Chase alerts help</button>
+          <span class="fo-Guide-checked">Checked 2 Nov 2026</span>
+        </div></div></div>
       </div>
 
-      <div class="label pin">What did you do?</div>
-      <div class="choices">
-        <span class="btn selected">To do</span>
-        <span class="btn">Changed the email</span>
-        <span class="btn">Unsubscribed</span>
-        <span class="btn">Delete account instead</span>
-        <span class="btn">Skip</span>
+      <div class="fo-SectionLabel-label pin">What did you do?</div>
+      <div class="fo-Button-choices" role="group">
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">To do</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Changed the email</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Unsubscribed</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Delete account instead</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Skip</button>
       </div>
 
       <div class="hstack divider" style="padding-top: var(--space-3)">
         <span class="small muted">Marking a status does not sign in to Chase or send mail.</span>
-        <span class="btn push">Next: Wise<span class="i i-chevron-right"></span></span>
+        <button type="button" class="fo-Button-button fo-Button-quiet push">Next: Wise<span class="i i-chevron-right"></span></button>
       </div>
     </section>
   </div>

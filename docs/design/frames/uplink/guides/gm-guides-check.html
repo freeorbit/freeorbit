@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-check</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -41,50 +42,50 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">38 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">38 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
-  <div class="help">
-    <div class="grow">
-      <div class="help-title">About finding guides</div>
-      <p class="help-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
+  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+    <div class="fo-HelpStrip-copy">
+      <div class="fo-HelpStrip-title">About finding guides</div>
+      <p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
     </div>
-    <span class="help-hide">Hide</span>
-  </div>
+    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+  </aside>
   <div class="gwrap">
     <div class="gbar">
-      <span class="seg"><span class="">Find new · 38</span><span class="on">Check existing · 9</span><span class="">Review · 0</span></span>
-      <div class="field placeholder" style="flex: 1; min-width: 160px">Search 9 services</div>
-      <span class="select">All categories</span>
+      <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 38</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 0</button></span>
+      <input type="text" class="fo-Field-field" style="flex: 1; min-width: 160px" placeholder="Search 9 services">
+      <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
     </div>
     <p class="small secondary mb-2">Guides checked more than 12 months ago, or ones you flagged. Claude gets the current steps and may answer that they still match: then only the checked date changes. Your own guides are never listed.</p>
-    <section class="panel tight glist">
+    <section class="fo-Box-panel fo-Box-tight glist">
       <div class="scroll">
-      <div class="pick head ghead"><span class="box-check on">✓</span><span>Finance · 3 of 3 ticked</span><span></span><span class="small cost">$0.12</span></div>
-      <div class="pick"><span class="box-check on">✓</span><span><span class="medium">Chase</span><br><span class="small secondary">Ours, checked Nov 2025 · older than 12 months</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
-      <div class="pick"><span class="box-check on">✓</span><span><span class="medium">PayPal</span><br><span class="small secondary">Flagged by you · “The menu is called Account now”</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
-      <div class="pick"><span class="box-check on">✓</span><span><span class="medium">Wise</span><br><span class="small secondary">Found, checked by you Oct 2025</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
-      <div class="pick head ghead"><span class="box-check part"></span><span>Social · 1 of 3 ticked</span><span></span><span class="small cost">$0.04</span></div>
-      <div class="pick"><span class="box-check on">✓</span><span><span class="medium">Facebook</span><br><span class="small secondary">Ours, checked Sep 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
-      <div class="pick"><span class="box-check"></span><span><span class="medium">LinkedIn</span><br><span class="small secondary">Ours, checked Oct 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
-      <div class="pick"><span class="box-check"></span><span><span class="medium">Corner Shop</span><br><span class="small secondary">Found, checked by you Aug 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
-      <div class="pick head ghead"><span class="box-check"></span><span>Subscriptions · 0 of 3 ticked</span><span></span><span class="small cost"></span></div>
-      <div class="pick"><span class="box-check"></span><span><span class="medium">Netflix</span><br><span class="small secondary">Ours, checked Nov 2025</span></span><span class="small secondary cat">Subscriptions</span><span class="small cost">about $0.04</span></div>
+      <div class="pick head ghead"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span>Finance · 3 of 3 ticked</span><span></span><span class="small cost">$0.12</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Chase</span><br><span class="small secondary">Ours, checked Nov 2025 · older than 12 months</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">PayPal</span><br><span class="small secondary">Flagged by you · “The menu is called Account now”</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Wise</span><br><span class="small secondary">Found, checked by you Oct 2025</span></span><span class="small secondary cat">Finance</span><span class="small cost">about $0.04</span></div>
+      <div class="pick head ghead"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" data-mixed><span class="fo-Choice-box" aria-hidden="true"></span></label><span>Social · 1 of 3 ticked</span><span></span><span class="small cost">$0.04</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Facebook</span><br><span class="small secondary">Ours, checked Sep 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">LinkedIn</span><br><span class="small secondary">Ours, checked Oct 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Corner Shop</span><br><span class="small secondary">Found, checked by you Aug 2025</span></span><span class="small secondary cat">Social</span><span class="small cost">about $0.04</span></div>
+      <div class="pick head ghead"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span>Subscriptions · 0 of 3 ticked</span><span></span><span class="small cost"></span></div>
+      <div class="pick"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Netflix</span><br><span class="small secondary">Ours, checked Nov 2025</span></span><span class="small secondary cat">Subscriptions</span><span class="small cost">about $0.04</span></div>
       </div>
       <div class="gfoot">
         <span class="strong">4 guides ticked</span>
         <span class="secondary">about $0.16 · checking costs less than a new guide</span>
         <span class="secondary">Cap $5.00</span>
-        <span class="btn primary push">Check 4 guides</span>
+        <button type="button" class="fo-Button-button fo-Button-primary push">Check 4 guides</button>
       </div>
     </section>
   </div>

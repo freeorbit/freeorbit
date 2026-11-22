@@ -3,71 +3,72 @@
 <head>
 <meta charset="utf-8">
 <title>dr-requests-answered</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
     <span class="small muted">2 late · 1 to follow up · 1 due in 7 days</span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </header>
 
   <div class="split">
-    <section class="panel tight fill">
-      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">5 companies</span></div>
-      <div class="group-head"><span class="chev"></span>Follow up<span class="count">3</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Late 34 days</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail">Delete my data</div></div><span class="row-trail status s-failed">Refused</span></div>
-        <div class="row compact open"><div class="grow"><div class="row-title">Quillon Bank</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-waiting">Late 14 days</span></div>
-      </div>
-      <div class="group-head"><span class="chev"></span>Wait<span class="count">2</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Larkspur Rail</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-progress">Extended to 2 Jun</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Moss &amp; Pike</div><div class="row-detail">Stop marketing</div></div><span class="row-trail status s-progress">Due 20 May</span></div>
-      </div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Follow up</span><span class="fo-ListGroup-count">3</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Follow up">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late 34 days</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail">Delete my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Refused</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late 14 days</span></span></span></button>
+      </div></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">2</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Wait">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Extended to 2 Jun</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">Stop marketing</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 20 May</span></span></span></button>
+      </div></div>
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
     </section>
 
-    <section class="panel tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill">
       <div class="hstack tight">
         <h2 class="h2">Quillon Bank</h2>
-        <span class="pill">UK GDPR</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
         <span class="small muted">A copy of my data</span>
-        <span class="btn small danger push">Remove</span>
+        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
       </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="small status s-done">Done</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-done">Sent 30 Mar</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="small status s-waiting">Answered in part</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">Reminder offered</span></li></ol>
-      <div class="help mt-3">
-        <div class="grow">
-          <div class="help-title">About checking an answer</div>
-          <p class="help-body">A full answer to a request for a copy has the six things below. Tick what Quillon Bank sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.</p>
+      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 30 Mar</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Answered in part</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Reminder offered</span></span></li></ol>
+      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About checking an answer</div>
+          <p class="fo-HelpStrip-body">A full answer to a request for a copy has the six things below. Tick what Quillon Bank sent. Keep their files and reply yourself: Downlink keeps only what you tick and your note.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
       <ol class="timeline mt-3" aria-label="Progress">
         <li><span class="when">30 Mar</span><span class="what">Sent by email. Due 30 Apr.</span></li>
         <li><span class="when">28 Apr</span><span class="what">Answered in part. "A copy and the purposes came."</span></li>
         <li class="next"><span class="what">Next: ask for the 4 missing things, or complain</span></li>
       </ol>
-      <div><span class="btn text">Undo the last change</span></div>
-      <div class="label mt-4">What came</div>
+      <div><button type="button" class="fo-Button-button fo-Button-text">Undo the last change</button></div>
+      <div class="fo-SectionLabel-label mt-4">What came</div>
       <div class="cols" style="gap: var(--space-2) var(--space-4)">
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div>A copy of the data</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div>Why they use it</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Who they shared it with</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>How long they keep it</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Where it came from, if not from you</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Your rights, and how to complain</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>A copy of the data</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Why they use it</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Who they shared it with</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>How long they keep it</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Where it came from, if not from you</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Your rights, and how to complain</div></div></div>
       </div>
       <div class="box mt-4 hstack" style="padding: var(--space-3) var(--space-4)">
         <div class="grow"><div class="medium">4 things are missing</div><div class="small secondary">A reminder can name them. The deadline has passed, so you can also complain.</div></div>
-        <span class="btn primary">Write a reminder</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Write a reminder</button>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
         <span class="small muted">Status: answered in part, 28 Apr.</span>
-        <span class="btn push">Close as done</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet push">Close as done</button>
       </div>
     </section>
   </div>

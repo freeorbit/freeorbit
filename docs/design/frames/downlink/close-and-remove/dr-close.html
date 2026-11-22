@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>dr-close</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-shell="none">
 <aside class="shell"></aside>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
   </header>
 
   <div class="split mt-3">
@@ -19,30 +20,30 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Close the request to Fjordlys?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Close the request to Fjordlys?</h2></div>
     <p class="secondary">It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
 
-    <div class="label mt-4">How did it end?</div>
-    <div class="choices">
-      <span class="btn selected">Done</span>
-      <span class="btn">Given up</span>
+    <div class="fo-SectionLabel-label mt-4">How did it end?</div>
+    <div class="fo-Button-choices" role="group">
+      <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">Done</button>
+      <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Given up</button>
     </div>
-    <div class="field area placeholder mt-3">A note, if you want one</div>
+    <textarea class="fo-Field-field fo-Field-area mt-3" style="display: block; width: 100%" placeholder="A note, if you want one"></textarea>
 
     <div class="box mt-4" style="padding: var(--space-3) var(--space-4)">
       <div class="hstack tight"><span class="i md i-calendar-clock"></span><span class="medium">Check again later</span></div>
       <p class="small secondary mt-1">This was a deletion. Pick a day to ask Fjordlys what it still holds. The overview lists it from that day.</p>
       <div class="hstack mt-2">
-        <span class="seg"><span class="on">In 6 months</span><span>Pick a date</span><span>No check</span></span>
+        <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">In 6 months</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Pick a date</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">No check</button></span>
         <span class="small muted">14 Nov 2026</span>
       </div>
     </div>
 
-    <div class="dialog-actions" style="margin-top: var(--space-5)">
-      <span class="btn">Cancel</span>
-      <span class="btn primary">Close as done</span>
+    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-5)">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-primary">Close as done</button>
     </div>
   </div>
 </div>

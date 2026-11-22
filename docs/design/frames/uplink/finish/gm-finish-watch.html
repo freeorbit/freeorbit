@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-finish-watch</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
@@ -13,54 +14,54 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Finish</div>
-    <h1 class="title">Finish</h1>
-    <span class="pill s-progress">In progress</span>
-    <p class="lead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Finish</span></span></nav>
+    <h1 class="fo-PageHeader-title">Finish</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
+    <p class="fo-PageHeader-barLead">Catch services you missed, take a final Google backup, then decide what happens to Gmail.</p>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="steps vstack tight" style="gap: 2px">
-      <div class="step open"><div class="row-title hstack tight"><span class="i md i-eye"></span>Watch for services you missed</div><div class="row-detail status s-progress">Watching. 2 new to review.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-archive"></span>Final Takeout backup</div><div class="row-detail status s-none">Not done yet.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-mail-x"></span>Retire Gmail</div><div class="row-detail status s-none">Waits for the backup.</div></div>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-eye"></span>Watch for services you missed</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Watching. 2 new to review.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Final Takeout backup</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not done yet.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail-x"></span>Retire Gmail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Waits for the backup.</span></span></span></button>
     </div>
 
-    <section class="panel fill" style="padding-top: var(--space-5)">
+    <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
       <div class="hstack tight">
         <h2 class="h2">Watch for services you missed</h2>
-        <span class="pill s-progress">Watching</span>
+        <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Watching</span></span>
       </div>
 
-      <div class="help mt-3" style="background: var(--color-bg)">
-        <div class="grow">
-          <div class="help-title">About watching</div>
-          <p class="help-body">Your Takeout is a snapshot. This app reads the senders of mail that Gmail forwards to mara.lindqvist@newmail.example.net, when it starts and while it is open. Nothing is added to Accounts until you accept it.</p>
+      <aside class="fo-HelpStrip-strip mt-3" style="background: var(--color-bg)"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About watching</div>
+          <p class="fo-HelpStrip-body">Your Takeout is a snapshot. This app reads the senders of mail that Gmail forwards to mara.lindqvist@newmail.example.net, when it starts and while it is open. Nothing is added to Accounts until you accept it.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
 
-      <div class="inset hstack small">
+      <div class="fo-Box-inset hstack small">
         <span class="secondary">Checked today at 09:14. 214 forwarded messages since your Takeout of 28 October.</span>
         <a class="push">Check now</a>
       </div>
 
-      <div class="hstack mt-4"><span class="label" style="margin: 0">New services</span><span class="small muted push">2 to review</span></div>
+      <div class="hstack mt-4"><span class="fo-SectionLabel-label" style="margin: 0">New services</span><span class="small muted push">2 to review</span></div>
       <div class="rows2 mt-2">
         <div>
           <span><span class="medium">Dropbox</span><br><span class="small muted">billing@lumen-energy.test · 3 messages, first on 4 November · Statement</span></span>
-          <span class="acts"><span class="btn small">Dismiss</span><span class="btn small primary">Add to Accounts</span></span>
+          <span class="acts"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Dismiss</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Add to Accounts</button></span>
         </div>
         <div>
           <span><span class="medium">Parkwise</span><br><span class="small muted">no-reply@strava.com · 1 message on 5 November · Sign-up</span></span>
-          <span class="acts"><span class="btn small">Dismiss</span><span class="btn small primary">Add to Accounts</span></span>
+          <span class="acts"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Dismiss</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Add to Accounts</button></span>
         </div>
       </div>
       <p class="small faint mt-2">An added service starts as To do in Accounts. 1 dismissed earlier stays dismissed. <a>Show dismissed</a></p>
 
       <div class="hstack" style="margin-top: auto">
-        <span class="btn small">Stop watching</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Stop watching</button>
         <span class="small muted">Watching goes on after you finish, until you stop it here.</span>
       </div>
     </section>

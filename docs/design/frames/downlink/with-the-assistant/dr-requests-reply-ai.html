@@ -3,58 +3,59 @@
 <head>
 <meta charset="utf-8">
 <title>dr-requests-reply-ai</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both" data-ai-on>
 <main class="content with-panel">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
     <span class="small muted">2 late · 1 to follow up · 1 due in 7 days</span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </header>
 
   <div class="split" style="grid-template-columns: 250px 1fr">
-    <section class="panel tight fill">
-      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">5 companies</span></div>
-      <div class="group-head"><span class="chev"></span>Follow up<span class="count">3</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail status s-waiting">Late 34 days</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail status s-failed">Refused</div></div></div>
-        <div class="row compact open"><div class="grow"><div class="row-title">Quillon Bank</div><div class="row-detail status s-waiting">Late 14 days</div></div></div>
-      </div>
-      <div class="group-head"><span class="chev"></span>Wait<span class="count">2</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Larkspur Rail</div><div class="row-detail status s-progress">Extended to 2 Jun</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Moss &amp; Pike</div><div class="row-detail status s-progress">Due 20 May</div></div></div>
-      </div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Follow up</span><span class="fo-ListGroup-count">3</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Follow up">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late 34 days</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Refused</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Late 14 days</span></span></span></span></button>
+      </div></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">2</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Wait">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Extended to 2 Jun</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 20 May</span></span></span></span></button>
+      </div></div>
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
     </section>
 
-    <section class="panel tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill">
       <div class="hstack tight">
         <h2 class="h2">Quillon Bank</h2>
-        <span class="pill">UK GDPR</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
         <span class="small muted">A copy of my data</span>
-        <span class="btn small danger push">Remove</span>
+        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
       </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="small status s-done">Done</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-done">Sent 30 Mar</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="small status s-waiting">Answered in part</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">Reminder offered</span></li></ol>
+      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 30 Mar</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Answered in part</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Reminder offered</span></span></li></ol>
       <div class="history mt-3">
         <span class="when">30 Mar</span><span>Sent by email. Due 30 Apr.</span>
         <span class="when">28 Apr</span><span>Answered in part.</span>
       </div>
-      <div class="hstack mt-4"><span class="label" style="margin: 0">What came</span><span class="btn small push"><span class="i i-sparkles"></span>Is it complete?</span></div>
+      <div class="hstack mt-4"><span class="fo-SectionLabel-label" style="margin: 0">What came</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push"><span class="i i-sparkles"></span>Is it complete?</button></div>
       <div class="vstack mt-2" style="gap: var(--space-2)">
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div>A copy of the data</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div>Why they use it</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Who they shared it with</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>How long they keep it</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Where it came from, if not from you</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div>Your rights, and how to complain</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>A copy of the data</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Why they use it</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Who they shared it with</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>How long they keep it</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Where it came from, if not from you</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div>Your rights, and how to complain</div></div></div>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
-        <span class="btn primary">Write a reminder</span>
-        <span class="btn push">Close as done</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Write a reminder</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet push">Close as done</button>
       </div>
     </section>
   </div>
@@ -63,10 +64,10 @@
   <div class="hstack tight" style="min-height: 32px">
     <span class="h3">Assistant</span>
   </div>
-  <div class="hstack tight mt-2"><span class="select" style="flex: 1">Gemma 4 E4B</span><span class="pill">This computer</span></div>
+  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
   <div class="small muted mt-2">What this helper is told</div>
-  <div class="label mt-2">About: Quillon Bank, this request</div>
-  <div class="bubble user mt-2">Is this answer complete? "Attached is a PDF of your account data. We use it to run your account and meet our legal duties. You can complain to the ICO."</div>
+  <div class="fo-SectionLabel-label mt-2">About: Quillon Bank, this request</div>
+  <div class="fo-AssistantPanel-you mt-2">Is this answer complete? "Attached is a PDF of your account data. We use it to run your account and meet our legal duties. You can complain to the ICO."</div>
   <div class="vstack mt-4" style="font-size: 13px">
     <p>Reading it against what a full answer to a request for a copy contains:</p>
     <p><strong>Seems answered:</strong> a copy of the data, why they use it, and your right to complain.</p>
@@ -75,7 +76,7 @@
   </div>
   <div class="ask" style="margin-top: auto">
     <span class="grow small faint">Paste a reply or ask about it</span>
-    <span class="btn small">Ask</span>
+    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
   </div>
   <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
 </aside>

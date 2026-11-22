@@ -8,6 +8,51 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-038](closed/2026-W47.md#perf-038) | High | verified | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
+| [PERF-044](closed/2026-W47.md#perf-044) | Medium | verified | Pausing a Guides run waits for every web task already running | plugins/uplink/backend/src/services/guides/run.rs:288 |
+| [SEC-106](closed/2026-W47.md#sec-106) | Low | verified | A grouped Gmail body fetch holds up to 50 unchecked bodies before the size check | plugins/uplink/backend/src/gmail_imap/pass.rs fetch_bodies |
+| [SEC-107](closed/2026-W47.md#sec-107) | Low | verified | A Claude reply whose usage cannot be read counts as free | crates/core/src/ai/claude/task.rs:292 |
+| [SEC-108](closed/2026-W47.md#sec-108) | Low | verified | A body the server does not return is copied as an empty message and counted as copied | plugins/uplink/backend/src/gmail_imap/pass.rs:167 |
+| [SEC-109](closed/2026-W47.md#sec-109) | Low | verified | The Guides confirmation and the manifest leave out that each service's category is sent | plugins/uplink/backend/src/services/guides/request.rs:34 |
+| [ERR-081](closed/2026-W47.md#err-081) | Low | verified | The Guides search and category carry over between Find new and Check existing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:95 |
+| [MOD-250](closed/2026-W47.md#mod-250) | Low | verified | The N fewer or more count sentence is written twice | plugins/uplink/ui/src/pages/move/MoveCheck.tsx:179 |
+| [MOD-251](closed/2026-W47.md#mod-251) | Low | verified | Move pages group numbers with the machine's locale, not the ui-kit's grouped | plugins/uplink/ui/src/pages/move/moveNotes.ts:23 |
+| [MOD-252](closed/2026-W47.md#mod-252) | Info | verified | SelectableRow's flat style is declared in two places | packages/ui-kit/src/content/SelectableRow/SelectableRow.module.css:65 |
+| [TEST-050](closed/2026-W47.md#test-050) | Low | verified | Downlink's today() is tested in companyLines.test.ts | plugins/downlink/ui/src/text/companyLines.test.ts:36 |
+| [UI-020](closed/2026-W47.md#ui-020) | Low | verified | The finished scan still says the checklist fills in as the scan goes | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:110 |
+| [UI-021](closed/2026-W47.md#ui-021) | Low | verified | The new-permission box says one more thing while it lists every new line | apps/desktop/src/routes/catalog/PluginDetail.tsx:251 |
+| [CMT-065](closed/2026-W47.md#cmt-065) | Low | verified | Accounts' comment says three tabs | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:215 |
+| [CMT-066](closed/2026-W47.md#cmt-066) | Low | verified | A stray comment and a garbled reference in Uplink's format.ts | plugins/uplink/ui/src/text/format.ts:137 |
+| [CMT-067](closed/2026-W47.md#cmt-067) | Low | verified | ProposalAsk's doc names a field that does not exist | crates/plugin-api/src/assistant.rs:50 |
+| [CMT-068](closed/2026-W47.md#cmt-068) | Low | verified | The checklist bar's comment says the active filter is bold, but Done never is | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:19 |
+| [CMT-069](closed/2026-W47.md#cmt-069) | Info | verified | switchOptions has no comment | plugins/uplink/ui/src/pages/accounts/guide/foundView.ts:17 |
+| [PERF-011](closed/2026-W47.md#perf-011) | Low | verified | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
+| [MOD-247](closed/2026-W47.md#mod-247) | Info | verified | Counts are pluralised by hand across pages while the ui-kit has counted | packages/ui-kit/src/text/format.ts:7 |
+| [SEC-110](closed/2026-W47.md#sec-110) | Low | verified | A restored backup picks the SMTP server Tell's confirmation offers, and a Send gives it the new mailbox password | crates/core/src/data_folder/backup.rs:349 |
+| [PERF-055](closed/2026-W47.md#perf-055) | High | verified | A paused Gmail read rewrites every message read so far, and a resume reads them all back before its first progress | plugins/uplink/backend/src/gmail_imap/mod.rs:317 |
+| [ERR-083](closed/2026-W47.md#err-083) | Medium | verified | Signing in to Gmail again resumes the old paused read, and a paused read cuts the labels the scan and copy read | plugins/uplink/backend/src/gmail_imap/mod.rs:135 |
+| [PERF-056](closed/2026-W47.md#perf-056) | Low | verified | A stopped Claude round keeps running for up to 300 s outside the three-at-once limit | crates/core/src/ai/claude/task.rs:233 |
+| [PERF-058](closed/2026-W47.md#perf-058) | Low | verified | A resumed Gmail read counts the rest of a folder by fetching every later UID | plugins/uplink/backend/src/imap.rs:462 |
+| [PERF-059](closed/2026-W47.md#perf-059) | Low | verified | Guides rebuilds every pick row each render, so FindNew's memos miss and rows with added tasks always redraw | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:118 |
+| [TEST-053](closed/2026-W47.md#test-053) | Low | verified | The Gmail read's resume fallbacks have no test, and a changed UIDVALIDITY counts the folder twice | plugins/uplink/backend/src/gmail_imap/mod.rs:351 |
+| [TEST-054](closed/2026-W47.md#test-054) | Low | verified | No Uplink test shows a pause stops a Guides run's running web tasks | plugins/uplink/backend/src/services/guides/run.rs:238 |
+| [MOD-268](closed/2026-W47.md#mod-268) | Low | verified | send_rounds writes count-the-rest-of-the-share three times | crates/core/src/ai/claude/task.rs:320 |
+| [MOD-269](closed/2026-W47.md#mod-269) | Low | verified | PluginContext::web_task is used only by core's tests | crates/plugin-api/src/context.rs:192 |
+| [MOD-270](closed/2026-W47.md#mod-270) | Low | verified | The watch's newer-Takeout day uses SQLite's clock, not the app's today | plugins/uplink/backend/src/finish/store.rs:95 |
+| [MOD-272](closed/2026-W47.md#mod-272) | Low | verified | app::settings re-exports storage::settings, and the store calls itself through it | crates/core/src/app/mod.rs:5 |
+| [MOD-273](closed/2026-W47.md#mod-273) | Low | verified | services/store.rs is 608 lines | plugins/uplink/backend/src/services/store.rs:1 |
+| [CMT-072](closed/2026-W47.md#cmt-072) | Low | verified | Comments that no longer hold after 38s | plugins/uplink/backend/src/gmail_imap/store.rs:1 |
+| [UI-023](closed/2026-W47.md#ui-023) | Low | verified | The empty checklist says it fills in as the scan goes, whatever the scan's state | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:180 |
+| [DATA-001](closed/2026-W47.md#data-001) | Info | verified | The model leaves out gmail_imap_message.is_read's check | docs/plugins/uplink/data-model/gmail-imap.md:25 |
+| [MOD-280](closed/2026-W47.md#mod-280) | Low | verified | A busy Button still submits a form | packages/ui-kit/src/controls/Button/Button.tsx |
+| [CMT-074](closed/2026-W47.md#cmt-074) | Info | verified | Picked::source has no comment | plugins/uplink/backend/src/services/ship/pick.rs:60 |
+| [UI-024](closed/2026-W47.md#ui-024) | Medium | verified | DateField remounts its input when the refusal tip appears, so focus is lost | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:22 |
+| [PERF-061](closed/2026-W47.md#perf-061) | Low | verified | The busy progress bar animates left forever | packages/ui-kit/src/feedback/Progress/Progress.module.css |
+| [CMT-075](closed/2026-W47.md#cmt-075) | Low | verified | missingArchiveLine's comment sits over archiveAsideLine | plugins/uplink/ui/src/text/format.ts:228 |
+| [MOD-284](closed/2026-W47.md#mod-284) | Low | verified | GuideEditor is 144 lines, over the 100-line limit | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:197 |
+| [MOD-285](closed/2026-W47.md#mod-285) | Low | verified | The write-or-check routine is written twice | tools/design/kit-css.mjs:91 |
+| [MOD-286](closed/2026-W47.md#mod-286) | Low | verified | kit.css class names have no collision guard | tools/design/kit-css.mjs:33 |
+| [TEST-055](closed/2026-W47.md#test-055) | Low | verified | The kit styles check's compare is untested | tools/design/kit-css.test.mjs |
 | [PERF-060](closed/2026-W47.md#perf-060) | Medium | verified | The Shipping list parses the whole catalog once per candidate service | plugins/uplink/backend/src/services/ship/mod.rs |
 | [MOD-275](closed/2026-W47.md#mod-275) | Low | verified | ShipMany retypes the services folder path | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipMany.tsx |
 | [MOD-276](closed/2026-W47.md#mod-276) | Low | verified | ShipView is about 120 lines, and Choose-repo and the status mapping are written twice | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipView.tsx |

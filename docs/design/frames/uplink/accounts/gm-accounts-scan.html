@@ -3,56 +3,57 @@
 <head>
 <meta charset="utf-8">
 <title>gm-accounts-scan</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="gmail" data-jobs='[["Scanning mail", "48%", 48]]'>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="tabs">
-    <span class="tab active">Scan <span class="status">48%</span></span>
-    <span class="tab">Checklist <span class="status">86 so far</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Scan <span class="fo-PageTabs-note">48%</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">86 so far</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
-  <div class="help">
-    <div class="grow">
-      <div class="help-title">About the scan</div>
-      <p class="help-body">Reads who wrote, who you wrote to, and the subject. Mail you deleted cannot be found. You can add a service by name. It does not send mail or change Gmail.</p>
+  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+    <div class="fo-HelpStrip-copy">
+      <div class="fo-HelpStrip-title">About the scan</div>
+      <p class="fo-HelpStrip-body">Reads who wrote, who you wrote to, and the subject. Mail you deleted cannot be found. You can add a service by name. It does not send mail or change Gmail.</p>
     </div>
-    <span class="help-hide">Hide</span>
-  </div>
+    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+  </aside>
 
-  <section class="panel hstack mb-4" style="gap: var(--space-5)">
+  <section class="fo-Box-panel hstack mb-4" style="gap: var(--space-5)">
     <div class="grow">
       <div class="hstack tight">
         <h2 class="h2">Scanning your Takeout</h2>
-        <span class="pill s-progress">In progress</span>
+        <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
       </div>
-      <div class="progress mt-2"><span class="s-progress" style="width: 48%"></span></div>
+      <div class="fo-Progress-bar mt-2"><span class="fo-Progress-progress" style="width: 48%"></span></div>
       <p class="small secondary mt-2">61,240 of 127,500 messages read · 86 services found so far</p>
     </div>
-    <span class="btn"><span class="i i-pause"></span>Pause</span>
+    <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-pause"></span>Pause</button>
   </section>
 
-  <section class="panel fill" style="flex: 1">
-    <div class="label">Found so far, newest first</div>
-    <div class="rows plain">
-      <div class="row compact"><div class="grow"><div class="row-title">Chase</div><div class="row-detail">214 messages · 2016–2025 · sign-up, statements</div></div><span class="pill">Finance</span></div>
-      <div class="row compact"><div class="grow"><div class="row-title">Wise</div><div class="row-detail">18 messages · 2021–2025 · receipts</div></div><span class="pill">Finance</span></div>
-      <div class="row compact"><div class="grow"><div class="row-title">Tax office online account</div><div class="row-detail">1 message · 2024 · you wrote to them</div></div><span class="pill">Government</span></div>
-      <div class="row compact"><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">2 messages · 2022</div></div><span class="pill">Unsorted</span></div>
-      <div class="row compact"><div class="grow"><div class="row-title">Weekend Recipes</div><div class="row-detail">36 messages · 2020–2025 · newsletter</div></div><span class="pill">Newsletters</span></div>
+  <section class="fo-Box-panel fill" style="flex: 1">
+    <div class="fo-SectionLabel-label">Found so far, newest first</div>
+    <div class="fo-Box-rows fo-Box-plain">
+      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Chase</div><div class="fo-InfoList-detail">214 messages · 2016–2025 · sign-up, statements</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></div>
+      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Wise</div><div class="fo-InfoList-detail">18 messages · 2021–2025 · receipts</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></div>
+      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Tax office online account</div><div class="fo-InfoList-detail">1 message · 2024 · you wrote to them</div></div><span class="fo-Pill-pill fo-Pill-neutral">Government</span></div>
+      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Riverside Climbing</div><div class="fo-InfoList-detail">2 messages · 2022</div></div><span class="fo-Pill-pill fo-Pill-neutral">Unsorted</span></div>
+      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Weekend Recipes</div><div class="fo-InfoList-detail">36 messages · 2020–2025 · newsletter</div></div><span class="fo-Pill-pill fo-Pill-neutral">Newsletters</span></div>
     </div>
 
     <div class="hstack" style="margin-top: auto">
       <span class="small faint">The checklist fills in as the scan goes. You can work on it now.</span>
-      <span class="btn push">Open checklist</span>
+      <button type="button" class="fo-Button-button fo-Button-quiet push">Open checklist</button>
     </div>
   </section>
 </main>

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>app-handover</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-shell="none">
 <aside class="shell"></aside>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
   </header>
 
   <div class="ghost" style="height: 40px; margin-top: 16px"></div>
@@ -21,33 +22,33 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
     <div class="hstack tight"><span class="i md i-mail"></span><span class="i i-chevron-right faint"></span><span class="i md i-satellite-dish"></span></div>
-    <h2 class="h2 mt-2">Send services to Downlink?</h2>
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Send services to Downlink?</h2></div>
     <p class="secondary">Downlink gets a copy of what you tick, once. It cannot read Uplink, and Uplink cannot read Downlink.</p>
 
-    <div class="hstack mt-3"><span class="label" style="margin: 0">What goes</span><span class="small muted push">Name and domains only · 11 of 13 ticked</span></div>
-    <div class="rows bordered" style="max-height: 222px; overflow: auto">
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Brightcart</div><div class="row-detail">brightcart.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Northwind Air</div><div class="row-detail">northwind-air.example, mail.northwind-air.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Kestrel Bank</div><div class="row-detail">kestrelbank.example</div></div></div>
-      <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Riverside Climbing</div><div class="row-detail">riverside-climbing.example · skipped in Uplink</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Copperleaf Books</div><div class="row-detail">copperleaf-books.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Spotify</div><div class="row-detail">No domain · you added this</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Quiet Pages</div><div class="row-detail">quietpages.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Fern &amp; Field</div><div class="row-detail">fernandfield.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Orbit Cinemas</div><div class="row-detail">orbitcinemas.example, tickets.orbitcinemas.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Pebble Post</div><div class="row-detail">pebblepost.example</div></div></div>
-      <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Tidewater Gym</div><div class="row-detail">tidewatergym.example · skipped in Uplink</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Saltmarsh Energy</div><div class="row-detail">saltmarsh-energy.example</div></div></div>
-      <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Juniper Rail</div><div class="row-detail">juniperrail.example</div></div></div>
+    <div class="hstack mt-3"><span class="fo-SectionLabel-label" style="margin: 0">What goes</span><span class="small muted push">Name and domains only · 11 of 13 ticked</span></div>
+    <div class="fo-Box-rows" style="max-height: 222px; overflow: auto">
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Brightcart</div><div class="fo-InfoList-detail">brightcart.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Northwind Air</div><div class="fo-InfoList-detail">northwind-air.example, mail.northwind-air.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Kestrel Bank</div><div class="fo-InfoList-detail">kestrelbank.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Riverside Climbing</div><div class="fo-InfoList-detail">riverside-climbing.example · skipped in Uplink</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Copperleaf Books</div><div class="fo-InfoList-detail">copperleaf-books.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Spotify</div><div class="fo-InfoList-detail">No domain · you added this</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Quiet Pages</div><div class="fo-InfoList-detail">quietpages.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Fern &amp; Field</div><div class="fo-InfoList-detail">fernandfield.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Orbit Cinemas</div><div class="fo-InfoList-detail">orbitcinemas.example, tickets.orbitcinemas.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Pebble Post</div><div class="fo-InfoList-detail">pebblepost.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Tidewater Gym</div><div class="fo-InfoList-detail">tidewatergym.example · skipped in Uplink</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Saltmarsh Energy</div><div class="fo-InfoList-detail">saltmarsh-energy.example</div></div></div>
+      <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Juniper Rail</div><div class="fo-InfoList-detail">juniperrail.example</div></div></div>
     </div>
     <p class="small muted mt-2">Only what is shown goes. Nothing else Uplink keeps is sent, and nothing leaves this computer.</p>
 
-    <div class="dialog-actions" style="margin-top: var(--space-5)">
-      <span class="btn">Cancel</span>
-      <span class="btn primary">Send 11 services</span>
+    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-5)">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-primary">Send 11 services</button>
     </div>
   </div>
 </div>

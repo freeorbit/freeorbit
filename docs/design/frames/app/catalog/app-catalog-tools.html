@@ -3,67 +3,68 @@
 <head>
 <meta charset="utf-8">
 <title>app-catalog-tools</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="catalog" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
-    <h1 class="title">Catalog</h1>
-    <p class="lead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+    <h1 class="fo-PageHeader-title">Catalog</h1>
+    <p class="fo-PageHeader-barLead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
   </header>
 
   <div class="split">
     <div>
-      <div class="label">Installed</div>
-      <div class="card selected hstack">
-        <span class="i md i-mail" style="align-self: flex-start"></span>
-        <div class="grow">
-          <div class="row-title">Uplink</div>
-          <div class="row-detail">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</div>
-        </div>
-        <span class="pill accent">Installed</span>
-      </div>
-      <div class="label mt-5">Built in</div>
-      <div class="card hstack"><span class="i md i-satellite-dish" style="align-self: flex-start"></span><div class="grow"><div class="row-title">Downlink</div><div class="row-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</div></div><span class="pill">Not installed</span></div>
+      <div class="fo-SectionLabel-label">Installed</div>
+      <button type="button" class="fo-SelectableRow-row fo-SelectableRow-selected" role="option" aria-selected="true">
+        <span class="fo-SelectableRow-leading"><span class="i md i-mail" style="align-self: flex-start"></span></span>
+        <span class="fo-SelectableRow-text">
+          <span class="fo-SelectableRow-title">Uplink</span>
+          <span class="fo-SelectableRow-detail">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</span>
+        </span>
+        <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Installed</span></span>
+      </button>
+      <div class="fo-SectionLabel-label mt-5">Built in</div>
+      <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false"><span class="fo-SelectableRow-leading"><span class="i md i-satellite-dish" style="align-self: flex-start"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Downlink</span><span class="fo-SelectableRow-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Not installed</span></span></button>
 
-      <div class="label mt-5">Coming later</div>
+      <div class="fo-SectionLabel-label mt-5">Coming later</div>
       <div class="vstack tight">
-        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
-        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Drive</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
+        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
       </div>
     </div>
-    <section class="panel fill">
+    <section class="fo-Box-panel fill">
       <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
       <p class="secondary mt-2">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</p>
       <div class="hstack tight mt-3">
-        <span class="pill">Built in</span>
-        <span class="pill">Version 1.2</span>
-        <span class="pill accent">Works without AI</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Built in</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Version 1.2</span>
+        <span class="fo-Pill-pill fo-Pill-accent">Works without AI</span>
       </div>
-      <div class="rows mt-4">
-        <div class="row">
-          <div class="grow">
-            <div class="row-title">Your move</div>
-            <div class="row-detail">Prepare done. Move in progress. Accounts and Finish not started.</div>
+      <div class="fo-Box-rows mt-4">
+        <div class="fo-Box-row">
+          <div class="fo-Box-grow">
+            <div class="fo-InfoList-title">Your move</div>
+            <div class="fo-InfoList-detail">Prepare done. Move in progress. Accounts and Finish not started.</div>
           </div>
-          <span class="btn primary">Open</span>
+          <button type="button" class="fo-Button-button fo-Button-primary">Open</button>
         </div>
       </div>
-      <div class="label mt-4">What it will use</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="medium">Gmail, from a Takeout archive or IMAP with an app password</div><div class="row-detail">Read-only. Nothing is changed without its own confirm.</div></div><span class="row-trail accent-text">Read-only</span></div>
-        <div class="row"><div class="grow"><div class="medium">Your new mailbox</div><div class="row-detail">The plugin can add and change what this account holds.</div></div><span class="row-trail accent-text">Can change</span></div>
+      <div class="fo-SectionLabel-label mt-4">What it will use</div>
+      <div class="fo-Box-rows">
+        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><span class="fo-InfoList-trailing accent-text">Read-only</span></div>
+        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><span class="fo-InfoList-trailing accent-text">Can change</span></div>
       </div>
-      <div class="label mt-4">Tools it can use</div>
-      <div class="rows">
-        <div class="row"><div class="grow"><div class="medium">Search the web</div><div class="row-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div></div><span class="select">Ask each time</span></div>
-        <div class="row"><div class="grow"><div class="medium">Read a web page</div><div class="row-detail">Sends up to 3 addresses from that search. Uses fetch_page on 192.168.1.20.</div></div><span class="select">Allow</span></div>
+      <div class="fo-SectionLabel-label mt-4">Tools it can use</div>
+      <div class="fo-Box-rows">
+        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Search the web</div><div class="fo-InfoList-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div></div><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div></div>
+        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Read a web page</div><div class="fo-InfoList-detail">Sends up to 3 addresses from that search. Uses fetch_page on 192.168.1.20.</div></div><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Allow</span><span class="i i-chevron-down"></span></button></div></div>
       </div>
       <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
-        <span class="btn">Turn off</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet">Turn off</button>
         <span class="small muted">Hides it and keeps your data.</span>
-        <span class="btn danger push">Uninstall</span>
+        <button type="button" class="fo-Button-button fo-Button-danger push">Uninstall</button>
       </div>
     </section>
   </div>

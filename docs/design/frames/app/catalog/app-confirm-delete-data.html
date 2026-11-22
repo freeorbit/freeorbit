@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-confirm-delete-data</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="catalog" data-plugins="off">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
-    <h1 class="title">Catalog</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+    <h1 class="fo-PageHeader-title">Catalog</h1>
   </header>
   <div class="split" style="margin-top: 60px">
     <div class="vstack tight">
@@ -21,28 +22,28 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Delete Uplink data?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Delete Uplink data?</h2></div>
     <p class="secondary">This cannot be undone. If you want to come back to this move later, back it up first in Settings.</p>
 
-    <div class="label danger mt-3">Deleted from this computer</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label danger mt-3">Deleted from this computer</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>Your checklist of 142 services and their status</li>
       <li>Your move progress and choices</li>
       <li>38 MB of saved mail headers</li>
     </ul>
 
-    <div class="label accent mt-4">Not deleted</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label accent mt-4">Not deleted</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>Your Gmail account, and any mail in it</li>
       <li>Anything already copied to your new provider</li>
       <li>Backup files you saved</li>
     </ul>
 
-    <div class="dialog-actions">
-      <span class="btn">Cancel</span>
-      <span class="btn danger-solid">Delete data</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Delete data</button>
     </div>
   </div>
 </div>

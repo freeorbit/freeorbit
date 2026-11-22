@@ -3,45 +3,46 @@
 <head>
 <meta charset="utf-8">
 <title>dr-prepare-companies</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Prepare</div>
-    <h1 class="title">Prepare</h1>
-    <span class="pill s-done">Done</span>
-    <p class="lead">Say where you live, then pick the companies to ask.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
+    <h1 class="fo-PageHeader-title">Prepare</h1>
+    <span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span>
+    <p class="fo-PageHeader-barLead">Say where you live, then pick the companies to ask.</p>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="vstack" style="gap: 0">
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-globe"></span>Where you live</div><div class="small status s-done">United Kingdom, UK GDPR</div></div>
-      <div class="step open"><div class="row-title hstack tight"><span class="i md i-building-2"></span>Companies</div><div class="small status s-done">4 on your list</div></div>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-globe"></span>Where you live</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>United Kingdom, UK GDPR</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-building-2"></span>Companies</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>4 on your list</span></span></span></button>
     </div>
 
-    <section class="panel fill">
+    <section class="fo-Box-panel fill">
       <div class="hstack"><h2 class="h2">Companies</h2><span class="small muted push">4 on your list · 1 added by you</span></div>
 
-      <div class="help mt-3 mb-3">
-        <div class="grow">
-          <div class="help-title">About the company list</div>
-          <p class="help-body">The list comes from an open database of privacy contacts, checked before it ships. It can be out of date, and the company's own privacy policy has the last word.</p>
+      <aside class="fo-HelpStrip-strip mt-3 mb-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About the company list</div>
+          <p class="fo-HelpStrip-body">The list comes from an open database of privacy contacts, checked before it ships. It can be out of date, and the company's own privacy policy has the last word.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
 
-      <div class="field hstack tight"><span class="i i-search"></span>bright</div>
+      <label class="fo-SearchField-search"><span class="i i-search"></span><input type="search" value="bright"></label>
 
-      <div class="rows bordered mt-2">
-        <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail">privacy@brightkettle.test · checked Mar 2026</div></div><span class="row-trail">On your list</span></div>
-        <div class="row compact"><span class="box-check on">✓</span><div class="grow"><div class="row-title">Quillon Bank</div><div class="row-detail">privacy@quillon.test · web form · post · checked Mar 2026</div></div><span class="row-trail accent-text">Picked</span></div>
-        <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Tamarind Outfitters</div><div class="row-detail">privacy@tamarind.test · checked Mar 2026 · The law may not reach this company: it says it has no presence in the UK.</div></div><span class="row-trail"></span></div>
-        <div class="row compact"><span class="box-check"></span><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail">Post only: Hollin &amp; Daughters, 12 Testing Lane, Leeds ZZ99 4HD · checked Mar 2026</div></div><span class="row-trail"></span></div>
+      <div class="fo-Box-rows mt-2">
+        <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Bright Kettle</div><div class="fo-InfoList-detail">privacy@brightkettle.test · checked Mar 2026</div></div><span class="fo-InfoList-trailing">On your list</span></div>
+        <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Quillon Bank</div><div class="fo-InfoList-detail">privacy@quillon.test · web form · post · checked Mar 2026</div></div><span class="fo-InfoList-trailing accent-text">Picked</span></div>
+        <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Tamarind Outfitters</div><div class="fo-InfoList-detail">privacy@tamarind.test · checked Mar 2026 · The law may not reach this company: it says it has no presence in the UK.</div></div><span class="fo-InfoList-trailing"></span></div>
+        <div class="fo-Box-row fo-Box-compact"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><div class="fo-Box-grow"><div class="fo-InfoList-title">Hollin &amp; Daughters</div><div class="fo-InfoList-detail">Post only: Hollin &amp; Daughters, 12 Testing Lane, Leeds ZZ99 4HD · checked Mar 2026</div></div><span class="fo-InfoList-trailing"></span></div>
       </div>
 
       <div class="hstack mt-3">
-        <span class="btn primary">Add 1 company</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Add 1 company</button>
         <a class="small hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add one that is not listed</a>
       </div>
     </section>

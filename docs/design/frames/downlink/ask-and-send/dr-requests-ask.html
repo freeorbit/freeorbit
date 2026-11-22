@@ -3,58 +3,59 @@
 <head>
 <meta charset="utf-8">
 <title>dr-requests-ask</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
     <span class="small muted">4 not sent</span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </header>
 
   <div class="split">
-    <section class="panel tight fill">
-      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">4 companies</span></div>
-      <div class="group-head"><span class="chev"></span>Ask<span class="count">4</span></div>
-      <div class="rows bordered">
-        <div class="row compact open"><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail">Not started</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail">Not started</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Larkspur Rail</div><div class="row-detail">Not started</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Moss &amp; Pike</div><div class="row-detail">Not started</div></div><span class="row-trail status s-none">Not sent</span></div>
-      </div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">4 companies</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Ask</span><span class="fo-ListGroup-count">4</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Ask">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">Not started</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+      </div></div>
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
     </section>
 
-    <section class="panel tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill">
       <div class="hstack tight">
         <h2 class="h2">Bright Kettle</h2>
-        <span class="pill">UK GDPR</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
         <span class="small muted">privacy@brightkettle.test</span>
-        <span class="btn small danger push">Remove</span>
+        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
       </div>
-      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="small status s-progress">In progress</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">Not yet</span></li></ol>
-      <div class="help mt-3">
-        <div class="grow">
-          <div class="help-title">About choosing what to ask</div>
-          <p class="help-body">Each choice rests on a right in the UK GDPR: access (article 15), erasure (17), objection to marketing (21), and correction (16). They go in one letter. A copy first shows what the company holds before you ask for anything else.</p>
+      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li></ol>
+      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About choosing what to ask</div>
+          <p class="fo-HelpStrip-body">Each choice rests on a right in the UK GDPR: access (article 15), erasure (17), objection to marketing (21), and correction (16). They go in one letter. A copy first shows what the company holds before you ask for anything else.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
-      <div class="label mt-3">What do you want from Bright Kettle?</div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
+      <div class="fo-SectionLabel-label mt-3">What do you want from Bright Kettle?</div>
       <div class="vstack" style="gap: var(--space-3)">
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div><span class="medium">A copy of my data</span> <span class="small accent-text">Suggested first</span></div><div class="small muted">What they hold, why, who they shared it with, and how long they keep it. It does not change anything.</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div><span class="medium">Delete my data</span></div><div class="small muted">They may keep what another law makes them keep, such as invoices, and it may close your account.</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check"></span></span><div><div><span class="medium">Stop marketing</span></div><div class="small muted">They must stop using your data for marketing. It does not close your account.</div></div></div>
-        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><span class="box-check on">✓</span></span><div><div><span class="medium">Correct my data</span></div><div class="small muted">Say what is wrong and what it should say.</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div><span class="medium">A copy of my data</span> <span class="small accent-text">Suggested first</span></div><div class="small muted">What they hold, why, who they shared it with, and how long they keep it. It does not change anything.</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div><span class="medium">Delete my data</span></div><div class="small muted">They may keep what another law makes them keep, such as invoices, and it may close your account.</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div><span class="medium">Stop marketing</span></div><div class="small muted">They must stop using your data for marketing. It does not close your account.</div></div></div>
+        <div class="hstack tight" style="align-items: flex-start"><span style="padding-top: 3px"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label></span><div><div><span class="medium">Correct my data</span></div><div class="small muted">Say what is wrong and what it should say.</div></div></div>
       </div>
-      <div class="form mt-3" style="max-width: 560px; margin-left: 22px">
-        <div class="field area">My address is listed as 3 Testing Lane. It is 3 Testing Row.</div>
+      <div class="mt-3" style="max-width: 560px; margin-left: 22px">
+        <textarea class="fo-Field-field fo-Field-area" style="display: block; width: 100%">My address is listed as 3 Testing Lane. It is 3 Testing Row.</textarea>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
         <span class="small muted">You can make another request to Bright Kettle later, with its own dates.</span>
-        <span class="btn primary push">Write the letter</span>
+        <button type="button" class="fo-Button-button fo-Button-primary push">Write the letter</button>
       </div>
     </section>
   </div>

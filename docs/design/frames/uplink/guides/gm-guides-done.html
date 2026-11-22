@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-done</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -41,35 +42,35 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">29 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="gwrap">
     <div class="gbar">
-      <span class="seg"><span class="on">Find new · 29</span><span class="">Check existing · 9</span><span class="">Review · 9</span></span>
+      <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Find new · 29</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 9</button></span>
     </div>
-    <section class="panel">
+    <section class="fo-Box-panel">
       <div class="hstack" style="flex-wrap: wrap; gap: var(--space-4)">
-        <span class="status s-done strong">Run finished</span>
+        <span class="fo-Status-status fo-Status-done strong"><span class="i i-circle-check"></span><span>Run finished</span></span>
         <span class="secondary">9 guides found · 3 left out · spent $0.82 of $5.00</span>
       </div>
       <p class="secondary mt-2">Each guide is already on its service in the checklist, marked Not checked yet. Check them now, or when you get to each service.</p>
-      <div class="hstack mt-3"><span class="btn primary">Review 9 guides</span><span class="btn">Back to the list</span></div>
+      <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Review 9 guides</button><button type="button" class="fo-Button-button fo-Button-quiet">Back to the list</button></div>
     </section>
-    <div class="label mt-4">Left out, with the reason</div>
-    <section class="panel tight glist" style="flex: none">
-      <div class="state"><span><span class="medium">Visa card rewards</span> <span class="small muted">Finance</span></span><span class="small status s-skipped">Left out · help page refused</span><span class="small cost" style="text-align: right">$0.04</span></div>
-      <div class="state"><span><span class="medium">City Council Tax</span> <span class="small muted">Government</span></span><span class="small status s-failed">Not kept · a link is not https</span><span class="small cost" style="text-align: right">$0.06</span></div>
-      <div class="state"><span><span class="medium">Harbor Pottery</span> <span class="small muted">Shopping</span></span><span class="small status s-skipped">Left out · no help pages found</span><span class="small cost" style="text-align: right">$0.05</span></div>
+    <div class="fo-SectionLabel-label mt-4">Left out, with the reason</div>
+    <section class="fo-Box-panel fo-Box-tight glist" style="flex: none">
+      <div class="state"><span><span class="medium">Visa card rewards</span> <span class="small muted">Finance</span></span><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Left out · help page refused</span></span><span class="small cost" style="text-align: right">$0.04</span></div>
+      <div class="state"><span><span class="medium">City Council Tax</span> <span class="small muted">Government</span></span><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Not kept · a link is not https</span></span><span class="small cost" style="text-align: right">$0.06</span></div>
+      <div class="state"><span><span class="medium">Harbor Pottery</span> <span class="small muted">Shopping</span></span><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Left out · no help pages found</span></span><span class="small cost" style="text-align: right">$0.05</span></div>
     </section>
     <p class="small muted mt-2">These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.</p>
   </div>

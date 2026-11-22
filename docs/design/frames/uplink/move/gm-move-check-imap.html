@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-move-check-imap</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
@@ -23,54 +24,54 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Move</div>
-    <h1 class="title">Move</h1>
-    <span class="pill s-progress">In progress</span>
-    <p class="lead">Copy mail, contacts and calendar to mara.lindqvist@newmail.example.net, check the copy, then forward new mail. Gmail is not changed.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Move</span></span></nav>
+    <h1 class="fo-PageHeader-title">Move</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
+    <p class="fo-PageHeader-barLead">Copy mail, contacts and calendar to mara.lindqvist@newmail.example.net, check the copy, then forward new mail. Gmail is not changed.</p>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="steps vstack tight" style="gap: 2px">
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-mail"></span>Mail</div><div class="row-detail status s-done">Done. 19,101 of 19,102 copied.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-contact"></span>Contacts</div><div class="row-detail status s-done">Done. Imported in Fastmail.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-calendar"></span>Calendar</div><div class="row-detail status s-skipped">Skipped</div></div>
-      <div class="step open"><div class="row-title hstack tight"><span class="i md i-list-checks"></span>Check the copy</div><div class="row-detail status s-waiting">Archived differs. Waiting on you.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-forward"></span>Forward new mail</div><div class="row-detail status s-none">Not started. Can start now.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-filter"></span>Filters and labels</div><div class="row-detail status s-none">Not started. 14 filters, 22 labels.</div></div>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-mail"></span>Mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. 19,101 of 19,102 copied.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-contact"></span>Contacts</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Imported in Fastmail.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-calendar"></span>Calendar</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Skipped</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-list-checks"></span>Check the copy</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Archived differs. Waiting on you.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-forward"></span>Forward new mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. Can start now.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-filter"></span>Filters and labels</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started. 14 filters, 22 labels.</span></span></span></button>
     </div>
 
-    <section class="panel fill" style="padding-top: var(--space-5)">
+    <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
       <div class="hstack tight">
         <h2 class="h2">Check the copy</h2>
-        <span class="pill s-waiting">Waiting on you</span>
-        <span class="btn small push"><span class="i i-rotate-cw"></span>Count again</span>
+        <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push"><span class="i i-rotate-cw"></span>Count again</button>
       </div>
-      <div class="help mt-3" style="background: var(--color-bg)">
-        <div class="grow">
-          <div class="help-title">About checking the copy</div>
-          <p class="help-body">Each folder is counted in the archive and in mara.lindqvist@newmail.example.net, which this app reads. Counts can differ when Fastmail turns away a message, or when mail already sat in that folder.</p>
+      <aside class="fo-HelpStrip-strip mt-3" style="background: var(--color-bg)"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About checking the copy</div>
+          <p class="fo-HelpStrip-body">Each folder is counted in the archive and in mara.lindqvist@newmail.example.net, which this app reads. Counts can differ when Fastmail turns away a message, or when mail already sat in that folder.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
-      <table class="table">
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
+      <div class="fo-Table-wrap"><table class="fo-Table-table">
         <thead><tr><th>Folder</th><th>In the archive</th><th>At Fastmail</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td class="medium">Inbox</td><td>8,201</td><td>8,201</td><td><span class="status s-done">Same.</span></td></tr>
-          <tr><td class="medium">Sent</td><td>2,310</td><td>2,310</td><td><span class="status s-done">Same.</span></td></tr>
+          <tr><td class="medium">Inbox</td><td>8,201</td><td>8,201</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+          <tr><td class="medium">Sent</td><td>2,310</td><td>2,310</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
           <tr><td class="medium">Archived</td><td>6,940</td><td>6,939</td><td>1 fewer at Fastmail.</td></tr>
-          <tr><td class="medium">Receipts (label)</td><td>1,651</td><td>1,651</td><td><span class="status s-done">Same.</span></td></tr>
-          <tr><td class="medium">Contacts</td><td>412 saved</td><td><div class="field countfield">412</div></td><td><span class="status s-done">Same.</span></td></tr>
+          <tr><td class="medium">Receipts (label)</td><td>1,651</td><td>1,651</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+          <tr><td class="medium">Contacts</td><td>412 saved</td><td><input type="text" class="fo-Field-field countfield" style="display: block; width: 100%" value="412"></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
           <tr><td class="medium muted">Calendar</td><td class="muted">Skipped</td><td class="muted">Not counted</td><td class="muted">Skipped.</td></tr>
         </tbody>
-      </table>
+      </table></div>
 
       <div class="box mt-4" style="padding: var(--space-3)">
-        <div class="row-title">Archived: 1 message fewer at Fastmail</div>
+        <div class="fo-InfoList-title">Archived: 1 message fewer at Fastmail</div>
         <p class="small secondary mt-1">Fastmail turned away one message as too large. Retry copies only what is missing, or accept the difference and go on.</p>
         <div class="hstack mt-3">
-          <span class="btn small">Retry the folder</span>
-          <span class="btn primary small">Accept and continue</span>
+          <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Retry the folder</button>
+          <button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Accept and continue</button>
         </div>
       </div>
 

@@ -3,47 +3,48 @@
 <head>
 <meta charset="utf-8">
 <title>dr-requests-letter-ai</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both" data-ai-on>
 <main class="content with-panel">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
     <span class="small muted">5 not sent</span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </header>
 
   <div class="split" style="grid-template-columns: 250px 1fr">
-    <section class="panel tight fill">
-      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">5 companies</span></div>
-      <div class="group-head"><span class="chev"></span>Ask<span class="count">5</span></div>
-      <div class="rows bordered">
-        <div class="row compact open"><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail status s-none">Not sent</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail status s-none">Not sent</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Larkspur Rail</div><div class="row-detail status s-none">Not sent</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Moss &amp; Pike</div><div class="row-detail status s-none">Not sent</div></div></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Quillon Bank</div><div class="row-detail status s-none">Not sent</div></div></div>
-      </div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Ask</span><span class="fo-ListGroup-count">5</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Ask">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></span></button>
+      </div></div>
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
     </section>
 
-    <section class="panel tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill">
       <div class="hstack tight">
         <h2 class="h2">Bright Kettle</h2>
-        <span class="pill">UK GDPR</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
         <span class="small muted">A copy of my data, Correct my data</span>
-        <span class="btn small danger push">Remove</span>
+        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
       </div>
-      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="small status s-progress">In progress</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="small status s-none">Not yet</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">Not yet</span></li></ol>
-      <div class="hstack mt-2"><a class="small">About this step</a><span class="btn small push"><span class="i i-sparkles"></span>Ask</span></div>
-      <div class="form mt-2" style="max-width: 640px; gap: var(--space-2); --form-cols: 128px minmax(0, 1fr)">
-        <div class="form-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="form-label">Your name:</span><div><div class="field">Rhea Marlow</div></div></div>
-        <div class="form-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="form-label">Address you use with them:</span><div><div class="field">rhea.marlow@example.com</div></div></div>
-        <div class="form-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="form-label">Reference:</span><div><div class="field">TEST-RM-0417</div><p class="form-note">Add only what Bright Kettle already has.</p></div></div>
+      <ol class="path mt-3"><li class="open"><span class="medium">Ask</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not yet</span></span></li></ol>
+      <div class="hstack mt-2"><a class="small">About this step</a><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push"><span class="i i-sparkles"></span>Ask</button></div>
+      <div class="mt-2" style="max-width: 640px; gap: var(--space-2); --form-cols: 128px minmax(0, 1fr)">
+        <div class="fo-FormRow-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="fo-FormRow-label">Your name:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="Rhea Marlow"></div></div>
+        <div class="fo-FormRow-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="fo-FormRow-label">Address you use with them:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="rhea.marlow@example.com"></div></div>
+        <div class="fo-FormRow-row" style="grid-template-columns: var(--form-cols, minmax(120px, 200px) minmax(0, 1fr))"><span class="fo-FormRow-label">Reference:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="TEST-RM-0417"><p class="fo-FormRow-note">Add only what Bright Kettle already has.</p></div></div>
       </div>
       <span class="small secondary mt-2">Reworded</span>
-      <div class="field letter mt-1" style="flex: 1; min-height: 96px; max-height: none; font-size: var(--font-size-small); border-color: var(--color-accent-strong)">Hello,
+      <textarea class="fo-Field-field fo-Field-letter mt-1" style="flex: 1; min-height: 96px; max-height: none; font-size: var(--font-size-small); border-color: var(--color-accent-strong); display: block; width: 100%">Hello,
 
 I'd like a copy of all the personal data Bright Kettle holds about me, as article 15 of the UK GDPR allows, and please fix my address: it is 3 Testing Row, not 3 Testing Lane.
 
@@ -53,9 +54,9 @@ Account email: rhea.marlow@example.com
 I look forward to your answer within one month, by 15 June 2026.
 
 Thanks,
-Rhea Marlow</div>
+Rhea Marlow</textarea>
       <span class="small secondary mt-2">Yours</span>
-      <div class="field letter mt-1" style="min-height: 0; max-height: 64px; font-size: var(--font-size-small)">Dear Bright Kettle privacy team,
+      <textarea class="fo-Field-field fo-Field-letter mt-1" style="min-height: 0; max-height: 64px; font-size: var(--font-size-small); display: block; width: 100%">Dear Bright Kettle privacy team,
 
 Under article 15 of the UK GDPR, please confirm whether you process personal data about me, and if you do, send me a copy of all of it. Please also tell me the purposes, the kinds of data, who you have shared it with or will share it with, how long you will keep it, where it came from if not from me, and whether you make automated decisions about me, including profiling.
 
@@ -69,11 +70,11 @@ The address I use with you: rhea.marlow@example.com
 Please answer without undue delay, and at the latest within one month of receiving this letter, by 15 June 2026, as article 12(3) of the UK GDPR requires. Answering is free of charge. If you need to confirm who I am, ask only for what you need to be sure it is me.
 
 Kind regards,
-Rhea Marlow</div>
-      <div class="small status s-done mt-2">Still names a copy, a correction, and the deadline.</div>
+Rhea Marlow</textarea>
+      <div class="fo-Status-status fo-Status-done mt-2"><span class="i i-circle-check"></span><span>Still names a copy, a correction, and the deadline.</span></div>
       <div class="hstack divider" style="margin-top: var(--space-3); padding-top: var(--space-3)">
-        <span class="btn primary">Use this</span>
-        <span class="btn">Keep mine</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Use this</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet">Keep mine</button>
         <a class="small push">Use the template</a>
       </div>
     </section>
@@ -83,20 +84,20 @@ Rhea Marlow</div>
   <div class="hstack tight" style="min-height: 32px">
     <span class="h3">Assistant</span>
   </div>
-  <div class="hstack tight mt-2"><span class="select" style="flex: 1">Gemma 4 E4B</span><span class="pill">This computer</span></div>
+  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
   <div class="small muted mt-2">What this helper is told</div>
-  <div class="label mt-2">About: Bright Kettle, the letter</div>
+  <div class="fo-SectionLabel-label mt-2">About: Bright Kettle, the letter</div>
   <div class="box mt-2" style="padding: var(--space-3); border-color: var(--color-status-waiting)">
     <div class="small medium">Before you reword it</div>
     <p class="small secondary mt-1">Rewording can change what the letter asks for in law, and can drop a line the law needs. Check the new letter, and "Use the template" brings the original back.</p>
   </div>
-  <div class="bubble user mt-3">Make it friendlier, it's a small company</div>
+  <div class="fo-AssistantPanel-you mt-3">Make it friendlier, it's a small company</div>
   <div class="vstack mt-3" style="font-size: 13px">
     <p>Here is a friendlier version beside yours. It still names both requests and the deadline.</p>
   </div>
   <div class="ask" style="margin-top: auto">
     <span class="grow small faint">Ask for a change</span>
-    <span class="btn small">Ask</span>
+    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
   </div>
   <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
 </aside>

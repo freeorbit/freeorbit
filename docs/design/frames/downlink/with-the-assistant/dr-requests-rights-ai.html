@@ -3,63 +3,64 @@
 <head>
 <meta charset="utf-8">
 <title>dr-requests-rights-ai</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="downlink" data-plugins="both" data-ai-on>
 <main class="content with-panel">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Downlink</a><span class="sep">/</span>Requests</div>
-    <h1 class="title">Requests</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Requests</span></span></nav>
+    <h1 class="fo-PageHeader-title">Requests</h1>
     <span class="small muted">4 not sent</span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+    <div class="fo-PageHeader-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </header>
 
   <div class="split" style="grid-template-columns: 250px 1fr">
-    <section class="panel tight fill">
-      <div class="hstack tight"><span class="select">All open</span><span class="small muted push">5 companies</span></div>
-      <div class="group-head"><span class="chev"></span>Wait<span class="count">1</span></div>
-      <div class="rows bordered">
-        <div class="row compact open"><div class="grow"><div class="row-title">Larkspur Rail</div><div class="row-detail">A copy of my data, Delete my data</div></div><span class="row-trail status s-progress">Due 28 May</span></div>
-      </div>
-      <div class="group-head"><span class="chev"></span>Ask<span class="count">4</span></div>
-      <div class="rows bordered">
-        <div class="row compact"><div class="grow"><div class="row-title">Bright Kettle</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Hollin &amp; Daughters</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Moss &amp; Pike</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-none">Not sent</span></div>
-        <div class="row compact"><div class="grow"><div class="row-title">Quillon Bank</div><div class="row-detail">A copy of my data</div></div><span class="row-trail status s-none">Not sent</span></div>
-      </div>
+    <section class="fo-Box-panel fo-Box-tight fill">
+      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All open</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">5 companies</span></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Wait</span><span class="fo-ListGroup-count">1</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Wait">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Larkspur Rail</span><span class="fo-SelectableRow-detail">A copy of my data, Delete my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 28 May</span></span></span></button>
+      </div></div>
+      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Ask</span><span class="fo-ListGroup-count">4</span></button>
+      <div class="fo-ListGroup-rows" role="listbox" aria-label="Ask">
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Bright Kettle</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Hollin &amp; Daughters</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Moss &amp; Pike</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Quillon Bank</span><span class="fo-SelectableRow-detail">A copy of my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not sent</span></span></span></button>
+      </div></div>
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
     </section>
 
-    <section class="panel tight fill" style="overflow: hidden">
+    <section class="fo-Box-panel fo-Box-tight fill" style="overflow: hidden">
       <div class="hstack tight">
         <h2 class="h2">Larkspur Rail</h2>
-        <span class="pill">UK GDPR</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
         <span class="small muted">A copy of my data, Delete my data</span>
-        <span class="btn small danger push">Remove</span>
+        <button type="button" class="fo-Button-button fo-Button-danger fo-Button-small push">Remove</button>
       </div>
-      <ol class="path mt-3" style="flex-wrap: wrap"><li><span class="medium">Ask</span><span class="small status s-done">Done</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="small status s-done">Sent 28 Apr</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="small status s-progress">Due 28 May</span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="small status s-none">If needed</span></li></ol>
+      <ol class="path mt-3" style="flex-wrap: wrap"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 28 Apr</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Wait</span><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>Due 28 May</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>If needed</span></span></li></ol>
       <div class="mt-2"><a class="small">About this step</a></div>
-      <div class="inset hstack mt-3" style="gap: var(--space-5); flex-wrap: wrap">
-        <div><div class="label" style="margin: 0">Due</div><div class="h3">28 May 2026</div></div>
-        <div><div class="label" style="margin: 0">Left</div><div class="h3" style="color: var(--color-status-progress)">14 days</div></div>
-        <div class="hstack" style="flex: 1 1 100%; gap: var(--space-3)"><div class="grow small secondary">One month from the day they got it. Sent 28 Apr through their web form, so they got it that day.</div><span class="btn small"><span class="i i-sparkles"></span>Ask</span></div>
+      <div class="fo-Box-inset hstack mt-3" style="gap: var(--space-5); flex-wrap: wrap">
+        <div><div class="fo-SectionLabel-label" style="margin: 0">Due</div><div class="h3">28 May 2026</div></div>
+        <div><div class="fo-SectionLabel-label" style="margin: 0">Left</div><div class="h3" style="color: var(--color-status-progress)">14 days</div></div>
+        <div class="hstack" style="flex: 1 1 100%; gap: var(--space-3)"><div class="grow small secondary">One month from the day they got it. Sent 28 Apr through their web form, so they got it that day.</div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-sparkles"></span>Ask</button></div>
       </div>
-      <div class="label mt-4">Progress</div>
+      <div class="fo-SectionLabel-label mt-4">Progress</div>
       <ol class="timeline mt-1" aria-label="Progress">
         <li><span class="when">28 Apr</span><span class="what">Sent through their web form. Due 28 May.</span></li>
         <li><span class="when">30 Apr</span><span class="what">Acknowledged. Reference TEST-REF-LR-01.</span></li>
       </ol>
-      <div class="label mt-4">Mark what Larkspur Rail did</div>
-      <div class="choices tight">
-        <span class="btn">Asked for my ID</span>
-        <span class="btn">Claimed more time</span>
-        <span class="btn">Answered</span>
-        <span class="btn">Refused</span>
+      <div class="fo-SectionLabel-label mt-4">Mark what Larkspur Rail did</div>
+      <div class="fo-Button-choices fo-Button-tight" role="group">
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Asked for my ID</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Claimed more time</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Answered</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Refused</button>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
         <span class="small muted">Each mark keeps its date, today unless you change it, and a note if you add one.</span>
-        <span class="btn push">Close the request</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet push">Close the request</button>
       </div>
     </section>
   </div>
@@ -68,23 +69,23 @@
   <div class="hstack tight" style="min-height: 32px">
     <span class="h3">Assistant</span>
   </div>
-  <div class="hstack tight mt-2"><span class="select" style="flex: 1">Gemma 4 E4B</span><span class="pill">This computer</span></div>
+  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
   <div class="small muted mt-2">What this helper is told</div>
-  <div class="label mt-2">About: Larkspur Rail, the deadline</div>
-  <div class="bubble user mt-3">Can they charge me for this?</div>
+  <div class="fo-SectionLabel-label mt-2">About: Larkspur Rail, the deadline</div>
+  <div class="fo-AssistantPanel-you mt-3">Can they charge me for this?</div>
   <div class="vstack mt-3" style="font-size: 13px">
     <p>Under the UK GDPR the first copy is free. A company may charge a reasonable fee only for extra copies, or refuse or charge when requests are clearly unfounded or excessive, and it has to explain why.</p>
     <p>Your request to Larkspur Rail is your first, so a fee would not usually be allowed.</p>
     <p class="small faint">Not legal advice. Based on the UK GDPR and this request.</p>
   </div>
-  <div class="label" style="margin-top: auto">Suggested</div>
+  <div class="fo-SectionLabel-label" style="margin-top: auto">Suggested</div>
   <div class="vstack mt-2" style="gap: 6px">
-    <span class="btn prompt">What happens if they ignore me?</span>
-    <span class="btn prompt">Can they charge me for this?</span>
+    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-wrap fo-AssistantPanel-prompt">What happens if they ignore me?</button>
+    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-wrap fo-AssistantPanel-prompt">Can they charge me for this?</button>
   </div>
   <div class="ask mt-2">
     <span class="grow small faint">Ask about your rights</span>
-    <span class="btn small">Ask</span>
+    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
   </div>
   <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
 </aside>

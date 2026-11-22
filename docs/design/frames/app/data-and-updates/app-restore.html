@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-restore</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
-    <h1 class="title">Settings</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
+    <h1 class="fo-PageHeader-title">Settings</h1>
   </header>
   <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
     <div class="ghost" style="height: 96px"></div>
@@ -18,25 +19,25 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Restore from a backup</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Restore from a backup</h2></div>
     <p class="secondary">The app restarts when the restore is done.</p>
 
-    <div class="form mt-3">
-      <div class="form-row"><span class="form-label">Backup file:</span><div><div class="hstack tight"><span class="field grow">freeorbit-backup.age</span><span class="btn small"><span class="i i-folder"></span>Choose</span></div></div></div>
-      <div class="form-row"><span class="form-label">Passphrase:</span><div><span class="field" style="display: block">••••••••••••••••</span></div></div>
+    <div class="mt-3">
+      <div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup file:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field grow" value="freeorbit-backup.age"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Choose</button></div></div></div>
+      <div class="fo-FormRow-row"><span class="fo-FormRow-label">Passphrase:</span><div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block" value="••••••••••••••••"></div></div>
     </div>
 
-    <div class="label danger mt-4">Replaced on this computer</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label danger mt-4">Replaced on this computer</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>All your settings and everything your plugins saved</li>
       <li>Any work since this backup was made</li>
     </ul>
 
-    <div class="dialog-actions">
-      <span class="btn">Cancel</span>
-      <span class="btn danger-solid">Replace and restore</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Replace and restore</button>
     </div>
   </div>
 </div>

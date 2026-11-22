@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-shiplist</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -45,40 +46,40 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">29 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="gwrap">
     <div class="gbar">
-      <span class="seg"><span class="">Find new · 29</span><span class="">Check existing · 9</span><span class="">Review · 9</span><span class="on">Ship · 5</span></span>
-      <span class="pill accent">Developer build</span>
+      <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 29</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Ship · 5</button></span>
+      <span class="fo-Pill-pill fo-Pill-accent">Developer build</span>
       <span class="small muted">Checked found guides, and your own from the side panel, that would change your copy at ~/src/freeorbit.</span>
     </div>
-    <section class="panel tight glist">
+    <section class="fo-Box-panel fo-Box-tight glist">
       <div class="scroll">
         <!-- D-GM-162: each row names where its guide came from; a side-panel guide shows the day it was saved (D-GM-160). -->
-        <div class="pick shrow head"><span class="box-check part"></span><span>Service</span><span>File</span><span class="when"></span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Chase</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email, Other emails · Guides run</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 13 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Northbank</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · not in our catalog</span></span><span class="small status s-done">New file</span><span class="small muted when">Checked 13 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">Spotify</span> <span class="small muted">Subscriptions</span><br><span class="small secondary">Change email · Side panel, edited since</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Saved 19 Nov</span></div>
-        <div class="pick shrow"><span class="box-check"></span><span><span class="medium">Wise</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 12 Nov</span></div>
-        <div class="pick shrow"><span class="box-check on">✓</span><span><span class="medium">PayPal</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · Delete account stays here</span></span><span class="small status s-waiting">Changed</span><span class="small muted when">Checked 11 Nov</span></div>
-        <div class="pick shrow off"><span class="box-check no"></span><span><span class="small">3 services still match our guides: only their checked date would change.</span></span><span class="small accent-text">Show them</span><span class="when"></span></div>
+        <div class="pick shrow head"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" data-mixed><span class="fo-Choice-box" aria-hidden="true"></span></label><span>Service</span><span>File</span><span class="when"></span></div>
+        <div class="pick shrow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Chase</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email, Other emails · Guides run</span></span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span><span class="small muted when">Checked 13 Nov</span></div>
+        <div class="pick shrow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Northbank</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · not in our catalog</span></span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>New file</span></span><span class="small muted when">Checked 13 Nov</span></div>
+        <div class="pick shrow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Spotify</span> <span class="small muted">Subscriptions</span><br><span class="small secondary">Change email · Side panel, edited since</span></span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span><span class="small muted when">Saved 19 Nov</span></div>
+        <div class="pick shrow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Wise</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run</span></span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span><span class="small muted when">Checked 12 Nov</span></div>
+        <div class="pick shrow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">PayPal</span> <span class="small muted">Finance</span><br><span class="small secondary">Change email · Guides run · Delete account stays here</span></span><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span><span class="small muted when">Checked 11 Nov</span></div>
+        <div class="pick shrow off"><label class="fo-Choice-choice fo-Choice-disabled"><input type="checkbox" class="fo-Choice-native" disabled><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="small">3 services still match our guides: only their checked date would change.</span></span><span class="small accent-text">Show them</span><span class="when"></span></div>
       </div>
       <div class="gfoot">
         <span class="strong">4 ticked</span>
         <span class="small muted">Nothing is committed.</span>
-        <span class="btn small">Change folder</span>
-        <span class="btn small primary push">Add 4 to shipped catalog</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Change folder</button>
+        <button type="button" class="fo-Button-button fo-Button-primary fo-Button-small push">Add 4 to shipped catalog</button>
       </div>
     </section>
   </div>

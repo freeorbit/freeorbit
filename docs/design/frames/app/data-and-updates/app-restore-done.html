@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-restore-done</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="catalog">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
-    <h1 class="title">Catalog</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+    <h1 class="fo-PageHeader-title">Catalog</h1>
   </header>
   <div class="split" style="margin-top: 60px">
     <div class="vstack tight">
@@ -21,20 +22,20 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Your data is back</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Your data is back</h2></div>
     <p class="secondary">Your settings and your progress are as they were on 30 October 2026.</p>
 
-    <div class="label mt-3">Still to do</div>
-    <ul class="inset vstack tight">
+    <div class="fo-SectionLabel-label mt-3">Still to do</div>
+    <ul class="fo-Box-inset vstack tight">
       <li>Sign in again in Uplink. Its password was not in the backup.</li>
         <li>Enter the API key for models.example.test again, in Settings.</li>
       <li>Pick your files again if they are not where they were.</li>
     </ul>
 
-    <div class="dialog-actions">
-      <span class="btn primary">Continue</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-primary">Continue</button>
     </div>
   </div>
 </div>

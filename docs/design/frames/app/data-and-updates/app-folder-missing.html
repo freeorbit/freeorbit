@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>app-folder-missing</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
@@ -16,11 +17,11 @@
   <h1 class="title">Your data folder is not there</h1>
   <p class="lead">Freeorbit keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again.</p>
 
-  <div class="mt-4"><span class="field" style="display: block">/mnt/data/Freeorbit</span></div>
+  <div class="mt-4"><input type="text" class="fo-Field-field" style="display: block" value="/mnt/data/Freeorbit"></div>
 
   <div class="hstack mt-5">
-    <span class="btn primary">Try again</span>
-    <span class="btn"><span class="i i-folder"></span>Use another folder</span>
+    <button type="button" class="fo-Button-button fo-Button-primary">Try again</button>
+    <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-folder"></span>Use another folder</button>
   </div>
   <p class="small muted mt-3">Your data has not been changed. Use another folder if you moved it yourself.</p>
 </main>

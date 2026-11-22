@@ -8,6 +8,13 @@
 @import url("../../../../packages/ui-kit/src/tokens.css");
 @import url("icons.css");
 
+/* A drawing does not move: a dialog is drawn open, not fading in. */
+:root {
+  --motion-fast: 0ms;
+  --motion-slow: 0ms;
+  --motion-rise: 0px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -154,7 +161,7 @@ body:has(.ai-panel) .statusbar {
   color: var(--color-status-progress);
 }
 
-.statusbar .progress {
+.statusbar .fo-Progress-bar {
   flex: none;
   width: 160px;
 }
@@ -177,12 +184,12 @@ body:has(.ai-panel) .statusbar {
 
 /* Toolbar strip (Breeze): the page title, its status, one line beside it,
    and actions on the right, across the top of the content. */
-.content:has(> .toolbar),
-.content.compact:has(> .toolbar) {
+.content:has(> .fo-PageHeader-toolbar),
+.content.compact:has(> .fo-PageHeader-toolbar) {
   padding-top: 0;
 }
 
-.toolbar {
+.fo-PageHeader-toolbar {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -194,17 +201,12 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-surface);
 }
 
-.content.with-panel > .toolbar {
+.content.with-panel > .fo-PageHeader-toolbar {
   margin-right: calc(-1 * var(--space-4));
   padding-right: var(--space-4);
 }
 
-.toolbar .crumb {
-  flex-basis: 100%;
-  margin: 0;
-}
-
-.toolbar .lead {
+.fo-PageHeader-toolbar .lead {
   flex: 1 1 320px;
   min-width: 0;
   margin: 0;
@@ -236,7 +238,7 @@ body:has(.ai-panel) .statusbar {
   color: var(--color-text-secondary);
 }
 
-.label {
+.fo-SectionLabel-label {
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -244,37 +246,12 @@ body:has(.ai-panel) .statusbar {
   text-transform: uppercase;
 }
 
-.label.accent {
+.fo-SectionLabel-label.accent {
   color: var(--color-accent);
 }
 
-.label.danger {
+.fo-SectionLabel-label.danger {
   color: var(--color-danger);
-}
-
-.crumb {
-  margin-bottom: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-/* The path, as Dolphin's location bar: segments with a chevron between. */
-.crumb .sep {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  margin: 0 var(--space-1);
-  overflow: hidden;
-  background: var(--color-text-faint);
-  color: transparent;
-  font-size: 0;
-  -webkit-mask: var(--i-chevron-right) center / contain no-repeat;
-  mask: var(--i-chevron-right) center / contain no-repeat;
-  vertical-align: -2px;
-}
-
-.crumb a {
-  color: var(--color-text-secondary);
 }
 
 /* Layout helpers */
@@ -312,10 +289,6 @@ body:has(.ai-panel) .statusbar {
   margin-left: auto;
 }
 
-.none {
-  flex: none;
-}
-
 .mt-1 { margin-top: var(--space-1); }
 .mt-2 { margin-top: var(--space-2); }
 .mt-3 { margin-top: var(--space-3); }
@@ -340,13 +313,9 @@ body:has(.ai-panel) .statusbar {
   min-height: 0;
 }
 
-.split.wide-list {
-  grid-template-columns: 1fr 1fr;
-}
-
 /* Panels and surfaces */
 
-.panel {
+.fo-Box-panel {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   border-radius: var(--panel-radius, var(--radius-large));
   padding: var(--panel-padding, var(--space-4) var(--space-5));
@@ -354,11 +323,11 @@ body:has(.ai-panel) .statusbar {
   box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 
-.panel.tight {
+.fo-Box-panel.fo-Box-tight {
   padding: var(--space-3) var(--space-4);
 }
 
-.panel.fill {
+.fo-Box-panel.fill {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -367,20 +336,20 @@ body:has(.ai-panel) .statusbar {
 
 /* The open service (gm-accounts): the guide scrolls in its box, drawn clipped,
    and What did you do stays at the bottom of the panel (decided 2026-11-08). */
-.panel.fill > .guide {
+.fo-Box-panel.fill > .guide {
   flex: 0 1 auto;
   min-height: 0;
   overflow: hidden;
 }
 
-.panel.fill > .pin {
+.fo-Box-panel.fill > .pin {
   margin-top: auto;
   padding-top: var(--space-4);
 }
 
 /* A tight panel's action row pinned at its foot while the body scrolls under
    it, as the app's request panel does (D-DR-056). */
-.panel.tight.fill > .foot-pinned {
+.fo-Box-panel.fo-Box-tight.fill > .foot-pinned {
   position: sticky;
   bottom: calc(-1 * var(--space-3));
   z-index: 1;
@@ -396,195 +365,15 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-surface);
 }
 
-.inset {
-  border-radius: var(--inset-radius, var(--radius));
-  padding: var(--inset-padding, var(--space-3));
-  background: var(--inset-fill, var(--color-tint));
-}
-
 .divider {
   border-top: var(--border-width) solid var(--color-border);
 }
 
 /* Buttons */
 
-.btn {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  border: var(--button-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--button-radius, var(--radius));
-  padding: var(--button-padding, 0 var(--space-4));
-  background: var(--button-fill, var(--color-surface-raised));
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-  white-space: nowrap;
-}
-
 /* The default button, as Breeze marks it: an accent frame and tint. */
 
-.btn.primary {
-  border-color: var(--color-accent);
-  background: var(--button-fill-primary, var(--color-accent-soft));
-  color: var(--color-text);
-}
-
-.btn.danger {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
-.btn.danger-solid {
-  background: var(--color-danger);
-  color: var(--color-on-accent);
-}
-
-.btn.selected {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
-.btn.small {
-  min-height: 26px;
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-small);
-}
-
-/* A row of choices, such as the status buttons. */
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.choices .btn {
-  min-height: 28px;
-  padding: 0 var(--space-3);
-}
-
-.btn.text {
-  min-height: 0;
-  border: 0;
-  padding-right: 0;
-  padding-left: 0;
-  background: transparent;
-  color: var(--color-accent);
-}
-
-.btn.text.muted {
-  color: var(--color-text-muted);
-}
-
-/* Disabled never fades: faint words, a quiet frame, no fill (docs/design/states.md). */
-.btn.dim,
-.btn.primary.dim,
-.btn.danger.dim {
-  border-color: var(--color-border);
-  background: transparent;
-  color: var(--color-text-faint);
-}
-
-.out::after {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: var(--i-external-link) center / contain no-repeat;
-  mask: var(--i-external-link) center / contain no-repeat;
-}
-
 /* Pills, chips, badges */
-
-.pill {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-1);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-tight);
-  white-space: nowrap;
-}
-
-/* A status: an icon and a word in the status color, no frame.
-   s-done, s-progress, s-waiting, s-failed, s-none, s-skipped. */
-.pill:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped),
-.status:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped) {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  border: 0;
-  padding: 0;
-}
-
-.pill:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped)::before,
-.status:is(.s-done, .s-progress, .s-waiting, .s-failed, .s-none, .s-skipped)::before {
-  content: "";
-  flex: none;
-  width: 14px;
-  height: 14px;
-  background: currentColor;
-  -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
-}
-
-.s-done,
-.status.s-done { --icon: var(--i-circle-check); color: var(--color-status-done); }
-.s-progress,
-.status.s-progress { --icon: var(--i-circle-dot); color: var(--color-status-progress); }
-.s-waiting,
-.status.s-waiting { --icon: var(--i-clock); color: var(--color-status-waiting); }
-.s-failed,
-.status.s-failed { --icon: var(--i-circle-alert); color: var(--color-status-failed); }
-.s-none,
-.status.s-none { --icon: var(--i-circle-dashed); }
-.s-skipped,
-.status.s-skipped { --icon: var(--i-circle-slash); color: var(--color-text-muted); }
-.pill.s-none,
-.status.s-none { color: var(--color-text-muted); }
-
-.pill.accent {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
-
-.pill.danger {
-  border-color: var(--color-danger);
-  color: var(--color-danger);
-}
-
-.chip {
-  display: inline-block;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-tight);
-  white-space: nowrap;
-}
-
-.badge {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: var(--step-number-radius, var(--radius-round));
-  border: var(--step-number-border, var(--border-width) solid var(--color-border-strong));
-  background: var(--step-number-fill, var(--color-surface-raised));
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
-}
 
 .status {
   flex: none;
@@ -601,131 +390,9 @@ body:has(.ai-panel) .statusbar {
   color: var(--color-danger);
 }
 
-/* Progress bar. Set the width on the inner span. Extra spans stack after it. */
-.progress {
-  display: flex;
-  height: 8px;
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-bg);
-}
-
-.progress > span {
-  background: var(--color-accent);
-}
-
-.progress > span.s-done { background: var(--color-status-done); }
-.progress > span.s-progress { background: var(--color-status-progress); }
-
-.progress > span.soft {
-  background: var(--color-accent-strong);
-  opacity: 0.6;
-}
-
-.progress > span.faint {
-  background: var(--color-border-strong);
-}
-
 /* Step help strip (APP-23) */
 
-.help {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
-  border: var(--help-border, var(--border-width) solid color-mix(in srgb, var(--color-info) 45%, var(--color-surface)));
-  border-radius: var(--help-radius, var(--radius));
-  padding: var(--help-padding, var(--space-2) var(--space-3));
-  background: var(--help-fill, color-mix(in srgb, var(--color-info) 12%, var(--color-surface)));
-}
-
-.help::before {
-  content: "";
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 0;
-  background: var(--color-info);
-  -webkit-mask: var(--i-info) center / contain no-repeat;
-  mask: var(--i-info) center / contain no-repeat;
-}
-
-.help-title {
-  font-weight: var(--font-weight-strong);
-}
-
-.help-body {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.help-hide {
-  flex: none;
-  align-self: center;
-  color: var(--color-accent);
-  font-size: var(--font-size-small);
-}
-
 /* Rows: a joined list of name, one supporting line, and a trailing item. */
-
-.rows {
-  overflow: hidden;
-  border: var(--rows-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--rows-radius, var(--radius-large));
-  background: var(--rows-fill, var(--color-surface));
-}
-
-.rows.bordered {
-  border-color: var(--color-border-strong);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
-}
-
-.row.compact {
-  padding: var(--space-1) var(--space-3);
-}
-
-.rows > .row + .row {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.rows.bordered > .row + .row {
-  border-top-color: var(--color-border);
-}
-
-.row.open {
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
-.rows.bordered > .row.open {
-  background: var(--color-accent-soft);
-}
-
-.row-title {
-  font-weight: var(--font-weight-strong);
-}
-
-.row-detail {
-  margin-top: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.row-trail {
-  flex: none;
-  margin-left: auto;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  white-space: nowrap;
-}
 
 /* A selectable card, used for the catalog list and step lists. */
 .card {
@@ -740,72 +407,15 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-accent-soft);
 }
 
-.card.disabled,
-.card.disabled * {
-  color: var(--color-text-faint);
-}
-
 /* Overview block */
-
-/* A group box, as Breeze draws one: a frame on the window, with the title,
-   its status, and any Suggested next mark set into the top edge. */
-.block {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-5) var(--space-4) var(--space-3);
-  background: var(--legend-bg);
-}
 
 /* A group box takes the color of what it sits on: the page, or a panel. */
 :root {
   --legend-bg: var(--color-bg);
 }
 
-:is(.panel, .dialog, .box) {
+:is(.fo-Box-panel, .box) {
   --legend-bg: var(--color-surface);
-}
-
-.block > .hstack:first-child {
-  position: absolute;
-  top: -11px;
-  right: var(--space-3);
-  left: var(--space-3);
-  gap: 0;
-}
-
-.block > .hstack:first-child > * {
-  padding: 0 var(--space-2);
-  background: var(--legend-bg);
-}
-
-/* A part's icon sits inside its title, so the frame line stops behind both. */
-.block > .hstack:first-child .h3 {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.block > .hstack:first-child .h3 .i {
-  color: var(--color-text-secondary);
-}
-
-/* Settings form, as in KDE System Settings: a label with a colon on the
-   left, the control beside it, and its note underneath. */
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
 }
 
 .form-label {
@@ -813,231 +423,11 @@ body:has(.ai-panel) .statusbar {
   text-align: right;
 }
 
-.form-row .hstack {
-  min-height: 28px;
-}
-
-.form-note {
-  margin-top: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.form-row.off,
-.form-row.off .form-label,
-.form-row.off .form-note,
-.form-row.off .select {
-  color: var(--color-text-faint);
-}
-
-.form-row.off .select {
-  border-color: var(--color-border);
-  background: transparent;
-}
-
-/* Rows inside a group box use its frame, with no second box. */
-.block > .rows {
-  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.block.suggested {
-  border-color: var(--color-accent-strong);
-}
-
-.block-steps {
-  margin-top: var(--space-2);
-}
-
-.block-steps li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 30px;
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.block-steps li:first-child {
-  border-top: 0;
-}
-
-.block-steps li > .i {
-  color: var(--color-text-muted);
-}
-
-.block-steps li > .i + span {
-  flex: 1;
-  min-width: 0;
-}
-
-.block-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: auto;
-  padding-top: var(--space-3);
-}
-
 /* Tabs */
-
-.tabs {
-  display: flex;
-  gap: var(--space-5);
-  margin-bottom: var(--space-4);
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.tab {
-  margin-bottom: calc(-1 * var(--border-width));
-  border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
-  padding: var(--space-2) 0;
-  color: var(--color-text-secondary);
-}
-
-.tab.active {
-  border-bottom-color: var(--color-accent);
-  color: var(--color-text);
-}
-
-.tab .status {
-  margin-left: var(--space-1);
-  font-size: var(--font-size-body);
-}
-
-.tab.active .status {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-}
 
 /* Switch, segmented control, radio, select */
 
-.switch {
-  position: relative;
-  flex: none;
-  width: 36px;
-  height: 20px;
-  border: var(--border-width) solid var(--color-line-input);
-  border-radius: var(--radius-pill);
-  background: var(--color-bg);
-}
-
-.switch::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-}
-
-.switch.on {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.switch.on::after {
-  left: 18px;
-  background: var(--color-accent);
-}
-
-.seg {
-  display: inline-flex;
-  flex: none;
-  overflow: hidden;
-  border: var(--segmented-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--segmented-radius, var(--radius));
-  background: var(--segmented-fill, var(--color-surface));
-}
-
-.seg > span {
-  padding: var(--space-1) var(--space-3);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
-
-.seg > span + span {
-  border-left: var(--border-width) solid var(--color-border-strong);
-}
-
-.seg > span.on {
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
-  background: var(--color-accent-soft);
-  color: var(--color-text);
-}
-
-.radio {
-  position: relative;
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border: var(--radio-border, var(--border-width-mark) solid var(--color-line-input));
-  border-radius: var(--radio-radius, var(--radius-round));
-}
-
-.radio.on {
-  border-color: var(--color-accent);
-}
-
-.radio.on::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: var(--radius-round);
-  background: var(--color-accent);
-}
-
-.select {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 28px;
-  border: var(--select-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--select-radius, var(--radius));
-  padding: var(--select-padding, 0 var(--space-2) 0 var(--space-3));
-  background: var(--select-fill, var(--color-surface-raised));
-  font-size: var(--font-size-small);
-}
-
-.select::after,
-.caret::after {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: var(--color-text-muted);
-  -webkit-mask: var(--i-chevron-down) center / contain no-repeat;
-  mask: var(--i-chevron-down) center / contain no-repeat;
-}
-
-.field {
-  max-width: 100%;
-  min-height: var(--control-height);
-  border: var(--field-border, var(--border-width) solid var(--color-line-input));
-  border-radius: var(--field-radius, var(--radius));
-  padding: var(--field-padding, var(--space-1) var(--space-3));
-  background: var(--field-fill, var(--color-bg));
-  color: var(--color-text);
-}
-
-.field.placeholder {
-  color: var(--color-text-faint);
-}
-
-.field.area {
-  min-height: 64px;
-}
-
 /* A value the app will not take. Not the danger color: nothing is deleted. */
-
-.field.refused {
-  border-color: var(--color-text-secondary);
-}
 
 .refused-line {
   display: flex;
@@ -1045,7 +435,7 @@ body:has(.ai-panel) .statusbar {
   align-items: center;
 }
 
-.refused-line .badge {
+.refused-line .fo-StepNumber-number {
   width: 16px;
   height: 16px;
   background: var(--color-text-secondary);
@@ -1063,11 +453,6 @@ body:has(.ai-panel) .statusbar {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-strong);
-}
-
-.group-head .count {
-  margin-left: auto;
-  letter-spacing: 0;
 }
 
 .chev::before {
@@ -1094,45 +479,11 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-surface);
 }
 
-/* A guide's task tabs (APP-24, GM-16): each tab is a guide of its own. */
-.task-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-4);
-  padding: 0 var(--space-3);
-  border-bottom: var(--border-width) solid var(--color-border);
-  font-size: var(--font-size-small);
-}
-
-.task-tabs .tab {
-  border-bottom-width: var(--task-tab-indicator, var(--border-width-strong));
-  padding: var(--space-2) 0;
-}
-
-.task-tabs .tab .suggested {
-  margin-left: var(--space-1);
-  border: var(--border-width) solid var(--color-accent);
-  border-radius: var(--radius);
-  padding: 0 var(--space-1);
-  color: var(--color-accent);
-  font-size: var(--font-size-small);
-}
-
-.task-tabs .add {
-  margin-left: auto;
-  color: var(--color-accent);
-}
-
 /* The suggested task on a checklist row (GM-34). */
 .row-tag {
   margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
-}
-
-.guide-sec + .guide-sec {
-  border-top: var(--border-width) solid var(--color-border);
 }
 
 .guide-head {
@@ -1146,39 +497,6 @@ body:has(.ai-panel) .statusbar {
 .guide-head .status {
   margin-left: auto;
   font-weight: var(--font-weight-normal);
-}
-
-.guide-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-3) var(--space-3) var(--space-6);
-  color: var(--color-text-secondary);
-}
-
-.guide-body .hstack {
-  gap: var(--space-2);
-}
-
-/* A guide's sources (APP-24), under its last section. */
-.guide-sources {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-top: var(--border-width) solid var(--color-border);
-  font-size: var(--font-size-small);
-  color: var(--color-text-secondary);
-}
-
-.guide-sources .sources-label {
-  font-weight: var(--font-weight-strong);
-}
-
-.guide-sources .checked {
-  margin-left: auto;
-  color: var(--color-text-faint);
 }
 
 .source-hover {
@@ -1200,42 +518,7 @@ body:has(.ai-panel) .statusbar {
   overflow-wrap: anywhere;
 }
 
-.ai-panel .guide-body li.hstack {
-  flex-wrap: nowrap;
-  align-items: flex-start;
-}
-
 /* Dialog over a dimmed window */
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--color-overlay);
-}
-
-.dialog {
-  width: var(--dialog-width);
-  border: var(--dialog-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--dialog-radius, var(--radius-dialog));
-  padding: var(--dialog-padding, var(--space-5));
-  background: var(--dialog-fill, var(--color-surface));
-  box-shadow: var(--dialog-shadow, var(--shadow-dialog));
-}
-
-.dialog .h2 {
-  margin-bottom: var(--space-2);
-}
-
-.dialog-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-}
 
 /* Placeholder shapes behind a dialog, standing in for the page under the dim. */
 .ghost {
@@ -1273,7 +556,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 /* A page's header keeps clear of the button. */
-body:has(.ai-toggle:not(.on)) .toolbar {
+body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
   padding-right: calc(var(--space-6) + var(--space-7));
 }
 
@@ -1286,18 +569,6 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   border-left: var(--border-width) solid var(--color-border);
   padding: var(--space-5) var(--space-4);
   background: var(--color-shell);
-}
-
-.bubble {
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-surface);
-}
-
-.bubble.user {
-  align-self: flex-end;
-  max-width: 85%;
-  background: var(--color-accent-soft);
 }
 
 /* A reply in the panel: formatted text on the panel, with no box of its own. */
@@ -1484,73 +755,13 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   padding-top: var(--space-5);
 }
 
-.step {
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-small);
-  padding: var(--space-2) var(--space-3);
-}
-
-.step.open {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
 /* Overview: four blocks in a 2 by 2 grid that fills the height. */
 
-.blocks {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-4);
-  min-height: 0;
-}
-
-.block-desc {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-body);
-}
-
-.blocks .block-steps {
-  margin-top: var(--space-2);
-}
-
-.blocks {
-  row-gap: var(--space-5);
-}
-
-.help.tight {
+.fo-HelpStrip-strip.tight {
   margin-bottom: var(--space-3);
 }
 
 /* More pill and button variants */
-
-.pill.outline {
-  border-color: var(--color-accent);
-  color: var(--color-text);
-}
-
-.btn.outline {
-  border-color: var(--color-accent);
-  background: transparent;
-  color: var(--color-text);
-}
-
-.choices.tight .btn {
-  min-height: 24px;
-  padding: 0 var(--space-3);
-  font-size: var(--font-size-small);
-}
-
-/* A list with no fill of its own, lines between rows. */
-.rows.plain {
-  background: transparent;
-}
-
-.rows.plain > .row + .row {
-  border-top-color: var(--color-border);
-}
 
 /* Up and down arrows, for reorder mode. */
 
@@ -1559,26 +770,6 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   flex: none;
   gap: var(--space-1);
   margin-left: auto;
-}
-
-.arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--control-height-tight);
-  height: var(--control-height-tight);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-surface-raised);
-  color: var(--color-text);
-  font-size: var(--font-size-small);
-  letter-spacing: 0;
-}
-
-.arrow.dim {
-  border-color: var(--color-border);
-  background: transparent;
-  color: var(--color-text-faint);
 }
 
 /* Provider card on Prepare, with its labelled facts. */
@@ -1615,7 +806,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   line-height: var(--line-height-tight);
 }
 
-.facts .label {
+.facts .fo-SectionLabel-label {
   margin: 0 0 0;
   font-size: var(--font-size-small);
   letter-spacing: 0;
@@ -1639,7 +830,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 }
 
 /* Children of a filled panel keep their height. A child with flex: 1 still grows and clips. */
-:where(.panel.fill) > * {
+:where(.fo-Box-panel.fill) > * {
   flex-shrink: 0;
 }
 
@@ -1675,25 +866,6 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 
 .strong {
   font-weight: var(--font-weight-strong);
-}
-
-/* A checkbox drawn in a frame. */
-.box-check {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  border: var(--check-border, var(--border-width) solid var(--color-line-input));
-  border-radius: var(--check-radius, var(--radius-small));
-  font-size: 10px;
-  line-height: var(--line-height-none);
-}
-.box-check.on {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
 }
 
 /* A request's path in Downlink: its stages in a row, each with its status.
@@ -1799,15 +971,6 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   color: var(--color-status-waiting);
 }
 
-/* A letter or message the user can edit. */
-.field.letter {
-  min-height: 160px;
-  max-height: 300px;
-  overflow: auto;
-  line-height: var(--line-height-loose);
-  white-space: pre-line;
-}
-
 /* Every size of window (APP-25). One breakpoint. Below it the sidebar
    narrows, a part page's steps become a row above the open step, blocks and
    columns stack, a list sits above its detail, and the assistant panel slides
@@ -1840,7 +1003,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
     text-align: left;
   }
 
-  .toolbar {
+  .fo-PageHeader-toolbar {
     margin: 0 calc(-1 * var(--space-4)) var(--space-3) calc(-1 * var(--space-5));
     padding: var(--space-2) var(--space-4) var(--space-2) var(--space-5);
   }
@@ -1868,7 +1031,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   }
 
   .split > :first-child:has(> .step) > .step,
-  .split > :first-child:has(> .step) > .panel {
+  .split > :first-child:has(> .step) > .fo-Box-panel {
     flex: none;
     width: 190px;
     margin-top: 0 !important;
@@ -1885,7 +1048,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
     overflow-y: auto;
   }
 
-  .panel.fill {
+  .fo-Box-panel.fill {
     overflow: visible;
   }
 
@@ -1927,4 +1090,16 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   .hstack {
     flex-wrap: wrap;
   }
+}
+
+/* A drawing's field is as wide as its words, as the old drawn field was. */
+input.fo-Field-field,
+textarea.fo-Field-field {
+  field-sizing: content;
+  min-width: 0;
+}
+
+/* A field too narrow for its words shows where they are cut, as an unfocused field does. */
+input.fo-Field-field {
+  text-overflow: ellipsis;
 }

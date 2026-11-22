@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-confirm-skip-backup</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .dialog .inset { display: flex; flex-direction: column; gap: 4px; padding: var(--space-3); font-size: 13px; }
@@ -10,9 +11,9 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Finish</div>
-    <h1 class="title">Finish</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Finish</span></span></nav>
+    <h1 class="fo-PageHeader-title">Finish</h1>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr; margin-top: 52px">
@@ -27,27 +28,27 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Skip the final backup?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Skip the final backup?</h2></div>
     <p class="secondary">The mail, contacts, and calendar this app copied are not a full Google account archive. Without Takeout, the rest of the account is not saved anywhere.</p>
 
-    <div class="label danger mt-3">Not saved without Takeout</div>
-    <div class="inset">
+    <div class="fo-SectionLabel-label danger mt-3">Not saved without Takeout</div>
+    <div class="fo-Box-inset">
       <span>Drive and Photos</span>
       <span>YouTube, Keep, and Maps</span>
       <span>Purchases on Google Play</span>
     </div>
 
-    <div class="label accent mt-4">Kept</div>
-    <div class="inset">
+    <div class="fo-SectionLabel-label accent mt-4">Kept</div>
+    <div class="fo-Box-inset">
       <span>Mail copied to mara.lindqvist@newmail.example.net</span>
       <span>The contacts and calendar files you saved</span>
     </div>
 
-    <div class="dialog-actions">
-      <span class="btn">Back to the backup</span>
-      <span class="btn danger-solid">Skip it</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Back to the backup</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Skip it</button>
     </div>
   </div>
 </div>

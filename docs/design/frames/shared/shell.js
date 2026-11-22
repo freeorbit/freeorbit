@@ -34,7 +34,7 @@
     const words = meta ? `${title} · ${meta}` : title;
     status = state === "paused"
       ? `<span class="i i-pause"></span><span>${words}</span>${more}<span class="push">Paused</span>`
-      : `<span class="i i-loader-circle busy"></span><span>${words}</span>${more}<span class="push">${pct}%</span><div class="progress"><span class="s-progress" style="width:${pct}%"></span></div>`;
+      : `<span class="i i-loader-circle busy"></span><span>${words}</span>${more}<span class="push">${pct}%</span><div class="fo-Progress-bar"><span class="fo-Progress-progress" style="width:${pct}%"></span></div>`;
   }
 
   const shell = document.createElement("aside");
@@ -56,6 +56,9 @@
     toggle.innerHTML = '<span class="i md i-sparkles"></span>';
     body.append(toggle);
   }
+
+  // A tick box that is partly on: HTML has no attribute for it.
+  for (const box of document.querySelectorAll("input[data-mixed]")) box.indeterminate = true;
 
   const bar = document.createElement("footer");
   bar.className = "statusbar";

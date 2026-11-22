@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-confirm-retire</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .dialog { display: flex; flex-direction: column; min-height: 480px; }
@@ -13,9 +14,9 @@
 </head>
 <body data-nav="gmail">
 <main class="content compact">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Finish</div>
-    <h1 class="title">Finish</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Finish</span></span></nav>
+    <h1 class="fo-PageHeader-title">Finish</h1>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr; margin-top: 52px">
@@ -30,35 +31,35 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Delete the Gmail mailbox?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Delete the Gmail mailbox?</h2></div>
     <p class="secondary">Google deletes mara.lindqvist@gmail.test and all of its mail. Google may not let you undo it. You finish this on Google's own page.</p>
 
-    <div class="label danger mt-3">Before you delete</div>
-    <div class="inset">
+    <div class="fo-SectionLabel-label danger mt-3">Before you delete</div>
+    <div class="fo-Box-inset">
       <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>
       <span>The copy in Move is not checked yet.</span>
       <span>Google asks for a sign-in address that is not Gmail and checks it first. It can be mara.lindqvist@newmail.example.net.</span>
     </div>
 
-    <div class="label danger mt-4">Still in your Google account. This plugin does not remove it.</div>
-    <div class="inset">
+    <div class="fo-SectionLabel-label danger mt-4">Still in your Google account. This plugin does not remove it.</div>
+    <div class="fo-Box-inset">
       <span>Drive and Photos</span>
       <span>Purchases and subscriptions on Google Play</span>
       <span>Sign-in on your Android phone</span>
     </div>
 
-    <div class="label accent mt-4">Kept</div>
-    <div class="inset">
+    <div class="fo-SectionLabel-label accent mt-4">Kept</div>
+    <div class="fo-Box-inset">
       <span>Mail copied to mara.lindqvist@newmail.example.net</span>
       <span>Your Takeout backup from 2 November</span>
       <span>Your checklist in Freeorbit</span>
     </div>
 
-    <div class="dialog-actions">
-      <span class="btn">Keep Gmail dormant</span>
-      <span class="btn danger-solid">Continue to Google</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Keep Gmail dormant</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Continue to Google</button>
     </div>
   </div>
 </div>

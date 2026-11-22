@@ -920,7 +920,7 @@
   font-size: var(--font-size-small);
 }
 
-.fo-Status-status svg {
+.fo-Status-status :is(svg, .i) {
   width: var(--mark-size);
   height: var(--mark-size);
 }
@@ -1132,7 +1132,7 @@
   font-weight: var(--font-weight-strong);
 }
 
-.fo-OverviewBlock-title svg {
+.fo-OverviewBlock-title :is(svg, .i) {
   color: var(--color-text-secondary);
 }
 
@@ -1282,7 +1282,7 @@
   font-weight: var(--font-weight-strong);
 }
 
-.fo-GroupBox-title svg {
+.fo-GroupBox-title :is(svg, .i) {
   color: var(--color-text-secondary);
 }
 
@@ -1535,7 +1535,7 @@
   align-items: center;
 }
 
-.fo-PageHeader-step svg {
+.fo-PageHeader-step :is(svg, .i) {
   width: var(--mark-size);
   height: var(--mark-size);
   margin: 0 var(--space-1);
@@ -1720,11 +1720,11 @@
   color: var(--color-accent);
 }
 
-.fo-Select-text svg {
+.fo-Select-text :is(svg, .i) {
   color: inherit;
 }
 
-.fo-Select-trigger svg {
+.fo-Select-trigger :is(svg, .i) {
   flex: none;
   color: var(--color-text-muted);
 }
@@ -1736,7 +1736,7 @@
   cursor: default;
 }
 
-.fo-Select-trigger:disabled svg {
+.fo-Select-trigger:disabled :is(svg, .i) {
   color: var(--color-text-faint);
 }
 
@@ -2893,7 +2893,7 @@
   text-decoration: none;
 }
 
-.fo-Shell-link svg {
+.fo-Shell-link :is(svg, .i) {
   color: var(--color-text-secondary);
 }
 
@@ -2918,7 +2918,7 @@
   background: var(--color-accent-soft);
 }
 
-.fo-Shell-active svg {
+.fo-Shell-active :is(svg, .i) {
   color: var(--color-text);
 }
 
@@ -3012,7 +3012,7 @@
   white-space: nowrap;
 }
 
-.fo-Shell-statusBar svg {
+.fo-Shell-statusBar :is(svg, .i) {
   color: var(--color-text-muted);
 }
 
@@ -3020,7 +3020,7 @@
   display: flex;
 }
 
-.fo-Shell-busy svg {
+.fo-Shell-busy :is(svg, .i) {
   color: var(--color-status-progress);
 }
 

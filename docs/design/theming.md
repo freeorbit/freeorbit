@@ -27,7 +27,7 @@ Every value a look or theme may change is a CSS custom property, in one of three
 
 - **A plugin or app page** reads semantic tokens only, and uses ui-kit pieces for every control (CS-SHARE). It may use raw sizes for layout, such as a list's width or `100%`, and nothing else.
 - **A ui-kit piece** reads its own component tokens and semantic tokens. It never reads a primitive or another piece's tokens.
-- **A frame** in `frame.css` reads the same tokens as the piece it draws, so a frame can be shown in any look. The frames keep their own copy of each piece (D-DS-031).
+- **A frame** draws each piece from `kit.css`, built from the ui-kit's own styles, so a frame can be shown in any look (D-DS-064, D-DS-092).
 - **A plugin** may define tokens for its own use, built from semantic ones. It never defines a color, a radius, or a border of its own.
 
 ## What has a token

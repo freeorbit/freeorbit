@@ -3,64 +3,65 @@
 <head>
 <meta charset="utf-8">
 <title>app-catalog-off</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="catalog" data-plugins="off">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
-    <h1 class="title">Catalog</h1>
-    <p class="lead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+    <h1 class="fo-PageHeader-title">Catalog</h1>
+    <p class="fo-PageHeader-barLead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
   </header>
 
   <div class="split">
     <div>
-      <div class="label">Installed</div>
-      <div class="card selected hstack">
-        <span class="i md i-mail" style="align-self: flex-start"></span>
-        <div class="grow">
-          <div class="row-title">Uplink</div>
-          <div class="row-detail">Turned off. Your data is kept.</div>
-        </div>
-        <span class="pill">Off</span>
-      </div>
-      <div class="label mt-5">Built in</div>
-      <div class="card hstack"><span class="i md i-satellite-dish" style="align-self: flex-start"></span><div class="grow"><div class="row-title">Downlink</div><div class="row-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</div></div><span class="pill">Not installed</span></div>
+      <div class="fo-SectionLabel-label">Installed</div>
+      <button type="button" class="fo-SelectableRow-row fo-SelectableRow-selected" role="option" aria-selected="true">
+        <span class="fo-SelectableRow-leading"><span class="i md i-mail" style="align-self: flex-start"></span></span>
+        <span class="fo-SelectableRow-text">
+          <span class="fo-SelectableRow-title">Uplink</span>
+          <span class="fo-SelectableRow-detail">Turned off. Your data is kept.</span>
+        </span>
+        <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></span>
+      </button>
+      <div class="fo-SectionLabel-label mt-5">Built in</div>
+      <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false"><span class="fo-SelectableRow-leading"><span class="i md i-satellite-dish" style="align-self: flex-start"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Downlink</span><span class="fo-SelectableRow-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Not installed</span></span></button>
 
-      <div class="label mt-5">Coming later</div>
+      <div class="fo-SectionLabel-label mt-5">Coming later</div>
       <div class="vstack tight">
-        <div class="card disabled"><div class="row-title">Leave Google Drive</div><div class="row-detail">Not built yet.</div></div>
-        <div class="card disabled"><div class="row-title">Leave Google Photos</div><div class="row-detail">Not built yet.</div></div>
+        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Drive</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
+        <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
       </div>
     </div>
-    <section class="panel fill">
+    <section class="fo-Box-panel fill">
       <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
       <div class="hstack tight mt-2">
-        <span class="pill">Turned off</span>
-        <span class="pill">Version 1.3</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Turned off</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Version 1.3</span>
       </div>
 
-      <div class="rows mt-4">
-        <div class="row">
-          <div class="grow">
-            <div class="row-title">Your data is kept</div>
-            <div class="row-detail">Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.</div>
+      <div class="fo-Box-rows mt-4">
+        <div class="fo-Box-row">
+          <div class="fo-Box-grow">
+            <div class="fo-InfoList-title">Your data is kept</div>
+            <div class="fo-InfoList-detail">Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.</div>
           </div>
-          <span class="btn primary">Turn on</span>
+          <button type="button" class="fo-Button-button fo-Button-primary">Turn on</button>
         </div>
       </div>
 
-      <div class="label mt-4">While it is off</div>
-      <div class="rows">
-        <div class="row"><span class="medium">Reads a Takeout archive you choose</span><span class="row-trail">No</span></div>
-        <div class="row"><span class="medium">Shows in the sidebar</span><span class="row-trail">No</span></div>
-        <div class="row"><span class="medium">Saved on this computer</span><span class="row-trail accent-text">38 MB, kept</span></div>
+      <div class="fo-SectionLabel-label mt-4">While it is off</div>
+      <div class="fo-Box-rows">
+        <div class="fo-Box-row"><span class="medium">Reads a Takeout archive you choose</span><span class="fo-InfoList-trailing push">No</span></div>
+        <div class="fo-Box-row"><span class="medium">Shows in the sidebar</span><span class="fo-InfoList-trailing push">No</span></div>
+        <div class="fo-Box-row"><span class="medium">Saved on this computer</span><span class="fo-InfoList-trailing push accent-text">38 MB, kept</span></div>
       </div>
 
       <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
         <span class="small muted">Deleting data does not touch your Gmail.</span>
-        <span class="btn danger push">Delete data</span>
-        <span class="btn danger">Uninstall</span>
+        <button type="button" class="fo-Button-button fo-Button-danger push">Delete data</button>
+        <button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button>
       </div>
     </section>
   </div>

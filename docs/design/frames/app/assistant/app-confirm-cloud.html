@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-confirm-cloud</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
-    <h1 class="title">Settings</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
+    <h1 class="fo-PageHeader-title">Settings</h1>
   </header>
   <div class="cols" style="margin-top: 60px; gap: var(--space-5)">
     <div class="vstack" style="gap: var(--space-5)">
@@ -21,19 +22,19 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog" style="width: 520px">
-    <h2 class="h2">Use a cloud model?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" style="width: 520px" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Use a cloud model?</h2></div>
     <p class="secondary">What you ask, and anything a button adds to your question, leaves this computer and goes to api.example.com.</p>
 
-    <div class="inset vstack tight mt-3 small secondary">
+    <div class="fo-Box-inset vstack tight mt-3 small secondary">
       <p>Still stays here: everything you do not ask about or add.</p>
       <p>You can switch back to This computer at any time.</p>
     </div>
 
-    <div class="dialog-actions">
-      <span class="btn">Use cloud</span>
-      <span class="btn primary">Stay on this computer</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Use cloud</button>
+      <button type="button" class="fo-Button-button fo-Button-primary">Stay on this computer</button>
     </div>
   </div>
 </div>

@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <title>gm-confirm-remove-service</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-shell="none">
 <aside class="shell"></aside>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
   </header>
 
   <div class="ghost" style="height: 56px; margin-top: 64px"></div>
@@ -21,14 +22,14 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Remove Spotify?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Remove Spotify?</h2></div>
     <p class="secondary">Spotify comes off your checklist. Its status, and any guide you wrote for it, are deleted from this computer.</p>
     <p class="small muted mt-3">This does not contact Spotify or change your account there.</p>
-    <div class="dialog-actions" style="margin-top: var(--space-7)">
-      <span class="btn">Keep it</span>
-      <span class="btn danger-solid">Remove</span>
+    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-7)">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Keep it</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Remove</button>
     </div>
   </div>
 </div>

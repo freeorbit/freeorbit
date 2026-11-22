@@ -142,7 +142,7 @@ Nothing here expires on a timer. A row stays until a user action replaces or cle
 
 One starting migration, `plugins/uplink/backend/migrations/0001-schema.sql`, made before the first release (FREE-START, D-APP-084). No code moves the old schema's rows: Ken deletes the data folder once and reseeds.
 
-- **Since.** `0002-gmail-read-place.sql` (38s, PERF-038, PERF-055) adds two tables, so no row is copied.
+- **Since.** `0002-gmail-read-place.sql` (38s, PERF-038, PERF-055) adds two tables, so no row is copied. `0003-own-guide-proposal.sql` adds `own_guide.proposal_saved_at`.
 - **How they run.** `build.rs` compiles them into the binary, and core runs them with `rusqlite_migration` when it opens the file. DATA-MIGRATE holds in full: a test in `migrations.rs` holds the fingerprint of each released migration.
 
 - **A large table.** `gmail_imap_message`, `takeout_domain`, `contact`, and the scan facts are refilled from the source by the next read or scan, so a later migration that changes them can empty them instead of copying them.

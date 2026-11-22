@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-accounts-tell-sent</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
@@ -32,40 +33,40 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Tell your contacts <span class="status">10 of 12 sent</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Tell your contacts <span class="fo-PageTabs-note">10 of 12 sent</span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
-  <div class="help">
-    <div class="grow">
-      <div class="help-title">About telling your contacts</div>
-      <p class="help-body">Messages that were sent stay sent. Retry sends only to the people it failed for.</p>
+  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+    <div class="fo-HelpStrip-copy">
+      <div class="fo-HelpStrip-title">About telling your contacts</div>
+      <p class="fo-HelpStrip-body">Messages that were sent stay sent. Retry sends only to the people it failed for.</p>
     </div>
-    <span class="help-hide">Hide</span>
-  </div>
-  <section class="panel mt-1">
-    <div class="hstack"><h2 class="h2">10 of 12 sent</h2><span class="pill s-failed">2 failed</span><span class="btn primary small push">Retry the 2</span></div>
+    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+  </aside>
+  <section class="fo-Box-panel mt-1">
+    <div class="hstack"><h2 class="h2">10 of 12 sent</h2><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>2 failed</span></span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small push">Retry the 2</button></div>
     <p class="small secondary mt-1">Sent from mara.lindqvist@newmail.example.net today, one message each.</p>
-    <table class="table mt-3">
+    <div class="fo-Table-wrap"><table class="fo-Table-table mt-3">
       <thead><tr><th>Person</th><th>Address</th><th>Result</th></tr></thead>
       <tbody>
-        <tr><td class="medium">Jo Abara</td><td>jo.abara@example.net</td><td><span class="status s-failed">Failed. The server said the address does not exist.</span></td></tr>
-        <tr><td class="medium">Northside Dental</td><td>front.desk@northside-dental.test</td><td><span class="status s-failed">Failed. The connection dropped.</span></td></tr>
-        <tr><td class="medium">Lena Okafor</td><td>lena.okafor@example.org</td><td><span class="status s-done">Sent</span></td></tr>
-        <tr><td class="medium">Ada Brennan</td><td>ada.brennan@example.com</td><td><span class="status s-done">Sent</span></td></tr>
-        <tr><td class="medium">Priya Nair</td><td>priya@example.com</td><td><span class="status s-done">Sent</span></td></tr>
-        <tr><td class="muted">7 more</td><td></td><td><span class="status s-done">Sent</span></td></tr>
+        <tr><td class="medium">Jo Abara</td><td>jo.abara@example.net</td><td><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Failed. The server said the address does not exist.</span></span></td></tr>
+        <tr><td class="medium">Northside Dental</td><td>front.desk@northside-dental.test</td><td><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Failed. The connection dropped.</span></span></td></tr>
+        <tr><td class="medium">Lena Okafor</td><td>lena.okafor@example.org</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent</span></span></td></tr>
+        <tr><td class="medium">Ada Brennan</td><td>ada.brennan@example.com</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent</span></span></td></tr>
+        <tr><td class="medium">Priya Nair</td><td>priya@example.com</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent</span></span></td></tr>
+        <tr><td class="muted">7 more</td><td></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent</span></span></td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p class="small faint mt-3">To tell more people later, pick them and send again. People already told show as sent.</p>
   </section>
 </main>
