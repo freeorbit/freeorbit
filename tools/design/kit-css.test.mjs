@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { STILL, withShown } from "../../apps/desktop/src/gallery/shown.ts";
 import { nameClashes, prefixOf, scopedName, withHeader } from "./kit-css.mjs";
 
 test("a class is named after its style file, so a frame says which piece it draws", () => {
@@ -30,4 +32,19 @@ test("a page's class carries its area's prefix, and the shell keeps fo (D-DS-097
 test("two plugins may each have a style file of one name", () => {
   assert.deepEqual(nameClashes(["plugins/uplink/ui/src/pages/Overview.module.css", "plugins/downlink/ui/src/pages/Overview.module.css"]), []);
   assert.equal(nameClashes(["plugins/uplink/ui/src/a/Row.module.css", "plugins/uplink/ui/src/b/Row.module.css"]).length, 1);
+});
+
+test("a state rule also answers to data-show, and nothing else changes (D-DS-109)", () => {
+  assert.equal(withShown(".a:hover:not(:disabled) .b {}"), '.a:is(:hover, [data-show~="hover"]):not(:disabled) .b {}');
+  assert.equal(withShown(".a:active {}"), '.a:is(:active, [data-show~="pressed"]) {}');
+  assert.equal(withShown(".a:focus-visible, .b:focus-within {}"), '.a:is(:focus-visible, [data-show~="focus"]), .b:is(:focus-within, [data-show~="focus"]) {}');
+  const untouched = "/* :hover is drawn */ .active {} .c:focus {} .d:active-view-transition {}";
+  assert.equal(withShown(untouched), untouched);
+});
+
+test("the app's gallery stands still by the same rules as a frame (MOD-299)", () => {
+  const rules = (css) => [...css.matchAll(/(--motion-[\w-]+|animation-[\w-]+)\s*:\s*([^;!]+?)\s*(?:!important\s*)?;/g)].map((rule) => `${rule[1]}: ${rule[2]}`).sort();
+  const frame = readFileSync(new URL("../../docs/design/frames/shared/frame.css", import.meta.url), "utf8");
+  assert.ok(rules(frame).length >= 5, "frame.css's no-motion rules were not found");
+  assert.deepEqual(rules(STILL), rules(frame));
 });

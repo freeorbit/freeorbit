@@ -18,7 +18,7 @@ import { ProposalCard } from "./ProposalCard.tsx";
 import styles from "./AssistantPanel.module.css";
 
 /** The fixed card for a plugin's suggested model. No model's words reach it. */
-function TipCard({
+export function TipCard({
   tip,
   sources,
   busy,
@@ -58,7 +58,7 @@ function TipCard({
  * A topic that rewrites a plugin's text (DR-20): its fixed warning, then what the
  * user asked and how it went. The new text shows on the plugin's page, not here.
  */
-function Rewrite({ chat, draft }: { chat: ChatState; draft: DraftState | null }) {
+export function Rewrite({ chat, draft }: { chat: ChatState; draft: DraftState | null }) {
   const topic = chat.topic;
   if (!topic) return null;
   const asked = draft?.asked;
@@ -83,7 +83,7 @@ function RewriteWarning({ text }: { text: string }) {
 }
 
 /** The conversation, keeping the latest words in view as they arrive. */
-function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState }) {
+export function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState }) {
   const end = useRef<HTMLDivElement>(null);
   const last = chat.lines.at(-1)?.text.length;
   const proposal = chat.proposal;
@@ -116,6 +116,8 @@ function Conversation({ pluginId, chat }: { pluginId: string; chat: ChatState })
     </div>
   );
 }
+
+// The parts above and below are exported for the gallery, which draws them with made-up data (D-DS-112).
 
 // gm-ai-panel, gm-ai-instructions, and gm-ai-no-model. APP-29: a helper for the
 // plugin that is open, with its instructions shown read only. APP-30: the fixed
@@ -216,7 +218,7 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
             onToggle={() => setShowInstructions(!showInstructions)}
           />
           {tip}
-          {chat.topic && <div className={styles.topic}>About: {chat.topic.label}</div>}
+          {chat.topic && <About label={chat.topic.label} />}
           {rewrites ? <Rewrite chat={chat} draft={draft} /> : <Conversation pluginId={id} chat={chat} />}
           {chat.topic && chat.topic.prompts.length > 0 && (
             <Prompts prompts={chat.topic.prompts} disabled={busy || chat.replying} onSend={send} />
@@ -229,7 +231,7 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
             onQuestion={setQuestion}
             onSend={send}
           />
-          <p className={styles.faint}>{whereItGoes(panel, chat)}</p>
+          <WhereItGoes panel={panel} chat={chat} />
         </>
       )}
       <ErrorLine text={error} />
@@ -238,8 +240,18 @@ export function AssistantPanel({ pluginId, ref }: { pluginId: string | null; ref
   );
 }
 
+/** What the topic is, over the conversation. */
+export function About({ label }: { label: string }) {
+  return <div className={styles.topic}>About: {label}</div>;
+}
+
+/** Where what the user asks goes, under the question box. */
+export function WhereItGoes({ panel, chat }: { panel: PanelState; chat: ChatState }) {
+  return <p className={styles.faint}>{whereItGoes(panel, chat)}</p>;
+}
+
 /** The list of models for this plugin, and where the chosen one runs (APP-31). */
-function ModelBar({ panel, onPick }: { panel: PanelState; onPick: (model: string) => void }) {
+export function ModelBar({ panel, onPick }: { panel: PanelState; onPick: (model: string) => void }) {
   return (
     <div className={styles.row}>
       <div className={styles.grow}>
@@ -257,7 +269,7 @@ function ModelBar({ panel, onPick }: { panel: PanelState; onPick: (model: string
 }
 
 /** What the helper is told, shown read only, with what a pressed button added. */
-function Instructions({
+export function Instructions({
   panel,
   topic,
   shown,
@@ -292,7 +304,7 @@ function Instructions({
 }
 
 /** The suggested questions for the topic. Pressing one sends it. */
-function Prompts({
+export function Prompts({
   prompts,
   disabled,
   onSend,
@@ -314,7 +326,7 @@ function Prompts({
 }
 
 /** The question box. A question waits until the model has finished the last reply. */
-function AskForm({
+export function AskForm({
   question,
   placeholder,
   canAsk,

@@ -16,6 +16,11 @@
   scroll-padding-bottom: var(--space-2);
 }
 
+/* A row's ring is inside, since the list scrolls and cuts what is outside it (D-DS-124). */
+.list [role="option"]:focus-visible {
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
 .detail {
   --legend-bg: var(--color-surface);
   /* A piece inside can tell a narrow item pane from a wide one. */

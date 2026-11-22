@@ -13,6 +13,7 @@ const files = new Map([
   ["apps/desktop/src/router.tsx", 'import { Part } from "./routes/PluginPart.tsx";'],
   ["apps/desktop/src/routes/PluginPart.tsx", ""],
   ["apps/desktop/src/routes/settings/Settings.tsx", 'import { Switch } from "@freeorbit/ui-kit";'],
+  ["apps/desktop/src/gallery/sheets.ts", 'import { Card } from "../shell/Card.tsx";\nimport { Switch } from "@freeorbit/ui-kit";'],
   ["packages/ui-kit/src/index.ts", 'export { Icon } from "./Icon.tsx";\nexport { Guide } from "./Guide.tsx";\nexport { Switch } from "./Switch.tsx";\nexport { Pill, type PillTone } from "./Pill.tsx";'],
   ["packages/ui-kit/src/Icon.tsx", ""],
   ["packages/ui-kit/src/Guide.tsx", ""],
@@ -31,6 +32,7 @@ const screens = [
   { name: "gmail-move-copy-paused", reach: "gmail-move-copy-paused › go #/plugins/uplink/move" },
   { name: "gm-accounts", reach: "gmail-updates-midway › go #/plugins/uplink/accounts" },
   { name: "app-settings", reach: "gmail-fresh › go #/settings" },
+  { name: "app-gallery-switch", reach: "gmail-fresh › go #/gallery/switch" },
 ];
 const graph = importGraph(files, packages);
 const reach = screenReach(screens, files, graph);
@@ -43,7 +45,7 @@ test("a page's own file is light, for the screens that open on it", () => {
 });
 
 test("a ui-kit piece reaches only the pages that import it, through the barrel", () => {
-  assert.deepEqual(of("packages/ui-kit/src/Switch.tsx"), { kind: "light", names: ["app-settings"] });
+  assert.deepEqual(of("packages/ui-kit/src/Switch.tsx"), { kind: "light", names: ["app-settings", "app-gallery-switch"] });
   assert.deepEqual(of("packages/ui-kit/src/Pill.tsx").names, ["gm-move", "gmail-move-copy-paused"]);
 });
 
@@ -58,18 +60,18 @@ test("the pieces sample page is on no screen", () => {
 
 test("the shell, its direct imports, and the tokens reach every screen", () => {
   for (const path of ["apps/desktop/src/shell/Shell.tsx", "packages/ui-kit/src/Icon.tsx", "apps/desktop/src/shell/Panel.module.css", "packages/ui-kit/src/tokens.css"]) {
-    assert.equal(of(path).names.length, 4, path);
+    assert.equal(of(path).names.length, screens.length, path);
     assert.equal(of(path).kind, "deep", path);
   }
 });
 
 test("what an overlay imports reaches its pages only, or every screen through its importer", () => {
   assert.deepEqual(of("packages/ui-kit/src/Guide.tsx").names, ["gm-accounts"], "not every screen through the panel");
-  assert.equal(of("apps/desktop/src/shell/Card.tsx").names.length, 4, "a card in the panel takes the panel's reach");
+  assert.equal(of("apps/desktop/src/shell/Card.tsx").names.length, screens.length, "a card in the panel takes the panel's reach");
 });
 
 test("an app file no page reaches, such as the part wrapper, reaches every screen", () => {
-  assert.equal(of("apps/desktop/src/routes/PluginPart.tsx").names.length, 4);
+  assert.equal(of("apps/desktop/src/routes/PluginPart.tsx").names.length, screens.length);
 });
 
 test("a frame reaches its own screen, and tests and bindings reach none", () => {
@@ -111,4 +113,10 @@ test("a place opens on its own folder: the overview, a part, or an app route", (
   assert.deepEqual(entriesOf("uplink|move", layout), ["plugins/uplink/ui/src/pages/move/Move.tsx"]);
   assert.deepEqual(entriesOf("#/first-run", layout), ["apps/desktop/src/routes/first-run/FirstRun.tsx"]);
   assert.deepEqual(entriesOf("#/catalog", layout), ["apps/desktop/src/routes/catalog/PluginDetail.tsx"]);
+});
+
+test("the gallery adds its screens and takes none from the pages that show a file", () => {
+  assert.deepEqual(of("apps/desktop/src/gallery/sheets.ts").names, ["app-gallery-switch"]);
+  // A card inside the assistant panel still reaches every screen the panel does.
+  assert.equal(of("apps/desktop/src/shell/Card.tsx").names.length, screens.length);
 });

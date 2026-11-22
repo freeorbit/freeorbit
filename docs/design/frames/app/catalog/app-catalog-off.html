@@ -35,36 +35,31 @@
         <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
       </div>
     </div>
-    <section class="fo-Box-panel fill">
+    <div class="fo-Box-panel fill">
       <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
       <div class="hstack tight mt-2">
         <span class="fo-Pill-pill fo-Pill-neutral">Turned off</span>
         <span class="fo-Pill-pill fo-Pill-neutral">Version 1.3</span>
       </div>
 
-      <div class="fo-Box-rows mt-4">
-        <div class="fo-Box-row">
-          <div class="fo-Box-grow">
-            <div class="fo-InfoList-title">Your data is kept</div>
-            <div class="fo-InfoList-detail">Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.</div>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-primary">Turn on</button>
-        </div>
+      <div class="fo-Box-inset app-Catalog-kept">
+        <div><div class="app-Catalog-keptTitle">Your data is kept</div><p class="app-Catalog-keptDetail">Your checklist, your move progress, and saved mail headers stay on this computer. Turn it on to carry on where you left off.</p></div>
+        <button type="button" class="fo-Button-button fo-Button-primary">Turn on</button>
       </div>
 
       <div class="fo-SectionLabel-label mt-4">While it is off</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row"><span class="medium">Reads a Takeout archive you choose</span><span class="fo-InfoList-trailing push">No</span></div>
-        <div class="fo-Box-row"><span class="medium">Shows in the sidebar</span><span class="fo-InfoList-trailing push">No</span></div>
-        <div class="fo-Box-row"><span class="medium">Saved on this computer</span><span class="fo-InfoList-trailing push accent-text">38 MB, kept</span></div>
-      </div>
+      <ul class="fo-InfoList-list fo-Box-rows">
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Reads a Takeout archive you choose</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span>No</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Shows in the sidebar</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span>No</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Saved on this computer</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">38 MB, kept</span></span></div></li>
+      </ul>
 
       <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
         <span class="small muted">Deleting data does not touch your Gmail.</span>
         <button type="button" class="fo-Button-button fo-Button-danger push">Delete data</button>
         <button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button>
       </div>
-    </section>
+    </div>
   </div>
 </main>
 <script src="../../shared/shell.js"></script>

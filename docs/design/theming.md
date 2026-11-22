@@ -46,6 +46,7 @@ Icons go through the ui-kit `Icon` by concept. An icon set is code, so looks cho
 - `pnpm design:looks` fails on a raw look value in the ui-kit, a page style, or `frame.css`, with `tools/design/theme-allow.json` saying why for each exception. A value inside a token's fallback does not count.
   - **Sizes (D-DS-066).** It fails a raw size in a ui-kit piece. In the app and each plugin it counts the raw sizes in page styles against `sizes` in the allow file: the count may fall, and rises only with a decision. `frame.css`'s sizes wait for chunk 39a.
   - **Tokens.** It fails a token read with no fallback that no style or component defines.
-- **Kit styles.** `pnpm design:kit --check` and `pnpm design:pieces --check` fail when `frames/shared/kit.css` or `pieces.html` is not what the ui-kit's styles and components build to ([frames.md](frames.md#one-set-of-styles)).
+- **Kit styles.** `pnpm design:kit --check` and `pnpm design:pieces --check` fail when `frames/shared/kit.css`, `pages.css`, or the gallery is not what the app's styles and components build to ([frames.md](frames.md#one-set-of-styles)).
+- **Stale frames and gallery pictures.** `pnpm design:stale` fails a frame with a piece's old markup, and `pnpm design:snapshots` a piece whose picture changed with no decision ([the gallery](frames.md#the-gallery)).
 - **The edit hook.** In Claude Code, an edit to a UI style, a ui-kit piece, or a frame is told where that file's spec is, by `tools/design/spec-reminder.mjs`. OpenCode runs no hooks, so there the `design-system` skill is the way in.
 - Each built-in look is checked for contrast of text and focus on every surface, and the screen review shoots each one.

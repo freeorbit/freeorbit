@@ -77,6 +77,7 @@ A grouped list on the left and the selected item on the right, with a pane handl
 | `tight` | Less padding in the item, for a long form |
 | Container | The item pane is a container named `detail`, so a piece inside can tell a narrow pane from a wide one |
 
+- **Focus.** A row in the list draws its ring inside, since the list scrolls (D-DS-124).
 - **Beside the assistant** a page narrows the list to `--pane-list-width-narrow` through `--list-detail-list`, as Uplink's checklist and Downlink's requests do. A dragged width wins (D-DS-043).
 - **Below the breakpoint** the list sits above the item, at most 42% of the window's height, and the page scrolls as one.
 
@@ -101,6 +102,7 @@ A part page: its steps on the left with their status, and the open step on the r
 | `aside` | A small framed note pinned under the steps, such as the archive box on Prepare |
 | Open step | A framed panel on `--color-surface` that scrolls on its own, its actions at the foot |
 
+- **Focus.** A step draws its ring inside, since the steps scroll (D-DS-124).
 - **Read aloud.** The open step carries `aria-current="step"`.
 - **Below the breakpoint** the steps wrap into framed tiles at least 170px wide above the open step, and the page scrolls as one.
 

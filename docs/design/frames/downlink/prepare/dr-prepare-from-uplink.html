@@ -16,13 +16,14 @@
     <p class="fo-PageHeader-barLead">Say where you live, then pick the companies to ask.</p>
   </header>
 
-  <div class="split" style="grid-template-columns: 260px 1fr">
-    <div class="vstack" style="gap: 0">
+  <div class="fo-PartLayout-layout">
+    <div class="fo-PartLayout-steps">
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-globe"></span>Where you live</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>United Kingdom, UK GDPR</span></span></span></button>
       <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-building-2"></span>Companies</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>2 need a contact</span></span></span></button>
     </div>
 
-    <section class="fo-Box-panel fill">
+    <section class="fo-PartLayout-detail">
+      <div style="display: flex; flex-direction: column">
       <div class="hstack"><h2 class="h2">Companies</h2><span class="small muted push">9 on your list · 1 added by you</span></div>
 
       <aside class="fo-HelpStrip-strip mt-3 mb-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
@@ -42,31 +43,32 @@
         <span class="secondary">14 May 2026 · names and domains only · 3 were already here</span>
       </div>
 
-      <div class="fo-SectionLabel-label mt-4">Matched to the company list</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Netflix</div><div class="fo-InfoList-detail">netflix.com, help.netflix.com · privacy@netflix.invalid</div></div><span class="fo-InfoList-trailing">From Uplink</span></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Bücherwurm</div><div class="fo-InfoList-detail">bücher.test · privacy@xn--bcher-kva.test</div></div><span class="fo-InfoList-trailing">From Uplink</span></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Quillon Bank</div><div class="fo-InfoList-detail">quillonbank-mail.test · privacy@quillon.test</div></div><span class="fo-InfoList-trailing">From Uplink</span></div>
-      </div>
-      <div class="fo-SectionLabel-label mt-4">No contact yet</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Fennimore Games</div><div class="fo-InfoList-detail">fennimore.test · not in the company list</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Add a contact</button></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Alder Pages</div><div class="fo-InfoList-detail">a.github.io · not in the company list</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Add a contact</button></div>
-      </div>
+      <div class="dr-Companies-label">Matched to the company list</div>
+      <ul class="dr-Companies-rows">
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Netflix</span><span class="dr-Companies-detail">netflix.com, help.netflix.com · privacy@netflix.invalid</span></span><span class="dr-Companies-muted">From Uplink</span></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Bücherwurm</span><span class="dr-Companies-detail">bücher.test · privacy@xn--bcher-kva.test</span></span><span class="dr-Companies-muted">From Uplink</span></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Quillon Bank</span><span class="dr-Companies-detail">quillonbank-mail.test · privacy@quillon.test</span></span><span class="dr-Companies-muted">From Uplink</span></li>
+      </ul>
+      <div class="dr-Companies-label">No contact yet</div>
+      <ul class="dr-Companies-rows">
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Fennimore Games</span><span class="dr-Companies-detail">fennimore.test · not in the company list</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Add a contact</button></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Alder Pages</span><span class="dr-Companies-detail">a.github.io · not in the company list</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Add a contact</button></li>
+      </ul>
       <p class="small muted mt-2">A letter can be written once a company has a contact. Downlink did not read Uplink: you sent this list from there.</p>
 
-      <div class="fo-SectionLabel-label mt-4">Your list</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Bright Kettle</div><div class="fo-InfoList-detail">privacy@brightkettle.test · from the list, checked Mar 2026</div></div><span class="fo-InfoList-trailing"></span></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Larkspur Rail</div><div class="fo-InfoList-detail">Web form · from the list, checked Mar 2026</div></div><span class="fo-InfoList-trailing"></span></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Hollin &amp; Daughters</div><div class="fo-InfoList-detail">Post only · from the list, checked Mar 2026</div></div><span class="fo-InfoList-trailing"></span></div>
-        <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Moss &amp; Pike</div><div class="fo-InfoList-detail">privacy@mosspike.test · added by you</div></div><span class="fo-InfoList-trailing hstack tight"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Edit</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></span></div>
-      </div>
+      <div class="dr-Companies-label">Your list</div>
+      <ul class="dr-Companies-rows">
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Bright Kettle</span><span class="dr-Companies-detail">privacy@brightkettle.test · from the list, checked Mar 2026</span></span></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Larkspur Rail</span><span class="dr-Companies-detail">Web form · from the list, checked Mar 2026</span></span></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Hollin &amp; Daughters</span><span class="dr-Companies-detail">Post only · from the list, checked Mar 2026</span></span></li>
+        <li class="dr-Companies-row"><span class="dr-Companies-grow"><span class="dr-Companies-name">Moss &amp; Pike</span><span class="dr-Companies-detail">privacy@mosspike.test · added by you</span></span><span class="dr-Companies-buttons"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Edit</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Remove</button></span></li>
+      </ul>
       </div>
 
       <div class="hstack mt-3">
         <a class="small hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add one that is not listed</a>
       </div>
+    </div>
     </section>
   </div>
 </main>

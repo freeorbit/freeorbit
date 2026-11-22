@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: b9085e13 on 2026-11-22, diff.
+Last reviewed: 4ed05390 on 2026-11-23, diff.
 Deep reviewed: 37a1781d on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `b9085e13..152d4952` and uncommitted | 2026-11-23 | diff |
 | `37a1781d..a7a64bb3` and uncommitted | 2026-11-22 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,7 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-297](#mod-297) | Low | deferred | The column that lets a Placeholder fill its pane is written five times | packages/ui-kit/src/feedback/Placeholder/Placeholder.module.css:4 |
+| [MOD-301](#mod-301) | Info | deferred | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -59,6 +60,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-056](#test-056) | Low | fixed | The spec reminder's generated-file branch is untested for the gallery | tools/design/spec-reminder.mjs:32 |
+| [MOD-299](#mod-299) | Low | fixed | The still page's motion rules are written twice | apps/desktop/src/gallery/GalleryScreen.tsx:13 |
 | [ARCH-013](#arch-013) | Info | fixed | NoPlugin is shared from inside a route's file | apps/desktop/src/routes/plugin/PluginPart.tsx:6 |
 | [MOD-298](#mod-298) | Low | fixed | The failed load with Try again is hand-written on six screens | plugins/uplink/ui/src/pages/move/Move.tsx:73 |
 | [UI-029](#ui-029) | Medium | fixed | A failed company search keeps its loading bar moving beside the error | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:78 |
@@ -73,21 +76,21 @@ Three groups, by what is left to do:
 
 ## Open
 
-### MOD-297
+### MOD-301
 
-**The column that lets a Placeholder fill its pane is written five times**
+**The inside focus ring is the same calc in five styles**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
-| Severity | Low |
-| Confidence | high |
+| Severity | Info |
+| Confidence | medium |
 | Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | Uplink's Prepare and Setup emptyStep, Checklist listEmpty, Guides scrollEmpty, and Downlink's Prepare emptyStep each declare display flex and a column, because the piece's flex 1 fills only inside a flex column. |
-| Why it matters | Each new empty state needs another copy and often a conditional class name. |
-| Suggestion | Give the layout pieces, or Placeholder, a way to fill a block parent, so pages stop declaring the wrapper. |
-| Decision | Defer to 39b, with its page-spacing gate, 2026-11-22. |
+| Found | 2026-11-23 |
+| Evidence | `calc(-1 * var(--focus-ring-width))` in ListGroup, ListDetail, and PartLayout (D-DS-124), and before them in Guide and Choice. |
+| Why it matters | D-DS-124 is one rule, and each piece holds its own copy of it. |
+| Suggestion | Add a `--focus-ring-inset` token to tokens.css and theming.md. |
+| Decision | Defer to 39b2's token work, 2026-11-23. |
 
 ### UI-022
 
@@ -494,6 +497,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### TEST-056
+
+**The spec reminder's generated-file branch is untested for the gallery**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in 39b1: two asserts in spec-reminder.test.mjs. |
+| Found | 2026-11-23 |
+| Evidence | The branch now also matches pages.css and frames/app/gallery/, and `spec-reminder.test.mjs` checks only kit.css. |
+| Why it matters | The next branch matches those paths too, so a regression would tell an agent to edit a generated frame by hand. |
+| Suggestion | Add two asserts to the existing test. |
+| Decision | Accept, fix in 39b1, 2026-11-23. |
+
+### MOD-299
+
+**The still page's motion rules are written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in 39b1: STILL is in gallery/shown.ts, and kit-css.test.mjs fails when it differs from frame.css. |
+| Found | 2026-11-23 |
+| Evidence | `STILL` zeroes four motion tokens and pauses animations, as `docs/design/frames/shared/frame.css:11-27` does. |
+| Why it matters | The gallery screen and the static page must draw alike. A motion token added to one and not the other makes them drift, and nothing compares them. |
+| Suggestion | Export the rules from `gallery/shown.ts`, which Node reads as it is, and add a test that fails when they differ from frame.css. |
+| Decision | Accept, fix in 39b1, 2026-11-23. |
 
 ### ARCH-013
 

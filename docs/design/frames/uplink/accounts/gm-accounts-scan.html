@@ -15,12 +15,12 @@
     <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="fo-PageTabs-row">
+  <div class="fo-PageTabs-row">
     <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Scan <span class="fo-PageTabs-note">48%</span></button>
     <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">86 so far</span></button>
     <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
     <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </nav>
+  </div>
 
   <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
     <div class="fo-HelpStrip-copy">
@@ -30,7 +30,7 @@
     <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
   </aside>
 
-  <section class="fo-Box-panel hstack mb-4" style="gap: var(--space-5)">
+  <div class="fo-Box-panel hstack mb-4" style="gap: var(--space-5)">
     <div class="grow">
       <div class="hstack tight">
         <h2 class="h2">Scanning your Takeout</h2>
@@ -40,23 +40,23 @@
       <p class="small secondary mt-2">61,240 of 127,500 messages read · 86 services found so far</p>
     </div>
     <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-pause"></span>Pause</button>
-  </section>
+  </div>
 
-  <section class="fo-Box-panel fill" style="flex: 1">
+  <div class="fo-Box-panel fill" style="flex: 1">
     <div class="fo-SectionLabel-label">Found so far, newest first</div>
-    <div class="fo-Box-rows fo-Box-plain">
-      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Chase</div><div class="fo-InfoList-detail">214 messages · 2016–2025 · sign-up, statements</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></div>
-      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Wise</div><div class="fo-InfoList-detail">18 messages · 2021–2025 · receipts</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></div>
-      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Tax office online account</div><div class="fo-InfoList-detail">1 message · 2024 · you wrote to them</div></div><span class="fo-Pill-pill fo-Pill-neutral">Government</span></div>
-      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Riverside Climbing</div><div class="fo-InfoList-detail">2 messages · 2022</div></div><span class="fo-Pill-pill fo-Pill-neutral">Unsorted</span></div>
-      <div class="fo-Box-row fo-Box-compact"><div class="fo-Box-grow"><div class="fo-InfoList-title">Weekend Recipes</div><div class="fo-InfoList-detail">36 messages · 2020–2025 · newsletter</div></div><span class="fo-Pill-pill fo-Pill-neutral">Newsletters</span></div>
-    </div>
+    <ul class="gm-ScanTab-list">
+      <li><div><div class="gm-ScanTab-name">Chase</div><div class="gm-ScanTab-sub">214 messages · 2016–2025 · sign-up, statements</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></li>
+      <li><div><div class="gm-ScanTab-name">Wise</div><div class="gm-ScanTab-sub">18 messages · 2021–2025 · receipts</div></div><span class="fo-Pill-pill fo-Pill-neutral">Finance</span></li>
+      <li><div><div class="gm-ScanTab-name">Tax office online account</div><div class="gm-ScanTab-sub">1 message · 2024 · you wrote to them</div></div><span class="fo-Pill-pill fo-Pill-neutral">Government</span></li>
+      <li><div><div class="gm-ScanTab-name">Riverside Climbing</div><div class="gm-ScanTab-sub">2 messages · 2022</div></div><span class="fo-Pill-pill fo-Pill-neutral">Unsorted</span></li>
+      <li><div><div class="gm-ScanTab-name">Weekend Recipes</div><div class="gm-ScanTab-sub">36 messages · 2020–2025 · newsletter</div></div><span class="fo-Pill-pill fo-Pill-neutral">Newsletters</span></li>
+    </ul>
 
     <div class="hstack" style="margin-top: auto">
       <span class="small faint">The checklist fills in as the scan goes. You can work on it now.</span>
       <button type="button" class="fo-Button-button fo-Button-quiet push">Open checklist</button>
     </div>
-  </section>
+  </div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

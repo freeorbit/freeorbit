@@ -14,8 +14,13 @@ The design system is in `docs/design/`. A frame, a ui-kit piece, and a page styl
 3. **Find the gap or the size.** `docs/design/spacing.md` says which space token goes between what, each box's padding, and the window's fixed sizes.
 4. **Find the words.** `docs/design/brand.md` has the word list: one word for each thing.
 5. **When the spec says nothing, stop.** Add a row to `docs/design/gaps.md`, with the next number, and ask the designer with a recommendation, as `AGENTS.md` says. The answer goes into the spec first, then the screen uses it.
-6. **Change the spec with the piece.** A new form, size, state, or token of a ui-kit piece is added to its section in `docs/design/pieces/` in the same change.
-7. **Run the checks.** `pnpm design:looks` fails a raw look value, a raw size in a ui-kit piece, more raw sizes in a page than before, and a token nothing defines. `pnpm design:controls` fails a page that draws its own control. `pnpm design:frames` fails a frame's unknown class or inline look value.
+6. **Change the spec with the piece.** A new form, size, state, or token of a ui-kit piece is added to its section in `docs/design/pieces/` and gets a sample in `apps/desktop/src/gallery` in the same change. Then run `pnpm design:pieces`.
+7. **Run the checks.**
+   - `pnpm design:looks` fails a raw look value, a raw size in a ui-kit piece, more raw sizes in a page than before, and a token nothing defines.
+   - `pnpm design:controls` fails a page that draws its own control.
+   - `pnpm design:frames` fails a frame's unknown class or inline look value.
+   - `pnpm design:stale` fails a frame with a piece's old markup.
+   - `pnpm design:snapshots` fails a piece whose picture changed with no decision.
 
 ## Rules that are easy to miss
 

@@ -4,6 +4,7 @@ Decisions in design that a later one replaced, with what replaced them. Cite one
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-121 | 2026-11-23 | Gallery snapshots take nine looks: Breeze and Sage, dark and light, Comfortable and Compact, plus the stress look (light, round, compact, large). | The gate names look, theme, and density; stress breaks pieces first. Ken left the pick to the agent, 2026-11-23. | superseded by D-DS-122 |
 | D-DS-094 | 2026-11-22 | The frame check fails an unknown class and an inline look value. Look values in a frame's own style block are counted per frame, and may only fall. | 78 frames hold 875 such values for page-only drawings; moving them needs the pages' styles in kit.css first (Ken, 2026-11-22). | superseded by D-DS-099 |
 | D-DS-025 | 2026-11-05 | Date fields used the system's date picker, in the computer's own format. | The picker was the most familiar, with no calendar of our own to test. | superseded by D-DS-029 |
 | D-DS-023 | 2026-11-03 | Find and Check skip pictures, videos, and video sites when they pick the 3 addresses to read. | A thumbnail took one of the 3 reads in 3 of 4 searches, and a video page holds no steps. | moved to D-GM-062 |

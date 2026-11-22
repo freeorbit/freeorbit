@@ -9,6 +9,9 @@
 // A frame with data-shell="none" has no shell.
 (function () {
   const body = document.body;
+  // A tick box that is partly on: HTML has no attribute for it.
+  for (const box of document.querySelectorAll("input[data-mixed]")) box.indeterminate = true;
+
   if (body.dataset.shell === "none") return;
 
   const nav = body.dataset.nav || "";
@@ -56,9 +59,6 @@
     toggle.innerHTML = '<span class="i md i-sparkles"></span>';
     body.append(toggle);
   }
-
-  // A tick box that is partly on: HTML has no attribute for it.
-  for (const box of document.querySelectorAll("input[data-mixed]")) box.indeterminate = true;
 
   const bar = document.createElement("footer");
   bar.className = "statusbar";
