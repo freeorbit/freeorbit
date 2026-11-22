@@ -49,30 +49,11 @@
   color: var(--color-accent);
 }
 
-.add {
-  display: inline-flex;
-  align-items: center;
+/* Add a task, Add, and Cancel are text Buttons; this is only their place in the row. */
+.row .add {
+  align-self: center;
   gap: var(--space-1);
-  border: 0;
   padding: var(--space-2) 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.add:hover:not(:disabled) {
-  color: var(--color-accent-strong);
-}
-
-.add:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
-}
-
-.add:disabled {
-  color: var(--color-text-faint);
-  cursor: default;
 }
 
 .addForm {

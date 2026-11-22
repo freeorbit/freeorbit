@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, grouped, Icon, Pill, type StatusState, StepNumber } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Icon, Pill, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -140,14 +140,12 @@ export function MoveItemStep(props: {
           </div>
         </NumberedStep>
         <NumberedStep number={2} line={props.openLine}>
-          <Button
-            size="small"
-            title={props.openUrl}
-            onClick={() => void openWebAddress(props.openUrl)}
-          >
-            {props.openLabel}
-            <Icon name="external" size="small" />
-          </Button>
+          <Tooltip text={props.openUrl}>
+            <Button size="small" onClick={() => void openWebAddress(props.openUrl)}>
+              {props.openLabel}
+              <Icon name="external" size="small" />
+            </Button>
+          </Tooltip>
         </NumberedStep>
         <NumberedStep number={3} line={props.doneLine}>
           <div className={styles.row}>

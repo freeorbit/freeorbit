@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 
+import { Button } from "../../controls/Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./GuideTabs.module.css";
 
@@ -69,18 +70,18 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false, childre
               autoFocus
               onChange={(event) => setName(event.target.value)}
             />
-            <button type="submit" className={styles.add} disabled={busy}>
+            <Button type="submit" variant="text" size="small" className={styles.add} busy={busy}>
               Add
-            </button>
-            <button type="button" className={styles.add} onClick={() => setAdding(false)}>
+            </Button>
+            <Button variant="text" size="small" className={styles.add} onClick={() => setAdding(false)}>
               Cancel
-            </button>
+            </Button>
           </form>
         ) : (
-          <button type="button" className={styles.add} disabled={busy} onClick={() => setAdding(true)}>
+          <Button variant="text" size="small" className={styles.add} busy={busy} onClick={() => setAdding(true)}>
             <Icon name="add" size="small" />
             Add a task
-          </button>
+          </Button>
         ))}
     </div>
   );

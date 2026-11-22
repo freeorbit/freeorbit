@@ -643,7 +643,7 @@
 <h2>ListGroup</h2>
 <div class="sample">
 <p class="sample-title">a group with its rows</p>
-<div class="sample-drawn"><div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Subscriptions</span><span class="fo-ListGroup-count">2</span></button><div role="listbox" aria-label="Subscriptions" class="fo-ListGroup-rows"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Netflix</span><span class="fo-SelectableRow-detail">Receipt mail.</span></span><span class="fo-SelectableRow-trailing"><span>To do</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Spotify</span><span class="fo-SelectableRow-detail">Welcome mail.</span></span><span class="fo-SelectableRow-trailing"><span>Done</span></span></button></div></div></div>
+<div class="sample-drawn"><div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Subscriptions</span><span class="fo-ListGroup-count">2</span></button><div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Subscriptions"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Netflix</span><span class="fo-SelectableRow-detail">Receipt mail.</span></span><span class="fo-SelectableRow-trailing"><span>To do</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Spotify</span><span class="fo-SelectableRow-detail">Welcome mail.</span></span><span class="fo-SelectableRow-trailing"><span>Done</span></span></button></div></div></div>
 <pre>&lt;div class="fo-ListGroup-group"&gt;
   &lt;button type="button" class="fo-ListGroup-head" aria-expanded="true"&gt;
     &lt;span class="i i-chevron-down"&gt;
@@ -655,7 +655,7 @@
       2
     &lt;/span&gt;
   &lt;/button&gt;
-  &lt;div role="listbox" aria-label="Subscriptions" class="fo-ListGroup-rows"&gt;
+  &lt;div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Subscriptions"&gt;
     &lt;button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"&gt;
       &lt;span class="fo-SelectableRow-text"&gt;
         &lt;span class="fo-SelectableRow-title"&gt;
@@ -694,8 +694,8 @@
 <h2>InfoList</h2>
 <div class="sample">
 <p class="sample-title">joined rows</p>
-<div class="sample-drawn"><ul class="fo-InfoList-list fo-InfoList-joined" aria-label="What it will use"><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><div class="fo-InfoList-trailing">Can change</div></li><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">A Takeout archive</div><div class="fo-InfoList-detail">Read-only.</div></div><div class="fo-InfoList-trailing">Read-only</div></li></ul></div>
-<pre>&lt;ul class="fo-InfoList-list fo-InfoList-joined" aria-label="What it will use"&gt;
+<div class="sample-drawn"><ul class="fo-InfoList-list fo-Box-rows" aria-label="What it will use"><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><div class="fo-InfoList-trailing">Can change</div></li><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">A Takeout archive</div><div class="fo-InfoList-detail">Read-only.</div></div><div class="fo-InfoList-trailing">Read-only</div></li></ul></div>
+<pre>&lt;ul class="fo-InfoList-list fo-Box-rows" aria-label="What it will use"&gt;
   &lt;li class="fo-InfoList-row"&gt;
     &lt;div class="fo-InfoList-text"&gt;
       &lt;div class="fo-InfoList-title"&gt;

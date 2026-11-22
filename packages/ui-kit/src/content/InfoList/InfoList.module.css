@@ -9,7 +9,6 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
 }
 
 .cards {
@@ -19,18 +18,9 @@
 }
 
 .cards .row {
+  background: var(--color-surface);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
-}
-
-.joined {
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-}
-
-.joined .row + .row {
-  border-top: var(--border-width) solid var(--color-border);
 }
 
 .text {

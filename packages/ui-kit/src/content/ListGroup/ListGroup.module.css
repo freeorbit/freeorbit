@@ -38,13 +38,10 @@
   color: var(--color-text-faint);
 }
 
+/* The frame, the fill, and the lines between rows are Box's framed rows (D-DS-095). */
 .rows {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: var(--list-group-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--list-group-radius, var(--radius-large));
-  background: var(--list-group-fill, var(--color-surface));
 }
 
 .rows > * {
@@ -54,15 +51,11 @@
 /* The first and last rows follow the group's corners, so a selected row's
    frame is not cut off. One less than the group, for its border. */
 .rows > :first-child {
-  border-top-left-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
-  border-top-right-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
+  border-top-left-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-top-right-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
 }
 
 .rows > :last-child {
-  border-bottom-left-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
-  border-bottom-right-radius: calc(var(--list-group-radius, var(--radius-large)) - var(--border-width));
-}
-
-.rows > * + * {
-  border-top: var(--border-width) solid var(--color-border);
+  border-bottom-left-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+  border-bottom-right-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
 }

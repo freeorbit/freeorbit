@@ -30,7 +30,12 @@ export function Inset({ quiet, className, ...rest }: DivProps & { quiet?: boolea
  * child is a `Row`, or any element that is one row. `plain` drops the fill.
  */
 export function Rows({ plain, className, ...rest }: DivProps & { plain?: boolean }) {
-  return <div className={join(styles.rows, plain && styles.plain, className)} {...rest} />;
+  return <div className={join(rowsClass(plain), className)} {...rest} />;
+}
+
+/** The framed rows' drawing, for a list that is not a `div`, such as InfoList's `ul` (D-DS-095). */
+export function rowsClass(plain?: boolean): string {
+  return join(styles.rows, plain && styles.plain);
 }
 
 /**

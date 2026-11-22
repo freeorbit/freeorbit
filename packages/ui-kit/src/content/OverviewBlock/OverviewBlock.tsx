@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-import { Icon, type IconName } from "../Icon/Icon.tsx";
+import type { IconName } from "../Icon/Icon.tsx";
+import { GroupBox } from "../../layout/GroupBox/GroupBox.tsx";
 import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
 import styles from "./OverviewBlock.module.css";
 
@@ -45,18 +46,16 @@ export function OverviewBlock({
   note,
 }: OverviewBlockProps) {
   return (
-    <section className={suggested ? `${styles.block} ${styles.suggested}` : styles.block}>
-      <div className={styles.legend}>
-        <h2 className={styles.title}>
-          {icon && <Icon name={icon} size="medium" />}
-          {title}
-        </h2>
-        <span className={styles.onFrame}>
-          <Status state={state}>{status}</Status>
-        </span>
-        {aside && !suggested && <span className={`${styles.onFrame} ${styles.aside}`}>{aside}</span>}
-        {suggested && <span className={`${styles.onFrame} ${styles.suggestedLabel}`}>Suggested next</span>}
-      </div>
+    <GroupBox
+      title={title}
+      icon={icon}
+      tag={<Status state={state}>{status}</Status>}
+      end={
+        suggested ? <span className={styles.suggestedLabel}>Suggested next</span> : aside ? <span className={styles.aside}>{aside}</span> : undefined
+      }
+      accent={suggested}
+      className={styles.block}
+    >
       <div className={styles.summary}>{summary}</div>
       <ul className={styles.steps}>
         {steps.map((step) => (
@@ -72,6 +71,6 @@ export function OverviewBlock({
         {action}
         <div className={styles.note}>{note}</div>
       </div>
-    </section>
+    </GroupBox>
   );
 }

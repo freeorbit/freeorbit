@@ -48,7 +48,7 @@ One group of a list: a head that opens and closes it, and its rows in one framed
 | Rows | Flat [SelectableRows](#selectablerow) in one frame, with `--color-border` lines between them |
 
 - **Head override.** `head` takes the head's place, such as reorder arrows, and the group then stays open.
-- **A look sets** `--list-group-border`, `--list-group-radius` (default `--radius-large`), and `--list-group-fill` (gap 27).
+- **Frame.** The frame, the fill, and the lines between rows are [Box's framed rows](layout.md#box), so a look sets them once, with `--rows-border`, `--rows-radius`, and `--rows-fill` (D-DS-095).
 - **Keyboard.** The head is a `button` with `aria-expanded`.
 
 ## InfoList
@@ -58,7 +58,7 @@ Rows that show facts and are not picked: a title, one supporting line, and a tra
 | Form | Drawn as |
 | --- | --- |
 | `cards` | Each row its own framed card, `--space-3` apart |
-| `joined` | All rows in one frame, with `--color-border` lines between them |
+| `joined` | All rows in [Box's framed rows](layout.md#box) (D-DS-095) |
 
 - **Row.** `InfoRow` holds a strong `title`, a muted small `detail`, and a small `trailing` in secondary text.
 
@@ -77,7 +77,7 @@ One part of a plugin's overview, as a group box: its title, status, and Suggeste
 | Foot | The main action and a small muted note, pinned to the bottom so blocks side by side line up |
 
 - **Sits on** the page background, not on a card.
-- **A look sets** nothing of its own (gap 28). The frame and title repeat [GroupBox](layout.md#groupbox)'s (gap 37).
+- **Frame.** The frame and its title are the [GroupBox](layout.md#groupbox) piece, with Suggested next as its `end` and the accent frame as its `accent`. A look sets nothing more (gap 28).
 
 ## Guide
 
@@ -103,7 +103,7 @@ A guide's task tabs (APP-24): each tab is a guide of its own, drawn below the ta
 | --- | --- |
 | Tab | Small secondary text, with an accent line under the open one |
 | Suggested | A small framed accent mark after a tab's name |
-| Add a task | Accent words with a plus at the row's end. It opens a name field `--task-name-width` (160px) wide in the row. |
+| Add a task | A text [Button](controls.md#button) with a plus at the row's end, busy while a task is added. It opens a name field `--task-name-width` (160px) wide in the row. |
 
 - **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall.
 - **In a narrow item pane**, under 480px as beside the assistant, the tabs wrap to two rows. The box is then at least `--guide-min-height-narrow` (224px), room for them and the "No guide yet" box with its buttons; a pane too short for that scrolls (D-GM-179). Below it the page scrolls as one.
@@ -120,10 +120,10 @@ The assistant's reply, laid out on its panel with no box of its own.
 | Heading | Body size, strong |
 | Bullets | A round muted dot of `--space-1` before each line |
 | Numbered | The number, `--space-2`, then the line |
-| Table | A framed box that scrolls sideways, small text, muted strong headers, lines between rows |
+| Table | The framed [Table](#table) piece, in small text |
 
 - **Never markup.** The words are drawn as text, so a reply cannot add elements to the page.
-- **Keyboard.** A table's box takes focus, so the arrow keys scroll it.
+- **Keyboard.** Its table's box takes focus, so the arrow keys scroll it.
 
 ## Table
 
@@ -138,8 +138,8 @@ Counts and comparisons in rows and columns (D-DS-071). A wide table scrolls insi
 - **Cells.** Body text in tabular figures. The first column names the row, in strong text.
 - **Row.** `TableRow muted` is a row with nothing to show yet, in muted text.
 - **Padding.** `--space-2` and `--space-3`; framed, `--space-1` and `--space-3`, with `--space-2` above the head.
-- **A page sets** a column's width on its cells, and the room around the table.
-- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, and `--table-cell-padding`.
+- **A page sets** a column's width on its cells, and the room around the table. With `tabIndex={0}` the box takes focus, so the arrow keys scroll a wide table.
+- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`.
 - **Not pieces.** History, Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, each drawn by one page, so they have no spec here (D-DS-086).
 
 ## Link
@@ -163,7 +163,7 @@ A short line shown above one piece on hover and on keyboard focus, such as an ic
 - **Place.** `place="below"` puts it under the piece, where there is no room above, as at the top of a page.
 - **Words only.** It never holds anything to click, and the pointer passes through it.
 - **Read aloud.** The piece is told the line describes it. With no text there is no line, and the piece keeps its place and its focus.
-- **Never the system's own tip.** A `title` ignores the theme and the keyboard. Two cut-off names still use one (gap 41).
+- **Never the system's own tip.** A `title` ignores the theme and the keyboard.
 - **A look sets** `--tip-border`, `--tip-radius`, `--tip-padding`, `--tip-fill`, `--tip-shadow`, and `--tip-max-width`.
 
 ## StepNumber

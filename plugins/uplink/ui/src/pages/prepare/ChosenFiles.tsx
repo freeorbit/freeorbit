@@ -1,5 +1,5 @@
 import type { ChosenFile, OfferedArchiveFile } from "@freeorbit/plugin-client";
-import { Button } from "@freeorbit/ui-kit";
+import { Button, Tooltip } from "@freeorbit/ui-kit";
 
 import { formatBytes } from "@freeorbit/plugin-client/format";
 
@@ -30,9 +30,11 @@ export function ChosenFiles({
       </div>
       {files.map((file) => (
         <div key={file.entry} className={styles.row}>
-          <span className={styles.name} title={file.name}>
-            {file.name}
-          </span>
+          <Tooltip text={file.name}>
+            <span className={styles.name} tabIndex={0}>
+              {file.name}
+            </span>
+          </Tooltip>
           <span className={styles.cell}>{file.missing ? "Moved or deleted" : kindsLabel(file.kinds)}</span>
           <span className={styles.cell}>{file.missing ? "" : formatBytes(file.bytes)}</span>
           <span className={styles.action}>

@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-076](closed/2026-W47.md#cmt-076) | Low | verified | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |
 | [MOD-283](closed/2026-W47.md#mod-283) | Low | verified | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
 | [NAME-022](closed/2026-W47.md#name-022) | Low | verified | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
 | [PERF-038](closed/2026-W47.md#perf-038) | High | verified | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |

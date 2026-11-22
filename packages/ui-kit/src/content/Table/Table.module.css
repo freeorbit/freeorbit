@@ -4,10 +4,15 @@
   overflow-x: auto;
 }
 
+.wrap:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--font-size-body);
+  font-size: var(--table-font-size, var(--font-size-body));
   font-variant-numeric: tabular-nums;
 }
 

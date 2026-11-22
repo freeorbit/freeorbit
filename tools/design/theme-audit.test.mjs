@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { checkLooks, checkSizes, declarations, kindOf, rawLength, rawPart, undefinedTokens } from "./theme-audit.mjs";
+import { checkLooks, checkSizes, declarations, kindOf, rawLength, rawPart, undefinedTokens, strayBreakpoints } from "./theme-audit.mjs";
 
 test("a raw amount is found, and a value of tokens only is not", () => {
   assert.equal(rawPart("border-radius", "50%"), "50%");
@@ -63,4 +63,17 @@ test("a token read with no fallback must be defined, in a style or a component",
   assert.deepEqual(undefinedTokens(sources), [{ file: "a.css", token: "--color-missing" }]);
   assert.deepEqual(checkSizes({ found: [], undefinedTokens: undefinedTokens(sources) }, {}), ["a.css: reads --color-missing, which no file defines."]);
   assert.deepEqual(checkSizes({ found: [], undefinedTokens: undefinedTokens(sources) }, { tokens: { "--color-missing": "why" } }), []);
+});
+
+test("a width media query is the one breakpoint, and a container query is a piece's own", () => {
+  const css = "@media (max-width: 1100px) {} @media (min-width: 1101px) {} @container detail (max-width: 480px) {} @media (max-width: 900px) {}";
+  const problems = strayBreakpoints([{ file: "a.css", text: css }]);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /max-width: 900px.*write 1100px/);
+});
+
+test("a width media query in the range form fails, whatever its value", () => {
+  const problems = strayBreakpoints([{ file: "a.css", text: "@media (width <= 1100px) {} @media (600px < width) {} @media (prefers-reduced-motion: reduce) {}" }]);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /range form; write max-width: 1100px/);
 });

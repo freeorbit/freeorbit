@@ -37,7 +37,7 @@ A piece follows its kind.
 | What | How |
 | --- | --- |
 | A change of border, fill, or text color | Eases over `--motion-fast` (150ms) with `--motion-ease` |
-| A dialog, an open list, a calendar | Fades in and rises `--motion-rise` (4px) over `--motion-slow` (200ms) |
+| A dialog, an open list, a calendar | Fades in and rises `--motion-rise` (4px) over `--motion-slow` (200ms), with `--appear-rise`; a dialog's backdrop with `--appear-fade` |
 | A busy mark, a progress bar | Moves on its own; nothing else does |
 | Reduced motion | Both times become 0, and the busy mark stands still |
 

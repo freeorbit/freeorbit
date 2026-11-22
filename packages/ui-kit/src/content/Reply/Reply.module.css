@@ -1,4 +1,6 @@
 .reply {
+  /* Its table is small text, to fit the assistant panel. */
+  --table-font-size: var(--font-size-small);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -46,39 +48,4 @@
 .numbered li {
   display: flex;
   gap: var(--space-2);
-}
-
-.tableWrap {
-  overflow-x: auto;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-}
-
-.tableWrap:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-small);
-}
-
-.table th,
-.table td {
-  padding: var(--space-1) var(--space-2);
-  text-align: left;
-  vertical-align: top;
-}
-
-.table th {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-strong);
-}
-
-.table tr + tr td,
-.table tbody tr:first-child td {
-  border-top: var(--border-width) solid var(--color-border);
 }

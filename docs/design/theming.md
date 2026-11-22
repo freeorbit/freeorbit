@@ -20,7 +20,7 @@ Every value a look or theme may change is a CSS custom property, in one of three
 2. **Semantic.** What a value is for: `--color-surface`, `--color-text-muted`, `--space-3`, `--radius`, `--border-width`, `--font-weight-strong`. Pages and plugins read only these.
 3. **Component.** One ui-kit piece's own knobs, named after the piece. Only that piece reads them, as `var(--button-fill, <semantic default>)`, so a look sets only the ones it changes. Each control has its fill, border, corner, and padding, and a few have a shadow (D-DS-032):
    - `--button-*` (and `--button-fill-primary`), `--field-*`, `--select-*`, `--menu-*`, `--check-*`, `--radio-*`, `--card-*`, `--segmented-*`, `--panel-*`, `--inset-*`, `--rows-*`, `--dialog-*`, `--help-*`, `--step-number-*`, `--assistant-toggle-fill`, and `--tab-indicator` and `--task-tab-indicator`.
-   - Also `--guide-*`, `--list-group-*`, `--progress-*`, `--card-picked-*`, `--table-*`, `--tip-*`, `--placeholder-*`, `--scrollbar-*`, each piece's own size token, and `--legend-bg`, the color a group box's title sits on.
+   - Also `--guide-*`, `--progress-*`, `--card-picked-*`, `--table-*`, `--tip-*`, `--placeholder-*`, `--scrollbar-*`, each piece's own size token, and `--legend-bg`, the color a group box's title sits on.
    - Each piece's own list is in its spec under [pieces/](pieces). More knobs are added when a look needs them, not before.
 
 ## Who reads what
