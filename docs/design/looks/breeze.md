@@ -119,11 +119,17 @@ What each piece holds is in [the design system](../design-system.md#pieces). Thi
 
 ## States and motion
 
-- **Hover:** a faint tint (`--color-tint`) on rows and buttons. Nothing moves.
-- **Focus:** a 2px accent ring with a 1px gap.
-- **Selected:** the tinted fill with an accent border.
-- **Disabled:** faint text, no hover.
-- **Motion:** 120 to 200ms, ease-out, for hover, expand, and collapse. A dialog fades and rises by a few pixels.
+The rules are in [states.md](../states.md). These are Breeze's values for them.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--focus-ring-width`, `--focus-ring-gap` | 2px, 1px | The focus ring and its gap. |
+| `--color-pressed` | The surface mixed 18% toward `--color-shade` | A pressed control's fill. |
+| `--color-pressed-accent` | The soft accent mixed 18% toward `--color-shade` | A pressed primary button or on switch. |
+| `--color-refused` | The secondary text color | A refused value's border. |
+| `--motion-fast` | 150ms, ease-out | A change of border, fill, or text color. |
+| `--motion-slow`, `--motion-rise` | 200ms, 4px | A dialog, an open list, or a calendar fading in and rising. |
+| `--motion-turn` | 1s | One turn of a busy mark. |
 
 ## Sources
 

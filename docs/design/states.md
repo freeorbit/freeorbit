@@ -1,90 +1,61 @@
 # States
 
-How each piece you can act on is drawn in each state today, read from the ui-kit's styles on 2026-11-22. Frames and UI code follow it, and a state it marks "none" is a gap, not a choice to make on a screen.
+How each piece you can act on is drawn in each state, in every look (D-DS-079 to D-DS-085). Frames and UI code follow it. A new piece picks its kind below and adds no state drawing of its own.
 
-The rules every look keeps are in [the design system](design-system.md#states). How Breeze draws a state is in [its file](looks/breeze.md#states-and-motion). The gaps, by number, are in [gaps.md](gaps.md#states).
+How Breeze's values fill these rules is in [its file](looks/breeze.md#states-and-motion). The ui-kit builds them with `:hover`, `:active`, `:focus-visible`, `:disabled`, and `aria-invalid`.
 
-## The states
+## The rules
 
-A piece has each state its job allows. "None" in the tables below means the styles draw nothing for it.
+A piece follows its kind.
 
-| State | When | Selector in the ui-kit |
-| --- | --- | --- |
-| Rest | Nothing is happening. | The piece's own class |
-| Hover | The pointer is over it. | `:hover`, with `:not(:disabled)` |
-| Pressed | The pointer is down on it. | None yet (gap 1) |
-| Focus | The keyboard is on it. | `:focus-visible` |
-| Selected | It is the one chosen: a row, a tab, a pick. | A class, or `aria-selected`, `aria-pressed`, `aria-current` |
-| On | A switch, a tick box, or a radio is set. | `:checked`, or a class |
-| Open | Its list or calendar is showing. | `aria-expanded` |
-| Disabled | It cannot be used now. | `:disabled`, or a class |
-| Refused | Its value was not accepted. | A class, with `aria-invalid` |
-| Busy | It waits on its own action. | None yet (gap 10) |
-
-## Values shared by every piece
-
-These hold wherever a state is drawn. A piece that differs is listed in the next tables.
-
-| State | Drawn as |
+| Kind | Pieces |
 | --- | --- |
-| Focus | An outline of `--focus-ring-width` in `--color-accent`. Its gap is 1px or 2px by piece (gap 6). |
-| Selected | A border in `--color-accent-strong` with a `--color-accent-soft` fill. |
-| Hover on a row | A `--color-tint` fill. |
-| Disabled | `cursor: default`, and no hover. How it fades differs by piece (gap 4). |
+| Framed control | Button, Select, Field, SearchField, tick box, radio, Switch, choice card, card row, the assistant button |
+| Row | A flat list row, a part page's step, a sidebar link, an item in an open list, a calendar day, a joined button |
+| Words | A text or plain button, a tab, a list group's head, a guide section's header |
+| Link | A path step, a note's link, a status bar job, Hide on a help strip |
 
-## Controls
+| State | Framed control | Row | Words | Link |
+| --- | --- | --- | --- | --- |
+| Hover | The border goes one grey stronger | A `--color-tint` fill; `--color-tint-strong` on a raised box | The words go one text color stronger | Underline |
+| Pressed | The hover border, on `--color-pressed`, with no gradient | A `--color-tint-strong` fill; `--color-border-strong` on a raised box | As hover | As hover |
+| Focus | The ring | The ring | The ring | The ring |
+| Selected or on | The shared selection, or its own on mark | The shared selection | An accent line under a tab | Not needed |
+| Disabled | Faint words and marks, a `--color-border` frame, no fill | Faint words | Faint words | Faint words |
+| Refused | A `--color-refused` border, doubled | Not needed | Not needed | Not needed |
 
-| Piece | Hover | Focus gap | Selected or on | Disabled | Refused |
-| --- | --- | --- | --- | --- | --- |
-| Button, quiet | Border to `--color-line-input` | 1px | `pressed`: the shared selection | Opacity 0.5 | Not needed |
-| Button, primary | Fill to flat `--color-accent-soft` | 1px | Not needed | Opacity 0.5 | Not needed |
-| Button, outline and danger | None | 1px | Not needed | Opacity 0.5 | Not needed |
-| Button, solid danger | Fill mixed 85% with `--color-shade` | 1px | Not needed | Opacity 0.5 | Not needed |
-| Button, text | Words to `--color-accent-strong` | 1px | Not needed | Opacity 0.5 | Not needed |
-| Button, plain | Words to `--color-text` | 1px | Not needed | Opacity 0.5 | Not needed |
-| Field | None | No ring: an accent border, doubled by a shadow (gap 7) | Not needed | Muted text, opacity 0.7 | Border in `--color-text-secondary` |
-| SearchField | None | No ring: an accent border. Its clear button has a 2px gap | Not needed | None | None |
-| Select, button | None | 1px | Not needed | Muted text | None |
-| Select, item | Fill in `--color-border`, text to `--color-text` (also the keyboard's place) | The list has no ring | Border in `--color-accent`, soft fill | None | Not needed |
-| Tick box | None | 2px | Accent fill, a tick in `--color-on-accent` | Opacity 0.6 on the whole label | None |
-| Radio | None | 2px | Accent ring and dot | Opacity 0.6 on the whole label | None |
-| Choice card | Border to `--color-line-input` | 1px, on the card | The shared selection | Opacity 0.6 | None |
-| Joined buttons | None | -2px, inside | Soft fill, text to `--color-text`, no border | Opacity 0.6 | Not needed |
-| Switch | None | 2px | Accent border, soft fill, accent knob moved 16px | Opacity 0.5 | Not needed |
-| DateField, calendar button | Icon to `--color-text` | The browser's | Not needed | None | As Field |
-| DateField, day | Fill in `--color-tint-strong` | No gap, on the active day | Soft fill with an inset line in `--color-accent-strong` | Faint text | Not needed |
+- **One grey stronger** runs `--color-border-strong`, `--color-line-input`, `--color-text-muted`. A frame already in the accent or the danger color keeps it and takes a `--color-tint` fill.
+- **The ring** is an outline of `--focus-ring-width` in `--color-accent`, `--focus-ring-gap` away. A field's border turns accent too. A piece clipped by its box, such as a joined button, draws the ring inside.
+- **The shared selection** is a border in `--color-accent-strong` with a `--color-accent-soft` fill. Where a border would move the piece, the line is drawn inside it.
+- **Primary and solid danger buttons.** Hover flattens the fill, and pressed mixes it toward `--color-shade`: `--color-pressed-accent` for primary.
+- **Disabled never fades.** No opacity. A ticked box or an on switch that is disabled fills with `--color-border-strong`. Say why nearby.
+- **Refused never uses the danger color.** The line under the control, with its "!" badge, says what is wrong.
+- **Busy** is a button waiting on its own action: a turning `running` mark before the label, muted words, and no clicks. It keeps its place and its frame.
 
-## Rows, tabs, and layout
+### Motion
 
-| Piece | Hover | Focus gap | Selected or open |
-| --- | --- | --- | --- |
-| SelectableRow, card | Fill to `--color-surface-raised` | 2px | The shared selection |
-| SelectableRow, flat | The shared row hover | 2px | The shared selection |
-| Box row | None | Not focusable | `open`: soft fill with an inset line in `--color-accent-strong` |
-| ListGroup head | Its label to `--color-text-secondary` | 2px | Its chevron points down when open, right when closed |
-| Guide section header | Its heading to `--color-accent` | The browser's | Its chevron points down when open, right when closed |
-| Guide source link | Shows the whole address above it | Shows the same | Not needed |
-| PartLayout step | The shared row hover | 1px | The shared selection |
-| Page tab | None | 2px | A `--tab-indicator` line in the accent under it, text to `--color-text` |
-| Task tab (GuideTabs) | None | 2px | A `--task-tab-indicator` line in the accent, text to `--color-text` |
-| PaneHandle | A 2px accent line | The line, `--focus-ring-width` wide | While dragged: the same line |
-| HelpStrip, Hide and "About this step" | Underline | The browser's | Not needed |
-| Path link, overview note link | Underline | The browser's | Not needed |
-
-## Shell
-
-| Piece | Hover | Focus gap | Selected or on |
-| --- | --- | --- | --- |
-| Sidebar link | The shared row hover | 1px | The shared selection, its icon to `--color-text` |
-| Assistant button | None | 1px | Open: accent border and fill, icon in `--color-bg` |
-| Status bar job | Underline | The browser's | Not needed |
-
-## Motion
-
-| What moves | Duration and curve |
+| What | How |
 | --- | --- |
-| Switch's knob | `--motion-fast` (150ms), `--motion-ease` |
-| PaneHandle's line | `--motion-fast`, `--motion-ease` |
-| Everything else | Nothing moves (gap 9) |
+| A change of border, fill, or text color | Eases over `--motion-fast` (150ms) with `--motion-ease` |
+| A dialog, an open list, a calendar | Fades in and rises `--motion-rise` (4px) over `--motion-slow` (200ms) |
+| A busy mark, a progress bar | Moves on its own; nothing else does |
+| Reduced motion | Both times become 0, and the busy mark stands still |
 
-Both stop under `prefers-reduced-motion`.
+## Pieces that differ
+
+Where a piece's shape makes its kind's rule impossible, it does this instead. Nothing else differs.
+
+| Piece | What differs |
+| --- | --- |
+| Joined buttons | The ring and the selection's line are drawn inside, so the buttons stay joined. |
+| Guide section header | The ring is drawn inside the box. On hover its chevron steps up, since its heading is already the strongest text. |
+| Box row, calendar day | The selection's line is drawn inside, so the row keeps its size. |
+| Tick box, radio | On is the accent fill or dot, not the shared selection. Mixed is a dash on the accent fill. |
+| Switch | On is an accent frame, a soft fill, and an accent knob. |
+| Solid danger button | Hover and pressed mix the danger fill 85% and 70% with `--color-shade`. |
+| Form row that is off | Its label, value, and note are faint. |
+| Pane handle | Hover, focus, and drag all show its accent line. |
+
+## Not built yet
+
+Busy is built for Button only. [Placeholder](pieces/feedback.md#placeholder) draws loading, empty, failed, and paused, and is not built (gap 11).

@@ -23,7 +23,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-height: 30px;
+  min-height: var(--row-height);
 }
 
 .note {
@@ -32,8 +32,11 @@
   font-size: var(--font-size-small);
 }
 
-.off {
-  opacity: 0.5;
+/* A row that waits on another setting: faint words, no fade. */
+.off,
+.off .label,
+.off .note {
+  color: var(--color-text-faint);
 }
 
 /* Below the breakpoint the label sits above its control (APP-25). */

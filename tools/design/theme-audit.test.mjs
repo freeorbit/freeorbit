@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { checkLooks, declarations, kindOf, rawPart } from "./theme-audit.mjs";
+import { checkLooks, checkSizes, declarations, kindOf, rawLength, rawPart, undefinedTokens } from "./theme-audit.mjs";
 
 test("a raw amount is found, and a value of tokens only is not", () => {
   assert.equal(rawPart("border-radius", "50%"), "50%");
@@ -34,4 +34,33 @@ test("the check passes layout sizes and allowed values, and names the rest", () 
   ]);
   assert.equal(rawPart("background", "var(--button-fill, linear-gradient(180deg, #fff, #000))"), null);
   assert.equal(rawPart("border", "var(--border-width) solid color-mix(in srgb, var(--color-info) 45%, var(--color-surface))"), null);
+});
+
+test("a raw size fails in a ui-kit piece, and a page's count may not rise", () => {
+  const size = (file, area, value) => ({ file, area, selector: ".x", property: "width", value, kind: "sizes" });
+  const result = {
+    found: [
+      size("packages/ui-kit/src/a.css", "ui-kit", "22px"),
+      size("packages/ui-kit/src/a.css", "ui-kit", "100%"),
+      size("packages/ui-kit/src/b.css", "ui-kit", "var(--switch-width, 36px)"),
+      size("plugins/uplink/a.css", "uplink", "340px"),
+      size("plugins/uplink/b.css", "uplink", "min(420px, 80vw)"),
+      size("docs/design/frames/shared/frame.css", "frames", "14px"),
+    ],
+  };
+  assert.deepEqual(checkSizes(result, { sizes: { uplink: 2 } }), [
+    "packages/ui-kit/src/a.css: .x { width: 22px } is a raw size in a ui-kit piece. Use a size token, or the piece's own with its default (docs/design/spacing.md).",
+  ]);
+  assert.match(checkSizes(result, { sizes: { uplink: 1 }, values: { "packages/ui-kit/src/a.css .x width": "why" } })[0], /^uplink: 2 raw sizes .* over the 1 counted/);
+  assert.equal(rawLength("calc(var(--control-height) - 2 * var(--border-width))"), false);
+});
+
+test("a token read with no fallback must be defined, in a style or a component", () => {
+  const sources = [
+    { file: "a.css", text: ":root { --space-1: 4px; } .a { gap: var(--space-1); color: var(--color-missing); width: var(--own, 3px); height: var(--split-start); }" },
+    { file: "a.tsx", text: 'const style = { ["--split-start" as string]: "10px" };' },
+  ];
+  assert.deepEqual(undefinedTokens(sources), [{ file: "a.css", token: "--color-missing" }]);
+  assert.deepEqual(checkSizes({ found: [], undefinedTokens: undefinedTokens(sources) }, {}), ["a.css: reads --color-missing, which no file defines."]);
+  assert.deepEqual(checkSizes({ found: [], undefinedTokens: undefinedTokens(sources) }, { tokens: { "--color-missing": "why" } }), []);
 });

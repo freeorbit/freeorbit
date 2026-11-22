@@ -146,18 +146,15 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Assistant button | Icon only, in the window's top right corner, with a tooltip and a label read aloud. It stays there whether the panel is open or closed. Outlined is closed, and filled with the accent is open. It shows only while the assistant is on. |
 | Status bar (the activity indicator) | Running jobs, with a count, progress, and a link to each job's part. "Nothing running" when idle. |
 | Page header | The path (Freeorbit › Uplink › Move), the title, and one short explanation. |
-| Settings | One setting per row. |
 | Overview block | Title, status, one line of what it holds, main action, and a "Suggested next" or "Needs ..." note when it applies. |
 | Step help strip (APP-23) | A bold "About ..." line and one or two lines of help. It sits at the top of the open step's pane, or under the page header where there is no pane. Once hidden, "About this step" brings it back. |
 | Guide document (APP-24) | Ordered sections in the open service, in one bordered box with thin lines between them. A header row has a chevron, a bold title, and a short summary when collapsed, and the whole row toggles. A section may end with quiet link buttons with an outbound arrow, whose label and address come from the guide. A pasted note uses the same place and has no buttons. |
 | Assistant reply | Paragraphs, bold, headings at body size, lists, and tables, on the panel with no box. Only the user's question has a bubble. Guide proposals use the guide document, with a whole address under each link's label and the host in bold. |
-| Why it is on your list | A small block above a service's guide: the message count and years, then the domains and addresses seen in the archive. |
 | List row | Name, one supporting line, trailing status or quiet action. |
 | List-detail split | A grouped list on the left, the selected item on the right, with a pane handle between them. Below the breakpoint the list sits above the item. |
 | Pane handle | The edge between two panels you can widen, in the gap between them. Nothing is drawn at rest; on hover, focus, or drag a thin accent line shows and the pointer becomes a resize arrow. A double-click puts the width back. |
 | List group | One group of a list-detail list: a head that opens and closes it, with its name and count, and its rows in one framed box. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. |
-| Request path | A Downlink request's stages in a row (Ask, Send, Wait, Follow up), each with its status, the open one selected. It wraps in a narrow pane. |
 | History | Dated lines of what happened, the date in a narrow column. |
 | Table | Counts and comparisons. |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. |
@@ -167,21 +164,26 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Status | Not started, in progress, waiting on you, done, failed, skipped. |
 | Progress | How far a job has run, or a share of a list by status, as stacked fills. It is read out as progress unless its words sit beside it. |
 | Dialog | A confirmation with its consequence. |
+| Placeholder | What a pane shows when it is empty, loading, failed, or paused: an icon, two lines, and at most one main action (D-DS-067). |
+| Menu | The raised list under a control. There are no right-click menus (D-DS-070). |
+| Scrollbar | One thin scrollbar for every scrolling area, in every theme (D-DS-069). |
 
 ## States
 
 Every piece is drawn in each state it can have. These are not polish for later. Each look sets how a state is drawn, and these hold in every look. What each piece draws today, state by state, is in [states.md](states.md).
 
 - **Hover:** a faint change on rows and buttons. Nothing moves.
+- **Pressed:** the control answers the click at once, with a darker fill.
 - **Focus:** a visible ring on `:focus-visible`. Never removed, never replaced by a color change alone.
 - **Selected:** clearly marked, and not by color alone.
-- **Disabled:** faint text, no hover. Say why nearby ("Needs the new account").
-- **Empty, loading, failed, paused:** drawn on the frame, in words, with the next thing to do.
+- **Disabled:** faint text, no hover, and no fade. Say why nearby ("Needs the new account").
+- **Refused:** a stronger border and a line that says what is wrong. Never the danger color.
+- **Empty, loading, failed, paused:** drawn on the frame, in words, with the next thing to do, as a [Placeholder](pieces/feedback.md#placeholder).
 
 ## Motion
 
-- Short and calm, for hover, expand, and collapse, with the durations as tokens set by the look.
-- Progress bars and the activity indicator move. Nothing else moves on its own.
+- Short and calm: a state's colors ease, and a dialog or an open list fades in, with the durations as tokens set by the look.
+- Progress bars, the activity indicator, and a busy mark move. Nothing else moves on its own.
 - With `prefers-reduced-motion`, every transition is instant except progress.
 
 ## Keyboard and screen readers

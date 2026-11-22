@@ -57,6 +57,7 @@ pub(super) struct Picked {
 }
 
 impl Picked {
+    /// Where the picks came from: the run, the side panel, or both. `None` with no picks.
     pub fn source(&self) -> Option<ShipSource> {
         let panel = self.picks.iter().any(|pick| pick.from_panel);
         let run = self.picks.iter().any(|pick| !pick.from_panel);

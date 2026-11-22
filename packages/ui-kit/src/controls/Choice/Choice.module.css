@@ -9,8 +9,8 @@
 }
 
 .disabled {
+  color: var(--color-text-faint);
   cursor: default;
-  opacity: 0.6;
 }
 
 /* The real control, kept for the keyboard and screen readers, under the drawn one. */
@@ -33,20 +33,44 @@
   position: relative;
   flex: none;
   box-sizing: border-box;
-  width: 14px;
-  height: 14px;
+  width: var(--check-size, var(--mark-size));
+  height: var(--check-size, var(--mark-size));
   margin-top: var(--space-1);
   border: var(--check-border, var(--border-width) solid var(--color-line-input));
   border-radius: var(--check-radius, var(--radius-small));
   background: var(--check-fill, var(--color-bg));
+  transition: var(--transition-state);
 }
 
-.native:checked + .box {
+/* Hover: the frame one grey stronger. Pressed: on the pressed fill. */
+.choice:hover:not(.disabled) .box,
+.choice:hover:not(.disabled) .dot {
+  border-color: var(--color-text-muted);
+}
+
+.choice:active:not(.disabled) .native:not(:checked) + .box,
+.choice:active:not(.disabled) .native:not(:checked) + .dot {
+  background: var(--color-pressed);
+}
+
+.native:checked + .box,
+.native:indeterminate + .box {
   border-color: var(--color-accent);
   background: var(--color-accent);
 }
 
-.native:checked + .box::after {
+/* Mixed: some rows of the list this box heads are ticked (D-DS-068). */
+.native:indeterminate + .box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--check-dash, 8px);
+  height: 0;
+  margin: auto;
+  border-top: var(--border-width-strong) solid var(--color-on-accent);
+}
+
+.native:checked:not(:indeterminate) + .box::after {
   content: "";
   position: absolute;
   left: 4px;
@@ -63,8 +87,8 @@
   position: relative;
   flex: none;
   box-sizing: border-box;
-  width: 16px;
-  height: 16px;
+  width: var(--radio-size, 16px);
+  height: var(--radio-size, 16px);
   margin-top: 0;
   border: var(--radio-border, var(--border-width-mark) solid var(--color-line-input));
   border-radius: var(--radio-radius, var(--radius-round));
@@ -85,7 +109,7 @@
 .native:focus-visible + .box,
 .native:focus-visible + .dot {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 /* The frames' `.provider`. */
@@ -105,15 +129,20 @@
   border-color: var(--color-line-input);
 }
 
+.card:active:not(.disabled) {
+  background: var(--color-pressed);
+}
+
 .picked,
-.picked:hover:not(.disabled) {
+.picked:hover:not(.disabled),
+.picked:active:not(.disabled) {
   border-color: var(--card-picked-line, var(--color-accent-strong));
   background: var(--card-picked-fill, var(--color-accent-soft));
 }
 
 .card:has(.native:focus-visible) {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 .cardHead {
@@ -134,6 +163,11 @@
 .cardDetail {
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
+}
+
+.disabled .cardTitle,
+.disabled .cardDetail {
+  color: var(--color-text-faint);
 }
 
 .cardBody {
@@ -160,23 +194,58 @@
   font: inherit;
   font-size: var(--font-size-small);
   cursor: pointer;
+  transition: var(--transition-state);
 }
 
 .segItem + .segItem {
   border-left: var(--border-width) solid var(--color-border-strong);
 }
 
+.segItem:hover:not(:disabled) {
+  background: var(--color-tint);
+}
+
+.segItem:active:not(:disabled) {
+  background: var(--color-tint-strong);
+}
+
+/* The shared selection, its line drawn inside so the buttons stay joined. */
 .segItem[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
   color: var(--color-text);
 }
 
 .segItem:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 .segItem:disabled {
+  color: var(--color-text-faint);
   cursor: default;
-  opacity: 0.6;
+}
+
+/* Disabled never fades: a quiet frame, and a ticked or picked one fills in grey. */
+.native:disabled + .box,
+.native:disabled + .dot {
+  border-color: var(--color-border);
+  background: transparent;
+}
+
+.native:disabled:checked + .box,
+.native:disabled:indeterminate + .box {
+  border-color: var(--color-border-strong);
+  background: var(--color-border-strong);
+}
+
+.native:disabled:checked + .dot::after {
+  background: var(--color-border-strong);
+}
+
+/* A refused value: a stronger, doubled frame, never the danger color. */
+.native[aria-invalid="true"] + .box,
+.native[aria-invalid="true"] + .dot {
+  border-color: var(--color-refused);
+  box-shadow: 0 0 0 var(--border-width) var(--color-refused);
 }

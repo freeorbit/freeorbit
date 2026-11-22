@@ -21,10 +21,32 @@
   text-align: left;
   overflow-wrap: anywhere;
   cursor: pointer;
+  transition: var(--transition-state);
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: var(--color-line-input);
+}
+
+.trigger:active:not(:disabled) {
+  border-color: var(--color-line-input);
+  background: var(--color-pressed);
+}
+
+.text:hover:not(:disabled),
+.text:active:not(:disabled) {
+  background: transparent;
+  color: var(--color-accent-strong);
+}
+
+/* A refused value: a stronger, doubled border, never the danger color. */
+.trigger[aria-invalid="true"] {
+  border-color: var(--color-refused);
+  box-shadow: 0 0 0 var(--border-width) var(--color-refused);
 }
 
 .small {
-  min-height: 26px;
+  min-height: var(--control-height-small);
 }
 
 .text {
@@ -45,13 +67,19 @@
 }
 
 .trigger:disabled {
-  color: var(--color-text-muted);
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
   cursor: default;
+}
+
+.trigger:disabled svg {
+  color: var(--color-text-faint);
 }
 
 .trigger:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 .placeholder {
@@ -66,16 +94,25 @@
   box-sizing: border-box;
   min-width: 100%;
   width: max-content;
-  max-width: min(420px, 80vw);
+  max-width: min(var(--menu-max-width, 420px), 80vw);
   border: var(--menu-border, var(--border-width) solid var(--color-border-strong));
   border-radius: var(--menu-radius, var(--radius));
   background: var(--menu-fill, var(--color-surface-raised));
   box-shadow: var(--menu-shadow, var(--shadow-menu));
+  animation: rise-in var(--motion-slow) var(--motion-ease);
+}
+
+/* It fades in and rises a little (docs/design/states.md, Motion). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
 }
 
 /* A long list: wide enough for its names, with the search field above it. */
 .searchable {
-  width: 300px;
+  width: var(--menu-search-width, 300px);
 }
 
 .search {
@@ -97,7 +134,7 @@
 .search input {
   flex: 1;
   min-width: 0;
-  min-height: calc(var(--control-height) - 2px);
+  min-height: calc(var(--control-height) - 2 * var(--border-width));
   border: 0;
   padding: 0;
   background: transparent;
@@ -109,7 +146,7 @@
 
 .list {
   box-sizing: border-box;
-  max-height: 300px;
+  max-height: var(--menu-max-height, 300px);
   margin: 0;
   overflow-y: auto;
   padding: var(--space-1);
@@ -118,7 +155,7 @@
 }
 
 .searchable .list {
-  max-height: 300px;
+  max-height: var(--menu-max-height, 300px);
   border-top: var(--border-width) solid var(--color-border);
 }
 
@@ -146,14 +183,15 @@
   cursor: pointer;
 }
 
+/* Under the pointer or the keyboard: a row on a raised box. */
 .active {
-  background: var(--color-border);
+  background: var(--color-tint-strong);
   color: var(--color-text);
 }
 
 /* The selected item, as everywhere: a tinted fill with an accent border. */
 .selected {
-  border-color: var(--color-accent);
+  border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
   color: var(--color-text);
 }

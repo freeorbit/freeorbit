@@ -24,11 +24,16 @@
   color: var(--color-text-secondary);
   font: inherit;
   cursor: pointer;
+  transition: var(--transition-state);
+}
+
+.tab:hover {
+  color: var(--color-text);
 }
 
 .tab:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 .active {
@@ -51,9 +56,23 @@
   border: 0;
   padding: var(--space-2) 0;
   background: none;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
   font: inherit;
   cursor: pointer;
+}
+
+.add:hover:not(:disabled) {
+  color: var(--color-accent-strong);
+}
+
+.add:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
+.add:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
 }
 
 .addForm {
@@ -68,7 +87,7 @@
 }
 
 .field {
-  width: 160px;
+  width: var(--task-name-width, 160px);
   max-width: 100%;
 }
 
@@ -80,7 +99,7 @@
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
-  min-height: 160px;
+  min-height: var(--guide-min-height, 160px);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-large);
   background: var(--color-surface);

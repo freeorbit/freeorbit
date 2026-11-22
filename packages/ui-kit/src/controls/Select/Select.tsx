@@ -19,6 +19,8 @@ interface SelectProps {
   /** The search field's placeholder, such as "Search countries". Leave out for a short list. */
   search?: string;
   disabled?: boolean;
+  /** The value was refused: a stronger border, and the page's line under it says why (D-DS-084). */
+  invalid?: boolean;
   /** Field is a form's pick; small is a toolbar filter, as a small Button; text is accent words, such as Change category. */
   look?: "field" | "small" | "text";
   /** Words the button shows in place of the pick, such as "Change category". */
@@ -31,7 +33,7 @@ interface SelectProps {
  * select opens a system list that ignores the theme, so plain select is not used.
  * A long list passes `search`, which puts a search field at the top of the open list.
  */
-export function Select({ label, options, value, placeholder = "Choose", search, disabled = false, look = "field", shows, onChange }: SelectProps) {
+export function Select({ label, options, value, placeholder = "Choose", search, disabled = false, invalid = false, look = "field", shows, onChange }: SelectProps) {
   const idBase = label.replace(/\W+/g, "-");
   const { open, query, setQuery, active, setActive, box, trigger, list, field, shown, show, close, choose, onTriggerKey, onListKey } =
     useSelectList({ options, value, search, idBase, onChange });
@@ -46,6 +48,7 @@ export function Select({ label, options, value, placeholder = "Choose", search, 
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
+        aria-invalid={invalid || undefined}
         disabled={disabled}
         onClick={() => (open ? close() : show())}
         onKeyDown={onTriggerKey}

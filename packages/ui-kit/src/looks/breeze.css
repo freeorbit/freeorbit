@@ -63,13 +63,29 @@
   /* A radio's ring. */
   --border-width-mark: 1.5px;
   --focus-ring-width: 2px;
+  /* Between a piece and its focus ring. */
+  --focus-ring-gap: 1px;
 
   --icon-stroke: 1.75;
 
-  /* What a hover darkens toward, as on the danger button. */
+  /* What a pressed fill darkens toward. */
   --color-shade: black;
+  /* A pressed control's fill, and a pressed primary button's (docs/design/states.md). */
+  --color-pressed: color-mix(in srgb, var(--color-surface) 82%, var(--color-shade));
+  --color-pressed-accent: color-mix(in srgb, var(--color-accent-soft) 82%, var(--color-shade));
+  /* A refused value's border. Never the danger color. */
+  --color-refused: var(--color-text-secondary);
 
   --motion-fast: 150ms;
+  /* A state change: a piece's border, fill, and text color ease together (docs/design/states.md). */
+  --transition-state:
+    border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease);
+  /* A dialog, an open list, or a calendar fading in, and how far it rises. */
+  --motion-slow: 200ms;
+  --motion-rise: 4px;
+  /* One turn of a busy mark. */
+  --motion-turn: 1s;
   --motion-ease: ease-out;
 
   /* How Breeze draws its pieces: framed buttons and combo boxes with a faint

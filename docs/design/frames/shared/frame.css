@@ -478,8 +478,13 @@ body:has(.ai-panel) .statusbar {
   color: var(--color-text-muted);
 }
 
-.btn.dim {
-  opacity: 0.4;
+/* Disabled never fades: faint words, a quiet frame, no fill (docs/design/states.md). */
+.btn.dim,
+.btn.primary.dim,
+.btn.danger.dim {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
 }
 
 .out::after {
@@ -735,8 +740,9 @@ body:has(.ai-panel) .statusbar {
   background: var(--color-accent-soft);
 }
 
-.card.disabled {
-  opacity: 0.6;
+.card.disabled,
+.card.disabled * {
+  color: var(--color-text-faint);
 }
 
 /* Overview block */
@@ -817,8 +823,16 @@ body:has(.ai-panel) .statusbar {
   font-size: var(--font-size-small);
 }
 
-.form-row.off {
-  opacity: 0.5;
+.form-row.off,
+.form-row.off .form-label,
+.form-row.off .form-note,
+.form-row.off .select {
+  color: var(--color-text-faint);
+}
+
+.form-row.off .select {
+  border-color: var(--color-border);
+  background: transparent;
 }
 
 /* Rows inside a group box use its frame, with no second box. */
@@ -952,6 +966,7 @@ body:has(.ai-panel) .statusbar {
 }
 
 .seg > span.on {
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
   color: var(--color-text);
 }
@@ -1106,7 +1121,7 @@ body:has(.ai-panel) .statusbar {
 
 .task-tabs .add {
   margin-left: auto;
-  color: var(--color-accent-text);
+  color: var(--color-accent);
 }
 
 /* The suggested task on a checklist row (GM-34). */
@@ -1437,6 +1452,7 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 }
 
 .menu .menu-scroll > div.on {
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
 
@@ -1560,7 +1576,9 @@ body:has(.ai-toggle:not(.on)) .toolbar {
 }
 
 .arrow.dim {
-  opacity: 0.4;
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
 }
 
 /* Provider card on Prepare, with its labelled facts. */

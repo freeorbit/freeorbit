@@ -2,7 +2,7 @@
 
 The parts of the window around every page: the sidebar, the status bar, and the assistant button and panel. They are drawn in `apps/desktop/src/shell/`, not in the ui-kit (gap 31), and were read from its styles on 2026-11-22.
 
-How each looks in each state is in [states.md](../states.md#shell), and the sizes of the window's fixed parts in [spacing.md](../spacing.md#fixed-sizes).
+How each looks in each state is in [states.md](../states.md#the-rules), and the sizes of the window's fixed parts in [spacing.md](../spacing.md#fixed-sizes).
 
 ## Sidebar
 

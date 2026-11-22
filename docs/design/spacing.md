@@ -84,24 +84,25 @@ Comfortable is the default density, and Compact is the user's choice in Settings
 | What | Token | Wide | Below the breakpoint |
 | --- | --- | --- | --- |
 | A control: button, field, select, a box row | `--control-height` | 32px, Compact 28px | The same |
+| A small control, and a calendar day | `--control-height-small` | 26px | The same |
+| The tightest control: a tight choice, a calendar's own buttons | `--control-height-tight` | 24px | The same |
+| A row that holds a control, in a form or an overview block | `--row-height` | 30px | The same |
+| A small mark: a tick box, a status icon, a path chevron, a switch's knob | `--mark-size` | 14px | The same |
 | The status bar | `--statusbar-height` | 30px | The same |
 | The sidebar | `--shell-width` | 220px | 184px |
 | The page's left padding | `--page-padding-start` | 40px | 24px |
 | The page's right padding | `--page-padding-end` | 32px | 16px |
 | A dialog | `--dialog-width` | 540px | The window, less `--space-6` each side |
 
-These sizes have no token yet, so a new piece must not copy them without asking (gaps 14 to 22):
+A size only one piece uses is that piece's own token, with its default in the piece's style, and is in the piece's spec under [pieces/](pieces). `pnpm design:looks` fails a raw size in a ui-kit piece (D-DS-066).
+
+These sizes are still raw in app and page styles, so a new piece must not copy them without asking (gaps 20 and 21):
 
 | What | Raw size |
 | --- | --- |
-| A small control | 26px tall |
 | A list beside its item | 340px, from 240 to 600 when dragged |
-| A part page's steps | 240px |
 | The assistant panel | 340px, from 280 to 600 when dragged |
 | A form row's label column | From 120 to 200px |
-| A Select's long list | 300px wide and 300px tall at most |
-| A calendar | 240px wide, with 26px days |
-| A text box | 64px tall at least; a letter 160px |
 | The status bar's progress | 160px; 100px below the breakpoint |
 
 ## The breakpoint

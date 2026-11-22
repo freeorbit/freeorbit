@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../frames/shared/frame.css">
+<style>
+  /* Throwaway, 2026-11-22: options for chunk 38z's ask page (gaps 11, 35, 36, and the brand page). */
+  html, body { height: auto; }
+  body { margin: 0; padding: 24px; background: var(--color-bg); }
+  .grid { display: grid; grid-template-columns: 460px 460px; gap: 24px; }
+  .pane { box-sizing: border-box; height: 220px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-large); background: var(--color-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-5); text-align: center; }
+  .ph-title { font-size: var(--font-size-heading); font-weight: var(--font-weight-strong); }
+  .ph-text { max-width: 340px; color: var(--color-text-muted); font-size: var(--font-size-small); }
+  .ph-icon { color: var(--color-text-muted); }
+  .ph-actions { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-2); }
+  .cap { color: var(--color-text-muted); font-size: var(--font-size-small); margin: 0 0 var(--space-2); }
+</style>
+<style>
+  .tick-row { display: flex; align-items: center; gap: var(--space-2); }
+  .box-check.mixed { border-color: var(--color-accent); background: var(--color-accent); }
+  .box-check.mixed::after { content: ""; width: 8px; border-top: var(--border-width-strong) solid var(--color-on-accent); }
+  .box-check.on::after { content: ""; width: 4px; height: 7px; margin-top: -2px; border: solid var(--color-on-accent); border-width: 0 var(--border-width-mark) var(--border-width-mark) 0; transform: rotate(45deg); }
+  .pane.left { align-items: stretch; justify-content: flex-start; text-align: left; height: 200px; }
+</style>
+<title>Mixed tick box</title>
+</head>
+<body data-shell="none">
+<div class="grid">
+  <div class="pane left">
+    <p class="cap">The three states</p>
+    <div class="tick-row"><span class="box-check"></span> None ticked</div>
+    <div class="tick-row"><span class="box-check mixed"></span> Some ticked</div>
+    <div class="tick-row"><span class="box-check on"></span> All ticked</div>
+  </div>
+  <div class="pane left">
+    <p class="cap">In use: a list's head</p>
+    <div class="tick-row"><span class="box-check mixed"></span> <strong>Guides</strong> <span class="muted">2 of 3 chosen</span></div>
+    <div class="tick-row" style="padding-left:var(--space-5)"><span class="box-check on"></span> Change your email at Spotify</div>
+    <div class="tick-row" style="padding-left:var(--space-5)"><span class="box-check on"></span> Change your email at GitHub</div>
+    <div class="tick-row" style="padding-left:var(--space-5)"><span class="box-check"></span> Change your email at Steam</div>
+  </div>
+</div>
+</body>
+</html>

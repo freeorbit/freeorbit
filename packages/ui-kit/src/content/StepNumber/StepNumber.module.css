@@ -4,8 +4,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: var(--step-number-size, 20px);
+  height: var(--step-number-size, 20px);
   border: var(--step-number-border, var(--border-width) solid var(--color-border-strong));
   border-radius: var(--step-number-radius, var(--radius-round));
   background: var(--step-number-fill, var(--color-surface-raised));

@@ -1,6 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
+import { Icon } from "../../content/Icon/Icon.tsx";
 import styles from "./Button.module.css";
+import { busyClick } from "./busyClick.ts";
 
 /**
  * One primary button for the expected action. Danger is only for delete.
@@ -26,6 +28,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   wrap?: boolean;
   /** A text button inside a sentence keeps an underline, as a link does (MOD-098). */
   inline?: boolean;
+  /** Waiting on its own action: a turning mark before the label, read out as busy, and no clicks (D-DS-084). */
+  busy?: boolean;
 }
 
 /** The app's button, in its plain, primary, outline, or danger look. An icon goes in its children, before or after the words. */
@@ -35,8 +39,11 @@ export function Button({
   pressed,
   wrap,
   inline,
+  busy,
   className,
   type = "button",
+  children,
+  onClick,
   ...rest
 }: ButtonProps) {
   const classes = [
@@ -46,11 +53,21 @@ export function Button({
     pressed && styles.pressed,
     wrap && styles.wrap,
     inline && styles.inline,
+    busy && styles.busy,
     className,
   ]
     .filter(Boolean)
     .join(" ");
-  return <button type={type} className={classes} aria-pressed={pressed} {...rest} />;
+  return (
+    <button type={type} className={classes} aria-pressed={pressed} aria-busy={busy || undefined} aria-disabled={busy || undefined} onClick={busyClick(busy, onClick)} {...rest}>
+      {busy && (
+        <span className={styles.busyMark}>
+          <Icon name="running" />
+        </span>
+      )}
+      {children}
+    </button>
+  );
 }
 
 /** A row of choice buttons that wraps, such as a status picker: the frames' `.choices`. `tight` is the frames' `.choices.tight`. */
