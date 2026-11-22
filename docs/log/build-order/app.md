@@ -58,7 +58,9 @@ One set of styles for the frames and the ui-kit (D-DS-064), split in three at it
 
 - **39a1** builds `kit.css` from the ui-kit, with its staleness check and a sample page.
 - **39a2** moves the 160 frames over by script, checked by pixel comparison, and deletes the piece copies from `frame.css`.
-- **39a3** adds the frame check: known classes only, and inline styles for layout only (D-DS-091). It also takes the deferred items: duplicate frames and rows, Reply's table, two old tooltips, the breakpoint.
+- **39a3** adds the frame check: known classes only, no inline look value, and a falling count of style-block look values (D-DS-091, D-DS-094). It moves the frame parts still under old names.
+- **39a4** takes the app-side cleanups: duplicate frames and rows, Reply's table, two old tooltips, the breakpoint, shared keyframes, GuideTabs' busy button (D-DS-093).
+- **39a5** builds the pages' styles into `kit.css` and empties the frames' own style blocks (D-DS-093).
 - **Left for 39b.** Whether pages take their spacing only from layout pieces, with the page-style gate.
 
 ### 39c
@@ -227,3 +229,7 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-22: 39a2 built: the migration script moved 30 piece families in all 160 frames onto `kit.css`, and 131 rules left `frame.css`, with no picture changed by the deletion. Every frame's picture changed where it took the app's drawing; the designer's acceptance and the deep screen run are still to do.
 - 2026-11-22: Ken accepted the moved frames on ten before-and-after pairs, one for each kind of change (ask page `39a2-frame-samples`).
 - 2026-11-22: 39a2 done: deep review since f57a703f with no security finding, seven new low ones (CMT-076 fixed, six deferred), and MOD-283 and NAME-022 finished; the app's screens shot before and after the icon-rule change were the same in 491 of 492 pictures, the other a different tab selected, so Ken accepted the 322 screens due on pixels.
+- 2026-11-22: 39a3 started on `design/39a3-frame-check`. Ken split it: 39a4 takes the app-side cleanups and 39a5 the page styles (D-DS-093), and style-block look values are counted, not failed (D-DS-094).
+- 2026-11-22: 39a3 built: `pnpm design:frames` is in `pnpm check`; 103 first findings fixed, so no frame has an unknown class or an inline look value, and 65 frames' style-block counts are held in `frame-allow.json`. Menus, option cards, and the first-run header moved to their pieces; 47 pictures changed.
+- 2026-11-22: Ken accepted the 47 changed frames on seven before-and-after pairs (ask page `39a3-frame-samples`).
+- 2026-11-22: 39a3 done: light review with MOD-291 fixed (`--update` refuses a count that rose) and MOD-283 and NAME-022 verified; Ken accepted the 322 screens due, no app code having changed.

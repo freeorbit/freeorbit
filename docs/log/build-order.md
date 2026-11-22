@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; then 39a3, 39c, 39b, 36 and 19j |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; 39a3 done 2026-11-22: the frame check is in `pnpm check`; then 39a4, 39a5, 39c, 39b, 36 and 19j |
 | [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-22: 38x done: the five screen faults left from Q-140 fixed and accepted |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done: Downlink's data model reset (D-DR-067); 38w next |
 
@@ -34,7 +34,8 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 39a3. Frame check and leftovers | none | App | The frame check (known classes, layout-only inline styles), and the items deferred to 39a: one group box frame, one framed rows, Reply on Table, the two old tooltips, the breakpoint. | None | Not started | D-DS-089, D-DS-091, MOD-281, MOD-282. After 39a2, before 39c. |
+| 39a4. One drawing for each piece | none | App, Uplink | The app-side cleanups left from 39a: one group box frame, one framed rows, Reply on Table, the two old tooltips, the breakpoint, shared keyframes, and GuideTabs' busy button. | None | Not started | D-DS-089, D-DS-093, MOD-281, MOD-282; gaps 10, 29, 30, 37, 38, 41, 42. After 39a3, before 39c. |
+| 39a5. Page styles in kit.css | none | App, Uplink, Downlink | `kit.css` also builds the app's and the plugins' page styles, and the 78 frames' own style blocks are emptied onto them. | None | Not started | D-DS-093, D-DS-094; gap 45. After 39a4, before 39c. |
 | 39c. Placeholder on every empty state | none | App, Uplink, Downlink | The about 17 pages that draw their own empty, loading, failed, or paused line use the Placeholder piece; each one's frame is redrawn first and accepted. | None | Not started | D-DS-067, gap 11. After 39a, so each frame is redrawn once, in the shared styles. Before 39b, whose state check then covers it. |
 | 39b. Gallery and state check | none | App | A generated page of every piece and state for each look, shot by the screen review, and a check that fails a piece with a state missing. | None | Not started | D-DS-065. After 39a, before 36. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |

@@ -79,11 +79,12 @@ flowchart LR
 
 ### What a frame may set itself
 
-A frame follows the rule a page follows (D-DS-091).
+A frame follows the rule a page follows (D-DS-091). `pnpm design:frames` checks it, in `pnpm check`.
 
-- **Layout only.** An inline style or a frame's own style block may set a width, a height, or where something sits.
-- **Never a look value.** A color, a border, a corner, a font, or a raw gap in a frame fails the check; a gap is a space token.
-- **Known classes only.** A class that is in none of `kit.css`, `frame.css`, and `icons.css` fails the check.
+- **Known classes only.** A class in none of `kit.css`, `frame.css`, and `icons.css` fails, unless the frame's own style block defines it.
+- **Layout only, inline.** An inline style may set a width, a height, a padding, or where something sits. A color, a border, a font, or an opacity fails. A custom property, such as a swatch's color, is data and passes.
+- **A style block's look values only fall.** 65 frames still draw a page-only part, such as the request path, in their own style block. The check counts each frame's look values in `tools/design/frame-allow.json`; a count that rises fails, and one that falls is written with `pnpm design:frames --update` (D-DS-094).
+- **A new frame** gets no entry, so its style block holds layout only.
 
 ### What a frame adds
 
@@ -96,7 +97,7 @@ A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.j
 
 ### Not moved yet
 
-Some frame parts still draw from `frame.css` under their old names: the shell, the assistant panel's frame and ask box, a reply, a menu, the refused line, the provider card, and the request path and timeline. They are in [the gap register](gaps.md).
+Some frame parts still draw from `frame.css` under their old names: the shell, the assistant panel, a reply, the refused line, the provider card, and the request path and timeline. They are in [the gap register](gaps.md).
 
 ## Frames
 

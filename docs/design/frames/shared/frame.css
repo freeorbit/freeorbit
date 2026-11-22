@@ -394,19 +394,6 @@ body:has(.ai-panel) .statusbar {
 
 /* Rows: a joined list of name, one supporting line, and a trailing item. */
 
-/* A selectable card, used for the catalog list and step lists. */
-.card {
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-}
-
-.card.selected {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
 /* Overview block */
 
 /* A group box takes the color of what it sits on: the page, or a panel. */
@@ -657,75 +644,7 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 
 /* Menu, opened from a select or a button */
 
-.menu {
-  position: absolute;
-  z-index: 5;
-  min-width: 200px;
-  border: var(--menu-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--menu-radius, var(--radius));
-  padding: var(--menu-padding, var(--space-1) 0);
-  background: var(--menu-fill, var(--color-surface-raised));
-  box-shadow: var(--menu-shadow, var(--shadow-dialog));
-}
-
-.menu > div {
-  display: flex;
-  justify-content: space-between;
-  padding: var(--space-1) var(--space-3);
-}
-
-.menu > div.on {
-  background: var(--color-accent-soft);
-}
-
 /* A select's list with a search field and headed groups, for a long list */
-
-.menu.searchable {
-  width: 300px;
-  padding: 0;
-}
-
-.menu > div.menu-search {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-2);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-accent);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text-faint);
-}
-
-.menu .menu-search.typed {
-  color: var(--color-text);
-}
-
-.menu > div.menu-scroll {
-  display: block;
-  max-height: 300px;
-  overflow-y: auto;
-  padding-bottom: var(--space-1);
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.menu .menu-scroll > div {
-  padding: var(--space-1) var(--space-3);
-}
-
-.menu .menu-scroll > div.menu-group {
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.menu .menu-scroll > div.on {
-  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
 
 /* Table, for counts and comparisons */
 

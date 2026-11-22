@@ -72,14 +72,14 @@
         <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Sections</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">One note</button></span>
         <span class="small muted">Change, add, move, or remove sections.</span>
       </div>
-      <div class="fo-Guide-box guide-edit mt-2">
+      <div class="fo-Guide-box mt-2">
         <section class="fo-Guide-section">
           <div class="guide-head">
             <span class="chev"></span>
-            <input type="text" class="fo-Field-field" style="width: 240px; font-weight: 400" value="Steps">
+            <input type="text" class="fo-Field-field" style="width: 240px" value="Steps">
             <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Paragraph</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Steps</button></span>
             <span class="arrows push"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" disabled>↑</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" disabled>↓</button></span>
-            <span class="small muted" style="font-weight: 400">Remove</span>
+            <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">Remove</button>
           </div>
           <div class="fo-Guide-body vstack" style="gap: var(--space-2)">
             <div class="hstack tight"><span class="fo-StepNumber-number" aria-hidden="true">1</span><input type="text" class="fo-Field-field grow" value="Sign in at northbank.test and open Settings."><span class="small muted">×</span></div>
@@ -99,7 +99,7 @@
         <a>Online banking settings ×</a>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3); flex-wrap: wrap">
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="opacity: 0.5">Back</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Back</button>
         <span class="small muted">The guide stays on this computer.</span>
         <button type="button" class="fo-Button-button fo-Button-quiet push">Stop editing</button>
         <button type="button" class="fo-Button-button fo-Button-quiet">Skip</button>

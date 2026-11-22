@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
-  .swatch { width: 16px; height: 16px; border-radius: 50%; }
+  .swatch { background: var(--swatch); width: 16px; height: 16px; border-radius: 50%; }
   .swatch.on { outline: 2px solid var(--color-text); outline-offset: 3px; }
 </style>
 </head>
@@ -47,7 +47,7 @@
       <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-palette"></span>Appearance</h2></div>
       <div>
         <div class="fo-FormRow-row"><span class="fo-FormRow-label">Theme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Light</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Dark</button></span></div><div class="fo-FormRow-note">The app and every plugin use it.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Accent:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="swatch on" style="background: #6cb4e8"></span><span class="swatch" style="background: #8fbfb2"></span><span class="swatch" style="background: #b2a2d6"></span><span class="swatch" style="background: #d6b27e"></span><span class="small secondary">Blue</span></div><div class="fo-FormRow-note">The main button and the selected item.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Accent:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="swatch on" style="--swatch: #6cb4e8"></span><span class="swatch" style="--swatch: #8fbfb2"></span><span class="swatch" style="--swatch: #b2a2d6"></span><span class="swatch" style="--swatch: #d6b27e"></span><span class="small secondary">Blue</span></div><div class="fo-FormRow-note">The main button and the selected item.</div></div></div>
         <div class="fo-FormRow-row"><span class="fo-FormRow-label">Scheme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Breeze</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Sage</button></span></div><div class="fo-FormRow-note">The greys behind everything. Sage tints them green.</div></div></div>
         <div class="fo-FormRow-row"><span class="fo-FormRow-label">Density:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Comfortable</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Compact</button></span></div><div class="fo-FormRow-note">Compact fits more rows on a screen.</div></div></div>
         <div class="fo-FormRow-row"><span class="fo-FormRow-label">Font:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Noto Sans</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">System font</button></span></div><div class="fo-FormRow-note">Noto Sans comes with the app. The system font is your desktop's.</div></div></div>

@@ -28,14 +28,8 @@
     <p class="secondary">This removes the plugin from Freeorbit. It does not touch your Gmail or your new provider.</p>
 
     <div class="vstack tight mt-3">
-      <div class="card selected hstack top">
-        <label class="fo-Choice-choice mt-1"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span></label>
-        <div><div class="fo-InfoList-title">Keep my data</div><div class="fo-InfoList-detail">Your checklist and move progress stay. Install it again later to carry on.</div></div>
-      </div>
-      <div class="card hstack top" style="background: var(--color-bg)">
-        <label class="fo-Choice-choice mt-1"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label>
-        <div><div class="fo-InfoList-title">Delete my data too</div><div class="fo-InfoList-detail">Removes the checklist and 38 MB of mail headers from this computer. This cannot be undone.</div></div>
-      </div>
+      <label class="fo-Choice-card fo-Choice-picked"><span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="uninstall" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Keep my data</span><span class="fo-Choice-cardDetail">Your checklist and move progress stay. Install it again later to carry on.</span></span></label>
+      <label class="fo-Choice-card"><span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="uninstall"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Delete my data too</span><span class="fo-Choice-cardDetail">Removes the checklist and 38 MB of mail headers from this computer. This cannot be undone.</span></span></label>
     </div>
 
     <div class="fo-ConfirmDialog-actions">
