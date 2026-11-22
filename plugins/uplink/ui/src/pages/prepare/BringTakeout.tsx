@@ -2,7 +2,7 @@ import type { PrepareStatus } from "@freeorbit/plugin-client";
 import { openWebAddress, percent } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
-import { archiveLine, gapLine, missingArchiveLine } from "../../text/format.ts";
+import { archiveLine, gapLine, missingArchiveLine, movedFile } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { ChosenFiles, OfferLine, RefusedLine, chosenStyles } from "./ChosenFiles.tsx";
 import styles from "./Prepare.module.css";
@@ -53,7 +53,7 @@ export function Bring({
       </div>
     );
   }
-  const moved = files.find((file) => file.missing);
+  const moved = status ? movedFile(status) : undefined;
   return (
     <div>
       {phase === "ready" ? (

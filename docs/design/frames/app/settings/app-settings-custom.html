@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>app-settings-custom</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .swatch { width: 16px; height: 16px; border-radius: 50%; }
@@ -11,62 +12,62 @@
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Settings</div>
-    <h1 class="title">Settings</h1>
-    <p class="lead">Change any of this at any time. Your moves are not reset.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
+    <h1 class="fo-PageHeader-title">Settings</h1>
+    <p class="fo-PageHeader-barLead">Change any of this at any time. Your moves are not reset.</p>
   </header>
 
   <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-shield-check"></span>Privacy</h2></div>
-      <div class="form">
-        <div class="form-row"><span class="form-label">Privacy promise:</span><div><div class="hstack tight"><span class="btn small">Read again</span></div><div class="form-note">What Freeorbit does with your data.</div></div></div>
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-shield-check"></span>Privacy</h2></div>
+      <div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Privacy promise:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Read again</button></div><div class="fo-FormRow-note">What Freeorbit does with your data.</div></div></div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
-      <div class="form">
-        <div class="form-row"><span class="form-label">Data folder:</span><div><div class="hstack tight"><span class="field" style="min-width: 260px">~/Freeorbit</span><span class="btn small"><span class="i i-folder"></span>Change</span></div><div class="form-note">38 MB used.</div></div></div>
-        <div class="form-row"><span class="form-label">Backup:</span><div><div class="hstack tight"><span class="btn small"><span class="i i-archive"></span>Back up now</span><span class="btn small">Restore</span></div><div class="form-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
+      <div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Data folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value="~/Freeorbit"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Change</button></div><div class="fo-FormRow-note">38 MB used.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-archive"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div><div class="fo-FormRow-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-refresh-cw"></span>Updates</h2></div>
-      <div class="form">
-        <div class="form-row"><span class="form-label">Version:</span><div><div class="hstack tight"><span class="small">0.1.0</span><span class="btn small">Check now</span></div><div class="form-note">Not checked yet.</div></div></div>
-        <div class="form-row"><span class="form-label">Check at launch:</span><div><div class="hstack tight"><span class="switch"></span><span class="small secondary">Off</span></div><div class="form-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div></div></div>
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-refresh-cw"></span>Updates</h2></div>
+      <div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Version:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="small">0.1.0</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check now</button></div><div class="fo-FormRow-note">Not checked yet.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Check at launch:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" role="switch" aria-checked="false" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span class="small secondary">Off</span></div><div class="fo-FormRow-note">Asks the update server when the app opens. It sees your internet address, and nothing else is sent.</div></div></div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-palette"></span>Appearance</h2></div>
-      <div class="form">
-        <div class="form-row"><span class="form-label">Theme:</span><div><div class="hstack tight"><span class="seg"><span>Light</span><span class="on">Dark</span></span></div><div class="form-note">The app and every plugin use it.</div></div></div>
-        <div class="form-row"><span class="form-label">Accent:</span><div><div class="hstack tight"><span class="swatch on" style="background: #6cb4e8"></span><span class="swatch" style="background: #8fbfb2"></span><span class="swatch" style="background: #b2a2d6"></span><span class="swatch" style="background: #d6b27e"></span><span class="small secondary">Blue</span></div><div class="form-note">The main button and the selected item.</div></div></div>
-        <div class="form-row"><span class="form-label">Scheme:</span><div><div class="hstack tight"><span class="seg"><span>Breeze</span><span class="on">Sage</span></span></div><div class="form-note">The greys behind everything. Sage tints them green.</div></div></div>
-        <div class="form-row"><span class="form-label">Density:</span><div><div class="hstack tight"><span class="seg"><span>Comfortable</span><span class="on">Compact</span></span></div><div class="form-note">Compact fits more rows on a screen.</div></div></div>
-        <div class="form-row"><span class="form-label">Font:</span><div><div class="hstack tight"><span class="seg"><span class="on">Noto Sans</span><span>System font</span></span></div><div class="form-note">Noto Sans comes with the app. The system font is your desktop's.</div></div></div>
-        <div class="form-row"><span class="form-label">Text size:</span><div><div class="hstack tight"><span class="seg"><span>Small</span><span>Normal</span><span class="on">Large</span></span></div></div></div>
-        <div class="form-row"><span class="form-label">Corners:</span><div><div class="hstack tight"><span class="seg"><span>Square</span><span>Breeze</span><span class="on">Round</span></span></div></div></div>
-        <div class="form-row"><span class="form-label"></span><div><div class="hstack tight"><span class="btn small">Reset to defaults</span></div><div class="form-note">Puts every appearance choice back, theme and accent too.</div></div></div>
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-palette"></span>Appearance</h2></div>
+      <div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Theme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Light</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Dark</button></span></div><div class="fo-FormRow-note">The app and every plugin use it.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Accent:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="swatch on" style="background: #6cb4e8"></span><span class="swatch" style="background: #8fbfb2"></span><span class="swatch" style="background: #b2a2d6"></span><span class="swatch" style="background: #d6b27e"></span><span class="small secondary">Blue</span></div><div class="fo-FormRow-note">The main button and the selected item.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Scheme:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Breeze</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Sage</button></span></div><div class="fo-FormRow-note">The greys behind everything. Sage tints them green.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Density:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Comfortable</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Compact</button></span></div><div class="fo-FormRow-note">Compact fits more rows on a screen.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Font:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Noto Sans</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">System font</button></span></div><div class="fo-FormRow-note">Noto Sans comes with the app. The system font is your desktop's.</div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Text size:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Small</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Normal</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Large</button></span></div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Corners:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Square</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Breeze</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Round</button></span></div></div></div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label"></span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Reset to defaults</button></div><div class="fo-FormRow-note">Puts every appearance choice back, theme and accent too.</div></div></div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-sparkles"></span>Assistant</h2></div>
-      <div class="form">
-        <div class="form-row"><span class="form-label">Assistant:</span><div><div class="hstack tight"><span class="switch"></span><span class="small secondary">Off</span></div><div class="form-note">Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with.</div></div></div>
-        <div class="form-row off"><span class="form-label">Where it runs:</span><div><div class="hstack tight"><span class="select">On this computer</span></div><div class="form-note">A cloud model is a separate choice.</div></div></div>
-        <div class="form-row off"><span class="form-label">Model:</span><div><div class="hstack tight"><span class="select">None downloaded</span></div><div class="form-note">Picked when you turn the assistant on.</div></div></div>
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Assistant</h2></div>
+      <div>
+        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" role="switch" aria-checked="false" class="fo-Switch-switch"><span class="fo-Switch-knob"></span></button><span class="small secondary">Off</span></div><div class="fo-FormRow-note">Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with.</div></div></div>
+        <div class="fo-FormRow-row fo-FormRow-off"><span class="fo-FormRow-label">Where it runs:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>On this computer</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-FormRow-note">A cloud model is a separate choice.</div></div></div>
+        <div class="fo-FormRow-row fo-FormRow-off"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>None downloaded</span><span class="i i-chevron-down"></span></button></div></div><div class="fo-FormRow-note">Picked when you turn the assistant on.</div></div></div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="hstack tight"><h2 class="h3"><span class="i md i-wrench"></span>Advanced</h2></div>
-      <div class="form">
+    <section class="fo-GroupBox-box">
+      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-wrench"></span>Advanced</h2></div>
+      <div>
         <p class="small muted">No advanced settings yet. The app's own technical settings will go here. A plugin shows its advanced options where they belong, marked Advanced.</p>
       </div>
     </section>

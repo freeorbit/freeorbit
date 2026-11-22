@@ -63,7 +63,7 @@ fn walk<T>(
             .block_on(imap::examine(&mut session, &folder.name))
             .map_err(wrap)?
             .exists;
-        let mut place = OnFolder {
+        let mut on_folder = OnFolder {
             rt: &rt,
             session: &mut session,
             folder,
@@ -78,7 +78,7 @@ fn walk<T>(
             }
             let end = start.saturating_add(SKIM_BATCH - 1).min(exists);
             let skimmed = rt
-                .block_on(fetch_keys(place.session, &folder.name, start, end))
+                .block_on(fetch_keys(on_folder.session, &folder.name, start, end))
                 .map_err(wrap)?;
             start = end.saturating_add(1);
             for (at, key) in skimmed {
@@ -97,7 +97,7 @@ fn walk<T>(
                 break 'folders;
             }
             let end = start.saturating_add(BATCH - 1).min(exists);
-            let batch = fetch(&mut place, start, end).map_err(wrap)?;
+            let batch = fetch(&mut on_folder, start, end).map_err(wrap)?;
             start = end.saturating_add(1);
             let mut fresh: VecDeque<(String, T)> = batch
                 .into_iter()
@@ -111,7 +111,7 @@ fn walk<T>(
                     break 'folders;
                 }
                 n += 1;
-                if !visit(&mut place, n, &key, item, fresh.make_contiguous())? {
+                if !visit(&mut on_folder, n, &key, item, fresh.make_contiguous())? {
                     break 'folders;
                 }
             }
@@ -138,22 +138,22 @@ pub(crate) fn each_message(
         &account,
         skip,
         pause,
-        |place, start, end| {
-            let folder = &place.folder.name;
-            place
+        |on_folder, start, end| {
+            let folder = &on_folder.folder.name;
+            on_folder
                 .rt
-                .block_on(fetch_heads(place.session, folder, start, end))
+                .block_on(fetch_heads(on_folder.session, folder, start, end))
         },
-        |place, _, key, head, ahead| {
+        |on_folder, _, key, head, ahead| {
             let body = if stated_too_big(head.size) {
                 None
             } else {
                 let uid = head.uid.unwrap_or(0);
                 if !bodies.contains_key(&uid) {
                     let group = body_group(uid, head.size, ahead);
-                    bodies = place
+                    bodies = on_folder
                         .rt
-                        .block_on(fetch_bodies(place.session, &group))
+                        .block_on(fetch_bodies(on_folder.session, &group))
                         .map_err(|err| PluginError::Other(err.to_string()))?;
                 }
                 match bodies.remove(&uid) {
@@ -163,9 +163,9 @@ pub(crate) fn each_message(
                     // deleted mid-copy, or the group's bytes ran out: asked
                     // alone once more, else turned away, never appended
                     // empty (SEC-108).
-                    None => place
+                    None => on_folder
                         .rt
-                        .block_on(fetch_bodies(place.session, &[uid]))
+                        .block_on(fetch_bodies(on_folder.session, &[uid]))
                         .map_err(|err| PluginError::Other(err.to_string()))?
                         .remove(&uid)
                         .flatten(),
@@ -180,7 +180,7 @@ pub(crate) fn each_message(
                 labels: labels
                     .get(key)
                     .cloned()
-                    .unwrap_or_else(|| label_of(place.folder).unwrap_or_default()),
+                    .unwrap_or_else(|| label_of(on_folder.folder).unwrap_or_default()),
                 flags: head.flags,
                 date: head.date,
                 no_body,
@@ -239,11 +239,11 @@ pub(crate) fn each_header(
         &account,
         skip,
         pause,
-        |place, start, end| {
-            let folder = &place.folder.name;
-            place
+        |on_folder, start, end| {
+            let folder = &on_folder.folder.name;
+            on_folder
                 .rt
-                .block_on(fetch_blocks(place.session, folder, start, end))
+                .block_on(fetch_blocks(on_folder.session, folder, start, end))
         },
         |_, n, key, header: Option<Vec<u8>>, _| {
             if let Some(header) = header {

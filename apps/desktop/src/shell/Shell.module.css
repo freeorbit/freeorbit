@@ -64,7 +64,7 @@
   text-decoration: none;
 }
 
-.link svg {
+.link :is(svg, :global(.i)) {
   color: var(--color-text-secondary);
 }
 
@@ -89,7 +89,7 @@
   background: var(--color-accent-soft);
 }
 
-.active svg {
+.active :is(svg, :global(.i)) {
   color: var(--color-text);
 }
 
@@ -183,7 +183,7 @@
   white-space: nowrap;
 }
 
-.statusBar svg {
+.statusBar :is(svg, :global(.i)) {
   color: var(--color-text-muted);
 }
 
@@ -191,7 +191,7 @@
   display: flex;
 }
 
-.busy svg {
+.busy :is(svg, :global(.i)) {
   color: var(--color-status-progress);
 }
 

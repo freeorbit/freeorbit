@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-accounts-tell-confirm</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
@@ -32,17 +33,17 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Tell your contacts <span class="status">12 picked</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Tell your contacts <span class="fo-PageTabs-note">12 picked</span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
   <div class="ghost mt-2" style="height: 44px"></div>
@@ -51,14 +52,14 @@
     <div class="ghost grow"></div>
   </div>
 </main>
-<div class="overlay"><div class="dialog">
-  <h2 class="h2">Send to 12 people?</h2>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Send to 12 people?</h2></div>
   <p class="secondary mt-2">Each person gets their own message from mara.lindqvist@newmail.example.net, with the subject "My new email address". A message cannot be taken back once it is sent.</p>
-  <div class="inset mt-3"><p class="small secondary">Lena Okafor, Ada Brennan, Priya Nair, Sam Whitlock, and 8 more.</p></div>
+  <div class="fo-Box-inset mt-3"><p class="small secondary">Lena Okafor, Ada Brennan, Priya Nair, Sam Whitlock, and 8 more.</p></div>
   <p class="small muted mt-3">This app connects to smtp.fastmail.com to send, signed in as mara.lindqvist@newmail.example.net. It connects to no other server for this.</p>
-  <div class="dialog-actions">
-    <span class="btn">Back to the message</span>
-    <span class="btn primary">Send 12 messages</span>
+  <div class="fo-ConfirmDialog-actions">
+    <button type="button" class="fo-Button-button fo-Button-quiet">Back to the message</button>
+    <button type="button" class="fo-Button-button fo-Button-primary">Send 12 messages</button>
   </div>
 </div></div>
 <script src="../../shared/shell.js"></script>

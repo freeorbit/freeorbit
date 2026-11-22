@@ -1,6 +1,6 @@
-// Shared React pieces from docs/design/design-system.md ("Pieces"). They are added
-// with the stories that first use them. Import "@freeorbit/ui-kit/tokens.css"
-// once, in the shell entry.
+// Shared React pieces from docs/design/design-system.md ("Pieces"). A piece is
+// added with the stories that first use it, or just before, as Placeholder was
+// (gap 11). Import "@freeorbit/ui-kit/tokens.css" once, in the shell entry.
 /// <reference path="./css.d.ts" />
 export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
 export { ConfirmDialog } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";

@@ -1,22 +1,14 @@
 # Review findings
 
-Last reviewed: d732f695 on 2026-11-22, diff, plus uncommitted changes.
-Deep reviewed: f57a703f on 2026-11-22.
+Last reviewed: 348f8438 on 2026-11-22, diff, plus uncommitted changes.
+Deep reviewed: 348f8438 on 2026-11-22.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `d732f695..d732f695` and uncommitted (39a1) | 2026-11-22 | diff |
-| `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
-| `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
-| `0a8b8071..0a8b8071` and uncommitted (38z2) | 2026-11-22 | diff |
-| `42ccbb6b..a71735dd` and uncommitted (38z) | 2026-11-22 | diff |
-| `55310517..42ccbb6b` and uncommitted (37s) | 2026-11-22 | diff |
-| 55310517 plus uncommitted (38r) | 2026-11-22 | recorded, no passes: frames, docs, and one icon line in Ways.tsx (Ken) |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -34,6 +26,12 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
+| [MOD-290](#mod-290) | Low | deferred | Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change | plugins/downlink/ui/src/pages/requests/send/Ways.tsx:33 |
+| [MOD-289](#mod-289) | Low | deferred | Two request builders for Claude's /v1/messages | crates/core/src/ai/claude/client.rs:55 |
+| [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
+| [MOD-287](#mod-287) | Low | deferred | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
+| [PERF-062](#perf-062) | Low | deferred | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
 | [MOD-282](#mod-282) | Low | deferred | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 | [MOD-281](#mod-281) | Low | accepted | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
@@ -57,55 +55,107 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [TEST-055](#test-055) | Low | fixed | The kit styles check's compare is untested | tools/design/kit-css.test.mjs |
-| [MOD-286](#mod-286) | Low | fixed | kit.css class names have no collision guard | tools/design/kit-css.mjs:33 |
-| [MOD-285](#mod-285) | Low | fixed | The write-or-check routine is written twice | tools/design/kit-css.mjs:91 |
-| [MOD-284](#mod-284) | Low | fixed | GuideEditor is 144 lines, over the 100-line limit | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:197 |
-| [MOD-283](#mod-283) | Low | fixed | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
-| [CMT-075](#cmt-075) | Low | fixed | missingArchiveLine's comment sits over archiveAsideLine | plugins/uplink/ui/src/text/format.ts:228 |
-| [PERF-061](#perf-061) | Low | fixed | The busy progress bar animates left forever | packages/ui-kit/src/feedback/Progress/Progress.module.css |
-| [UI-024](#ui-024) | Medium | fixed | DateField remounts its input when the refusal tip appears, so focus is lost | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:22 |
-| [CMT-074](#cmt-074) | Info | fixed | Picked::source has no comment | plugins/uplink/backend/src/services/ship/pick.rs:60 |
-| [MOD-280](#mod-280) | Low | fixed | A busy Button still submits a form | packages/ui-kit/src/controls/Button/Button.tsx |
-| [DATA-001](#data-001) | Info | fixed | The model leaves out gmail_imap_message.is_read's check | docs/plugins/uplink/data-model/gmail-imap.md:25 |
-| [UI-023](#ui-023) | Low | fixed | The empty checklist says it fills in as the scan goes, whatever the scan's state | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:180 |
 | [NAME-022](#name-022) | Low | fixed | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
-| [CMT-072](#cmt-072) | Low | fixed | Comments that no longer hold after 38s | plugins/uplink/backend/src/gmail_imap/store.rs:1 |
-| [MOD-273](#mod-273) | Low | fixed | services/store.rs is 608 lines | plugins/uplink/backend/src/services/store.rs:1 |
-| [MOD-272](#mod-272) | Low | fixed | app::settings re-exports storage::settings, and the store calls itself through it | crates/core/src/app/mod.rs:5 |
-| [MOD-270](#mod-270) | Low | fixed | The watch's newer-Takeout day uses SQLite's clock, not the app's today | plugins/uplink/backend/src/finish/store.rs:95 |
-| [MOD-269](#mod-269) | Low | fixed | PluginContext::web_task is used only by core's tests | crates/plugin-api/src/context.rs:192 |
-| [MOD-268](#mod-268) | Low | fixed | send_rounds writes count-the-rest-of-the-share three times | crates/core/src/ai/claude/task.rs:320 |
-| [TEST-054](#test-054) | Low | fixed | No Uplink test shows a pause stops a Guides run's running web tasks | plugins/uplink/backend/src/services/guides/run.rs:238 |
-| [TEST-053](#test-053) | Low | fixed | The Gmail read's resume fallbacks have no test, and a changed UIDVALIDITY counts the folder twice | plugins/uplink/backend/src/gmail_imap/mod.rs:351 |
-| [PERF-059](#perf-059) | Low | fixed | Guides rebuilds every pick row each render, so FindNew's memos miss and rows with added tasks always redraw | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:118 |
-| [PERF-058](#perf-058) | Low | fixed | A resumed Gmail read counts the rest of a folder by fetching every later UID | plugins/uplink/backend/src/imap.rs:462 |
-| [PERF-056](#perf-056) | Low | fixed | A stopped Claude round keeps running for up to 300 s outside the three-at-once limit | crates/core/src/ai/claude/task.rs:233 |
-| [ERR-083](#err-083) | Medium | fixed | Signing in to Gmail again resumes the old paused read, and a paused read cuts the labels the scan and copy read | plugins/uplink/backend/src/gmail_imap/mod.rs:135 |
-| [PERF-055](#perf-055) | High | fixed | A paused Gmail read rewrites every message read so far, and a resume reads them all back before its first progress | plugins/uplink/backend/src/gmail_imap/mod.rs:317 |
-| [SEC-110](#sec-110) | Low | fixed | A restored backup picks the SMTP server Tell's confirmation offers, and a Send gives it the new mailbox password | crates/core/src/data_folder/backup.rs:349 |
-| [MOD-247](#mod-247) | Info | fixed | Counts are pluralised by hand across pages while the ui-kit has counted | packages/ui-kit/src/text/format.ts:7 |
-| [PERF-011](#perf-011) | Low | fixed | The 600-row checklist re-renders whole on every poll and tick | plugins/uplink/ui/src/pages/accounts/Checklist.tsx:92 |
-| [CMT-069](#cmt-069) | Info | fixed | switchOptions has no comment | plugins/uplink/ui/src/pages/accounts/guide/foundView.ts:17 |
-| [CMT-068](#cmt-068) | Low | fixed | The checklist bar's comment says the active filter is bold, but Done never is | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:19 |
-| [CMT-067](#cmt-067) | Low | fixed | ProposalAsk's doc names a field that does not exist | crates/plugin-api/src/assistant.rs:50 |
-| [CMT-066](#cmt-066) | Low | fixed | A stray comment and a garbled reference in Uplink's format.ts | plugins/uplink/ui/src/text/format.ts:137 |
-| [CMT-065](#cmt-065) | Low | fixed | Accounts' comment says three tabs | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:215 |
-| [UI-021](#ui-021) | Low | fixed | The new-permission box says one more thing while it lists every new line | apps/desktop/src/routes/catalog/PluginDetail.tsx:251 |
-| [UI-020](#ui-020) | Low | fixed | The finished scan still says the checklist fills in as the scan goes | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:110 |
-| [TEST-050](#test-050) | Low | fixed | Downlink's today() is tested in companyLines.test.ts | plugins/downlink/ui/src/text/companyLines.test.ts:36 |
-| [MOD-252](#mod-252) | Info | fixed | SelectableRow's flat style is declared in two places | packages/ui-kit/src/content/SelectableRow/SelectableRow.module.css:65 |
-| [MOD-251](#mod-251) | Low | fixed | Move pages group numbers with the machine's locale, not the ui-kit's grouped | plugins/uplink/ui/src/pages/move/moveNotes.ts:23 |
-| [MOD-250](#mod-250) | Low | fixed | The N fewer or more count sentence is written twice | plugins/uplink/ui/src/pages/move/MoveCheck.tsx:179 |
-| [ERR-081](#err-081) | Low | fixed | The Guides search and category carry over between Find new and Check existing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:95 |
-| [SEC-109](#sec-109) | Low | fixed | The Guides confirmation and the manifest leave out that each service's category is sent | plugins/uplink/backend/src/services/guides/request.rs:34 |
-| [SEC-108](#sec-108) | Low | fixed | A body the server does not return is copied as an empty message and counted as copied | plugins/uplink/backend/src/gmail_imap/pass.rs:167 |
-| [SEC-107](#sec-107) | Low | fixed | A Claude reply whose usage cannot be read counts as free | crates/core/src/ai/claude/task.rs:292 |
-| [SEC-106](#sec-106) | Low | fixed | A grouped Gmail body fetch holds up to 50 unchecked bodies before the size check | plugins/uplink/backend/src/gmail_imap/pass.rs fetch_bodies |
-| [PERF-044](#perf-044) | Medium | fixed | Pausing a Guides run waits for every web task already running | plugins/uplink/backend/src/services/guides/run.rs:288 |
-| [PERF-038](#perf-038) | High | fixed | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
+| [MOD-283](#mod-283) | Low | fixed | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
+| [CMT-076](#cmt-076) | Low | fixed | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |
 
 ## Open
+
+### NAME-023
+
+**Progress names three different things in Uplink's UI**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Found | 2026-11-22 |
+| Evidence | The ui-kit's Progress is the bar. ChecklistControls.tsx:21 exports its own Progress, the counts panel, and imports the bar as ProgressBar. Copy.tsx:200 has a third Progress, the copy's running state. |
+| Why it matters | One word means one thing. A search for Progress lands on three pieces, and each file renames the ui-kit import to avoid a clash. |
+| Suggestion | Name them ChecklistCounts and CopyRunning, and import the ui-kit's Progress under its own name. |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-290
+
+**Downlink's Ways is 114 lines and changed since MOD-206 left it for its next change**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-22 |
+| Evidence | structure.txt measures 114 lines: copy (39-48), draft (50-66), save (68-80), the copy-button rule (82-90), and the render. 38r changed an icon line in it. |
+| Why it matters | Each action's wording and the render sit in one body, and the blanks check is computed twice (98, 100). |
+| Suggestion | Move copy, draft, and save, with note, into a useWays(view, onUsed) hook beside it. |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-289
+
+**Two request builders for Claude's /v1/messages**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | post (:55-83, blocking) and send_async (:148-175) each set the same headers and each handle the reply size their own way: take(MAX_REPLY_BYTES) in one, a chunk loop in the other. |
+| Why it matters | A header, beta flag, or reply-limit change is made twice. They already differ: the async one always sends FALLBACK_BETA, and an oversized reply is cut in one and refused in the other. |
+| Suggestion | One helper for the headers and one reply-size rule, used by both, or move chat and the key check to the async path. PERF-057's kept client could land there. |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-288
+
+**A finished Gmail read adds Unread to the labels in two places**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | mod.rs:534-537 clones message.labels and inserts Unread when unread, for the folder sets. store.rs:100-103 in save_messages, called in the same transaction, does the same before writing gmail_imap_message. |
+| Why it matters | The folder sets and the stored labels must agree on Unread. The rule is in two files, so a change to one splits the scan's folder sets from the labels the copy reads. |
+| Suggestion | Build each message's final label set once in save_read and pass it to both, or give Seen one labels_with_unread(). |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-287
+
+**read_folders is 134 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Found | 2026-11-22 |
+| Evidence | structure.txt measures 134 lines. It signs in and totals (383-395), filters the place (396-401), works out a resumed folder's start (422-441), merges each header into seen (465-484), and saves each page (487-503). |
+| Why it matters | It is the Gmail read's hot loop, grown by the PERF-055 and PERF-058 fixes. A reader holds the resume rules and the page checkpoint at once. |
+| Suggestion | Split out resume_start for 422-441 and merge_header for 467-480, leaving the folder loop and the checkpoint. |
+| Decision | Defer, 2026-11-22. |
+
+### PERF-062
+
+**A finished Gmail read writes every message a second time, one insert each, under the plugin's lock**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-LOOP |
+| Found | 2026-11-22 |
+| Evidence | save_read runs in one with_tx, which holds the plugin's database mutex (context.rs:222). It clones each label set (:534), then store::save_messages (store.rs:95-106) deletes gmail_imap_message, inserts one row a message, and clear_read deletes every gmail_imap_read row. Since 38s the rows are already in gmail_imap_read. |
+| Why it matters | On d27-huge the finish inserts 250,000 rows one statement at a time and deletes 250,000 more while every Uplink command waits on the lock. Not measured against the 1 s lock budget. |
+| Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
+| Decision | Defer, 2026-11-22. |
 
 ### MOD-282
 
@@ -117,6 +167,7 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
+| Note | 2026-11-22: one more system title: MoveItemStep.tsx:145 on the open button. |
 | Found | 2026-11-22 |
 | Evidence | GuideEditor shows a source's address with title=, the same case Guide.tsx now sends through Tooltip. ChosenFiles shows a cut-off file name the same way. |
 | Why it matters | The same decision is made two ways, and a theme change reaches one and not the other. |
@@ -400,72 +451,21 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### TEST-055
+### NAME-022
 
-**The kit styles check's compare is untested**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed at 39a1's end. |
-| Found | 2026-11-22 |
-| Evidence | The tests cover scopedName, withHeader, frameIcons, pretty, and page. Nothing tests that --check fails on a stale or missing file, and the check is the new gate in pnpm check. |
-| Why it matters | A regression in the compare would not show until someone relied on the gate. |
-| Suggestion | Test the shared compare helper for a stale, a missing, and a current file. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-286
-
-**kit.css class names have no collision guard**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed at 39a1's end. |
-| Found | 2026-11-22 |
-| Evidence | scopedName keeps only the style file's basename, so fo-<File>-<class> drops the folder. Every style file has a unique basename today, and nothing enforces it. |
-| Why it matters | Two style files with the same name would produce the same class names; the build would merge their rules silently and --check would still pass. |
-| Suggestion | Fail the build when two style modules share a basename. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-285
-
-**The write-or-check routine is written twice**
+**Place means two things in gmail_imap**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed at 39a1's end. |
+| Rule | CS-NAME |
+| Note | Fixed in 38s, 2026-11-22. 2026-11-22: the type is OnFolder, but the variable and closure parameters holding it are still place (pass.rs:66, :141, :147, :242). 2026-11-22: fixed in 39a2. |
 | Found | 2026-11-22 |
-| Evidence | kit-css.mjs and kit-pieces.mjs each have a main() that builds the text, reads the output file or an empty string, compares, prints and exits 1 when it differs, else writes. Only the path and the two messages differ. |
-| Why it matters | Chunk 39b grows this pair, and a third generated file would make a third copy; a change to the check has to be made in each. |
-| Suggestion | One writeOrCheck helper in a small shared module under tools/design, called from both. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-284
-
-**GuideEditor is 144 lines, over the 100-line limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FUNC |
-| Note | Fixed at 38x's end: the footer, the sections body, and the mode row are their own components; GuideEditor is 92 lines. Fixed at 38x's end: the footer, the mode row, and the sections body are their own components, the first two in GuideEditorParts.tsx; GuideEditor is 92 lines. |
-| Found | 2026-11-22 |
-| Evidence | The chunk builds the footer inside the component and wraps the body in PinnedFoot without re-indenting it; the structure scan flags the function at 144 lines. |
-| Why it matters | The component holds state, save and remove, the footer, the mode switch, and both bodies, and this change added to it. |
-| Suggestion | Split the footer into its own component and re-indent the PinnedFoot children. |
+| Evidence | gmail_imap/mod.rs:291 Place is where a paused read got to; pass.rs:32 Place<'a> is the runtime, session, and folder a pass is on. |
+| Why it matters | One word, two meanings; a reader of walk can take it for the saved place. |
+| Suggestion | Rename the pass one OnFolder. |
 | Decision | Accept, fix now, 2026-11-22. |
 
 ### MOD-283
@@ -478,16 +478,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed at 38x's end. |
+| Note | Fixed at 38x's end. 2026-11-22: BringTakeout.tsx:56 still finds the moved file itself, beside movedFile in format.ts:229. 2026-11-22: fixed in 39a2. |
 | Found | 2026-11-22 |
 | Evidence | Prepare.tsx checks status.files.some(file => file.missing) for the button label, and archiveAsideLine in format.ts checks status.files.find(file => file.missing) for the line. |
 | Why it matters | If what counts as moved changes, the line and the button can disagree. |
 | Suggestion | Export one helper from format.ts that both use. |
 | Decision | Accept, fix now, 2026-11-22. |
 
-### CMT-075
+### CMT-076
 
-**missingArchiveLine's comment sits over archiveAsideLine**
+**Three comments that no longer hold**
 
 | Field | Value |
 | --- | --- |
@@ -495,707 +495,10 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed at 38x's end. |
+| Note | 2026-11-22: fixed in 39a2. |
 | Found | 2026-11-22 |
-| Evidence | The old comment for missingArchiveLine stayed in place and the new archiveAsideLine block was inserted under it, so two doc blocks stack over archiveAsideLine and missingArchiveLine has none. |
-| Why it matters | The old comment now describes the wrong function. |
-| Suggestion | Move the old comment down to missingArchiveLine. |
+| Evidence | app/mod.rs:1 still says settings, moved by MOD-272. docs/plugins/uplink/data-model.md:145 Since names only 0002, not migration 0003. packages/ui-kit/src/index.ts:1-2 says pieces are added with the stories that first use them, and Placeholder has no page yet (gap 11). |
+| Why it matters | Each describes the code as it was before a move or an addition. |
+| Suggestion | Drop settings from app/mod.rs's line, add 0003 to the Since line, and reword index.ts's lead. |
 | Decision | Accept, fix now, 2026-11-22. |
-
-### PERF-061
-
-**The busy progress bar animates left forever**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-LAYOUT |
-| Note | Fixed at 38z2's end. |
-| Found | 2026-11-22 |
-| Evidence | The busy fill runs an endless animation whose keyframes change left from 0 to calc(100% - share). |
-| Why it matters | PERF-LAYOUT says an animation moves only transform and opacity; animating left forces layout on every frame for as long as the bar shows. |
-| Suggestion | Give the fill the bar's width and move it with transform: translateX and scaleX. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### UI-024
-
-**DateField remounts its input when the refusal tip appears, so focus is lost**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | CS-UI |
-| Note | Fixed at 38z2's end. |
-| Found | 2026-11-22 |
-| Evidence | Tooltip returns its child alone with no text and a span around it with text. DateField wraps its TextField in a Tooltip whose text is set only when the day is refused, so the same place in the tree changes from an input to a span when refused flips, and React remounts the input. |
-| Why it matters | After Enter on a bad day the input loses focus and its caret, so a keyboard user has to tab back to correct it. The layout also differs between the two shapes. |
-| Suggestion | Make Tooltip always render the same wrapper and only add or leave out the tip. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### CMT-074
-
-**Picked::source has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed at 38z's end. |
-| Found | 2026-11-22 |
-| Evidence | `pub fn source(&self) -> Option<ShipSource>` has no doc line, while its sibling `newest` in the same impl has one. The structure scan flagged it. |
-| Why it matters | It returns None with no picks and maps a run and panel mix to Both; a reader has to work that out from the match. |
-| Suggestion | Add one line: where the picks came from, the run, the side panel, or both; None with no picks. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-280
-
-**A busy Button still submits a form**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed at 38z's end. |
-| Found | 2026-11-22 |
-| Evidence | The busy branch drops onClick and sets aria-disabled, but the button stays enabled and keeps its type, so a type=submit button that is busy still submits its form on click or Enter. No caller passes busy yet. |
-| Why it matters | The prop's doc says no clicks (D-DS-084); a second submit could run while the first is pending. The ui-kit has no component test that would catch it. |
-| Suggestion | When busy, prevent the default in a click wrapper, so a submit button does not submit, and keep it focusable. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### DATA-001
-
-**The model leaves out gmail_imap_message.is_read's check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-DATA |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | 0002 has CHECK (is_read IN (0, 1)); the model lists only default 0, while size_bytes lists its check. |
-| Why it matters | The model and the schema disagree on one constraint. |
-| Suggestion | Add 'check in (0, 1)' to the row. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### UI-023
-
-**The empty checklist says it fills in as the scan goes, whatever the scan's state**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | services.length === 0 always shows 'The checklist fills in as the scan goes.', before any scan and after a finished scan that found nothing. |
-| Why it matters | UI-020's sentence on the Checklist tab contradicts the state it shows in. |
-| Suggestion | Choose the line from the scan's phase, as ScanTab now does. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### NAME-022
-
-**Place means two things in gmail_imap**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | gmail_imap/mod.rs:291 Place is where a paused read got to; pass.rs:32 Place<'a> is the runtime, session, and folder a pass is on. |
-| Why it matters | One word, two meanings; a reader of walk can take it for the saved place. |
-| Suggestion | Rename the pass one OnFolder. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### CMT-072
-
-**Comments that no longer hold after 38s**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | The store's header names three tables, not gmail_imap_progress; forget_account says the account and its folders go, but drops the progress row too. (The two doc comments stacked on uids_after and keeps were moved back during the review.) |
-| Why it matters | The store's header misses a table it owns. |
-| Suggestion | Name the progress table in both places. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-273
-
-**services/store.rs is 608 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | structure.txt: 608 lines; it holds scan facts and pruning, statuses and order, the watch's proposals, and own tasks and guides. |
-| Why it matters | Past the 600-line flag; a change to own guides is looked for in a file mostly about the scan. |
-| Suggestion | A services/store/ folder (scan, order, proposals, own) under one Checklist store. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-272
-
-**app::settings re-exports storage::settings, and the store calls itself through it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-BOIL |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | pub use crate::storage::settings; twelve modules import crate::app::settings, storage/mod.rs:50 among them. |
-| Why it matters | Two paths to one store; MOD-263 dropped the same layer for jobs, and CS-FOLDER says a move adds no re-export. |
-| Suggestion | Import crate::storage::settings directly and drop the re-export. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-270
-
-**The watch's newer-Takeout day uses SQLite's clock, not the app's today**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | archive_read_on = strftime('%Y-%m-%d', 'now', 'localtime'), while backup and retire use Clock::today_text(ctx) so test states match the page's today; 38s gave checked_at the fixed day. |
-| Why it matters | Today decided two ways; with a fixed app day the Watch screen still shows the machine's date. |
-| Suggestion | Pass today_text(ctx) into save_archive_read, as save_retire takes it. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-269
-
-**PluginContext::web_task is used only by core's tests**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | Guides calls web_task_until; web_task's callers are all in crates/core/tests/claude.rs; ClaudeTasks::run only calls run_until with a fresh flag. |
-| Why it matters | A public contract method kept for tests, as MOD-261 was. |
-| Suggestion | Make run_until the trait's one method and point the tests at it. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-268
-
-**send_rounds writes count-the-rest-of-the-share three times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | The same three lines at :320-322, :332-334, :343-345 (no reply, stop, unreadable usage); send_rounds is 83 lines. |
-| Why it matters | The rule that the cap holds when a round's cost is unknown (SEC-104, SEC-107, PERF-044) is three copies that can drift. |
-| Suggestion | One count_rest_of_share(task, cost) helper all three call. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### TEST-054
-
-**No Uplink test shows a pause stops a Guides run's running web tasks**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | The loop polls pause every PAUSE_POLL and sets stop; stopped services become Failed and unticked; only core's side is tested (claude.rs). |
-| Why it matters | PERF-044's fix (D-GM-173) lives in Uplink's loop, and the state a stopped service is left in has no test. |
-| Suggestion | One guides_tab.rs test with a held stand-in that pauses and checks the job ends quickly and the service's state and tick. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### TEST-053
-
-**The Gmail read's resume fallbacks have no test, and a changed UIDVALIDITY counts the folder twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | A place in a folder no longer listed starts over (:351-354); a changed UIDVALIDITY restarts the folder from 1 (:371) while done keeps place.done, which already counted it; the one resume test covers neither. |
-| Why it matters | Limits a test should prove; progress can pass the total. |
-| Suggestion | One table test of three cases (same validity, changed, folder gone); leave the paused folder's count out of done when it is read again. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### PERF-059
-
-**Guides rebuilds every pick row each render, so FindNew's memos miss and rows with added tasks always redraw**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | lists.findNew.map(findRow) and check.map(checkRow) run every render; findRow spreads added, an array of new objects each read, and sameRow compares items with ===, so samePickItem fails for rows with added tasks. |
-| Why it matters | Each keystroke, tick, and refetch maps and groups up to 600 rows and redraws those with added tasks, the work PERF-014's memos were for. |
-| Suggestion | useMemo the mapped lists on lists.findNew and check; compare added by its ids or flatten it in findRow. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### PERF-058
-
-**A resumed Gmail read counts the rest of a folder by fetching every later UID**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-IPC |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | uids_after sends UID FETCH last+1:* (UID) and counts lines; read_folders uses only the count to find the start. |
-| Why it matters | Up to about 250,000 reply lines (about 6 MB) for a pause early in All Mail, before the first page and progress; not measured. |
-| Suggestion | Keep the message number reached in Place and check it with one FETCH n (UID); fall back to uids_after only when it moved. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### PERF-056
-
-**A stopped Claude round keeps running for up to 300 s outside the three-at-once limit**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-BOUND |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | send_or_stop runs each round on a detached thread; on stop the request is left to end on its own (TASK_LIMIT 300 s), and _running drops when run_until returns, so MAX_RUNNING = 3 no longer counts it. Also raised by the structure pass as a state finding. |
-| Why it matters | Each pause and resume within 300 s can add three more live requests; spend stays capped since the full share is counted, but the running count no longer says what is in flight. |
-| Suggestion | Hold the running place until the round's thread ends (move the guard into it), or make the request cancellable with the async client; count live requests after five pause-resume cycles. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### ERR-083
-
-**Signing in to Gmail again resumes the old paused read, and a paused read cuts the labels the scan and copy read**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | connect with Gmail already the source clears nothing and restarts the read job, which finds the old gmail_imap_progress, loads the old rows, and skips folders before the place; a pause rewrites gmail_imap_message with only the rows read so far, which the scan and copy read (pass.rs:28), while the last full read's summary and folder sets stay. |
-| Why it matters | A sign-in again, maybe as another address, mixes the old read with the new and never reads folders before the old place; between a pause and a resume the scan and copy see a partial label table. |
-| Suggestion | Clear the place and rows in connect before restarting (or keep them only for the same username); keep partial rows apart from the table the scan and copy read until the read finishes; test a sign-in over a paused read. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### PERF-055
-
-**A paused Gmail read rewrites every message read so far, and a resume reads them all back before its first progress**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-HOLD |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | A pause runs store::save_messages on the whole seen map: DELETE then one insert per message with json_valid; the read writes nothing between pages; a resume loads every row with read_so_far before sign-in and the first report. At d27-huge a pause at 90% writes about 225,000 rows under the plugin lock. |
-| Why it matters | A pause's cost grows with what was read, against the 1 s pause budget (the Takeout read's pause is 17 ms, PERF-002); not measured. |
-| Suggestion | Checkpoint during the read: upsert each page's touched rows with the place, so a pause writes one page; serialize labels with serde_json::to_string. Time a pause at 90% of d27-huge. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### SEC-110
-
-**A restored backup picks the SMTP server Tell's confirmation offers, and a Send gives it the new mailbox password**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-TRUST |
-| Note | Fixed in 38s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | distrust_restored_settings says a server off this computer has to be entered again, but keeps approved_host; tell/mod.rs:259-263 prefers the approved new-mailbox-smtp host over the provider's smtp_host; useTell.ts:117-120 sends tell.server back and tell.rs:104 approves it; send.rs:26-37 signs in with the copy's password, tied to the IMAP host only. |
-| Why it matters | A crafted backup naming the real IMAP server and its own SMTP server gets the new mailbox password on one Send; the confirmation names the server, but its default comes from the backup. |
-| Suggestion | Drop approved_host rows off this computer in distrust_restored_settings, as for the Ollama address, or prefer the provider's smtp_host until confirmed again; test a restored SMTP host. |
-| Decision | Accept, fix now in 38s, 2026-11-22. |
-
-### MOD-247
-
-**Counts are pluralised by hand across pages while the ui-kit has counted**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 37y (2026-11-20, 37y): counted on every count-and-noun plural in the UI; number words (dueLines monthWords, followLines, removeLines) kept as words. 2026-11-20 deep review: hand-written counts remain: moveNotes.ts:26 'Ready. N folders', FindNew.tsx:130 'N services already have our guide', guides/view.rs:122 pluralises task and source by hand. Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | About 20 hand-written plurals, e.g. guidesText.ts:93, TellContacts.tsx:216, :343, Downlink rows.ts:111, dueLines.ts:13, progressLines.ts:22, assistantNotes.ts:17, and guides/view.rs:103. |
-| Why it matters | 5,000 contacts show as 5000 people in one place and 5,000 where counted is used; each new count writes the rule again. |
-| Suggestion | Use counted where the noun is regular, counted(n, "person", "people") otherwise. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-011
-
-**The 600-row checklist re-renders whole on every poll and tick**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | PERF-RENDER |
-| Note | Fixed in 37p, 2026-11-19: Accounts keeps the old scan, tell, and guides values when a read changed nothing (keepIfSame), so another job's progress no longer redraws the checklist. 2026-11-20 deep review: the poll redraw is gone, but each tick, open and search keystroke still re-sorts and redraws all rows; ServiceGroup and SelectableRow are not memoized (useChecklistView.ts:20-31, Checklist.tsx:162-178, :344-356). Fixed in 37y (2026-11-20, 37y): sort, filter and group in useMemo; ServiceGroup and ServiceRow memoized with stable handlers; selection passed only to its group. 2026-11-20 deep review: a tick still redraws every shown row, since each poll gives new row objects and ServiceRow is memo'd on identity (Checklist.tsx:389). Compare with sameRow, as FindNew does. 2026-11-21 deep review: partly addressed (unchanged reads keep status; rows memoized), but useChecklistActions.ts:25 sets a fresh ScanStatus after a tick, so the row memos miss and up to 600 rows redraw. Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-18 |
-| Evidence | Accounts.tsx:106 replaces status on every poll; Checklist.tsx:92-108, 282-311 map every row with inline closures, no memo; every tick returns a full ScanStatus. |
-| Why it matters | Up to 600 rows redraw for one change, against the 100 ms tick budget. |
-| Suggestion | Memoize ServiceGroup and rows; skip setStatus when nothing changed. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### CMT-069
-
-**switchOptions has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | Exported function with no one-line purpose; its neighbours have one. |
-| Why it matters | CS-CMT asks every public function for a purpose line. |
-| Suggestion | 'The guides a tab's switch offers, in order.' |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### CMT-068
-
-**The checklist bar's comment says the active filter is bold, but Done never is**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | Done returns <Status> before the active check, so filtering by Done bolds nothing. |
-| Why it matters | Either the comment or the Done case is wrong. |
-| Suggestion | Say Done keeps its icon in place of bold, or bold it when active. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### CMT-067
-
-**ProposalAsk's doc names a field that does not exist**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | 'The app calls the user's tool with `service`'; the struct's query field is `search`. |
-| Why it matters | This is the plugin contract a plugin author reads first. |
-| Suggestion | Say `search`. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### CMT-066
-
-**A stray comment and a garbled reference in Uplink's format.ts**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | :137 'A list in words' sits above capitalize's own comment; :93 cites '(DS-GM-27 `ines`, DS-GM-28)'. |
-| Why it matters | The first reads as capitalize's doc; the second cites nothing findable. |
-| Suggestion | Delete :137 and fix the reference at :93. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### CMT-065
-
-**Accounts' comment says three tabs**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | 'Three tabs: the scan, the checklist, and telling contacts'; TABS has four. |
-| Why it matters | The component's lead comment describes the page before Guides. |
-| Suggestion | Name the four tabs, and that Guides shows only with the assistant on. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### UI-021
-
-**The new-permission box says one more thing while it lists every new line**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | Heading 'This version asks for one more thing' above lines.map over a string[]. |
-| Why it matters | An update that adds two lines is described as one. |
-| Suggestion | Build the heading from lines.length. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### UI-020
-
-**The finished scan still says the checklist fills in as the scan goes**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATUS |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | The done branch reads 'The checklist fills in as the scan goes.' |
-| Why it matters | The line contradicts the state it shows in. |
-| Suggestion | A done line that says the checklist is complete. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### TEST-050
-
-**Downlink's today() is tested in companyLines.test.ts**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | The 'today is the local calendar day' test imports ./today.ts, which has no test file. |
-| Why it matters | A change to today.ts gives no hint where its test lives. |
-| Suggestion | Move it to text/today.test.ts. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### MOD-252
-
-**SelectableRow's flat style is declared in two places**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | .flat at :33 and :65, .flat .text at :59 and :70, from D-DS-045 and D-DS-059. |
-| Why it matters | A reader finds half the flat row's layout. |
-| Suggestion | Merge each pair and keep both decision IDs in one comment. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### MOD-251
-
-**Move pages group numbers with the machine's locale, not the ui-kit's grouped**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | Bare toLocaleString() in moveNotes.ts:23 and :87, MoveItemStep.tsx:256, MoveCheck.tsx:181, Copy.tsx (6 places), moveSteps.ts:96, MoveItems.tsx:59, overviewParts.ts:208. |
-| Why it matters | On a German or French machine these show 1.234 or 1 234 beside counted lines that show 1,234. |
-| Suggestion | Use grouped(), or counted() where a noun follows. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### MOD-250
-
-**The N fewer or more count sentence is written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | MoveCheck.tsx:179-198 difference() and result(); moveNotes.ts:82-89 copyResult builds the same sentence with 'at {site}'. |
-| Why it matters | The two Move checks word one result differently, and only one copy can be tested. |
-| Suggestion | One countDifference in moveNotes.ts with a test, called by both. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### ERR-081
-
-**The Guides search and category carry over between Find new and Check existing**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | GuidesTab holds one search and one category for both lists; setView resets neither; each menu offers only its own list's categories. |
-| Why it matters | A category picked in Find new that Check existing lacks leaves Check existing empty under a menu with no matching choice. |
-| Suggestion | Clear the filter on a view switch, or hold it per view. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### SEC-109
-
-**The Guides confirmation and the manifest leave out that each service's category is sent**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-CLAIM |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | request.rs:34 and :60 put category into every request (test :133 asserts it); FetchDialog.tsx:64-72 lists name, organization and tasks only; manifest.toml:71 says name, domains, task names. |
-| Why it matters | The dialog is the run's one yes (D-GM-119) and the manifest line is what the Catalog shows; a category such as Health goes to Anthropic unshown. |
-| Suggestion | Add the category to the dialog and the manifest sends line, or drop it from Request if the prompt does not need it. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### SEC-108
-
-**A body the server does not return is copied as an empty message and counted as copied**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-FAIL |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | pass.rs:167-171: a UID missing from fetch_bodies' map gives within_limit(Vec::new()), so Copier::send (copy/run.rs:177-209) APPENDs empty bytes and counts it copied. fetch_bodies leaves a UID out when the server sends no item or no body, as when the message was deleted mid-copy. |
-| Why it matters | The new mailbox gets a blank message and the GM-10 count calls it done; the user decides when to leave Gmail on these counts. |
-| Suggestion | Count a UID the server did not return as turned away, or refetch it alone once; never append an empty body. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### SEC-107
-
-**A Claude reply whose usage cannot be read counts as free**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-FAIL |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | task.rs:292 `read_usage(&reply).unwrap_or_default()`; read_usage (messages.rs:176-178) is None when usage is missing or a field is null, so the round counts 0 micros and no searches or fetches. |
-| Why it matters | Each such task can pass the run's cap by up to its share (500,000 micros), and the next round sees the full search and fetch allowance again, which SEC-095 closed. |
-| Suggestion | Treat a reply with no readable usage as the no-reply case: count the unspent share and stop the task; make the fields Option<u64> so a null reads as zero. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### SEC-106
-
-**A grouped Gmail body fetch holds up to 50 unchecked bodies before the size check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-PARSE |
-| Note | Fixed in 37y, 2026-11-20: fetch_bodies keeps a body only within MAX_MESSAGE and notes one past it as None, so it is not refetched. 2026-11-20 deep review: the size check now runs per body, but a group is bounded only by stated sizes (50 x 64 MiB possible), and bodies for UIDs not asked for are kept (pass.rs:376-386). Stop once received bytes pass BODY_GROUP_BYTES and skip UIDs not in the list. Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | fetch_bodies inserts every body the server returns; within_limit (MAX_MESSAGE) runs later per message; the 8 MiB group cap uses the server's stated RFC822.SIZE, which the code says it does not trust. |
-| Why it matters | Before PERF-039 one unchecked body was in memory at a time; a server that understates sizes can now put 50 in memory at once. The server is Gmail, so the risk is small. |
-| Suggestion | Drop a body over MAX_MESSAGE as it is inserted, or stop reading the group once the bytes received pass BODY_GROUP_BYTES. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-044
-
-**Pausing a Guides run waits for every web task already running**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | PERF-BOUND |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | pause() is checked only in start_next; send_all blocks in a thread scope until every web task returns, each up to TASK_LIMIT 300 s per round for 4 rounds; pause_all_jobs gives up after 30 s (jobs/control.rs:11), used before an update installs and a data-folder move. |
-| Why it matters | A pause holds the job busy far past the 1 s budget, and an update or folder move during a run is refused with 'A job is still stopping'. No decision covers Pause. |
-| Suggestion | Pass a cancel from pause into the web task and count the unspent share as SEC-104 does, or record the wait as a decision and a Known cost. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
-
-### PERF-038
-
-**A resumed Gmail read, scan, or copy fetches everything before its place again**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | Fixed in 37y (2026-11-20, 37y, e67cf447): a resumed pass skims UID and Message-ID only, 2,000 a round trip, then fetches in full; resumed scan at 90% of 60,000 messages with 10 ms added: 12.5 s to 7.2 s. 2026-11-20 deep review: fixed for the scan and the copy, not for the Gmail read, which starts every folder at message 1 on resume (gmail_imap/mod.rs:325, :354, :394-396). Fixed in 38s, 2026-11-22; deep review confirmed. |
-| Found | 2026-11-20 |
-| Evidence | walk fetches every batch from message 1 and only then drops the first skip messages; the scan fetch is full header blocks (pass.rs:247); the Gmail read keeps no place (gmail_imap/mod.rs:325, :394-396). |
-| Why it matters | At d27-huge, a scan paused at 90% re-downloads about 225,000 header blocks (roughly 0.5-0.9 GB) before new work, on every launch while a job is under way (D-GM-141). |
-| Suggestion | Keep each folder's place (folder index and last UID, as each_new_header does with ReadTo), or fetch only MESSAGE-ID during the skip. Settles: time a resumed Gmail scan at 90% of d27-huge against GreenMail. |
-| Decision | Accept, fix in chunk 38s, 2026-11-20. |
 

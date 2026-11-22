@@ -6,7 +6,7 @@
   font-size: var(--font-size-small);
 }
 
-.status svg {
+.status :is(svg, :global(.i)) {
   width: var(--mark-size);
   height: var(--mark-size);
 }

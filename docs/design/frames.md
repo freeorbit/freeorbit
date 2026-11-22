@@ -17,7 +17,7 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 `frame.css` imports the app's design tokens from `packages/ui-kit/src/tokens.css`. A frame and the app use the same colors, type sizes, and spacing. Changing a token in a redraw changes the app too.
 
-`frame.css` keeps its own copy of each piece, and each one reads the same tokens as the ui-kit piece it draws, its component tokens included (D-DS-031). So a frame can be shown in any look or theme by its token values, and a look reaches the frames and the app alike. A raw look value in `frame.css`, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
+A frame draws each piece from `kit.css`, built from the ui-kit's own styles, so a look reaches the frames and the app alike ([one set of styles](#one-set-of-styles)). `frame.css` holds the shell and the layout helpers. A raw look value in it, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
 
 The shell is drawn once, by `shell.js`. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add `<aside class="ai-panel">` after `<main class="content with-panel">`, to a screen that already works without it.
 
@@ -48,7 +48,7 @@ Start from the closest existing frame and change only what the new state changes
 | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
 | `data-shell="none"` | No shell, as on the first-run screen. |
 
-A page starts with `<header class="toolbar">`. Dialogs draw the page behind as `.ghost` placeholder blocks, then `<div class="overlay"><div class="dialog">`; the overlay covers the shell.
+A page starts with `<header class="fo-PageHeader-toolbar">`. Dialogs draw the page behind as `.ghost` placeholder blocks, then `<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog">`; the overlay covers the shell.
 
 A frame draws no scrollbar: the app's thin scrollbar and the few pixels it takes are expected in a screen review (D-DS-090).
 
@@ -56,7 +56,7 @@ Do not draw side-by-side containers that scroll together; the scrolling rule is 
 
 ## One set of styles
 
-How the frames and the app come to draw each piece from the same styles (D-DS-064, D-DS-092). Chunk 39a1 built `kit.css` and the sample page. Until 39a2 moves the frames over, a frame still draws from `frame.css`'s own copy of each piece, as above.
+How the frames and the app come to draw each piece from the same styles (D-DS-064, D-DS-092). Chunk 39a1 built `kit.css` and the sample page, and 39a2 moved the 160 frames onto it and deleted the copies from `frame.css`.
 
 ```mermaid
 flowchart LR
@@ -85,16 +85,18 @@ A frame follows the rule a page follows (D-DS-091).
 - **Never a look value.** A color, a border, a corner, a font, or a raw gap in a frame fails the check; a gap is a space token.
 - **Known classes only.** A class that is in none of `kit.css`, `frame.css`, and `icons.css` fails the check.
 
-### How the frames move over
+### What a frame adds
 
-The 160 frames use piece classes about 4,000 times, so the move is scripted and checked, not done by hand.
+A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.js` add four things the app does not need.
 
-1. **Render every frame** and keep the pictures as the baseline.
-2. **Run the migration script.** It rewrites each piece's old class and markup to the new, from one table of old to new.
-3. **Render again and compare pixels.** A frame that is unchanged is done.
-4. **Read each difference.** It is either drift the app already settled, such as a select 28px tall in frames and 32px in the app, or a fault in the table to fix.
-5. **The designer accepts** the frames whose pictures changed, since the app is what they now match.
-6. **Delete the copies** from `frame.css`, and the migration script with them.
+- **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in.
+- **A field as wide as its words**, unless the frame sets its width. One too narrow for them ends in an ellipsis.
+- **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
+- **A link first in the stylesheets.** A frame links `kit.css` before `frame.css`, so a layout helper wins over a piece.
+
+### Not moved yet
+
+Some frame parts still draw from `frame.css` under their old names: the shell, the assistant panel's frame and ask box, a reply, a menu, the refused line, the provider card, and the request path and timeline. They are in [the gap register](gaps.md).
 
 ## Frames
 
@@ -122,4 +124,4 @@ Each area's review folder has a `storyboard.md`: a contents line with each secti
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
 - [docs/design/review/downlink](review/downlink), [storyboard](review/downlink/storyboard.md)
 
-How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). A status is `class="pill s-done"` or `class="status s-done"` (also `s-progress`, `s-waiting`, `s-failed`, `s-none`, `s-skipped`). An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.
+How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). Each piece's HTML is on the sample page, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

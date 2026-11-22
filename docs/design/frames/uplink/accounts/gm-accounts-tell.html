@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-accounts-tell</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
@@ -32,64 +33,64 @@
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
 
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Tell your contacts <span class="status">12 picked</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Tell your contacts <span class="fo-PageTabs-note">12 picked</span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
-  <div class="help">
-    <div class="grow">
-      <div class="help-title">About telling your contacts</div>
-      <p class="help-body">Pick who to tell, and edit the message. This app sends one message to each person from mara.lindqvist@newmail.example.net, and only after you confirm. You can tell nobody and still finish.</p>
+  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+    <div class="fo-HelpStrip-copy">
+      <div class="fo-HelpStrip-title">About telling your contacts</div>
+      <p class="fo-HelpStrip-body">Pick who to tell, and edit the message. This app sends one message to each person from mara.lindqvist@newmail.example.net, and only after you confirm. You can tell nobody and still finish.</p>
     </div>
-    <span class="help-hide">Hide</span>
-  </div>
+    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+  </aside>
   <div class="tell mt-1">
 
     <section class="people">
-      <div class="hstack"><span class="label" style="margin: 0">Who to tell</span><span class="small muted push">12 of 376 picked</span></div>
-      <div class="field placeholder mt-2">Search 380 contacts</div>
+      <div class="hstack"><span class="fo-SectionLabel-label" style="margin: 0">Who to tell</span><span class="small muted push">12 of 376 picked</span></div>
+      <input type="text" class="fo-Field-field mt-2" style="display: block; width: 100%" placeholder="Search 380 contacts">
       <div class="hstack mt-2"><span class="small accent-text">Pick all</span><span class="small accent-text">Pick none</span><span class="small muted push">From the contacts in your archive</span></div>
       <p class="small muted mt-2">383 contacts in the archive, 380 listed: 2 twin cards are listed once, and your own card is left out.</p>
       <div class="rows2 mt-2">
-      <div><span class="box-check on">✓</span><span><span class="medium">Lena Okafor</span><br><span class="small muted">lena.okafor@example.org</span></span></div>
-      <div><span class="box-check on">✓</span><span><span class="medium">Ada Brennan</span><br><span class="small muted">ada.brennan@example.com</span></span></div>
-      <div><span class="box-check on">✓</span><span><span class="medium">Priya Nair</span><br><span class="small muted">priya@example.com</span></span></div>
-      <div><span class="box-check"></span><span><span class="medium">Northside Dental</span><br><span class="small muted">front.desk@northside-dental.test</span></span></div>
-      <div><span class="box-check on">✓</span><span><span class="medium">Sam Whitlock</span><br><span class="small muted">sam.w@example.org</span></span></div>
-      <div class="off"><span class="box-check no"></span><span><span class="medium">Grandad</span><br><span class="small muted">No email address</span></span></div>
-      <div><span class="box-check"></span><span><span class="medium">Jo Abara</span><br><span class="small muted">jo.abara@example.net</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Lena Okafor</span><br><span class="small muted">lena.okafor@example.org</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Ada Brennan</span><br><span class="small muted">ada.brennan@example.com</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Priya Nair</span><br><span class="small muted">priya@example.com</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Northside Dental</span><br><span class="small muted">front.desk@northside-dental.test</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Sam Whitlock</span><br><span class="small muted">sam.w@example.org</span></span></div>
+      <div class="off"><label class="fo-Choice-choice fo-Choice-disabled"><input type="checkbox" class="fo-Choice-native" disabled><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Grandad</span><br><span class="small muted">No email address</span></span></div>
+      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Jo Abara</span><br><span class="small muted">jo.abara@example.net</span></span></div>
         <div><span></span><span class="small muted">373 more</span></div>
       </div>
       <p class="small faint mt-2">4 contacts have no email address and cannot be told.</p>
       <!-- D-DS-055: the privacy note under the list. -->
       <p class="small faint mt-3">Your contacts stay on this computer. Nothing is sent anywhere except the messages you choose to send, and there is no telemetry.</p>
     </section>
-    <section class="panel fill msg">
+    <section class="fo-Box-panel fill msg">
 
-      <div class="label">The message</div>
+      <div class="fo-SectionLabel-label">The message</div>
       <span class="small secondary">Subject</span>
-      <div class="field mt-1">My new email address</div>
+      <input type="text" class="fo-Field-field mt-1" style="display: block; width: 100%" value="My new email address">
       <span class="small secondary mt-3">Message</span>
-      <div class="field body-field mt-1">Hi,
+      <textarea class="fo-Field-field body-field mt-1" style="display: block; width: 100%">Hi,
 
 I have moved my email from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net. Please use the new address from now on.
 
 Mail to the old address still reaches me for a while.
 
-Thanks,</div>
+Thanks,</textarea>
       <p class="small faint mt-2">Your old and new addresses are filled in. Change anything before it is sent.</p>
       <div class="hstack mt-3">
-        <span class="btn primary">Send to 12 people</span>
-        <span class="btn">Finish without telling anyone</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Send to 12 people</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet">Finish without telling anyone</button>
       </div>
     </section>
   </div>

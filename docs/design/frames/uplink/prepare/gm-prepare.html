@@ -3,87 +3,88 @@
 <head>
 <meta charset="utf-8">
 <title>gm-prepare</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="gmail">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Prepare</div>
-    <h1 class="title">Prepare</h1>
-    <span class="pill s-progress">In progress</span>
-    <p class="lead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
+    <h1 class="fo-PageHeader-title">Prepare</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
+    <p class="fo-PageHeader-barLead">Bring in your mail, see the size of the job, pick a provider, and set up the new account. Open any step.</p>
   </header>
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="vstack" style="gap: 0">
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-archive"></span>Bring in your mail</div><div class="small status s-done">Done. Read-only.</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-gauge"></span>Size of the job</div><div class="small muted">19,102 messages. About 140 services, an estimate. A snapshot.</div></div>
-      <div class="step open"><div class="row-title hstack tight"><span class="i md i-server"></span>Choose a provider</div><div class="small status s-progress">In progress</div></div>
-      <div class="step"><div class="row-title hstack tight"><span class="i md i-user-plus"></span>Set up the new account</div><div class="small status s-none">Needs a provider picked.</div></div>
-      <div class="panel tight" style="margin-top: auto">
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Read-only.</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">19,102 messages. About 140 services, an estimate. A snapshot.</span></button>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Needs a provider picked.</span></span></span></button>
+      <div class="fo-Box-panel fo-Box-tight" style="margin-top: auto">
         <p class="small muted">Read-only. Takeout-2026-10-15.zip, 1.4 GB. The file is unchanged.</p>
         <a class="small mt-2" style="display: block">Add more files</a>
         <a class="small mt-1" style="display: block">Forget this archive</a>
       </div>
     </div>
 
-    <section class="panel fill">
+    <section class="fo-Box-panel fill">
       <h2 class="h2">Choose a provider</h2>
 
-      <div class="help mt-3 mb-3">
-        <div class="grow">
-          <div class="help-title">About choosing a provider</div>
-          <p class="help-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
+      <aside class="fo-HelpStrip-strip mt-3 mb-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+        <div class="fo-HelpStrip-copy">
+          <div class="fo-HelpStrip-title">About choosing a provider</div>
+          <p class="fo-HelpStrip-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
         </div>
-        <span class="help-hide">Hide</span>
-      </div>
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+      </aside>
 
       <div class="providers">
         <div class="provider selected">
-          <div class="hstack tight"><span class="radio on"></span><span class="medium">Proton Mail</span><span class="small muted">Privacy, wider ecosystem</span></div>
+          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Proton Mail</span><span class="small muted">Privacy, wider ecosystem</span></div>
           <div class="facts">
-            <div><div class="label">Privacy</div>Swiss company. No ads.</div>
-            <div><div class="label">Price</div>Free plan. 150 mails a day.</div>
-            <div><div class="label">Own domain</div>Paid plans</div>
-            <div><div class="label">Encryption</div>End-to-end between Proton users</div>
-            <div><div class="label">Storage</div>500 MB, up to 1 GB</div>
+            <div><div class="fo-SectionLabel-label">Privacy</div>Swiss company. No ads.</div>
+            <div><div class="fo-SectionLabel-label">Price</div>Free plan. 150 mails a day.</div>
+            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
+            <div><div class="fo-SectionLabel-label">Encryption</div>End-to-end between Proton users</div>
+            <div><div class="fo-SectionLabel-label">Storage</div>500 MB, up to 1 GB</div>
           </div>
         </div>
         <div class="provider">
-          <div class="hstack tight"><span class="radio"></span><span class="medium">Tuta</span><span class="small muted">Encrypted free tier</span></div>
+          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Tuta</span><span class="small muted">Encrypted free tier</span></div>
           <div class="facts">
-            <div><div class="label">Privacy</div>German company. No ads.</div>
-            <div><div class="label">Price</div>Free plan</div>
-            <div><div class="label">Own domain</div>Paid plans</div>
-            <div><div class="label">Encryption</div>End-to-end, subjects included</div>
-            <div><div class="label">Storage</div>1 GB</div>
+            <div><div class="fo-SectionLabel-label">Privacy</div>German company. No ads.</div>
+            <div><div class="fo-SectionLabel-label">Price</div>Free plan</div>
+            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
+            <div><div class="fo-SectionLabel-label">Encryption</div>End-to-end, subjects included</div>
+            <div><div class="fo-SectionLabel-label">Storage</div>1 GB</div>
           </div>
         </div>
         <div class="provider">
-          <div class="hstack tight"><span class="radio"></span><span class="medium">Mailfence</span><span class="small muted">OpenPGP</span></div>
+          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Mailfence</span><span class="small muted">OpenPGP</span></div>
           <div class="facts">
-            <div><div class="label">Privacy</div>Belgian company. No ads.</div>
-            <div><div class="label">Price</div>Free plan. IMAP is paid.</div>
-            <div><div class="label">Own domain</div>Paid plans</div>
-            <div><div class="label">Encryption</div>OpenPGP, built in</div>
-            <div><div class="label">Storage</div>500 MB mail, 500 MB documents</div>
+            <div><div class="fo-SectionLabel-label">Privacy</div>Belgian company. No ads.</div>
+            <div><div class="fo-SectionLabel-label">Price</div>Free plan. IMAP is paid.</div>
+            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
+            <div><div class="fo-SectionLabel-label">Encryption</div>OpenPGP, built in</div>
+            <div><div class="fo-SectionLabel-label">Storage</div>500 MB mail, 500 MB documents</div>
           </div>
         </div>
         <div class="provider">
-          <div class="hstack tight"><span class="radio"></span><span class="medium">Zoho Mail</span><span class="small muted">A free custom domain</span></div>
+          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Zoho Mail</span><span class="small muted">A free custom domain</span></div>
           <div class="facts">
-            <div><div class="label">Privacy</div>Indian company. Ad-free.</div>
-            <div><div class="label">Price</div>Free plan. Web only, some regions.</div>
-            <div><div class="label">Own domain</div>Free, one domain</div>
-            <div><div class="label">Encryption</div>Not end-to-end by default</div>
-            <div><div class="label">Storage</div>5 GB per user, up to 5 users</div>
+            <div><div class="fo-SectionLabel-label">Privacy</div>Indian company. Ad-free.</div>
+            <div><div class="fo-SectionLabel-label">Price</div>Free plan. Web only, some regions.</div>
+            <div><div class="fo-SectionLabel-label">Own domain</div>Free, one domain</div>
+            <div><div class="fo-SectionLabel-label">Encryption</div>Not end-to-end by default</div>
+            <div><div class="fo-SectionLabel-label">Storage</div>5 GB per user, up to 5 users</div>
           </div>
         </div>
       </div>
 
       <p class="small faint mt-3">From our provider snapshot, October 2026. Check prices on the provider's own site.</p>
       <div class="hstack mt-3">
-        <span class="btn primary">Use Proton Mail</span>
+        <button type="button" class="fo-Button-button fo-Button-primary">Use Proton Mail</button>
         <span class="small muted">You can change this later. Mail already copied stays.</span>
       </div>
     </section>

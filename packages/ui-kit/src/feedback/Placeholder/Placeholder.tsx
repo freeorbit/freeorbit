@@ -27,7 +27,7 @@ export interface PlaceholderProps {
 export function Placeholder({ state, icon, title, children, action }: PlaceholderProps) {
   const mark = state === "failed" ? "failed" : state === "paused" ? "paused" : state === "empty" ? icon : undefined;
   return (
-    <div className={`${styles.placeholder} ${styles[state]}`} role={state === "failed" ? "alert" : "status"}>
+    <div className={`${styles.placeholder} ${styles[state] ?? ""}`} role={state === "failed" ? "alert" : "status"}>
       {state === "loading" && <Progress label="Loading" busy decorative className={styles.bar} />}
       {mark && (
         <span className={styles.icon}>

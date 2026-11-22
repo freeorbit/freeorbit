@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-discard</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -41,28 +42,28 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">29 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="ghost mt-2" style="height: 64px"></div>
   <div class="ghost mt-3" style="flex: 1"></div>
 </main>
-<div class="overlay"><div class="dialog">
-  <h2 class="h2">Discard 3 guides?</h2>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Discard 3 guides?</h2></div>
   <p class="secondary">Northbank's Change email and Other emails, and Wise's Change email, leave Review and their services. Our guides and your own stay as they are.</p>
   <p class="small muted mt-2">This cannot be undone. A new run can fetch them again, at its cost.</p>
-  <div class="dialog-actions">
-    <span class="btn">Cancel</span>
-    <span class="btn danger-solid">Discard 3 guides</span>
+  <div class="fo-ConfirmDialog-actions">
+    <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+    <button type="button" class="fo-Button-button fo-Button-dangerSolid">Discard 3 guides</button>
   </div>
 </div></div>
 <script src="../../shared/shell.js"></script>

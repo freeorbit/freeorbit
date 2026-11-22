@@ -39,7 +39,7 @@
   font-weight: var(--font-weight-strong);
 }
 
-.title svg {
+.title :is(svg, :global(.i)) {
   color: var(--color-text-secondary);
 }
 

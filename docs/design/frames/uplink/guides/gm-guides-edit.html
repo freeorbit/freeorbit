@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-edit</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -41,55 +42,55 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">29 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="gwrap">
     <div class="gbar">
-      <span class="seg"><span class="">Find new · 29</span><span class="">Check existing · 9</span><span class="on">Review · 9</span></span>
+      <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 29</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Review · 9</button></span>
     </div>
-    <section class="panel tight fill" style="display: flex; flex-direction: column">
+    <section class="fo-Box-panel fo-Box-tight fill" style="display: flex; flex-direction: column">
       <div class="hstack tight" style="flex-wrap: wrap">
         <span class="small secondary">Editing 1 of 3 ticked</span>
         <h2 class="h2">Northbank</h2>
-        <span class="pill">Finance</span>
+        <span class="fo-Pill-pill fo-Pill-neutral">Finance</span>
         <span class="small muted">Change email</span>
         <span class="small muted push">Found by the assistant on 13 Nov 2026</span>
       </div>
       <!-- D-DS-060: the editor as built: numbered steps with ×, move arrows, a link-button row, and the found sources below. -->
       <p class="mt-2">Saving makes it your own guide, with the found sources kept.</p>
       <div class="hstack tight mt-2">
-        <span class="seg"><span class="on">Sections</span><span>One note</span></span>
+        <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Sections</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">One note</button></span>
         <span class="small muted">Change, add, move, or remove sections.</span>
       </div>
-      <div class="guide guide-edit mt-2">
-        <div class="guide-sec">
+      <div class="fo-Guide-box guide-edit mt-2">
+        <section class="fo-Guide-section">
           <div class="guide-head">
             <span class="chev"></span>
-            <span class="field" style="width: 240px; font-weight: 400">Steps</span>
-            <span class="seg"><span>Paragraph</span><span class="on">Steps</span></span>
-            <span class="arrows push"><span class="arrow dim">↑</span><span class="arrow dim">↓</span></span>
+            <input type="text" class="fo-Field-field" style="width: 240px; font-weight: 400" value="Steps">
+            <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Paragraph</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Steps</button></span>
+            <span class="arrows push"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" disabled>↑</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square" disabled>↓</button></span>
             <span class="small muted" style="font-weight: 400">Remove</span>
           </div>
-          <div class="guide-body vstack" style="gap: var(--space-2)">
-            <div class="hstack tight"><span class="badge">1</span><span class="field grow">Sign in at northbank.test and open Settings.</span><span class="small muted">×</span></div>
-            <div class="hstack tight"><span class="badge">2</span><span class="field grow">Choose Personal details, then Email.</span><span class="small muted">×</span></div>
-            <div class="hstack tight"><span class="badge">3</span><span class="field grow">Enter your new address and choose Save.</span><span class="small muted">×</span></div>
-            <div class="hstack tight"><span class="badge">4</span><span class="field grow">Open the link Northbank sends to the new address.</span><span class="small muted">×</span></div>
+          <div class="fo-Guide-body vstack" style="gap: var(--space-2)">
+            <div class="hstack tight"><span class="fo-StepNumber-number" aria-hidden="true">1</span><input type="text" class="fo-Field-field grow" value="Sign in at northbank.test and open Settings."><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="fo-StepNumber-number" aria-hidden="true">2</span><input type="text" class="fo-Field-field grow" value="Choose Personal details, then Email."><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="fo-StepNumber-number" aria-hidden="true">3</span><input type="text" class="fo-Field-field grow" value="Enter your new address and choose Save."><span class="small muted">×</span></div>
+            <div class="hstack tight"><span class="fo-StepNumber-number" aria-hidden="true">4</span><input type="text" class="fo-Field-field grow" value="Open the link Northbank sends to the new address."><span class="small muted">×</span></div>
             <a class="small">+ Add a step</a>
-            <div class="hstack tight"><span class="field" style="width: 150px">Contact details</span><span class="field grow">https://www.northbank.test/settings/contact</span><span class="small muted">×</span></div>
+            <div class="hstack tight"><input type="text" class="fo-Field-field" style="width: 150px" value="Contact details"><input type="text" class="fo-Field-field grow" value="https://www.northbank.test/settings/contact"><span class="small muted">×</span></div>
             <a class="small">+ Add a link button</a>
           </div>
-        </div>
+        </section>
       </div>
       <div class="hstack tight mt-3 small" style="flex-wrap: wrap">
         <a>+ Add a section</a>
@@ -98,11 +99,11 @@
         <a>Online banking settings ×</a>
       </div>
       <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3); flex-wrap: wrap">
-        <span class="btn small" style="opacity: 0.5">Back</span>
+        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="opacity: 0.5">Back</button>
         <span class="small muted">The guide stays on this computer.</span>
-        <span class="btn push">Stop editing</span>
-        <span class="btn">Skip</span>
-        <span class="btn primary">Save and next: Northbank, Other emails<span class="i i-chevron-right"></span></span>
+        <button type="button" class="fo-Button-button fo-Button-quiet push">Stop editing</button>
+        <button type="button" class="fo-Button-button fo-Button-quiet">Skip</button>
+        <button type="button" class="fo-Button-button fo-Button-primary">Save and next: Northbank, Other emails<span class="i i-chevron-right"></span></button>
       </div>
     </section>
   </div>

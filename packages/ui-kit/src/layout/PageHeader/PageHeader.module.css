@@ -50,7 +50,7 @@
   align-items: center;
 }
 
-.step svg {
+.step :is(svg, :global(.i)) {
   width: var(--mark-size);
   height: var(--mark-size);
   margin: 0 var(--space-1);

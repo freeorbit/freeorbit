@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>app-confirm-uninstall</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="catalog">
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span>Catalog</div>
-    <h1 class="title">Catalog</h1>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+    <h1 class="fo-PageHeader-title">Catalog</h1>
   </header>
   <div class="split" style="margin-top: 60px">
     <div class="vstack tight">
@@ -21,25 +22,25 @@
   </div>
 </main>
 
-<div class="overlay">
-  <div class="dialog">
-    <h2 class="h2">Uninstall Uplink?</h2>
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Uninstall Uplink?</h2></div>
     <p class="secondary">This removes the plugin from Freeorbit. It does not touch your Gmail or your new provider.</p>
 
     <div class="vstack tight mt-3">
       <div class="card selected hstack top">
-        <span class="radio on mt-1"></span>
-        <div><div class="row-title">Keep my data</div><div class="row-detail">Your checklist and move progress stay. Install it again later to carry on.</div></div>
+        <label class="fo-Choice-choice mt-1"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span></label>
+        <div><div class="fo-InfoList-title">Keep my data</div><div class="fo-InfoList-detail">Your checklist and move progress stay. Install it again later to carry on.</div></div>
       </div>
       <div class="card hstack top" style="background: var(--color-bg)">
-        <span class="radio mt-1"></span>
-        <div><div class="row-title">Delete my data too</div><div class="row-detail">Removes the checklist and 38 MB of mail headers from this computer. This cannot be undone.</div></div>
+        <label class="fo-Choice-choice mt-1"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label>
+        <div><div class="fo-InfoList-title">Delete my data too</div><div class="fo-InfoList-detail">Removes the checklist and 38 MB of mail headers from this computer. This cannot be undone.</div></div>
       </div>
     </div>
 
-    <div class="dialog-actions">
-      <span class="btn">Cancel</span>
-      <span class="btn danger-solid">Uninstall</span>
+    <div class="fo-ConfirmDialog-actions">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-dangerSolid">Uninstall</button>
     </div>
   </div>
 </div>

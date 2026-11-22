@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>gm-guides-confirm</title>
+<link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 <style>
   /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
@@ -41,26 +42,26 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="toolbar">
-    <div class="crumb"><a>Freeorbit</a><span class="sep">/</span><a>Uplink</a><span class="sep">/</span>Accounts</div>
-    <h1 class="title">Accounts</h1>
-    <span class="pill s-progress">In progress</span>
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
   </header>
-  <nav class="tabs">
-    <span class="tab">Scan <span class="status s-done">Done</span></span>
-    <span class="tab">Checklist <span class="status">90 of 142</span></span>
-    <span class="tab active">Guides <span class="status">38 to find</span></span>
-    <span class="tab">Tell your contacts <span class="status s-none">Not started</span></span>
-    <span class="btn small push" style="align-self: center"><span class="i i-file-down"></span>Export</span>
+  <nav class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">38 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
   <div class="ghost mt-2" style="height: 64px"></div>
   <div class="ghost mt-3" style="flex: 1"></div>
 </main>
-<div class="overlay"><div class="dialog">
-  <h2 class="h2">Fetch guides for 12 services?</h2>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Fetch guides for 12 services?</h2></div>
   <p class="secondary">Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked.</p>
-  <div class="label mt-3">What is sent, for each service</div>
-  <div class="inset small">
+  <div class="fo-SectionLabel-label mt-3">What is sent, for each service</div>
+  <div class="fo-Box-inset small">
     <div class="kv"><span class="strong">Northbank</span><span class="secondary">northbank.test · Finance · Change email, Other emails</span>
     <span class="strong">Wise</span><span class="secondary">wise.example · Finance · Change email, Other emails</span>
     <span class="strong">and 10 more</span><span class="accent-text">Show all 12</span></div>
@@ -68,12 +69,12 @@
   <p class="small muted mt-2">Never sent: your mail, subjects, message counts, or any address.</p>
   <div class="hstack mt-3" style="gap: var(--space-4); flex-wrap: wrap">
     <span><span class="small secondary">Estimate</span><br><span class="strong">about $0.93</span></span>
-    <span><span class="small secondary">Stop at</span><br><span class="field" style="display: inline-block; min-width: 96px">$5.00</span></span>
+    <span><span class="small secondary">Stop at</span><br><input type="text" class="fo-Field-field" style="display: inline-block; min-width: 96px" value="$5.00"></span>
   </div>
   <p class="small muted mt-2">No new service starts once the next one could pass the cap, and one already started stops at its share of it, so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step. Billed to your Claude account.</p>
-  <div class="dialog-actions">
-    <span class="btn">Cancel</span>
-    <span class="btn primary">Fetch 12 guides</span>
+  <div class="fo-ConfirmDialog-actions">
+    <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+    <button type="button" class="fo-Button-button fo-Button-primary">Fetch 12 guides</button>
   </div>
 </div></div>
 <script src="../../shared/shell.js"></script>
