@@ -10,12 +10,6 @@
   border-radius: var(--menu-radius, var(--radius));
   background: var(--menu-fill, var(--color-surface-raised));
   box-shadow: var(--menu-shadow, var(--shadow-menu));
-  animation: rise-in var(--motion-slow) var(--motion-ease);
+  animation: var(--appear-rise);
 }
 
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-rise));
-  }
-}

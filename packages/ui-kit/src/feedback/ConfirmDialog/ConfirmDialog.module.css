@@ -7,20 +7,7 @@
   justify-content: center;
   padding: var(--space-6);
   background: var(--color-overlay);
-  animation: fade-in var(--motion-slow) var(--motion-ease);
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-rise));
-  }
+  animation: var(--appear-fade);
 }
 
 .dialog {
@@ -32,7 +19,7 @@
   padding: var(--dialog-padding, var(--space-5));
   background: var(--dialog-fill, var(--color-surface));
   box-shadow: var(--dialog-shadow, var(--shadow-dialog));
-  animation: rise-in var(--motion-slow) var(--motion-ease);
+  animation: var(--appear-rise);
 }
 
 .titleRow {

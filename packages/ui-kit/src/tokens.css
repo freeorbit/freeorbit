@@ -162,6 +162,27 @@
   --font-size-title: 22px;
 }
 
+/* What opens fades in, and a menu or dialog also rises a little. Written once
+   here, since a piece's style file cannot share its keyframes (MOD-281). A
+   piece writes `animation: var(--appear-rise)`. */
+:root {
+  --appear-fade: fo-fade-in var(--motion-slow) var(--motion-ease);
+  --appear-rise: fo-rise-in var(--motion-slow) var(--motion-ease);
+}
+
+@keyframes fo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fo-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+}
+
 /* Reduced motion: every state change is instant, and nothing fades in. */
 @media (prefers-reduced-motion: reduce) {
   :root {

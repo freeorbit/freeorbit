@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { rowsClass } from "../../layout/Box/Box.tsx";
 import styles from "./InfoList.module.css";
 
 /**
@@ -16,7 +17,7 @@ export function InfoList({
   children: ReactNode;
 }) {
   return (
-    <ul className={`${styles.list} ${styles[variant]}`} aria-label={label}>
+    <ul className={`${styles.list} ${variant === "joined" ? rowsClass() : styles.cards}`} aria-label={label}>
       {children}
     </ul>
   );

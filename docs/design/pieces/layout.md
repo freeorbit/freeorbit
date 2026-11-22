@@ -59,6 +59,8 @@ A frame with its title set into the top edge, as Breeze draws a group box.
 | Frame | `--color-border-strong`, `--radius-large` corners, no fill |
 | Title | `--font-size-heading`, strong, with an optional icon in secondary text color, on the frame's top edge |
 | `tag` | A tag or status on the same edge, after the title |
+| `end` | Words at the far end of that edge, such as Suggested next |
+| `accent` | The frame in `--color-accent-strong`, for the one box to look at next |
 
 - **The edge.** The title is lifted by `--group-title-lift` (11px) and hides the frame line behind it with `--legend-bg`, the color the box sits on.
 - **On a panel.** A list-detail's item, a part page's open step, and a dialog set `--legend-bg` to `--color-surface`.

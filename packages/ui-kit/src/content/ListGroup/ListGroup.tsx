@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { Rows } from "../../layout/Box/Box.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./ListGroup.module.css";
 
@@ -34,9 +35,9 @@ export function ListGroup({
         </button>
       )}
       {!collapsed && (
-        <div role="listbox" aria-label={label} className={styles.rows}>
+        <Rows role="listbox" aria-label={label} className={styles.rows}>
           {children}
-        </div>
+        </Rows>
       )}
     </div>
   );

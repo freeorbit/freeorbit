@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 
 import { replyBlocks, type ReplyBlock, type ReplySpan } from "./replyBlocks.ts";
+import { Table } from "../Table/Table.tsx";
 import styles from "./Reply.module.css";
 import { StepNumber } from "../StepNumber/StepNumber.tsx";
 
@@ -58,30 +59,28 @@ const Block = memo(
         );
       case "table":
         return (
-          <div className={styles.tableWrap} tabIndex={0}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  {block.head.map((cell, index) => (
-                    <th key={index} scope="col">
+          <Table framed tabIndex={0}>
+            <thead>
+              <tr>
+                {block.head.map((cell, index) => (
+                  <th key={index} scope="col">
+                    <Spans spans={cell} />
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, index) => (
+                    <td key={index}>
                       <Spans spans={cell} />
-                    </th>
+                    </td>
                   ))}
                 </tr>
-              </thead>
-              <tbody>
-                {block.rows.map((row, rowIndex) => (
-                  <tr key={rowIndex}>
-                    {row.map((cell, index) => (
-                      <td key={index}>
-                        <Spans spans={cell} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </Table>
         );
     }
   },

@@ -10,7 +10,7 @@ import {
   type OwnGuide,
   type ServiceGuide as Loaded,
 } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, PinnedFoot, Segmented, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, guideHolds, Icon, PinnedFoot, Segmented, StepNumber, TextArea, TextField, Tooltip } from "@freeorbit/ui-kit";
 
 import { buttonAddress } from "./webAddress.ts";
 import styles from "./GuideEditor.module.css";
@@ -180,15 +180,17 @@ function SourceChips({ sources, onRemove }: { sources: GuideSource[]; onRemove: 
     <span className={styles.sources}>
       <span>Sources for the first version</span>
       {sources.map((source) => (
-        <span key={source.address} className={styles.source} title={source.address}>
-          {source.label}
-          <Button variant="plain" size="small"
-            aria-label={`Remove ${source.label}`}
-            onClick={() => onRemove(source)}
-          >
-            ×
-          </Button>
-        </span>
+        <Tooltip key={source.address} text={source.address}>
+          <span className={styles.source}>
+            {source.label}
+            <Button variant="plain" size="small"
+              aria-label={`Remove ${source.label}`}
+              onClick={() => onRemove(source)}
+            >
+              ×
+            </Button>
+          </span>
+        </Tooltip>
       ))}
     </span>
   );

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0e1a311a on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 325bc182 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: 348f8438 on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `0e1a311a..325bc182` and uncommitted | 2026-11-22 | diff |
 | `348f8438..0e1a311a` and uncommitted | 2026-11-22 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -57,8 +58,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-292](#mod-292) | Low | fixed | The breakpoint check reads only the min-width: and max-width: forms | tools/design/theme-audit.mjs |
+| [DEP-025](#dep-025) | Low | fixed | url 2.5.8: Url::origin() overflows the stack on nested blob: URLs | RUSTSEC-2026-0592 |
 | [MOD-291](#mod-291) | Low | fixed | design:frames --update can raise a count, so the falling-only rule has a way round | tools/design/frame-check.mjs:93 |
-| [CMT-076](#cmt-076) | Low | fixed | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |
 
 ## Open
 
@@ -452,6 +454,40 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### MOD-292
+
+**The breakpoint check reads only the min-width: and max-width: forms**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-22: strayBreakpoints fails a range-form width query (tested). |
+| Found | 2026-11-22 |
+| Evidence | strayBreakpoints matches @media (min\|max-width: N). A range query such as @media (width <= 900px) passes unseen. No style uses the range form today. |
+| Why it matters | D-DS-096 says the check fails a width media query that is not the breakpoint; a range-form query gets past it. |
+| Suggestion | Fail a width media query written in the range form, naming the form to use, and test it. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### DEP-025
+
+**url 2.5.8: Url::origin() overflows the stack on nested blob: URLs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | DEP |
+| Note | 2026-11-22: cargo update -p url, to 2.5.9; cargo-deny no longer reports RUSTSEC-2026-0592. |
+| Found | 2026-11-22 |
+| Evidence | cargo-deny reports RUSTSEC-2026-0592 on url 2.5.8 (Cargo.lock), reached through freeorbit-downlink, freeorbit-uplink, lettre 0.11.24, and reqwest 0.13.5. No Rust code of ours calls .origin(). Fixed in url 2.5.9. |
+| Why it matters | One such URL aborts the whole process where origin() is called on untrusted input. Whether reqwest or tauri do so on a server's or a page's URL is not checked. |
+| Suggestion | cargo update -p url, to 2.5.9, and rerun the scans. |
+| Decision | Accept, fix now, 2026-11-22. |
+
 ### MOD-291
 
 **design:frames --update can raise a count, so the falling-only rule has a way round**
@@ -467,22 +503,5 @@ Three groups, by what is left to do:
 | Evidence | --update writes each frame's count as it is now, whatever the old value. The header and the allow file's about line say a count may only fall. countLine sends the user to --update when a count fell. |
 | Why it matters | A frame that adds look values to its style block passes the gate after --update, and the change shows only as a number in frame-allow.json. |
 | Suggestion | Make --update refuse a count above the one allowed, naming the frame, and test it. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### CMT-076
-
-**Three comments that no longer hold**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-22: fixed in 39a2. |
-| Found | 2026-11-22 |
-| Evidence | app/mod.rs:1 still says settings, moved by MOD-272. docs/plugins/uplink/data-model.md:145 Since names only 0002, not migration 0003. packages/ui-kit/src/index.ts:1-2 says pieces are added with the stories that first use them, and Placeholder has no page yet (gap 11). |
-| Why it matters | Each describes the code as it was before a move or an addition. |
-| Suggestion | Drop settings from app/mod.rs's line, add 0003 to the Since line, and reword index.ts's lead. |
 | Decision | Accept, fix now, 2026-11-22. |
 

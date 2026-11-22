@@ -126,4 +126,4 @@ What sits over what, lowest first. A piece never writes its own number.
 
 ## The breakpoint
 
-One breakpoint, at 1100px wide, as in [the design system](design-system.md#every-size-of-window-app-25). It is written as `@media (max-width: 1100px)` in each piece that changes, because a media query cannot read a token (gap 29).
+One breakpoint, at 1100px wide, as in [the design system](design-system.md#every-size-of-window-app-25). It is written as `@media (max-width: 1100px)` in each piece that changes, because a media query cannot read a token. `pnpm design:looks` fails a width media query at any other value (D-DS-096).

@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-096 | 2026-11-22 | The breakpoint stays written in each style file, and the look-value check fails a width media query that is not the documented 1100px. | A media query cannot read a token; a check holds one value with no new build tool (Ken, 2026-11-22). | active |
+| D-DS-095 | 2026-11-22 | Every framed list of rows reads one token set: --rows-border, --rows-radius, and --rows-fill. The --list-group-* tokens are removed. | One drawing cannot drift apart, and a look sets framed rows once (Ken, 2026-11-22). | active |
 | D-DS-094 | 2026-11-22 | The frame check fails an unknown class and an inline look value. Look values in a frame's own style block are counted per frame, and may only fall. | 78 frames hold 875 such values for page-only drawings; moving them needs the pages' styles in kit.css first (Ken, 2026-11-22). | active |
 | D-DS-093 | 2026-11-22 | Chunk 39a3 is the frame check and the frame leftovers. 39a4 takes the app-side cleanups, and 39a5 builds the pages' styles into kit.css and empties the frames' style blocks. | The cleanups change real pieces and need their own screen run, and the page styles are a migration of their own (Ken, 2026-11-22). | active |
 | D-DS-092 | 2026-11-22 | Frames link kit.css, a stylesheet a script builds from the ui-kit's own styles with readable class names. frame.css keeps only the shell, layout helpers, and icons. | A look written once reaches the app and the frames, and the ui-kit's code is untouched. A proof built it with installed tools. Ken, 2026-11-22. | active |

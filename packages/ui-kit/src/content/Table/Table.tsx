@@ -7,11 +7,16 @@ import styles from "./Table.module.css";
  * table's own `thead` and `tbody`. The first column names the row. `framed`
  * gives it its own frame and tighter rows, for a short list of counts. A page
  * sets a column's width on its cells, and the room around the table with
- * `className`.
+ * `className`. `tabIndex={0}` lets the arrow keys scroll a wide one.
  */
-export function Table({ framed = false, className, children }: { framed?: boolean; className?: string; children: ReactNode }) {
+export function Table({
+  framed = false,
+  className,
+  children,
+  ...rest
+}: { framed?: boolean; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={className ? `${styles.wrap} ${className}` : styles.wrap}>
+    <div className={className ? `${styles.wrap} ${className}` : styles.wrap} {...rest}>
       <table className={framed ? `${styles.table} ${styles.framed}` : styles.table}>{children}</table>
     </div>
   );

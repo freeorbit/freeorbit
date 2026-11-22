@@ -142,7 +142,30 @@ export function audit(root = ROOT) {
   }
   const scripts = [...walk(join(root, "apps/desktop/src"), ".tsx"), ...walk(join(root, "plugins"), ".tsx"), ...walk(join(root, "packages/ui-kit/src"), ".tsx")];
   const sources = [...files, join(root, "docs/design/frames/shared/icons.css"), ...scripts].map((path) => ({ file: relative(root, path), text: readFileSync(path, "utf8") }));
-  return { found, tokens: { defined: defined.length, unused: [...used].filter(([, n]) => n === 0).map(([t]) => t) }, inline, undefinedTokens: undefinedTokens(sources) };
+  return { found, tokens: { defined: defined.length, unused: [...used].filter(([, n]) => n === 0).map(([t]) => t) }, inline, undefinedTokens: undefinedTokens(sources), strayBreakpoints: strayBreakpoints(sources.filter((source) => source.file.endsWith(".css"))) };
+}
+
+/** The one breakpoint, in pixels (docs/design/spacing.md, D-DS-096). A media query cannot read a token. */
+const BREAKPOINT = 1100;
+
+/**
+ * Each width media query that is not the one breakpoint: `max-width` at the
+ * breakpoint, or `min-width` one pixel over it. The range form, such as
+ * `width <= 900px`, fails whatever its value, so every query reads the same
+ * way. A container query is a piece's own and is not checked.
+ */
+export function strayBreakpoints(sources, breakpoint = BREAKPOINT) {
+  const problems = [];
+  for (const { file, text } of sources) {
+    for (const m of text.matchAll(/@media[^{]*\(([^)]*\bwidth\s*[<>][^)]*|[^)]*[<>]=?\s*width\b[^)]*)\)/g)) {
+      problems.push(`${file}: @media (${m[1].trim()}) is in the range form; write max-width: ${breakpoint}px (docs/design/spacing.md)`);
+    }
+    for (const m of text.matchAll(/@media[^{]*\((min|max)-width:\s*([^)]+)\)/g)) {
+      const right = m[1] === "max" ? `${breakpoint}px` : `${breakpoint + 1}px`;
+      if (m[2].trim() !== right) problems.push(`${file}: @media (${m[1]}-width: ${m[2].trim()}) is not the breakpoint; write ${right} (docs/design/spacing.md)`);
+    }
+  }
+  return problems;
 }
 
 /**
@@ -213,7 +236,7 @@ function main() {
   const result = audit();
   if (process.argv.includes("--check")) {
     const allowed = JSON.parse(readFileSync(join(import.meta.dirname, "theme-allow.json"), "utf8"));
-    const problems = [...checkLooks(result, allowed.values), ...checkSizes(result, allowed)];
+    const problems = [...checkLooks(result, allowed.values), ...checkSizes(result, allowed), ...result.strayBreakpoints];
     for (const problem of problems) console.log(problem);
     console.log(problems.length === 0 ? "Every look value is a token." : `${problems.length} to fix, or to allow in tools/design/theme-allow.json with a reason.`);
     process.exit(problems.length === 0 ? 0 : 1);
