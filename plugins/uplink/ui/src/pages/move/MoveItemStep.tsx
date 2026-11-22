@@ -9,7 +9,7 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, grouped, Icon, Pill, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Icon, Pill, RefusedLine, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
@@ -102,12 +102,9 @@ export function MoveItemStep(props: {
           )}
           {state === "paused" && <p className={styles.quiet}>Saving paused. Resume carries on where it stopped.</p>}
           {state === "failed" && (
-            <p className={styles.refusedLine} role="alert">
-              <span className={styles.mark} aria-hidden="true">
-                !
-              </span>
+            <RefusedLine className={styles.refusedLine}>
               {status.message || "The file could not be saved."} Save it again to retry.
-            </p>
+            </RefusedLine>
           )}
           {hasFile && (
             <p className={styles.done}>
@@ -116,12 +113,7 @@ export function MoveItemStep(props: {
             </p>
           )}
           {stale && (
-            <p className={styles.refusedLine} role="alert">
-              <span className={styles.mark} aria-hidden="true">
-                !
-              </span>
-              {props.outOfDate}
-            </p>
+            <RefusedLine className={styles.refusedLine}>{props.outOfDate}</RefusedLine>
           )}
           <div className={styles.row}>
             {state === "paused" && props.onResume ? (

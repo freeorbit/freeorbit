@@ -1,0 +1,29 @@
+/* Why a value or an action was refused (D-DS-102): the "!" mark on the first
+   line and the words in the body color. Never the danger color. */
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+}
+
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--refused-mark-size, 16px);
+  height: var(--refused-mark-size, 16px);
+  border-radius: var(--radius-round);
+  background: var(--color-refused);
+  color: var(--color-bg);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

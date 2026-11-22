@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Inset } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Inset, Placeholder } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
@@ -9,22 +9,31 @@ import styles from "./Companies.module.css";
 /** How long typing pauses before the list is searched, so each keystroke does not (PERF-053). */
 const SEARCH_PAUSE_MS = 150;
 
-/** The shipped list's matches for what the user typed, read once typing pauses (DR-03). */
-export function useListSearch(query: string, onError: (text: string) => void): ListSearch | null {
+/**
+ * The shipped list's matches for what the user typed, read once typing pauses
+ * (DR-03), or why the last search failed, until one works (UI-029).
+ */
+export function useListSearch(query: string): { found: ListSearch | null; failed: string | null } {
   const [found, setFound] = useState<ListSearch | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
     if (!query.trim()) {
       setFound(null);
+      setFailed(null);
       return;
     }
     let gone = false;
     const wait = setTimeout(() => {
       unwrap(commands.downlinkSearchCompanies(query))
         .then((next) => {
-          if (!gone) setFound(next);
+          if (gone) return;
+          setFound(next);
+          setFailed(null);
         })
         .catch((err) => {
-          if (!gone) onError(errorText(err));
+          if (gone) return;
+          setFound(null);
+          setFailed(errorText(err));
         });
     }, SEARCH_PAUSE_MS);
     return () => {
@@ -32,7 +41,7 @@ export function useListSearch(query: string, onError: (text: string) => void): L
       clearTimeout(wait);
     };
   }, [query]);
-  return found;
+  return { found, failed };
 }
 
 /**
@@ -75,9 +84,13 @@ export function Results({
   onPicked: (next: string[]) => void;
   onListed: (name: string) => void;
 }) {
-  if (!found) return <p className={styles.empty}>Searching…</p>;
+  if (!found) return <Placeholder state="loading">Searching…</Placeholder>;
   if (found.matches.length === 0) {
-    return <p className={styles.empty}>No company in the list matches. You can add it yourself.</p>;
+    return (
+      <Placeholder state="empty" icon="search" title="No company in the list matches">
+        You can add it yourself.
+      </Placeholder>
+    );
   }
   return (
     <>
@@ -213,7 +226,11 @@ function YourList({
 }) {
   if (companies.length === 0) {
     if (hasUplink) return null;
-    return <p className={styles.empty}>No companies yet. Search the list, or add one that is not listed.</p>;
+    return (
+      <Placeholder state="empty" icon="company" title="No companies yet">
+        Search the list, or add one that is not listed.
+      </Placeholder>
+    );
   }
   return (
     <>

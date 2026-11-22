@@ -1,4 +1,6 @@
-.opening {
-  margin: var(--space-6);
-  color: var(--color-text-muted);
+/* The whole window, until the app's state is known. */
+.launch {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }

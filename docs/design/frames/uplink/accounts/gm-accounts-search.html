@@ -40,7 +40,7 @@
   </div>
 
   <div class="split">
-    <section class="fo-Box-panel fo-Box-tight fill">
+    <section class="fo-Box-panel fo-Box-tight fill gm-Checklist-listEmpty">
       <label class="fo-SearchField-search mb-2"><span class="i i-search"></span><input type="search" value="etsy"><button type="button" class="fo-SearchField-clear" aria-label="Clear the search"><span class="i i-x"></span></button></label>
       <div class="hstack tight">
         <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
@@ -48,8 +48,12 @@
         <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></button>
       </div>
 
-      <p class="small secondary mt-3">No services match "etsy" in this filter. 1 more matches in other statuses or categories.</p>
-      <a class="small">Search all services</a>
+      <div class="fo-Placeholder-placeholder" role="status">
+  <span class="fo-Placeholder-icon"><span class="i i-search lg"></span></span>
+  <p class="fo-Placeholder-title">No services match "etsy"</p>
+  <p class="fo-Placeholder-text">1 more matches in other statuses or categories.</p>
+  <div class="fo-Placeholder-actions"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Search all services</button></div>
+</div>
 
       <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a service</a>
     </section>

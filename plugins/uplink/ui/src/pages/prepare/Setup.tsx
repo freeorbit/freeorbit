@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { commands, openWebAddress, unwrap, useAction, type Setup as SetupState } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, StepNumber, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, RefusedLine, StepNumber, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./Setup.module.css";
@@ -21,12 +21,22 @@ export function Setup({
 
   if (!setup) {
     return (
-      <div>
-        <h2 className={styles.title}>Set up the new account</h2>
-        <p className={styles.intro}>Pick a provider first. The setup steps match the one you pick.</p>
-        <Button variant="primary" onClick={onChooseProvider}>
-          Choose a provider
-        </Button>
+      <div className={styles.emptyStep}>
+        <div className={styles.head}>
+          <h2 className={styles.title}>Set up the new account</h2>
+        </div>
+        <Placeholder
+          state="empty"
+          icon="mail"
+          title="Pick a provider first"
+          action={
+            <Button variant="primary" onClick={onChooseProvider}>
+              Choose a provider
+            </Button>
+          }
+        >
+          The setup steps match the one you pick.
+        </Placeholder>
       </div>
     );
   }
@@ -188,12 +198,7 @@ function AddressStep({
         )}
       </form>
       {refused ? (
-        <p className={styles.refusedLine} role="alert">
-          <span className={styles.mark} aria-hidden="true">
-            !
-          </span>
-          {refused}
-        </p>
+        <RefusedLine className={styles.refusedLine}>{refused}</RefusedLine>
       ) : (
         <p className={styles.quiet}>
           The address {site} gave you, or one on your own domain.

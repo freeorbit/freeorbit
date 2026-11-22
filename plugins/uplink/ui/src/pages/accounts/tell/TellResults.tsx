@@ -1,5 +1,5 @@
 import { openPart, type Tell } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Pill, Table } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Pill, RefusedLine, Table } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -117,12 +117,7 @@ export function Results({
                   <td>{p.email}</td>
                   <td className={styles.result}>
                     {p.outcome === "failed" ? (
-                      <span className={styles.refused}>
-                        <span className={styles.mark} aria-hidden="true">
-                          !
-                        </span>
-                        Failed. {p.message}
-                      </span>
+                      <RefusedLine announce={false}>Failed. {p.message}</RefusedLine>
                     ) : (
                       <span className={styles.done}>{p.outcome === "told" ? "Told" : "Sent"}</span>
                     )}

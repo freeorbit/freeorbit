@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
-import { Button, Checkbox, counted, grouped, Select, TextField, Panel } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Placeholder, Select, TextField, Panel } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
@@ -81,7 +81,7 @@ export function FindNew({
           </Button>
           <span className={styles.push}>Estimates are per service</span>
         </div>
-        <div className={styles.scroll}>
+        <div className={shown.length === 0 ? `${styles.scroll} ${styles.scrollEmpty}` : styles.scroll}>
           {shownGroups.map((group) => (
             <div key={group.id} role="group" aria-label={group.label}>
               <GroupHead label={group.label} rows={group.rows} busy={busy} onTickAll={tickAll} />
@@ -96,11 +96,27 @@ export function FindNew({
               ))}
             </div>
           ))}
-          {shown.length === 0 && <p className={styles.empty}>No service matches.</p>}
+          {shown.length === 0 && <NoRows kind={kind} none={rows.length === 0} />}
         </div>
         <PickFoot kind={kind} rows={rows} capCents={capCents} busy={busy} onFetch={onFetch} />
       </Panel>
     </>
+  );
+}
+
+/** An empty list: nothing for this view to list, or nothing the search and category leave. */
+function NoRows({ kind, none }: { kind: "find" | "check"; none: boolean }) {
+  if (!none) {
+    return (
+      <Placeholder state="empty" icon="search" title="No service matches">
+        Change the search or the category.
+      </Placeholder>
+    );
+  }
+  return (
+    <Placeholder state="empty" icon="checkCopy" title={kind === "check" ? "Nothing to check" : "Nothing to find"}>
+      {kind === "check" ? "No guide is old or flagged." : "No service is waiting for a guide."}
+    </Placeholder>
   );
 }
 

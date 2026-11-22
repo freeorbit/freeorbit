@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import { unwrap, useAction } from "@freeorbit/plugin-client";
 import { commands, type ShipList } from "@freeorbit/plugin-client/dev-bindings";
-import { Button, ErrorLine, Panel, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, LoadFailed, Panel, Pill } from "@freeorbit/ui-kit";
 
 import { chooseRepo, ChooseRepoPrompt } from "./ChooseRepo.tsx";
 import { ShipMany } from "./ShipMany.tsx";
@@ -38,7 +38,10 @@ export default function ShipView({ onCount }: { onCount: (count: number) => void
       return next;
     });
 
-  if (!list) return <ErrorLine text={error} />;
+  if (!list) {
+    if (!error) return null;
+    return <LoadFailed title="Could not load the shipping list" error={error} onRetry={load} />;
+  }
   if (!list.repo) {
     return (
       <Panel>

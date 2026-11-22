@@ -97,11 +97,6 @@ label.row {
   gap: var(--space-2);
 }
 
-.empty {
-  margin: var(--space-4) 0 0;
-  color: var(--color-text-secondary);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -144,31 +139,6 @@ label.row {
 
 .input {
   resize: vertical;
-}
-
-/* A value the app will not take. Not the danger color: nothing is deleted. */
-
-.refusedLine {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  margin: 0;
-  font-size: var(--font-size-small);
-}
-
-.mark {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  margin-top: 0;
-  border-radius: var(--radius-round);
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
 }
 
 .contactNeeded {

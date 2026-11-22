@@ -94,7 +94,7 @@ A frame follows the rule a page follows (D-DS-091). `pnpm design:frames` checks 
 
 A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.js` add four things the app does not need.
 
-- **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in.
+- **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in, and a loading Placeholder shows at once (D-DS-104).
 - **A field as wide as its words**, unless the frame sets its width. One too narrow for them ends in an ellipsis.
 - **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
 - **A link first in the stylesheets.** A frame links `kit.css`, then `pages.css`, then `frame.css`, so a page style wins over a piece and a layout helper over both.

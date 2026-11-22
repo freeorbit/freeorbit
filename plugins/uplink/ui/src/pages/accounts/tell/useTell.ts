@@ -66,7 +66,7 @@ export function useTell(onChange: (tell: Tell) => void) {
   }
 
   // Job progress matters only while this tab's send runs (PERF-030).
-  useLive(() => unwrap(commands.uplinkTellState()), tell?.sending ? [...TELL_READS, JOBS] : TELL_READS, {
+  const reload = useLive(() => unwrap(commands.uplinkTellState()), tell?.sending ? [...TELL_READS, JOBS] : TELL_READS, {
     onData: (next) => {
       update(next);
       if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);
@@ -75,6 +75,10 @@ export function useTell(onChange: (tell: Tell) => void) {
   });
 
   const run = (action: () => Promise<Tell>) => act(async () => update(await action()));
+  const retry = () => {
+    setError(null);
+    reload();
+  };
   const subjectNow = subject ?? tell?.subject ?? "";
   const bodyNow = body ?? tell?.body ?? "";
 
@@ -139,6 +143,7 @@ export function useTell(onChange: (tell: Tell) => void) {
     setBody,
     copied,
     run,
+    retry,
     saveMessage,
     markTold,
     draft,

@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, Progress, SectionLabel, Status, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, Progress, SectionLabel, Status, useScrollFade } from "@freeorbit/ui-kit";
 import { counted, grouped } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -35,21 +35,27 @@ export function ScanTab({
 }) {
   const phase = status?.phase ?? "need-archive";
   const services = status?.services ?? [];
+  const needs = fromGmail ? "The scan reads your mail once Prepare has read it." : "The scan reads a Takeout archive you have already brought in.";
+  const toPrepare = (
+    <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
+      {fromGmail ? "Go to Prepare" : "Bring in a Takeout"}
+    </Button>
+  );
   return (
     <>
       <StepHelp stepId="accounts.scan" title="About the scan">
         {SCAN_HELP}
       </StepHelp>
-      {phase === "need-archive" && (
+      {phase === "need-archive" && services.length === 0 && (
+        <Placeholder state="empty" icon="takeout" title="Nothing to scan yet" action={toPrepare}>
+          {needs}
+        </Placeholder>
+      )}
+      {/* A service added by name lists below, and a Placeholder never sits beside rows (D-DS-100, UI-028). */}
+      {phase === "need-archive" && services.length > 0 && (
         <Panel inner className={styles.panel}>
-          <p>
-            {fromGmail
-              ? "The scan reads your mail once Prepare has read it."
-              : "The scan reads a Takeout archive you have already brought in."}
-          </p>
-          <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-            {fromGmail ? "Go to Prepare" : "Bring in a Takeout"}
-          </Button>
+          <p>{needs}</p>
+          {toPrepare}
         </Panel>
       )}
       {phase === "idle" && (
@@ -113,7 +119,9 @@ export function ScanTab({
         </section>
       )}
       {phase === "done" && services.length === 0 && (
-        <p>No services showed up in the headers. Mail you deleted cannot be found. You can add a service by name.</p>
+        <Placeholder state="empty" icon="search" title="No services showed up in the headers">
+          Mail you deleted cannot be found. You can add a service by name.
+        </Placeholder>
       )}
     </>
   );

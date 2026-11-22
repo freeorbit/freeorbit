@@ -4,7 +4,7 @@ import { Button, ConfirmDialog, ErrorLine, Icon } from "@freeorbit/ui-kit";
 
 import { archiveLine, gapLine, missingArchiveLine, movedFile } from "../../text/format.ts";
 import { TAKEOUT_PAGE } from "../../plugin.ts";
-import { ChosenFiles, OfferLine, RefusedLine, chosenStyles } from "./ChosenFiles.tsx";
+import { ChosenFiles, OfferLine, RefusedFile, chosenStyles } from "./ChosenFiles.tsx";
 import styles from "./Prepare.module.css";
 import { counted } from "@freeorbit/ui-kit/format";
 
@@ -72,7 +72,7 @@ export function Bring({
         <ErrorLine text={missingArchiveLine(moved.name)} className={styles.error} />
       )}
       {phase !== "ready" && status.gaps.length > 0 && (
-        <RefusedLine text={gapLine(status.gaps)} />
+        <RefusedFile text={gapLine(status.gaps)} />
       )}
       <Refused lines={status.refused} />
       <ErrorLine text={pickError ?? null} className={styles.error} />
@@ -207,7 +207,7 @@ function Refused({ lines }: { lines: string[] }) {
   return (
     <>
       {lines.map((line) => (
-        <RefusedLine key={line} text={line} />
+        <RefusedFile key={line} text={line} />
       ))}
     </>
   );

@@ -9,7 +9,7 @@ import {
   unwrap,
   useAction,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, RefusedLine, TextArea, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { today } from "../../text/today.ts";
@@ -90,14 +90,7 @@ export function AddCompany({
               onChange={(event) => setInput({ ...input, [key]: event.target.value })}
             />
           )}
-          {problem && (
-            <p className={styles.refusedLine}>
-              <span className={styles.mark} aria-hidden>
-                !
-              </span>
-              {problem}
-            </p>
-          )}
+          {problem && <RefusedLine announce={false}>{problem}</RefusedLine>}
         </div>
       </div>
     );

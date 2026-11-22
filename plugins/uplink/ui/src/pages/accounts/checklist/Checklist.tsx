@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
 import { sameRow } from "../../../parts/sameRow.ts";
@@ -153,7 +153,7 @@ function ServiceList({
   } = view;
   return (
     <div
-      className={styles.listPanel}
+      className={shown.length === 0 ? `${styles.listPanel} ${styles.listEmpty}` : styles.listPanel}
       ref={(node) => {
         panel.current = node;
         listFade(node);
@@ -211,17 +211,34 @@ function RemoveServiceDialog({ row, busy, onConfirm, onCancel }: { row: FoundSer
 /** What an empty list says: the filter or search found nothing, and how many the filters hide (D-GM-147). */
 function EmptyNote({ search, hiddenMatches, onSearchAll }: { search: string; hiddenMatches: number; onSearchAll: () => void }) {
   const query = search.trim();
-  if (query === "") return <p className={styles.emptyFilter}>No services match this filter.</p>;
-  if (hiddenMatches === 0) return <p className={styles.emptyFilter}>No services match "{query}".</p>;
+  if (query === "") {
+    return (
+      <Placeholder state="empty" icon="search" title="No services match this filter">
+        Choose another status or category.
+      </Placeholder>
+    );
+  }
+  const title = `No services match "${query}"`;
+  if (hiddenMatches === 0) {
+    return (
+      <Placeholder state="empty" icon="search" title={title}>
+        Search for another name or domain.
+      </Placeholder>
+    );
+  }
   return (
-    <div className={styles.emptyFilter}>
-      <p className={styles.emptyLine}>
-        No services match "{query}" in this filter. {counted(hiddenMatches, "more matches", "more match")} in other statuses or categories.
-      </p>
-      <Button variant="text" size="small" onClick={onSearchAll}>
-        Search all services
-      </Button>
-    </div>
+    <Placeholder
+      state="empty"
+      icon="search"
+      title={title}
+      action={
+        <Button variant="text" size="small" onClick={onSearchAll}>
+          Search all services
+        </Button>
+      }
+    >
+      {counted(hiddenMatches, "more matches", "more match")} in other statuses or categories.
+    </Placeholder>
   );
 }
 
@@ -415,16 +432,17 @@ function sameServiceRow(a: ServiceRowProps, b: ServiceRowProps): boolean {
 
 // Stays mounted while hidden, so a half-typed name survives reorder mode.
 /** The add link, its form, and the note when the name was already on the list. */
-function AddService({
-  hidden,
+export function AddService({
+  hidden = false,
   busy,
   onAdd,
   onAdded,
 }: {
-  hidden: boolean;
+  hidden?: boolean;
   busy: boolean;
   onAdd: (name: string) => Promise<ServiceAdded | null>;
-  onAdded: (row: FoundService) => void;
+  /** Left out where there is no list to show the new row in yet. */
+  onAdded?: (row: FoundService) => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
@@ -437,7 +455,7 @@ function AddService({
     setDraft("");
     setAdding(false);
     setListed(result.alreadyListed ? `${row?.name ?? draft.trim()} is already on your list.` : null);
-    if (row) onAdded(row);
+    if (row) onAdded?.(row);
   }
 
   if (hidden) return null;

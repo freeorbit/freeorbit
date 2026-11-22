@@ -1,5 +1,5 @@
 import type { ChosenFile, OfferedArchiveFile } from "@freeorbit/plugin-client";
-import { Button, Tooltip } from "@freeorbit/ui-kit";
+import { Button, RefusedLine, Tooltip } from "@freeorbit/ui-kit";
 
 import { formatBytes } from "@freeorbit/plugin-client/format";
 
@@ -71,16 +71,9 @@ export function OfferLine({
   );
 }
 
-/** A refused file or a part left out, with a "!" mark (D-GM-150, D-GM-151). */
-export function RefusedLine({ text }: { text: string }) {
-  return (
-    <p role="alert" className={styles.refused}>
-      <span className={styles.mark} aria-hidden="true">
-        !
-      </span>
-      <span>{text}</span>
-    </p>
-  );
+/** A refused file or a part left out, under the list (D-GM-150, D-GM-151). */
+export function RefusedFile({ text }: { text: string }) {
+  return <RefusedLine className={styles.refused}>{text}</RefusedLine>;
 }
 
 export { styles as chosenStyles };

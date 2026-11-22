@@ -14,7 +14,7 @@ import {
   type MoveItem,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, PartHeader, PartLayout, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, LoadFailed, PartHeader, PartLayout, Pill, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { FiltersAndLabels, ForwardMail } from "./Followup.tsx";
@@ -38,7 +38,7 @@ export function Move() {
   useEffect(() => {
     void unwrap(commands.uplinkStartJourney()).catch(() => undefined);
   }, []);
-  useLive(() => unwrap(commands.uplinkMoveState()), pluginJobs(PLUGIN), {
+  const reload = useLive(() => unwrap(commands.uplinkMoveState()), pluginJobs(PLUGIN), {
     onData: (next) => {
       setView(next);
       if (!placed && next.state.ready) {
@@ -49,6 +49,11 @@ export function Move() {
     },
     onError: (err) => setError(errorText(err)),
   });
+
+  function retry() {
+    setError(null);
+    reload();
+  }
 
   async function run(action: () => Promise<MoveView>) {
     await act(async () => setView(await action()));
@@ -68,23 +73,33 @@ export function Move() {
 
   if (!state) {
     return (
-      <div>
-        <MoveHeader checked={undefined} lead={error ? undefined : "Loading…"} />
-        <ErrorLine text={error} className={styles.error} />
+      <div className={styles.page}>
+        <MoveHeader checked={undefined} />
+        {error ? (
+          <LoadFailed title="Could not load the move" error={error} onRetry={retry} />
+        ) : (
+          <Placeholder state="loading">Loading the move…</Placeholder>
+        )}
       </div>
     );
   }
 
   if (!state.ready || !provider || !address) {
-    const need = !state.ready
-      ? "Bring in your mail on Prepare first. The move works from it."
-      : "Set up the new account on Prepare first, so the move knows where your mail goes.";
     return (
-      <div>
-        <MoveHeader checked={state.checkDone} lead={need} />
-        <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-          Go to Prepare
-        </Button>
+      <div className={styles.page}>
+        <MoveHeader checked={state.checkDone} />
+        <Placeholder
+          state="empty"
+          icon={state.ready ? "setup" : "takeout"}
+          title={state.ready ? "Set up the new account on Prepare first" : "Bring in your mail on Prepare first"}
+          action={
+            <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
+              Go to Prepare
+            </Button>
+          }
+        >
+          {state.ready ? "The move needs to know where your mail goes." : "The move works from it."}
+        </Placeholder>
       </div>
     );
   }

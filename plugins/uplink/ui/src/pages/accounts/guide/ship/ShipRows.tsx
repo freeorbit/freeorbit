@@ -1,5 +1,5 @@
 import type { ShipRow } from "@freeorbit/plugin-client/dev-bindings";
-import { Button, Checkbox, Status } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Placeholder, Status } from "@freeorbit/ui-kit";
 import { counted } from "@freeorbit/ui-kit/format";
 
 import { changeLabel, changeState, dayLabel, rowLine } from "./shipList.ts";
@@ -33,7 +33,11 @@ export function ShipRows({
         <span>File</span>
         <span />
       </div>
-      {rows.length === 0 && <p className={styles.note}>No checked guide would change your copy.</p>}
+      {rows.length === 0 && (
+        <Placeholder state="empty" icon="done" title="Nothing to add">
+          No checked guide would change your copy.
+        </Placeholder>
+      )}
       {rows.map((row) => (
         <label key={row.organization} className={styles.shipRow}>
           <Checkbox

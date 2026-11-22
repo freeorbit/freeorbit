@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>app-handover-loading</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-shell="none">
+<aside class="shell"></aside>
+<main class="content">
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+  </header>
+
+  <div class="ghost" style="height: 40px; margin-top: 16px"></div>
+  <div class="ghost mt-3" style="height: 54px"></div>
+  <div class="split mt-3">
+    <div class="ghost"></div>
+    <div class="ghost"></div>
+  </div>
+</main>
+
+<div class="fo-ConfirmDialog-overlay">
+  <div class="fo-ConfirmDialog-dialog" role="alertdialog">
+    <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Send a list</h2></div>
+<div class="fo-Placeholder-placeholder fo-Placeholder-loading" role="status">
+  <div class="fo-Progress-bar fo-Placeholder-bar" aria-hidden="true"><span class="fo-Progress-progress fo-Progress-moving"></span></div>
+  <p class="fo-Placeholder-text">Loading the list…</p>
+</div>
+
+    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-5)">
+      <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+      <button type="button" class="fo-Button-button fo-Button-primary" disabled>Send</button>
+    </div>
+  </div>
+</div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

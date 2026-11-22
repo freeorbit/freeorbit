@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Placeholder, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { today } from "../../text/today.ts";
@@ -140,9 +140,19 @@ function RequestList({
         />
         <span className={styles.muted}>{rows ? companiesLine(new Set(rows.map((row) => row.company.id)).size) : ""}</span>
       </div>
-      {rows?.length === 0 && <p className={styles.empty}>No companies yet. Pick them in Prepare.</p>}
+      {rows?.length === 0 && (
+        <Placeholder state="empty" icon="company" title="No companies yet">
+          Pick them in Prepare.
+        </Placeholder>
+      )}
       {rows && rows.length > 0 && groups.length === 0 && (
-        <p className={styles.empty}>{filter === "closed" ? "No closed requests yet." : "Every request is closed."}</p>
+        <Placeholder
+          state="empty"
+          icon={filter === "closed" ? "request" : "done"}
+          title={filter === "closed" ? "No closed requests yet" : "Every request is closed"}
+        >
+          {filter === "closed" ? "A request shows here once you close it." : "Switch to Closed to see them."}
+        </Placeholder>
       )}
       {groups.map((group) => {
         const shut = collapsed.includes(group.id);

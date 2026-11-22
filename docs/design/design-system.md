@@ -170,7 +170,7 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Tooltip | A short line above one piece, on hover and on keyboard focus. |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. |
 | Select | Pick one from a list. A framed button with a chevron opens a raised list, and the chosen item has the tinted fill and accent border. A long list adds a search field at the top of the open list and may head its items in groups, as the country list does. A native `<select>` is not used, because its open list ignores the theme. |
-| Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. |
+| Refused value | The field gets a stronger border, and a RefusedLine under it, with a small "!" badge, says what is wrong and gives an example. |
 | Error line | What went wrong, in one line, in the danger color, near the action that failed. Pages and dialogs use the same piece. It is announced to screen readers. |
 | Status | Not started, in progress, waiting on you, done, failed, skipped. |
 | Progress | How far a job has run, or a share of a list by status, as stacked fills. It is read out as progress unless its words sit beside it. |

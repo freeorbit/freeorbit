@@ -23,26 +23,28 @@ export function useHandoverOffer() {
   // Each open gets a number, so a late reply for an earlier open is dropped (ERR-016).
   const opened = useRef(0);
 
-  useEffect(
-    () =>
-      onOpenHandover((next) => {
-        const at = ++opened.current;
-        setRequest(next);
-        setOffer(null);
-        setError(null);
-        unwrap(commands.handoverOffer(next.from, next.to, next.kind)).then(
-          (loaded) => {
-            if (at !== opened.current) return;
-            setOffer(loaded);
-            setTicked(startTicked(loaded));
-          },
-          (err: unknown) => {
-            if (at === opened.current) setError(errorText(err));
-          },
-        );
-      }),
-    [],
-  );
+  function load(next: HandoverRequest) {
+    const at = ++opened.current;
+    setRequest(next);
+    setOffer(null);
+    setError(null);
+    unwrap(commands.handoverOffer(next.from, next.to, next.kind)).then(
+      (loaded) => {
+        if (at !== opened.current) return;
+        setOffer(loaded);
+        setTicked(startTicked(loaded));
+      },
+      (err: unknown) => {
+        if (at === opened.current) setError(errorText(err));
+      },
+    );
+  }
+
+  useEffect(() => onOpenHandover(load), []);
+
+  const retry = () => {
+    if (request) load(request);
+  };
 
   const close = () => {
     opened.current++;
@@ -69,5 +71,5 @@ export function useHandoverOffer() {
 
   const toggle = (key: string) => setTicked((before) => toggled(before, key));
 
-  return { request, offer, ticked, busy, error, close, send, toggle };
+  return { request, offer, ticked, busy, error, close, retry, send, toggle };
 }

@@ -1,11 +1,13 @@
 // Shared React pieces from docs/design/design-system.md ("Pieces"). A piece is
 // added with the stories that first use it, or just before, as Placeholder was
-// (gap 11). Import "@freeorbit/ui-kit/tokens.css" once, in the shell entry.
+// (D-DS-067). Import "@freeorbit/ui-kit/tokens.css" once, in the shell entry.
 /// <reference path="./css.d.ts" />
 export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
 export { ConfirmDialog } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
 export { ErrorLine } from "./feedback/ErrorLine/ErrorLine.tsx";
 export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./feedback/Placeholder/Placeholder.tsx";
+export { LoadFailed, type LoadFailedProps } from "./feedback/Placeholder/LoadFailed.tsx";
+export { RefusedLine, type RefusedLineProps } from "./feedback/RefusedLine/RefusedLine.tsx";
 export { Tooltip } from "./content/Tooltip/Tooltip.tsx";
 export { Table, TableRow } from "./content/Table/Table.tsx";
 export { linkClass, type LinkTone, TextLink } from "./content/Link/Link.tsx";

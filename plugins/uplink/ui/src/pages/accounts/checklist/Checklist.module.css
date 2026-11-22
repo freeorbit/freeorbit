@@ -36,16 +36,6 @@
   gap: var(--space-2);
 }
 
-.emptyFilter {
-  margin: var(--space-3) var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.emptyLine {
-  margin: 0 0 var(--space-1);
-}
-
 .rowStatus {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -146,4 +136,10 @@
   margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
+}
+
+/* With no row, the Placeholder fills the list between the toolbar and Add a service. */
+.listEmpty {
+  display: flex;
+  flex-direction: column;
 }
