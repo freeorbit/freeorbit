@@ -51,6 +51,11 @@ test("a file shared by two places is deep", () => {
   assert.deepEqual(of("plugins/uplink/ui/src/StepHelp.tsx"), { kind: "deep", names: ["gm-move", "gmail-move-copy-paused", "gm-accounts"] });
 });
 
+test("the pieces sample page is on no screen", () => {
+  assert.equal(of("docs/design/frames/shared/pieces.html"), null);
+  assert.equal(of("docs/design/frames/shared/kit.css").kind, "deep", "the shared styles still reach every screen");
+});
+
 test("the shell, its direct imports, and the tokens reach every screen", () => {
   for (const path of ["apps/desktop/src/shell/Shell.tsx", "packages/ui-kit/src/Icon.tsx", "apps/desktop/src/shell/Panel.module.css", "packages/ui-kit/src/tokens.css"]) {
     assert.equal(of(path).names.length, 4, path);

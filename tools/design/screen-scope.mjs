@@ -22,7 +22,8 @@ import { dirname, join, normalize } from "node:path";
 import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
 const REPO = join(import.meta.dirname, "../..");
-const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$)/;
+// The pieces sample page sits beside the frames' shared styles and is on no screen.
+const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$|^docs\/design\/frames\/shared\/pieces\.html$)/;
 /** Files that every screen shows, whatever imports them. */
 const EVERY = /^(packages\/ui-kit\/src\/tokens\.css|apps\/desktop\/src\/(app\/)?[^/]+\.css|docs\/design\/frames\/shared\/)/;
 /** The shell, mounted on every screen. Its imports reach every screen too. */

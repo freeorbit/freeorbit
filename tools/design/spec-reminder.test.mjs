@@ -10,6 +10,7 @@ test("a UI file names its spec, and any other file names nothing", () => {
   assert.match(reminder("apps/desktop/src/shell/Shell.module.css"), /pieces\/shell\.md/);
   assert.match(reminder("plugins/uplink/ui/src/pages/move/MoveSteps.module.css"), /draws none of its own/);
   assert.match(reminder("docs/design/frames/uplink/move/gm-move.html"), /a frame is built from the pieces/);
+  assert.match(reminder("docs/design/frames/shared/kit.css"), /this file is generated/);
   assert.equal(reminder("plugins/uplink/backend/src/lib.rs"), null);
   assert.equal(reminder("docs/design/gaps.md"), null);
 });

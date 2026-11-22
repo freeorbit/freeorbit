@@ -8,7 +8,7 @@ How to draw, render, check, and compare a frame is in the workflow kit's `design
 
 | Folder | What belongs there |
 | --- | --- |
-| `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. |
+| `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. Also `kit.css` and `pieces.html`, both generated, as [One set of styles](#one-set-of-styles) says. |
 | `frames/app` | Every app-shell frame. |
 | `frames/uplink` | Every Uplink frame. |
 | `frames/downlink` | Every Downlink frame. |
@@ -53,6 +53,48 @@ A page starts with `<header class="toolbar">`. Dialogs draw the page behind as `
 A frame draws no scrollbar: the app's thin scrollbar and the few pixels it takes are expected in a screen review (D-DS-090).
 
 Do not draw side-by-side containers that scroll together; the scrolling rule is in [design-system.md](design-system.md#every-size-of-window-app-25), and an unclear case goes to the designer.
+
+## One set of styles
+
+How the frames and the app come to draw each piece from the same styles (D-DS-064, D-DS-092). Chunk 39a1 built `kit.css` and the sample page. Until 39a2 moves the frames over, a frame still draws from `frame.css`'s own copy of each piece, as above.
+
+```mermaid
+flowchart LR
+  kit[ui-kit styles, CSS modules] --> script[pnpm design:kit]
+  shell[app shell styles] --> script
+  script --> kitcss[shared/kit.css, generated]
+  kitcss --> frame[a frame's HTML]
+  framecss[frame.css: shell, layout helpers] --> frame
+  icons[icons.css] --> frame
+  kit --> app[the app]
+```
+
+- **One source.** A piece's styles are written once, in its ui-kit style file. `pnpm design:kit` builds them, and the app shell's, into `frames/shared/kit.css` with the tools already installed. It is generated: never edit it by hand.
+- **Readable names.** A class is `fo-<File>-<class>`, such as `fo-Button-primary` or `fo-Switch-knob`, so a frame says which piece it draws.
+- **Kept in step.** Both files are committed, as `icons.css` is. `pnpm check` runs `pnpm design:kit --check` and `pnpm design:pieces --check`, which fail when a file is not what the ui-kit builds to now.
+- **A frame writes the piece's own HTML.** The same elements and attributes the component renders: a real `button`, `disabled`, `aria-pressed`, `aria-selected`.
+- **The sample page.** `frames/shared/pieces.html` draws each piece from `kit.css` with the HTML to copy beside it. `pnpm design:pieces` writes it by rendering the real components, so nobody guesses a piece's elements; its list is `tools/design/kit-pieces.examples.mjs`. Chunk 39b grows it into the gallery.
+- **Icons stay as they are.** A frame draws an icon as `<span class="i i-mail">` from `icons.css`, and the sample page writes each icon that way. An icon `icons.css` lacks stops the page's build, naming it.
+- **What `frame.css` keeps.** The shell that `shell.js` draws, the layout helpers such as `hstack` and `grow`, the text helpers, and a page's own layout. It draws no piece.
+
+### What a frame may set itself
+
+A frame follows the rule a page follows (D-DS-091).
+
+- **Layout only.** An inline style or a frame's own style block may set a width, a height, or where something sits.
+- **Never a look value.** A color, a border, a corner, a font, or a raw gap in a frame fails the check; a gap is a space token.
+- **Known classes only.** A class that is in none of `kit.css`, `frame.css`, and `icons.css` fails the check.
+
+### How the frames move over
+
+The 160 frames use piece classes about 4,000 times, so the move is scripted and checked, not done by hand.
+
+1. **Render every frame** and keep the pictures as the baseline.
+2. **Run the migration script.** It rewrites each piece's old class and markup to the new, from one table of old to new.
+3. **Render again and compare pixels.** A frame that is unchanged is done.
+4. **Read each difference.** It is either drift the app already settled, such as a select 28px tall in frames and 32px in the app, or a fault in the table to fix.
+5. **The designer accepts** the frames whose pictures changed, since the app is what they now match.
+6. **Delete the copies** from `frame.css`, and the migration script with them.
 
 ## Frames
 

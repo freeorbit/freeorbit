@@ -29,6 +29,9 @@ export function reminder(file) {
   if (/^(apps\/desktop\/src|plugins\/[^/]+\/ui\/src)\/.*\.css$/.test(file)) {
     return `Design system: a page style places ui-kit pieces and draws none of its own. Each piece is in docs/design/pieces/, and each gap in docs/design/spacing.md. ${rule}`;
   }
+  if (/^docs\/design\/frames\/shared\/(kit\.css|pieces\.html)$/.test(file)) {
+    return "Design system: this file is generated. Change the piece's own style file or tools/design/kit-pieces.examples.mjs, then run pnpm design:kit and pnpm design:pieces (docs/design/frames.md).";
+  }
   if (/^docs\/design\/frames\/.*\.(html|css)$/.test(file)) {
     return `Design system: a frame is built from the pieces in docs/design/pieces/, in the states docs/design/states.md lists, with the gaps in docs/design/spacing.md. ${rule}`;
   }
