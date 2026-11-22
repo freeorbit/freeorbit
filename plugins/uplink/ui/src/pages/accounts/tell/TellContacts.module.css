@@ -102,10 +102,11 @@
   resize: vertical;
 }
 
-/* The message keeps room for the whole note at any width, and grows into the column. */
+/* The message grows into the column, and gives way so the steps under it stay
+   in view; a long note scrolls inside its box (Q-140, gm-accounts-tell-guided). */
 .message .body {
-  flex: 1 0 auto;
-  min-height: 16em;
+  flex: 1 1 auto;
+  min-height: 7em;
 }
 
 .pickRow {

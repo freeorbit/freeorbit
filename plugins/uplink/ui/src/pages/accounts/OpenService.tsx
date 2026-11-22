@@ -43,7 +43,7 @@ export function OpenService({
   const [editing, setEditing] = useState<EditMode | null>(null);
   if (editing && guide.loaded && guide.tab) {
     return (
-      <div>
+      <div className={styles.editingPane}>
         <div className={styles.detailHead}>
           <h2 className={styles.detailTitle}>{row.name}</h2>
           <Pill>{row.category}</Pill>

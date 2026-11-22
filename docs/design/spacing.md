@@ -99,6 +99,7 @@ A size only one piece uses is that piece's own token, with its default in the pi
 | What | Token | Value |
 | --- | --- | --- |
 | A list beside its item, until dragged | `--pane-list-width` | 340px, from 240 to 600 when dragged |
+| The same list beside the open assistant panel | `--pane-list-width-narrow` | 240px, its smallest |
 | The assistant panel, until dragged | `--pane-assistant-width` | 340px, from 280 to 600 when dragged |
 
 Compact density leaves the small, tight, and row heights as they are, since they sit at the 24px floor (D-DS-088). A row is `--row-height` where it holds text beside a small control, and `--control-height` where it is a control's own row.

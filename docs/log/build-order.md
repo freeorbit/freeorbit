@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 38z2 done: Menu, the scrollbar, Table, Link, Tooltip, and Placeholder (D-DS-086 to D-DS-090); 39a and 39b, then 36 and 19j |
-| [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-22: 37s done: the Ship view (GM-41 bulk); 38x next, after the efficiency check |
+| [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-22: 38x done: the five screen faults left from Q-140 fixed and accepted |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done: Downlink's data model reset (D-DR-067); 38w next |
 
 ## Chunks
@@ -34,7 +34,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 38x. Screen faults from Q-140 | none | Uplink | Fix the five screens the 38r and 37s screen reads left open (Q-140): gmail-assess-file-gone (a moved Takeout file still reads "0 B. The file is unchanged", not named with choose again or forget), gm-accounts-edit-guide (Cancel and Save out of view under a cut-off section), gm-accounts-tell-guided (steps 3 and 4 past the message panel), gm-accounts-ai-find and gm-ai-tool-ask (the detail squeezed with the assistant open). Then accept them. | None | Not started | Ken, 2026-11-22, at 37s's screen review; after the efficiency check. |
 | 39a. One set of styles | none | App | Frames and the ui-kit draw each piece from one set of styles; `frame.css`'s copy goes. | None | Not started | D-DS-064. Blocked: waits on its Step 3 architecture. Before 36. |
 | 39b. Gallery and state check | none | App | A generated page of every piece and state for each look, shot by the screen review, and a check that fails a piece with a state missing. | None | Not started | D-DS-065. After 39a, before 36. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |

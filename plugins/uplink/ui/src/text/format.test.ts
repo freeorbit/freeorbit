@@ -5,6 +5,7 @@ import type { FoundService, PrepareStatus, TakeoutSummary } from "@freeorbit/plu
 
 import {
   appPassword,
+  archiveAsideLine,
   archiveLine,
   dayLabel,
   gapLine,
@@ -117,4 +118,10 @@ test("a saved file names its whole folder, not just the last part", () => {
 // GM-01.13
 test("a missing archive is named", () => {
   assert.match(missingArchiveLine("takeout-001.zip"), /^takeout-001\.zip is no longer where you picked it\./);
+  // GM-01.13: beside the steps a gone file is named, never called unchanged at 0 B.
+  const base = { fileName: "takeout-001.zip", fileBytes: 0, fileParts: 1, fileLastPart: null, fileExport: null };
+  const gone = { ...base, files: [{ name: "takeout-001.zip", missing: true }] } as unknown as PrepareStatus;
+  const there = { ...base, fileBytes: 2048, files: [{ name: "takeout-001.zip", missing: false }] } as unknown as PrepareStatus;
+  assert.match(archiveAsideLine(gone), /^takeout-001\.zip is no longer where you picked it\./);
+  assert.equal(archiveAsideLine(there), "Read-only. takeout-001.zip, 2 KB. The file is unchanged.");
 });

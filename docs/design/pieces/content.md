@@ -105,7 +105,8 @@ A guide's task tabs (APP-24): each tab is a guide of its own, drawn below the ta
 | Suggested | A small framed accent mark after a tab's name |
 | Add a task | Accent words with a plus at the row's end. It opens a name field `--task-name-width` (160px) wide in the row. |
 
-- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall. Below it the page scrolls as one.
+- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall.
+- **In a narrow item pane**, under 480px as beside the assistant, the tabs wrap to two rows. The box is then at least `--guide-min-height-narrow` (224px), room for them and the "No guide yet" box with its buttons; a pane too short for that scrolls (D-GM-179). Below it the page scrolls as one.
 - **A look sets** `--task-tab-indicator`, the line's thickness (default `--border-width-strong`).
 - **Keyboard.** Each tab is a `button` with `role="tab"`, reached with Tab.
 

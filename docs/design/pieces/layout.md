@@ -73,8 +73,9 @@ A grouped list on the left and the selected item on the right, with a pane handl
 | List | `--pane-list-width` (340px) wide until dragged, scrolling on its own |
 | Item | A framed panel on `--color-surface`, `--radius-large` corners, scrolling on its own |
 | `tight` | Less padding in the item, for a long form |
+| Container | The item pane is a container named `detail`, so a piece inside can tell a narrow pane from a wide one |
 
-- **A page may narrow the list** with `--list-detail-list`, as Downlink does beside the assistant. A dragged width wins (D-DS-043).
+- **Beside the assistant** a page narrows the list to `--pane-list-width-narrow` through `--list-detail-list`, as Uplink's checklist and Downlink's requests do. A dragged width wins (D-DS-043).
 - **Below the breakpoint** the list sits above the item, at most 42% of the window's height, and the page scrolls as one.
 
 ## SplitPanes and PaneHandle

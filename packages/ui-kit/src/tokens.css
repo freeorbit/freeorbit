@@ -52,6 +52,8 @@
   --dialog-width: 540px;
   /* A list beside its item, and the assistant panel, until one is dragged (D-DS-041). */
   --pane-list-width: 340px;
+  /* The same list beside the open assistant panel, where the page is narrower. */
+  --pane-list-width-narrow: 240px;
   --pane-assistant-width: 340px;
 
   /* What sits over what, lowest first. */

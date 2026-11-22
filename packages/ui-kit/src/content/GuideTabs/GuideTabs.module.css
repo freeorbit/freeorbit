@@ -111,6 +111,15 @@
   overflow: auto;
 }
 
+/* In a narrow item pane, as beside the assistant, the tabs wrap to two rows.
+   The box then keeps room for them and the "No guide yet" box with its
+   buttons, and a pane too short for that scrolls (D-GM-179). */
+@container detail (max-width: 480px) {
+  .box {
+    min-height: var(--guide-min-height-narrow, 224px);
+  }
+}
+
 /* Below the breakpoint the page scrolls as one (APP-25). */
 @media (max-width: 1100px) {
   .box {

@@ -11,6 +11,15 @@
   flex: 1;
   flex-direction: column;
   min-height: 0;
+  container-type: inline-size;
+}
+
+/* Beside the assistant panel the service list narrows, so the open service
+   keeps room for its guide and its status buttons (Q-140, gm-accounts-ai-find). */
+@container (max-width: 800px) {
+  .checklist > * {
+    --list-detail-list: var(--pane-list-width-narrow);
+  }
 }
 
 .saved {

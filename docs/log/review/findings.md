@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 0a8b8071 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: fff9be09 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,8 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
+| `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
 | `0a8b8071..0a8b8071` and uncommitted (38z2) | 2026-11-22 | diff |
 | `42ccbb6b..a71735dd` and uncommitted (38z) | 2026-11-22 | diff |
 | `55310517..42ccbb6b` and uncommitted (37s) | 2026-11-22 | diff |
@@ -54,6 +56,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-284](#mod-284) | Low | fixed | GuideEditor is 144 lines, over the 100-line limit | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:197 |
+| [MOD-283](#mod-283) | Low | fixed | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
+| [CMT-075](#cmt-075) | Low | fixed | missingArchiveLine's comment sits over archiveAsideLine | plugins/uplink/ui/src/text/format.ts:228 |
 | [PERF-061](#perf-061) | Low | fixed | The busy progress bar animates left forever | packages/ui-kit/src/feedback/Progress/Progress.module.css |
 | [UI-024](#ui-024) | Medium | fixed | DateField remounts its input when the refusal tip appears, so focus is lost | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:22 |
 | [CMT-074](#cmt-074) | Info | fixed | Picked::source has no comment | plugins/uplink/backend/src/services/ship/pick.rs:60 |
@@ -390,6 +395,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-284
+
+**GuideEditor is 144 lines, over the 100-line limit**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Note | Fixed at 38x's end: the footer, the sections body, and the mode row are their own components; GuideEditor is 92 lines. Fixed at 38x's end: the footer, the mode row, and the sections body are their own components, the first two in GuideEditorParts.tsx; GuideEditor is 92 lines. |
+| Found | 2026-11-22 |
+| Evidence | The chunk builds the footer inside the component and wraps the body in PinnedFoot without re-indenting it; the structure scan flags the function at 144 lines. |
+| Why it matters | The component holds state, save and remove, the footer, the mode switch, and both bodies, and this change added to it. |
+| Suggestion | Split the footer into its own component and re-indent the PinnedFoot children. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-283
+
+**Whether a chosen file is missing is decided twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed at 38x's end. |
+| Found | 2026-11-22 |
+| Evidence | Prepare.tsx checks status.files.some(file => file.missing) for the button label, and archiveAsideLine in format.ts checks status.files.find(file => file.missing) for the line. |
+| Why it matters | If what counts as moved changes, the line and the button can disagree. |
+| Suggestion | Export one helper from format.ts that both use. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### CMT-075
+
+**missingArchiveLine's comment sits over archiveAsideLine**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed at 38x's end. |
+| Found | 2026-11-22 |
+| Evidence | The old comment for missingArchiveLine stayed in place and the new archiveAsideLine block was inserted under it, so two doc blocks stack over archiveAsideLine and missingArchiveLine has none. |
+| Why it matters | The old comment now describes the wrong function. |
+| Suggestion | Move the old comment down to missingArchiveLine. |
+| Decision | Accept, fix now, 2026-11-22. |
 
 ### PERF-061
 

@@ -27,7 +27,7 @@ import { Setup } from "./Setup.tsx";
 import { useArchiveActions } from "./useArchiveActions.ts";
 import { useProviderChoice } from "./useProviderChoice.ts";
 
-import { archiveLine, sizeLines } from "../../text/format.ts";
+import { archiveAsideLine, movedFile, sizeLines } from "../../text/format.ts";
 import styles from "./Prepare.module.css";
 
 const FACTS: { key: keyof Pick<ProviderRow, "privacy" | "price" | "domain" | "encryption" | "storage">; label: string }[] =
@@ -322,13 +322,15 @@ function ArchiveAside({
   if (!status.fileName || !status.summary) {
     return <p className={styles.archiveLine}>Nothing brought in yet. Gmail is unchanged.</p>;
   }
+  // GM-01.13: a file moved or deleted since it was chosen is named here too, on every step.
+  const moved = Boolean(movedFile(status));
   return (
     <>
-      <p className={styles.archiveLine}>{archiveLine(status)}</p>
+      <p className={styles.archiveLine}>{archiveAsideLine(status)}</p>
       {/* Files added after the read are read alone (D-GM-152); gm-prepare's aside. */}
       <div className={chosenStyles.asideActions}>
         <Button variant="text" size="small" onClick={onAdd} disabled={busy}>
-          Add more files
+          {moved ? "Choose it again" : "Add more files"}
         </Button>
         <Button variant="text" size="small" onClick={onForget} disabled={busy}>
           Forget this archive
