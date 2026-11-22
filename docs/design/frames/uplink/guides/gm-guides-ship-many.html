@@ -4,55 +4,8 @@
 <meta charset="utf-8">
 <title>gm-guides-ship-many</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
-<style>
-  .ship { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
-  .code { white-space: pre-wrap; margin: 0; }
-  .code .del { color: var(--color-status-failed); }
-  .code .add { color: var(--color-status-done); }
-  @media (max-width: 1100px) { .ship { grid-template-columns: minmax(0, 1fr); } .ship .code { max-height: 18vh; overflow-y: auto; } }
-</style>
-<style>
-  .files { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: var(--space-3); }
-  .flist { display: flex; flex-direction: column; }
-  .frow { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-bottom: var(--border-width) solid var(--color-border); }
-  .frow.open { background: var(--color-accent-soft); }
-  @media (max-width: 1100px) { .files { grid-template-columns: minmax(0, 1fr); } }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -71,50 +24,52 @@
   <div class="ghost mt-2" style="height: 40px"></div>
   <div class="ghost mt-3 grow"></div>
 </main>
-<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" style="width: min(960px, calc(100vw - 48px))" role="alertdialog">
-  <div class="hstack tight"><h2 class="h2">Add 4 services to the shipped catalog?</h2><span class="fo-Pill-pill fo-Pill-accent push">Developer build</span></div>
-  <p class="secondary">Writes 3 files in <span class="strong">plugins/uplink/data/services</span> in your repository copy at ~/src/freeorbit. Nothing is committed: land them on a branch by pull request.</p>
-  <div class="files mt-3">
-    <div class="fo-Box-inset flist small">
-      <div class="frow open"><span class="medium">chase.toml</span><span class="fo-Status-status fo-Status-waiting push"><span class="i i-clock"></span><span>Changed</span></span></div>
-      <div class="frow"><span class="medium">northbank.toml</span><span class="fo-Status-status fo-Status-done push"><span class="i i-circle-check"></span><span>New</span></span></div>
-      <div class="frow"><span class="medium">spotify.toml</span><span class="fo-Status-status fo-Status-waiting push"><span class="i i-clock"></span><span>Changed</span></span></div>
-      <div class="frow"><span class="medium">paypal.toml</span><span class="fo-Status-status fo-Status-failed push"><span class="i i-circle-alert"></span><span>Not written</span></span></div>
-      <p class="small fo-Status-failed" style="padding: var(--space-2) var(--space-3); margin: 0; white-space: normal">paypal.toml: the catalog would not load it. A source has no address.</p>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true" style="--dialog-width: 960px">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Add 4 services to the shipped catalog?</h2><span class="fo-Pill-pill fo-Pill-accent">Developer build</span></div>
+  <p class="gm-Ship-secondary">Writes 3 files in <strong>plugins/uplink/data/services</strong> in your repository copy at ~/src/freeorbit. Nothing is committed: land them on a branch by pull request.</p>
+  <div class="gm-Ship-many">
+    <div class="gm-Ship-manyList">
+      <button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">chase.toml</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span></span></button>
+      <button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">northbank.toml</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>New</span></span></span></button>
+      <button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">spotify.toml</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Changed</span></span></span></button>
+      <button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row fo-SelectableRow-flat"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">paypal.toml</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Status-status fo-Status-failed"><span class="i i-circle-alert"></span><span>Not written</span></span></span></button>
+      <p class="gm-Ship-failed">paypal.toml: the catalog would not load it. A source has no address.</p>
     </div>
-    <div class="ship">
-    <div><div class="fo-SectionLabel-label">Now</div>
-<pre class="fo-Box-inset small code">id = "chase"
-name = "Chase"
-category = "finance"
-domains = ["chase.com"]
-<span class="del">checked = "2025-11-04"</span>
-
-[[source]]
-<span class="del">label = "Update your account"</span>
-<span class="del">address = "https://www.chase.com/help/update"</span>
-
-[[section]]
-heading = "Where to change it"
-<span class="del">text = "Profile &amp; settings › Contact info"</span></pre></div>
-    <div><div class="fo-SectionLabel-label">After, checked by you 13 Nov 2026</div>
-<pre class="fo-Box-inset small code">id = "chase"
-name = "Chase"
-category = "finance"
-domains = ["chase.com"]
-<span class="add">checked = "2026-11-13"</span>
-
-[[source]]
-<span class="add">label = "Change your email address"</span>
-<span class="add">address = "https://www.chase.com/help/email"</span>
-
-[[section]]
-heading = "Where to change it"
-<span class="add">text = "Account › Profile › Email"</span></pre></div>
+    <div>
+    <div class="gm-Ship-ship">
+      <div><div class="gm-Ship-label">Now</div><pre class="gm-Ship-code"><span>id = "chase"
+</span><span>name = "Chase"
+</span><span>category = "finance"
+</span><span>domains = ["chase.com"]
+</span><span class="gm-Ship-del">checked = "2025-11-04"
+</span><span>
+</span><span>[[source]]
+</span><span class="gm-Ship-del">label = "Update your account"
+</span><span class="gm-Ship-del">address = "https://www.chase.com/help/update"
+</span><span>
+</span><span>[[section]]
+</span><span>heading = "Where to change it"
+</span><span class="gm-Ship-del">text = "Profile &amp; settings › Contact info"
+</span></pre></div>
+      <div><div class="gm-Ship-label">After, checked by you 13 Nov 2026</div><pre class="gm-Ship-code"><span>id = "chase"
+</span><span>name = "Chase"
+</span><span>category = "finance"
+</span><span>domains = ["chase.com"]
+</span><span class="gm-Ship-add">checked = "2026-11-13"
+</span><span>
+</span><span>[[source]]
+</span><span class="gm-Ship-add">label = "Change your email address"
+</span><span class="gm-Ship-add">address = "https://www.chase.com/help/email"
+</span><span>
+</span><span>[[section]]
+</span><span>heading = "Where to change it"
+</span><span class="gm-Ship-add">text = "Account › Profile › Email"
+</span></pre></div>
+    </div>
+    <p class="gm-Ship-note">Written: name, public domains, category, the guides' tasks, sources, and checked dates. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
+    <p class="gm-Ship-note">Stays on this computer: PayPal's Delete account. Our guides never cover it.</p>
     </div>
   </div>
-  <p class="small muted mt-2">Written: name, public domains, category, the guides' tasks, sources, and checked dates. Never written: message counts, kinds, mail dates, addresses, your unsubscribe links, or your flags.</p>
-  <p class="small muted">Stays on this computer: PayPal's Delete account. Our guides never cover it.</p>
   <div class="fo-ConfirmDialog-actions">
     <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
     <button type="button" class="fo-Button-button fo-Button-primary">Write 3 files</button>

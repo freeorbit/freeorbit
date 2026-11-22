@@ -33,8 +33,7 @@ The state rules are in [states.md](states.md). Chunk 38z closed gaps 1 to 9, and
 | No. | Gap | Closes in |
 | --- | --- | --- |
 | 31 | The shell sidebar, the status bar, and the assistant button are drawn in the app's shell styles, where a look's component tokens do not reach. | 36 |
-| 44 | Still drawn from `frame.css` under old names: the assistant panel and a reply, the refused line (a plugin piece in the app), the provider card, and heads holding controls. | 39a5 |
-| 45 | 73 frames have their own style block, and about 1,000 inline styles. Some set a look value, such as a color or a padding, which the frame check will fail. | 39a5 |
+| 44 | Page parts still drawn from `frame.css`, in frames that had no style block: Downlink's request path, timeline, and history, six Prepare provider cards, and the checklist's suggested-task line. | 39a6 |
 | 40 | No page shows every piece in every state, and no check fails a piece that lacks one. | 39b |
 
 ## Brand

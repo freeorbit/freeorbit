@@ -814,3 +814,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
   - `TrackedSecrets` records each keychain entry's name in `app.sqlite`, under the owner `app` for the app's own keys, such as the cloud and Claude keys.
   - The new table's foreign key to `plugin` refused `app`, which is no plugin. `cloud.rs` maps any error from the secret store to that keychain message, so the database error was hidden.
 - **Fix.** `keychain_entry.plugin_id` is null for the app's own entries, with a unique index on `(ifnull(plugin_id, ''), secret_name)`, as `job` does for the app's jobs. When a foreign key is added, look for rows owned by `app` (`RESERVED_ID`), which has no `plugin` row.
+
+### The review choice page names an old commit to scan from
+
+2026-11-22. Open; worked around in 39a4 and 39a5.
+
+- **Symptom.** `npx wf choose review` offers `npx wf scan diff 1e865405 --light`, a commit from 2026-11-20, though the ledger's `Last reviewed` line names a newer one. The scan then takes 356 files into scope where about 30 changed.
+- **Cause.** Not found. It began after 39a2, where the reviewed commit was squashed away on merge, and the `Deep reviewed` line still names that commit.
+- **Fix.** Before scanning, read `Last reviewed` in `docs/log/review/findings.md` and scan from the merge commit that holds what it covered, such as `npx wf scan diff 6b0bed43 --light`.

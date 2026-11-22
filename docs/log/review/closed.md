@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-291](closed/2026-W47.md#mod-291) | Low | verified | design:frames --update can raise a count, so the falling-only rule has a way round | tools/design/frame-check.mjs:93 |
+| [MOD-292](closed/2026-W47.md#mod-292) | Low | verified | The breakpoint check reads only the min-width: and max-width: forms | tools/design/theme-audit.mjs |
 | [CMT-076](closed/2026-W47.md#cmt-076) | Low | verified | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |
 | [MOD-283](closed/2026-W47.md#mod-283) | Low | verified | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
 | [NAME-022](closed/2026-W47.md#name-022) | Low | verified | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |

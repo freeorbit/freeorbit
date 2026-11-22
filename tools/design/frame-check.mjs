@@ -2,8 +2,8 @@
 // Checks that each design frame draws only from the shared styles (D-DS-091,
 // D-DS-094, docs/design/frames.md):
 //
-//   - a class is in kit.css, frame.css, or icons.css, or the frame's own style
-//     block defines it;
+//   - a class is in kit.css, pages.css, frame.css, or icons.css, or the frame's
+//     own style block defines it;
 //   - an inline style sets layout only, never a look value such as a color;
 //   - the look values in a frame's own style block are counted, and a frame's
 //     count may only fall. The counts are in frame-allow.json.
@@ -78,7 +78,7 @@ function frameFiles(dir) {
 
 function knownClasses() {
   const read = (name) => readFileSync(join(SHARED, name), "utf8");
-  return new Set([...classesIn(read("kit.css")), ...classesIn(read("frame.css")), ...classesIn(read("icons.css"))]);
+  return new Set(["kit.css", "pages.css", "frame.css", "icons.css"].flatMap((name) => [...classesIn(read(name))]));
 }
 
 function main() {

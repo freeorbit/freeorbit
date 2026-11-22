@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 <title>gm-prepare-imap-connected</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .connect { display: grid; grid-template-columns: 120px minmax(0, 340px); gap: var(--space-2) var(--space-3); align-items: center; }
-  .connect .form-label { padding: 0; }
-  .approve { margin-top: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); padding: var(--space-3); background: var(--color-tint); }
-  .choice + .choice { margin-top: var(--space-4); }
-  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
-  .frow { display: grid; grid-template-columns: minmax(120px, 1fr) 110px; align-items: center; min-height: 32px; padding: 2px var(--space-3); }
-  .frow + .frow { border-top: 1px solid var(--color-border); }
-  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content">
@@ -28,7 +18,7 @@
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="vstack" style="gap: 0">
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected with IMAP. Read-only.</span></span></span></button>
+      <button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected with IMAP. Read-only.</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">19,102 messages, live. About 140 services, an estimate.</span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote">Needs a provider picked.</span></button>
@@ -37,36 +27,46 @@
       </div>
     </div>
 
-    <section class="fo-Box-panel fill">
-      <div class="hstack"><h2 class="h2 grow">Bring in your mail</h2><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected</span></span></div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About bringing in your mail</div>
-          <p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+    <section class="fo-Box-panel">
+      <div>
+        <div class="gm-BringMail-head"><h2 class="gm-BringMail-title">Bring in your mail</h2><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected</span></span></div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About bringing in your mail</div>
+            <p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="gm-BringMail-boxes">
+          <section class="fo-GroupBox-box">
+            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-mail"></span>Gmail over IMAP</h2><span class="fo-GroupBox-tag"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected, read-only</span></span></span></div>
+            <p class="gm-BringMail-intro">Signed in as tomas.okafor@gmail.test at imap.gmail.com. Counted just now. The app password is in this computer's keychain.</p>
+            <div class="fo-Table-wrap gm-BringMail-folders">
+              <table class="fo-Table-table fo-Table-framed">
+                <thead>
+                  <tr><th>Folder</th><th>Messages</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Inbox</td><td>8,201</td></tr>
+                  <tr><td>Sent Mail</td><td>2,310</td></tr>
+                  <tr><td>All Mail</td><td>19,102</td></tr>
+                  <tr><td>Receipts (label)</td><td>1,651</td></tr>
+                  <tr><td>Spam</td><td>312</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="gm-BringMail-row"><button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-rotate-cw"></span>Count again</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Disconnect</button><span class="gm-BringMail-quiet">Disconnecting forgets the app password. What was already scanned or copied stays.</span></div>
+          </section>
+          <section class="fo-GroupBox-box">
+            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-archive"></span>A Takeout archive, for contacts and calendars</h2></div>
+            <p class="gm-BringMail-intro">Your mail comes from Gmail. A Takeout archive adds your contacts and calendars.</p>
+            <div class="gm-BringMail-row"><button type="button" class="fo-Button-button fo-Button-quiet">Choose the archive</button></div>
+          </section>
+          <div class="fo-Box-inset">
+            <div class="gm-BringMail-afterLabel">After this step</div>
+            <p class="gm-BringMail-quiet">The size of the job, the Accounts scan, and copying mail on Move read from this connection. Contacts and calendars are not in IMAP: bring in a Takeout for them, or skip them on Move.</p>
+          </div>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <section class="fo-GroupBox-box mt-2">
-        <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-mail"></span>Gmail over IMAP</h2><span class="fo-GroupBox-tag"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Connected, read-only</span></span></span></div>
-        <p class="small secondary">Signed in as tomas.okafor@gmail.test at imap.gmail.com. Counted just now. The app password is in this computer's keychain.</p>
-        <div class="folders mt-3">
-          <div class="frow head"><span>Folder</span><span>Messages</span></div>
-          <div class="frow"><span class="medium">Inbox</span><span class="secondary">8,201</span></div>
-          <div class="frow"><span class="medium">Sent Mail</span><span class="secondary">2,310</span></div>
-          <div class="frow"><span class="medium">All Mail</span><span class="secondary">19,102</span></div>
-          <div class="frow"><span class="medium">Receipts (label)</span><span class="secondary">1,651</span></div>
-          <div class="frow"><span class="muted">Spam</span><span class="faint">312</span></div>
-        </div>
-        <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-rotate-cw"></span>Count again</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Disconnect</button><span class="small muted">Disconnecting forgets the app password. What was already scanned or copied stays.</span></div>
-      </section>
-      <section class="fo-GroupBox-box mt-2">
-        <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-archive"></span>A Takeout archive, for contacts and calendars</h2></div>
-        <p class="small secondary mt-2">Your mail comes from Gmail. A Takeout archive adds your contacts and calendars.</p>
-        <div class="hstack mt-2"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Choose the archive</button></div>
-      </section>
-      <div class="fo-Box-inset after">
-        <div class="fo-SectionLabel-label">After this step</div>
-        <p class="small secondary">The size of the job, the Accounts scan, and copying mail on Move read from this connection. Contacts and calendars are not in IMAP: bring in a Takeout for them, or skip them on Move.</p>
       </div>
     </section>
   </div>

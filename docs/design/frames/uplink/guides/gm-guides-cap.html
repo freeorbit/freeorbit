@@ -4,41 +4,8 @@
 <meta charset="utf-8">
 <title>gm-guides-cap</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -54,24 +21,30 @@
     <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
     <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
-  <div class="gwrap">
-    <div class="gbar">
-      <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Find new · 31</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 7</button></span>
-    </div>
-    <section class="fo-Box-panel">
-      <div class="hstack" style="flex-wrap: wrap; gap: var(--space-4)">
-        <span class="fo-Status-status fo-Status-waiting strong"><span class="i i-clock"></span><span>Stopped at the cap</span></span>
-        <span class="secondary">7 guides found · 1 left out · spent $0.47 of $0.50</span>
+  <section class="gm-Guides-tab">
+    <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+      <div class="fo-HelpStrip-copy">
+        <div class="fo-HelpStrip-title">About finding guides</div>
+        <p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
       </div>
-      <p class="secondary mt-2">The next service could have passed your cap, so nothing more started. The 4 not reached stay ticked in Find new, for a run with a higher cap.</p>
-      <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Review 7 guides</button><button type="button" class="fo-Button-button fo-Button-quiet">Back to the list</button></div>
-    </section>
-    <div class="fo-SectionLabel-label mt-4">Left out, with the reason</div>
-    <section class="fo-Box-panel fo-Box-tight glist" style="flex: none">
-      <div class="state"><span><span class="medium">Harbor Pottery</span> <span class="small muted">Shopping</span></span><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Left out · no help pages found</span></span><span class="small cost" style="text-align: right">$0.05</span></div>
-    </section>
-    <p class="small muted mt-2">These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.</p>
-  </div>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+    </aside>
+    <div class="gm-Guides-views">
+      <span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Find new · 31</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 7</button></span>
+    </div>
+    <div class="fo-Box-panel gm-Guides-panel">
+      <div class="gm-Guides-runHead"><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Stopped at the cap</span></span><span class="gm-Guides-secondary">7 guides found · 1 left out · spent $0.47 of $0.50</span></div>
+      <p class="gm-Guides-secondary">The next service could have passed your cap, so nothing more started. The 4 not reached stay ticked in Find new, for a run with a higher cap.</p>
+      <div class="gm-Guides-buttons"><button type="button" class="fo-Button-button fo-Button-primary">Review 7 guides</button><button type="button" class="fo-Button-button fo-Button-quiet">Back to the list</button></div>
+    </div>
+    <p class="gm-Guides-label">Left out, with the reason</p>
+    <div class="fo-Box-panel gm-Guides-panel">
+      <div class="gm-Guides-runRows">
+        <div class="gm-Guides-runRow"><span><span class="gm-Guides-strong">Harbor Pottery</span> <span class="gm-Guides-muted">Shopping</span></span><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Left out · no help pages found</span></span><span class="gm-Guides-cost">$0.05</span></div>
+      </div>
+    </div>
+    <p class="gm-Guides-muted">These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.</p>
+  </section>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

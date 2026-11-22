@@ -4,26 +4,24 @@
 <meta charset="utf-8">
 <title>app-folder-missing</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
-  .brand .shell-logo { width: 24px; height: 24px; }
-  .notice { width: 100%; max-width: 600px; margin: 120px auto 0; padding: 0 var(--space-4); }
-</style>
 </head>
 <body data-shell="none">
-<div class="brand"><span class="shell-logo"></span>Freeorbit</div>
-<main class="notice">
-  <h1 class="title">Your data folder is not there</h1>
-  <p class="lead">Freeorbit keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again.</p>
-
-  <div class="mt-4"><input type="text" class="fo-Field-field" style="display: block" value="/mnt/data/Freeorbit"></div>
-
-  <div class="hstack mt-5">
-    <button type="button" class="fo-Button-button fo-Button-primary">Try again</button>
-    <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-folder"></span>Use another folder</button>
+<div class="app-FolderMissing-page app-FirstRun-page" style="flex: 1">
+  <div class="app-FolderMissing-brand app-FirstRun-brand"><span class="shell-logo" style="width: 24px; height: 24px"></span>Freeorbit</div>
+  <div class="app-FolderMissing-body app-FirstRun-body">
+    <header class="fo-PageHeader-header">
+      <h1 class="fo-PageHeader-title">Your data folder is not there</h1>
+      <p class="fo-PageHeader-lead">Freeorbit keeps your data in this folder, and it cannot find it. If it is on a disk that is not plugged in, connect the disk and try again.</p>
+    </header>
+    <div class="app-FolderMissing-path">/mnt/data/Freeorbit</div>
+    <div class="app-FolderMissing-actions app-FirstRun-actions">
+      <button type="button" class="fo-Button-button fo-Button-primary">Try again</button>
+      <button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-folder"></span>Use another folder</button>
+    </div>
+    <p class="app-FolderMissing-note">Your data has not been changed. Use another folder if you moved it yourself.</p>
   </div>
-  <p class="small muted mt-3">Your data has not been changed. Use another folder if you moved it yourself.</p>
-</main>
+</div>
 </body>
 </html>

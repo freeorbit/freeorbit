@@ -4,46 +4,30 @@
 <meta charset="utf-8">
 <title>app-privacy</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .brand { position: absolute; top: 32px; left: 40px; font-weight: 600; display: flex; align-items: center; gap: var(--space-2); }
-  .brand .shell-logo { width: 24px; height: 24px; }
-  .promise { width: 600px; margin: 120px auto 0; }
-</style>
 </head>
 <body data-shell="none">
-<div class="brand"><span class="shell-logo"></span>Freeorbit</div>
-<main class="promise">
-  <header class="fo-PageHeader-header">
-    <div class="fo-PageHeader-eyebrow">Before you start</div>
-    <h1 class="fo-PageHeader-title">Your data stays on this computer</h1>
-    <p class="fo-PageHeader-lead">Freeorbit helps you leave a service, one plugin at a time. Here is what it does with your data. Nothing here asks for an account or a download.</p>
-  </header>
-
-  <div class="vstack">
-    <button type="button" class="fo-SelectableRow-row" style="padding: var(--space-3) var(--space-4)" role="option" aria-selected="false">
-      <span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Stays on this computer</span><span class="fo-SelectableRow-detail">What each plugin saves stays here, in a folder you can change.</span></span>
-      <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Local</span></span>
-    </button>
-    <button type="button" class="fo-SelectableRow-row" style="padding: var(--space-3) var(--space-4)" role="option" aria-selected="false">
-      <span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leaves only when you say so</span><span class="fo-SelectableRow-detail">What you choose to send, or a cloud assistant you turn on yourself.</span></span>
-      <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Your choice</span></span>
-    </button>
-    <button type="button" class="fo-SelectableRow-row" style="padding: var(--space-3) var(--space-4)" role="option" aria-selected="false">
-      <span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">No tracking</span><span class="fo-SelectableRow-detail">The app does not report what you do.</span></span>
-      <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></span>
-    </button>
-    <button type="button" class="fo-SelectableRow-row" style="padding: var(--space-3) var(--space-4)" role="option" aria-selected="false">
-      <span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">No AI needed</span><span class="fo-SelectableRow-detail">Every plugin works without the assistant. You can turn it on later in Settings.</span></span>
-      <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></span>
-    </button>
+<div class="app-FirstRun-page" style="flex: 1">
+  <div class="app-FirstRun-brand"><span class="shell-logo" style="width: 24px; height: 24px"></span>Freeorbit</div>
+  <div class="app-FirstRun-body">
+    <header class="fo-PageHeader-header">
+      <div class="fo-PageHeader-eyebrow">Before you start</div>
+      <h1 class="fo-PageHeader-title">Your data stays on this computer</h1>
+      <p class="fo-PageHeader-lead">Freeorbit helps you leave a service, one plugin at a time. Here is what it does with your data. Nothing here asks for an account or a download.</p>
+    </header>
+    <ul class="fo-InfoList-list fo-InfoList-cards" aria-label="Privacy promise">
+      <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Stays on this computer</div><div class="fo-InfoList-detail">What each plugin saves stays here, in a folder you can change.</div></div><div class="fo-InfoList-trailing"><span class="fo-Pill-pill fo-Pill-accent">Local</span></div></li>
+      <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Leaves only when you say so</div><div class="fo-InfoList-detail">What you choose to send, or a cloud assistant you turn on yourself.</div></div><div class="fo-InfoList-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Your choice</span></div></li>
+      <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">No tracking</div><div class="fo-InfoList-detail">The app does not report what you do.</div></div><div class="fo-InfoList-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></div></li>
+      <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">No AI needed</div><div class="fo-InfoList-detail">Every plugin works without the assistant. You can turn it on later in Settings.</div></div><div class="fo-InfoList-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Off</span></div></li>
+    </ul>
+    <div class="app-FirstRun-actions">
+      <button type="button" class="fo-Button-button fo-Button-primary">Continue to the catalog</button>
+      <span class="app-FirstRun-hint">You can read this again in Settings.</span>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Restore from a backup</button>
+    </div>
   </div>
-
-  <div class="hstack mt-5">
-    <button type="button" class="fo-Button-button fo-Button-primary" style="padding: 10px 18px">Continue to the catalog</button>
-    <span class="small muted">You can read this again in Settings.</span>
-    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small push">Restore from a backup</button>
-  </div>
-</main>
+</div>
 </body>
 </html>

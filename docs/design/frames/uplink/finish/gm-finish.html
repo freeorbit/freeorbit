@@ -4,14 +4,8 @@
 <meta charset="utf-8">
 <title>gm-finish</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .option { display: flex; align-items: flex-start; gap: var(--space-3); border: 1px solid transparent; border-radius: var(--radius); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-3); background: var(--color-bg); }
-  .option.selected { border-color: var(--color-accent); }
-  .option .radio { margin-top: 2px; }
-  .option-body { margin-top: 3px; color: var(--color-text-muted); font-size: 13px; line-height: 1.45; }
-
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -30,44 +24,37 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <h2 class="h2">Retire Gmail</h2>
-
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About retiring Gmail</div>
-          <p class="fo-HelpStrip-body">Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then delete on Google's own page.</p>
+      <section class="gm-Finish-pane" style="flex: 1">
+        <div class="gm-Finish-head">
+          <h2 class="gm-Finish-title">Retire Gmail</h2>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-
-      <p class="small secondary">Choose what happens to mara.lindqvist@gmail.test.</p>
-
-      <div class="fo-Box-inset hstack mt-3 small">
-        <span class="secondary">52 services are still to do in Accounts.</span>
-        <a class="push">Go to Accounts</a>
-      </div>
-
-      <div class="vstack mt-3">
-        <div class="option selected">
-          <label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span></label>
-          <div class="grow">
-            <div class="medium">Keep Gmail dormant</div>
-            <p class="option-body">Gmail stays open with forwarding on, so late mail still reaches mara.lindqvist@newmail.example.net. You can delete it later.</p>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About retiring Gmail</div>
+            <p class="fo-HelpStrip-body">Either choice finishes the move. Keeping Gmail dormant leaves forwarding on. To delete, you confirm here, then delete on Google's own page.</p>
           </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <p class="gm-Finish-faint">Choose what happens to mara.lindqvist@gmail.test.</p>
+        <div class="gm-Finish-inset">
+          <span>52 services are still to do in Accounts.</span>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Go to Accounts</button>
         </div>
-        <div class="option">
-          <label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label>
-          <div class="grow">
-            <div class="medium">Delete the mailbox</div>
-            <p class="option-body">You delete Gmail on Google's own page. Mail copied to Proton stays. The rest of the Google account is not removed.</p>
-          </div>
+        <div class="gm-Finish-options" role="radiogroup" aria-label="What happens to Gmail">
+          <label class="fo-Choice-card fo-Choice-picked">
+            <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="retire" value="Keep Gmail dormant" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Keep Gmail dormant</span></span>
+            <span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">Gmail stays open with forwarding on, so late mail still reaches mara.lindqvist@newmail.example.net. You can delete it later.</span></span>
+          </label>
+          <label class="fo-Choice-card">
+            <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="retire" value="Delete the mailbox"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Delete the mailbox</span></span>
+            <span class="fo-Choice-cardBody"><span class="gm-Finish-optionBody">You delete Gmail on Google's own page. Mail copied to Proton stays. The rest of the Google account is not removed.</span></span>
+          </label>
         </div>
-      </div>
-
-      <div class="hstack" style="margin-top: auto">
-        <button type="button" class="fo-Button-button fo-Button-primary">Keep dormant and finish</button>
-        <span class="small muted">Forwarding and watching stay on.</span>
-      </div>
+        <div class="gm-Finish-foot">
+          <button type="button" class="fo-Button-button fo-Button-primary">Keep dormant and finish</button>
+          <span class="gm-Finish-footNote">Forwarding and watching stay on.</span>
+        </div>
+      </section>
     </section>
   </div>
 </main>

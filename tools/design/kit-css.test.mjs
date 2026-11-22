@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { nameClashes, scopedName, withHeader } from "./kit-css.mjs";
+import { nameClashes, prefixOf, scopedName, withHeader } from "./kit-css.mjs";
 
 test("a class is named after its style file, so a frame says which piece it draws", () => {
   assert.equal(scopedName("primary", "/repo/packages/ui-kit/src/controls/Button/Button.module.css"), "fo-Button-primary");
@@ -16,5 +16,18 @@ test("the stylesheet starts with its do-not-edit header and holds no trailing sp
 
 test("two style files of one name are named, since their classes would merge (MOD-286)", () => {
   assert.deepEqual(nameClashes(["packages/ui-kit/src/layout/Box/Box.module.css", "apps/desktop/src/shell/Shell.module.css"]), []);
-  assert.deepEqual(nameClashes(["a/Panel.module.css", "b/Panel.module.css", "c/Row.module.css"]), ["Panel.module.css: a/Panel.module.css, b/Panel.module.css"]);
+  assert.deepEqual(nameClashes(["a/Panel.module.css", "b/Panel.module.css", "c/Row.module.css"]), ["fo: Panel.module.css: a/Panel.module.css, b/Panel.module.css"]);
+});
+
+test("a page's class carries its area's prefix, and the shell keeps fo (D-DS-097)", () => {
+  assert.equal(scopedName("blocks", "/repo/plugins/uplink/ui/src/pages/Overview.module.css"), "gm-Overview-blocks");
+  assert.equal(scopedName("blocks", "/repo/plugins/downlink/ui/src/pages/Overview.module.css"), "dr-Overview-blocks");
+  assert.equal(scopedName("row", "/repo/apps/desktop/src/routes/settings/Settings.module.css"), "app-Settings-row");
+  assert.equal(prefixOf("apps/desktop/src/shell/Shell.module.css"), "fo");
+  assert.throws(() => prefixOf("plugins/sidelink/ui/src/Page.module.css"), /No frame prefix for the plugin "sidelink"/);
+});
+
+test("two plugins may each have a style file of one name", () => {
+  assert.deepEqual(nameClashes(["plugins/uplink/ui/src/pages/Overview.module.css", "plugins/downlink/ui/src/pages/Overview.module.css"]), []);
+  assert.equal(nameClashes(["plugins/uplink/ui/src/a/Row.module.css", "plugins/uplink/ui/src/b/Row.module.css"]).length, 1);
 });

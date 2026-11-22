@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 <title>gm-prepare-imap-refused</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .connect { display: grid; grid-template-columns: 120px minmax(0, 340px); gap: var(--space-2) var(--space-3); align-items: center; }
-  .connect .form-label { padding: 0; }
-  .approve { margin-top: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); padding: var(--space-3); background: var(--color-tint); }
-  .choice + .choice { margin-top: var(--space-4); }
-  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
-  .frow { display: grid; grid-template-columns: minmax(120px, 1fr) 110px; align-items: center; min-height: 32px; padding: 2px var(--space-3); }
-  .frow + .frow { border-top: 1px solid var(--color-border); }
-  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content">
@@ -28,7 +18,7 @@
 
   <div class="split" style="grid-template-columns: 260px 1fr">
     <div class="vstack" style="gap: 0">
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
+      <button type="button" aria-current="step" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">After your mail is brought in.</span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote">Needs a provider picked.</span></button>
@@ -38,36 +28,42 @@
     </div>
 
     <section class="fo-Box-panel">
-      <div class="hstack"><h2 class="h2 grow">Bring in your mail</h2><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About bringing in your mail</div>
-          <p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+      <div>
+        <div class="gm-BringMail-head"><h2 class="gm-BringMail-title">Bring in your mail</h2><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About bringing in your mail</div>
+            <p class="fo-HelpStrip-body">The app reads your messages, contacts, and calendars to measure them, find the services tied to your mail, and copy them. Over IMAP it reads messages only. Either way it is read-only: nothing in Gmail is changed, moved, or deleted.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="gm-BringMail-boxes">
+          <section class="fo-GroupBox-box">
+            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-archive"></span>From a Takeout archive</h2></div>
+            <div>
+              <p class="gm-Prepare-intro">Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the day you export.</p>
+              <div class="gm-Prepare-useRow"><button type="button" class="fo-Button-button fo-Button-quiet">Choose the archive</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Google Takeout<span class="i i-external-link"></span></button></div>
+            </div>
+          </section>
+          <section class="fo-GroupBox-box">
+            <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-mail"></span>Or connect to Gmail with IMAP</h2><span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+            <p class="gm-BringMail-intro">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
+            <form>
+              <div class="gm-ConnectForm-form">
+                  <span class="gm-ConnectForm-formLabel">Server</span><input type="text" class="fo-Field-field" placeholder="imap.example.com" value="imap.gmail.com" aria-label="Server" style="width: 100%">
+                  <span class="gm-ConnectForm-formLabel">Sign in as</span><input type="text" class="fo-Field-field" value="tomas.okafor@gmail.test" aria-label="Sign in as" style="width: 100%">
+                  <span class="gm-ConnectForm-formLabel">App password</span><input type="password" aria-invalid="true" class="fo-Field-field fo-Field-invalid" value="abcdefghijklmn" aria-label="App password" style="width: 100%">
+                  <p class="gm-ConnectForm-refusedLine gm-ConnectForm-formWide" role="alert"><span class="gm-ConnectForm-mark" aria-hidden="true">!</span>Gmail did not accept that password. Use an app password made for this app, 16 letters such as abcd efgh ijkl mnop, not your Google password.</p>
+                  <div class="gm-ConnectForm-formWide"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Google<span class="i i-external-link"></span></button></div>
+              </div>
+              <div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve">
+                <div class="gm-ConnectForm-strong">This app will connect to imap.gmail.com, read-only</div>
+                <p class="gm-ConnectForm-quiet">It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail.</p>
+                <div class="gm-ConnectForm-row"><button type="submit" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button><span class="gm-ConnectForm-quiet">Signing in checks the password and counts the folders.</span></div>
+              </div>
+            </form>
+          </section>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="vstack mt-2" style="gap: 0">
-        <section class="fo-GroupBox-box choice">
-          <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-archive"></span>From a Takeout archive</h2></div>
-          <p class="small secondary">Download your mail, contacts, and calendars from Google Takeout, then pick the file here. A snapshot of the day you export.</p>
-          <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-quiet">Choose the archive</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Open Google Takeout <span class="i i-external-link"></span></button></div>
-        </section>
-        <section class="fo-GroupBox-box choice">
-          <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-mail"></span>Or connect to Gmail with IMAP</h2><span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
-          <p class="small secondary">Reads Gmail live with an app password, which you make in your Google account. Mail only: contacts and calendars still need a Takeout, or can be skipped.</p>
-          <div class="connect mt-3">
-            <span class="form-label small secondary">Server</span><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="imap.gmail.com">
-            <span class="form-label small secondary">Sign in as</span><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="tomas.okafor@gmail.test">
-            <span class="form-label small secondary">App password</span><input type="text" class="fo-Field-field fo-Field-invalid" aria-invalid="true" style="display: block; width: 100%" value="••••••••••••••">
-          <div></div><div class="refused-line small"><span class="fo-StepNumber-number" aria-hidden="true">!</span><span>Gmail did not accept that password. Use an app password made for this app, 16 letters such as abcd efgh ijkl mnop, not your Google password.</span></div>
-            <div></div><div class="hstack"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Make an app password at Google <span class="i i-external-link"></span></button></div>
-          </div>
-          <div class="approve">
-            <div class="fo-InfoList-title">This app will connect to imap.gmail.com, read-only</div>
-            <p class="small secondary mt-1">It opens every folder read-only, so nothing in Gmail can change. The password is kept in this computer's keychain and is not shown again. It connects to no other server for Gmail.</p>
-            <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button><span class="small muted">Signing in checks the password and counts the folders.</span></div>
-          </div>
-        </section>
       </div>
     </section>
   </div>

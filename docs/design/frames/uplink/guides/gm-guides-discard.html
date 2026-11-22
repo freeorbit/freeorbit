@@ -4,41 +4,8 @@
 <meta charset="utf-8">
 <title>gm-guides-discard</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  /* Guides tab pieces (GM-35 to GM-40), the same in every gm-guides frame. */
-  .gwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  .gbar { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
-  .glist { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .glist .scroll { flex: 1; min-height: 0; overflow-y: auto; }
-  .pick.rvrow { grid-template-columns: 22px minmax(0, 1fr); }
-  .pick { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) minmax(0, 96px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .pick + .pick { border-top: var(--border-width) solid var(--color-border); }
-  .pick .cost { text-align: right; }
-  .pick.off { color: var(--color-text-muted); }
-  .pick.head { color: var(--color-text-secondary); font-size: var(--font-size-small); padding-top: var(--space-3); }
-  .pick.ghead { font-weight: var(--font-weight-strong); }
-  .box-check { width: 14px; height: 14px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-small, 3px); display: inline-flex; align-items: center; justify-content: center; font-size: var(--font-size-small); line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.part { background: var(--color-accent-soft); border-color: var(--color-accent); }
-  .box-check.no { opacity: 0.35; }
-  .gfoot { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-top: var(--border-width) solid var(--color-border); padding: var(--space-3) var(--space-3) 0; }
-  .found-mark { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; border-left: var(--border-width-strong) solid var(--color-status-waiting); padding: var(--space-2) var(--space-3); background: var(--color-surface-raised, var(--color-bg)); }
-  .kv { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: var(--space-1) var(--space-3); }
-  .state { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px) minmax(0, 72px); gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3); }
-  .state + .state { border-top: var(--border-width) solid var(--color-border); }
-  .rv { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  @media (max-width: 1100px) {
-    .pick { grid-template-columns: 22px minmax(0, 1fr) minmax(0, 80px); }
-    .pick .cat { display: none; }
-    .state { grid-template-columns: minmax(0, 1fr) minmax(0, 160px); }
-    .state .cost { display: none; }
-    .rv { grid-template-columns: minmax(0, 1fr); }
-    .rv .rv-detail { display: none; }
-    .gwrap, .glist, .rv { flex: none; }
-    .glist .scroll { flex: none; max-height: 40vh; }
-  }
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
@@ -57,10 +24,10 @@
   <div class="ghost mt-2" style="height: 64px"></div>
   <div class="ghost mt-3" style="flex: 1"></div>
 </main>
-<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog">
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true">
   <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Discard 3 guides?</h2></div>
-  <p class="secondary">Northbank's Change email and Other emails, and Wise's Change email, leave Review and their services. Our guides and your own stay as they are.</p>
-  <p class="small muted mt-2">This cannot be undone. A new run can fetch them again, at its cost.</p>
+  <p>Northbank's Change email and Other emails, and Wise's Change email, leave Review and their services. Our guides and your own stay as they are.</p>
+  <p class="gm-Guides-muted">This cannot be undone. A new run can fetch them again, at its cost.</p>
   <div class="fo-ConfirmDialog-actions">
     <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
     <button type="button" class="fo-Button-button fo-Button-dangerSolid">Discard 3 guides</button>

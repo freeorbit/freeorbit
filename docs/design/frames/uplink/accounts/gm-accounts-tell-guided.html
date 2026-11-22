@@ -4,32 +4,8 @@
 <meta charset="utf-8">
 <title>gm-accounts-tell-guided</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .tell { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: var(--space-4); flex: 1; min-height: 0; }
-  .people { display: flex; flex-direction: column; min-height: 0; }
-  .people .rows2 { flex: 1; overflow: hidden; }
-  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
-  .rows2 > div { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-2); align-items: center; padding: 6px var(--space-3); }
-  .rows2 > div + div { border-top: 1px solid var(--color-border); }
-  .rows2 .off { color: var(--color-text-muted); }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .box-check.no { opacity: 0.35; }
-  .msg { display: flex; flex-direction: column; min-height: 0; }
-  .body-field { flex: 1; min-height: 160px; white-space: pre-line; line-height: 1.5; }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-2); }
-  .gsteps .hstack { align-items: center; }
-  .msg.guided .body-field { flex: none; min-height: 0; }
-  /* Narrow: the list sits above the message. The list keeps a height of its
-     own, and the page scrolls instead of the panel clipping (APP-25). */
-  @media (max-width: 1100px) {
-    .tell { grid-template-columns: 1fr; flex: none; }
-    .people .rows2 { flex: none; max-height: 42vh; overflow-y: auto; }
-    .msg { overflow: visible; }
-    .body-field { flex: none; }
-  }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content">
@@ -46,6 +22,7 @@
     <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
+  <div class="gm-TellContacts-tab">
   <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
     <div class="fo-HelpStrip-copy">
       <div class="fo-HelpStrip-title">About telling your contacts</div>
@@ -53,48 +30,51 @@
     </div>
     <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
   </aside>
-  <div class="tell mt-1">
-
-    <section class="people">
-      <div class="hstack"><span class="fo-SectionLabel-label" style="margin: 0">Who to tell</span><span class="small muted push">12 of 376 picked</span></div>
-      <input type="text" class="fo-Field-field mt-2" style="display: block; width: 100%" placeholder="Search 380 contacts">
-      <div class="hstack mt-2"><span class="small accent-text">Pick all</span><span class="small accent-text">Pick none</span><span class="small muted push">From the contacts in your archive</span></div>
-      <p class="small muted mt-2">383 contacts in the archive, 380 listed: 2 twin cards are listed once, and your own card is left out.</p>
-      <div class="rows2 mt-2">
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Lena Okafor</span><br><span class="small muted">lena.okafor@example.org</span></span></div>
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Ada Brennan</span><br><span class="small muted">ada.brennan@example.com</span></span></div>
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Priya Nair</span><br><span class="small muted">priya@example.com</span></span></div>
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Northside Dental</span><br><span class="small muted">front.desk@northside-dental.test</span></span></div>
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Sam Whitlock</span><br><span class="small muted">sam.w@example.org</span></span></div>
-      <div class="off"><label class="fo-Choice-choice fo-Choice-disabled"><input type="checkbox" class="fo-Choice-native" disabled><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Grandad</span><br><span class="small muted">No email address</span></span></div>
-      <div><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span><span class="medium">Jo Abara</span><br><span class="small muted">jo.abara@example.net</span></span></div>
-        <div><span></span><span class="small muted">373 more</span></div>
+  <div class="fo-SplitPanes-split gm-TellContacts-layout">
+    <section class="gm-TellContacts-people">
+      <div class="gm-TellContacts-listHead"><span class="gm-TellContacts-label">Who to tell</span><span class="gm-TellContacts-quiet">12 of 376 picked</span></div>
+      <input type="text" class="fo-Field-field" aria-label="Search contacts" placeholder="Search 380 contacts">
+      <div class="gm-TellContacts-pickRow"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Pick all</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Pick none</button><span class="gm-TellContacts-hint">From the contacts in your archive</span></div>
+      <p class="gm-TellContacts-quiet">383 contacts in the archive, 380 listed: 2 twin cards are listed once, and your own card is left out.</p>
+      <div class="fo-Box-rows gm-TellContacts-rows">
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Lena Okafor</span><span class="gm-TellContacts-hint">lena.okafor@example.org</span></span></label>
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Ada Brennan</span><span class="gm-TellContacts-hint">ada.brennan@example.com</span></span></label>
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Priya Nair</span><span class="gm-TellContacts-hint">priya@example.com</span></span></label>
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Northside Dental</span><span class="gm-TellContacts-hint">front.desk@northside-dental.test</span></span></label>
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Sam Whitlock</span><span class="gm-TellContacts-hint">sam.w@example.org</span></span></label>
+        <label class="gm-TellContacts-person gm-TellContacts-off"><span class="fo-Choice-choice fo-Choice-disabled"><input type="checkbox" class="fo-Choice-native" disabled><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Grandad</span><span class="gm-TellContacts-hint">No email address</span></span></label>
+        <label class="gm-TellContacts-person"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-TellContacts-who"><span class="gm-TellContacts-strong">Jo Abara</span><span class="gm-TellContacts-hint">jo.abara@example.net</span></span></label>
+        <div class="gm-TellContacts-person"><span></span><span class="gm-TellContacts-hint">373 more</span></div>
       </div>
-      <p class="small faint mt-2">4 contacts have no email address and cannot be told.</p>
+      <p class="gm-TellContacts-hint">4 contacts have no email address and cannot be told.</p>
       <!-- D-DS-055: the privacy note under the list. -->
-      <p class="small faint mt-3">Your contacts stay on this computer. Nothing is sent anywhere except the messages you choose to send, and there is no telemetry.</p>
+      <p class="gm-TellContacts-hint">Your contacts stay on this computer. Nothing is sent anywhere except the messages you choose to send, and there is no telemetry.</p>
     </section>
-    <section class="fo-Box-panel fill msg guided">
-
-      <div class="fo-SectionLabel-label">The message</div>
-      <span class="small secondary">Subject</span>
-      <input type="text" class="fo-Field-field mt-1" style="display: block; width: 100%" value="My new email address">
-      <span class="small secondary mt-3">Message</span>
-      <textarea class="fo-Field-field body-field mt-1" style="display: block; width: 100%">Hi,
+    <div class="fo-PaneHandle-handle" role="separator" aria-orientation="vertical" aria-label="Resize the list of who to tell"></div>
+    <section class="gm-TellContacts-message">
+      <div class="gm-TellContacts-label">The message</div>
+      <label class="gm-TellContacts-fieldLabel" for="tell-subject">Subject</label>
+      <input type="text" id="tell-subject" class="fo-Field-field" value="My new email address">
+      <div class="gm-TellContacts-bodyHead"><label class="gm-TellContacts-fieldLabel" for="tell-body">Message</label></div>
+      <textarea id="tell-body" class="fo-Field-field fo-Field-area gm-TellContacts-body">Hi,
 
 I have moved my email from mara.lindqvist@gmail.test to mara.lindqvist@newmail.example.net. Please use the new address from now on.
 
 Mail to the old address still reaches me for a while.
 
 Thanks,</textarea>
-      <p class="small faint mt-2">Your old and new addresses are filled in. Change anything before it is sent.</p>
-      <div class="gsteps mt-3">
-        <div class="hstack"><span class="fo-StepNumber-number" aria-hidden="true">1</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Open Proton's new message <span class="i i-external-link"></span></button><span class="small muted">at Proton</span></div>
-        <div class="hstack"><span class="fo-StepNumber-number" aria-hidden="true">2</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the addresses</button><span class="small muted">paste all 12 into Bcc, so people do not see each other</span></div>
-        <div class="hstack"><span class="fo-StepNumber-number" aria-hidden="true">3</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the subject</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the message</button><span class="small muted">paste them, then send at Proton</span></div>
-        <div class="hstack"><span class="fo-StepNumber-number" aria-hidden="true">4</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">I sent it to 12 people</button><span class="small muted">when it is sent</span></div>
+      <p class="gm-TellContacts-hint">Your old and new addresses are filled in. Change anything before it is sent.</p>
+      <ol class="gm-TellContacts-steps">
+        <li><span class="fo-StepNumber-number" aria-hidden="true">1</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Proton's new message<span class="i i-external-link"></span></button><span class="gm-TellContacts-hint">at Proton</span></li>
+        <li><span class="fo-StepNumber-number" aria-hidden="true">2</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the addresses</button><span class="gm-TellContacts-hint">paste all 12 into Bcc, so people do not see each other</span></li>
+        <li><span class="fo-StepNumber-number" aria-hidden="true">3</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the subject</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Copy the message</button><span class="gm-TellContacts-hint">paste them, then send at Proton</span></li>
+        <li><span class="fo-StepNumber-number" aria-hidden="true">4</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">I sent it to 12 people</button><span class="gm-TellContacts-hint">when it is sent</span></li>
+      </ol>
+      <div class="gm-TellContacts-row">
+        <button type="button" class="fo-Button-button fo-Button-quiet">Finish without telling anyone</button>
       </div>
     </section>
+  </div>
   </div>
 </main>
 <script src="../../shared/shell.js"></script>

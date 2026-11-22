@@ -4,23 +4,8 @@
 <meta charset="utf-8">
 <title>gm-move-connect</title>
 <link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
-  .form .label { margin: 0; }
-  .approve { margin-top: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
-  .dest { color: var(--color-text-muted); }
-
-  .folders { display: flex; flex-direction: column; gap: 4px; }
-  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
-  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
-  .countfield { width: 120px; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -42,33 +27,35 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Mail</h2>
-        <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
-        
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
-          <p class="fo-HelpStrip-body">This app signs in to your Fastmail mailbox and copies your mail into it. Fastmail may want an app password for this, which you make in Fastmail's settings. The password is kept in this computer's keychain. Nothing in Gmail changes.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Mail</h2>
+          <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="fo-SectionLabel-label">Connect to your new mailbox</div>
-      <div>
-        <span class="small secondary">Server</span><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="imap.fastmail.com">
-        <span class="small secondary">Sign in as</span><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="mara.lindqvist@newmail.example.net">
-        <span class="small secondary">App password</span><input type="text" class="fo-Field-field" style="display: block; width: 100%" placeholder="Paste the app password">
-      </div>
-      <div class="hstack mt-2" style="margin-left: 152px"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Make an app password at Fastmail <span class="i i-external-link"></span></button></div>
-
-      <div class="approve">
-        <div class="fo-InfoList-title">This app will connect to imap.fastmail.com</div>
-        <p class="small secondary mt-1">To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again.</p>
-        <div class="hstack mt-3">
-          <button type="button" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button>
-          <span class="small muted">Signing in checks the password. Nothing is copied yet.</span>
-        </div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
+            <p class="fo-HelpStrip-body">This app signs in to your Fastmail mailbox and copies your mail into it. Fastmail may want an app password for this, which you make in Fastmail's settings. The password is kept in this computer's keychain. Nothing in Gmail changes.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <form>
+          <div class="gm-ConnectForm-label">Connect to your new mailbox</div>
+          <div class="gm-ConnectForm-form">
+            <span class="gm-ConnectForm-formLabel">Server</span><input type="text" class="fo-Field-field" style="width: 100%" aria-label="Server" spellcheck="false" placeholder="imap.example.com" value="imap.fastmail.com">
+            <span class="gm-ConnectForm-formLabel">Sign in as</span><input type="text" class="fo-Field-field" style="width: 100%" aria-label="Sign in as" spellcheck="false" value="mara.lindqvist@newmail.example.net">
+            <span class="gm-ConnectForm-formLabel">App password</span><input type="password" class="fo-Field-field" style="width: 100%" aria-label="App password" placeholder="Paste the app password">
+            <div class="gm-ConnectForm-formWide"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Make an app password at Fastmail<span class="i i-external-link"></span></button></div>
+          </div>
+          <div class="fo-Box-panel fo-Box-inner gm-ConnectForm-approve">
+            <div class="gm-ConnectForm-strong">This app will connect to imap.fastmail.com</div>
+            <p class="gm-ConnectForm-quiet">To copy mail into your new mailbox and read forwarded mail. It connects to no other server for this. You can change the server later, and it asks again.</p>
+            <div class="gm-ConnectForm-row">
+              <button type="submit" class="fo-Button-button fo-Button-primary" disabled>Allow and connect</button>
+              <span class="gm-ConnectForm-quiet">Signing in checks the password. Nothing is copied yet.</span>
+            </div>
+          </div>
+        </form>
       </div>
     </section>
   </div>
