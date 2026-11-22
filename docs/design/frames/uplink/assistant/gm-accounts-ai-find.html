@@ -100,34 +100,34 @@
 </main>
 
 <aside class="ai-panel">
-  <div class="hstack tight" style="min-height: 32px">
-    <span class="h3">Assistant</span>
+<div class="vstack grow" style="gap: var(--space-2); min-height: 0">
+  <h2 class="fo-AssistantPanel-title">Assistant</h2>
+  <div class="fo-AssistantPanel-row"><div class="fo-AssistantPanel-grow"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
+  <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">What this helper is told</button>
+  <div class="fo-AssistantPanel-topic">About: Harbour Clinic, Change email</div>
+  <div class="fo-AssistantPanel-lines">
+    <div class="fo-AssistantPanel-you">Find a guide for Change email</div>
+    <div class="fo-ProposalCard-card">
+      <div><span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>No tool connected</span></span><p class="fo-ProposalCard-note">This comes from what the model already knows, so it may be out of date. You can connect a tool in Settings, under Advanced.</p></div>
+      <div class="fo-Guide-box">
+        <section class="fo-Guide-section">
+          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Steps</span></button></div>
+          <div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList">
+            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Sign in to your Harbour Clinic account.</span></li>
+            <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Open your profile and change the email.</span></li>
+          </ol></div>
+        </section>
+      </div>
+      <div><button type="button" class="fo-Button-button fo-Button-primary">Save as my Change email guide</button></div>
+      <p class="fo-ProposalCard-note">Nothing on the left changes until you save, and Harbour Clinic is not marked done.</p>
+    </div>
   </div>
-  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
-  <div class="small muted mt-2">What this helper is told</div>
-  <div class="fo-SectionLabel-label mt-2">About: Harbour Clinic, Change email</div>
-  <div class="fo-AssistantPanel-you mt-2">Find a guide for Change email</div>
-  <div class="fo-Status-status fo-Status-waiting mt-3"><span class="i i-clock"></span><span>No tool connected</span></div>
-  <p class="small secondary mt-1">This comes from what the model already knows, so it may be out of date. You can connect a tool in Settings, under Advanced.</p>
-  <div class="fo-Guide-box mt-2">
-    <section class="fo-Guide-section">
-      <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Steps</span></button></div>
-      <div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList">
-        <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Sign in to your Harbour Clinic account.</span></li>
-        <li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Open your profile and change the email.</span></li>
-      </ol></div>
-    </section>
-  </div>
-  <div class="hstack mt-3">
-    <button type="button" class="fo-Button-button fo-Button-primary">Save as my Change email guide</button>
-  </div>
-  <p class="small faint mt-2">Nothing on the left changes until you save, and Harbour Clinic is not marked done.</p>
-
-  <div class="ask" style="margin-top: auto">
-    <span class="grow small faint">Ask about this proposal</span>
-    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
-  </div>
-  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+  <form class="fo-AssistantPanel-ask">
+    <input class="fo-AssistantPanel-input" aria-label="Ask the assistant" placeholder="Ask about this proposal">
+    <button type="submit" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Ask</button>
+  </form>
+  <p class="fo-AssistantPanel-faint">Runs on this computer. Nothing is sent anywhere.</p>
+</div>
 </aside>
 <script src="../../shared/shell.js"></script>
 </body>

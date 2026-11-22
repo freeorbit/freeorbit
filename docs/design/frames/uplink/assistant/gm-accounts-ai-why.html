@@ -106,24 +106,25 @@
 </main>
 
 <aside class="ai-panel">
-  <div class="hstack tight" style="min-height: 32px">
-    <span class="h3">Assistant</span>
+<div class="vstack grow" style="gap: var(--space-2); min-height: 0">
+  <h2 class="fo-AssistantPanel-title">Assistant</h2>
+  <div class="fo-AssistantPanel-row"><div class="fo-AssistantPanel-grow"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
+  <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">What this helper is told</button>
+  <div class="fo-AssistantPanel-topic">About: Chase, this row</div>
+  <div class="fo-AssistantPanel-lines">
+    <div class="fo-AssistantPanel-you">Explain why it was flagged</div>
+    <div><div class="fo-Reply-reply">
+      <p class="fo-Reply-paragraph">Chase is here because 214 messages came from it between 2019 and 2025, and they look like a sign-up and statements. That usually means an account tied to this address.</p>
+      <p class="fo-Reply-paragraph">If you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category.</p>
+    </div></div>
+    <p class="fo-AssistantPanel-faint">Based on this row. The category and status are not changed.</p>
   </div>
-  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
-  <div class="small muted mt-2">What this helper is told</div>
-  <div class="fo-SectionLabel-label mt-2">About: Chase, this row</div>
-  <div class="fo-AssistantPanel-you mt-2">Explain why it was flagged</div>
-  <div class="vstack mt-4">
-    <p>Chase is here because 214 messages came from it between 2019 and 2025, and they look like a sign-up and statements. That usually means an account tied to this address.</p>
-    <p>If you no longer use it, you can mark it Skipped or Delete. If it is in the wrong group, use Change category.</p>
-    <p class="small faint">Based on this row. The category and status are not changed.</p>
-  </div>
-
-  <div class="ask" style="margin-top: auto">
-    <span class="grow small faint">Ask about Chase</span>
-    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
-  </div>
-  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+  <form class="fo-AssistantPanel-ask">
+    <input class="fo-AssistantPanel-input" aria-label="Ask the assistant" placeholder="Ask about Chase">
+    <button type="submit" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Ask</button>
+  </form>
+  <p class="fo-AssistantPanel-faint">Runs on this computer. Nothing is sent anywhere.</p>
+</div>
 </aside>
 <script src="../../shared/shell.js"></script>
 </body>
