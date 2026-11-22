@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-098 | 2026-11-22 | Chunk 39a5 redraws all 65 frames that hold a style block, family by family, from the app's own markup and page classes. | A style block cannot be renamed onto page styles; Ken chose one source everywhere now over redrawing as pages change (2026-11-22). | active |
+| D-DS-097 | 2026-11-22 | A page's own class in a frame is <area>-<File>-<class>, with the frames' prefixes app, gm, and dr. fo- stays for ui-kit pieces and the shell. | Two plugins have style files of one name, and the prefix says whether a class is a shared piece or one page's own (Ken, 2026-11-22). | active |
 | D-DS-096 | 2026-11-22 | The breakpoint stays written in each style file, and the look-value check fails a width media query that is not the documented 1100px. | A media query cannot read a token; a check holds one value with no new build tool (Ken, 2026-11-22). | active |
 | D-DS-095 | 2026-11-22 | Every framed list of rows reads one token set: --rows-border, --rows-radius, and --rows-fill. The --list-group-* tokens are removed. | One drawing cannot drift apart, and a look sets framed rows once (Ken, 2026-11-22). | active |
 | D-DS-094 | 2026-11-22 | The frame check fails an unknown class and an inline look value. Look values in a frame's own style block are counted per frame, and may only fall. | 78 frames hold 875 such values for page-only drawings; moving them needs the pages' styles in kit.css first (Ken, 2026-11-22). | active |

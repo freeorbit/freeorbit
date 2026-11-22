@@ -236,3 +236,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-22: 39a4 started on `design/39a4-one-drawing`. Ken chose one `--rows-*` token set for framed rows (D-DS-095), and a check for the breakpoint with no new tool (D-DS-096).
 - 2026-11-22: 39a4 built: OverviewBlock on GroupBox, ListGroup and InfoList on Box's rows, Reply on Table, three system tips on Tooltip, a breakpoint check, shared fade and rise, and GuideTabs' buttons on Button. A pixel comparison of the app against a baseline caught Add a task and a reply's table in body text, both fixed; 44 screens and 44 frames changed. Ken accepted them on five pairs (ask page `39a4-samples`).
 - 2026-11-22: 39a4 done: light review since 0e1a311a with DEP-025 fixed (`url` to 2.5.9, RUSTSEC-2026-0592) and MOD-292 fixed (the breakpoint check fails the range form); the full check passes.
+- 2026-11-22: 39a5 started on `design/39a5-page-styles`.
