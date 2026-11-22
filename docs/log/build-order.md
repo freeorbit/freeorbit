@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; 39a3 done 2026-11-22: the frame check is in `pnpm check`; 39a4 done 2026-11-22: one drawing for the group box, framed rows, and Reply's table; 39a5 done 2026-11-22: `pages.css`, and 70 frames redrawn from the app's markup; 39a6 started 2026-11-22; then 39c, 39b, 36 and 19j |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; 39a3 done 2026-11-22: the frame check is in `pnpm check`; 39a4 done 2026-11-22: one drawing for the group box, framed rows, and Reply's table; 39a5 done 2026-11-22: `pages.css`, and 70 frames redrawn from the app's markup; 39a6 done 2026-11-22: `frame.css` draws no piece and no page part; then 39c, 39b, 36 and 19j |
 | [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-22: 38x done: the five screen faults left from Q-140 fixed and accepted |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done: Downlink's data model reset (D-DR-067); 38w next |
 
@@ -23,7 +23,6 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 39a6. Page parts without a style block | none | Uplink, Downlink | The frames that drew a page part from `frame.css` and had no style block are redrawn from the app's markup: Downlink's request path, timeline, and history, the Prepare provider cards, and the checklist's suggested-task line. | None | In progress | D-DS-098; gap 44. After 39a5, before 39c. |
 
 ### Waiting
 
