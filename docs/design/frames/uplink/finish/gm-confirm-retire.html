@@ -6,12 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .dialog { display: flex; flex-direction: column; min-height: 480px; }
-  .dialog .inset { display: flex; flex-direction: column; gap: 4px; padding: var(--space-3); font-size: 13px; }
-  .dialog-actions { margin-top: auto; padding-top: var(--space-4); }
-
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -35,29 +29,25 @@
 <div class="fo-ConfirmDialog-overlay">
   <div class="fo-ConfirmDialog-dialog" role="alertdialog">
     <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Delete the Gmail mailbox?</h2></div>
-    <p class="secondary">Google deletes mara.lindqvist@gmail.test and all of its mail. Google may not let you undo it. You finish this on Google's own page.</p>
-
-    <div class="fo-SectionLabel-label danger mt-3">Before you delete</div>
-    <div class="fo-Box-inset">
+    <p>Google deletes mara.lindqvist@gmail.test and all of its mail. Google may not let you undo it. You finish this on Google's own page.</p>
+    <p class="gm-Finish-dangerLabel">Before you delete</p>
+    <div class="gm-Finish-dialogList">
       <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>
       <span>The copy in Move is not checked yet.</span>
       <span>Google asks for a sign-in address that is not Gmail and checks it first. It can be mara.lindqvist@newmail.example.net.</span>
     </div>
-
-    <div class="fo-SectionLabel-label danger mt-4">Still in your Google account. This plugin does not remove it.</div>
-    <div class="fo-Box-inset">
+    <p class="gm-Finish-dangerLabel">Still in your Google account. This plugin does not remove it.</p>
+    <div class="gm-Finish-dialogList">
       <span>Drive and Photos</span>
       <span>Purchases and subscriptions on Google Play</span>
       <span>Sign-in on your Android phone</span>
     </div>
-
-    <div class="fo-SectionLabel-label accent mt-4">Kept</div>
-    <div class="fo-Box-inset">
+    <p class="gm-Finish-keptLabel">Kept</p>
+    <div class="gm-Finish-dialogList">
       <span>Mail copied to mara.lindqvist@newmail.example.net</span>
       <span>Your Takeout backup from 2 November</span>
       <span>Your checklist in Freeorbit</span>
     </div>
-
     <div class="fo-ConfirmDialog-actions">
       <button type="button" class="fo-Button-button fo-Button-quiet">Keep Gmail dormant</button>
       <button type="button" class="fo-Button-button fo-Button-dangerSolid">Continue to Google</button>

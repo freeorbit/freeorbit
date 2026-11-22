@@ -6,13 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
-  .rows2 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 8px var(--space-3); }
-  .rows2 > div + div { border-top: 1px solid var(--color-border); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .acts { display: flex; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -31,43 +24,45 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Watch for services you missed</h2>
-      </div>
-
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About watching</div>
-          <p class="fo-HelpStrip-body">This app cannot read a Proton mailbox, so it cannot watch mara.lindqvist@newmail.example.net. A newer Takeout shows senders since your first one. It is only read for new senders. Your archive in Prepare and your move stay as they are. Nothing is added to Accounts until you accept it.</p>
+      <section class="gm-Finish-pane" style="flex: 1">
+        <div class="gm-Finish-head">
+          <h2 class="gm-Finish-title">Watch for services you missed</h2>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-
-      <div class="gsteps">
-        <div class="hstack top">
-          <span class="fo-StepNumber-number" aria-hidden="true">1</span>
-          <div class="grow">
-            <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
-            <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small mt-2 fo-Button-wrap">Open Google Takeout <span class="i i-external-link"></span></button>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About watching</div>
+            <p class="fo-HelpStrip-body">This app cannot read a Proton mailbox, so it cannot watch mara.lindqvist@newmail.example.net. A newer Takeout shows senders since your first one. It is only read for new senders. Your archive in Prepare and your move stay as they are. Nothing is added to Accounts until you accept it.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <ol class="gm-Finish-steps">
+          <li class="gm-Finish-step">
+            <span class="fo-StepNumber-number" aria-hidden="true">1</span>
+            <div>
+              <p>Ask Google for a new Takeout with Mail ticked. Google mails you a link when it is ready.</p>
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Google Takeout <span class="i i-external-link"></span></button>
+            </div>
+          </li>
+          <li class="gm-Finish-step">
+            <span class="fo-StepNumber-number" aria-hidden="true">2</span>
+            <div>
+              <p>Pick the new archive. Last looked at the archive from 5 November.</p>
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Choose a newer archive</button>
+            </div>
+          </li>
+        </ol>
+        <p class="gm-Finish-label">
+          <span>New services</span>
+          <span>1 to review</span>
+        </p>
+        <div class="fo-Box-rows">
+          <div class="gm-Finish-row">
+            <span><span class="gm-Finish-name">Dropbox</span><span class="gm-Finish-meta">billing@lumen-energy.test · 3 messages, first on 4 November · Statement</span></span>
+            <span class="gm-Finish-acts"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Dismiss</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Add to Accounts</button></span>
           </div>
         </div>
-        <div class="hstack top">
-          <span class="fo-StepNumber-number" aria-hidden="true">2</span>
-          <div class="grow">
-            <p>Pick the new archive. Last looked at the archive from 5 November.</p>
-            <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small mt-2">Choose a newer archive</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="hstack mt-4"><span class="fo-SectionLabel-label" style="margin: 0">New services</span><span class="small muted push">1 to review</span></div>
-      <div class="rows2 mt-2">
-        <div>
-          <span><span class="medium">Dropbox</span><br><span class="small muted">billing@lumen-energy.test · 3 messages, first on 4 November · Statement</span></span>
-          <span class="acts"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Dismiss</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Add to Accounts</button></span>
-        </div>
-      </div>
-      <p class="small faint mt-2">An added service starts as To do in Accounts. Dismissed services stay dismissed.</p>
+        <p class="gm-Finish-faint">An added service starts as To do in Accounts. Dismissed services stay dismissed.</p>
+      </section>
     </section>
   </div>
 </main>
