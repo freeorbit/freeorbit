@@ -23,43 +23,43 @@
     </div>
 
     <section class="fo-Box-panel fill">
-      <h2 class="h2">Add a company</h2>
-
-      <aside class="fo-HelpStrip-strip mt-3 mb-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About adding a company</div>
-          <p class="fo-HelpStrip-body">A privacy contact is usually in the company's privacy policy, near "data protection" or "your rights". Give at least one way to reach them.</p>
-        </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-
-      <div style="max-width: 640px">
-        <div class="fo-FormRow-row">
-          <span class="fo-FormRow-label">Name:</span>
-          <div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" value="Pike Forms Ltd"></div>
-        </div>
-        <div class="fo-FormRow-row">
-          <span class="fo-FormRow-label">Privacy email:</span>
-          <div class="fo-FormRow-field">
-            <input type="text" class="fo-Field-field fo-Field-invalid" aria-invalid="true" style="display: block; width: 100%" value="privacy at pikeforms">
-            <div class="refused-line"><span class="fo-StepNumber-number" aria-hidden="true">!</span>This is not an email address. It needs a name, an @, and a domain, such as privacy@pikeforms.test.</div>
+      <section>
+        <h2 class="dr-Companies-title">Add a company</h2>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About adding a company</div>
+            <p class="fo-HelpStrip-body">A privacy contact is usually in the company's privacy policy, near "data protection" or "your rights". Give at least one way to reach them.</p>
           </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="dr-Companies-form">
+          <div class="dr-Companies-formRow">
+            <label for="own-name" class="dr-Companies-formLabel">Name:</label>
+            <div class="dr-Companies-formField"><input type="text" id="own-name" class="fo-Field-field dr-Companies-input" placeholder="The company's name" value="Pike Forms Ltd"></div>
+          </div>
+          <div class="dr-Companies-formRow">
+            <label for="own-email" class="dr-Companies-formLabel">Privacy email:</label>
+            <div class="dr-Companies-formField">
+              <input type="text" id="own-email" class="fo-Field-field fo-Field-invalid dr-Companies-input" aria-invalid="true" placeholder="privacy@company.example" value="privacy at pikeforms">
+              <p class="dr-Companies-refusedLine"><span class="dr-Companies-mark" aria-hidden="true">!</span>This is not an email address. It needs a name, an @, and a domain, such as privacy@pikeforms.test.</p>
+            </div>
+          </div>
+          <div class="dr-Companies-formRow">
+            <label for="own-form" class="dr-Companies-formLabel">Web form:</label>
+            <div class="dr-Companies-formField"><input type="text" id="own-form" class="fo-Field-field dr-Companies-input" placeholder="https://"></div>
+          </div>
+          <div class="dr-Companies-formRow">
+            <label for="own-postal" class="dr-Companies-formLabel">Postal address:</label>
+            <div class="dr-Companies-formField"><textarea id="own-postal" class="fo-Field-field fo-Field-area dr-Companies-input" rows="3" placeholder="For a letter by post"></textarea></div>
+          </div>
+          <p class="dr-Companies-muted">At least one of the three.</p>
         </div>
-        <div class="fo-FormRow-row">
-          <span class="fo-FormRow-label">Web form:</span>
-          <div class="fo-FormRow-field"><input type="text" class="fo-Field-field" style="display: block; width: 100%" placeholder="https://"></div>
+        <div class="dr-Companies-actions">
+          <button type="button" class="fo-Button-button fo-Button-primary" disabled>Add Pike Forms Ltd</button>
+          <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+          <span class="dr-Companies-muted">Saved on this computer. The row will say you added it.</span>
         </div>
-        <div class="fo-FormRow-row">
-          <span class="fo-FormRow-label">Postal address:</span>
-          <div class="fo-FormRow-field"><textarea class="fo-Field-field fo-Field-area" style="display: block; width: 100%" placeholder="For a letter by post"></textarea><p class="fo-FormRow-note">At least one of the three.</p></div>
-        </div>
-      </div>
-
-      <div class="hstack mt-5">
-        <button type="button" class="fo-Button-button fo-Button-primary" disabled>Add Pike Forms Ltd</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
-        <span class="small muted">Saved on this computer. The row will say you added it.</span>
-      </div>
+      </section>
     </section>
   </div>
 </main>
