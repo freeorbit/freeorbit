@@ -17,7 +17,7 @@ The state rules are in [states.md](states.md). Chunk 38z closed gaps 1 to 9, and
 | No. | Gap | Closes in |
 | --- | --- | --- |
 | 10 | GuideTabs' Add button takes `busy` and only disables itself. Button and ConfirmDialog draw busy. | 39a |
-| 11 | [Placeholder](pieces/feedback.md#placeholder) is built and no page uses it yet. About 17 empty and loading states are still plain lines; each needs its frame redrawn first. | Its own chunk |
+| 11 | [Placeholder](pieces/feedback.md#placeholder) is built and no page uses it yet. About 17 empty and loading states are still plain lines; each needs its frame redrawn first. | 39c |
 | 12 | A frame cannot draw a state. `frame.css` has no state selector and no state class. | 39a |
 
 ## Tokens and sizes

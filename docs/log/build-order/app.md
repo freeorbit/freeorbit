@@ -52,10 +52,23 @@ The pieces the system lacks, split from 38z at its end on 2026-11-22. Each is de
 - **One drawing each** for the group box frame and for framed rows (gaps 37, 38).
 - **Tokens** for layers, mixing shares, icon sizes, the type pairing, and the two pane widths (gaps 16, 18 to 27).
 
+### 39a
 
-One set of styles for the frames and the ui-kit (D-DS-064). Its Step 3 settles how, and whether pages take their spacing only from layout pieces.
+One set of styles for the frames and the ui-kit (D-DS-064), split in three at its Step 3 on 2026-11-22. The design is in [frames.md](../../design/frames.md#one-set-of-styles).
 
-- **Gate: frame classes.** A frame with an inline style, or a class the shared styles lack, fails the check.
+- **39a1** builds `kit.css` from the ui-kit, with its staleness check and a sample page.
+- **39a2** moves the 160 frames over by script, checked by pixel comparison, and deletes the piece copies from `frame.css`.
+- **39a3** adds the frame check: known classes only, and inline styles for layout only (D-DS-091). It also takes the deferred items: duplicate frames and rows, Reply's table, two old tooltips, the breakpoint.
+- **Left for 39b.** Whether pages take their spacing only from layout pieces, with the page-style gate.
+
+### 39c
+
+Placeholder on every empty, loading, failed, and paused state (D-DS-067, gap 11). Added 2026-11-22 at Ken's ask.
+
+- **Step 2 first.** Each screen's frame is redrawn with the Placeholder, and the designer accepts it, before its page changes.
+- **About 17 places** in the app, Uplink, and Downlink draw their own line today. The chunk start lists them from the code, with each one's frame and story.
+- **Order.** After 39a, so a frame is redrawn once, in the shared styles. Before 39b, so the state check covers Placeholder from its first run.
+- **Loading in a frame.** A loading Placeholder is hidden for its first 300ms, so a frame rendered at once shows nothing. The chunk settles how a frame draws it, such as rendering after the wait.
 
 ### 39b
 
@@ -205,3 +218,8 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-22: 38z done: sizes, gates, and states built; light review with MOD-280 and CMT-074 fixed and MOD-281 left to 39a; the deep screen review of 322 screens deferred by Ken, with app-settings and gm-move-connect read by hand and matching their frames in the changed states.
 - 2026-11-22: 38z2 started on `design/38z2-new-pieces`, ahead of 38x at Ken's choice.
 - 2026-11-22: 38z2 done: Menu, the thin scrollbar, Table, Link, Tooltip, Placeholder, and the remaining tokens; four chunk-start answers (D-DS-086 to D-DS-089); light review fixed UI-024 and PERF-061; the deep screen run, deferred at 38z, compared with a pre-38z baseline (no screen changed over 1.2%), the scrollbar's cost kept by Ken (D-DS-090), 310 screens accepted and 5 left to 38x.
+- 2026-11-22: 39c added, between 39a and 39b: the pages that draw their own empty and loading lines move to Placeholder, frames first (Ken).
+- 2026-11-22: 39a's Step 3 started on `design/39a-one-set-of-styles`.
+- 2026-11-22: 39a's Step 3 done: a proof built the ui-kit's styles into one stylesheet with installed tools, and plain HTML drew 19 controls from it with 652 of about 300,000 pixels differing, all existing drift. Ken chose the built stylesheet (D-DS-092) and layout-only inline styles in frames (D-DS-091). 39a split into 39a1 to 39a3. The 39a note's heading, lost when 38z2's note was added, is back.
+- 2026-11-22: 39a1 started on `design/39a1-build-kit-css`.
+- 2026-11-22: 39a1 done: `pnpm design:kit` and `pnpm design:pieces` write kit.css and pieces.html from the ui-kit, checked in `pnpm check`; the sample page was the first real render of Placeholder and the busy progress bar; light review fixed MOD-285, MOD-286, and TEST-055; screens deferred to 39a2.

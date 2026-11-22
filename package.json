@@ -26,6 +26,8 @@
     "design:annotate": "wf design annotate",
     "design:controls": "node tools/design/controls.mjs",
     "design:looks": "node tools/design/theme-audit.mjs --check",
+    "design:kit": "node tools/design/kit-css.mjs",
+    "design:pieces": "node tools/design/kit-pieces.mjs",
     "check:tools": "wf tools",
     "test:times": "node tools/check/test-times.mjs",
     "release:version": "node tools/release/version.mjs",

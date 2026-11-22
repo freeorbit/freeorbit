@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: fff9be09 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: d732f695 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `d732f695..d732f695` and uncommitted (39a1) | 2026-11-22 | diff |
 | `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
 | `fff9be09..fff9be09` and uncommitted (38x) | 2026-11-22 | diff |
 | `0a8b8071..0a8b8071` and uncommitted (38z2) | 2026-11-22 | diff |
@@ -56,6 +57,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-055](#test-055) | Low | fixed | The kit styles check's compare is untested | tools/design/kit-css.test.mjs |
+| [MOD-286](#mod-286) | Low | fixed | kit.css class names have no collision guard | tools/design/kit-css.mjs:33 |
+| [MOD-285](#mod-285) | Low | fixed | The write-or-check routine is written twice | tools/design/kit-css.mjs:91 |
 | [MOD-284](#mod-284) | Low | fixed | GuideEditor is 144 lines, over the 100-line limit | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:197 |
 | [MOD-283](#mod-283) | Low | fixed | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
 | [CMT-075](#cmt-075) | Low | fixed | missingArchiveLine's comment sits over archiveAsideLine | plugins/uplink/ui/src/text/format.ts:228 |
@@ -395,6 +399,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### TEST-055
+
+**The kit styles check's compare is untested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed at 39a1's end. |
+| Found | 2026-11-22 |
+| Evidence | The tests cover scopedName, withHeader, frameIcons, pretty, and page. Nothing tests that --check fails on a stale or missing file, and the check is the new gate in pnpm check. |
+| Why it matters | A regression in the compare would not show until someone relied on the gate. |
+| Suggestion | Test the shared compare helper for a stale, a missing, and a current file. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-286
+
+**kit.css class names have no collision guard**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed at 39a1's end. |
+| Found | 2026-11-22 |
+| Evidence | scopedName keeps only the style file's basename, so fo-<File>-<class> drops the folder. Every style file has a unique basename today, and nothing enforces it. |
+| Why it matters | Two style files with the same name would produce the same class names; the build would merge their rules silently and --check would still pass. |
+| Suggestion | Fail the build when two style modules share a basename. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### MOD-285
+
+**The write-or-check routine is written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed at 39a1's end. |
+| Found | 2026-11-22 |
+| Evidence | kit-css.mjs and kit-pieces.mjs each have a main() that builds the text, reads the output file or an empty string, compares, prints and exits 1 when it differs, else writes. Only the path and the two messages differ. |
+| Why it matters | Chunk 39b grows this pair, and a third generated file would make a third copy; a change to the check has to be made in each. |
+| Suggestion | One writeOrCheck helper in a small shared module under tools/design, called from both. |
+| Decision | Accept, fix now, 2026-11-22. |
 
 ### MOD-284
 

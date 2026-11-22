@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-092 | 2026-11-22 | Frames link kit.css, a stylesheet a script builds from the ui-kit's own styles with readable class names. frame.css keeps only the shell, layout helpers, and icons. | A look written once reaches the app and the frames, and the ui-kit's code is untouched. A proof built it with installed tools. Ken, 2026-11-22. | active |
+| D-DS-091 | 2026-11-22 | Frames hold 1,049 inline styles and 73 have their own style block. What may a frame still set itself? Layout only | A frame may set widths and placement inline. A color, border, corner, font, or raw gap in a frame fails the check. Matches the rule for pages. | active |
 | D-DS-090 | 2026-11-22 | The thin scrollbar is always visible and takes 12px from every pane that scrolls. Keep it? Keep the thin scrollbar | KDE apps always show a scrollbar, and it tells you a pane scrolls. Panes lose 12px. Frames are not redrawn: a frame draws no scrollbar. | active |
 | D-DS-089 | 2026-11-22 | The group box frame and the framed rows are merged in chunk 39a, with every other style, not in 38z2. | 39a restructures each piece's styles into one set, so merging these now would be done twice. Ken, 2026-11-22. | active |
 | D-DS-088 | 2026-11-22 | Compact density leaves the small, tight, and row heights as they are. | They sit at or near the 24px floor, so shrinking them would break the size rule. Ken, 2026-11-22. | active |

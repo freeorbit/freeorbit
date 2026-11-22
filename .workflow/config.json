@@ -370,6 +370,10 @@
       {
         "name": "look values",
         "command": "pnpm --silent design:looks"
+      },
+      {
+        "name": "kit styles",
+        "command": "pnpm --silent design:kit --check && pnpm --silent design:pieces --check"
       }
     ]
   }
