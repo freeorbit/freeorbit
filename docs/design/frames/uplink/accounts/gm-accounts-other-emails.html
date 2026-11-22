@@ -22,101 +22,100 @@
     <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
   </nav>
 
-  <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-    <div class="fo-HelpStrip-copy">
-      <div class="fo-HelpStrip-title">About the checklist</div>
-      <p class="fo-HelpStrip-body">Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.</p>
+  <section class="gm-Accounts-checklist">
+    <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+      <div class="fo-HelpStrip-copy">
+        <div class="fo-HelpStrip-title">About the checklist</div>
+        <p class="fo-HelpStrip-body">Change the email on each service yourself, then mark what you did. Groups, the order, and the task tags are a suggestion: change any of them.</p>
+      </div>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+    </aside>
+
+    <div class="fo-Box-panel fo-Box-inner gm-ChecklistControls-progress">
+      <div class="fo-Progress-bar gm-ChecklistControls-bar" role="img" aria-label="Done 64, Unsubscribe 9, Delete account 6, Skipped 11, To do 52"><span class="fo-Progress-done" style="width: 45%"></span><span class="fo-Progress-done-mid" style="width: 6%"></span><span class="fo-Progress-done-light" style="width: 4%"></span><span class="fo-Progress-muted" style="width: 8%"></span></div>
+      <div class="gm-ChecklistControls-counts"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done 64</span></span><span>Unsubscribe 9</span><span>Delete account 6</span><span>Skipped 11</span><strong>To do 52</strong></div>
     </div>
-    <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-  </aside>
 
-  <div class="fo-Box-panel tight hstack mb-4 fo-Box-tight" style="gap: var(--space-5)">
-    <div class="fo-Progress-bar" style="width: 300px"><span class="fo-Progress-done" style="width: 45%"></span><span class="fo-Progress-done-mid" style="width: 6%"></span><span class="fo-Progress-done-light" style="width: 4%"></span><span class="fo-Progress-muted" style="width: 8%"></span></div>
-    <span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done 64</span></span>
-    <span class="small secondary">Unsubscribe 9</span>
-    <span class="small secondary">Delete account 6</span>
-    <span class="small secondary">Skipped 11</span>
-    <span class="small strong">To do 52</span>
-  </div>
-
-  <div class="split">
-    <section class="fo-Box-panel fo-Box-tight fill">
-      <label class="fo-SearchField-search mb-2"><span class="i i-search"></span><input type="search" placeholder="Search by name or domain"></label>
-      <div class="hstack tight">
-        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
-        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>To do</span><span class="i i-chevron-down"></span></button></div>
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></button>
-      </div>
-
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Finance · Suggested first</span><span class="fo-ListGroup-count">3</span></button>
-      <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Finance · Suggested first">
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Chase</span><span class="fo-SelectableRow-detail">Sign-up and statement mail</span><span class="row-tag">Change email suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Wise</span><span class="fo-SelectableRow-detail">Receipts</span><span class="row-tag">Change email suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Visa card rewards</span><span class="fo-SelectableRow-detail">Newsletter and sign-up mail</span><span class="row-tag">Unsubscribe suggested</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-      </div></div>
-
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="false"><span class="i i-chevron-right"></span><span class="fo-ListGroup-label">Government</span><span class="fo-ListGroup-count">2</span></button></div>
-
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Unsorted</span><span class="fo-ListGroup-count">1</span></button>
-      <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Unsorted">
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Riverside Climbing</span><span class="fo-SelectableRow-detail">Sign-up mail. No guide yet.</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-      </div></div>
-
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a service</a>
-    </section>
-
-    <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Chase</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">Finance</span>
-        <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-text" aria-haspopup="listbox" aria-expanded="false"><span>Change category</span><span class="i i-chevron-down"></span></button></div>
-        <span class="small accent-text push hstack tight" style="gap: var(--space-1)"><span class="i i-pencil"></span>Edit guide</span>
-      </div>
-
-      <div class="fo-Box-inset hstack tight mt-3 small">
-        <span class="strong">Why it is on your list</span>
-        <span class="secondary">214 messages · 2019–2025 · sign-up, statement</span>
-        <span class="fo-Pill-pill fo-Pill-neutral push">chase.com</span>
-        <span class="fo-Pill-pill fo-Pill-neutral">+2</span>
-      </div>
-
-      <div class="fo-GuideTabs-box mt-2">
-        <div class="fo-GuideTabs-row">
-          <div class="fo-GuideTabs-tabs" role="tablist" aria-label="Tasks"><button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Change email<span class="fo-GuideTabs-suggested">Suggested</span></button>
-          <button type="button" class="fo-GuideTabs-tab fo-GuideTabs-active" role="tab" aria-selected="true">Other emails</button>
-          <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Unsubscribe</button>
-          <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Delete account</button></div>
-          <button type="button" class="fo-GuideTabs-add"><span class="i i-plus"></span>Add a task</button>
-        </div>
-        <div class="fo-GuideTabs-body" role="tabpanel"><div class="fo-Guide-box"><section class="fo-Guide-section">
-          <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Other email addresses</span></button></div>
-          <div class="fo-Guide-body">
-            <p class="fo-Guide-text">Alert and statement addresses are changed under Profile &amp; settings, then Alerts.</p>
-            <div class="fo-Guide-links"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Alerts <span class="i i-external-link"></span></button></div>
+    <div class="fo-SplitPanes-split fo-ListDetail-split">
+      <div class="fo-ListDetail-list"><div class="gm-Checklist-listPanel">
+        <div class="gm-Checklist-toolbar">
+          <label class="fo-SearchField-search"><span class="i i-search"></span><input type="search" placeholder="Search by name or domain" aria-label="Search by name or domain"></label>
+          <div class="gm-Checklist-filters">
+            <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-small" aria-haspopup="listbox" aria-expanded="false" aria-label="Category"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
+            <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-small" aria-haspopup="listbox" aria-expanded="false" aria-label="Status"><span>To do</span><span class="i i-chevron-down"></span></button></div>
+            <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-square gm-Checklist-reorder" aria-label="Reorder, suggested order"><span class="i i-arrow-up-down"></span></button>
           </div>
-        </section>
-        <div class="fo-Guide-sources">
-          <span class="fo-Guide-sourcesTitle">Sources</span>
-          <button type="button" class="fo-Guide-sourceLink">Chase alerts help</button>
-          <span class="fo-Guide-checked">Checked 2 Nov 2026</span>
-        </div></div></div>
-      </div>
+        </div>
 
-      <div class="fo-SectionLabel-label pin">What did you do?</div>
-      <div class="fo-Button-choices" role="group">
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">To do</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Changed the email</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Unsubscribed</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Delete account instead</button>
-        <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Skip</button>
-      </div>
+        <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Finance · Suggested first</span><span class="fo-ListGroup-count">3</span></button>
+        <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Finance · Suggested first">
+          <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Chase</span><span class="fo-SelectableRow-detail">Sign-up and statement mail<span class="gm-Checklist-rowTag">Change email suggested</span></span></span><span class="fo-SelectableRow-trailing"><span class="gm-Checklist-rowStatus">To do</span></span></button>
+          <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Wise</span><span class="fo-SelectableRow-detail">Receipts<span class="gm-Checklist-rowTag">Change email suggested</span></span></span><span class="fo-SelectableRow-trailing"><span class="gm-Checklist-rowStatus">To do</span></span></button>
+          <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Visa card rewards</span><span class="fo-SelectableRow-detail">Newsletter and sign-up mail<span class="gm-Checklist-rowTag">Unsubscribe suggested</span></span></span><span class="fo-SelectableRow-trailing"><span class="gm-Checklist-rowStatus">To do</span></span></button>
+        </div></div>
 
-      <div class="hstack divider" style="padding-top: var(--space-3)">
-        <span class="small muted">Marking a status does not sign in to Chase or send mail.</span>
-        <button type="button" class="fo-Button-button fo-Button-quiet push">Next: Wise<span class="i i-chevron-right"></span></button>
+        <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="false"><span class="i i-chevron-right"></span><span class="fo-ListGroup-label">Government</span><span class="fo-ListGroup-count">2</span></button></div>
+
+        <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Unsorted</span><span class="fo-ListGroup-count">1</span></button>
+        <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Unsorted">
+          <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Riverside Climbing</span><span class="fo-SelectableRow-detail">Sign-up mail. No guide yet.</span></span><span class="fo-SelectableRow-trailing"><span class="gm-Checklist-rowStatus">To do</span></span></button>
+        </div></div>
+
+        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-plus"></span>Add a service</button>
+      </div></div>
+      <div class="fo-PaneHandle-handle" role="separator" aria-orientation="vertical" aria-label="Resize the service list"></div>
+      <div class="fo-ListDetail-detail fo-ListDetail-tight">
+        <div class="fo-PinnedFoot-column">
+        <div class="gm-OpenService-detailHead">
+          <h2 class="gm-OpenService-detailTitle">Chase</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">Finance</span>
+          <div class="fo-Select-box"><button type="button" class="fo-Select-trigger fo-Select-text" aria-haspopup="listbox" aria-expanded="false" aria-label="Change category"><span>Change category</span><span class="i i-chevron-down"></span></button></div>
+          <span class="gm-ServiceGuide-actions"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small"><span class="i i-pencil"></span>Edit guide</button></span>
+        </div>
+
+        <div class="fo-Box-inset gm-ServiceGuide-why"><strong>Why it is on your list</strong><span class="gm-ServiceGuide-facts">214 messages · 2019–2025 · sign-up, statement</span><span class="gm-ServiceGuide-chips"><span class="gm-ServiceGuide-chip">chase.com</span><button type="button" class="gm-ServiceGuide-chip gm-ServiceGuide-more" aria-label="Show 2 more">+2</button></span></div>
+
+        <div class="fo-GuideTabs-box">
+          <div class="fo-GuideTabs-row">
+            <div class="fo-GuideTabs-tabs" role="tablist" aria-label="Tasks"><button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Change email<span class="fo-GuideTabs-suggested">Suggested</span></button>
+            <button type="button" class="fo-GuideTabs-tab fo-GuideTabs-active" role="tab" aria-selected="true">Other emails</button>
+            <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Unsubscribe</button>
+            <button type="button" class="fo-GuideTabs-tab" role="tab" aria-selected="false">Delete account</button></div>
+            <button type="button" class="fo-GuideTabs-add"><span class="i i-plus"></span>Add a task</button>
+          </div>
+          <div class="fo-GuideTabs-body" role="tabpanel"><div class="gm-ServiceGuide-guide">
+          <div class="fo-Guide-box"><section class="fo-Guide-section">
+            <div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Other email addresses</span></button></div>
+            <div class="fo-Guide-body">
+              <p class="fo-Guide-text">Alert and statement addresses are changed under Profile &amp; settings, then Alerts.</p>
+              <div class="fo-Guide-links"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Alerts <span class="i i-external-link"></span></button></div>
+            </div>
+          </section>
+          <div class="fo-Guide-sources">
+            <span class="fo-Guide-sourcesTitle">Sources</span>
+            <button type="button" class="fo-Guide-sourceLink">Chase alerts help</button>
+            <span class="fo-Guide-checked">Checked 2 Nov 2026</span>
+          </div></div></div></div>
+        </div>
+
+          <div class="fo-PinnedFoot-foot"><div class="gm-OpenService-statusBox">
+            <div class="fo-SectionLabel-label">What did you do?</div>
+            <div class="fo-Button-choices" role="group" aria-label="What did you do with Chase?">
+              <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">To do</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Changed the email</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Unsubscribed</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Delete account instead</button>
+              <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Skip</button>
+            </div>
+            <div class="gm-OpenService-statusFoot">
+              <p class="gm-OpenService-statusNote">Marking a status does not sign in to Chase or send mail.</p>
+              <button type="button" class="fo-Button-button fo-Button-quiet">Next: Wise<span class="i i-chevron-right"></span></button>
+            </div>
+          </div></div>
+        </div>
       </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>
