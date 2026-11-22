@@ -15,7 +15,7 @@
    of its own (D-DS-042). */
 .assistantEdge {
   flex: none;
-  z-index: 1;
+  z-index: var(--layer-edge);
   margin-inline: calc(var(--space-1) * -1);
 }
 
@@ -111,7 +111,7 @@
   position: fixed;
   top: 14px;
   right: var(--toggle-inset);
-  z-index: 6;
+  z-index: var(--layer-toggle);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -195,20 +195,10 @@
   color: var(--color-status-progress);
 }
 
+/* A running job is a quiet link (the ui-kit's linkClass); this only cuts a long one. */
 .job {
   overflow: hidden;
-  color: var(--color-text-secondary);
-  text-decoration: none;
   text-overflow: ellipsis;
-}
-
-.job:hover {
-  text-decoration: underline;
-}
-
-.job:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
 }
 
 .more {

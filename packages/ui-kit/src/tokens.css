@@ -50,6 +50,17 @@
   --page-padding-end: 32px;
   --shell-width: 220px;
   --dialog-width: 540px;
+  /* A list beside its item, and the assistant panel, until one is dragged (D-DS-041). */
+  --pane-list-width: 340px;
+  --pane-assistant-width: 340px;
+
+  /* What sits over what, lowest first. */
+  --layer-edge: 1;
+  --layer-tip: 2;
+  --layer-panel: 5;
+  --layer-toggle: 6;
+  --layer-menu: 10;
+  --layer-dialog: 20;
 }
 
 /* Every size of window (APP-25). The one breakpoint: the ui-kit pieces and
@@ -182,6 +193,30 @@ body {
 :is(a, button) > svg.lucide-external-link {
   margin-left: 6px;
   vertical-align: -2px;
+}
+
+/* Every scrolling area shows the same thin scrollbar, in every theme (D-DS-069).
+   The thumb is inset by a clear border, so the strip is wider than the thumb. */
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: calc((var(--scrollbar-size) - var(--scrollbar-thumb-size)) / 2) solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--scrollbar-thumb);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+  background-clip: content-box;
 }
 
 /* A scroll area with more below fades at its cut (D-DS-038, useScrollFade). */

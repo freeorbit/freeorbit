@@ -1,5 +1,5 @@
 import { openPart, type Tell } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Pill } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Pill, Table } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -102,8 +102,7 @@ export function Results({
           <p className={styles.hint}>To retry, connect to your new mailbox on Move first, then come back.</p>
         )}
         <p className={styles.hint}>Sent from {tell.newAddress}, one message each.</p>
-        <div className={styles.tableWrap}>
-          <table className={styles.table}>
+        <Table className={styles.tableWrap}>
             <thead>
               <tr>
                 <th>Person</th>
@@ -114,7 +113,7 @@ export function Results({
             <tbody>
               {rows.map((p) => (
                 <tr key={p.email}>
-                  <td className={styles.strong}>{p.name}</td>
+                  <td>{p.name}</td>
                   <td>{p.email}</td>
                   <td className={styles.result}>
                     {p.outcome === "failed" ? (
@@ -131,8 +130,7 @@ export function Results({
                 </tr>
               ))}
             </tbody>
-          </table>
-        </div>
+        </Table>
         <div className={styles.row}>
           <Button onClick={onBack}>Tell more people</Button>
           <span className={styles.hint}>People already told show as sent.</span>

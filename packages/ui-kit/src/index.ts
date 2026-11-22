@@ -5,6 +5,10 @@
 export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
 export { ConfirmDialog } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
 export { ErrorLine } from "./feedback/ErrorLine/ErrorLine.tsx";
+export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./feedback/Placeholder/Placeholder.tsx";
+export { Tooltip } from "./content/Tooltip/Tooltip.tsx";
+export { Table, TableRow } from "./content/Table/Table.tsx";
+export { linkClass, type LinkTone, TextLink } from "./content/Link/Link.tsx";
 export { counted, grouped } from "./text/format.ts";
 export {
   Guide,
@@ -36,6 +40,7 @@ export { PinnedFoot } from "./layout/PinnedFoot/PinnedFoot.tsx";
 export { PageHeader, type PageHeaderProps, type PathStep } from "./layout/PageHeader/PageHeader.tsx";
 export { PartHeader, type PartHeaderProps } from "./layout/PartHeader/PartHeader.tsx";
 export { Reply } from "./content/Reply/Reply.tsx";
+export { Menu } from "./controls/Menu/Menu.tsx";
 export { Select, type SelectOption } from "./controls/Select/Select.tsx";
 export { SelectableRow } from "./content/SelectableRow/SelectableRow.tsx";
 export { Pill, type PillTone } from "./feedback/Pill/Pill.tsx";

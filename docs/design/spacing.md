@@ -96,14 +96,32 @@ Comfortable is the default density, and Compact is the user's choice in Settings
 
 A size only one piece uses is that piece's own token, with its default in the piece's style, and is in the piece's spec under [pieces/](pieces). `pnpm design:looks` fails a raw size in a ui-kit piece (D-DS-066).
 
+| What | Token | Value |
+| --- | --- | --- |
+| A list beside its item, until dragged | `--pane-list-width` | 340px, from 240 to 600 when dragged |
+| The assistant panel, until dragged | `--pane-assistant-width` | 340px, from 280 to 600 when dragged |
+
+Compact density leaves the small, tight, and row heights as they are, since they sit at the 24px floor (D-DS-088). A row is `--row-height` where it holds text beside a small control, and `--control-height` where it is a control's own row.
+
 These sizes are still raw in app and page styles, so a new piece must not copy them without asking (gaps 20 and 21):
 
 | What | Raw size |
 | --- | --- |
-| A list beside its item | 340px, from 240 to 600 when dragged |
-| The assistant panel | 340px, from 280 to 600 when dragged |
 | A form row's label column | From 120 to 200px |
 | The status bar's progress | 160px; 100px below the breakpoint |
+
+## Layers
+
+What sits over what, lowest first. A piece never writes its own number.
+
+| Token | Value | What |
+| --- | --- | --- |
+| `--layer-edge` | 1 | A pane handle over its border |
+| `--layer-tip` | 2 | A tooltip |
+| `--layer-panel` | 5 | The assistant panel over the page, below the breakpoint |
+| `--layer-toggle` | 6 | The assistant button |
+| `--layer-menu` | 10 | An open list, a calendar |
+| `--layer-dialog` | 20 | A dialog and its overlay |
 
 ## The breakpoint
 

@@ -50,6 +50,11 @@
   cursor: default;
 }
 
+/* On a solid fill the words keep the fill's own text color. */
+.dangerSolid.busy {
+  color: var(--color-on-accent);
+}
+
 .busyMark {
   display: inline-flex;
   animation: turn var(--motion-turn) linear infinite;
@@ -102,11 +107,11 @@
 }
 
 .dangerSolid:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-danger) 85%, var(--color-shade));
+  background: var(--color-danger-hover);
 }
 
 .dangerSolid:active:not(:disabled) {
-  background: color-mix(in srgb, var(--color-danger) 70%, var(--color-shade));
+  background: var(--color-danger-pressed);
 }
 
 .outline {
@@ -180,9 +185,9 @@
 /* The frames' `.arrow`: one glyph in a small square. */
 .square {
   justify-content: center;
-  width: var(--button-square-size, 22px);
-  min-height: var(--button-square-size, 22px);
-  height: var(--button-square-size, 22px);
+  width: var(--button-square-size, var(--control-height-tight));
+  min-height: var(--button-square-size, var(--control-height-tight));
+  height: var(--button-square-size, var(--control-height-tight));
   padding: 0;
   font-size: var(--font-size-small);
 }

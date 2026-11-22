@@ -33,7 +33,7 @@ Running jobs along the bottom of the window, as Dolphin shows progress.
 | Part | Drawn as |
 | --- | --- |
 | Bar | `--statusbar-height` tall on `--color-shell`, with a `--color-border-strong` line above, small secondary text |
-| Running | An icon in `--color-status-progress`, then the first job as a link to its part |
+| Running | An icon in `--color-status-progress`, then the first job as a quiet [Link](content.md#link) to its part |
 | More | The count of other jobs, muted |
 | Percent | At the right, in tabular figures |
 | Progress | A [Progress](feedback.md#progress) bar 160px wide, 100px below the breakpoint (gap 21) |
@@ -55,7 +55,7 @@ Opens and closes the assistant panel. It shows only while the assistant is on.
 
 The assistant, beside the page.
 
-- **Width.** 340px until dragged (gap 21), from 280 to 600px, and the page beside it keeps 720px (D-DS-044).
+- **Width.** `--pane-assistant-width` (340px) until dragged, from 280 to 600px, and the page beside it keeps 720px (D-DS-044).
 - **Edge.** A `--color-border` line at its left, with a pane handle over it.
 - **Reply.** A reply is a [Reply](content.md#reply) with no box. Only the user's question has a bubble, at most 85% of the panel's width.
 - **Below the breakpoint** it slides over the page, 340px wide or 86% of the window if that is less.

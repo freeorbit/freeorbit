@@ -10,9 +10,9 @@ Every icon the app draws, named by what it stands for. One concept has one icon 
 
 | Size | Pixels | Where |
 | --- | --- | --- |
-| `small`, the default | 16 | Inline in text, list rows, statuses |
-| `medium` | 18 | Buttons and the toolbar |
-| `large` | 22 | The sidebar |
+| `small`, the default | `--icon-size-small`, 16 | Inline in text, list rows, statuses |
+| `medium` | `--icon-size-medium`, 18 | Buttons and the toolbar |
+| `large` | `--icon-size-large`, 22 | The sidebar, a placeholder |
 
 - **Drawn** in the color of its text, with the look's `--icon-stroke`.
 - **Decoration.** It is hidden from screen readers. An icon-only button carries the name.
@@ -87,8 +87,8 @@ A service guide (APP-24): one framed box of sections, each open at first.
 | --- | --- |
 | Section header | A chevron, a strong heading, and, when closed, a faint small summary such as "2 steps · 1 link" |
 | Body | A paragraph, or numbered steps, each with a [StepNumber](#stepnumber), indented `--space-7` |
-| Links | Quiet buttons with an outbound arrow, which wrap |
-| Sources | Under the last section: small named links, and the date it was checked at the right |
+| Links | Quiet buttons with an outbound arrow, which wrap, each with a [Tooltip](#tooltip) of its address |
+| Sources | Under the last section: small named links, each with a [Tooltip](#tooltip) of its whole address, and the date it was checked at the right |
 
 - **A link that does not open**, such as an `http` one, shows as plain text: its label and address.
 - **Note.** `GuideNote` shows one pasted note in the same box, with no sections or buttons.
@@ -124,13 +124,46 @@ The assistant's reply, laid out on its panel with no box of its own.
 - **Never markup.** The words are drawn as text, so a reply cannot add elements to the page.
 - **Keyboard.** A table's box takes focus, so the arrow keys scroll it.
 
-## Table and History
+## Table
 
-Two pieces that pages draw themselves today and that move into the ui-kit in 38z (D-DS-071, gap 30). Their specs are written here from those page styles at the move.
+Counts and comparisons in rows and columns (D-DS-071). A wide table scrolls inside its box.
 
-- **Table** holds counts and comparisons. Reply's table is the only one in the ui-kit today.
-- **History** holds dated lines of what happened, the date in a narrow column.
-- **Not pieces.** Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, so they have no spec of their own.
+| Form | For | Drawn as |
+| --- | --- | --- |
+| Plain, the default | A comparison inside a panel | No frame; `--color-border` lines between rows |
+| `framed` | A short list of counts on its own | A frame in `--color-border-strong`, `--radius-large` corners, a `--color-tint` head, tighter rows |
+
+- **Head.** Small muted uppercase words with `--letter-spacing-label`, left-aligned.
+- **Cells.** Body text in tabular figures. The first column names the row, in strong text.
+- **Row.** `TableRow muted` is a row with nothing to show yet, in muted text.
+- **Padding.** `--space-2` and `--space-3`; framed, `--space-1` and `--space-3`, with `--space-2` above the head.
+- **A page sets** a column's width on its cells, and the room around the table.
+- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, and `--table-cell-padding`.
+- **Not pieces.** History, Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, each drawn by one page, so they have no spec here (D-DS-086).
+
+## Link
+
+Words that go somewhere: a path step, a job in the status bar, a link inside a note.
+
+| Tone | For | Drawn as |
+| --- | --- | --- |
+| `quiet`, the default | The window's chrome | Secondary text |
+| `accent` | Inside content | The accent color |
+
+- **States.** Underlined under the pointer, and the focus ring, as [states.md](../states.md#the-rules) says for a link.
+- **`TextLink`** draws an anchor. `linkClass` gives the same drawing to a link the ui-kit cannot render, such as the app router's own.
+- **Not a link.** An action that goes nowhere is a text [Button](controls.md#button).
+
+## Tooltip
+
+A short line shown above one piece on hover and on keyboard focus, such as an icon-only button's name or a whole address.
+
+- **Drawn as** a small framed box `--space-1` above its piece, on `--layer-tip`, at most `--tip-max-width` (320px) wide, in small text.
+- **Place.** `place="below"` puts it under the piece, where there is no room above, as at the top of a page.
+- **Words only.** It never holds anything to click, and the pointer passes through it.
+- **Read aloud.** The piece is told the line describes it. With no text there is no line, and the piece keeps its place and its focus.
+- **Never the system's own tip.** A `title` ignores the theme and the keyboard. Two cut-off names still use one (gap 41).
+- **A look sets** `--tip-border`, `--tip-radius`, `--tip-padding`, `--tip-fill`, `--tip-shadow`, and `--tip-max-width`.
 
 ## StepNumber
 

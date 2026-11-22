@@ -50,6 +50,8 @@ Start from the closest existing frame and change only what the new state changes
 
 A page starts with `<header class="toolbar">`. Dialogs draw the page behind as `.ghost` placeholder blocks, then `<div class="overlay"><div class="dialog">`; the overlay covers the shell.
 
+A frame draws no scrollbar: the app's thin scrollbar and the few pixels it takes are expected in a screen review (D-DS-090).
+
 Do not draw side-by-side containers that scroll together; the scrolling rule is in [design-system.md](design-system.md#every-size-of-window-app-25), and an unclear case goes to the designer.
 
 ## Frames

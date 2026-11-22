@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { commands, percent, unwrap, type PrepareStatus } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, GroupBox, grouped, Icon, Inset, Pill, Table } from "@freeorbit/ui-kit";
 
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -167,7 +167,7 @@ function Connected({
           {status.message}
         </p>
       )}
-      <table className={styles.folders}>
+      <Table framed className={styles.folders}>
         <thead>
           <tr>
             <th>Folder</th>
@@ -182,7 +182,7 @@ function Connected({
             </tr>
           ))}
         </tbody>
-      </table>
+      </Table>
       <div className={styles.row}>
         <Button
           disabled={busy}

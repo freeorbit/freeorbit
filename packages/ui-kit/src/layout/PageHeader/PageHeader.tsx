@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "../../content/Icon/Icon.tsx";
+import { TextLink } from "../../content/Link/Link.tsx";
 import styles from "./PageHeader.module.css";
 
 /** One step of the path above a page title. The last step is the page itself. */
@@ -50,7 +51,7 @@ export function PageHeader({ eyebrow, path, title, status, lead, actions }: Page
         {steps.map((step, index) => (
           <span key={`${index}-${step.label}`} className={styles.step}>
             {index > 0 && <Icon name="next" />}
-            {step.href ? <a href={step.href}>{step.label}</a> : <span>{step.label}</span>}
+            {step.href ? <TextLink href={step.href}>{step.label}</TextLink> : <span>{step.label}</span>}
           </span>
         ))}
       </nav>

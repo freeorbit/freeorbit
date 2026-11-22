@@ -134,11 +134,11 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-/** Sizes from the look (docs/design/looks/breeze.md): 16 inline and in rows, 18 in buttons, 22 in the sidebar. */
+/** Each size's default; the look's `--icon-size-*` tokens set what is drawn (docs/design/looks/breeze.md). */
 const SIZES = { small: 16, medium: 18, large: 22 } as const;
 
 /** A Lucide line icon in the current text color. It is decoration, so screen readers skip it. */
 export function Icon({ name, size = "small" }: { name: IconName; size?: keyof typeof SIZES }) {
   const Glyph = ICONS[name];
-  return <Glyph size={SIZES[size]} aria-hidden focusable={false} className={styles.icon} />;
+  return <Glyph size={SIZES[size]} aria-hidden focusable={false} className={`${styles.icon} ${styles[size]}`} />;
 }

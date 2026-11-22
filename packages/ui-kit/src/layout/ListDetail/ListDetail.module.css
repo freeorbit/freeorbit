@@ -2,7 +2,7 @@
   flex: 1;
   /* A page can narrow the list, as Downlink does beside the assistant panel;
      a dragged width wins (D-DS-043). */
-  --split-start: var(--list-detail-list, 340px);
+  --split-start: var(--list-detail-list, var(--pane-list-width));
 }
 
 .list {

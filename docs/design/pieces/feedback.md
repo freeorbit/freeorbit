@@ -42,11 +42,12 @@ How far something has run: a framed bar, filled in a status color.
 | --- | --- |
 | `progress` | `--color-status-progress` |
 | `done` | `--color-status-done` |
-| `done-mid`, `done-light` | The done color mixed 60% and 35% with the page background, for shares of a list |
+| `done-mid`, `done-light` | `--color-status-done-mid` and `--color-status-done-light`, for shares of a list |
 | `accent` | `--color-accent` |
 | `muted` | `--color-border-strong` |
 
 - **Segments.** `segments` stacks several fills in one bar, such as the checklist's done, unsubscribed, and skipped.
+- **Busy.** `busy` is for when how far is not known: one fill, `--progress-moving-share` (0.35) of the bar, moves along it over `--motion-progress`, and no value is read out. It stands in the middle with reduced motion.
 - **Read aloud** as progress, with its `label`. A bar whose words sit beside it is `decorative` and is skipped.
 - **A look sets** `--progress-height` (default 8px), `--progress-border`, `--progress-radius` (default `--radius-small`), and `--progress-fill`, the empty track.
 
@@ -59,25 +60,27 @@ A short explanation at the top of a step (APP-23), in the info tone.
 | Icon | `info`, in `--color-info` |
 | Title | A strong "About ..." line |
 | Body | One or two lines, secondary text, `--font-size-small` |
-| Hide | Accent words at the right, `--font-size-small` |
+| Hide | A small text [Button](controls.md#button) at the right |
 
-- **Hidden.** Once hidden, an "About this step" link in the same accent words brings it back. The app remembers the choice.
+- **Hidden.** Once hidden, a small text Button, "About this step", brings it back. The app remembers the choice.
 - **A look sets** `--help-border`, `--help-radius` (default `--radius`), `--help-padding`, and `--help-fill`. By default the border mixes 45% of the info color into the surface, and the fill 12%.
 
 ## Placeholder
 
-What a pane shows when it has nothing to list, is loading, has failed, or is paused (D-DS-067). Decided 2026-11-22 and built in 38z, so until then a page keeps what it has (gap 11).
+What a pane shows when it has nothing to list, is loading, has failed, or is paused (D-DS-067). No page uses it yet: each page's own line is replaced when its frame is redrawn (gap 11).
 
 | State | Icon | Lines | Action |
 | --- | --- | --- | --- |
 | Empty | What the list holds, muted | What is missing, then how to get it | The primary button, when it is the expected next action |
-| Loading | None: a moving [Progress](#progress) bar, 160px wide | One muted line, such as "Reading your archive…" | None |
+| Loading | None: a busy [Progress](#progress) bar, `--placeholder-bar-width` (160px) wide | One muted line, such as "Reading your archive…" | None |
 | Failed | `failed`, in `--color-danger` | What failed, then the reason | A quiet "Try again", and at most one text button beside it |
 | Paused | `paused`, muted | What is paused, then what is kept | The primary "Resume" |
 
-- **Drawn as** a column centered in its pane: a `large` icon, a strong line in `--font-size-heading`, and a muted line in `--font-size-small`, at most 340px wide.
+- **Drawn as** a column centered in its pane: a `large` icon, a strong line in `--font-size-heading`, and a muted line in `--font-size-small`, at most `--placeholder-width` (340px) wide.
+- **Props.** `state` is `empty`, `loading`, `failed`, or `paused`. `icon` is for `empty`; `title` and the second line are its words; `action` is its buttons.
 - **Gaps.** `--space-2` between the lines, `--space-4` above the actions, and `--space-3` between two actions.
-- **Loading waits.** It shows only after 300ms, so a fast load never flashes it.
+- **Loading waits.** It shows only after `--motion-wait` (300ms), so a fast load never flashes it.
+- **A look sets** `--placeholder-padding`, `--placeholder-width`, and `--placeholder-bar-width`.
 - **One per pane.** It replaces the pane's content. It never sits beside a list that has rows.
 - **Read aloud.** Failed is announced as an alert, and the others as a status.
 
@@ -101,6 +104,6 @@ A confirmation over the screen, with the consequence written in its body.
 
 - **Tone.** Confirm is the solid danger button. With `tone="primary"`, when nothing is deleted, it is the primary button.
 - **Other props.** `extra` adds one more quiet action. `head` and `aside` add content beside the title and the body. `width` sets another width.
-- **Busy.** `busy` disables the buttons and stops Escape (gap 10).
+- **Busy.** `busy` makes Confirm a busy button, disables the others, and stops Escape.
 - **A look sets** `--dialog-border`, `--dialog-radius` (default `--radius-dialog`), `--dialog-padding`, `--dialog-fill`, `--dialog-shadow`, and `--dialog-width`.
 - **Keyboard.** Escape and a click outside dismiss it, as Cancel does unless `onDismiss` is given. It is read as an `alertdialog`.

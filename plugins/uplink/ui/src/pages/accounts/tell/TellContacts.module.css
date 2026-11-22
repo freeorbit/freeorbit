@@ -217,31 +217,9 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* The results Table: the room above it. */
 .tableWrap {
   margin-top: var(--space-3);
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--font-size-body);
-}
-
-.table th {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--letter-spacing-label);
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.table td {
-  border-top: var(--border-width) solid var(--color-border);
-  padding: var(--space-2) var(--space-3);
-  overflow-wrap: anywhere;
 }
 
 /* The result keeps room for its reason; the address wraps first. */

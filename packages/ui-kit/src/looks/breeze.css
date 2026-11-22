@@ -67,12 +67,29 @@
   --focus-ring-gap: 1px;
 
   --icon-stroke: 1.75;
+  /* The one scrollbar (D-DS-069): a thin thumb with round ends in a strip with no track. */
+  --scrollbar-size: 12px;
+  --scrollbar-thumb-size: 6px;
+  --scrollbar-thumb: var(--color-border-strong);
+  --scrollbar-thumb-hover: var(--color-line-input);
+  /* Inline and in rows, in buttons and the toolbar, and in the sidebar. */
+  --icon-size-small: 16px;
+  --icon-size-medium: 18px;
+  --icon-size-large: 22px;
+  /* How far a group box's title is lifted to sit in its frame's top edge. */
+  --group-title-lift: 11px;
 
   /* What a pressed fill darkens toward. */
   --color-shade: black;
   /* A pressed control's fill, and a pressed primary button's (docs/design/states.md). */
   --color-pressed: color-mix(in srgb, var(--color-surface) 82%, var(--color-shade));
   --color-pressed-accent: color-mix(in srgb, var(--color-accent-soft) 82%, var(--color-shade));
+  /* A solid danger button, under the pointer and pressed. */
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 85%, var(--color-shade));
+  --color-danger-pressed: color-mix(in srgb, var(--color-danger) 70%, var(--color-shade));
+  /* The done color's lighter steps, for shares of a list in one progress bar. */
+  --color-status-done-mid: color-mix(in srgb, var(--color-status-done) 60%, var(--color-bg));
+  --color-status-done-light: color-mix(in srgb, var(--color-status-done) 35%, var(--color-bg));
   /* A refused value's border. Never the danger color. */
   --color-refused: var(--color-text-secondary);
 
@@ -84,8 +101,11 @@
   /* A dialog, an open list, or a calendar fading in, and how far it rises. */
   --motion-slow: 200ms;
   --motion-rise: 4px;
-  /* One turn of a busy mark. */
+  /* One turn of a busy mark, and one pass of a progress bar whose end is not known. */
   --motion-turn: 1s;
+  --motion-progress: 1.2s;
+  /* How long a loading placeholder waits, so a fast load never flashes it. */
+  --motion-wait: 300ms;
   --motion-ease: ease-out;
 
   /* How Breeze draws its pieces: framed buttons and combo boxes with a faint

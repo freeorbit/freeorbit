@@ -20,6 +20,7 @@ export function Progress({
   max = 1,
   tone = "progress",
   segments,
+  busy = false,
   decorative = false,
   className,
 }: {
@@ -28,6 +29,8 @@ export function Progress({
   max?: number;
   tone?: ProgressTone;
   segments?: ProgressSegment[];
+  /** How far is not known: one fill moves along the bar, and no value is read out. */
+  busy?: boolean;
   decorative?: boolean;
   className?: string;
 }) {
@@ -37,10 +40,13 @@ export function Progress({
     ? { "aria-hidden": true }
     : segments
       ? { role: "img", "aria-label": label }
-      : { role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value };
+      : busy
+        ? { role: "progressbar", "aria-label": label }
+        : { role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": max, "aria-valuenow": value };
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")} {...reading}>
-      {fills.map((fill, n) => (
+      {busy && <span className={`${styles[tone]} ${styles.moving}`} />}
+      {!busy && fills.map((fill, n) => (
         <span key={n} className={styles[fill.tone]} style={{ width: share(fill.value) }} />
       ))}
     </div>

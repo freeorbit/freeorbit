@@ -17,11 +17,11 @@
 }
 
 .done-mid {
-  background: color-mix(in srgb, var(--color-status-done) 60%, var(--color-bg));
+  background: var(--color-status-done-mid);
 }
 
 .done-light {
-  background: color-mix(in srgb, var(--color-status-done) 35%, var(--color-bg));
+  background: var(--color-status-done-light);
 }
 
 .progress {
@@ -34,4 +34,27 @@
 
 .muted {
   background: var(--color-border-strong);
+}
+
+/* How far is not known: one fill, a third of the bar, moves along it. It is
+   as wide as the bar, scaled down and slid by a transform alone, so moving
+   it costs no layout (PERF-061). */
+.moving {
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--progress-moving-share, 0.35));
+  animation: move var(--motion-progress) var(--motion-ease) infinite alternate;
+}
+
+@keyframes move {
+  to {
+    transform: translateX(calc(100% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moving {
+    transform: translateX(calc(50% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
+    animation: none;
+  }
 }

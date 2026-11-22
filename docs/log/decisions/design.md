@@ -4,6 +4,11 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-090 | 2026-11-22 | The thin scrollbar is always visible and takes 12px from every pane that scrolls. Keep it? Keep the thin scrollbar | KDE apps always show a scrollbar, and it tells you a pane scrolls. Panes lose 12px. Frames are not redrawn: a frame draws no scrollbar. | active |
+| D-DS-089 | 2026-11-22 | The group box frame and the framed rows are merged in chunk 39a, with every other style, not in 38z2. | 39a restructures each piece's styles into one set, so merging these now would be done twice. Ken, 2026-11-22. | active |
+| D-DS-088 | 2026-11-22 | Compact density leaves the small, tight, and row heights as they are. | They sit at or near the 24px floor, so shrinking them would break the size rule. Ken, 2026-11-22. | active |
+| D-DS-087 | 2026-11-22 | The square Button is 24px, the tight control height, not 22px. | The design system's smallest target is 24px (WCAG 2.5.8), and one token replaces a one-off size. Ken, 2026-11-22. | active |
+| D-DS-086 | 2026-11-22 | History stays a Downlink page layout and does not move to the ui-kit; only Table moves. This replaces the History half of D-DS-071. | Only one page draws the timeline, so by D-DS-071's own rule it is not a shared piece yet. My first advice miscounted its users. Ken, 2026-11-22. | active |
 | D-DS-085 | 2026-11-22 | Motion: how do state changes move? Colors ease over 150ms; dialogs and lists fade in over 200ms | Hover, pressed, selected, and expand or collapse use the existing fast token. A dialog and an open list fade and rise 4px. All of it stops with reduced motion. | active |
 | D-DS-084 | 2026-11-22 | Refused and busy: as drawn? As drawn | Refused: a stronger, doubled border, never red, on every control that takes a value. Busy: a turning mark before the label, muted words, and no clicks. | active |
 | D-DS-083 | 2026-11-22 | Disabled: faint words with no fade? As drawn: faint words, quiet border | Words and marks in the faint color, a border in the quiet line color, no fill, and no fade. | active |

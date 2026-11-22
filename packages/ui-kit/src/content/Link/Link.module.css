@@ -1,0 +1,20 @@
+/* Words that go somewhere (gap 33): underlined under the pointer, with the
+   focus ring. `quiet` sits in the window's chrome, `accent` in content. */
+.link {
+  border-radius: var(--radius-small);
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+
+.accent {
+  color: var(--color-accent);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}

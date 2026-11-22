@@ -22,7 +22,7 @@ An action. One primary button per area is the expected action, and the rest are 
 | --- | --- | --- | --- |
 | `normal` | `--control-height` | `--space-4` | `--font-size-body` |
 | `small` | `--control-height-small` | `--space-3` | `--font-size-small` |
-| `square`, one glyph with an `aria-label` | `--button-square-size`, 22px (gap 16) | None | `--font-size-small` |
+| `square`, one glyph with an `aria-label` | `--button-square-size` (default `--control-height-tight`, D-DS-087) | None | `--font-size-small` |
 | In `Choices` | `--button-choice-height`, 28px | `--space-3` | `--font-size-body` |
 | In `Choices tight` | `--control-height-tight` | `--space-3` | `--font-size-small` |
 
@@ -54,7 +54,7 @@ A search box: the search icon and a bare input inside one frame.
 
 - **Drawn as** a frame in `--color-line-input` on `--color-bg`, `--control-height` tall, with a muted icon.
 - **Label.** The label is the placeholder too, unless a placeholder is given.
-- **Clear.** While it holds text, an X at its end clears it (D-DS-054).
+- **Clear.** While it holds text, an X at its end clears it (D-DS-054), with a [Tooltip](content.md#tooltip) under it.
 - **Keyboard.** Escape clears it.
 - **A look sets** nothing of its own (gap 28).
 
@@ -70,16 +70,17 @@ Pick one from a list. The browser's own select is not used, because its open lis
 
 - **Refused.** `invalid` draws the refused border and sets `aria-invalid`.
 - **Text.** The button and its items are `--font-size-small`. An unset one shows its placeholder in muted text.
-- **Open list.** A raised box under the button, 4px away, as wide as its longest item, at most `--menu-max-width` (420px) wide and `--menu-max-height` (300px) tall.
+- **Open list.** A [Menu](#menu) under the button, as wide as its longest item, at most `--menu-max-width` (420px) wide and `--menu-max-height` (300px) tall.
 - **Long list.** `search` puts a search field at the top of a list `--menu-search-width` (300px) wide. Items may sit under uppercase group names.
 - **A look sets** `--select-border`, `--select-radius`, `--select-padding`, `--select-fill`, and for the open list `--menu-border`, `--menu-radius`, `--menu-fill`, and `--menu-shadow`.
 - **Keyboard.** Up or Down opens it and moves through the items. Enter picks, and so does Space when there is no search. Escape and Tab close it.
 
 ## Menu
 
-The raised list that opens under a control (D-DS-070). Select's open list and DateField's calendar share it. Decided 2026-11-22 and built in 38z; until then each draws its own (gap 34).
+The raised box that opens under a control (D-DS-070). Select's open list and DateField's calendar are both a `Menu`.
 
-- **Drawn as** a box 4px under its control, filled with `--menu-fill`, with `--menu-border`, `--menu-radius`, and `--menu-shadow`.
+- **Drawn as** a box `--space-1` under its control, on `--layer-menu`, filled with `--menu-fill`, with `--menu-border`, `--menu-radius`, and `--menu-shadow`. It fades in and rises.
+- **Placed by its parent.** The control's own box is its parent; the control gives it its role, its width, and what it holds.
 - **Items** are drawn as [Select](#select)'s: small text, `--radius-small` corners.
 - **No right-click menus.** Every action a row has is on the screen, as a button or a link.
 
@@ -115,7 +116,7 @@ A setting that is on or off, and takes effect at once.
 A day, shown as `18 Oct 2026` and typed day first, with a month calendar. The browser's date input follows the system's format, so it is not used.
 
 - **Drawn as** a text field `--date-field-width` (150px) wide, with a calendar button of `--control-height-tight` inside its end.
-- **Calendar.** A raised box `--calendar-width` (240px) wide under the field, one month at a time, Monday first. Its days are `--control-height-small` tall, and its month arrows `--control-height-tight`.
+- **Calendar.** A [Menu](#menu) `--calendar-width` (240px) wide under the field, one month at a time, Monday first. Its days are `--control-height-small` tall, and its month arrows `--control-height-tight`.
 - **Out of range.** A day before `min` or after `max` is faint and cannot be picked.
 - **A look sets** nothing of its own (gap 28).
 - **Keyboard.** Enter in the field takes what was typed. In the calendar the arrow keys move the day, Enter picks it, and Escape closes it.
