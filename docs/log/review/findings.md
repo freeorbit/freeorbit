@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 348f8438 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 0e1a311a on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: 348f8438 on 2026-11-22.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `348f8438..0e1a311a` and uncommitted | 2026-11-22 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -55,8 +57,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [NAME-022](#name-022) | Low | fixed | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
-| [MOD-283](#mod-283) | Low | fixed | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
+| [MOD-291](#mod-291) | Low | fixed | design:frames --update can raise a count, so the falling-only rule has a way round | tools/design/frame-check.mjs:93 |
 | [CMT-076](#cmt-076) | Low | fixed | Three comments that no longer hold | crates/core/src/app/mod.rs:1 |
 
 ## Open
@@ -451,38 +452,21 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### NAME-022
+### MOD-291
 
-**Place means two things in gmail_imap**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | Fixed in 38s, 2026-11-22. 2026-11-22: the type is OnFolder, but the variable and closure parameters holding it are still place (pass.rs:66, :141, :147, :242). 2026-11-22: fixed in 39a2. |
-| Found | 2026-11-22 |
-| Evidence | gmail_imap/mod.rs:291 Place is where a paused read got to; pass.rs:32 Place<'a> is the runtime, session, and folder a pass is on. |
-| Why it matters | One word, two meanings; a reader of walk can take it for the saved place. |
-| Suggestion | Rename the pass one OnFolder. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-283
-
-**Whether a chosen file is missing is decided twice**
+**design:frames --update can raise a count, so the falling-only rule has a way round**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | high |
+| Confidence | medium |
 | Rule | CS-MOD |
-| Note | Fixed at 38x's end. 2026-11-22: BringTakeout.tsx:56 still finds the moved file itself, beside movedFile in format.ts:229. 2026-11-22: fixed in 39a2. |
+| Note | 2026-11-22: --update refuses a count that rose (raised, tested). |
 | Found | 2026-11-22 |
-| Evidence | Prepare.tsx checks status.files.some(file => file.missing) for the button label, and archiveAsideLine in format.ts checks status.files.find(file => file.missing) for the line. |
-| Why it matters | If what counts as moved changes, the line and the button can disagree. |
-| Suggestion | Export one helper from format.ts that both use. |
+| Evidence | --update writes each frame's count as it is now, whatever the old value. The header and the allow file's about line say a count may only fall. countLine sends the user to --update when a count fell. |
+| Why it matters | A frame that adds look values to its style block passes the gate after --update, and the change shows only as a number in frame-allow.json. |
+| Suggestion | Make --update refuse a count above the one allowed, naming the frame, and test it. |
 | Decision | Accept, fix now, 2026-11-22. |
 
 ### CMT-076

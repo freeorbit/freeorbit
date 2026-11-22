@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-283](closed/2026-W47.md#mod-283) | Low | verified | Whether a chosen file is missing is decided twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:326 |
+| [NAME-022](closed/2026-W47.md#name-022) | Low | verified | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
 | [PERF-038](closed/2026-W47.md#perf-038) | High | verified | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
 | [PERF-044](closed/2026-W47.md#perf-044) | Medium | verified | Pausing a Guides run waits for every web task already running | plugins/uplink/backend/src/services/guides/run.rs:288 |
 | [SEC-106](closed/2026-W47.md#sec-106) | Low | verified | A grouped Gmail body fetch holds up to 50 unchecked bodies before the size check | plugins/uplink/backend/src/gmail_imap/pass.rs fetch_bodies |

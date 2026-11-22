@@ -374,6 +374,10 @@
       {
         "name": "kit styles",
         "command": "pnpm --silent design:kit --check && pnpm --silent design:pieces --check"
+      },
+      {
+        "name": "frames",
+        "command": "pnpm --silent design:frames"
       }
     ]
   }

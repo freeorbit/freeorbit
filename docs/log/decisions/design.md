@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-094 | 2026-11-22 | The frame check fails an unknown class and an inline look value. Look values in a frame's own style block are counted per frame, and may only fall. | 78 frames hold 875 such values for page-only drawings; moving them needs the pages' styles in kit.css first (Ken, 2026-11-22). | active |
+| D-DS-093 | 2026-11-22 | Chunk 39a3 is the frame check and the frame leftovers. 39a4 takes the app-side cleanups, and 39a5 builds the pages' styles into kit.css and empties the frames' style blocks. | The cleanups change real pieces and need their own screen run, and the page styles are a migration of their own (Ken, 2026-11-22). | active |
 | D-DS-092 | 2026-11-22 | Frames link kit.css, a stylesheet a script builds from the ui-kit's own styles with readable class names. frame.css keeps only the shell, layout helpers, and icons. | A look written once reaches the app and the frames, and the ui-kit's code is untouched. A proof built it with installed tools. Ken, 2026-11-22. | active |
 | D-DS-091 | 2026-11-22 | Frames hold 1,049 inline styles and 73 have their own style block. What may a frame still set itself? Layout only | A frame may set widths and placement inline. A color, border, corner, font, or raw gap in a frame fails the check. Matches the rule for pages. | active |
 | D-DS-090 | 2026-11-22 | The thin scrollbar is always visible and takes 12px from every pane that scrolls. Keep it? Keep the thin scrollbar | KDE apps always show a scrollbar, and it tells you a pane scrolls. Panes lose 12px. Frames are not redrawn: a frame draws no scrollbar. | active |
