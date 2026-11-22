@@ -44,6 +44,15 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 - **Fix.** The dependency is written as `git+https://`. The kit repo is public, so any machine and CI fetch it with no credentials.
 - **Check.** `pnpm install` adds `freeorbit-workflow 0.1.0`, and `npx wf config` prints the settings.
 
+### A deferred screen review loses the chunk's new screens at the merge
+
+2026-11-22. Open, kit v1.13.0.
+
+- **Symptom.** 39c deferred its screen review with 344 screens due. After the squash merge `npx wf screens scope` listed 322, and the 22 new screens were on neither list, though none was ever accepted.
+- **Cause.** A picture with no mark is due from `origin/main` (`markOf` in the kit's `lib/screens/state.mjs`). Once its chunk is merged nothing has changed since `origin/main`, so it is not due.
+- **Workaround.** After a deferral, list the screen rows with no mark in `.cache/screens/state.json` and run them by name beside the next run. The fix went to the kit's session on 2026-11-23: a screen with no mark stays due until an accept takes it.
+- **Check.** Every row of the three `screens.md` files has a mark in the state file, or is on a due list.
+
 ## Assistant
 
 ### OpenCode Go connects, then every chat fails
@@ -275,6 +284,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** After changing a frame and rendering again, reading `docs/design/review/<area>/<frame>.png` showed the image from before the change. The file's time and hash had changed.
 - **Cause.** The agent's image reader caches by path.
 - **Fix.** Copy the PNG to a new name under `.cache/view/` and read the copy, such as `<frame>-2.png`, then `<frame>-3.png` on the next pass.
+
+### A frame with a moving bar renders differently each time
+
+2026-11-23. Fixed, found in 39b1.
+
+- **Symptom.** `pnpm design:render` with nothing changed rewrote the PNGs of `app-launch` and `gm-prepare-providers-loading`, a different one on each run, 17 to 35 pixels apart.
+- **Cause.** `frame.css` zeroed the motion tokens for what opens and eases, but a busy Progress and a busy button's mark loop on `--motion-progress` and `--motion-turn`. The picture caught them wherever they were. The loading frames came in with 39c, so nobody had rendered one twice.
+- **Fix.** `frame.css` pauses every animation at its start. Four loading frames' bars moved to that start.
+- **Check.** Render the loading frames four times: the same hashes each time.
 
 ## Running the app
 

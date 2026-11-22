@@ -28,6 +28,12 @@ const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$|^docs\/design\/f
 const EVERY = /^(packages\/ui-kit\/src\/tokens\.css|apps\/desktop\/src\/(app\/)?[^/]+\.css|docs\/design\/frames\/shared\/)/;
 /** The shell, mounted on every screen. Its imports reach every screen too. */
 const SHELL = "apps/desktop/src/shell/Shell.tsx";
+/**
+ * The debug app's gallery (D-DS-111). It imports every piece and parts of the
+ * shell, so it only adds its own screens to a file's reach, and never stands
+ * in for the pages that show that file.
+ */
+const GALLERY = "apps/desktop/src/gallery/";
 const FRAME = /^docs\/design\/(?:frames\/(?!shared\/)[^/]+\/(?:[^/]+\/)?([^/]+)\.html|review\/[^/]+\/(?:[^/]+\/)?([^/]+)\.png)$/;
 const PLUGIN_UI = /^plugins\/([^/]+)\/ui\/src\//;
 const PLUGIN_ENTRY = /^plugins\/[^/]+\/ui\/src\/index\.ts$/;
@@ -165,6 +171,7 @@ export function entriesOf(place, files) {
   if (part) return [...files.keys()].filter((path) => path.startsWith(`plugins/${plugin}/ui/src/pages/${part}/`));
   const route = place.match(/^#\/([^/?]+)/)?.[1]?.toLowerCase();
   if (!route) return [];
+  if (route === "gallery") return [...files.keys()].filter((path) => path.startsWith(GALLERY));
   return [...files.keys()].filter((path) => {
     const rest = path.match(/^apps\/desktop\/src\/routes\/(.+)$/)?.[1];
     return rest !== undefined && rest.toLowerCase().startsWith(route);
@@ -188,7 +195,7 @@ export function screenReach(screens, files, graph) {
   const shell = shellFiles(graph);
   return screens.map((screen) => {
     const place = placeOf(parseReach(screen.reach)) ?? "";
-    return { name: screen.name, place, files: closure(entriesOf(place, files), graph), shell };
+    return { name: screen.name, place, gallery: place.startsWith("#/gallery/"), files: closure(entriesOf(place, files), graph), shell };
   });
 }
 
@@ -204,7 +211,16 @@ export function importers(graph) {
  * when it reaches none. A file no screen reaches directly, such as a card in
  * the assistant panel, takes the reach of the files that import it.
  */
-export function reachOfFile(path, reach, by = new Map(), seen = new Set(), top = true) {
+export function reachOfFile(path, reach, by = new Map()) {
+  if (NOT_UI.test(path)) return null;
+  const gallery = reach.filter((screen) => screen.gallery && (path.startsWith(GALLERY) || screen.files.has(path))).map((screen) => screen.name);
+  if (path.startsWith(GALLERY)) return gallery.length ? { kind: "deep", names: gallery } : null;
+  const pages = pagesReached(path, reach, by);
+  if (gallery.length === 0) return pages;
+  return { kind: pages?.kind ?? "deep", names: [...new Set([...(pages?.names ?? []), ...gallery])] };
+}
+
+function pagesReached(path, reach, by, seen = new Set(), top = true) {
   if (NOT_UI.test(path)) return null;
   const found = directReach(path, reach);
   if (found || seen.has(path)) return found;
@@ -212,7 +228,8 @@ export function reachOfFile(path, reach, by = new Map(), seen = new Set(), top =
   const names = new Set();
   let deep = false;
   for (const parent of by.get(path) ?? []) {
-    const up = reachOfFile(parent, reach, by, seen, false);
+    if (parent.startsWith(GALLERY)) continue;
+    const up = pagesReached(parent, reach, by, seen, false);
     if (!up) continue;
     up.names.forEach((name) => names.add(name));
     deep ||= up.kind === "deep";
@@ -233,7 +250,7 @@ function directReach(path, reach) {
   if (EVERY.test(path) || reach.some((screen) => screen.shell.has(path))) {
     return { kind: "deep", names: reach.map((screen) => screen.name) };
   }
-  let hit = reach.filter((screen) => screen.files.has(path));
+  let hit = reach.filter((screen) => !screen.gallery && screen.files.has(path));
   const plugin = path.match(PLUGIN_UI);
   // A plugin file no page imports, such as its entry, reaches that plugin's screens.
   if (hit.length === 0 && plugin) hit = reach.filter((screen) => screen.place.startsWith(`${plugin[1]}|`));

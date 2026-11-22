@@ -37,9 +37,10 @@
   background: var(--color-tint-strong);
 }
 
+/* Inside, since the steps scroll and cut what is outside them (D-DS-124). */
 .step:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
+  outline-offset: calc(-1 * var(--focus-ring-width));
 }
 
 /* The open step is the Breeze selection: a tint with an accent frame. */

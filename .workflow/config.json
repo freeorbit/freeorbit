@@ -378,6 +378,14 @@
       {
         "name": "frames",
         "command": "pnpm --silent design:frames"
+      },
+      {
+        "name": "stale frames",
+        "command": "pnpm --silent design:stale"
+      },
+      {
+        "name": "gallery pictures",
+        "command": "pnpm --silent design:snapshots"
       }
     ]
   }

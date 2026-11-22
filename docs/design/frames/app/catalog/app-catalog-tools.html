@@ -35,7 +35,7 @@
         <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
       </div>
     </div>
-    <section class="fo-Box-panel fill">
+    <div class="fo-Box-panel fill">
       <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
       <p class="secondary mt-2">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</p>
       <div class="hstack tight mt-3">
@@ -43,31 +43,26 @@
         <span class="fo-Pill-pill fo-Pill-neutral">Version 1.2</span>
         <span class="fo-Pill-pill fo-Pill-accent">Works without AI</span>
       </div>
-      <div class="fo-Box-rows mt-4">
-        <div class="fo-Box-row">
-          <div class="fo-Box-grow">
-            <div class="fo-InfoList-title">Your move</div>
-            <div class="fo-InfoList-detail">Prepare done. Move in progress. Accounts and Finish not started.</div>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-primary">Open</button>
-        </div>
+      <div class="fo-Box-inset app-Catalog-move">
+        <div class="app-Catalog-moveText"><div class="app-Catalog-moveTitle">Your move</div><p class="app-Catalog-moveDetail">Prepare done. Move in progress. Accounts and Finish not started.</p></div>
+        <button type="button" class="fo-Button-button fo-Button-primary">Open</button>
       </div>
       <div class="fo-SectionLabel-label mt-4">What it will use</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><span class="fo-InfoList-trailing accent-text">Read-only</span></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><span class="fo-InfoList-trailing accent-text">Can change</span></div>
-      </div>
+      <ul class="fo-InfoList-list fo-Box-rows">
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Read-only</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Can change</span></span></div></li>
+      </ul>
       <div class="fo-SectionLabel-label mt-4">Tools it can use</div>
-      <div class="fo-Box-rows">
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Search the web</div><div class="fo-InfoList-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div></div><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Read a web page</div><div class="fo-InfoList-detail">Sends up to 3 addresses from that search. Uses fetch_page on 192.168.1.20.</div></div><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Allow</span><span class="i i-chevron-down"></span></button></div></div>
-      </div>
+      <ul class="fo-InfoList-list fo-Box-rows">
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Search the web</div><div class="fo-InfoList-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Read a web page</div><div class="fo-InfoList-detail">Sends up to 3 addresses from that search. Uses fetch_page on 192.168.1.20.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Allow</span><span class="i i-chevron-down"></span></button></div></span></div></li>
+      </ul>
       <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
         <button type="button" class="fo-Button-button fo-Button-quiet">Turn off</button>
         <span class="small muted">Hides it and keeps your data.</span>
         <button type="button" class="fo-Button-button fo-Button-danger push">Uninstall</button>
       </div>
-    </section>
+    </div>
   </div>
 </main>
 <script src="../../shared/shell.js"></script>

@@ -29,6 +29,8 @@
     "design:kit": "node tools/design/kit-css.mjs",
     "design:pieces": "node tools/design/kit-pieces.mjs",
     "design:frames": "node tools/design/frame-check.mjs",
+    "design:stale": "node tools/design/frame-markup.mjs",
+    "design:snapshots": "node tools/design/snapshots.mjs",
     "check:tools": "wf tools",
     "test:times": "node tools/check/test-times.mjs",
     "release:version": "node tools/release/version.mjs",

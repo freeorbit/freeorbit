@@ -8,8 +8,8 @@ How to draw, render, check, and compare a frame is in the workflow kit's `design
 
 | Folder | What belongs there |
 | --- | --- |
-| `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. Also `kit.css` and `pieces.html`, both generated, as [One set of styles](#one-set-of-styles) says. |
-| `frames/app` | Every app-shell frame. |
+| `frames/shared` | `frame.css`, every piece a frame is built from, `shell.js`, which draws the shell, and `icons.css`, the Lucide icons, written by `node tools/design/icons.mjs`. Also `kit.css`, `pages.css`, and `pieces.html`, all generated, as [One set of styles](#one-set-of-styles) says. |
+| `frames/app` | Every app-shell frame. `frames/app/gallery` is generated too, as [The gallery](#the-gallery) says. |
 | `frames/uplink` | Every Uplink frame. |
 | `frames/downlink` | Every Downlink frame. |
 
@@ -19,7 +19,7 @@ A later plugin gets its own folder, named with its plugin id (`docs/plugins/<plu
 
 A frame draws each piece from `kit.css`, built from the ui-kit's own styles, so a look reaches the frames and the app alike ([one set of styles](#one-set-of-styles)). `frame.css` holds the shell and the layout helpers. A raw look value in it, such as a 1px border or a 600 weight, fails the look-value check, as in a page style (CS-THEME, [theming.md](theming.md)).
 
-The shell is drawn once, by `shell.js`. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add `<aside class="ai-panel">` after `<main class="content with-panel">`, to a screen that already works without it.
+The shell is drawn once, by `shell.js`. Default screens have the assistant off, so no assistant button shows. Frames whose name ends in `-ai` add `<aside class="ai-panel fo-AssistantPanel-panel">` after `<main class="content with-panel">`, to a screen that already works without it.
 
 ### Skeleton and shell
 
@@ -31,6 +31,8 @@ Start from the closest existing frame and change only what the new state changes
 <head>
 <meta charset="utf-8">
 <title>gm-accounts</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
 </head>
 <body data-nav="gmail">
@@ -56,7 +58,7 @@ Do not draw side-by-side containers that scroll together; the scrolling rule is 
 
 ## One set of styles
 
-How the frames and the app come to draw each piece from the same styles (D-DS-064, D-DS-092). Chunk 39a1 built `kit.css` and the sample page, and 39a2 moved the 160 frames onto it and deleted the copies from `frame.css`.
+How the frames and the app come to draw each piece from the same styles (D-DS-064, D-DS-092). Chunk 39a1 built `kit.css`, 39a2 moved the 160 frames onto it and deleted the copies from `frame.css`, and 39b1 built the gallery.
 
 ```mermaid
 flowchart LR
@@ -77,10 +79,22 @@ flowchart LR
 - **Page styles.** `pnpm design:kit` also builds the app's and each plugin's page styles into `frames/shared/pages.css`. A page's class is `<area>-<File>-<class>` with the frames' prefixes: `gm-Guides-row`, `dr-Overview-blocks`, `app-Settings-swatch` (D-DS-097). A new plugin adds its prefix to `AREAS` in `tools/design/kit-css.mjs`.
 - **A composed class is written twice.** Where a style `composes` another file's class, the frame writes both names, as the app does: `app-FolderMissing-page app-FirstRun-page`.
 - **Kept in step.** Both files are committed, as `icons.css` is. `pnpm check` runs `pnpm design:kit --check` and `pnpm design:pieces --check`, which fail when a file is not what the ui-kit builds to now.
-- **A frame writes the piece's own HTML.** The same elements and attributes the component renders: a real `button`, `disabled`, `aria-pressed`, `aria-selected`.
-- **The sample page.** `frames/shared/pieces.html` draws each piece from `kit.css` with the HTML to copy beside it. `pnpm design:pieces` writes it by rendering the real components, so nobody guesses a piece's elements; its list is `tools/design/kit-pieces.examples.mjs`. Chunk 39b grows it into the gallery.
-- **Icons stay as they are.** A frame draws an icon as `<span class="i i-mail">` from `icons.css`, and the sample page writes each icon that way. An icon `icons.css` lacks stops the page's build, naming it.
+- **A frame writes the piece's own HTML.** The same elements and attributes the component renders: a real `button`, `disabled`, `aria-pressed`, `aria-selected`. Copy it from `shared/pieces.html`.
+- **A drawn state.** Hover, pressed, and focus are `data-show="hover"`, `"pressed"`, or `"focus"` on the element that has that state in the app. `kit.css` draws it as the real one (D-DS-109).
+- **Icons stay as they are.** A frame draws an icon as `<span class="i i-mail">` from `icons.css`, and the gallery writes each icon that way. An icon `icons.css` lacks stops the gallery's build, naming it.
 - **What `frame.css` keeps.** The shell that `shell.js` draws, the layout helpers such as `hstack` and `grow`, the text helpers, and a page's own layout. It draws no piece.
+
+### The gallery
+
+Every ui-kit piece in every form and state, and the assistant panel's parts (D-DS-065, D-DS-112). The shell's sidebar and status bar join in chunk 36 (gap 31).
+
+- **One list.** The samples are in `apps/desktop/src/gallery`, as screens in its `sheets.ts`. A new piece, form, or state gets its sample there in the same change.
+- **Three outputs.** `pnpm design:pieces` renders the real components into `shared/pieces.html`, each sample with its HTML to copy, and into a screen a sheet in `frames/app/gallery`. The debug app draws the same sheet at `#/gallery/<sheet>`, for the screen review. A release build holds no gallery (D-DS-111).
+- **Stale frames.** `pnpm design:stale` fails a frame that writes a piece other than the gallery draws it: another element, outside its part, without a class it always has beside it, or a bare control (D-DS-119). After a piece's markup changes, run `pnpm design:pieces`, then fix the frames it names.
+- **Pictures.** `pnpm design:snapshots` keeps a hash for each sample, with a fresh install's settings and no combinations (D-DS-122).
+  - A changed, new, or dropped picture fails. `--show` writes each change, main's before against after, for an ask page.
+  - `--accept D-DS-NNN [piece]` keeps the new pictures, once the designer's decision is logged (D-DS-110).
+  - On a computer that draws text differently it compares nothing and says so.
 
 ### What a frame may set itself
 
@@ -94,14 +108,14 @@ A frame follows the rule a page follows (D-DS-091). `pnpm design:frames` checks 
 
 A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.js` add four things the app does not need.
 
-- **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in, and a loading Placeholder shows at once (D-DS-104).
+- **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in, and a loading Placeholder shows at once (D-DS-104). An animation is held at its start, so a frame renders the same each time.
 - **A field as wide as its words**, unless the frame sets its width. One too narrow for them ends in an ellipsis.
 - **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
 - **A link first in the stylesheets.** A frame links `kit.css`, then `pages.css`, then `frame.css`, so a page style wins over a piece and a layout helper over both.
 
 ### What frame.css still holds
 
-`frame.css` draws no piece and no page part now (D-DS-098). It holds the shell that `shell.js` draws, the assistant panel's outer frame, the ghost blocks behind a dialog, the layout helpers such as `hstack`, `split`, and `fill`, and the text helpers such as `small` and `muted`.
+`frame.css` draws no piece and no page part now (D-DS-098). It holds the shell that `shell.js` draws, where the assistant panel sits, `whole` for a frame that shows a scrolling part whole, the ghost blocks behind a dialog, the layout helpers such as `hstack`, `split`, and `fill`, and the text helpers such as `small` and `muted`.
 
 ## Frames
 
@@ -129,4 +143,4 @@ Each area's review folder has a `storyboard.md`: a contents line with each secti
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
 - [docs/design/review/downlink](review/downlink), [storyboard](review/downlink/storyboard.md)
 
-How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). Each piece's HTML is on the sample page, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.
+How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). Each piece's HTML is in the gallery, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

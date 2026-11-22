@@ -16,13 +16,14 @@
     <p class="fo-PageHeader-barLead">Say where you live, then pick the companies to ask.</p>
   </header>
 
-  <div class="split" style="grid-template-columns: 260px 1fr">
-    <div class="vstack" style="gap: 0">
+  <div class="fo-PartLayout-layout">
+    <div class="fo-PartLayout-steps">
       <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-globe"></span>Where you live</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-building-2"></span>Companies</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Needs where you live.</span></span></span></button>
     </div>
 
-    <section class="fo-Box-panel fill">
+    <section class="fo-PartLayout-detail">
+      <div style="display: flex; flex-direction: column">
       <h2 class="h2">Where you live</h2>
 
       <aside class="fo-HelpStrip-strip mt-3 mb-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
@@ -38,10 +39,10 @@
           <span class="fo-FormRow-label">Country:</span>
           <div class="fo-FormRow-field">
             <span style="position: relative; display: inline-block">
-              <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>United Kingdom</span><span class="i i-chevron-down"></span></button></div>
-              <div class="fo-Menu-menu fo-Select-menu fo-Select-searchable" style="top: 34px; left: 0"><label class="fo-Select-search"><span class="i i-search"></span><input type="search" placeholder="Search countries"></label><ul class="fo-Select-list" role="listbox"><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Poland</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Portugal</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Romania</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Slovakia</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Slovenia</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Spain</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Sweden</div></li><li role="presentation"><div class="fo-Select-group">Covered: UK GDPR</div><div role="option" aria-selected="true" class="fo-Select-option fo-Select-selected">United Kingdom</div></li></ul></div>
+              <div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>United Kingdom</span><span class="i i-chevron-down"></span></button>
+              <div class="fo-Menu-menu fo-Select-menu fo-Select-searchable" style="top: 34px; left: 0"><label class="fo-Select-search"><span class="i i-search"></span><input type="search" placeholder="Search countries"></label><ul class="fo-Select-list" role="listbox"><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Poland</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Portugal</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Romania</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Slovakia</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Slovenia</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Spain</div></li><li role="presentation"><div role="option" aria-selected="false" class="fo-Select-option">Sweden</div></li><li role="presentation"><div class="fo-Select-group">Covered: UK GDPR</div><div role="option" aria-selected="true" class="fo-Select-option fo-Select-selected">United Kingdom</div></li></ul></div></div>
             </span>
-            <p class="fo-FormRow-note">The EU and EEA countries and the UK are covered in this version.</p>
+            <div class="fo-FormRow-note">The EU and EEA countries and the UK are covered in this version.</div>
           </div>
         </div>
         <div class="fo-FormRow-row">
@@ -50,11 +51,11 @@
         </div>
         <div class="fo-FormRow-row">
           <span class="fo-FormRow-label">Deadline:</span>
-          <div class="fo-FormRow-field"><div>One month from the day the company gets your request. If that day is a Saturday or Sunday, it moves to the Monday, and a public holiday can add a day.</div><p class="fo-FormRow-note">Up to two more months for a complex request, if the company tells you why within the first month.</p></div>
+          <div class="fo-FormRow-field"><div>One month from the day the company gets your request. If that day is a Saturday or Sunday, it moves to the Monday, and a public holiday can add a day.</div><div class="fo-FormRow-note">Up to two more months for a complex request, if the company tells you why within the first month.</div></div>
         </div>
         <div class="fo-FormRow-row">
           <span class="fo-FormRow-label">Regulator:</span>
-          <div class="fo-FormRow-field"><div class="fo-FormRow-control"><span>The Information Commissioner’s Office</span></div><p class="fo-FormRow-note">Where a complaint goes when a company does not answer properly. Free to use.</p></div>
+          <div class="fo-FormRow-field"><div class="fo-FormRow-control"><span>The Information Commissioner’s Office</span></div><div class="fo-FormRow-note">Where a complaint goes when a company does not answer properly. Free to use.</div></div>
         </div>
       </div>
 
@@ -62,6 +63,7 @@
         <button type="button" class="fo-Button-button fo-Button-primary">Use the United Kingdom</button>
         <span class="small muted">You can change this later. A letter already sent keeps the law it was sent under.</span>
       </div>
+    </div>
     </section>
   </div>
 </main>

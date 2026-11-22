@@ -49,7 +49,7 @@ One group of a list: a head that opens and closes it, and its rows in one framed
 
 - **Head override.** `head` takes the head's place, such as reorder arrows, and the group then stays open.
 - **Frame.** The frame, the fill, and the lines between rows are [Box's framed rows](layout.md#box), so a look sets them once, with `--rows-border`, `--rows-radius`, and `--rows-fill` (D-DS-095).
-- **Keyboard.** The head is a `button` with `aria-expanded`.
+- **Keyboard.** The head is a `button` with `aria-expanded`. A focused row draws its ring inside the frame (D-DS-124).
 
 ## InfoList
 

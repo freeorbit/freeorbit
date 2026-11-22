@@ -4,7 +4,9 @@
 // the Vite the app already builds with.
 //
 //   - docs/design/frames/shared/kit.css: the ui-kit's own styles, and the app
-//     shell's. A class is fo-<File>-<class>: `.primary` in Button.module.css is
+//     shell's. Its hover, pressed, and focus rules also match
+//     data-show="hover", "pressed", or "focus", so a still page draws them
+//     (D-DS-109). A class is fo-<File>-<class>: `.primary` in Button.module.css is
 //     `fo-Button-primary`.
 //   - docs/design/frames/shared/pages.css: the app's and each plugin's page
 //     styles. A class is <area>-<File>-<class>, with the frames' prefixes
@@ -21,6 +23,7 @@ import { createRequire } from "node:module";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { withShown } from "../../apps/desktop/src/gallery/shown.ts";
 import { writeOrCheck } from "./generated.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
@@ -144,7 +147,7 @@ async function build() {
   const kitCss = await buildSheet("kit", (work) => [`export * from ${JSON.stringify(`./${relative(work, KIT)}`)};`, ...styleModules(SHELL).map((path, n) => from(work, path, n, "shell"))], KIT_HEADER);
   const pagesCss = await buildSheet("pages", (work) => pages.map((path, n) => from(work, path, n, "page")), PAGES_HEADER);
   return [
-    { path: join(SHARED, "kit.css"), built: kitCss },
+    { path: join(SHARED, "kit.css"), built: withShown(kitCss) },
     { path: join(SHARED, "pages.css"), built: pagesCss },
   ];
 }

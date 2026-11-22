@@ -77,6 +77,7 @@ The one program the user installs.
   | `app/` | App-wide state and boot: `appState`, `ErrorBoundary`, `resumeOffer`. Its CSS counts for every screen in the screen review |
   | `shell/` | The frame around every page: `Shell`, `AppLogo`, the hand-over dialog. `shell/assistant/` holds the assistant panel and its pieces |
   | `parts/` | Pieces several pages or the shell use, such as the backup and restore dialogs and their dialog text |
+  | `gallery/` | The samples of every ui-kit piece, for the design gallery and its debug-only screen ([frames.md](../design/frames.md#the-gallery)) |
   | `routes/<page>/` | One folder per page, with its own logic beside it: `catalog/`, `first-run/`, `folder-missing/`, `resume/`, `plugin/`, `settings/` |
 
 ### `crates/core`
@@ -217,6 +218,7 @@ Freeorbit's own design scripts. The app does not use them.
 
 - `icons.mjs` writes the icon sheet, and `app-icon.mjs` the app icons.
 - `controls.mjs` and `theme-audit.mjs` are the control and look-value checks.
+- `kit-pieces.mjs` writes the gallery from the real components, with `gallery-build.mjs` and `browser.mjs`. `frame-markup.mjs` is the stale-frame check, and `snapshots.mjs`, with `png.mjs`, the gallery's picture check.
 - `screen-scope.mjs` gives the screen review's light and deep lists from Freeorbit's import graph.
 - Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The screen review is its `wf screens`, run as `pnpm screens`.
 

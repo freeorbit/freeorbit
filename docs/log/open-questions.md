@@ -98,6 +98,7 @@ None.
 | Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 |
 | Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
 | Q-140 | 40 screens the 37f deep run flagged but no one has read in full, among them Catalog boxes and Accounts assistant panes cut short. Which are faults? | designer | developer | none | 2026-11-19 |
+| Q-141 | 56 screens have never been shot and accepted, 39c's 22 and the gallery's 34, and leave the due list when 39b1 merges. Does any hold a fault? | designer | developer | none | 2026-11-23 |
 
 - **Q-139.** The app says "The reworded letter is beside yours. Nothing changes until you choose Use this." where the frame shows the model's reply naming what it kept. Found in 37f's rerun; the address field clipping there is fixed.
   - Revisit when: the next Downlink assistant chunk, or the designer's next frame review.
@@ -233,3 +234,10 @@ None.
 - **Q-140.** 38r's read, 2026-11-22: 18 of its 21 screens accepted. Left open, as likely app faults at 1280x800 (Ken): gm-accounts-tell-guided (steps 3 and 4 run past the message panel, no scroll sign; a stray "." line in the body), gm-accounts-ai-find and gm-ai-tool-ask (with the assistant open the detail is squeezed: "No guide yet" clipped, Write and Find out of view). Their frames also predate D-DS-048's layout.
 - **Q-140.** 37s's deep run, 2026-11-22: 241 accepted; left open with the three above, as faults (Ken): gmail-assess-file-gone (a moved Takeout file still reads "0 B. The file is unchanged", with no choose again or forget) and gm-accounts-edit-guide (Cancel and Save out of view under a cut-off empty section). All five go to chunk 38x.
 - **Q-140.** 38x, 2026-11-22: the five named faults are fixed and accepted. The other screens were accepted at 38z2 on a pixel comparison with a pre-38z baseline, not read against their frames, so whether any of them is a fault is still open.
+- **Q-141.** Revisit when: the next screen review run, 39b2's included: run them by name beside it
+- **Q-141.** Ken deferred them with 39b1's review, 2026-11-23. A deferral keeps only screens that have a mark (the kit fault in the troubleshooting log), so their names are kept here.
+  - The gallery's 34: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
+  - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
+  - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.
+  - 39c's, Uplink Accounts and Guides: `gm-accounts-checklist-none`, `gm-accounts-scan-needs-archive`, `gm-accounts-scan-none`, `gm-accounts-tell-loading`, `gm-accounts-tell-needs-archive`, `gm-guides-find-none`, `gm-guides-review-none`, `gm-guides-shiplist-none`.
+  - 39c's, Uplink's other parts: `gm-finish-failed`, `gm-move-failed`, `gm-move-needs-prepare`, `gm-prepare-providers-loading`, `gm-prepare-setup-none`, `gm-prepare-size-none`.

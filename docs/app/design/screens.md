@@ -70,6 +70,47 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-handover-sent` | APP-37, GM-33 | `gmail-updates-downlink-on › go #/plugins/uplink/accounts › click "Send to Downlink" › click "Send 11 services"` | Uplink's Accounts after a send.<br>• Under the tabs: 11 services sent to Downlink on 4 Nov<br>• Names and domains only; Downlink shows which were new<br>• Open Downlink, and the checklist unchanged |
 | `app-handover-loading` | APP-37 | cannot: the list loads inside the 300 ms the Placeholder waits | The hand-over dialog while its list loads.<br>• A loading Placeholder in the dialog's body; Send waits (39c) |
 
+## Gallery
+
+Every piece in every form and state, on a screen only a debug build has (D-DS-111). These frames are generated: change `apps/desktop/src/gallery`, then run `pnpm design:pieces`. A new sheet there gets its row here.
+
+| Frame | Stories | Reach | What it shows |
+| --- | --- | --- | --- |
+| `app-gallery-buttons` | none | `gmail-fresh › go #/gallery/buttons` | Buttons, in every form and state. |
+| `app-gallery-buttons-more` | none | `gmail-fresh › go #/gallery/buttons-more` | Buttons, more forms, in every form and state. |
+| `app-gallery-button-sizes` | none | `gmail-fresh › go #/gallery/button-sizes` | Button sizes and rows, in every form and state. |
+| `app-gallery-fields` | none | `gmail-fresh › go #/gallery/fields` | Fields, in every form and state. |
+| `app-gallery-search-and-rows` | none | `gmail-fresh › go #/gallery/search-and-rows` | Search and form rows, in every form and state. |
+| `app-gallery-dates` | none | `gmail-fresh › go #/gallery/dates` | Dates, in every form and state. |
+| `app-gallery-calendar` | none | `gmail-fresh › go #/gallery/calendar` | The calendar, in every form and state. |
+| `app-gallery-select` | none | `gmail-fresh › go #/gallery/select` | Select, in every form and state. |
+| `app-gallery-ticks` | none | `gmail-fresh › go #/gallery/ticks` | Tick boxes and radios, in every form and state. |
+| `app-gallery-cards` | none | `gmail-fresh › go #/gallery/cards` | Cards and joined buttons, in every form and state. |
+| `app-gallery-switch` | none | `gmail-fresh › go #/gallery/switch` | Switch and Menu, in every form and state. |
+| `app-gallery-status` | none | `gmail-fresh › go #/gallery/status` | Status, pills, and progress, in every form and state. |
+| `app-gallery-lines` | none | `gmail-fresh › go #/gallery/lines` | Help and lines, in every form and state. |
+| `app-gallery-placeholder` | none | `gmail-fresh › go #/gallery/placeholder` | Placeholder, in every form and state. |
+| `app-gallery-dialog` | none | `gmail-fresh › go #/gallery/dialog` | Confirm dialog, in every form and state. |
+| `app-gallery-icons` | none | `gmail-fresh › go #/gallery/icons` | Icons and small parts, in every form and state. |
+| `app-gallery-links` | none | `gmail-fresh › go #/gallery/links` | Links and tooltips, in every form and state. |
+| `app-gallery-rows` | none | `gmail-fresh › go #/gallery/rows` | Selectable rows, in every form and state. |
+| `app-gallery-groups` | none | `gmail-fresh › go #/gallery/groups` | List groups and info lists, in every form and state. |
+| `app-gallery-tables` | none | `gmail-fresh › go #/gallery/tables` | Tables, in every form and state. |
+| `app-gallery-guide` | none | `gmail-fresh › go #/gallery/guide` | Guide, in every form and state. |
+| `app-gallery-guide-tabs` | none | `gmail-fresh › go #/gallery/guide-tabs` | Guide tabs, in every form and state. |
+| `app-gallery-overview` | none | `gmail-fresh › go #/gallery/overview` | Overview blocks, in every form and state. |
+| `app-gallery-reply` | none | `gmail-fresh › go #/gallery/reply` | Reply, in every form and state. |
+| `app-gallery-boxes` | none | `gmail-fresh › go #/gallery/boxes` | Boxes, in every form and state. |
+| `app-gallery-headers` | none | `gmail-fresh › go #/gallery/headers` | Headers, in every form and state. |
+| `app-gallery-tabs` | none | `gmail-fresh › go #/gallery/tabs` | Page tabs, in every form and state. |
+| `app-gallery-part` | none | `gmail-fresh › go #/gallery/part` | Part page, in every form and state. |
+| `app-gallery-panes` | none | `gmail-fresh › go #/gallery/panes` | Panes, in every form and state. |
+| `app-gallery-frames` | none | `gmail-fresh › go #/gallery/frames` | Grids and feet, in every form and state. |
+| `app-gallery-assistant` | none | `gmail-fresh › go #/gallery/assistant` | Assistant: the conversation, in every form and state. |
+| `app-gallery-assistant-proposal` | none | `gmail-fresh › go #/gallery/assistant-proposal` | Assistant: a proposal, in every form and state. |
+| `app-gallery-assistant-parts` | none | `gmail-fresh › go #/gallery/assistant-parts` | Assistant: the parts, in every form and state. |
+| `app-gallery-assistant-ask` | none | `gmail-fresh › go #/gallery/assistant-ask` | Assistant: asking, in every form and state. |
+
 ## Screens with no frame
 
 Test states that no frame draws, checked for faults: anything cut off, squeezed, or out of view. Each is compared with its last accepted pictures, since there is no frame to compare with. 38i draws the resume offer from the app (D-APP-062).

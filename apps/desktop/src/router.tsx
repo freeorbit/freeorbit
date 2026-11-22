@@ -3,6 +3,7 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   Outlet,
   redirect,
 } from "@tanstack/react-router";
@@ -93,9 +94,22 @@ const pluginPartRoute = createRoute({
   component: PluginPart,
 });
 
+// The gallery of every piece, in a debug build only (D-DS-111). A production
+// build drops the route and the import with it.
+const galleryRoutes = import.meta.env.DEV
+  ? [
+      createRoute({
+        getParentRoute: () => rootRoute,
+        path: "/gallery/$sheet",
+        component: lazyRouteComponent(() => import("./gallery/GalleryScreen.tsx"), "GalleryScreen"),
+      }),
+    ]
+  : [];
+
 const routeTree = rootRoute.addChildren([
   homeRoute,
   firstRunRoute,
+  ...galleryRoutes,
   shellRoute.addChildren([catalogRoute, resumeRoute, settingsRoute, pluginRoute, pluginPartRoute]),
 ]);
 

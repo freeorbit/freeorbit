@@ -75,15 +75,31 @@ Placeholder on every empty, loading, failed, and paused state (D-DS-067, gap 11)
 
 ### 39b
 
-The gallery and the gates that need the spec as data (D-DS-065, D-DS-066).
+The gallery and the gates that need it (D-DS-065, D-DS-066). Split in two at its start on 2026-11-23 (D-DS-107).
 
-- **Spec as data.** The piece specs' tables move to one data file that writes the docs.
-- **Gate: spec in step.** A piece, form, size, or token in the ui-kit and not in the spec, or the reverse, fails.
-- **Gate: state coverage.** A piece without a state its spec requires fails.
-- **Gate: page styles.** A page style that sets a color, border, font, or corner fails; so does a raw `button` or `input` in a page.
-- **Gate: gallery snapshots.** Every piece and state, for each look, theme, and density; a changed picture needs the designer's yes.
-- **Gate: allow lists.** A new allow-list entry names a decision.
-- **From 39c.** MOD-297: five pages write the same column so a Placeholder fills its pane. It is settled with the page-spacing question.
+### 39b1
+
+The gallery, and what keeps it true.
+
+- **Every piece.** Each ui-kit piece in every form and state, composite ones included, and the assistant panel's drawn parts, exported from the app (D-DS-112). The shell's sidebar and status bar wait for 36 with gap 31.
+- **Drawn states.** `kit.css` also answers to `data-show="hover"`, `pressed`, and `focus`, so a still page and a frame can draw them (D-DS-109, gap 12).
+- **Gate: gallery snapshots.** A committed hash for each piece and state, drawn with a fresh install's settings only (D-DS-110, D-DS-122). A changed picture is shown before against after and needs the designer's yes, named by a decision ID.
+- **Gate: stale frames.** A frame whose piece markup differs from the gallery's fails. Today's are fixed by script and compared by pixel; a visible change goes to the designer.
+- **In the app.** A debug-only route draws the same samples, and the screen review shoots it beside the static page (D-DS-111).
+- **Screens.** The 22 screens 39c's deferral lost were to run by name. Ken deferred them with 39b1's own review, and Q-141 keeps the names.
+
+### 39b2
+
+The gates that read the spec.
+
+- **Gate: spec in step.** The check reads the spec's docs as they are (D-DS-108). A piece, form, size, or token in the ui-kit and not in the spec, or the reverse, fails.
+- **Gate: state coverage.** Each piece lists the states it can be in, and needs a style and a gallery sample for each. Ken sees the list.
+- **Gate: page styles.** A count for each file of color, border, fill, corner, and font lines, which may fall and never rise (D-DS-113).
+- **Gate: raw controls.** A raw `button` fails too; today's eight are allowed, each with its reason (D-DS-115).
+- **Gate: allow lists.** Every entry names a decision; D-DS-116 covers the 20 there at the start.
+- **Gaps.** One label spacing (43, D-DS-117), and the raw-size count becomes the rule (21, D-DS-118).
+- **Spacing.** A page places with space tokens (D-DS-114); MOD-297 is rejected on it.
+- **A token for the ring drawn inside** (MOD-301, deferred from 39b1's review): five styles write the same calc.
 
 ### 38i
 
@@ -252,3 +268,11 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-22: Ken accepted the words and both drift fixes (`39c-words`, D-DS-105, D-DS-106). The 23 places draw Placeholder and gap 11 is closed. The states no scenario reaches were forced in the app with a stubbed command: loading, failed, and Try again on Move, Finish, Tell, launch, hand-over, and the ship list in a developer build.
 - 2026-11-22: 39c's light review: nothing new in security or performance. Six findings triaged: UI-028, UI-029, MOD-298 (LoadFailed, and `reload` from useLive), and ARCH-013 fixed, MOD-297 deferred to 39b, UI-030 rejected. MOD-294 is fixed.
 - 2026-11-22: 39c done: gap 11 closed, with 182 frames. Ken deferred the chunk-end screen review (`screens-run`), so the 344 screens it reaches through shared code stay due for the next run, 39b's at the earliest. The changed screens a scenario opens were compared with their frames by the main session while building, not by blind readers, and none is accepted.
+- 2026-11-22: 39b started on `design/39b-gallery-gates` on Ken's word, after 39c merged (PR 267). A correction to 39c's line above: 322 screens stayed due after the merge, not 344. The 22 new ones have no mark, so they count from `origin/main` and fell off the list when it moved; 39b runs them by name.
+- 2026-11-23: 39b split at its start (`39b-start`): 39b1 the gallery, snapshots, and stale frames, 39b2 the other gates (D-DS-107 to D-DS-121). Ken took every recommendation and left the snapshot looks to the agent, which took nine. Test data for APP-26 and APP-39 to APP-43 waits for 36's start. At Ken's word the kit fault behind the lost screens went to the kit's session.
+- 2026-11-23: Ken set the snapshots to a fresh install's settings only, replacing the agent's nine looks: combinations on every `pnpm check` are too granular and cost too much (D-DS-122). 39b1's build is paused at Ken's word.
+- 2026-11-23: 39b1 resumed at Ken's word. Built: the gallery (313 samples on 34 sheets) as a page, frames, and a debug-only screen; the stale-frame check, which catches both of 39a's misses; and the picture check, about 4 s. 212 markup faults were fixed with no pixel moved, and 68 frames redrawn from the app's markup wait on Ken.
+- 2026-11-23: Ken took all seven on ask page `39b1-verdicts`: the redrawn frames (D-DS-123), three focus rings drawn inside (D-DS-124), checked in the app, and the pictures as the first baseline (D-DS-125).
+- 2026-11-23: 39b1's light code review found nothing for security or performance. Ken accepted MOD-299 and TEST-056, both fixed with a test that fails without the fix, rejected MOD-300, and deferred MOD-301, the inset ring token, to 39b2.
+- 2026-11-23: Ken deferred 39b1's screen review (ask page `screens-run`), so no screen was shot. The screens never accepted, 39c's 22 and the gallery's 34, leave the due list at the merge (the kit fault in the troubleshooting log); whether they run by name, as `39b-start` said for the 22, is asked of Ken.
+- 2026-11-23: 39b1 done: Ken deferred the 56 never-accepted screens too, kept by name in Q-141. Next is 39b2.

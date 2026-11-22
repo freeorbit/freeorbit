@@ -8,6 +8,8 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-300](closed/2026-W48.md#mod-300) | Info | rejected | The gallery's types.ts also holds two helpers | apps/desktop/src/gallery/types.ts:39 |
+| [MOD-297](closed/2026-W48.md#mod-297) | Low | rejected | The column that lets a Placeholder fill its pane is written five times | packages/ui-kit/src/feedback/Placeholder/Placeholder.module.css:4 |
 | [UI-030](closed/2026-W47.md#ui-030) | Low | rejected | Tell's No contacts match stays a paragraph | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:219 |
 | [MOD-282](closed/2026-W47.md#mod-282) | Low | verified | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 | [MOD-281](closed/2026-W47.md#mod-281) | Low | verified | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |

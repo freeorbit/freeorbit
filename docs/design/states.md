@@ -2,7 +2,7 @@
 
 How each piece you can act on is drawn in each state, in every look (D-DS-079 to D-DS-085). Frames and UI code follow it. A new piece picks its kind below and adds no state drawing of its own.
 
-How Breeze's values fill these rules is in [its file](looks/breeze.md#states-and-motion). The ui-kit builds them with `:hover`, `:active`, `:focus-visible`, `:disabled`, and `aria-invalid`.
+How Breeze's values fill these rules is in [its file](looks/breeze.md#states-and-motion). The ui-kit builds them with `:hover`, `:active`, `:focus-visible`, `:disabled`, and `aria-invalid`. A still page draws the first three with `data-show` ([frames.md](frames.md#one-set-of-styles)).
 
 ## The rules
 
@@ -48,6 +48,7 @@ Where a piece's shape makes its kind's rule impossible, it does this instead. No
 | Piece | What differs |
 | --- | --- |
 | Joined buttons | The ring and the selection's line are drawn inside, so the buttons stay joined. |
+| A row in a list group or a list beside its item, a part page's step | The ring is drawn inside, since the box around it would cut it (D-DS-124). |
 | Guide section header | The ring is drawn inside the box. On hover its chevron steps up, since its heading is already the strongest text. |
 | Box row, calendar day | The selection's line is drawn inside, so the row keeps its size. |
 | Tick box, radio | On is the accent fill or dot, not the shared selection. Mixed is a dash on the accent fill. |

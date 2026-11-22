@@ -12,19 +12,18 @@ Each row was read from the styles on 2026-11-22, as in [the audit](../research/d
 
 ## States
 
-The state rules are in [states.md](states.md). Chunk 39c closed gap 11, 38z closed gaps 1 to 9, and 38z2 closed the token and piece gaps it could without restructuring styles.
+The state rules are in [states.md](states.md). Chunk 39b1 closed gap 12, 39c closed gap 11, 38z closed gaps 1 to 9, and 38z2 closed the token and piece gaps it could without restructuring styles.
 
 | No. | Gap | Closes in |
 | --- | --- | --- |
-| 12 | A frame draws disabled, pressed, selected, refused, and partly ticked from the piece's own HTML. Hover and the focus ring have no attribute, so no frame shows them. | 39b |
 
 ## Tokens and sizes
 
 | No. | Gap | Closes in |
 | --- | --- | --- |
 | 20 | The assistant button is a raw 32px, 14px from the top and 16px from the right, in the shell's styles. | 36 |
-| 21 | Page styles hold 76 raw sizes, which the check counts and lets fall, never rise. | 39b |
-| 43 | Uppercase labels have two letter-spacing tokens: the ui-kit uses `--letter-spacing-label`, and four page styles use `--letter-spacing-caps`. No rule says which is for what. | 39b |
+| 21 | Page styles hold 76 raw sizes, which the check counts and lets fall, never rise. | 39b2 |
+| 43 | Uppercase labels have two letter-spacing tokens: the ui-kit uses `--letter-spacing-label`, and four page styles use `--letter-spacing-caps`. No rule says which is for what. | 39b2 |
 | 28 | A look cannot reach Switch, DateField, SearchField, Pill, Status, GroupBox, OverviewBlock, SelectableRow, InfoList, or a tab's shape. They have no component tokens. | 36 |
 
 ## Pieces
@@ -32,7 +31,7 @@ The state rules are in [states.md](states.md). Chunk 39c closed gap 11, 38z clos
 | No. | Gap | Closes in |
 | --- | --- | --- |
 | 31 | The shell sidebar, the status bar, and the assistant button are drawn in the app's shell styles, where a look's component tokens do not reach. | 36 |
-| 40 | No page shows every piece in every state, and no check fails a piece that lacks one. | 39b |
+| 40 | The gallery shows each piece in its states (39b1), but no check fails a piece that lacks one. | 39b2 |
 | 45 | Some panes draw nothing while they load, such as Uplink's Finish and Downlink's Requests. Left out of 39c, which replaced lines that existed (Ken, 2026-11-22). | Not planned |
 
 ## Brand

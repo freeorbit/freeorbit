@@ -34,7 +34,7 @@
         <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false" disabled><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Leave Google Photos</span><span class="fo-SelectableRow-detail">Not built yet.</span></span></button>
       </div>
     </div>
-    <section class="fo-Box-panel fill">
+    <div class="fo-Box-panel fill">
       <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
       <p class="secondary mt-2">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</p>
       <div class="hstack tight mt-3">
@@ -43,19 +43,19 @@
         <span class="fo-Pill-pill fo-Pill-accent">Works without AI</span>
       </div>
       <div class="fo-SectionLabel-label mt-4">What it will use</div>
-      <div class="fo-Box-rows" style="overflow: hidden; min-height: 0; flex: 1">
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="fo-InfoList-trailing accent-text">Read-only</span></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="fo-InfoList-trailing accent-text">Can change</span></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Read Gmail over IMAP with an app password, if you choose that Advanced option. The server is imap.gmail.com unless you change it.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="fo-InfoList-trailing accent-text">When you enter it</span></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Copy mail into your new mailbox and read forwarded mail.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="fo-InfoList-trailing accent-text">When you enter it</span></div>
-        <div class="fo-Box-row"><div class="fo-Box-grow"><div class="medium">Send the message telling your contacts you moved, after you confirm.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="fo-InfoList-trailing accent-text">When you enter it</span></div>
-      </div>
+      <ul class="fo-InfoList-list fo-Box-rows" style="overflow: hidden; min-height: 0; flex: 1">
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="app-Catalog-tag">Read-only</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="app-Catalog-tag">Can change</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Read Gmail over IMAP with an app password, if you choose that Advanced option. The server is imap.gmail.com unless you change it.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="app-Catalog-tag">When you enter it</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Copy mail into your new mailbox and read forwarded mail.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="app-Catalog-tag">When you enter it</span></span></div></li>
+        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Send the message telling your contacts you moved, after you confirm.</div><div class="fo-InfoList-detail">You type this address in. It is approved then.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Decline</button><span class="app-Catalog-tag">When you enter it</span></span></div></li>
+      </ul>
       <div class="hstack divider" style="padding-top: var(--space-4)">
         <button type="button" class="fo-Button-button fo-Button-primary">Install</button>
         <button type="button" class="fo-Button-button fo-Button-quiet">Not now</button>
         <span class="small muted">Installing does not turn the assistant on.</span>
       </div>
-    </section>
+    </div>
   </div>
 </main>
 <script src="../../shared/shell.js"></script>

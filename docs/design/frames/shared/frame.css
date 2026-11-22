@@ -17,6 +17,15 @@
   --motion-wait: 0ms;
 }
 
+/* Held at its start, so a frame and a gallery snapshot render the same each
+   time: a busy bar and a busy mark move on their own, on no token a frame can
+   zero. */
+*,
+*::before,
+*::after {
+  animation-play-state: paused !important;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -383,15 +392,22 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
   padding-right: calc(var(--space-6) + var(--space-7));
 }
 
+/* Where the shell puts the panel. The panel draws itself (fo-AssistantPanel-panel). */
 .ai-panel {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  width: 340px;
   height: 100vh;
-  border-left: var(--border-width) solid var(--color-border);
-  padding: var(--space-5) var(--space-4);
-  background: var(--color-shell);
+}
+
+/* A frame shows its state whole, where the app would scroll that part. */
+.fo-PartLayout-layout.whole,
+.whole > .fo-PartLayout-detail {
+  min-height: auto;
+  overflow: visible;
+}
+
+.ai-panel.whole {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
 }
 
 /* A reply in the panel: formatted text on the panel, with no box of its own. */
