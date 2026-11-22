@@ -120,7 +120,7 @@ The assistant's reply, laid out on its panel with no box of its own.
 | Heading | Body size, strong |
 | Bullets | A round muted dot of `--space-1` before each line |
 | Numbered | The number, `--space-2`, then the line |
-| Table | The framed [Table](#table) piece, in small text |
+| Table | The framed [Table](#table) piece, in its `small` text |
 
 - **Never markup.** The words are drawn as text, so a reply cannot add elements to the page.
 - **Keyboard.** Its table's box takes focus, so the arrow keys scroll it.
@@ -133,13 +133,14 @@ Counts and comparisons in rows and columns (D-DS-071). A wide table scrolls insi
 | --- | --- | --- |
 | Plain, the default | A comparison inside a panel | No frame; `--color-border` lines between rows |
 | `framed` | A short list of counts on its own | A frame in `--color-border-strong`, `--radius-large` corners, a `--color-tint` head, tighter rows |
+| `small` | A table in a narrow place, such as a reply | Cells in `--font-size-small` |
 
 - **Head.** Small muted uppercase words with `--letter-spacing-label`, left-aligned.
 - **Cells.** Body text in tabular figures. The first column names the row, in strong text.
 - **Row.** `TableRow muted` is a row with nothing to show yet, in muted text.
 - **Padding.** `--space-2` and `--space-3`; framed, `--space-1` and `--space-3`, with `--space-2` above the head.
 - **A page sets** a column's width on its cells, and the room around the table. With `tabIndex={0}` the box takes focus, so the arrow keys scroll a wide table.
-- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`.
+- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`; for the framed form, `--table-framed-head-padding` and `--table-framed-cell-padding`.
 - **Not pieces.** History, Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, each drawn by one page, so they have no spec here (D-DS-086).
 
 ## Link

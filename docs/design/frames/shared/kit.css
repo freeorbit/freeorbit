@@ -491,8 +491,6 @@
 
 /* In its own frame, with a tinted head and tighter rows, for a short list of counts. */
 .fo-Table-framed {
-  --table-head-padding: var(--space-2) var(--space-3) var(--space-1);
-  --table-cell-padding: var(--space-1) var(--space-3);
   border: var(--table-border, var(--border-width) solid var(--color-border-strong));
   border-radius: var(--table-radius, var(--radius-large));
   border-collapse: separate;
@@ -501,7 +499,17 @@
 }
 
 .fo-Table-framed th {
+  padding: var(--table-framed-head-padding, var(--space-2) var(--space-3) var(--space-1));
   background: var(--color-tint);
+}
+
+.fo-Table-framed td {
+  padding: var(--table-framed-cell-padding, var(--space-1) var(--space-3));
+}
+
+/* Small text, for a table in a narrow place such as the assistant's reply. */
+.fo-Table-small {
+  font-size: var(--font-size-small);
 }
 /* Words that go somewhere (gap 33): underlined under the pointer, with the
    focus ring. `quiet` sits in the window's chrome, `accent` in content. */
@@ -1315,6 +1323,66 @@
     text-align: left;
   }
 }
+/* The frames' `.field`: a text field, a text box, and a letter. */
+.fo-Field-field {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--control-height);
+  border: var(--field-border, var(--border-width) solid var(--color-line-input));
+  border-radius: var(--field-radius, var(--radius));
+  padding: var(--field-padding, var(--space-1) var(--space-3));
+  background: var(--field-fill, var(--color-bg));
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-body);
+  transition: var(--transition-state);
+}
+
+.fo-Field-field:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.fo-Field-field::placeholder {
+  color: var(--color-text-faint);
+}
+
+/* The ring, and the border turns accent too. */
+.fo-Field-field:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+  border-color: var(--color-accent);
+}
+
+.fo-Field-field:disabled {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
+}
+
+.fo-Field-small {
+  min-height: var(--control-height-small);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--font-size-small);
+}
+
+.fo-Field-area {
+  min-height: var(--field-area-height, 64px);
+  line-height: var(--line-height-body);
+  resize: vertical;
+}
+
+.fo-Field-letter {
+  min-height: var(--field-letter-height, 160px);
+  line-height: var(--line-height-loose);
+  resize: vertical;
+}
+
+/* A refused value gets a stronger, doubled border, never the danger color; the "!" line says why. */
+.fo-Field-invalid,
+.fo-Field-invalid:hover:not(:disabled) {
+  border-color: var(--color-refused);
+  box-shadow: 0 0 0 var(--border-width) var(--color-refused);
+}
 /* A guide's task tabs (APP-24), drawn as `.task-tabs` in the frames. */
 .fo-GuideTabs-row {
   display: flex;
@@ -1366,7 +1434,8 @@
   color: var(--color-accent);
 }
 
-/* Add a task, Add, and Cancel are text Buttons; this is only their place in the row. */
+/* Add a task, Add, and Cancel are text Buttons. The row gives them the tabs'
+   own padding, so their words sit on the tabs' line, and a tighter gap. */
 .fo-GuideTabs-row .fo-GuideTabs-add {
   align-self: center;
   gap: var(--space-1);
@@ -1564,8 +1633,6 @@
   margin-left: auto;
 }
 .fo-Reply-reply {
-  /* Its table is small text, to fit the assistant panel. */
-  --table-font-size: var(--font-size-small);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -2317,66 +2384,6 @@
 /* A refused value: a stronger, doubled frame, never the danger color. */
 .fo-Choice-native[aria-invalid="true"] + .fo-Choice-box,
 .fo-Choice-native[aria-invalid="true"] + .fo-Choice-dot {
-  border-color: var(--color-refused);
-  box-shadow: 0 0 0 var(--border-width) var(--color-refused);
-}
-/* The frames' `.field`: a text field, a text box, and a letter. */
-.fo-Field-field {
-  box-sizing: border-box;
-  max-width: 100%;
-  min-height: var(--control-height);
-  border: var(--field-border, var(--border-width) solid var(--color-line-input));
-  border-radius: var(--field-radius, var(--radius));
-  padding: var(--field-padding, var(--space-1) var(--space-3));
-  background: var(--field-fill, var(--color-bg));
-  color: var(--color-text);
-  font: inherit;
-  font-size: var(--font-size-body);
-  transition: var(--transition-state);
-}
-
-.fo-Field-field:hover:not(:disabled) {
-  border-color: var(--color-text-muted);
-}
-
-.fo-Field-field::placeholder {
-  color: var(--color-text-faint);
-}
-
-/* The ring, and the border turns accent too. */
-.fo-Field-field:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
-  border-color: var(--color-accent);
-}
-
-.fo-Field-field:disabled {
-  border-color: var(--color-border);
-  background: transparent;
-  color: var(--color-text-faint);
-}
-
-.fo-Field-small {
-  min-height: var(--control-height-small);
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-small);
-}
-
-.fo-Field-area {
-  min-height: var(--field-area-height, 64px);
-  line-height: var(--line-height-body);
-  resize: vertical;
-}
-
-.fo-Field-letter {
-  min-height: var(--field-letter-height, 160px);
-  line-height: var(--line-height-loose);
-  resize: vertical;
-}
-
-/* A refused value gets a stronger, doubled border, never the danger color; the "!" line says why. */
-.fo-Field-invalid,
-.fo-Field-invalid:hover:not(:disabled) {
   border-color: var(--color-refused);
   box-shadow: 0 0 0 var(--border-width) var(--color-refused);
 }

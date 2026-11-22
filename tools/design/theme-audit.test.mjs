@@ -48,10 +48,10 @@ test("a raw size fails in a ui-kit piece, and a page's count may not rise", () =
       size("docs/design/frames/shared/frame.css", "frames", "14px"),
     ],
   };
-  assert.deepEqual(checkSizes(result, { sizes: { uplink: 2 } }), [
+  assert.deepEqual(checkSizes(result, { sizes: { uplink: 2, frames: 1 } }), [
     "packages/ui-kit/src/a.css: .x { width: 22px } is a raw size in a ui-kit piece. Use a size token, or the piece's own with its default (docs/design/spacing.md).",
   ]);
-  assert.match(checkSizes(result, { sizes: { uplink: 1 }, values: { "packages/ui-kit/src/a.css .x width": "why" } })[0], /^uplink: 2 raw sizes .* over the 1 counted/);
+  assert.match(checkSizes(result, { sizes: { uplink: 1, frames: 1 }, values: { "packages/ui-kit/src/a.css .x width": "why" } })[0], /^uplink: 2 raw sizes .* over the 1 counted/);
   assert.equal(rawLength("calc(var(--control-height) - 2 * var(--border-width))"), false);
 });
 

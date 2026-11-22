@@ -23,7 +23,7 @@ export function InfoList({
   );
 }
 
-/** One label and value in an info list. */
+/** One row of an info list: its title, a supporting line, and a trailing status or action. */
 export function InfoRow({
   title,
   detail,

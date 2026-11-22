@@ -16,7 +16,7 @@
 //   - more raw sizes in the app or a plugin than theme-allow.json's `sizes`
 //     counts, so a page's layout sizes can fall and never rise;
 //   - a token read with no fallback that no file defines.
-// frame.css's sizes wait for chunk 39a, which ends its copy of the pieces.
+// frame.css's raw sizes are counted as the area `frames`, like a page's.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -207,7 +207,7 @@ export function checkSizes(result, allow) {
   const out = sized
     .filter((f) => f.area === "ui-kit")
     .map((f) => `${f.file}: ${f.selector} { ${f.property}: ${f.value} } is a raw size in a ui-kit piece. Use a size token, or the piece's own with its default (docs/design/spacing.md).`);
-  const areas = [...new Set(sized.map((f) => f.area))].filter((area) => area !== "ui-kit" && area !== "frames");
+  const areas = [...new Set(sized.map((f) => f.area))].filter((area) => area !== "ui-kit");
   for (const area of areas) {
     const count = sized.filter((f) => f.area === area).length;
     const limit = (allow.sizes ?? {})[area] ?? 0;

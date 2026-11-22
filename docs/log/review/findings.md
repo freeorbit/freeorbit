@@ -30,6 +30,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
+| [MOD-294](#mod-294) | Medium | deferred | The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:74 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
 | [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
 | [NAME-023](#name-023) | Low | deferred | Progress names three different things in Uplink's UI | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.tsx:21 |
@@ -59,11 +61,46 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [DEP-025](#dep-025) | Low | fixed | url 2.5.8: Url::origin() overflows the stack on nested blob: URLs | RUSTSEC-2026-0592 |
-| [MOD-281](#mod-281) | Low | fixed | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
-| [MOD-282](#mod-282) | Low | fixed | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
+| [CMT-078](#cmt-078) | Low | fixed | InfoRow's comment calls it a label and value | packages/ui-kit/src/content/InfoList/InfoList.tsx:26 |
+| [CMT-077](#cmt-077) | Low | fixed | GuideTabs says its class only places the text Buttons, but it changes their padding and gap | packages/ui-kit/src/content/GuideTabs/GuideTabs.module.css:52 |
+| [CMT-079](#cmt-079) | Low | fixed | theme-audit still says frame.css's sizes wait for chunk 39a | tools/design/theme-audit.mjs:19 |
+| [MOD-296](#mod-296) | Low | fixed | The frame check's falling-count machinery is spent: every count is zero | tools/design/frame-check.mjs:98 |
+| [UI-027](#ui-027) | Low | fixed | GuideTabs' task-name field is a bare input, not the ui-kit's TextField | packages/ui-kit/src/content/GuideTabs/GuideTabs.tsx:65 |
+| [UI-026](#ui-026) | Low | fixed | Table's framed form and Reply set Table's own look tokens, so a look's values never reach them | packages/ui-kit/src/content/Table/Table.module.css:46 |
 
 ## Open
+
+### MOD-295
+
+**ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | ChosenFiles.tsx exports its styles as chosenStyles. It never uses .buttons, .foot, or .asideActions itself; BringTakeout uses .buttons and .foot eight times, and Prepare uses .asideActions. |
+| Why it matters | Three components share one component's stylesheet, so a file name does not say where Prepare's aside layout lives. |
+| Suggestion | Move .buttons, .foot, and .asideActions into Prepare.module.css and drop the re-export. |
+| Decision | Defer, 2026-11-22. |
+
+### MOD-294
+
+**The ! refused mark is drawn in six page stylesheets, and the ui-kit has no piece for it**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Found | 2026-11-22 |
+| Evidence | The same 16px round mark and its row are written in ChosenFiles, MoveSteps, Setup, ConnectForm, TellContacts, and Downlink's Companies styles, and MoveItemStep.tsx inlines the markup twice. The copies differ in alignment, margins, and text color. |
+| Why it matters | Both plugins draw one design-system element six ways, so a change to the badge, or a look that restyles it, must find every copy, and they already disagree. |
+| Suggestion | Add a refused-line piece to the ui-kit, holding the mark and its text, and replace the six copies. UI-022 closes with it. |
+| Decision | Defer, 2026-11-22. |
 
 ### MOD-293
 
@@ -454,54 +491,105 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### DEP-025
+### CMT-078
 
-**url 2.5.8: Url::origin() overflows the stack on nested blob: URLs**
+**InfoRow's comment calls it a label and value**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-22: fixed in 39a6. |
+| Found | 2026-11-22 |
+| Evidence | The comment says one label and value in an info list. InfoRow takes title, detail, and trailing. |
+| Why it matters | A reader looking for a key and value row would pick this piece for the wrong job. |
+| Suggestion | One row of an info list: its title, a supporting line, and a trailing status or action. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### CMT-077
+
+**GuideTabs says its class only places the text Buttons, but it changes their padding and gap**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-22: fixed in 39a6. |
+| Found | 2026-11-22 |
+| Evidence | The comment says this is only their place in the row. The rule below sets gap and padding, overriding the Button's own. |
+| Why it matters | The comment says the Button is untouched when its size is changed. |
+| Suggestion | Say in the comment that the row sets their padding and why, or keep only the place here. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### CMT-079
+
+**theme-audit still says frame.css's sizes wait for chunk 39a**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | DEP |
-| Note | 2026-11-22: cargo update -p url, to 2.5.9; cargo-deny no longer reports RUSTSEC-2026-0592. 2026-11-22: fuzz/Cargo.lock still pinned url 2.5.8; updated to 2.5.9 in 39a5. |
+| Rule | CS-CMT |
+| Note | 2026-11-22: fixed in 39a6. |
 | Found | 2026-11-22 |
-| Evidence | cargo-deny reports RUSTSEC-2026-0592 on url 2.5.8 (Cargo.lock), reached through freeorbit-downlink, freeorbit-uplink, lettre 0.11.24, and reqwest 0.13.5. No Rust code of ours calls .origin(). Fixed in url 2.5.9. |
-| Why it matters | One such URL aborts the whole process where origin() is called on untrusted input. Whether reqwest or tauri do so on a server's or a page's URL is not checked. |
-| Suggestion | cargo update -p url, to 2.5.9, and rerun the scans. |
+| Evidence | The header says frame.css's sizes wait for chunk 39a, and checkSizes skips the frames area. frame.css still holds 11 raw width and height values nothing checks. |
+| Why it matters | The exemption has no end anyone can check, and the chunk it names is done. |
+| Suggestion | Bring frame.css under the page-size count with its number in theme-allow.json. |
 | Decision | Accept, fix now, 2026-11-22. |
 
-### MOD-281
+### MOD-296
 
-**The same transition and rise-in blocks are copied across ui-kit pieces**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-22: gone in 39a4: fade and rise are written once in tokens.css. |
-| Found | 2026-11-22 |
-| Evidence | The @keyframes rise-in block is defined in ConfirmDialog, Select, and DateField. The four-line state transition is repeated in about nine pieces: Button, Choice, Field, SearchField, Select, Switch, GuideTabs, SelectableRow, PageTabs. |
-| Why it matters | Changing the motion spec means editing every copy. |
-| Suggestion | Hold the state transition in one token that each piece reads. CSS modules scope keyframe names per file, so the shared rise-in waits for chunk 39a's one set of styles. |
-| Decision | Accept: the transition is one token now; the shared rise-in waits for 39a's one set of styles, 2026-11-22. |
-
-### MOD-282
-
-**One address tip still uses the system's title beside the Tooltip piece**
+**The frame check's falling-count machinery is spent: every count is zero**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-22: one more system title: MoveItemStep.tsx:145 on the open button. 2026-11-22: gone in 39a4: all three sites use Tooltip. |
+| Rule | CS-DEAD |
+| Note | 2026-11-22: fixed in 39a6. |
 | Found | 2026-11-22 |
-| Evidence | GuideEditor shows a source's address with title=, the same case Guide.tsx now sends through Tooltip. ChosenFiles shows a cut-off file name the same way. |
-| Why it matters | The same decision is made two ways, and a theme change reaches one and not the other. |
-| Suggestion | Move both to Tooltip once their cut-off text is known to survive the wrapper; docs/design/gaps.md lists it as gap 41 for chunk 39a. |
-| Decision | Defer to 39a, with gap 41, 2026-11-22. |
+| Evidence | frame-allow.json holds an empty styleBlocks. The --update path, raised, the under-the-allowed branch of countLine, and their tests can only write the empty list again. |
+| Why it matters | The tool, its JSON file, its flag, and two tests carry an allow-list that can never hold anything. The rule is now only that a style block holds no look value. |
+| Suggestion | Fail when a block holds a look value, and remove frame-allow.json, --update, raised, and the count tests. Note it against D-DS-094. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### UI-027
+
+**GuideTabs' task-name field is a bare input, not the ui-kit's TextField**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Note | 2026-11-22: fixed in 39a6. |
+| Found | 2026-11-22 |
+| Evidence | GuideTabs renders <input className={styles.field}>, and .field sets only width and max-width. No global input rule exists. |
+| Why it matters | The field shows the browser's default border, padding, and focus outline, and a look's --field-* values do not reach it. |
+| Suggestion | Use TextField size small with .field for its width only. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### UI-026
+
+**Table's framed form and Reply set Table's own look tokens, so a look's values never reach them**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-THEME |
+| Note | 2026-11-22: fixed in 39a6. |
+| Found | 2026-11-22 |
+| Evidence | Table.module.css sets --table-head-padding and --table-cell-padding on .framed, the table itself, and Reply.module.css sets --table-font-size on .reply. A look sets those tokens on :root, and the nearer value wins. |
+| Why it matters | A look that sets table padding changes plain tables and not framed ones, and one that sets the table's font size never reaches a reply. |
+| Suggestion | Give the framed form its own knobs read with fallbacks, and have Reply pass a size to Table instead of writing its token. List the knobs in content.md. |
+| Decision | Accept, fix now, 2026-11-22. |
 

@@ -49,7 +49,8 @@
   color: var(--color-accent);
 }
 
-/* Add a task, Add, and Cancel are text Buttons; this is only their place in the row. */
+/* Add a task, Add, and Cancel are text Buttons. The row gives them the tabs'
+   own padding, so their words sit on the tabs' line, and a tighter gap. */
 .row .add {
   align-self: center;
   gap: var(--space-1);
