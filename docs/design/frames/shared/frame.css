@@ -206,21 +206,7 @@ body:has(.ai-panel) .statusbar {
   padding-right: var(--space-4);
 }
 
-.fo-PageHeader-toolbar .lead {
-  flex: 1 1 320px;
-  min-width: 0;
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
 /* Text */
-
-.title {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-strong);
-  line-height: var(--line-height-tight);
-}
 
 .h2 {
   font-size: var(--font-size-lead);
@@ -231,11 +217,6 @@ body:has(.ai-panel) .statusbar {
 .h3 {
   font-size: var(--font-size-heading);
   font-weight: var(--font-weight-strong);
-}
-
-.lead {
-  margin-top: var(--space-1);
-  color: var(--color-text-secondary);
 }
 
 .fo-SectionLabel-label {
@@ -375,21 +356,6 @@ body:has(.ai-panel) .statusbar {
 
 /* Pills, chips, badges */
 
-.status {
-  flex: none;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  white-space: nowrap;
-}
-
-.status.accent {
-  color: var(--color-accent);
-}
-
-.status.danger {
-  color: var(--color-danger);
-}
-
 /* Step help strip (APP-23) */
 
 /* Rows: a joined list of name, one supporting line, and a trailing item. */
@@ -442,22 +408,6 @@ body:has(.ai-panel) .statusbar {
   font-weight: var(--font-weight-strong);
 }
 
-.chev::before {
-  content: "";
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  background: var(--color-text-muted);
-  -webkit-mask: var(--i-chevron-down) center / contain no-repeat;
-  mask: var(--i-chevron-down) center / contain no-repeat;
-  vertical-align: -2px;
-}
-
-.chev.closed::before {
-  -webkit-mask-image: var(--i-chevron-right);
-  mask-image: var(--i-chevron-right);
-}
-
 /* Guide document (APP-24): sections in one bordered box. */
 
 .guide {
@@ -471,19 +421,6 @@ body:has(.ai-panel) .statusbar {
   margin-top: 0;
   color: var(--color-accent);
   font-size: var(--font-size-small);
-}
-
-.guide-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  font-weight: var(--font-weight-strong);
-}
-
-.guide-head .status {
-  margin-left: auto;
-  font-weight: var(--font-weight-normal);
 }
 
 .source-hover {
@@ -560,56 +497,6 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 
 /* A reply in the panel: formatted text on the panel, with no box of its own. */
 
-.reply {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.reply h3 {
-  margin-top: var(--space-1);
-  font-size: var(--font-size-body);
-  font-weight: var(--font-weight-strong);
-}
-
-.reply ul,
-.reply ol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.reply ul li {
-  position: relative;
-  padding-left: var(--space-4);
-}
-
-.reply ul li::before {
-  content: "";
-  position: absolute;
-  top: 8px;
-  left: var(--space-1);
-  width: 4px;
-  height: 4px;
-  border-radius: var(--radius-round);
-  background: var(--color-text-muted);
-}
-
-.reply .table-wrap {
-  overflow-x: auto;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-}
-
-.reply .table {
-  font-size: var(--font-size-small);
-}
-
 /* What the app did for a reply: fixed words, never a model's. */
 
 .tool-line {
@@ -647,26 +534,6 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 /* A select's list with a search field and headed groups, for a long list */
 
 /* Table, for counts and comparisons */
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.table th {
-  padding: var(--space-2) var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--letter-spacing-label);
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.table td {
-  border-top: var(--border-width) solid var(--color-border);
-  padding: var(--space-2) var(--space-3);
-}
 
 /* Part pages: a tighter top, and the step list on the left. */
 
@@ -732,12 +599,6 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 }
 
 /* Assistant panel: suggested prompts and the text box with Ask inside. */
-
-.prompt {
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  padding: var(--space-2) var(--space-3);
-}
 
 .ask {
   display: flex;

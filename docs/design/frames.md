@@ -63,7 +63,10 @@ flowchart LR
   kit[ui-kit styles, CSS modules] --> script[pnpm design:kit]
   shell[app shell styles] --> script
   script --> kitcss[shared/kit.css, generated]
+  pages[app and plugin page styles] --> script
+  script --> pagescss[shared/pages.css, generated]
   kitcss --> frame[a frame's HTML]
+  pagescss --> frame
   framecss[frame.css: shell, layout helpers] --> frame
   icons[icons.css] --> frame
   kit --> app[the app]
@@ -71,6 +74,8 @@ flowchart LR
 
 - **One source.** A piece's styles are written once, in its ui-kit style file. `pnpm design:kit` builds them, and the app shell's, into `frames/shared/kit.css` with the tools already installed. It is generated: never edit it by hand.
 - **Readable names.** A class is `fo-<File>-<class>`, such as `fo-Button-primary` or `fo-Switch-knob`, so a frame says which piece it draws.
+- **Page styles.** `pnpm design:kit` also builds the app's and each plugin's page styles into `frames/shared/pages.css`. A page's class is `<area>-<File>-<class>` with the frames' prefixes: `gm-Guides-row`, `dr-Overview-blocks`, `app-Settings-swatch` (D-DS-097). A new plugin adds its prefix to `AREAS` in `tools/design/kit-css.mjs`.
+- **A composed class is written twice.** Where a style `composes` another file's class, the frame writes both names, as the app does: `app-FolderMissing-page app-FirstRun-page`.
 - **Kept in step.** Both files are committed, as `icons.css` is. `pnpm check` runs `pnpm design:kit --check` and `pnpm design:pieces --check`, which fail when a file is not what the ui-kit builds to now.
 - **A frame writes the piece's own HTML.** The same elements and attributes the component renders: a real `button`, `disabled`, `aria-pressed`, `aria-selected`.
 - **The sample page.** `frames/shared/pieces.html` draws each piece from `kit.css` with the HTML to copy beside it. `pnpm design:pieces` writes it by rendering the real components, so nobody guesses a piece's elements; its list is `tools/design/kit-pieces.examples.mjs`. Chunk 39b grows it into the gallery.
@@ -81,9 +86,9 @@ flowchart LR
 
 A frame follows the rule a page follows (D-DS-091). `pnpm design:frames` checks it, in `pnpm check`.
 
-- **Known classes only.** A class in none of `kit.css`, `frame.css`, and `icons.css` fails, unless the frame's own style block defines it.
+- **Known classes only.** A class in none of `kit.css`, `pages.css`, `frame.css`, and `icons.css` fails, unless the frame's own style block defines it.
 - **Layout only, inline.** An inline style may set a width, a height, a padding, or where something sits. A color, a border, a font, or an opacity fails. A custom property, such as a swatch's color, is data and passes.
-- **A style block's look values only fall.** 65 frames still draw a page-only part, such as the request path, in their own style block. The check counts each frame's look values in `tools/design/frame-allow.json`; a count that rises fails, and one that falls is written with `pnpm design:frames --update` (D-DS-094).
+- **A style block holds layout only.** No frame's style block holds a look value now (D-DS-098), and `tools/design/frame-allow.json` is empty; the check fails the first one added (D-DS-094). Eight frames keep a block for layout alone.
 - **A new frame** gets no entry, so its style block holds layout only.
 
 ### What a frame adds
@@ -93,11 +98,11 @@ A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.j
 - **No motion.** The motion tokens are zero, so a dialog is drawn open, not fading in.
 - **A field as wide as its words**, unless the frame sets its width. One too narrow for them ends in an ellipsis.
 - **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
-- **A link first in the stylesheets.** A frame links `kit.css` before `frame.css`, so a layout helper wins over a piece.
+- **A link first in the stylesheets.** A frame links `kit.css`, then `pages.css`, then `frame.css`, so a page style wins over a piece and a layout helper over both.
 
 ### Not moved yet
 
-Some frame parts still draw from `frame.css` under their old names: the shell, the assistant panel, a reply, the refused line, the provider card, and the request path and timeline. They are in [the gap register](gaps.md).
+Some page parts still draw from `frame.css` under their old names, in frames that had no style block: the shell, Downlink's request path, timeline, and history, six Prepare provider cards, and the checklist's suggested-task line. They are in [the gap register](gaps.md).
 
 ## Frames
 
