@@ -158,3 +158,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-21: 38t done: app.sqlite reset to one 0001-schema.sql of 18 STRICT tables (docs/app/data-model.md); inline SQL plus the `sql schema` check (D-APP-087, D-APP-088); light review fixed PERF-049 and PERF-050, deferred PERF-048 to 38v.
 - 2026-11-21: 38w started on `app/core-store-modules`: core's SQL into one store module per data-model part (D-APP-087, D-APP-089).
 - 2026-11-21: 38w done: core's SQL in five store modules in storage/ (D-APP-091), one error type and one owner rule; 1 s busy timeout (PERF-054); open_file removed (MOD-261); light review fixed MOD-263 to MOD-265 and TEST-052.
+- 2026-11-22: 38y started on `design/38y-design-system-spec`: the design system audited beside Atlas NX's ([audit](../../research/design-system-audit.md)); D-DS-063 to D-DS-065; 38z, 39a, and 39b added before 36.
+- 2026-11-22: 38y done: each ui-kit piece, its states, and the spacing written down as they are, with 40 gaps for 38z to 39b and a brand page; no code changed, review deferred.

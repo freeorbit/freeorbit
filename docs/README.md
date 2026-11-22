@@ -58,6 +58,15 @@ This project's own:
 | [workflow/test-data-lean.md](workflow/test-data-lean.md) | How much test data Freeorbit keeps and why (D-WF-101): guards only against a leak or a loss; the test-data designer reads it on every run. |
 | [design/frames.md](design/frames.md) | The HTML design frames, the shared pieces and shell, one folder per area, the rendered PNGs, and each area's storyboard. |
 | [design/design-system.md](design/design-system.md) | The rules for every look: how screens are organized, every window size, tokens, type and color rules, the contrast bar, icons, what each piece holds, states, motion, and accessibility. |
+| [design/pieces/controls.md](design/pieces/controls.md) | The ui-kit's controls: Button, Field, SearchField, Select, Choice, Switch, DateField, and FormRow, with their forms, sizes, tokens, and keys. |
+| [design/pieces/feedback.md](design/pieces/feedback.md) | Status, Pill, Progress, HelpStrip, ErrorLine, and ConfirmDialog: their forms and tokens. |
+| [design/pieces/content.md](design/pieces/content.md) | Icon, the list rows and groups, OverviewBlock, Guide, GuideTabs, Reply, and the small labels. |
+| [design/pieces/layout.md](design/pieces/layout.md) | PageHeader, PageTabs, Box, GroupBox, ListDetail, the split panes, PartLayout, and the grids. |
+| [design/pieces/shell.md](design/pieces/shell.md) | The sidebar, the status bar, and the assistant button and panel, drawn in the app's shell. |
+| [design/states.md](design/states.md) | How each piece is drawn at hover, focus, selected, disabled, and refused, and what moves. |
+| [design/spacing.md](design/spacing.md) | Which space token goes between what, each box's padding, and the window's fixed sizes. |
+| [design/gaps.md](design/gaps.md) | The gap register: where the design system, the ui-kit, and the frames disagree, and what is not specified. |
+| [design/brand.md](design/brand.md) | The name, the plugin family, the app icon, the voice, and what the brand has not decided. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
 | [design/theming.md](design/theming.md) | Looks, themes, and preferences: the token tiers, who reads what, and which values must be tokens. |
 
@@ -92,6 +101,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 | Doc | What it holds |
 | --- | --- |
+| [research/design-system-audit.md](research/design-system-audit.md) | The 2026-11-22 audit of the ui-kit, the frames' styles, and the design docs beside Atlas NX's design system: the gaps chunks 38y to 39b close. |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
 | [research/screen-review-2026-11-15.md](research/screen-review-2026-11-15.md) | The deep screen review at 38j's end: about 90 flags by kind, for Q-115's screen-fix chunk. |
 | [research/test-growth.md](research/test-growth.md) | Keeping tests in step as plugins grow: layers, and a later plugin conformance suite and trace rules. |
