@@ -8,6 +8,16 @@ What a look sets is not here (split 2026-11-08, APP-39). Each look has its own f
 | --- | --- |
 | Breeze, the default | [looks/breeze.md](looks/breeze.md) |
 
+The detail a screen is built from has its own files (D-DS-065, 2026-11-22). A value none of them holds is not guessed: it goes in the gap register first.
+
+| File | What it holds |
+| --- | --- |
+| [pieces/](pieces) | Each piece's forms, sizes, parts, tokens, and keys: [controls](pieces/controls.md), [feedback](pieces/feedback.md), [content](pieces/content.md), [layout](pieces/layout.md), and [the shell](pieces/shell.md) |
+| [states.md](states.md) | How each piece is drawn in each state |
+| [spacing.md](spacing.md) | Which space token goes where, and the fixed sizes |
+| [gaps.md](gaps.md) | Where the system, the ui-kit, and the frames disagree, and what is not specified yet |
+| [brand.md](brand.md) | The name, the icon, and the voice |
+
 Freeorbit's designer role is held by someone who is not a designer. The agent proposes the layout, and the designer judges whether the screen is understandable, not its type, spacing, or color.
 
 ## How a screen is organized
@@ -63,6 +73,7 @@ flowchart LR
 - Change one pattern, then update the frames that use it. Do not restyle every screen one by one.
 - A loop is: adjust the stories if the job changed, redraw the affected frames, update the screen index, then update architecture and implementation only for what those frames changed.
 - The review question is "can I tell what is going on, and what I can do here?"
+- **Nothing is guessed.** When a screen needs a size, a state, a gap, or a piece these files lack, add a row to [gaps.md](gaps.md) and ask the designer. The answer goes into the system, and then the screen uses it.
 
 ## Tokens first
 
@@ -99,7 +110,7 @@ Every theme is measured against its card surface, by WCAG 2.2, and against its p
 
 ## Space and size
 
-- A 4px grid. The spacing tokens `--space-1` to `--space-7` (4 to 40px) are the only gaps.
+- A 4px grid. The spacing tokens `--space-1` to `--space-7` (4 to 40px) are the only gaps. Which one goes between what is in [spacing.md](spacing.md).
 - List rows, buttons, and fields share one control height, a token the look and the density set.
 - Anything you can click is at least 24 by 24px (WCAG 2.5.8). Icon-only buttons are 28 to 32px square even when the icon is 16px.
 - Text lines stay under about 80 characters. A long paragraph gets a maximum width, not the full pane.
@@ -127,7 +138,7 @@ A screen is built from these. A dashboard is these pieces on one screen. A new p
 - In the frames, one control is drawn one way: the same words carry the same icons in every frame.
 - `pnpm check` runs `pnpm design:controls`, which fails on a page style that draws its own framed control and on a control drawn two ways in the frames. A deliberate exception goes in `tools/design/controls-allow.json` with its reason.
 
-What each piece holds is the same in every look. How a look draws it is in that look's file, through the piece's component tokens.
+What each piece holds is the same in every look. How a look draws it is in that look's file, through the piece's component tokens. Each ui-kit piece's forms, sizes, and tokens are in [pieces/](pieces).
 
 | Piece | What it holds |
 | --- | --- |
@@ -150,17 +161,16 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | History | Dated lines of what happened, the date in a narrow column. |
 | Table | Counts and comparisons. |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. |
-| Error line | The reason an action failed, in the danger color, under what it belongs to. It is announced to screen readers. |
 | Select | Pick one from a list. A framed button with a chevron opens a raised list, and the chosen item has the tinted fill and accent border. A long list adds a search field at the top of the open list and may head its items in groups, as the country list does. A native `<select>` is not used, because its open list ignores the theme. |
 | Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. |
-| Error line | What went wrong, in one line, near the action that failed. Pages and dialogs use the same piece. |
+| Error line | What went wrong, in one line, in the danger color, near the action that failed. Pages and dialogs use the same piece. It is announced to screen readers. |
 | Status | Not started, in progress, waiting on you, done, failed, skipped. |
 | Progress | How far a job has run, or a share of a list by status, as stacked fills. It is read out as progress unless its words sit beside it. |
 | Dialog | A confirmation with its consequence. |
 
 ## States
 
-Every piece is drawn in each state it can have. These are not polish for later. Each look sets how a state is drawn, and these hold in every look.
+Every piece is drawn in each state it can have. These are not polish for later. Each look sets how a state is drawn, and these hold in every look. What each piece draws today, state by state, is in [states.md](states.md).
 
 - **Hover:** a faint change on rows and buttons. Nothing moves.
 - **Focus:** a visible ring on `:focus-visible`. Never removed, never replaced by a color change alone.

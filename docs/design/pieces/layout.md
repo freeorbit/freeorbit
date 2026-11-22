@@ -1,0 +1,115 @@
+# Pieces: layout
+
+What each piece in `packages/ui-kit/src/layout/` holds, its forms, and the tokens that draw it, read from its styles on 2026-11-22. These pieces place a page's content: headers, boxes, panes, and tabs.
+
+How a piece looks in each state is in [states.md](../states.md#rows-tabs-and-layout), its gaps and padding in [spacing.md](../spacing.md), and what is missing in [gaps.md](../gaps.md). What each does below the breakpoint follows [the design system](../design-system.md#every-size-of-window-app-25).
+
+## PageHeader
+
+The top of a page. With a path it is the toolbar strip, and without one a plain header.
+
+| Form | Parts, in order |
+| --- | --- |
+| Toolbar strip, when `path` is given | The path on its own line, then the title, its status, a small muted lead, and actions pushed to the right |
+| Plain, with no `path` | A small accent `eyebrow`, the title, and a lead in `--font-size-lead` |
+
+- **Strip.** It sits on `--color-surface` with a `--color-border-strong` line under it, and runs out to the content's edges through the page's padding.
+- **Path.** Small muted text that starts with "Freeorbit". Steps are split by a 14px faint chevron (gap 22), and each step but the last is a link.
+- **Title.** `--font-size-title`, strong, `--line-height-tight`, as the page's `h1`.
+- **Width.** A page limits the width of what sits under the header, never of a box around the header.
+- **PartHeader** is the strip for a part page: the path back to the plugin, the title, a pill, a lead, and actions.
+
+## PageTabs
+
+The tabs across the top of a page, with actions such as Export at the row's end.
+
+| Part | Drawn as |
+| --- | --- |
+| Row | A `--color-border` line under the whole row |
+| Tab | Muted body text, with an accent line under the open one |
+| `note` | A count or mark after a tab's name, muted, and strong on the open tab |
+| Actions | At the row's right end, and they wrap under the tabs when there is no room |
+
+- **A look sets** `--tab-indicator`, the line's thickness (default `--border-width-strong`).
+- **Keyboard.** Each tab is a `button` with `role="tab"` and `aria-selected`, reached with Tab.
+
+## Box
+
+The frames a page puts content in: a panel, a well, and framed rows.
+
+| Form | For | Drawn as |
+| --- | --- | --- |
+| `Panel` | A card on the page | A frame in `--color-border-strong` on `--color-surface`, `--radius-large` corners, `--shadow-card` |
+| `Panel tight` | A card with a long form | The same, with less padding |
+| `Panel inner` | A frame set inside a panel | The same, with less padding and no shadow |
+| `Inset` | A note or short list set into a panel | A `--color-tint` well with no frame, `--radius` corners |
+| `Inset quiet` | An "after this step" note | The same, on `--color-shell` |
+| `Rows` | A list of rows | One frame, with `--color-border` lines between rows; `plain` drops the fill |
+| `Row` | One row of `Rows` | At least `--control-height` tall; `compact` has less padding; `open` marks it selected |
+
+- **One layer.** A panel does not hold another panel. Inside one, use `Panel inner`, an `Inset`, or `Rows`.
+- **A look sets** `--panel-border`, `--panel-radius`, `--panel-padding`, `--panel-fill`, `--panel-shadow`, `--inset-radius`, `--inset-padding`, `--inset-fill`, `--rows-border`, `--rows-radius`, and `--rows-fill`.
+
+## GroupBox
+
+A frame with its title set into the top edge, as Breeze draws a group box.
+
+| Part | Drawn as |
+| --- | --- |
+| Frame | `--color-border-strong`, `--radius-large` corners, no fill |
+| Title | `--font-size-heading`, strong, with an optional icon in secondary text color, on the frame's top edge |
+| `tag` | A tag or status on the same edge, after the title |
+
+- **The edge.** The title is lifted by 11px (gap 19) and hides the frame line behind it with `--legend-bg`, the color the box sits on.
+- **On a panel.** A list-detail's item, a part page's open step, and a dialog set `--legend-bg` to `--color-surface`.
+- **A look sets** nothing of its own (gap 28).
+
+## ListDetail
+
+A grouped list on the left and the selected item on the right, with a pane handle between them.
+
+| Part | Drawn as |
+| --- | --- |
+| List | 340px wide until dragged (gap 21), scrolling on its own |
+| Item | A framed panel on `--color-surface`, `--radius-large` corners, scrolling on its own |
+| `tight` | Less padding in the item, for a long form |
+
+- **A page may narrow the list** with `--list-detail-list`, as Downlink does beside the assistant. A dragged width wins (D-DS-043).
+- **Below the breakpoint** the list sits above the item, at most 42% of the window's height, and the page scrolls as one.
+
+## SplitPanes and PaneHandle
+
+Two panes side by side, with the edge between them to drag (D-DS-041 to D-DS-044).
+
+- **Split.** The first pane is `--split-start` wide, 340px unless the page sets it. The handle sits in the `--space-4` gap.
+- **Handle.** Nothing is drawn at rest. On hover, focus, or drag a 2px accent line shows, and the pointer becomes a resize arrow.
+- **Kept width.** Each split keeps its width under its own `id`, such as `uplink.checklist`, and it survives a restart.
+- **Below the breakpoint** the panes stack and the handle is hidden.
+- **Keyboard.** A focusable `separator`, read aloud with its name and width. Left and Right move it 16px, with Shift 64px; Home and End go to its limits; Enter or a double-click puts the width back.
+
+## PartLayout
+
+A part page: its steps on the left with their status, and the open step on the right.
+
+| Part | Drawn as |
+| --- | --- |
+| Steps | A 240px column (gap 21) that scrolls on its own |
+| Step | A strong title with its icon or status, and a small muted note under it |
+| `aside` | A small framed note pinned under the steps, such as the archive box on Prepare |
+| Open step | A framed panel on `--color-surface` that scrolls on its own, its actions at the foot |
+
+- **Read aloud.** The open step carries `aria-current="step"`.
+- **Below the breakpoint** the steps wrap into framed tiles at least 170px wide above the open step, and the page scrolls as one.
+
+## BlockGrid
+
+A plugin overview's blocks, two by two.
+
+- **Rows share a height**, so blocks side by side line up.
+- **Below the breakpoint** the blocks stack in one column.
+
+## PinnedFoot
+
+A pane's content with its foot kept at the bottom, so a long middle scrolls between the top and the foot.
+
+- **Below the breakpoint** the foot follows the content, and the page scrolls as one.
