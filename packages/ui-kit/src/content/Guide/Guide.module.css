@@ -157,10 +157,6 @@
   font-weight: var(--font-weight-strong);
 }
 
-.source {
-  position: relative;
-}
-
 .sourceLink {
   padding: 0;
   border: 0;
@@ -168,27 +164,6 @@
   color: var(--color-accent);
   font: inherit;
   cursor: pointer;
-}
-
-.sourceTip {
-  display: none;
-  position: absolute;
-  bottom: calc(100% + var(--space-1));
-  left: 0;
-  z-index: 2;
-  width: max-content;
-  max-width: min(var(--tip-max-width, 320px), 60vw);
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
-
-.source:hover .sourceTip,
-.sourceLink:focus-visible + .sourceTip {
-  display: block;
 }
 
 .checked {

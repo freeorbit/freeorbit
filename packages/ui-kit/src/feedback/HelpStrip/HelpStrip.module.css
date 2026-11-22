@@ -33,35 +33,11 @@
   line-height: var(--line-height-body);
 }
 
-.hide,
-.show {
-  border: 0;
-  background: transparent;
-  color: var(--color-accent);
-  font: inherit;
-  font-size: var(--font-size-small);
-  cursor: pointer;
-  padding: 0;
-}
-
+/* Hide and "About this step" are text Buttons; these only place them. */
 .hide {
   align-self: center;
 }
 
 .show {
-  display: inline-block;
-  /* At the start of a column, as the frames draw it, not stretched and centred. */
-  align-self: flex-start;
   margin-bottom: var(--space-3);
-}
-
-.hide:hover,
-.show:hover {
-  text-decoration: underline;
-}
-
-.hide:focus-visible,
-.show:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
 }

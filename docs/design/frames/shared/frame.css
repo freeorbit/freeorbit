@@ -1565,8 +1565,8 @@ body:has(.ai-toggle:not(.on)) .toolbar {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: var(--control-height-tight);
+  height: var(--control-height-tight);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
   background: var(--color-surface-raised);

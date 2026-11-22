@@ -1,4 +1,5 @@
 import { Icon } from "../../content/Icon/Icon.tsx";
+import { Menu } from "../Menu/Menu.tsx";
 import styles from "./Select.module.css";
 import { startsGroup } from "./selectOptions.ts";
 import { useSelectList } from "./useSelectList.ts";
@@ -57,7 +58,7 @@ export function Select({ label, options, value, placeholder = "Choose", search, 
         <Icon name="expanded" />
       </button>
       {open && (
-        <div className={search ? `${styles.menu} ${styles.searchable}` : styles.menu}>
+        <Menu className={search ? `${styles.menu} ${styles.searchable}` : styles.menu}>
           {search && (
             <label className={styles.search}>
               <Icon name="search" />
@@ -110,7 +111,7 @@ export function Select({ label, options, value, placeholder = "Choose", search, 
             ))}
             {shown.length === 0 && <li className={styles.none}>No match</li>}
           </ul>
-        </div>
+        </Menu>
       )}
     </div>
   );

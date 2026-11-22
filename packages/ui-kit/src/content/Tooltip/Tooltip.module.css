@@ -1,0 +1,41 @@
+/* A short line that shows above its piece on hover and on keyboard focus
+   (gap 32). It never holds anything to click. */
+.anchor {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  z-index: var(--layer-tip);
+  width: max-content;
+  max-width: min(var(--tip-max-width, 320px), 60vw);
+  border: var(--tip-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--tip-radius, var(--radius-small));
+  padding: var(--tip-padding, var(--space-1) var(--space-2));
+  background: var(--tip-fill, var(--color-surface));
+  box-shadow: var(--tip-shadow, var(--shadow-card));
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-tight);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Under its piece, where there is no room above, as at the top of a page. */
+.below {
+  top: calc(100% + var(--space-1));
+  bottom: auto;
+}
+
+.anchor:hover > .tip,
+.anchor:focus-within > .tip {
+  display: block;
+}

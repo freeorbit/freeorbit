@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { monthWeeks, readDay, showDay } from "../../text/dayText.ts";
 import { TextField } from "../Field/Field.tsx";
+import { Menu } from "../Menu/Menu.tsx";
 import { Icon } from "../../content/Icon/Icon.tsx";
+import { Tooltip } from "../../content/Tooltip/Tooltip.tsx";
 import { useCloseOnOutside } from "../../hooks/useCloseOnOutside.ts";
 import styles from "./DateField.module.css";
 
@@ -67,21 +69,22 @@ export function DateField({ value, onChange, label, id, min, max, optional, disa
 
   return (
     <div ref={box} className={[styles.box, className].filter(Boolean).join(" ")}>
-      <TextField
-        id={id}
-        aria-label={label}
-        className={styles.input}
-        value={text}
-        placeholder="18 Oct 2026"
-        invalid={refused}
-        disabled={disabled}
-        title={refused ? "Type a day such as 18 Oct 2026" : undefined}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={() => commit(text)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") commit(text);
-        }}
-      />
+      <Tooltip text={refused ? "Type a day such as 18 Oct 2026" : null}>
+        <TextField
+          id={id}
+          aria-label={label}
+          className={styles.input}
+          value={text}
+          placeholder="18 Oct 2026"
+          invalid={refused}
+          disabled={disabled}
+          onChange={(event) => setText(event.target.value)}
+          onBlur={() => commit(text)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") commit(text);
+          }}
+        />
+      </Tooltip>
       <button
         type="button"
         className={styles.open}
@@ -140,7 +143,7 @@ function Calendar({
   }
 
   return (
-    <div className={styles.calendar} role="dialog" aria-label="Pick a day">
+    <Menu className={styles.calendar} role="dialog" aria-label="Pick a day">
       <div className={styles.head}>
         <button type="button" className={styles.step} aria-label="Previous month" onClick={() => move(-1)}>
           ‹
@@ -179,6 +182,6 @@ function Calendar({
             ),
           )}
       </div>
-    </div>
+    </Menu>
   );
 }

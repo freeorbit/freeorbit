@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import type { CheckRow, CopyView, MoveItem } from "@freeorbit/plugin-client";
-import { Button, Icon, Panel, Pill, Status, TextField } from "@freeorbit/ui-kit";
+import { Button, Icon, Panel, Pill, Status, Table, TableRow, TextField } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { CopyCheckRows } from "./Copy.tsx";
@@ -107,7 +107,7 @@ function CheckTable({
   const providers = new Set(rows.map((row) => row.providerName ?? site));
   const named = rows.find((row) => row.providerName)?.providerName ?? site;
   return (
-    <table className={styles.table}>
+    <Table className={styles.table}>
       <thead>
         <tr>
           <th>What</th>
@@ -121,8 +121,8 @@ function CheckTable({
         {rows.map((row) => {
           const saved = row.saved ?? null;
           return (
-            <tr key={row.item} className={saved === null ? styles.muted : undefined}>
-              <td className={styles.strong}>{NAMES[row.item]}</td>
+            <TableRow key={row.item} muted={saved === null}>
+              <td>{NAMES[row.item]}</td>
               <td>{saved === null ? (row.skipped ? "Skipped" : "Not saved yet") : savedCount(row.item, saved)}</td>
               <td>
                 {saved === null ? (
@@ -139,11 +139,11 @@ function CheckTable({
               <td>
                 {row.result === "same" ? <Status state="done">Same.</Status> : result(row, row.providerName ?? site)}
               </td>
-            </tr>
+            </TableRow>
           );
         })}
       </tbody>
-    </table>
+    </Table>
   );
 }
 

@@ -11,7 +11,7 @@ import {
   type Review,
   type ReviewRow,
 } from "@freeorbit/plugin-client";
-import { Button, Icon, OptionCard, Panel, Pill, Rows, Segmented, StepNumber } from "@freeorbit/ui-kit";
+import { Button, Icon, OptionCard, Panel, Pill, Rows, Segmented, StepNumber, Tooltip } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import styles from "./MoveSteps.module.css";
@@ -224,10 +224,12 @@ function KeepCopy({
 
 function OpenGmail({ label, url }: { label: string; url: string }) {
   return (
-    <Button size="small" title={url} onClick={() => void openWebAddress(url)}>
-      {label}
-      <Icon name="external" size="small" />
-    </Button>
+    <Tooltip text={url}>
+      <Button size="small" onClick={() => void openWebAddress(url)}>
+        {label}
+        <Icon name="external" size="small" />
+      </Button>
+    </Tooltip>
   );
 }
 

@@ -14,7 +14,7 @@ The top of a page. With a path it is the toolbar strip, and without one a plain 
 | Plain, with no `path` | A small accent `eyebrow`, the title, and a lead in `--font-size-lead` |
 
 - **Strip.** It sits on `--color-surface` with a `--color-border-strong` line under it, and runs out to the content's edges through the page's padding.
-- **Path.** Small muted text that starts with "Freeorbit". Steps are split by a faint chevron of `--mark-size`, and each step but the last is a link.
+- **Path.** Small muted text that starts with "Freeorbit". Steps are split by a faint chevron of `--mark-size`, and each step but the last is a quiet [Link](content.md#link).
 - **Title.** `--font-size-title`, strong, `--line-height-tight`, as the page's `h1`.
 - **Width.** A page limits the width of what sits under the header, never of a box around the header.
 - **PartHeader** is the strip for a part page: the path back to the plugin, the title, a pill, a lead, and actions.
@@ -60,7 +60,7 @@ A frame with its title set into the top edge, as Breeze draws a group box.
 | Title | `--font-size-heading`, strong, with an optional icon in secondary text color, on the frame's top edge |
 | `tag` | A tag or status on the same edge, after the title |
 
-- **The edge.** The title is lifted by 11px (gap 19) and hides the frame line behind it with `--legend-bg`, the color the box sits on.
+- **The edge.** The title is lifted by `--group-title-lift` (11px) and hides the frame line behind it with `--legend-bg`, the color the box sits on.
 - **On a panel.** A list-detail's item, a part page's open step, and a dialog set `--legend-bg` to `--color-surface`.
 - **A look sets** nothing of its own (gap 28).
 
@@ -70,7 +70,7 @@ A grouped list on the left and the selected item on the right, with a pane handl
 
 | Part | Drawn as |
 | --- | --- |
-| List | 340px wide until dragged (gap 21), scrolling on its own |
+| List | `--pane-list-width` (340px) wide until dragged, scrolling on its own |
 | Item | A framed panel on `--color-surface`, `--radius-large` corners, scrolling on its own |
 | `tight` | Less padding in the item, for a long form |
 
@@ -81,7 +81,7 @@ A grouped list on the left and the selected item on the right, with a pane handl
 
 Two panes side by side, with the edge between them to drag (D-DS-041 to D-DS-044).
 
-- **Split.** The first pane is `--split-start` wide, 340px unless the page sets it. The handle sits in the `--space-4` gap.
+- **Split.** The first pane is `--split-start` wide, `--pane-list-width` unless the page sets it. The handle sits in the `--space-4` gap.
 - **Handle.** Nothing is drawn at rest. On hover, focus, or drag an accent line of `--border-width-strong` shows, and the pointer becomes a resize arrow.
 - **Kept width.** Each split keeps its width under its own `id`, such as `uplink.checklist`, and it survives a restart.
 - **Below the breakpoint** the panes stack and the handle is hidden.
@@ -103,11 +103,13 @@ A part page: its steps on the left with their status, and the open step on the r
 
 ## Scrollbar
 
-What every scrolling area shows, in every theme (D-DS-069). Decided 2026-11-22 and built in 38z; until then the system draws its own (gap 36).
+What every scrolling area shows, in every theme (D-DS-069). It is one rule in `tokens.css`, not a component.
 
-- **Drawn as** a 6px thumb with round ends, in `--color-border-strong`, inside a 12px strip with no track.
+- **Drawn as** a thumb of `--scrollbar-thumb-size` (6px) with round ends, in `--scrollbar-thumb`, inside a strip of `--scrollbar-size` (12px) with no track. Under the pointer the thumb takes `--scrollbar-thumb-hover`.
 - **Everywhere.** The page, a list, a pane, an open list, and a text box use the same one.
 - **Not a control to restyle.** A page never sets its own scrollbar.
+- **It takes room.** A pane that scrolls is `--scrollbar-size` narrower, and the bar always shows. Measured on 359 screens, nothing moved by more than 1.2% of its pixels, and the designer kept it (D-DS-090).
+- **A frame draws no scrollbar.** The screen review treats the bar, and the few pixels it shifts, as expected.
 
 ## BlockGrid
 

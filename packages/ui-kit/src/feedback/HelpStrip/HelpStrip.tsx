@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "../../content/Icon/Icon.tsx";
+import { Button } from "../../controls/Button/Button.tsx";
 import styles from "./HelpStrip.module.css";
 
 export interface HelpStripProps {
@@ -17,9 +18,9 @@ export interface HelpStripProps {
 export function HelpStrip({ title = "About this step", children, hidden, onHide, onShow }: HelpStripProps) {
   if (hidden) {
     return (
-      <button type="button" className={styles.show} onClick={onShow}>
+      <Button variant="text" size="small" className={styles.show} onClick={onShow}>
         About this step
-      </button>
+      </Button>
     );
   }
   return (
@@ -31,9 +32,9 @@ export function HelpStrip({ title = "About this step", children, hidden, onHide,
         <div className={styles.title}>{title}</div>
         <p className={styles.body}>{children}</p>
       </div>
-      <button type="button" className={styles.hide} onClick={onHide}>
+      <Button variant="text" size="small" className={styles.hide} onClick={onHide}>
         Hide
-      </button>
+      </Button>
     </aside>
   );
 }

@@ -308,7 +308,7 @@ export function CopyCheckRows({ copy, site }: { copy: CopyView; site: string }) 
         .filter((folder) => folder.included)
         .map((folder) => (
           <tr key={folder.name}>
-            <td className={styles.strong}>{folder.name}</td>
+            <td>{folder.name}</td>
             <td>{grouped(folder.count)}</td>
             <td>{folder.counted === null || folder.counted === undefined ? "Not counted" : grouped(folder.counted)}</td>
             <td>{copyMatches(folder) ? <Status state="done">{copyResult(folder, site)}</Status> : copyResult(folder, site)}</td>

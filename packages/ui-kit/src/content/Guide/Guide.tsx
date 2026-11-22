@@ -5,6 +5,7 @@ import { Button } from "../../controls/Button/Button.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./Guide.module.css";
 import { StepNumber } from "../StepNumber/StepNumber.tsx";
+import { Tooltip } from "../Tooltip/Tooltip.tsx";
 import { guideLinkOpens } from "./guideLink.ts";
 
 export interface GuideLinkItem {
@@ -111,10 +112,12 @@ export function Guide({ sections, onOpenLink, renderLink, stepsAction, footer }:
                   <div className={styles.links}>
                     {section.links.map((link, n) =>
                       guideLinkOpens(link.address) ? (
-                        <Button key={n} size="small" wrap title={link.address} onClick={() => onOpenLink?.(link.address)}>
-                          {link.label}
-                          <Icon name="external" size="small" />
-                        </Button>
+                        <Tooltip key={n} text={link.address}>
+                          <Button size="small" wrap onClick={() => onOpenLink?.(link.address)}>
+                            {link.label}
+                            <Icon name="external" size="small" />
+                          </Button>
+                        </Tooltip>
                       ) : (
                         <PlainLink key={n} link={link} />
                       ),
@@ -158,14 +161,11 @@ export function GuideSources({ sources, title = "Sources", checked, dateLabel = 
         !guideLinkOpens(source.address) ? (
           <PlainLink key={source.address} link={source} />
         ) : (
-        <span key={source.address} className={styles.source}>
+        <Tooltip key={source.address} text={source.address}>
           <button type="button" className={styles.sourceLink} onClick={() => onOpen(source.address)}>
             {source.label}
           </button>
-          <span role="tooltip" className={styles.sourceTip}>
-            {source.address}
-          </span>
-        </span>
+        </Tooltip>
         ),
       )}
       {checked && <span className={styles.checked}>{dateLabel} {shortDate(checked)}</span>}

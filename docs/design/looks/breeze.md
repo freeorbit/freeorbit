@@ -21,6 +21,7 @@ Noto Sans, bundled with the app so Windows renders the same as Linux. Weights 40
 | `--font-size-small` | 12px | 400 | Captions, row values, timestamps, hints. |
 | `--font-size-body` | 14px | 400 | Everything else. |
 | `--font-size-heading` | 15px | 600 | Group box titles, list-detail item titles. |
+| `--font-size-lead` | 16px | 400 or 600 | A lead under a plain page title, a dialog's title. |
 | `--font-size-title` | 20px | 600 | The page title in the toolbar strip. |
 
 Body text has a line height of 1.45.
@@ -84,9 +85,9 @@ Lucide (`lucide-react`), line icons with a 1.75 stroke.
 
 | Place | Size |
 | --- | --- |
-| Inline in text, list rows, statuses | 16px |
-| Buttons and the toolbar | 18px |
-| Sidebar (the Places panel) | 22px |
+| Inline in text, list rows, statuses | `--icon-size-small`, 16px |
+| Buttons and the toolbar | `--icon-size-medium`, 18px |
+| Sidebar (the Places panel), a placeholder | `--icon-size-large`, 22px |
 
 ## How each piece is drawn
 
@@ -130,6 +131,11 @@ The rules are in [states.md](../states.md). These are Breeze's values for them.
 | `--motion-fast` | 150ms, ease-out | A change of border, fill, or text color. |
 | `--motion-slow`, `--motion-rise` | 200ms, 4px | A dialog, an open list, or a calendar fading in and rising. |
 | `--motion-turn` | 1s | One turn of a busy mark. |
+| `--motion-progress` | 1.2s | One pass of a progress bar whose end is not known. |
+| `--motion-wait` | 300ms | How long a loading placeholder waits before it shows. |
+| `--color-danger-hover`, `--color-danger-pressed` | The danger color mixed 15% and 30% toward `--color-shade` | A solid danger button under the pointer, and pressed. |
+| `--scrollbar-size`, `--scrollbar-thumb-size` | 12px, 6px | The scrollbar's strip and its thumb. |
+| `--group-title-lift` | 11px | How far a group box's title is lifted into its frame. |
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: a2f6d1e3 on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: 0a8b8071 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `0a8b8071..0a8b8071` and uncommitted (38z2) | 2026-11-22 | diff |
 | `42ccbb6b..a71735dd` and uncommitted (38z) | 2026-11-22 | diff |
 | `55310517..42ccbb6b` and uncommitted (37s) | 2026-11-22 | diff |
 | 55310517 plus uncommitted (38r) | 2026-11-22 | recorded, no passes: frames, docs, and one icon line in Ways.tsx (Ken) |
@@ -30,6 +31,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-282](#mod-282) | Low | deferred | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 | [MOD-281](#mod-281) | Low | accepted | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
@@ -52,6 +54,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-061](#perf-061) | Low | fixed | The busy progress bar animates left forever | packages/ui-kit/src/feedback/Progress/Progress.module.css |
+| [UI-024](#ui-024) | Medium | fixed | DateField remounts its input when the refusal tip appears, so focus is lost | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:22 |
 | [CMT-074](#cmt-074) | Info | fixed | Picked::source has no comment | plugins/uplink/backend/src/services/ship/pick.rs:60 |
 | [MOD-280](#mod-280) | Low | fixed | A busy Button still submits a form | packages/ui-kit/src/controls/Button/Button.tsx |
 | [DATA-001](#data-001) | Info | fixed | The model leaves out gmail_imap_message.is_read's check | docs/plugins/uplink/data-model/gmail-imap.md:25 |
@@ -93,6 +97,22 @@ Three groups, by what is left to do:
 | [PERF-038](#perf-038) | High | fixed | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
 
 ## Open
+
+### MOD-282
+
+**One address tip still uses the system's title beside the Tooltip piece**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | GuideEditor shows a source's address with title=, the same case Guide.tsx now sends through Tooltip. ChosenFiles shows a cut-off file name the same way. |
+| Why it matters | The same decision is made two ways, and a theme change reaches one and not the other. |
+| Suggestion | Move both to Tooltip once their cut-off text is known to survive the wrapper; docs/design/gaps.md lists it as gap 41 for chunk 39a. |
+| Decision | Defer to 39a, with gap 41, 2026-11-22. |
 
 ### MOD-281
 
@@ -370,6 +390,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### PERF-061
+
+**The busy progress bar animates left forever**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-LAYOUT |
+| Note | Fixed at 38z2's end. |
+| Found | 2026-11-22 |
+| Evidence | The busy fill runs an endless animation whose keyframes change left from 0 to calc(100% - share). |
+| Why it matters | PERF-LAYOUT says an animation moves only transform and opacity; animating left forces layout on every frame for as long as the bar shows. |
+| Suggestion | Give the fill the bar's width and move it with transform: translateX and scaleX. |
+| Decision | Accept, fix now, 2026-11-22. |
+
+### UI-024
+
+**DateField remounts its input when the refusal tip appears, so focus is lost**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | CS-UI |
+| Note | Fixed at 38z2's end. |
+| Found | 2026-11-22 |
+| Evidence | Tooltip returns its child alone with no text and a span around it with text. DateField wraps its TextField in a Tooltip whose text is set only when the day is refused, so the same place in the tree changes from an input to a span when refused flips, and React remounts the input. |
+| Why it matters | After Enter on a bad day the input loses focus and its caret, so a keyboard user has to tab back to correct it. The layout also differs between the two shapes. |
+| Suggestion | Make Tooltip always render the same wrapper and only add or leave out the tip. |
+| Decision | Accept, fix now, 2026-11-22. |
 
 ### CMT-074
 

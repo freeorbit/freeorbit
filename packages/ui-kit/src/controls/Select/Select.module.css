@@ -86,28 +86,11 @@
   color: var(--color-text-muted);
 }
 
+/* The open list is a Menu; this is its width. */
 .menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 10;
-  box-sizing: border-box;
   min-width: 100%;
   width: max-content;
   max-width: min(var(--menu-max-width, 420px), 80vw);
-  border: var(--menu-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--menu-radius, var(--radius));
-  background: var(--menu-fill, var(--color-surface-raised));
-  box-shadow: var(--menu-shadow, var(--shadow-menu));
-  animation: rise-in var(--motion-slow) var(--motion-ease);
-}
-
-/* It fades in and rises a little (docs/design/states.md, Motion). */
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(var(--motion-rise));
-  }
 }
 
 /* A long list: wide enough for its names, with the search field above it. */

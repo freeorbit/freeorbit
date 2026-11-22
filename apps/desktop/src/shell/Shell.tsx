@@ -11,7 +11,7 @@ import {
   JOBS,
   type JobSnapshot,
 } from "@freeorbit/plugin-client";
-import { ASSISTANT_LIMITS, ErrorLine, Icon, PaneHandle, Progress, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
+import { ASSISTANT_LIMITS, ErrorLine, Icon, linkClass, PaneHandle, Progress, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
 import { findPlugin } from "../plugins.ts";
@@ -213,20 +213,20 @@ function JobLink({ job }: { job: JobSnapshot }) {
   // A job that belongs to the app, such as a model download, is shown in Settings.
   if (job.pluginId === APP_JOBS) {
     return (
-      <Link to="/settings" className={styles.job}>
+      <Link to="/settings" className={linkClass("quiet", styles.job)}>
         {jobWords(job)}
       </Link>
     );
   }
   if (job.part) {
     return (
-      <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={styles.job}>
+      <Link to="/plugins/$pluginId/$part" params={{ pluginId: job.pluginId, part: job.part }} className={linkClass("quiet", styles.job)}>
         {jobWords(job)}
       </Link>
     );
   }
   return (
-    <Link to="/plugins/$pluginId" params={{ pluginId: job.pluginId }} className={styles.job}>
+    <Link to="/plugins/$pluginId" params={{ pluginId: job.pluginId }} className={linkClass("quiet", styles.job)}>
       {jobWords(job)}
     </Link>
   );

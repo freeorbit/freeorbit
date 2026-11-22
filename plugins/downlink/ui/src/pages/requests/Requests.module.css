@@ -301,7 +301,7 @@ label.choice {
   .panel .stepFoot {
     position: sticky;
     bottom: calc(-1 * var(--space-3));
-    z-index: 1;
+    z-index: var(--layer-edge);
     margin-bottom: calc(-1 * var(--space-3));
     padding-bottom: var(--space-3);
     border-top: var(--border-width) solid var(--color-border);

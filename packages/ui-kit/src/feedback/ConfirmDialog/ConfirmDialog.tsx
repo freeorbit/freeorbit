@@ -87,7 +87,7 @@ export function ConfirmDialog({
               {cancelLabel}
             </Button>
           )}
-          <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} disabled={busy || confirmDisabled}>
+          <Button variant={tone === "primary" ? "primary" : "dangerSolid"} onClick={onConfirm} busy={busy} disabled={confirmDisabled}>
             {confirmLabel}
           </Button>
         </div>

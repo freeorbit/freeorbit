@@ -1,4 +1,5 @@
 import { Icon } from "../../content/Icon/Icon.tsx";
+import { Tooltip } from "../../content/Tooltip/Tooltip.tsx";
 import styles from "./SearchField.module.css";
 
 /**
@@ -37,9 +38,11 @@ export function SearchField({
         }}
       />
       {value !== "" && (
-        <button type="button" className={styles.clear} aria-label="Clear the search" title="Clear the search" onClick={() => onChange("")}>
-          <Icon name="clear" size="small" />
-        </button>
+        <Tooltip text="Clear the search" place="below">
+          <button type="button" className={styles.clear} aria-label="Clear the search" onClick={() => onChange("")}>
+            <Icon name="clear" size="small" />
+          </button>
+        </Tooltip>
       )}
     </label>
   );

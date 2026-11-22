@@ -57,20 +57,6 @@
   color: var(--color-text-faint);
 }
 
-.path a {
-  color: var(--color-text-secondary);
-  text-decoration: none;
-}
-
-.path a:hover {
-  text-decoration: underline;
-}
-
-.path a:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
-}
-
 .barLead {
   flex: 1 1 320px;
   min-width: 0;

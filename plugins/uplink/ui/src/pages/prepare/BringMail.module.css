@@ -44,36 +44,7 @@
   margin-top: var(--space-3);
 }
 
-.folders {
-  width: 100%;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-}
-
-.folders th {
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  background: var(--color-tint);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-normal);
-  letter-spacing: var(--letter-spacing-label);
-  text-align: left;
-  text-transform: uppercase;
-}
-
-.folders td {
-  border-top: var(--border-width) solid var(--color-border);
-  padding: var(--space-1) var(--space-3);
-  font-variant-numeric: tabular-nums;
-}
-
-.folders td:first-child {
-  font-weight: var(--font-weight-strong);
-}
-
+/* The folders Table: its count column's width. */
 .folders th:last-child,
 .folders td:last-child {
   width: 120px;

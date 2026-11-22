@@ -92,6 +92,16 @@ This is also how customization works (APP-26, APP-39): a look, a theme, density,
 - Sentence case everywhere, buttons and titles included. Uppercase labels only for the small section labels that already use them.
 - Numbers that change in place (counts, percentages) use tabular figures (`font-variant-numeric: tabular-nums`) so they do not jump.
 
+Each job has its line height and letter spacing, so no screen picks its own:
+
+| Text | Line height | Letter spacing |
+| --- | --- | --- |
+| A title, a heading, a row, a tag, a tooltip | `--line-height-tight` | None |
+| Running text: a paragraph, a note, a help strip | `--line-height-body` | None |
+| A lead under a title, a letter | `--line-height-loose` | None |
+| A small uppercase label: a section, a table head, a group in a list | The text's own | `--letter-spacing-label` |
+| A mark inside a small box | `--line-height-none` | None |
+
 ## Color
 
 A look's themes set the values. These rules hold for every theme.
@@ -155,8 +165,9 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Pane handle | The edge between two panels you can widen, in the gap between them. Nothing is drawn at rest; on hover, focus, or drag a thin accent line shows and the pointer becomes a resize arrow. A double-click puts the width back. |
 | List group | One group of a list-detail list: a head that opens and closes it, with its name and count, and its rows in one framed box. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. |
-| History | Dated lines of what happened, the date in a narrow column. |
-| Table | Counts and comparisons. |
+| Table | Counts and comparisons, plain or in its own frame. The first column names the row. |
+| Link | Words that go somewhere, quiet in the window's chrome and accent in content. |
+| Tooltip | A short line above one piece, on hover and on keyboard focus. |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. |
 | Select | Pick one from a list. A framed button with a chevron opens a raised list, and the chosen item has the tinted fill and accent border. A long list adds a search field at the top of the open list and may head its items in groups, as the country list does. A native `<select>` is not used, because its open list ignores the theme. |
 | Refused value | The field gets a stronger border, and a line under it with a small "!" badge says what is wrong and gives an example. |
