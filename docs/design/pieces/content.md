@@ -2,7 +2,7 @@
 
 What each piece in `packages/ui-kit/src/content/` holds, its forms, and the tokens that draw it, read from its styles on 2026-11-22. These pieces show what a page is about: rows, guides, replies, and labels.
 
-How a piece looks in each state is in [states.md](../states.md#rows-tabs-and-layout), its gaps and padding in [spacing.md](../spacing.md), and what is missing in [gaps.md](../gaps.md).
+How a piece looks in each state is in [states.md](../states.md#the-rules), its gaps and padding in [spacing.md](../spacing.md), and what is missing in [gaps.md](../gaps.md).
 
 ## Icon
 
@@ -73,7 +73,7 @@ One part of a plugin's overview, as a group box: its title, status, and Suggeste
 | Suggested next | Small uppercase accent words at the edge's right end, and the frame turns `--color-accent-strong` |
 | `aside` | Small muted words at the edge's right end, when it is not the suggested one |
 | Summary | One small muted line |
-| Steps | Rows at least 30px tall (gap 18): the step's name, and its status at the right in small secondary text |
+| Steps | Rows at least `--row-height` tall: the step's name, and its status at the right in small secondary text |
 | Foot | The main action and a small muted note, pinned to the bottom so blocks side by side line up |
 
 - **Sits on** the page background, not on a card.
@@ -103,9 +103,9 @@ A guide's task tabs (APP-24): each tab is a guide of its own, drawn below the ta
 | --- | --- |
 | Tab | Small secondary text, with an accent line under the open one |
 | Suggested | A small framed accent mark after a tab's name |
-| Add a task | Accent words with a plus at the row's end. It opens a 160px name field in the row. |
+| Add a task | Accent words with a plus at the row's end. It opens a name field `--task-name-width` (160px) wide in the row. |
 
-- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least 160px tall. Below it the page scrolls as one.
+- **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall. Below it the page scrolls as one.
 - **A look sets** `--task-tab-indicator`, the line's thickness (default `--border-width-strong`).
 - **Keyboard.** Each tab is a `button` with `role="tab"`, reached with Tab.
 
@@ -117,19 +117,27 @@ The assistant's reply, laid out on its panel with no box of its own.
 | --- | --- |
 | Paragraph | Body text, with bold where the model marks it |
 | Heading | Body size, strong |
-| Bullets | A 4px round muted dot before each line |
+| Bullets | A round muted dot of `--space-1` before each line |
 | Numbered | The number, `--space-2`, then the line |
 | Table | A framed box that scrolls sideways, small text, muted strong headers, lines between rows |
 
 - **Never markup.** The words are drawn as text, so a reply cannot add elements to the page.
 - **Keyboard.** A table's box takes focus, so the arrow keys scroll it.
 
+## Table and History
+
+Two pieces that pages draw themselves today and that move into the ui-kit in 38z (D-DS-071, gap 30). Their specs are written here from those page styles at the move.
+
+- **Table** holds counts and comparisons. Reply's table is the only one in the ui-kit today.
+- **History** holds dated lines of what happened, the date in a narrow column.
+- **Not pieces.** Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, so they have no spec of their own.
+
 ## StepNumber
 
 A step's number in a circle, beside a numbered step's words.
 
-- **Drawn as** a 20px circle (gap 17) with small strong secondary text.
-- **A look sets** `--step-number-border`, `--step-number-radius`, and `--step-number-fill`.
+- **Drawn as** a circle of `--step-number-size` (20px) with small strong secondary text.
+- **A look sets** `--step-number-size`, `--step-number-border`, `--step-number-radius`, and `--step-number-fill`.
 
 ## SectionLabel
 

@@ -11,19 +11,26 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: var(--transition-state);
 }
 
 .row:hover {
-  background: var(--color-surface-raised);
+  border-color: var(--color-line-input);
+}
+
+.row:active {
+  border-color: var(--color-line-input);
+  background: var(--color-pressed);
 }
 
 .row:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 .selected,
-.selected:hover {
+.selected:hover,
+.selected:active {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
@@ -43,11 +50,18 @@
 }
 
 .flat:hover {
+  border-color: transparent;
   background: var(--color-tint);
 }
 
+.flat:active {
+  border-color: transparent;
+  background: var(--color-tint-strong);
+}
+
 .flat.selected,
-.flat.selected:hover {
+.flat.selected:hover,
+.flat.selected:active {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
 }

@@ -10,8 +10,13 @@
 //   node tools/design/theme-audit.mjs --check    fail on a raw look value (CS-THEME), less theme-allow.json
 //
 // The check, in pnpm check, covers the ui-kit, the app, every plugin, and
-// frame.css. Layout sizes are never checked. A value inside a token's
-// fallback, such as var(--button-fill, ...), does not count.
+// frame.css. A value inside a token's fallback, such as
+// var(--button-fill, ...), does not count. It also fails (D-DS-066):
+//   - a raw size in a ui-kit piece, where a control's size is a token;
+//   - more raw sizes in the app or a plugin than theme-allow.json's `sizes`
+//     counts, so a page's layout sizes can fall and never rise;
+//   - a token read with no fallback that no file defines.
+// frame.css's sizes wait for chunk 39a, which ends its copy of the pieces.
 
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -135,10 +140,63 @@ export function audit(root = ROOT) {
     const text = readFileSync(path, "utf8");
     for (const m of text.matchAll(/style=\{\{([^}]*)\}\}/g)) inline.push({ file: relative(root, path), style: m[1].trim() });
   }
-  return { found, tokens: { defined: defined.length, unused: [...used].filter(([, n]) => n === 0).map(([t]) => t) }, inline };
+  const scripts = [...walk(join(root, "apps/desktop/src"), ".tsx"), ...walk(join(root, "plugins"), ".tsx"), ...walk(join(root, "packages/ui-kit/src"), ".tsx")];
+  const sources = [...files, join(root, "docs/design/frames/shared/icons.css"), ...scripts].map((path) => ({ file: relative(root, path), text: readFileSync(path, "utf8") }));
+  return { found, tokens: { defined: defined.length, unused: [...used].filter(([, n]) => n === 0).map(([t]) => t) }, inline, undefinedTokens: undefinedTokens(sources) };
 }
 
-/** The raw look values the check fails on: every kind but layout sizes, less the allowed ones. */
+/**
+ * Each token a style reads with no fallback that nothing defines. A style
+ * defines one as `--name: value`, and a component by naming it in a style
+ * object, such as `"--split-start"`.
+ */
+export function undefinedTokens(sources) {
+  const defined = new Set();
+  for (const { file, text } of sources) {
+    const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    const names = file.endsWith(".css") ? clean.matchAll(/(--[\w-]+)\s*:/g) : clean.matchAll(/["'`](--[\w-]+)["'`]/g);
+    for (const m of names) defined.add(m[1]);
+  }
+  const out = [];
+  for (const { file, text } of sources) {
+    if (!file.endsWith(".css")) continue;
+    const clean = text.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of clean.matchAll(/var\(\s*(--[\w-]+)\s*\)/g)) {
+      if (!defined.has(m[1]) && !out.some((o) => o.file === file && o.token === m[1])) out.push({ file, token: m[1] });
+    }
+  }
+  return out;
+}
+
+/** Whether a size holds a raw length. A percent or a share of the window places a thing; it sizes no control. */
+export function rawLength(value) {
+  return /(^|[\s(,-])(\d*\.?\d+)(px|rem|em)(?![\w-])/.test(withoutCalls(value, "var"));
+}
+
+/**
+ * The size and token problems (D-DS-066): a raw size in a ui-kit piece, more
+ * raw sizes in an area's pages than its count in `sizes`, and a token read
+ * that nothing defines. `allow` is theme-allow.json.
+ */
+export function checkSizes(result, allow) {
+  const values = allow.values ?? {};
+  const sized = result.found.filter((f) => f.kind === "sizes" && rawLength(f.value) && !values[`${f.file} ${f.selector} ${f.property}`]);
+  const out = sized
+    .filter((f) => f.area === "ui-kit")
+    .map((f) => `${f.file}: ${f.selector} { ${f.property}: ${f.value} } is a raw size in a ui-kit piece. Use a size token, or the piece's own with its default (docs/design/spacing.md).`);
+  const areas = [...new Set(sized.map((f) => f.area))].filter((area) => area !== "ui-kit" && area !== "frames");
+  for (const area of areas) {
+    const count = sized.filter((f) => f.area === area).length;
+    const limit = (allow.sizes ?? {})[area] ?? 0;
+    if (count > limit) out.push(`${area}: ${count} raw sizes in its page styles, over the ${limit} counted in theme-allow.json. Use a layout piece or a token; raise the count only with a decision.`);
+  }
+  for (const u of result.undefinedTokens ?? []) {
+    if (!(allow.tokens ?? {})[u.token]) out.push(`${u.file}: reads ${u.token}, which no file defines.`);
+  }
+  return out;
+}
+
+/** The raw look values the check fails on: every kind but sizes, which `checkSizes` holds, less the allowed ones. */
 export function checkLooks(result, allow) {
   return result.found
     .filter((f) => f.kind !== "sizes" && !allow[`${f.file} ${f.selector} ${f.property}`])
@@ -154,8 +212,8 @@ function count(list, key) {
 function main() {
   const result = audit();
   if (process.argv.includes("--check")) {
-    const allow = JSON.parse(readFileSync(join(import.meta.dirname, "theme-allow.json"), "utf8")).values;
-    const problems = checkLooks(result, allow);
+    const allowed = JSON.parse(readFileSync(join(import.meta.dirname, "theme-allow.json"), "utf8"));
+    const problems = [...checkLooks(result, allowed.values), ...checkSizes(result, allowed)];
     for (const problem of problems) console.log(problem);
     console.log(problems.length === 0 ? "Every look value is a token." : `${problems.length} to fix, or to allow in tools/design/theme-allow.json with a reason.`);
     process.exit(problems.length === 0 ? 0 : 1);

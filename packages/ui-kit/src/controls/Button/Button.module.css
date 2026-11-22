@@ -16,20 +16,55 @@
   white-space: nowrap;
   max-width: 100%;
   cursor: pointer;
+  transition: var(--transition-state);
 }
 
+/* Hover: the frame goes one grey stronger. Pressed: that frame on the pressed fill (docs/design/states.md). */
 .quiet:hover:not(:disabled) {
   border-color: var(--color-line-input);
 }
 
-.button:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+.quiet:active:not(:disabled) {
+  border-color: var(--color-line-input);
+  background: var(--color-pressed);
 }
 
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
+/* Disabled never fades: faint words, a quiet frame, no fill. */
 .button:disabled {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
   cursor: default;
-  opacity: 0.5;
+}
+
+/* Busy: a turning mark before the label, muted words, and no clicks. */
+.busy,
+.busy:hover,
+.busy:active {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.busyMark {
+  display: inline-flex;
+  animation: turn var(--motion-turn) linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busyMark {
+    animation: none;
+  }
 }
 
 .primary {
@@ -39,6 +74,10 @@
 
 .primary:hover:not(:disabled) {
   background: var(--color-accent-soft);
+}
+
+.primary:active:not(:disabled) {
+  background: var(--color-pressed-accent);
 }
 
 .danger {
@@ -52,8 +91,22 @@
   color: var(--color-on-accent);
 }
 
+.danger:hover:not(:disabled),
+.outline:hover:not(:disabled) {
+  background: var(--color-tint);
+}
+
+.danger:active:not(:disabled),
+.outline:active:not(:disabled) {
+  background: var(--color-tint-strong);
+}
+
 .dangerSolid:hover:not(:disabled) {
   background: color-mix(in srgb, var(--color-danger) 85%, var(--color-shade));
+}
+
+.dangerSolid:active:not(:disabled) {
+  background: color-mix(in srgb, var(--color-danger) 70%, var(--color-shade));
 }
 
 .outline {
@@ -68,7 +121,7 @@
 }
 
 .small {
-  min-height: 26px;
+  min-height: var(--control-height-small);
   padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
@@ -88,12 +141,12 @@
 }
 
 .choices .button {
-  min-height: 28px;
+  min-height: var(--button-choice-height, 28px);
   padding: 0 var(--space-3);
 }
 
 .choices.tight .button {
-  min-height: 24px;
+  min-height: var(--control-height-tight);
   padding: 0 var(--space-3);
   font-size: var(--font-size-small);
 }
@@ -127,9 +180,9 @@
 /* The frames' `.arrow`: one glyph in a small square. */
 .square {
   justify-content: center;
-  width: 22px;
-  min-height: 22px;
-  height: 22px;
+  width: var(--button-square-size, 22px);
+  min-height: var(--button-square-size, 22px);
+  height: var(--button-square-size, 22px);
   padding: 0;
   font-size: var(--font-size-small);
 }

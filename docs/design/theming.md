@@ -31,7 +31,9 @@ Every value a look or theme may change is a CSS custom property, in one of three
 
 ## What has a token
 
-These are look values, so they are always tokens, never raw: colors, corners (including circles), border and outline widths, shadows, font weights, letter spacing, line heights, spacing between the space steps, icon stroke, and motion. Raw values are kept for layout only: widths, heights, and sizes that place things.
+These are look values, so they are always tokens, never raw: colors, corners (including circles), border and outline widths, shadows, font weights, letter spacing, line heights, spacing between the space steps, icon stroke, and motion.
+
+A control's own size is a token too: a shared one in `tokens.css`, or the piece's own with its default. Raw values are kept for layout only: widths, heights, and sizes that place things on a page.
 
 ## Icons
 
@@ -40,5 +42,8 @@ Icons go through the ui-kit `Icon` by concept. An icon set is code, so looks cho
 ## Checks
 
 - `pnpm design:controls` keeps controls in the ui-kit and drawn one way in the frames (CS-SHARE).
-- `pnpm design:looks` fails on a raw look value in the ui-kit, a page style, or `frame.css`, with `tools/design/theme-allow.json` saying why for each exception. Layout sizes are not checked, and a value inside a token's fallback does not count.
+- `pnpm design:looks` fails on a raw look value in the ui-kit, a page style, or `frame.css`, with `tools/design/theme-allow.json` saying why for each exception. A value inside a token's fallback does not count.
+  - **Sizes (D-DS-066).** It fails a raw size in a ui-kit piece. In the app and each plugin it counts the raw sizes in page styles against `sizes` in the allow file: the count may fall, and rises only with a decision. `frame.css`'s sizes wait for chunk 39a.
+  - **Tokens.** It fails a token read with no fallback that no style or component defines.
+- **The edit hook.** In Claude Code, an edit to a UI style, a ui-kit piece, or a frame is told where that file's spec is, by `tools/design/spec-reminder.mjs`. OpenCode runs no hooks, so there the `design-system` skill is the way in.
 - Each built-in look is checked for contrast of text and focus on every surface, and the screen review shoots each one.

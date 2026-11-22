@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 42ccbb6b on 2026-11-22, diff, plus uncommitted changes.
+Last reviewed: a2f6d1e3 on 2026-11-22, diff, plus uncommitted changes.
 Deep reviewed: f57a703f on 2026-11-22.
-Deferred: 1 times, last at 04497136 on 2026-11-22.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `42ccbb6b..a71735dd` and uncommitted (38z) | 2026-11-22 | diff |
 | `55310517..42ccbb6b` and uncommitted (37s) | 2026-11-22 | diff |
 | 55310517 plus uncommitted (38r) | 2026-11-22 | recorded, no passes: frames, docs, and one icon line in Ways.tsx (Ken) |
 
@@ -29,6 +30,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-281](#mod-281) | Low | accepted | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
@@ -50,13 +52,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-248](#mod-248) | Low | fixed | GuidesTab is past 100 lines again and makes the same run check four times | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:83 |
-| [MOD-278](#mod-278) | Low | fixed | ship/tests.rs is 692 lines | plugins/uplink/backend/src/services/ship/tests.rs |
-| [CMT-073](#cmt-073) | Info | fixed | uplink_ship_choose_repo has no doc comment | apps/desktop/src-tauri/src/commands/uplink/ship.rs |
-| [MOD-277](#mod-277) | Low | fixed | ship_list, ship_panel_tasks, and the desktop commands repeat lookups | plugins/uplink/backend/src/services/ship/mod.rs |
-| [MOD-276](#mod-276) | Low | fixed | ShipView is about 120 lines, and Choose-repo and the status mapping are written twice | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipView.tsx |
-| [MOD-275](#mod-275) | Low | fixed | ShipMany retypes the services folder path | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipMany.tsx |
-| [PERF-060](#perf-060) | Medium | fixed | The Shipping list parses the whole catalog once per candidate service | plugins/uplink/backend/src/services/ship/mod.rs |
+| [CMT-074](#cmt-074) | Info | fixed | Picked::source has no comment | plugins/uplink/backend/src/services/ship/pick.rs:60 |
+| [MOD-280](#mod-280) | Low | fixed | A busy Button still submits a form | packages/ui-kit/src/controls/Button/Button.tsx |
 | [DATA-001](#data-001) | Info | fixed | The model leaves out gmail_imap_message.is_read's check | docs/plugins/uplink/data-model/gmail-imap.md:25 |
 | [UI-023](#ui-023) | Low | fixed | The empty checklist says it fills in as the scan goes, whatever the scan's state | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:180 |
 | [NAME-022](#name-022) | Low | fixed | Place means two things in gmail_imap | plugins/uplink/backend/src/gmail_imap/pass.rs:32 |
@@ -96,6 +93,22 @@ Three groups, by what is left to do:
 | [PERF-038](#perf-038) | High | fixed | A resumed Gmail read, scan, or copy fetches everything before its place again | plugins/uplink/backend/src/gmail_imap/pass.rs:70 |
 
 ## Open
+
+### MOD-281
+
+**The same transition and rise-in blocks are copied across ui-kit pieces**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-22 |
+| Evidence | The @keyframes rise-in block is defined in ConfirmDialog, Select, and DateField. The four-line state transition is repeated in about nine pieces: Button, Choice, Field, SearchField, Select, Switch, GuideTabs, SelectableRow, PageTabs. |
+| Why it matters | Changing the motion spec means editing every copy. |
+| Suggestion | Hold the state transition in one token that each piece reads. CSS modules scope keyframe names per file, so the shared rise-in waits for chunk 39a's one set of styles. |
+| Decision | Accept: the transition is one token now; the shared rise-in waits for 39a's one set of styles, 2026-11-22. |
 
 ### MOD-279
 
@@ -358,43 +371,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-248
+### CMT-074
 
-**GuidesTab is past 100 lines again and makes the same run check four times**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | Fixed in 38s, 2026-11-22; deep review confirmed. 2026-11-22 light review (37s): GuidesTab is 101 lines again with the Ship view; the fix has not held. Fixed in 37s, 2026-11-22. |
-| Found | 2026-11-20 |
-| Evidence | 111 lines (MOD-205 cut it to 91). The view-row filters (D-DS-053) added state and a filters block; `runsOn === view && (going \|\| ended)` is written four ways at :109, :131, :141, :155. |
-| Why it matters | One rule decides whether the filters, the run panel and each list show, and a change has to be made in four places that already read differently. |
-| Suggestion | Compute runShown once and move the filters into a useGuidesFilters hook. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-278
-
-**ship/tests.rs is 692 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SIZE |
-| Note | Fixed in 37s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | 19 tests, pure preview cases mixed with folder-write cases (tests.rs:321-360, 536-690). |
-| Why it matters | It grows with every ship rule. |
-| Suggestion | Move the folder and write tests to their own file. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### CMT-073
-
-**uplink_ship_choose_repo has no doc comment**
+**Picked::source has no comment**
 
 | Field | Value |
 | --- | --- |
@@ -402,79 +381,28 @@ Three groups, by what is left to do:
 | Severity | Info |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in 37s, 2026-11-22. |
+| Note | Fixed at 38z's end. |
 | Found | 2026-11-22 |
-| Evidence | ship.rs:123-125; its neighbours each have one. |
-| Why it matters | The one command in the file with no purpose line. |
-| Suggestion | One line, as uplink_ship_list_choose_repo has. |
+| Evidence | `pub fn source(&self) -> Option<ShipSource>` has no doc line, while its sibling `newest` in the same impl has one. The structure scan flagged it. |
+| Why it matters | It returns None with no picks and maps a run and panel mix to Both; a reader has to work that out from the match. |
+| Suggestion | Add one line: where the picks came from, the run, the side panel, or both; None with no picks. |
 | Decision | Accept, fix now, 2026-11-22. |
 
-### MOD-277
+### MOD-280
 
-**ship_list, ship_panel_tasks, and the desktop commands repeat lookups**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD, CS-BOIL |
-| Note | Fixed in 37s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | The found and panel get(...).unwrap_or(&none) pair three times (mod.rs Sources::preview, ship_panel_tasks, ship_list); ship.rs dialog() and list() repeat the folder, files, and repo steps. |
-| Why it matters | Each new view of the ship data copies the lookup again. |
-| Suggestion | Add Sources::for_org returning both slices; share the folder-and-files step in ship.rs. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-276
-
-**ShipView is about 120 lines, and Choose-repo and the status mapping are written twice**
+**A busy Button still submits a form**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-FUNC, CS-MOD |
-| Note | Fixed in 37s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | ShipView.tsx:16-135 one component; chooseRepo and its pickFolder title in ShipView and ShipButton; change to Status state in ShipView and ShipMany. |
-| Why it matters | The next change to the picker or the status mapping touches two files. |
-| Suggestion | Split rows and footer out of ShipView; share a ChooseRepo piece and a changeState helper in shipList.ts. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### MOD-275
-
-**ShipMany retypes the services folder path**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed in 37s, 2026-11-22. |
+| Note | Fixed at 38z's end. |
 | Found | 2026-11-22 |
-| Evidence | ShipMany.tsx:61 writes plugins/uplink/data/services; SERVICES_FOLDER (ship/mod.rs) holds it, and ShipButton reads preview.path. Closed MOD-217 was this in ShipButton. |
-| Why it matters | A rename updates one and not the other. |
-| Suggestion | Take the folder from the rows' preview.path, or a folder field on ShipList. |
-| Decision | Accept, fix now, 2026-11-22. |
-
-### PERF-060
-
-**The Shipping list parses the whole catalog once per candidate service**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | PERF-LOOP, CS-LIST |
-| Note | Fixed in 37s, 2026-11-22. |
-| Found | 2026-11-22 |
-| Evidence | ship_list (mod.rs:213-227) calls preview per row with a pick, and preview calls load_catalog(files) each time (file.rs:23); ship_write does the same per shown service; the Guides tab refetches the Ship count with the guides (GuidesTab.tsx useShipCount). Developer build only. |
-| Why it matters | Work is rows with a pick times catalog files, up to 600 rows, on the Guides tab's open path in a dev build. |
-| Suggestion | Parse the catalog once per command and pass it into preview; give the Ship count a path that skips building previews. |
+| Evidence | The busy branch drops onClick and sets aria-disabled, but the button stays enabled and keeps its type, so a type=submit button that is busy still submits its form on click or Enter. No caller passes busy yet. |
+| Why it matters | The prop's doc says no clicks (D-DS-084); a second submit could run while the first is pending. The ui-kit has no component test that would catch it. |
+| Suggestion | When busy, prevent the default in a click wrapper, so a submit button does not submit, and keep it focusable. |
 | Decision | Accept, fix now, 2026-11-22. |
 
 ### DATA-001

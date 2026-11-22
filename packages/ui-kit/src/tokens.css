@@ -37,6 +37,14 @@
   --space-7: 40px;
 
   --control-height: 32px;
+  /* A small control: a button, a field, or a select in a toolbar or a row, and a calendar day. */
+  --control-height-small: 26px;
+  /* The tightest control: a button in a tight row of choices, a calendar's own buttons. */
+  --control-height-tight: 24px;
+  /* The least height of a row that holds a control, in a form or an overview block. */
+  --row-height: 30px;
+  /* A small mark: a tick box, a status icon, a path chevron, a switch's knob. */
+  --mark-size: 14px;
   --statusbar-height: 30px;
   --page-padding-start: 40px;
   --page-padding-end: 32px;
@@ -139,6 +147,15 @@
   --font-size-heading: 17px;
   --font-size-lead: 18px;
   --font-size-title: 22px;
+}
+
+/* Reduced motion: every state change is instant, and nothing fades in. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-slow: 0ms;
+    --motion-rise: 0px;
+  }
 }
 
 /* Font: the system's own UI font. The bundled Noto Sans is the default. */

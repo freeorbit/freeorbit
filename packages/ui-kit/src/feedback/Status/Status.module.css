@@ -7,8 +7,8 @@
 }
 
 .status svg {
-  width: 14px;
-  height: 14px;
+  width: var(--mark-size);
+  height: var(--mark-size);
 }
 
 .done {

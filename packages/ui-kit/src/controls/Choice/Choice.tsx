@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { type InputHTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 
 import styles from "./Choice.module.css";
 
@@ -7,12 +7,19 @@ type BoxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "children">
 /**
  * A tick box, the frames' `.box-check`: the real checkbox stays for the keyboard
  * and screen readers, drawn over by the tick. Its words go in `children`; with
- * none, it sits in a row whose own label holds it.
+ * none, it sits in a row whose own label holds it. `mixed` is the head of a
+ * list with some rows ticked: a dash, read out as mixed (D-DS-068). A click on
+ * it changes it as any tick box, so the list's head ticks every row.
  */
-export function Checkbox({ children, className, ...rest }: BoxProps & { children?: ReactNode }) {
+export function Checkbox({ children, className, mixed = false, ...rest }: BoxProps & { children?: ReactNode; mixed?: boolean }) {
+  const input = useRef<HTMLInputElement>(null);
+  // The browser has no attribute for it: the mixed state is set on the element.
+  useEffect(() => {
+    if (input.current) input.current.indeterminate = mixed;
+  }, [mixed]);
   const mark = (
     <>
-      <input type="checkbox" className={styles.native} {...rest} />
+      <input ref={input} type="checkbox" className={styles.native} {...rest} />
       <span className={styles.box} aria-hidden="true" />
     </>
   );

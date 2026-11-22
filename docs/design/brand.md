@@ -1,6 +1,6 @@
 # Brand
 
-What Freeorbit is called, what its icon is, and how it speaks, for anyone drawing a screen, writing its words, or making a page about it. It gathers what is already decided, and lists what is not.
+What Freeorbit is called, what its icon is, and how it speaks, for anyone drawing a screen, writing its words, or making a page about it. A brand question it does not answer goes to the owner, as a row in [gaps.md](gaps.md), before anyone relies on a guess.
 
 How screens are laid out is in [the design system](design-system.md), and the default look's colors and type in [the Breeze look](looks/breeze.md).
 
@@ -20,6 +20,8 @@ The reasoning and the names that were not chosen are in [the naming research](..
 - **Plugins are a family.** Each is a part of the voyage: Uplink moves your email, and Downlink asks companies what they hold about you.
 - **A plain line under each plugin's name says its job**, in everyday words, so nobody has to learn the metaphor.
 - **Another company's name** appears only after "for", with its mark, as in "for Gmail™".
+- **The line under the name**, on a web page or a store listing, is "Your digital life, on your own course." (D-DS-076).
+- **A plugin's icon** is a line icon from the look's set, named by concept, so it follows the look and theme. A plugin ships no artwork (D-DS-075).
 
 ## The icon
 
@@ -33,7 +35,30 @@ A person in orbit above Earth, pointing at a galaxy, in Breeze's colorful style 
 - **One source.** `pnpm design:app-icon` makes every other file from these two. Never edit a generated one.
 - **Colors.** Breeze's own blue, `#3daee9`, and yellow, `#fdbc4b`, on its light greys. They do not follow the user's accent or theme.
 - **In the app.** `AppLogo` draws it at 22px beside the name in the sidebar, and at 24px on the screens with no shell, such as first run.
-- **Beside the name**, the icon comes first, `--space-2` away, with the name in `--font-size-heading`, strong.
+- **Beside the name in the app**, the icon comes first, `--space-2` away, with the name in `--font-size-heading`, strong.
+
+### Outside the app
+
+How the icon and the name are used on a web page, a store listing, or a document (D-DS-072 to D-DS-074).
+
+| Rule | Value |
+| --- | --- |
+| The name beside the icon | Noto Sans, weight 600, in the page's text color. No drawn wordmark. |
+| The gap between them | A third of the icon's width |
+| The name's type size | 0.6 of the icon's height, such as 28px beside a 48px icon |
+| Clear space | Nothing within half the icon's width, on every side |
+| Smallest size | 16px. Under 32px use the helmet, `icon-small.svg` |
+| Background | Any plain color, light or dark, with the icon unchanged. Never a photo or a pattern. |
+
+### Never
+
+What is never done to the icon and the name (D-DS-077).
+
+- Never recolor, stretch, rotate, or crop the icon.
+- Never add a shadow, a glow, or an outline.
+- Never put it on a photo or a pattern.
+- Never set the name in another typeface, or split it into two words.
+- Never use the helmet above 24px.
 
 ## Color and type
 
@@ -50,23 +75,28 @@ How the app's words sound. The layout rules for words are in [the design system]
 - **Say what happens.** A destructive screen writes its consequence. A disabled action says what it needs, such as "Needs the new account".
 - **Recommend, do not push.** Mark one action as suggested, and leave the others on screen.
 - **Sentence case** everywhere, buttons and titles included.
-- **One word for one thing.** A button with the same job has the same words on every screen.
+- **One word for one thing.** A button with the same job has the same words on every screen. The words are in [the list below](#the-word-list).
 - **Nothing leaves the computer unsaid.** Where an action sends something out, the screen says what and to whom.
+
+## The word list
+
+The one word the app's screens use for each thing (D-DS-078). A new thing gets its row here before a screen names it.
+
+| Thing | Say | Not |
+| --- | --- | --- |
+| The helper that explains and drafts | assistant | AI, bot, copilot |
+| The main job | move | migrate, transfer, switch |
+| A company you have a login with | service | account, site, app |
+| The email account itself | account | service |
+| Who hosts the email | provider | host, mail server, email company |
+| A part you install | plugin | extension, add-on, module |
+| Steps for one service | guide | tutorial, instructions, how-to |
+| The list of services to change | checklist | to-do list, task list |
+| Where files are | folder | directory, path |
+| Entering a service | sign in | log in, login, log on |
+| Erasing data | delete | remove, clear, wipe |
+| Taking a row off a list, with nothing erased | remove | delete |
 
 ## Accessibility
 
 Part of the brand, not an extra: the app is for everyday people on their own computers. The rules are in the design system, under [Color](design-system.md#contrast), [Space and size](design-system.md#space-and-size), and [Keyboard and screen readers](design-system.md#keyboard-and-screen-readers).
-
-## Not decided yet
-
-Each of these needs the designer or the owner before anyone relies on it.
-
-| What | Why it matters |
-| --- | --- |
-| Clear space around the icon, and its smallest size outside the app | A web page or a store listing has no rule to follow |
-| The icon on a dark or colored background | Its light greys were drawn for a light tile |
-| A wordmark: the name drawn as a logo, with or without the icon | The name is set in the UI font today |
-| What must never be done to the icon | No list of misuse exists |
-| An icon for each plugin | Uplink and Downlink use a line icon from the look's set |
-| A word list: the one word for each thing, and words to avoid | "One word for one thing" has no list to check against |
-| A tagline | The idea above is a description, not a line to print |

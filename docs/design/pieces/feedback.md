@@ -17,7 +17,7 @@ Where something stands: an icon and a word in the state's color. Color is never 
 | `none`, not started | `none`, a dashed circle | `--color-text-muted` |
 | `skipped` | `skipped`, a struck circle | `--color-text-muted` |
 
-- **Drawn as** a 14px icon (gap 22), `--space-1`, then the word in `--font-size-small`. No frame and no fill.
+- **Drawn as** an icon of `--mark-size`, `--space-1`, then the word in `--font-size-small`. No frame and no fill.
 - **A look sets** the status colors. It has no component tokens (gap 28).
 
 ## Pill
@@ -63,6 +63,23 @@ A short explanation at the top of a step (APP-23), in the info tone.
 
 - **Hidden.** Once hidden, an "About this step" link in the same accent words brings it back. The app remembers the choice.
 - **A look sets** `--help-border`, `--help-radius` (default `--radius`), `--help-padding`, and `--help-fill`. By default the border mixes 45% of the info color into the surface, and the fill 12%.
+
+## Placeholder
+
+What a pane shows when it has nothing to list, is loading, has failed, or is paused (D-DS-067). Decided 2026-11-22 and built in 38z, so until then a page keeps what it has (gap 11).
+
+| State | Icon | Lines | Action |
+| --- | --- | --- | --- |
+| Empty | What the list holds, muted | What is missing, then how to get it | The primary button, when it is the expected next action |
+| Loading | None: a moving [Progress](#progress) bar, 160px wide | One muted line, such as "Reading your archive…" | None |
+| Failed | `failed`, in `--color-danger` | What failed, then the reason | A quiet "Try again", and at most one text button beside it |
+| Paused | `paused`, muted | What is paused, then what is kept | The primary "Resume" |
+
+- **Drawn as** a column centered in its pane: a `large` icon, a strong line in `--font-size-heading`, and a muted line in `--font-size-small`, at most 340px wide.
+- **Gaps.** `--space-2` between the lines, `--space-4` above the actions, and `--space-3` between two actions.
+- **Loading waits.** It shows only after 300ms, so a fast load never flashes it.
+- **One per pane.** It replaces the pane's content. It never sits beside a list that has rows.
+- **Read aloud.** Failed is announced as an alert, and the others as a status.
 
 ## ErrorLine
 

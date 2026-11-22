@@ -13,7 +13,7 @@
   flex: none;
   flex-direction: column;
   gap: var(--space-1);
-  width: 240px;
+  width: var(--part-steps-width, 240px);
   min-height: 0;
   overflow-y: auto;
 }
@@ -33,14 +33,19 @@
   background: var(--color-tint);
 }
 
+.step:active {
+  background: var(--color-tint-strong);
+}
+
 .step:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 /* The open step is the Breeze selection: a tint with an accent frame. */
 .stepOpen,
-.stepOpen:hover {
+.stepOpen:hover,
+.stepOpen:active {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
 }

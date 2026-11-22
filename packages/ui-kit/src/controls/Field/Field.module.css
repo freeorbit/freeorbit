@@ -10,42 +10,51 @@
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-body);
+  transition: var(--transition-state);
+}
+
+.field:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
 }
 
 .field::placeholder {
   color: var(--color-text-faint);
 }
 
+/* The ring, and the border turns accent too. */
 .field:focus-visible {
-  outline: none;
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
   border-color: var(--color-accent);
-  box-shadow: 0 0 0 var(--border-width) var(--color-accent);
 }
 
 .field:disabled {
-  color: var(--color-text-muted);
-  opacity: 0.7;
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-faint);
 }
 
 .small {
-  min-height: 26px;
+  min-height: var(--control-height-small);
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-small);
 }
 
 .area {
-  min-height: 64px;
+  min-height: var(--field-area-height, 64px);
   line-height: var(--line-height-body);
   resize: vertical;
 }
 
 .letter {
-  min-height: 160px;
+  min-height: var(--field-letter-height, 160px);
   line-height: var(--line-height-loose);
   resize: vertical;
 }
 
-/* A refused value gets a stronger border; the "!" line says why (design-system.md). */
-.invalid {
-  border-color: var(--color-text-secondary);
+/* A refused value gets a stronger, doubled border, never the danger color; the "!" line says why. */
+.invalid,
+.invalid:hover:not(:disabled) {
+  border-color: var(--color-refused);
+  box-shadow: 0 0 0 var(--border-width) var(--color-refused);
 }

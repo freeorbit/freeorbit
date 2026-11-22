@@ -8,6 +8,13 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-060](closed/2026-W47.md#perf-060) | Medium | verified | The Shipping list parses the whole catalog once per candidate service | plugins/uplink/backend/src/services/ship/mod.rs |
+| [MOD-275](closed/2026-W47.md#mod-275) | Low | verified | ShipMany retypes the services folder path | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipMany.tsx |
+| [MOD-276](closed/2026-W47.md#mod-276) | Low | verified | ShipView is about 120 lines, and Choose-repo and the status mapping are written twice | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipView.tsx |
+| [MOD-277](closed/2026-W47.md#mod-277) | Low | verified | ship_list, ship_panel_tasks, and the desktop commands repeat lookups | plugins/uplink/backend/src/services/ship/mod.rs |
+| [CMT-073](closed/2026-W47.md#cmt-073) | Info | verified | uplink_ship_choose_repo has no doc comment | apps/desktop/src-tauri/src/commands/uplink/ship.rs |
+| [MOD-278](closed/2026-W47.md#mod-278) | Low | verified | ship/tests.rs is 692 lines | plugins/uplink/backend/src/services/ship/tests.rs |
+| [MOD-248](closed/2026-W47.md#mod-248) | Low | verified | GuidesTab is past 100 lines again and makes the same run check four times | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:83 |
 | [PERF-051](closed/2026-W47.md#perf-051) | Low | verified | Downlink's hand-over and move prepare a statement per row | plugins/downlink/backend/src/companies/store.rs:99 |
 | [PERF-053](closed/2026-W47.md#perf-053) | Low | verified | Company search calls the backend on each keystroke and reads every company's domains | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:12 |
 | [MOD-254](closed/2026-W47.md#mod-254) | Low | verified | Downlink's data model and schema disagree in places | docs/plugins/downlink/data-model.md:8 |

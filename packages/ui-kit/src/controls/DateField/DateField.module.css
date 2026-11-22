@@ -9,7 +9,7 @@
 }
 
 .input {
-  width: 150px;
+  width: var(--date-field-width, 150px);
   max-width: 100%;
   padding-right: var(--space-6);
 }
@@ -20,8 +20,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: var(--control-height-tight);
+  height: var(--control-height-tight);
   border: 0;
   border-radius: var(--radius-small);
   background: transparent;
@@ -33,17 +33,37 @@
   color: var(--color-text);
 }
 
+.open:focus-visible,
+.step:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
+.open:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
+}
+
 .calendar {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
   z-index: 10;
-  width: 240px;
+  width: var(--calendar-width, 240px);
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius);
   padding: var(--space-2);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-menu);
+  animation: rise-in var(--motion-slow) var(--motion-ease);
+}
+
+/* It fades in and rises a little (docs/design/states.md, Motion). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
 }
 
 .head {
@@ -59,8 +79,8 @@
 }
 
 .step {
-  width: 24px;
-  height: 24px;
+  width: var(--control-height-tight);
+  height: var(--control-height-tight);
   border: 0;
   border-radius: var(--radius-small);
   background: transparent;
@@ -71,6 +91,11 @@
 
 .step:hover {
   background: var(--color-tint-strong);
+}
+
+.step:active,
+.day:active:not(:disabled) {
+  background: var(--color-border-strong);
 }
 
 .grid {
@@ -92,7 +117,7 @@
 }
 
 .day {
-  height: 26px;
+  height: var(--control-height-small);
   border: 0;
   border-radius: var(--radius-small);
   background: transparent;

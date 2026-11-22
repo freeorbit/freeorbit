@@ -31,6 +31,43 @@ flowchart TD
 
 What a chunk row in the build order holds, in full.
 
+### 38z
+
+State gaps, from [the gap register](../../design/gaps.md), and the first gates (D-DS-066).
+
+- **Designer's answers first.** The gaps that need the designer (11, 30, 34, 35, 36) and the brand page's open items are asked on one page at chunk start, each with a recommendation.
+- **States.** Pressed, hover, disabled, refused, focus, selected, busy, and motion for every piece, with their tokens (gaps 1 to 10).
+- **Sizes.** A token for each raw control size in a ui-kit piece.
+- **Gate: undefined token.** `pnpm check` fails a style that reads a token no file defines.
+- **Gate: raw sizes.** `design:looks` also fails a raw size in a piece or a page, with its allow list.
+- **Gate: the spec is loaded.** A design skill, and a hook on edits to UI styles and frames that names the piece's spec.
+
+### 38z2
+
+The pieces the system lacks, split from 38z at its end on 2026-11-22. Each is decided and specified; none is built.
+
+- **Placeholder** for empty, loading, failed, and paused (D-DS-067, gap 11), and busy in ConfirmDialog and GuideTabs (gap 10).
+- **Menu**, the raised list Select and the calendar share (D-DS-070, gap 34), and the **thin scrollbar** (D-DS-069, gap 36).
+- **Table and History** move into the ui-kit (D-DS-071, gap 30). **Tooltip** and **Link** become pieces (gaps 32, 33).
+- **One drawing each** for the group box frame and for framed rows (gaps 37, 38).
+- **Tokens** for layers, mixing shares, icon sizes, the type pairing, and the two pane widths (gaps 16, 18 to 27).
+
+
+One set of styles for the frames and the ui-kit (D-DS-064). Its Step 3 settles how, and whether pages take their spacing only from layout pieces.
+
+- **Gate: frame classes.** A frame with an inline style, or a class the shared styles lack, fails the check.
+
+### 39b
+
+The gallery and the gates that need the spec as data (D-DS-065, D-DS-066).
+
+- **Spec as data.** The piece specs' tables move to one data file that writes the docs.
+- **Gate: spec in step.** A piece, form, size, or token in the ui-kit and not in the spec, or the reverse, fails.
+- **Gate: state coverage.** A piece without a state its spec requires fails.
+- **Gate: page styles.** A page style that sets a color, border, font, or corner fails; so does a raw `button` or `input` in a page.
+- **Gate: gallery snapshots.** Every piece and state, for each look, theme, and density; a changed picture needs the designer's yes.
+- **Gate: allow lists.** A new allow-list entry names a decision.
+
 ### 38i
 
 Launch, plugins, and hand-over. 38i was split in three by flow area at its start (D-WF-099).
@@ -160,3 +197,9 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-21: 38w done: core's SQL in five store modules in storage/ (D-APP-091), one error type and one owner rule; 1 s busy timeout (PERF-054); open_file removed (MOD-261); light review fixed MOD-263 to MOD-265 and TEST-052.
 - 2026-11-22: 38y started on `design/38y-design-system-spec`: the design system audited beside Atlas NX's ([audit](../../research/design-system-audit.md)); D-DS-063 to D-DS-065; 38z, 39a, and 39b added before 36.
 - 2026-11-22: 38y done: each ui-kit piece, its states, and the spacing written down as they are, with 40 gaps for 38z to 39b and a brand page; no code changed, review deferred.
+- 2026-11-22: 38z started on `design/38z-state-gaps`, on top of 38y's branch: ten gates agreed (D-DS-066) and written into the notes of 38z, 39a, and 39b; the designer's open items go on one ask page.
+- 2026-11-22: 38z: Ken answered the 12 open design items on one ask page (D-DS-067 to D-DS-078): Placeholder, the mixed tick box, a thin scrollbar, Menu, Table and History into the ui-kit, and the brand's icon rules, word list, and line. Specs written; none built yet.
+- 2026-11-22: 38z: every raw size in a ui-kit piece is now a token of the same value; `design:looks` also fails a raw size in a piece, a page's raw sizes rising, and an undefined token; the design-system skill and its edit hook added (D-DS-066). The state rules are on an ask page.
+- 2026-11-22: 38z: the state rules agreed on an ask page (D-DS-079 to D-DS-085) and built in every ui-kit piece, the shell, and frame.css: hover, pressed, one focus ring, one selection, disabled with no fade, refused, a busy button, a mixed tick box, and motion; 50 frames re-rendered; gaps 1 to 9, 13, and 35 closed.
+- 2026-11-22: 38z split at its end: the new pieces and the remaining tokens go to 38z2, next after 38z (Ken).
+- 2026-11-22: 38z done: sizes, gates, and states built; light review with MOD-280 and CMT-074 fixed and MOD-281 left to 39a; the deep screen review of 322 screens deferred by Ken, with app-settings and gm-move-connect read by hand and matching their frames in the changed states.

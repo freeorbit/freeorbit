@@ -72,14 +72,19 @@
   background: var(--color-tint);
 }
 
+.link:active {
+  background: var(--color-tint-strong);
+}
+
 .link:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+  outline-offset: var(--focus-ring-gap);
 }
 
 /* The selection: a tint with an accent frame. */
 .active,
-.active:hover {
+.active:hover,
+.active:active {
   border-color: var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
@@ -121,12 +126,23 @@
   cursor: pointer;
 }
 
-.toggle:focus-visible {
-  outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: 1px;
+.toggle:hover {
+  border-color: var(--color-line-input);
 }
 
-.toggleOn {
+.toggle:active {
+  border-color: var(--color-line-input);
+  background: var(--color-pressed);
+}
+
+.toggle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
+.toggleOn,
+.toggleOn:hover,
+.toggleOn:active {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-bg);
@@ -188,6 +204,11 @@
 
 .job:hover {
   text-decoration: underline;
+}
+
+.job:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
 }
 
 .more {

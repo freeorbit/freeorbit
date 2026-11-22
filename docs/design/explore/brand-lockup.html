@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../frames/shared/frame.css">
+<style>
+  /* Throwaway, 2026-11-22: options for chunk 38z's ask page (gaps 11, 35, 36, and the brand page). */
+  html, body { height: auto; }
+  body { margin: 0; padding: 24px; background: var(--color-bg); }
+  .grid { display: grid; grid-template-columns: 460px 460px; gap: 24px; }
+  .pane { box-sizing: border-box; height: 220px; border: var(--border-width) solid var(--color-border-strong); border-radius: var(--radius-large); background: var(--color-surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-5); text-align: center; }
+  .ph-title { font-size: var(--font-size-heading); font-weight: var(--font-weight-strong); }
+  .ph-text { max-width: 340px; color: var(--color-text-muted); font-size: var(--font-size-small); }
+  .ph-icon { color: var(--color-text-muted); }
+  .ph-actions { display: flex; gap: var(--space-3); align-items: center; margin-top: var(--space-2); }
+  .cap { color: var(--color-text-muted); font-size: var(--font-size-small); margin: 0 0 var(--space-2); }
+</style>
+<style>
+  .pane.left { align-items: flex-start; justify-content: center; text-align: left; height: 150px; gap: var(--space-3); }
+  .lock { display: flex; align-items: center; gap: 16px; }
+  .lock img { width: 48px; height: 48px; }
+  .name-a { font-size: 28px; font-weight: var(--font-weight-strong); line-height: 1; }
+  .name-b { font-size: 28px; font-weight: var(--font-weight-normal); letter-spacing: 0.04em; line-height: 1; }
+  .light { background: #eff0f1; color: #232629; border-color: #c3c7cb; }
+  .clear { border: 1px dashed var(--color-line-input); padding: 24px; }
+  .sizes { display: flex; align-items: flex-end; gap: 24px; }
+  .sizes div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: var(--font-size-small); color: var(--color-text-muted); }
+</style>
+<title>Icon and name</title>
+</head>
+<body data-shell="none">
+<div class="grid">
+  <div class="pane left"><p class="cap">A. The name in the app's own type, strong</p><div class="lock"><img src="../../../apps/desktop/src-tauri/icons/icon.svg" alt=""><span class="name-a">Freeorbit</span></div></div>
+  <div class="pane left"><p class="cap">B. The name lighter, with wider spacing</p><div class="lock"><img src="../../../apps/desktop/src-tauri/icons/icon.svg" alt=""><span class="name-b">Freeorbit</span></div></div>
+  <div class="pane left light"><p class="cap" style="color:#62686e">On a light background, unchanged</p><div class="lock"><img src="../../../apps/desktop/src-tauri/icons/icon.svg" alt=""><span class="name-a">Freeorbit</span></div></div>
+  <div class="pane left"><p class="cap">Clear space: half the icon's width on every side</p><div class="clear"><div class="lock"><img src="../../../apps/desktop/src-tauri/icons/icon.svg" alt=""><span class="name-a">Freeorbit</span></div></div></div>
+  <div class="pane left" style="grid-column: span 2; height: 130px"><p class="cap">Sizes: the helmet under 32px, the full icon from 32px</p>
+    <div class="sizes">
+      <div><img src="../../../apps/desktop/src-tauri/icons/icon-small.svg" width="16" height="16" alt="">16</div>
+      <div><img src="../../../apps/desktop/src-tauri/icons/icon-small.svg" width="24" height="24" alt="">24</div>
+      <div><img src="../../../apps/desktop/src-tauri/icons/icon.svg" width="32" height="32" alt="">32</div>
+      <div><img src="../../../apps/desktop/src-tauri/icons/icon.svg" width="48" height="48" alt="">48</div>
+      <div><img src="../../../apps/desktop/src-tauri/icons/icon.svg" width="64" height="64" alt="">64</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
