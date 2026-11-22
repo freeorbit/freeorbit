@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: e168db78 on 2026-11-23, diff, plus uncommitted changes.
-Deep reviewed: e168db78 on 2026-11-23.
+Last reviewed: db1356d9 on 2026-11-23, diff.
+Deep reviewed: db1356d9 on 2026-11-23.
 Deferred: none.
 
 ## Light runs
