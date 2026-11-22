@@ -35,8 +35,6 @@ Three groups, by what is left to do:
 | [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
 | [MOD-287](#mod-287) | Low | deferred | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
 | [PERF-062](#perf-062) | Low | deferred | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
-| [MOD-282](#mod-282) | Low | deferred | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
-| [MOD-281](#mod-281) | Low | accepted | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
@@ -58,9 +56,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-292](#mod-292) | Low | fixed | The breakpoint check reads only the min-width: and max-width: forms | tools/design/theme-audit.mjs |
 | [DEP-025](#dep-025) | Low | fixed | url 2.5.8: Url::origin() overflows the stack on nested blob: URLs | RUSTSEC-2026-0592 |
-| [MOD-291](#mod-291) | Low | fixed | design:frames --update can raise a count, so the falling-only rule has a way round | tools/design/frame-check.mjs:93 |
+| [MOD-281](#mod-281) | Low | fixed | The same transition and rise-in blocks are copied across ui-kit pieces | packages/ui-kit/src/controls/Button/Button.module.css |
+| [MOD-282](#mod-282) | Low | fixed | One address tip still uses the system's title beside the Tooltip piece | plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx:182 |
 
 ## Open
 
@@ -159,39 +157,6 @@ Three groups, by what is left to do:
 | Why it matters | On d27-huge the finish inserts 250,000 rows one statement at a time and deletes 250,000 more while every Uplink command waits on the lock. Not measured against the 1 s lock budget. |
 | Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
 | Decision | Defer, 2026-11-22. |
-
-### MOD-282
-
-**One address tip still uses the system's title beside the Tooltip piece**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-22: one more system title: MoveItemStep.tsx:145 on the open button. |
-| Found | 2026-11-22 |
-| Evidence | GuideEditor shows a source's address with title=, the same case Guide.tsx now sends through Tooltip. ChosenFiles shows a cut-off file name the same way. |
-| Why it matters | The same decision is made two ways, and a theme change reaches one and not the other. |
-| Suggestion | Move both to Tooltip once their cut-off text is known to survive the wrapper; docs/design/gaps.md lists it as gap 41 for chunk 39a. |
-| Decision | Defer to 39a, with gap 41, 2026-11-22. |
-
-### MOD-281
-
-**The same transition and rise-in blocks are copied across ui-kit pieces**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-22 |
-| Evidence | The @keyframes rise-in block is defined in ConfirmDialog, Select, and DateField. The four-line state transition is repeated in about nine pieces: Button, Choice, Field, SearchField, Select, Switch, GuideTabs, SelectableRow, PageTabs. |
-| Why it matters | Changing the motion spec means editing every copy. |
-| Suggestion | Hold the state transition in one token that each piece reads. CSS modules scope keyframe names per file, so the shared rise-in waits for chunk 39a's one set of styles. |
-| Decision | Accept: the transition is one token now; the shared rise-in waits for 39a's one set of styles, 2026-11-22. |
 
 ### MOD-279
 
@@ -454,23 +419,6 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-292
-
-**The breakpoint check reads only the min-width: and max-width: forms**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-22: strayBreakpoints fails a range-form width query (tested). |
-| Found | 2026-11-22 |
-| Evidence | strayBreakpoints matches @media (min\|max-width: N). A range query such as @media (width <= 900px) passes unseen. No style uses the range form today. |
-| Why it matters | D-DS-096 says the check fails a width media query that is not the breakpoint; a range-form query gets past it. |
-| Suggestion | Fail a width media query written in the range form, naming the form to use, and test it. |
-| Decision | Accept, fix now, 2026-11-22. |
-
 ### DEP-025
 
 **url 2.5.8: Url::origin() overflows the stack on nested blob: URLs**
@@ -481,27 +429,44 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | DEP |
-| Note | 2026-11-22: cargo update -p url, to 2.5.9; cargo-deny no longer reports RUSTSEC-2026-0592. |
+| Note | 2026-11-22: cargo update -p url, to 2.5.9; cargo-deny no longer reports RUSTSEC-2026-0592. 2026-11-22: fuzz/Cargo.lock still pinned url 2.5.8; updated to 2.5.9 in 39a5. |
 | Found | 2026-11-22 |
 | Evidence | cargo-deny reports RUSTSEC-2026-0592 on url 2.5.8 (Cargo.lock), reached through freeorbit-downlink, freeorbit-uplink, lettre 0.11.24, and reqwest 0.13.5. No Rust code of ours calls .origin(). Fixed in url 2.5.9. |
 | Why it matters | One such URL aborts the whole process where origin() is called on untrusted input. Whether reqwest or tauri do so on a server's or a page's URL is not checked. |
 | Suggestion | cargo update -p url, to 2.5.9, and rerun the scans. |
 | Decision | Accept, fix now, 2026-11-22. |
 
-### MOD-291
+### MOD-281
 
-**design:frames --update can raise a count, so the falling-only rule has a way round**
+**The same transition and rise-in blocks are copied across ui-kit pieces**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
+| Confidence | high |
 | Rule | CS-MOD |
-| Note | 2026-11-22: --update refuses a count that rose (raised, tested). |
+| Note | 2026-11-22: gone in 39a4: fade and rise are written once in tokens.css. |
 | Found | 2026-11-22 |
-| Evidence | --update writes each frame's count as it is now, whatever the old value. The header and the allow file's about line say a count may only fall. countLine sends the user to --update when a count fell. |
-| Why it matters | A frame that adds look values to its style block passes the gate after --update, and the change shows only as a number in frame-allow.json. |
-| Suggestion | Make --update refuse a count above the one allowed, naming the frame, and test it. |
-| Decision | Accept, fix now, 2026-11-22. |
+| Evidence | The @keyframes rise-in block is defined in ConfirmDialog, Select, and DateField. The four-line state transition is repeated in about nine pieces: Button, Choice, Field, SearchField, Select, Switch, GuideTabs, SelectableRow, PageTabs. |
+| Why it matters | Changing the motion spec means editing every copy. |
+| Suggestion | Hold the state transition in one token that each piece reads. CSS modules scope keyframe names per file, so the shared rise-in waits for chunk 39a's one set of styles. |
+| Decision | Accept: the transition is one token now; the shared rise-in waits for 39a's one set of styles, 2026-11-22. |
+
+### MOD-282
+
+**One address tip still uses the system's title beside the Tooltip piece**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-22: one more system title: MoveItemStep.tsx:145 on the open button. 2026-11-22: gone in 39a4: all three sites use Tooltip. |
+| Found | 2026-11-22 |
+| Evidence | GuideEditor shows a source's address with title=, the same case Guide.tsx now sends through Tooltip. ChosenFiles shows a cut-off file name the same way. |
+| Why it matters | The same decision is made two ways, and a theme change reaches one and not the other. |
+| Suggestion | Move both to Tooltip once their cut-off text is known to survive the wrapper; docs/design/gaps.md lists it as gap 41 for chunk 39a. |
+| Decision | Defer to 39a, with gap 41, 2026-11-22. |
 
