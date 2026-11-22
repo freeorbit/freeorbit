@@ -16,12 +16,12 @@
   padding: var(--space-1) 0;
 }
 
-.attachments li > svg {
+.attachments li > :is(svg, :global(.i)) {
   flex: none;
   color: var(--color-text-muted);
 }
 
-.attachments li.kept > svg {
+.attachments li.kept > :is(svg, :global(.i)) {
   color: var(--color-status-done);
 }
 

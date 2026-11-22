@@ -100,9 +100,9 @@ A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.j
 - **A partly ticked box** is `<input type="checkbox" data-mixed>`; `shell.js` sets it, since HTML has no attribute for it.
 - **A link first in the stylesheets.** A frame links `kit.css`, then `pages.css`, then `frame.css`, so a page style wins over a piece and a layout helper over both.
 
-### Not moved yet
+### What frame.css still holds
 
-Some page parts still draw from `frame.css` under their old names, in frames that had no style block: the shell, Downlink's request path, timeline, and history, six Prepare provider cards, and the checklist's suggested-task line. They are in [the gap register](gaps.md).
+`frame.css` draws no piece and no page part now (D-DS-098). It holds the shell that `shell.js` draws, the assistant panel's outer frame, the ghost blocks behind a dialog, the layout helpers such as `hstack`, `split`, and `fill`, and the text helpers such as `small` and `muted`.
 
 ## Frames
 

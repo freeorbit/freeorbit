@@ -654,7 +654,7 @@
   overflow-wrap: anywhere;
 }
 
-.app-Settings-path svg {
+.app-Settings-path :is(svg, .i) {
   color: var(--color-text-muted);
 }
 
@@ -1067,7 +1067,7 @@ label.dr-Companies-row {
   font-weight: var(--font-weight-strong);
 }
 
-.dr-Prepare-notCoveredTitle svg {
+.dr-Prepare-notCoveredTitle :is(svg, .i) {
   color: var(--color-status-waiting);
 }
 
@@ -1518,12 +1518,12 @@ label.dr-Requests-choice {
   padding: var(--space-1) 0;
 }
 
-.dr-Follow-attachments li > svg {
+.dr-Follow-attachments li > :is(svg, .i) {
   flex: none;
   color: var(--color-text-muted);
 }
 
-.dr-Follow-attachments li.dr-Follow-kept > svg {
+.dr-Follow-attachments li.dr-Follow-kept > :is(svg, .i) {
   color: var(--color-status-done);
 }
 
@@ -1860,7 +1860,7 @@ label.dr-Requests-choice {
   gap: var(--space-3);
 }
 
-.dr-Wait-noteBox > svg {
+.dr-Wait-noteBox > :is(svg, .i) {
   flex: none;
   color: var(--color-text-secondary);
 }
@@ -1880,7 +1880,7 @@ label.dr-Requests-choice {
   gap: var(--space-2);
 }
 
-.dr-Wait-pausedNote > svg {
+.dr-Wait-pausedNote > :is(svg, .i) {
   flex: none;
   color: var(--color-status-waiting);
 }

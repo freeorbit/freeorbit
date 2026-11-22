@@ -214,11 +214,6 @@ body:has(.ai-panel) .statusbar {
   line-height: var(--line-height-tight);
 }
 
-.h3 {
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-strong);
-}
-
 .fo-SectionLabel-label {
   margin-bottom: var(--space-2);
   color: var(--color-text-muted);
@@ -296,16 +291,9 @@ body:has(.ai-panel) .statusbar {
 
 /* Panels and surfaces */
 
+/* A group box on a panel hides its frame line with the panel's color. */
 .fo-Box-panel {
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--panel-radius, var(--radius-large));
-  padding: var(--panel-padding, var(--space-4) var(--space-5));
-  background: var(--panel-fill, var(--color-surface));
-  box-shadow: var(--panel-shadow, var(--shadow-card));
-}
-
-.fo-Box-panel.fo-Box-tight {
-  padding: var(--space-3) var(--space-4);
+  --legend-bg: var(--color-surface);
 }
 
 .fo-Box-panel.fill {
@@ -315,35 +303,9 @@ body:has(.ai-panel) .statusbar {
   overflow: hidden;
 }
 
-/* The open service (gm-accounts): the guide scrolls in its box, drawn clipped,
-   and What did you do stays at the bottom of the panel (decided 2026-11-08). */
-.fo-Box-panel.fill > .guide {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow: hidden;
-}
-
 .fo-Box-panel.fill > .pin {
   margin-top: auto;
   padding-top: var(--space-4);
-}
-
-/* A tight panel's action row pinned at its foot while the body scrolls under
-   it, as the app's request panel does (D-DR-056). */
-.fo-Box-panel.fo-Box-tight.fill > .foot-pinned {
-  position: sticky;
-  bottom: calc(-1 * var(--space-3));
-  z-index: 1;
-  flex: none;
-  margin-bottom: calc(-1 * var(--space-3));
-  padding-bottom: var(--space-3);
-  background: var(--panel-fill, var(--color-surface));
-}
-
-.box {
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
 }
 
 .divider {
@@ -367,80 +329,15 @@ body:has(.ai-panel) .statusbar {
   --legend-bg: var(--color-bg);
 }
 
-:is(.fo-Box-panel, .box) {
-  --legend-bg: var(--color-surface);
-}
-
-.form-label {
-  padding-top: var(--space-1);
-  text-align: right;
-}
-
 /* Tabs */
 
 /* Switch, segmented control, radio, select */
 
 /* A value the app will not take. Not the danger color: nothing is deleted. */
 
-.refused-line {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-}
-
-.refused-line .fo-StepNumber-number {
-  width: 16px;
-  height: 16px;
-  background: var(--color-text-secondary);
-  color: var(--color-bg);
-  font-size: var(--font-size-small);
-}
-
 /* Bordered group of list rows, with its name and count above. */
 
-.group-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 var(--space-1);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
-}
-
 /* Guide document (APP-24): sections in one bordered box. */
-
-.guide {
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-}
-
-/* The suggested task on a checklist row (GM-34). */
-.row-tag {
-  margin-top: 0;
-  color: var(--color-accent);
-  font-size: var(--font-size-small);
-}
-
-.source-hover {
-  position: relative;
-}
-
-.source-tip {
-  position: absolute;
-  bottom: calc(100% + var(--space-1));
-  left: 0;
-  z-index: 2;
-  width: max-content;
-  max-width: 320px;
-  padding: var(--space-1) var(--space-2);
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-small);
-  background: var(--color-surface);
-  color: var(--color-text);
-  overflow-wrap: anywhere;
-}
 
 /* Dialog over a dimmed window */
 
@@ -499,35 +396,7 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 
 /* What the app did for a reply: fixed words, never a model's. */
 
-.tool-line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
 /* A link in a proposal: its label, then its whole address. Not clickable. */
-
-.link-row {
-  min-width: 0;
-  font-size: var(--font-size-small);
-  overflow-wrap: anywhere;
-}
-
-.link-row .link-label {
-  color: var(--color-text);
-  font-size: var(--font-size-body);
-}
-
-.link-row .address {
-  color: var(--color-text-muted);
-}
-
-.link-row .host {
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-}
 
 /* Menu, opened from a select or a button */
 
@@ -551,63 +420,9 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 
 /* Up and down arrows, for reorder mode. */
 
-.arrows {
-  display: flex;
-  flex: none;
-  gap: var(--space-1);
-  margin-left: auto;
-}
-
 /* Provider card on Prepare, with its labelled facts. */
 
-.providers {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.provider {
-  border: var(--card-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--card-radius, var(--radius-large));
-  padding: var(--card-padding, var(--space-3) var(--space-4));
-  background: var(--card-fill, var(--color-surface));
-}
-
-.provider.selected {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-
-.provider + .provider {
-  margin-top: var(--space-2);
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: var(--space-1) var(--space-4);
-  margin: var(--space-2) 0 0 var(--space-6);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-tight);
-}
-
-.facts .fo-SectionLabel-label {
-  margin: 0 0 0;
-  font-size: var(--font-size-small);
-  letter-spacing: 0;
-}
-
 /* Assistant panel: suggested prompts and the text box with Ask inside. */
-
-.ask {
-  display: flex;
-  align-items: center;
-  border: var(--border-width) solid var(--color-line-input);
-  border-radius: var(--radius);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
-  background: var(--color-surface);
-}
 
 /* Children of a filled panel keep their height. A child with flex: 1 still grows and clips. */
 :where(.fo-Box-panel.fill) > * {
@@ -646,109 +461,6 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 
 .strong {
   font-weight: var(--font-weight-strong);
-}
-
-/* A request's path in Downlink: its stages in a row, each with its status.
-   It wraps when the pane is narrow. */
-.path {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.path > li {
-  display: flex;
-  flex-direction: column;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-2);
-}
-.path > li.open {
-  border-color: var(--color-accent-strong);
-  background: var(--color-accent-soft);
-}
-.path > li .small {
-  white-space: nowrap;
-}
-.path > .sep {
-  padding: 0;
-  color: var(--color-text-faint);
-}
-
-/* Dated history: the date in a narrow column, then what happened. */
-.history {
-  display: grid;
-  grid-template-columns: minmax(72px, auto) minmax(0, 1fr);
-  gap: var(--space-1) var(--space-3);
-  font-size: var(--font-size-small);
-}
-.history > .when {
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* A request's progress, as a vertical timeline: a filled dot for each thing
-   that happened, then one hollow dot for what comes next (decided 2026-11-05). */
-.timeline {
-  margin: 0;
-  padding: 0 0 0 var(--space-5);
-  list-style: none;
-  font-size: var(--font-size-small);
-}
-.timeline > li {
-  position: relative;
-  padding-bottom: var(--space-3);
-}
-.timeline > li:last-child {
-  padding-bottom: 0;
-}
-.timeline > li::before {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: -21px;
-  box-sizing: border-box;
-  width: 11px;
-  height: 11px;
-  border-radius: var(--radius-round);
-  background: var(--color-accent);
-}
-.timeline > li::after {
-  content: "";
-  position: absolute;
-  top: 16px;
-  bottom: 2px;
-  left: -16px;
-  width: 1px;
-  background: var(--color-border-strong);
-}
-.timeline > li:last-child::after {
-  display: none;
-}
-.timeline > li.next::before {
-  border: var(--border-width-strong) solid var(--color-border-strong);
-  background: transparent;
-}
-.timeline > li.next.late::before {
-  border-color: var(--color-status-waiting);
-}
-.timeline .when {
-  display: block;
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
-}
-.timeline .what {
-  color: var(--color-text);
-}
-.timeline > li.next .what {
-  color: var(--color-text-secondary);
-}
-.timeline > li.next.late .what {
-  color: var(--color-status-waiting);
 }
 
 /* Every size of window (APP-25). One breakpoint. Below it the sidebar
