@@ -6,10 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2) var(--space-3); margin: var(--space-2) 0 0 24px; font-size: var(--font-size-small); line-height: 1.3; color: var(--color-text-secondary); }
-
-</style>
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content with-panel">
@@ -20,92 +16,92 @@
     <p class="fo-PageHeader-barLead">Bring in your mail, see the size of the job, pick a provider, and set up the new account.</p>
   </header>
 
-  <div class="split" style="grid-template-columns: 200px 1fr">
-    <div class="vstack" style="gap: 0">
+  <div class="fo-PartLayout-layout">
+    <div class="fo-PartLayout-steps">
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-archive"></span>Bring in your mail</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done. Read-only.</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-gauge"></span>Size of the job</span><span class="fo-PartLayout-stepNote">19,102 messages. About 140 services, an estimate. A snapshot.</span></button>
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></span></button>
+      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle"><span class="i md i-server"></span>Choose a provider</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></span></button>
       <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-user-plus"></span>Set up the new account</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Needs a provider.</span></span></span></button>
-      <div class="fo-Box-panel fo-Box-tight" style="margin-top: auto">
-        <p class="small muted">Read-only. Takeout-2026-10-15.zip, 1.4 GB. The file is unchanged.</p>
-        <a class="small mt-2" style="display: block">Add more files</a>
-        <a class="small mt-1" style="display: block">Forget this archive</a>
+      <div class="fo-PartLayout-aside">
+        <p class="gm-Prepare-archiveLine">Read-only. Takeout-2026-10-15.zip, 1.4 GB. The file is unchanged.</p>
+        <div class="gm-ChosenFiles-asideActions">
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Add more files</button>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Forget this archive</button>
+        </div>
       </div>
     </div>
 
-    <section class="fo-Box-panel fill">
-      <div class="hstack">
-        <h2 class="h2">Choose a provider</h2>
-        <button type="button" class="fo-Button-button fo-Button-outline fo-Button-small push">Ask about these providers</button>
-      </div>
-
-      <aside class="fo-HelpStrip-strip mt-3 mb-2"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About choosing a provider</div>
-          <p class="fo-HelpStrip-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
+    <section class="fo-PartLayout-detail">
+      <div class="gm-Prepare-choose">
+        <div class="gm-Prepare-titleRow">
+          <h2 class="gm-Prepare-detailTitle">Choose a provider</h2>
+          <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask about these providers</button>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-
-      <div class="providers">
-        <div class="provider selected">
-          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Proton Mail</span><span class="small muted">Privacy, wider ecosystem</span></div>
-          <div class="facts">
-            <div><div class="fo-SectionLabel-label">Privacy</div>Swiss company. No ads.</div>
-            <div><div class="fo-SectionLabel-label">Price</div>Free plan. 150 mails a day.</div>
-            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
-            <div><div class="fo-SectionLabel-label">Encryption</div>End-to-end between Proton users</div>
-            <div><div class="fo-SectionLabel-label">Storage</div>500 MB, up to 1 GB</div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About choosing a provider</div>
+            <p class="fo-HelpStrip-body">Each row says what a provider offers. Nothing is scored or picked for you. You can change your pick later, and mail already copied stays.</p>
           </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="gm-Prepare-list" role="radiogroup" aria-label="Providers">
+        <label class="fo-Choice-card fo-Choice-picked">
+          <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="provider" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Proton Mail</span><span class="fo-Choice-cardDetail">Privacy, wider ecosystem</span></span>
+          <span class="fo-Choice-cardBody"><dl class="gm-Prepare-facts">
+            <div><dt>Privacy</dt><dd>Swiss company. No ads.</dd></div>
+            <div><dt>Price</dt><dd>Free plan. 150 mails a day.</dd></div>
+            <div><dt>Own domain</dt><dd>Paid plans</dd></div>
+            <div><dt>Encryption</dt><dd>End-to-end between Proton users</dd></div>
+            <div><dt>Storage</dt><dd>500 MB, up to 1 GB</dd></div>
+          </dl></span>
+        </label>
+        <label class="fo-Choice-card">
+          <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="provider"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Tuta</span><span class="fo-Choice-cardDetail">Encrypted free tier</span></span>
+          <span class="fo-Choice-cardBody"><dl class="gm-Prepare-facts">
+            <div><dt>Privacy</dt><dd>German company. No ads.</dd></div>
+            <div><dt>Price</dt><dd>Free plan</dd></div>
+            <div><dt>Own domain</dt><dd>Paid plans</dd></div>
+            <div><dt>Encryption</dt><dd>End-to-end, subjects included</dd></div>
+            <div><dt>Storage</dt><dd>1 GB</dd></div>
+          </dl></span>
+        </label>
+        <label class="fo-Choice-card">
+          <span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="provider"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">Mailfence</span><span class="fo-Choice-cardDetail">OpenPGP</span></span>
+          <span class="fo-Choice-cardBody"><dl class="gm-Prepare-facts">
+            <div><dt>Privacy</dt><dd>Belgian company. No ads.</dd></div>
+            <div><dt>Price</dt><dd>Free plan. IMAP is paid.</dd></div>
+            <div><dt>Own domain</dt><dd>Paid plans</dd></div>
+          </dl></span>
+        </label>
         </div>
-        <div class="provider">
-          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Tuta</span><span class="small muted">Encrypted free tier</span></div>
-          <div class="facts">
-            <div><div class="fo-SectionLabel-label">Privacy</div>German company. No ads.</div>
-            <div><div class="fo-SectionLabel-label">Price</div>Free plan</div>
-            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
-            <div><div class="fo-SectionLabel-label">Encryption</div>End-to-end, subjects included</div>
-            <div><div class="fo-SectionLabel-label">Storage</div>1 GB</div>
-          </div>
+        <p class="gm-Prepare-snapshot">From our provider snapshot, October 2026. Check prices on the provider's own site.</p>
+        <div class="gm-Prepare-useRow">
+          <button type="button" class="fo-Button-button fo-Button-primary">Use Proton Mail</button>
+          <span>You can change this later.</span>
         </div>
-        <div class="provider">
-          <div class="hstack tight"><label class="fo-Choice-choice"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span></label><span class="medium">Mailfence</span><span class="small muted">OpenPGP</span></div>
-          <div class="facts">
-            <div><div class="fo-SectionLabel-label">Privacy</div>Belgian company. No ads.</div>
-            <div><div class="fo-SectionLabel-label">Price</div>Free plan. IMAP is paid.</div>
-            <div><div class="fo-SectionLabel-label">Own domain</div>Paid plans</div>
-          </div>
-        </div>
-      </div>
-
-      <p class="small faint mt-3">From our provider snapshot, October 2026. Check prices on the provider's own site.</p>
-      <div class="hstack mt-3">
-        <button type="button" class="fo-Button-button fo-Button-primary">Use Proton Mail</button>
-        <span class="small muted">You can change this later.</span>
       </div>
     </section>
   </div>
 </main>
 
 <aside class="ai-panel">
-  <div class="hstack tight" style="min-height: 32px">
-    <span class="h3">Assistant</span>
+<div class="vstack grow" style="gap: var(--space-2); min-height: 0">
+  <h2 class="fo-AssistantPanel-title">Assistant</h2>
+  <div class="fo-AssistantPanel-row"><div class="fo-AssistantPanel-grow"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model"><span>Gemma 4 26B</span><span class="i i-chevron-down"></span></button></div></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
+  <button type="button" class="fo-Button-button fo-Button-plain fo-Button-small">What this helper is told</button>
+  <div class="fo-AssistantPanel-lines">
+    <div class="fo-AssistantPanel-you">How long does a Takeout take?</div>
+    <div><div class="fo-Reply-reply">
+      <p class="fo-Reply-paragraph">Google builds it in the background. A small mailbox can take minutes, and a large one can take a day or more. Google emails you when it is ready.</p>
+    </div></div>
   </div>
-  <div class="hstack tight mt-2"><div class="fo-Select-box" style="flex: 1"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 26B</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-neutral">This computer</span></div>
-  <div class="small muted mt-2">What this helper is told</div>
-
-  <div class="fo-AssistantPanel-you mt-4">How long does a Takeout take?</div>
-  <div class="vstack mt-3">
-    <p>Google builds it in the background. A small mailbox can take minutes, and a large one can take a day or more. Google emails you when it is ready.</p>
-  </div>
-
-  <div class="ask" style="margin-top: auto">
-    <span class="grow small faint">Ask about this</span>
-    <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Ask</button>
-  </div>
-  <p class="small faint mt-3">Runs on this computer. Nothing is sent anywhere.</p>
+  <form class="fo-AssistantPanel-ask">
+    <input class="fo-AssistantPanel-input" aria-label="Ask the assistant" placeholder="Ask about this">
+    <button type="submit" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled>Ask</button>
+  </form>
+  <p class="fo-AssistantPanel-faint">Runs on this computer. Nothing is sent anywhere.</p>
+</div>
 </aside>
-
 <script src="../../shared/shell.js"></script>
 </body>
 </html>
