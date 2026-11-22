@@ -24,25 +24,27 @@
 <div class="fo-ConfirmDialog-overlay">
   <div class="fo-ConfirmDialog-dialog" role="alertdialog">
     <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Close the request to Fjordlys?</h2></div>
-    <p class="secondary">It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
-
-    <div class="fo-SectionLabel-label mt-4">How did it end?</div>
-    <div class="fo-Button-choices" role="group">
-      <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">Done</button>
-      <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Given up</button>
-    </div>
-    <textarea class="fo-Field-field fo-Field-area mt-3" style="display: block; width: 100%" placeholder="A note, if you want one"></textarea>
-
-    <div class="box mt-4" style="padding: var(--space-3) var(--space-4)">
-      <div class="hstack tight"><span class="i md i-calendar-clock"></span><span class="medium">Check again later</span></div>
-      <p class="small secondary mt-1">This was a deletion. Pick a day to ask Fjordlys what it still holds. The overview lists it from that day.</p>
-      <div class="hstack mt-2">
-        <span class="fo-Choice-seg" role="group"><button type="button" class="fo-Choice-segItem" aria-pressed="true">In 6 months</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Pick a date</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">No check</button></span>
-        <span class="small muted">14 Nov 2026</span>
+    <div class="dr-Follow-dialogBody">
+      <p class="dr-Follow-small">It leaves the open list and the late list. Its history stays, and you can reopen it.</p>
+      <div>
+        <div class="dr-Requests-label">How did it end?</div>
+        <div class="fo-Button-choices fo-Button-tight" role="group" aria-label="How did it end?">
+          <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-pressed" aria-pressed="true">Done</button>
+          <button type="button" class="fo-Button-button fo-Button-quiet" aria-pressed="false">Given up</button>
+        </div>
+      </div>
+      <textarea class="fo-Field-field fo-Field-area dr-Requests-correction" aria-label="A note" placeholder="A note, if you want one"></textarea>
+      <div class="fo-Box-panel fo-Box-inner dr-Follow-checkBox">
+        <span class="dr-Follow-checkHead"><span class="i i-calendar md"></span>Check again later</span>
+        <p class="dr-Follow-small">This was a deletion. Pick a day to ask Fjordlys what it still holds. The overview lists it from that day.</p>
+        <div class="dr-Follow-checkRow">
+          <span class="fo-Choice-seg" role="group" aria-label="Check again later"><button type="button" class="fo-Choice-segItem" aria-pressed="true">In 6 months</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Pick a date</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">No check</button></span>
+          <span class="dr-Follow-faint">14 Nov 2026</span>
+        </div>
       </div>
     </div>
 
-    <div class="fo-ConfirmDialog-actions" style="margin-top: var(--space-5)">
+    <div class="fo-ConfirmDialog-actions">
       <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
       <button type="button" class="fo-Button-button fo-Button-primary">Close as done</button>
     </div>

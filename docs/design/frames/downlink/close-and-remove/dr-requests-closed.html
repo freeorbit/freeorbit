@@ -18,41 +18,45 @@
 
   <div class="split">
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Closed</span><span class="i i-chevron-down"></span></button></div><span class="small muted push">8 companies</span></div>
+      <div class="dr-Requests-listHead"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Closed</span><span class="i i-chevron-down"></span></button></div><span class="dr-Requests-muted">8 companies</span></div>
       <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Closed</span><span class="fo-ListGroup-count">3</span></button>
       <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Closed">
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Netflix</span><span class="fo-SelectableRow-detail">Delete my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done · check 14 May</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Ostrava Lamps</span><span class="fo-SelectableRow-detail">Stop marketing</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Given up</span></span></span></button>
         <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Tamarind Outfitters</span><span class="fo-SelectableRow-detail">A copy of my data, Delete my data</span></span><span class="fo-SelectableRow-trailing small secondary"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done · check 3 Aug</span></span></span></button>
       </div></div>
-      <a class="small mt-3 hstack tight" style="gap: var(--space-1)"><span class="i i-plus"></span>Add a company</a>
+      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small mt-2"><span class="i i-plus"></span>Add a company</button>
     </section>
 
     <section class="fo-Box-panel fo-Box-tight fill">
-      <div class="hstack tight">
-        <h2 class="h2">Tamarind Outfitters</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
-        <span class="small muted">A copy of my data, Delete my data</span>
-        <span class="fo-Status-status fo-Status-done push"><span class="i i-circle-check"></span><span>Closed as done</span></span>
-      </div>
-      <ol class="path mt-3"><li><span class="medium">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 5 Jan</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li><span class="medium">Wait</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Answered</span></span></li><li class="sep"><span class="i i-chevron-right"></span></li><li class="open"><span class="medium">Follow up</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Closed 3 Feb</span></span></li></ol>
-      <ol class="timeline mt-3" aria-label="Progress">
-        <li><span class="when">5 Jan</span><span class="what">Sent by email. Due 5 Feb.</span></li>
-        <li><span class="when">1 Feb</span><span class="what">Answered: "Copy, purposes, and deletion confirmed."</span></li>
-        <li><span class="when">3 Feb</span><span class="what">Closed as done.</span></li>
-        <li class="next"><span class="what">Next: check again on 3 Aug 2026</span></li>
-      </ol>
-      <div class="box mt-4" style="padding: var(--space-4)">
-        <div class="hstack tight"><span class="i md i-calendar-clock"></span><span class="medium">Check again on 3 Aug 2026</span><a class="small push">Change</a><a class="small">Drop it</a></div>
-        <p class="small secondary mt-1">Six months after the deletion. On that day the overview lists it, and you can ask Tamarind Outfitters for a copy to see what they still hold. Downlink does not notify you while the app is closed.</p>
-        <p class="small muted mt-1">Some data may stay by law, so an answer that still holds some is not always wrong.</p>
-        <button type="button" class="fo-Button-button fo-Button-quiet mt-2">Ask for a copy now</button>
-      </div>
-      <div class="hstack divider" style="margin-top: auto; padding-top: var(--space-3)">
-        <span class="small muted">The history stays until you remove it.</span>
-        <button type="button" class="fo-Button-button fo-Button-quiet push">Reopen</button>
-        <button type="button" class="fo-Button-button fo-Button-danger">Remove</button>
-      </div>
+      <section class="dr-Requests-panel">
+        <div class="dr-Requests-titleRow">
+          <h2 class="dr-Requests-title">Tamarind Outfitters</h2>
+          <span class="fo-Pill-pill fo-Pill-neutral">UK GDPR</span>
+          <span class="dr-Requests-muted">A copy of my data, Delete my data</span>
+          <span class="dr-Requests-pushRight"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Closed as done</span></span></span>
+        </div>
+        <ol class="dr-Requests-path" aria-label="Where this request is"><li><span class="dr-Requests-pathLabel">Ask</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Send</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Sent 5 Jan</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li><span class="dr-Requests-pathLabel">Wait</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Answered</span></span></li><li class="dr-Requests-pathSep" aria-hidden="true"><span class="i i-chevron-right"></span></li><li class="dr-Requests-pathOpen" aria-current="step"><span class="dr-Requests-pathLabel">Follow up</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Closed 3 Feb</span></span></li></ol>
+        <div class="dr-Requests-panelBody">
+          <ol class="dr-Timeline-timeline" aria-label="Progress">
+            <li><span class="dr-Timeline-when">5 Jan</span><span class="dr-Timeline-what">Sent by email. Due 5 Feb.</span></li>
+            <li><span class="dr-Timeline-when">1 Feb</span><span class="dr-Timeline-what">Answered: "Copy, purposes, and deletion confirmed."</span></li>
+            <li><span class="dr-Timeline-when">3 Feb</span><span class="dr-Timeline-what">Closed as done.</span></li>
+            <li class="dr-Timeline-next"><span class="dr-Timeline-what">Next: check again on 3 Aug 2026</span></li>
+          </ol>
+          <div class="fo-Box-panel fo-Box-inner dr-Follow-checkBox">
+            <div class="dr-Follow-checkHead"><span class="i i-calendar md"></span><span>Check again on 3 Aug 2026</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small dr-Requests-pushRight">Change</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Drop it</button></div>
+            <p class="dr-Follow-small">Six months after the deletion. On that day the overview lists it, and you can ask Tamarind Outfitters for a copy to see what they still hold. Downlink does not notify you while the app is closed.</p>
+            <p class="dr-Follow-faint">Some data may stay by law, so an answer that still holds some is not always wrong.</p>
+            <div><button type="button" class="fo-Button-button fo-Button-quiet">Ask for a copy now</button></div>
+          </div>
+          <div class="dr-Follow-foot">
+            <span class="dr-Follow-faint">The history stays until you remove it.</span>
+            <button type="button" class="fo-Button-button fo-Button-quiet">Reopen</button>
+            <button type="button" class="fo-Button-button fo-Button-danger">Remove</button>
+          </div>
+        </div>
+      </section>
     </section>
   </div>
 </main>
