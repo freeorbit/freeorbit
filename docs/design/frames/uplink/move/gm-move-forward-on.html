@@ -6,30 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .opts { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
-  .opt { display: flex; gap: var(--space-2); align-items: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-  .opt.on { border-color: var(--color-accent); }
-  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
-  .rows2 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 7px var(--space-3); }
-  .rows2 > div + div { border-top: 1px solid var(--color-border); }
-  .seg2 { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-small); overflow: hidden; font-size: 12px; }
-  .seg2 > span { padding: 3px 10px; color: var(--color-text-secondary); }
-  .seg2 > span + span { border-left: 1px solid var(--color-border-strong); }
-  .seg2 > span.on { background: var(--color-accent-soft); color: var(--color-text); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .after { margin-top: auto; }
-
-  .folders { display: flex; flex-direction: column; gap: 4px; }
-  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
-  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
-  .countfield { width: 120px; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -51,41 +27,55 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Forward new mail</h2>
-        <span class="fo-Pill-pill fo-Pill-neutral">On in Gmail</span>
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push">Steps to turn it off</button>
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About forwarding new mail</div>
-          <p class="fo-HelpStrip-body">You turn forwarding on in Gmail yourself. This app does not change Gmail. Google sends a confirmation to mara.lindqvist@newmail.example.net first, and forwarding starts once you confirm it.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Forward new mail</h2>
+          <span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>On in Gmail</span></span>
+          <span class="gm-MoveSteps-headAction"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Steps to turn it off</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="gsteps mt-1">
-        <div class="hstack top"><span class="fo-StepNumber-number" aria-hidden="true">1</span><div class="grow"><p>Add mara.lindqvist@newmail.example.net as a forwarding address in Gmail.</p><p class="small accent-text mt-1">Done.</p></div></div>
-        <div class="hstack top"><span class="fo-StepNumber-number" aria-hidden="true">2</span><div class="grow"><p>Confirm Google's mail in Proton.</p><p class="small accent-text mt-1">Done.</p></div></div>
-        <div class="hstack top">
-          <span class="fo-StepNumber-number" aria-hidden="true">3</span>
-          <div class="grow">
-            <p>In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.</p>
-            <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small mt-2 fo-Button-wrap">Open Gmail's forwarding settings <span class="i i-external-link"></span></button>
-            <div class="box mt-3" style="padding: var(--space-3)">
-              <div class="fo-InfoList-title">Which did you pick in Gmail?</div>
-              <p class="small secondary mt-1">This app does not change Gmail. It only remembers what you set there, so the next steps know.</p>
-              <div class="opts">
-                <label class="opt on"><input type="radio" class="fo-Choice-native" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span><span class="medium">I kept a copy in Gmail</span><br><span class="small muted">Gmail's option "keep Gmail's copy in the Inbox".</span></span></label>
-                <label class="opt"><input type="radio" class="fo-Choice-native"><span class="fo-Choice-dot" aria-hidden="true"></span><span><span class="medium">I chose not to keep a copy</span><br><span class="small muted">Gmail's option "delete Gmail's copy". It goes to Gmail's Trash.</span></span></label>
-              </div>
-            </div>
-            <p class="fo-Status-status fo-Status-done mt-2 mb-3"><span class="i i-circle-check"></span><span>You said forwarding is on in Gmail, keeping a copy there.</span></p>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About forwarding new mail</div>
+            <p class="fo-HelpStrip-body">You turn forwarding on in Gmail yourself. This app does not change Gmail. Google sends a confirmation to mara.lindqvist@newmail.example.net first, and forwarding starts once you confirm it.</p>
           </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <ol class="gm-MoveSteps-steps">
+          <li class="gm-MoveSteps-step">
+            <span class="fo-StepNumber-number" aria-hidden="true">1</span>
+            <div class="gm-MoveSteps-body">
+              <p class="gm-MoveSteps-line">Add mara.lindqvist@newmail.example.net as a forwarding address in Gmail.</p>
+              <p class="gm-MoveSteps-done">Done.</p>
+            </div>
+          </li>
+          <li class="gm-MoveSteps-step">
+            <span class="fo-StepNumber-number" aria-hidden="true">2</span>
+            <div class="gm-MoveSteps-body">
+              <p class="gm-MoveSteps-line">Confirm Google's mail in Proton.</p>
+              <p class="gm-MoveSteps-done">Done.</p>
+            </div>
+          </li>
+          <li class="gm-MoveSteps-step">
+            <span class="fo-StepNumber-number" aria-hidden="true">3</span>
+            <div class="gm-MoveSteps-body">
+              <p class="gm-MoveSteps-line">In Gmail, turn on "Forward a copy of incoming mail" and pick what Gmail does with its copy.</p>
+              <div class="gm-MoveSteps-row"><span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Gmail's forwarding settings<span class="i i-external-link"></span></button></span></div>
+              <div class="fo-Box-panel fo-Box-inner gm-MoveSteps-approve">
+                <div class="gm-MoveSteps-strong">Which did you pick in Gmail?</div>
+                <p class="gm-MoveSteps-quiet">This app does not change Gmail. It only remembers what you set there, so the next steps know.</p>
+                <div class="gm-MoveSteps-options" role="radiogroup" aria-label="What Gmail does with its copy">
+                  <label class="fo-Choice-card fo-Choice-picked"><span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="keep-copy" value="true" checked><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">I kept a copy in Gmail</span></span><span class="fo-Choice-cardBody"><span class="gm-MoveSteps-hint">Gmail's option &quot;keep Gmail's copy in the Inbox&quot;.</span></span></label>
+                  <label class="fo-Choice-card"><span class="fo-Choice-cardHead"><input type="radio" class="fo-Choice-native" name="keep-copy" value="false"><span class="fo-Choice-dot" aria-hidden="true"></span><span class="fo-Choice-cardTitle">I chose not to keep a copy</span></span><span class="fo-Choice-cardBody"><span class="gm-MoveSteps-hint">Gmail's option &quot;delete Gmail's copy&quot;. It goes to Gmail's Trash.</span></span></label>
+                </div>
+              </div>
+              <p class="gm-MoveSteps-done">You said forwarding is on in Gmail, keeping a copy there.</p>
+            </div>
+          </li>
+        </ol>
+        <div class="gm-MoveSteps-after">
+          <div class="gm-MoveSteps-afterLabel">While forwarding is on</div>
+          <p>New Gmail reaches mara.lindqvist@newmail.example.net, and Finish uses it to spot services you missed.</p>
         </div>
-      </div>
-      <div class="fo-Box-inset after">
-        <div class="fo-SectionLabel-label">While forwarding is on</div>
-        <p class="small secondary">New Gmail reaches mara.lindqvist@newmail.example.net, and Finish uses it to spot services you missed.</p>
       </div>
     </section>
   </div>

@@ -6,30 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .opts { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-2); }
-  .opt { display: flex; gap: var(--space-2); align-items: flex-start; border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
-  .opt.on { border-color: var(--color-accent); }
-  .rows2 { display: flex; flex-direction: column; border: 1px solid var(--color-border); border-radius: var(--radius); }
-  .rows2 > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; padding: 7px var(--space-3); }
-  .rows2 > div + div { border-top: 1px solid var(--color-border); }
-  .seg2 { display: inline-flex; border: 1px solid var(--color-border-strong); border-radius: var(--radius-small); overflow: hidden; font-size: 12px; }
-  .seg2 > span { padding: 3px 10px; color: var(--color-text-secondary); }
-  .seg2 > span + span { border-left: 1px solid var(--color-border-strong); }
-  .seg2 > span.on { background: var(--color-accent-soft); color: var(--color-text); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .after { margin-top: auto; }
-
-  .folders { display: flex; flex-direction: column; gap: 4px; }
-  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
-  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
-  .countfield { width: 120px; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -51,29 +27,30 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Filters and labels</h2>
-        <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-        
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About filters and labels</div>
-          <p class="fo-HelpStrip-body">Nothing is recreated for you. Mark each one “Recreate myself” to set it up at Proton later, or “Ignore” to leave it behind. The marks are kept.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Filters and labels</h2>
+          <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="box mt-1" style="padding: var(--space-3)">
-        <div class="fo-InfoList-title">This archive has no filters file</div>
-        <p class="small secondary mt-1">Read them in Gmail instead: Settings, then Filters and Blocked Addresses. Labels are below, from your mail.</p>
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small mt-2 fo-Button-wrap">Open Gmail's filter settings <span class="i i-external-link"></span></button>
-      </div>
-      <div class="hstack mt-4"><span class="fo-SectionLabel-label" style="margin: 0">Labels</span><span class="small muted push">22 · 4 marked</span></div>
-      <div class="rows2 mt-2">
-        <div><span><span class="medium">Receipts</span><span class="small muted"> · 1,651 messages</span></span><span class="seg2"><span class="on">Recreate myself</span><span>Ignore</span></span></div>
-        <div><span><span class="medium">Travel/2026</span><span class="small muted"> · 214 messages</span></span><span class="seg2"><span class="on">Recreate myself</span><span>Ignore</span></span></div>
-        <div><span><span class="medium">Family</span><span class="small muted"> · 880 messages</span></span><span class="seg2"><span>Recreate myself</span><span>Ignore</span></span></div>
-        <div><span class="small muted">19 more</span><span class="small accent-text">Show all</span></div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About filters and labels</div>
+            <p class="fo-HelpStrip-body">Nothing is recreated for you. Mark each one “Recreate myself” to set it up at Proton later, or “Ignore” to leave it behind. The marks are kept.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="fo-Box-panel fo-Box-inner gm-MoveSteps-approve">
+          <div class="gm-MoveSteps-strong">This archive has no filters file</div>
+          <p class="gm-MoveSteps-quiet">Read them in Gmail instead: Settings, then Filters and Blocked Addresses. Labels are below, from your mail.</p>
+          <div class="gm-MoveSteps-row"><span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Open Gmail's filter settings<span class="i i-external-link"></span></button></span></div>
+        </div>
+        <div class="gm-MoveSteps-listHead"><span class="gm-MoveSteps-label">Labels</span><span class="gm-MoveSteps-quiet">22 · 4 marked</span></div>
+        <div class="fo-Box-rows gm-MoveSteps-markRows">
+          <div class="gm-MoveSteps-markRow"><span><span class="gm-MoveSteps-strong">Receipts</span><span class="gm-MoveSteps-hint"> · 1,651 messages</span></span><span class="fo-Choice-seg" role="group" aria-label="Mark Receipts"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Recreate myself</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Ignore</button></span></div>
+          <div class="gm-MoveSteps-markRow"><span><span class="gm-MoveSteps-strong">Travel/2026</span><span class="gm-MoveSteps-hint"> · 214 messages</span></span><span class="fo-Choice-seg" role="group" aria-label="Mark Travel/2026"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Recreate myself</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Ignore</button></span></div>
+          <div class="gm-MoveSteps-markRow"><span><span class="gm-MoveSteps-strong">Family</span><span class="gm-MoveSteps-hint"> · 880 messages</span></span><span class="fo-Choice-seg" role="group" aria-label="Mark Family"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Recreate myself</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Ignore</button></span></div>
+          <div class="gm-MoveSteps-markRow"><span class="gm-MoveSteps-hint">19 more</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-Button-inline">Show all</button></div>
+        </div>
       </div>
     </section>
   </div>

@@ -6,13 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
-  .frow { display: grid; grid-template-columns: minmax(110px, 212px) minmax(70px, 122px) minmax(0, 1fr) auto; column-gap: var(--space-2); align-items: center; min-height: 38px; padding: 3px var(--space-3); }
-  .frow + .frow { border-top: 1px solid var(--color-border); }
-  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
-
-</style>
 </head>
 <body data-nav="gmail" data-jobs='[["Copying mail", "", 62, "paused"]]'>
 <main class="content compact">
@@ -34,37 +27,35 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Mail</h2>
-        <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Paused</span></span>
-      </div>
-
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About copying mail</div>
-          <p class="fo-HelpStrip-body">Mail is copied to mara.lindqvist@newmail.example.net and nothing in Gmail changes. You can leave this page while it copies. Exclude a folder to skip it.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Mail</h2>
+          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Paused</span></span>
+          <span class="gm-MoveSteps-connected">Connected as mara.lindqvist@newmail.example.net · <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-Button-inline">Change</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-
-      <p class="small secondary">Copying 4 folders to mara.lindqvist@newmail.example.net is paused. 1 done so far.</p>
-
-      <div class="fo-Box-inset mt-3">
-        <div class="hstack"><span class="medium">11,840 of 19,102 copies</span></div>
-        <div class="fo-Progress-bar mt-2"><span class="fo-Progress-progress" style="width: 62%"></span></div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About copying mail</div>
+            <p class="fo-HelpStrip-body">Mail is copied to mara.lindqvist@newmail.example.net and nothing in Gmail changes. You can leave this page while it copies. Exclude a folder to skip it.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <p class="gm-MoveSteps-lead">Copying 4 folders to mara.lindqvist@newmail.example.net is paused. 1 done so far.</p>
+        <div class="gm-MoveSteps-progressBox">
+          <div class="gm-MoveSteps-progressHead"><span class="gm-MoveSteps-strong">11,840 of 19,102 copies</span></div>
+          <div class="fo-Progress-bar gm-MoveSteps-track" role="progressbar" aria-label="Copied so far" aria-valuemin="0" aria-valuemax="19102" aria-valuenow="11840"><span class="fo-Progress-progress" style="width: 62%"></span></div>
+        </div>
+        <div class="gm-MoveSteps-folderRows">
+          <div class="gm-MoveSteps-folderRow gm-MoveSteps-choiceHead"><span>Folder</span><span>Messages</span><span>Status</span><span></span></div>
+          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Inbox</span><span>8,201</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Copied</span></span><span></span></div>
+          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Sent</span><span>2,310</span><span>Paused, 1,104 so far</span><span></span></div>
+          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">All mail (archived)</span><span>6,940</span><span>Paused, 1,329 so far</span><span></span></div>
+          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Receipts (label)</span><span>1,651</span><span>Paused, 790 so far</span><span></span></div>
+          <div class="gm-MoveSteps-folderRow gm-MoveSteps-off"><span class="gm-MoveSteps-choiceName">Spam</span><span>312</span><span>Left out. Not copied.</span><span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Include</button></span></div>
+        </div>
+        <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary">Resume</button></div>
+        <p class="gm-MoveSteps-footnote">Folders that finished stay copied if another one fails.</p>
       </div>
-
-      <div class="folders mt-3">
-        <div class="frow head"><span>Folder</span><span>Messages</span><span>Status</span><span></span></div>
-        <div class="frow"><span class="medium">Inbox</span><span class="secondary">8,201</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Copied</span></span><span></span></div>
-        <div class="frow"><span class="medium">Sent</span><span class="secondary">2,310</span><span>Paused, 1,104 so far</span><span></span></div>
-        <div class="frow"><span class="medium">All mail (archived)</span><span class="secondary">6,940</span><span>Paused, 1,329 so far</span><span></span></div>
-        <div class="frow"><span class="medium">Receipts (label)</span><span class="secondary">1,651</span><span>Paused, 790 so far</span><span></span></div>
-        <div class="frow"><span class="muted">Spam</span><span class="faint">312</span><span class="fo-Status-status fo-Status-skipped"><span class="i i-circle-slash"></span><span>Left out. Not copied.</span></span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Include</button></div>
-      </div>
-
-      <div class="mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Resume</button></div>
-      <p class="small faint mt-3">Folders that finished stay copied if another one fails.</p>
     </section>
   </div>
 </main>

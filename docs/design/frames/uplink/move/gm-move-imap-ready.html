@@ -6,22 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
-  .form .label { margin: 0; }
-  .approve { margin-top: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
-  .dest { color: var(--color-text-muted); }
-
-  .folders { display: flex; flex-direction: column; gap: 4px; }
-  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
-  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
-  .countfield { width: 120px; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -43,32 +27,35 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Mail</h2>
-        <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready</span></span>
-        <span class="small accent-text push">Connected as mara.lindqvist@newmail.example.net · <a>Change</a></span>
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
-          <p class="fo-HelpStrip-body">Mail is copied into mara.lindqvist@newmail.example.net and nothing in Gmail changes. You can leave this page while it copies. A message with more than one folder is copied into each ticked folder, as Gmail shows it.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Mail</h2>
+          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Ready</span></span>
+          <span class="gm-MoveSteps-connected">Connected as mara.lindqvist@newmail.example.net · <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-Button-inline">Change</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="hstack" style="align-items: baseline"><div class="fo-SectionLabel-label">Folders to copy</div><span class="small push"><a>Select all</a><span class="faint"> · </span><a>Deselect all</a></span></div>
-      <div class="folders">
-        <div class="frow head"><span></span><span>Folder</span><span>Messages</span><span>Goes to</span><span></span></div>
-        <div class="frow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span class="medium">Inbox</span><span class="secondary">8,201</span><span class="secondary"><span class="dest">→ Inbox</span></span><span></span></div>
-        <div class="frow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span class="medium">Sent</span><span class="secondary">2,310</span><span class="secondary"><span class="dest">→ Sent, Fastmail's own</span></span><span></span></div>
-        <div class="frow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span class="medium">Archived</span><span class="secondary">6,940</span><span class="secondary"><span class="dest">→ Archive</span></span><span></span></div>
-        <div class="frow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></label><span class="medium">Receipts (label)</span><span class="secondary">1,651</span><span class="secondary"><span class="dest">→ Receipts, new</span></span><span></span></div>
-        <div class="frow"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></label><span class="muted">Spam</span><span class="faint">312</span><span class="muted">Left out</span><span></span></div>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About copying mail to Fastmail</div>
+            <p class="fo-HelpStrip-body">Mail is copied into mara.lindqvist@newmail.example.net and nothing in Gmail changes. You can leave this page while it copies. A message with more than one folder is copied into each ticked folder, as Gmail shows it.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="gm-MoveSteps-labelRow">
+          <div class="gm-MoveSteps-label">Folders to copy</div>
+          <span class="gm-MoveSteps-pickAll"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Select all</button><span class="gm-MoveSteps-faint" aria-hidden="true">·</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Deselect all</button></span>
+        </div>
+        <div class="gm-MoveSteps-choices">
+          <div class="gm-MoveSteps-choice gm-MoveSteps-choiceHead"><span></span><span>Folder</span><span>Messages</span><span>Goes to</span></div>
+          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Inbox</span><span>8,201</span><span>→ Inbox</span></label>
+          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Sent</span><span>2,310</span><span>→ Sent, Fastmail's own</span></label>
+          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Archived</span><span>6,940</span><span>→ Archive</span></label>
+          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Receipts (label)</span><span>1,651</span><span>→ Receipts, new</span></label>
+          <label class="gm-MoveSteps-choice gm-MoveSteps-off"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Spam</span><span>312</span><span>Left out</span></label>
+        </div>
+        <p class="gm-MoveSteps-quiet">A folder that already exists at Fastmail gets the mail added. Nothing there is deleted or replaced.</p>
+        <div class="gm-MoveSteps-total">19,102 copies into 4 folders. It keeps going if you leave.</div>
+        <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary">Start copying</button></div>
       </div>
-      <p class="small faint mt-2">A folder that already exists at Fastmail gets the mail added. Nothing there is deleted or replaced.</p>
-      <div class="fo-Box-inset mt-4">
-        <div class="hstack"><span class="medium">19,102 copies into 4 folders</span><span class="small muted push">It keeps going if you leave.</span></div>
-      </div>
-      <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Start copying</button></div>
     </section>
   </div>
 </main>

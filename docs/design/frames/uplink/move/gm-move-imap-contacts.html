@@ -6,17 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .connect { display: grid; grid-template-columns: 120px minmax(0, 340px); gap: var(--space-2) var(--space-3); align-items: center; }
-  .connect .form-label { padding: 0; }
-  .approve { margin-top: var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius); padding: var(--space-3); background: var(--color-tint); }
-  .choice + .choice { margin-top: var(--space-4); }
-  .folders { display: flex; flex-direction: column; border: 1px solid var(--color-border-strong); border-radius: var(--radius-large); }
-  .frow { display: grid; grid-template-columns: minmax(120px, 1fr) 110px; align-items: center; min-height: 32px; padding: 2px var(--space-3); }
-  .frow + .frow { border-top: 1px solid var(--color-border); }
-  .frow.head { min-height: 0; padding-block: var(--space-2) var(--space-1); background: var(--color-tint); color: var(--color-text-muted); font-size: var(--font-size-small); letter-spacing: 0.04em; text-transform: uppercase; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content">
@@ -38,20 +27,22 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Contacts</h2>
-        <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About contacts with IMAP</div>
-          <p class="fo-HelpStrip-body">Your mail comes from Gmail over IMAP, and IMAP carries mail only. Contacts are saved from a Takeout archive, as one vCard file you import at Fastmail.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Contacts</h2>
+          <span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <p>To move your contacts, bring in a Takeout archive with Contacts ticked. Your mail still comes from IMAP.</p>
-      <div class="hstack mt-3"><button type="button" class="fo-Button-button fo-Button-primary">Bring in a Takeout on Prepare</button><button type="button" class="fo-Button-button fo-Button-quiet">Skip contacts</button></div>
-      <p class="small muted mt-3">Skipping leaves your contacts in Google. You can come back and move them later.</p>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About contacts with IMAP</div>
+            <p class="fo-HelpStrip-body">Your mail comes from Gmail over IMAP, and IMAP carries mail only. Contacts are saved from a Takeout archive, as one vCard file you import at Fastmail.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <p class="gm-MoveSteps-intro">To move your contacts, bring in a Takeout archive with Contacts ticked. Your mail still comes from IMAP.</p>
+        <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary">Bring in a Takeout on Prepare</button><button type="button" class="fo-Button-button fo-Button-quiet">Skip contacts</button></div>
+        <p class="gm-MoveSteps-quiet">Skipping leaves your contacts in Google. You can come back and move them later.</p>
+      </div>
     </section>
   </div>
 </main>

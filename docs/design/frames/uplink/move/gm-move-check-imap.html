@@ -6,22 +6,6 @@
 <link rel="stylesheet" href="../../shared/kit.css">
 <link rel="stylesheet" href="../../shared/pages.css">
 <link rel="stylesheet" href="../../shared/frame.css">
-<style>
-  .form { display: grid; grid-template-columns: 140px 340px; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
-  .form .label { margin: 0; }
-  .approve { margin-top: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
-  .dest { color: var(--color-text-muted); }
-
-  .folders { display: flex; flex-direction: column; gap: 4px; }
-  .frow { display: grid; grid-template-columns: 28px 212px 110px 1fr auto; align-items: center; min-height: 32px; border-radius: var(--radius-small); padding: 4px var(--space-3); background: var(--color-bg); font-size: 13px; }
-  .frow.head { min-height: 0; padding-block: var(--space-2) 2px; background: transparent; color: var(--color-text-muted); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-  .box-check { width: 14px; height: 14px; border: 1px solid var(--color-border-strong); border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; }
-  .box-check.on { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-  .gsteps > .hstack + .hstack { margin-top: var(--space-3); }
-  .done-line { color: var(--color-accent); font-size: var(--font-size-small); }
-  .countfield { width: 120px; }
-  .after { margin-top: auto; }
-</style>
 </head>
 <body data-nav="gmail">
 <main class="content compact">
@@ -43,40 +27,37 @@
     </div>
 
     <section class="fo-Box-panel fill" style="padding-top: var(--space-5)">
-      <div class="hstack tight">
-        <h2 class="h2">Check the copy</h2>
-        <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span>
-        <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push"><span class="i i-rotate-cw"></span>Count again</button>
-      </div>
-      <aside class="fo-HelpStrip-strip mt-3"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-        <div class="fo-HelpStrip-copy">
-          <div class="fo-HelpStrip-title">About checking the copy</div>
-          <p class="fo-HelpStrip-body">Each folder is counted in the archive and in mara.lindqvist@newmail.example.net, which this app reads. Counts can differ when Fastmail turns away a message, or when mail already sat in that folder.</p>
+      <div class="gm-MoveSteps-pane" style="flex: 1">
+        <div class="gm-MoveSteps-head">
+          <h2 class="gm-MoveSteps-title">Check the copy</h2>
+          <span class="fo-Status-status fo-Status-waiting"><span class="i i-clock"></span><span>Waiting on you</span></span>
+          <span class="gm-MoveSteps-headAction"><button type="button" class="fo-Button-button fo-Button-quiet"><span class="i i-rotate-cw"></span>Count again</button></span>
         </div>
-        <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-      </aside>
-      <div class="fo-Table-wrap"><table class="fo-Table-table">
-        <thead><tr><th>Folder</th><th>In the archive</th><th>At Fastmail</th><th>Result</th></tr></thead>
-        <tbody>
-          <tr><td class="medium">Inbox</td><td>8,201</td><td>8,201</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
-          <tr><td class="medium">Sent</td><td>2,310</td><td>2,310</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
-          <tr><td class="medium">Archived</td><td>6,940</td><td>6,939</td><td>1 fewer at Fastmail.</td></tr>
-          <tr><td class="medium">Receipts (label)</td><td>1,651</td><td>1,651</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
-          <tr><td class="medium">Contacts</td><td>412 saved</td><td><input type="text" class="fo-Field-field countfield" style="display: block; width: 100%" value="412"></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
-          <tr><td class="medium muted">Calendar</td><td class="muted">Skipped</td><td class="muted">Not counted</td><td class="muted">Skipped.</td></tr>
-        </tbody>
-      </table></div>
-
-      <div class="box mt-4" style="padding: var(--space-3)">
-        <div class="fo-InfoList-title">Archived: 1 message fewer at Fastmail</div>
-        <p class="small secondary mt-1">Fastmail turned away one message as too large. Retry copies only what is missing, or accept the difference and go on.</p>
-        <div class="hstack mt-3">
-          <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Retry the folder</button>
-          <button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Accept and continue</button>
+        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
+          <div class="fo-HelpStrip-copy">
+            <div class="fo-HelpStrip-title">About checking the copy</div>
+            <p class="fo-HelpStrip-body">Each folder is counted in the archive and in mara.lindqvist@newmail.example.net, which this app reads. Counts can differ when Fastmail turns away a message, or when mail already sat in that folder.</p>
+          </div>
+          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
+        </aside>
+        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table">
+          <thead><tr><th>Folder</th><th>In the archive</th><th>At Fastmail</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td>Inbox</td><td>8,201</td><td>8,201</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+            <tr><td>Sent</td><td>2,310</td><td>2,310</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+            <tr><td>Archived</td><td>6,940</td><td>6,939</td><td>1 fewer at Fastmail.</td></tr>
+            <tr><td>Receipts (label)</td><td>1,651</td><td>1,651</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+            <tr><td>Contacts</td><td>412 saved</td><td><input type="text" class="fo-Field-field gm-MoveSteps-count" aria-label="Contacts count in Fastmail" inputmode="numeric" value="412"></td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Same.</span></span></td></tr>
+            <tr class="fo-Table-muted"><td>Calendar</td><td>Skipped</td><td>Not counted</td><td>Skipped.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="fo-Box-panel fo-Box-inner gm-MoveSteps-diff">
+          <div class="gm-MoveSteps-strong">Archived: 1 message fewer at Fastmail</div>
+          <p class="gm-MoveSteps-quiet">Fastmail turned away one message as too large. Retry copies only what is missing, or accept the difference and go on.</p>
+          <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Retry the folder</button><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Accept and continue</button></div>
         </div>
+        <p class="gm-MoveSteps-footnote">Contacts and calendars are files you import, so you type their count, as before.</p>
       </div>
-
-      <p class="small faint after">Contacts and calendars are files you import, so you type their count, as before.</p>
     </section>
   </div>
 </main>
