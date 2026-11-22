@@ -52,7 +52,7 @@
 /* Inside, so the box's corners do not cut it. */
 .header:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .sourceLink:hover {

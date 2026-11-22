@@ -71,5 +71,6 @@ Each is open until a review or a chunk closes it.
 - The updater's public key is empty until the release host exists (chunk 19c).
 - The mbox and archive readers are fuzzed on full reviews only. The contact and calendar parsers inside an archive get whatever a fuzzed archive reaches.
 - SEC-025, accepted risk: the runner is checked once, at unpack. A data folder from an attacker could bring its own, but such a folder already controls everything else the app reads.
+- SEC-111, accepted risk: `npx wf` takes the kit's local bin. Where the kit is not installed, npx could fetch an unrelated npm package named `wf` (Ken, 2026-11-23).
 - SEC-007: backup and data-folder commands take raw paths from the webview. Deferred.
 - Accepted risk, 2026-11-04: the Windows SDK and CRT are trusted as xwin checks them, each package against the hash in Microsoft's manifest, at pinned versions. A hash of the unpacked tree was tried in chunk 19h and dropped: it took several runs to make stable, and it guarded only the Actions cache, which only the build workflow writes.

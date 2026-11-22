@@ -62,7 +62,7 @@
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -83,13 +83,6 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
   cursor: pointer;
-}
-
-.choice input {
-  width: 14px;
-  height: 14px;
-  margin: 0;
-  accent-color: var(--color-accent);
 }
 
 .choiceHead {
@@ -308,7 +301,7 @@
   margin-bottom: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 

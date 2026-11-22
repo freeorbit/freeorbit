@@ -95,6 +95,7 @@ Every ui-kit piece in every form and state, and the assistant panel's parts (D-D
   - A changed, new, or dropped picture fails. `--show` writes each change, main's before against after, for an ask page.
   - `--accept D-DS-NNN [piece]` keeps the new pictures, once the designer's decision is logged (D-DS-110).
   - On a computer that draws text differently it compares nothing and says so.
+  - It and the kit styles check run when a UI, frame, or design tool file changed, and with `pnpm check --all` (D-DS-134).
 
 ### What a frame may set itself
 

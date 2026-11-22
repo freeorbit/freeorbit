@@ -22,8 +22,10 @@ import { dirname, join, normalize } from "node:path";
 import { parseReach } from "freeorbit-workflow/lib/screens/list.mjs";
 
 const REPO = join(import.meta.dirname, "../..");
-// The pieces sample page sits beside the frames' shared styles and is on no screen.
-const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$|^docs\/design\/frames\/shared\/pieces\.html$)/;
+// The generated shared files reach no screen of their own: the pieces page is
+// on none, and kit.css and pages.css are rebuilt from styles that already
+// carry their reach, so one page's style is not every screen's (MOD-302).
+const NOT_UI = /(\.test\.(ts|tsx|mjs)$|\/bindings\.ts$|\.d\.ts$|^docs\/design\/frames\/shared\/(pieces\.html|kit\.css|pages\.css)$)/;
 /** Files that every screen shows, whatever imports them. */
 const EVERY = /^(packages\/ui-kit\/src\/tokens\.css|apps\/desktop\/src\/(app\/)?[^/]+\.css|docs\/design\/frames\/shared\/)/;
 /** The shell, mounted on every screen. Its imports reach every screen too. */

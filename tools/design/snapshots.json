@@ -22,11 +22,11 @@
    "decision": "D-DS-125"
   },
   "AssistantPanel: asking before a tool": {
-   "picture": "1e1933aa80bcd734",
+   "picture": "93df3555e817c688",
    "decision": "D-DS-125"
   },
   "AssistantPanel: model bar": {
-   "picture": "787e8e799498bb24",
+   "picture": "7478cfccf0c7a3e0",
    "decision": "D-DS-125"
   },
   "AssistantPanel: moved to a cloud model": {
@@ -42,7 +42,7 @@
    "decision": "D-DS-125"
   },
   "AssistantPanel: suggested questions": {
-   "picture": "713ad04ac58d8f54",
+   "picture": "bf06e4e474975e53",
    "decision": "D-DS-125"
   },
   "AssistantPanel: the conversation": {
@@ -54,7 +54,7 @@
    "decision": "D-DS-125"
   },
   "AssistantPanel: the question box, typed": {
-   "picture": "b59e5592f638d1d0",
+   "picture": "5680a1de8101f21b",
    "decision": "D-DS-125"
   },
   "AssistantPanel: thinking, and a fault": {
@@ -74,15 +74,15 @@
    "decision": "D-DS-125"
   },
   "BlockGrid: two by two": {
-   "picture": "d2cd5f08ffb7e597",
+   "picture": "5b5979cb441d51ae",
    "decision": "D-DS-125"
   },
   "Box: a row open": {
-   "picture": "fe12c6c640132966",
+   "picture": "e00962ea4c1bab1d",
    "decision": "D-DS-125"
   },
   "Box: framed rows": {
-   "picture": "0477eee56ee58164",
+   "picture": "53f2f30ddff7d8bb",
    "decision": "D-DS-125"
   },
   "Box: inset well": {
@@ -94,75 +94,75 @@
    "decision": "D-DS-125"
   },
   "Box: panel": {
-   "picture": "916e0b8b5be96aed",
+   "picture": "f818f60899857334",
    "decision": "D-DS-125"
   },
   "Box: panel, inner, inside a panel": {
-   "picture": "303acb43d1fed6ed",
+   "picture": "412fabdd25dd8898",
    "decision": "D-DS-125"
   },
   "Box: panel, tight": {
-   "picture": "75d5965d5879828d",
+   "picture": "032d94b07cb1f9d8",
    "decision": "D-DS-125"
   },
   "Box: plain rows, compact, with a trail": {
-   "picture": "355d5756815f4d78",
+   "picture": "9ec549e059761c8e",
    "decision": "D-DS-125"
   },
   "Button: a row of choices, one pressed": {
-   "picture": "a2cc3c3280920a96",
+   "picture": "97f5a8b0351577c3",
    "decision": "D-DS-125"
   },
   "Button: a tight row of choices": {
-   "picture": "423b5e5966bf0f58",
+   "picture": "7b54087827f21715",
    "decision": "D-DS-125"
   },
   "Button: danger": {
-   "picture": "8d9e652869b939bf",
+   "picture": "3fe3a57ef9594578",
    "decision": "D-DS-125"
   },
   "Button: danger, busy": {
-   "picture": "341397fdd7cfb6df",
+   "picture": "856f67fbbc71bd9f",
    "decision": "D-DS-125"
   },
   "Button: danger, disabled": {
-   "picture": "6dfb23804ed3f36d",
+   "picture": "d683d6557382daee",
    "decision": "D-DS-125"
   },
   "Button: danger, focus": {
-   "picture": "010ef1443c0f7567",
+   "picture": "c671d9fe9c0ca7ac",
    "decision": "D-DS-125"
   },
   "Button: danger, hover": {
-   "picture": "e428b33b71d07bfd",
+   "picture": "359967cfd69c6c66",
    "decision": "D-DS-125"
   },
   "Button: danger, pressed": {
-   "picture": "5181fae93ff79d71",
+   "picture": "8d6f6d541ef9ea85",
    "decision": "D-DS-125"
   },
   "Button: outline": {
-   "picture": "8e90a77577ffc450",
+   "picture": "93db94bdce195617",
    "decision": "D-DS-125"
   },
   "Button: outline, busy": {
-   "picture": "d8da3068b52b8196",
+   "picture": "7b8d2e1e10149783",
    "decision": "D-DS-125"
   },
   "Button: outline, disabled": {
-   "picture": "9c22707fc1351279",
+   "picture": "167a5036ff30670a",
    "decision": "D-DS-125"
   },
   "Button: outline, focus": {
-   "picture": "495b8015eea1abd3",
+   "picture": "7be596b07757a693",
    "decision": "D-DS-125"
   },
   "Button: outline, hover": {
-   "picture": "547c0507581d606c",
+   "picture": "35b8a2ec00ebf9db",
    "decision": "D-DS-125"
   },
   "Button: outline, pressed": {
-   "picture": "fe085b7fb4d2c43d",
+   "picture": "def280cfb4af61e9",
    "decision": "D-DS-125"
   },
   "Button: plain": {
@@ -178,7 +178,7 @@
    "decision": "D-DS-125"
   },
   "Button: plain, focus": {
-   "picture": "cd78eaf64401f4d0",
+   "picture": "1cbb139ebc99cbe4",
    "decision": "D-DS-125"
   },
   "Button: plain, hover": {
@@ -190,27 +190,27 @@
    "decision": "D-DS-125"
   },
   "Button: primary": {
-   "picture": "167468e28e15b5d3",
+   "picture": "b1cb4193fe9da266",
    "decision": "D-DS-125"
   },
   "Button: primary, busy": {
-   "picture": "1dcb8b41542fd371",
+   "picture": "8e39eff8dd3d4ef4",
    "decision": "D-DS-125"
   },
   "Button: primary, disabled": {
-   "picture": "2a96df761690b586",
+   "picture": "a1b46ebd9aa86c7d",
    "decision": "D-DS-125"
   },
   "Button: primary, focus": {
-   "picture": "e9bff87d0c9f8f0f",
+   "picture": "9ac121932191c0ea",
    "decision": "D-DS-125"
   },
   "Button: primary, hover": {
-   "picture": "b0b0741ba06f0cf3",
+   "picture": "70316f047f9fcf0c",
    "decision": "D-DS-125"
   },
   "Button: primary, pressed": {
-   "picture": "82c9644bf2c1d720",
+   "picture": "e157d77439ff20b4",
    "decision": "D-DS-125"
   },
   "Button: quiet, the default": {
@@ -258,11 +258,11 @@
    "decision": "D-DS-125"
   },
   "Button: small, focus": {
-   "picture": "e368d1ebf1b60e58",
+   "picture": "d74c5d5e85103ec1",
    "decision": "D-DS-125"
   },
   "Button: small, hover": {
-   "picture": "1684b77ab9845c3c",
+   "picture": "e0980d3e620d453e",
    "decision": "D-DS-125"
   },
   "Button: small, pressed": {
@@ -294,23 +294,23 @@
    "decision": "D-DS-125"
   },
   "Button: square, disabled": {
-   "picture": "06afb0e819fcb776",
+   "picture": "b4ff30f00183167e",
    "decision": "D-DS-125"
   },
   "Button: square, one glyph": {
-   "picture": "5f2d888c8fa25a8e",
+   "picture": "b62a1c5b68655fee",
    "decision": "D-DS-125"
   },
   "Button: square, one glyph, focus": {
-   "picture": "56a9e3918f93723e",
+   "picture": "6537610624cc314f",
    "decision": "D-DS-125"
   },
   "Button: square, one glyph, hover": {
-   "picture": "e292237f28883cb9",
+   "picture": "63e75f133e348b23",
    "decision": "D-DS-125"
   },
   "Button: square, one glyph, pressed": {
-   "picture": "b24647a672637611",
+   "picture": "af059fe8cc355715",
    "decision": "D-DS-125"
   },
   "Button: text": {
@@ -326,7 +326,7 @@
    "decision": "D-DS-125"
   },
   "Button: text, focus": {
-   "picture": "a452b4264ea15e2a",
+   "picture": "2e6e61a020a1c339",
    "decision": "D-DS-125"
   },
   "Button: text, hover": {
@@ -342,15 +342,15 @@
    "decision": "D-DS-125"
   },
   "Button: with an icon": {
-   "picture": "75089a4b4be836bd",
+   "picture": "a50b67a11134bb5f",
    "decision": "D-DS-125"
   },
   "Button: with an icon after": {
-   "picture": "4de8bcff399729af",
+   "picture": "7a4f71702caefd64",
    "decision": "D-DS-125"
   },
   "Button: wrap, a long label": {
-   "picture": "541bb0f3a687a7e6",
+   "picture": "3c703a32db8693d4",
    "decision": "D-DS-125"
   },
   "Choice: joined buttons": {
@@ -378,31 +378,31 @@
    "decision": "D-DS-125"
   },
   "Choice: option card": {
-   "picture": "c2eb31f975b2d8e6",
+   "picture": "1e028b6e1922f64c",
    "decision": "D-DS-125"
   },
   "Choice: option card, disabled": {
-   "picture": "cd3a2e46185f54b9",
+   "picture": "717f4ff88edc2e51",
    "decision": "D-DS-125"
   },
   "Choice: option card, focus": {
-   "picture": "e70a8e677b8448ca",
-   "decision": "D-DS-125"
+   "picture": "437a8e6c80f2297d",
+   "decision": "D-DS-131"
   },
   "Choice: option card, hover": {
-   "picture": "6d5a14298dbf485b",
+   "picture": "bfaea1c4af25e057",
    "decision": "D-DS-125"
   },
   "Choice: option card, picked": {
-   "picture": "3972e6aac0eb5553",
+   "picture": "413b9df28934425c",
    "decision": "D-DS-125"
   },
   "Choice: option card, pressed": {
-   "picture": "312502d822cd62b6",
+   "picture": "61fca5ed46d02dcd",
    "decision": "D-DS-125"
   },
   "Choice: option card, with a body": {
-   "picture": "bdec4f2ec9d27360",
+   "picture": "65d6252fdc62fbce",
    "decision": "D-DS-125"
   },
   "Choice: radio, disabled": {
@@ -410,7 +410,7 @@
    "decision": "D-DS-125"
   },
   "Choice: radio, no words": {
-   "picture": "ed536e0991379078",
+   "picture": "5cb90211d870fa39",
    "decision": "D-DS-125"
   },
   "Choice: radio, off": {
@@ -478,7 +478,7 @@
    "decision": "D-DS-125"
   },
   "Choice: tick box, on, focus": {
-   "picture": "e5f13dd01b358169",
+   "picture": "fd06faf901ab079d",
    "decision": "D-DS-125"
   },
   "Choice: tick box, partly on": {
@@ -486,7 +486,7 @@
    "decision": "D-DS-125"
   },
   "Choice: tick box, partly on, disabled": {
-   "picture": "56f36b66f9cca74e",
+   "picture": "5792edd2d92b0f3e",
    "decision": "D-DS-125"
   },
   "Choice: tick box, refused": {
@@ -514,7 +514,7 @@
    "decision": "D-DS-125"
   },
   "DateField: calendar, a day hover": {
-   "picture": "ed87c5c97f79f741",
+   "picture": "e0d40e415e2f842b",
    "decision": "D-DS-125"
   },
   "DateField: calendar, a day pressed": {
@@ -622,7 +622,7 @@
    "decision": "D-DS-125"
   },
   "FormRow: a setting with its note": {
-   "picture": "be87183a312add6f",
+   "picture": "1f5ff3bef754b110",
    "decision": "D-DS-125"
   },
   "FormRow: off, waiting on another setting": {
@@ -642,11 +642,11 @@
    "decision": "D-DS-125"
   },
   "Guide: a pasted note": {
-   "picture": "5c31a3bf077a0786",
+   "picture": "84ebbb349c522610",
    "decision": "D-DS-125"
   },
   "Guide: a section closed": {
-   "picture": "dd1816d47251c355",
+   "picture": "c2a5c537a4270a02",
    "decision": "D-DS-125"
   },
   "Guide: header, focus": {
@@ -654,15 +654,15 @@
    "decision": "D-DS-125"
   },
   "Guide: header, hover": {
-   "picture": "d840d3b56a81533f",
+   "picture": "a4031b0d65d28c7e",
    "decision": "D-DS-125"
   },
   "Guide: header, pressed": {
-   "picture": "d840d3b56a81533f",
+   "picture": "a4031b0d65d28c7e",
    "decision": "D-DS-125"
   },
   "Guide: links drawn another way": {
-   "picture": "f99bf20cb4d95e74",
+   "picture": "87aa0e577bb85348",
    "decision": "D-DS-125"
   },
   "Guide: sources, focus": {
@@ -790,7 +790,7 @@
    "decision": "D-DS-125"
   },
   "ListDetail: a list and its item": {
-   "picture": "0700affd35bfd80c",
+   "picture": "9becb7f076750e10",
    "decision": "D-DS-125"
   },
   "ListDetail: a row in the list, focus": {
@@ -798,15 +798,15 @@
    "decision": "D-DS-125"
   },
   "ListDetail: tight, for a long form": {
-   "picture": "aa54b5cbc4a6a6bc",
+   "picture": "165b94605a7ed369",
    "decision": "D-DS-125"
   },
   "ListGroup: a row inside, focus": {
-   "picture": "bd898d9f6f9a59f5",
+   "picture": "77272ee4b024ae5c",
    "decision": "D-DS-125"
   },
   "ListGroup: another head, reordering": {
-   "picture": "b54b98f4537ad434",
+   "picture": "f3e7b66061347f5f",
    "decision": "D-DS-125"
   },
   "ListGroup: collapsed": {
@@ -826,7 +826,7 @@
    "decision": "D-DS-125"
   },
   "ListGroup: open, with its rows": {
-   "picture": "255cf8dba5bb43ce",
+   "picture": "1735888c89a1f8a9",
    "decision": "D-DS-125"
   },
   "Menu: the raised box": {
@@ -838,15 +838,15 @@
    "decision": "D-DS-125"
   },
   "OverviewBlock: a part": {
-   "picture": "398d6368a5944227",
+   "picture": "5b4027aaaec2bc36",
    "decision": "D-DS-125"
   },
   "OverviewBlock: suggested next": {
-   "picture": "875ac6681bca47b1",
+   "picture": "927d2871e979ab98",
    "decision": "D-DS-125"
   },
   "OverviewBlock: with an aside": {
-   "picture": "cac8eb37b428c19b",
+   "picture": "fd784ae19c47dd4d",
    "decision": "D-DS-125"
   },
   "PageHeader: plain, with no path": {
@@ -854,7 +854,7 @@
    "decision": "D-DS-125"
   },
   "PageHeader: toolbar strip": {
-   "picture": "ce2470f97e5ce173",
+   "picture": "9e51e79f5eaceaef",
    "decision": "D-DS-125"
   },
   "PageTabs: one open": {
@@ -874,7 +874,7 @@
    "decision": "D-DS-125"
   },
   "PageTabs: with actions": {
-   "picture": "d21e38265adf2260",
+   "picture": "dc54f84856a6537c",
    "decision": "D-DS-125"
   },
   "PaneHandle: at rest, nothing drawn": {
@@ -890,7 +890,7 @@
    "decision": "D-DS-125"
   },
   "PartHeader: a part's strip": {
-   "picture": "dd23b63e25fc15f8",
+   "picture": "58a4b414a42b5f76",
    "decision": "D-DS-125"
   },
   "PartLayout: step, focus": {
@@ -926,7 +926,7 @@
    "decision": "D-DS-125"
   },
   "PinnedFoot: the foot at the bottom": {
-   "picture": "a9c2e5d34e362311",
+   "picture": "c0be195c2be8185e",
    "decision": "D-DS-125"
   },
   "Placeholder: empty": {
@@ -954,39 +954,39 @@
    "decision": "D-DS-125"
   },
   "Progress: accent": {
-   "picture": "19e0a7fbb5e16b90",
+   "picture": "0ea4e73de6f2b420",
    "decision": "D-DS-125"
   },
   "Progress: busy, how far is not known": {
-   "picture": "bf017217ec4e203b",
+   "picture": "3b0a10c65f9efe76",
    "decision": "D-DS-125"
   },
   "Progress: decorative, its words beside it": {
-   "picture": "ffc7c3f7f058c95f",
+   "picture": "90adb179ad5fd0f1",
    "decision": "D-DS-125"
   },
   "Progress: done": {
-   "picture": "d0e65d1b8f8e7b1f",
+   "picture": "bf4905218cb325b2",
    "decision": "D-DS-125"
   },
   "Progress: done-light": {
-   "picture": "bc7614a96cd8c9ed",
+   "picture": "1bf96f869e45569f",
    "decision": "D-DS-125"
   },
   "Progress: done-mid": {
-   "picture": "94ce452e9e76018e",
+   "picture": "507b96f0e00aed79",
    "decision": "D-DS-125"
   },
   "Progress: muted": {
-   "picture": "d767435f7e7b608b",
+   "picture": "b655f02d67521d16",
    "decision": "D-DS-125"
   },
   "Progress: progress": {
-   "picture": "94500cc40c46f8a9",
+   "picture": "6d53c8df51ac524b",
    "decision": "D-DS-125"
   },
   "Progress: shares of a list": {
-   "picture": "c98863335a048bf9",
+   "picture": "f75a5f35cbdd218f",
    "decision": "D-DS-125"
   },
   "RefusedLine: a refused value": {
@@ -1014,7 +1014,7 @@
    "decision": "D-DS-125"
   },
   "SearchField: focus": {
-   "picture": "e1db722f4ea9fae0",
+   "picture": "18efd3620c3a4cf8",
    "decision": "D-DS-125"
   },
   "SearchField: holding text": {
@@ -1026,8 +1026,12 @@
    "decision": "D-DS-125"
   },
   "SearchField: its clear, focus": {
-   "picture": "6fcc08b81b91a4b8",
+   "picture": "0db4482d2dda1fba",
    "decision": "D-DS-125"
+  },
+  "SearchField: its clear, hover": {
+   "picture": "09d8cf201344f20a",
+   "decision": "D-DS-128"
   },
   "SectionLabel: above a group": {
    "picture": "8c8049fdca7f19b5",
@@ -1054,19 +1058,23 @@
    "decision": "D-DS-125"
   },
   "Select: nothing picked": {
-   "picture": "f064a7b7f665be27",
+   "picture": "c747cb4292d5b5fe",
    "decision": "D-DS-125"
   },
   "Select: open": {
-   "picture": "9eafea7abb497492",
+   "picture": "f1c32f659bc64287",
    "decision": "D-DS-125"
   },
+  "Select: open, an item pressed": {
+   "picture": "4a0ffd51a9d98308",
+   "decision": "D-DS-129"
+  },
   "Select: open, nothing matches": {
-   "picture": "b6717dc5d0e84f03",
+   "picture": "992c9692a528f166",
    "decision": "D-DS-125"
   },
   "Select: open, searched past the one picked": {
-   "picture": "7ab21bbde99e168b",
+   "picture": "b1a7ac027957d6c8",
    "decision": "D-DS-125"
   },
   "Select: open, with a search and groups": {
@@ -1090,7 +1098,7 @@
    "decision": "D-DS-125"
   },
   "Select: text, hover": {
-   "picture": "9f2ea62baa0707cb",
+   "picture": "23338bce87d54a2b",
    "decision": "D-DS-125"
   },
   "Select: text, pressed": {
@@ -1098,15 +1106,15 @@
    "decision": "D-DS-125"
   },
   "SelectableRow: card row": {
-   "picture": "f8cbd934c88844b3",
+   "picture": "f6e78deb392d6cba",
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, focus": {
-   "picture": "6987b5e76ba68f40",
+   "picture": "68d1c18e464925d1",
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, hover": {
-   "picture": "f9dbdfcbbd13ea59",
+   "picture": "89e8cd4f4312ebb3",
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, icon and tag": {
@@ -1114,15 +1122,15 @@
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, pressed": {
-   "picture": "9425a9758845f266",
+   "picture": "1ada1bec803609af",
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, selected": {
-   "picture": "7b24d4d9abbb6569",
+   "picture": "f1cea4d7835de107",
    "decision": "D-DS-125"
   },
   "SelectableRow: card row, selected, focus": {
-   "picture": "7efe13ed8a4afe8f",
+   "picture": "c28689fcd3f226bc",
    "decision": "D-DS-125"
   },
   "SelectableRow: flat row": {
@@ -1130,7 +1138,7 @@
    "decision": "D-DS-125"
   },
   "SelectableRow: flat row, focus": {
-   "picture": "0cda2e69dc00491f",
+   "picture": "8e75c759816ef071",
    "decision": "D-DS-125"
   },
   "SelectableRow: flat row, hover": {
@@ -1142,11 +1150,11 @@
    "decision": "D-DS-125"
   },
   "SelectableRow: flat row, selected": {
-   "picture": "cbfe43e87e80e200",
+   "picture": "ee2ccfe549ab53d3",
    "decision": "D-DS-125"
   },
   "SplitPanes: two panes": {
-   "picture": "51a2a7015accc13c",
+   "picture": "bca49100d0720870",
    "decision": "D-DS-125"
   },
   "Status: done": {
@@ -1202,7 +1210,7 @@
    "decision": "D-DS-125"
   },
   "Switch: on, disabled": {
-   "picture": "69020cb4376201b0",
+   "picture": "9fb99496657e71cb",
    "decision": "D-DS-125"
   },
   "Switch: on, focus": {
@@ -1238,7 +1246,7 @@
    "decision": "D-DS-125"
   },
   "Tooltip: at rest": {
-   "picture": "286d96617744fb03",
+   "picture": "19151ba93648cb40",
    "decision": "D-DS-125"
   },
   "Tooltip: shown above, on focus": {
@@ -1246,11 +1254,11 @@
    "decision": "D-DS-125"
   },
   "Tooltip: shown above, on hover": {
-   "picture": "37d6954c98bb4881",
+   "picture": "c16dae1934e06cf8",
    "decision": "D-DS-125"
   },
   "Tooltip: shown below": {
-   "picture": "19372712479e9a5a",
+   "picture": "d9157116448390a3",
    "decision": "D-DS-125"
   }
  }

@@ -1,11 +1,99 @@
 {
-  "_rules": "Deliberate exceptions to tools/design/controls.mjs. A code key is \"<file> <selector>\"; a frames key is a control's words as the check prints them. Each value says why, and the chunk that removes it if it is waiting on one.",
+  "_rules": "Exceptions to tools/design/controls.mjs (D-DS-115, D-DS-136). A code key is \"<file> <selector>\" for a style, or \"<file> <<tag>> .<class>\" for an element, and its value says why. `boxes` lists the boxes pages drew themselves when the check began: one that has gone comes off, and one is added only with a decision. A frames key is a control's words as the check prints them, and its value says why.",
   "code": {
     "apps/desktop/src/shell/Shell.module.css .toggle": "The shell's one assistant toggle, drawn as frame.css's .ai-toggle: a filled square when the panel is open. No page draws it.",
-    "apps/desktop/src/shell/assistant/AssistantPanel.tsx <input>": "The assistant's question box: a bare line inside the framed .ask row, with Ask beside it, as frame.css draws it.",
     "plugins/downlink/ui/src/pages/requests/Requests.module.css .pathButton": "A stage on a request's path, opened in place, drawn as the part layout's steps are.",
     "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css .chevron": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does.",
-    "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css .title": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does."
+    "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css .title": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does.",
+    "apps/desktop/src/shell/assistant/AssistantPanel.tsx <input> .input": "The assistant's question box: a bare line inside the framed .ask row, with Ask beside it, as frame.css draws it.",
+    "apps/desktop/src/shell/Shell.tsx <button> .toggle": "The shell's one assistant toggle, whose style is allowed below. A piece of its own waits for chunk 36 (gap 31).",
+    "apps/desktop/src/routes/settings/AppearanceGroup.tsx <button> .swatch": "An accent swatch: a round sample of a color, picked as a radio is. No other page shows one.",
+    "plugins/downlink/ui/src/pages/requests/RequestPanel.tsx <button> .pathButton": "A stage on a request's path, opened in place, drawn as the part layout's steps are.",
+    "plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.tsx <button> .chip": "The last chip after a service's domains, +6 or Show fewer: drawn as the chips beside it, and a Pill takes no click.",
+    "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx <button> .chevron": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does.",
+    "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.tsx <button> .title": "The guide editor's section head opens and closes, as the ui-kit Guide's own header does."
+  },
+  "boxes": {
+    "apps/desktop/src/parts/DataDialogs.module.css": [
+      ".input",
+      ".value"
+    ],
+    "apps/desktop/src/routes/catalog/Catalog.module.css": [
+      ".later",
+      ".newLines",
+      ".consequence"
+    ],
+    "apps/desktop/src/routes/folder-missing/FolderMissing.module.css": [
+      ".path"
+    ],
+    "apps/desktop/src/routes/settings/Settings.module.css": [
+      ".path",
+      ".swatch"
+    ],
+    "plugins/downlink/ui/src/pages/overview/Overview.module.css": [
+      ".soon"
+    ],
+    "plugins/downlink/ui/src/pages/prepare/Companies.module.css": [
+      ".rows"
+    ],
+    "plugins/downlink/ui/src/pages/requests/Requests.module.css": [
+      ".list",
+      ".path > li",
+      ".ways"
+    ],
+    "plugins/downlink/ui/src/pages/requests/wait/Timeline.module.css": [
+      ".timeline > li::before"
+    ],
+    "plugins/downlink/ui/src/pages/requests/wait/Wait.module.css": [
+      ".sentLetter"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/ScanTab.module.css": [
+      ".found",
+      ".list"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/checklist/Checklist.module.css": [
+      ".listPanel"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css": [
+      ".box"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.module.css": [
+      ".why",
+      ".chip",
+      ".updated",
+      ".none",
+      ".fromMail"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/guide/ship/Ship.module.css": [
+      ".code"
+    ],
+    "plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css": [
+      ".message",
+      ".results",
+      ".namesBox"
+    ],
+    "plugins/uplink/ui/src/pages/finish/Finish.module.css": [
+      ".inset",
+      ".list",
+      ".dialogList"
+    ],
+    "plugins/uplink/ui/src/pages/move/MoveSteps.module.css": [
+      ".choice",
+      ".total",
+      ".progressBox",
+      ".folderRow",
+      ".after"
+    ],
+    "plugins/uplink/ui/src/pages/overview/Overview.module.css": [
+      ".summary"
+    ],
+    "plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css": [
+      ".files",
+      ".offer"
+    ],
+    "plugins/uplink/ui/src/pages/prepare/Setup.module.css": [
+      ".after"
+    ]
   },
   "frames": {
     "Install": "Two controls: installing a plugin in the Catalog, and installing an app update, which shows its download.",

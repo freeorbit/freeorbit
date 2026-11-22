@@ -145,6 +145,11 @@
   outline-offset: var(--focus-ring-gap);
 }
 
+/* One ring, on the card (D-DS-131). */
+.card .native:focus-visible + .dot {
+  outline: none;
+}
+
 .cardHead {
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +223,7 @@
 
 .segItem:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .segItem:disabled {

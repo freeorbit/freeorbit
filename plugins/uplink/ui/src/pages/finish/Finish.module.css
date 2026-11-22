@@ -58,7 +58,7 @@
   margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 
@@ -187,7 +187,7 @@
 .keptLabel {
   margin: var(--space-3) 0 var(--space-2);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 

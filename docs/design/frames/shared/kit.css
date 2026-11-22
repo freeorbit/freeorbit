@@ -621,7 +621,7 @@
 /* Inside, so the box's corners do not cut it. */
 .fo-Guide-header:is(:focus-visible, [data-show~="focus"]) {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .fo-Guide-sourceLink:is(:hover, [data-show~="hover"]) {
@@ -978,7 +978,7 @@
 
 /* A row's ring is inside, since the list scrolls and cuts what is outside it (D-DS-124). */
 .fo-ListDetail-list [role="option"]:is(:focus-visible, [data-show~="focus"]) {
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .fo-ListDetail-detail {
@@ -1089,7 +1089,7 @@
 /* Inside, since the steps scroll and cut what is outside them (D-DS-124). */
 .fo-PartLayout-step:is(:focus-visible, [data-show~="focus"]) {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 /* The open step is the Breeze selection: a tint with an accent frame. */
@@ -1912,6 +1912,12 @@
   color: var(--color-text);
 }
 
+/* Pressed, as a row on a raised box (D-DS-129). */
+.fo-Select-option:is(:active, [data-show~="pressed"]):not(.fo-Select-selected) {
+  background: var(--color-border-strong);
+  color: var(--color-text);
+}
+
 /* The selected item, as everywhere: a tinted fill with an accent border. */
 .fo-Select-selected {
   border-color: var(--color-accent-strong);
@@ -2100,6 +2106,10 @@
   background: transparent;
   color: var(--color-text-secondary);
   cursor: pointer;
+}
+
+.fo-SearchField-clear:is(:hover, [data-show~="hover"]) {
+  color: var(--color-text);
 }
 
 .fo-SearchField-clear:is(:focus-visible, [data-show~="focus"]) {
@@ -2325,6 +2335,11 @@
   outline-offset: var(--focus-ring-gap);
 }
 
+/* One ring, on the card (D-DS-131). */
+.fo-Choice-card .fo-Choice-native:is(:focus-visible, [data-show~="focus"]) + .fo-Choice-dot {
+  outline: none;
+}
+
 .fo-Choice-cardHead {
   display: flex;
   flex-wrap: wrap;
@@ -2398,7 +2413,7 @@
 
 .fo-Choice-segItem:is(:focus-visible, [data-show~="focus"]) {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .fo-Choice-segItem:disabled {
@@ -2668,7 +2683,7 @@
 
 /* Inside, since the group's frame cuts what is outside it (D-DS-124). */
 .fo-ListGroup-group .fo-ListGroup-rows [role="option"]:is(:focus-visible, [data-show~="focus"]) {
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .fo-ListGroup-rows > * {

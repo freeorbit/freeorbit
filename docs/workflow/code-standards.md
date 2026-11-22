@@ -85,7 +85,7 @@ Nobody adds a rule here without a finding the reviewer accepted, or an owner dec
   - Buttons, fields, choices, menus, tabs, boxes, and row lists are the ui-kit's. A page does not draw its own frame, corner, or pressed look for one, and does not resize one with its own class.
   - A plugin builds its own piece only for a use that is its alone, such as a business rule the piece shows. Its comment says why the ui-kit piece does not fit.
   - A ui-kit piece that lacks a size or a state gets it in the ui-kit, not in the page.
-  - `pnpm check` fails on a page style that draws a framed control, and on a control drawn two ways in the frames.
+  - `pnpm check` fails a screen that draws its own control or box, as a raw `button` or a bordered list (D-DS-136), and a control drawn two ways in the frames.
 - **CS-THEME.** Look values are tokens, read by tier, as [theming.md](../design/theming.md) says (added 2026-11-08, Ken's call for looks and themes).
   - A page or plugin style reads semantic tokens only. Raw values are for layout only: corners, borders, shadows, weights, letter spacing, line heights, small spacing, and motion are tokens.
   - A ui-kit piece reads its own component tokens and semantic ones, never a primitive or another piece's.

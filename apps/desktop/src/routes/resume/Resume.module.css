@@ -27,7 +27,7 @@
   margin: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-caps);
+  letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
 

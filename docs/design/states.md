@@ -12,8 +12,8 @@ A piece follows its kind.
 | --- | --- |
 | Framed control | Button, Select, Field, SearchField, tick box, radio, Switch, choice card, card row, the assistant button |
 | Row | A flat list row, a part page's step, a sidebar link, an item in an open list, a calendar day, a joined button |
-| Words | A text or plain button, a tab, a list group's head, a guide section's header |
-| Link | A path step, a note's link, a status bar job, Hide on a help strip |
+| Words | A text or plain button, a tab, a list group's head, a guide section's header, Hide on a help strip, a search box's clear, a date field's calendar button |
+| Link | A path step, a note's link, a status bar job |
 
 | State | Framed control | Row | Words | Link |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ A piece follows its kind.
 | Refused | A `--color-refused` border, doubled | Not needed | Not needed | Not needed |
 
 - **One grey stronger** runs `--color-border-strong`, `--color-line-input`, `--color-text-muted`. A frame already in the accent or the danger color keeps it and takes a `--color-tint` fill.
-- **The ring** is an outline of `--focus-ring-width` in `--color-accent`, `--focus-ring-gap` away. A field's border turns accent too. A piece clipped by its box, such as a joined button, draws the ring inside.
+- **The ring** is an outline of `--focus-ring-width` in `--color-accent`, `--focus-ring-gap` away. A field's border turns accent too. A piece clipped by its box, such as a joined button, draws the ring inside, at `--focus-ring-inset`.
 - **The shared selection** is a border in `--color-accent-strong` with a `--color-accent-soft` fill. Where a border would move the piece, the line is drawn inside it.
 - **Primary and solid danger buttons.** Hover flattens the fill, and pressed mixes it toward `--color-shade`: `--color-pressed-accent` for primary.
 - **Disabled never fades.** No opacity. A ticked box or an on switch that is disabled fills with `--color-border-strong`. Say why nearby.
@@ -51,6 +51,8 @@ Where a piece's shape makes its kind's rule impossible, it does this instead. No
 | A row in a list group or a list beside its item, a part page's step | The ring is drawn inside, since the box around it would cut it (D-DS-124). |
 | Guide section header | The ring is drawn inside the box. On hover its chevron steps up, since its heading is already the strongest text. |
 | Box row, calendar day | The selection's line is drawn inside, so the row keeps its size. |
+| Option card | A focused card draws the ring, and its radio none (D-DS-131). |
+| Card row, flat row, a part page's step | Never disabled. What cannot be picked is a note, such as Catalog's Coming later, and a waiting step still opens (D-DS-126, D-DS-127). |
 | Tick box, radio | On is the accent fill or dot, not the shared selection. Mixed is a dash on the accent fill. |
 | Switch | On is an accent frame, a soft fill, and an accent knob. |
 | Solid danger button | Hover and pressed mix the danger fill 85% and 70% with `--color-shade`. |

@@ -145,10 +145,10 @@ Shared React components that match the frames. The shell and every plugin UI use
 
   | Folder | Holds |
   | --- | --- |
-  | `controls/` | What the user changes: Button, Choice, Field, DateField, Select, Switch, FormRow |
-  | `layout/` | How a page is laid out: PageHeader, PageTabs, PartLayout, PartHeader, ListDetail, SplitPanes, PaneHandle, BlockGrid, Box, GroupBox, PinnedFoot |
-  | `content/` | What a page shows: Guide, GuideTabs, InfoList, ListGroup, SelectableRow, OverviewBlock, Reply, SectionLabel, StepNumber, NoWrap, Icon |
-  | `feedback/` | State and answers: Status, Pill, Progress, ErrorLine, HelpStrip, ConfirmDialog |
+  | `controls/` | What the user changes. Each piece is in [controls.md](../design/pieces/controls.md) |
+  | `layout/` | How a page is laid out. Each piece is in [layout.md](../design/pieces/layout.md) |
+  | `content/` | What a page shows. Each piece is in [content.md](../design/pieces/content.md) |
+  | `feedback/` | State and answers. Each piece is in [feedback.md](../design/pieces/feedback.md) |
   | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |
   | `hooks/` | Shared React hooks: `useCloseOnOutside`, and `useScrollFade`, which fades a scroll area with more below |
 
@@ -217,7 +217,9 @@ Synthetic test data, so development never uses real personal data. The process i
 Freeorbit's own design scripts. The app does not use them.
 
 - `icons.mjs` writes the icon sheet, and `app-icon.mjs` the app icons.
-- `controls.mjs` and `theme-audit.mjs` are the control and look-value checks.
+- `controls.mjs` checks that screens use the pieces, and `theme-audit.mjs` the look values.
+- `kit-css.mjs` writes `kit.css` and `pages.css` from the app's styles, and `frame-check.mjs` checks that frames draw only from them.
+- `spec-reminder.mjs` is the edit hook that names a file's spec.
 - `kit-pieces.mjs` writes the gallery from the real components, with `gallery-build.mjs` and `browser.mjs`. `frame-markup.mjs` is the stale-frame check, and `snapshots.mjs`, with `png.mjs`, the gallery's picture check.
 - `screen-scope.mjs` gives the screen review's light and deep lists from Freeorbit's import graph.
 - Rendering, the frame checker, storyboards, and question sheets are the workflow kit's `wf design` commands, run as `pnpm design:render`, `design:check`, `design:storyboard`, and `design:annotate`. The screen review is its `wf screens`, run as `pnpm screens`.

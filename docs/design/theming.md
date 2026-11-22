@@ -42,7 +42,11 @@ Icons go through the ui-kit `Icon` by concept. An icon set is code, so looks cho
 
 ## Checks
 
-- `pnpm design:controls` keeps controls in the ui-kit and drawn one way in the frames (CS-SHARE).
+- **Screens use the pieces.** `pnpm design:controls` is the one check for it (CS-SHARE, D-DS-136). It fails:
+  - a raw `button`, `input`, `select`, `textarea`, `table`, `dialog`, `progress`, or `a` in the app or a plugin, and any other element made clickable;
+  - a page style that draws a framed control, or a box: a corner with a border or a fill. The shell's own boxes wait for chunk 36 (gap 31);
+  - a control drawn two ways in the frames.
+  - An allowed control says why in `tools/design/controls-allow.json`. The boxes pages drew when the check began are listed there, and that list only gets shorter unless a decision says otherwise.
 - `pnpm design:looks` fails on a raw look value in the ui-kit, a page style, or `frame.css`, with `tools/design/theme-allow.json` saying why for each exception. A value inside a token's fallback does not count.
   - **Sizes (D-DS-066).** It fails a raw size in a ui-kit piece. In the app and each plugin it counts the raw sizes in page styles against `sizes` in the allow file: the count may fall, and rises only with a decision. `frame.css`'s sizes wait for chunk 39a.
   - **Tokens.** It fails a token read with no fallback that no style or component defines.

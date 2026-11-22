@@ -294,6 +294,26 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Fix.** `frame.css` pauses every animation at its start. Four loading frames' bars moved to that start.
 - **Check.** Render the loading frames four times: the same hashes each time.
 
+### A gallery picture changes when a sample is added above it
+
+2026-11-23. Fixed, found in 39b2.
+
+- **Symptom.** `pnpm design:snapshots` said `FormRow: a setting with its note` changed after a sample was added to SearchField, which is above it on the sheet. On main's screens an added sample changed up to 81 of the 313 hashes, with nothing visibly different.
+- **Cause.** The check shoots a screen as one picture and cuts it by sample. Chromium dithers a gradient, and smooths a curve, by where it is painted in its layer. A sample's place in the picture followed the samples above it.
+  - 39b1's test moved the whole sheet, and the check lays samples out again before it shoots, so that test could not see it.
+- **Fix.** Each sample gets a layer of its own (`will-change: transform`), so it paints from the same origin wherever it sits. Aligning samples on an 8, 16, or 64px grid did not fix it.
+  - The baseline was shot again from main's screens, each sample keeping its decision.
+  - A test in `snapshots.test.mjs` fails without the layer.
+
+### The gallery's picture check failed once on two DateField samples
+
+2026-11-23. Open, seen once in 39b2. Ken: leave it, and revisit if it happens again.
+
+- **Symptom.** One `pnpm check` said `DateField: field, focus` and `DateField: its button, focus` had changed, with no change to either. The next run passed.
+- **Cause.** Not known. It was the first check after each sample got a layer of its own, and whether that is related is not known.
+- **What was tried.** About 150 more runs, alone, four at once, with every core busy, and inside `pnpm check`: none failed.
+- **If it happens again.** Run `pnpm design:snapshots --show` before anything else, to keep the differing picture, and never accept it to make the check pass.
+
 ## Running the app
 
 ### Resume says "at checklist" but Accounts opens on Scan

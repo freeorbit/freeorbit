@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 
 import { cut, pixels } from "./png.mjs";
-import { accepted, differences, inForce } from "./snapshots.mjs";
+import { accepted, differences, inForce, pairsToShow, takePictures } from "./snapshots.mjs";
 
 const KEPT = { "Button: quiet": { picture: "a", decision: "D-DS-001" }, "Button: text": { picture: "b", decision: "D-DS-001" }, "Field: filled": { picture: "c", decision: "D-DS-001" } };
 
@@ -20,6 +23,11 @@ test("an accept names its decision only on what changed", () => {
 test("an accept of one piece leaves the others as they were", () => {
   const now = new Map([["Button: text", "B"], ["Field: filled", "C"]]);
   assert.deepEqual(accepted(KEPT, now, "D-DS-002", "Field"), { ...KEPT, "Field: filled": { picture: "C", decision: "D-DS-002" } });
+});
+
+test("a change main has no picture of is paired with no before", () => {
+  const onMain = new Map([["Button: text", "b"]]);
+  assert.deepEqual(pairsToShow(["Link: plain", "Button: text"], onMain), [{ key: "Button: text", before: "2B", after: "2A" }]);
 });
 
 test("only a decision in force accepts", () => {
@@ -40,4 +48,24 @@ test("a PNG's filtered rows are read, and a box is cut from them", () => {
   const rows = Buffer.from([0, 10, 20, 30, 40, 50, 60, 2, 1, 1, 1, 2, 2, 2]);
   const png = Buffer.concat([Buffer.alloc(8), chunk("IHDR", head), chunk("IDAT", deflateSync(rows))]);
   assert.deepEqual([...cut(pixels(png), [1, 0, 1, 2])], [40, 50, 60, 42, 52, 62]);
+});
+
+// A gradient's dither follows where it is painted. Before each sample had a
+// layer of its own, a sample added above changed the hash of those below.
+test("a sample added above leaves the pictures below as they were", async () => {
+  const root = mkdtempSync(join(tmpdir(), "freeorbit-snapshots-"));
+  try {
+    const dir = join(root, "docs/design/frames/app/gallery");
+    mkdirSync(dir, { recursive: true });
+    const sample = (title, style) => `<figure data-sample="${title}"><div data-drawn="" style="width:200px;${style}"></div></figure>`;
+    const button = "height:31px;border-radius:5px;background:linear-gradient(#31363b,#24282c)";
+    const below = [1, 2, 3, 4, 5, 6].map((n) => sample(`button ${n}`, button)).join("");
+    const page = (piece, above) => `<!doctype html><body style="margin:0;background:#202326"><section data-piece="${piece}">${above}${below}</section></body>`;
+    writeFileSync(join(dir, "alone.html"), page("Alone", ""));
+    writeFileSync(join(dir, "shifted.html"), page("Shifted", sample("added", "height:18px")));
+    const { samples } = await takePictures({ root });
+    for (const n of [1, 2, 3, 4, 5, 6]) assert.equal(samples.get(`Shifted: button ${n}`), samples.get(`Alone: button ${n}`), `button ${n}`);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

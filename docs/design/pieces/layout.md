@@ -13,6 +13,7 @@ The top of a page. With a path it is the toolbar strip, and without one a plain 
 | Toolbar strip, when `path` is given | The path on its own line, then the title, its status, a small muted lead, and actions pushed to the right |
 | Plain, with no `path` | A small accent `eyebrow`, the title, and a lead in `--font-size-lead` |
 
+- **Room at the end.** A shell that lays something over the strip's end, as the assistant button, sets `--header-end-gap`.
 - **Strip.** It sits on `--color-surface` with a `--color-border-strong` line under it, and runs out to the content's edges through the page's padding.
 - **Path.** Small muted text that starts with "Freeorbit". Steps are split by a faint chevron of `--mark-size`, and each step but the last is a quiet [Link](content.md#link).
 - **Title.** `--font-size-title`, strong, `--line-height-tight`, as the page's `h1`.
@@ -87,6 +88,7 @@ Two panes side by side, with the edge between them to drag (D-DS-041 to D-DS-044
 
 - **Split.** The first pane is `--split-start` wide, `--pane-list-width` unless the page sets it. The handle sits in the `--space-4` gap.
 - **Handle.** Nothing is drawn at rest. On hover, focus, or drag an accent line of `--border-width-strong` shows, and the pointer becomes a resize arrow.
+- **Edge.** `edge` is always given: `end` puts the handle on the pane's right edge, and `start` on its left, as the assistant panel's.
 - **Kept width.** Each split keeps its width under its own `id`, such as `uplink.checklist`, and it survives a restart.
 - **Below the breakpoint** the panes stack and the handle is hidden.
 - **Keyboard.** A focusable `separator`, read aloud with its name and width. Left and Right move it 16px, with Shift 64px; Home and End go to its limits; Enter or a double-click puts the width back.

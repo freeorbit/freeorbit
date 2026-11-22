@@ -46,7 +46,7 @@
 
 /* Inside, since the group's frame cuts what is outside it (D-DS-124). */
 .group .rows [role="option"]:focus-visible {
-  outline-offset: calc(-1 * var(--focus-ring-width));
+  outline-offset: var(--focus-ring-inset);
 }
 
 .rows > * {
