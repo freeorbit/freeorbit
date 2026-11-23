@@ -21,6 +21,7 @@ Every setting in `.workflow/config.json`, with its default, as JSON with comment
 - [testdata](#testdata): The synthetic test data: its tool, its doc, and the steps the testdata plugin runs.
 - [review](#review): The code review: its rubric, threat model, hot paths, scans, and models.
 - [ask](#ask): Ask pages: what every page leaves out by default, and how the person is told an agent waits on one.
+- [teamServer](#teamserver): A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit).
 - [design](#design): The design frames: where they live, how they are made, and the sizes they are checked at.
 - [app](#app): How the agent runs and drives the app, for screenshots, the screen review, and the end-to-end tester.
 - [release](#release): Versions, tags, and the release workflows.
@@ -584,6 +585,27 @@ Ask pages: what every page leaves out by default, and how the person is told an 
   //      and Orca has a browser tab per worktree (2026-11-18); the kit picks by the harness so one
   //      skill step opens the page wherever the person is.
   "open": "auto"
+}
+```
+
+## teamServer
+
+A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit).
+
+```jsonc
+"teamServer": {
+  // The team server's address, https://…, which ask pages are published to as well, so the team and
+  // the client answer them from anywhere; empty, and the project works alone.
+  "url": "",
+
+  // This project's key on the team server: lowercase letters, digits, and dashes.
+  "project": "",
+
+  // The environment variable holding your token for the team server, which your invite link gave
+  // once; the token itself is never in config.
+  // Why: The token is a person's own, from their invite link, so it lives in an environment
+  //      variable or a gitignored .env, never in a committed file.
+  "tokenEnv": "WF_TEAM_TOKEN"
 }
 ```
 

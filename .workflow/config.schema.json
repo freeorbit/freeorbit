@@ -874,6 +874,33 @@
       },
       "additionalProperties": false
     },
+    "teamServer": {
+      "type": "object",
+      "description": "A team server the project's ask pages are published to as well, so a team working apart and its client answer them in one place (docs/design/team-server.md in the kit). Default: {\"url\":\"\",\"project\":\"\",\"tokenEnv\":\"WF_TEAM_TOKEN\"}.",
+      "default": {
+        "url": "",
+        "project": "",
+        "tokenEnv": "WF_TEAM_TOKEN"
+      },
+      "properties": {
+        "url": {
+          "type": "string",
+          "description": "The team server's address, https://…, which ask pages are published to as well, so the team and the client answer them from anywhere; empty, and the project works alone. Default: \"\".",
+          "default": ""
+        },
+        "project": {
+          "type": "string",
+          "description": "This project's key on the team server: lowercase letters, digits, and dashes. Default: \"\".",
+          "default": ""
+        },
+        "tokenEnv": {
+          "type": "string",
+          "description": "The environment variable holding your token for the team server, which your invite link gave once; the token itself is never in config. Default: \"WF_TEAM_TOKEN\". Why: The token is a person's own, from their invite link, so it lives in an environment variable or a gitignored .env, never in a committed file.",
+          "default": "WF_TEAM_TOKEN"
+        }
+      },
+      "additionalProperties": false
+    },
     "design": {
       "type": "object",
       "description": "The design frames: where they live, how they are made, and the sizes they are checked at. Default: {\"source\":\"html\",\"doc\":\"docs/design/frames.md\",\"frames\":\"docs/design/frames\",\"review\":\"docs/design/review\",\"built\":\"docs/design/built\",\"shared\":\"shared\",\"screens\":\"design/screens.md\",\"size\":[1280,800],\"check\":{\"sizes\":[[1280,800],[800,560]],\"page\":\".content\",\"skip\":\".overlay\",\"narrowBelow\":1100},\"font\":\"/usr/share/fonts/noto/NotoSans-Bold.ttf\",\"browser\":\"\",\"kinds\":{},\"base\":\"main\"}.",
