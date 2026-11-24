@@ -138,6 +138,7 @@ Counts and comparisons in rows and columns (D-DS-071). A wide table scrolls insi
 - **Head.** Small muted uppercase words with `--letter-spacing-label`, left-aligned.
 - **Cells.** Body text in tabular figures. The first column names the row, in strong text.
 - **Row.** `TableRow muted` is a row with nothing to show yet, in muted text.
+- **Long.** A table that can pass 500 rows builds only those in view: `useRowWindow` picks them, and `TableGap` holds the room of the rest, drawing nothing (D-DS-138).
 - **Padding.** `--space-2` and `--space-3`; framed, `--space-1` and `--space-3`, with `--space-2` above the head.
 - **A page sets** a column's width on its cells, and the room around the table. With `tabIndex={0}` the box takes focus, so the arrow keys scroll a wide table.
 - **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`; for the framed form, `--table-framed-head-padding` and `--table-framed-cell-padding`.

@@ -23,6 +23,7 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "3.14.28",
     "lucide-react": "1.75.0"
   }
 }

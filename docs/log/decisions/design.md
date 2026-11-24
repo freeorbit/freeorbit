@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-138 | 2026-11-24 | Every list that can pass 500 rows draws only the rows in view, timed before and after; the 500-row company lists and the chat stay as they are (gap 46). | Ken, 2026-11-24, from the 39e list survey: a balance of cost and risk. | active |
+| D-DS-137 | 2026-11-24 | Long lists draw only the rows in view with @tanstack/react-virtual, which measures each row, so rows keep wrapping as the frames draw them (gap 46). | Ken, 2026-11-24: a small headless library over a hand-made window with fixed heights and cut text. | active |
 | D-DS-136 | 2026-11-23 | One check that screens use the pieces: no hand-drawn control or box, with today's allowed. Spec-in-step, page-style counts, and allow-list decisions are not built. | It is the rule itself, and it stops the real bypasses in the history without the noise. Ken, 2026-11-23. | active |
 | D-DS-135 | 2026-11-23 | No state-coverage check or list: the system defines each piece's states, pieces follow it, and the check is that each screen uses the pieces. | A check of every state is overkill: when screens use the pieces, the states line up. Ken, 2026-11-23. | active |
 | D-DS-134 | 2026-11-23 | The kit styles and gallery pictures checks run only when a UI, frame, or design tool file changed; a run with --all runs both (Q-099). | Cost on every check, for steps that fail only after such a change. Ken, 2026-11-23. | active |

@@ -326,8 +326,8 @@ export function Accounts() {
       {tab === "guides" && guides && <GuidesTab guides={guides} onGuides={setGuides} onChanged={() => void actions.refresh()} />}
 
       {tab === "contacts" && (
-        // The tab's status is the backend's one count of the Tell list (MOD-227).
-        <TellContacts onChange={() => void unwrap(commands.uplinkTellSummary()).then(setTell, () => undefined)} />
+        // The tab's status is the backend's one count of the Tell list (MOD-227), read with the page: a pick's write sets off that read (PERF-066).
+        <TellContacts />
       )}
 
       <ErrorLine text={error} />

@@ -29,3 +29,17 @@ export function TableRow({ muted = false, className, ...rest }: { muted?: boolea
   const classes = [muted && styles.muted, className].filter(Boolean).join(" ");
   return <tr className={classes || undefined} {...rest} />;
 }
+
+/**
+ * The room the rows scrolled away take, for a long table that builds only
+ * the rows in view (`useRowWindow`, D-DS-138). It draws nothing, and the row
+ * after it keeps its line.
+ */
+export function TableGap({ height, columns }: { height: number; columns: number }) {
+  if (height <= 0) return null;
+  return (
+    <tr aria-hidden="true" className={styles.gap}>
+      <td colSpan={columns} style={{ height }} />
+    </tr>
+  );
+}

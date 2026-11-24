@@ -224,3 +224,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-23: 39d and 39e added before 36 on Ken's word, from 39b2's deep review (ask page `39b2-findings`): first Tell and Accounts telling the truth, then long lists.
 - 2026-11-24: 39d started on `uplink/39d-tell-truth`: Tell and Accounts tell the truth (UI-031, ERR-084 to ERR-086, UI-032, MOD-305, Q-142).
 - 2026-11-24: 39d done: Retry counts everyone not yet sent (D-GM-180), Tell keeps its tab and shows a refused send, read errors apart from action errors on six pages, Accounts' scan loading and failed states; light review fixed DEP-026; screen review deferred (Q-141). 39e next.
+- 2026-11-24: 39e started on `uplink/39e-long-lists`: a tick and a search in Tell's and Find new's lists cost what changed (PERF-063 to PERF-066, PERF-069).
+- 2026-11-24: 39e split on Ken's word into 39e1 (fixes, the windowed list piece, Tell's lists) and 39e2 (Review, Requests, the 600-row lists), from the list survey (D-DS-138).
+- 2026-11-24: 39e1 done: ticks show at once and send the list once (D-GM-182), the windowed list piece (D-DS-137, D-DS-138), Tell's lists built only in view: 5,000 contacts at about 440 MB, a tick in 5 to 20 ms. 39e2 next.

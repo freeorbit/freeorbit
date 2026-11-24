@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   commands,
@@ -14,6 +14,7 @@ import {
 
 import { PLUGIN } from "../../../plugin.ts";
 import { useTellDraft } from "./useTellDraft.ts";
+import { useTellPicks } from "./useTellPicks.ts";
 import { useTellSend } from "./useTellSend.ts";
 
 /**
@@ -50,32 +51,39 @@ const TELL_READS: Watch[] = [
  * assistant's draft from `useTellDraft` and sending from `useTellSend`. A read's error is
  * `loadError`, apart from an action's `error` (ERR-086).
  */
-export function useTell(onChange: (tell: Tell) => void) {
+export function useTell() {
   const [tell, setTell] = useState<Tell | null>(null);
   const { busy, error, setError, run: act } = useAction();
   const [search, setSearch] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const { canDraft, drafting, setDrafting, whereDraftGoes } = useTellDraft({ act, setError, update, setBody });
+  const { canDraft, drafting, setDrafting, whereDraftGoes } = useTellDraft({ act, setError, update: setTell, setBody });
 
-  function update(next: Tell) {
-    setTell(next);
-    onChange(next);
-  }
-
-  const run = (action: () => Promise<Tell>) => act(async () => update(await action()));
+  const run = (action: () => Promise<Tell>) => act(async () => setTell(await action()));
   const sending = useTellSend(tell, run);
+
+  const picks = useTellPicks(setTell, setError);
+  const { pick, readStarts, settle } = picks;
 
   // Job progress matters only while this tab's send runs (PERF-030).
   const { loadError, retry } = useLiveLoad(
-    () => unwrap(commands.uplinkTellState()),
+    async () => {
+      const written = readStarts();
+      return { next: await unwrap(commands.uplinkTellState()), written };
+    },
     tell?.sending ? [...TELL_READS, JOBS] : TELL_READS,
-    (next) => {
-      update(next);
-      sending.onRead(next);
+    ({ next, written }) => {
+      const shown = settle(next, written);
+      setTell(shown);
+      sending.onRead(shown);
     },
   );
+  // A refused tick reads the state again; set after render, not during it (ERR-089).
+  useEffect(() => {
+    picks.retry.current = retry;
+  }, [picks.retry, retry]);
+
   const subjectNow = subject ?? tell?.subject ?? "";
   const bodyNow = body ?? tell?.body ?? "";
 
@@ -93,7 +101,7 @@ export function useTell(onChange: (tell: Tell) => void) {
 
   const draft = () =>
     void act(async () => {
-      update(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
+      setTell(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
       setBody(null);
       await unwrap(commands.startAssistantDraft(PLUGIN, DRAFT_ACTION));
       setDrafting(true);
@@ -101,7 +109,7 @@ export function useTell(onChange: (tell: Tell) => void) {
 
   const backToTemplate = () =>
     void act(async () => {
-      update(await unwrap(commands.uplinkTellUseTemplate()));
+      setTell(await unwrap(commands.uplinkTellUseTemplate()));
       setBody(null);
     });
 
@@ -132,6 +140,7 @@ export function useTell(onChange: (tell: Tell) => void) {
     setBody,
     copied,
     run,
+    pick,
     retry,
     saveMessage,
     markTold,

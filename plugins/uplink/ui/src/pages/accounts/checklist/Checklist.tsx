@@ -151,13 +151,18 @@ function ServiceList({
     toggle,
     reveal,
   } = view;
+  // One ref for the panel's life, so the fade's observers are set up once, not on every render (PERF-069).
+  const panelRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      panel.current = node;
+      listFade(node);
+    },
+    [panel, listFade],
+  );
   return (
     <div
       className={shown.length === 0 ? `${styles.listPanel} ${styles.listEmpty}` : styles.listPanel}
-      ref={(node) => {
-        panel.current = node;
-        listFade(node);
-      }}
+      ref={panelRef}
     >
       <ChecklistToolbar
         order={order}

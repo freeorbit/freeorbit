@@ -306,8 +306,13 @@ export const commands = {
 	uplinkTellState: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_state")),
 	/**  The Tell tab's status for other pages: counts, no contacts (PERF-012). */
 	uplinkTellSummary: () => typedError<TellSummary_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_summary")),
-	/**  Pick or unpick people by address, or every contact with `all`. */
-	uplinkTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_pick", { emails, picked, all })),
+	/**
+	 *  Pick or unpick people by address, or every contact with `all`. It
+	 *  answers with nothing: the tab flips the row itself, and the read its
+	 *  write sets off brings the state, so a tick sends the list once (PERF-066,
+	 *  D-GM-182).
+	 */
+	uplinkTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_tell_pick", { emails, picked, all })),
 	/**  Keep the edited subject and body. */
 	uplinkTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_message", { subject, body })),
 	/**  Put the assistant's draft in the message box (GM-30). */
