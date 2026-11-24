@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 
 import { commands, errorText, openPart, type RequestRow, unwrap } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, ListDetail, ListGroup, PartHeader, Placeholder, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, ListDetail, ListGroup, LoadFailed, PartHeader, Placeholder, Select, SelectableRow, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { today } from "../../text/today.ts";
@@ -79,6 +79,10 @@ export function Requests() {
             saved={saved}
             error={error}
             loadError={loadError}
+            onRetry={() => {
+              setLoadError(null);
+              void load();
+            }}
             onFilter={(value) => {
               setFilter(value);
               const first = groupRows(rows ?? [], value)[0]?.rows[0];
@@ -116,6 +120,7 @@ function RequestList({
   saved,
   error,
   loadError,
+  onRetry,
   onFilter,
   onOpen,
   onCollapsed,
@@ -128,6 +133,7 @@ function RequestList({
   saved: string | null;
   error: string | null;
   loadError: string | null;
+  onRetry: () => void;
   onFilter: (filter: ListFilter) => void;
   onOpen: (key: string) => void;
   onCollapsed: (groups: string[]) => void;
@@ -146,6 +152,9 @@ function RequestList({
         />
         <span className={styles.muted}>{rows ? companiesLine(new Set(rows.map((row) => row.company.id)).size) : ""}</span>
       </div>
+      {/* Until the first read lands: loading, or the failed read with Try again (UI-033). */}
+      {!rows && !loadError && <Placeholder state="loading">Loading your requests…</Placeholder>}
+      {!rows && loadError && <LoadFailed title="Could not load your requests" error={loadError} onRetry={onRetry} />}
       {rows?.length === 0 && (
         <Placeholder state="empty" icon="company" title="No companies yet">
           Pick them in Prepare.
@@ -169,11 +178,16 @@ function RequestList({
             count={group.rows.length}
             collapsed={shut}
             onToggle={() => onCollapsed(shut ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id])}
-          >
-            {group.rows.map((item) => (
-              <RequestItem key={item.key} item={item} selected={item.key === open} onOpen={onOpen} />
-            ))}
-          </ListGroup>
+            // Only the rows in view are built, so 1,200 requests cost a screenful,
+            // and the open one is scrolled to (D-DS-138, PERF-WINDOW).
+            rows={{
+              items: group.rows,
+              rowKey: (item) => item.key,
+              estimate: 52,
+              reveal: open ?? undefined,
+              renderRow: (item) => <RequestItem item={item} selected={item.key === open} onOpen={onOpen} />,
+            }}
+          />
         );
       })}
       <Button variant="text" size="small" onClick={() => openPart(PLUGIN, "prepare")}>
@@ -186,7 +200,7 @@ function RequestList({
         </p>
       )}
       <ErrorLine text={error} />
-      <ErrorLine text={loadError} />
+      <ErrorLine text={rows ? loadError : null} />
     </div>
   );
 }

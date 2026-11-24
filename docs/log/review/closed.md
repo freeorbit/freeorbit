@@ -8,6 +8,29 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-302](closed/2026-W48.md#mod-302) | Medium | verified | A style change puts every screen on the deep list through the generated stylesheets | tools/design/screen-scope.mjs:28 |
+| [ERR-087](closed/2026-W48.md#err-087) | Low | verified | design:snapshots --show can pair a change with an older run's picture | tools/design/snapshots.mjs:173 |
+| [TEST-057](closed/2026-W48.md#test-057) | Low | verified | The gallery's fit-the-window limit is not in pnpm check | tools/design/kit-pieces.mjs:167 |
+| [MOD-303](closed/2026-W48.md#mod-303) | Low | verified | The stale-frame check walks the frames folder itself | tools/design/frame-markup.mjs:133 |
+| [CMT-080](closed/2026-W48.md#cmt-080) | Low | verified | project-structure's ui-kit and design-tool lists lack pieces and tools | docs/app/project-structure.md:148 |
+| [DEP-026](closed/2026-W48.md#dep-026) | Low | verified | cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3 | RUSTSEC-2026-0594 |
+| [MOD-304](closed/2026-W48.md#mod-304) | Low | verified | Native checkbox styles are left on three pages that use the ui-kit's Checkbox | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:88 |
+| [MOD-301](closed/2026-W48.md#mod-301) | Info | verified | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
+| [UI-031](closed/2026-W48.md#ui-031) | Medium | verified | Retry confirms only the failed count and emails everyone still to tell | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:135 |
+| [ERR-084](closed/2026-W48.md#err-084) | Medium | verified | Tell more people is undone by the next read while anyone has failed | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:72 |
+| [ERR-085](closed/2026-W48.md#err-085) | Medium | verified | A failed Send shows no error | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:120 |
+| [ERR-086](closed/2026-W48.md#err-086) | Medium | verified | A page's read error and action error share one slot | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:251 |
+| [UI-032](closed/2026-W48.md#ui-032) | Medium | verified | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
+| [MOD-305](closed/2026-W48.md#mod-305) | Low | verified | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
+| [PERF-065](closed/2026-W48.md#perf-065) | Low | verified | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
+| [PERF-066](closed/2026-W48.md#perf-066) | Low | verified | One contact pick reads and sends the whole Tell state twice | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:32 |
+| [PERF-069](closed/2026-W48.md#perf-069) | Low | verified | The checklist sets up its scroll fade again on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:157 |
+| [ERR-088](closed/2026-W48.md#err-088) | Low | verified | A read that started before a tick's write can undo the tick for up to half a second | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:83 |
+| [MOD-308](closed/2026-W48.md#mod-308) | Low | verified | Tell's Pick all is decided twice, by withPicks and by pick_all | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:30 |
+| [PERF-063](closed/2026-W48.md#perf-063) | High | verified | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
+| [PERF-064](closed/2026-W48.md#perf-064) | High | verified | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
+| [ERR-089](closed/2026-W48.md#err-089) | Low | verified | A failed tick's undo is wired by a ref set during render | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:89 |
+| [PERF-073](closed/2026-W48.md#perf-073) | Low | verified | WindowedRows measures the page after every render | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:49 |
 | [DEP-003](closed/2026-W48.md#dep-003) | High | superseded | block-buffer 0.10.4 can corrupt its cursor after a caught panic, with no fix on Tauri 2 | `GHSA-qwgh-2vcv-g2f7` |
 | [DEP-018](closed/2026-W48.md#dep-018) | Low | superseded | picomatch 4.0.7 has a regex denial-of-service advisory, build-time only | pnpm-lock.yaml:780 |
 | [SEC-111](closed/2026-W48.md#sec-111) | Low | accepted-risk | npx wf can fetch an unrelated npm package where the kit is not installed | .workflow/config.json:364 |

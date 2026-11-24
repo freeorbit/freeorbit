@@ -149,7 +149,7 @@ function ServiceList({
     setSelectedId,
     panel,
     toggle,
-    reveal,
+    showAdded,
   } = view;
   // One ref for the panel's life, so the fade's observers are set up once, not on every render (PERF-069).
   const panelRef = useCallback(
@@ -196,7 +196,7 @@ function ServiceList({
           onMoveGroup={onMoveGroup}
         />
       ))}
-      <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={reveal} />
+      <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={showAdded} />
     </div>
   );
 }
@@ -381,30 +381,31 @@ const ServiceGroup = memo(function ServiceGroup({
           </div>
         ) : undefined
       }
-    >
-      {group.rows.map((row, rowIndex) => {
-        const isSelected = row.organization === selected;
-        const item = (
-          <ServiceRow key={row.organization} row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />
-        );
-        if (!reordering) return item;
-        return (
-          <div
-            key={row.organization}
-            className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}
-          >
-            {item}
-            <Arrows
-              what={row.name}
-              busy={busy}
-              canEarlier={rowIndex > 0}
-              canLater={rowIndex < group.rows.length - 1}
-              onMove={(direction) => onMove(row.organization, direction)}
-            />
-          </div>
-        );
-      })}
-    </ListGroup>
+      rows={{
+        // Only the rows in view are built, so a 600-row checklist costs a screenful (D-DS-138, PERF-WINDOW).
+        items: group.rows.map((row, rowIndex) => ({ row, rowIndex })),
+        rowKey: (entry) => entry.row.organization,
+        estimate: 52,
+        reveal: selected,
+        renderRow: ({ row, rowIndex }) => {
+          const isSelected = row.organization === selected;
+          const item = <ServiceRow row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />;
+          if (!reordering) return item;
+          return (
+            <div className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}>
+              {item}
+              <Arrows
+                what={row.name}
+                busy={busy}
+                canEarlier={rowIndex > 0}
+                canLater={rowIndex < group.rows.length - 1}
+                onMove={(direction) => onMove(row.organization, direction)}
+              />
+            </div>
+          );
+        },
+      }}
+    />
   );
 });
 

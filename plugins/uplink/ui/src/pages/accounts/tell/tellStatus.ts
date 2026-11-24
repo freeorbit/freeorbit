@@ -15,21 +15,6 @@ export function tellStatus(tell: TellSummary | null): string {
   return `${tell.picked} picked`;
 }
 
-/**
- * Results' people (UI-031): everyone picked with an address, those sent or
- * told, those it failed for, and those left, whom a send or a retry sends to,
- * as the backend's `to_send` does (D-GM-180).
- */
-export function tellResults(people: Person[]) {
-  const picked = people.filter((p) => p.picked && p.email);
-  return {
-    picked,
-    sent: picked.filter((p) => !stillToTell(p)),
-    failed: picked.filter((p) => p.outcome === "failed"),
-    left: picked.filter(stillToTell),
-  };
-}
-
 /** Results' send button (D-GM-180): "Retry the 2" when only failed people are left, else "Send to the 3 left". */
 export function retryLabel(failed: number, left: number): string {
   return failed === left ? `Retry the ${left}` : `Send to the ${left} left`;

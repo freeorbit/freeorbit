@@ -5,27 +5,30 @@ import { Button, ConfirmDialog, ErrorLine, Pill, RefusedLine, Table, TableGap, u
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
-import { retryLabel, tellResults } from "./tellStatus.ts";
+import { tellPeople } from "./tellParts.ts";
+import { retryLabel } from "./tellStatus.ts";
 import styles from "./TellContacts.module.css";
 import { counted } from "@freeorbit/ui-kit/format";
 
 /** Asks before anything is sent, with who gets it and the one server it goes through. */
 export function ConfirmSend({
   tell,
-  count,
+  to,
   subject,
   busy,
   onConfirm,
   onCancel,
 }: {
   tell: Tell;
-  count: number;
+  /** Who it goes to: everyone picked and not yet sent (D-GM-180). */
+  to: Person[];
   subject: string;
   busy: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const names = tellResults(tell.people).left.map((p) => p.name);
+  const names = to.map((p) => p.name);
+  const count = to.length;
   const people = counted(count, "person", "people");
   return (
     <ConfirmDialog
@@ -77,7 +80,7 @@ export function Results({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const { picked, sent, failed, left } = tellResults(tell.people);
+  const { picked, sent, failed, pending: left } = tellPeople(tell);
   const rows = [...failed, ...sent];
   return (
     <div>
@@ -113,8 +116,8 @@ export function Results({
         <Table className={styles.tableWrap}>
             <thead>
               <tr>
-                <th>Person</th>
-                <th>Address</th>
+                <th className={styles.colPerson}>Person</th>
+                <th className={styles.colAddress}>Address</th>
                 <th>Result</th>
               </tr>
             </thead>
@@ -126,7 +129,7 @@ export function Results({
         </div>
       </section>
       {confirming && (
-        <ConfirmSend tell={tell} count={left.length} subject={tell.subject} busy={busy} onConfirm={onConfirm} onCancel={onCancel} />
+        <ConfirmSend tell={tell} to={left} subject={tell.subject} busy={busy} onConfirm={onConfirm} onCancel={onCancel} />
       )}
     </div>
   );

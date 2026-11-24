@@ -23,6 +23,7 @@ import {
   Status,
 } from "@freeorbit/ui-kit";
 
+import galleryStyles from "../Gallery.module.css";
 import { nothing, type PieceSamples } from "../types.ts";
 
 /** A long list for the windowed rows sample. */
@@ -66,7 +67,7 @@ export const boxes: PieceSamples = {
       title: "windowed rows, 2,000 in a capped box",
       node: (
         <WindowedRows
-          style={{ maxHeight: "calc(var(--control-height) * 5)", overflowY: "auto" }}
+          className={galleryStyles.capped}
           items={MANY}
           rowKey={(n) => n}
           estimate={36}

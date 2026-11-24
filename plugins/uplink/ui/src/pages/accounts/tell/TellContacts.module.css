@@ -228,3 +228,14 @@
   justify-content: space-between;
   gap: var(--space-2);
 }
+
+/* Results' columns keep their widths whichever rows are built, so scrolling a
+   long, windowed table does not move them (PERF-077). The result column takes
+   what is left. */
+.colPerson {
+  width: 30%;
+}
+
+.colAddress {
+  width: 35%;
+}

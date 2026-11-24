@@ -39,11 +39,7 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     if (selected && selected.organization !== selectedId) setSelectedId(selected.organization);
   }, [selected, selectedId]);
   const panel = useRef<HTMLDivElement>(null);
-  const openId = selected?.organization;
-  const openCollapsed = selected ? collapsed.has(selected.categoryId) : false;
-  useEffect(() => {
-    panel.current?.querySelector('[role="option"][aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
-  }, [openId, openCollapsed]);
+  // The open row is scrolled into view by its windowed group's reveal (MOD-309).
 
   function open(row: FoundService) {
     setSelectedId(row.organization);
@@ -72,7 +68,7 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   }
 
   // A service just added may be hidden by a filter or the search, so they give way.
-  function reveal(row: FoundService) {
+  function showAdded(row: FoundService) {
     if (!matchesSearch(row, search)) setSearch("");
     if (category !== "all" && row.categoryId !== category) setCategoryFilter("all");
     if (statusFilter !== "all" && row.status !== statusFilter) setStatusFilter("all");
@@ -103,6 +99,6 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     panel,
     open,
     toggle,
-    reveal,
+    showAdded,
   };
 }

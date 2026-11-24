@@ -1,7 +1,7 @@
 # Review findings
 
-Last reviewed: b121a8b2 on 2026-11-24, diff.
-Deep reviewed: db1356d9 on 2026-11-23.
+Last reviewed: 7e210658 on 2026-11-24, diff.
+Deep reviewed: 3a884b6d on 2026-11-24.
 Deferred: none.
 
 ## Light runs
@@ -10,8 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
-| `c577296a..` and uncommitted | 2026-11-24 | diff |
-| `735f4abf..e6aecfa3` and uncommitted | 2026-11-24 | diff |
+| `3a884b6d..` and uncommitted | 2026-11-24 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,15 +28,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-073](#perf-073) | Low | deferred | WindowedRows measures the page after every render | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:49 |
+| [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
+| [ERR-090](#err-090) | Low | deferred | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
+| [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
+| [PERF-076](#perf-076) | Low | accepted | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
+| [PERF-075](#perf-075) | High | accepted | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
+| [PERF-074](#perf-074) | High | accepted | Scan's found list builds every service, up to 600 | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:132 |
+| [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
+| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
 | [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
-| [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
 | [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
 | [PERF-071](#perf-071) | Low | deferred | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
-| [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
 | [PERF-067](#perf-067) | Low | deferred | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
@@ -59,7 +63,6 @@ Three groups, by what is left to do:
 | [PERF-046](#perf-046) | Low | deferred | Gmail sign-in and the copy's count send one STATUS per folder | plugins/uplink/backend/src/gmail_imap/mod.rs:260 |
 | [PERF-045](#perf-045) | Low | deferred | The scan works out every seen host's organization again for each key a message counts toward | plugins/uplink/backend/src/services/scan/organizations/mod.rs:100 |
 | [NAME-020](#name-020) | Low | deferred | Core and the shell still call a web task a task | crates/core/src/ai/claude/task.rs:37 |
-| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [CMT-024](#cmt-024) | Low | accepted | Two comments describe the wrong thing | plugins/uplink/ui/src/pages/accounts/checklist/ChecklistControls.module.css:11 |
 | [NAME-012](#name-012) | Low | accepted | The index's decisions rows gave the closed folder as a repo path | kit lib/index.mjs logRows |
 | [MOD-237](#mod-237) | Low | deferred | Three Uplink test-data tests run past 100 lines, checking many states in turn | plugins/uplink/tools/testdata/src/move_mail/tests.rs:388 |
@@ -69,46 +72,148 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [ERR-089](#err-089) | Low | fixed | A failed tick's undo is wired by a ref set during render | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:89 |
-| [PERF-064](#perf-064) | High | fixed | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
-| [PERF-063](#perf-063) | High | fixed | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
-| [MOD-308](#mod-308) | Low | fixed | Tell's Pick all is decided twice, by withPicks and by pick_all | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:30 |
-| [ERR-088](#err-088) | Low | fixed | A read that started before a tick's write can undo the tick for up to half a second | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:83 |
-| [PERF-069](#perf-069) | Low | fixed | The checklist sets up its scroll fade again on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:157 |
-| [PERF-066](#perf-066) | Low | fixed | One contact pick reads and sends the whole Tell state twice | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:32 |
-| [PERF-065](#perf-065) | Low | fixed | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
-| [DEP-026](#dep-026) | Low | fixed | cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3 | RUSTSEC-2026-0594 |
-| [MOD-305](#mod-305) | Low | fixed | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
-| [UI-032](#ui-032) | Medium | fixed | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
-| [ERR-086](#err-086) | Medium | fixed | A page's read error and action error share one slot | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:251 |
-| [ERR-085](#err-085) | Medium | fixed | A failed Send shows no error | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:120 |
-| [ERR-084](#err-084) | Medium | fixed | Tell more people is undone by the next read while anyone has failed | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:72 |
-| [UI-031](#ui-031) | Medium | fixed | Retry confirms only the failed count and emails everyone still to tell | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:135 |
-| [MOD-304](#mod-304) | Low | fixed | Native checkbox styles are left on three pages that use the ui-kit's Checkbox | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:88 |
-| [CMT-080](#cmt-080) | Low | fixed | project-structure's ui-kit and design-tool lists lack pieces and tools | docs/app/project-structure.md:148 |
-| [MOD-303](#mod-303) | Low | fixed | The stale-frame check walks the frames folder itself | tools/design/frame-markup.mjs:133 |
-| [TEST-057](#test-057) | Low | fixed | The gallery's fit-the-window limit is not in pnpm check | tools/design/kit-pieces.mjs:167 |
-| [ERR-087](#err-087) | Low | fixed | design:snapshots --show can pair a change with an older run's picture | tools/design/snapshots.mjs:173 |
-| [MOD-302](#mod-302) | Medium | fixed | A style change puts every screen on the deep list through the generated stylesheets | tools/design/screen-scope.mjs:28 |
-| [MOD-301](#mod-301) | Info | fixed | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
+| [TEST-059](#test-059) | Low | fixed | tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.test.ts:49 |
+| [UI-034](#ui-034) | Low | fixed | Two gallery samples set a height inline, and WindowedRows takes style for them | apps/desktop/src/gallery/samples/content.tsx:134 |
+| [NAME-025](#name-025) | Low | fixed | reveal names three things around the checklist | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:75 |
+| [TEST-058](#test-058) | Low | fixed | WindowedRows' choice of scroll box has no test | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:22 |
+| [MOD-313](#mod-313) | Low | fixed | useRowWindow, shared by two pieces, lives inside WindowedRows | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:67 |
+| [MOD-312](#mod-312) | Low | fixed | ListGroup's corner rules are written twice | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:58 |
+| [MOD-310](#mod-310) | Low | fixed | Who a Tell send goes to is worked out by tellPeople and tellResults | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:45 |
+| [MOD-309](#mod-309) | Low | fixed | The selected checklist row is scrolled into view twice | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:44 |
+| [PERF-077](#perf-077) | Low | fixed | Tell's windowed Results table can shift its columns as rows scroll in | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:113 |
 
 ## Open
 
-### PERF-073
+### UI-033
 
-**WindowedRows measures the page after every render**
+**Four panes are blank while loading or cannot retry a failed load**
 
 | Field | Value |
 | --- | --- |
 | Status | deferred |
 | Severity | Low |
 | Confidence | medium |
-| Rule | PERF-LAYOUT |
+| Rule | CS-UI |
+| Note | 2026-11-24, 39e2a: Requests fixed: loading Placeholder, and LoadFailed with Try again (Requests.tsx). Finish, Prepare's providers, and the assistant panel are left. |
+| Found | 2026-11-23 |
+| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
+| Why it matters | Requests and the providers can be left only by leaving the page. |
+| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
+| Decision | Accept, fix Requests' loading state in 39e2a (its revisit trigger held), 2026-11-24. |
+
+### ERR-090
+
+**A kit:bump that fails after pinning leaves a state a re-run cannot leave**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ERR |
 | Found | 2026-11-24 |
-| Evidence | useRowWindow's layout effect has no dependency list: each render reads getComputedStyle up the tree, getBoundingClientRect twice, and scrollTop, forcing a layout. |
-| Why it matters | One forced layout a render of each long list; at 5,000 contacts a tick still shows in 5 to 20 ms, but every future list pays it. |
-| Suggestion | Measure again only when the count changes or a ResizeObserver on the scroll box fires. |
-| Decision | Defer to 39e2, where the piece is reworked, 2026-11-24. |
+| Evidence | It writes the new tag into package.json and settings, then a failed install throws with only '<cmd> failed'; a re-run reads the new tag and says nothing to do. |
+| Why it matters | After a failed install the sync and checks never run, and nothing says to restore the files. |
+| Suggestion | Pin after install succeeds, or print the steps left and how to restore. |
+| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
+
+### MOD-311
+
+**Call-the-latest-callback is written three ways, two writing a ref in render**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-24 |
+| Evidence | Checklist's useStable sets its ref in a layout effect; FindNew, live.ts and WindowedRows assign refs in the render body. |
+| Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
+| Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
+| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
+
+### PERF-076
+
+**Saving the Tell message sends the whole contact state twice**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Found | 2026-11-24 |
+| Evidence | uplink_tell_message answers with tell_view (every person), and its write to tell_message sets off the tab's read too; use_draft, use_template, told and finish_without do the same. |
+| Why it matters | About 500 KB twice a save at 5,000 contacts; PERF-066 removed this from a tick. |
+| Suggestion | Answer with nothing or only the message fields, and let the read bring the state. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-075
+
+**Find new and Check existing build every service row, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Found | 2026-11-24 |
+| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
+| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
+| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-074
+
+**Scan's found list builds every service, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Found | 2026-11-24 |
+| Evidence | ServiceList maps every row of status.services, unmemoized; during a scan a status lands up to twice a second, so up to 1,200 row renders a second at 600. |
+| Why it matters | Breaks PERF-WINDOW; the main thread redraws the whole list per progress report. |
+| Suggestion | Draw it with WindowedRows keyed by organization; settles PERF-067 too. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-070
+
+**A change to one request redraws all Requests rows**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e2a deep review: Requests' groups are windowed, so a reload redraws only the rows built; headerLine and the companies Set still run over every row on each render (Requests.tsx:59, 147). |
+| Found | 2026-11-23 |
+| Evidence | A reload makes new row objects, so each shallow memo fails, up to 1,200; the header line is worked out each render. |
+| Why it matters | One mark redraws the whole list. |
+| Suggestion | Compare what a row shows, and memoize the header line. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### MOD-249
+
+**Ten more changed components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). |
+| Found | 2026-11-20 |
+| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
+| Why it matters | Each body holds several screens or states at once. |
+| Suggestion | One split per component along the states it branches on (the review lists each). |
+| Decision | Defer, 2026-11-20. |
 
 ### MOD-262
 
@@ -175,22 +280,6 @@ Three groups, by what is left to do:
 | Suggestion | One piece, in Uplink's parts or the ui-kit. |
 | Decision | Defer to the next chunk that changes its page, 2026-11-23. |
 
-### UI-033
-
-**Four panes are blank while loading or cannot retry a failed load**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-UI |
-| Found | 2026-11-23 |
-| Evidence | Requests, Finish, Prepare's providers, and the assistant panel. Gap 45 left the blank ones out of 39c (Ken, 2026-11-22); the retry half is new. |
-| Why it matters | Requests and the providers can be left only by leaving the page. |
-| Suggestion | Use the loading Placeholder, and LoadFailed where the load can run again. |
-| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
 ### PERF-072
 
 **Add a company calls the backend on every keystroke**
@@ -221,22 +310,6 @@ Three groups, by what is left to do:
 | Evidence | Every offered item is mapped with a new onChange, up to 600. |
 | Why it matters | One tick's cost grows with the checklist. |
 | Suggestion | A memoized row with a stable toggle. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-070
-
-**A change to one request redraws all Requests rows**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | A reload makes new row objects, so each shallow memo fails, up to 1,200; the header line is worked out each render. |
-| Why it matters | One mark redraws the whole list. |
-| Suggestion | Compare what a row shows, and memoize the header line. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
 
 ### PERF-068
@@ -576,22 +649,6 @@ Three groups, by what is left to do:
 | Suggestion | web_task naming in core: WebTaskRunner, allow_web_tasks, WEB_TASK_LIMIT. |
 | Decision | Defer, 2026-11-20. |
 
-### MOD-249
-
-**Ten more changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-20 |
-| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
-| Why it matters | Each body holds several screens or states at once. |
-| Suggestion | One split per component along the states it branches on (the review lists each). |
-| Decision | Defer, 2026-11-20. |
-
 ### CMT-024
 
 **Two comments describe the wrong thing**
@@ -661,377 +718,156 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### ERR-089
+### TEST-059
 
-**A failed tick's undo is wired by a ref set during render**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | 2026-11-24, 39e1: useTell sets picks.retry in an effect; a refused tick in the app shows its error and the row goes back. |
-| Found | 2026-11-24 |
-| Evidence | useTellPicks starts retry as a no-op ref, and useTell writes picks.retry.current = retry in render, after useLiveLoad. |
-| Why it matters | A caller who forgets the line gets a row that stays ticked after a refused tick; the write is a side effect in render. |
-| Suggestion | Set it in an effect, or let useTellPicks take a getter, so the wiring is not a render side effect. |
-| Decision |  |
-
-### PERF-064
-
-**Searching contacts remounts the rows, whose keys hold the filtered position**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e: searchPeople keys each row by its place in the whole list (tellParts.test.ts). A filtering keystroke at 1,000 contacts: about 40 ms, was about 58 ms; clearing the search still mounts the rows it hid, about 190 ms. 2026-11-24, 39e1: windowed, a search keystroke and clearing it take 9 to 19 ms at 5,000 contacts. |
-| Found | 2026-11-23 |
-| Evidence | The key ends in the index within the filtered list, so each keystroke can remount up to 5,000 rows. Read, not timed. |
-| Why it matters | Typing does mount work that grows with the contacts. |
-| Suggestion | Key by an identity fixed before filtering. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-063
-
-**One tick redraws every row of Tell's contacts and Find new**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e: Tell's PersonRow and Find new's PickItem take no busy flag. At 1,000 made-up contacts (dev build) a Tell tick shows in about 12 ms, was about 250 ms. 2026-11-24, 39e1: with the windowed list, at 5,000 contacts a tick shows in 5 to 20 ms and the web process holds about 440 MB, was about 1.4 GB. |
-| Found | 2026-11-23 |
-| Evidence | The row memo compares busy, which useAction sets and clears around each tick: up to 10,000 renders at 5,000 contacts, and FindNew.tsx:296 the same. Read, not timed. |
-| Why it matters | A tick has 100 ms, and this grows with the list. |
-| Suggestion | Keep busy out of each row's props. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### MOD-308
-
-**Tell's Pick all is decided twice, by withPicks and by pick_all**
+**tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-24, 39e1: withPicks says it mirrors tell::pick_all, which picks the first address that Person.email holds. |
-| Found | 2026-11-24 |
-| Evidence | withPicks with emails null flips every person with an email; tell::pick_all (plugins/uplink/backend/src/tell/mod.rs:389) picks each card's first non-empty address, lowercased. |
-| Why it matters | If the backend's rule changes, the row shown at once and the read after it disagree, and the row flips back. |
-| Suggestion | Say in withPicks that it mirrors pick_all, or send explicit addresses for Pick all. |
-| Decision | Accept, a comment in withPicks, in 39e, 2026-11-24. |
-
-### ERR-088
-
-**A read that started before a tick's write can undo the tick for up to half a second**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | 2026-11-24, 39e1: useTellPicks lays ticks no read has shown over each read and retires one once a read that began after its write lands (settleRead, tellParts.test.ts). |
-| Found | 2026-11-24 |
-| Evidence | pick sets the row at once; a read already in flight (from the tick before) lands after it with the old pick, and the read that has it waits for the 500 ms gap (GAP_MS, changes.ts:50). |
-| Why it matters | Ticking two rows quickly can show the second untick itself, then tick again. |
-| Suggestion | Keep the ticks not yet in a read and lay them over each read, dropping a tick once a read that began after its write lands. |
-| Decision | Accept, fix in 39e, 2026-11-24. |
-
-### PERF-069
-
-**The checklist sets up its scroll fade again on every render**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e: the checklist panel's ref is one useCallback, so the scroll fade is set up once. |
-| Found | 2026-11-23 |
-| Evidence | A new callback ref each render, so useScrollFade makes new observers and reads the layout each commit. |
-| Why it matters | Each small update forces a layout read of the list. |
-| Suggestion | One ref with useCallback. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-066
-
-**One contact pick reads and sends the whole Tell state twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | 2026-11-24, 39e: uplink_tell_pick answers with nothing and the row flips at once (withPicks, D-GM-182); a tick now sends the 99 KB state once (1,000 contacts), and Accounts' extra summary call is gone. |
-| Found | 2026-11-23 |
-| Evidence | The command returns the state and its write triggers a second read, with a summary call beside it: about 1 MB a tick at 5,000 contacts. |
-| Why it matters | The second read repeats the first and crowds the tick's 100 ms. |
-| Suggestion | Return an acknowledgement, or skip the read after the page's own write. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-065
-
-**Typing the message or subject walks every contact**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e: tellPeople is memoized per read and PickList is memo with steady props, so a message keystroke does not redraw the list: about 20 ms at 1,000 contacts. |
-| Found | 2026-11-23 |
-| Evidence | Each character redraws TellContacts: tellPeople's four filters and up to 5,000 elements. |
-| Why it matters | An edit costs work for contacts it does not change. |
-| Suggestion | Memoize the people and PickList, or keep the draft in MessageBox. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### DEP-026
-
-**cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEP |
-| Note | 2026-11-24: the rule is SEC-DEP; CS-DEP was a slip at add. 2026-11-24: cargo update -p cookie, 0.18.2 to 0.18.3, in 39d. |
-| Found | 2026-11-24 |
-| Evidence | cargo-audit: RUSTSEC-2026-0594 (GHSA-8wcq-xq25-7fhm), published 2026-11-23, on cookie 0.18.2 through tauri 2.12.7, tauri-runtime 2.12.4, and wry 0.57.3 (Cargo.lock). `cargo update -p cookie --dry-run` takes it to 0.18.3 alone. |
-| Why it matters | It needs fork() and then PrivateJar::add in several processes; the app does not fork and no private cookie jar was found, so it is likely not reachable here, but the scan keeps flagging it. |
-| Suggestion | cargo update -p cookie to 0.18.3, a semver-compatible lockfile bump, in this chunk. |
-| Decision | Accept, bump in 39d, 2026-11-24. |
-
-### MOD-305
-
-**Move and useTell are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-24, 39d: useTellSend out of useTell (90 lines), MoveStep and MoveUnready out of Move (64 lines). |
-| Found | 2026-11-23 |
-| Evidence | 104 and 102 lines (structure scan); MOD-249 lists neither. |
-| Why it matters | The two Tell state bugs sit among nine other concerns in one body. |
-| Suggestion | A MoveStep component and a useTellSend hook. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### UI-032
-
-**Accounts shows an unknown scan state as Nothing to scan yet**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATUS |
-| Note | 2026-11-24, 39d: with no scan state Accounts draws loading or Could not read the scan with Try again, and no pill; seen in the app. |
-| Found | 2026-11-23 |
-| Evidence | `status?.phase ?? "need-archive"`, and the Checklist's empty text reads the same null (Accounts.tsx:180). It lasts while reads load or fail. |
-| Why it matters | A user with a finished scan is told there is no mail and sent to import it. |
-| Suggestion | With no status, draw the loading Placeholder or LoadFailed. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-086
-
-**A page's read error and action error share one slot**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATE |
-| Note | 2026-11-24, 39d: useLiveLoad keeps a read's error apart (withLoadError, loadError.test.ts) on Accounts, Move, Finish, Prepare, Tell; Requests keeps its own loadError; seen in the app on each. |
-| Found | 2026-11-23 |
-| Evidence | A successful read clears the slot that action failures use here. In Move, Finish, Prepare, useTell, and Downlink's Requests a failed read sets it and a good read never clears it. |
-| Why it matters | A failed Export's message can vanish within half a second, and a recovered page keeps a red line. |
-| Suggestion | Keep a load error apart from the action's, perhaps in useLive. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-085
-
-**A failed Send shows no error**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | 2026-11-24, 39d: Results opens only once the backend takes a send; Results draws the action's error and the main tab draws tell.problem; seen in the app with a refused send. |
-| Found | 2026-11-23 |
-| Evidence | send sets showResults before the command runs; a rejection goes to the action's error, which Results never draws (TellContacts.tsx:43). The main tab never draws tell.problem. |
-| Why it matters | A confirmed send shows 0 of N sent, with no reason and no Retry. |
-| Suggestion | Give Results the action's error, and show tell.problem on the main tab. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-084
-
-**Tell more people is undone by the next read while anyone has failed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATE |
-| Note | 2026-11-24, 39d: only the tab's first read opens Results (resultsAfterRead in useTellSend); tellStatus.test.ts; seen in the app past a pick and a 30 s read. |
-| Found | 2026-11-23 |
-| Evidence | Every read sets showResults when anyone picked has failed, and reads follow each pick, each message save, and 30 s. |
-| Why it matters | After one failure the user cannot stay where the button takes them. |
-| Suggestion | Open Results only on the first read or when sending ends, with a test. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### UI-031
-
-**Retry confirms only the failed count and emails everyone still to tell**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATUS |
-| Note | 2026-11-24, 39d: Results counts and names everyone left, as to_send does (tellResults, retryLabel; D-GM-180); tellStatus.test.ts; seen in the app. |
-| Found | 2026-11-23 |
-| Evidence | `count={failed.length}`, while the dialog lists `stillToTell` (26) and the job sends `to_send`, the same still-to-tell set (tell/mod.rs:467, send.rs:31). Checked in the code. |
-| Why it matters | With someone picked after a failure, or left by a paused send, "Send to 2 people?" sends three messages, which cannot be taken back. |
-| Suggestion | Count from stillToTell, as the main tab does, with a test against what is sent. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### MOD-304
-
-**Native checkbox styles are left on three pages that use the ui-kit's Checkbox**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | `.choice input`, TellContacts `.person input`, and Downlink Requests' checkbox rule style the hidden native input. |
-| Why it matters | They draw nothing and their comment says they do. |
-| Suggestion | Delete the three rules. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
-
-### CMT-080
-
-**project-structure's ui-kit and design-tool lists lack pieces and tools**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | No Placeholder, RefusedLine, Link, Table, Tooltip, Menu, or SearchField, and no kit-css, frame-check, or spec-reminder. |
-| Why it matters | The doc that says where a piece lives says these do not exist, which invites a second copy. |
-| Suggestion | Point the list at docs/design/pieces and name the tools. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
-
-### MOD-303
-
-**The stale-frame check walks the frames folder itself**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | Its own frameFiles, as frame-check.mjs:54 has another, where controls.mjs uses the kit's (MOD-119). |
-| Why it matters | What counts as a frame is known in several places. |
-| Suggestion | Use the kit's reader and leave out the gallery. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
-
-### TEST-057
-
-**The gallery's fit-the-window limit is not in pnpm check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
 | Rule | CS-TEST |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | tooTall runs only without --check, and the check runs --check. |
-| Why it matters | A spacing change can leave samples below the fold, where the screen review does not see them. |
-| Suggestion | Run it in both modes. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
+| Note | 2026-11-24, 39e2a: the UI-031 test is in tellParts.test.ts and tellPeople takes Pick<Tell, "people">. |
+| Found | 2026-11-24 |
+| Evidence | The UI-031 test calls tellPeople({ people } as unknown as Tell), imported from tellParts.ts, in the file named for tellStatus. |
+| Why it matters | A reader looks for tellPeople's test beside tellParts.ts, and the cast hides that it needs only people. |
+| Suggestion | Move the test to tellParts.test.ts and let tellPeople take Pick<Tell, "people">. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
 
-### ERR-087
+### UI-034
 
-**design:snapshots --show can pair a change with an older run's picture**
+**Two gallery samples set a height inline, and WindowedRows takes style for them**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-STATE |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | Pictures are named by position in a folder never cleared, and the only guard is that the before file exists. |
-| Why it matters | The designer could approve a change beside another sample's picture. |
-| Suggestion | Clear the pictures before shooting. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
+| Rule | CS-UI |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | content.tsx:134 and layout.tsx:69 set maxHeight inline; WindowedRows gained a style prop only for a sample. |
+| Why it matters | An inline style is for a computed value only, and the piece's props grew for the debug app. |
+| Suggestion | A capped-box class in Gallery.module.css, and drop the style prop. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
 
-### MOD-302
+### NAME-025
 
-**A style change puts every screen on the deep list through the generated stylesheets**
+**reveal names three things around the checklist**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Medium |
+| Severity | Low |
 | Confidence | high |
-| Rule | CS-ADD |
-| Note | Fixed in 39b2, 2026-11-23. |
-| Found | 2026-11-23 |
-| Evidence | EVERY matches frames/shared/, and kit.css and pages.css are rebuilt with any style. 39b1's scope listed 378 screens as reached through them. |
-| Why it matters | A one-line page style asks for a deep screen review of every screen. |
-| Suggestion | Leave the two generated files out of the reach, since their sources carry it, with a test. |
-| Decision | Accept, fix in 39b2, 2026-11-23. |
+| Rule | CS-NAME |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | useChecklistView's reveal(row) clears filters for an added row; ListGroup rows' reveal is a key to scroll to; RowWindow.reveal scrolls by index. |
+| Why it matters | One word, one meaning. |
+| Suggestion | Rename the view's function, such as showAdded. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
 
-### MOD-301
+### TEST-058
 
-**The inside focus ring is the same calc in five styles**
+**WindowedRows' choice of scroll box has no test**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Info |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | scrollsDown and scrollBox decide whether rows show at all, including passing over a table's sideways box, with no test. |
+| Why it matters | A change there can leave a list empty or fully built, caught only by a screen check. |
+| Suggestion | Lift the decision into a pure function and test it as one table, the table case included. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
+
+### MOD-313
+
+**useRowWindow, shared by two pieces, lives inside WindowedRows**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER-UI |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | Table's TableGap is written for useRowWindow, and project-structure.md's hooks row does not list it. |
+| Why it matters | Logic two pieces share goes in hooks/. |
+| Suggestion | Move useRowWindow and scrollBox to hooks/useRowWindow.ts and list it. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
+
+### MOD-312
+
+**ListGroup's corner rules are written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
 | Confidence | medium |
 | Rule | CS-MOD |
-| Note | Fixed in 39b2: breeze.css defines --focus-ring-inset and the five styles read it (D-DS-132). |
-| Found | 2026-11-23 |
-| Evidence | `calc(-1 * var(--focus-ring-width))` in ListGroup, ListDetail, and PartLayout (D-DS-124), and before them in Guide and Choice. |
-| Why it matters | D-DS-124 is one rule, and each piece holds its own copy of it. |
-| Suggestion | Add a `--focus-ring-inset` token to tokens.css and theming.md. |
-| Decision | Defer to 39b2's token work, 2026-11-23. |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | The first and last corner rules appear for direct rows and again for windowed rows; the children form is used only by gallery samples. |
+| Why it matters | A corner change must be made in two places. |
+| Suggestion | One selector list per corner with the calc in one custom property; say the children form is for short lists. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
+
+### MOD-310
+
+**Who a Tell send goes to is worked out by tellPeople and tellResults**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | tellPeople's picked and pending and tellResults' picked and left are the same sets; ConfirmSend takes its names from one and its count from the other. |
+| Why it matters | The UI-031 rule (D-GM-180) has two front-end copies. |
+| Suggestion | Keep one function and let ConfirmSend count the list it names. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
+
+### MOD-309
+
+**The selected checklist row is scrolled into view twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | useChecklistView's effect scrollIntoViews the selected option, and the windowed ListGroup's reveal scrolls to it too. |
+| Why it matters | Two owners for one decision; the old one finds nothing when the row is not built. |
+| Suggestion | Drop the old effect and let reveal own it; check next, a collapsed group, and an added service in the app. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
+
+### PERF-077
+
+**Tell's windowed Results table can shift its columns as rows scroll in**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LAYOUT |
+| Note | 2026-11-24, fixed in 39e2a. |
+| Found | 2026-11-24 |
+| Evidence | Only rows in view are built, and the table uses auto layout with no column widths (Table.module.css:12), so widths follow the cells in the DOM. |
+| Why it matters | Scrolling 5,000 results can move the columns and rows' heights, making the scroll jump. |
+| Suggestion | Fixed column widths on the head cells, as the Table spec lets a page set. |
+| Decision | Accept, fix in 39e2a, 2026-11-24. |
 

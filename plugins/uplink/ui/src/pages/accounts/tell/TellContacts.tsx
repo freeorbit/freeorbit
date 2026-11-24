@@ -120,7 +120,7 @@ export function TellContacts() {
         }
       />
       {flow.confirming && (
-        <ConfirmSend tell={tell} count={people.pending.length} subject={flow.subject} busy={busy} onConfirm={send} onCancel={() => flow.setConfirming(false)} />
+        <ConfirmSend tell={tell} to={people.pending} subject={flow.subject} busy={busy} onConfirm={send} onCancel={() => flow.setConfirming(false)} />
       )}
     </div>
   );

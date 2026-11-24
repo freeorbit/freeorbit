@@ -16,6 +16,7 @@ import {
   Tooltip,
 } from "@freeorbit/ui-kit";
 
+import galleryStyles from "../Gallery.module.css";
 import { nothing, type PieceSamples, states } from "../types.ts";
 
 // Every concept Icon draws, by the type, so a new one fails the typecheck until it is here.
@@ -115,6 +116,9 @@ const group = (collapsed: boolean) => (
   </ListGroup>
 );
 
+/** A long group for the windowed form's sample: 600 services, the third selected. */
+const SERVICES = Array.from({ length: 600 }, (_, n) => `Service ${n + 1}`);
+
 export const listGroup: PieceSamples = {
   piece: "ListGroup",
   samples: [
@@ -124,6 +128,27 @@ export const listGroup: PieceSamples = {
     { title: "head, pressed", node: group(true), show: ["button", "hover pressed"] },
     { title: "head, focus", node: group(true), show: ["button", "focus"] },
     { title: "a row inside, focus", node: group(false), show: ['[role="option"]', "focus"] },
+    {
+      // D-DS-138: the same group, with only the rows in view of its scroll box built.
+      title: "windowed, 600 rows in a capped box",
+      node: (
+        <div className={galleryStyles.capped}>
+          <ListGroup
+            label="Shopping"
+            count={SERVICES.length}
+            onToggle={nothing}
+            rows={{
+              items: SERVICES,
+              rowKey: (name) => name,
+              estimate: 52,
+              renderRow: (name) => (
+                <SelectableRow flat selected={name === "Service 3"} title={name} detail="Receipt mail." trailing={<span>To do</span>} onSelect={nothing} />
+              ),
+            }}
+          />
+        </div>
+      ),
+    },
     {
       title: "another head, reordering",
       node: (

@@ -110,7 +110,7 @@
    "decision": "D-DS-125"
   },
   "Box: windowed rows, 2,000 in a capped box": {
-   "picture": "463ecec2a7b32a34",
+   "picture": "62606085cf0ab193",
    "decision": "D-DS-138"
   },
   "Button: a row of choices, one pressed": {
@@ -832,6 +832,10 @@
   "ListGroup: open, with its rows": {
    "picture": "1735888c89a1f8a9",
    "decision": "D-DS-125"
+  },
+  "ListGroup: windowed, 600 rows in a capped box": {
+   "picture": "37938f0d1dc36c49",
+   "decision": "D-DS-138"
   },
   "Menu: the raised box": {
    "picture": "25d7ad6e4afc3511",
