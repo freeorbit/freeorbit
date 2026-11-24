@@ -1,4 +1,4 @@
-import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder } from "@freeorbit/ui-kit";
+import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder, WindowedList } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
 import { fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
@@ -57,9 +57,16 @@ export function HandoverDialog() {
           {fieldsLine(offer.fields)} · {count} of {offer.items.length} ticked
         </span>
       </div>
-      <ul className={styles.rows} aria-label={`What goes to ${toName}`}>
-        {offer.items.map((item) => (
-          <li key={item.key}>
+      {/* Every row on the checklist, up to 600: only the rows in view are built (PERF-WINDOW). */}
+      <WindowedList
+        as="ul"
+        className={styles.rows}
+        aria-label={`What goes to ${toName}`}
+        items={offer.items}
+        rowKey={(item) => item.key}
+        estimate={44}
+        renderRow={(item) => (
+          <li>
             <label className={styles.row}>
               <Checkbox checked={ticked.has(item.key)} onChange={() => toggle(item.key)} />
               <span className={styles.grow}>
@@ -68,8 +75,8 @@ export function HandoverDialog() {
               </span>
             </label>
           </li>
-        ))}
-      </ul>
+        )}
+      />
       <p className={styles.note}>
         Only what is shown goes. Nothing else {fromName} keeps is sent, and nothing leaves this computer.
       </p>

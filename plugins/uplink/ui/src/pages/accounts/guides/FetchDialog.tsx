@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, ConfirmDialog, ErrorLine, Inset, TextField } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Inset, TextField, WindowedList } from "@freeorbit/ui-kit";
 
 import { capCents, dollars, guides, roundDollars, ticked, type CapRange, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
@@ -63,14 +63,21 @@ export function FetchDialog({
       </p>
       <p className={styles.label}>What is sent, for each service</p>
       <Inset className={styles.sent}>
-        {shown.map((row) => (
-          <span key={row.organization} className={styles.sentRow}>
-            <span className={styles.strong}>{row.name}</span>
-            <span className={styles.secondary}>
-              {row.organization} · {row.category} · {row.taskNames.join(", ")}
+        {/* Up to 600 once shown all: a capped box that builds only the rows in view (D-DS-139, PERF-WINDOW). */}
+        <WindowedList
+          className={styles.sentList}
+          items={shown}
+          rowKey={(row) => row.organization}
+          estimate={22}
+          renderRow={(row) => (
+            <span className={styles.sentRow}>
+              <span className={styles.strong}>{row.name}</span>
+              <span className={styles.secondary}>
+                {row.organization} · {row.category} · {row.taskNames.join(", ")}
+              </span>
             </span>
-          </span>
-        ))}
+          )}
+        />
         {!all && picked.length > 2 && (
           <span className={styles.sentRow}>
             <span className={styles.strong}>and {picked.length - 2} more</span>

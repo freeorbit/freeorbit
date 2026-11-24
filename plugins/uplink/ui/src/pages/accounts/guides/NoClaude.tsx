@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { FindRow } from "@freeorbit/plugin-client";
-import { Button, Panel, Status } from "@freeorbit/ui-kit";
+import { Button, Panel, Status, WindowedList } from "@freeorbit/ui-kit";
 
 import { services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
@@ -28,16 +28,21 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
       </Panel>
       <p className={styles.label}>{services(rows.length)} have no guide</p>
       <Panel className={styles.listPanel}>
-        <div className={styles.scroll}>
-          {rows.map((row) => (
-            <div key={row.organization} className={styles.row}>
+        {/* Up to 600 services: only the rows in view are built (PERF-WINDOW). */}
+        <WindowedList
+          className={styles.scroll}
+          items={rows}
+          rowKey={(row) => row.organization}
+          estimate={40}
+          renderRow={(row) => (
+            <div className={styles.row}>
               <span>
                 <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
               </span>
               <span className={styles.why}>{row.labels.join(", ")}</span>
             </div>
-          ))}
-        </div>
+          )}
+        />
       </Panel>
     </section>
   );

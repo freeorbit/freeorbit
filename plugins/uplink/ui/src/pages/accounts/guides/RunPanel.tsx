@@ -1,5 +1,5 @@
 import type { RunView, RunRow } from "@freeorbit/plugin-client";
-import { Button, Progress, Status, type StatusState, Panel } from "@freeorbit/ui-kit";
+import { Button, Progress, Status, type StatusState, Panel, WindowedList } from "@freeorbit/ui-kit";
 
 import { dollars, finishedCount, guides, notReached, services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
@@ -24,13 +24,18 @@ function serviceStatus(row: RunRow, check: boolean): { state: StatusState; text:
   }
 }
 
+/** A run's services, up to 600: only the rows in view are built (PERF-WINDOW). */
 function Rows({ rows, check }: { rows: RunRow[]; check: boolean }) {
   return (
-    <div className={styles.runRows}>
-      {rows.map((row) => {
+    <WindowedList
+      className={styles.runRows}
+      items={rows}
+      rowKey={(row) => row.organization}
+      estimate={36}
+      renderRow={(row) => {
         const status = serviceStatus(row, check);
         return (
-          <div key={row.organization} className={styles.runRow}>
+          <div className={styles.runRow}>
             <span>
               <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
             </span>
@@ -40,8 +45,8 @@ function Rows({ rows, check }: { rows: RunRow[]; check: boolean }) {
             </span>
           </div>
         );
-      })}
-    </div>
+      }}
+    />
   );
 }
 

@@ -8,6 +8,7 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-078](closed/2026-W48.md#perf-078) | Low | accepted-cost | The Tell message commands still build the whole Tell in the backend, then keep three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-302](closed/2026-W48.md#mod-302) | Medium | verified | A style change puts every screen on the deep list through the generated stylesheets | tools/design/screen-scope.mjs:28 |
 | [ERR-087](closed/2026-W48.md#err-087) | Low | verified | design:snapshots --show can pair a change with an older run's picture | tools/design/snapshots.mjs:173 |
 | [TEST-057](closed/2026-W48.md#test-057) | Low | verified | The gallery's fit-the-window limit is not in pnpm check | tools/design/kit-pieces.mjs:167 |

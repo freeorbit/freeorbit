@@ -48,6 +48,7 @@ The frames a page puts content in: a panel, a well, and framed rows.
 | `Rows` | A list of rows | One frame, with `--color-border` lines between rows; `plain` drops the fill |
 | `Row` | One row of `Rows` | At least `--control-height` tall; `compact` has less padding; `open` marks it selected |
 | `WindowedRows` | A list that can pass 500 rows (D-DS-138) | As `Rows`, with only the rows in view built<br>• It scrolls in its own box, a capped box around it, or the page<br>• Each row is measured, so a wrapped row keeps its height (D-DS-137)<br>• `reveal` scrolls a row into view, such as the selected one<br>• A list or group of 200 rows or fewer builds them all |
+| `WindowedList` | A long list drawn by the page's own markup, such as a `ul` of rows with no frame (D-DS-138) | Only the rows in view are built; the page's rows keep their tags and classes<br>• The rows not built are held by an empty row marked `data-gap`<br>• A page's row rule passes over that row |
 
 - **A long table** builds only its rows in view with `useRowWindow` and two `TableGap` rows (Table).
 - **One layer.** A panel does not hold another panel. Inside one, use `Panel inner`, an `Inset`, or `Rows`.

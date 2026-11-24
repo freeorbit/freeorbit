@@ -2,7 +2,7 @@
 
 use crate::commands::blocking;
 use freeorbit_core::Core;
-use freeorbit_uplink::{Tell, TellSummary, TELL_HOST_ID};
+use freeorbit_uplink::{Tell, TellMessage, TellSummary, TELL_HOST_ID};
 use tauri::AppHandle;
 
 use super::{jobs, CommandError, UPLINK};
@@ -54,18 +54,19 @@ pub async fn uplink_tell_pick(
     .await
 }
 
-/// Keep the edited subject and body.
+/// Keep the edited subject and body. These three answer with the message
+/// alone, so an edit does not send every contact back (PERF-076).
 #[tauri::command]
 #[specta::specta]
 pub async fn uplink_tell_message(
     app: AppHandle,
     subject: String,
     body: String,
-) -> Result<Tell, CommandError> {
+) -> Result<TellMessage, CommandError> {
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_set_message(&ctx, &subject, &body)?;
-        tell_view(core)
+        Ok(tell_view(core)?.into())
     })
     .await
 }
@@ -73,11 +74,14 @@ pub async fn uplink_tell_message(
 /// Put the assistant's draft in the message box (GM-30).
 #[tauri::command]
 #[specta::specta]
-pub async fn uplink_tell_use_draft(app: AppHandle, body: String) -> Result<Tell, CommandError> {
+pub async fn uplink_tell_use_draft(
+    app: AppHandle,
+    body: String,
+) -> Result<TellMessage, CommandError> {
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_use_draft(&ctx, &body)?;
-        tell_view(core)
+        Ok(tell_view(core)?.into())
     })
     .await
 }
@@ -85,11 +89,11 @@ pub async fn uplink_tell_use_draft(app: AppHandle, body: String) -> Result<Tell,
 /// Discard the draft and return to the template (GM-30).
 #[tauri::command]
 #[specta::specta]
-pub async fn uplink_tell_use_template(app: AppHandle) -> Result<Tell, CommandError> {
+pub async fn uplink_tell_use_template(app: AppHandle) -> Result<TellMessage, CommandError> {
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::tell_use_template(&ctx)?;
-        tell_view(core)
+        Ok(tell_view(core)?.into())
     })
     .await
 }

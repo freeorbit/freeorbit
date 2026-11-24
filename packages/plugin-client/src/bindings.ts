@@ -313,12 +313,15 @@ export const commands = {
 	 *  D-GM-182).
 	 */
 	uplinkTellPick: (emails: string[], picked: boolean, all: boolean) => typedError<null, CommandError>(__TAURI_INVOKE("uplink_tell_pick", { emails, picked, all })),
-	/**  Keep the edited subject and body. */
-	uplinkTellMessage: (subject: string, body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_message", { subject, body })),
+	/**
+	 *  Keep the edited subject and body. These three answer with the message
+	 *  alone, so an edit does not send every contact back (PERF-076).
+	 */
+	uplinkTellMessage: (subject: string, body: string) => typedError<TellMessage, CommandError>(__TAURI_INVOKE("uplink_tell_message", { subject, body })),
 	/**  Put the assistant's draft in the message box (GM-30). */
-	uplinkTellUseDraft: (body: string) => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_use_draft", { body })),
+	uplinkTellUseDraft: (body: string) => typedError<TellMessage, CommandError>(__TAURI_INVOKE("uplink_tell_use_draft", { body })),
 	/**  Discard the draft and return to the template (GM-30). */
-	uplinkTellUseTemplate: () => typedError<Tell_Serialize, CommandError>(__TAURI_INVOKE("uplink_tell_use_template")),
+	uplinkTellUseTemplate: () => typedError<TellMessage, CommandError>(__TAURI_INVOKE("uplink_tell_use_template")),
 	/**
 	 *  After the user confirms: approve the SMTP server named in the
 	 *  confirmation, then send one message to each person as a job (GM-20).
@@ -3739,6 +3742,17 @@ export type TakeoutSummary = {
 export type TaskId = "change-email" | "other-emails" | "unsubscribe" | "delete-account";
 
 export type Tell = Tell_Serialize | Tell_Deserialize;
+
+/**
+ *  The message alone: what a command that changes only the message answers
+ *  with, so an edit does not send every contact back (PERF-076).
+ */
+export type TellMessage = {
+	subject: string,
+	body: string,
+	/**  The body came from the assistant, so it can go back to the template. */
+	drafted: boolean,
+};
 
 /**
  *  The Tell tab's status as other pages show it: no contacts, only counts

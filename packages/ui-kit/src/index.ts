@@ -58,7 +58,7 @@ export { readDay, showDay } from "./text/dayText.ts";
 export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextFieldProps } from "./controls/Field/Field.tsx";
 export { Inset, Panel, Row, Rows } from "./layout/Box/Box.tsx";
 export { type RowWindow, useRowWindow } from "./hooks/useRowWindow.ts";
-export { type WindowedItems, WindowedRows } from "./layout/WindowedRows/WindowedRows.tsx";
+export { type WindowedItems, WindowedList, WindowedRows } from "./layout/WindowedRows/WindowedRows.tsx";
 export { PageTabs, type PageTab } from "./layout/PageTabs/PageTabs.tsx";
 export { StepNumber } from "./content/StepNumber/StepNumber.tsx";
 export { NoWrap } from "./content/NoWrap/NoWrap.tsx";
