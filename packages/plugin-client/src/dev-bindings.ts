@@ -8,6 +8,10 @@ import { invoke as __TAURI_INVOKE } from "@tauri-apps/api/core";
 export const commands = {
 	/**  What Add to shipped catalog would write for a service (gm-guides-ship). */
 	uplinkShipPreview: (organization: string) => typedError<ShipDialog_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_preview", { organization })),
+	/**
+	 *  Pick the repository copy from one service's preview, and show the
+	 *  preview again from it.
+	 */
 	uplinkShipChooseRepo: (organization: string, path: string) => typedError<ShipDialog_Serialize, CommandError>(__TAURI_INVOKE("uplink_ship_choose_repo", { organization, path })),
 	/**
 	 *  Write the files the preview showed, one service or several: each checked
