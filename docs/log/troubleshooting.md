@@ -28,7 +28,7 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 
 ### The kit's plugin does not install from the committed settings
 
-2026-11-08. Workaround, found in K1 of the workflow kit.
+2026-11-08. Handled since kit v0.47.0: `wf doctor` checks the installed plugins and prints these commands (checked 2026-11-24).
 
 - **Symptom.** With the marketplace and plugin in `.claude/settings.json`, `claude plugin install core@freeorbit-workflow --scope project` said `Plugin "core" not found in marketplace "freeorbit-workflow"`, and `marketplace update` said the marketplace was not found.
 - **Cause.** On a machine that has not added it, a marketplace in the settings is only declared. The CLI does not fetch it until it is added. Separately, `claude plugin marketplace remove` also emptied that marketplace and its plugins from the committed settings.
@@ -46,11 +46,11 @@ Each entry has a short title, the date, and a status (Fixed, Workaround, Open, H
 
 ### A deferred screen review loses the chunk's new screens at the merge
 
-2026-11-22. Open, kit v1.13.0.
+2026-11-22. Fixed in kit v1.14.0 (checked 2026-11-24).
 
 - **Symptom.** 39c deferred its screen review with 344 screens due. After the squash merge `npx wf screens scope` listed 322, and the 22 new screens were on neither list, though none was ever accepted.
 - **Cause.** A picture with no mark is due from `origin/main` (`markOf` in the kit's `lib/screens/state.mjs`). Once its chunk is merged nothing has changed since `origin/main`, so it is not due.
-- **Workaround.** After a deferral, list the screen rows with no mark in `.cache/screens/state.json` and run them by name beside the next run. The fix went to the kit's session on 2026-11-23: a screen with no mark stays due until an accept takes it.
+- **Fix.** Kit v1.14.0: a screen with no mark stays due until an accept takes it, and v1.15.0 keeps a left-out screen due across branches. Before it, the workaround was to list the screen rows with no mark in `.cache/screens/state.json` and run them by name beside the next run.
 - **Check.** Every row of the three `screens.md` files has a mark in the state file, or is on a due list.
 
 ## Assistant
@@ -164,11 +164,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### `wf done chunk` still says "run or defer the code review at HEAD" after a deferral
 
-2026-11-13. Workaround, kit v0.48.0.
+2026-11-13. Fixed in kit v0.48.1 (checked 2026-11-24).
 
 - **Symptom.** After `npx wf ledger defer --at <HEAD>` and committing the ledger with the chunk, `wf done chunk` failed the review gate again.
 - **Cause.** The gate wants `Last reviewed` or the deferral's `last at` to be HEAD itself. Committing the ledger makes a new HEAD, so a committed deferral can never name it.
-- **Workaround.** Commit the chunk, defer at that HEAD, and run `wf done chunk` with the ledger edit uncommitted. Then commit the ledger edit alone. The kit could accept a HEAD whose only change since the named commit is the ledger.
+- **Fix.** Kit v0.48.1 passes the gate when the named commit is on HEAD's history and every commit after it changes only the ledger, so commit the ledger edit with the chunk, as the skill says. Before it, the workaround was to run `wf done chunk` with the ledger edit uncommitted, then commit it alone.
 
 ### `cargo outdated` says everything is up to date when it is not
 
@@ -666,11 +666,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ### doc:check fails with ENOENT on a deleted doc
 
-2026-11-14. Open in kit v0.61.0; worked around.
+2026-11-14. Fixed by kit v1.18.0 (checked 2026-11-24).
 
 - **Symptom.** After the prune deleted `assess/read-faults.md`, `npx wf doc:check` stopped with "ENOENT: no such file or directory, open '…/read-faults.md'".
 - **Cause.** doc:check lists docs from git's index, then opens each, so a tracked file deleted on disk but not yet staged breaks it.
-- **Fix.** Stage the deletion: `git rm --cached <path>`. The kit should skip a missing path; to raise with the kit.
+- **Fix.** The kit now skips a doc deleted on disk: doc:check finishes and names any link to it, such as `README.md: no file <name>.md`. Before it, the workaround was to stage the deletion with `git rm --cached <path>`.
 - **Check.** `npx wf doc:check` finishes and prints its warnings.
 
 ### The test-data designer refuses every file in a chunk's worktree
