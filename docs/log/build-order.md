@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; 39a3 done 2026-11-22: the frame check is in `pnpm check`; 39a4 done 2026-11-22: one drawing for the group box, framed rows, and Reply's table; 39a5 done 2026-11-22: `pages.css`, and 70 frames redrawn from the app's markup; 39a6 done 2026-11-22: `frame.css` draws no piece and no page part; 39c done 2026-11-22: Placeholder on every empty pane and one RefusedLine; 39b1 done 2026-11-23: the gallery, and checks for stale frames and changed pictures; 39b2 done 2026-11-23: one check that screens use the pieces; then 39d and 39e in Uplink, 36 and 19j |
-| [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-22: 38x done: the five screen faults left from Q-140 fixed and accepted |
+| [Uplink](build-order/uplink.md) | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | Done 2026-11-19, with bulk ship | In progress 2026-11-24: 39d done: Tell and Accounts tell the truth; 39e next |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done: Downlink's data model reset (D-DR-067); 38w next |
 
 ## Chunks
@@ -33,7 +33,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- |
-| 39d. Tell and Accounts tell the truth | GM-19, GM-20, GM-13 | Uplink | Retry confirms who it sends to, Tell keeps the state the user opened and shows a failed send, and a page keeps load errors apart from action errors. | None | Not started | UI-031, ERR-084 to ERR-086, UI-032, MOD-305, Q-142. After 39b2, before 39e. |
 | 39e. Long lists | GM-19, GM-20 | Uplink | A tick and a search in Tell's and Find new's lists cost what changed, not the list, timed at 5,000 contacts before and after. | None | Not started | PERF-063 to PERF-066, PERF-069. After 39d, before 36. |
 | 36. Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j. Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |

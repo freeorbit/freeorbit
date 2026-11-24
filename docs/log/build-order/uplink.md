@@ -222,3 +222,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-22: 38x started on `uplink/38x-screen-faults`: the five screens the 38r, 37s, and 38z2 screen reads left open.
 - 2026-11-22: 38x done: the five Q-140 screens fixed and accepted, with gm-accounts and gm-accounts-own-guide re-read; D-GM-179 for the open service beside the assistant; light review fixed CMT-075, MOD-283, and MOD-284; one core chat test failed once under load and is logged as open in troubleshooting.
 - 2026-11-23: 39d and 39e added before 36 on Ken's word, from 39b2's deep review (ask page `39b2-findings`): first Tell and Accounts telling the truth, then long lists.
+- 2026-11-24: 39d started on `uplink/39d-tell-truth`: Tell and Accounts tell the truth (UI-031, ERR-084 to ERR-086, UI-032, MOD-305, Q-142).
+- 2026-11-24: 39d done: Retry counts everyone not yet sent (D-GM-180), Tell keeps its tab and shows a refused send, read errors apart from action errors on six pages, Accounts' scan loading and failed states; light review fixed DEP-026; screen review deferred (Q-141). 39e next.

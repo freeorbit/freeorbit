@@ -19,19 +19,22 @@ export function Requests() {
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<ListFilter>("open");
   const [collapsed, setCollapsed] = useState<string[]>([]);
+  // Export's error and a read's are two lines, so a read cannot wipe one and a good read clears the other (ERR-086).
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const { exporting, saved, exportAll } = useRequestsExport(setError);
 
   async function load(select?: string) {
     try {
       const next = await unwrap(commands.downlinkRequests(today()));
+      setLoadError(null);
       setRows(next);
       setOpen((current) => select ?? current ?? (next[0] ? rowKey(next[0]) : null));
       // A request just closed, reopened, or asked again stays open, so the list follows it.
       const chosen = select ? next.find((row) => rowKey(row) === select) : undefined;
       if (chosen) setFilter(chosen.closed ? "closed" : "open");
     } catch (err) {
-      setError(errorText(err));
+      setLoadError(errorText(err));
     }
   }
 
@@ -40,7 +43,7 @@ export function Requests() {
     const asked = takeOpening();
     void unwrap(commands.downlinkStartJourney())
       .then(() => load(asked ?? undefined))
-      .catch((err) => setError(errorText(err)));
+      .catch((err) => setLoadError(errorText(err)));
   }, []);
 
   // Grouped once per read or filter, not on every render (PERF-014).
@@ -75,6 +78,7 @@ export function Requests() {
             collapsed={collapsed}
             saved={saved}
             error={error}
+            loadError={loadError}
             onFilter={(value) => {
               setFilter(value);
               const first = groupRows(rows ?? [], value)[0]?.rows[0];
@@ -111,6 +115,7 @@ function RequestList({
   collapsed,
   saved,
   error,
+  loadError,
   onFilter,
   onOpen,
   onCollapsed,
@@ -122,6 +127,7 @@ function RequestList({
   collapsed: string[];
   saved: string | null;
   error: string | null;
+  loadError: string | null;
   onFilter: (filter: ListFilter) => void;
   onOpen: (key: string) => void;
   onCollapsed: (groups: string[]) => void;
@@ -180,6 +186,7 @@ function RequestList({
         </p>
       )}
       <ErrorLine text={error} />
+      <ErrorLine text={loadError} />
     </div>
   );
 }

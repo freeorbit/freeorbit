@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: db1356d9 on 2026-11-23, diff.
+Last reviewed: caf0c4f9 on 2026-11-24, diff.
 Deep reviewed: db1356d9 on 2026-11-23.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `735f4abf..e6aecfa3` and uncommitted | 2026-11-24 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
 | [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
@@ -40,13 +43,6 @@ Three groups, by what is left to do:
 | [PERF-065](#perf-065) | Low | accepted | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
 | [PERF-064](#perf-064) | High | accepted | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
 | [PERF-063](#perf-063) | High | accepted | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
-| [MOD-305](#mod-305) | Low | accepted | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
-| [UI-032](#ui-032) | Medium | accepted | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
-| [ERR-086](#err-086) | Medium | accepted | A page's read error and action error share one slot | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:251 |
-| [ERR-085](#err-085) | Medium | accepted | A failed Send shows no error | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:120 |
-| [ERR-084](#err-084) | Medium | accepted | Tell more people is undone by the next read while anyone has failed | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:72 |
-| [UI-031](#ui-031) | Medium | accepted | Retry confirms only the failed count and emails everyone still to tell | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:135 |
-| [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -76,6 +72,13 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [DEP-026](#dep-026) | Low | fixed | cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3 | RUSTSEC-2026-0594 |
+| [MOD-305](#mod-305) | Low | fixed | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
+| [UI-032](#ui-032) | Medium | fixed | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
+| [ERR-086](#err-086) | Medium | fixed | A page's read error and action error share one slot | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:251 |
+| [ERR-085](#err-085) | Medium | fixed | A failed Send shows no error | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:120 |
+| [ERR-084](#err-084) | Medium | fixed | Tell more people is undone by the next read while anyone has failed | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:72 |
+| [UI-031](#ui-031) | Medium | fixed | Retry confirms only the failed count and emails everyone still to tell | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:135 |
 | [MOD-304](#mod-304) | Low | fixed | Native checkbox styles are left on three pages that use the ui-kit's Checkbox | plugins/uplink/ui/src/pages/move/MoveSteps.module.css:88 |
 | [CMT-080](#cmt-080) | Low | fixed | project-structure's ui-kit and design-tool lists lack pieces and tools | docs/app/project-structure.md:148 |
 | [MOD-303](#mod-303) | Low | fixed | The stale-frame check walks the frames folder itself | tools/design/frame-markup.mjs:133 |
@@ -85,6 +88,23 @@ Three groups, by what is left to do:
 | [MOD-301](#mod-301) | Info | fixed | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
 
 ## Open
+
+### MOD-262
+
+**Uplink's Prepare is 114 lines and wires the archive actions twice**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-23: still holds, now 121 lines (Prepare.tsx:45). 2026-11-24, 39d light review: Prepare is now 120 lines (structure.txt, Prepare.tsx:44); 39d's change made it 3 lines shorter, the growth came before. |
+| Found | 2026-11-21 |
+| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
+| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
+| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
+| Decision | Keep deferred, 2026-11-24. |
 
 ### NAME-024
 
@@ -309,119 +329,6 @@ Three groups, by what is left to do:
 | Why it matters | A tick has 100 ms, and this grows with the list. |
 | Suggestion | Keep busy out of each row's props. |
 | Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### MOD-305
-
-**Move and useTell are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-23 |
-| Evidence | 104 and 102 lines (structure scan); MOD-249 lists neither. |
-| Why it matters | The two Tell state bugs sit among nine other concerns in one body. |
-| Suggestion | A MoveStep component and a useTellSend hook. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### UI-032
-
-**Accounts shows an unknown scan state as Nothing to scan yet**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATUS |
-| Found | 2026-11-23 |
-| Evidence | `status?.phase ?? "need-archive"`, and the Checklist's empty text reads the same null (Accounts.tsx:180). It lasts while reads load or fail. |
-| Why it matters | A user with a finished scan is told there is no mail and sent to import it. |
-| Suggestion | With no status, draw the loading Placeholder or LoadFailed. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-086
-
-**A page's read error and action error share one slot**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATE |
-| Found | 2026-11-23 |
-| Evidence | A successful read clears the slot that action failures use here. In Move, Finish, Prepare, useTell, and Downlink's Requests a failed read sets it and a good read never clears it. |
-| Why it matters | A failed Export's message can vanish within half a second, and a recovered page keeps a red line. |
-| Suggestion | Keep a load error apart from the action's, perhaps in useLive. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-085
-
-**A failed Send shows no error**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-ERR |
-| Found | 2026-11-23 |
-| Evidence | send sets showResults before the command runs; a rejection goes to the action's error, which Results never draws (TellContacts.tsx:43). The main tab never draws tell.problem. |
-| Why it matters | A confirmed send shows 0 of N sent, with no reason and no Retry. |
-| Suggestion | Give Results the action's error, and show tell.problem on the main tab. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### ERR-084
-
-**Tell more people is undone by the next read while anyone has failed**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATE |
-| Found | 2026-11-23 |
-| Evidence | Every read sets showResults when anyone picked has failed, and reads follow each pick, each message save, and 30 s. |
-| Why it matters | After one failure the user cannot stay where the button takes them. |
-| Suggestion | Open Results only on the first read or when sending ends, with a test. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### UI-031
-
-**Retry confirms only the failed count and emails everyone still to tell**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-STATUS |
-| Found | 2026-11-23 |
-| Evidence | `count={failed.length}`, while the dialog lists `stillToTell` (26) and the job sends `to_send`, the same still-to-tell set (tell/mod.rs:467, send.rs:31). Checked in the code. |
-| Why it matters | With someone picked after a failure, or left by a paused send, "Send to 2 people?" sends three messages, which cannot be taken back. |
-| Suggestion | Count from stillToTell, as the main tab does, with a test against what is sent. |
-| Decision | Accept, in chunk 39d, 2026-11-23. |
-
-### MOD-262
-
-**Uplink's Prepare is 114 lines and wires the archive actions twice**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-23: still holds, now 121 lines (Prepare.tsx:45). |
-| Found | 2026-11-21 |
-| Evidence | Lines 104-126 pass onChoose, onRead and onForget to BringMail and again as `actions` to Bring; lines 103-154 are a four-step switch. |
-| Why it matters | A new archive action is wired in two places, and one body holds header, aside and four steps. |
-| Suggestion | Pass `archive` once; move the step switch into a PrepareStep component. |
-| Decision | Defer, 2026-11-21. |
 
 ### UI-022
 
@@ -812,6 +719,125 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### DEP-026
+
+**cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEP |
+| Note | 2026-11-24: the rule is SEC-DEP; CS-DEP was a slip at add. 2026-11-24: cargo update -p cookie, 0.18.2 to 0.18.3, in 39d. |
+| Found | 2026-11-24 |
+| Evidence | cargo-audit: RUSTSEC-2026-0594 (GHSA-8wcq-xq25-7fhm), published 2026-11-23, on cookie 0.18.2 through tauri 2.12.7, tauri-runtime 2.12.4, and wry 0.57.3 (Cargo.lock). `cargo update -p cookie --dry-run` takes it to 0.18.3 alone. |
+| Why it matters | It needs fork() and then PrivateJar::add in several processes; the app does not fork and no private cookie jar was found, so it is likely not reachable here, but the scan keeps flagging it. |
+| Suggestion | cargo update -p cookie to 0.18.3, a semver-compatible lockfile bump, in this chunk. |
+| Decision | Accept, bump in 39d, 2026-11-24. |
+
+### MOD-305
+
+**Move and useTell are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-24, 39d: useTellSend out of useTell (90 lines), MoveStep and MoveUnready out of Move (64 lines). |
+| Found | 2026-11-23 |
+| Evidence | 104 and 102 lines (structure scan); MOD-249 lists neither. |
+| Why it matters | The two Tell state bugs sit among nine other concerns in one body. |
+| Suggestion | A MoveStep component and a useTellSend hook. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### UI-032
+
+**Accounts shows an unknown scan state as Nothing to scan yet**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Note | 2026-11-24, 39d: with no scan state Accounts draws loading or Could not read the scan with Try again, and no pill; seen in the app. |
+| Found | 2026-11-23 |
+| Evidence | `status?.phase ?? "need-archive"`, and the Checklist's empty text reads the same null (Accounts.tsx:180). It lasts while reads load or fail. |
+| Why it matters | A user with a finished scan is told there is no mail and sent to import it. |
+| Suggestion | With no status, draw the loading Placeholder or LoadFailed. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-086
+
+**A page's read error and action error share one slot**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | 2026-11-24, 39d: useLiveLoad keeps a read's error apart (withLoadError, loadError.test.ts) on Accounts, Move, Finish, Prepare, Tell; Requests keeps its own loadError; seen in the app on each. |
+| Found | 2026-11-23 |
+| Evidence | A successful read clears the slot that action failures use here. In Move, Finish, Prepare, useTell, and Downlink's Requests a failed read sets it and a good read never clears it. |
+| Why it matters | A failed Export's message can vanish within half a second, and a recovered page keeps a red line. |
+| Suggestion | Keep a load error apart from the action's, perhaps in useLive. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-085
+
+**A failed Send shows no error**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | 2026-11-24, 39d: Results opens only once the backend takes a send; Results draws the action's error and the main tab draws tell.problem; seen in the app with a refused send. |
+| Found | 2026-11-23 |
+| Evidence | send sets showResults before the command runs; a rejection goes to the action's error, which Results never draws (TellContacts.tsx:43). The main tab never draws tell.problem. |
+| Why it matters | A confirmed send shows 0 of N sent, with no reason and no Retry. |
+| Suggestion | Give Results the action's error, and show tell.problem on the main tab. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### ERR-084
+
+**Tell more people is undone by the next read while anyone has failed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATE |
+| Note | 2026-11-24, 39d: only the tab's first read opens Results (resultsAfterRead in useTellSend); tellStatus.test.ts; seen in the app past a pick and a 30 s read. |
+| Found | 2026-11-23 |
+| Evidence | Every read sets showResults when anyone picked has failed, and reads follow each pick, each message save, and 30 s. |
+| Why it matters | After one failure the user cannot stay where the button takes them. |
+| Suggestion | Open Results only on the first read or when sending ends, with a test. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
+
+### UI-031
+
+**Retry confirms only the failed count and emails everyone still to tell**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-STATUS |
+| Note | 2026-11-24, 39d: Results counts and names everyone left, as to_send does (tellResults, retryLabel; D-GM-180); tellStatus.test.ts; seen in the app. |
+| Found | 2026-11-23 |
+| Evidence | `count={failed.length}`, while the dialog lists `stillToTell` (26) and the job sends `to_send`, the same still-to-tell set (tell/mod.rs:467, send.rs:31). Checked in the code. |
+| Why it matters | With someone picked after a failure, or left by a paused send, "Send to 2 people?" sends three messages, which cannot be taken back. |
+| Suggestion | Count from stillToTell, as the main tab does, with a test against what is sent. |
+| Decision | Accept, in chunk 39d, 2026-11-23. |
 
 ### MOD-304
 

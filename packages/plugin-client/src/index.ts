@@ -32,7 +32,7 @@ export { useHiddenHelp } from "./help";
 export { errorText, formatBytes, isWebAddress, longDate, percent } from "./format";
 export { openPart, partHref } from "./parts";
 export { PartLink } from "./PartLink";
-export { useLive, DATA_CHANGED, type PollHandlers } from "./live";
+export { useLive, useLiveLoad, DATA_CHANGED, type PollHandlers } from "./live";
 export { touches, JOBS, SETTINGS, pluginData, pluginJobs, pluginChat, type Changed, type Watch } from "./changes";
 
 import type { CommandError } from "./bindings";

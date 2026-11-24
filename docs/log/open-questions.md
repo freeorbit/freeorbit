@@ -36,9 +36,7 @@ None.
 
 ## 39d
 
-| ID | Question | Needs | From | Story | Raised |
-| --- | --- | --- | --- | --- | --- |
-| Q-142 | Retry: does it send only to the people it failed for, as its help says, or to everyone still to tell, as it does? | designer | developer | GM-20 | 2026-11-23 |
+None.
 
 ## Not tied to a chunk yet
 
@@ -238,6 +236,7 @@ None.
 - **Q-140.** 38x, 2026-11-22: the five named faults are fixed and accepted. The other screens were accepted at 38z2 on a pixel comparison with a pre-38z baseline, not read against their frames, so whether any of them is a fault is still open.
 - **Q-141.** Revisit when: the next screen review run: run them by name beside it
 - **Q-141.** Ken deferred them with 39b1's review, and again with 39b2's, both 2026-11-23. A deferral keeps only screens that have a mark (the kit fault in the troubleshooting log), so their names are kept here.
+- **Q-141.** Ken deferred them again with 39d's review, 2026-11-24, with the 379 due screens.
   - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.

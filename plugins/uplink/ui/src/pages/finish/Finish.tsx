@@ -2,12 +2,11 @@ import { useEffect, useRef, useState } from "react";
 
 import {
   commands,
-  errorText,
   openPart,
   pickFile,
   unwrap,
   useAction,
-  useLive,
+  useLiveLoad,
   pluginJobs,
   type Finish as FinishState,
   type RetireChoice,
@@ -26,18 +25,16 @@ import styles from "./Finish.module.css";
 export function Finish() {
   const [finish, setFinish] = useState<FinishState | null>(null);
   const [step, setStep] = useState<StepId | null>(null);
-  const { busy, error, setError, run: act } = useAction();
+  const { busy, error, run: act } = useAction();
   const placed = useRef(false);
 
-  const reload = useLive(() => unwrap(commands.uplinkFinish()), pluginJobs(PLUGIN), {
-    onData: (next) => {
-      setFinish(next);
-      if (!placed.current) {
-        placed.current = true;
-        void openFirst(next);
-      }
-    },
-    onError: (err) => setError(errorText(err)),
+  // A read's error stays apart from an action's, and leaves with the next good read (ERR-086).
+  const { loadError, retry } = useLiveLoad(() => unwrap(commands.uplinkFinish()), pluginJobs(PLUGIN), (next) => {
+    setFinish(next);
+    if (!placed.current) {
+      placed.current = true;
+      void openFirst(next);
+    }
   });
 
   useEffect(() => {
@@ -55,11 +52,6 @@ export function Finish() {
     if (saved === "watch" || saved === "backup" || saved === "retire") setStep(saved);
     else if (state.watch.pending.length > 0) setStep("watch");
     else setStep(state.backup === "not-started" ? "backup" : "retire");
-  }
-
-  function retry() {
-    setError(null);
-    reload();
   }
 
   function open(next: StepId) {
@@ -114,10 +106,11 @@ export function Finish() {
             />
           )}
           <ErrorLine text={error} className={styles.error} />
+          <ErrorLine text={loadError} className={styles.error} />
         </PartLayout>
       )}
-      {!finish && error && (
-        <LoadFailed title="Could not load Finish" error={error} onRetry={retry} />
+      {!finish && loadError && (
+        <LoadFailed title="Could not load Finish" error={loadError} onRetry={retry} />
       )}
     </div>
   );

@@ -3,11 +3,10 @@ import { useState } from "react";
 import {
   commands,
   DRAFT_ACTION,
-  errorText,
   unwrap,
   useAction,
   copyText,
-  useLive,
+  useLiveLoad,
   JOBS,
   type Tell,
   type Watch,
@@ -15,6 +14,7 @@ import {
 
 import { PLUGIN } from "../../../plugin.ts";
 import { useTellDraft } from "./useTellDraft.ts";
+import { useTellSend } from "./useTellSend.ts";
 
 /**
  * The tables `tell::state` reads: the people, picks, message, and results,
@@ -46,14 +46,13 @@ const TELL_READS: Watch[] = [
 ];
 
 /**
- * The Tell tab's state and what can be done to it: the picks, the message, copying, and sending, with the
- * assistant's draft from `useTellDraft`. Nothing here sends without `send`.
+ * The Tell tab's state and what can be done to it: the picks, the message, and copying, with the
+ * assistant's draft from `useTellDraft` and sending from `useTellSend`. A read's error is
+ * `loadError`, apart from an action's `error` (ERR-086).
  */
 export function useTell(onChange: (tell: Tell) => void) {
   const [tell, setTell] = useState<Tell | null>(null);
   const { busy, error, setError, run: act } = useAction();
-  const [confirming, setConfirming] = useState(false);
-  const [showResults, setShowResults] = useState(false);
   const [search, setSearch] = useState("");
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
@@ -65,20 +64,18 @@ export function useTell(onChange: (tell: Tell) => void) {
     onChange(next);
   }
 
-  // Job progress matters only while this tab's send runs (PERF-030).
-  const reload = useLive(() => unwrap(commands.uplinkTellState()), tell?.sending ? [...TELL_READS, JOBS] : TELL_READS, {
-    onData: (next) => {
-      update(next);
-      if (next.people.some((p) => p.picked && p.outcome === "failed")) setShowResults(true);
-    },
-    onError: (err) => setError(errorText(err)),
-  });
-
   const run = (action: () => Promise<Tell>) => act(async () => update(await action()));
-  const retry = () => {
-    setError(null);
-    reload();
-  };
+  const sending = useTellSend(tell, run);
+
+  // Job progress matters only while this tab's send runs (PERF-030).
+  const { loadError, retry } = useLiveLoad(
+    () => unwrap(commands.uplinkTellState()),
+    tell?.sending ? [...TELL_READS, JOBS] : TELL_READS,
+    (next) => {
+      update(next);
+      sending.onRead(next);
+    },
+  );
   const subjectNow = subject ?? tell?.subject ?? "";
   const bodyNow = body ?? tell?.body ?? "";
 
@@ -117,24 +114,16 @@ export function useTell(onChange: (tell: Tell) => void) {
     }
   }
 
-  function send() {
-    if (!tell?.server) return;
-    setConfirming(false);
-    setShowResults(true);
-    void run(() => unwrap(commands.uplinkTellSend(tell.server!, tell.port)));
-  }
-
   return {
     tell,
     busy,
     error,
+    loadError,
     canDraft,
     drafting,
     whereDraftGoes,
-    confirming,
-    setConfirming,
-    showResults,
-    setShowResults,
+    ...sending,
+    send: () => void sending.send(),
     search,
     setSearch,
     subject: subjectNow,
@@ -149,6 +138,5 @@ export function useTell(onChange: (tell: Tell) => void) {
     draft,
     backToTemplate,
     copy,
-    send,
   };
 }

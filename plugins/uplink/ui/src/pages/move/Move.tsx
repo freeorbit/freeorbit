@@ -1,14 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps } from "react";
 
 import {
   commands,
-  errorText,
   openPart,
   pickFolder,
   pickSaveTarget,
   unwrap,
   useAction,
-  useLive,
+  useLiveLoad,
   pluginJobs,
   type CopyView,
   type MoveItem,
@@ -38,22 +37,15 @@ export function Move() {
   useEffect(() => {
     void unwrap(commands.uplinkStartJourney()).catch(() => undefined);
   }, []);
-  const reload = useLive(() => unwrap(commands.uplinkMoveState()), pluginJobs(PLUGIN), {
-    onData: (next) => {
-      setView(next);
-      if (!placed && next.state.ready) {
-        const waiting = firstWaitingStep(next.state, next.state.provider?.siteName ?? "your provider");
-        if (waiting) setStep(waiting.id as StepId);
-        setPlaced(true);
-      }
-    },
-    onError: (err) => setError(errorText(err)),
+  // A read's error stays apart from an action's, and leaves with the next good read (ERR-086).
+  const { loadError, retry } = useLiveLoad(() => unwrap(commands.uplinkMoveState()), pluginJobs(PLUGIN), (next) => {
+    setView(next);
+    if (!placed && next.state.ready) {
+      const waiting = firstWaitingStep(next.state, next.state.provider?.siteName ?? "your provider");
+      if (waiting) setStep(waiting.id as StepId);
+      setPlaced(true);
+    }
   });
-
-  function retry() {
-    setError(null);
-    reload();
-  }
 
   async function run(action: () => Promise<MoveView>) {
     await act(async () => setView(await action()));
@@ -67,71 +59,120 @@ export function Move() {
   }
 
   const state = view?.state;
-  const provider = state?.provider;
-  const site = provider?.siteName ?? "your provider";
-  const address = state?.address;
-
-  if (!state) {
-    return (
-      <div className={styles.page}>
-        <MoveHeader checked={undefined} />
-        {error ? (
-          <LoadFailed title="Could not load the move" error={error} onRetry={retry} />
-        ) : (
-          <Placeholder state="loading">Loading the move…</Placeholder>
-        )}
-      </div>
-    );
-  }
-
-  if (!state.ready || !provider || !address) {
-    return (
-      <div className={styles.page}>
-        <MoveHeader checked={state.checkDone} />
-        <Placeholder
-          state="empty"
-          icon={state.ready ? "setup" : "takeout"}
-          title={state.ready ? "Set up the new account on Prepare first" : "Bring in your mail on Prepare first"}
-          action={
-            <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
-              Go to Prepare
-            </Button>
-          }
-        >
-          {state.ready ? "The move needs to know where your mail goes." : "The move works from it."}
-        </Placeholder>
-      </div>
-    );
-  }
-
-  const copy = state.copy ?? null;
-  const item = { state, provider, site, busy, run };
+  if (!view || !state) return <MoveUnready state={null} loadError={loadError} onRetry={retry} />;
+  const provider = state.provider;
+  const address = state.address;
+  if (!state.ready || !provider || !address) return <MoveUnready state={state} loadError={loadError} onRetry={retry} />;
+  const site = provider.siteName ?? "your provider";
 
   return (
     <div className={styles.page}>
       <MoveHeader
         checked={state.checkDone}
         lead={
-          copy
+          state.copy
             ? `Copy mail, contacts and calendar to ${address}, check the copy, then forward new mail. Gmail is not changed.`
             : `Bring mail, contacts and calendar into ${address} with ${site}'s own import, check the counts, then forward new mail. Gmail is not changed.`
         }
       />
       <PartLayout steps={moveSteps(state, site)} open={step} onOpen={setStep}>
-          {step === "mail" && <MailStep {...item} address={address} savedTo={view.mailTo ?? null} onSave={() => void saveItem("mail")} />}
-          {step === "contacts" && <ContactsStep {...item} savedTo={view.contactsTo ?? null} onSave={() => void saveItem("contacts")} />}
-          {step === "calendar" && <CalendarStep {...item} savedTo={view.calendarTo ?? null} onSave={() => void saveItem("calendar")} />}
-          {step === "check" && <CheckStep state={state} copy={copy} site={site} busy={busy} run={run} setError={setError} onBack={setStep} />}
-          {step === "forward" && (
-            <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />
-          )}
-          {step === "filters" && (
-            <FiltersAndLabels review={state.review} site={site} fromGmail={state.mailFromGmail} busy={busy} run={run} />
-          )}
-          <ErrorLine text={error} className={styles.error} />
+        <MoveStep
+          step={step}
+          view={view}
+          item={{ state, provider, site, busy, run }}
+          address={address}
+          setError={setError}
+          onSave={(saved) => void saveItem(saved)}
+          onBack={setStep}
+        />
+        <ErrorLine text={error} className={styles.error} />
+        <ErrorLine text={loadError} className={styles.error} />
       </PartLayout>
     </div>
   );
+}
+
+/** The page before the move can start: loading, the failed read, or the way back to Prepare. */
+function MoveUnready({
+  state,
+  loadError,
+  onRetry,
+}: {
+  state: MoveView["state"] | null;
+  loadError: string | null;
+  onRetry: () => void;
+}) {
+  if (!state) {
+    return (
+      <div className={styles.page}>
+        <MoveHeader checked={undefined} />
+        {loadError ? (
+          <LoadFailed title="Could not load the move" error={loadError} onRetry={onRetry} />
+        ) : (
+          <Placeholder state="loading">Loading the move…</Placeholder>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className={styles.page}>
+      <MoveHeader checked={state.checkDone} />
+      <Placeholder
+        state="empty"
+        icon={state.ready ? "setup" : "takeout"}
+        title={state.ready ? "Set up the new account on Prepare first" : "Bring in your mail on Prepare first"}
+        action={
+          <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
+            Go to Prepare
+          </Button>
+        }
+      >
+        {state.ready ? "The move needs to know where your mail goes." : "The move works from it."}
+      </Placeholder>
+      <ErrorLine text={loadError} className={styles.error} />
+    </div>
+  );
+}
+
+/** What every item step shares: the move, its provider, and the action runner. */
+type ItemProps = Pick<ComponentProps<typeof MailStep>, "state" | "provider" | "site" | "busy" | "run">;
+
+/** The open step's body (MOD-305). */
+function MoveStep({
+  step,
+  view,
+  item,
+  address,
+  setError,
+  onSave,
+  onBack,
+}: {
+  step: StepId;
+  view: MoveView;
+  item: ItemProps;
+  address: string;
+  setError: (error: string | null) => void;
+  onSave: (item: MoveItem) => void;
+  onBack: (step: StepId) => void;
+}) {
+  const { state, site, busy, run } = item;
+  const copy = state.copy ?? null;
+  switch (step) {
+    case "mail":
+      return <MailStep {...item} address={address} savedTo={view.mailTo ?? null} onSave={() => onSave("mail")} />;
+    case "contacts":
+      return <ContactsStep {...item} savedTo={view.contactsTo ?? null} onSave={() => onSave("contacts")} />;
+    case "calendar":
+      return <CalendarStep {...item} savedTo={view.calendarTo ?? null} onSave={() => onSave("calendar")} />;
+    case "check":
+      return <CheckStep state={state} copy={copy} site={site} busy={busy} run={run} setError={setError} onBack={onBack} />;
+    case "forward":
+      return <ForwardMail forward={state.forward} address={address} site={site} busy={busy} run={run} />;
+    case "filters":
+      return <FiltersAndLabels review={state.review} site={site} fromGmail={state.mailFromGmail} busy={busy} run={run} />;
+    default:
+      return null;
+  }
 }
 
 /** The part's header: its pill says Checked once the copy is checked, with the way on to Accounts then. */
