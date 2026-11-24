@@ -25,11 +25,11 @@ type RunTell = (action: () => Promise<Tell>) => Promise<unknown>;
 // confirms, and nothing goes anywhere but their own new mailbox.
 export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const flow = useTell(onChange);
-  const { tell, busy, error, run, retry, send } = flow;
+  const { tell, busy, error, loadError, run, retry, send } = flow;
 
   if (!tell) {
-    if (!error) return <Placeholder state="loading">Loading your contacts…</Placeholder>;
-    return <LoadFailed title="Could not load your contacts" error={error} onRetry={retry} />;
+    if (!loadError) return <Placeholder state="loading">Loading your contacts…</Placeholder>;
+    return <LoadFailed title="Could not load your contacts" error={loadError} onRetry={retry} />;
   }
 
   const archive = archiveFirst(tell);
@@ -41,7 +41,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   const guided = !tell.canSend && !tell.needsSignIn;
 
   if (flow.showResults && !tell.sending) {
-    return <Results tell={tell} busy={busy} onRetry={() => flow.setConfirming(true)} onBack={() => flow.setShowResults(false)} confirming={flow.confirming} onConfirm={send} onCancel={() => flow.setConfirming(false)} />;
+    return <Results tell={tell} busy={busy} error={error} loadError={loadError} onRetry={() => flow.setConfirming(true)} onBack={() => flow.setShowResults(false)} confirming={flow.confirming} onConfirm={send} onCancel={() => flow.setConfirming(false)} />;
   }
 
   return (
@@ -110,7 +110,10 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
                 </>
               }
             />
+            {/* Why the last send stopped, an action's error, and a failed read, each in its own line (ERR-085, ERR-086). */}
+            <ErrorLine text={tell.problem} className={styles.error} />
             <ErrorLine text={error} className={styles.error} />
+            <ErrorLine text={loadError} className={styles.error} />
           </section>
         }
       />

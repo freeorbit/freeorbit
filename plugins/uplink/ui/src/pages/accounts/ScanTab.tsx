@@ -24,7 +24,8 @@ export function ScanTab({
   onResume,
   onOpenChecklist,
 }: {
-  status: ScanStatus | null;
+  /** Known before the tab draws: with no status, Accounts draws loading or the failed read instead (UI-032). */
+  status: ScanStatus;
   /** Mail came from Gmail over IMAP, so there is no Takeout to name (GM-26). */
   fromGmail: boolean;
   busy: boolean;
@@ -33,8 +34,8 @@ export function ScanTab({
   onResume: () => void;
   onOpenChecklist: () => void;
 }) {
-  const phase = status?.phase ?? "need-archive";
-  const services = status?.services ?? [];
+  const phase = status.phase;
+  const services = status.services;
   const needs = fromGmail ? "The scan reads your mail once Prepare has read it." : "The scan reads a Takeout archive you have already brought in.";
   const toPrepare = (
     <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>
@@ -66,7 +67,7 @@ export function ScanTab({
           </Button>
         </Panel>
       )}
-      {(phase === "running" || phase === "paused" || phase === "failed") && status && (
+      {(phase === "running" || phase === "paused" || phase === "failed") && (
         <Panel inner className={styles.panel}>
           <div className={styles.progressHead}>
             <div>

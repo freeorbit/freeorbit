@@ -2,16 +2,15 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import {
   commands,
-  errorText,
   unwrap,
   useHiddenHelp,
-  useLive,
+  useLiveLoad,
   pluginJobs,
   type GuidesView,
   type ScanStatus,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, HelpStrip, Icon, PageTabs, PartHeader, Pill, Placeholder, Status } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, HelpStrip, Icon, LoadFailed, PageTabs, PartHeader, Pill, Placeholder, Status } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { NextPart } from "../../parts/NextPart.tsx";
@@ -151,8 +150,14 @@ function TabActions({
   );
 }
 
+/** In place of the Scan and Checklist tabs until the scan's state is read: loading, or the failed read (UI-032). */
+function ScanUnread({ loadError, onRetry }: { loadError: string | null; onRetry: () => void }) {
+  if (loadError) return <LoadFailed title="Could not read the scan" error={loadError} onRetry={onRetry} />;
+  return <Placeholder state="loading">Loading the scan…</Placeholder>;
+}
+
 /** The empty checklist's words, from the scan's phase (UI-023). */
-function emptyChecklist(phase: ScanStatus["phase"] | undefined): { title: string; text: string } {
+function emptyChecklist(phase: ScanStatus["phase"]): { title: string; text: string } {
   if (phase === "done") return { title: "No services found", text: "The scan found no services in your mail." };
   const title = "No services yet";
   if (phase === "running" || phase === "paused") return { title, text: "The checklist fills in as the scan goes." };
@@ -169,7 +174,7 @@ function ChecklistTab({
   toFind,
   onFindGuides,
 }: {
-  status: ScanStatus | null;
+  status: ScanStatus;
   busy: boolean;
   actions: ReturnType<typeof useChecklistActions>;
   help: ReturnType<typeof useHiddenHelp>;
@@ -177,8 +182,8 @@ function ChecklistTab({
   toFind: number;
   onFindGuides: () => void;
 }) {
-  const services = status?.services ?? [];
-  const empty = emptyChecklist(status?.phase);
+  const services = status.services;
+  const empty = emptyChecklist(status.phase);
   return (
     <section className={styles.checklist}>
       {help.hidden === false && (
@@ -199,8 +204,8 @@ function ChecklistTab({
       ) : (
         <Checklist
           rows={services}
-          order={status?.order ?? "suggested"}
-          categories={status?.categories ?? []}
+          order={status.order}
+          categories={status.categories}
           busy={busy}
           onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
           onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
@@ -237,21 +242,21 @@ export function Accounts() {
   const [fromGmail, setFromGmail] = useState(false);
   const [guides, setGuides] = useState<GuidesView | null>(null);
   const actions = useChecklistActions(setStatus);
-  const { busy, error, setError } = actions;
+  const { busy, error } = actions;
   const sendTo = useSendTo(busy);
 
-  useLive(loadAccounts, pluginJobs(PLUGIN), {
+  // A read's error stays apart from an action's, so the next read cannot
+  // wipe a failed Export's message (ERR-086).
+  const { loadError, retry } = useLiveLoad(loadAccounts, pluginJobs(PLUGIN), (next) => {
     // A read that changed nothing keeps the old values, so the 600-row
     // checklist is not redrawn for another job's progress (PERF-011).
-    onData: (next) => {
-      setStatus((old) => keepIfSame(old, next.scan));
-      setTell((old) => keepIfSame(old, next.tell));
-      setFromGmail(next.fromGmail);
-      setGuides((old) => keepIfSame(old, next.guides));
-      setError(null);
-    },
-    onError: (err) => setError(errorText(err)),
+    setStatus((old) => keepIfSame(old, next.scan));
+    setTell((old) => keepIfSame(old, next.tell));
+    setFromGmail(next.fromGmail);
+    setGuides((old) => keepIfSame(old, next.guides));
   });
+  // With no scan state yet, Scan and Checklist say so instead of guessing (UI-032).
+  const unread = !status && (tab === "scan" || tab === "checklist");
 
   const services = status?.services ?? [];
   const part = accountsPart(services, status?.phase, tell);
@@ -267,7 +272,7 @@ export function Accounts() {
         plugin="Uplink"
         pluginHref={`#/plugins/${PLUGIN}`}
         title="Accounts"
-        pill={<Pill tone={part.state}>{part.status}</Pill>}
+        pill={status && <Pill tone={part.state}>{part.status}</Pill>}
         actions={part.state === "done" && <NextPart to="finish" />}
       />
       <PageTabs
@@ -292,7 +297,9 @@ export function Accounts() {
         </p>
       )}
 
-      {tab === "scan" && (
+      {unread && <ScanUnread loadError={loadError} onRetry={retry} />}
+
+      {tab === "scan" && status && (
         <ScanTab
           status={status}
           fromGmail={fromGmail}
@@ -304,7 +311,7 @@ export function Accounts() {
         />
       )}
 
-      {tab === "checklist" && (
+      {tab === "checklist" && status && (
         <ChecklistTab
           status={status}
           busy={busy}
@@ -324,6 +331,7 @@ export function Accounts() {
       )}
 
       <ErrorLine text={error} />
+      <ErrorLine text={unread ? null : loadError} />
     </div>
   );
 }

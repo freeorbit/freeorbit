@@ -860,3 +860,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `npx wf choose review` offers `npx wf scan diff 1e865405 --light`, a commit from 2026-11-20, though the ledger's `Last reviewed` line names a newer one. The scan then takes 356 files into scope where about 30 changed.
 - **Cause.** Not found. It began after 39a2, where the reviewed commit was squashed away on merge, and the `Deep reviewed` line still names that commit.
 - **Fix.** Before scanning, read `Last reviewed` in `docs/log/review/findings.md` and scan from the merge commit that holds what it covered, such as `npx wf scan diff 6b0bed43 --light`.
+
+### A stub on Tauri's invoke never fires, and a stubbed error shows no text
+
+2026-11-24. Worked around in 39d, to make a command fail in the app.
+
+- **Symptom.** Replacing `window.__TAURI_INTERNALS__.invoke` from `wf app eval` did nothing: the command still reached the backend. A later stub's error then drew an empty red line.
+- **Cause.**
+  - Tauri defines `invoke`, `ipc`, and `postMessage` on `__TAURI_INTERNALS__` as read-only. Its IPC on this Linux build goes through `window.fetch` to `http://ipc.localhost/<command>`, which can be replaced.
+  - `unwrap` reads `error.message`, so an error body that is a bare string becomes an empty message.
+- **Fix.** Replace `window.fetch` and answer a stubbed command with a `Tauri-Response: error` header and a body of `{ "message": "..." }`. The script 39d used wraps `fetch`, with `window.__stub[<command>] = 'reject'` to fail a command or a function to change its answer. Nothing it fails reaches the backend.
+- **Also.** `wf app start` uses a Vite already serving port 1420, such as a `tauri dev` from the main checkout, so the app shows that checkout's UI, not the worktree's. Check `ps` for a Vite from another checkout before checking a UI change.

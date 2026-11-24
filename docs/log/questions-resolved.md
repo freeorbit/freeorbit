@@ -81,6 +81,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-137 | 28 screens left open by 37a's deep run differ from their frames or show faults. Which are fixes, and which drift does the designer accept? | designer | developer | none | 2026-11-16 | 2026-11-19 | D-DS-039, D-DS-040, D-GM-141 |
 | Q-132 | Should Move's folder table be one bordered table with status icons, as gm-move draws, or keep the app's separate rows? | designer | developer | GM-07 | 2026-11-15 | 2026-11-23 | D-DS-133 |
 | Q-099 | Should any wf check steps take paths, so a branch that does not touch them skips them? | owner | developer | none | 2026-11-13 | 2026-11-23 | D-DS-134 |
+| Q-142 | Retry: does it send only to the people it failed for, as its help says, or to everyone still to tell, as it does? | designer | developer | GM-20 | 2026-11-23 | 2026-11-24 | D-GM-180 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

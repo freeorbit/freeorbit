@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { PLUGIN } from "../../plugin.ts";
 import {
   commands,
-  errorText,
   openAssistantPanel,
   PROVIDERS_ACTION,
   unwrap,
   useAction,
   useAssistantActions,
-  useLive,
+  useLiveLoad,
   pluginJobs,
   type PrepareStatus,
   type ProviderChoice,
@@ -49,10 +48,8 @@ export function Prepare() {
   const { choice, setup, setSetup, loaded, selected, setSelected, confirmPick } = useProviderChoice(setError, run);
   const opened = useRef(false);
 
-  useLive(() => unwrap(commands.uplinkPrepareStatus()), pluginJobs(PLUGIN), {
-    onData: setStatus,
-    onError: (err) => setError(errorText(err)),
-  });
+  // A read's error stays apart from an action's, and leaves with the next good read (ERR-086).
+  const { loadError } = useLiveLoad(() => unwrap(commands.uplinkPrepareStatus()), pluginJobs(PLUGIN), setStatus);
 
   // Open where the user left off, once the status and the setup are known.
   useEffect(() => {
@@ -160,6 +157,7 @@ export function Prepare() {
             </div>
           )}
           <ErrorLine text={error} className={styles.error} />
+          <ErrorLine text={loadError} className={styles.error} />
       </PartLayout>
     </div>
   );

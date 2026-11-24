@@ -1,14 +1,11 @@
 import { listen } from "@tauri-apps/api/event";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { gapFor, touches, type Changed, type Watch } from "./changes";
+import { withLoadError, type PollHandlers } from "./loadError";
 import { pace } from "./pace";
 
-/** What a page does with each read, and with a failed one. */
-export interface PollHandlers<T> {
-  onData: (data: T) => void;
-  onError?: (err: unknown) => void;
-}
+export type { PollHandlers };
 
 /**
  * The event a batch of changed data arrives as (D-APP-081). The desktop app
@@ -69,4 +66,25 @@ export function useLive<T>(
   }, [on]);
 
   return useCallback(() => wanted.current?.(), []);
+}
+
+/**
+ * `useLive` for a page that also runs actions: the read's error is kept in
+ * `loadError`, apart from the action's, so a read never hides a failed
+ * action's message and a recovered page drops its red line (ERR-086).
+ * `retry` clears it and reads again, for a failed load's Try again.
+ */
+export function useLiveLoad<T>(
+  command: () => Promise<T>,
+  watches: Watch | Watch[],
+  onData: (data: T) => void,
+  on = true,
+): { loadError: string | null; retry: () => void } {
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const reload = useLive(command, watches, withLoadError(onData, setLoadError), on);
+  const retry = useCallback(() => {
+    setLoadError(null);
+    reload();
+  }, [reload]);
+  return { loadError, retry };
 }
