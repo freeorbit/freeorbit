@@ -7,7 +7,7 @@ import {
   useAssistantActions,
   useLive,
   pluginChat,
-  type Tell,
+  type TellMessage,
 } from "@freeorbit/plugin-client";
 
 import { PLUGIN } from "../../../plugin.ts";
@@ -17,12 +17,12 @@ import { draftLine } from "./tellParts.ts";
 interface DraftHost {
   act: (action: () => Promise<unknown>) => Promise<boolean>;
   setError: (error: string | null) => void;
-  update: (next: Tell) => void;
+  setMessage: (message: TellMessage) => void;
   setBody: (body: string | null) => void;
 }
 
 /** The assistant's draft of the Tell message: whether it can draft, where the draft is written, and taking it once whole. */
-export function useTellDraft({ act, setError, update, setBody }: DraftHost) {
+export function useTellDraft({ act, setError, setMessage, setBody }: DraftHost) {
   const canDraft = useAssistantActions(PLUGIN).includes(DRAFT_ACTION);
   const [drafting, setDrafting] = useState(false);
   const [whereDraftGoes, setWhereDraftGoes] = useState("");
@@ -45,7 +45,7 @@ export function useTellDraft({ act, setError, update, setBody }: DraftHost) {
       void act(async () => {
         try {
           if (draft.text) {
-            update(await unwrap(commands.uplinkTellUseDraft(draft.text)));
+            setMessage(await unwrap(commands.uplinkTellUseDraft(draft.text)));
             setBody(null);
           } else {
             setError(draft.problem);

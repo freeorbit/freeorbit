@@ -138,8 +138,8 @@ pub use tell::{
     run as run_tell_job, set_message as tell_set_message, state as tell_state,
     summary as tell_summary, to_send as tell_to_send, use_draft as tell_use_draft,
     use_template as tell_use_template, Outcome as TellOutcome, Person as TellPerson, Tell,
-    TellSummary, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND, JOB_PART as TELL_JOB_PART,
-    JOB_TITLE as TELL_JOB_TITLE,
+    TellMessage, TellSummary, HOST_ID as TELL_HOST_ID, JOB_KIND as TELL_JOB_KIND,
+    JOB_PART as TELL_JOB_PART, JOB_TITLE as TELL_JOB_TITLE,
 };
 
 /// This plugin's id, as in its manifest.toml. Everything that names the plugin uses it.

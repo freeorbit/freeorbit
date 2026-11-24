@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel, Placeholder } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel, Placeholder, WindowedList } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -303,8 +303,14 @@ function ReviewList({
                 </span>
               </Checkbox>
             </div>
-            {group.rows.map((row) => (
-              <div key={key(row)} className={shown === key(row) ? styles.rowOpen : styles.row}>
+            {/* Up to 600 services' found guides: only the rows in view are built, and the open one is scrolled to (PERF-WINDOW). */}
+            <WindowedList
+              items={group.rows}
+              rowKey={key}
+              estimate={52}
+              reveal={shown ?? undefined}
+              renderRow={(row) => (
+              <div className={shown === key(row) ? styles.rowOpen : styles.row}>
                 <Checkbox checked={ticks.has(key(row))} onChange={(event) => onToggle([row], event.target.checked)}>
                   <span className={styles.name}>{row.name}</span>
                   <span className={styles.why}>
@@ -316,7 +322,8 @@ function ReviewList({
                   Open
                 </Button>
               </div>
-            ))}
+              )}
+            />
           </div>
         ))}
       </div>

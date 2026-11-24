@@ -60,6 +60,27 @@ impl Person {
     }
 }
 
+/// The message alone: what a command that changes only the message answers
+/// with, so an edit does not send every contact back (PERF-076).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TellMessage {
+    pub subject: String,
+    pub body: String,
+    /// The body came from the assistant, so it can go back to the template.
+    pub drafted: bool,
+}
+
+impl From<Tell> for TellMessage {
+    fn from(tell: Tell) -> Self {
+        Self {
+            subject: tell.subject,
+            body: tell.body,
+            drafted: tell.drafted,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Tell {

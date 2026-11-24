@@ -9,6 +9,7 @@ import {
   useLiveLoad,
   JOBS,
   type Tell,
+  type TellMessage,
   type Watch,
 } from "@freeorbit/plugin-client";
 
@@ -58,7 +59,9 @@ export function useTell() {
   const [subject, setSubject] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
-  const { canDraft, drafting, setDrafting, whereDraftGoes } = useTellDraft({ act, setError, update: setTell, setBody });
+  // A message command answers with the message alone, laid over the state (PERF-076).
+  const setMessage = (message: TellMessage) => setTell((current) => current && { ...current, ...message });
+  const { canDraft, drafting, setDrafting, whereDraftGoes } = useTellDraft({ act, setError, setMessage, setBody });
 
   const run = (action: () => Promise<Tell>) => act(async () => setTell(await action()));
   const sending = useTellSend(tell, run);
@@ -89,7 +92,7 @@ export function useTell() {
 
   function saveMessage() {
     if (subject === null && body === null) return;
-    void run(() => unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
+    void act(async () => setMessage(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow))));
   }
 
   // "I sent it" keeps the message as edited, even if its box was never left (E2E-040).
@@ -101,7 +104,7 @@ export function useTell() {
 
   const draft = () =>
     void act(async () => {
-      setTell(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
+      setMessage(await unwrap(commands.uplinkTellMessage(subjectNow, bodyNow)));
       setBody(null);
       await unwrap(commands.startAssistantDraft(PLUGIN, DRAFT_ACTION));
       setDrafting(true);
@@ -109,7 +112,7 @@ export function useTell() {
 
   const backToTemplate = () =>
     void act(async () => {
-      setTell(await unwrap(commands.uplinkTellUseTemplate()));
+      setMessage(await unwrap(commands.uplinkTellUseTemplate()));
       setBody(null);
     });
 

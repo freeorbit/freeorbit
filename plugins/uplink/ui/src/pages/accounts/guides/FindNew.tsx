@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
-import { Button, Checkbox, counted, grouped, Placeholder, Select, TextField, Panel } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, Placeholder, Select, TextField, Panel, WindowedList } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
@@ -85,14 +85,17 @@ export function FindNew({
           {shownGroups.map((group) => (
             <div key={group.id} role="group" aria-label={group.label}>
               <GroupHead label={group.label} rows={group.rows} busy={busy} onTickAll={tickAll} />
-              {group.rows.map((row) => (
-                <PickItem
-                  key={row.organization}
-                  row={row}
-                  onTick={tickOne}
-                  onAskDelete={onAskDelete ? askDelete : undefined}
-                />
-              ))}
+              {/* Only the rows in view are built, so 600 services cost a screenful (PERF-075, PERF-WINDOW). */}
+              <WindowedList
+                items={group.rows}
+                rowKey={(row) => row.organization}
+                estimate={52}
+                renderRow={(row) => (
+                  <div>
+                    <PickItem row={row} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />
+                  </div>
+                )}
+              />
             </div>
           ))}
           {shown.length === 0 && <NoRows kind={kind} none={rows.length === 0} />}

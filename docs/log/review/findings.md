@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 7e210658 on 2026-11-24, diff.
+Last reviewed: 08c8c843 on 2026-11-24, diff.
 Deep reviewed: 3a884b6d on 2026-11-24.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `48769f7c..` and uncommitted | 2026-11-24 | diff |
 | `3a884b6d..` and uncommitted | 2026-11-24 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -31,9 +32,6 @@ Three groups, by what is left to do:
 | [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
 | [ERR-090](#err-090) | Low | deferred | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
-| [PERF-076](#perf-076) | Low | accepted | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
-| [PERF-075](#perf-075) | High | accepted | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
-| [PERF-074](#perf-074) | High | accepted | Scan's found list builds every service, up to 600 | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:132 |
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
@@ -43,7 +41,6 @@ Three groups, by what is left to do:
 | [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
 | [PERF-071](#perf-071) | Low | deferred | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
-| [PERF-067](#perf-067) | Low | deferred | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -72,6 +69,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-081](#cmt-081) | Low | fixed | The capped-box comment in Gallery.module.css sits above the wrong rule | apps/desktop/src/gallery/Gallery.module.css:45 |
+| [PERF-067](#perf-067) | Low | fixed | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
+| [PERF-076](#perf-076) | Low | fixed | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
+| [PERF-075](#perf-075) | High | fixed | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
+| [PERF-074](#perf-074) | High | fixed | Scan's found list builds every service, up to 600 | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:132 |
 | [TEST-059](#test-059) | Low | fixed | tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.test.ts:49 |
 | [UI-034](#ui-034) | Low | fixed | Two gallery samples set a height inline, and WindowedRows takes style for them | apps/desktop/src/gallery/samples/content.tsx:134 |
 | [NAME-025](#name-025) | Low | fixed | reveal names three things around the checklist | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:75 |
@@ -132,54 +134,6 @@ Three groups, by what is left to do:
 | Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
 | Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
 | Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
-
-### PERF-076
-
-**Saving the Tell message sends the whole contact state twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Found | 2026-11-24 |
-| Evidence | uplink_tell_message answers with tell_view (every person), and its write to tell_message sets off the tab's read too; use_draft, use_template, told and finish_without do the same. |
-| Why it matters | About 500 KB twice a save at 5,000 contacts; PERF-066 removed this from a tick. |
-| Suggestion | Answer with nothing or only the message fields, and let the read bring the state. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### PERF-075
-
-**Find new and Check existing build every service row, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Found | 2026-11-24 |
-| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
-| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
-| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### PERF-074
-
-**Scan's found list builds every service, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Found | 2026-11-24 |
-| Evidence | ServiceList maps every row of status.services, unmemoized; during a scan a status lands up to twice a second, so up to 1,200 row renders a second at 600. |
-| Why it matters | Breaks PERF-WINDOW; the main thread redraws the whole list per progress report. |
-| Suggestion | Draw it with WindowedRows keyed by organization; settles PERF-067 too. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
 
 ### PERF-070
 
@@ -326,22 +280,6 @@ Three groups, by what is left to do:
 | Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
 | Why it matters | A tick costs the whole list against 100 ms. |
 | Suggestion | Memoize the groups and the rows. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-067
-
-**Scan's found list redraws every service for each progress report**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | ServiceList has no memo and a new status comes up to twice a second: 1,200 row renders a second at 600 rows. |
-| Why it matters | The main thread repeats work that grows with the checklist. |
-| Suggestion | Memoize the rows with sameRow. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
 
 ### UI-022
@@ -717,6 +655,91 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-081
+
+**The capped-box comment in Gallery.module.css sits above the wrong rule**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-24, 39e2b: the comment is back above .capped. |
+| Found | 2026-11-24 |
+| Evidence | The .bareList block went in between the capped box's comment and .capped. |
+| Why it matters | A reader takes the comment to describe .bareList. |
+| Suggestion | Put the comment back above .capped. |
+| Decision | Accept, fix now, 2026-11-24. |
+
+### PERF-067
+
+**Scan's found list redraws every service for each progress report**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e2b: the Scan list builds only the rows in view, so a progress report redraws a screenful (PERF-074). |
+| Found | 2026-11-23 |
+| Evidence | ServiceList has no memo and a new status comes up to twice a second: 1,200 row renders a second at 600 rows. |
+| Why it matters | The main thread repeats work that grows with the checklist. |
+| Suggestion | Memoize the rows with sameRow. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-076
+
+**Saving the Tell message sends the whole contact state twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | 2026-11-24, 39e2b: uplink_tell_message, use_draft and use_template answer with TellMessage (subject, body, drafted); a save sends a few bytes and one 99 KB read follows at 1,000 contacts, was two. told and finish_without, one-off clicks, keep the whole state. |
+| Found | 2026-11-24 |
+| Evidence | uplink_tell_message answers with tell_view (every person), and its write to tell_message sets off the tab's read too; use_draft, use_template, told and finish_without do the same. |
+| Why it matters | About 500 KB twice a save at 5,000 contacts; PERF-066 removed this from a tick. |
+| Suggestion | Answer with nothing or only the message fields, and let the read bring the state. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-075
+
+**Find new and Check existing build every service row, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. |
+| Found | 2026-11-24 |
+| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
+| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
+| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-074
+
+**Scan's found list builds every service, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-24, 39e2b: ServiceList is a WindowedList ul; opening Scan with 600 services 74 -> 22 ms, 3,290 -> 291 elements. |
+| Found | 2026-11-24 |
+| Evidence | ServiceList maps every row of status.services, unmemoized; during a scan a status lands up to twice a second, so up to 1,200 row renders a second at 600. |
+| Why it matters | Breaks PERF-WINDOW; the main thread redraws the whole list per progress report. |
+| Suggestion | Draw it with WindowedRows keyed by organization; settles PERF-067 too. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
 
 ### TEST-059
 

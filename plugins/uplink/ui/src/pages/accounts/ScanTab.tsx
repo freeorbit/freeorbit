@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, Progress, SectionLabel, Status, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, Progress, SectionLabel, Status, useScrollFade, WindowedList } from "@freeorbit/ui-kit";
 import { counted, grouped } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -128,20 +128,30 @@ export function ScanTab({
   );
 }
 
-/** The services found, each with its counts and category. */
+/**
+ * The services found, each with its counts and category. Only the rows in
+ * view are built, so 600 services and a scan's progress cost a screenful
+ * (PERF-074, PERF-WINDOW).
+ */
 function ServiceList({ rows }: { rows: FoundService[] }) {
-  const fade = useScrollFade<HTMLUListElement>();
+  const fade = useScrollFade<HTMLElement>();
   return (
-    <ul ref={fade} className={styles.list}>
-      {rows.map((row) => (
-        <li key={row.organization}>
+    <WindowedList
+      as="ul"
+      listRef={fade}
+      className={styles.list}
+      items={rows}
+      rowKey={(row) => row.organization}
+      estimate={46}
+      renderRow={(row) => (
+        <li>
           <div>
             <div className={styles.name}>{row.name}</div>
             <div className={styles.sub}>{subtitle(row)}</div>
           </div>
           <Pill tone="neutral">{row.category}</Pill>
         </li>
-      ))}
-    </ul>
+      )}
+    />
   );
 }

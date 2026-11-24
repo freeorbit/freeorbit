@@ -18,6 +18,7 @@ import {
   Row,
   Rows,
   SelectableRow,
+  WindowedList,
   WindowedRows,
   SplitPanes,
   Status,
@@ -72,6 +73,20 @@ export const boxes: PieceSamples = {
           rowKey={(n) => n}
           estimate={36}
           renderRow={(n) => <Row compact>Contact {n}</Row>}
+        />
+      ),
+    },
+    {
+      // D-DS-138: a list drawn by the page's own markup, a ul here, with only the rows in view built.
+      title: "a bare windowed list, 2,000 rows",
+      node: (
+        <WindowedList
+          as="ul"
+          className={`${galleryStyles.bareList} ${galleryStyles.capped}`}
+          items={MANY}
+          rowKey={(n) => n}
+          estimate={30}
+          renderRow={(n) => <li>Service {n}</li>}
         />
       ),
     },

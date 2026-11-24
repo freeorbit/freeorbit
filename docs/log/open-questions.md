@@ -241,6 +241,7 @@ None.
 - **Q-141.** Ken deferred them again with 39d's review, 2026-11-24, with the 379 due screens.
 - **Q-141.** 39e1, 2026-11-24: Ken chose a run of 39e1's 14 screens; 13 accepted. app-gallery-boxes is left out: the gallery frames draw every Box row shorter than the app, the new windowed sample too (4 rows in the app, 5 in the frame).
 - **Q-141.** 39e2a, 2026-11-24: app-gallery-boxes and app-gallery-groups left out again: the gallery frames draw rows shorter than the app, the windowed samples too.
+- **Q-141.** 39e2b, 2026-11-24: app-gallery-boxes left out again, for the same row-height drift.
   - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.

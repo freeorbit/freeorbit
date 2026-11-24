@@ -73,7 +73,8 @@
   border-top: 0;
 }
 
-.list li {
+/* The room of rows not built (data-gap) takes no row look. */
+.list li:not([data-gap]) {
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type HTMLAttributes, type Key, type ReactNode } from "react";
+import { cloneElement, useCallback, useLayoutEffect, useRef, type HTMLAttributes, type Key, type ReactElement, type ReactNode, type Ref } from "react";
 
 import { useRowWindow } from "../../hooks/useRowWindow.ts";
 import { rowsClass } from "../Box/Box.tsx";
@@ -15,29 +15,43 @@ export interface WindowedItems<T> {
   reveal?: Key;
 }
 
+/** The element a bare windowed list is, and so the tag of its rows' room. */
+type ListTag = "div" | "ul" | "ol";
+
 /**
- * `Rows` for a list that can pass 500 rows (D-DS-138, PERF-WINDOW): the same
- * frame and lines, but only the rows in view are built, so a long list costs
- * what is on screen. The page gives it a height, as it would `Rows`, or lets
- * it scroll with the box around it. `empty` shows in the frame when there are
- * no items. Other attributes, such as a role, go on the frame.
+ * A list that can pass 500 rows, drawn by the page's own markup (D-DS-138,
+ * PERF-WINDOW): only the rows in view are built. `renderRow` gives one row
+ * element, such as the page's `li` or `div` with its class; the list adds its
+ * key, a ref to measure it, and its place. The rows scrolled away are held by
+ * an empty element of the row's tag, marked `data-gap`, so a page's row rule
+ * can pass over it. `listRef` gets the list element too, such as a fade's.
  */
-export function WindowedRows<T>({
+export function WindowedList<T>({
+  as = "div",
   items,
   rowKey,
   renderRow,
   estimate,
   reveal,
-  plain,
+  listRef,
   className,
   empty,
   ...rest
-}: WindowedItems<T> & {
-  plain?: boolean;
+}: Omit<WindowedItems<T>, "renderRow"> & {
+  renderRow: (item: T) => ReactElement<{ ref?: Ref<Element> }>;
+  as?: ListTag;
+  listRef?: (node: HTMLElement | null) => void;
   className?: string;
   empty?: ReactNode;
-} & Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "style">) {
-  const list = useRef<HTMLDivElement>(null);
+} & Omit<HTMLAttributes<HTMLElement>, "children" | "className" | "style">) {
+  const list = useRef<HTMLElement | null>(null);
+  const setList = useCallback(
+    (node: HTMLElement | null) => {
+      list.current = node;
+      listRef?.(node);
+    },
+    [listRef],
+  );
   const slots = useRowWindow(items.length, list, estimate);
   const { reveal: scrollTo, ready } = slots;
   // Scrolls to the row named, once each time the name changes or the row
@@ -65,19 +79,49 @@ export function WindowedRows<T>({
       scrollTo(at);
     }
   });
+  const Gap = as === "div" ? "div" : "li";
+  const Tag = as;
   return (
-    <div ref={list} className={[rowsClass(plain), styles.windowed, className].filter(Boolean).join(" ")} {...rest}>
+    <Tag ref={setList} className={[styles.windowed, className].filter(Boolean).join(" ")} {...rest}>
       {items.length === 0 && empty}
-      {slots.before > 0 && <div aria-hidden="true" style={{ height: slots.before }} />}
+      {slots.before > 0 && <Gap aria-hidden="true" data-gap="" style={{ height: slots.before }} />}
       {slots.shown.map((slot) => {
         const item = items[slot.index];
-        return item === undefined ? null : (
-          <div key={rowKey(item)} data-index={slot.index} data-reveal={slot.index === at ? "" : undefined} ref={slots.measure}>
-            {renderRow(item)}
-          </div>
-        );
+        if (item === undefined) return null;
+        return cloneElement(renderRow(item), {
+          key: rowKey(item),
+          ref: slots.measure,
+          "data-index": slot.index,
+          "data-reveal": slot.index === at ? "" : undefined,
+        } as Record<string, unknown>);
       })}
-      {slots.after > 0 && <div aria-hidden="true" style={{ height: slots.after }} />}
-    </div>
+      {slots.after > 0 && <Gap aria-hidden="true" data-gap="" style={{ height: slots.after }} />}
+    </Tag>
+  );
+}
+
+/**
+ * `Rows` for a list that can pass 500 rows (D-DS-138, PERF-WINDOW): the same
+ * frame and lines, but only the rows in view are built, so a long list costs
+ * what is on screen. The page gives it a height, as it would `Rows`, or lets
+ * it scroll with the box around it. `empty` shows in the frame when there are
+ * no items. Other attributes, such as a role, go on the frame.
+ */
+export function WindowedRows<T>({
+  renderRow,
+  plain,
+  className,
+  ...rest
+}: WindowedItems<T> & {
+  plain?: boolean;
+  className?: string;
+  empty?: ReactNode;
+} & Omit<HTMLAttributes<HTMLDivElement>, "children" | "className" | "style">) {
+  return (
+    <WindowedList
+      {...rest}
+      className={[rowsClass(plain), className].filter(Boolean).join(" ")}
+      renderRow={(item: T) => <div>{renderRow(item)}</div>}
+    />
   );
 }
