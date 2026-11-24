@@ -8,11 +8,37 @@ export function draftLine(onThisComputer: boolean, server: string | null, encryp
   return `A draft sends only your two addresses and this message to ${server}${encrypted ? "" : ", not encrypted"}.`;
 }
 
-/** The people whose name or address holds the search text. */
-export function searchPeople(people: Person[], search: string): Person[] {
+/** A person on the list, with a key from their place in the whole list. */
+export interface ShownPerson {
+  person: Person;
+  key: string;
+}
+
+/**
+ * The people whose name or address holds the search text. Each keeps the key
+ * of its place in the whole list, so a keystroke moves rows rather than
+ * remounting them (PERF-064).
+ */
+export function searchPeople(people: Person[], search: string): ShownPerson[] {
   const want = search.trim().toLowerCase();
-  if (!want) return people;
-  return people.filter((p) => p.name.toLowerCase().includes(want) || (p.email ?? "").toLowerCase().includes(want));
+  const keyed = people.map((person, n) => ({ person, key: `${person.email ?? person.name}-${n}` }));
+  if (!want) return keyed;
+  return keyed.filter(({ person: p }) => p.name.toLowerCase().includes(want) || (p.email ?? "").toLowerCase().includes(want));
+}
+
+/**
+ * A pick shown at once, before the backend answers (D-GM-182): `emails` null
+ * picks or unpicks everyone with an address, as Pick all and Pick none do.
+ * That mirrors the backend's `tell::pick_all`, which picks each card's first
+ * address, the one `Person.email` holds (MOD-308). People it leaves alone
+ * keep their objects, so their rows do not redraw.
+ */
+export function withPicks(tell: Tell, emails: string[] | null, picked: boolean): Tell {
+  const named = emails && new Set(emails);
+  const people = tell.people.map((p) =>
+    p.email && (!named || named.has(p.email)) && p.picked !== picked ? { ...p, picked } : p,
+  );
+  return { ...tell, people };
 }
 
 /** Who can be told, who is picked, and who of those is still waiting. */
@@ -42,4 +68,28 @@ export function messageRefused(subject: string, body: string): string | null {
   if (noSubject) return "Write a subject before sending.";
   if (noBody) return "Write a message before sending.";
   return null;
+}
+
+/** A tick shown at once whose write no read has shown yet (ERR-088). */
+export interface PendingPick {
+  seq: number;
+  emails: string[] | null;
+  picked: boolean;
+  /** The backend took the write, so a read that starts now has it. */
+  written: boolean;
+}
+
+/** The ticks a read that starts now will have: those already written. */
+export function writtenPicks(pending: PendingPick[]): Set<number> {
+  return new Set(pending.filter((p) => p.written).map((p) => p.seq));
+}
+
+/**
+ * A read's state, with the ticks it began too early to have laid over it, and
+ * the ticks still pending after it. A read that began before a tick's write
+ * landed cannot undo the tick, so two quick ticks never flicker (ERR-088).
+ */
+export function settleRead(next: Tell, pending: PendingPick[], writtenAtStart: Set<number>) {
+  const still = pending.filter((p) => !writtenAtStart.has(p.seq));
+  return { tell: still.reduce((t, p) => withPicks(t, p.emails, p.picked), next), pending: still };
 }

@@ -9,7 +9,7 @@ export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./fee
 export { LoadFailed, type LoadFailedProps } from "./feedback/Placeholder/LoadFailed.tsx";
 export { RefusedLine, type RefusedLineProps } from "./feedback/RefusedLine/RefusedLine.tsx";
 export { Tooltip } from "./content/Tooltip/Tooltip.tsx";
-export { Table, TableRow } from "./content/Table/Table.tsx";
+export { Table, TableGap, TableRow } from "./content/Table/Table.tsx";
 export { linkClass, type LinkTone, TextLink } from "./content/Link/Link.tsx";
 export { counted, grouped } from "./text/format.ts";
 export {
@@ -57,6 +57,7 @@ export { DateField, type DateFieldProps } from "./controls/DateField/DateField.t
 export { readDay, showDay } from "./text/dayText.ts";
 export { TextArea, TextField, type FieldSize, type TextAreaProps, type TextFieldProps } from "./controls/Field/Field.tsx";
 export { Inset, Panel, Row, Rows } from "./layout/Box/Box.tsx";
+export { type RowWindow, useRowWindow, WindowedRows } from "./layout/WindowedRows/WindowedRows.tsx";
 export { PageTabs, type PageTab } from "./layout/PageTabs/PageTabs.tsx";
 export { StepNumber } from "./content/StepNumber/StepNumber.tsx";
 export { NoWrap } from "./content/NoWrap/NoWrap.tsx";

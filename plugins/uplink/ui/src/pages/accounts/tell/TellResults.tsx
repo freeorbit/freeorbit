@@ -1,5 +1,7 @@
-import { openPart, type Tell } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, Pill, RefusedLine, Table } from "@freeorbit/ui-kit";
+import { useRef } from "react";
+
+import { openPart, type Person, type Tell } from "@freeorbit/plugin-client";
+import { Button, ConfirmDialog, ErrorLine, Pill, RefusedLine, Table, TableGap, useRowWindow } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -116,21 +118,7 @@ export function Results({
                 <th>Result</th>
               </tr>
             </thead>
-            <tbody>
-              {rows.map((p) => (
-                <tr key={p.email}>
-                  <td>{p.name}</td>
-                  <td>{p.email}</td>
-                  <td className={styles.result}>
-                    {p.outcome === "failed" ? (
-                      <RefusedLine announce={false}>Failed. {p.message}</RefusedLine>
-                    ) : (
-                      <span className={styles.done}>{p.outcome === "told" ? "Told" : "Sent"}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
+            <ResultRows rows={rows} />
         </Table>
         <div className={styles.row}>
           <Button onClick={onBack}>Tell more people</Button>
@@ -141,5 +129,34 @@ export function Results({
         <ConfirmSend tell={tell} count={left.length} subject={tell.subject} busy={busy} onConfirm={onConfirm} onCancel={onCancel} />
       )}
     </div>
+  );
+}
+
+/** The table's rows. Only those in view of the page are built, so 5,000 results cost a screenful (gap 46, D-DS-138). */
+function ResultRows({ rows }: { rows: Person[] }) {
+  const body = useRef<HTMLTableSectionElement>(null);
+  const slots = useRowWindow(rows.length, body, 41);
+  return (
+    <tbody ref={body}>
+      <TableGap height={slots.before} columns={3} />
+      {slots.shown.map((slot) => {
+        const p = rows[slot.index];
+        if (!p) return null;
+        return (
+          <tr key={p.email} data-index={slot.index} ref={slots.measure}>
+            <td>{p.name}</td>
+            <td>{p.email}</td>
+            <td className={styles.result}>
+              {p.outcome === "failed" ? (
+                <RefusedLine announce={false}>Failed. {p.message}</RefusedLine>
+              ) : (
+                <span className={styles.done}>{p.outcome === "told" ? "Told" : "Sent"}</span>
+              )}
+            </td>
+          </tr>
+        );
+      })}
+      <TableGap height={slots.after} columns={3} />
+    </tbody>
   );
 }

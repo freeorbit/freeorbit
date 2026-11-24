@@ -109,6 +109,10 @@
    "picture": "9ec549e059761c8e",
    "decision": "D-DS-125"
   },
+  "Box: windowed rows, 2,000 in a capped box": {
+   "picture": "463ecec2a7b32a34",
+   "decision": "D-DS-138"
+  },
   "Button: a row of choices, one pressed": {
    "picture": "97f5a8b0351577c3",
    "decision": "D-DS-125"

@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: caf0c4f9 on 2026-11-24, diff.
+Last reviewed: b121a8b2 on 2026-11-24, diff.
 Deep reviewed: db1356d9 on 2026-11-23.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c577296a..` and uncommitted | 2026-11-24 | diff |
 | `735f4abf..e6aecfa3` and uncommitted | 2026-11-24 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-073](#perf-073) | Low | deferred | WindowedRows measures the page after every render | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:49 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
@@ -38,11 +40,6 @@ Three groups, by what is left to do:
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
 | [PERF-067](#perf-067) | Low | deferred | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
-| [PERF-069](#perf-069) | Low | accepted | The checklist sets up its scroll fade again on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:157 |
-| [PERF-066](#perf-066) | Low | accepted | One contact pick reads and sends the whole Tell state twice | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:32 |
-| [PERF-065](#perf-065) | Low | accepted | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
-| [PERF-064](#perf-064) | High | accepted | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
-| [PERF-063](#perf-063) | High | accepted | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
 | [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -72,6 +69,14 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ERR-089](#err-089) | Low | fixed | A failed tick's undo is wired by a ref set during render | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:89 |
+| [PERF-064](#perf-064) | High | fixed | Searching contacts remounts the rows, whose keys hold the filtered position | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:217 |
+| [PERF-063](#perf-063) | High | fixed | One tick redraws every row of Tell's contacts and Find new | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:473 |
+| [MOD-308](#mod-308) | Low | fixed | Tell's Pick all is decided twice, by withPicks and by pick_all | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:30 |
+| [ERR-088](#err-088) | Low | fixed | A read that started before a tick's write can undo the tick for up to half a second | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:83 |
+| [PERF-069](#perf-069) | Low | fixed | The checklist sets up its scroll fade again on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:157 |
+| [PERF-066](#perf-066) | Low | fixed | One contact pick reads and sends the whole Tell state twice | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:32 |
+| [PERF-065](#perf-065) | Low | fixed | Typing the message or subject walks every contact | plugins/uplink/ui/src/pages/accounts/tell/useTell.ts:58 |
 | [DEP-026](#dep-026) | Low | fixed | cookie 0.18.2 has a nonce-reuse advisory, fixed in 0.18.3 | RUSTSEC-2026-0594 |
 | [MOD-305](#mod-305) | Low | fixed | Move and useTell are over 100 lines | plugins/uplink/ui/src/pages/move/Move.tsx:31 |
 | [UI-032](#ui-032) | Medium | fixed | Accounts shows an unknown scan state as Nothing to scan yet | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:36 |
@@ -88,6 +93,22 @@ Three groups, by what is left to do:
 | [MOD-301](#mod-301) | Info | fixed | The inside focus ring is the same calc in five styles | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:49 |
 
 ## Open
+
+### PERF-073
+
+**WindowedRows measures the page after every render**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LAYOUT |
+| Found | 2026-11-24 |
+| Evidence | useRowWindow's layout effect has no dependency list: each render reads getComputedStyle up the tree, getBoundingClientRect twice, and scrollTop, forcing a layout. |
+| Why it matters | One forced layout a render of each long list; at 5,000 contacts a tick still shows in 5 to 20 ms, but every future list pays it. |
+| Suggestion | Measure again only when the count changes or a ResizeObserver on the scroll box fires. |
+| Decision | Defer to 39e2, where the piece is reworked, 2026-11-24. |
 
 ### MOD-262
 
@@ -249,86 +270,6 @@ Three groups, by what is left to do:
 | Why it matters | The main thread repeats work that grows with the checklist. |
 | Suggestion | Memoize the rows with sameRow. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-069
-
-**The checklist sets up its scroll fade again on every render**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | A new callback ref each render, so useScrollFade makes new observers and reads the layout each commit. |
-| Why it matters | Each small update forces a layout read of the list. |
-| Suggestion | One ref with useCallback. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-066
-
-**One contact pick reads and sends the whole Tell state twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Found | 2026-11-23 |
-| Evidence | The command returns the state and its write triggers a second read, with a summary call beside it: about 1 MB a tick at 5,000 contacts. |
-| Why it matters | The second read repeats the first and crowds the tick's 100 ms. |
-| Suggestion | Return an acknowledgement, or skip the read after the page's own write. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-065
-
-**Typing the message or subject walks every contact**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | Each character redraws TellContacts: tellPeople's four filters and up to 5,000 elements. |
-| Why it matters | An edit costs work for contacts it does not change. |
-| Suggestion | Memoize the people and PickList, or keep the draft in MessageBox. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-064
-
-**Searching contacts remounts the rows, whose keys hold the filtered position**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | The key ends in the index within the filtered list, so each keystroke can remount up to 5,000 rows. Read, not timed. |
-| Why it matters | Typing does mount work that grows with the contacts. |
-| Suggestion | Key by an identity fixed before filtering. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
-
-### PERF-063
-
-**One tick redraws every row of Tell's contacts and Find new**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | The row memo compares busy, which useAction sets and clears around each tick: up to 10,000 renders at 5,000 contacts, and FindNew.tsx:296 the same. Read, not timed. |
-| Why it matters | A tick has 100 ms, and this grows with the list. |
-| Suggestion | Keep busy out of each row's props. |
-| Decision | Accept, in chunk 39e, 2026-11-23. |
 
 ### UI-022
 
@@ -719,6 +660,142 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### ERR-089
+
+**A failed tick's undo is wired by a ref set during render**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | 2026-11-24, 39e1: useTell sets picks.retry in an effect; a refused tick in the app shows its error and the row goes back. |
+| Found | 2026-11-24 |
+| Evidence | useTellPicks starts retry as a no-op ref, and useTell writes picks.retry.current = retry in render, after useLiveLoad. |
+| Why it matters | A caller who forgets the line gets a row that stays ticked after a refused tick; the write is a side effect in render. |
+| Suggestion | Set it in an effect, or let useTellPicks take a getter, so the wiring is not a render side effect. |
+| Decision |  |
+
+### PERF-064
+
+**Searching contacts remounts the rows, whose keys hold the filtered position**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e: searchPeople keys each row by its place in the whole list (tellParts.test.ts). A filtering keystroke at 1,000 contacts: about 40 ms, was about 58 ms; clearing the search still mounts the rows it hid, about 190 ms. 2026-11-24, 39e1: windowed, a search keystroke and clearing it take 9 to 19 ms at 5,000 contacts. |
+| Found | 2026-11-23 |
+| Evidence | The key ends in the index within the filtered list, so each keystroke can remount up to 5,000 rows. Read, not timed. |
+| Why it matters | Typing does mount work that grows with the contacts. |
+| Suggestion | Key by an identity fixed before filtering. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-063
+
+**One tick redraws every row of Tell's contacts and Find new**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e: Tell's PersonRow and Find new's PickItem take no busy flag. At 1,000 made-up contacts (dev build) a Tell tick shows in about 12 ms, was about 250 ms. 2026-11-24, 39e1: with the windowed list, at 5,000 contacts a tick shows in 5 to 20 ms and the web process holds about 440 MB, was about 1.4 GB. |
+| Found | 2026-11-23 |
+| Evidence | The row memo compares busy, which useAction sets and clears around each tick: up to 10,000 renders at 5,000 contacts, and FindNew.tsx:296 the same. Read, not timed. |
+| Why it matters | A tick has 100 ms, and this grows with the list. |
+| Suggestion | Keep busy out of each row's props. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### MOD-308
+
+**Tell's Pick all is decided twice, by withPicks and by pick_all**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-24, 39e1: withPicks says it mirrors tell::pick_all, which picks the first address that Person.email holds. |
+| Found | 2026-11-24 |
+| Evidence | withPicks with emails null flips every person with an email; tell::pick_all (plugins/uplink/backend/src/tell/mod.rs:389) picks each card's first non-empty address, lowercased. |
+| Why it matters | If the backend's rule changes, the row shown at once and the read after it disagree, and the row flips back. |
+| Suggestion | Say in withPicks that it mirrors pick_all, or send explicit addresses for Pick all. |
+| Decision | Accept, a comment in withPicks, in 39e, 2026-11-24. |
+
+### ERR-088
+
+**A read that started before a tick's write can undo the tick for up to half a second**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | 2026-11-24, 39e1: useTellPicks lays ticks no read has shown over each read and retires one once a read that began after its write lands (settleRead, tellParts.test.ts). |
+| Found | 2026-11-24 |
+| Evidence | pick sets the row at once; a read already in flight (from the tick before) lands after it with the old pick, and the read that has it waits for the 500 ms gap (GAP_MS, changes.ts:50). |
+| Why it matters | Ticking two rows quickly can show the second untick itself, then tick again. |
+| Suggestion | Keep the ticks not yet in a read and lay them over each read, dropping a tick once a read that began after its write lands. |
+| Decision | Accept, fix in 39e, 2026-11-24. |
+
+### PERF-069
+
+**The checklist sets up its scroll fade again on every render**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e: the checklist panel's ref is one useCallback, so the scroll fade is set up once. |
+| Found | 2026-11-23 |
+| Evidence | A new callback ref each render, so useScrollFade makes new observers and reads the layout each commit. |
+| Why it matters | Each small update forces a layout read of the list. |
+| Suggestion | One ref with useCallback. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-066
+
+**One contact pick reads and sends the whole Tell state twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | 2026-11-24, 39e: uplink_tell_pick answers with nothing and the row flips at once (withPicks, D-GM-182); a tick now sends the 99 KB state once (1,000 contacts), and Accounts' extra summary call is gone. |
+| Found | 2026-11-23 |
+| Evidence | The command returns the state and its write triggers a second read, with a summary call beside it: about 1 MB a tick at 5,000 contacts. |
+| Why it matters | The second read repeats the first and crowds the tick's 100 ms. |
+| Suggestion | Return an acknowledgement, or skip the read after the page's own write. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
+
+### PERF-065
+
+**Typing the message or subject walks every contact**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-24, 39e: tellPeople is memoized per read and PickList is memo with steady props, so a message keystroke does not redraw the list: about 20 ms at 1,000 contacts. |
+| Found | 2026-11-23 |
+| Evidence | Each character redraws TellContacts: tellPeople's four filters and up to 5,000 elements. |
+| Why it matters | An edit costs work for contacts it does not change. |
+| Suggestion | Memoize the people and PickList, or keep the draft in MessageBox. |
+| Decision | Accept, in chunk 39e, 2026-11-23. |
 
 ### DEP-026
 

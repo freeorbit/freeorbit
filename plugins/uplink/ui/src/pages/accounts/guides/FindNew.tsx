@@ -89,7 +89,6 @@ export function FindNew({
                 <PickItem
                   key={row.organization}
                   row={row}
-                  busy={busy}
                   onTick={tickOne}
                   onAskDelete={onAskDelete ? askDelete : undefined}
                 />
@@ -253,21 +252,23 @@ function PickFoot({
   );
 }
 
+// A row takes no busy flag: a tick sets busy and clears it, which redrew
+// every row twice a tick (PERF-063). A tick names its state, so a second one
+// while the first runs is safe.
 type PickItemProps = {
   row: PickRow;
-  busy: boolean;
   onTick: (organization: string, on: boolean) => void;
   onAskDelete?: (organization: string, on: boolean) => void;
 };
 
 /** One service to tick. Each read makes new rows, so it compares what it shows (PERF-014). */
-const PickItem = memo(function PickItem({ row, busy, onTick, onAskDelete }: PickItemProps) {
+const PickItem = memo(function PickItem({ row, onTick, onAskDelete }: PickItemProps) {
   return (
     <div className={row.held ? styles.rowHeld : styles.row}>
       <div className={styles.pickCell}>
         <Checkbox
           checked={row.ticked && row.held === null}
-          disabled={busy || row.held !== null}
+          disabled={row.held !== null}
           onChange={(event) => onTick(row.organization, event.target.checked)}
         >
           <span className={styles.name}>{row.name}</span>
@@ -279,7 +280,6 @@ const PickItem = memo(function PickItem({ row, busy, onTick, onAskDelete }: Pick
             variant="text"
             size="small"
             className={styles.deleteAsk}
-            disabled={busy}
             onClick={() => onAskDelete(row.organization, !row.deleteAsked)}
           >
             {row.deleteAsked ? "Don't ask Delete account" : "+ Delete account"}
@@ -293,5 +293,5 @@ const PickItem = memo(function PickItem({ row, busy, onTick, onAskDelete }: Pick
 }, samePickItem);
 
 function samePickItem(a: PickItemProps, b: PickItemProps): boolean {
-  return a.busy === b.busy && a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
+  return a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
 }

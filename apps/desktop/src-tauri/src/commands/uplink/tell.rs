@@ -30,7 +30,10 @@ pub async fn uplink_tell_summary(app: AppHandle) -> Result<TellSummary, CommandE
     .await
 }
 
-/// Pick or unpick people by address, or every contact with `all`.
+/// Pick or unpick people by address, or every contact with `all`. It
+/// answers with nothing: the tab flips the row itself, and the read its
+/// write sets off brings the state, so a tick sends the list once (PERF-066,
+/// D-GM-182).
 #[tauri::command]
 #[specta::specta]
 pub async fn uplink_tell_pick(
@@ -38,7 +41,7 @@ pub async fn uplink_tell_pick(
     emails: Vec<String>,
     picked: bool,
     all: bool,
-) -> Result<Tell, CommandError> {
+) -> Result<(), CommandError> {
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         if all {
@@ -46,7 +49,7 @@ pub async fn uplink_tell_pick(
         } else {
             freeorbit_uplink::tell_pick(&ctx, &emails, picked)?;
         }
-        tell_view(core)
+        Ok(())
     })
     .await
 }

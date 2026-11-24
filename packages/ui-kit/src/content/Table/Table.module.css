@@ -64,3 +64,9 @@
 .small {
   font-size: var(--font-size-small);
 }
+
+/* The room of rows not built in a long table (TableGap). */
+.table .gap td {
+  border-top: 0;
+  padding: 0;
+}

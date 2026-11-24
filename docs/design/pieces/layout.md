@@ -47,7 +47,9 @@ The frames a page puts content in: a panel, a well, and framed rows.
 | `Inset quiet` | An "after this step" note | The same, on `--color-shell` |
 | `Rows` | A list of rows | One frame, with `--color-border` lines between rows; `plain` drops the fill |
 | `Row` | One row of `Rows` | At least `--control-height` tall; `compact` has less padding; `open` marks it selected |
+| `WindowedRows` | A list that can pass 500 rows (D-DS-138) | As `Rows`, with only the rows in view built<br>• It scrolls in its own box, a capped box around it, or the page<br>• Each row is measured, so a wrapped row keeps its height (D-DS-137) |
 
+- **A long table** builds only its rows in view with `useRowWindow` and two `TableGap` rows (Table).
 - **One layer.** A panel does not hold another panel. Inside one, use `Panel inner`, an `Inset`, or `Rows`.
 - **A look sets** `--panel-border`, `--panel-radius`, `--panel-padding`, `--panel-fill`, `--panel-shadow`, `--inset-radius`, `--inset-padding`, `--inset-fill`, `--rows-border`, `--rows-radius`, and `--rows-fill`.
 

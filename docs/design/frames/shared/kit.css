@@ -547,6 +547,12 @@
 .fo-Table-small {
   font-size: var(--font-size-small);
 }
+
+/* The room of rows not built in a long table (TableGap). */
+.fo-Table-table .fo-Table-gap td {
+  border-top: 0;
+  padding: 0;
+}
 /* Words that go somewhere (gap 33): underlined under the pointer, with the
    focus ring. `quiet` sits in the window's chrome, `accent` in content. */
 .fo-Link-link {
@@ -2569,6 +2575,11 @@
 .fo-DateField-day:disabled {
   color: var(--color-text-faint);
   cursor: default;
+}
+/* A list that builds only its rows in view (D-DS-138). In a page's flex
+   column, the room of the rows not built must keep its height. */
+.fo-WindowedRows-windowed > * {
+  flex: none;
 }
 /* The frames' `.tabs`: a page's tabs, and its actions at the end of the row. */
 .fo-PageTabs-row {

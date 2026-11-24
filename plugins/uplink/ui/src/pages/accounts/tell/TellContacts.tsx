@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useRef, type ReactNode } from "react";
+import { memo, useCallback, useMemo, type ReactNode } from "react";
 
 import {
   commands,
@@ -8,7 +8,7 @@ import {
   type Person as TellPerson,
   type Tell,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, Placeholder, Rows, SplitPanes, StepNumber, TextArea, TextField } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, ErrorLine, Icon, LoadFailed, Placeholder, SplitPanes, StepNumber, TextArea, TextField, WindowedRows } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../../plugin.ts";
 import { StepHelp } from "../../../parts/StepHelp.tsx";
@@ -18,14 +18,17 @@ import { ConfirmSend, Results } from "./TellResults.tsx";
 import { useTell } from "./useTell.ts";
 import styles from "./TellContacts.module.css";
 
-type RunTell = (action: () => Promise<Tell>) => Promise<unknown>;
+/** A pick by address, or everyone with an address when `emails` is null (D-GM-182). */
+type Pick = (emails: string[] | null, picked: boolean) => void;
 
 // gm-accounts-tell, gm-accounts-tell-confirm, gm-accounts-tell-sent,
 // gm-accounts-tell-guided (GM-19, GM-20). Nothing is sent before the user
 // confirms, and nothing goes anywhere but their own new mailbox.
-export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
-  const flow = useTell(onChange);
+export function TellContacts() {
+  const flow = useTell();
   const { tell, busy, error, loadError, run, retry, send } = flow;
+  // Worked out once a read, not on each keystroke in the message (PERF-065).
+  const people = useMemo(() => (tell ? tellPeople(tell) : null), [tell]);
 
   if (!tell) {
     if (!loadError) return <Placeholder state="loading">Loading your contacts…</Placeholder>;
@@ -33,11 +36,10 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
   }
 
   const archive = archiveFirst(tell);
-  if (archive) return archive;
+  if (archive || !people) return archive;
 
   const site = tell.siteName ?? "your provider";
   const from = tell.newAddress ?? "your new address";
-  const people = tellPeople(tell);
   const guided = !tell.canSend && !tell.needsSignIn;
 
   if (flow.showResults && !tell.sending) {
@@ -66,7 +68,7 @@ export function TellContacts({ onChange }: { onChange: (tell: Tell) => void }) {
             busy={busy}
             search={flow.search}
             onSearch={flow.setSearch}
-            run={run}
+            onPick={flow.pick}
           />
         }
         end={
@@ -161,8 +163,11 @@ function GoFirst({ title, part, label, children }: { title: string; part: "prepa
   );
 }
 
-/** Who to tell: the search, pick all or none, and a row per contact. */
-function PickList({
+/**
+ * Who to tell: the search, pick all or none, and a row per contact. Its props
+ * hold still while the message is typed, so typing does not redraw the list (PERF-065).
+ */
+const PickList = memo(function PickList({
   tell,
   pickable,
   picked,
@@ -170,7 +175,7 @@ function PickList({
   busy,
   search,
   onSearch,
-  run,
+  onPick,
 }: {
   tell: Tell;
   pickable: number;
@@ -179,16 +184,11 @@ function PickList({
   busy: boolean;
   search: string;
   onSearch: (text: string) => void;
-  run: RunTell;
+  onPick: Pick;
 }) {
   const shown = useMemo(() => searchPeople(tell.people, search), [tell, search]);
   // One handler for every row, so a re-read redraws only the rows that changed (PERF-030).
-  const latestRun = useRef(run);
-  latestRun.current = run;
-  const onPick = useCallback(
-    (email: string, picked: boolean) => void latestRun.current(() => unwrap(commands.uplinkTellPick([email], picked, false))),
-    [],
-  );
+  const pickOne = useCallback((email: string, on: boolean) => onPick([email], on), [onPick]);
   return (
     <section className={styles.people}>
       <div className={styles.listHead}>
@@ -205,21 +205,24 @@ function PickList({
         onChange={(event) => onSearch(event.target.value)}
       />
       <div className={styles.pickRow}>
-        <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], true, true)))}>
+        <Button variant="text" size="small" disabled={busy} onClick={() => onPick(null, true)}>
           Pick all
         </Button>
-        <Button variant="text" size="small" disabled={busy} onClick={() => void run(() => unwrap(commands.uplinkTellPick([], false, true)))}>
+        <Button variant="text" size="small" disabled={busy} onClick={() => onPick(null, false)}>
           Pick none
         </Button>
         <span className={styles.hint}>From the contacts in your archive</span>
       </div>
       {tell.countNote && <p className={styles.quiet}>{tell.countNote}</p>}
-      <Rows className={styles.rows}>
-        {shown.length === 0 && <p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
-        {shown.map((person, n) => (
-          <PersonRow key={`${person.email ?? person.name}-${n}`} person={person} busy={busy} onPick={onPick} />
-        ))}
-      </Rows>
+      {/* Only the rows in view are built, so 5,000 contacts cost a screenful (gap 46, D-DS-138). */}
+      <WindowedRows
+        className={styles.rows}
+        items={shown}
+        rowKey={(entry) => entry.key}
+        estimate={56}
+        renderRow={(entry) => <PersonRow person={entry.person} onPick={pickOne} />}
+        empty={<p className={`${styles.quiet} ${styles.empty}`}>No contacts match.</p>}
+      />
       {noEmail > 0 && (
         <p className={styles.hint}>
           {counted(noEmail, "contact has", "contacts have")} no email address and cannot be told.
@@ -231,7 +234,7 @@ function PickList({
       </p>
     </section>
   );
-}
+});
 
 /** The subject and message, saved when the user leaves a field, and the assistant's draft button. */
 function MessageBox({
@@ -454,15 +457,18 @@ function GuidedSteps({
   );
 }
 
-type PersonRowProps = { person: TellPerson; busy: boolean; onPick: (email: string, picked: boolean) => void };
+type PersonRowProps = { person: TellPerson; onPick: (email: string, picked: boolean) => void };
 
-/** One contact. Each read sends new objects, so a row compares what it shows (PERF-030). */
-const PersonRow = memo(function PersonRow({ person, busy, onPick }: PersonRowProps) {
+/**
+ * One contact. Each read sends new objects, so a row compares what it shows
+ * (PERF-030). It takes no busy flag, which redrew every row twice a tick (PERF-063).
+ */
+const PersonRow = memo(function PersonRow({ person, onPick }: PersonRowProps) {
   const onToggle = () => person.email && onPick(person.email, !person.picked);
   const tag = person.outcome === "sent" ? "Sent" : person.outcome === "told" ? "Told" : person.outcome === "failed" ? "Failed" : null;
   return (
     <label className={person.email ? styles.person : `${styles.person} ${styles.off}`}>
-      <Checkbox checked={person.picked} disabled={busy || !person.email} onChange={onToggle} />
+      <Checkbox checked={person.picked} disabled={!person.email} onChange={onToggle} />
       <span className={styles.who}>
         <span className={styles.strong}>{person.name}</span>
         <span className={styles.hint}>{person.email ?? "No email address"}</span>
@@ -473,5 +479,5 @@ const PersonRow = memo(function PersonRow({ person, busy, onPick }: PersonRowPro
 }, samePersonRow);
 
 function samePersonRow(a: PersonRowProps, b: PersonRowProps): boolean {
-  return a.busy === b.busy && a.onPick === b.onPick && sameRow(a.person, b.person);
+  return a.onPick === b.onPick && sameRow(a.person, b.person);
 }

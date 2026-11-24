@@ -101,6 +101,7 @@ None.
 | Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 |
 | Q-140 | 40 screens the 37f deep run flagged but no one has read in full, among them Catalog boxes and Accounts assistant panes cut short. Which are faults? | designer | developer | none | 2026-11-19 |
 | Q-141 | 57 screens have never been shot and accepted, 39c's 22 and the gallery's 35, and leave the due list at each merge after a deferral. Does any hold a fault? | designer | developer | none | 2026-11-23 |
+| Q-143 | Is a windowed list worth it for Tell at thousands of contacts, given its memory? | owner | developer | GM-19 | 2026-11-24 |
 
 - **Q-139.** The app says "The reworded letter is beside yours. Nothing changes until you choose Use this." where the frame shows the model's reply naming what it kept. Found in 37f's rerun; the address field clipping there is fixed.
   - Revisit when: the next Downlink assistant chunk, or the designer's next frame review.
@@ -237,8 +238,11 @@ None.
 - **Q-141.** Revisit when: the next screen review run: run them by name beside it
 - **Q-141.** Ken deferred them with 39b1's review, and again with 39b2's, both 2026-11-23. A deferral keeps only screens that have a mark (the kit fault in the troubleshooting log), so their names are kept here.
 - **Q-141.** Ken deferred them again with 39d's review, 2026-11-24, with the 379 due screens.
+- **Q-141.** 39e1, 2026-11-24: Ken chose a run of 39e1's 14 screens; 13 accepted. app-gallery-boxes is left out: the gallery frames draw every Box row shorter than the app, the new windowed sample too (4 rows in the app, 5 in the frame).
   - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.
   - 39c's, Uplink Accounts and Guides: `gm-accounts-checklist-none`, `gm-accounts-scan-needs-archive`, `gm-accounts-scan-none`, `gm-accounts-tell-loading`, `gm-accounts-tell-needs-archive`, `gm-guides-find-none`, `gm-guides-review-none`, `gm-guides-shiplist-none`.
   - 39c's, Uplink's other parts: `gm-finish-failed`, `gm-move-failed`, `gm-move-needs-prepare`, `gm-prepare-providers-loading`, `gm-prepare-setup-none`, `gm-prepare-size-none`.
+- **Q-143.** Revisit when: a chunk touches Tell's list, or a user reports thousands of contacts
+- **Q-143.** 39e, 2026-11-24: with 5,000 made-up contacts the dev app's web process goes from 420 MB to about 1.4 GB on opening Tell, and one tick passes the test app's 1.5 GB cap; at 1,000 it adds about 220 MB. Ken dropped the 5,000 timing (D-GM-183).

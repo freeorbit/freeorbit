@@ -18,11 +18,15 @@ import {
   Row,
   Rows,
   SelectableRow,
+  WindowedRows,
   SplitPanes,
   Status,
 } from "@freeorbit/ui-kit";
 
 import { nothing, type PieceSamples } from "../types.ts";
+
+/** A long list for the windowed rows sample. */
+const MANY = Array.from({ length: 2000 }, (_, n) => n + 1);
 
 export const boxes: PieceSamples = {
   piece: "Box",
@@ -55,6 +59,19 @@ export const boxes: PieceSamples = {
           <Row compact trail={<Pill>Finance</Pill>}>Chase</Row>
           <Row compact>Wise</Row>
         </Rows>
+      ),
+    },
+    {
+      // Gap 46, D-DS-138: the same frame and lines, with only the rows in view built.
+      title: "windowed rows, 2,000 in a capped box",
+      node: (
+        <WindowedRows
+          style={{ maxHeight: "calc(var(--control-height) * 5)", overflowY: "auto" }}
+          items={MANY}
+          rowKey={(n) => n}
+          estimate={36}
+          renderRow={(n) => <Row compact>Contact {n}</Row>}
+        />
       ),
     },
     {
