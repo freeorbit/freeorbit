@@ -41,3 +41,10 @@
   position: relative;
   min-width: 0;
 }
+
+/* A sample's box with a capped height that scrolls, for the windowed
+   lists (UI-034, D-DS-138). */
+.capped {
+  max-height: calc(var(--control-height) * 6);
+  overflow-y: auto;
+}

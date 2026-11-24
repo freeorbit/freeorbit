@@ -2697,20 +2697,29 @@
   outline-offset: var(--focus-ring-inset);
 }
 
-.fo-ListGroup-rows > * {
+/* A row's corners: none, but the first and last follow the group's, so a
+   selected row's frame is not cut off. One less than the group, for its
+   border. The windowed form (D-DS-138) wraps each row in a measured box, and
+   the row inside takes the same corners (MOD-312). */
+.fo-ListGroup-rows {
+  --row-corner: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+}
+
+.fo-ListGroup-rows > *,
+.fo-ListGroup-rows > [data-index] > * {
   border-radius: 0;
 }
 
-/* The first and last rows follow the group's corners, so a selected row's
-   frame is not cut off. One less than the group, for its border. */
-.fo-ListGroup-rows > :first-child {
-  border-top-left-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-  border-top-right-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+.fo-ListGroup-rows > :first-child,
+.fo-ListGroup-rows > [data-index]:first-child > * {
+  border-top-left-radius: var(--row-corner);
+  border-top-right-radius: var(--row-corner);
 }
 
-.fo-ListGroup-rows > :last-child {
-  border-bottom-left-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-  border-bottom-right-radius: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
+.fo-ListGroup-rows > :last-child,
+.fo-ListGroup-rows > [data-index]:last-child > * {
+  border-bottom-left-radius: var(--row-corner);
+  border-bottom-right-radius: var(--row-corner);
 }
 .fo-AppLogo-logo {
   flex: none;

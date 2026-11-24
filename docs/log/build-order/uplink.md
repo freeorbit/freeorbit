@@ -227,3 +227,6 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-24: 39e started on `uplink/39e-long-lists`: a tick and a search in Tell's and Find new's lists cost what changed (PERF-063 to PERF-066, PERF-069).
 - 2026-11-24: 39e split on Ken's word into 39e1 (fixes, the windowed list piece, Tell's lists) and 39e2 (Review, Requests, the 600-row lists), from the list survey (D-DS-138).
 - 2026-11-24: 39e1 done: ticks show at once and send the list once (D-GM-182), the windowed list piece (D-DS-137, D-DS-138), Tell's lists built only in view: 5,000 contacts at about 440 MB, a tick in 5 to 20 ms. 39e2 next.
+- 2026-11-24: 39e2 started on `uplink/39e2-long-lists`: the windowed list made generic, then every list that can pass 500 rows (gap 46, D-DS-138, PERF-073).
+- 2026-11-24: 39e2 split on Ken's word into 39e2a (the generic piece, PERF-WINDOW, the checklist, Requests) and 39e2b (Guides lists, scan, dialogs); branch renamed `uplink/39e2a-generic-window`.
+- 2026-11-24: 39e2a done: the generic windowed list (groups, reveal, observers), PERF-WINDOW (D-WF-103), the checklist and Requests drawn only in view; deep then light review. 39e2b next.

@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-185 | 2026-11-24 | 39e2 times each long list before and after on downlink-large-mix for Requests, and on 600 made-up services seeded by SQL for the Uplink lists. | No spec or generator change, as 39e1 did (Ken, 2026-11-24). | active |
 | D-GM-184 | 2026-11-24 | 39e times Tell at 5,000 made-up contacts again once its list builds only the rows in view, beside the 1,000 before. | With the windowed list the 5,000 timing fits the test cap (Ken, 2026-11-24). | active |
 | D-GM-182 | 2026-11-24 | A Tell pick answers with nothing: the row flips at once and the one data-changed read brings the state (PERF-066). | One read a tick instead of two, and no read the page must skip (Ken, 2026-11-24). | active |
 | D-GM-180 | 2026-11-24 | Tell's Retry sends to everyone picked and not yet sent, as the send job does, and its confirmation counts and names them all (Q-142, UI-031). | One send set keeps the confirmation true at no backend cost, and equals retrying the failed when nobody else waits (Ken, 2026-11-24). | active |

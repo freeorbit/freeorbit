@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { Person, TellSummary } from "@freeorbit/plugin-client";
 
-import { resultsAfterRead, retryLabel, tellResults, tellStatus } from "./tellStatus.ts";
+import { resultsAfterRead, retryLabel, tellStatus } from "./tellStatus.ts";
 
 const summary = (picked: number, pending: number, byHand = false, nobody = false): TellSummary => ({
   nobody,
@@ -33,8 +33,7 @@ const person = (name: string, picked: boolean, outcome: Person["outcome"]): Pers
   message: outcome === "failed" ? "The server asked to try again later." : "",
 });
 
-// After a send with failures, one person picked since and one a paused send
-// did not reach: Retry sends to all four left, so it must say four (UI-031, D-GM-180).
+// After a send with failures, one person picked since and one a paused send did not reach.
 const afterFailures = [
   person("Ada", true, "sent"),
   person("Zoe", true, "failed"),
@@ -44,15 +43,8 @@ const afterFailures = [
   person("Kim", false, null),
 ];
 
-test("Results counts everyone a retry sends to, not only the failed (UI-031, D-GM-180)", () => {
-  const results = tellResults(afterFailures);
-  assert.deepEqual(
-    results.left.map((p) => p.name),
-    ["Zoe", "Hanako", "Ola", "Jurgen"],
-  );
-  assert.equal(results.failed.length, 2);
-  assert.equal(results.sent.length, 1);
-  assert.equal(retryLabel(results.failed.length, results.left.length), "Send to the 4 left");
+test("Retry's button says retry only when only failed people are left (D-GM-180)", () => {
+  assert.equal(retryLabel(2, 4), "Send to the 4 left");
   assert.equal(retryLabel(2, 2), "Retry the 2");
 });
 

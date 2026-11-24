@@ -71,6 +71,8 @@ The hot-paths doc, from `review.hotPaths` in the config, says which paths are ho
 ## This project's
 
 <!-- wf:local performance -->
+- **PERF-WINDOW.** A list that can pass 500 rows draws only the rows in view, with the ui-kit's `WindowedRows`, or `useRowWindow` and `TableGap` for a table, and the hot-paths doc's data table names its largest count (added 2026-11-24, D-WF-103, D-DS-138).
+  - Look for a `.map` over data that grows with the user, such as contacts, services, requests, or found guides, drawn into a list with no windowing.
 <!-- /wf:local performance -->
 
 ## Sources

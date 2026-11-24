@@ -48,6 +48,7 @@ One group of a list: a head that opens and closes it, and its rows in one framed
 | Rows | Flat [SelectableRows](#selectablerow) in one frame, with `--color-border` lines between them |
 
 - **Head override.** `head` takes the head's place, such as reorder arrows, and the group then stays open.
+- **Long.** A group that can pass 500 rows takes `rows` in place of children and builds only the rows in view of its scroll box, with the same look; `rows.reveal` scrolls a row into view, such as the open one (D-DS-138, PERF-WINDOW).
 - **Frame.** The frame, the fill, and the lines between rows are [Box's framed rows](layout.md#box), so a look sets them once, with `--rows-border`, `--rows-radius`, and `--rows-fill` (D-DS-095).
 - **Keyboard.** The head is a `button` with `aria-expanded`. A focused row draws its ring inside the frame (D-DS-124).
 

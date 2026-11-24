@@ -151,7 +151,7 @@ Shared React components that match the frames. The shell and every plugin UI use
   | `content/` | What a page shows. Each piece is in [content.md](../design/pieces/content.md) |
   | `feedback/` | State and answers. Each piece is in [feedback.md](../design/pieces/feedback.md) |
   | `text/` | Pure text helpers several pieces and pages use: `format`, `dayText`, exported as `@freeorbit/ui-kit/format` |
-  | `hooks/` | Shared React hooks: `useCloseOnOutside`, and `useScrollFade`, which fades a scroll area with more below |
+  | `hooks/` | Shared React hooks<br>• `useCloseOnOutside`<br>• `useScrollFade`: fades a scroll area with more below<br>• `useRowWindow`: the rows in view of a long list (D-DS-138) |
 
 ### `packages/plugin-client`
 

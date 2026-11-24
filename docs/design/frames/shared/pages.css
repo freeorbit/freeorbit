@@ -53,6 +53,13 @@
   position: relative;
   min-width: 0;
 }
+
+/* A sample's box with a capped height that scrolls, for the windowed
+   lists (UI-034, D-DS-138). */
+.app-Gallery-capped {
+  max-height: calc(var(--control-height) * 6);
+  overflow-y: auto;
+}
 .app-DataDialogs-fields {
   display: flex;
   flex-direction: column;
@@ -3364,6 +3371,17 @@ label.dr-Requests-choice {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+}
+
+/* Results' columns keep their widths whichever rows are built, so scrolling a
+   long, windowed table does not move them (PERF-077). The result column takes
+   what is left. */
+.gm-TellContacts-colPerson {
+  width: 30%;
+}
+
+.gm-TellContacts-colAddress {
+  width: 35%;
 }
 /* The part fills the window, so its step panel reaches the foot as the frames draw it. */
 .gm-Finish-page {

@@ -41,13 +41,20 @@ export function withPicks(tell: Tell, emails: string[] | null, picked: boolean):
   return { ...tell, people };
 }
 
-/** Who can be told, who is picked, and who of those is still waiting. */
-export function tellPeople(tell: Tell) {
+/**
+ * Who can be told, who is picked, and of those who was sent or told, who it
+ * failed for, and who is still waiting: those a send or a retry sends to, as
+ * the backend's `to_send` does (UI-031, D-GM-180). The one place the Tell tab
+ * works out who a send goes to (MOD-310).
+ */
+export function tellPeople(tell: Pick<Tell, "people">) {
   const withEmail = tell.people.filter((p) => p.email);
   const picked = withEmail.filter((p) => p.picked);
   return {
     withEmail,
     picked,
+    sent: picked.filter((p) => !stillToTell(p)),
+    failed: picked.filter((p) => p.outcome === "failed"),
     pending: picked.filter(stillToTell),
     noEmail: tell.people.length - withEmail.length,
   };

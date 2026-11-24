@@ -85,3 +85,21 @@ test("a read that began before a tick's write keeps the tick, and a later read r
   assert.deepEqual(fresh.tell.people.map((p) => p.picked), [false, true]);
   assert.equal(fresh.pending.length, 0);
 });
+
+// UI-031, D-GM-180: after a send with failures, one person picked since and
+// one a paused send did not reach: a retry sends to all four left, not only
+// the two it failed for (TEST-059: the rule's test sits with the rule).
+test("everyone picked and not yet sent is pending, the failed among them", () => {
+  const people = [
+    person("Ada", "ada@example.org", true, "sent"),
+    person("Zoe", "zoe@example.org", true, "failed"),
+    person("Hanako", "hanako@example.org", true, "failed"),
+    person("Ola", "ola@example.org", true),
+    person("Jurgen", "jurgen@example.org", true),
+    person("Kim", "kim@example.org"),
+  ];
+  const { pending, failed, sent } = tellPeople({ people });
+  assert.deepEqual(pending.map((p) => p.name), ["Zoe", "Hanako", "Ola", "Jurgen"]);
+  assert.equal(failed.length, 2);
+  assert.equal(sent.length, 1);
+});
