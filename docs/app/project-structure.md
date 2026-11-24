@@ -51,6 +51,7 @@ freeorbit/
     design/               Renders the design frames, checks them, and writes the icon sheet
     release/              Version bump and check, and the update feed writer
     check/                Scripts the checks run, such as the touched packages' Rust tests
+    workflow/             Updates the workflow kit to a new tag
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
@@ -239,6 +240,9 @@ None of these knows any feature.
   - It prepares every SQL string literal in `src/` outside test modules, so a table or column the schema lacks fails, even in code no test runs.
   - A `format!` template has each `{NAME}` filled from the file's string constants, then is prepared too. One with `{}` is counted, not checked, and a name that is not a constant warns until 38v, then fails (D-APP-090).
 - `pnpm test:times` runs each Rust test binary through `tools/check/test-times.mjs`, writes every test's time to `.cache/test-times.json`, prints the slowest ten, and names a test over 5 s without failing (D-APP-074). It sets `RUSTC_BOOTSTRAP=1` for that run only, for libtest's per-test times. It is not a `pnpm check` step.
+- `pnpm kit:bump [vX.Y.Z]` runs `tools/workflow/kit-bump.mjs`, which moves the kit to its latest tag, or the one named, starting a `workflow/kit-vX-Y-Z` branch when on `main`.
+  - It pins the tag in `package.json` and `.claude/settings.json`, installs, syncs the docs and OpenCode, and updates Claude Code's kit plugins, keeping the settings file's key order.
+  - It runs `wf doctor`, `doc:check`, and `ai:check`, and commits nothing. It ends with each new version's heading from the kit's CHANGELOG and every "To upgrade" line.
 - `pnpm check:tools` is `wf tools`, and the branch hooks are the kit's `wf hooks`, installed by `prepare`.
 - `pnpm doc:check`, `doc:facts`, and `doc:find` run the workflow kit's `wf` commands, as in [ai-tools.md](../workflow/ai-tools.md#the-workflow-kit). The kit reads `.workflow/config.json`.
 - The frame checks (each frame's row, picture, and storyboard) and the Screens status line are the kit's design plugin's, inside `wf doc:check` and `wf doc:facts`.

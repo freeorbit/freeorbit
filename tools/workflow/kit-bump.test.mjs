@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import {
+  branchName,
+  changesBetween,
+  compareTags,
+  pinPackageJson,
+  pinSettings,
+  readPin,
+  releaseTags,
+} from "./kit-bump.mjs";
+
+const repo = "freeorbit/freeorbit-workflow";
+
+test("the newest release tag is found by version, not by text", () => {
+  const out = [
+    "aaa\trefs/tags/v1.9.1",
+    "bbb\trefs/tags/v1.9.1^{}",
+    "ccc\trefs/tags/v1.10.0",
+    "ddd\trefs/tags/v1.2.0",
+    "eee\trefs/tags/v2.0.0-rc.1",
+    "",
+  ].join("\n");
+  assert.deepEqual(releaseTags(out), ["v1.2.0", "v1.9.1", "v1.10.0"]);
+  assert.ok(compareTags("v1.10.0", "v1.9.1") > 0);
+  assert.equal(compareTags("v1.22.1", "v1.22.1"), 0);
+});
+
+test("the pin is read from package.json and moved with nothing else changed", () => {
+  const text = `{\n  "devDependencies": {\n    "freeorbit-workflow": "github:${repo}#v1.20.1"\n  }\n}\n`;
+  assert.deepEqual(readPin(text), { repo, tag: "v1.20.1" });
+  assert.equal(pinPackageJson(text, repo, "v1.20.1", "v1.22.1"), text.replace("v1.20.1", "v1.22.1"));
+  assert.throws(() => readPin(`{"devDependencies":{"freeorbit-workflow":"^1.0.0"}}`), /not github/);
+});
+
+test("the settings keep their key order, and name the kit's enabled plugins", () => {
+  const text = `{
+  "enabledPlugins": {
+    "core@freeorbit-workflow": true,
+    "review@freeorbit-workflow": true,
+    "other@elsewhere": true
+  },
+  "extraKnownMarketplaces": {
+    "freeorbit-workflow": {
+      "source": {
+        "source": "github",
+        "repo": "${repo}",
+        "ref": "v1.20.1"
+      }
+    }
+  },
+  "hooks": {}
+}
+`;
+  const pinned = pinSettings(text, repo, "v1.22.1");
+  assert.equal(pinned.text, text.replace('"ref": "v1.20.1"', '"ref": "v1.22.1"'));
+  assert.equal(pinned.marketplace, "freeorbit-workflow");
+  assert.deepEqual(pinned.plugins, ["core@freeorbit-workflow", "review@freeorbit-workflow"]);
+  assert.throws(() => pinSettings("{}", repo, "v1.22.1"), /no marketplace/);
+});
+
+test("a branch name has no dots", () => {
+  assert.equal(branchName("v1.22.1"), "workflow/kit-v1-22-1");
+});
+
+test("the change log gives each version in range, with its upgrade lines", () => {
+  const changelog = [
+    "# Changelog",
+    "## v1.22.1: Show password",
+    "- Nothing to change in a project.",
+    "## v1.22.0: team sign-in by password",
+    "- **To upgrade:** send each person a new invite link.",
+    "## v1.21.0: one page stays local",
+    "## v1.20.1: health probe",
+    "- **To upgrade:** never shown, already installed.",
+  ].join("\n");
+  assert.deepEqual(changesBetween(changelog, "v1.20.1", "v1.22.0"), [
+    { heading: "v1.22.0: team sign-in by password", upgrade: ["**To upgrade:** send each person a new invite link."] },
+    { heading: "v1.21.0: one page stays local", upgrade: [] },
+  ]);
+});
