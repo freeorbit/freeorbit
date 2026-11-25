@@ -1,10 +1,9 @@
-/* A grouped list in one Rows frame (D-DS-145, D-DS-146). The frame, its fill
-   and corners are Box's framed rows; a line falls between the strips and the
-   rows box, and between every row. */
-.frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+/* A grouped list in one Rows frame (D-DS-145, D-DS-146): the frame, its strips
+   and its rows' lines are WindowedRows' (MOD-321). */
+
+/* The grouped list: it never pushes its column wider, and carries the focus rule below. */
+.group {
+  min-width: 0;
 }
 
 /* The rows sit in under the group's name: past the chevron and its gap. */
@@ -12,21 +11,8 @@
   --row-indent: calc(var(--space-3) + var(--control-height-tight) + var(--space-2));
 }
 
-/* The rows' box. It scrolls only when the page gives it a scroll with
-   `bodyClassName`; else the rows scroll with the box around the frame. A row
-   is a measured wrapper, so its line is on the wrapper; the empty room of the
-   rows not built (`data-gap`) takes none. */
-.body {
-  flex: 1;
-  min-height: 0;
-}
-
-.body > * + :not([data-gap]) {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
 /* Inside, since the frame cuts what is outside it (D-DS-124). */
-.body [role="option"]:focus-visible,
+.group [role="option"]:focus-visible,
 .toggle:focus-visible {
   outline-offset: var(--focus-ring-inset);
 }

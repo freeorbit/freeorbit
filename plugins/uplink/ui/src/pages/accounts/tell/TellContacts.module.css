@@ -128,9 +128,6 @@
   cursor: pointer;
 }
 
-.person + .person {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .off {
   color: var(--color-text-muted);

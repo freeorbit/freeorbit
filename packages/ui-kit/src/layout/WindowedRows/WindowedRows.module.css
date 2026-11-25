@@ -3,3 +3,21 @@
 .windowed > * {
   flex: none;
 }
+
+/* With a head or a foot strip (D-DS-146): the frame holds the strips and the
+   rows' box. A row is a measured wrapper, so its line is on the wrapper; the
+   empty room of the rows not built (`data-gap`) takes none. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.body > * + :not([data-gap]) {
+  border-top: var(--border-width) solid var(--color-border);
+}

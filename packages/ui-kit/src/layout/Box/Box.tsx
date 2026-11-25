@@ -22,7 +22,12 @@ export function Panel({ tight, inner, className, ...rest }: DivProps & { tight?:
  * well of an "after this step" note.
  */
 export function Inset({ quiet, className, ...rest }: DivProps & { quiet?: boolean }) {
-  return <div className={join(styles.inset, quiet && styles.quiet, className)} {...rest} />;
+  return <div className={insetClass(quiet, className)} {...rest} />;
+}
+
+/** The well's drawing, for a well that is not a `div`, such as a dialog's `ul` of what happens (D-DS-144). */
+export function insetClass(quiet?: boolean, className?: string): string {
+  return join(styles.inset, quiet && styles.quiet, className);
 }
 
 /**
@@ -42,9 +47,11 @@ export function rowsClass(plain?: boolean): string {
  * A tinted strip at the top of a `Rows` frame (D-DS-146), such as Tick all, a
  * count, or a list's own words. Its first child is the frame's first row, so
  * the frame's line falls under it. A child marked `rowsEnd` sits at the end.
+ * `heading` is a head that names the list and holds its controls, such as a
+ * run's progress and Stop, in body text.
  */
-export function RowsHead({ className, ...rest }: DivProps) {
-  return <div className={join(styles.strip, styles.head, className)} {...rest} />;
+export function RowsHead({ heading, className, ...rest }: DivProps & { heading?: boolean }) {
+  return <div className={join(styles.strip, styles.head, heading && styles.heading, className)} {...rest} />;
 }
 
 /** A muted strip at the bottom of a `Rows` frame (D-DS-146), such as a total or a note. */
@@ -54,6 +61,11 @@ export function RowsFoot({ className, ...rest }: DivProps) {
 
 /** The class that puts a strip's child at its end. */
 export const rowsEnd = styles.end;
+
+/** The framed row's drawing, for a row the page draws as its own element, such as a `label` in a `ul` (D-DS-140). */
+export function rowClass(compact?: boolean): string {
+  return join(styles.row, compact && styles.compact);
+}
 
 /**
  * One row of `Rows`, the frames' `.row`: its main part grows, and `trail`

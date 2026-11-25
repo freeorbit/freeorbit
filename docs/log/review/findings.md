@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 4a8b543e on 2026-11-25, diff, plus uncommitted changes.
+Last reviewed: cd56711d on 2026-11-26, diff, plus uncommitted changes.
 Deep reviewed: 1443876a on 2026-11-25.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `4a8b543e..cd56711d` and uncommitted | 2026-11-26 | diff |
 | `1443876a..4a8b543e` and uncommitted | 2026-11-25 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -32,7 +33,6 @@ Three groups, by what is left to do:
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
 | [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
-| [UI-035](#ui-035) | Low | accepted | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
@@ -71,21 +71,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-320](#mod-320) | Low | fixed | Choices finds a row by name to get back the row it just mapped | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:239 |
-| [MOD-319](#mod-319) | Low | fixed | The toggle of a shut group is written twice, in Find new and Review | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:71 |
-| [NAME-027](#name-027) | Low | fixed | Two Uplink files name a private component Row, the ui-kit piece's name | plugins/uplink/ui/src/pages/move/ChoiceTable.tsx:46 |
-| [PERF-075](#perf-075) | High | fixed | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
-| [PERF-079](#perf-079) | High | fixed | A page split into groups of 200 rows or fewer builds every row | packages/ui-kit/src/hooks/useRowWindow.ts:112 |
+| [CMT-083](#cmt-083) | Low | fixed | An old comment above .consequence still describes its grey box | apps/desktop/src/routes/catalog/Catalog.module.css:211 |
+| [NAME-028](#name-028) | Low | fixed | RowGroup names two types: the ui-kit's and the checklist's | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:7 |
+| [MOD-321](#mod-321) | Low | fixed | ListGroup and WindowedRows each draw the same strip-and-rows frame | packages/ui-kit/src/content/ListGroup/ListGroup.tsx:76 |
+| [UI-035](#ui-035) | Low | fixed | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
 | [TEST-062](#test-062) | Low | fixed | The paused-state table works out each row's launch choice from its name | tools/testdata/src/app/states.rs:311 |
 | [TEST-061](#test-061) | Low | fixed | Launch's fallback when Resume cannot resume jobs has no test | apps/desktop/src/router.tsx:46 |
 | [TEST-060](#test-060) | Low | fixed | One tellPeople test repeats the UI-031 test, and two still cast to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellParts.test.ts:55 |
 | [NAME-026](#name-026) | Low | fixed | RunPanel's local Rows has the ui-kit Rows' name | plugins/uplink/ui/src/pages/accounts/guides/RunPanel.tsx:28 |
 | [CMT-082](#cmt-082) | Low | fixed | Two docs and a comment still describe the plain Table | docs/design/design-system.md:168 |
-| [UI-036](#ui-036) | Low | fixed | Two pages reach inside Table to change its layout and naming cell | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:3 |
 | [MOD-318](#mod-318) | Low | fixed | The Settings groups' Props type is declared twice | apps/desktop/src/routes/settings/LaunchGroup.tsx:12 |
 | [MOD-317](#mod-317) | Low | fixed | The checklist's panel ref is written and never read | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:41 |
-| [PERF-071](#perf-071) | Low | fixed | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
-| [UI-022](#ui-022) | Low | fixed | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 
 ## Open
 
@@ -99,6 +95,7 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | low |
 | Rule | PERF-011 |
+| Note | 2026-11-26: the 39g2b run saw it again, with Requests' new Set(collapsed) each render; still within budget. |
 | Found | 2026-11-25 |
 | Evidence | ServiceGroups replaces the memoized ServiceGroup; it builds new groups, items and renderRow on every render, and ListGroup rebuilds its entries (about 650 small objects at 600 rows) on each tick, open or keystroke. ServiceRow stays memoized and only a screenful is drawn. |
 | Why it matters | A fixed O(n) allocation per render, well within the open and tick budgets. |
@@ -152,22 +149,6 @@ Three groups, by what is left to do:
 | Why it matters | One tick costs the whole list. Developer build only, and no size is recorded for it. |
 | Suggestion | If the count can pass 500, window it with useRowWindow and TableGap as TellResults does, and add the count to the hot-paths data table. |
 | Decision | Defer, 2026-11-25. |
-
-### UI-035
-
-**Scan's found list is still drawn inside a second box**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-25 |
-| Evidence | ScanTab.module.css:43-52 .found draws a border, radius and fill; :61-70 .list inside draws a second border; :77-84 draws its own row lines; .list li:first-child { border-top: 0 } is written twice. D-DS-142 and D-DS-140 say one frame, drawn by the pieces. |
-| Why it matters | Scan shows the box-in-a-box D-DS-142 removes, and a page copy of the Rows frame. |
-| Suggestion | 39g2 redraws Scan (gm-accounts-scan): draw it with WindowedRows or WindowedList, take .found and .list off the boxes allow list, drop the duplicate rule. |
-| Decision | Accept, fix in 39g2, 2026-11-25. |
 
 ### MOD-249
 
@@ -708,43 +689,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-320
+### CMT-083
 
-**Choices finds a row by name to get back the row it just mapped**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-25: fixed in 39g2a: ChoiceRow carries the caller's row (of), so Choices and Copy search nothing. |
-| Found | 2026-11-25 |
-| Evidence | onToggle={(row) => onToggle(rows.find((r) => r.name === row.name)!)} maps rows to ChoiceRow, then searches rows by name with a non-null assertion. |
-| Why it matters | An O(n) search per click and an assertion that names are unique. |
-| Suggestion | Have ChoiceTable carry the caller's row, so no search is needed. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### MOD-319
-
-**The toggle of a shut group is written twice, in Find new and Review**
+**An old comment above .consequence still describes its grey box**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-25: fixed in 39g2a: useShutGroups beside ListGroup, used by Find new and Review. |
-| Found | 2026-11-25 |
-| Evidence | FindNew.tsx toggle and Review.tsx toggleRun both hold a ReadonlySet of ids and the same delete-or-add body. |
-| Why it matters | Each page that takes the grouped ListGroup writes the same open and close state again. |
-| Suggestion | One small hook beside ListGroup, such as useShutGroups returning the set and its toggle. |
-| Decision | Accept, fix now, 2026-11-25. |
+| Rule | CS-CMT |
+| Note | 2026-11-26: fixed in 39g2b: the old grey-box comment is gone. |
+| Found | 2026-11-26 |
+| Evidence | 'Plain lines in a grey box, as the dialog frames draw them' sits above the new Inset well comment; the rule no longer draws a box. |
+| Why it matters | Two comments say opposite things. |
+| Suggestion | Delete the old line. |
+| Decision | Accept, fix now, 2026-11-26. |
 
-### NAME-027
+### NAME-028
 
-**Two Uplink files name a private component Row, the ui-kit piece's name**
+**RowGroup names two types: the ui-kit's and the checklist's**
 
 | Field | Value |
 | --- | --- |
@@ -752,45 +716,45 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-NAME |
-| Note | 2026-11-25: fixed in 39g2a: ChoiceLine and ShipLine. |
-| Found | 2026-11-25 |
-| Evidence | ChoiceTable.tsx:46 and ShipRows.tsx declare function Row; FindNew.tsx and Review.tsx import Row from the ui-kit. |
-| Why it matters | One word, two meanings, as NAME-026. |
-| Suggestion | Name them ChoiceLine and ShipLine. |
-| Decision | Accept, fix now, 2026-11-25. |
+| Note | 2026-11-26: fixed in 39g2b: the checklist's type is ServiceGroup. |
+| Found | 2026-11-26 |
+| Evidence | The ui-kit now exports type RowGroup; checklistRows.ts still declares interface RowGroup (with rows), used by Checklist.tsx and mapped into the ui-kit one. |
+| Why it matters | Two types with one name; an auto-import can pick the wrong one. |
+| Suggestion | Rename the checklist's type ServiceGroup. |
+| Decision | Accept, fix now, 2026-11-26. |
 
-### PERF-075
+### MOD-321
 
-**Find new and Check existing build every service row, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. 2026-11-25: 39g1 deep run: each Find new group is under ALL_BELOW, so every row is still built; see the new per-group finding. 2026-11-25: Find new is one windowed list (PERF-079): 16 rows built on app-large. |
-| Found | 2026-11-24 |
-| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
-| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
-| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### PERF-079
-
-**A page split into groups of 200 rows or fewer builds every row**
+**ListGroup and WindowedRows each draw the same strip-and-rows frame**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | High |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-26: fixed in 39g2b: ListGroup draws through WindowedRows; its frame, strips and line rule are WindowedRows' alone. |
+| Found | 2026-11-26 |
+| Evidence | WindowedRows.module.css and ListGroup.module.css hold the same .frame and .body rules and the same data-gap line rule; WindowedRows.tsx and ListGroup.tsx each build RowsHead, a WindowedList body and RowsFoot in a rowsClass frame. |
+| Why it matters | A change to the line between rows must be made in two stylesheets. |
+| Suggestion | Let ListGroup render WindowedRows with head, foot and bodyClassName, so it only maps groups to entries. |
+| Decision | Accept, fix now, 2026-11-26. |
+
+### UI-035
+
+**Scan's found list is still drawn inside a second box**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
 | Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-25: fixed in 39g2a: the groups are one windowed list. app-large: the checklist builds 16 of 3,024 rows, Find new 16; downlink-large-mix: Requests 21 of 1,200. Before, every group of 200 or fewer built all its rows. |
+| Rule | CS-SHARE |
+| Note | 2026-11-26: fixed in 39g2b: Scan's list is one WindowedRows frame with its head strip; the found panel draws no box. |
 | Found | 2026-11-25 |
-| Evidence | useRowWindow.ts:112 sets overscan to count when count <= ALL_BELOW (200), and count is one list's length. The virtualizer's defaultRangeExtractor widens the range by overscan on both sides, so a short list builds all its rows wherever it sits. Checklist.tsx:384, FindNew.tsx:89, Review.tsx:307 and Requests.tsx:183 give each group its own window; the 600-service data has nine groups of about 67. |
-| Why it matters | The checklist's 600 rows and Find new's 400 are all built on each open and redrawn on each read, on the Checklist path, against the 200 ms open and 100 ms tick budgets. |
-| Suggestion | Decide build-them-all from the page's total row count (an allBelow override on ListGroup and WindowedList), or draw the groups as one windowed list with each head as a row. Count [data-index] rows on DS-GM-23 large before and after. |
+| Evidence | ScanTab.module.css:43-52 .found draws a border, radius and fill; :61-70 .list inside draws a second border; :77-84 draws its own row lines; .list li:first-child { border-top: 0 } is written twice. D-DS-142 and D-DS-140 say one frame, drawn by the pieces. |
+| Why it matters | Scan shows the box-in-a-box D-DS-142 removes, and a page copy of the Rows frame. |
+| Suggestion | 39g2 redraws Scan (gm-accounts-scan): draw it with WindowedRows or WindowedList, take .found and .list off the boxes allow list, drop the duplicate rule. |
 | Decision | Accept, fix in 39g2, 2026-11-25. |
 
 ### TEST-062
@@ -878,23 +842,6 @@ Three groups, by what is left to do:
 | Suggestion | Say in its own frame, drop the framed knobs from content.md, and describe .table as a step's Table. |
 | Decision | Accept, fix now, 2026-11-25. |
 
-### UI-036
-
-**Two pages reach inside Table to change its layout and naming cell**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Note | 2026-11-25: fixed in 39g1: Table gains fixed and named props; ChosenFiles and the shipping list use them. |
-| Found | 2026-11-25 |
-| Evidence | ChosenFiles.module.css:3-5 sets .files table { table-layout: fixed }; Ship.module.css:80-84 .shipList table td.service outranks Table's naming-cell rule. Table.tsx says a page sets widths on cells and room with className. |
-| Why it matters | Both depend on Table's inner markup and selector weight; a change inside Table breaks them silently. |
-| Suggestion | Give Table a fixed prop and a way to say no column names the row, then drop the two descendant rules. |
-| Decision | Accept, fix now, 2026-11-25. |
-
 ### MOD-318
 
 **The Settings groups' Props type is declared twice**
@@ -928,38 +875,4 @@ Three groups, by what is left to do:
 | Why it matters | A reader looks for what uses the panel element. |
 | Suggestion | Drop panel from the hook and pass listFade as the div's ref. |
 | Decision | Accept, fix now, 2026-11-25. |
-
-### PERF-071
-
-**A tick in the hand-over dialog redraws every item**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-25: the hand-over items are a WindowedList; past 200 a tick redraws only the built rows. |
-| Found | 2026-11-23 |
-| Evidence | Every offered item is mapped with a new onChange, up to 600. |
-| Why it matters | One tick's cost grows with the checklist. |
-| Suggestion | A memoized row with a stable toggle. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### UI-022
-
-**Prepare's chosen-files list draws its own framed table and ! badge**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Note | 2026-11-22, 39c: the ! badge half is done by RefusedLine (MOD-294). The framed table is still the page's own. 2026-11-25: 39g1: ChosenFiles draws the ui-kit Table, with no frame of its own. |
-| Found | 2026-11-21 |
-| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
-| Why it matters | The next table, in either plugin, draws its own frame again. |
-| Suggestion | Add Table and the badge to ui-kit and use them here. |
-| Decision | Defer, 2026-11-21. |
 

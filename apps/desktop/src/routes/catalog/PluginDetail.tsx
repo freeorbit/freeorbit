@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { JourneyPlace, PluginCatalogCopy, PluginSummary_Serialize as PluginSummary } from "@freeorbit/plugin-client";
-import { Button, counted, InfoList, InfoRow, Inset, Pill, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, counted, InfoList, InfoRow, Inset, insetClass, Pill, SectionLabel } from "@freeorbit/ui-kit";
 
 import { permissionLines } from "./permissionLines.ts";
 import { ToolUses } from "./ToolUses.tsx";
@@ -255,7 +255,7 @@ function NewLines({
         The app updated, and {name} stays off until you decide. Your data is kept either way.
       </p>
       <p className={styles.keptLabel}>New</p>
-      <ul className={styles.consequence}>
+      <ul className={insetClass(false, styles.consequence)}>
         {lines.map((line) => (
           <li key={line}>{line}</li>
         ))}

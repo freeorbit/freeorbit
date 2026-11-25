@@ -48,6 +48,13 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-21.4 | added | 2026-11-13 | D-APP-044 |
 | APP-21.5 | added | 2026-11-13 | D-APP-044 |
 | APP-21.6 | added | 2026-11-14 | D-APP-049 |
+| APP-39.13 | added | 2026-11-26 |  |
+| APP-40.10 | added | 2026-11-26 | D-APP-095 |
+| APP-41.6 | added | 2026-11-26 |  |
+| APP-41.7 | added | 2026-11-26 |  |
+| APP-41.8 | added | 2026-11-26 | D-APP-095 |
+| APP-42.7 | added | 2026-11-26 | D-APP-095 |
+| APP-42.8 | added | 2026-11-26 | D-APP-095 |
 | APP-43.6 | added | 2026-11-25 | D-APP-094 |
 | APP-43.7 | added | 2026-11-25 | D-APP-094 |
 | APP-43.8 | added | 2026-11-25 | D-APP-094 |

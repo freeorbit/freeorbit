@@ -1,5 +1,6 @@
 import type { RunView, RunRow } from "@freeorbit/plugin-client";
-import { Button, Progress, Status, type StatusState, Panel, WindowedList } from "@freeorbit/ui-kit";
+import { Button, Panel, Progress, Row, Status, type StatusState, WindowedRows } from "@freeorbit/ui-kit";
+import type { ReactNode } from "react";
 
 import { dollars, finishedCount, guides, notReached, services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
@@ -24,26 +25,48 @@ function serviceStatus(row: RunRow, check: boolean): { state: StatusState; text:
   }
 }
 
-/** A run's services, up to 600: only the rows in view are built (PERF-WINDOW). */
-function RunRows({ rows, check }: { rows: RunRow[]; check: boolean }) {
+/**
+ * A run's services, up to 600, in one frame with its head and foot strips
+ * (D-DS-146): only the rows in view are built (PERF-WINDOW).
+ */
+function RunRows({
+  rows,
+  check,
+  head,
+  headTitle = false,
+  foot,
+}: {
+  rows: RunRow[];
+  check: boolean;
+  head: ReactNode;
+  headTitle?: boolean;
+  foot?: ReactNode;
+}) {
   return (
-    <WindowedList
-      className={styles.runRows}
+    <WindowedRows
+      className={styles.runList}
+      bodyClassName={styles.scroll}
+      head={head}
+      headTitle={headTitle}
+      foot={foot}
       items={rows}
       rowKey={(row) => row.organization}
       estimate={36}
       renderRow={(row) => {
         const status = serviceStatus(row, check);
         return (
-          <div className={styles.runRow}>
-            <span>
-              <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
-            </span>
-            <Status state={status.state}>{status.text}</Status>
-            <span className={styles.cost}>
-              {row.state === "searching" ? "…" : row.costCents > 0 ? dollars(row.costCents) : ""}
-            </span>
-          </div>
+          <Row
+            trail={
+              <>
+                <Status state={status.state}>{status.text}</Status>
+                <span className={styles.cost}>
+                  {row.state === "searching" ? "…" : row.costCents > 0 ? dollars(row.costCents) : ""}
+                </span>
+              </>
+            }
+          >
+            <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
+          </Row>
         );
       }}
     />
@@ -54,29 +77,34 @@ function RunRows({ rows, check }: { rows: RunRow[]; check: boolean }) {
 // each service's state (GM-37.3). It goes on if the user leaves the tab.
 export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; onStop: () => void }) {
   const done = finishedCount(run);
+  const waiting = notReached(run);
   return (
-    <Panel className={styles.listPanel}>
-      <div className={styles.runHead}>
-        <span className={styles.strong}>
-          {run.kind === "check" ? "Checking guides" : "Fetching guides"} · {done} of {run.services.length} done
-        </span>
-        <Progress className={styles.runBar} label="Services done" value={done} max={Math.max(run.services.length, 1)} />
-        <span className={styles.secondary}>
-          Spent {dollars(run.spentCents)} of {dollars(run.capCents)}
-        </span>
-        <Button disabled={busy} onClick={onStop} className={styles.push}>
-          Stop
-        </Button>
-      </div>
+    <div className={styles.listPanel}>
       <p className={styles.secondary}>
         You can leave this tab. The run goes on, and the status bar shows it. Stop finishes what is in progress and
         keeps every guide found.
       </p>
-      <div className={styles.scroll}>
-        <RunRows rows={run.services.filter((row) => row.state !== "waiting")} check={run.kind === "check"} />
-      </div>
-      {notReached(run) > 0 && <p className={styles.muted}>{notReached(run)} more waiting</p>}
-    </Panel>
+      <RunRows
+        rows={run.services.filter((row) => row.state !== "waiting")}
+        check={run.kind === "check"}
+        headTitle
+        head={
+          <>
+            <span className={styles.strong}>
+              {run.kind === "check" ? "Checking guides" : "Fetching guides"} · {done} of {run.services.length} done
+            </span>
+            <Progress className={styles.runBar} label="Services done" value={done} max={Math.max(run.services.length, 1)} />
+            <span className={styles.secondary}>
+              Spent {dollars(run.spentCents)} of {dollars(run.capCents)}
+            </span>
+            <Button disabled={busy} onClick={onStop} className={styles.push}>
+              Stop
+            </Button>
+          </>
+        }
+        foot={waiting > 0 ? `${waiting} more waiting` : undefined}
+      />
+    </div>
   );
 }
 
@@ -149,15 +177,12 @@ export function RunSummary({
         </div>
       </Panel>
       {out.length > 0 && (
-        <>
-          <p className={styles.label}>Left out, with the reason</p>
-          <Panel className={styles.panel}>
-            <RunRows rows={out} check={run.kind === "check"} />
-          </Panel>
-          <p className={styles.muted}>
-            These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.
-          </p>
-        </>
+        <RunRows
+          rows={out}
+          check={run.kind === "check"}
+          head="Left out, with the reason"
+          foot="These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill."
+        />
       )}
     </>
   );

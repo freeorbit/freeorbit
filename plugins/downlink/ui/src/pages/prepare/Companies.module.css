@@ -41,27 +41,20 @@
   text-transform: uppercase;
 }
 
+/* A company list is the Rows frame (D-DS-140); this is its place under its label. */
 .rows {
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .label + .rows {
   margin-top: 0;
 }
 
-.rows > li + li {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
+/* A company's row: the Row piece's frame row, with a tighter gap. */
 .row {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
 }
 
 label.row {

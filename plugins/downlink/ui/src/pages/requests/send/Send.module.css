@@ -1,21 +1,9 @@
 /* The send step's own styles, split from Requests.module.css (MOD-106). */
 
+/* A way is the Row piece's frame row (D-DS-140), its buttons wrapping under it when narrow. */
 .way {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.way {
-  align-items: center;
   flex-wrap: wrap;
-  border: 0;
-  border-radius: 0;
-  padding: var(--space-1) var(--space-3);
-}
-
-.way + .way {
-  border-top: var(--border-width) solid var(--color-border);
+  gap: var(--space-3);
 }
 
 /* Beside the assistant panel a way's buttons go under its address rather than squeeze it. */

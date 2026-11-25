@@ -60,3 +60,6 @@ Plain meanings for the words the app's test-data rows use.
 | Byte-order mark | Invisible bytes some editors put at the start of a text file |
 | Named pipe | A special file that streams data and may never end |
 | Look-alike letter | A letter from another alphabet that looks the same, such as Cyrillic с for Latin c |
+| Beacon | A stand-in address a test file points at; any visit it records proves the app tried to fetch something |
+| Variant | A look's own option, such as its corner shape |
+| Fallback font | The font used when the one a look names is not on the computer: Noto Sans |

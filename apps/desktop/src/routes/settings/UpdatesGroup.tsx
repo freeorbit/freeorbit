@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, Switch } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, insetClass, Switch } from "@freeorbit/ui-kit";
 
 import dialogText from "../../parts/DialogText.module.css";
 import styles from "./Settings.module.css";
@@ -115,7 +115,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
     >
       <p className={dialogText.lead}>Your progress and settings are kept.</p>
       <p className={dialogText.plainLabel}>What happens</p>
-      <ul className={dialogText.consequence}>
+      <ul className={insetClass(false, dialogText.consequence)}>
         {running.length > 0 && (
           <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: {running.join(", ")}.</li>
         )}

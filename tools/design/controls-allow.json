@@ -20,8 +20,7 @@
     ],
     "apps/desktop/src/routes/catalog/Catalog.module.css": [
       ".later",
-      ".newLines",
-      ".consequence"
+      ".newLines"
     ],
     "apps/desktop/src/routes/folder-missing/FolderMissing.module.css": [
       ".path"
@@ -33,22 +32,14 @@
     "plugins/downlink/ui/src/pages/overview/Overview.module.css": [
       ".soon"
     ],
-    "plugins/downlink/ui/src/pages/prepare/Companies.module.css": [
-      ".rows"
-    ],
     "plugins/downlink/ui/src/pages/requests/Requests.module.css": [
-      ".path > li",
-      ".ways"
+      ".path > li"
     ],
     "plugins/downlink/ui/src/pages/requests/wait/Timeline.module.css": [
       ".timeline > li::before"
     ],
     "plugins/downlink/ui/src/pages/requests/wait/Wait.module.css": [
       ".sentLetter"
-    ],
-    "plugins/uplink/ui/src/pages/accounts/ScanTab.module.css": [
-      ".found",
-      ".list"
     ],
     "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css": [
       ".box"
@@ -66,11 +57,6 @@
     "plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css": [
       ".message",
       ".namesBox"
-    ],
-    "plugins/uplink/ui/src/pages/finish/Finish.module.css": [
-      ".inset",
-      ".list",
-      ".dialogList"
     ],
     "plugins/uplink/ui/src/pages/move/MoveSteps.module.css": [
       ".total",

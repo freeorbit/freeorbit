@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { openWebAddress, type Finish, type WatchSender } from "@freeorbit/plugin-client";
 import { today } from "@freeorbit/plugin-client/today";
-import { Button, counted, ErrorLine, Icon, Pill, Rows, StepNumber } from "@freeorbit/ui-kit";
+import { Button, counted, ErrorLine, Icon, Inset, Pill, Rows, StepNumber } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -43,12 +43,12 @@ export function FinishWatch({
       </StepHelp>
 
       {mailbox && (
-        <div className={styles.inset}>
+        <Inset className={styles.inset}>
           <span>{checkedLine(finish)}</span>
           <Button variant="text" size="small" disabled={busy || watch.checking || watch.readingTakeout || watch.stopped} onClick={onCheck}>
             {watch.checking ? "Checking…" : "Check now"}
           </Button>
-        </div>
+        </Inset>
       )}
       {(!mailbox || watch.problem === "unreachable") && (
         <TakeoutSteps watch={watch} busy={busy} onChooseArchive={onChooseArchive} />
@@ -123,7 +123,7 @@ function Proposals({
         <span>{reviewLine(watch, mailbox)}</span>
       </p>
       {watch.pending.length > 0 && (
-        <Rows className={styles.rows}>
+        <Rows>
           {watch.pending.map((sender) => (
             <SenderRow key={sender.organization} sender={sender} busy={busy} onDecide={onDecide} />
           ))}
@@ -139,11 +139,11 @@ function Proposals({
         )}
       </p>
       {showDismissed && watch.dismissed.length > 0 && (
-        <div className={styles.list}>
+        <Inset className={styles.list}>
           {watch.dismissed.map((sender) => (
             <span key={sender.organization}>{sender.name}</span>
           ))}
-        </div>
+        </Inset>
       )}
     </>
   );

@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { openWebAddress, type Finish } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, Pill, StepNumber } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, Inset, Pill, StepNumber } from "@freeorbit/ui-kit";
 
 import { TAKEOUT_PAGE } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -61,11 +61,11 @@ export function FinishBackup({
       <p className={styles.label}>
         <span>Not backed up by this plugin</span>
       </p>
-      <div className={styles.list}>
+      <Inset className={styles.list}>
         {NOT_BACKED_UP.map((line) => (
           <span key={line}>{line}</span>
         ))}
-      </div>
+      </Inset>
 
       <div className={styles.foot}>
         {state === "not-started" ? (
@@ -109,16 +109,16 @@ export function FinishBackup({
             rest of the account is not saved anywhere.
           </p>
           <p className={styles.dangerLabel}>Not saved without Takeout</p>
-          <div className={styles.dialogList}>
+          <Inset className={styles.dialogList}>
             {NOT_BACKED_UP.map((line) => (
               <span key={line}>{line}</span>
             ))}
-          </div>
+          </Inset>
           <p className={styles.keptLabel}>Kept</p>
-          <div className={styles.dialogList}>
+          <Inset className={styles.dialogList}>
             <span>{newAddress ? `Mail copied to ${newAddress}` : "Mail copied to your new mailbox"}</span>
             <span>The contacts and calendar files you saved</span>
-          </div>
+          </Inset>
         </ConfirmDialog>
       )}
     </section>

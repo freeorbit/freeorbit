@@ -229,9 +229,6 @@
   padding: var(--space-2) var(--space-3);
 }
 
-.markRow + .markRow {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .after {
   margin-top: auto;

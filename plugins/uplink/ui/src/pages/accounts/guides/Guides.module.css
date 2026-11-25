@@ -51,6 +51,13 @@
   min-height: calc(var(--control-height) * 6);
 }
 
+/* A run's, Left out's, or No Claude's one frame (D-DS-146): as tall as its
+   rows, scrolling inside when longer; in a short window it keeps a few rows. */
+.runList {
+  flex: 0 1 auto;
+  min-height: calc(var(--control-height) * 4);
+}
+
 /* A group's tick and name fill its head, before the group's cost. */
 .groupTick {
   flex: 1;
@@ -60,21 +67,6 @@
 /* A service marked done: listed, but not for fetching. */
 .held {
   color: var(--color-text-muted);
-}
-
-.row,
-.runRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-}
-
-.row > :first-child,
-.runRow > :first-child {
-  flex: 1;
-  min-width: 10rem;
 }
 
 .name,
@@ -146,34 +138,26 @@
   gap: var(--space-2);
 }
 
-.runRows {
-  display: flex;
-  flex-direction: column;
-}
-
-.sent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* What is sent, as framed rows in small type (D-DS-140). */
+.sentRows {
   font-size: var(--font-size-small);
 }
 
 /* What is sent, in a capped box once shown all (D-DS-139). */
 .sentList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   max-height: calc(var(--control-height) * 6);
   overflow-y: auto;
 }
 
-.sentRow {
+/* A service's name, then what is sent for it, wrapping under it when narrow. */
+.sentRow > :first-child {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  gap: 0 var(--space-3);
 }
 
-.sentRow > :first-child {
+.sentRow > :first-child > :first-child {
   min-width: 9rem;
 }
 

@@ -37,13 +37,16 @@
   background: transparent;
 }
 
-.rows > * + * {
+/* Doubled, so the line between rows outranks a row's own border, such as the
+   flat SelectableRow's none (the bug 39g2 found). */
+.rows.rows > * + * {
   border-top: var(--border-width) solid var(--color-border);
 }
 
 /* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
 .row {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: var(--space-4);
   min-height: var(--control-height);
@@ -75,6 +78,11 @@
 /* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
 .strip > * {
   align-self: center;
+}
+
+.heading {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
 }
 
 .foot {

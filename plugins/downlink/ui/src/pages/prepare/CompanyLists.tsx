@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Inset, Placeholder } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
@@ -94,12 +94,12 @@ export function Results({
   }
   return (
     <>
-      <ul className={styles.rows}>
+      <ul className={`${rowsClass()} ${styles.rows}`}>
         {found.matches.map((match) => {
           const on = match.onList || picked.includes(match.slug);
           return (
             <li key={match.slug}>
-              <label className={match.onList ? `${styles.row} ${styles.off}` : styles.row}>
+              <label className={match.onList ? `${rowClass()} ${styles.row} ${styles.off}` : `${rowClass()} ${styles.row}`}>
                 <Checkbox
                   checked={on}
                   disabled={match.onList}
@@ -163,9 +163,9 @@ function FromUplink({
       {matched.length > 0 && (
         <>
           <div className={styles.label}>Matched to the company list</div>
-          <ul className={styles.rows}>
+          <ul className={`${rowsClass()} ${styles.rows}`}>
             {shown.map((company) => (
-              <li key={company.id} className={styles.row}>
+              <li key={company.id} className={`${rowClass()} ${styles.row}`}>
                 <span className={styles.grow}>
                   <span className={styles.name}>{company.name}</span>
                   <span className={styles.detail}>{uplinkLine(company)}</span>
@@ -174,7 +174,7 @@ function FromUplink({
               </li>
             ))}
             {matched.length > shown.length && (
-              <li className={styles.row}>
+              <li className={`${rowClass()} ${styles.row}`}>
                 <Button variant="text" size="small" onClick={() => setAllMatched(true)}>
                   {matched.length - shown.length} more matched
                 </Button>
@@ -186,9 +186,9 @@ function FromUplink({
       {needContact.length > 0 && (
         <>
           <div className={styles.label}>No contact yet</div>
-          <ul className={styles.rows}>
+          <ul className={`${rowsClass()} ${styles.rows}`}>
             {needContact.map((company) => (
-              <li key={company.id} className={styles.row}>
+              <li key={company.id} className={`${rowClass()} ${styles.row}`}>
                 <span className={styles.grow}>
                   <span className={styles.name}>{company.name}</span>
                   <span className={styles.detail}>{uplinkLine(company)}</span>
@@ -235,9 +235,9 @@ function YourList({
   return (
     <>
       <div className={styles.label}>Your list</div>
-      <ul className={styles.rows}>
+      <ul className={`${rowsClass()} ${styles.rows}`}>
         {companies.map((company) => (
-          <li key={company.id} className={styles.row}>
+          <li key={company.id} className={`${rowClass()} ${styles.row}`}>
             <span className={styles.grow}>
               <span className={styles.name}>{company.name}</span>
               <span className={styles.detail}>{mineLine(company)}</span>

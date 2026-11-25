@@ -4,7 +4,7 @@ import type { FoundService, ListOrder } from "@freeorbit/plugin-client";
 const PRIORITY = new Set(["finance", "government", "health"]);
 
 /** A run of rows from one category, in list order. */
-export interface RowGroup {
+export interface ServiceGroup {
   id: string;
   label: string;
   rows: FoundService[];
@@ -37,8 +37,8 @@ export function filterRows(rows: FoundService[], search: string, category: strin
 }
 
 /** Gather sorted rows into a group per run of one category. */
-export function groupRows(rows: FoundService[]): RowGroup[] {
-  const groups: RowGroup[] = [];
+export function groupRows(rows: FoundService[]): ServiceGroup[] {
+  const groups: ServiceGroup[] = [];
   for (const row of rows) {
     const last = groups[groups.length - 1];
     if (!last || last.id !== row.categoryId) {
@@ -51,7 +51,7 @@ export function groupRows(rows: FoundService[]): RowGroup[] {
 }
 
 /** The group marked "Suggested first". The user's own order has none. */
-export function leadGroup(groups: RowGroup[], order: ListOrder): RowGroup | undefined {
+export function leadGroup(groups: ServiceGroup[], order: ListOrder): ServiceGroup | undefined {
   return order === "suggested" ? groups.find((group) => PRIORITY.has(group.id)) : undefined;
 }
 

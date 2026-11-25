@@ -72,3 +72,15 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A windowed sample's rows box, scrolling inside its capped frame. */
+.scrollBody {
+  overflow-y: auto;
+}
+
+/* A page's own list for a piece's drawing: no bullets or room of its own. */
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

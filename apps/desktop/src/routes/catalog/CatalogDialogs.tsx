@@ -1,5 +1,5 @@
 import type { PluginCatalogCopy } from "@freeorbit/plugin-client";
-import { ConfirmDialog, ErrorLine, OptionCard } from "@freeorbit/ui-kit";
+import { ConfirmDialog, ErrorLine, insetClass, OptionCard } from "@freeorbit/ui-kit";
 
 import styles from "./Catalog.module.css";
 
@@ -67,13 +67,13 @@ export function DeleteDialog({
         This cannot be undone. If you want to come back to this move later, back it up first in Settings.
       </p>
       <p className={styles.removedLabel}>Deleted from this computer</p>
-      <ul className={styles.consequence}>
+      <ul className={insetClass(false, styles.consequence)}>
         {(copy?.deleted ?? []).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>
       <p className={styles.keptLabel}>Not deleted</p>
-      <ul className={styles.consequence}>
+      <ul className={insetClass(false, styles.consequence)}>
         {(copy?.kept ?? []).map((line) => (
           <li key={line}>{line}</li>
         ))}

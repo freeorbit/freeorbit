@@ -2,7 +2,7 @@
 
 Written by `wf design storyboard` from [the screen list](../../../app/design/screens.md). Do not edit it by hand. The frames are in the order a user meets them, two to a row. Open a picture for its full size, and read what it shows in the list under its grid.
 
-Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (9) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (36)
+Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#assistant) (16) · [Data and updates](#data-and-updates) (9) · [Hand-over](#hand-over) (3) · [Gallery](#gallery) (37)
 
 ## Catalog
 
@@ -291,23 +291,26 @@ Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="gallery/app-gallery-boxes.png"><img src="gallery/app-gallery-boxes.png" alt="app-gallery-boxes" width="100%"></a><br><b>68. app-gallery-boxes</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>69. app-gallery-headers</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-group-boxes.png"><img src="gallery/app-gallery-group-boxes.png" alt="app-gallery-group-boxes" width="100%"></a><br><b>69. app-gallery-group-boxes</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>70. app-gallery-tabs</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>71. app-gallery-part</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-headers.png"><img src="gallery/app-gallery-headers.png" alt="app-gallery-headers" width="100%"></a><br><b>70. app-gallery-headers</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-tabs.png"><img src="gallery/app-gallery-tabs.png" alt="app-gallery-tabs" width="100%"></a><br><b>71. app-gallery-tabs</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>72. app-gallery-panes</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>73. app-gallery-frames</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-part.png"><img src="gallery/app-gallery-part.png" alt="app-gallery-part" width="100%"></a><br><b>72. app-gallery-part</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-panes.png"><img src="gallery/app-gallery-panes.png" alt="app-gallery-panes" width="100%"></a><br><b>73. app-gallery-panes</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>74. app-gallery-assistant</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>75. app-gallery-assistant-proposal</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-frames.png"><img src="gallery/app-gallery-frames.png" alt="app-gallery-frames" width="100%"></a><br><b>74. app-gallery-frames</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant.png"><img src="gallery/app-gallery-assistant.png" alt="app-gallery-assistant" width="100%"></a><br><b>75. app-gallery-assistant</b><br>none</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>76. app-gallery-assistant-parts</b><br>none</td>
-<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>77. app-gallery-assistant-ask</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-proposal.png"><img src="gallery/app-gallery-assistant-proposal.png" alt="app-gallery-assistant-proposal" width="100%"></a><br><b>76. app-gallery-assistant-proposal</b><br>none</td>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-parts.png"><img src="gallery/app-gallery-assistant-parts.png" alt="app-gallery-assistant-parts" width="100%"></a><br><b>77. app-gallery-assistant-parts</b><br>none</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="gallery/app-gallery-assistant-ask.png"><img src="gallery/app-gallery-assistant-ask.png" alt="app-gallery-assistant-ask" width="100%"></a><br><b>78. app-gallery-assistant-ask</b><br>none</td>
 </tr>
 </table>
 
@@ -338,12 +341,13 @@ Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#
 66. **app-gallery-overview** (none). Overview blocks, in every form and state.
 67. **app-gallery-reply** (none). Reply, in every form and state.
 68. **app-gallery-boxes** (none). Boxes, in every form and state.
-69. **app-gallery-headers** (none). Headers, in every form and state.
-70. **app-gallery-tabs** (none). Page tabs, in every form and state.
-71. **app-gallery-part** (none). Part page, in every form and state.
-72. **app-gallery-panes** (none). Panes, in every form and state.
-73. **app-gallery-frames** (none). Grids and feet, in every form and state.
-74. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
-75. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
-76. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
-77. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.
+69. **app-gallery-group-boxes** (none). Group boxes, in every form and state.
+70. **app-gallery-headers** (none). Headers, in every form and state.
+71. **app-gallery-tabs** (none). Page tabs, in every form and state.
+72. **app-gallery-part** (none). Part page, in every form and state.
+73. **app-gallery-panes** (none). Panes, in every form and state.
+74. **app-gallery-frames** (none). Grids and feet, in every form and state.
+75. **app-gallery-assistant** (none). Assistant: the conversation, in every form and state.
+76. **app-gallery-assistant-proposal** (none). Assistant: a proposal, in every form and state.
+77. **app-gallery-assistant-parts** (none). Assistant: the parts, in every form and state.
+78. **app-gallery-assistant-ask** (none). Assistant: asking, in every form and state.

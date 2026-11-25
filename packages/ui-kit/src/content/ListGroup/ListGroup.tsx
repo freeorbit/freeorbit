@@ -1,7 +1,6 @@
 import { useCallback, useState, type HTMLAttributes, type Key, type ReactNode } from "react";
 
-import { RowsFoot, RowsHead, rowsClass } from "../../layout/Box/Box.tsx";
-import { WindowedList } from "../../layout/WindowedRows/WindowedRows.tsx";
+import { WindowedRows } from "../../layout/WindowedRows/WindowedRows.tsx";
 import { Icon } from "../Icon/Icon.tsx";
 import styles from "./ListGroup.module.css";
 
@@ -71,33 +70,28 @@ export function ListGroup<T>({
     if (!collapsed?.has(group.id)) for (const item of group.items) entries.push({ group, item });
   }
   const none = groups.every((group) => group.items.length === 0);
-  const frame = [rowsClass(), styles.frame, indent && styles.indent, className].filter(Boolean).join(" ");
+  // The frame, its strips and its rows' box are WindowedRows' (MOD-321); a
+  // group's head and its rows are entries of the one windowed list.
   return (
-    <div className={frame}>
-      {head !== undefined && <RowsHead>{head}</RowsHead>}
-      {none && empty !== undefined ? (
-        <div className={styles.empty}>{empty}</div>
-      ) : (
-        <WindowedList
-          {...rest}
-          className={[styles.body, bodyClassName].filter(Boolean).join(" ")}
-          items={entries}
-          rowKey={(entry) => ("head" in entry ? `head:${entry.head.id}` : rowKey(entry.item))}
-          estimate={estimate}
-          reveal={reveal}
-          renderRow={(entry) =>
-            "head" in entry ? (
-              <div role="none">
-                <GroupHead group={entry.head} open={!collapsed?.has(entry.head.id)} onToggle={onToggleGroup} />
-              </div>
-            ) : (
-              <div role="none">{renderRow(entry.item, entry.group)}</div>
-            )
-          }
-        />
-      )}
-      {foot !== undefined && <RowsFoot>{foot}</RowsFoot>}
-    </div>
+    <WindowedRows
+      {...rest}
+      className={[styles.group, indent && styles.indent, className].filter(Boolean).join(" ")}
+      bodyClassName={bodyClassName}
+      head={head}
+      foot={foot}
+      items={none && empty !== undefined ? [] : entries}
+      empty={empty !== undefined ? <div className={styles.empty}>{empty}</div> : undefined}
+      rowKey={(entry) => ("head" in entry ? `head:${entry.head.id}` : rowKey(entry.item))}
+      estimate={estimate}
+      reveal={reveal}
+      renderRow={(entry) =>
+        "head" in entry ? (
+          <GroupHead group={entry.head} open={!collapsed?.has(entry.head.id)} onToggle={onToggleGroup} />
+        ) : (
+          renderRow(entry.item, entry.group)
+        )
+      }
+    />
   );
 }
 

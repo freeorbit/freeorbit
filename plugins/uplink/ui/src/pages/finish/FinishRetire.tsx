@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { openWebAddress, type Finish, type RetireChoice } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, counted, Icon, OptionCard, Pill } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, counted, Icon, Inset, OptionCard, Pill } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { dayLabel } from "../../text/format.ts";
@@ -29,7 +29,7 @@ export function FinishRetire({
   const newAddress = finish.watch.newAddress ?? "your new address";
   const provider = finish.watch.providerName ?? "your new provider";
   const toDo = (
-    <div className={styles.inset}>
+    <Inset className={styles.inset}>
       <span>
         {finish.toDo === 0 ? "No services are left to do in Accounts." : `${counted(finish.toDo, "service is", "services are")} still to do in Accounts.`}
         {finish.retired === "deleted" && finish.toDo > 0 ? ` Mail sent to ${gmail} no longer reaches you once it is deleted.` : ""}
@@ -37,7 +37,7 @@ export function FinishRetire({
       <Button variant="text" size="small" onClick={onOpenAccounts}>
         Go to Accounts
       </Button>
-    </div>
+    </Inset>
   );
 
   return (
@@ -143,12 +143,12 @@ function RetireOptions({
   return (
     <>
       {waiting ? (
-        <div className={styles.inset}>
+        <Inset className={styles.inset}>
           <span>Retire waits for the final Takeout backup. Take it, or skip it on purpose.</span>
           <Button variant="text" size="small" onClick={onOpenBackup}>
             Go to the backup
           </Button>
-        </div>
+        </Inset>
       ) : (
         <p className={styles.faint}>Choose what happens to {gmail}.</p>
       )}
@@ -212,25 +212,25 @@ function RetireDialog({
       </p>
       {/* GM-23.10: forwarding and Move only when they hold; the sign-in always. */}
       <p className={styles.dangerLabel}>Before you delete</p>
-      <div className={styles.dialogList}>
+      <Inset className={styles.dialogList}>
         {finish.forwardingOn && <span>Forwarding is still on. Once Gmail is gone, mail sent to it no longer reaches you.</span>}
         {!finish.moveChecked && <span>The copy in Move is not checked yet.</span>}
         <span>
           Google asks for a sign-in address that is not Gmail and checks it first. It can be {newAddress}.
         </span>
-      </div>
+      </Inset>
       <p className={styles.dangerLabel}>Still in your Google account. This plugin does not remove it.</p>
-      <div className={styles.dialogList}>
+      <Inset className={styles.dialogList}>
         <span>Drive and Photos</span>
         <span>Purchases and subscriptions on Google Play</span>
         <span>Sign-in on your Android phone</span>
-      </div>
+      </Inset>
       <p className={styles.keptLabel}>Kept</p>
-      <div className={styles.dialogList}>
+      <Inset className={styles.dialogList}>
         <span>Mail copied to {newAddress}</span>
         {finish.backup === "done" && finish.backupOn && <span>Your Takeout backup from {dayLabel(finish.backupOn)}</span>}
         <span>Your checklist in Freeorbit</span>
-      </div>
+      </Inset>
     </ConfirmDialog>
   );
 }
