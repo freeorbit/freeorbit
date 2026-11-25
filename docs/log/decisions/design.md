@@ -4,6 +4,13 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-146 | 2026-11-25 | Rows gains a tinted head strip and a muted foot strip inside its frame; grouped lists are one Rows frame with tinted, collapsible group rows (ListGroup's new form). | Ken's notes on the 39g mockups: a border around the whole list, heads blending with the frame's sides, groups collapsible, Find new's two drawings consistent. | active |
+| D-DS-145 | 2026-11-25 | Should the Checklist and Downlink Requests groups take this same one-frame look too? Yes, one grouped-list piece everywhere | ListGroup gains this framed form and every grouped list uses it. About 35 more frames change; I draw them first for you to see. | active |
+| D-DS-144 | 2026-11-25 | Short text lists in a grey well (dialog consequences, Not backed up): keep the well? Inset well, app fixed to the frames | Pages use the Inset piece, so the app matches the frames' tint. | active |
+| D-DS-143 | 2026-11-25 | Choice cards (Catalog plugins, providers, privacy promise): stay cards? Stay cards | A few large items you pick one of; cards say 'choose one', rows say 'a list'. | active |
+| D-DS-142 | 2026-11-25 | Where a framed list sits inside a second hand-drawn box, drop the outer box? One frame: drop the outer box | The list column stands on the page like Uplink's Checklist; Scan keeps only the list's frame. | active |
+| D-DS-141 | 2026-11-25 | Tables (rows under column heads): framed, to match the lists? Table framed everywhere | Same frame and lines as Rows, with a tinted head. Plain Table is no longer used; Move's folder list becomes one too. | active |
+| D-DS-140 | 2026-11-25 | One look for every list of rows? Rows frame everywhere | Strong frame, large corners, --color-border lines, as layout.md's Box. Pages use Rows, WindowedRows or ListGroup, not their own CSS. | active |
 | D-DS-139 | 2026-11-24 | Fetch dialog's full list of services sits in a capped scroll box drawn as the hand-over dialog's, so it can draw only the rows in view. | Windowing needs a box of its own (Ken, 2026-11-24). | active |
 | D-DS-138 | 2026-11-24 | Every list that can pass 500 rows draws only the rows in view, timed before and after; the 500-row company lists and the chat stay as they are (gap 46). | Ken, 2026-11-24, from the 39e list survey: a balance of cost and risk. | active |
 | D-DS-137 | 2026-11-24 | Long lists draw only the rows in view with @tanstack/react-virtual, which measures each row, so rows keep wrapping as the frames draw them (gap 46). | Ken, 2026-11-24: a small headless library over a hand-made window with fixed heights and cut text. | active |
