@@ -44,14 +44,18 @@
           <div class="gm-MoveSteps-label">Folders to copy</div>
           <span class="gm-MoveSteps-pickAll"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Select all</button><span class="gm-MoveSteps-faint" aria-hidden="true">·</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Deselect all</button></span>
         </div>
-        <div class="gm-MoveSteps-choices">
-          <div class="gm-MoveSteps-choice gm-MoveSteps-choiceHead"><span></span><span>Folder</span><span>Messages</span><span>Goes to</span></div>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Inbox</span><span>8,201</span><span>→ Inbox</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Sent</span><span>2,310</span><span>→ Sent, Fastmail's own</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Archived</span><span>6,940</span><span>→ Archive</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Receipts (label)</span><span>1,651</span><span>→ Receipts, new</span></label>
-          <label class="gm-MoveSteps-choice gm-MoveSteps-off"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Spam</span><span>312</span><span>Left out</span></label>
-        </div>
+        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named">
+          <thead>
+            <tr><th class="fo-Table-tick"></th><th>Folder</th><th>Messages</th><th>Goes to</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Inbox</label></td><td>8,201</td><td>→ Inbox</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Sent</label></td><td>2,310</td><td>→ Sent, Fastmail's own</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Archived</label></td><td>6,940</td><td>→ Archive</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Receipts (label)</label></td><td>1,651</td><td>→ Receipts, new</td></tr>
+            <tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Spam</label></td><td>312</td><td>Left out</td></tr>
+          </tbody>
+        </table></div>
         <p class="gm-MoveSteps-quiet">A folder that already exists at Fastmail gets the mail added. Nothing there is deleted or replaced.</p>
         <div class="gm-MoveSteps-total">19,102 copies into 4 folders. It keeps going if you leave.</div>
         <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary">Start copying</button></div>

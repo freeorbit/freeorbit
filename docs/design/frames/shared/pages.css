@@ -72,6 +72,18 @@
   max-height: calc(var(--control-height) * 6);
   overflow-y: auto;
 }
+
+/* The fixed Table sample: a size column, and a name cut with an ellipsis. */
+.app-Gallery-sizeCol {
+  width: 10ch;
+}
+
+.app-Gallery-cut {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .app-DataDialogs-fields {
   display: flex;
   flex-direction: column;
@@ -2839,27 +2851,25 @@ label.dr-Requests-choice {
 }
 
 /* gm-guides-shiplist: the Shipping list (D-GM-156). */
+/* The framed table, then its foot: one frame (D-DS-142). */
 .gm-Ship-shipList {
   display: flex;
   flex-direction: column;
+  gap: var(--space-2);
 }
 
-.gm-Ship-shipHead,
-.gm-Ship-shipRow {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 120px) 120px;
-  gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-2) var(--space-3);
+.gm-Ship-file {
+  width: 120px;
 }
 
-.gm-Ship-shipHead {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
+.gm-Ship-when {
+  width: 120px;
+  white-space: nowrap;
 }
 
-.gm-Ship-shipRow {
-  border-top: var(--border-width) solid var(--color-border);
+/* A service's name labels its checkbox. */
+.gm-Ship-service label {
+  cursor: pointer;
 }
 
 .gm-Ship-shipMatching,
@@ -2868,15 +2878,10 @@ label.dr-Requests-choice {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-top: var(--border-width) solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
 }
 
-.gm-Ship-shipFoot {
-  margin-top: auto;
-  color: inherit;
+.gm-Ship-shipMatching {
+  font-size: var(--font-size-small);
 }
 
 .gm-Ship-strong {
@@ -2910,13 +2915,7 @@ label.dr-Requests-choice {
 }
 
 @media (max-width: 1100px) {
-  .gm-Ship-shipHead,
-  .gm-Ship-shipRow {
-    grid-template-columns: 22px minmax(0, 1fr) minmax(0, 90px);
-  }
-
-  .gm-Ship-shipHead > :last-child,
-  .gm-Ship-shipRow > :last-child {
+  .gm-Ship-when {
     display: none;
   }
 
@@ -3224,16 +3223,15 @@ label.dr-Requests-choice {
   min-width: 0;
 }
 
-.gm-TellContacts-message,
-.gm-TellContacts-results {
+.gm-TellContacts-message {
   border-radius: var(--radius-large);
   padding: var(--space-4);
   background: var(--color-surface);
 }
 
-/* The message and the results sit in a panel, as the frames' `.panel`. */
-.gm-TellContacts-message,
-.gm-TellContacts-results {
+/* The message sits in a panel, as the frames' `.panel`. The results are the
+   framed Table alone (D-DS-142). */
+.gm-TellContacts-message {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   box-shadow: var(--panel-shadow, var(--shadow-card));
 }
@@ -3681,48 +3679,9 @@ label.dr-Requests-choice {
   text-transform: uppercase;
 }
 
-.gm-MoveSteps-choices {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.gm-MoveSteps-choice {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 110px 150px;
-  align-items: center;
-  min-height: 32px;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
-  cursor: pointer;
-}
-
-.gm-MoveSteps-choiceHead {
-  min-height: 0;
-  padding-block: var(--space-1) var(--space-1);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-  cursor: default;
-}
-
+/* A ticked table's name labels its checkbox (ChoiceTable). */
 .gm-MoveSteps-choiceName {
-  overflow: hidden;
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.gm-MoveSteps-off,
-.gm-MoveSteps-off .gm-MoveSteps-choiceName {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-normal);
+  cursor: pointer;
 }
 
 /* The bottom margin keeps a gap above a box pinned to the bottom of the pane. */
@@ -3781,9 +3740,19 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-/* The check's Table: the room above it. */
+/* A step's Table: the room above it. */
 .gm-MoveSteps-table {
   margin-top: var(--space-2);
+}
+
+/* The copy's folders, under its progress. */
+.gm-MoveSteps-folders {
+  margin-top: var(--space-3);
+}
+
+/* The button column ends the row. */
+.gm-MoveSteps-act {
+  text-align: right;
 }
 
 .gm-MoveSteps-strong {
@@ -3833,27 +3802,6 @@ label.dr-Requests-choice {
 }
 
 .gm-MoveSteps-track {  margin-top: var(--space-2);
-}
-
-.gm-MoveSteps-folderRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
-}
-
-.gm-MoveSteps-folderRow {
-  display: grid;
-  /* A fixed last column, so a row with a button lines up with one without. */
-  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.4fr) 96px;
-  column-gap: var(--space-3);
-  align-items: center;
-  min-height: 36px;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
 }
 
 .gm-MoveSteps-waiting {
@@ -4081,35 +4029,23 @@ label.dr-Requests-choice {
   letter-spacing: var(--letter-spacing-label);
   text-transform: uppercase;
 }
-/* gm-prepare-files: the chosen Takeout files as a bordered list, as the frames draw it. */
-.gm-ChosenFiles-files {
-  display: flex;
-  flex-direction: column;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
+/* gm-prepare-files: the chosen Takeout files. */
+/* The framed Table's fixed columns (D-DS-141). */
+.gm-ChosenFiles-holds {
+  width: 150px;
 }
 
-.gm-ChosenFiles-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px 80px 80px;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  padding: var(--space-1) var(--space-3);
+.gm-ChosenFiles-size {
+  width: 80px;
 }
 
-.gm-ChosenFiles-row + .gm-ChosenFiles-row {
-  border-top: var(--border-width) solid var(--color-border);
+.gm-ChosenFiles-action {
+  width: 96px;
 }
 
-.gm-ChosenFiles-head {
-  min-height: 0;
-  padding-block: var(--space-2) var(--space-1);
-  background: var(--color-tint);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+.gm-ChosenFiles-nameCell > *,
+.gm-ChosenFiles-name {
+  display: block;
 }
 
 .gm-ChosenFiles-name {
@@ -4124,8 +4060,8 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-.gm-ChosenFiles-action {
-  justify-self: end;
+.gm-ChosenFiles-act {
+  text-align: right;
 }
 
 .gm-ChosenFiles-offer {

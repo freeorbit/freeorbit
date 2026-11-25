@@ -34,3 +34,11 @@ export type JourneyRoute =
 export function journeyRoute({ pluginId, part }: JourneyPlace): JourneyRoute {
   return part ? { to: "/plugins/$pluginId/$part", params: { pluginId, part } } : { to: "/plugins/$pluginId", params: { pluginId } };
 }
+
+/**
+ * Where launch goes once it tried to resume a journey's jobs: the journey, or,
+ * when they could not carry on, the offer, once, which shows the plugin's state.
+ */
+export function afterResume(place: JourneyPlace, resumed: boolean): JourneyRoute | { to: "/resume" } {
+  return resumed ? journeyRoute(place) : { to: "/resume" };
+}

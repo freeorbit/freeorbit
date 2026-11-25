@@ -3,28 +3,41 @@ import type { HTMLAttributes, ReactNode } from "react";
 import styles from "./Table.module.css";
 
 /**
- * Counts and comparisons in rows and columns (D-DS-071). Its children are the
- * table's own `thead` and `tbody`. The first column names the row. `framed`
- * gives it its own frame and tighter rows, for a short list of counts. A page
- * sets a column's width on its cells, and the room around the table with
- * `className`. `small` is small text, for a narrow place. `tabIndex={0}` lets
- * the arrow keys scroll a wide one.
+ * Rows under column heads (D-DS-071, D-DS-141): in its own frame, with a
+ * tinted head, as the Rows frame draws a list. Its children are the table's
+ * own `thead` and `tbody`. The first column names the row, in strong text;
+ * with a `TableTick` column first, the column after it does. `named={false}`
+ * is a table whose cells set their own weight. `fixed` keeps the columns at
+ * the widths the page sets on its cells or `col`s, so a long name keeps its
+ * ellipsis. A page sets the room around the table with `className`. `small`
+ * is small text, for a narrow place. `tabIndex={0}` lets the arrow keys
+ * scroll a wide one.
  */
 export function Table({
-  framed = false,
   small = false,
+  fixed = false,
+  named = true,
   className,
   children,
   ...rest
-}: { framed?: boolean; small?: boolean; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+}: { small?: boolean; fixed?: boolean; named?: boolean; children: ReactNode } & HTMLAttributes<HTMLDivElement>) {
+  const classes = [styles.table, named && styles.named, fixed && styles.fixed, small && styles.small].filter(Boolean).join(" ");
   return (
     <div className={className ? `${styles.wrap} ${className}` : styles.wrap} {...rest}>
-      <table className={[styles.table, framed && styles.framed, small && styles.small].filter(Boolean).join(" ")}>{children}</table>
+      <table className={classes}>{children}</table>
     </div>
   );
 }
 
-/** One row of a table. `muted` is a row with nothing to show yet. */
+/**
+ * The narrow first column of a table whose rows are ticked: the row's
+ * checkbox, or in the head, nothing or a tick for every row.
+ */
+export function TableTick({ head = false, children }: { head?: boolean; children?: ReactNode }) {
+  return head ? <th className={styles.tick}>{children}</th> : <td className={styles.tick}>{children}</td>;
+}
+
+/** One row of a table. `muted` is a row with nothing to show yet, or one left out. */
 export function TableRow({ muted = false, className, ...rest }: { muted?: boolean } & HTMLAttributes<HTMLTableRowElement>) {
   const classes = [muted && styles.muted, className].filter(Boolean).join(" ");
   return <tr className={classes || undefined} {...rest} />;

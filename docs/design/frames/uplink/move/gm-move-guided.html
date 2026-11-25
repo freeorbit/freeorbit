@@ -40,14 +40,18 @@
           <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
         </aside>
         <div class="gm-MoveSteps-label">Folders in the archive</div>
-        <div class="gm-MoveSteps-choices">
-          <div class="gm-MoveSteps-choice gm-MoveSteps-choiceHead"><span></span><span>Folder</span><span>Messages</span><span>In the file</span></div>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Inbox</span><span>8,201</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Sent</span><span>2,310</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Archived</span><span>6,940</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Receipts (label)</span><span>1,651</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice gm-MoveSteps-off"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Spam</span><span>312</span><span>Left out</span></label>
-        </div>
+        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named">
+          <thead>
+            <tr><th class="fo-Table-tick"></th><th>Folder</th><th>Messages</th><th>In the file</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Inbox</label></td><td>8,201</td><td>Included</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Sent</label></td><td>2,310</td><td>Included</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Archived</label></td><td>6,940</td><td>Included</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Receipts (label)</label></td><td>1,651</td><td>Included</td></tr>
+            <tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Spam</label></td><td>312</td><td>Left out</td></tr>
+          </tbody>
+        </table></div>
         <p class="gm-MoveSteps-quiet">A message with more than one folder stays in the file if any of them is ticked.</p>
         <ol class="gm-MoveSteps-steps">
           <li class="gm-MoveSteps-step">

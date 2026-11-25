@@ -1,32 +1,20 @@
-/* gm-prepare-files: the chosen Takeout files as a bordered list, as the frames draw it. */
-.files {
-  display: flex;
-  flex-direction: column;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
+/* gm-prepare-files: the chosen Takeout files. */
+/* The framed Table's fixed columns (D-DS-141). */
+.holds {
+  width: 150px;
 }
 
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px 80px 80px;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
-  padding: var(--space-1) var(--space-3);
+.size {
+  width: 80px;
 }
 
-.row + .row {
-  border-top: var(--border-width) solid var(--color-border);
+.action {
+  width: 96px;
 }
 
-.head {
-  min-height: 0;
-  padding-block: var(--space-2) var(--space-1);
-  background: var(--color-tint);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
+.nameCell > *,
+.name {
+  display: block;
 }
 
 .name {
@@ -41,8 +29,8 @@
   font-size: var(--font-size-small);
 }
 
-.action {
-  justify-self: end;
+.act {
+  text-align: right;
 }
 
 .offer {

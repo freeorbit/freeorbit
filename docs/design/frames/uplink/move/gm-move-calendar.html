@@ -41,12 +41,16 @@
           <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
         </aside>
         <div class="gm-MoveSteps-label">Calendars in the archive</div>
-        <div class="gm-MoveSteps-choices">
-          <div class="gm-MoveSteps-choice gm-MoveSteps-choiceHead"><span></span><span>Calendar</span><span>Events</span><span>In the files</span></div>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Personal</span><span>1,204 events</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Family</span><span>318 events</span><span>Included</span></label>
-          <label class="gm-MoveSteps-choice gm-MoveSteps-off"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-MoveSteps-choiceName">Holidays in Sweden</span><span>64 events</span><span>Left out</span></label>
-        </div>
+        <div class="fo-Table-wrap gm-MoveSteps-table"><table class="fo-Table-table fo-Table-named">
+          <thead>
+            <tr><th class="fo-Table-tick"></th><th>Calendar</th><th>Events</th><th>In the files</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Personal</label></td><td>1,204 events</td><td>Included</td></tr>
+            <tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Family</label></td><td>318 events</td><td>Included</td></tr>
+            <tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td><label class="gm-MoveSteps-choiceName">Holidays in Sweden</label></td><td>64 events</td><td>Left out</td></tr>
+          </tbody>
+        </table></div>
         <ol class="gm-MoveSteps-steps">
           <li class="gm-MoveSteps-step">
             <span class="fo-StepNumber-number" aria-hidden="true">1</span>

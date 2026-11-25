@@ -165,7 +165,7 @@ What each piece holds is the same in every look. How a look draws it is in that 
 | Pane handle | The edge between two panels you can widen, in the gap between them. Nothing is drawn at rest; on hover, focus, or drag a thin accent line shows and the pointer becomes a resize arrow. A double-click puts the width back. |
 | List group | One group of a list-detail list: a head that opens and closes it, with its name and count, and its rows in one framed box. |
 | Part layout | A part page's steps on the left with their status, the open step on the right. Below the breakpoint the steps wrap into rows above the open step. |
-| Table | Counts and comparisons, plain or in its own frame. The first column names the row. |
+| Table | Rows under column heads, always in its own frame (D-DS-141). The first column names the row. |
 | Link | Words that go somewhere, quiet in the window's chrome and accent in content. |
 | Tooltip | A short line above one piece, on hover and on keyboard focus. |
 | Button | One accent button for the expected action, quieter buttons for the rest, danger only for delete. |

@@ -211,7 +211,7 @@ None.
 - **Q-096.** The forwarding steps name Gmail's settings and options (Forwarding and POP/IMAP, "keep Gmail's copy in the Inbox", "delete Gmail's copy", "Disable forwarding") from memory. Check them in Gmail.
   - Revisit when: Ken starts the real-provider and real-Takeout checks (D-WF-011), or a chunk prepares Uplink's first public release.
 - **Q-114.** Revisit when: the next chunk that changes the Wait step
-- **Q-120.** Revisit when: the next chunk that changes Prepare's Bring in your mail step
+- **Q-120.** Revisit when: the next chunk that changes what Prepare's Bring in your mail step offers (39g1 only restyled its files table, so Ken kept it open)
 - **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
 - **Q-125.** Revisit when: the next chunk that changes Downlink's Add a company form
 - **Q-126.** Revisit when: the next chunk that changes Downlink's Prepare step

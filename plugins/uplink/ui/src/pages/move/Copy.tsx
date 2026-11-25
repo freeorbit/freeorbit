@@ -7,11 +7,12 @@ import {
   type MoveProvider,
   type MoveView,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, grouped, Icon, Pill, Progress as ProgressBar, Status } from "@freeorbit/ui-kit";
+import { Button, counted, grouped, Icon, Pill, Progress as ProgressBar, Status, Table, TableRow } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { ConnectForm } from "../../parts/ConnectForm.tsx";
 import { StepHelp } from "../../parts/StepHelp.tsx";
+import { ChoiceTable } from "./ChoiceTable.tsx";
 import { copyMatches, copyPill, copyResult, leadLine } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
@@ -148,28 +149,16 @@ function Ready({
           </Button>
         </span>
       </div>
-      <div className={styles.choices}>
-        <div className={`${styles.choice} ${styles.choiceHead}`}>
-          <span />
-          <span>Folder</span>
-          <span>Messages</span>
-          <span>Goes to</span>
-        </div>
-        {copy.folders.map((folder) => (
-          <label key={folder.name} className={folder.included ? styles.choice : `${styles.choice} ${styles.off}`}>
-            <Checkbox
-              checked={folder.included}
-              disabled={busy}
-              onChange={() =>
-                void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, !folder.included)))
-              }
-            />
-            <span className={styles.choiceName}>{folder.name}</span>
-            <span>{grouped(folder.count)}</span>
-            <span>{folder.included ? destination(folder) : "Left out"}</span>
-          </label>
-        ))}
-      </div>
+      <ChoiceTable
+        head={["Folder", "Messages", "Goes to"]}
+        rows={copy.folders.map((folder) => ({
+          name: folder.name,
+          included: folder.included,
+          cells: [grouped(folder.count), folder.included ? destination(folder) : "Left out"],
+        }))}
+        busy={busy}
+        onToggle={(row) => void run(() => unwrap(commands.uplinkMoveChoose("folder", row.name, !row.included)))}
+      />
       <p className={styles.quiet}>
         A folder that already exists at {site} gets the mail added. Nothing there is deleted or replaced.
       </p>
@@ -226,40 +215,47 @@ function Progress({
         </div>
         <ProgressBar className={styles.track} label="Copied so far" value={copied} max={copy.copies} tone="progress" />
       </div>
-      <div className={styles.folderRows}>
-        <div className={`${styles.folderRow} ${styles.choiceHead}`}>
-          <span>Folder</span>
-          <span>Messages</span>
-          <span>Status</span>
-          <span />
-        </div>
-        {copy.folders.map((folder) => (
-          <div key={folder.name} className={folder.included ? styles.folderRow : `${styles.folderRow} ${styles.off}`}>
-            <span className={styles.choiceName}>{folder.name}</span>
-            <span>{grouped(folder.count)}</span>
-            {folder.state === "copied" ? (
-              <Status state="done">{status(folder, copy.phase === "paused")}</Status>
-            ) : (
-              <span>{status(folder, copy.phase === "paused")}</span>
-            )}
-            <span>
-              {folder.state === "failed" && (
-                <Button disabled={idle} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
-                  Retry
-                </Button>
-              )}
-              {!folder.included && folder.state !== "copied" && (
-                <Button size="small"
-                  disabled={idle}
-                  onClick={() => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, true)))}
-                >
-                  Include
-                </Button>
-              )}
-            </span>
-          </div>
-        ))}
-      </div>
+      <Table className={styles.folders}>
+        <thead>
+          <tr>
+            <th>Folder</th>
+            <th>Messages</th>
+            <th>Status</th>
+            <th />
+          </tr>
+        </thead>
+        <tbody>
+          {copy.folders.map((folder) => (
+            <TableRow key={folder.name} muted={!folder.included}>
+              <td>{folder.name}</td>
+              <td>{grouped(folder.count)}</td>
+              <td>
+                {folder.state === "copied" ? (
+                  <Status state="done">{status(folder, copy.phase === "paused")}</Status>
+                ) : (
+                  status(folder, copy.phase === "paused")
+                )}
+              </td>
+              <td className={styles.act}>
+                {folder.state === "failed" && (
+                  <Button disabled={idle} onClick={() => void run(() => unwrap(commands.uplinkCopyStart()))}>
+                    Retry
+                  </Button>
+                )}
+                {!folder.included && folder.state !== "copied" && (
+                  <Button
+                    size="small"
+                    disabled={idle}
+                    onClick={() => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, true)))}
+                  >
+                    Include
+                  </Button>
+                )}
+              </td>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
       {copy.phase === "paused" && (
         <div className={styles.row}>
           <Button

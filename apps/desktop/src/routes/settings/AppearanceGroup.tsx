@@ -1,7 +1,8 @@
-import { commands, unwrap, type Accent, type AppState, type Appearance, type Look } from "@freeorbit/plugin-client";
+import { commands, unwrap, type Accent, type Appearance, type Look } from "@freeorbit/plugin-client";
 import { Button, FormRow, GroupBox, Segmented as SharedSegmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
+import type { SaveGroupProps } from "./saveGroup.ts";
 import styles from "./Settings.module.css";
 
 const ACCENTS: { id: Accent; label: string }[] = [
@@ -65,11 +66,10 @@ const LOOK_ROWS: {
   },
 ];
 
-type Props = { busy: boolean; save: (action: () => Promise<AppState>) => Promise<boolean> };
 
 // The Appearance group on app-settings and app-settings-custom. APP-22 is Light
 // or Dark and one accent, and APP-26 the rest of the look, each applied at once.
-export function AppearanceGroup({ busy, save }: Props) {
+export function AppearanceGroup({ busy, save }: SaveGroupProps) {
   const { state } = useAppState();
 
   const choose = (appearance: Appearance, accent: Accent) =>

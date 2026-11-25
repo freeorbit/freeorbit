@@ -44,14 +44,18 @@
           <div class="gm-MoveSteps-progressHead"><span class="gm-MoveSteps-strong">11,840 of 19,102 copies</span></div>
           <div class="fo-Progress-bar gm-MoveSteps-track" role="progressbar" aria-label="Copied so far" aria-valuemin="0" aria-valuemax="19102" aria-valuenow="11840"><span class="fo-Progress-progress" style="width: 62%"></span></div>
         </div>
-        <div class="gm-MoveSteps-folderRows">
-          <div class="gm-MoveSteps-folderRow gm-MoveSteps-choiceHead"><span>Folder</span><span>Messages</span><span>Status</span><span></span></div>
-          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Inbox</span><span>8,201</span><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Copied</span></span><span></span></div>
-          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Sent</span><span>2,310</span><span>Paused, 1,104 so far</span><span></span></div>
-          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">All mail (archived)</span><span>6,940</span><span>Paused, 1,329 so far</span><span></span></div>
-          <div class="gm-MoveSteps-folderRow"><span class="gm-MoveSteps-choiceName">Receipts (label)</span><span>1,651</span><span>Paused, 790 so far</span><span></span></div>
-          <div class="gm-MoveSteps-folderRow gm-MoveSteps-off"><span class="gm-MoveSteps-choiceName">Spam</span><span>312</span><span>Left out. Not copied.</span><span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Include</button></span></div>
-        </div>
+        <div class="fo-Table-wrap gm-MoveSteps-folders"><table class="fo-Table-table fo-Table-named">
+          <thead>
+            <tr><th>Folder</th><th>Messages</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Inbox</td><td>8,201</td><td><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Copied</span></span></td><td class="gm-MoveSteps-act"></td></tr>
+            <tr><td>Sent</td><td>2,310</td><td>Paused, 1,104 so far</td><td class="gm-MoveSteps-act"></td></tr>
+            <tr><td>All mail (archived)</td><td>6,940</td><td>Paused, 1,329 so far</td><td class="gm-MoveSteps-act"></td></tr>
+            <tr><td>Receipts (label)</td><td>1,651</td><td>Paused, 790 so far</td><td class="gm-MoveSteps-act"></td></tr>
+            <tr class="fo-Table-muted"><td>Spam</td><td>312</td><td>Left out. Not copied.</td><td class="gm-MoveSteps-act"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Include</button></td></tr>
+          </tbody>
+        </table></div>
         <div class="gm-MoveSteps-row"><button type="button" class="fo-Button-button fo-Button-primary">Resume</button></div>
         <p class="gm-MoveSteps-footnote">Folders that finished stay copied if another one fails.</p>
       </div>

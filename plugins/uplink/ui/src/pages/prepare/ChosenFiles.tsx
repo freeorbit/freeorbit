@@ -1,5 +1,5 @@
 import type { ChosenFile, OfferedArchiveFile } from "@freeorbit/plugin-client";
-import { Button, RefusedLine, Tooltip } from "@freeorbit/ui-kit";
+import { Button, RefusedLine, Table, TableRow, Tooltip } from "@freeorbit/ui-kit";
 
 import { formatBytes } from "@freeorbit/plugin-client/format";
 
@@ -21,32 +21,44 @@ export function ChosenFiles({
   onRemove: (entry: number) => void;
 }) {
   return (
-    <div className={styles.files}>
-      <div className={`${styles.row} ${styles.head}`}>
-        <span>File</span>
-        <span>Holds</span>
-        <span>Size</span>
-        <span />
-      </div>
-      {files.map((file) => (
-        <div key={file.entry} className={styles.row}>
-          <Tooltip text={file.name}>
-            <span className={styles.name} tabIndex={0}>
-              {file.name}
-            </span>
-          </Tooltip>
-          <span className={styles.cell}>{file.missing ? "Moved or deleted" : kindsLabel(file.kinds)}</span>
-          <span className={styles.cell}>{file.missing ? "" : formatBytes(file.bytes)}</span>
-          <span className={styles.action}>
-            {!file.read && (
-              <Button size="small" onClick={() => onRemove(file.entry)} disabled={busy}>
-                Remove
-              </Button>
-            )}
-          </span>
-        </div>
-      ))}
-    </div>
+    <Table fixed>
+      <colgroup>
+        <col />
+        <col className={styles.holds} />
+        <col className={styles.size} />
+        <col className={styles.action} />
+      </colgroup>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Holds</th>
+          <th>Size</th>
+          <th />
+        </tr>
+      </thead>
+      <tbody>
+        {files.map((file) => (
+          <TableRow key={file.entry}>
+            <td className={styles.nameCell}>
+              <Tooltip text={file.name}>
+                <span className={styles.name} tabIndex={0}>
+                  {file.name}
+                </span>
+              </Tooltip>
+            </td>
+            <td className={styles.cell}>{file.missing ? "Moved or deleted" : kindsLabel(file.kinds)}</td>
+            <td className={styles.cell}>{file.missing ? "" : formatBytes(file.bytes)}</td>
+            <td className={styles.act}>
+              {!file.read && (
+                <Button size="small" onClick={() => onRemove(file.entry)} disabled={busy}>
+                  Remove
+                </Button>
+              )}
+            </td>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 

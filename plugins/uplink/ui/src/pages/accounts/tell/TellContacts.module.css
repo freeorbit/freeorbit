@@ -51,16 +51,15 @@
   min-width: 0;
 }
 
-.message,
-.results {
+.message {
   border-radius: var(--radius-large);
   padding: var(--space-4);
   background: var(--color-surface);
 }
 
-/* The message and the results sit in a panel, as the frames' `.panel`. */
-.message,
-.results {
+/* The message sits in a panel, as the frames' `.panel`. The results are the
+   framed Table alone (D-DS-142). */
+.message {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
   box-shadow: var(--panel-shadow, var(--shadow-card));
 }

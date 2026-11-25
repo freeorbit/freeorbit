@@ -90,7 +90,7 @@ export function Results({
       <StepHelp stepId="accounts.tell-sent" title="About telling your contacts">
         Messages that were sent stay sent. Retry sends to everyone picked who has not been sent to yet.
       </StepHelp>
-      <section className={styles.results}>
+      <section>
         <div className={styles.listHead}>
           <span className={styles.resultsTitle}>
             {sent.length} of {picked.length} sent
