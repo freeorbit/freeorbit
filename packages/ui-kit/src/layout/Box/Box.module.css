@@ -41,16 +41,48 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+/* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
 .row {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
 }
 
 .compact {
+  padding-block: var(--space-1);
+}
+
+/* The strips at the top and bottom of a framed list (D-DS-146). */
+.strip {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
   padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-small);
+}
+
+.head {
+  background: var(--color-tint);
+  color: var(--color-text-secondary);
+}
+
+/* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
+.strip > * {
+  align-self: center;
+}
+
+.foot {
+  color: var(--color-text-muted);
+}
+
+.end {
+  margin-left: auto;
 }
 
 .open {

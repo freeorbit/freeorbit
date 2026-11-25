@@ -169,27 +169,24 @@ function RequestList({
           {filter === "closed" ? "A request shows here once you close it." : "Switch to Closed to see them."}
         </Placeholder>
       )}
-      {groups.map((group) => {
-        const shut = collapsed.includes(group.id);
-        return (
-          <ListGroup
-            key={group.id}
-            label={group.label}
-            count={group.rows.length}
-            collapsed={shut}
-            onToggle={() => onCollapsed(shut ? collapsed.filter((id) => id !== group.id) : [...collapsed, group.id])}
-            // Only the rows in view are built, so 1,200 requests cost a screenful,
-            // and the open one is scrolled to (D-DS-138, PERF-WINDOW).
-            rows={{
-              items: group.rows,
-              rowKey: (item) => item.key,
-              estimate: 52,
-              reveal: open ?? undefined,
-              renderRow: (item) => <RequestItem item={item} selected={item.key === open} onOpen={onOpen} />,
-            }}
-          />
-        );
-      })}
+      {groups.length > 0 && (
+        // One frame, a tinted head per status (D-DS-145). Only the rows in view
+        // are built, so 1,200 requests cost a screenful, and the open one is
+        // scrolled to (D-DS-138, PERF-WINDOW, PERF-079).
+        <ListGroup
+          className={styles.groups}
+          role="listbox"
+          aria-label="Requests"
+          indent
+          collapsed={new Set(collapsed)}
+          onToggleGroup={(id) => onCollapsed(collapsed.includes(id) ? collapsed.filter((was) => was !== id) : [...collapsed, id])}
+          groups={groups.map((group) => ({ id: group.id, label: group.label, count: group.rows.length, items: group.rows }))}
+          rowKey={(item) => item.key}
+          estimate={52}
+          reveal={open ?? undefined}
+          renderRow={(item) => <RequestItem item={item} selected={item.key === open} onOpen={onOpen} />}
+        />
+      )}
       <Button variant="text" size="small" onClick={() => openPart(PLUGIN, "prepare")}>
         <Icon name="add" />
         Add a company

@@ -155,9 +155,10 @@ function Ready({
           name: folder.name,
           included: folder.included,
           cells: [grouped(folder.count), folder.included ? destination(folder) : "Left out"],
+          of: folder,
         }))}
         busy={busy}
-        onToggle={(row) => void run(() => unwrap(commands.uplinkMoveChoose("folder", row.name, !row.included)))}
+        onToggle={(folder) => void run(() => unwrap(commands.uplinkMoveChoose("folder", folder.name, !folder.included)))}
       />
       <p className={styles.quiet}>
         A folder that already exists at {site} gets the mail added. Nothing there is deleted or replaced.

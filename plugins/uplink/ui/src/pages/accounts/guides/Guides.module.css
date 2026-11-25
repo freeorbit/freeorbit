@@ -9,7 +9,6 @@
 
 .views,
 .filters,
-.tickBar,
 .foot,
 .runHead,
 .buttons,
@@ -45,10 +44,25 @@
   overflow-y: auto;
 }
 
-.groupRow,
+/* The one grouped frame (D-DS-145): it takes the panel's height, and its rows
+   scroll inside; in a short window it keeps about six rows, and the page scrolls. */
+.groups {
+  flex: 1;
+  min-height: calc(var(--control-height) * 6);
+}
+
+/* A group's tick and name fill its head, before the group's cost. */
+.groupTick {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A service marked done: listed, but not for fetching. */
+.held {
+  color: var(--color-text-muted);
+}
+
 .row,
-.rowHeld,
-.rowOpen,
 .runRow {
   display: flex;
   flex-wrap: wrap;
@@ -57,18 +71,7 @@
   padding: var(--space-2) 0;
 }
 
-.rowHeld {
-  color: var(--color-text-muted);
-}
-
-.rowOpen {
-  background: var(--color-accent-soft);
-}
-
-.groupRow > :first-child,
 .row > :first-child,
-.rowHeld > :first-child,
-.rowOpen > :first-child,
 .runRow > :first-child {
   flex: 1;
   min-width: 10rem;
@@ -201,6 +204,14 @@
   max-width: 26rem;
 }
 
+/* A found guide's tick and name, with its note wrapping under them. */
+.reviewCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
 .reviewDetail {
   flex: 2 1 24rem;
 }
@@ -230,10 +241,4 @@
 
 .deleteAsk {
   align-self: flex-end;
-}
-
-/* With no row, the Placeholder fills the list between the ticks and Fetch. */
-.scrollEmpty {
-  display: flex;
-  flex-direction: column;
 }

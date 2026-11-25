@@ -37,7 +37,6 @@
       ".rows"
     ],
     "plugins/downlink/ui/src/pages/requests/Requests.module.css": [
-      ".list",
       ".path > li",
       ".ways"
     ],
@@ -50,9 +49,6 @@
     "plugins/uplink/ui/src/pages/accounts/ScanTab.module.css": [
       ".found",
       ".list"
-    ],
-    "plugins/uplink/ui/src/pages/accounts/checklist/Checklist.module.css": [
-      ".listPanel"
     ],
     "plugins/uplink/ui/src/pages/accounts/guide/GuideEditor.module.css": [
       ".box"

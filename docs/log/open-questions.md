@@ -38,6 +38,12 @@ None.
 
 None.
 
+## 39g2b
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-145 | 39g2a's deep screen run left 99 screens out of its accept for older drift from their frames. Which are faults, and which frames change? | designer | developer | none | 2026-11-25 |
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
@@ -239,6 +245,13 @@ None.
 - **Q-141.** 39e1, 2026-11-24: Ken chose a run of 39e1's 14 screens; 13 accepted. app-gallery-boxes is left out: the gallery frames draw every Box row shorter than the app, the new windowed sample too (4 rows in the app, 5 in the frame).
 - **Q-141.** 39e2a, 2026-11-24: app-gallery-boxes and app-gallery-groups left out again: the gallery frames draw rows shorter than the app, the windowed samples too.
 - **Q-141.** 39e2b, 2026-11-24: app-gallery-boxes left out again, for the same row-height drift.
+- **Q-141.** 39g2a's deep run, 2026-11-25, shot every one of them; the ones read as their frames were accepted, the rest are in Q-145. The Box row height (48 in the app, 32 in the frames) goes to 39g2b at Ken's ask.
+- **Q-145.** Settings and catalog, 2026-11-25: app-settings-ai-none, -download, -local, -ollama, -remote, -cloud-setup, -cloud, -cloud-default, -claude, -claude-setup, app-settings-tool-empty, app-settings-tool (scrolled lower, Claude's Connect greyed, tool rows laid out otherwise); app-confirm-cloud; app-catalog, app-catalog-install, app-catalog-tools (What it will use cut in a short scroll box).
+- **Q-145.** App, other: app-use-folder and app-move-folder (a long path wraps), app-confirm-update (nothing running, not the running state), app-handover (a scrollbar), app-restore-done (two items, not three), app-moving (no sign of the cut-off move in view); gallery: app-gallery-fields (widths), app-gallery-select-open (clear button and focus), app-gallery-guide-tabs (a focus ring), app-gallery-groups and app-gallery-boxes (Box row height, 39g2b).
+- **Q-145.** Uplink Move and Prepare: gm-move-imap-contacts, gm-move-connect, gm-move-connect-refused, gm-move-contacts (step notes worded otherwise), gm-move-forward-on, gm-move-filters, gm-move-filters-none (Next: Accounts in the header), gm-prepare-files-replace (another step behind the dialog), gm-overview-waiting (Filters and labels not done), gmail-move-copy-paused (0 done so far beside 432 of 851), gmail-provider-repicked (an address breaks mid-word; an old note).
+- **Q-145.** Uplink Accounts, Guides and Finish: gm-accounts-send (add field closed), gm-accounts-task-gap (no help link), gm-accounts-other-emails (Flag as wrong), gm-accounts-ai and gm-accounts-ai-find (scrolled, other words), gm-guides-confirm (stacked rows), gm-guides-review (no cost on the run), gm-guides-discard and gm-guides-edit (wrong state), gm-finish, gm-finish-watch, gm-finish-watch-takeout, gm-finish-backup, gm-finish-retire-waiting, gm-finish-done (Watch line worded and coloured otherwise), gm-ai-instructions (note missing, text cut), gm-ai-cloud (Suggested list), gmail-gtab-stopped, gmail-gtab-refused, gmail-gtab-cap-reached (no stopped, refused or cap note), gmail-ask-why, gmail-ask-guides, gmail-ask-notify, gmail-ask-why-no-model (assistant not open), gmail-watch-stopped (no stopped sign).
+- **Q-145.** Uplink Tell, likely faults: gmail-notify-ready, gmail-notify-twelve-picked, gmail-notify-copy-skipped, gmail-notify-told-none, gmail-notify-picked, gmail-notify-all-sent, gmail-notify-typical (the connect box shows over the picker, which is cut off at the window's foot).
+- **Q-145.** Downlink: dr-prepare-country-open (scroll), dr-prepare-not-covered (About this step link), dr-prepare-companies (empty, test list not loaded), dr-prepare-companies-list (known drift), dr-prepare-add (example address), dr-prepare-from-uplink (status and rows), dr-requests-ask (pill, no Export, wording), dr-requests-letter-moved (template words), dr-requests-mark, dr-requests-id, dr-requests-extended (cut off at the foot), dr-requests-dates, dr-requests-answered (wording), dr-requests-reminder, dr-requests-complaint (Use the template greyed), dr-confirm-remove (backdrop), dr-requests-reply-ai, dr-requests-rights-ai, dr-requests-letter-ai (assistant layout), downlink-ai-on-no-model (What came cut off), downlink-ai-on-local, downlink-ai-on-cloud, downlink-ai-on-drafted (the assistant button sits off the panel edge), downlink-fu-reminded-day14, downlink-rec-long-letters (state).
   - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.

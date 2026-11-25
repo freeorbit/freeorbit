@@ -3,13 +3,8 @@
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  padding: var(--space-3);
   /* A row or the add field scrolled into view keeps its border and focus ring. */
   scroll-padding-block: var(--space-3);
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 
 .listBar {
@@ -18,7 +13,6 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 .toolbar {
@@ -26,7 +20,6 @@
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 /* gm-accounts: the order's name, with Reorder at the end of its row. */
@@ -60,18 +53,14 @@
 }
 
 .reorderNote {
-  margin: 0 0 var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-.groupHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 var(--space-1);
-  padding-left: var(--space-2);
+/* The one frame of every group (D-DS-142, D-DS-145), with room under it. */
+.groups {
+  margin-bottom: var(--space-2);
 }
 
 /* A group's name in reorder mode, in place of its head. */
@@ -88,7 +77,6 @@
   align-items: center;
   gap: var(--space-1);
   padding-right: var(--space-2);
-  border-radius: var(--radius);
 }
 
 .reorderRow > :first-child {
@@ -97,7 +85,7 @@
 }
 
 .reorderSelected {
-  background: var(--color-surface-raised);
+  background: var(--color-accent-soft);
 }
 
 .listed {

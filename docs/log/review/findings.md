@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 1443876a on 2026-11-25, diff, plus uncommitted changes.
+Last reviewed: 4a8b543e on 2026-11-25, diff, plus uncommitted changes.
 Deep reviewed: 1443876a on 2026-11-25.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `1443876a..4a8b543e` and uncommitted | 2026-11-25 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,15 +28,14 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
 | [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
 | [UI-035](#ui-035) | Low | accepted | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
-| [PERF-079](#perf-079) | High | accepted | A page split into groups of 200 rows or fewer builds every row | packages/ui-kit/src/hooks/useRowWindow.ts:112 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
-| [PERF-075](#perf-075) | High | accepted | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
 | [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
 | [ERR-090](#err-090) | Low | deferred | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
@@ -70,6 +71,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-320](#mod-320) | Low | fixed | Choices finds a row by name to get back the row it just mapped | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:239 |
+| [MOD-319](#mod-319) | Low | fixed | The toggle of a shut group is written twice, in Find new and Review | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:71 |
+| [NAME-027](#name-027) | Low | fixed | Two Uplink files name a private component Row, the ui-kit piece's name | plugins/uplink/ui/src/pages/move/ChoiceTable.tsx:46 |
+| [PERF-075](#perf-075) | High | fixed | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
+| [PERF-079](#perf-079) | High | fixed | A page split into groups of 200 rows or fewer builds every row | packages/ui-kit/src/hooks/useRowWindow.ts:112 |
 | [TEST-062](#test-062) | Low | fixed | The paused-state table works out each row's launch choice from its name | tools/testdata/src/app/states.rs:311 |
 | [TEST-061](#test-061) | Low | fixed | Launch's fallback when Resume cannot resume jobs has no test | apps/desktop/src/router.tsx:46 |
 | [TEST-060](#test-060) | Low | fixed | One tellPeople test repeats the UI-031 test, and two still cast to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellParts.test.ts:55 |
@@ -82,6 +88,22 @@ Three groups, by what is left to do:
 | [UI-022](#ui-022) | Low | fixed | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 
 ## Open
+
+### PERF-081
+
+**The checklist's grouped list rebuilds its entries on every render**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | PERF-011 |
+| Found | 2026-11-25 |
+| Evidence | ServiceGroups replaces the memoized ServiceGroup; it builds new groups, items and renderRow on every render, and ListGroup rebuilds its entries (about 650 small objects at 600 rows) on each tick, open or keystroke. ServiceRow stays memoized and only a screenful is drawn. |
+| Why it matters | A fixed O(n) allocation per render, well within the open and tick budgets. |
+| Suggestion | Profile a 600-row tick first; if it shows, useMemo the groups or the entries build. |
+| Decision | Defer: measure a 600-row tick first, 2026-11-25. |
 
 ### MOD-316
 
@@ -147,22 +169,6 @@ Three groups, by what is left to do:
 | Suggestion | 39g2 redraws Scan (gm-accounts-scan): draw it with WindowedRows or WindowedList, take .found and .list off the boxes allow list, drop the duplicate rule. |
 | Decision | Accept, fix in 39g2, 2026-11-25. |
 
-### PERF-079
-
-**A page split into groups of 200 rows or fewer builds every row**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Found | 2026-11-25 |
-| Evidence | useRowWindow.ts:112 sets overscan to count when count <= ALL_BELOW (200), and count is one list's length. The virtualizer's defaultRangeExtractor widens the range by overscan on both sides, so a short list builds all its rows wherever it sits. Checklist.tsx:384, FindNew.tsx:89, Review.tsx:307 and Requests.tsx:183 give each group its own window; the 600-service data has nine groups of about 67. |
-| Why it matters | The checklist's 600 rows and Find new's 400 are all built on each open and redrawn on each read, on the Checklist path, against the 200 ms open and 100 ms tick budgets. |
-| Suggestion | Decide build-them-all from the page's total row count (an allBelow override on ListGroup and WindowedList), or draw the groups as one windowed list with each head as a row. Count [data-index] rows on DS-GM-23 large before and after. |
-| Decision | Accept, fix in 39g2, 2026-11-25. |
-
 ### MOD-249
 
 **Ten more changed components are over 100 lines**
@@ -213,23 +219,6 @@ Three groups, by what is left to do:
 | Why it matters | A tick costs the whole list against 100 ms. |
 | Suggestion | Memoize the groups and the rows. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-075
-
-**Find new and Check existing build every service row, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. 2026-11-25: 39g1 deep run: each Find new group is under ALL_BELOW, so every row is still built; see the new per-group finding. |
-| Found | 2026-11-24 |
-| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
-| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
-| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
 
 ### UI-033
 
@@ -718,6 +707,91 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-320
+
+**Choices finds a row by name to get back the row it just mapped**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-25: fixed in 39g2a: ChoiceRow carries the caller's row (of), so Choices and Copy search nothing. |
+| Found | 2026-11-25 |
+| Evidence | onToggle={(row) => onToggle(rows.find((r) => r.name === row.name)!)} maps rows to ChoiceRow, then searches rows by name with a non-null assertion. |
+| Why it matters | An O(n) search per click and an assertion that names are unique. |
+| Suggestion | Have ChoiceTable carry the caller's row, so no search is needed. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### MOD-319
+
+**The toggle of a shut group is written twice, in Find new and Review**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-25: fixed in 39g2a: useShutGroups beside ListGroup, used by Find new and Review. |
+| Found | 2026-11-25 |
+| Evidence | FindNew.tsx toggle and Review.tsx toggleRun both hold a ReadonlySet of ids and the same delete-or-add body. |
+| Why it matters | Each page that takes the grouped ListGroup writes the same open and close state again. |
+| Suggestion | One small hook beside ListGroup, such as useShutGroups returning the set and its toggle. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### NAME-027
+
+**Two Uplink files name a private component Row, the ui-kit piece's name**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-25: fixed in 39g2a: ChoiceLine and ShipLine. |
+| Found | 2026-11-25 |
+| Evidence | ChoiceTable.tsx:46 and ShipRows.tsx declare function Row; FindNew.tsx and Review.tsx import Row from the ui-kit. |
+| Why it matters | One word, two meanings, as NAME-026. |
+| Suggestion | Name them ChoiceLine and ShipLine. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### PERF-075
+
+**Find new and Check existing build every service row, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. 2026-11-25: 39g1 deep run: each Find new group is under ALL_BELOW, so every row is still built; see the new per-group finding. 2026-11-25: Find new is one windowed list (PERF-079): 16 rows built on app-large. |
+| Found | 2026-11-24 |
+| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
+| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
+| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
+
+### PERF-079
+
+**A page split into groups of 200 rows or fewer builds every row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-25: fixed in 39g2a: the groups are one windowed list. app-large: the checklist builds 16 of 3,024 rows, Find new 16; downlink-large-mix: Requests 21 of 1,200. Before, every group of 200 or fewer built all its rows. |
+| Found | 2026-11-25 |
+| Evidence | useRowWindow.ts:112 sets overscan to count when count <= ALL_BELOW (200), and count is one list's length. The virtualizer's defaultRangeExtractor widens the range by overscan on both sides, so a short list builds all its rows wherever it sits. Checklist.tsx:384, FindNew.tsx:89, Review.tsx:307 and Requests.tsx:183 give each group its own window; the 600-service data has nine groups of about 67. |
+| Why it matters | The checklist's 600 rows and Find new's 400 are all built on each open and redrawn on each read, on the Checklist path, against the 200 ms open and 100 ms tick budgets. |
+| Suggestion | Decide build-them-all from the page's total row count (an allBelow override on ListGroup and WindowedList), or draw the groups as one windowed list with each head as a row. Count [data-index] rows on DS-GM-23 large before and after. |
+| Decision | Accept, fix in 39g2, 2026-11-25. |
 
 ### TEST-062
 

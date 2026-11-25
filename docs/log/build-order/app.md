@@ -50,18 +50,27 @@ Tables framed (D-DS-141). Added 2026-11-25 from a list and table inventory: 44 v
 - **Windowing.** Tell's results are windowed with TableGap: lines leave out `.gap` rows.
 - **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
 
-### 39g2
+### 39g2a
 
-Lists in the Rows frame (D-DS-140, D-DS-142 to D-DS-146). Added 2026-11-25 with 39g1.
+Grouped lists in one frame (D-DS-145, D-DS-146). Split from 39g2 at Ken's ask, 2026-11-25.
 
-- **New in the pieces.** Rows takes a tinted head strip and a muted foot strip inside its frame. ListGroup becomes one Rows frame with tinted, collapsible group rows, and every grouped list uses it: Find new, Check existing, the checklist, Downlink Requests.
-- **Scope.** Guides: Find new, Check, No Claude, Review, the run, Left out, the Fetch dialog, Ship many. Scan, the hand-over dialog, Downlink's company lists and the ways a company takes requests. The double frames (Requests' list column, Scan) go. The grey wells use Inset (D-DS-144), and the cards stay (D-DS-143).
+- **New in the pieces.** Rows takes a tinted head strip and a muted foot strip inside its frame. ListGroup becomes one Rows frame with tinted, collapsible group rows.
+- **Scope.** The checklist and its reorder mode, Find new, Check existing, Review, Downlink Requests. Requests' list column loses its second frame.
+- **PERF-079.** The groups are one windowed list, with each head a row, so build-all is decided from the page's total. Count the rows built on DS-GM-23 large before and after.
 - **Bug found.** `SelectableRow flat` sets a transparent border after the Rows line rule, so the checklist and Requests show no lines between rows today.
 - **Windowing.** Lines and corners target the measured row wrapper. Spacers marked `data-gap` are left out of `:first-child`, `:last-child` and line rules. Space between rows is padding inside the measured element, never `gap` or margin. A closed group drops its rows from the window, not with `display: none`.
-- **Clean-up.** Remove the repeated line rules in Followup, Finish watch and the Downlink overview, Tell's dead `.person + .person` rule, and FinishWatch's undefined `styles.rows`.
 - **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
-- **From 39g1's review.** PERF-079: decide build-all from the page's total rows, not each group's, and count the rows built on DS-GM-23 large before and after. UI-035: Scan drops its second box and draws its rows with the pieces.
 
+### 39g2b
+
+Every other list in the Rows frame (D-DS-140, D-DS-142 to D-DS-144). Waits on 39g2a's pieces.
+
+- **Scope.** Guides: No Claude, the run, Left out, the Fetch dialog, Ship many. Scan, the hand-over dialog, Downlink's company lists and the ways a company takes requests. The grey wells use Inset (D-DS-144), and the cards stay (D-DS-143).
+- **UI-035.** Scan drops its second box and draws its rows with the pieces.
+- **Clean-up.** Remove the repeated line rules in Followup, Finish watch and the Downlink overview, Tell's dead `.person + .person` rule, and FinishWatch's undefined `styles.rows`.
+- **Row height.** A single-line Row is 48px in the app and 32px in every frame, since the app sizes its padding outside the minimum. Draw it by its border box, as the frames do, and re-shoot what changes (Ken, 2026-11-25).
+- **Screens.** Q-145's 95 screens and the two gallery sheets are read beside 39g2b's deep run.
+- **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
 
 ### 38z
 
@@ -316,3 +325,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-25: 39f done. Light review: MOD-314 fixed. Ken took 39f's 11 screens by name and left the deep backlog for a later deep run. 39g1 is next.
 - 2026-11-25: 39g1 started. No story or test data changed; Ken kept Q-120 open, since the chunk only restyles the Takeout files table.
 - 2026-11-25: 39g1 done. Deep review cleared three light runs; Ken took 39g1's 13 screens by name. PERF-079 (groups build every row) and UI-035 (Scan's second box) go to 39g2, which is next.
+- 2026-11-25: 39g2 split into 39g2a (grouped lists, PERF-079) and 39g2b (every other list) at Ken's ask; 39g2a started. APP-43's test data drawn for chunk 36, with Ken's answers in D-APP-094.
+- 2026-11-25: 39g2a done. Light review: PERF-079 fixed (one windowed list); Ken took a deep screen run: 269 accepted, 95 older drifts in Q-145, the Box row height to 39g2b. 39g2b is next.

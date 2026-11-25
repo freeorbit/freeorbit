@@ -1138,15 +1138,17 @@ label.dr-Companies-row {
   container-type: inline-size;
 }
 
+/* The list column stands on the page: the grouped list is its one frame (D-DS-142). */
 .dr-Requests-list {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--space-2);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+}
+
+/* The grouped list keeps its height in the column. */
+.dr-Requests-groups {
+  flex: none;
 }
 
 .dr-Requests-listHead {
@@ -2194,13 +2196,8 @@ label.dr-Requests-choice {
   box-sizing: border-box;
   height: 100%;
   overflow: auto;
-  padding: var(--space-3);
   /* A row or the add field scrolled into view keeps its border and focus ring. */
   scroll-padding-block: var(--space-3);
-  border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
-  box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 
 .gm-Checklist-listBar {
@@ -2209,7 +2206,6 @@ label.dr-Requests-choice {
   flex-wrap: wrap;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 .gm-Checklist-toolbar {
@@ -2217,7 +2213,6 @@ label.dr-Requests-choice {
   flex-direction: column;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 
 /* gm-accounts: the order's name, with Reorder at the end of its row. */
@@ -2251,18 +2246,14 @@ label.dr-Requests-choice {
 }
 
 .gm-Checklist-reorderNote {
-  margin: 0 0 var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-.gm-Checklist-groupHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 var(--space-1);
-  padding-left: var(--space-2);
+/* The one frame of every group (D-DS-142, D-DS-145), with room under it. */
+.gm-Checklist-groups {
+  margin-bottom: var(--space-2);
 }
 
 /* A group's name in reorder mode, in place of its head. */
@@ -2279,7 +2270,6 @@ label.dr-Requests-choice {
   align-items: center;
   gap: var(--space-1);
   padding-right: var(--space-2);
-  border-radius: var(--radius);
 }
 
 .gm-Checklist-reorderRow > :first-child {
@@ -2288,7 +2278,7 @@ label.dr-Requests-choice {
 }
 
 .gm-Checklist-reorderSelected {
-  background: var(--color-surface-raised);
+  background: var(--color-accent-soft);
 }
 
 .gm-Checklist-listed {
@@ -2942,7 +2932,6 @@ label.dr-Requests-choice {
 
 .gm-Guides-views,
 .gm-Guides-filters,
-.gm-Guides-tickBar,
 .gm-Guides-foot,
 .gm-Guides-runHead,
 .gm-Guides-buttons,
@@ -2978,10 +2967,25 @@ label.dr-Requests-choice {
   overflow-y: auto;
 }
 
-.gm-Guides-groupRow,
+/* The one grouped frame (D-DS-145): it takes the panel's height, and its rows
+   scroll inside; in a short window it keeps about six rows, and the page scrolls. */
+.gm-Guides-groups {
+  flex: 1;
+  min-height: calc(var(--control-height) * 6);
+}
+
+/* A group's tick and name fill its head, before the group's cost. */
+.gm-Guides-groupTick {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A service marked done: listed, but not for fetching. */
+.gm-Guides-held {
+  color: var(--color-text-muted);
+}
+
 .gm-Guides-row,
-.gm-Guides-rowHeld,
-.gm-Guides-rowOpen,
 .gm-Guides-runRow {
   display: flex;
   flex-wrap: wrap;
@@ -2990,18 +2994,7 @@ label.dr-Requests-choice {
   padding: var(--space-2) 0;
 }
 
-.gm-Guides-rowHeld {
-  color: var(--color-text-muted);
-}
-
-.gm-Guides-rowOpen {
-  background: var(--color-accent-soft);
-}
-
-.gm-Guides-groupRow > :first-child,
 .gm-Guides-row > :first-child,
-.gm-Guides-rowHeld > :first-child,
-.gm-Guides-rowOpen > :first-child,
 .gm-Guides-runRow > :first-child {
   flex: 1;
   min-width: 10rem;
@@ -3134,6 +3127,14 @@ label.dr-Requests-choice {
   max-width: 26rem;
 }
 
+/* A found guide's tick and name, with its note wrapping under them. */
+.gm-Guides-reviewCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
 .gm-Guides-reviewDetail {
   flex: 2 1 24rem;
 }
@@ -3163,12 +3164,6 @@ label.dr-Requests-choice {
 
 .gm-Guides-deleteAsk {
   align-self: flex-end;
-}
-
-/* With no row, the Placeholder fills the list between the ticks and Fetch. */
-.gm-Guides-scrollEmpty {
-  display: flex;
-  flex-direction: column;
 }
 /* Who to tell on the left, the message on the right. One column below the
    breakpoint, with the list keeping its own height (APP-25). */

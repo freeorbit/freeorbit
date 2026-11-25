@@ -55,3 +55,8 @@ Plain meanings for the words the app's test-data rows use.
 | RFC 3339 and ISO 8601 | Standard ways to write dates and times, such as 2026-11-14 |
 | mailto | A link that opens a new email to an address |
 | lost+found | A folder Linux makes on some disks for recovered files |
+| Look | How every piece of the app is drawn: corners, borders, spacing, controls, icons, and motion |
+| Theme | The colors a look uses, in a light and a dark version |
+| Byte-order mark | Invisible bytes some editors put at the start of a text file |
+| Named pipe | A special file that streams data and may never end |
+| Look-alike letter | A letter from another alphabet that looks the same, such as Cyrillic с for Latin c |

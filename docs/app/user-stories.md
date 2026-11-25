@@ -510,6 +510,11 @@ Acceptance:
 - Marked Advanced, I can load a look or theme from a file on my computer to try it, and it shows as "Not from the catalog" until I remove it. Risk: high (outside input)
 - Sharing it through the catalog is reviewed as plugins are. The app itself never uploads anything.
 - The step finishes with AI off.
+- A file with too little contrast or a value out of range is refused, as a catalog one is, with the check's sentences.
+- The app keeps the copy it checked: changing or deleting my file changes nothing until I load it again.
+- A file with the same name as a catalog look I installed is listed beside it, marked "Not from the catalog"; neither replaces the other.
+- Removing a look or theme I loaded from my computer leaves my file on my computer as it was.
+- Loading or removing a look or theme from my computer changes no plugin data, no journey, and no other setting.
 
 ## Updates, backup, recovery
 
