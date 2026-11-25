@@ -120,6 +120,8 @@ mod released_migrations {
     const RELEASED: &[&str] = &[
         // Chunk 38t: the schema reset before release (D-APP-084).
         "e35c8966726af5e5",
+        // Chunk 39f: launch_when_paused (D-APP-092).
+        "46d35e23af14b618",
     ];
 
     #[test]

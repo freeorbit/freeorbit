@@ -5,6 +5,13 @@
   max-width: 640px;
 }
 
+.skip {
+  max-width: 640px;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .error {
   margin: var(--space-3) 0 0;
 }

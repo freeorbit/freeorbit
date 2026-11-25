@@ -24,7 +24,7 @@ const CONCEPTS: Record<IconName, true> = {
   accounts: true, activity: true, add: true, archive: true, assistant: true, backup: true, calendar: true, catalog: true,
   checkCopy: true, clear: true, company: true, contacts: true, copy: true, dataRequests: true, deadline: true, delete: true,
   done: true, download: true, edit: true, expanded: true, export: true, external: true, failed: true, filters: true,
-  finish: true, folder: true, followUp: true, forward: true, info: true, law: true, mail: true, mailDraft: true,
+  finish: true, folder: true, followUp: true, forward: true, history: true, info: true, law: true, mail: true, mailDraft: true,
   move: true, next: true, none: true, palette: true, pause: true, paused: true, play: true, prepare: true,
   print: true, privacy: true, progress: true, provider: true, reorder: true, request: true, residence: true, retire: true,
   retry: true, running: true, search: true, settings: true, setup: true, size: true, skipped: true, storage: true,

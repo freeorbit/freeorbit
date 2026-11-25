@@ -617,6 +617,13 @@
   max-width: 640px;
 }
 
+.app-Resume-skip {
+  max-width: 640px;
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .app-Resume-error {
   margin: var(--space-3) 0 0;
 }

@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use freeorbit_core::{Core, CoreError, MemorySecrets};
+use freeorbit_core::{Core, CoreError, LaunchWhenPaused, MemorySecrets};
 use freeorbit_plugin_api::Plugin;
 
 use crate::scenarios::Scenario;
@@ -55,6 +55,30 @@ pub fn all() -> Vec<Scenario> {
             about: "app-small with Uplink used last, then uninstalled with its data kept. Launch offers Downlink only.",
             states: &["app-paused-uninstalled"],
             build: paused_uninstalled,
+        },
+        Scenario {
+            name: "app-paused-resume",
+            about: "app-uplink-mid-step with When a move is paused set to Resume: launch opens Uplink's Accounts at item 0007.",
+            states: &["app-paused-resume"],
+            build: paused_resume,
+        },
+        Scenario {
+            name: "app-paused-catalog",
+            about: "app-uplink-mid-step with When a move is paused set to Go to the catalog: launch opens the catalog.",
+            states: &["app-paused-catalog"],
+            build: paused_catalog,
+        },
+        Scenario {
+            name: "app-paused-off-resume",
+            about: "app-paused-off with Resume chosen: launch still offers to turn Uplink on.",
+            states: &["app-paused-off-resume"],
+            build: paused_off_resume,
+        },
+        Scenario {
+            name: "app-paused-waiting-resume",
+            about: "app-paused-waiting with Resume chosen: launch still offers Review in the catalog.",
+            states: &["app-paused-waiting-resume"],
+            build: paused_waiting_resume,
         },
         Scenario {
             name: "app-downlink-listed",
@@ -149,6 +173,32 @@ fn paused_uninstalled(core: &Core) -> Result<(), CoreError> {
     core.uninstall(UPLINK, false)
 }
 
+// APP-11.6: each sets the choice, then the scenario's folder is quit and opened again at launch.
+fn paused_resume(core: &Core) -> Result<(), CoreError> {
+    uplink_mid_step(core)?;
+    core.set_launch_when_paused(LaunchWhenPaused::Resume)?;
+    Ok(())
+}
+
+fn paused_catalog(core: &Core) -> Result<(), CoreError> {
+    uplink_mid_step(core)?;
+    core.set_launch_when_paused(LaunchWhenPaused::Catalog)?;
+    Ok(())
+}
+
+fn paused_off_resume(core: &Core) -> Result<(), CoreError> {
+    paused_off(core)?;
+    core.set_launch_when_paused(LaunchWhenPaused::Resume)?;
+    Ok(())
+}
+
+/// The choice is saved through `core`, which opens the same folder as the older Uplink did.
+fn paused_waiting_resume(core: &Core) -> Result<(), CoreError> {
+    paused_waiting(core)?;
+    core.set_launch_when_paused(LaunchWhenPaused::Resume)?;
+    Ok(())
+}
+
 fn downlink_listed(core: &Core) -> Result<(), CoreError> {
     small(core)?;
     core.uninstall(DOWNLINK, true)
@@ -217,7 +267,7 @@ mod tests {
     #[test]
     fn each_paused_state_offers_as_its_row_says() {
         // APP-11.4, APP-11.5: launch.md's journey states.
-        let rows: [(&str, &[(&str, PluginReady)]); 4] = [
+        let rows: [(&str, &[(&str, PluginReady)]); 8] = [
             (
                 "app-uplink-mid-step",
                 &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
@@ -231,6 +281,22 @@ mod tests {
                 &[(UPLINK, PluginReady::Waiting), (DOWNLINK, PluginReady::On)],
             ),
             ("app-paused-uninstalled", &[(DOWNLINK, PluginReady::On)]),
+            (
+                "app-paused-resume",
+                &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
+            ),
+            (
+                "app-paused-catalog",
+                &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
+            ),
+            (
+                "app-paused-off-resume",
+                &[(UPLINK, PluginReady::Off), (DOWNLINK, PluginReady::On)],
+            ),
+            (
+                "app-paused-waiting-resume",
+                &[(UPLINK, PluginReady::Waiting), (DOWNLINK, PluginReady::On)],
+            ),
         ];
         for (name, want) in rows {
             // A launch opens the folder again, which is when an update's new line shows.
@@ -242,6 +308,16 @@ mod tests {
                 .map(|(id, state)| ((*id).to_owned(), *state))
                 .collect();
             assert_eq!(offered(&core), want, "{name}");
+            let choice = match name {
+                "app-paused-catalog" => LaunchWhenPaused::Catalog,
+                n if n.ends_with("-resume") => LaunchWhenPaused::Resume,
+                _ => LaunchWhenPaused::Ask,
+            };
+            assert_eq!(
+                core.app_state().unwrap().launch_when_paused,
+                choice,
+                "{name}"
+            );
         }
     }
 

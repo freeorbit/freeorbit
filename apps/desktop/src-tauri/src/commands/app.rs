@@ -6,8 +6,8 @@ use freeorbit_core::ai::cloud::CloudService;
 use freeorbit_core::ai::local::models::ModelStatus;
 use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
-    HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, Look,
-    PausedJourney, PluginSummary,
+    HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, LaunchWhenPaused,
+    Look, PausedJourney, PluginSummary,
 };
 use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -201,6 +201,16 @@ pub async fn set_appearance(
         move |core| Ok(core.set_appearance(appearance, accent)?),
     )
     .await
+}
+
+/// Store what launch does with a paused move (APP-11.6). Paused moves are kept.
+#[tauri::command]
+#[specta::specta]
+pub async fn set_launch_when_paused(
+    app: AppHandle,
+    choice: LaunchWhenPaused,
+) -> Result<AppState, CommandError> {
+    blocking(app, move |core| Ok(core.set_launch_when_paused(choice)?)).await
 }
 
 /// The catalog: every plugin, installed or not, with what it would use (APP-03).

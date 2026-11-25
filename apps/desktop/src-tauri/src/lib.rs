@@ -99,6 +99,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::app::set_look,
         commands::app::reset_appearance,
         commands::app::set_appearance,
+        commands::app::set_launch_when_paused,
         commands::app::list_plugins,
         commands::app::install_plugin,
         commands::app::set_plugin_enabled,

@@ -310,3 +310,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-23: 39b2's deep review found 27 and confirmed 13 fixes. Ken had six fixed here, took SEC-111's risk, retired DEP-003 and DEP-018, deferred nine, and put the rest in two new Uplink chunks before 36: 39d (Tell and Accounts tell the truth), then 39e (long lists, timed).
 - 2026-11-23: 39b2 done. Ken deferred its screen review, and with it the 57 never-accepted screens, kept by name in Q-141. 39d is next.
 - 2026-11-25: 39f, 39g1 and 39g2 added ahead of 36 at Ken's ask, from the resume setting (D-APP-092) and a list and table inventory (D-DS-140 to D-DS-146). Ken accepted mockups of every changed screen before anything is built.
+- 2026-11-25: 39f started. The APP-11 test data now has the launch setting and four states; Ken added APP-11.8 and closed Q-138 by redrawing the Settings frames to the app (D-APP-093).
+- 2026-11-25: 39f done. Light review: MOD-314 fixed. Ken took 39f's 11 screens by name and left the deep backlog for a later deep run. 39g1 is next.
