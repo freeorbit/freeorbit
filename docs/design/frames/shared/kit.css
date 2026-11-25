@@ -813,13 +813,16 @@
   background: transparent;
 }
 
-.fo-Box-rows > * + * {
+/* Doubled, so the line between rows outranks a row's own border, such as the
+   flat SelectableRow's none (the bug 39g2 found). */
+.fo-Box-rows.fo-Box-rows > * + * {
   border-top: var(--border-width) solid var(--color-border);
 }
 
 /* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
 .fo-Box-row {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: var(--space-4);
   min-height: var(--control-height);
@@ -851,6 +854,11 @@
 /* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
 .fo-Box-strip > * {
   align-self: center;
+}
+
+.fo-Box-heading {
+  color: var(--color-text);
+  font-size: var(--font-size-body);
 }
 
 .fo-Box-foot {
@@ -2621,6 +2629,24 @@
 .fo-WindowedRows-windowed > * {
   flex: none;
 }
+
+/* With a head or a foot strip (D-DS-146): the frame holds the strips and the
+   rows' box. A row is a measured wrapper, so its line is on the wrapper; the
+   empty room of the rows not built (`data-gap`) takes none. */
+.fo-WindowedRows-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.fo-WindowedRows-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.fo-WindowedRows-body > * + :not([data-gap]) {
+  border-top: var(--border-width) solid var(--color-border);
+}
 /* The frames' `.tabs`: a page's tabs, and its actions at the end of the row. */
 .fo-PageTabs-row {
   display: flex;
@@ -2686,13 +2712,12 @@
 .fo-NoWrap-nowrap {
   white-space: nowrap;
 }
-/* A grouped list in one Rows frame (D-DS-145, D-DS-146). The frame, its fill
-   and corners are Box's framed rows; a line falls between the strips and the
-   rows box, and between every row. */
-.fo-ListGroup-frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
+/* A grouped list in one Rows frame (D-DS-145, D-DS-146): the frame, its strips
+   and its rows' lines are WindowedRows' (MOD-321). */
+
+/* The grouped list: it never pushes its column wider, and carries the focus rule below. */
+.fo-ListGroup-group {
+  min-width: 0;
 }
 
 /* The rows sit in under the group's name: past the chevron and its gap. */
@@ -2700,21 +2725,8 @@
   --row-indent: calc(var(--space-3) + var(--control-height-tight) + var(--space-2));
 }
 
-/* The rows' box. It scrolls only when the page gives it a scroll with
-   `bodyClassName`; else the rows scroll with the box around the frame. A row
-   is a measured wrapper, so its line is on the wrapper; the empty room of the
-   rows not built (`data-gap`) takes none. */
-.fo-ListGroup-body {
-  flex: 1;
-  min-height: 0;
-}
-
-.fo-ListGroup-body > * + :not([data-gap]) {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
 /* Inside, since the frame cuts what is outside it (D-DS-124). */
-.fo-ListGroup-body [role="option"]:is(:focus-visible, [data-show~="focus"]),
+.fo-ListGroup-group [role="option"]:is(:focus-visible, [data-show~="focus"]),
 .fo-ListGroup-toggle:is(:focus-visible, [data-show~="focus"]) {
   outline-offset: var(--focus-ring-inset);
 }
@@ -2807,25 +2819,18 @@
 }
 
 /* Every item, in one scrolling list, so each is seen before it goes. */
+/* The items are the Rows frame (D-DS-140), capped and scrolling. */
 .fo-HandoverDialog-rows {
   max-height: min(222px, 32vh);
   margin: var(--space-1) 0 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
 }
 
-.fo-HandoverDialog-rows > li + li {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
+/* An item's row: the Row piece's frame row, with a tighter gap. */
 .fo-HandoverDialog-row {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
   cursor: pointer;
 }
 

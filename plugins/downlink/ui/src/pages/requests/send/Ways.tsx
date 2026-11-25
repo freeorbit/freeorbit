@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 
 import { commands, openMailDraft, openWebAddress, pickSaveTarget, type RequestView, type SentBy, unwrap, useAction, copyText } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, type IconName, SectionLabel } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, type IconName, rowClass, rowsClass, SectionLabel } from "@freeorbit/ui-kit";
 
 import { today } from "../../../text/today.ts";
 import { blanksIn, blanksLine } from "../letter/letterLines.ts";
@@ -16,7 +16,7 @@ const WAY_ICON: Record<SentBy, IconName> = { email: "mail", form: "external", po
 /** One way the company takes requests, with its buttons. */
 function WayRow({ way, detail, children }: { way: SentBy; detail: string; children: ReactNode }) {
   return (
-    <li className={stepStyles.way}>
+    <li className={`${rowClass()} ${stepStyles.way}`}>
       <span className={stepStyles.wayIcon}>
         <Icon name={WAY_ICON[way]} size="medium" />
       </span>
@@ -100,7 +100,7 @@ export function Ways({ view, onUsed }: { view: RequestView; onUsed: (way: SentBy
           {blanksLine(blanksIn(view.letter, view.blankWords))}
         </p>
       )}
-      <ul className={styles.ways}>
+      <ul className={`${rowsClass()} ${styles.ways}`}>
         {email && (
           <WayRow way="email" detail={email}>
             {copyButton("email")}

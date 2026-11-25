@@ -72,6 +72,14 @@ Every other list in the Rows frame (D-DS-140, D-DS-142 to D-DS-144). Waits on 39
 - **Screens.** Q-145's 95 screens and the two gallery sheets are read beside 39g2b's deep run.
 - **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
 
+
+### 39h
+
+Screen fixes (Q-145). Added 2026-11-26 at Ken's ask, ahead of 36.
+
+- **Likely faults first.** Tell's "Connect to your new mailbox first" over a cut-off picker (seven screens); gm-accounts-flagged, gm-accounts-ai-find, gm-ai-tool-ask, dr-requests-extended and dr-requests-letter-ai clipped or squeezed; app-paused-resume opening Scan, not the checklist at its item (APP-11.2); gm-guides-confirm's count.
+- **Then the drifts.** Each of Q-145's other screens goes on a compare page: the frame is redrawn, or the app fixed, as the designer says.
+- **Screens.** Re-shot by name and accepted as each is settled.
 ### 38z
 
 State gaps, from [the gap register](../../design/gaps.md), and the first gates (D-DS-066).
@@ -327,3 +335,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-25: 39g1 done. Deep review cleared three light runs; Ken took 39g1's 13 screens by name. PERF-079 (groups build every row) and UI-035 (Scan's second box) go to 39g2, which is next.
 - 2026-11-25: 39g2 split into 39g2a (grouped lists, PERF-079) and 39g2b (every other list) at Ken's ask; 39g2a started. APP-43's test data drawn for chunk 36, with Ken's answers in D-APP-094.
 - 2026-11-25: 39g2a done. Light review: PERF-079 fixed (one windowed list); Ken took a deep screen run: 269 accepted, 95 older drifts in Q-145, the Box row height to 39g2b. 39g2b is next.
+- 2026-11-26: 39g2b started. Chunk 36's other five stories got their test data (39g2a's start had refreshed only APP-43); Ken answered its nine questions as recommended (D-APP-095).
+- 2026-11-26: 39g2b done. Light review: MOD-321, NAME-028, CMT-083 fixed. Deep screen run: 280 accepted, 88 in Q-145, which goes to the new chunk 39h at Ken's ask.

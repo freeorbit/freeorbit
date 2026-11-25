@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Button, ConfirmDialog, ErrorLine, Inset, TextField, WindowedList } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, ErrorLine, Row, Rows, TextField, WindowedRows } from "@freeorbit/ui-kit";
 
 import { capCents, dollars, guides, roundDollars, ticked, type CapRange, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
@@ -62,31 +62,30 @@ export function FetchDialog({
           : "Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked."}
       </p>
       <p className={styles.label}>What is sent, for each service</p>
-      <Inset className={styles.sent}>
-        {/* Up to 600 once shown all: a capped box that builds only the rows in view (D-DS-139, PERF-WINDOW). */}
-        <WindowedList
-          className={styles.sentList}
+      {/* One framed list (D-DS-140). Up to 600 once shown all: a capped box that builds only the rows in view (D-DS-139, PERF-WINDOW). */}
+      {all ? (
+        <WindowedRows
+          className={`${styles.sentRows} ${styles.sentList}`}
           items={shown}
           rowKey={(row) => row.organization}
-          estimate={22}
-          renderRow={(row) => (
-            <span className={styles.sentRow}>
-              <span className={styles.strong}>{row.name}</span>
-              <span className={styles.secondary}>
-                {row.organization} · {row.category} · {row.taskNames.join(", ")}
-              </span>
-            </span>
-          )}
+          estimate={28}
+          renderRow={(row) => <SentRow row={row} />}
         />
-        {!all && picked.length > 2 && (
-          <span className={styles.sentRow}>
-            <span className={styles.strong}>and {picked.length - 2} more</span>
-            <Button variant="text" size="small" onClick={() => setAll(true)}>
-              Show all {picked.length}
-            </Button>
-          </span>
-        )}
-      </Inset>
+      ) : (
+        <Rows className={styles.sentRows}>
+          {shown.map((row) => (
+            <SentRow key={row.organization} row={row} />
+          ))}
+          {picked.length > 2 && (
+            <Row compact className={styles.sentRow}>
+              <span className={styles.strong}>and {picked.length - 2} more</span>
+              <Button variant="text" size="small" onClick={() => setAll(true)}>
+                Show all {picked.length}
+              </Button>
+            </Row>
+          )}
+        </Rows>
+      )}
       <p className={styles.muted}>
         {check
           ? "Also sent: the current steps of each guide, and whether it is old or flagged. Never sent: your mail, a flag's reason, your own guides, or any address."
@@ -109,5 +108,17 @@ export function FetchDialog({
         Billed to your Claude account.
       </p>
     </ConfirmDialog>
+  );
+}
+
+/** One service as it is sent: its name, then its domain, category and tasks. */
+function SentRow({ row }: { row: PickRow }) {
+  return (
+    <Row compact className={styles.sentRow}>
+      <span className={styles.strong}>{row.name}</span>
+      <span className={styles.secondary}>
+        {row.organization} · {row.category} · {row.taskNames.join(", ")}
+      </span>
+    </Row>
   );
 }

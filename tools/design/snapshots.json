@@ -89,6 +89,10 @@
    "picture": "53f2f30ddff7d8bb",
    "decision": "D-DS-125"
   },
+  "Box: framed rows on a page's own list": {
+   "picture": "3257a6db7661d2ff",
+   "decision": "D-DS-140"
+  },
   "Box: framed rows, a head and a foot strip": {
    "picture": "f12e927983369b60",
    "decision": "D-DS-146"
@@ -96,6 +100,10 @@
   "Box: inset well": {
    "picture": "8d1231057fe6ee9c",
    "decision": "D-DS-125"
+  },
+  "Box: inset well as a list": {
+   "picture": "8dc6a0a51262e93b",
+   "decision": "D-DS-140"
   },
   "Box: inset well, quiet": {
    "picture": "18aeb066f0227922",
@@ -120,6 +128,10 @@
   "Box: windowed rows, 2,000 in a capped box": {
    "picture": "62606085cf0ab193",
    "decision": "D-DS-138"
+  },
+  "Box: windowed rows, a heading and a foot strip": {
+   "picture": "30bf46c4b5d11da1",
+   "decision": "D-DS-140"
   },
   "Button: a row of choices, one pressed": {
    "picture": "97f5a8b0351577c3",

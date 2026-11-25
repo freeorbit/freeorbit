@@ -8,6 +8,14 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-071](closed/2026-W48.md#perf-071) | Low | verified | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
+| [UI-022](closed/2026-W48.md#ui-022) | Low | verified | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
+| [UI-036](closed/2026-W48.md#ui-036) | Low | verified | Two pages reach inside Table to change its layout and naming cell | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:3 |
+| [NAME-027](closed/2026-W48.md#name-027) | Low | verified | Two Uplink files name a private component Row, the ui-kit piece's name | plugins/uplink/ui/src/pages/move/ChoiceTable.tsx:46 |
+| [MOD-320](closed/2026-W48.md#mod-320) | Low | verified | Choices finds a row by name to get back the row it just mapped | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:239 |
+| [MOD-319](closed/2026-W48.md#mod-319) | Low | verified | The toggle of a shut group is written twice, in Find new and Review | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:71 |
+| [PERF-075](closed/2026-W48.md#perf-075) | High | verified | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
+| [PERF-079](closed/2026-W48.md#perf-079) | High | verified | A page split into groups of 200 rows or fewer builds every row | packages/ui-kit/src/hooks/useRowWindow.ts:112 |
 | [PERF-077](closed/2026-W48.md#perf-077) | Low | verified | Tell's windowed Results table can shift its columns as rows scroll in | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:113 |
 | [MOD-309](closed/2026-W48.md#mod-309) | Low | verified | The selected checklist row is scrolled into view twice | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:44 |
 | [MOD-310](closed/2026-W48.md#mod-310) | Low | verified | Who a Tell send goes to is worked out by tellPeople and tellResults | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:45 |

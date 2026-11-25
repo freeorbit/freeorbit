@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-095 | 2026-11-26 | Looks: a tampered installed copy gives Breeze with a reason; themes go with their look; a look failing new checks is set aside; too big at any size is refused. | Ken, at 39g2b chunk start (G-APP-50 to G-APP-53): nothing unchecked drawn, nothing lost, every text size kept. | active |
 | D-APP-094 | 2026-11-25 | APP-43 look files: refused when a catalog one would be; the checked copy is kept; a same-named file is listed beside the catalog look. | Ken, at 39g2 chunk start (G-APP-47 to G-APP-49): one rule for every look, nothing unchecked drawn, nothing replaced silently. | active |
 | D-APP-093 | 2026-11-25 | 39f redraws app-settings and app-settings-custom to the app: the data folder as a path box, Check now off with 'This build cannot update itself yet.' 19j redraws Updates. | Ken, at 39f chunk start (Q-138): match the app now rather than carry the drift to 19j. | active |
 | D-APP-092 | 2026-11-24 | Settings gets an 'Opening the app' group after Privacy: Ask me (default), Resume, or Go to the catalog. Resume still asks when the plugin is off or waiting. | Ken answers the launch question the same way each time. Naming where you land avoids 'start fresh', which sounds like wiping the move. The Resume page links there (APP-11.7). | active |

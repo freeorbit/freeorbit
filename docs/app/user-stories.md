@@ -457,6 +457,7 @@ Acceptance:
 - "Reset to defaults" puts back Breeze, its default theme, and the defaults of APP-22 and APP-26.
 - The choice is still in effect the next time I open the app. It does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
+- Reset to defaults keeps every look and theme I installed or loaded; it only stops using them.
 
 ### APP-40. Find and install a community look or theme
 
@@ -473,6 +474,7 @@ Acceptance:
 - The step finishes with AI off.
 - A look or theme needs WCAG 2.2 AA contrast: 4.5:1 for text, 3:1 for large text and controls.
 - A file with an unknown key, or over 256 KB, is refused. Risk: high (outside input)
+- Removing a look removes the themes installed for it, and a theme for a look I do not have is offered only with that look.
 
 ### APP-41. Update or remove a community look or theme
 
@@ -485,6 +487,9 @@ Acceptance:
 - Removing the look I use puts back Breeze and its default theme, and says so. Removing a theme I use under a community look keeps that look with its own default theme. My accent, density, text size, and font stay.
 - Removing deletes nothing else: no plugin data, no journey, no other setting.
 - The step finishes with AI off.
+- Looking for updates to my looks and themes sends nothing about me, not even which ones I have.
+- If installing an update stops partway, the version I had is still installed and still in use.
+- If an app update tightens the checks and a look I installed no longer passes, it is set aside: Breeze comes back with one sentence why, and the look works again when a version that passes comes.
 
 ### APP-42. A look or theme cannot harm me
 
@@ -498,6 +503,8 @@ Acceptance:
 - If a look or theme still makes a screen unreadable, I can always get back: Reset to defaults stays reachable, and starting the app with my appearance reset is in Advanced.
 - No look or theme can change what a screen says, hide a warning, or change a button's words. Risk: high (outside input)
 - The step finishes with AI off.
+- If the app's own copy of an installed look is changed or deleted outside the app, the next launch shows Breeze and says why; the look stays listed to install again.
+- A look whose sizes push a screen past the window at any text size the app offers is refused at install.
 
 ### APP-43. Make my own look or theme
 

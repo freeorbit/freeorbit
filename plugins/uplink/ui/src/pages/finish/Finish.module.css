@@ -26,14 +26,12 @@
   font-weight: var(--font-weight-strong);
 }
 
+/* The wells are the Inset piece (D-DS-144); these are their layouts. */
 .inset {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-2);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-3);
-  background: var(--color-bg);
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
 }
@@ -47,9 +45,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-3);
-  background: var(--color-bg);
   font-size: var(--font-size-body);
 }
 
@@ -77,9 +72,6 @@
   padding: var(--space-2) var(--space-3);
 }
 
-.row + .row {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .name {
   font-weight: var(--font-weight-strong);
@@ -177,9 +169,6 @@
   flex-direction: column;
   gap: var(--space-1);
   margin-bottom: var(--space-3);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-bg);
   font-size: var(--font-size-body);
 }
 

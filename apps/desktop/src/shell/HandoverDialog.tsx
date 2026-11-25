@@ -1,4 +1,4 @@
-import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder, WindowedList } from "@freeorbit/ui-kit";
+import { Checkbox, ConfirmDialog, ErrorLine, Icon, LoadFailed, Placeholder, rowClass, rowsClass, WindowedList } from "@freeorbit/ui-kit";
 
 import { findPlugin } from "../plugins.ts";
 import { fieldsLine, itemDetail, itemName, sendLabel } from "./handoverLines.ts";
@@ -60,14 +60,14 @@ export function HandoverDialog() {
       {/* Every row on the checklist, up to 600: only the rows in view are built (PERF-WINDOW). */}
       <WindowedList
         as="ul"
-        className={styles.rows}
+        className={`${rowsClass()} ${styles.rows}`}
         aria-label={`What goes to ${toName}`}
         items={offer.items}
         rowKey={(item) => item.key}
         estimate={44}
         renderRow={(item) => (
           <li>
-            <label className={styles.row}>
+            <label className={`${rowClass()} ${styles.row}`}>
               <Checkbox checked={ticked.has(item.key)} onChange={() => toggle(item.key)} />
               <span className={styles.grow}>
                 <span className={styles.name}>{itemName(item)}</span>

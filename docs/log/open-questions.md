@@ -38,7 +38,7 @@ None.
 
 None.
 
-## 39g2b
+## 39h
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
@@ -252,6 +252,8 @@ None.
 - **Q-145.** Uplink Accounts, Guides and Finish: gm-accounts-send (add field closed), gm-accounts-task-gap (no help link), gm-accounts-other-emails (Flag as wrong), gm-accounts-ai and gm-accounts-ai-find (scrolled, other words), gm-guides-confirm (stacked rows), gm-guides-review (no cost on the run), gm-guides-discard and gm-guides-edit (wrong state), gm-finish, gm-finish-watch, gm-finish-watch-takeout, gm-finish-backup, gm-finish-retire-waiting, gm-finish-done (Watch line worded and coloured otherwise), gm-ai-instructions (note missing, text cut), gm-ai-cloud (Suggested list), gmail-gtab-stopped, gmail-gtab-refused, gmail-gtab-cap-reached (no stopped, refused or cap note), gmail-ask-why, gmail-ask-guides, gmail-ask-notify, gmail-ask-why-no-model (assistant not open), gmail-watch-stopped (no stopped sign).
 - **Q-145.** Uplink Tell, likely faults: gmail-notify-ready, gmail-notify-twelve-picked, gmail-notify-copy-skipped, gmail-notify-told-none, gmail-notify-picked, gmail-notify-all-sent, gmail-notify-typical (the connect box shows over the picker, which is cut off at the window's foot).
 - **Q-145.** Downlink: dr-prepare-country-open (scroll), dr-prepare-not-covered (About this step link), dr-prepare-companies (empty, test list not loaded), dr-prepare-companies-list (known drift), dr-prepare-add (example address), dr-prepare-from-uplink (status and rows), dr-requests-ask (pill, no Export, wording), dr-requests-letter-moved (template words), dr-requests-mark, dr-requests-id, dr-requests-extended (cut off at the foot), dr-requests-dates, dr-requests-answered (wording), dr-requests-reminder, dr-requests-complaint (Use the template greyed), dr-confirm-remove (backdrop), dr-requests-reply-ai, dr-requests-rights-ai, dr-requests-letter-ai (assistant layout), downlink-ai-on-no-model (What came cut off), downlink-ai-on-local, downlink-ai-on-cloud, downlink-ai-on-drafted (the assistant button sits off the panel edge), downlink-fu-reminded-day14, downlink-rec-long-letters (state).
+- **Q-145.** 39g2b's deep run, 2026-11-26: 280 accepted; 88 left out. Read in full: none comes from 39g2b's lists. Likely faults, beside the Tell ones: gm-accounts-flagged (Check for newer steps clipped), gm-accounts-ai-find and gm-ai-tool-ask (the list's search clipped under the no-guide strip), dr-requests-extended (mark buttons clipped), dr-requests-letter-ai (Yours squeezed out), app-paused-resume (Resume lands on Scan, not the checklist at item 0007), gm-guides-confirm (Fetch 39 guides beside 31 services).
+- **Q-145.** Newly left out at 39g2b, older drift: app-backup and app-restore (fields full width), gm-accounts-own-guide, gm-accounts-edit-guide, gm-accounts-found, gm-accounts-found-mine, gm-accounts-flag, gm-accounts-no-guide, gm-accounts-added, gm-confirm-remove-service, gm-confirm-retire, gmail-gtab-first-open, gmail-gtab-no-claude, gmail-gtab-review, dr-requests-letter-offer, dr-prepare-companies (search results box taller than its rows), downlink-ai-off-no-model.
   - The gallery's 35: every row under Gallery in the [App screen list](../app/design/screens.md#gallery).
   - 39c's, App: `app-handover-loading`, `app-launch`, `app-launch-failed`, `app-not-found`.
   - 39c's, Downlink: `dr-prepare-companies-needs-residence`, `dr-prepare-companies-no-match`, `dr-prepare-companies-none`, `dr-requests-none`.

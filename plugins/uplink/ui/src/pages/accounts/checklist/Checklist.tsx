@@ -7,7 +7,7 @@ import { rowLine } from "../../../text/format.ts";
 import { sameRow } from "../../../parts/sameRow.ts";
 import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
-import { type RowGroup } from "./checklistRows.ts";
+import { type ServiceGroup } from "./checklistRows.ts";
 import { useChecklistView } from "./useChecklistView.ts";
 import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
@@ -335,7 +335,7 @@ function ServiceGroups({
   onMove,
   onMoveGroup,
 }: {
-  groups: RowGroup[];
+  groups: ServiceGroup[];
   leadId: string | undefined;
   reordering: boolean;
   collapsed: ReadonlySet<string>;

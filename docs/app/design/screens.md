@@ -103,6 +103,7 @@ Every piece in every form and state, on a screen only a debug build has (D-DS-11
 | `app-gallery-overview` | none | `gmail-fresh › go #/gallery/overview` | Overview blocks, in every form and state. |
 | `app-gallery-reply` | none | `gmail-fresh › go #/gallery/reply` | Reply, in every form and state. |
 | `app-gallery-boxes` | none | `gmail-fresh › go #/gallery/boxes` | Boxes, in every form and state. |
+| `app-gallery-group-boxes` | none | `gmail-fresh › go #/gallery/group-boxes` | Group boxes, in every form and state. |
 | `app-gallery-headers` | none | `gmail-fresh › go #/gallery/headers` | Headers, in every form and state. |
 | `app-gallery-tabs` | none | `gmail-fresh › go #/gallery/tabs` | Page tabs, in every form and state. |
 | `app-gallery-part` | none | `gmail-fresh › go #/gallery/part` | Part page, in every form and state. |

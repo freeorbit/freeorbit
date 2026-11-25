@@ -3,7 +3,7 @@ import {
   openPart,
   percent,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, Progress, SectionLabel, Status, useScrollFade, WindowedList } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, Icon, Panel, Pill, Placeholder, Progress, Row, Status, useScrollFade, WindowedRows } from "@freeorbit/ui-kit";
 import { counted, grouped } from "@freeorbit/ui-kit/format";
 
 import { PLUGIN } from "../../plugin.ts";
@@ -111,8 +111,7 @@ export function ScanTab({
       )}
       {services.length > 0 && (
         <section className={styles.found}>
-          <SectionLabel>{phase === "done" ? "Found, newest first" : "Found so far, newest first"}</SectionLabel>
-          <ServiceList rows={services} />
+          <ServiceList rows={services} label={phase === "done" ? "Found, newest first" : "Found so far, newest first"} />
           <div className={styles.footer}>
             <p>{phase === "done" ? "The scan is finished. Every service it found is on the checklist." : "The checklist fills in as the scan goes. You can work on it now."}</p>
             <Button onClick={onOpenChecklist}>Open checklist</Button>
@@ -133,24 +132,24 @@ export function ScanTab({
  * view are built, so 600 services and a scan's progress cost a screenful
  * (PERF-074, PERF-WINDOW).
  */
-function ServiceList({ rows }: { rows: FoundService[] }) {
+function ServiceList({ rows, label }: { rows: FoundService[]; label: string }) {
   const fade = useScrollFade<HTMLElement>();
   return (
-    <WindowedList
-      as="ul"
-      listRef={fade}
+    <WindowedRows
       className={styles.list}
+      bodyClassName={styles.scroll}
+      head={label}
+      role="list"
+      aria-label={label}
+      listRef={fade}
       items={rows}
       rowKey={(row) => row.organization}
       estimate={46}
       renderRow={(row) => (
-        <li>
-          <div>
-            <div className={styles.name}>{row.name}</div>
-            <div className={styles.sub}>{subtitle(row)}</div>
-          </div>
-          <Pill tone="neutral">{row.category}</Pill>
-        </li>
+        <Row role="listitem" trail={<Pill tone="neutral">{row.category}</Pill>}>
+          <div className={styles.name}>{row.name}</div>
+          <div className={styles.sub}>{subtitle(row)}</div>
+        </Row>
       )}
     />
   );

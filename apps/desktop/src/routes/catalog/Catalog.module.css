@@ -208,13 +208,10 @@
   color: var(--color-accent);
 }
 
-/* Plain lines in a grey box, as the dialog frames draw them: no bullets. */
+/* What a dialog's action does, in the Inset well (D-DS-144). */
 .consequence {
   margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
   list-style: none;
-  background: var(--color-surface-raised);
   color: var(--color-text-secondary);
 }
 

@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-25
+Updated: 2026-11-26
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -16,7 +16,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [ai-setup.md](ai-setup.md) | Turn AI on later | DS-APP-5 | APP-12, APP-13, APP-14, APP-15, APP-17, APP-44 |
-| [appearance.md](appearance.md) | Choose appearance | DS-APP-11, DS-APP-13 | APP-22, APP-25, APP-26, APP-39, APP-40, APP-41, APP-42, APP-43 |
+| [appearance.md](appearance.md) | Choose appearance; Choose a look and theme; Install a community look or theme | DS-APP-11, DS-APP-13 | APP-22, APP-25, APP-26, APP-39, APP-40, APP-41, APP-42, APP-43 |
 | [assistant.md](assistant.md) | Use a plugin's assistant | DS-APP-6 | APP-16, APP-29, APP-30, APP-31 |
 | [backup.md](backup.md) | Back up and restore | DS-APP-9 | APP-21 |
 | [glossary.md](glossary.md) | Every area | none | none |
@@ -30,7 +30,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [workspace.md](workspace.md) | none | DS-APP-3 | APP-23, APP-24, APP-37 |
 <!-- /areas -->
 
-Waiting for their chunks (36, 37a, 19j): APP-26, APP-28, APP-38, and APP-39 to APP-44.
+Waiting for their chunks (37a, 19j): APP-28 and APP-38.
 
 ## Proof
 
@@ -52,6 +52,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-25: chunk 36's stories first covered at 39g2b's start: DS-APP-11 and DS-APP-13 widen, the `catalog-look-entry` classes, fixtures `appearance-catalog-reach`, `appearance-catalog-swapped` and `appearance-installed-tampered`, states `app-look-prefs`, `app-look-dusk` and `app-look-dim`, and R-APP-56 and R-APP-57, accepted 2026-11-26. G-APP-50 to G-APP-53 answered by D-APP-095 and APP-40.10, APP-41.8, APP-42.7 and .8; APP-39.13, APP-41.6 and .7 added (APP-26, APP-39 to APP-42).
 - 2026-11-25: APP-43 first covered at 39g2's start: DS-APP-13, the `look-file` and `look-file-pick` classes, fixtures `appearance-local-changed` and `appearance-local-same-name`, states `app-look-local` and `app-look-harbor`, and R-APP-55. G-APP-47 to G-APP-49 answered by D-APP-094 and APP-43.6 to .8; APP-43.9 and .10 added (APP-43).
 - 2026-11-25: DS-APP-1 gains the launch setting and four states, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume` and `app-paused-waiting-resume`; G-APP-12 widens to Resume; R-APP-05 dropped from launch.md's rules line. The designer's gap on Resume with the plugin off or waiting was already answered by D-APP-092 (APP-11).
 - 2026-11-19: DS-APP-11 gains the dragged edges and their limits; R-APP-17 covers APP-25. No journey state: the widths live in the window's storage, not the data folder. G-APP-44 to G-APP-46 answered by D-DS-043 (APP-25).

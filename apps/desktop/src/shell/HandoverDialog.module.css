@@ -34,25 +34,18 @@
 }
 
 /* Every item, in one scrolling list, so each is seen before it goes. */
+/* The items are the Rows frame (D-DS-140), capped and scrolling. */
 .rows {
   max-height: min(222px, 32vh);
   margin: var(--space-1) 0 0;
   padding: 0;
   overflow-y: auto;
   list-style: none;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
 }
 
-.rows > li + li {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
+/* An item's row: the Row piece's frame row, with a tighter gap. */
 .row {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
   cursor: pointer;
 }
 

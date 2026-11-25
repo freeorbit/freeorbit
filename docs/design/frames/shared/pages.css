@@ -84,6 +84,18 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A windowed sample's rows box, scrolling inside its capped frame. */
+.app-Gallery-scrollBody {
+  overflow-y: auto;
+}
+
+/* A page's own list for a piece's drawing: no bullets or room of its own. */
+.app-Gallery-plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .app-DataDialogs-fields {
   display: flex;
   flex-direction: column;
@@ -261,12 +273,9 @@
   color: var(--color-danger);
 }.app-Catalog-keptLabel {
   color: var(--color-accent);
-}/* Plain lines in a grey box, as the dialog frames draw them: no bullets. */.app-Catalog-consequence {
+}/* What a dialog's action does, in the Inset well (D-DS-144). */.app-Catalog-consequence {
   margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
   list-style: none;
-  background: var(--color-surface-raised);
   color: var(--color-text-secondary);
 }.app-Catalog-consequence li + li {
   margin-top: var(--space-1);
@@ -512,13 +521,10 @@
   color: var(--color-accent);
 }
 
-/* Plain lines in a grey box, as the dialog frames draw them: no bullets. */
+/* What a dialog's action does, in the Inset well (D-DS-144). */
 .app-Catalog-consequence {
   margin: 0;
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
   list-style: none;
-  background: var(--color-surface-raised);
   color: var(--color-text-secondary);
 }
 
@@ -853,9 +859,6 @@
   padding: var(--space-1) var(--space-3);
 }
 
-.dr-Overview-soonRow + .dr-Overview-soonRow {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .dr-Overview-soonWhen {
   flex: none;
@@ -924,27 +927,20 @@
   text-transform: uppercase;
 }
 
+/* A company list is the Rows frame (D-DS-140); this is its place under its label. */
 .dr-Companies-rows {
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
 }
 
 .dr-Companies-label + .dr-Companies-rows {
   margin-top: 0;
 }
 
-.dr-Companies-rows > li + li {
-  border-top: var(--border-width) solid var(--color-border);
-}
-
+/* A company's row: the Row piece's frame row, with a tighter gap. */
 .dr-Companies-row {
-  display: flex;
-  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
 }
 
 label.dr-Companies-row {
@@ -1269,11 +1265,17 @@ label.dr-Companies-row {
   font-weight: var(--font-weight-strong);
 }
 
-.dr-Requests-choices,
-.dr-Requests-ways {
+.dr-Requests-choices {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* How a company takes requests: the Rows frame (D-DS-140). */
+.dr-Requests-ways {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1284,14 +1286,6 @@ label.dr-Companies-row {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-}
-
-.dr-Requests-ways {
-  gap: 0;
-  overflow: hidden;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  background: var(--color-surface);
 }
 
 .dr-Requests-sectionTop {
@@ -1678,22 +1672,10 @@ label.dr-Requests-choice {
 }
 /* The send step's own styles, split from Requests.module.css (MOD-106). */
 
+/* A way is the Row piece's frame row (D-DS-140), its buttons wrapping under it when narrow. */
 .dr-Send-way {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.dr-Send-way {
-  align-items: center;
   flex-wrap: wrap;
-  border: 0;
-  border-radius: 0;
-  padding: var(--space-1) var(--space-3);
-}
-
-.dr-Send-way + .dr-Send-way {
-  border-top: var(--border-width) solid var(--color-border);
+  gap: var(--space-3);
 }
 
 /* Beside the assistant panel a way's buttons go under its address rather than squeeze it. */
@@ -2114,52 +2096,27 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-/* The found list in its own panel, footer at the foot (gm-accounts-scan). */
+/* The found list and its footer: one frame only, the list's (D-DS-142, UI-035). */
 .gm-ScanTab-found {
   display: flex;
   flex: 1;
   flex-direction: column;
+  gap: var(--space-2);
   min-height: 0;
-  border: var(--border-width) solid var(--color-border-strong);
-  border-radius: var(--radius-large);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
 }
 
 .gm-ScanTab-found > .gm-ScanTab-footer {
   margin-top: auto;
-  border-top: var(--border-width) solid var(--color-border);
-  padding-top: var(--space-2);
 }
 
-/* The found list sits in its own box, as gm-accounts-scan draws it. */
+/* The found list's frame: as tall as the room, its rows scrolling inside. */
 .gm-ScanTab-list {
   flex: 1 1 auto;
-  min-height: 0;
-  list-style: none;
-  margin: 0;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 0;
-  overflow: auto;
+  min-height: calc(var(--control-height) * 4);
 }
 
-.gm-ScanTab-list li:first-child {
-  border-top: 0;
-}
-
-/* The room of rows not built (data-gap) takes no row look. */
-.gm-ScanTab-list li:not([data-gap]) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-1) var(--space-3);
-  border-top: var(--border-width) solid var(--color-border);
-}
-
-.gm-ScanTab-list li:first-child {
-  border-top: 0;
+.gm-ScanTab-scroll {
+  overflow-y: auto;
 }
 
 .gm-ScanTab-name {
@@ -2974,6 +2931,13 @@ label.dr-Requests-choice {
   min-height: calc(var(--control-height) * 6);
 }
 
+/* A run's, Left out's, or No Claude's one frame (D-DS-146): as tall as its
+   rows, scrolling inside when longer; in a short window it keeps a few rows. */
+.gm-Guides-runList {
+  flex: 0 1 auto;
+  min-height: calc(var(--control-height) * 4);
+}
+
 /* A group's tick and name fill its head, before the group's cost. */
 .gm-Guides-groupTick {
   flex: 1;
@@ -2983,21 +2947,6 @@ label.dr-Requests-choice {
 /* A service marked done: listed, but not for fetching. */
 .gm-Guides-held {
   color: var(--color-text-muted);
-}
-
-.gm-Guides-row,
-.gm-Guides-runRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
-}
-
-.gm-Guides-row > :first-child,
-.gm-Guides-runRow > :first-child {
-  flex: 1;
-  min-width: 10rem;
 }
 
 .gm-Guides-name,
@@ -3069,34 +3018,26 @@ label.dr-Requests-choice {
   gap: var(--space-2);
 }
 
-.gm-Guides-runRows {
-  display: flex;
-  flex-direction: column;
-}
-
-.gm-Guides-sent {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+/* What is sent, as framed rows in small type (D-DS-140). */
+.gm-Guides-sentRows {
   font-size: var(--font-size-small);
 }
 
 /* What is sent, in a capped box once shown all (D-DS-139). */
 .gm-Guides-sentList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   max-height: calc(var(--control-height) * 6);
   overflow-y: auto;
 }
 
-.gm-Guides-sentRow {
+/* A service's name, then what is sent for it, wrapping under it when narrow. */
+.gm-Guides-sentRow > :first-child {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
+  gap: 0 var(--space-3);
 }
 
-.gm-Guides-sentRow > :first-child {
+.gm-Guides-sentRow > :first-child > :first-child {
   min-width: 9rem;
 }
 
@@ -3295,9 +3236,6 @@ label.dr-Requests-choice {
   cursor: pointer;
 }
 
-.gm-TellContacts-person + .gm-TellContacts-person {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .gm-TellContacts-off {
   color: var(--color-text-muted);
@@ -3433,14 +3371,12 @@ label.dr-Requests-choice {
   font-weight: var(--font-weight-strong);
 }
 
+/* The wells are the Inset piece (D-DS-144); these are their layouts. */
 .gm-Finish-inset {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   margin-bottom: var(--space-2);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-3);
-  background: var(--color-bg);
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
 }
@@ -3454,9 +3390,6 @@ label.dr-Requests-choice {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-3);
-  background: var(--color-bg);
   font-size: var(--font-size-body);
 }
 
@@ -3484,9 +3417,6 @@ label.dr-Requests-choice {
   padding: var(--space-2) var(--space-3);
 }
 
-.gm-Finish-row + .gm-Finish-row {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .gm-Finish-name {
   font-weight: var(--font-weight-strong);
@@ -3584,9 +3514,6 @@ label.dr-Requests-choice {
   flex-direction: column;
   gap: var(--space-1);
   margin-bottom: var(--space-3);
-  border-radius: var(--radius);
-  padding: var(--space-3);
-  background: var(--color-bg);
   font-size: var(--font-size-body);
 }
 
@@ -3837,9 +3764,6 @@ label.dr-Requests-choice {
   padding: var(--space-2) var(--space-3);
 }
 
-.gm-MoveSteps-markRow + .gm-MoveSteps-markRow {
-  border-top: var(--border-width) solid var(--color-border);
-}
 
 .gm-MoveSteps-after {
   margin-top: auto;

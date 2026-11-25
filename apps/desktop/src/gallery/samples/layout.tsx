@@ -1,8 +1,10 @@
 import {
+  Checkbox,
   BlockGrid,
   Button,
   GroupBox,
   Inset,
+  insetClass,
   ListDetail,
   PageHeader,
   PageTabs,
@@ -16,7 +18,9 @@ import {
   Pill,
   PinnedFoot,
   Row,
+  rowClass,
   Rows,
+  rowsClass,
   RowsFoot,
   RowsHead,
   rowsEnd,
@@ -48,6 +52,30 @@ export const boxes: PieceSamples = {
     },
     { title: "inset well", node: <Inset>A note set into a panel.</Inset> },
     { title: "inset well, quiet", node: <Inset quiet>After this step, mail is copied.</Inset> },
+    {
+      // D-DS-144: the well drawn on the page's own list, as a dialog says what its action does.
+      title: "inset well as a list",
+      node: (
+        <ul className={insetClass(false, galleryStyles.plainList)}>
+          <li>Your plugins' data is deleted.</li>
+          <li>Your settings stay.</li>
+        </ul>
+      ),
+    },
+    {
+      // D-DS-140: framed rows drawn on the page's own list: a row as a list item, and one as a label.
+      title: "framed rows on a page's own list",
+      node: (
+        <ul className={`${rowsClass()} ${galleryStyles.plainList}`}>
+          <li className={rowClass()}>Netflix</li>
+          <li>
+            <label className={rowClass()}>
+              <Checkbox checked readOnly aria-label="Quillon Bank" /> Quillon Bank
+            </label>
+          </li>
+        </ul>
+      ),
+    },
     {
       title: "framed rows",
       node: (
@@ -90,6 +118,23 @@ export const boxes: PieceSamples = {
           rowKey={(n) => n}
           estimate={36}
           renderRow={(n) => <Row compact>Contact {n}</Row>}
+        />
+      ),
+    },
+    {
+      // D-DS-146: the windowed rows with a heading strip that holds the list's controls, and a foot strip.
+      title: "windowed rows, a heading and a foot strip",
+      node: (
+        <WindowedRows
+          className={galleryStyles.capped}
+          bodyClassName={galleryStyles.scrollBody}
+          headTitle
+          head={<span>Fetching guides · 5 of 12 done</span>}
+          foot="5 more waiting"
+          items={MANY}
+          rowKey={(n) => n}
+          estimate={36}
+          renderRow={(n) => <Row compact trail={<span>Found</span>}>Service {n}</Row>}
         />
       ),
     },

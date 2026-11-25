@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { unwrap, useAction } from "@freeorbit/plugin-client";
 import { commands, type ShipRow, type ShipWritten } from "@freeorbit/plugin-client/dev-bindings";
-import { ConfirmDialog, ErrorLine, Pill, SelectableRow, Status } from "@freeorbit/ui-kit";
+import { ConfirmDialog, ErrorLine, Pill, Rows, SelectableRow, Status } from "@freeorbit/ui-kit";
 import { counted } from "@freeorbit/ui-kit/format";
 
 import { ShipFile } from "./ShipFile.tsx";
@@ -62,7 +62,7 @@ export function ShipMany({ repo, rows, onClose }: { repo: string; rows: ShipRow[
         Nothing is committed: land them on a branch by pull request.
       </p>
       <div className={styles.many}>
-        <div className={styles.manyList}>
+        <Rows className={styles.manyList} role="listbox" aria-label="Files">
           {rows.map((row) => (
             <SelectableRow
               key={row.organization}
@@ -75,7 +75,7 @@ export function ShipMany({ repo, rows, onClose }: { repo: string; rows: ShipRow[
               onSelect={() => setOpen(row.organization)}
             />
           ))}
-        </div>
+        </Rows>
         <div>{shown && <ShipFile preview={shown} />}</div>
       </div>
       <ErrorLine text={error} />
