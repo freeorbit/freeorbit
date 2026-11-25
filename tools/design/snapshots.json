@@ -89,6 +89,10 @@
    "picture": "53f2f30ddff7d8bb",
    "decision": "D-DS-125"
   },
+  "Box: framed rows, a head and a foot strip": {
+   "picture": "f12e927983369b60",
+   "decision": "D-DS-146"
+  },
   "Box: inset well": {
    "picture": "8d1231057fe6ee9c",
    "decision": "D-DS-125"
@@ -809,37 +813,37 @@
    "picture": "165b94605a7ed369",
    "decision": "D-DS-125"
   },
+  "ListGroup: a group closed": {
+   "picture": "533e5b0dbc6c07f9",
+   "decision": "D-DS-146"
+  },
   "ListGroup: a row inside, focus": {
-   "picture": "77272ee4b024ae5c",
-   "decision": "D-DS-125"
+   "picture": "23d144a3ab981ee9",
+   "decision": "D-DS-146"
   },
-  "ListGroup: another head, reordering": {
-   "picture": "f3e7b66061347f5f",
-   "decision": "D-DS-125"
-  },
-  "ListGroup: collapsed": {
-   "picture": "e5acef88ce3fa5d4",
-   "decision": "D-DS-125"
+  "ListGroup: head and foot strips, a tick on each head": {
+   "picture": "65f401a2ff589899",
+   "decision": "D-DS-146"
   },
   "ListGroup: head, focus": {
-   "picture": "de36f4bf1735620d",
-   "decision": "D-DS-125"
+   "picture": "e9b895d6a5a1db24",
+   "decision": "D-DS-146"
   },
-  "ListGroup: head, hover": {
-   "picture": "59776dc0dec95a72",
-   "decision": "D-DS-125"
+  "ListGroup: heads with arrows, reordering": {
+   "picture": "3b2ac5a31c5fc7d3",
+   "decision": "D-DS-146"
   },
-  "ListGroup: head, pressed": {
-   "picture": "59776dc0dec95a72",
-   "decision": "D-DS-125"
+  "ListGroup: nothing to list, a placeholder in the frame": {
+   "picture": "e31607c2bac4dac7",
+   "decision": "D-DS-146"
   },
   "ListGroup: open, with its rows": {
-   "picture": "1735888c89a1f8a9",
-   "decision": "D-DS-125"
+   "picture": "883758c51fd320fc",
+   "decision": "D-DS-146"
   },
   "ListGroup: windowed, 600 rows in a capped box": {
-   "picture": "37938f0d1dc36c49",
-   "decision": "D-DS-138"
+   "picture": "f1dddac8c5886034",
+   "decision": "D-DS-146"
   },
   "Menu: the raised box": {
    "picture": "25d7ad6e4afc3511",
@@ -1146,24 +1150,24 @@
    "decision": "D-DS-125"
   },
   "SelectableRow: flat row": {
-   "picture": "2c100131749c7f41",
-   "decision": "D-DS-125"
+   "picture": "bd69c7ea9a1b9bf9",
+   "decision": "D-DS-146"
   },
   "SelectableRow: flat row, focus": {
-   "picture": "8e75c759816ef071",
-   "decision": "D-DS-125"
+   "picture": "930c83cf3cf80762",
+   "decision": "D-DS-146"
   },
   "SelectableRow: flat row, hover": {
-   "picture": "7ab73aba3bd1ccef",
-   "decision": "D-DS-125"
+   "picture": "92589a9ac8091ea7",
+   "decision": "D-DS-146"
   },
   "SelectableRow: flat row, pressed": {
-   "picture": "6317fefc0c96a70f",
-   "decision": "D-DS-125"
+   "picture": "00f67229156c128b",
+   "decision": "D-DS-146"
   },
   "SelectableRow: flat row, selected": {
-   "picture": "ee2ccfe549ab53d3",
-   "decision": "D-DS-125"
+   "picture": "01dbf65e653cc0bf",
+   "decision": "D-DS-146"
   },
   "SplitPanes: two panes": {
    "picture": "bca49100d0720870",

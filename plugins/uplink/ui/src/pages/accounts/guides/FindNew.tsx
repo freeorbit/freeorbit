@@ -1,6 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
-import { Button, Checkbox, counted, grouped, Placeholder, Select, TextField, Panel, WindowedList } from "@freeorbit/ui-kit";
+import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, Select, TextField, useShutGroups } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
@@ -68,40 +68,45 @@ export function FindNew({
   const tickAll = (list: PickRow[], on: boolean) =>
     onTick(openRows(list).map((row) => ({ organization: row.organization, ticked: on })));
 
+  const [closed, toggle] = useShutGroups();
+
   return (
     <>
       <Lead kind={kind} firstOpen={firstOpen} withGuide={withGuide} count={rows.length} />
-      <Panel className={styles.listPanel}>
-        <div className={styles.tickBar}>
-          <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, true)}>
-            Tick all
-          </Button>
-          <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, false)}>
-            Tick none
-          </Button>
-          <span className={styles.push}>Estimates are per service</span>
-        </div>
-        <div className={shown.length === 0 ? `${styles.scroll} ${styles.scrollEmpty}` : styles.scroll}>
-          {shownGroups.map((group) => (
-            <div key={group.id} role="group" aria-label={group.label}>
-              <GroupHead label={group.label} rows={group.rows} busy={busy} onTickAll={tickAll} />
-              {/* Only the rows in view are built, so 600 services cost a screenful (PERF-075, PERF-WINDOW). */}
-              <WindowedList
-                items={group.rows}
-                rowKey={(row) => row.organization}
-                estimate={52}
-                renderRow={(row) => (
-                  <div>
-                    <PickItem row={row} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />
-                  </div>
-                )}
-              />
-            </div>
-          ))}
-          {shown.length === 0 && <NoRows kind={kind} none={rows.length === 0} />}
-        </div>
+      <div className={styles.listPanel}>
+        {/* One frame for every group (D-DS-145): Tick all in its head strip, a
+            tinted head per category, and only the rows in view built, as one
+            list, so 600 services cost a screenful (PERF-075, PERF-079). */}
+        <ListGroup
+          className={styles.groups}
+          bodyClassName={styles.scroll}
+          indent
+          head={
+            <>
+              <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, true)}>
+                Tick all
+              </Button>
+              <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, false)}>
+                Tick none
+              </Button>
+              <span className={rowsEnd}>Estimates are per service</span>
+            </>
+          }
+          collapsed={closed}
+          onToggleGroup={toggle}
+          groups={shownGroups.map((group) => ({
+            id: group.id,
+            label: group.label,
+            head: <GroupHead label={group.label} rows={group.rows} busy={busy} onTickAll={tickAll} />,
+            items: group.rows,
+          }))}
+          rowKey={(row) => row.organization}
+          estimate={52}
+          renderRow={(row) => <PickItem row={row} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />}
+          empty={<NoRows kind={kind} none={rows.length === 0} />}
+        />
         <PickFoot kind={kind} rows={rows} capCents={capCents} busy={busy} onFetch={onFetch} />
-      </Panel>
+      </div>
     </>
   );
 }
@@ -211,8 +216,9 @@ function GroupHead({
   const live = openRows(rows);
   const on = live.filter((row) => row.ticked).length;
   return (
-    <div className={styles.groupRow}>
+    <>
       <Checkbox
+        className={styles.groupTick}
         checked={live.length > 0 && on === live.length}
         disabled={busy || live.length === 0}
         onChange={(event) => onTickAll(rows, event.target.checked)}
@@ -222,7 +228,7 @@ function GroupHead({
         </span>
       </Checkbox>
       <span className={styles.cost}>{dollars(ticked(rows).cents)}</span>
-    </div>
+    </>
   );
 }
 
@@ -267,7 +273,15 @@ type PickItemProps = {
 /** One service to tick. Each read makes new rows, so it compares what it shows (PERF-014). */
 const PickItem = memo(function PickItem({ row, onTick, onAskDelete }: PickItemProps) {
   return (
-    <div className={row.held ? styles.rowHeld : styles.row}>
+    <Row
+      className={row.held ? styles.held : undefined}
+      trail={
+        <>
+          <span className={styles.category}>{row.category}</span>
+          <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
+        </>
+      }
+    >
       <div className={styles.pickCell}>
         <Checkbox
           checked={row.ticked && row.held === null}
@@ -289,9 +303,7 @@ const PickItem = memo(function PickItem({ row, onTick, onAskDelete }: PickItemPr
           </Button>
         )}
       </div>
-      <span className={styles.category}>{row.category}</span>
-      <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
-    </div>
+    </Row>
   );
 }, samePickItem);
 

@@ -17,6 +17,9 @@ import {
   PinnedFoot,
   Row,
   Rows,
+  RowsFoot,
+  RowsHead,
+  rowsEnd,
   SelectableRow,
   WindowedList,
   WindowedRows,
@@ -51,6 +54,20 @@ export const boxes: PieceSamples = {
         <Rows>
           <Row>Search the web</Row>
           <Row>Read a web page</Row>
+        </Rows>
+      ),
+    },
+    {
+      // D-DS-146: a tinted head strip and a muted foot strip inside the frame.
+      title: "framed rows, a head and a foot strip",
+      node: (
+        <Rows>
+          <RowsHead>
+            Services <span className={rowsEnd}>2 found</span>
+          </RowsHead>
+          <Row>Search the web</Row>
+          <Row>Read a web page</Row>
+          <RowsFoot>Left out: none</RowsFoot>
         </Rows>
       ),
     },

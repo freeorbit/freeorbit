@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, Panel, Placeholder, WindowedList } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, ListGroup, Panel, Placeholder, Row, useShutGroups } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -288,45 +288,58 @@ function ReviewList({
   onEdit: () => void;
   onDiscard: () => void;
 }) {
+  const [closed, toggleRun] = useShutGroups();
   return (
-    <Panel className={`${styles.listPanel} ${styles.reviewList}`}>
-      <div className={styles.scroll}>
-        {byRun(rows).map((group) => (
-          <div key={group.run} role="group" aria-label={`Run of ${group.found}`}>
-            <div className={styles.groupRow}>
-              <Checkbox
-                checked={group.rows.every((row) => ticks.has(key(row)))}
-                onChange={(event) => onToggle(group.rows, event.target.checked)}
-              >
-                <span className={styles.strong}>
-                  Run of {shortDate(group.found)} · {guides(group.rows.length)}
+    <div className={`${styles.listPanel} ${styles.reviewList}`}>
+      {/* One frame, a tinted head per run (D-DS-145). Up to 600 services' found
+          guides: only the rows in view are built, and the open one is
+          scrolled to (PERF-WINDOW, PERF-079). */}
+      <ListGroup
+        className={styles.groups}
+        bodyClassName={styles.scroll}
+        indent
+        collapsed={closed}
+        onToggleGroup={toggleRun}
+        groups={byRun(rows).map((group) => ({
+          id: String(group.run),
+          label: `Run of ${shortDate(group.found)}`,
+          head: (
+            <Checkbox
+              className={styles.groupTick}
+              checked={group.rows.every((row) => ticks.has(key(row)))}
+              onChange={(event) => onToggle(group.rows, event.target.checked)}
+            >
+              <span className={styles.strong}>
+                Run of {shortDate(group.found)} · {guides(group.rows.length)}
+              </span>
+            </Checkbox>
+          ),
+          items: group.rows,
+        }))}
+        rowKey={key}
+        estimate={52}
+        reveal={shown ?? undefined}
+        renderRow={(row) => (
+          <Row
+            open={shown === key(row)}
+            trail={
+              <Button variant="text" size="small" onClick={() => onOpen(key(row))}>
+                Open
+              </Button>
+            }
+          >
+            <div className={styles.reviewCell}>
+              <Checkbox checked={ticks.has(key(row))} onChange={(event) => onToggle([row], event.target.checked)}>
+                <span className={styles.name}>{row.name}</span>
+                <span className={styles.why}>
+                  {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
                 </span>
               </Checkbox>
+              {row.warning && <span className={styles.waiting}>{row.warning}</span>}
             </div>
-            {/* Up to 600 services' found guides: only the rows in view are built, and the open one is scrolled to (PERF-WINDOW). */}
-            <WindowedList
-              items={group.rows}
-              rowKey={key}
-              estimate={52}
-              reveal={shown ?? undefined}
-              renderRow={(row) => (
-              <div className={shown === key(row) ? styles.rowOpen : styles.row}>
-                <Checkbox checked={ticks.has(key(row))} onChange={(event) => onToggle([row], event.target.checked)}>
-                  <span className={styles.name}>{row.name}</span>
-                  <span className={styles.why}>
-                    {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
-                  </span>
-                </Checkbox>
-                {row.warning && <span className={styles.waiting}>{row.warning}</span>}
-                <Button variant="text" size="small" className={styles.push} onClick={() => onOpen(key(row))}>
-                  Open
-                </Button>
-              </div>
-              )}
-            />
-          </div>
-        ))}
-      </div>
+          </Row>
+        )}
+      />
       <div className={styles.footBar}>
         <span className={styles.strong}>{ticked} ticked</span>
         <Button size="small" variant="primary" disabled={busy || ticked === 0} onClick={onMarkChecked}>
@@ -339,7 +352,7 @@ function ReviewList({
           Discard
         </Button>
       </div>
-    </Panel>
+    </div>
   );
 }
 

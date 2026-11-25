@@ -817,16 +817,48 @@
   border-top: var(--border-width) solid var(--color-border);
 }
 
+/* A row's start moves in under a group's name in a grouped list (`--row-indent`). */
 .fo-Box-row {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
 }
 
 .fo-Box-compact {
+  padding-block: var(--space-1);
+}
+
+/* The strips at the top and bottom of a framed list (D-DS-146). */
+.fo-Box-strip {
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
   padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-small);
+}
+
+.fo-Box-head {
+  background: var(--color-tint);
+  color: var(--color-text-secondary);
+}
+
+/* A text button, which sits at the start of a column elsewhere, sits on the strip's centre line. */
+.fo-Box-strip > * {
+  align-self: center;
+}
+
+.fo-Box-foot {
+  color: var(--color-text-muted);
+}
+
+.fo-Box-end {
+  margin-left: auto;
 }
 
 .fo-Box-open {
@@ -1982,27 +2014,27 @@
 .fo-SelectableRow-flat {
   flex-wrap: wrap;
   row-gap: 0;
-  border-color: transparent;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
   background: transparent;
   line-height: var(--line-height-tight);
 }
 
 .fo-SelectableRow-flat:is(:hover, [data-show~="hover"]) {
-  border-color: transparent;
   background: var(--color-tint);
 }
 
 .fo-SelectableRow-flat:is(:active, [data-show~="pressed"]) {
-  border-color: transparent;
   background: var(--color-tint-strong);
 }
 
+/* Selected in a framed list: the Rows piece's open look, an inset ring and a
+   soft fill, so no corner is cut and the lines above and below stay (D-DS-146). */
 .fo-SelectableRow-flat.fo-SelectableRow-selected,
 .fo-SelectableRow-flat.fo-SelectableRow-selected:is(:hover, [data-show~="hover"]),
 .fo-SelectableRow-flat.fo-SelectableRow-selected:is(:active, [data-show~="pressed"]) {
-  border-color: var(--color-accent-strong);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
   background: var(--color-accent-soft);
 }
 
@@ -2654,80 +2686,87 @@
 .fo-NoWrap-nowrap {
   white-space: nowrap;
 }
-/* A list group (MOD-100): its head, and its rows in the frames' `.rows`. */
-.fo-ListGroup-group {
-  margin-bottom: var(--space-2);
+/* A grouped list in one Rows frame (D-DS-145, D-DS-146). The frame, its fill
+   and corners are Box's framed rows; a line falls between the strips and the
+   rows box, and between every row. */
+.fo-ListGroup-frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
+/* The rows sit in under the group's name: past the chevron and its gap. */
+.fo-ListGroup-indent {
+  --row-indent: calc(var(--space-3) + var(--control-height-tight) + var(--space-2));
+}
+
+/* The rows' box. It scrolls only when the page gives it a scroll with
+   `bodyClassName`; else the rows scroll with the box around the frame. A row
+   is a measured wrapper, so its line is on the wrapper; the empty room of the
+   rows not built (`data-gap`) takes none. */
+.fo-ListGroup-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.fo-ListGroup-body > * + :not([data-gap]) {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Inside, since the frame cuts what is outside it (D-DS-124). */
+.fo-ListGroup-body [role="option"]:is(:focus-visible, [data-show~="focus"]),
+.fo-ListGroup-toggle:is(:focus-visible, [data-show~="focus"]) {
+  outline-offset: var(--focus-ring-inset);
+}
+
+.fo-ListGroup-empty {
+  padding: var(--space-3);
+}
+
+/* A group's head: a tinted row with its chevron, name and count. */
 .fo-ListGroup-head {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: var(--space-2);
-  width: 100%;
-  margin: var(--space-2) 0 var(--space-1);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-tint);
+}
+
+.fo-ListGroup-toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-tight);
+  height: var(--control-height-tight);
   border: 0;
-  padding: 0 var(--space-2);
+  border-radius: var(--radius-small);
+  padding: 0;
   background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
-  text-align: left;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
-.fo-ListGroup-head:is(:hover, [data-show~="hover"]) .fo-ListGroup-label {
-  color: var(--color-text-secondary);
+.fo-ListGroup-toggle:is(:hover, [data-show~="hover"]) {
+  background: var(--color-tint-strong);
 }
 
-.fo-ListGroup-head:is(:focus-visible, [data-show~="focus"]) {
+.fo-ListGroup-toggle:is(:focus-visible, [data-show~="focus"]) {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
 }
 
 .fo-ListGroup-label {
   flex: 1;
   min-width: 0;
+  font-weight: var(--font-weight-strong);
 }
 
 .fo-ListGroup-count {
-  color: var(--color-text-faint);
-}
-
-/* The frame, the fill, and the lines between rows are Box's framed rows (D-DS-095). */
-.fo-ListGroup-rows {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Inside, since the group's frame cuts what is outside it (D-DS-124). */
-.fo-ListGroup-group .fo-ListGroup-rows [role="option"]:is(:focus-visible, [data-show~="focus"]) {
-  outline-offset: var(--focus-ring-inset);
-}
-
-/* A row's corners: none, but the first and last follow the group's, so a
-   selected row's frame is not cut off. One less than the group, for its
-   border. The windowed form (D-DS-138) wraps each row in a measured box, and
-   the row inside takes the same corners (MOD-312). */
-.fo-ListGroup-rows {
-  --row-corner: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-}
-
-.fo-ListGroup-rows > *,
-.fo-ListGroup-rows > [data-index] > * {
-  border-radius: 0;
-}
-
-.fo-ListGroup-rows > :first-child,
-.fo-ListGroup-rows > [data-index]:first-child > * {
-  border-top-left-radius: var(--row-corner);
-  border-top-right-radius: var(--row-corner);
-}
-
-.fo-ListGroup-rows > :last-child,
-.fo-ListGroup-rows > [data-index]:last-child > * {
-  border-bottom-left-radius: var(--row-corner);
-  border-bottom-right-radius: var(--row-corner);
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 .fo-AppLogo-logo {
   flex: none;

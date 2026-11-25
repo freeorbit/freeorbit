@@ -48,13 +48,15 @@
         <button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small push" title="Reorder" aria-label="Reorder"><span class="i i-arrow-up-down"></span></button>
       </div>
 
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="false"><span class="i i-chevron-right"></span><span class="fo-ListGroup-label">Finance · Suggested first</span><span class="fo-ListGroup-count">3</span></button></div>
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="false"><span class="i i-chevron-right"></span><span class="fo-ListGroup-label">Government</span><span class="fo-ListGroup-count">2</span></button></div>
-      <div class="fo-ListGroup-group"><button type="button" class="fo-ListGroup-head" aria-expanded="true"><span class="i i-chevron-down"></span><span class="fo-ListGroup-label">Unsorted</span><span class="fo-ListGroup-count">2</span></button>
-      <div class="fo-Box-rows fo-ListGroup-rows" role="listbox" aria-label="Unsorted">
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Riverside Climbing</span><span class="fo-SelectableRow-detail">Sign-up mail. No guide yet.</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-        <button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Spotify</span><span class="fo-SelectableRow-detail">You added this</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button>
-      </div></div>
+      <div class="fo-Box-rows fo-ListGroup-frame fo-ListGroup-indent">
+        <div class="fo-WindowedRows-windowed fo-ListGroup-body" role="listbox" aria-label="Services">
+          <div role="none" data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Finance · Suggested first"><span class="i i-chevron-right"></span></button><span class="fo-ListGroup-label">Finance · Suggested first</span><span class="fo-ListGroup-count">3</span></div></div>
+          <div role="none" data-index="1"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Government"><span class="i i-chevron-right"></span></button><span class="fo-ListGroup-label">Government</span><span class="fo-ListGroup-count">2</span></div></div>
+          <div role="none" data-index="2"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Unsorted"><span class="i i-chevron-down"></span></button><span class="fo-ListGroup-label">Unsorted</span><span class="fo-ListGroup-count">2</span></div></div>
+          <div role="none" data-index="3"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat" role="option" aria-selected="false"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Riverside Climbing</span><span class="fo-SelectableRow-detail">Sign-up mail. No guide yet.</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button></div>
+          <div role="none" data-index="4"><button type="button" class="fo-SelectableRow-row fo-SelectableRow-flat fo-SelectableRow-selected" role="option" aria-selected="true"><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Spotify</span><span class="fo-SelectableRow-detail">You added this</span></span><span class="fo-SelectableRow-trailing small secondary">To do</span></button></div>
+        </div>
+      </div>
 
       <div class="hstack tight mt-3">
         <input type="text" class="fo-Field-field grow" value="Harbor Pottery">

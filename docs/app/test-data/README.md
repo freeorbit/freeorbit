@@ -16,7 +16,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [core.md](core.md) | Every area | none | none |
 | [formats.md](formats.md) | Every area | none | none |
 | [ai-setup.md](ai-setup.md) | Turn AI on later | DS-APP-5 | APP-12, APP-13, APP-14, APP-15, APP-17, APP-44 |
-| [appearance.md](appearance.md) | Choose appearance | DS-APP-11 | APP-22, APP-25, APP-26, APP-39, APP-40, APP-41, APP-42, APP-43 |
+| [appearance.md](appearance.md) | Choose appearance | DS-APP-11, DS-APP-13 | APP-22, APP-25, APP-26, APP-39, APP-40, APP-41, APP-42, APP-43 |
 | [assistant.md](assistant.md) | Use a plugin's assistant | DS-APP-6 | APP-16, APP-29, APP-30, APP-31 |
 | [backup.md](backup.md) | Back up and restore | DS-APP-9 | APP-21 |
 | [glossary.md](glossary.md) | Every area | none | none |
@@ -52,6 +52,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-25: APP-43 first covered at 39g2's start: DS-APP-13, the `look-file` and `look-file-pick` classes, fixtures `appearance-local-changed` and `appearance-local-same-name`, states `app-look-local` and `app-look-harbor`, and R-APP-55. G-APP-47 to G-APP-49 answered by D-APP-094 and APP-43.6 to .8; APP-43.9 and .10 added (APP-43).
 - 2026-11-25: DS-APP-1 gains the launch setting and four states, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume` and `app-paused-waiting-resume`; G-APP-12 widens to Resume; R-APP-05 dropped from launch.md's rules line. The designer's gap on Resume with the plugin off or waiting was already answered by D-APP-092 (APP-11).
 - 2026-11-19: DS-APP-11 gains the dragged edges and their limits; R-APP-17 covers APP-25. No journey state: the widths live in the window's storage, not the data folder. G-APP-44 to G-APP-46 answered by D-DS-043 (APP-25).
 - 2026-11-16: APP-44 first covered at 37a's start: the `claude-reply` classes, the `app-claude` state, fixtures ai-03 to ai-05, and gaps G-APP-41 to G-APP-43, closed the same day by APP-44.14 to .16 (D-APP-070) (APP-44).

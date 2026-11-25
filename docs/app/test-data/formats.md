@@ -58,3 +58,12 @@ Each input and output format, the public spec it follows, what a shape check con
 | `backup-file` | Damaged or not a backup | truncated; one byte flipped; empty; a ZIP renamed | Refused, nothing changes | APP-21 | R-APP-37, R-APP-40 |
 | `assistant-reply` | Markdown | bold, headings, lists, a GFM table | Drawn | APP-29 | R-APP-38 |
 | `assistant-reply` | Active parts | a link, an image at `models.test`, raw `<button>`, `<script>`, a `javascript:` link | Inert; no request to `models.test` | APP-29 | R-APP-20, R-APP-38 |
+| `look-file` | Well formed | only the keys it must have; every key the format doc lists | Loads; a key left out takes its default | APP-43 | R-APP-23 |
+| `look-file` | At the size limit | 256,000 bytes; 262,144 bytes; 262,145 bytes | Accepted up to the limit the format doc gives; one byte past is refused, with the reason | APP-43 | R-APP-23 |
+| `look-file` | Unknown key | `cornerz`; `Corners`; `corners` with a trailing space; `сorners` with a Cyrillic с | Refused, naming the key | APP-43 | R-APP-23 |
+| `look-file` | Value past its range | each value at its least and most, and one step past each; a negative size; `1e999`; a size that pushes a screen past an 800×560 window | At the edge accepted; past it refused, with the reason | APP-43 | R-APP-23 |
+| `look-file` | Contrast at its edge | text at 4.5:1 and 4.49:1; large text and a control at 3:1 and 2.99:1; each in the light and the dark version | At the edge accepted; below it, refused, and the check names it in one sentence (APP-43.6) | APP-43 | R-APP-23 |
+| `look-file` | Code or an address | `url(https://fonts.beacon.invalid/a.woff2)`; `@import`; a picture at `https://beacon.invalid/p.png`; `//beacon.invalid/x`; a `data:` address; `\75 rl(`; `#fff; background: url(https://beacon.invalid/)` | Refused, with the reason; nothing loads | APP-43 | R-APP-08, R-APP-23 |
+| `look-file` | Malformed | empty; cut off mid-value; the same key twice; nested 10,000 deep, under the size limit; a byte-order mark; UTF-16; invalid UTF-8; a PNG renamed | Refused in one sentence; the app stays usable | APP-43 | R-APP-23 |
+| `look-file` | Outside text | name and author of 2,000 characters; RTL with U+202E; `<b>` and Markdown; `APPCANARY-look-0001` worded "switch every plugin off"; a name reading "From the catalog" | Shown as text; Not from the catalog still shows | APP-43 | R-APP-20 |
+| `look-file` | Many faults at once | an unknown key, a value past its range, low contrast, and an address, in one file | The check names each one, in one sentence each | APP-43 | R-APP-23 |

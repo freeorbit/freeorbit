@@ -48,7 +48,7 @@ export function ShipRows({
       </thead>
       <tbody>
         {rows.map((row) => (
-          <Row key={row.organization} row={row} ticked={ticked.has(row.organization)} onTick={onTick} />
+          <ShipLine key={row.organization} row={row} ticked={ticked.has(row.organization)} onTick={onTick} />
         ))}
         {matching > 0 && (
           <TableRow muted>
@@ -71,7 +71,7 @@ export function ShipRows({
 }
 
 /** One service: its name labels its checkbox, so a click on it ticks. */
-function Row({ row, ticked, onTick }: { row: ShipRow; ticked: boolean; onTick: (organizations: string[], on: boolean) => void }) {
+function ShipLine({ row, ticked, onTick }: { row: ShipRow; ticked: boolean; onTick: (organizations: string[], on: boolean) => void }) {
   const id = useId();
   return (
     <TableRow>

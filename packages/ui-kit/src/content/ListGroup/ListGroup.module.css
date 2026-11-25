@@ -1,75 +1,82 @@
-/* A list group (MOD-100): its head, and its rows in the frames' `.rows`. */
-.group {
-  margin-bottom: var(--space-2);
+/* A grouped list in one Rows frame (D-DS-145, D-DS-146). The frame, its fill
+   and corners are Box's framed rows; a line falls between the strips and the
+   rows box, and between every row. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
+/* The rows sit in under the group's name: past the chevron and its gap. */
+.indent {
+  --row-indent: calc(var(--space-3) + var(--control-height-tight) + var(--space-2));
+}
+
+/* The rows' box. It scrolls only when the page gives it a scroll with
+   `bodyClassName`; else the rows scroll with the box around the frame. A row
+   is a measured wrapper, so its line is on the wrapper; the empty room of the
+   rows not built (`data-gap`) takes none. */
+.body {
+  flex: 1;
+  min-height: 0;
+}
+
+.body > * + :not([data-gap]) {
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+/* Inside, since the frame cuts what is outside it (D-DS-124). */
+.body [role="option"]:focus-visible,
+.toggle:focus-visible {
+  outline-offset: var(--focus-ring-inset);
+}
+
+.empty {
+  padding: var(--space-3);
+}
+
+/* A group's head: a tinted row with its chevron, name and count. */
 .head {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: var(--space-2);
-  width: 100%;
-  margin: var(--space-2) 0 var(--space-1);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-tint);
+}
+
+.toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height-tight);
+  height: var(--control-height-tight);
   border: 0;
-  padding: 0 var(--space-2);
+  border-radius: var(--radius-small);
+  padding: 0;
   background: transparent;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-strong);
-  text-align: left;
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
-.head:hover .label {
-  color: var(--color-text-secondary);
+.toggle:hover {
+  background: var(--color-tint-strong);
 }
 
-.head:focus-visible {
+.toggle:focus-visible {
   outline: var(--focus-ring-width) solid var(--color-accent);
-  outline-offset: var(--focus-ring-gap);
 }
 
 .label {
   flex: 1;
   min-width: 0;
+  font-weight: var(--font-weight-strong);
 }
 
 .count {
-  color: var(--color-text-faint);
-}
-
-/* The frame, the fill, and the lines between rows are Box's framed rows (D-DS-095). */
-.rows {
-  display: flex;
-  flex-direction: column;
-}
-
-/* Inside, since the group's frame cuts what is outside it (D-DS-124). */
-.group .rows [role="option"]:focus-visible {
-  outline-offset: var(--focus-ring-inset);
-}
-
-/* A row's corners: none, but the first and last follow the group's, so a
-   selected row's frame is not cut off. One less than the group, for its
-   border. The windowed form (D-DS-138) wraps each row in a measured box, and
-   the row inside takes the same corners (MOD-312). */
-.rows {
-  --row-corner: calc(var(--rows-radius, var(--radius-large)) - var(--border-width));
-}
-
-.rows > *,
-.rows > [data-index] > * {
-  border-radius: 0;
-}
-
-.rows > :first-child,
-.rows > [data-index]:first-child > * {
-  border-top-left-radius: var(--row-corner);
-  border-top-right-radius: var(--row-corner);
-}
-
-.rows > :last-child,
-.rows > [data-index]:last-child > * {
-  border-bottom-left-radius: var(--row-corner);
-  border-bottom-right-radius: var(--row-corner);
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }

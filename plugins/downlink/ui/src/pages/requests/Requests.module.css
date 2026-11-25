@@ -7,15 +7,17 @@
   container-type: inline-size;
 }
 
+/* The list column stands on the page: the grouped list is its one frame (D-DS-142). */
 .list {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: var(--space-2);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
+}
+
+/* The grouped list keeps its height in the column. */
+.groups {
+  flex: none;
 }
 
 .listHead {

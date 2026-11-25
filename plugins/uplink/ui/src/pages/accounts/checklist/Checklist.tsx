@@ -171,23 +171,20 @@ function ServiceList({
         onReset={onReset}
       />
       {shown.length === 0 && <EmptyNote search={search} hiddenMatches={hiddenMatches} onSearchAll={searchAll} />}
-      {groups.map((group, groupIndex) => (
-        <ServiceGroup
-          key={group.id}
-          group={group}
-          isLead={lead?.id === group.id}
-          position={groupIndex}
-          groupCount={groups.length}
+      {shown.length > 0 && (
+        <ServiceGroups
+          groups={groups}
+          leadId={lead?.id}
           reordering={reordering}
-          isCollapsed={!reordering && collapsed.has(group.id)}
-          selected={selected?.categoryId === group.id ? selected.organization : undefined}
+          collapsed={collapsed}
+          selected={selected?.organization}
           busy={busy}
           onToggle={toggle}
           onSelect={setSelectedId}
           onMove={onMove}
           onMoveGroup={onMoveGroup}
         />
-      ))}
+      )}
       <AddService hidden={reordering} busy={busy} onAdd={onAdd} onAdded={showAdded} />
     </div>
   );
@@ -321,17 +318,16 @@ function ChecklistToolbar({
 }
 
 /**
- * One group of services: a collapsing head and its rows, or arrows on both in
- * reorder mode. Memoized, so a tick, an open, or a keystroke redraws only the
- * groups whose rows or selection changed (PERF-011).
+ * The services in one frame, a tinted head for each group (D-DS-145): a
+ * chevron that closes it, or arrows on the heads and rows in reorder mode.
+ * Heads and rows are one windowed list, so only those in view are built
+ * (D-DS-138, PERF-079); each row is memoized (PERF-011).
  */
-const ServiceGroup = memo(function ServiceGroup({
-  group,
-  isLead,
-  position,
-  groupCount,
+function ServiceGroups({
+  groups,
+  leadId,
   reordering,
-  isCollapsed,
+  collapsed,
   selected,
   busy,
   onToggle,
@@ -339,12 +335,10 @@ const ServiceGroup = memo(function ServiceGroup({
   onMove,
   onMoveGroup,
 }: {
-  group: RowGroup;
-  isLead: boolean;
-  position: number;
-  groupCount: number;
+  groups: RowGroup[];
+  leadId: string | undefined;
   reordering: boolean;
-  isCollapsed: boolean;
+  collapsed: ReadonlySet<string>;
   selected: string | undefined;
   busy: boolean;
   onToggle: (groupId: string) => void;
@@ -352,54 +346,58 @@ const ServiceGroup = memo(function ServiceGroup({
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
 }) {
-  const label = isLead ? `${group.label} · Suggested first` : group.label;
   return (
     <ListGroup
-      label={label}
-      count={group.rows.length}
-      collapsed={!reordering && isCollapsed}
-      onToggle={() => onToggle(group.id)}
-      head={
-        reordering ? (
-          <div className={styles.groupHead}>
-            <span className={styles.reorderLabel}>{label}</span>
+      className={styles.groups}
+      role="listbox"
+      aria-label="Services"
+      indent={!reordering}
+      collapsed={reordering ? undefined : collapsed}
+      onToggleGroup={reordering ? undefined : onToggle}
+      estimate={52}
+      reveal={selected}
+      rowKey={(entry) => entry.row.organization}
+      groups={groups.map((group, position) => {
+        const label = group.id === leadId ? `${group.label} · Suggested first` : group.label;
+        return {
+          id: group.id,
+          label,
+          count: group.rows.length,
+          head: reordering ? (
+            <>
+              <span className={styles.reorderLabel}>{label}</span>
+              <Arrows
+                what={`the ${group.label} group`}
+                busy={busy}
+                canEarlier={position > 0}
+                canLater={position < groups.length - 1}
+                onMove={(direction) => onMoveGroup(group.id, direction)}
+              />
+            </>
+          ) : undefined,
+          items: group.rows.map((row, rowIndex) => ({ row, rowIndex, last: rowIndex === group.rows.length - 1 })),
+        };
+      })}
+      renderRow={({ row, rowIndex, last }) => {
+        const isSelected = row.organization === selected;
+        const item = <ServiceRow row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />;
+        if (!reordering) return item;
+        return (
+          <div className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}>
+            {item}
             <Arrows
-              what={`the ${group.label} group`}
+              what={row.name}
               busy={busy}
-              canEarlier={position > 0}
-              canLater={position < groupCount - 1}
-              onMove={(direction) => onMoveGroup(group.id, direction)}
+              canEarlier={rowIndex > 0}
+              canLater={!last}
+              onMove={(direction) => onMove(row.organization, direction)}
             />
           </div>
-        ) : undefined
-      }
-      rows={{
-        // Only the rows in view are built, so a 600-row checklist costs a screenful (D-DS-138, PERF-WINDOW).
-        items: group.rows.map((row, rowIndex) => ({ row, rowIndex })),
-        rowKey: (entry) => entry.row.organization,
-        estimate: 52,
-        reveal: selected,
-        renderRow: ({ row, rowIndex }) => {
-          const isSelected = row.organization === selected;
-          const item = <ServiceRow row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />;
-          if (!reordering) return item;
-          return (
-            <div className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}>
-              {item}
-              <Arrows
-                what={row.name}
-                busy={busy}
-                canEarlier={rowIndex > 0}
-                canLater={rowIndex < group.rows.length - 1}
-                onMove={(direction) => onMove(row.organization, direction)}
-              />
-            </div>
-          );
-        },
+        );
       }}
     />
   );
-});
+}
 
 /** One service in the list, redrawn only when it or its selection changed (PERF-011). */
 type ServiceRowProps = {

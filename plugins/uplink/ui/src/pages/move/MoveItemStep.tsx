@@ -238,9 +238,10 @@ export function Choices({
           name: row.name,
           included: row.included,
           cells: [`${grouped(row.count)}${unit}`, row.included ? "Included" : "Left out"],
+          of: row,
         }))}
         busy={busy}
-        onToggle={(row) => onToggle(rows.find((r) => r.name === row.name)!)}
+        onToggle={onToggle}
       />
       {footnote && <p className={styles.quiet}>{footnote}</p>}
     </>

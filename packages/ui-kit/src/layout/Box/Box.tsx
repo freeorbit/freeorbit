@@ -39,6 +39,23 @@ export function rowsClass(plain?: boolean): string {
 }
 
 /**
+ * A tinted strip at the top of a `Rows` frame (D-DS-146), such as Tick all, a
+ * count, or a list's own words. Its first child is the frame's first row, so
+ * the frame's line falls under it. A child marked `rowsEnd` sits at the end.
+ */
+export function RowsHead({ className, ...rest }: DivProps) {
+  return <div className={join(styles.strip, styles.head, className)} {...rest} />;
+}
+
+/** A muted strip at the bottom of a `Rows` frame (D-DS-146), such as a total or a note. */
+export function RowsFoot({ className, ...rest }: DivProps) {
+  return <div className={join(styles.strip, styles.foot, className)} {...rest} />;
+}
+
+/** The class that puts a strip's child at its end. */
+export const rowsEnd = styles.end;
+
+/**
  * One row of `Rows`, the frames' `.row`: its main part grows, and `trail`
  * sits at the end, such as a status or a button.
  */

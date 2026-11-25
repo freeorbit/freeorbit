@@ -7,9 +7,12 @@ import {
   InfoRow,
   NoWrap,
   Pill,
+  Placeholder,
   SectionLabel,
   SelectableRow,
   ListGroup,
+  Row,
+  rowsEnd,
   StepNumber,
   Table,
   TableRow,
@@ -111,52 +114,119 @@ export const selectableRow: PieceSamples = {
   ],
 };
 
-const group = (collapsed: boolean) => (
-  <ListGroup label="Subscriptions" count={2} collapsed={collapsed} onToggle={nothing}>
-    <SelectableRow flat title="Netflix" detail="Receipt mail." trailing={<span>To do</span>} onSelect={nothing} />
-    <SelectableRow flat selected title="Spotify" detail="Welcome mail." trailing={<span>Done</span>} onSelect={nothing} />
-  </ListGroup>
+type Service = { name: string; detail: string; status: string };
+
+const SUBSCRIPTIONS: Service[] = [
+  { name: "Netflix", detail: "Receipt mail.", status: "To do" },
+  { name: "Spotify", detail: "Welcome mail.", status: "Done" },
+];
+const FINANCE: Service[] = [{ name: "Northbank", detail: "Statement mail.", status: "To do" }];
+
+/** Two groups in one frame, Spotify selected; `closed` names the groups shut. */
+const group = (closed: string[], indent = true) => (
+  <ListGroup
+    role="listbox"
+    aria-label="Services"
+    indent={indent}
+    collapsed={new Set(closed)}
+    onToggleGroup={nothing}
+    groups={[
+      { id: "finance", label: "Finance", count: FINANCE.length, items: FINANCE },
+      { id: "subscriptions", label: "Subscriptions", count: SUBSCRIPTIONS.length, items: SUBSCRIPTIONS },
+    ]}
+    rowKey={(row) => row.name}
+    estimate={44}
+    renderRow={(row) => (
+      <SelectableRow flat selected={row.name === "Spotify"} title={row.name} detail={row.detail} trailing={<span>{row.status}</span>} onSelect={nothing} />
+    )}
+  />
 );
 
-/** A long group for the windowed form's sample: 600 services, the third selected. */
-const SERVICES = Array.from({ length: 600 }, (_, n) => `Service ${n + 1}`);
+/** A long list for the windowed sample: 600 services in six groups, the third selected (PERF-079). */
+const SERVICES = Array.from({ length: 600 }, (_, n) => ({ name: `Service ${n + 1}`, detail: "Receipt mail.", status: "To do" }));
 
 export const listGroup: PieceSamples = {
   piece: "ListGroup",
   samples: [
-    { title: "open, with its rows", node: group(false) },
-    { title: "collapsed", node: group(true) },
-    { title: "head, hover", node: group(true), show: ["button", "hover"] },
-    { title: "head, pressed", node: group(true), show: ["button", "hover pressed"] },
-    { title: "head, focus", node: group(true), show: ["button", "focus"] },
-    { title: "a row inside, focus", node: group(false), show: ['[role="option"]', "focus"] },
+    { title: "open, with its rows", node: group([]) },
+    { title: "a group closed", node: group(["finance"]) },
+    { title: "head, focus", node: group(["finance"]), show: ["button", "focus"] },
+    { title: "a row inside, focus", node: group([]), show: ['[role="option"]', "focus"] },
     {
-      // D-DS-138: the same group, with only the rows in view of its scroll box built.
+      title: "head and foot strips, a tick on each head",
+      span: 2,
+      node: (
+        <ListGroup
+          indent
+          head={
+            <>
+              <Button variant="text" size="small" onClick={nothing}>
+                Tick all
+              </Button>
+              <span className={rowsEnd}>Estimates are per service</span>
+            </>
+          }
+          foot={<span>3 services ticked</span>}
+          onToggleGroup={nothing}
+          groups={[
+            { id: "finance", label: "Finance", head: <Checkbox checked readOnly>Finance · 1 of 1 ticked</Checkbox>, items: FINANCE },
+            { id: "subscriptions", label: "Subscriptions", head: <Checkbox checked readOnly>Subscriptions · 2 of 2 ticked</Checkbox>, items: SUBSCRIPTIONS },
+          ]}
+          rowKey={(row) => row.name}
+          estimate={44}
+          renderRow={(row) => <Row trail={<span>{row.status}</span>}>{row.name}</Row>}
+        />
+      ),
+    },
+    {
+      // D-DS-138, PERF-079: the heads and rows are one list, and only those in view of the scroll box are built.
       title: "windowed, 600 rows in a capped box",
       node: (
         <div className={galleryStyles.capped}>
           <ListGroup
-            label="Shopping"
-            count={SERVICES.length}
-            onToggle={nothing}
-            rows={{
-              items: SERVICES,
-              rowKey: (name) => name,
-              estimate: 52,
-              renderRow: (name) => (
-                <SelectableRow flat selected={name === "Service 3"} title={name} detail="Receipt mail." trailing={<span>To do</span>} onSelect={nothing} />
-              ),
-            }}
+            indent
+            onToggleGroup={nothing}
+            groups={Array.from({ length: 6 }, (_, n) => ({
+              id: `group-${n}`,
+              label: `Group ${n + 1}`,
+              count: 100,
+              items: SERVICES.slice(n * 100, n * 100 + 100),
+            }))}
+            rowKey={(row) => row.name}
+            estimate={44}
+            renderRow={(row) => (
+              <SelectableRow flat selected={row.name === "Service 3"} title={row.name} detail={row.detail} trailing={<span>{row.status}</span>} onSelect={nothing} />
+            )}
           />
         </div>
       ),
     },
     {
-      title: "another head, reordering",
+      title: "nothing to list, a placeholder in the frame",
       node: (
-        <ListGroup label="Finance" count={1} head={<div>Finance</div>}>
-          <SelectableRow flat title="Northbank" onSelect={nothing} />
-        </ListGroup>
+        <ListGroup
+          head={<span>Tick all</span>}
+          groups={[]}
+          rowKey={(row: Service) => row.name}
+          estimate={44}
+          renderRow={(row) => <Row>{row.name}</Row>}
+          empty={
+            <Placeholder state="empty" icon="search" title="No service matches">
+              Change the search.
+            </Placeholder>
+          }
+        />
+      ),
+    },
+    {
+      title: "heads with arrows, reordering",
+      node: (
+        <ListGroup
+          groups={[{ id: "finance", label: "Finance", head: <span>Finance ↑ ↓</span>, items: FINANCE }]}
+          rowKey={(row) => row.name}
+          estimate={44}
+          renderRow={(row) => <SelectableRow flat title={row.name} onSelect={nothing} />}
+        />
       ),
     },
   ],
