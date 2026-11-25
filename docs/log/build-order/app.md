@@ -31,6 +31,36 @@ flowchart TD
 
 What a chunk row in the build order holds, in full.
 
+### 39f
+
+What launch does with a paused move, chosen in Settings (D-APP-092, APP-11.6 and APP-11.7). Added 2026-11-25 at Ken's ask.
+
+- **Settings.** A group "Opening the app" after Privacy, one row "When a move is paused": Ask me (the default), Resume, Go to the catalog. Note: "Your moves are kept either way."
+- **Launch.** The home route reads the setting. Resume opens the last used journey, but shows the Resume page when its plugin is off or waits on a permission line. Go to the catalog skips the question.
+- **Resume page.** One line under the buttons: "To skip this question, choose in Settings.", Settings an accent link.
+- **Data.** A new column on `app_setting` in a new migration (DATA-MIGRATE).
+- **Frames.** app-settings, app-settings-custom and app-resume, redrawn from the accepted mockups. Q-138's trigger holds here: ask it at chunk start.
+
+### 39g1
+
+Tables framed (D-DS-141). Added 2026-11-25 from a list and table inventory: 44 views drawn four ways.
+
+- **Scope.** Move: Folders to copy, the copy's folder rows, the folders and calendars from files, Check the copy; Tell's sent results (its hand-drawn panel goes); the shipping list (its Panel goes); Takeout files (the hand copy becomes the piece).
+- **Plain Table.** No page uses it after this chunk.
+- **Windowing.** Tell's results are windowed with TableGap: lines leave out `.gap` rows.
+- **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
+
+### 39g2
+
+Lists in the Rows frame (D-DS-140, D-DS-142 to D-DS-146). Added 2026-11-25 with 39g1.
+
+- **New in the pieces.** Rows takes a tinted head strip and a muted foot strip inside its frame. ListGroup becomes one Rows frame with tinted, collapsible group rows, and every grouped list uses it: Find new, Check existing, the checklist, Downlink Requests.
+- **Scope.** Guides: Find new, Check, No Claude, Review, the run, Left out, the Fetch dialog, Ship many. Scan, the hand-over dialog, Downlink's company lists and the ways a company takes requests. The double frames (Requests' list column, Scan) go. The grey wells use Inset (D-DS-144), and the cards stay (D-DS-143).
+- **Bug found.** `SelectableRow flat` sets a transparent border after the Rows line rule, so the checklist and Requests show no lines between rows today.
+- **Windowing.** Lines and corners target the measured row wrapper. Spacers marked `data-gap` are left out of `:first-child`, `:last-child` and line rules. Space between rows is padding inside the measured element, never `gap` or margin. A closed group drops its rows from the window, not with `display: none`.
+- **Clean-up.** Remove the repeated line rules in Followup, Finish watch and the Downlink overview, Tell's dead `.person + .person` rule, and FinishWatch's undefined `styles.rows`.
+- **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
+
 ### 38z
 
 State gaps, from [the gap register](../../design/gaps.md), and the first gates (D-DS-066).
@@ -279,3 +309,4 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-23: Ken picked the one check on `39b2-check` (D-DS-136), built in the controls step: 40 boxes and eight raw controls allowed as they were. Replayed over 40 merges it stops two hand-drawn boxes. The page had said three: the third was a misreading of selectors sharing a rule, fixed with a test.
 - 2026-11-23: 39b2's deep review found 27 and confirmed 13 fixes. Ken had six fixed here, took SEC-111's risk, retired DEP-003 and DEP-018, deferred nine, and put the rest in two new Uplink chunks before 36: 39d (Tell and Accounts tell the truth), then 39e (long lists, timed).
 - 2026-11-23: 39b2 done. Ken deferred its screen review, and with it the 57 never-accepted screens, kept by name in Q-141. 39d is next.
+- 2026-11-25: 39f, 39g1 and 39g2 added ahead of 36 at Ken's ask, from the resume setting (D-APP-092) and a list and table inventory (D-DS-140 to D-DS-146). Ken accepted mockups of every changed screen before anything is built.
