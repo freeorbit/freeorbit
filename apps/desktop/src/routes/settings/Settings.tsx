@@ -15,6 +15,7 @@ import { Button, ErrorLine, FormRow, GroupBox, PageHeader } from "@freeorbit/ui-
 
 import { useAppState } from "../../app/appState.tsx";
 import { AppearanceGroup } from "./AppearanceGroup.tsx";
+import { LaunchGroup } from "./LaunchGroup.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
 import { BackupDialog, MoveFolderDialog, RestoreDialog } from "../../parts/DataDialogs.tsx";
@@ -26,7 +27,7 @@ import { UpdatesGroup } from "./UpdatesGroup.tsx";
 // backup and restore, shown in StorageGroup. APP-19 is the Advanced section,
 // which holds the tool server (APP-32) while the assistant is on. Read again
 // reopens APP-01. APP-22 and APP-26 are AppearanceGroup, APP-20 is UpdatesGroup,
-// and APP-12 and APP-17 are AssistantGroup.
+// and APP-12 and APP-17 are AssistantGroup. APP-11.6 is LaunchGroup.
 export function Settings() {
   const { state, setState } = useAppState();
   const navigate = useNavigate();
@@ -70,6 +71,8 @@ export function Settings() {
             <Button size="small" onClick={() => void navigate({ to: "/first-run" })}>Read again</Button>
           </FormRow>
         </GroupBox>
+
+        <LaunchGroup busy={busy} save={save} />
 
         <StorageGroup
           folder={folder}

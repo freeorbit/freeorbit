@@ -122,6 +122,10 @@ Test states that no frame draws, checked for faults: anything cut off, squeezed,
 | `app-paused-off` | `app-paused-off` | The resume offer for Uplink, turned off: Turn on and resume, with Downlink listed (APP-11.5). |
 | `app-paused-waiting` | `app-paused-waiting` | The resume offer for Uplink, waiting on a new line: Review in the catalog (APP-11.5). |
 | `app-paused-uninstalled` | `app-paused-uninstalled` | Uplink uninstalled with its data kept: the resume offer is for Downlink only (APP-11.5). |
+| `app-paused-resume` | `app-paused-resume` | Resume chosen in Settings: launch opens Uplink's Accounts at item 0007 with no question (APP-11.6). |
+| `app-paused-catalog` | `app-paused-catalog` | Go to the catalog chosen in Settings: launch opens the catalog, the moves kept (APP-11.6). |
+| `app-paused-off-resume` | `app-paused-off-resume` | Resume chosen, Uplink turned off: launch still shows the offer, with Turn on and resume (APP-11.6). |
+| `app-paused-waiting-resume` | `app-paused-waiting-resume` | Resume chosen, Uplink waiting on a new line: launch still shows the offer, with Review in the catalog (APP-11.6). |
 | `app-downlink-listed` | `app-downlink-listed › go #/catalog` | The catalog with Downlink listed, not installed, after its data was deleted. |
 | `app-uplink-off` | `app-uplink-off › go #/catalog` | The catalog with Uplink turned off and its data kept. |
 | `app-uplink-kept` | `app-uplink-kept › go #/catalog` | The catalog with Uplink uninstalled and its data kept. |

@@ -8,7 +8,7 @@ import {
   redirect,
 } from "@tanstack/react-router";
 
-import type { AppState, JourneyPlace, PausedJourney } from "@freeorbit/plugin-client";
+import { commands, type AppState, type JourneyPlace, type PausedJourney } from "@freeorbit/plugin-client";
 
 import { Catalog } from "./routes/catalog/Catalog.tsx";
 import { FirstRun } from "./routes/first-run/FirstRun.tsx";
@@ -17,7 +17,7 @@ import { PluginPart } from "./routes/plugin/PluginPart.tsx";
 import { Resume } from "./routes/resume/Resume.tsx";
 import { Settings } from "./routes/settings/Settings.tsx";
 import { Shell } from "./shell/Shell.tsx";
-import { resumeDismissed } from "./app/resumeOffer.ts";
+import { dismissResumeOffer, journeyRoute, launchTarget, resumeDismissed } from "./app/resumeOffer.ts";
 
 export interface RouterContext {
   getState: () => AppState;
@@ -37,14 +37,20 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
 });
 
 // APP-02: launch lands on the catalog, unless a journey is waiting (APP-11).
+// Settings' "When a move is paused" picks the offer, the journey, or the catalog (APP-11.6).
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: ({ context }) => {
-    if (context.getPaused().length > 0 && !resumeDismissed()) {
-      throw redirect({ to: "/resume", replace: true });
+  beforeLoad: async ({ context }) => {
+    const target = launchTarget(context.getState().launchWhenPaused, context.getPaused(), resumeDismissed());
+    if (target.to === "journey") {
+      dismissResumeOffer();
+      // A journey whose jobs cannot carry on falls back to the offer, once.
+      const resumed = await commands.resumeJobs(target.place.pluginId).catch(() => null);
+      if (resumed?.status !== "ok") throw redirect({ to: "/resume", replace: true });
+      throw redirect({ ...journeyRoute(target.place), replace: true });
     }
-    throw redirect({ to: "/catalog", replace: true });
+    throw redirect({ to: target.to === "offer" ? "/resume" : "/catalog", replace: true });
   },
 });
 

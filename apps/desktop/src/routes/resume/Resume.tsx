@@ -1,18 +1,19 @@
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { commands, unwrap, useAction, type JourneyPlace, type PausedJourney } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, PageHeader } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, PageHeader, linkClass } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
 import { findPlugin } from "../../plugins.ts";
-import { dismissResumeOffer } from "../../app/resumeOffer.ts";
+import { dismissResumeOffer, journeyRoute } from "../../app/resumeOffer.ts";
 import styles from "./Resume.module.css";
 
 // APP-11. Shown at launch when a journey is in progress. Not now leaves it
 // for the next launch. Resume opens the same plugin, part, and item. The last
 // used journey is offered; any other is listed (APP-11.4). A plugin that is
 // off is turned on first, and one waiting on a new line is approved in the
-// catalog (APP-11.5).
+// catalog (APP-11.5). The line under the buttons says where Settings stops the
+// question (APP-11.7).
 export function Resume() {
   const { paused, refresh } = useAppState();
   const navigate = useNavigate();
@@ -31,16 +32,8 @@ export function Resume() {
     });
     if (!ok) return;
     if (turnOn) await refresh();
-    if (place.part) {
-      void navigate({
-        to: "/plugins/$pluginId/$part",
-        params: { pluginId: place.pluginId, part: place.part },
-      });
-      return;
-    }
-    void navigate({ to: "/plugins/$pluginId", params: { pluginId: place.pluginId } });
+    void navigate(journeyRoute(place));
   }
-
 
   return (
     <div>
@@ -65,6 +58,13 @@ export function Resume() {
         )}
         <Button onClick={notNow}>Not now</Button>
       </div>
+      <p className={styles.skip}>
+        To skip this question, choose in{" "}
+        <Link to="/settings" className={linkClass("accent")}>
+          Settings
+        </Link>
+        .
+      </p>
       {others.length > 0 && (
         <div className={styles.others}>
           <p className={styles.othersLabel}>Also paused</p>

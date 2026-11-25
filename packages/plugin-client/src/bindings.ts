@@ -150,6 +150,8 @@ export const commands = {
 	resetAppearance: () => typedError<AppState, CommandError>(__TAURI_INVOKE("reset_appearance")),
 	/**  Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are. */
 	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
+	/**  Store what launch does with a paused move (APP-11.6). Paused moves are kept. */
+	setLaunchWhenPaused: (choice: LaunchWhenPaused) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_launch_when_paused", { choice })),
 	/**  The catalog: every plugin, installed or not, with what it would use (APP-03). */
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	/**
@@ -552,6 +554,8 @@ export type AppState = {
 	accent: Accent,
 	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
 	look: Look,
+	/**  Ask on a fresh install (APP-11.6). */
+	launchWhenPaused: LaunchWhenPaused,
 };
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
@@ -2149,6 +2153,15 @@ export type LastAnswer = {
 	/**  It came after the due date. */
 	late: boolean,
 };
+
+/**  What launch does with a paused move (APP-11.6). Ask me until the user changes it (D-APP-092). */
+export type LaunchWhenPaused = 
+/**  Offer to resume, on the Resume page. */
+"ask" | 
+/**  Open the last used journey, unless its plugin is off or waiting. */
+"resume" | 
+/**  Open the catalog. */
+"catalog";
 
 /**  What the Where you live step says about a law. */
 export type LawView = {

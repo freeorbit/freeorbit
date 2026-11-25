@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, personas, and the rules in [core.md](core.md) and [formats.md](formats.md). Process: [test-data-process.md](../../workflow/test-data-process.md).
 
-Updated: 2026-11-19
+Updated: 2026-11-25
 
 Status: first draft for APP-01 to APP-25, APP-27, and APP-29 to APP-37. Nothing is built yet.
 
@@ -52,6 +52,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../workflow/tes
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- 2026-11-25: DS-APP-1 gains the launch setting and four states, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume` and `app-paused-waiting-resume`; G-APP-12 widens to Resume; R-APP-05 dropped from launch.md's rules line. The designer's gap on Resume with the plugin off or waiting was already answered by D-APP-092 (APP-11).
 - 2026-11-19: DS-APP-11 gains the dragged edges and their limits; R-APP-17 covers APP-25. No journey state: the widths live in the window's storage, not the data folder. G-APP-44 to G-APP-46 answered by D-DS-043 (APP-25).
 - 2026-11-16: APP-44 first covered at 37a's start: the `claude-reply` classes, the `app-claude` state, fixtures ai-03 to ai-05, and gaps G-APP-41 to G-APP-43, closed the same day by APP-44.14 to .16 (D-APP-070) (APP-44).
 

@@ -16,6 +16,7 @@ When each acceptance line of [the App stories](user-stories.md) was added or cha
 | APP-11.5 | added | 2026-11-13 | D-APP-043 |
 | APP-11.6 | added | 2026-11-24 | D-APP-092 |
 | APP-11.7 | added | 2026-11-24 | D-APP-092 |
+| APP-11.8 | added | 2026-11-25 | D-APP-092 |
 | APP-24.2 | added | 2026-11-06 |  |
 | APP-24.10 | added | 2026-11-13 | D-APP-047 |
 | APP-24.11 | added | 2026-11-13 | D-APP-047 |

@@ -43,7 +43,6 @@ None.
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-139 | dr-requests-letter-ai: after a reword the assistant shows a fixed line, not the frame's reply. Redraw the frame, or have the app reply? | designer | developer | DR-20 | 2026-11-19 |
-| Q-138 | app-settings and app-settings-custom show the data folder as plain text and Check now off. Redraw the frames, or wait for 19j? | designer | developer | APP-18, APP-20 | 2026-11-19 |
 | Q-047 | Are the providers' privacy and encryption lines right? | owner | developer | none | 2026-10-30 |
 | Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 |
 | Q-049 | What does the setup step show when the provider snapshot is missing? | owner | developer | none | 2026-10-30 |
@@ -107,8 +106,6 @@ None.
 - **Q-139.** The app says "The reworded letter is beside yours. Nothing changes until you choose Use this." where the frame shows the model's reply naming what it kept. Found in 37f's rerun; the address field clipping there is fixed.
   - Revisit when: the next Downlink assistant chunk, or the designer's next frame review.
 
-- **Q-138.** Ken chose Later at 37f's drift review. The frames draw an editable data folder and Not checked yet; the app shows the path as text (APP-18) and no update host exists until 19j.
-  - Revisit when: chunk 19j adds the update host, or the next Settings design change.
 
 
 - **Q-047.** The lines are draft copy in `plugins/uplink/data/providers.toml`. The free tiers and custom domains were rechecked on 2026-10-28; these two lines were not. From chunk 7.

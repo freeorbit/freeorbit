@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-147 | 2026-11-25 | The icon set gains History, for Settings' Opening the app group (D-APP-092). | Ken, at 39f: the approved mockup draws the group with History; no existing icon says what launch does. | active |
 | D-DS-146 | 2026-11-25 | Rows gains a tinted head strip and a muted foot strip inside its frame; grouped lists are one Rows frame with tinted, collapsible group rows (ListGroup's new form). | Ken's notes on the 39g mockups: a border around the whole list, heads blending with the frame's sides, groups collapsible, Find new's two drawings consistent. | active |
 | D-DS-145 | 2026-11-25 | Should the Checklist and Downlink Requests groups take this same one-frame look too? Yes, one grouped-list piece everywhere | ListGroup gains this framed form and every grouped list uses it. About 35 more frames change; I draw them first for you to see. | active |
 | D-DS-144 | 2026-11-25 | Short text lists in a grey well (dialog consequences, Not backed up): keep the well? Inset well, app fixed to the frames | Pages use the Inset piece, so the app matches the frames' tint. | active |

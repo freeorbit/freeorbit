@@ -47,6 +47,7 @@ pub const OLLAMA_ADDRESS: Setting = Setting::choice("ollama_address", "'http://1
 pub const DEFAULT_MODEL: Setting = Setting::choice("default_model", "NULL");
 pub const UPDATE_CHECK: Setting = Setting::choice("is_update_check_on", "0");
 pub const CLAUDE_CONFIRMED: Setting = Setting::choice("is_claude_confirmed", "0");
+pub const LAUNCH_WHEN_PAUSED: Setting = Setting::choice("launch_when_paused", "'ask'");
 pub const LAST_BACKUP: Setting = Setting::state("last_backup_at");
 pub const RESTORED_FROM: Setting = Setting::state("restored_backup_made_at");
 pub const LAST_UPDATE_CHECK: Setting = Setting::state("last_update_check_at");
@@ -234,6 +235,18 @@ pub enum Accent {
     Amber,
 }
 
+/// What launch does with a paused move (APP-11.6). Ask me until the user changes it (D-APP-092).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum LaunchWhenPaused {
+    /// Offer to resume, on the Resume page.
+    Ask,
+    /// Open the last used journey, unless its plugin is off or waiting.
+    Resume,
+    /// Open the catalog.
+    Catalog,
+}
+
 /// What the shell needs on launch to pick the first screen.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -248,6 +261,8 @@ pub struct AppState {
     pub accent: Accent,
     /// Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install.
     pub look: crate::app::look::Look,
+    /// Ask on a fresh install (APP-11.6).
+    pub launch_when_paused: LaunchWhenPaused,
 }
 
 /// The stored word for an appearance.
@@ -266,6 +281,23 @@ pub fn accent_name(accent: Accent) -> &'static str {
         Accent::Violet => "violet",
         Accent::Amber => "amber",
     }
+}
+
+/// The stored word for a launch choice.
+pub fn launch_when_paused_name(choice: LaunchWhenPaused) -> &'static str {
+    match choice {
+        LaunchWhenPaused::Ask => "ask",
+        LaunchWhenPaused::Resume => "resume",
+        LaunchWhenPaused::Catalog => "catalog",
+    }
+}
+
+fn launch_when_paused(conn: &Connection) -> Result<LaunchWhenPaused, CoreError> {
+    Ok(match get(conn, LAUNCH_WHEN_PAUSED)?.as_deref() {
+        Some("resume") => LaunchWhenPaused::Resume,
+        Some("catalog") => LaunchWhenPaused::Catalog,
+        _ => LaunchWhenPaused::Ask,
+    })
 }
 
 fn appearance(conn: &Connection) -> Result<Appearance, CoreError> {
@@ -292,6 +324,7 @@ pub fn app_state(conn: &Connection) -> Result<AppState, CoreError> {
         appearance: appearance(conn)?,
         accent: accent(conn)?,
         look: crate::app::look::read(conn)?,
+        launch_when_paused: launch_when_paused(conn)?,
     })
 }
 

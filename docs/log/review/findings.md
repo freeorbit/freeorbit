@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 08c8c843 on 2026-11-24, diff.
+Last reviewed: 9d26ebff on 2026-11-25, diff, plus uncommitted changes.
 Deep reviewed: 3a884b6d on 2026-11-24.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `08c8c843..9d26ebff` and uncommitted | 2026-11-25 | diff |
 | `48769f7c..` and uncommitted | 2026-11-24 | diff |
 | `3a884b6d..` and uncommitted | 2026-11-24 | diff |
 
@@ -69,6 +70,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-314](#mod-314) | Low | fixed | The journey place to route step is written twice | apps/desktop/src/router.tsx:49 |
 | [CMT-081](#cmt-081) | Low | fixed | The capped-box comment in Gallery.module.css sits above the wrong rule | apps/desktop/src/gallery/Gallery.module.css:45 |
 | [PERF-067](#perf-067) | Low | fixed | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
 | [PERF-076](#perf-076) | Low | fixed | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
@@ -655,6 +657,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-314
+
+**The journey place to route step is written twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-25: fixed in 39f: journeyRoute in resumeOffer.ts serves the router and Resume; the router comment says the offer is shown again. |
+| Found | 2026-11-25 |
+| Evidence | apps/desktop/src/router.tsx:49-53 and apps/desktop/src/routes/resume/Resume.tsx:31-42 both call commands.resumeJobs(pluginId), then pick /plugins/$pluginId/$part when place.part is set, else /plugins/$pluginId. The router's comment says the offer 'shows why' a resume failed, but the offer shows no reason for a plugin that is on. |
+| Why it matters | A new journey destination must change in two places, and the two already differ in how a failed resume is reported. |
+| Suggestion | One helper beside launchTarget in resumeOffer.ts gives the route for a JourneyPlace; both callers use it. Fix the router comment to say the offer is shown again. |
+| Decision | Accept, fix now, 2026-11-25. |
 
 ### CMT-081
 

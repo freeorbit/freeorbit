@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
 use freeorbit_core::{
-    storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font, Look,
-    MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets, TextSize,
+    storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
+    LaunchWhenPaused, Look, MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets,
+    TextSize,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
@@ -180,7 +181,32 @@ fn a_fresh_install_has_everything_off() {
                 text_size: TextSize::Normal,
                 corners: Corners::Breeze,
             },
+            launch_when_paused: LaunchWhenPaused::Ask,
         }
+    );
+}
+
+#[test]
+fn the_launch_choice_is_remembered_and_reset_appearance_leaves_it() {
+    // APP-11.6: Ask me by default, and a choice holds after a real quit.
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    let state = core
+        .set_launch_when_paused(LaunchWhenPaused::Catalog)
+        .unwrap();
+    assert_eq!(state.launch_when_paused, LaunchWhenPaused::Catalog);
+
+    drop(core);
+    let again = open(dir.path());
+    let state = again
+        .set_launch_when_paused(LaunchWhenPaused::Resume)
+        .unwrap();
+    assert_eq!(state.launch_when_paused, LaunchWhenPaused::Resume);
+    drop(again);
+    let reopened = open(dir.path());
+    assert_eq!(
+        reopened.reset_appearance().unwrap().launch_when_paused,
+        LaunchWhenPaused::Resume
     );
 }
 

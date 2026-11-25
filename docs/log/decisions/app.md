@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-093 | 2026-11-25 | 39f redraws app-settings and app-settings-custom to the app: the data folder as a path box, Check now off with 'This build cannot update itself yet.' 19j redraws Updates. | Ken, at 39f chunk start (Q-138): match the app now rather than carry the drift to 19j. | active |
 | D-APP-092 | 2026-11-24 | Settings gets an 'Opening the app' group after Privacy: Ask me (default), Resume, or Go to the catalog. Resume still asks when the plugin is off or waiting. | Ken answers the launch question the same way each time. Naming where you land avoids 'start fresh', which sounds like wiping the move. The Resume page links there (APP-11.7). | active |
 | D-APP-091 | 2026-11-21 | Core's five store modules live in storage/: settings, plugins, journeys, files and jobs, beside the code that opens app.sqlite. | Ken chose on 2026-11-21: core's parts span several modules (Plugins alone five), so one folder reads against one data-model.md (D-APP-087, D-APP-089). | active |
 | D-APP-090 | 2026-11-21 | The sql schema check fills a template's {NAME} from the file's string constants and prepares it; another name only warns until 38v, then fails. | Ken chose on 2026-11-21 (STD-018): four older Uplink queries name a variable table, and 38v rewrites them, so they are not rewritten twice. | active |

@@ -41,7 +41,7 @@ pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, H
 pub use plugin_host::journey::{PausedJourney, PluginReady};
 use plugin_host::permissions::PluginFlags;
 pub use storage::journeys::JourneyPlace;
-pub use storage::settings::{Accent, AppState, Appearance};
+pub use storage::settings::{Accent, AppState, Appearance, LaunchWhenPaused};
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -251,6 +251,17 @@ impl Core {
             settings::appearance_name(appearance),
         )?;
         settings::set(&db, settings::ACCENT, settings::accent_name(accent))?;
+        settings::app_state(&db)
+    }
+
+    /// Store what launch does with a paused move (APP-11.6). Paused moves are kept.
+    pub fn set_launch_when_paused(&self, choice: LaunchWhenPaused) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        settings::set(
+            &db,
+            settings::LAUNCH_WHEN_PAUSED,
+            settings::launch_when_paused_name(choice),
+        )?;
         settings::app_state(&db)
     }
 
