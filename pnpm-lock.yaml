@@ -167,8 +167,8 @@ importers:
   .:
     devDependencies:
       freeorbit-workflow:
-        specifier: github:freeorbit/freeorbit-workflow#v1.22.1
-        version: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/ff1b51411bbab1bfa91ff733331e3db7b02b787d
+        specifier: github:freeorbit/freeorbit-workflow#v1.24.0
+        version: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/cc43a9998c0b71eba3db0f4af6801bc4284271b4
 
   apps/desktop:
     dependencies:
@@ -707,9 +707,9 @@ packages:
       picomatch:
         optional: true
 
-  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/ff1b51411bbab1bfa91ff733331e3db7b02b787d:
-    resolution: {gitHosted: true, integrity: sha512-XAwAWTsGMNZYaHfX1C3hz0g4UKCDyRhsas7N6I0hb/3YrduKi7Vb7UYT3I+am0bKBEONy83knv7eE/OqUwv0hA==, tarball: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/ff1b51411bbab1bfa91ff733331e3db7b02b787d}
-    version: 1.22.1
+  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/cc43a9998c0b71eba3db0f4af6801bc4284271b4:
+    resolution: {gitHosted: true, integrity: sha512-5zamtE6vdD4vGJp2UkY9aKChGjayDvFfhievwpU0ozVYUdYrsS5pGmM6X0uEtFZVQ25M4NjgG6lLLvSSpHBa2A==, tarball: https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/cc43a9998c0b71eba3db0f4af6801bc4284271b4}
+    version: 1.24.0
     engines: {node: '>=22'}
     hasBin: true
 
@@ -1175,7 +1175,7 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/ff1b51411bbab1bfa91ff733331e3db7b02b787d: {}
+  freeorbit-workflow@https://codeload.github.com/freeorbit/freeorbit-workflow/tar.gz/cc43a9998c0b71eba3db0f4af6801bc4284271b4: {}
 
   fsevents@2.3.3:
     optional: true
