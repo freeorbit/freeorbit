@@ -1238,24 +1238,28 @@
    "decision": "D-DS-125"
   },
   "Table: a wide one, focus": {
-   "picture": "092a816684b57d1b",
-   "decision": "D-DS-125"
+   "picture": "cc174eadc42d55a6",
+   "decision": "D-DS-141"
   },
-  "Table: framed": {
-   "picture": "855eb72aa29f1b17",
-   "decision": "D-DS-125"
+  "Table: default": {
+   "picture": "a6c2d8632e8fddd0",
+   "decision": "D-DS-141"
   },
-  "Table: framed, small": {
-   "picture": "198c58cbcc7457a5",
-   "decision": "D-DS-125"
+  "Table: fixed columns, a long name cut": {
+   "picture": "04343a2ae74f5c5c",
+   "decision": "D-DS-141"
   },
-  "Table: plain": {
-   "picture": "0eeb7e8f4f4d3093",
-   "decision": "D-DS-125"
+  "Table: no column names the row": {
+   "picture": "37edebfdef8525cf",
+   "decision": "D-DS-141"
   },
   "Table: small": {
-   "picture": "6af8e76db5767137",
-   "decision": "D-DS-125"
+   "picture": "2707beb5943072b8",
+   "decision": "D-DS-141"
+  },
+  "Table: ticked": {
+   "picture": "82f4a747a044b843",
+   "decision": "D-DS-141"
   },
   "Tooltip: at rest": {
    "picture": "19151ba93648cb40",

@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { PausedJourney, PluginReady } from "@freeorbit/plugin-client";
 
-import { journeyRoute, launchTarget } from "./resumeOffer.ts";
+import { afterResume, journeyRoute, launchTarget } from "./resumeOffer.ts";
 
 const journey = (state: PluginReady): PausedJourney => ({
   place: { pluginId: "uplink", part: "accounts", item: "APPMARK-uplink-0007" },
@@ -48,4 +48,10 @@ test("a journey opens at its part, or on the plugin's overview (APP-11.2)", () =
     to: "/plugins/$pluginId",
     params: { pluginId: "uplink" },
   });
+});
+
+test("with Resume, launch opens the journey once its jobs resume, or the offer once if they cannot (APP-11.6)", () => {
+  const place = { pluginId: "uplink", part: "accounts", item: "x" };
+  assert.deepEqual(afterResume(place, true), journeyRoute(place));
+  assert.deepEqual(afterResume(place, false), { to: "/resume" });
 });

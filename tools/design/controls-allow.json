@@ -69,7 +69,6 @@
     ],
     "plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css": [
       ".message",
-      ".results",
       ".namesBox"
     ],
     "plugins/uplink/ui/src/pages/finish/Finish.module.css": [
@@ -78,17 +77,14 @@
       ".dialogList"
     ],
     "plugins/uplink/ui/src/pages/move/MoveSteps.module.css": [
-      ".choice",
       ".total",
       ".progressBox",
-      ".folderRow",
       ".after"
     ],
     "plugins/uplink/ui/src/pages/overview/Overview.module.css": [
       ".summary"
     ],
     "plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css": [
-      ".files",
       ".offer"
     ],
     "plugins/uplink/ui/src/pages/prepare/Setup.module.css": [

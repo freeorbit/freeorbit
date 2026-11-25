@@ -492,15 +492,21 @@
   outline-offset: var(--focus-ring-gap);
 }
 
+/* In its own frame, with a tinted head, as the Rows frame (D-DS-141). */
 .fo-Table-table {
   width: 100%;
-  border-collapse: collapse;
+  border: var(--table-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--table-radius, var(--radius-large));
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
   font-size: var(--table-font-size, var(--font-size-body));
   font-variant-numeric: tabular-nums;
 }
 
 .fo-Table-table th {
-  padding: var(--table-head-padding, var(--space-2) var(--space-3));
+  padding: var(--table-head-padding, var(--space-2) var(--space-3) var(--space-1));
+  background: var(--color-tint);
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-normal);
@@ -511,36 +517,38 @@
 
 .fo-Table-table td {
   border-top: var(--border-width) solid var(--color-border);
-  padding: var(--table-cell-padding, var(--space-2) var(--space-3));
+  padding: var(--table-cell-padding, var(--space-1) var(--space-3));
   overflow-wrap: anywhere;
 }
 
-/* The first column names the row. */
-.fo-Table-table td:first-child {
+/* The first column names the row; after a tick column, the next one does. */
+.fo-Table-named td:first-child,
+.fo-Table-named .fo-Table-tick + td {
   font-weight: var(--font-weight-strong);
 }
 
-/* A row with nothing to show yet. */
+.fo-Table-named td.fo-Table-tick {
+  font-weight: var(--font-weight-normal);
+}
+
+/* Columns at the widths the page sets, so a long name keeps its ellipsis. */
+.fo-Table-fixed {
+  table-layout: fixed;
+}
+
+/* A ticked table's first column, as wide as its checkbox. */
+.fo-Table-tick {
+  width: var(--control-height);
+}
+
+/* A row with nothing to show yet, or one left out: its name is not strong. */
 .fo-Table-muted td {
   color: var(--color-text-muted);
 }
 
-/* In its own frame, with a tinted head and tighter rows, for a short list of counts. */
-.fo-Table-framed {
-  border: var(--table-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--table-radius, var(--radius-large));
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-}
-
-.fo-Table-framed th {
-  padding: var(--table-framed-head-padding, var(--space-2) var(--space-3) var(--space-1));
-  background: var(--color-tint);
-}
-
-.fo-Table-framed td {
-  padding: var(--table-framed-cell-padding, var(--space-1) var(--space-3));
+.fo-Table-named .fo-Table-muted td:first-child,
+.fo-Table-named .fo-Table-muted .fo-Table-tick + td {
+  font-weight: var(--font-weight-normal);
 }
 
 /* Small text, for a table in a narrow place such as the assistant's reply. */

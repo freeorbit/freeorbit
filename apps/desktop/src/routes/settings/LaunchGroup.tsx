@@ -1,7 +1,8 @@
-import { commands, unwrap, type AppState, type LaunchWhenPaused } from "@freeorbit/plugin-client";
+import { commands, unwrap, type LaunchWhenPaused } from "@freeorbit/plugin-client";
 import { FormRow, GroupBox, Segmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
+import type { SaveGroupProps } from "./saveGroup.ts";
 
 const CHOICES: { value: LaunchWhenPaused; label: string }[] = [
   { value: "ask", label: "Ask me" },
@@ -9,11 +10,10 @@ const CHOICES: { value: LaunchWhenPaused; label: string }[] = [
   { value: "catalog", label: "Go to the catalog" },
 ];
 
-type Props = { busy: boolean; save: (action: () => Promise<AppState>) => Promise<boolean> };
 
 // The Opening the app group on app-settings and app-settings-custom (APP-11.6,
 // D-APP-092): what launch does with a paused move. Ask me is the default.
-export function LaunchGroup({ busy, save }: Props) {
+export function LaunchGroup({ busy, save }: SaveGroupProps) {
   const { state } = useAppState();
   return (
     <GroupBox title="Opening the app" icon="history">

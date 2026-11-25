@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
@@ -38,7 +38,6 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   useEffect(() => {
     if (selected && selected.organization !== selectedId) setSelectedId(selected.organization);
   }, [selected, selectedId]);
-  const panel = useRef<HTMLDivElement>(null);
   // The open row is scrolled into view by its windowed group's reveal (MOD-309).
 
   function open(row: FoundService) {
@@ -96,7 +95,6 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     selected,
     setSelectedId,
     next,
-    panel,
     open,
     toggle,
     showAdded,

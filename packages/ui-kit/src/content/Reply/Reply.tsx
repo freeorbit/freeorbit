@@ -59,7 +59,7 @@ const Block = memo(
         );
       case "table":
         return (
-          <Table framed small tabIndex={0}>
+          <Table small tabIndex={0}>
             <thead>
               <tr>
                 {block.head.map((cell, index) => (

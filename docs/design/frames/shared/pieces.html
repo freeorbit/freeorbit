@@ -2971,7 +2971,116 @@
     &lt;/div&gt;
   &lt;/li&gt;
 &lt;/ul&gt;</pre></details></figure></div></section></div>
-<div data-sheet="tables"><h1 class="app-Gallery-heading">Tables</h1><section class="app-Gallery-section" data-piece="Table"><h2 class="app-Gallery-piece">Table</h2><div class="app-Gallery-samples"><figure class="app-Gallery-sample" data-sample="plain"><figcaption class="app-Gallery-caption">plain</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
+<div data-sheet="tables"><h1 class="app-Gallery-heading">Tables</h1><section class="app-Gallery-section" data-piece="Table"><h2 class="app-Gallery-piece">Table</h2><div class="app-Gallery-samples"><figure class="app-Gallery-sample" data-sample="default"><figcaption class="app-Gallery-caption">default</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
+  &lt;table class="fo-Table-table fo-Table-named"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;
+          Folder
+        &lt;/th&gt;
+        &lt;th&gt;
+          Messages
+        &lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;
+        &lt;td&gt;
+          Inbox
+        &lt;/td&gt;
+        &lt;td&gt;
+          8,201
+        &lt;/td&gt;
+      &lt;/tr&gt;
+      &lt;tr class="fo-Table-muted"&gt;
+        &lt;td&gt;
+          Contacts
+        &lt;/td&gt;
+        &lt;td&gt;
+          Not counted
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="small"><figcaption class="app-Gallery-caption">small</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named fo-Table-small"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
+  &lt;table class="fo-Table-table fo-Table-named fo-Table-small"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th&gt;
+          Folder
+        &lt;/th&gt;
+        &lt;th&gt;
+          Messages
+        &lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;
+        &lt;td&gt;
+          Inbox
+        &lt;/td&gt;
+        &lt;td&gt;
+          8,201
+        &lt;/td&gt;
+      &lt;/tr&gt;
+      &lt;tr class="fo-Table-muted"&gt;
+        &lt;td&gt;
+          Contacts
+        &lt;/td&gt;
+        &lt;td&gt;
+          Not counted
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="ticked"><figcaption class="app-Gallery-caption">ticked</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named"><thead><tr><th class="fo-Table-tick"></th><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" readonly="" aria-label="Inbox" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td class="fo-Table-tick"><span class="fo-Choice-choice"><input class="fo-Choice-native" readonly="" aria-label="Spam" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span></td><td>Spam</td><td>Left out</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
+  &lt;table class="fo-Table-table fo-Table-named"&gt;
+    &lt;thead&gt;
+      &lt;tr&gt;
+        &lt;th class="fo-Table-tick"&gt;
+        &lt;/th&gt;
+        &lt;th&gt;
+          Folder
+        &lt;/th&gt;
+        &lt;th&gt;
+          Messages
+        &lt;/th&gt;
+      &lt;/tr&gt;
+    &lt;/thead&gt;
+    &lt;tbody&gt;
+      &lt;tr&gt;
+        &lt;td class="fo-Table-tick"&gt;
+          &lt;span class="fo-Choice-choice"&gt;
+            &lt;input class="fo-Choice-native" readonly="" aria-label="Inbox" type="checkbox" checked=""&gt;
+            &lt;span class="fo-Choice-box" aria-hidden="true"&gt;
+            &lt;/span&gt;
+          &lt;/span&gt;
+        &lt;/td&gt;
+        &lt;td&gt;
+          Inbox
+        &lt;/td&gt;
+        &lt;td&gt;
+          8,201
+        &lt;/td&gt;
+      &lt;/tr&gt;
+      &lt;tr class="fo-Table-muted"&gt;
+        &lt;td class="fo-Table-tick"&gt;
+          &lt;span class="fo-Choice-choice"&gt;
+            &lt;input class="fo-Choice-native" readonly="" aria-label="Spam" type="checkbox"&gt;
+            &lt;span class="fo-Choice-box" aria-hidden="true"&gt;
+            &lt;/span&gt;
+          &lt;/span&gt;
+        &lt;/td&gt;
+        &lt;td&gt;
+          Spam
+        &lt;/td&gt;
+        &lt;td&gt;
+          Left out
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/tbody&gt;
+  &lt;/table&gt;
+&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="no column names the row"><figcaption class="app-Gallery-caption">no column names the row</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
   &lt;table class="fo-Table-table"&gt;
     &lt;thead&gt;
       &lt;tr&gt;
@@ -3002,101 +3111,37 @@
       &lt;/tr&gt;
     &lt;/tbody&gt;
   &lt;/table&gt;
-&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="framed"><figcaption class="app-Gallery-caption">framed</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-framed"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
-  &lt;table class="fo-Table-table fo-Table-framed"&gt;
-    &lt;thead&gt;
-      &lt;tr&gt;
-        &lt;th&gt;
-          Folder
-        &lt;/th&gt;
-        &lt;th&gt;
-          Messages
-        &lt;/th&gt;
-      &lt;/tr&gt;
-    &lt;/thead&gt;
-    &lt;tbody&gt;
-      &lt;tr&gt;
-        &lt;td&gt;
-          Inbox
-        &lt;/td&gt;
-        &lt;td&gt;
-          8,201
-        &lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr class="fo-Table-muted"&gt;
-        &lt;td&gt;
-          Contacts
-        &lt;/td&gt;
-        &lt;td&gt;
-          Not counted
-        &lt;/td&gt;
-      &lt;/tr&gt;
-    &lt;/tbody&gt;
-  &lt;/table&gt;
-&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="small"><figcaption class="app-Gallery-caption">small</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-small"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
-  &lt;table class="fo-Table-table fo-Table-small"&gt;
-    &lt;thead&gt;
-      &lt;tr&gt;
-        &lt;th&gt;
-          Folder
-        &lt;/th&gt;
-        &lt;th&gt;
-          Messages
-        &lt;/th&gt;
-      &lt;/tr&gt;
-    &lt;/thead&gt;
-    &lt;tbody&gt;
-      &lt;tr&gt;
-        &lt;td&gt;
-          Inbox
-        &lt;/td&gt;
-        &lt;td&gt;
-          8,201
-        &lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr class="fo-Table-muted"&gt;
-        &lt;td&gt;
-          Contacts
-        &lt;/td&gt;
-        &lt;td&gt;
-          Not counted
-        &lt;/td&gt;
-      &lt;/tr&gt;
-    &lt;/tbody&gt;
-  &lt;/table&gt;
-&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="framed, small"><figcaption class="app-Gallery-caption">framed, small</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-framed fo-Table-small"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
-  &lt;table class="fo-Table-table fo-Table-framed fo-Table-small"&gt;
-    &lt;thead&gt;
-      &lt;tr&gt;
-        &lt;th&gt;
-          Folder
-        &lt;/th&gt;
-        &lt;th&gt;
-          Messages
-        &lt;/th&gt;
-      &lt;/tr&gt;
-    &lt;/thead&gt;
-    &lt;tbody&gt;
-      &lt;tr&gt;
-        &lt;td&gt;
-          Inbox
-        &lt;/td&gt;
-        &lt;td&gt;
-          8,201
-        &lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr class="fo-Table-muted"&gt;
-        &lt;td&gt;
-          Contacts
-        &lt;/td&gt;
-        &lt;td&gt;
-          Not counted
-        &lt;/td&gt;
-      &lt;/tr&gt;
-    &lt;/tbody&gt;
-  &lt;/table&gt;
-&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="a wide one, focus"><figcaption class="app-Gallery-caption">a wide one, focus</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap" tabindex="0" data-show="focus"><table class="fo-Table-table fo-Table-framed"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap" tabindex="0" data-show="focus"&gt;
-  &lt;table class="fo-Table-table fo-Table-framed"&gt;
+&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="fixed columns, a long name cut"><figcaption class="app-Gallery-caption">fixed columns, a long name cut</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap"><table class="fo-Table-table fo-Table-named fo-Table-fixed"><colgroup><col><col class="app-Gallery-sizeCol"></colgroup><thead><tr><th>File</th><th>Size</th></tr></thead><tbody><tr><td><span class="app-Gallery-cut">takeout-20261019T081234Z-1-001.zip</span></td><td>2.0 GB</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap"&gt;
+  &lt;table class="fo-Table-table fo-Table-named fo-Table-fixed"&gt;
+    &lt;colgroup&gt;
+      &lt;col&gt;
+        &lt;col class="app-Gallery-sizeCol"&gt;
+        &lt;/colgroup&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;
+            &lt;th&gt;
+              File
+            &lt;/th&gt;
+            &lt;th&gt;
+              Size
+            &lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;
+            &lt;td&gt;
+              &lt;span class="app-Gallery-cut"&gt;
+                takeout-20261019T081234Z-1-001.zip
+              &lt;/span&gt;
+            &lt;/td&gt;
+            &lt;td&gt;
+              2.0 GB
+            &lt;/td&gt;
+          &lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="a wide one, focus"><figcaption class="app-Gallery-caption">a wide one, focus</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Table-wrap" tabindex="0" data-show="focus"><table class="fo-Table-table fo-Table-named"><thead><tr><th>Folder</th><th>Messages</th></tr></thead><tbody><tr><td>Inbox</td><td>8,201</td></tr><tr class="fo-Table-muted"><td>Contacts</td><td>Not counted</td></tr></tbody></table></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Table-wrap" tabindex="0" data-show="focus"&gt;
+  &lt;table class="fo-Table-table fo-Table-named"&gt;
     &lt;thead&gt;
       &lt;tr&gt;
         &lt;th&gt;
@@ -3710,7 +3755,7 @@ They answer in a day.
     &lt;/div&gt;
   &lt;/div&gt;
 &lt;/section&gt;</pre></details></figure></div></section></div>
-<div data-sheet="reply"><h1 class="app-Gallery-heading">Reply</h1><section class="app-Gallery-section" data-piece="Reply"><h2 class="app-Gallery-piece">Reply</h2><div class="app-Gallery-samples"><figure class="app-Gallery-sample" data-sample="every block" style="grid-column: span 2;"><figcaption class="app-Gallery-caption">every block</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Reply-reply"><p class="fo-Reply-paragraph">Both have a free plan. <strong>Tuta</strong> encrypts more of each mail.</p><h3 class="fo-Reply-heading">Worth checking</h3><ul class="fo-Reply-bullets"><li>Your own domain</li><li>How much room you need</li></ul><ol class="fo-Reply-numbered"><li><span class="fo-StepNumber-number" aria-hidden="true">1</span><span>Open both sites.</span></li><li><span class="fo-StepNumber-number" aria-hidden="true">2</span><span>Compare the free plans.</span></li></ol><div class="fo-Table-wrap" tabindex="0"><table class="fo-Table-table fo-Table-framed fo-Table-small"><thead><tr><th scope="col">Provider</th><th scope="col">Storage</th></tr></thead><tbody><tr><td>Proton</td><td>500 MB</td></tr><tr><td>Tuta</td><td>1 GB</td></tr></tbody></table></div></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Reply-reply"&gt;
+<div data-sheet="reply"><h1 class="app-Gallery-heading">Reply</h1><section class="app-Gallery-section" data-piece="Reply"><h2 class="app-Gallery-piece">Reply</h2><div class="app-Gallery-samples"><figure class="app-Gallery-sample" data-sample="every block" style="grid-column: span 2;"><figcaption class="app-Gallery-caption">every block</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Reply-reply"><p class="fo-Reply-paragraph">Both have a free plan. <strong>Tuta</strong> encrypts more of each mail.</p><h3 class="fo-Reply-heading">Worth checking</h3><ul class="fo-Reply-bullets"><li>Your own domain</li><li>How much room you need</li></ul><ol class="fo-Reply-numbered"><li><span class="fo-StepNumber-number" aria-hidden="true">1</span><span>Open both sites.</span></li><li><span class="fo-StepNumber-number" aria-hidden="true">2</span><span>Compare the free plans.</span></li></ol><div class="fo-Table-wrap" tabindex="0"><table class="fo-Table-table fo-Table-named fo-Table-small"><thead><tr><th scope="col">Provider</th><th scope="col">Storage</th></tr></thead><tbody><tr><td>Proton</td><td>500 MB</td></tr><tr><td>Tuta</td><td>1 GB</td></tr></tbody></table></div></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Reply-reply"&gt;
   &lt;p class="fo-Reply-paragraph"&gt;
     Both have a free plan.
     &lt;strong&gt;
@@ -3748,7 +3793,7 @@ They answer in a day.
     &lt;/li&gt;
   &lt;/ol&gt;
   &lt;div class="fo-Table-wrap" tabindex="0"&gt;
-    &lt;table class="fo-Table-table fo-Table-framed fo-Table-small"&gt;
+    &lt;table class="fo-Table-table fo-Table-named fo-Table-small"&gt;
       &lt;thead&gt;
         &lt;tr&gt;
           &lt;th scope="col"&gt;
@@ -3783,9 +3828,9 @@ They answer in a day.
   &lt;p class="fo-Reply-paragraph"&gt;
     Both have a free plan. **Tuta encrypts
   &lt;/p&gt;
-&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="its table, focus" style="grid-column: span 2;"><figcaption class="app-Gallery-caption">its table, focus</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Reply-reply"><div class="fo-Table-wrap" tabindex="0" data-show="focus"><table class="fo-Table-table fo-Table-framed fo-Table-small"><thead><tr><th scope="col">Provider</th><th scope="col">Storage</th></tr></thead><tbody><tr><td>Tuta</td><td>1 GB</td></tr></tbody></table></div></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Reply-reply"&gt;
+&lt;/div&gt;</pre></details></figure><figure class="app-Gallery-sample" data-sample="its table, focus" style="grid-column: span 2;"><figcaption class="app-Gallery-caption">its table, focus</figcaption><div class="app-Gallery-drawn" data-drawn=""><div class="fo-Reply-reply"><div class="fo-Table-wrap" tabindex="0" data-show="focus"><table class="fo-Table-table fo-Table-named fo-Table-small"><thead><tr><th scope="col">Provider</th><th scope="col">Storage</th></tr></thead><tbody><tr><td>Tuta</td><td>1 GB</td></tr></tbody></table></div></div></div><details data-copy><summary>HTML to copy</summary><pre>&lt;div class="fo-Reply-reply"&gt;
   &lt;div class="fo-Table-wrap" tabindex="0" data-show="focus"&gt;
-    &lt;table class="fo-Table-table fo-Table-framed fo-Table-small"&gt;
+    &lt;table class="fo-Table-table fo-Table-named fo-Table-small"&gt;
       &lt;thead&gt;
         &lt;tr&gt;
           &lt;th scope="col"&gt;

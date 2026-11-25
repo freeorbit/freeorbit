@@ -60,6 +60,8 @@ Lists in the Rows frame (D-DS-140, D-DS-142 to D-DS-146). Added 2026-11-25 with 
 - **Windowing.** Lines and corners target the measured row wrapper. Spacers marked `data-gap` are left out of `:first-child`, `:last-child` and line rules. Space between rows is padding inside the measured element, never `gap` or margin. A closed group drops its rows from the window, not with `display: none`.
 - **Clean-up.** Remove the repeated line rules in Followup, Finish watch and the Downlink overview, Tell's dead `.person + .person` rule, and FinishWatch's undefined `styles.rows`.
 - **Frames.** Each screen's frame is redrawn from its accepted mockup before its page changes.
+- **From 39g1's review.** PERF-079: decide build-all from the page's total rows, not each group's, and count the rows built on DS-GM-23 large before and after. UI-035: Scan drops its second box and draws its rows with the pieces.
+
 
 ### 38z
 
@@ -312,3 +314,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-25: 39f, 39g1 and 39g2 added ahead of 36 at Ken's ask, from the resume setting (D-APP-092) and a list and table inventory (D-DS-140 to D-DS-146). Ken accepted mockups of every changed screen before anything is built.
 - 2026-11-25: 39f started. The APP-11 test data now has the launch setting and four states; Ken added APP-11.8 and closed Q-138 by redrawing the Settings frames to the app (D-APP-093).
 - 2026-11-25: 39f done. Light review: MOD-314 fixed. Ken took 39f's 11 screens by name and left the deep backlog for a later deep run. 39g1 is next.
+- 2026-11-25: 39g1 started. No story or test data changed; Ken kept Q-120 open, since the chunk only restyles the Takeout files table.
+- 2026-11-25: 39g1 done. Deep review cleared three light runs; Ken took 39g1's 13 screens by name. PERF-079 (groups build every row) and UI-035 (Scan's second box) go to 39g2, which is next.

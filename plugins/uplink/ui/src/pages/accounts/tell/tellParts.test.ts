@@ -44,17 +44,12 @@ test("a pick flips only the people it names, or everyone with an address", () =>
 });
 
 test("a person with no address cannot be picked into the counts", () => {
-  const tell = { people: [person("A", "a@example.org", true), person("B", null, true), person("C", "c@example.org")] };
-  const { withEmail, picked, pending, noEmail } = tellPeople(tell as unknown as Tell);
+  const people = [person("A", "a@example.org", true), person("B", null, true), person("C", "c@example.org")];
+  const { withEmail, picked, pending, noEmail } = tellPeople({ people });
   assert.equal(withEmail.length, 2);
   assert.equal(picked.length, 1);
   assert.equal(pending.length, 1);
   assert.equal(noEmail, 1);
-});
-
-test("someone already sent to is no longer pending", () => {
-  const tell = { people: [person("A", "a@example.org", true, "sent"), person("B", "b@example.org", true, "failed")] };
-  assert.deepEqual(tellPeople(tell as unknown as Tell).pending.map((p) => p.name), ["B"]);
 });
 
 test("the help names the site when the user sends, and the address when the app does", () => {

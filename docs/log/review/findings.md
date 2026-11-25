@@ -1,18 +1,14 @@
 # Review findings
 
-Last reviewed: 9d26ebff on 2026-11-25, diff, plus uncommitted changes.
-Deep reviewed: 3a884b6d on 2026-11-24.
+Last reviewed: 1443876a on 2026-11-25, diff, plus uncommitted changes.
+Deep reviewed: 1443876a on 2026-11-25.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `08c8c843..9d26ebff` and uncommitted | 2026-11-25 | diff |
-| `48769f7c..` and uncommitted | 2026-11-24 | diff |
-| `3a884b6d..` and uncommitted | 2026-11-24 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -30,19 +26,23 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
+| [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
+| [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
+| [UI-035](#ui-035) | Low | accepted | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
+| [PERF-079](#perf-079) | High | accepted | A page split into groups of 200 rows or fewer builds every row | packages/ui-kit/src/hooks/useRowWindow.ts:112 |
+| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
+| [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
+| [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
+| [PERF-075](#perf-075) | High | accepted | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
 | [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
 | [ERR-090](#err-090) | Low | deferred | A kit:bump that fails after pinning leaves a state a re-run cannot leave | tools/workflow/kit-bump.mjs:129 |
-| [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-070](#perf-070) | Low | deferred | A change to one request redraws all Requests rows | plugins/downlink/ui/src/pages/requests/Requests.tsx:92 |
-| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
 | [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
 | [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
-| [PERF-071](#perf-071) | Low | deferred | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
-| [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
-| [UI-022](#ui-022) | Low | deferred | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
 | [UI-025](#ui-025) | Low | deferred | Tell results: the failed count sits mid-row, not beside the sent count | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css |
@@ -70,23 +70,166 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-314](#mod-314) | Low | fixed | The journey place to route step is written twice | apps/desktop/src/router.tsx:49 |
-| [CMT-081](#cmt-081) | Low | fixed | The capped-box comment in Gallery.module.css sits above the wrong rule | apps/desktop/src/gallery/Gallery.module.css:45 |
-| [PERF-067](#perf-067) | Low | fixed | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
-| [PERF-076](#perf-076) | Low | fixed | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
-| [PERF-075](#perf-075) | High | fixed | Find new and Check existing build every service row, up to 600 | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:84 |
-| [PERF-074](#perf-074) | High | fixed | Scan's found list builds every service, up to 600 | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:132 |
-| [TEST-059](#test-059) | Low | fixed | tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.test.ts:49 |
-| [UI-034](#ui-034) | Low | fixed | Two gallery samples set a height inline, and WindowedRows takes style for them | apps/desktop/src/gallery/samples/content.tsx:134 |
-| [NAME-025](#name-025) | Low | fixed | reveal names three things around the checklist | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:75 |
-| [TEST-058](#test-058) | Low | fixed | WindowedRows' choice of scroll box has no test | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:22 |
-| [MOD-313](#mod-313) | Low | fixed | useRowWindow, shared by two pieces, lives inside WindowedRows | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:67 |
-| [MOD-312](#mod-312) | Low | fixed | ListGroup's corner rules are written twice | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:58 |
-| [MOD-310](#mod-310) | Low | fixed | Who a Tell send goes to is worked out by tellPeople and tellResults | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:45 |
-| [MOD-309](#mod-309) | Low | fixed | The selected checklist row is scrolled into view twice | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:44 |
-| [PERF-077](#perf-077) | Low | fixed | Tell's windowed Results table can shift its columns as rows scroll in | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:113 |
+| [TEST-062](#test-062) | Low | fixed | The paused-state table works out each row's launch choice from its name | tools/testdata/src/app/states.rs:311 |
+| [TEST-061](#test-061) | Low | fixed | Launch's fallback when Resume cannot resume jobs has no test | apps/desktop/src/router.tsx:46 |
+| [TEST-060](#test-060) | Low | fixed | One tellPeople test repeats the UI-031 test, and two still cast to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellParts.test.ts:55 |
+| [NAME-026](#name-026) | Low | fixed | RunPanel's local Rows has the ui-kit Rows' name | plugins/uplink/ui/src/pages/accounts/guides/RunPanel.tsx:28 |
+| [CMT-082](#cmt-082) | Low | fixed | Two docs and a comment still describe the plain Table | docs/design/design-system.md:168 |
+| [UI-036](#ui-036) | Low | fixed | Two pages reach inside Table to change its layout and naming cell | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:3 |
+| [MOD-318](#mod-318) | Low | fixed | The Settings groups' Props type is declared twice | apps/desktop/src/routes/settings/LaunchGroup.tsx:12 |
+| [MOD-317](#mod-317) | Low | fixed | The checklist's panel ref is written and never read | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:41 |
+| [PERF-071](#perf-071) | Low | fixed | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
+| [UI-022](#ui-022) | Low | fixed | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 
 ## Open
+
+### MOD-316
+
+**The Tell message commands build the whole Tell tab to answer three fields**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ONCE |
+| Found | 2026-11-25 |
+| Evidence | tell.rs:69, 84, 97 answer with tell_view(core)?.into(); tell::state (tell/mod.rs:270-362) reads every contact, the picks, results, takeout summary and the keychain password; From<Tell> for TellMessage keeps only subject, body and drafted. |
+| Why it matters | Each save builds the full contact list twice (command and refetch) and touches the keychain. |
+| Suggestion | Add tell::message(ctx) returning the stored message or the template; state and the three commands use it. |
+| Decision | Defer, 2026-11-25. |
+
+### MOD-315
+
+**The launch choice maps its words by hand while look.rs has a macro for it**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-25 |
+| Evidence | launch_when_paused_name and launch_when_paused each match ask/resume/catalog; Appearance and Accent do the same (settings.rs:268-317). look.rs:14-41 has a choice! macro making the enum, key, name() and read() from one list. |
+| Why it matters | Two ways to store an enum choice in app_setting; each word is written twice in Rust. |
+| Suggestion | Move choice! into storage/settings.rs and declare LaunchWhenPaused, Appearance and Accent with it. |
+| Decision | Defer, 2026-11-25. |
+
+### PERF-080
+
+**The shipping list builds and redraws every row on each tick**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Found | 2026-11-25 |
+| Evidence | ShipRows.tsx:50 maps every row into a plain Table; Row is not memoized; ShipView.tsx:31-39 makes a new onTick and ticked Set on each tick. With Show them on, the rows are every checked found guide. |
+| Why it matters | One tick costs the whole list. Developer build only, and no size is recorded for it. |
+| Suggestion | If the count can pass 500, window it with useRowWindow and TableGap as TellResults does, and add the count to the hot-paths data table. |
+| Decision | Defer, 2026-11-25. |
+
+### UI-035
+
+**Scan's found list is still drawn inside a second box**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Found | 2026-11-25 |
+| Evidence | ScanTab.module.css:43-52 .found draws a border, radius and fill; :61-70 .list inside draws a second border; :77-84 draws its own row lines; .list li:first-child { border-top: 0 } is written twice. D-DS-142 and D-DS-140 say one frame, drawn by the pieces. |
+| Why it matters | Scan shows the box-in-a-box D-DS-142 removes, and a page copy of the Rows frame. |
+| Suggestion | 39g2 redraws Scan (gm-accounts-scan): draw it with WindowedRows or WindowedList, take .found and .list off the boxes allow list, drop the duplicate rule. |
+| Decision | Accept, fix in 39g2, 2026-11-25. |
+
+### PERF-079
+
+**A page split into groups of 200 rows or fewer builds every row**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Found | 2026-11-25 |
+| Evidence | useRowWindow.ts:112 sets overscan to count when count <= ALL_BELOW (200), and count is one list's length. The virtualizer's defaultRangeExtractor widens the range by overscan on both sides, so a short list builds all its rows wherever it sits. Checklist.tsx:384, FindNew.tsx:89, Review.tsx:307 and Requests.tsx:183 give each group its own window; the 600-service data has nine groups of about 67. |
+| Why it matters | The checklist's 600 rows and Find new's 400 are all built on each open and redrawn on each read, on the Checklist path, against the 200 ms open and 100 ms tick budgets. |
+| Suggestion | Decide build-them-all from the page's total row count (an allBelow override on ListGroup and WindowedList), or draw the groups as one windowed list with each head as a row. Count [data-index] rows on DS-GM-23 large before and after. |
+| Decision | Accept, fix in 39g2, 2026-11-25. |
+
+### MOD-249
+
+**Ten more changed components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. |
+| Found | 2026-11-20 |
+| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
+| Why it matters | Each body holds several screens or states at once. |
+| Suggestion | One split per component along the states it branches on (the review lists each). |
+| Decision | Defer, 2026-11-20. |
+
+### MOD-311
+
+**Call-the-latest-callback is written three ways, two writing a ref in render**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-25: WindowedList no longer writes refs in render; FindNew.tsx:58 still does, and useStable is private to Checklist. |
+| Found | 2026-11-24 |
+| Evidence | Checklist's useStable sets its ref in a layout effect; FindNew, live.ts and WindowedRows assign refs in the render body. |
+| Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
+| Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
+| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
+
+### PERF-068
+
+**Review redraws and regroups every found guide on one tick**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-25: rows windowed per run (Review.tsx:307); rows.filter and byRun still run on every render. |
+| Found | 2026-11-23 |
+| Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
+| Why it matters | A tick costs the whole list against 100 ms. |
+| Suggestion | Memoize the groups and the rows. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### PERF-075
+
+**Find new and Check existing build every service row, up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. 2026-11-25: 39g1 deep run: each Find new group is under ALL_BELOW, so every row is still built; see the new per-group finding. |
+| Found | 2026-11-24 |
+| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
+| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
+| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
+| Decision | Accept, in chunk 39e2b, 2026-11-24. |
 
 ### UI-033
 
@@ -121,22 +264,6 @@ Three groups, by what is left to do:
 | Suggestion | Pin after install succeeds, or print the steps left and how to restore. |
 | Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
 
-### MOD-311
-
-**Call-the-latest-callback is written three ways, two writing a ref in render**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-24 |
-| Evidence | Checklist's useStable sets its ref in a layout effect; FindNew, live.ts and WindowedRows assign refs in the render body. |
-| Why it matters | The pattern ERR-089 fixed stays elsewhere, and the safe helper is private to Checklist. |
-| Suggestion | A shared useLatest in the ui-kit's hooks, used by the others. |
-| Decision | Defer, 2026-11-24: MOD-311 until a page next needs a shared latest-callback helper; ERR-090 to the next kit bump. |
-
 ### PERF-070
 
 **A change to one request redraws all Requests rows**
@@ -153,23 +280,6 @@ Three groups, by what is left to do:
 | Why it matters | One mark redraws the whole list. |
 | Suggestion | Compare what a row shows, and memoize the header line. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### MOD-249
-
-**Ten more changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). |
-| Found | 2026-11-20 |
-| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
-| Why it matters | Each body holds several screens or states at once. |
-| Suggestion | One split per component along the states it branches on (the review lists each). |
-| Decision | Defer, 2026-11-20. |
 
 ### MOD-262
 
@@ -251,55 +361,6 @@ Three groups, by what is left to do:
 | Why it matters | A 200-character address is 200 calls and queries. |
 | Suggestion | Wait for a pause, as useListSearch does. |
 | Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-071
-
-**A tick in the hand-over dialog redraws every item**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | Every offered item is mapped with a new onChange, up to 600. |
-| Why it matters | One tick's cost grows with the checklist. |
-| Suggestion | A memoized row with a stable toggle. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-068
-
-**Review redraws and regroups every found guide on one tick**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Found | 2026-11-23 |
-| Evidence | Each tick filters, groups, and redraws all rows, none memoized. |
-| Why it matters | A tick costs the whole list against 100 ms. |
-| Suggestion | Memoize the groups and the rows. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### UI-022
-
-**Prepare's chosen-files list draws its own framed table and ! badge**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Note | 2026-11-22, 39c: the ! badge half is done by RefusedLine (MOD-294). The framed table is still the page's own. |
-| Found | 2026-11-21 |
-| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
-| Why it matters | The next table, in either plugin, draws its own frame again. |
-| Suggestion | Add Table and the badge to ui-kit and use them here. |
-| Decision | Defer, 2026-11-21. |
 
 ### MOD-295
 
@@ -658,111 +719,26 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-314
+### TEST-062
 
-**The journey place to route step is written twice**
+**The paused-state table works out each row's launch choice from its name**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-25: fixed in 39f: journeyRoute in resumeOffer.ts serves the router and Resume; the router comment says the offer is shown again. |
+| Rule | CS-TEST |
+| Note | 2026-11-25: fixed in 39g1: each paused-state row states its LaunchWhenPaused. |
 | Found | 2026-11-25 |
-| Evidence | apps/desktop/src/router.tsx:49-53 and apps/desktop/src/routes/resume/Resume.tsx:31-42 both call commands.resumeJobs(pluginId), then pick /plugins/$pluginId/$part when place.part is set, else /plugins/$pluginId. The router's comment says the offer 'shows why' a resume failed, but the offer shows no reason for a plugin that is on. |
-| Why it matters | A new journey destination must change in two places, and the two already differ in how a failed resume is reported. |
-| Suggestion | One helper beside launchTarget in resumeOffer.ts gives the route for a JourneyPlace; both callers use it. Fix the router comment to say the offer is shown again. |
+| Evidence | states.rs:311-315 derives the expected choice with a match on the scenario name; the rows carry only the offered plugins. |
+| Why it matters | A new scenario whose name ends in -resume gets the wrong expectation silently. |
+| Suggestion | Add the expected LaunchWhenPaused as a third column of each row. |
 | Decision | Accept, fix now, 2026-11-25. |
 
-### CMT-081
+### TEST-061
 
-**The capped-box comment in Gallery.module.css sits above the wrong rule**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-24, 39e2b: the comment is back above .capped. |
-| Found | 2026-11-24 |
-| Evidence | The .bareList block went in between the capped box's comment and .capped. |
-| Why it matters | A reader takes the comment to describe .bareList. |
-| Suggestion | Put the comment back above .capped. |
-| Decision | Accept, fix now, 2026-11-24. |
-
-### PERF-067
-
-**Scan's found list redraws every service for each progress report**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-RENDER |
-| Note | 2026-11-24, 39e2b: the Scan list builds only the rows in view, so a progress report redraws a screenful (PERF-074). |
-| Found | 2026-11-23 |
-| Evidence | ServiceList has no memo and a new status comes up to twice a second: 1,200 row renders a second at 600 rows. |
-| Why it matters | The main thread repeats work that grows with the checklist. |
-| Suggestion | Memoize the rows with sameRow. |
-| Decision | Defer until a list that long shows it, 2026-11-23. |
-
-### PERF-076
-
-**Saving the Tell message sends the whole contact state twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | 2026-11-24, 39e2b: uplink_tell_message, use_draft and use_template answer with TellMessage (subject, body, drafted); a save sends a few bytes and one 99 KB read follows at 1,000 contacts, was two. told and finish_without, one-off clicks, keep the whole state. |
-| Found | 2026-11-24 |
-| Evidence | uplink_tell_message answers with tell_view (every person), and its write to tell_message sets off the tab's read too; use_draft, use_template, told and finish_without do the same. |
-| Why it matters | About 500 KB twice a save at 5,000 contacts; PERF-066 removed this from a tick. |
-| Suggestion | Answer with nothing or only the message fields, and let the read bring the state. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### PERF-075
-
-**Find new and Check existing build every service row, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-24, 39e2b: each Find new group is a WindowedList; opening Guides with 600 services 108-132 -> 20-27 ms, 6,951 -> 689 elements; clearing the search 105 -> 28 ms. |
-| Found | 2026-11-24 |
-| Evidence | shownGroups.map then group.rows.map build a PickItem per row inside styles.scroll, unwindowed. |
-| Why it matters | Opening the tab and clearing a filter mount every row, against the 200 ms page budget. |
-| Suggestion | Each group's rows in WindowedRows inside the existing scroll box, GroupHead kept. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### PERF-074
-
-**Scan's found list builds every service, up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-24, 39e2b: ServiceList is a WindowedList ul; opening Scan with 600 services 74 -> 22 ms, 3,290 -> 291 elements. |
-| Found | 2026-11-24 |
-| Evidence | ServiceList maps every row of status.services, unmemoized; during a scan a status lands up to twice a second, so up to 1,200 row renders a second at 600. |
-| Why it matters | Breaks PERF-WINDOW; the main thread redraws the whole list per progress report. |
-| Suggestion | Draw it with WindowedRows keyed by organization; settles PERF-067 too. |
-| Decision | Accept, in chunk 39e2b, 2026-11-24. |
-
-### TEST-059
-
-**tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell**
+**Launch's fallback when Resume cannot resume jobs has no test**
 
 | Field | Value |
 | --- | --- |
@@ -770,33 +746,33 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-TEST |
-| Note | 2026-11-24, 39e2a: the UI-031 test is in tellParts.test.ts and tellPeople takes Pick<Tell, "people">. |
-| Found | 2026-11-24 |
-| Evidence | The UI-031 test calls tellPeople({ people } as unknown as Tell), imported from tellParts.ts, in the file named for tellStatus. |
-| Why it matters | A reader looks for tellPeople's test beside tellParts.ts, and the cast hides that it needs only people. |
-| Suggestion | Move the test to tellParts.test.ts and let tellPeople take Pick<Tell, "people">. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
+| Note | 2026-11-25: fixed in 39g1: afterResume in resumeOffer.ts, tested. |
+| Found | 2026-11-25 |
+| Evidence | router.tsx:46-51 redirects to /resume unless resumeJobs returns ok; resumeOffer.test.ts covers only launchTarget and journeyRoute. |
+| Why it matters | Where launch lands is UI logic a regression would only show in a screen check. |
+| Suggestion | Lift target plus resume result to a redirect into a pure function beside launchTarget and test its rows. |
+| Decision | Accept, fix now, 2026-11-25. |
 
-### UI-034
+### TEST-060
 
-**Two gallery samples set a height inline, and WindowedRows takes style for them**
+**One tellPeople test repeats the UI-031 test, and two still cast to Tell**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-UI |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | content.tsx:134 and layout.tsx:69 set maxHeight inline; WindowedRows gained a style prop only for a sample. |
-| Why it matters | An inline style is for a computed value only, and the piece's props grew for the debug app. |
-| Suggestion | A capped-box class in Gallery.module.css, and drop the style prop. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
+| Rule | CS-TEST |
+| Note | 2026-11-25: fixed in 39g1: duplicate test and its casts removed. |
+| Found | 2026-11-25 |
+| Evidence | tellParts.test.ts:55-58 shows what :92-105 already shows; lines 48 and 57 call tellPeople(tell as unknown as Tell) though it takes Pick<Tell, 'people'>. |
+| Why it matters | The duplicate adds nothing and the casts hide that only people is needed. |
+| Suggestion | Delete the test at :55-58 and pass { people } without the cast. |
+| Decision | Accept, fix now, 2026-11-25. |
 
-### NAME-025
+### NAME-026
 
-**reveal names three things around the checklist**
+**RunPanel's local Rows has the ui-kit Rows' name**
 
 | Field | Value |
 | --- | --- |
@@ -804,112 +780,112 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-NAME |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | useChecklistView's reveal(row) clears filters for an added row; ListGroup rows' reveal is a key to scroll to; RowWindow.reveal scrolls by index. |
-| Why it matters | One word, one meaning. |
-| Suggestion | Rename the view's function, such as showAdded. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
+| Note | 2026-11-25: fixed in 39g1: RunPanel's list is RunRows. |
+| Found | 2026-11-25 |
+| Evidence | RunPanel.tsx:28 declares function Rows, a windowed list of run services; the ui-kit exports Rows, used in Followup.tsx and FinishWatch.tsx. |
+| Why it matters | One word, two meanings within Uplink, as NAME-024. |
+| Suggestion | Rename it RunRows. |
+| Decision | Accept, fix now, 2026-11-25. |
 
-### TEST-058
+### CMT-082
 
-**WindowedRows' choice of scroll box has no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | scrollsDown and scrollBox decide whether rows show at all, including passing over a table's sideways box, with no test. |
-| Why it matters | A change there can leave a list empty or fully built, caught only by a screen check. |
-| Suggestion | Lift the decision into a pure function and test it as one table, the table case included. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
-
-### MOD-313
-
-**useRowWindow, shared by two pieces, lives inside WindowedRows**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-FOLDER-UI |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | Table's TableGap is written for useRowWindow, and project-structure.md's hooks row does not list it. |
-| Why it matters | Logic two pieces share goes in hooks/. |
-| Suggestion | Move useRowWindow and scrollBox to hooks/useRowWindow.ts and list it. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
-
-### MOD-312
-
-**ListGroup's corner rules are written twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | The first and last corner rules appear for direct rows and again for windowed rows; the children form is used only by gallery samples. |
-| Why it matters | A corner change must be made in two places. |
-| Suggestion | One selector list per corner with the calc in one custom property; say the children form is for short lists. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
-
-### MOD-310
-
-**Who a Tell send goes to is worked out by tellPeople and tellResults**
+**Two docs and a comment still describe the plain Table**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | tellPeople's picked and pending and tellResults' picked and left are the same sets; ConfirmSend takes its names from one and its count from the other. |
-| Why it matters | The UI-031 rule (D-GM-180) has two front-end copies. |
-| Suggestion | Keep one function and let ConfirmSend count the list it names. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
+| Rule | CS-CMT |
+| Note | 2026-11-25: fixed in 39g1: design-system.md, pieces/content.md and MoveSteps.module.css describe the framed Table. |
+| Found | 2026-11-25 |
+| Evidence | design-system.md:168 says Table is plain or in its own frame; pieces/content.md:145 names --table-framed-head-padding and --table-framed-cell-padding, which no longer exist; MoveSteps.module.css:130 calls .table the check's Table, but ChoiceTable uses it too. |
+| Why it matters | A reader or look author looks for a plain form and knobs that do not exist. |
+| Suggestion | Say in its own frame, drop the framed knobs from content.md, and describe .table as a step's Table. |
+| Decision | Accept, fix now, 2026-11-25. |
 
-### MOD-309
+### UI-036
 
-**The selected checklist row is scrolled into view twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | useChecklistView's effect scrollIntoViews the selected option, and the windowed ListGroup's reveal scrolls to it too. |
-| Why it matters | Two owners for one decision; the old one finds nothing when the row is not built. |
-| Suggestion | Drop the old effect and let reveal own it; check next, a collapsed group, and an added service in the app. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
-
-### PERF-077
-
-**Tell's windowed Results table can shift its columns as rows scroll in**
+**Two pages reach inside Table to change its layout and naming cell**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | PERF-LAYOUT |
-| Note | 2026-11-24, fixed in 39e2a. |
-| Found | 2026-11-24 |
-| Evidence | Only rows in view are built, and the table uses auto layout with no column widths (Table.module.css:12), so widths follow the cells in the DOM. |
-| Why it matters | Scrolling 5,000 results can move the columns and rows' heights, making the scroll jump. |
-| Suggestion | Fixed column widths on the head cells, as the Table spec lets a page set. |
-| Decision | Accept, fix in 39e2a, 2026-11-24. |
+| Rule | CS-SHARE |
+| Note | 2026-11-25: fixed in 39g1: Table gains fixed and named props; ChosenFiles and the shipping list use them. |
+| Found | 2026-11-25 |
+| Evidence | ChosenFiles.module.css:3-5 sets .files table { table-layout: fixed }; Ship.module.css:80-84 .shipList table td.service outranks Table's naming-cell rule. Table.tsx says a page sets widths on cells and room with className. |
+| Why it matters | Both depend on Table's inner markup and selector weight; a change inside Table breaks them silently. |
+| Suggestion | Give Table a fixed prop and a way to say no column names the row, then drop the two descendant rules. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### MOD-318
+
+**The Settings groups' Props type is declared twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TYPES |
+| Note | 2026-11-25: fixed in 39g1: SaveGroupProps in routes/settings/saveGroup.ts. |
+| Found | 2026-11-25 |
+| Evidence | LaunchGroup.tsx:12 and AppearanceGroup.tsx:68 both declare Props = { busy; save }. |
+| Why it matters | If save's shape changes, both copies must change together. |
+| Suggestion | Export one type for a Settings group's props and use it in both. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### MOD-317
+
+**The checklist's panel ref is written and never read**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-DEAD |
+| Note | 2026-11-25: fixed in 39g1: checklist panel ref removed; the fade's ref goes on the div. |
+| Found | 2026-11-25 |
+| Evidence | useChecklistView.ts:41 makes panel and line 99 returns it; Checklist.tsx:155-161 sets panel.current; nothing reads it since MOD-309. |
+| Why it matters | A reader looks for what uses the panel element. |
+| Suggestion | Drop panel from the hook and pass listFade as the div's ref. |
+| Decision | Accept, fix now, 2026-11-25. |
+
+### PERF-071
+
+**A tick in the hand-over dialog redraws every item**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-RENDER |
+| Note | 2026-11-25: the hand-over items are a WindowedList; past 200 a tick redraws only the built rows. |
+| Found | 2026-11-23 |
+| Evidence | Every offered item is mapped with a new onChange, up to 600. |
+| Why it matters | One tick's cost grows with the checklist. |
+| Suggestion | A memoized row with a stable toggle. |
+| Decision | Defer until a list that long shows it, 2026-11-23. |
+
+### UI-022
+
+**Prepare's chosen-files list draws its own framed table and ! badge**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | 2026-11-22, 39c: the ! badge half is done by RefusedLine (MOD-294). The framed table is still the page's own. 2026-11-25: 39g1: ChosenFiles draws the ui-kit Table, with no frame of its own. |
+| Found | 2026-11-21 |
+| Evidence | Lines 2-30 draw a bordered table with a tinted header and dividers; lines 82-94 a round '!' mark. The design system lists a Table and a refused-value badge; ui-kit has neither. |
+| Why it matters | The next table, in either plugin, draws its own frame again. |
+| Suggestion | Add Table and the badge to ui-kit and use them here. |
+| Decision | Defer, 2026-11-21. |
 

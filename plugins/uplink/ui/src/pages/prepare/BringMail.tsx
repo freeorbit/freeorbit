@@ -167,7 +167,7 @@ function Connected({
           {status.message}
         </p>
       )}
-      <Table framed className={styles.folders}>
+      <Table className={styles.folders}>
         <thead>
           <tr>
             <th>Folder</th>

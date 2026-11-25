@@ -267,38 +267,56 @@ mod tests {
     #[test]
     fn each_paused_state_offers_as_its_row_says() {
         // APP-11.4, APP-11.5: launch.md's journey states.
-        let rows: [(&str, &[(&str, PluginReady)]); 8] = [
+        use LaunchWhenPaused::{Ask, Catalog, Resume};
+        // A scenario, the journeys its launch offers, and its launch choice.
+        type Row = (
+            &'static str,
+            &'static [(&'static str, PluginReady)],
+            LaunchWhenPaused,
+        );
+        let rows: [Row; 8] = [
             (
                 "app-uplink-mid-step",
                 &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
+                Ask,
             ),
             (
                 "app-paused-off",
                 &[(UPLINK, PluginReady::Off), (DOWNLINK, PluginReady::On)],
+                Ask,
             ),
             (
                 "app-paused-waiting",
                 &[(UPLINK, PluginReady::Waiting), (DOWNLINK, PluginReady::On)],
+                Ask,
             ),
-            ("app-paused-uninstalled", &[(DOWNLINK, PluginReady::On)]),
+            (
+                "app-paused-uninstalled",
+                &[(DOWNLINK, PluginReady::On)],
+                Ask,
+            ),
             (
                 "app-paused-resume",
                 &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
+                Resume,
             ),
             (
                 "app-paused-catalog",
                 &[(UPLINK, PluginReady::On), (DOWNLINK, PluginReady::On)],
+                Catalog,
             ),
             (
                 "app-paused-off-resume",
                 &[(UPLINK, PluginReady::Off), (DOWNLINK, PluginReady::On)],
+                Resume,
             ),
             (
                 "app-paused-waiting-resume",
                 &[(UPLINK, PluginReady::Waiting), (DOWNLINK, PluginReady::On)],
+                Resume,
             ),
         ];
-        for (name, want) in rows {
+        for (name, want, choice) in rows {
             // A launch opens the folder again, which is when an update's new line shows.
             let (dir, core) = build(name);
             drop(core);
@@ -308,11 +326,6 @@ mod tests {
                 .map(|(id, state)| ((*id).to_owned(), *state))
                 .collect();
             assert_eq!(offered(&core), want, "{name}");
-            let choice = match name {
-                "app-paused-catalog" => LaunchWhenPaused::Catalog,
-                n if n.ends_with("-resume") => LaunchWhenPaused::Resume,
-                _ => LaunchWhenPaused::Ask,
-            };
             assert_eq!(
                 core.app_state().unwrap().launch_when_paused,
                 choice,

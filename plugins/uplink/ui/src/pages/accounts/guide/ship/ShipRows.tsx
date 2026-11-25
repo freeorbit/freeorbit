@@ -1,5 +1,7 @@
+import { useId } from "react";
+
 import type { ShipRow } from "@freeorbit/plugin-client/dev-bindings";
-import { Button, Checkbox, Placeholder, Status } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Placeholder, Status, Table, TableRow, TableTick } from "@freeorbit/ui-kit";
 import { counted } from "@freeorbit/ui-kit/format";
 
 import { changeLabel, changeState, dayLabel, rowLine } from "./shipList.ts";
@@ -25,50 +27,72 @@ export function ShipRows({
 }) {
   const writable = rows.filter((row) => row.preview).map((row) => row.organization);
   const allTicked = writable.length > 0 && writable.every((org) => ticked.has(org));
+  if (rows.length === 0 && matching === 0) {
+    return (
+      <Placeholder state="empty" icon="done" title="Nothing to add">
+        No checked guide would change your copy.
+      </Placeholder>
+    );
+  }
   return (
-    <>
-      <div className={styles.shipHead}>
-        <Checkbox aria-label="Tick every service" checked={allTicked} onChange={(event) => onTick(writable, event.currentTarget.checked)} />
-        <span>Service</span>
-        <span>File</span>
-        <span />
-      </div>
-      {rows.length === 0 && (
-        <Placeholder state="empty" icon="done" title="Nothing to add">
-          No checked guide would change your copy.
-        </Placeholder>
-      )}
-      {rows.map((row) => (
-        <label key={row.organization} className={styles.shipRow}>
-          <Checkbox
-            disabled={!row.preview}
-            checked={ticked.has(row.organization)}
-            onChange={(event) => onTick([row.organization], event.currentTarget.checked)}
-          />
-          <span>
-            <span className={styles.strong}>{row.name}</span> <span className={styles.secondary}>{row.category}</span>
-            <br />
-            <span className={styles.small}>{rowLine(row)}</span>
-          </span>
-          {row.preview ? (
-            <Status state={changeState(row.preview.change)}>{changeLabel(row.preview.change)}</Status>
-          ) : (
-            <Status state="failed">Not written</Status>
-          )}
-          <span className={styles.secondary}>{row.preview ? dayLabel(row.preview) : row.problem}</span>
+    <Table named={false}>
+      <thead>
+        <tr>
+          <TableTick head>
+            <Checkbox aria-label="Tick every service" checked={allTicked} onChange={(event) => onTick(writable, event.currentTarget.checked)} />
+          </TableTick>
+          <th>Service</th>
+          <th className={styles.file}>File</th>
+          <th className={styles.when} />
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <Row key={row.organization} row={row} ticked={ticked.has(row.organization)} onTick={onTick} />
+        ))}
+        {matching > 0 && (
+          <TableRow muted>
+            <td colSpan={4}>
+              <div className={styles.shipMatching}>
+                <span>
+                  {counted(matching, "service still matches our guides", "services still match our guides")}: only{" "}
+                  {matching === 1 ? "its" : "their"} checked date would change.
+                </span>
+                <Button size="small" onClick={() => onShowMatching(!showMatching)}>
+                  {showMatching ? "Hide them" : "Show them"}
+                </Button>
+              </div>
+            </td>
+          </TableRow>
+        )}
+      </tbody>
+    </Table>
+  );
+}
+
+/** One service: its name labels its checkbox, so a click on it ticks. */
+function Row({ row, ticked, onTick }: { row: ShipRow; ticked: boolean; onTick: (organizations: string[], on: boolean) => void }) {
+  const id = useId();
+  return (
+    <TableRow>
+      <TableTick>
+        <Checkbox id={id} disabled={!row.preview} checked={ticked} onChange={(event) => onTick([row.organization], event.currentTarget.checked)} />
+      </TableTick>
+      <td className={styles.service}>
+        <label htmlFor={id}>
+          <span className={styles.strong}>{row.name}</span> <span className={styles.secondary}>{row.category}</span>
         </label>
-      ))}
-      {matching > 0 && (
-        <div className={styles.shipMatching}>
-          <span>
-            {counted(matching, "service still matches our guides", "services still match our guides")}: only {matching === 1 ? "its" : "their"}{" "}
-            checked date would change.
-          </span>
-          <Button size="small" onClick={() => onShowMatching(!showMatching)}>
-            {showMatching ? "Hide them" : "Show them"}
-          </Button>
-        </div>
-      )}
-    </>
+        <br />
+        <span className={styles.small}>{rowLine(row)}</span>
+      </td>
+      <td>
+        {row.preview ? (
+          <Status state={changeState(row.preview.change)}>{changeLabel(row.preview.change)}</Status>
+        ) : (
+          <Status state="failed">Not written</Status>
+        )}
+      </td>
+      <td className={`${styles.when} ${styles.secondary}`}>{row.preview ? dayLabel(row.preview) : row.problem}</td>
+    </TableRow>
   );
 }

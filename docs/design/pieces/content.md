@@ -128,21 +128,23 @@ The assistant's reply, laid out on its panel with no box of its own.
 
 ## Table
 
-Counts and comparisons in rows and columns (D-DS-071). A wide table scrolls inside its box.
+Rows under column heads (D-DS-071, D-DS-141), always in its own frame, as the Rows frame draws a list. A wide table scrolls inside its box.
 
 | Form | For | Drawn as |
 | --- | --- | --- |
-| Plain, the default | A comparison inside a panel | No frame; `--color-border` lines between rows |
-| `framed` | A short list of counts on its own | A frame in `--color-border-strong`, `--radius-large` corners, a `--color-tint` head, tighter rows |
+| The default | Any rows under column heads | A frame in `--color-border-strong`, `--radius-large` corners, a `--color-tint` head |
 | `small` | A table in a narrow place, such as a reply | Cells in `--font-size-small` |
+| `TableTick` first | Rows ticked in or left out | A first column as wide as its checkbox; the column after it names the row |
+| `named={false}` | Rows whose cells set their own weight | No column in strong text |
+| `fixed` | A long name beside set widths | The columns keep the widths set on their cells or `col`s, so the name keeps its ellipsis |
 
-- **Head.** Small muted uppercase words with `--letter-spacing-label`, left-aligned.
+- **Head.** Small muted uppercase words with `--letter-spacing-label`, left-aligned, on the tint.
 - **Cells.** Body text in tabular figures. The first column names the row, in strong text.
-- **Row.** `TableRow muted` is a row with nothing to show yet, in muted text.
+- **Row.** `TableRow muted` is a row with nothing to show yet, or one left out: muted text, and its name not strong.
 - **Long.** A table that can pass 500 rows builds only those in view: `useRowWindow` picks them, and `TableGap` holds the room of the rest, drawing nothing (D-DS-138).
-- **Padding.** `--space-2` and `--space-3`; framed, `--space-1` and `--space-3`, with `--space-2` above the head.
+- **Padding.** `--space-1` and `--space-3`, with `--space-2` above the head.
 - **A page sets** a column's width on its cells, and the room around the table. With `tabIndex={0}` the box takes focus, so the arrow keys scroll a wide table.
-- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`; for the framed form, `--table-framed-head-padding` and `--table-framed-cell-padding`.
+- **A look sets** `--table-border`, `--table-radius`, `--table-head-padding`, `--table-cell-padding`, and `--table-font-size`.
 - **Not pieces.** History, Request path, the Settings layout, and "Why it is on your list" are page layouts built from pieces, each drawn by one page, so they have no spec here (D-DS-086).
 
 ## Link

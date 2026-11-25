@@ -66,48 +66,9 @@
   text-transform: uppercase;
 }
 
-.choices {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.choice {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 110px 150px;
-  align-items: center;
-  min-height: 32px;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
-  cursor: pointer;
-}
-
-.choiceHead {
-  min-height: 0;
-  padding-block: var(--space-1) var(--space-1);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-  cursor: default;
-}
-
+/* A ticked table's name labels its checkbox (ChoiceTable). */
 .choiceName {
-  overflow: hidden;
-  color: var(--color-text);
-  font-weight: var(--font-weight-strong);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.off,
-.off .choiceName {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-normal);
+  cursor: pointer;
 }
 
 /* The bottom margin keeps a gap above a box pinned to the bottom of the pane. */
@@ -166,9 +127,19 @@
   font-size: var(--font-size-small);
 }
 
-/* The check's Table: the room above it. */
+/* A step's Table: the room above it. */
 .table {
   margin-top: var(--space-2);
+}
+
+/* The copy's folders, under its progress. */
+.folders {
+  margin-top: var(--space-3);
+}
+
+/* The button column ends the row. */
+.act {
+  text-align: right;
 }
 
 .strong {
@@ -218,27 +189,6 @@
 }
 
 .track {  margin-top: var(--space-2);
-}
-
-.folderRows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-top: var(--space-3);
-}
-
-.folderRow {
-  display: grid;
-  /* A fixed last column, so a row with a button lines up with one without. */
-  grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.4fr) 96px;
-  column-gap: var(--space-3);
-  align-items: center;
-  min-height: 36px;
-  border-radius: var(--radius-small);
-  padding: var(--space-1) var(--space-3);
-  background: var(--color-bg);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-body);
 }
 
 .waiting {

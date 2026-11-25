@@ -25,7 +25,7 @@ function serviceStatus(row: RunRow, check: boolean): { state: StatusState; text:
 }
 
 /** A run's services, up to 600: only the rows in view are built (PERF-WINDOW). */
-function Rows({ rows, check }: { rows: RunRow[]; check: boolean }) {
+function RunRows({ rows, check }: { rows: RunRow[]; check: boolean }) {
   return (
     <WindowedList
       className={styles.runRows}
@@ -73,7 +73,7 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
         keeps every guide found.
       </p>
       <div className={styles.scroll}>
-        <Rows rows={run.services.filter((row) => row.state !== "waiting")} check={run.kind === "check"} />
+        <RunRows rows={run.services.filter((row) => row.state !== "waiting")} check={run.kind === "check"} />
       </div>
       {notReached(run) > 0 && <p className={styles.muted}>{notReached(run)} more waiting</p>}
     </Panel>
@@ -152,7 +152,7 @@ export function RunSummary({
         <>
           <p className={styles.label}>Left out, with the reason</p>
           <Panel className={styles.panel}>
-            <Rows rows={out} check={run.kind === "check"} />
+            <RunRows rows={out} check={run.kind === "check"} />
           </Panel>
           <p className={styles.muted}>
             These stay in Find new, unticked. Nothing is retried on its own. The Claude console holds your true bill.

@@ -57,7 +57,7 @@ export default function ShipView({ onCount }: { onCount: (count: number) => void
         <Pill tone="accent">Developer build</Pill>
         <span className={styles.secondary}>Checked found guides, and your own from the side panel, that would change your copy at {list.repo}.</span>
       </p>
-      <Panel className={styles.shipList}>
+      <div className={styles.shipList}>
         <ShipRows
           rows={shownRows(list.rows, showMatching)}
           matching={matchingCount(list.rows)}
@@ -76,7 +76,7 @@ export default function ShipView({ onCount }: { onCount: (count: number) => void
             Add {picked.length} to shipped catalog
           </Button>
         </div>
-      </Panel>
+      </div>
       <ErrorLine text={error} />
       {adding && (
         <ShipMany

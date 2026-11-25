@@ -60,3 +60,15 @@
   max-height: calc(var(--control-height) * 6);
   overflow-y: auto;
 }
+
+/* The fixed Table sample: a size column, and a name cut with an ellipsis. */
+.sizeCol {
+  width: 10ch;
+}
+
+.cut {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -8,6 +8,20 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [PERF-077](closed/2026-W48.md#perf-077) | Low | verified | Tell's windowed Results table can shift its columns as rows scroll in | plugins/uplink/ui/src/pages/accounts/tell/TellResults.tsx:113 |
+| [MOD-309](closed/2026-W48.md#mod-309) | Low | verified | The selected checklist row is scrolled into view twice | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:44 |
+| [MOD-310](closed/2026-W48.md#mod-310) | Low | verified | Who a Tell send goes to is worked out by tellPeople and tellResults | plugins/uplink/ui/src/pages/accounts/tell/tellParts.ts:45 |
+| [MOD-312](closed/2026-W48.md#mod-312) | Low | verified | ListGroup's corner rules are written twice | packages/ui-kit/src/content/ListGroup/ListGroup.module.css:58 |
+| [MOD-313](closed/2026-W48.md#mod-313) | Low | verified | useRowWindow, shared by two pieces, lives inside WindowedRows | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:67 |
+| [TEST-058](closed/2026-W48.md#test-058) | Low | verified | WindowedRows' choice of scroll box has no test | packages/ui-kit/src/layout/WindowedRows/WindowedRows.tsx:22 |
+| [NAME-025](closed/2026-W48.md#name-025) | Low | verified | reveal names three things around the checklist | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:75 |
+| [UI-034](closed/2026-W48.md#ui-034) | Low | verified | Two gallery samples set a height inline, and WindowedRows takes style for them | apps/desktop/src/gallery/samples/content.tsx:134 |
+| [TEST-059](closed/2026-W48.md#test-059) | Low | verified | tellPeople's test sits in tellStatus.test.ts and casts a partial object to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellStatus.test.ts:49 |
+| [PERF-076](closed/2026-W48.md#perf-076) | Low | verified | Saving the Tell message sends the whole contact state twice | apps/desktop/src-tauri/src/commands/uplink/tell.rs:60 |
+| [PERF-067](closed/2026-W48.md#perf-067) | Low | verified | Scan's found list redraws every service for each progress report | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:131 |
+| [PERF-074](closed/2026-W48.md#perf-074) | High | verified | Scan's found list builds every service, up to 600 | plugins/uplink/ui/src/pages/accounts/ScanTab.tsx:132 |
+| [CMT-081](closed/2026-W48.md#cmt-081) | Low | verified | The capped-box comment in Gallery.module.css sits above the wrong rule | apps/desktop/src/gallery/Gallery.module.css:45 |
+| [MOD-314](closed/2026-W48.md#mod-314) | Low | verified | The journey place to route step is written twice | apps/desktop/src/router.tsx:49 |
 | [PERF-078](closed/2026-W48.md#perf-078) | Low | accepted-cost | The Tell message commands still build the whole Tell in the backend, then keep three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-302](closed/2026-W48.md#mod-302) | Medium | verified | A style change puts every screen on the deep list through the generated stylesheets | tools/design/screen-scope.mjs:28 |
 | [ERR-087](closed/2026-W48.md#err-087) | Low | verified | design:snapshots --show can pair a change with an older run's picture | tools/design/snapshots.mjs:173 |

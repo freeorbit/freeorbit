@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   Icon,
   type IconName,
   InfoList,
@@ -12,6 +13,7 @@ import {
   StepNumber,
   Table,
   TableRow,
+  TableTick,
   TextLink,
   Tooltip,
 } from "@freeorbit/ui-kit";
@@ -207,13 +209,66 @@ const counts = (
   </>
 );
 
+const ticked = (
+  <>
+    <thead>
+      <tr>
+        <TableTick head />
+        <th>Folder</th>
+        <th>Messages</th>
+      </tr>
+    </thead>
+    <tbody>
+      <TableRow>
+        <TableTick>
+          <Checkbox checked readOnly aria-label="Inbox" />
+        </TableTick>
+        <td>Inbox</td>
+        <td>8,201</td>
+      </TableRow>
+      <TableRow muted>
+        <TableTick>
+          <Checkbox checked={false} readOnly aria-label="Spam" />
+        </TableTick>
+        <td>Spam</td>
+        <td>Left out</td>
+      </TableRow>
+    </tbody>
+  </>
+);
+
 export const table: PieceSamples = {
   piece: "Table",
   samples: [
-    { title: "plain", node: <Table>{counts}</Table> },
-    { title: "framed", node: <Table framed>{counts}</Table> },
+    { title: "default", node: <Table>{counts}</Table> },
     { title: "small", node: <Table small>{counts}</Table> },
-    { title: "framed, small", node: <Table framed small>{counts}</Table> },
-    { title: "a wide one, focus", node: <Table framed tabIndex={0}>{counts}</Table>, show: ["", "focus"] },
+    { title: "ticked", node: <Table>{ticked}</Table> },
+    { title: "no column names the row", node: <Table named={false}>{counts}</Table> },
+    {
+      title: "fixed columns, a long name cut",
+      node: (
+        <Table fixed>
+          <colgroup>
+            <col />
+            <col className={galleryStyles.sizeCol} />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <TableRow>
+              <td>
+                <span className={galleryStyles.cut}>takeout-20261019T081234Z-1-001.zip</span>
+              </td>
+              <td>2.0 GB</td>
+            </TableRow>
+          </tbody>
+        </Table>
+      ),
+    },
+    { title: "a wide one, focus", node: <Table tabIndex={0}>{counts}</Table>, show: ["", "focus"] },
   ],
 };

@@ -9,7 +9,7 @@ export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./fee
 export { LoadFailed, type LoadFailedProps } from "./feedback/Placeholder/LoadFailed.tsx";
 export { RefusedLine, type RefusedLineProps } from "./feedback/RefusedLine/RefusedLine.tsx";
 export { Tooltip } from "./content/Tooltip/Tooltip.tsx";
-export { Table, TableGap, TableRow } from "./content/Table/Table.tsx";
+export { Table, TableGap, TableRow, TableTick } from "./content/Table/Table.tsx";
 export { linkClass, type LinkTone, TextLink } from "./content/Link/Link.tsx";
 export { counted, grouped } from "./text/format.ts";
 export {

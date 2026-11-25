@@ -9,12 +9,13 @@ import {
   type ItemStatus,
   type MoveItem,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, counted, grouped, Icon, Pill, RefusedLine, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
+import { Button, counted, grouped, Icon, Pill, RefusedLine, type StatusState, StepNumber, Tooltip } from "@freeorbit/ui-kit";
 
 import { savedWhere } from "../../text/format.ts";
 import { PLUGIN } from "../../plugin.ts";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
+import { ChoiceTable } from "./ChoiceTable.tsx";
 import { NAMES } from "./moveNotes.ts";
 import styles from "./MoveSteps.module.css";
 
@@ -231,25 +232,16 @@ export function Choices({
   return (
     <>
       <div className={styles.label}>{label}</div>
-      <div className={styles.choices}>
-        <div className={`${styles.choice} ${styles.choiceHead}`}>
-          <span />
-          <span>{head[0]}</span>
-          <span>{head[1]}</span>
-          <span>{head[2]}</span>
-        </div>
-        {rows.map((row) => (
-          <label key={row.name} className={row.included ? styles.choice : `${styles.choice} ${styles.off}`}>
-            <Checkbox checked={row.included} disabled={busy} onChange={() => onToggle(row)} />
-            <span className={styles.choiceName}>{row.name}</span>
-            <span>
-              {grouped(row.count)}
-              {unit}
-            </span>
-            <span>{row.included ? "Included" : "Left out"}</span>
-          </label>
-        ))}
-      </div>
+      <ChoiceTable
+        head={head}
+        rows={rows.map((row) => ({
+          name: row.name,
+          included: row.included,
+          cells: [`${grouped(row.count)}${unit}`, row.included ? "Included" : "Left out"],
+        }))}
+        busy={busy}
+        onToggle={(row) => onToggle(rows.find((r) => r.name === row.name)!)}
+      />
       {footnote && <p className={styles.quiet}>{footnote}</p>}
     </>
   );
