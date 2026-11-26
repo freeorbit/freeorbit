@@ -80,6 +80,14 @@ Screen fixes (Q-145). Added 2026-11-26 at Ken's ask, ahead of 36.
 - **Likely faults first.** Tell's "Connect to your new mailbox first" over a cut-off picker (seven screens); gm-accounts-flagged, gm-accounts-ai-find, gm-ai-tool-ask, dr-requests-extended and dr-requests-letter-ai clipped or squeezed; app-paused-resume opening Scan, not the checklist at its item (APP-11.2); gm-guides-confirm's count.
 - **Then the drifts.** Each of Q-145's other screens goes on a compare page: the frame is redrawn, or the app fixed, as the designer says.
 - **Screens.** Re-shot by name and accepted as each is settled.
+
+### 39i
+
+Frames on ListDetail. Added 2026-11-26 at Ken's ask, from 39h.
+
+- **The 37 frames.** Each frame that draws `.split` with a `fo-Box-panel` detail becomes the ListDetail piece the app uses: list, pane handle, and the detail container, so container rules match.
+- **How.** Capture the live markup on each Reach and map its classes to the frames' names, as 39h did for 11 frames.
+- **Screens.** A deep screen run, read against the redrawn frames.
 ### 38z
 
 State gaps, from [the gap register](../../design/gaps.md), and the first gates (D-DS-066).
@@ -337,3 +345,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-25: 39g2a done. Light review: PERF-079 fixed (one windowed list); Ken took a deep screen run: 269 accepted, 95 older drifts in Q-145, the Box row height to 39g2b. 39g2b is next.
 - 2026-11-26: 39g2b started. Chunk 36's other five stories got their test data (39g2a's start had refreshed only APP-43); Ken answered its nine questions as recommended (D-APP-095).
 - 2026-11-26: 39g2b done. Light review: MOD-321, NAME-028, CMT-083 fixed. Deep screen run: 280 accepted, 88 in Q-145, which goes to the new chunk 39h at Ken's ask.
+- 2026-11-26: 39h started. No story is stale; Ken chose to see all 88 screens on compare pages before any fix, moved Q-139 under 39h, and put the efficiency check after it.
+- 2026-11-26: 39h done. Ken settled all 88 held screens; Reaches and test data fixed, 11 frames redrawn, five app fixes. Deep review: four fixed, seven deferred. 39i (frames on ListDetail) is next.

@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: cd56711d on 2026-11-26, diff, plus uncommitted changes.
-Deep reviewed: 1443876a on 2026-11-25.
+Last reviewed: 185da2cc on 2026-11-26, diff, plus uncommitted changes.
+Deep reviewed: 185da2cc on 2026-11-26.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `4a8b543e..cd56711d` and uncommitted | 2026-11-26 | diff |
-| `1443876a..4a8b543e` and uncommitted | 2026-11-25 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,11 +26,19 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
+| [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
+| [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
+| [MOD-323](#mod-323) | Low | deferred | Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column | packages/ui-kit/src/layout/Box/Box.module.css:29 |
+| [UI-037](#ui-037) | Low | deferred | A confirm dialog's labelled consequence list is drawn two ways, and the app's copy lives in the catalog's stylesheet | apps/desktop/src/parts/DialogText.module.css:1 |
+| [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
+| [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
+| [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
+| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
 | [PERF-080](#perf-080) | Low | deferred | The shipping list builds and redraws every row on each tick | plugins/uplink/ui/src/pages/accounts/guide/ship/ShipRows.tsx:50 |
-| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [MOD-311](#mod-311) | Low | deferred | Call-the-latest-callback is written three ways, two writing a ref in render | plugins/uplink/ui/src/pages/accounts/guides/FindNew.tsx:58 |
 | [PERF-068](#perf-068) | Low | deferred | Review redraws and regroups every found guide on one tick | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:197 |
 | [UI-033](#ui-033) | Low | deferred | Four panes are blank while loading or cannot retry a failed load | plugins/downlink/ui/src/pages/requests/Requests.tsx:143 |
@@ -42,7 +47,6 @@ Three groups, by what is left to do:
 | [MOD-262](#mod-262) | Low | deferred | Uplink's Prepare is 114 lines and wires the archive actions twice | plugins/uplink/ui/src/pages/prepare/Prepare.tsx:45 |
 | [NAME-024](#name-024) | Low | deferred | Choices names both a ui-kit piece and Move's table of ticks | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:214 |
 | [MOD-307](#mod-307) | Low | deferred | Downlink copies a labelled form row between two pages, beside FormRow | plugins/downlink/ui/src/pages/prepare/Companies.module.css:122 |
-| [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
 | [PERF-072](#perf-072) | Low | deferred | Add a company calls the backend on every keystroke | plugins/downlink/ui/src/pages/prepare/AddCompany.tsx:40 |
 | [MOD-295](#mod-295) | Low | deferred | ChosenFiles' stylesheet holds BringTakeout's and Prepare's styles, exported as chosenStyles | plugins/uplink/ui/src/pages/prepare/ChosenFiles.tsx:86 |
 | [MOD-293](#mod-293) | Low | deferred | styles.input is named in two forms and no rule defines it | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx |
@@ -71,19 +75,158 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-083](#cmt-083) | Low | fixed | An old comment above .consequence still describes its grey box | apps/desktop/src/routes/catalog/Catalog.module.css:211 |
-| [NAME-028](#name-028) | Low | fixed | RowGroup names two types: the ui-kit's and the checklist's | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:7 |
-| [MOD-321](#mod-321) | Low | fixed | ListGroup and WindowedRows each draw the same strip-and-rows frame | packages/ui-kit/src/content/ListGroup/ListGroup.tsx:76 |
-| [UI-035](#ui-035) | Low | fixed | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
-| [TEST-062](#test-062) | Low | fixed | The paused-state table works out each row's launch choice from its name | tools/testdata/src/app/states.rs:311 |
-| [TEST-061](#test-061) | Low | fixed | Launch's fallback when Resume cannot resume jobs has no test | apps/desktop/src/router.tsx:46 |
-| [TEST-060](#test-060) | Low | fixed | One tellPeople test repeats the UI-031 test, and two still cast to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellParts.test.ts:55 |
-| [NAME-026](#name-026) | Low | fixed | RunPanel's local Rows has the ui-kit Rows' name | plugins/uplink/ui/src/pages/accounts/guides/RunPanel.tsx:28 |
-| [CMT-082](#cmt-082) | Low | fixed | Two docs and a comment still describe the plain Table | docs/design/design-system.md:168 |
-| [MOD-318](#mod-318) | Low | fixed | The Settings groups' Props type is declared twice | apps/desktop/src/routes/settings/LaunchGroup.tsx:12 |
-| [MOD-317](#mod-317) | Low | fixed | The checklist's panel ref is written and never read | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:41 |
+| [MOD-326](#mod-326) | Low | fixed | Three stylesheets write one selector twice, and one of the two values never applies | plugins/downlink/ui/src/pages/requests/Requests.module.css:111 |
+| [CMT-084](#cmt-084) | Low | fixed | AskStep's doc comment sits above FreshChoices, and AskStep has none | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
+| [NAME-029](#name-029) | Low | fixed | AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props | apps/desktop/src/routes/settings/AppearanceGroup.tsx:136 |
+| [PERF-082](#perf-082) | Low | fixed | Prepare's company lists draw every company, and a hand-over can bring up to 600 | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:239 |
 
 ## Open
+
+### MOD-325
+
+**Grouping rows into runs of one key is written three times in Uplink**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-26 |
+| Evidence | checklistRows.ts:40-51 groupRows, FindNew.tsx:10-18 groups, and Review.tsx:33-41 byRun each push onto the last group while the key matches. |
+| Why it matters | Three copies of one rule feed the same ListGroup. |
+| Suggestion | One runsBy(rows, keyOf, labelOf), beside ListGroup since it yields RowGroups, called from all three. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-324
+
+**Checklist and Requests keep their own shut-groups state beside useShutGroups**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-26 |
+| Evidence | useChecklistView.ts:18 and :55-62 hold their own Set and toggle; Requests.tsx:21, :181-182 hold a string[] and build new Set(collapsed) each render; useShutGroups (ListGroup.tsx:124-136) is used only by FindNew.tsx:71 and Review.tsx:291. |
+| Why it matters | The grouped list's open and closed state is written three ways, so a change to it is made three times. |
+| Suggestion | Have useShutGroups also return open(id), and use it in Requests and useChecklistView. |
+| Decision | Defer, 2026-11-26. |
+
+### UI-038
+
+**Downlink's Late and due soon draws its own box around its Rows frame**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Found | 2026-11-26 |
+| Evidence | .soon (Overview.module.css:9-15) draws a strong border, large corners, padding and fill around a Rows frame (LateAndSoon.tsx:17-48); .soonRow (:31-36) redraws Row's flex row; controls-allow.json:32-34 keeps .soon on the boxes allow list. |
+| Why it matters | D-DS-142 drops the outer box around a framed list; Scan was fixed for the same (UI-035). |
+| Suggestion | Drop .soon: a Rows frame with a RowsHead (label, date at rowsEnd), a RowsFoot (the more line), Row compact for each line; take .soon off the allow list. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-323
+
+**Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Found | 2026-11-26 |
+| Evidence | Box.tsx:41 documents rowsClass for a ul, but .rows (Box.module.css:29-34) sets no list reset. The reset is redone in Companies.module.css:45-49, HandoverDialog.module.css:38-44, Requests.module.css:151-155 and Gallery.module.css:46-50, :82-86; the tighter gap in Companies.module.css:55-58, HandoverDialog.module.css:46-50, Send.module.css:3-7; the name-and-detail column in Companies.module.css:68-85, HandoverDialog.module.css:52-69, Requests.module.css:191-206. |
+| Why it matters | Each new framed list on a ul copies three rules, against D-DS-140's pages use the pieces. |
+| Suggestion | Have .rows reset list styles, give rowClass/Row a gap size, and give Row a title-and-detail slot as SelectableRow has. |
+| Decision | Defer, 2026-11-26. |
+
+### UI-037
+
+**A confirm dialog's labelled consequence list is drawn two ways, and the app's copy lives in the catalog's stylesheet**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Found | 2026-11-26 |
+| Evidence | The app draws a keptLabel/removedLabel/plainLabel p and an Inset ul (DataDialogs.tsx:79-87 and four more, UpdatesGroup.tsx:117-125, CatalogDialogs.tsx:69-80, PluginDetail.tsx:257-262), with DialogText.module.css composing from Catalog.module.css:173-220. Uplink's FinishBackup.tsx:111-121 and FinishRetire.tsx:214-233 draw the same block with spans in an Inset, and Finish.module.css:167-189 repeats the label rules with another margin. |
+| Why it matters | One dialog block written twice has drifted; in Uplink the lines are spans, so a screen reader hears no list; shared dialog text depends on one route's stylesheet. |
+| Suggestion | One ui-kit piece for a labelled consequence list (tone danger, kept or plain; items as the Inset well on a ul, D-DS-144), used in both places; drop DialogText's composes. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-322
+
+**SectionLabel's look is restyled in about 20 stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SHARE |
+| Found | 2026-11-26 |
+| Evidence | SectionLabel draws muted small uppercase text with --letter-spacing-label; the same declarations are repeated in HandoverDialog.module.css:24-29, Companies.module.css:36-42, Requests.module.css:317-322, Ship.module.css:13-19, Guides.module.css:115-121, TellContacts.module.css:89-94, Finish.module.css:51-58, MoveSteps.module.css:61-67 and :247-253, and outside scope in Resume, AssistantPanel, Wait, Overview, BringMail, Setup, Prepare, ConnectForm. Guides already drifted to secondary text. |
+| Why it matters | A change to the label look must be made in each copy, and copies drift. |
+| Suggestion | Give SectionLabel a margin-free form and an `as` prop, and replace the page rules with it. |
+| Decision | Defer, 2026-11-26. |
+
+### ARCH-014
+
+**Plugin pages type the shell's routes by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md:292 (a plugin never depends on the shell) |
+| Found | 2026-11-26 |
+| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
+| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
+| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-306
+
+**The numbered step row is written in three files and two stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-26: the numbered step row is also drawn in FinishBackup.tsx:40-59, FinishWatch.tsx:79-102 and TellContacts' GuidedSteps (:429-458). |
+| Found | 2026-11-23 |
+| Evidence | NumberedStep, Setup.tsx:57, and Followup.tsx:73, with `.step` and `.body` copied. |
+| Why it matters | A change to a numbered step is made in each copy. |
+| Suggestion | One piece, in Uplink's parts or the ui-kit. |
+| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
+
+### MOD-249
+
+**Ten more changed components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. 2026-11-26: more components over 100 lines: TellContacts 102, FinishBackup 111, RequestPanel 104, ScanTab 110, FetchDialog 100. |
+| Found | 2026-11-20 |
+| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
+| Why it matters | Each body holds several screens or states at once. |
+| Suggestion | One split per component along the states it branches on (the review lists each). |
+| Decision | Defer, 2026-11-20. |
 
 ### PERF-081
 
@@ -149,23 +292,6 @@ Three groups, by what is left to do:
 | Why it matters | One tick costs the whole list. Developer build only, and no size is recorded for it. |
 | Suggestion | If the count can pass 500, window it with useRowWindow and TableGap as TellResults does, and add the count to the hot-paths data table. |
 | Decision | Defer, 2026-11-25. |
-
-### MOD-249
-
-**Ten more changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. |
-| Found | 2026-11-20 |
-| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
-| Why it matters | Each body holds several screens or states at once. |
-| Suggestion | One split per component along the states it branches on (the review lists each). |
-| Decision | Defer, 2026-11-20. |
 
 ### MOD-311
 
@@ -298,22 +424,6 @@ Three groups, by what is left to do:
 | Evidence | formRow, formLabel, and formField here and in Requests.module.css:225, with other widths. |
 | Why it matters | The copies do not follow a change to the piece. |
 | Suggestion | Give FormRow htmlFor and the width it lacks. |
-| Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
-### MOD-306
-
-**The numbered step row is written in three files and two stylesheets**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Found | 2026-11-23 |
-| Evidence | NumberedStep, Setup.tsx:57, and Followup.tsx:73, with `.step` and `.body` copied. |
-| Why it matters | A change to a numbered step is made in each copy. |
-| Suggestion | One piece, in Uplink's parts or the ui-kit. |
 | Decision | Defer to the next chunk that changes its page, 2026-11-23. |
 
 ### PERF-072
@@ -689,179 +799,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-083
+### MOD-326
 
-**An old comment above .consequence still describes its grey box**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-26: fixed in 39g2b: the old grey-box comment is gone. |
-| Found | 2026-11-26 |
-| Evidence | 'Plain lines in a grey box, as the dialog frames draw them' sits above the new Inset well comment; the rule no longer draws a box. |
-| Why it matters | Two comments say opposite things. |
-| Suggestion | Delete the old line. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### NAME-028
-
-**RowGroup names two types: the ui-kit's and the checklist's**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-26: fixed in 39g2b: the checklist's type is ServiceGroup. |
-| Found | 2026-11-26 |
-| Evidence | The ui-kit now exports type RowGroup; checklistRows.ts still declares interface RowGroup (with rows), used by Checklist.tsx and mapped into the ui-kit one. |
-| Why it matters | Two types with one name; an auto-import can pick the wrong one. |
-| Suggestion | Rename the checklist's type ServiceGroup. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### MOD-321
-
-**ListGroup and WindowedRows each draw the same strip-and-rows frame**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-26: fixed in 39g2b: ListGroup draws through WindowedRows; its frame, strips and line rule are WindowedRows' alone. |
-| Found | 2026-11-26 |
-| Evidence | WindowedRows.module.css and ListGroup.module.css hold the same .frame and .body rules and the same data-gap line rule; WindowedRows.tsx and ListGroup.tsx each build RowsHead, a WindowedList body and RowsFoot in a rowsClass frame. |
-| Why it matters | A change to the line between rows must be made in two stylesheets. |
-| Suggestion | Let ListGroup render WindowedRows with head, foot and bodyClassName, so it only maps groups to entries. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### UI-035
-
-**Scan's found list is still drawn inside a second box**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Note | 2026-11-26: fixed in 39g2b: Scan's list is one WindowedRows frame with its head strip; the found panel draws no box. |
-| Found | 2026-11-25 |
-| Evidence | ScanTab.module.css:43-52 .found draws a border, radius and fill; :61-70 .list inside draws a second border; :77-84 draws its own row lines; .list li:first-child { border-top: 0 } is written twice. D-DS-142 and D-DS-140 say one frame, drawn by the pieces. |
-| Why it matters | Scan shows the box-in-a-box D-DS-142 removes, and a page copy of the Rows frame. |
-| Suggestion | 39g2 redraws Scan (gm-accounts-scan): draw it with WindowedRows or WindowedList, take .found and .list off the boxes allow list, drop the duplicate rule. |
-| Decision | Accept, fix in 39g2, 2026-11-25. |
-
-### TEST-062
-
-**The paused-state table works out each row's launch choice from its name**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | 2026-11-25: fixed in 39g1: each paused-state row states its LaunchWhenPaused. |
-| Found | 2026-11-25 |
-| Evidence | states.rs:311-315 derives the expected choice with a match on the scenario name; the rows carry only the offered plugins. |
-| Why it matters | A new scenario whose name ends in -resume gets the wrong expectation silently. |
-| Suggestion | Add the expected LaunchWhenPaused as a third column of each row. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### TEST-061
-
-**Launch's fallback when Resume cannot resume jobs has no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | 2026-11-25: fixed in 39g1: afterResume in resumeOffer.ts, tested. |
-| Found | 2026-11-25 |
-| Evidence | router.tsx:46-51 redirects to /resume unless resumeJobs returns ok; resumeOffer.test.ts covers only launchTarget and journeyRoute. |
-| Why it matters | Where launch lands is UI logic a regression would only show in a screen check. |
-| Suggestion | Lift target plus resume result to a redirect into a pure function beside launchTarget and test its rows. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### TEST-060
-
-**One tellPeople test repeats the UI-031 test, and two still cast to Tell**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | 2026-11-25: fixed in 39g1: duplicate test and its casts removed. |
-| Found | 2026-11-25 |
-| Evidence | tellParts.test.ts:55-58 shows what :92-105 already shows; lines 48 and 57 call tellPeople(tell as unknown as Tell) though it takes Pick<Tell, 'people'>. |
-| Why it matters | The duplicate adds nothing and the casts hide that only people is needed. |
-| Suggestion | Delete the test at :55-58 and pass { people } without the cast. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### NAME-026
-
-**RunPanel's local Rows has the ui-kit Rows' name**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-25: fixed in 39g1: RunPanel's list is RunRows. |
-| Found | 2026-11-25 |
-| Evidence | RunPanel.tsx:28 declares function Rows, a windowed list of run services; the ui-kit exports Rows, used in Followup.tsx and FinishWatch.tsx. |
-| Why it matters | One word, two meanings within Uplink, as NAME-024. |
-| Suggestion | Rename it RunRows. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### CMT-082
-
-**Two docs and a comment still describe the plain Table**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-25: fixed in 39g1: design-system.md, pieces/content.md and MoveSteps.module.css describe the framed Table. |
-| Found | 2026-11-25 |
-| Evidence | design-system.md:168 says Table is plain or in its own frame; pieces/content.md:145 names --table-framed-head-padding and --table-framed-cell-padding, which no longer exist; MoveSteps.module.css:130 calls .table the check's Table, but ChoiceTable uses it too. |
-| Why it matters | A reader or look author looks for a plain form and knobs that do not exist. |
-| Suggestion | Say in its own frame, drop the framed knobs from content.md, and describe .table as a step's Table. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### MOD-318
-
-**The Settings groups' Props type is declared twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TYPES |
-| Note | 2026-11-25: fixed in 39g1: SaveGroupProps in routes/settings/saveGroup.ts. |
-| Found | 2026-11-25 |
-| Evidence | LaunchGroup.tsx:12 and AppearanceGroup.tsx:68 both declare Props = { busy; save }. |
-| Why it matters | If save's shape changes, both copies must change together. |
-| Suggestion | Export one type for a Settings group's props and use it in both. |
-| Decision | Accept, fix now, 2026-11-25. |
-
-### MOD-317
-
-**The checklist's panel ref is written and never read**
+**Three stylesheets write one selector twice, and one of the two values never applies**
 
 | Field | Value |
 | --- | --- |
@@ -869,10 +809,61 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-DEAD |
-| Note | 2026-11-25: fixed in 39g1: checklist panel ref removed; the fade's ref goes on the div. |
-| Found | 2026-11-25 |
-| Evidence | useChecklistView.ts:41 makes panel and line 99 returns it; Checklist.tsx:155-161 sets panel.current; nothing reads it since MOD-309. |
-| Why it matters | A reader looks for what uses the panel element. |
-| Suggestion | Drop panel from the hook and pass listFade as the div's ref. |
-| Decision | Accept, fix now, 2026-11-25. |
+| Note | 2026-11-26: .choices, .choiceDetail and .message are one rule each. |
+| Found | 2026-11-26 |
+| Evidence | Requests.module.css:111-113 .choices gap space-3 is overridden by :141-148 gap space-2; Catalog.module.css:185-193 writes .choiceDetail twice; TellContacts.module.css:62-66 and :70-73 split .message. |
+| Why it matters | A reader changing the gap may edit the rule that loses. |
+| Suggestion | Merge each pair into one rule, keeping the value that applies today. |
+| Decision | Accept, fix now, 2026-11-26. |
+
+### CMT-084
+
+**AskStep's doc comment sits above FreshChoices, and AskStep has none**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-26: the comment sits above export function AskStep. |
+| Found | 2026-11-26 |
+| Evidence | AskStep.tsx:10-11 stacks two doc comments above type FreshChoices; the first describes the AskStep component at :35, which has none. |
+| Why it matters | An editor shows the type with the component's description, and the component shows none. |
+| Suggestion | Move line 10 above export function AskStep. |
+| Decision | Accept, fix now, 2026-11-26. |
+
+### NAME-029
+
+**AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-26: the local wrapper is gone; options are {value,label} for the ui-kit Segmented. |
+| Found | 2026-11-26 |
+| Evidence | AppearanceGroup.tsx:2 imports Segmented as SharedSegmented; :136-158 declares a local Segmented mapping {id,label} to {value,label} and busy to disabled; LaunchGroup.tsx uses the ui-kit Segmented directly. |
+| Why it matters | Segmented means two things in one folder, and the Settings groups draw one control two ways. |
+| Suggestion | Store ACCENTS and LOOK_ROWS options as {value,label}, use the ui-kit Segmented, drop the wrapper. |
+| Decision | Accept, fix now, 2026-11-26. |
+
+### PERF-082
+
+**Prepare's company lists draw every company, and a hand-over can bring up to 600**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-WINDOW |
+| Note | 2026-11-26: Your list and No contact yet are WindowedList as="ul" (CompanyLists.tsx). |
+| Found | 2026-11-26 |
+| Evidence | `YourList` (CompanyLists.tsx:239) and FromUplink's No contact yet (:190) map every company into a plain ul. The hand-over offers every visible checklist row (handover.rs:21-25; HandoverDialog.tsx:60 says up to 600). D-DS-138 left these lists unwindowed on the 500 figure. |
+| Why it matters | After a 600-row hand-over, Prepare builds every row, past PERF-WINDOW's 500 line. No measure shows it past the 200 ms open budget. |
+| Suggestion | Either raise Downlink's company figure in hot-paths to 600, or draw both lists with WindowedList as="ul" as HandoverDialog does. Time a Prepare open with 600 handed-over companies to settle it. |
+| Decision | Accept, fix now, 2026-11-26. |
 

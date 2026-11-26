@@ -191,21 +191,43 @@ pub fn northbank_own() -> OwnGuide {
 }
 
 /// S5's added task's own sections.
+/// S5's added task: three sections, so the editor shows closed ones with
+/// their step counts (gm-accounts-edit-guide).
 fn loyalty_own() -> OwnGuide {
     OwnGuide::Sections {
-        sections: vec![GuideSection {
-            heading: "Karte kündigen".into(),
-            body: GuideBody::Steps {
-                steps: vec![
-                    "Open Settings, then Rewards.".into(),
-                    "Choose Close card. DLPH-D23-CANARY-OWNGUIDE-5".into(),
-                ],
+        sections: vec![
+            GuideSection {
+                heading: "Karte kündigen".into(),
+                body: GuideBody::Steps {
+                    steps: vec![
+                        "Open Settings, then Rewards.".into(),
+                        "Choose Close card. DLPH-D23-CANARY-OWNGUIDE-5".into(),
+                    ],
+                },
+                links: vec![link(
+                    "Rewards DLPH-D23-OWN-LINK-3",
+                    "https://help.etsy.invalid/rewards",
+                )],
             },
-            links: vec![link(
-                "Rewards DLPH-D23-OWN-LINK-3",
-                "https://help.etsy.invalid/rewards",
-            )],
-        }],
+            GuideSection {
+                heading: "Steps".into(),
+                body: GuideBody::Steps {
+                    steps: vec![
+                        "Sign in on the web.".into(),
+                        "Open Rewards, then Card.".into(),
+                        "Confirm the closing.".into(),
+                    ],
+                },
+                links: Vec::new(),
+            },
+            GuideSection {
+                heading: "Card alerts to keep".into(),
+                body: GuideBody::Steps {
+                    steps: vec!["Open Alerts.".into(), "Keep the statement alert.".into()],
+                },
+                links: Vec::new(),
+            },
+        ],
         sources: Vec::new(),
     }
 }
@@ -310,11 +332,22 @@ pub fn netflix_own() -> OwnGuide {
     }
 }
 
-/// `gmail-updates-catalog-v2`: own guides, and S1's saved over an older guide.
+/// S1's added task in `gmail-updates-catalog-v2`.
+pub const CARD_ALERTS: &str = "Card alerts";
+
+/// `gmail-updates-catalog-v2`: own guides, S1's saved over an older guide,
+/// and S1's added task.
 fn catalog_v2(core: &Core) -> Result<(), CoreError> {
     own_guides(core)?;
     let ctx = core.context(UPLINK)?;
     uplink::save_guide_with(&ctx, NETFLIX, CE, netflix_own(), &older_netflix()?)?;
+    // S1's added task, a tab beside ours (gm-accounts-own-guide).
+    uplink::add_task_with(
+        &ctx,
+        NETFLIX,
+        CARD_ALERTS,
+        &local::d23_catalog(Profile::Tiny),
+    )?;
     Ok(())
 }
 

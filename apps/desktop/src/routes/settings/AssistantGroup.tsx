@@ -59,7 +59,7 @@ export function AssistantGroup() {
               <Pill tone="progress">Downloading</Pill>
               <Button size="small" onClick={() => void act(() => unwrap(commands.cancelModelDownload()))}>Cancel</Button>
             </div>
-            <Progress className={styles.progress} label="Downloaded so far" value={download.percent} max={100} tone="accent" />
+            <Progress className={styles.progress} label="Downloaded so far" value={download.percent} max={100} tone="progress" />
           </div>
         </FormRow>
       ) : (

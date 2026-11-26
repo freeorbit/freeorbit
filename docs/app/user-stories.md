@@ -122,13 +122,13 @@ As an everyday user, I want to reopen the app and land back on the same step, so
 Acceptance:
 
 - Given I paused or the app was closed, the next launch offers to resume the in-progress journey.
-- Resume opens the same plugin, phase, and item I left.
+- Resume opens the same plugin and phase I left.
 - The step finishes with AI off.
 - With two journeys paused, launch offers the last one used and lists the other.
 - When the paused journey's plugin is off or waits on a permission line, launch offers to turn it on or approve; when it is uninstalled, no resume is offered.
 - Given Settings says When a move is paused: Resume, launch opens the last used journey with no question, unless its plugin is off or waits on a permission line; Go to the catalog opens the catalog; Ask me, the default, offers to resume.
 - The resume offer says where in Settings to stop it asking.
-- With Go to the catalog chosen, the paused journey is kept, and opening its plugin later goes back to the same phase and item.
+- With Go to the catalog chosen, the paused journey is kept, and opening its plugin later goes back to the same phase.
 
 ### APP-23. Step help
 

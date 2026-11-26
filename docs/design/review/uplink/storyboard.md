@@ -646,7 +646,8 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (16) · [Move](#move)
    - The deletion was started on Google's page on a date
    - The app cannot see whether Google finished it
    - The still-to-do count with Go to Accounts
-   - Open Google's delete page again; watching goes on until stopped
+   - Open Google's delete page again
+   - Watch waits on a newer Takeout, so it says nothing of watching on
    - Signed out in a screen run (D-DS-036)
 91. **gm-finish-failed** (GM-21). Finish when its state cannot be read.
    - A failed Placeholder: the reason, and Try again (39c)

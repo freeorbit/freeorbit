@@ -9,6 +9,14 @@
   min-height: 0;
 }
 
+/* What to do first, above the list and the message: as tall as it needs, so
+   both stay in view (39h, Q-145). */
+.goFirst {
+  display: flex;
+  flex: none;
+  --placeholder-padding: var(--space-3);
+}
+
 /* The ui-kit's SplitPanes lays out the columns and the handle (D-DS-041). */
 .layout {
   flex: 1;
@@ -51,16 +59,13 @@
   min-width: 0;
 }
 
-.message {
-  border-radius: var(--radius-large);
-  padding: var(--space-4);
-  background: var(--color-surface);
-}
-
 /* The message sits in a panel, as the frames' `.panel`. The results are the
    framed Table alone (D-DS-142). */
 .message {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface);
   box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 

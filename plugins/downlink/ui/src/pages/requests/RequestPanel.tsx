@@ -7,7 +7,7 @@ import { PLUGIN } from "../../plugin.ts";
 import { contactLine } from "../../text/companyLines.ts";
 import { RemoveDialog } from "../../parts/RemoveDialog.tsx";
 import { today } from "../../text/today.ts";
-import { AskStep } from "./AskStep.tsx";
+import { AskStep, type FreshChoices, useNewChoices } from "./AskStep.tsx";
 import { CloseDialog } from "./follow/CloseDialog.tsx";
 import { ClosedStep } from "./follow/ClosedStep.tsx";
 import { type FollowMode, openingFollow } from "./follow/followLines.ts";
@@ -137,6 +137,7 @@ export function RequestPanel({
     });
   }
 
+  const choices = useNewChoices(view);
   const sent = Boolean(view?.sentOn);
   const closed = view?.follow.closed ?? null;
   const changed = (next: RequestView) => {
@@ -147,12 +148,13 @@ export function RequestPanel({
   const atFollow = sent && (follow !== null || closed !== null);
   return (
     <section className={styles.panel}>
-      <RequestTitle row={row} view={view} busy={busy} onRemove={() => setRemoving(true)} />
+      <RequestTitle row={row} view={view} law={(view ? view.law : choices.fresh?.law) ?? null} busy={busy} onRemove={() => setRemoving(true)} />
       <RequestPath view={view} stage={stage} follow={follow} atFollow={atFollow} onFollow={setFollow} />
 
       <StageStep
         row={row}
         view={view}
+        choices={choices}
         stage={stage}
         follow={follow}
         busy={busy}
@@ -188,12 +190,26 @@ export function RequestPanel({
 }
 
 /** The open request's title row: its name, its law, what it asks, and Remove or how it closed. */
-function RequestTitle({ row, view, busy, onRemove }: { row: RequestRow; view: RequestView | null; busy: boolean; onRemove: () => void }) {
+function RequestTitle({
+  row,
+  view,
+  law,
+  busy,
+  onRemove,
+}: {
+  row: RequestRow;
+  view: RequestView | null;
+  /** The request's law, or for one not started yet the law where the user lives. */
+  law: string | null;
+  busy: boolean;
+  onRemove: () => void;
+}) {
   const closed = view?.follow.closed ?? null;
+  const byHand = view ? view.law == null : row.byHand;
   return (
     <div className={styles.titleRow}>
       <h2 className={styles.title}>{row.company.name}</h2>
-      <Pill tone="neutral">{view ? (view.law ?? "By hand") : row.byHand ? "By hand" : "Not started"}</Pill>
+      {(byHand || law) && <Pill tone="neutral">{byHand ? "By hand" : law}</Pill>}
       <span className={styles.muted}>{view?.rights.length ? row.asked.join(", ") : contactLine(row.company.contact)}</span>
       {!closed && (
         <span className={styles.pushRight}>
@@ -215,6 +231,7 @@ function RequestTitle({ row, view, busy, onRemove }: { row: RequestRow; view: Re
 function StageStep({
   row,
   view,
+  choices,
   stage,
   follow,
   busy,
@@ -228,6 +245,7 @@ function StageStep({
 }: {
   row: RequestRow;
   view: RequestView | null;
+  choices: FreshChoices;
   stage: Stage;
   follow: FollowMode | null;
   busy: boolean;
@@ -255,7 +273,7 @@ function StageStep({
   }
   if (sent && view && follow) return <FollowStep key={follow} view={view} mode={follow} onMode={onFollow} onView={onView} />;
   if (sent && view) return <WaitStep view={view} onView={onView} onFollow={onFollow} onClose={onClose} />;
-  if (stage === "ask") return <AskStep row={row} view={view} busy={busy} onNext={onRights} />;
+  if (stage === "ask") return <AskStep row={row} view={view} {...choices} busy={busy} onNext={onRights} />;
   if (stage === "letter" && view) return <LetterStep view={view} onView={onView} onBack={() => onStage("ask")} onNext={() => onStage("send")} />;
   if (stage === "send" && view) return <SendStep view={view} onBack={() => onStage("letter")} onSent={onView} />;
   return null;

@@ -44,7 +44,7 @@ Each starts from an empty app home with DS-GM-23 `tiny`, Mara, AI off, no model,
 | `gmail-updates-fresh` | Scanned with catalog v1. S12 added by name. Every service is to do. Help strip shown. No service opened |
 | `gmail-updates-midway` | From fresh: S2 and S5 done, S6 skipped, S10 delete account instead, S7 unsubscribe. Newsletters group collapsed. No filter |
 | `gmail-updates-own-guides` | From midway, own guides on four services.<br>• S2 Change email: own sections, two link buttons, two sources from a saved proposal<br>• S4 Unsubscribe and S11 Change email: own notes<br>• S5: added task "Close loyalty card", with sections |
-| `gmail-updates-catalog-v2` | From `gmail-updates-own-guides`, updated to catalog v2.<br>• S2 Change email shows "our guide was updated"<br>• S1 Change email: own sections saved over our 2025-01-01 guide<br>• One step differs, so the app shows "Our guide was updated" (R-GM-89) |
+| `gmail-updates-catalog-v2` | From `gmail-updates-own-guides`, updated to catalog v2.<br>• S2 Change email shows "our guide was updated"<br>• S1 Change email: own sections saved over our 2025-01-01 guide<br>• One step differs, so the app shows "Our guide was updated" (R-GM-89)<br>• S1: added task "Card alerts", with no guide yet |
 | `gmail-updates-downlink-on` | Midway, with Downlink installed and on. Nothing sent yet |
 | `gmail-updates-downlink-added` | From downlink-on: Lumen Credit Union added by name, with no guide. Nothing sent yet |
 | `gmail-updates-downlink-sent` | From downlink-on: S1, S2, and S3 sent once |
