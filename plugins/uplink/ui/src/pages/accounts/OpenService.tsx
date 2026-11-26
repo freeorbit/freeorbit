@@ -6,7 +6,7 @@ import { Button, Choices, Icon, Pill, PinnedFoot, SectionLabel } from "@freeorbi
 import { subtitle } from "../../text/format.ts";
 import { CategoryMenu } from "./checklist/ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./guide/GuideEditor.tsx";
-import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./guide/ServiceGuide.tsx";
+import { GuideActions, GuideView, MergedRow, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./guide/ServiceGuide.tsx";
 import styles from "./OpenService.module.css";
 
 /** Where the category came from, in words beside its pill (GM-14.10). */
@@ -33,6 +33,7 @@ export function OpenService({
   next,
   onCategory,
   onStatus,
+  onSplit,
   onNext,
   onRemove,
   onGuideChanged,
@@ -43,6 +44,7 @@ export function OpenService({
   next?: FoundService;
   onCategory: (organization: string, categoryId: string) => void;
   onStatus: (organization: string, statusId: string) => void;
+  onSplit: (organization: string) => void;
   onNext: () => void;
   onRemove: () => void;
   onGuideChanged: () => void;
@@ -102,6 +104,9 @@ export function OpenService({
         )}
       </div>
       <WhyLine row={row} facts={subtitle(row)} />
+      {row.parts.length > 1 && (
+        <MergedRow parts={row.parts.length} busy={busy} onSplit={() => onSplit(row.organization)} />
+      )}
       <UpdatedNote state={guide} />
       <TaskTabs state={guide} onAdded={() => setEditing("sections")}>
         <GuideView state={guide} organization={row.organization} name={row.name} onEdit={setEditing} />

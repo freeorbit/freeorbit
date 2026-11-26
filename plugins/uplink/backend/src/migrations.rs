@@ -20,6 +20,10 @@ mod released_migrations {
         "b046e54142651062",
         // Chunk CH-40: the wrote-team kind (D-GM-201).
         "4a2815701bca0800",
+        // Chunk CH-41: merged rows, their pointer and the split (D-GM-202).
+        "a214b9fcb65591f2",
+        // Chunk CH-41: merge a store scanned before 0005 (GM-43.1).
+        "678320423c43146b",
     ];
 
     #[test]

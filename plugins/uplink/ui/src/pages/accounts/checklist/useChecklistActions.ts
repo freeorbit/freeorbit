@@ -87,6 +87,7 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
     resume: () => changeJobs(() => unwrap(commands.resumeJobs(PLUGIN))),
     setServiceStatus: (organization: string, statusId: string) =>
       apply(() => unwrap(commands.uplinkSetServiceStatus(organization, statusId))),
+    splitService: (organization: string) => apply(() => unwrap(commands.uplinkSplitService(organization))),
     setCategory: (organization: string, categoryId: string) =>
       apply(() => unwrap(commands.uplinkSetServiceCategory(organization, categoryId))),
     moveService: (organization: string, direction: Direction) =>

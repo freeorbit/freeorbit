@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-26
+Updated: 2026-11-27
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -103,6 +103,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-11-27, CH-41.** `gmail-scan-complete` counts 27 rows, as `gmail-discover-scanned` does; no designer run.
 - **2026-11-26, CH-40.** The importance order, for GM-14, GM-15, GM-36, and GM-43; G-GM-28 to G-GM-31 answered (D-GM-204 to D-GM-207).
   - DS-GM-29 gains a Score column and F12 to F16; F5 and F11 placed by the first kind that maps.
   - Three `gmail-discover-` states, two merge fixtures, and R-GM-240; discover split into a folder.

@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-26: 39i done; next 36, then 19j |
-| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-26: CH-40 done; next CH-41, then CH-42 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-27: CH-41 done; next CH-42 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
 ## Chunks
@@ -33,7 +33,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-41 | One row per company | GM-43 | Uplink | Rows of one company under two domain endings shown as one, and a split that keeps what I set. | None | Not started | Ready: CH-40's score is in. D-GM-190, D-GM-194, D-GM-202, D-GM-204 to D-GM-206. |
 | CH-42 | Suggest categories | GM-42 | Uplink | Suggest categories with Claude, from name and domains only, marked until I confirm or move it; its account answer feeds the score. | None | Not started | Ready: CH-40's score is in. Builds DS-GM-40's GT21, whose third service holds the assistant's answer. D-GM-191 to D-GM-193, D-GM-196 to D-GM-198, D-GM-203. |
 | 36 | Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j | Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |

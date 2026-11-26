@@ -205,6 +205,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::accounts::uplink_move_category,
         commands::uplink::accounts::uplink_reset_service_order,
         commands::uplink::accounts::uplink_set_service_status,
+        commands::uplink::accounts::uplink_split_service,
         commands::uplink::accounts::uplink_add_service,
         commands::uplink::accounts::uplink_remove_service,
         commands::uplink::accounts::uplink_export_checklist,

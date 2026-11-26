@@ -151,6 +151,37 @@ impl Org {
         }
     }
 
+    /// Fold another part into this merged row, whose key is `lead` (GM-43.1):
+    /// counts add, the days span both, the kinds and the hosts join, and the
+    /// newer unsubscribe link is kept. A part's link not on the lead's site
+    /// is marked, so it never shows as the merged row's own (SEC-112). The
+    /// name stays the lead's.
+    pub(crate) fn take_part(&mut self, lead: &str, part: Org) {
+        self.count += part.count;
+        for day in part.earliest.iter().chain(part.latest.iter()) {
+            self.note_day(day);
+        }
+        self.kinds.extend(part.kinds);
+        for host in part.domains {
+            keep(&mut self.domains, host);
+        }
+        for address in part.addresses {
+            keep(&mut self.addresses, address);
+        }
+        if let Some(theirs) = part.unsubscribe {
+            let newer = self.unsubscribe.as_ref().is_none_or(|kept| {
+                (theirs.at, theirs.date.as_str()) > (kept.at, kept.date.as_str())
+            });
+            if newer {
+                let on_site = link_host(&theirs.link).is_some_and(|host| under_domain(&host, lead));
+                self.unsubscribe = Some(Unsubscribe {
+                    off_site: theirs.off_site || !on_site,
+                    ..theirs
+                });
+            }
+        }
+    }
+
     /// A display name ranked above the one kept replaces it.
     fn note_name(&mut self, name: &str, rank: i64) {
         if rank > self.name_rank {
@@ -207,6 +238,19 @@ fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<(String, bool)> {
         .or_else(|| pick(true, false))
         .or_else(|| pick(false, true))
         .or_else(|| pick(false, false))
+}
+
+/// The host a kept unsubscribe link goes to: a web link's host, or the
+/// domain of a mailto address.
+fn link_host(link: &str) -> Option<String> {
+    let url = url::Url::parse(link).ok()?;
+    if url.scheme() == "mailto" {
+        let address = url.path();
+        return address
+            .rsplit_once('@')
+            .map(|(_, host)| host.to_lowercase());
+    }
+    url.host_str().map(str::to_lowercase)
 }
 
 /// Names before the @ that are a team, not a person (D-GM-207): writing to

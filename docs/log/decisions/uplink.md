@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-208 | 2026-11-27 | A merged row's status buttons may fall below the pane's fold at 800 px; the pane scrolls, and One company stays its own box. | Ken chose to keep it 2026-11-27: the pane scrolls below the breakpoint (APP-25), and a merged row is rare. | active |
 | D-GM-207 | 2026-11-26 | G-GM-30: is a team address a fixed list of names before the @? Yes, a fixed list | support, help, service, customercare, claims, billing, accounts, enquiries, contact, hello, info, bookings, orders, members, team, sales, admin. | active |
 | D-GM-206 | 2026-11-26 | G-GM-31: both parts have the same amount of mail. Whose status, category, and guides does the joined row show? The part the scan saw first, and sent mail counts | A fixed choice that never flips between scans; counting sent mail matches the order. | active |
 | D-GM-205 | 2026-11-26 | G-GM-29: is the name match blind to capitals, so "Orbitfare" and "orbitfare" are one name? Yes, blind to capitals | As adding a service by name already is. | active |

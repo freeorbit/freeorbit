@@ -557,7 +557,7 @@ fn ranks(ctx: &PluginContext) -> Result<StoredRanks, PluginError> {
 
 /// The checklist's rows, unsorted.
 fn read_bare(ctx: &PluginContext) -> Result<Vec<BareRow>, PluginError> {
-    let (map, _) = crate::services::scan::visible_orgs(ctx)?;
+    let (map, _, _) = crate::services::scan::visible_orgs(ctx)?;
     Ok(map
         .iter()
         .map(|(organization, org)| org.bare(organization))

@@ -69,6 +69,9 @@ pub struct FoundService {
     /// address (D-GM-201), for Find new (MOD-334).
     pub only_wrote: bool,
     pub wrote_team: bool,
+    /// A merged row's parts: their organizations, the lead first,
+    /// which open shows with Split (GM-43). Empty for a row of its own.
+    pub parts: Vec<String>,
     /// Seen hosts. The scan list does not render these.
     pub domains: Vec<String>,
     /// Seen addresses. The scan list does not render these.
@@ -324,16 +327,23 @@ pub(crate) fn newest_scanned(ctx: &PluginContext) -> Result<Option<String>, Plug
     ctx.with_db(|conn| Ok(crate::services::store::newest_scanned(conn)?))
 }
 
-/// The rows on the checklist, and the names the user added.
-pub(crate) type VisibleOrgs = (BTreeMap<String, Org>, BTreeMap<String, String>);
+/// The rows on the checklist, the names the user added, and each merged
+/// row's parts (GM-43).
+pub(crate) type VisibleOrgs = (
+    BTreeMap<String, Org>,
+    BTreeMap<String, String>,
+    crate::services::store::Merged,
+);
 
 /// The one definition of what is on the checklist: rows the scan shows,
-/// watched senders the user accepted (GM-21), and services added by name
-/// (GM-32). Unsorted, with the added ones also listed by name.
+/// one organization's parts as one merged row (GM-43), watched senders the user
+/// accepted (GM-21), and services added by name (GM-32). Unsorted, with the
+/// added ones also listed by name.
 pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginError> {
     // `is_visible`'s rule, read in the database (PERF-005, MOD-227); a test
     // holds the two together.
-    let mut map = ctx.with_db(|conn| Ok(crate::services::store::scanned_visible(conn)?))?;
+    let (mut map, merged) =
+        ctx.with_db(|conn| Ok(crate::services::store::scanned_visible(conn)?))?;
     for (organization, org) in crate::finish::watch::accepted(ctx)? {
         map.entry(organization).or_insert(org);
     }
@@ -341,7 +351,7 @@ pub(crate) fn visible_orgs(ctx: &PluginContext) -> Result<VisibleOrgs, PluginErr
     for (organization, name) in &added {
         map.insert(organization.clone(), Org::named(name.clone()));
     }
-    Ok((map, added))
+    Ok((map, added, merged))
 }
 
 /// One row's facts for finding its shipped guide, with no sorting.
@@ -369,9 +379,10 @@ pub(crate) fn visible_row(
             addresses: org.addresses,
         }));
     }
-    // One row by its key, not every row read to find it (PERF-005).
+    // One row by its key, not every row read to find it (PERF-005). A part
+    // of a merged row is not on the checklist by itself (GM-43).
     let found = ctx
-        .with_db(|conn| Ok(crate::services::store::scanned_one(conn, organization)?))?
+        .with_db(|conn| Ok(crate::services::store::listed_one(conn, organization)?))?
         .filter(is_visible);
     let org = match found {
         Some(org) => Some(org),
@@ -408,7 +419,7 @@ pub fn for_list(mut status: ScanStatus) -> ScanStatus {
 pub(crate) fn load_visible(
     ctx: &PluginContext,
 ) -> Result<(Vec<FoundService>, crate::services::placement::ListOrder), PluginError> {
-    let (map, added) = visible_orgs(ctx)?;
+    let (map, added, merged) = visible_orgs(ctx)?;
     let marked = crate::services::checklist::statuses(ctx)?;
     let bare: Vec<crate::services::placement::BareRow> = map
         .iter()
@@ -424,6 +435,10 @@ pub(crate) fn load_visible(
                 .copied()
                 .unwrap_or_default();
             let is_added = added.contains_key(&decoration.organization);
+            let parts = merged
+                .get(&decoration.organization)
+                .cloned()
+                .unwrap_or_default();
             Some(FoundService {
                 organization: decoration.organization,
                 name: decoration.name,
@@ -440,6 +455,7 @@ pub(crate) fn load_visible(
                 reasons: decoration.score.reasons,
                 only_wrote: decoration.only_wrote,
                 wrote_team: decoration.wrote_team,
+                parts,
                 domains: org.domains.iter().cloned().collect(),
                 addresses: org.addresses.iter().cloned().collect(),
                 status_label: status.label().to_owned(),
@@ -495,6 +511,7 @@ mod visible_tests {
         let mut by_sql: Vec<String> = ctx
             .with_db(|conn| Ok(crate::services::store::scanned_visible(conn)?))
             .unwrap()
+            .0
             .into_keys()
             .collect();
         by_rule.sort();

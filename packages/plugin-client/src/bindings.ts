@@ -416,6 +416,11 @@ export const commands = {
 	uplinkResetServiceOrder: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_reset_service_order")),
 	/**  Record what the user did with one service. This does not log in or send mail (GM-17). */
 	uplinkSetServiceStatus: (organization: string, status: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_set_service_status", { organization, status })),
+	/**
+	 *  Split a row of one company back into its parts, each with what was set
+	 *  on it. The split sticks across a rescan and a plugin update (GM-43).
+	 */
+	uplinkSplitService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_split_service", { organization })),
 	/**  Add a service the scan missed, by name (GM-32). */
 	uplinkAddService: (name: string) => typedError<ServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_service", { name })),
 	/**  Remove a service the user added, with its status (GM-32). */
@@ -1585,6 +1590,11 @@ export type FoundService_Deserialize = {
 	 */
 	onlyWrote: boolean,
 	wroteTeam: boolean,
+	/**
+	 *  A merged row's parts: their organizations, the lead first,
+	 *  which open shows with Split (GM-43). Empty for a row of its own.
+	 */
+	parts: string[],
 	/**  Seen hosts. The scan list does not render these. */
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */
@@ -1626,6 +1636,11 @@ export type FoundService_Serialize = {
 	 */
 	onlyWrote: boolean,
 	wroteTeam: boolean,
+	/**
+	 *  A merged row's parts: their organizations, the lead first,
+	 *  which open shows with Split (GM-43). Empty for a row of its own.
+	 */
+	parts: string[],
 	/**  Seen hosts. The scan list does not render these. */
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */

@@ -21,6 +21,12 @@ pub const F1: &str = "ledgerline.test";
 pub const F7: &str = "quietco.test";
 pub const F9: &str = "kindred-savings.test";
 pub const F10: &str = "chorus.test";
+/// F12's part recorded early; the one with more mail is `mail::F12_FIRST_HOST` (GM-43).
+pub const F12_EARLY: &str = "orbitfare.invalid";
+/// The records `gmail-discover-parts-recorded` plants on F12's early part,
+/// each with its marker (R-GM-240).
+pub const F12_EARLY_TASK: &str = "Loyalty points";
+pub const F12_EARLY_GUIDE: &str = "DLPH-D29-CANARY-OWN-F12 My steps for the early part.";
 /// The names `gmail-discover-added` types, edge blanks and all.
 pub const SPOTIFY_TYPED: &str = "  spotify ";
 pub const LUMEN: &str = "Lumen Credit Union";
@@ -42,7 +48,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-discover-scanned",
-            about: "DS-GM-29 tiny is scanned with the shipped catalog: 22 rows, S1 to S11 and F1 to F11, with both explanations shown. The archive is unchanged.",
+            about: "DS-GM-29 tiny is scanned with the shipped catalog: 27 rows, S1 to S11 and F1 to F16, F12 one row of two endings, with both explanations shown. The archive is unchanged.",
             states: &["gmail-discover-scanned"],
             build: scanned,
         },
@@ -51,6 +57,18 @@ pub fn all() -> Vec<Scenario> {
             about: "From gmail-discover-scanned: Chorus moved to Social, Quietco to Work, Kindred Savings dragged above Ledgerline, and both explanations hidden.",
             states: &["gmail-discover-arranged"],
             build: arranged,
+        },
+        Scenario {
+            name: "gmail-discover-parts-recorded",
+            about: "DS-GM-29 tiny-early is scanned, and F12's orbitfare.invalid row has a record of each kind: Done, moved to Finance, my Change email guide, and the added task Loyalty points.",
+            states: &["gmail-discover-parts-recorded"],
+            build: parts_recorded,
+        },
+        Scenario {
+            name: "gmail-discover-merged",
+            about: "From gmail-discover-parts-recorded, DS-GM-29 tiny is read and scanned: F12 is one row of both endings, showing the orbitfare.test part's to do, Shopping, and no own guide.",
+            states: &["gmail-discover-merged"],
+            build: merged,
         },
         Scenario {
             name: "gmail-discover-added",
@@ -73,6 +91,11 @@ pub fn file_name(profile: Profile) -> String {
 /// Pick and read DS-GM-29, continue the summary, and open Accounts on the scan.
 fn read(core: &Core, profile: Profile) -> Result<(), CoreError> {
     gmail_prepare_started(core)?;
+    read_archive(core, profile)
+}
+
+/// Pick and read a DS-GM-29 profile in place of the archive read before.
+fn read_archive(core: &Core, profile: Profile) -> Result<(), CoreError> {
     let path = core.data_dir().join(file_name(profile));
     let bytes = zip_bytes(&files(profile, DEFAULT_SEED), DEFAULT_SEED).map_err(other)?;
     write_file(&path, &bytes).map_err(other)?;
@@ -159,6 +182,46 @@ fn arranged(core: &Core) -> Result<(), CoreError> {
     drag_above(core, F9, F1)?;
     core.set_help_hidden(UPLINK, SCAN_HELP, true)?;
     core.set_help_hidden(UPLINK, CHECKLIST_HELP, true)?;
+    Ok(())
+}
+
+/// F12's early part, scanned alone and recorded, each record with its
+/// marker (R-GM-240).
+fn parts_recorded(core: &Core) -> Result<(), CoreError> {
+    read(core, Profile::TinyEarly)?;
+    let ctx = core.context(UPLINK)?;
+    crate::read_scan(&ctx, &mut || false)?;
+    uplink::set_status(&ctx, F12_EARLY, "done")?;
+    uplink::set_category(&ctx, F12_EARLY, "finance")?;
+    uplink::save_guide(
+        &ctx,
+        F12_EARLY,
+        uplink::TaskId::ChangeEmail.id(),
+        uplink::OwnGuide::Sections {
+            sections: vec![uplink::GuideSection {
+                heading: "My steps".into(),
+                body: uplink::GuideBody::Paragraph {
+                    text: F12_EARLY_GUIDE.into(),
+                },
+                links: Vec::new(),
+            }],
+            sources: Vec::new(),
+        },
+    )?;
+    uplink::add_task(&ctx, F12_EARLY, F12_EARLY_TASK)?;
+    core.set_help_hidden(UPLINK, CHECKLIST_HELP, false)?;
+    core.set_journey_place(UPLINK, "accounts", "checklist")?;
+    Ok(())
+}
+
+/// The full `tiny` read over the recorded part: F12's parts join (GM-43).
+fn merged(core: &Core) -> Result<(), CoreError> {
+    parts_recorded(core)?;
+    // The user forgets the early archive and picks the full one, as Prepare offers.
+    core.apply(UPLINK, &uplink::forget_archive_steps())?;
+    read_archive(core, Profile::Tiny)?;
+    crate::read_scan(&core.context(UPLINK)?, &mut || false)?;
+    core.set_journey_place(UPLINK, "accounts", "checklist")?;
     Ok(())
 }
 

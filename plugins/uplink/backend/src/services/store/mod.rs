@@ -13,6 +13,7 @@ use crate::services::scan::{Org, Unsubscribe};
 
 mod order;
 mod own;
+mod parts;
 
 pub(crate) use order::{
     add_service, added, added_order, categories, category_ranks, positions, remove_added,
@@ -24,6 +25,9 @@ pub(crate) use own::{
 };
 #[cfg(feature = "dev-catalog")]
 pub(crate) use own::{panel_guides, PanelGuide};
+#[cfg(test)]
+pub(crate) use parts::kept_apart;
+pub(crate) use parts::{fold_parts, listed_one, merge_parts, split};
 
 /// Where the archive's scan facts come from, beside the watch's.
 const ARCHIVE: &str = "archive";
@@ -102,15 +106,23 @@ pub(crate) fn scanned(conn: &Connection) -> Result<BTreeMap<String, Org>> {
     collect_orgs(conn, &format!("{SCAN_SELECT} WHERE {FROM_ARCHIVE}"), [])
 }
 
-/// The organizations the archive's scan shows (PERF-005).
-pub(crate) fn scanned_visible(conn: &Connection) -> Result<BTreeMap<String, Org>> {
+/// The organizations the archive's scan shows (PERF-005), the parts of
+/// one merged row folded into its lead, with each merged row's parts (GM-43).
+pub(crate) fn scanned_visible(conn: &Connection) -> Result<(BTreeMap<String, Org>, Merged)> {
     // SCAN_SELECT, FROM_ARCHIVE, and VISIBLE are constants above (FREE-SQL).
-    collect_orgs(
+    let mut shown = collect_orgs(
         conn,
-        &format!("{SCAN_SELECT} WHERE {FROM_ARCHIVE} AND {VISIBLE}"),
+        &format!(
+            "{SCAN_SELECT} WHERE {FROM_ARCHIVE} AND {VISIBLE} AND service.merged_into_id IS NULL"
+        ),
         [],
-    )
+    )?;
+    let merged = fold_parts(conn, &mut shown)?;
+    Ok((shown, merged))
 }
+
+/// Each merged row's parts, lead first, by the lead's organization (GM-43).
+pub(crate) type Merged = BTreeMap<String, Vec<String>>;
 
 /// One organization the archive's scan found, by its key (PERF-005).
 pub(crate) fn scanned_one(conn: &Connection, organization: &str) -> Result<Option<Org>> {
@@ -148,7 +160,7 @@ pub(crate) fn unsubscribe_for(
     conn: &Connection,
     organization: &str,
 ) -> Result<Option<Unsubscribe>> {
-    Ok(scanned_one(conn, organization)?.and_then(|org| org.unsubscribe))
+    Ok(listed_one(conn, organization)?.and_then(|org| org.unsubscribe))
 }
 
 /// How far the scan got: messages scanned, and whether it reached the end.
@@ -261,6 +273,7 @@ pub(crate) fn save_scan(
     }
     if finished {
         prune(conn)?;
+        merge_parts(conn)?;
     }
     Ok(())
 }
@@ -276,13 +289,13 @@ pub(crate) fn clear_archive_scan(conn: &Connection) -> Result<()> {
 }
 
 /// Delete each service with nothing left on it: no scan facts, not added or
-/// proposed, to do, no category or place, and no row of any table that
+/// proposed, to do, no category or place, not split (GM-43.4), and no row of any table that
 /// cascades from it (D-GM-172).
 fn prune(conn: &Connection) -> Result<()> {
     conn.execute(
         "DELETE FROM service
          WHERE added_name IS NULL AND proposal_state IS NULL AND status = 'todo'
-           AND category IS NULL AND position IS NULL
+           AND category IS NULL AND position IS NULL AND is_kept_apart = 0
            AND NOT EXISTS (SELECT 1 FROM service_scan WHERE service_id = service.id)
            AND NOT EXISTS (SELECT 1 FROM own_task WHERE service_id = service.id)
            AND NOT EXISTS (SELECT 1 FROM own_guide WHERE service_id = service.id)
@@ -460,6 +473,48 @@ mod timing {
         println!(
             "scan save, 5,000 organizations: {:?} each",
             start.elapsed() / 3
+        );
+    }
+
+    /// CH-41: a finished save, which also prunes and merges one organization's
+    /// parts (GM-43), at 100,000 stored organizations (`MAX_DISTINCT`), every
+    /// tenth sharing a name and label with the one before. Run by hand:
+    /// `cargo test -p freeorbit-uplink time_a_finished_scan_save -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing"]
+    fn time_a_finished_scan_save() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let orgs: std::collections::BTreeMap<String, super::Org> = (0
+            ..crate::mail::limits::MAX_DISTINCT)
+            .map(|n| {
+                let label = format!("org{:06}", n - n % 10 * usize::from(n % 10 == 1));
+                let key = format!("{label}.{}", if n % 10 == 1 { "invalid" } else { "test" });
+                let name = label.clone();
+                (key.clone(), super::test_org(&name, 3, "invoice", &key, ""))
+            })
+            .collect();
+        let start = std::time::Instant::now();
+        ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs)?))
+            .unwrap();
+        let save = start.elapsed();
+        let start = std::time::Instant::now();
+        ctx.with_tx(|conn| Ok(super::prune(conn)?)).unwrap();
+        let prune = start.elapsed();
+        let start = std::time::Instant::now();
+        ctx.with_tx(|conn| Ok(super::merge_parts(conn)?)).unwrap();
+        let first = start.elapsed();
+        let start = std::time::Instant::now();
+        ctx.with_tx(|conn| Ok(super::merge_parts(conn)?)).unwrap();
+        let join = start.elapsed();
+        println!("save {save:?}; prune {prune:?}");
+        let start = std::time::Instant::now();
+        let shown = crate::scan_status(&ctx, None).unwrap();
+        println!(
+            "{} organizations: the first join {first:?}; a join with nothing to change {join:?}; the checklist read, {} rows: {:?}",
+            orgs.len(),
+            shown.services.len(),
+            start.elapsed()
         );
     }
 }
