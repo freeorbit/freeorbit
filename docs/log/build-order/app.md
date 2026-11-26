@@ -347,3 +347,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-26: 39g2b done. Light review: MOD-321, NAME-028, CMT-083 fixed. Deep screen run: 280 accepted, 88 in Q-145, which goes to the new chunk 39h at Ken's ask.
 - 2026-11-26: 39h started. No story is stale; Ken chose to see all 88 screens on compare pages before any fix, moved Q-139 under 39h, and put the efficiency check after it.
 - 2026-11-26: 39h done. Ken settled all 88 held screens; Reaches and test data fixed, 11 frames redrawn, five app fixes. Deep review: four fixed, seven deferred. 39i (frames on ListDetail) is next.
+- 2026-11-26: 39i started at Ken's ask, after weighing a drop: 28 frames move to ListDetail (the Requests ones by their wrapper, the checklist and catalog ones from the live markup); the five dialog frames keep their plain page behind the dim.
+- 2026-11-26: 39i done. 28 frames on ListDetail; light review, CMT-085 fixed; the 28 screens accepted. 36 is next.

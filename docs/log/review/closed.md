@@ -8,6 +8,10 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-326](closed/2026-W48.md#mod-326) | Low | verified | Three stylesheets write one selector twice, and one of the two values never applies | plugins/downlink/ui/src/pages/requests/Requests.module.css:111 |
+| [CMT-084](closed/2026-W48.md#cmt-084) | Low | verified | AskStep's doc comment sits above FreshChoices, and AskStep has none | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
+| [NAME-029](closed/2026-W48.md#name-029) | Low | verified | AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props | apps/desktop/src/routes/settings/AppearanceGroup.tsx:136 |
+| [PERF-082](closed/2026-W48.md#perf-082) | Low | verified | Prepare's company lists draw every company, and a hand-over can bring up to 600 | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:239 |
 | [MOD-317](closed/2026-W48.md#mod-317) | Low | verified | The checklist's panel ref is written and never read | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:41 |
 | [MOD-318](closed/2026-W48.md#mod-318) | Low | verified | The Settings groups' Props type is declared twice | apps/desktop/src/routes/settings/LaunchGroup.tsx:12 |
 | [CMT-082](closed/2026-W48.md#cmt-082) | Low | verified | Two docs and a comment still describe the plain Table | docs/design/design-system.md:168 |
