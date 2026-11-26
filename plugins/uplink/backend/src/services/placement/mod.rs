@@ -14,6 +14,9 @@ use specta::Type;
 
 use crate::services::catalog::{Catalog, Category, Service};
 
+mod moves;
+pub use moves::{move_category, move_service, reset_order, set_category};
+
 /// The kinds of mail the scan records, each spelled once (MOD-333). The
 /// `service_kind` table's check lists the same, and a test holds them together.
 pub mod kind {
@@ -73,6 +76,8 @@ pub struct CategoryOption {
 pub enum CategorySource {
     You,
     List,
+    /// The assistant's suggestion, not yet confirmed (GM-42.6).
+    Assistant,
     Mail,
     /// Unsorted: nothing placed it.
     None,
@@ -184,17 +189,20 @@ pub fn is_government(host: &str) -> bool {
 }
 
 /// A row's category as the list places it against a catalog: the user's move,
-/// then the catalog's, then a kind rule (GM-14). The list and the open
+/// then the catalog's, then the assistant's suggestion not yet confirmed
+/// (GM-42.6, D-GM-215), then a kind rule (GM-14). The list and the open
 /// service's suggested task both use this, so they agree (MOD-086).
-pub(crate) fn placed_category(
-    row: &BareRow,
-    catalog: &Catalog,
-    choices: &BTreeMap<String, Category>,
-) -> Category {
-    choices
-        .get(&row.organization)
-        .copied()
-        .unwrap_or_else(|| classify(row, catalog).category)
+pub(crate) fn placed_category(row: &BareRow, catalog: &Catalog, choices: &Choices) -> Category {
+    if let Some(moved) = choices.moved.get(&row.organization) {
+        return *moved;
+    }
+    let listed = catalog
+        .hit(&row.organization, &row.domains, &row.addresses)
+        .is_some();
+    match choices.suggested.get(&row.organization) {
+        Some(suggested) if !listed => *suggested,
+        _ => classify(row, catalog).category,
+    }
 }
 
 /// Catalog name and category, or the scan name and a kind suggestion.
@@ -277,7 +285,7 @@ pub fn decorate(
                 kinds: &row.kinds,
                 first: row.first.as_deref(),
                 last: row.last.as_deref(),
-                assistant_account: false,
+                assistant_account: choices.accounts.contains(&row.organization),
             };
             (
                 row.organization.as_str(),
@@ -309,6 +317,7 @@ pub fn decorate(
             let (group_position, position) =
                 positions.get(&organization).copied().unwrap_or((0, 0));
             let source = source_of(row, catalog, &choices, class.category);
+            let assistant_account = choices.accounts.contains(&organization);
             let score = scores.get(organization.as_str()).cloned().unwrap_or(
                 crate::services::importance::Score {
                     points: 0,
@@ -316,7 +325,7 @@ pub fn decorate(
                 },
             );
             Decoration {
-                only_wrote: crate::services::importance::only_wrote(&row.kinds, false),
+                only_wrote: crate::services::importance::only_wrote(&row.kinds, assistant_account),
                 wrote_team: row.kinds.contains(kind::WROTE_TEAM),
                 organization,
                 name: class.name,
@@ -336,16 +345,18 @@ pub fn decorate(
 fn source_of(
     row: &BareRow,
     catalog: &Catalog,
-    choices: &BTreeMap<String, Category>,
+    choices: &Choices,
     category: Category,
 ) -> CategorySource {
-    if choices.contains_key(&row.organization) {
+    if choices.moved.contains_key(&row.organization) {
         CategorySource::You
     } else if catalog
         .hit(&row.organization, &row.domains, &row.addresses)
         .is_some()
     {
         CategorySource::List
+    } else if choices.suggested.contains_key(&row.organization) {
+        CategorySource::Assistant
     } else if category == Category::Unsorted {
         CategorySource::None
     } else {
@@ -402,143 +413,48 @@ fn layout(
     out
 }
 
-/// Move a service to a category (GM-14).
-pub fn set_category(
-    ctx: &PluginContext,
-    organization: &str,
-    category_id: &str,
-) -> Result<(), PluginError> {
-    let category = Category::parse(category_id)
-        .ok_or_else(|| PluginError::Other(format!("no category `{category_id}`")))?;
-    require_service(ctx, organization)?;
-    ctx.with_db(|conn| {
-        Ok(crate::services::store::set_category(
-            conn,
-            organization,
-            category.id(),
-        )?)
-    })
-}
-
-/// Move a service up or down in its group (GM-15).
-pub fn move_service(
-    ctx: &PluginContext,
-    organization: &str,
-    direction: &str,
-) -> Result<(), PluginError> {
-    let delta = direction_delta(direction)?;
-    let rows = read_bare(ctx)?;
-    require_in(&rows, organization)?;
-    let (decorations, _) = decorate(ctx, &rows)?;
-    let index = rows
-        .iter()
-        .position(|row| row.organization == organization)
-        .unwrap();
-    let category = decorations[index].category;
-    let mut places: Vec<(u32, String)> = rows
-        .iter()
-        .zip(&decorations)
-        .filter(|(_, decoration)| decoration.category == category)
-        .map(|(row, decoration)| (decoration.position, row.organization.clone()))
-        .collect();
-    places.sort();
-    let mut group: Vec<String> = places.into_iter().map(|(_, org)| org).collect();
-    swap(&mut group, organization, delta);
-    write_service_ranks(ctx, &group)
-}
-
-/// Move a category up or down (GM-15).
-pub fn move_category(
-    ctx: &PluginContext,
-    category_id: &str,
-    direction: &str,
-) -> Result<(), PluginError> {
-    let category = Category::parse(category_id)
-        .ok_or_else(|| PluginError::Other(format!("no category `{category_id}`")))?;
-    let delta = direction_delta(direction)?;
-    let rows = read_bare(ctx)?;
-    let (decorations, _) = decorate(ctx, &rows)?;
-    let shown: BTreeSet<Category> = decorations.iter().map(|item| item.category).collect();
-    let stored = ranks(ctx)?;
-    let category_ranks = &stored.categories;
-    let mut order: Vec<Category> = Category::SUGGESTED.to_vec();
-    order.sort_by_key(|item| {
-        category_ranks
-            .get(item.id())
-            .copied()
-            .unwrap_or(i64::from(item.position()))
-    });
-    let Some(index) = order.iter().position(|item| *item == category) else {
-        return Ok(());
-    };
-    // Empty groups are not on screen, so a move passes the next group the user can see.
-    let mut target = index as isize + delta;
-    while target >= 0 && (target as usize) < order.len() && !shown.contains(&order[target as usize])
-    {
-        target += delta;
-    }
-    if target < 0 || target >= order.len() as isize {
-        return Ok(());
-    }
-    order.swap(index, target as usize);
-    let ids: Vec<&str> = order.iter().map(|item| item.id()).collect();
-    ctx.with_tx(|conn| Ok(crate::services::store::set_category_ranks(conn, &ids)?))
-}
-
-/// Go back to the suggested order (GM-15).
-pub fn reset_order(ctx: &PluginContext) -> Result<(), PluginError> {
-    ctx.with_db(|conn| Ok(crate::services::store::reset_order(conn)?))
-}
-
-fn direction_delta(direction: &str) -> Result<isize, PluginError> {
-    match direction {
-        "earlier" => Ok(-1),
-        "later" => Ok(1),
-        _ => Err(PluginError::Other(
-            "Say whether to move it earlier or later.".into(),
-        )),
-    }
-}
-
-fn swap(order: &mut [String], organization: &str, delta: isize) {
-    let Some(index) = order.iter().position(|item| item == organization) else {
-        return;
-    };
-    let target = index as isize + delta;
-    if target < 0 || target >= order.len() as isize {
-        return;
-    }
-    order.swap(index, target as usize);
-}
-
-fn write_service_ranks(ctx: &PluginContext, group: &[String]) -> Result<(), PluginError> {
-    ctx.with_tx(|conn| Ok(crate::services::store::set_positions(conn, group)?))
-}
-
-fn require_service(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
-    let rows = read_bare(ctx)?;
-    require_in(&rows, organization)
-}
-
-fn require_in(rows: &[BareRow], organization: &str) -> Result<(), PluginError> {
-    if rows.iter().any(|row| row.organization == organization) {
-        Ok(())
-    } else {
-        Err(PluginError::Other(
-            crate::services::scan::NOT_LISTED.to_owned(),
-        ))
-    }
-}
-
 /// The categories the user moved rows to, by row key (GM-14).
-pub(crate) fn choices(ctx: &PluginContext) -> Result<BTreeMap<String, Category>, PluginError> {
-    let stored = ctx.with_db(|conn| Ok(crate::services::store::categories(conn)?))?;
-    Ok(stored
+/// What decides a row's category besides the catalog and its mail.
+pub(crate) struct Choices {
+    /// The categories the user moved services to, or confirmed (GM-14.11).
+    pub moved: BTreeMap<String, Category>,
+    /// The assistant's suggestions not yet confirmed (GM-42.6).
+    pub suggested: BTreeMap<String, Category>,
+    /// The services the assistant said the user likely holds an account at,
+    /// which count as an account kind in the score (GM-15.9).
+    pub accounts: std::collections::BTreeSet<String>,
+}
+
+pub(crate) fn choices(ctx: &PluginContext) -> Result<Choices, PluginError> {
+    let (stored, answers) = ctx.with_db(|conn| {
+        Ok((
+            crate::services::store::categories(conn)?,
+            crate::services::store::suggestions(conn)?,
+        ))
+    })?;
+    let moved = stored
         .into_iter()
         .filter_map(|(organization, category)| {
             Category::parse(&category).map(|category| (organization, category))
         })
-        .collect())
+        .collect();
+    let suggested = answers
+        .iter()
+        .filter(|(_, answer)| !answer.is_confirmed)
+        .filter_map(|(organization, answer)| {
+            Category::parse(&answer.category).map(|category| (organization.clone(), category))
+        })
+        .collect();
+    let accounts = answers
+        .into_iter()
+        .filter(|(_, answer)| answer.account == "yes")
+        .map(|(organization, _)| organization)
+        .collect();
+    Ok(Choices {
+        moved,
+        suggested,
+        accounts,
+    })
 }
 
 struct StoredRanks {
@@ -613,7 +529,7 @@ mod tests {
     // MOD-333: every kind token is one the service_kind table's check allows.
     #[test]
     fn every_kind_is_in_the_tables_check() {
-        let sql = include_str!("../../migrations/0004-wrote-team.sql");
+        let sql = include_str!("../../../migrations/0004-wrote-team.sql");
         for (token, _) in KIND_LABELS {
             assert!(sql.contains(&format!("'{token}'")), "{token}");
         }

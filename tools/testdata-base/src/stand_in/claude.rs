@@ -29,6 +29,65 @@ fn guides_request(request: &Value) -> Option<Value> {
     serde_json::from_str(&text[start..]).ok()
 }
 
+/// Suggest categories' request (GM-42), from the data block its system
+/// prompt carries.
+fn suggest_request(request: &Value) -> Option<Value> {
+    let system = request["system"][0]["text"].as_str()?;
+    if !system.starts_with("# Suggest a category for each service") {
+        return None;
+    }
+    let text = last_user_text(request);
+    let start = text.find('{')?;
+    serde_json::from_str(&text[start..]).ok()
+}
+
+/// A key holding this fails its whole request as overloaded (DS-GM-24's
+/// `claude-suggest-fail`).
+pub const SUGGEST_FAIL_MARK: &str = "overloaded";
+
+/// DS-GM-24's `claude-suggest-mixed`: each service sent gets a category from
+/// its name, newsletters with no account; the third gets a category not in
+/// the set, every fourth an odd account answer, and one answer names a
+/// service that was not sent.
+fn suggest_reply(request: &Value) -> Option<Value> {
+    let asked = suggest_request(request)?;
+    let services = asked["services"].as_array()?;
+    let mut answers: Vec<Value> = services
+        .iter()
+        .enumerate()
+        .map(|(n, service)| {
+            let key = service["key"].as_str().unwrap_or_default();
+            let name = service["name"].as_str().unwrap_or_default().to_lowercase();
+            let has = |words: &[&str]| words.iter().any(|w| name.contains(w) || key.contains(w));
+            let category = if n == 2 {
+                "Insurance"
+            } else if has(&["health", "clinic", "dental", "pharm"]) {
+                "health"
+            } else if has(&[
+                "bank", "saving", "ledger", "insur", "fund", "letting", "pay",
+            ]) {
+                "finance"
+            } else if has(&["gov", "permit", "council"]) {
+                "government"
+            } else if has(&["news", "digest", "weekly", "gazette", "chorus"]) {
+                "newsletters"
+            } else if has(&["tune", "stream", "box"]) {
+                "subscriptions"
+            } else {
+                "social"
+            };
+            let account = match (n % 4 == 3, category) {
+                (true, _) => "maybe",
+                (false, "newsletters") => "no",
+                _ => "yes",
+            };
+            json!({ "key": key, "category": category, "account": account })
+        })
+        .collect();
+    answers.push(json!({ "key": "github.com", "category": "work", "account": "yes" }));
+    Some(json!({ "services": answers }))
+}
+
 /// A Guides reply built from the request, and the pages it says were read.
 /// Most services get a guide on their own domain (DS-GM-40's GT1); a few
 /// domains stand for the roles that must not be kept (GT3, GT11).
@@ -202,6 +261,27 @@ pub fn messages(script: &Script, head: &str, body: &str) -> (&'static str, Strin
         let start = json!({ "type": "message_start", "message": { "usage": { "input_tokens": 100, "output_tokens": 1 } } });
         let end = json!({ "type": "message_delta", "delta": { "stop_reason": "end_turn" }, "usage": { "output_tokens": 50 } });
         return ("200 OK", format!("data: {start}\n\ndata: {delta}\n\ndata: {end}\n\ndata: {{\"type\":\"message_stop\"}}\n\n"), Duration::ZERO);
+    }
+    if let Some(reply) = suggest_reply(&request) {
+        if body.contains(SUGGEST_FAIL_MARK) {
+            let error = json!({
+                "type": "error",
+                "error": { "type": "overloaded_error", "message": "Overloaded" },
+                "request_id": "req_stand_in",
+            });
+            return ("529 Overloaded", error.to_string(), Duration::ZERO);
+        }
+        content.push(json!({ "type": "text", "text": reply.to_string() }));
+        let reply = json!({
+            "model": request["model"],
+            "stop_reason": "end_turn",
+            "content": content,
+            "usage": {
+                "input_tokens": 1200, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0,
+                "output_tokens": 600, "server_tool_use": { "web_search_requests": 0 },
+            },
+        });
+        return ("200 OK", reply.to_string(), Duration::ZERO);
     }
     let guide = guide_reply(&request);
     let pace = if guide.is_some() {

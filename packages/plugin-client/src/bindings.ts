@@ -421,6 +421,18 @@ export const commands = {
 	 *  on it. The split sticks across a rescan and a plugin update (GM-43).
 	 */
 	uplinkSplitService: (organization: string) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_split_service", { organization })),
+	/**  What Suggest categories would send, and its estimate. Nothing is sent (GM-42.3). */
+	uplinkSuggestPreview: () => typedError<SuggestPreview, CommandError>(__TAURI_INVOKE("uplink_suggest_preview")),
+	/**
+	 *  Suggest categories, after its confirmation: the user's one yes covers
+	 *  this run's requests (D-GM-119), and the run is a plugin job (GM-42).
+	 */
+	uplinkSuggestCategories: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_suggest_categories")),
+	/**
+	 *  Make the assistant's suggestions the user's own: these services', or
+	 *  with none named, every one still marked (GM-42.11, GM-42.12).
+	 */
+	uplinkConfirmSuggestions: (organizations: string[] | null) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_confirm_suggestions", { organizations })),
 	/**  Add a service the scan missed, by name (GM-32). */
 	uplinkAddService: (name: string) => typedError<ServiceAdded_Serialize, CommandError>(__TAURI_INVOKE("uplink_add_service", { name })),
 	/**  Remove a service the user added, with its status (GM-32). */
@@ -733,7 +745,9 @@ export type CategoryOption = {
  *  Where a row's category came from (GM-14.10): the user's move, our list,
  *  or the kind rule and a government ending, which read the user's mail.
  */
-export type CategorySource = "you" | "list" | "mail" | 
+export type CategorySource = "you" | "list" | 
+/**  The assistant's suggestion, not yet confirmed (GM-42.6). */
+"assistant" | "mail" | 
 /**  Unsorted: nothing placed it. */
 "none";
 
@@ -3807,6 +3821,24 @@ export type StateView_Serialize = {
 export type Status = "not-sent" | "sent" | "acknowledged" | "waiting-on-id" | "extended" | "answered-in-full" | "answered-in-part" | "refused" | 
 /**  Closed as done or given up (DR-14). It leaves the open counts and the late list. */
 "closed";
+
+/**  What the confirmation shows before anything is sent (GM-42.3). */
+export type SuggestPreview = {
+	services: SuggestService[],
+	requests: number,
+	estimateCents: number,
+	/**
+	 *  The most the run can cost: core stops each request at its share, so
+	 *  no run passes it (SEC-098). There is no cap to set (D-GM-219).
+	 */
+	mostCents: number,
+};
+
+/**  One service as the confirmation lists it: what is sent, and nothing else. */
+export type SuggestService = {
+	name: string,
+	domains: string[],
+};
 
 export type TakeoutSummary = {
 	/**  A JavaScript number holds these counts exactly. */

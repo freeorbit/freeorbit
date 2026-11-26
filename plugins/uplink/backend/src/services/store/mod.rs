@@ -14,6 +14,7 @@ use crate::services::scan::{Org, Unsubscribe};
 mod order;
 mod own;
 mod parts;
+mod suggestion;
 
 pub(crate) use order::{
     add_service, added, added_order, categories, category_ranks, positions, remove_added,
@@ -28,6 +29,7 @@ pub(crate) use own::{panel_guides, PanelGuide};
 #[cfg(test)]
 pub(crate) use parts::kept_apart;
 pub(crate) use parts::{fold_parts, listed_one, merge_parts, split};
+pub(crate) use suggestion::{confirm, save_suggestions, suggestions};
 
 /// Where the archive's scan facts come from, beside the watch's.
 const ARCHIVE: &str = "archive";
@@ -305,7 +307,8 @@ fn prune(conn: &Connection) -> Result<()> {
            AND NOT EXISTS (SELECT 1 FROM guide_flag WHERE service_id = service.id)
            AND NOT EXISTS (SELECT 1 FROM guide_tick WHERE service_id = service.id)
            AND NOT EXISTS (SELECT 1 FROM guide_check_tick WHERE service_id = service.id)
-           AND NOT EXISTS (SELECT 1 FROM guide_delete_ask WHERE service_id = service.id)",
+           AND NOT EXISTS (SELECT 1 FROM guide_delete_ask WHERE service_id = service.id)
+           AND NOT EXISTS (SELECT 1 FROM category_suggestion WHERE service_id = service.id)",
         [],
     )?;
     Ok(())

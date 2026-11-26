@@ -31,6 +31,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [provider.md](provider.md) | Choose a provider; Set up the new account | DS-GM-30 | GM-03, GM-04, GM-06, GM-24 |
 | [retire/](retire/README.md) | Monitor stragglers; Retire Gmail | DS-GM-37 | GM-21, GM-22, GM-23 |
 | [shared/](shared/README.md) | Every area | DS-GM-39 | GM-11, GM-20, GM-21, GM-23 |
+| [suggest.md](suggest.md) | Optional assistant | none | GM-42 |
 | [updates/](updates/README.md) | Guided account updates; Advanced options (the export) | DS-GM-23 | GM-16, GM-17, GM-18, GM-27, GM-31, GM-33, GM-34 |
 <!-- /areas -->
 
@@ -103,6 +104,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-11-27, CH-42.** GM-42 refreshed: DS-GM-24 gains the Claude stub's two suggest scripts, six input classes, three fixtures, and three `gmail-suggest-` states; R-GM-241 new, R-GM-78 widened; G-GM-32 to G-GM-36 answered (D-GM-209 to D-GM-216); two GM-42 lines added.
 - **2026-11-27, CH-41.** `gmail-scan-complete` counts 27 rows, as `gmail-discover-scanned` does; no designer run.
 - **2026-11-26, CH-40.** The importance order, for GM-14, GM-15, GM-36, and GM-43; G-GM-28 to G-GM-31 answered (D-GM-204 to D-GM-207).
   - DS-GM-29 gains a Score column and F12 to F16; F5 and F11 placed by the first kind that maps.

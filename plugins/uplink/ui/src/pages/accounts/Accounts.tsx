@@ -21,6 +21,7 @@ import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
 import { guidesNote, scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { GuidesTab } from "./guides/GuidesTab.tsx";
+import { SuggestDialog } from "./guides/SuggestDialog.tsx";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
@@ -48,8 +49,11 @@ async function loadAccounts() {
     unwrap(commands.uplinkPrepareStatus()),
     unwrap(commands.appState()),
   ]);
-  const guides = app.assistantOn ? await unwrap(commands.uplinkGuides()) : null;
-  return { scan, tell, fromGmail: prepare.mailFromGmail, guides };
+  const [guides, claude] = app.assistantOn
+    ? await Promise.all([unwrap(commands.uplinkGuides()), unwrap(commands.claudeState())])
+    : [null, null];
+  // Suggest categories needs the assistant on and Claude connected (GM-42.2).
+  return { scan, tell, fromGmail: prepare.mailFromGmail, guides, canSuggest: Boolean(claude?.connected) };
 }
 
 /** `old` when `next` holds the same data, so React skips the redraw. */
@@ -120,6 +124,7 @@ function TabActions({
   sendTo,
   busy,
   onShowHelp,
+  onSuggest,
   onExport,
 }: {
   showHelp: boolean;
@@ -127,6 +132,8 @@ function TabActions({
   sendTo: ReactNode;
   busy: boolean;
   onShowHelp: () => void;
+  /** Suggest categories, on the checklist with AI on and Claude connected (GM-42.2). */
+  onSuggest?: () => void;
   onExport: () => void;
 }) {
   return (
@@ -140,6 +147,12 @@ function TabActions({
       {hasServices && (
         <>
           {sendTo}
+          {onSuggest && (
+            <Button size="small" onClick={onSuggest} disabled={busy}>
+              <Icon name="assistant" size="small" />
+              Suggest categories
+            </Button>
+          )}
           <Button size="small" onClick={onExport} disabled={busy}>
             <Icon name="export" size="small" />
             Export
@@ -211,6 +224,7 @@ function ChecklistTab({
           onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
           onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
           onSplit={(organization) => void actions.splitService(organization)}
+          onConfirm={(organization) => void actions.confirmSuggestions(organization)}
           onMove={(organization, direction) => void actions.moveService(organization, direction)}
           onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
           onReset={() => void actions.resetOrder()}
@@ -243,6 +257,8 @@ export function Accounts() {
   const [tell, setTell] = useState<TellSummary | null>(null);
   const [fromGmail, setFromGmail] = useState(false);
   const [guides, setGuides] = useState<GuidesView | null>(null);
+  const [canSuggest, setCanSuggest] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const actions = useChecklistActions(setStatus);
   const { busy, error } = actions;
   const sendTo = useSendTo(busy);
@@ -256,6 +272,7 @@ export function Accounts() {
     setTell((old) => keepIfSame(old, next.tell));
     setFromGmail(next.fromGmail);
     setGuides((old) => keepIfSame(old, next.guides));
+    setCanSuggest(next.canSuggest);
   });
   // With no scan state yet, Scan and Checklist say so instead of guessing (UI-032).
   const unread = !status && (tab === "scan" || tab === "checklist");
@@ -288,11 +305,24 @@ export function Accounts() {
             sendTo={sendTo.buttons}
             busy={busy}
             onShowHelp={() => void help.set(false)}
+            onSuggest={canSuggest && tab === "checklist" ? () => setSuggesting(true) : undefined}
             onExport={() => void actions.exportChecklist()}
           />
         }
       />
       {sendTo.line}
+      {suggesting && (
+        <SuggestDialog
+          busy={busy}
+          error={error}
+          onCancel={() => setSuggesting(false)}
+          onSuggest={() =>
+            void actions.suggestCategories().then((started) => {
+              if (started) setSuggesting(false);
+            })
+          }
+        />
+      )}
       {actions.saved && (
         <p className={styles.saved} role="status">
           {actions.saved}

@@ -51,7 +51,7 @@ A passing run's stub log holds, for each service, only its name, its own domains
 
 | State | What is already done |
 | --- | --- |
-| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub; nothing fetched; ticks untouched; cap never set; GT21's third holds a Suggest categories answer of yes |
+| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub.<br>• Nothing fetched; ticks untouched; cap never set<br>• GT21's third holds a Suggest categories yes, once GT21 is built (Q-150) |
 | `gmail-gtab-no-claude` | As `gmail-gtab-first-open`, with Claude not connected |
 | `gmail-gtab-confirm` | `gmail-gtab-first-open`, default ticks, Fetch pressed; the confirmation is open with the $5.00 cap |
 | `gmail-gtab-running` | `gmail-gtab-confirm`, then Fetch; two services done with guides stored, a third in progress at the stub |

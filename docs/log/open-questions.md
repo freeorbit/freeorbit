@@ -90,6 +90,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-143 | Is a windowed list worth it for Tell at thousands of contacts, given its memory? | owner | developer | GM-19 | 2026-11-24 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
 | Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
+| Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 |
 
 
 
@@ -241,4 +242,7 @@ Every question the app and its plugins have not settled, in one table under the 
   - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
   - Frame and app differ in words, links, or a button: `dr-overview-start`, `dr-overview`, `dr-requests-ask` (Q-127), `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
   - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
+  - CH-42's deep run, 2026-11-27: the flag dialog on `gm-accounts-flag` draws behind the checklist and the progress panel, its title and reason field hidden; `gmail-updates-catalog-v2` and `app-handover-sent` scroll Skip below the fold, as D-GM-208 accepts for a merged row.
+  - Frames with AI on and Claude connected lack the Suggest categories button the app now shows beside Export (D-GM-196): `gm-accounts-found`, `gm-accounts-found-mine`, `gm-accounts-flag`, `gm-accounts-flagged`, `gm-accounts-own-guide`.
   - Screens with no frame, which a reader could not judge from their description: `gmail-gtab-first-open`, `-no-claude`, `-stopped`, `-refused`, `-cap-reached`, `-review`, `gmail-updates-midway`, `gmail-ask-guides`, `gmail-ask-why-no-model`, `gmail-overview-copying`, `downlink-handover-once`, `-removed`, `-no-uplink`.
+- **Q-150.** Revisit when: the next chunk that changes DS-GM-23 small

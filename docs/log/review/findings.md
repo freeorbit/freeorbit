@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 59d25efd on 2026-11-27, diff, plus uncommitted changes.
+Last reviewed: d44b00e4 on 2026-11-27, diff, plus uncommitted changes.
 Deep reviewed: 59d25efd on 2026-11-27.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `d44b00e4..d44b00e4` and uncommitted | 2026-11-27 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -78,6 +80,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-340](#mod-340) | Info | fixed | The answer categories are listed again in migration 0007's check | plugins/uplink/backend/migrations/0007-category-suggestion.sql:8 |
+| [MOD-339](#mod-339) | Low | fixed | placement.rs is past the size line and holds two jobs | plugins/uplink/backend/src/services/placement.rs:1 |
+| [PERF-085](#perf-085) | Low | fixed | Confirm checks each named service against a list with a linear scan | plugins/uplink/backend/src/services/suggest/mod.rs:172 |
+| [SEC-113](#sec-113) | Low | fixed | Suggest categories caps the name but not the domains it sends | plugins/uplink/backend/src/services/suggest/request.rs:31 |
+| [ERR-092](#err-092) | Medium | fixed | Confirm turns every database error into no suggestion | plugins/uplink/backend/src/services/store/suggestion.rs:60 |
 | [CMT-088](#cmt-088) | Low | fixed | checklistRows.ts keeps a doc comment for the constant MOD-329 removed | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:3 |
 | [CMT-087](#cmt-087) | Low | fixed | The open row's first chips are the first hosts in sort order, not one for each part | plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.tsx:127 |
 | [TEST-065](#test-065) | Low | fixed | The split tests are written twice, in the plugin and in test data | plugins/uplink/tools/testdata/src/discover/tests.rs:307 |
@@ -864,6 +871,91 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-340
+
+**The answer categories are listed again in migration 0007's check**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | low |
+| Rule | CS-MOD |
+| Note | Fixed in CH-42, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The SQL check lists eight ids; `Category` holds them too. |
+| Why it matters | A new category must change both, and the check fails only at write time. |
+| Suggestion | A test that every answer category passes the check. |
+| Decision | Accept, fix now in CH-42, 2026-11-27. |
+
+### MOD-339
+
+**placement.rs is past the size line and holds two jobs**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in CH-42, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | 608 lines above the tests; placing and ordering share the file. |
+| Why it matters | Two parts that change for different reasons. |
+| Suggestion | Move the moves and ranks into placement/moves.rs. |
+| Decision | Accept, fix now in CH-42, 2026-11-27. |
+
+### PERF-085
+
+**Confirm checks each named service against a list with a linear scan**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-42, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `named.filter(\|o\| marked.contains(o))` on a Vec: named times marked. |
+| Why it matters | It grows with the checklist; nothing measured breaks a budget. |
+| Suggestion | Collect `marked` into a BTreeSet. |
+| Decision | Accept, fix now in CH-42, 2026-11-27. |
+
+### SEC-113
+
+**Suggest categories caps the name but not the domains it sends**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | low |
+| Rule | SEC-PROMPT |
+| Note | Fixed in CH-42, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `Sent::new` cuts the name to 80 characters; `domains` pass through with no length or count limit. |
+| Why it matters | A domain comes from a stranger's mail; outside text to a model needs a limit. Core's per-request cap still bounds spend. |
+| Suggestion | Limit each domain's length and the domains per service. |
+| Decision | Accept, fix now in CH-42, 2026-11-27. |
+
+### ERR-092
+
+**Confirm turns every database error into no suggestion**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | CS-ERR |
+| Note | Fixed in CH-42, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The lookup ends in `.query_row(...).ok()`, and a None returns Ok(0). |
+| Why it matters | A locked database or a broken statement looks like nothing waiting: the click does nothing, with no word. |
+| Suggestion | Use `.optional()?` and add a test. |
+| Decision | Accept, fix now in CH-42, 2026-11-27. |
 
 ### CMT-088
 

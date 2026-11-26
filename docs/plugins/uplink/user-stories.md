@@ -593,6 +593,8 @@ Acceptance:
 - The name sent is the row's name from the scan: its domain label or its mailing list's name, never a sender's display name. Risk: high (privacy)
 - After a run, the checklist says how many categories were suggested, with Show them, which lists only those services, and Confirm all.
 - Confirm all makes every suggestion still marked mine at once. Each can still be confirmed or moved on its own.
+- An answer for a service that was not sent changes nothing on my checklist and adds no service.
+- If the app closes, AI is turned off, or Claude is disconnected during a run, the suggestions already made stay, marked as the assistant's, and nothing more is sent.
 
 ## Find guides in bulk
 

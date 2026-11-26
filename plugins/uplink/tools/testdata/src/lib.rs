@@ -13,7 +13,7 @@ pub const SPEC_UPDATED: &str = "2026-11-27";
 /// provider lists for the build check, and in `gmail-gtab-ship-list` DS-GM-40's
 /// GT18 and its moved and new GT1s, which the plugin's ship tests hold (37s).
 pub const GENERATOR_UPDATED: &str = "2026-11-27";
-pub const SPEC_FINGERPRINT: &str = "c37f6f7dede91b6c";
+pub const SPEC_FINGERPRINT: &str = "2ed970f5a9bfee99";
 
 pub mod testkit;
 
@@ -45,6 +45,7 @@ pub mod provider;
 pub mod retire;
 pub mod scenarios;
 pub mod shared_states;
+pub mod suggest;
 pub mod takeout;
 pub mod updates;
 
@@ -208,9 +209,14 @@ pub fn plugin() -> TestDataPlugin {
         scenario_hint: scenarios::mail_server,
         scenario_today: scenarios::today,
         scenario_ai_on: |name| {
-            ["gmail-model-", "gmail-ask-", "gmail-gtab-"]
-                .iter()
-                .any(|prefix| name.starts_with(prefix))
+            [
+                "gmail-model-",
+                "gmail-ask-",
+                "gmail-gtab-",
+                "gmail-suggest-",
+            ]
+            .iter()
+            .any(|prefix| name.starts_with(prefix))
                 || name == "gmail-notify-twelve-ai"
         },
         mail_server_seed: Some(MailServerSeed {

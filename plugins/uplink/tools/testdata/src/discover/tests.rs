@@ -85,8 +85,12 @@ fn markers_and_canaries_sit_only_where_allowed() {
                 "{tag}"
             );
         }
+        // R-GM-241's name canaries are DS-GM-24's, planted on F6 and F10.
         assert!(
-            !text.replace("DLPH-D29-", "").contains("DLPH-"),
+            !text
+                .replace("DLPH-D29-", "")
+                .replace("DLPH-D24-CANARY-NAME-", "")
+                .contains("DLPH-"),
             "{tag}: R-GM-29"
         );
         // R-GM-103: a kind word in a body stands beside the body canary.
