@@ -215,14 +215,18 @@ Moved from the catalog tool, and then deleted with it: the request and reply sha
 
 GM-42, with AI on and Claude connected. The code is in `backend/src/services/suggest/`, and the strip, the button, and the marks in the checklist.
 
-- **Request.** Core's web task with search and page reading off: no searches, no fetches, no domains (D-GM-197). It needs the manifest's own tool line, Suggest categories, so its Ask each time, Allow, or Off is the user's.
+- **Request.** Core's web task with search and page reading off: no searches, no fetches, no domains (D-GM-197). It needs the manifest's own tool line, `suggest-categories`, so its Ask each time, Allow, or Off is the user's.
 - **What is sent.** 50 services a request (D-GM-198): each one's name from the scan, its domain label or its list's name (D-GM-193), and its domains. Never mail, subjects, counts, years, kinds, or addresses (SEC-MIN).
-- **Which services.** Every row whose category is not from the catalog or the user (D-GM-191).
+- **Which services.** Every row whose category is from its mail or from nothing, with no suggestion yet (D-GM-191, D-GM-209). A service added by name is never sent (D-GM-210).
 - **Reply.** JSON, by a schema: for each service a category id from the set, and an account answer of yes, no, or unsure.
-  - A category not in the set leaves that service as it was; a missing or odd account answer counts as unsure (D-GM-192).
+  - A category not in the set, Unsorted included, leaves that service as it was; capitals and spaces at either end are forgiven; a missing or odd account answer counts as unsure (D-GM-192, D-GM-211, D-GM-212).
+  - A reply over 256 KB, or one that names a service twice in two ways, keeps nothing for those services (D-GM-213).
   - A request that fails leaves its 50 as they were, and nothing is retried on its own.
 - **Kept.** One `category_suggestion` row a service (D-GM-203). Confirm, one or all, sets the user's category and marks the row confirmed; the account answer stays for the score.
-- **Run.** A plugin job, one request at a time. The estimate and the confirmation are the Fetch confirmation's pattern; each request's cap is its estimate's worst case, and spend counts toward core's monthly total.
+- **Run.** A plugin job, one request at a time; a pause stops between requests.
+  - Claude or the assistant off, or the account refused, ends the run, so nothing more is sent.
+  - The confirmation is the Fetch confirmation's pattern. Each request is estimated at 3 cents and capped at 6, from a measured run on 2026-11-27 (D-GM-214). The confirmation shows the estimate and the most the run can cost; there is no cap to set (D-GM-219). Spend counts toward core's monthly total.
+- **Placing.** An unconfirmed suggestion places the row after the user's move and our list, and before the kind rule, with the assistant's mark (D-GM-215). Its account answer of yes counts as an account kind in the score, confirmed or not (GM-15.9).
 - **Prompt.** `data/categories-prompt.md`, with the category list and what each holds.
 
 ## Monitor

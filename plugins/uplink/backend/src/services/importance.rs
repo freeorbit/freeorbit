@@ -21,7 +21,6 @@ pub struct Facts<'a> {
     pub first: Option<&'a str>,
     pub last: Option<&'a str>,
     /// The assistant said the user likely holds an account there (GM-15.9).
-    /// False until CH-42 stores the assistant's answers (MOD-332).
     pub assistant_account: bool,
 }
 

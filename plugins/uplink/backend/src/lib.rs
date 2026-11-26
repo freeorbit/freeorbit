@@ -104,7 +104,7 @@ pub use services::guides::view::{
 };
 pub use services::placement::{
     move_category, move_service, place, reset_order, set_category, suggest as suggest_category,
-    CategoryOption, Classified, ListOrder,
+    CategoryOption, CategorySource, Classified, ListOrder,
 };
 pub use services::scan::{
     clear as clear_scan, for_list as scan_for_list, read as read_scan, read_in as read_scan_in,
@@ -115,6 +115,11 @@ pub use services::scan::{
 pub use services::ship::{
     ship_list, ship_panel_tasks, ship_preview, ship_write, ShipChange, ShipPreview, ShipRow,
     ShipShown, ShipSource, ShipWritten, SERVICES_FOLDER, SHIP_TARGET,
+};
+pub use services::suggest::request::TOOL_LINE as SUGGEST_TOOL_LINE;
+pub use services::suggest::{
+    confirm as confirm_suggestions, preview as suggest_preview, start as start_suggest,
+    SuggestPreview, SuggestService, JOB_KIND as SUGGEST_JOB_KIND, JOB_TITLE as SUGGEST_JOB_TITLE,
 };
 pub use shell::{
     copy_start_steps, drop_archive_steps, forget_archive_steps, move_save_steps, move_view,
@@ -259,6 +264,9 @@ impl Plugin for Uplink {
         }
         if kind == finish::watch::TAKEOUT_JOB_KIND {
             return finish::watch::run_takeout(ctx, pause);
+        }
+        if kind == services::suggest::JOB_KIND {
+            return services::suggest::run(ctx, pause);
         }
         if kind == services::guides::run::JOB_KIND {
             return services::guides::run::run(ctx, pause);

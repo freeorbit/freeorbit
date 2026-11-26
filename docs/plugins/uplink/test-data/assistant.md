@@ -10,7 +10,7 @@ Only what the assistant is shown, and what it may change. Every state here has a
 | ID | Category | Type | Rule | Stories | Accepted |
 | --- | --- | --- | --- | --- | --- |
 | R-GM-77 | Trust | craft | Model replies plant broken steps (punctuation alone, stray code, HTML and script, empty), non-https links, and links with userinfo or a port | GM-29 | 2026-11-13 |
-| R-GM-78 | Never sent or stored | safety | Each model request is compared field by field with what its story allows; for GM-28 and GM-30, the row's name, category, and kinds, or both addresses and the body | GM-05, GM-28, GM-29, GM-30 | 2026-11-13 |
+| R-GM-78 | Never sent or stored | safety | Each model request is compared field by field with what its story allows.<br>• GM-28 and GM-30: the row's name, category, and kinds<br>• Or, for a draft, both addresses and the body<br>• GM-42: each service's row name and domains, as the confirmation lists them | GM-05, GM-28, GM-29, GM-30, GM-42 | 2026-11-27 |
 | R-GM-93 | Stand-ins | craft | Each MCP stub can also be set to ask each time; it logs a request only after that ask is allowed | GM-29 | 2026-11-13 |
 
 ## Datasets
@@ -18,17 +18,17 @@ Only what the assistant is shown, and what it may change. Every state here has a
 ### DS-GM-24. Assistant stand-ins
 
 Covers: GM-05, GM-28, GM-29, GM-30, GM-42
-Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-file-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
+Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-file-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`; `gmail-suggest-ready`, `gmail-suggest-done`, `gmail-suggest-no-claude`
 
 | Item | Value |
 | --- | --- |
 | Seed | `20261028` |
-| Mail | None new: DS-GM-23 `tiny`, DS-GM-29 `tiny`, and the contacts dataset behind `gmail-notify-ready` |
+| Mail | None new: DS-GM-23 `tiny`, DS-GM-29 `tiny`, and the contacts dataset behind `gmail-notify-ready`; for GM-42, DS-GM-29 `tiny` with the name canaries of R-GM-241 |
 | Profiles | `tiny` only: the assistant sees one row or one service at a time |
-| Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>`; own-guide canary `DLPH-D24-CANARY-OWN-<n>` (R-GM-21, R-GM-29) |
-| Model | The model stub; none for the `-no-model` states. Claude as the model is parked until 37b (D-APP-048) |
+| Markers | `DLPH-D24-`; pages `DLPH-D24-PAGE-<n>`; own-guide canary `DLPH-D24-CANARY-OWN-<n>`; name canary `DLPH-D24-CANARY-NAME-<n>` (R-GM-21, R-GM-29, R-GM-241) |
+| Model | The model stub; none for the `-no-model` states. Claude as the model is parked until 37b (D-APP-048). For GM-42, the Guides tab's Claude stub (DS-GM-40), on loopback (R-GM-31) |
 | Tools | MCP search and read stubs (R-GM-93), on loopback (R-GM-31); allowed, or ask each time in `gmail-ask-guides-ask` |
-| Checked in | [side-asks](#input-classes), [find](#input-classes), [proposal](#input-classes), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](formats.md) |
+| Checked in | [side-asks](#input-classes), [find](#input-classes), [proposal](#input-classes), [suggest](suggest.md#input-classes), and the `guide-link`, `model-reply`, and `mcp-search-reply` classes in [formats.md](formats.md) |
 
 | Script | For | Reply |
 | --- | --- | --- |
@@ -48,13 +48,9 @@ The read stub serves pages only for S1, S2, S4, and S5 (Change email and the add
 
 ## Input classes
 
-*Cases.*
-
 GM-05, GM-28, and GM-30 are low risk.
 
 GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Its replies vary by the `mcp-search-reply`, `model-reply`, and `guide-link` classes in [formats.md](formats.md).
-
-GM-29 is high risk (outside input). Starts from `gmail-ask-guides` unless a row says otherwise. Links and replies vary by the `guide-link` and `model-reply` classes in [formats.md](formats.md).
 
 | Input | Class | Values | Expect | Stories | Rules |
 | --- | --- | --- | --- | --- | --- |

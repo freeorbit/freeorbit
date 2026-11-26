@@ -24,6 +24,8 @@ mod released_migrations {
         "a214b9fcb65591f2",
         // Chunk CH-41: merge a store scanned before 0005 (GM-43.1).
         "678320423c43146b",
+        // Chunk CH-42: the assistant's category answers (D-GM-203).
+        "bfcaa4196ad3df56",
     ];
 
     #[test]

@@ -8,6 +8,7 @@ import { sameRow } from "../../../parts/sameRow.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { type ServiceGroup } from "./checklistRows.ts";
 import { type Mark, rowMarks } from "./rowMarks.ts";
+import { SuggestedStrip } from "./SuggestedStrip.tsx";
 import { useChecklistView } from "./useChecklistView.ts";
 import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
@@ -22,6 +23,7 @@ export function Checklist({
   onCategory,
   onStatus,
   onSplit,
+  onConfirm,
   onMove,
   onMoveGroup,
   onReset,
@@ -38,6 +40,8 @@ export function Checklist({
   onStatus: (organization: string, statusId: string) => void;
   /** Split a row of one company back into its parts (GM-43.4). */
   onSplit: (organization: string) => void;
+  /** Confirm one suggestion, or with none named every one still marked (GM-42.11, GM-42.12). */
+  onConfirm: (organization?: string) => void;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
   onReset: () => void;
@@ -55,6 +59,15 @@ export function Checklist({
   return (
     <>
       <Progress rows={rows} active={statusFilter} note={progressNote} />
+      {view.suggestedCount > 0 && (
+        <SuggestedStrip
+          count={view.suggestedCount}
+          showing={view.suggestedOnly}
+          busy={busy}
+          onShow={view.setOnlySuggested}
+          onConfirmAll={() => onConfirm()}
+        />
+      )}
       <ListDetail
         tight
         pane={{ id: "uplink.checklist", label: "Resize the service list" }}
@@ -81,6 +94,7 @@ export function Checklist({
               onCategory={onCategory}
               onStatus={onStatus}
               onSplit={onSplit}
+              onConfirm={onConfirm}
               onNext={() => next && open(next)}
               onRemove={() => setRemoving(selected)}
               onGuideChanged={onGuideChanged}

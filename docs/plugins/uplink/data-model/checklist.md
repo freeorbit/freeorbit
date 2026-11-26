@@ -14,7 +14,7 @@ erDiagram
   service ||--o{ own_guide : "user's guides"
   own_task ||--o| own_guide : "guide for"
   service ||--o| category_suggestion : "assistant's answer"
-  service ||--o{ service : "joined into"
+  service ||--o{ service : "merged into"
 ```
 
 The Guides part's tables also hang from `service`; [guides.md](guides.md) draws them.
@@ -111,12 +111,12 @@ The assistant's answer for one service (GM-42, D-GM-203). Written whole by a Sug
 | Field | Type | Null | Key or constraint | Notes |
 | --- | --- | --- | --- | --- |
 | service_id | integer | no | primary key, foreign key to service, on delete cascade | |
-| category | text | no | check in the nine category ids | Shown, marked, while not confirmed and the user set none |
+| category | text | no | check in the eight category ids, never unsorted (D-GM-211) | Shown, marked, while not confirmed and neither our list nor the user placed it |
 | account | text | no | check in ('yes', 'no', 'unsure') | A yes counts as an account kind in the score (GM-15.9) |
 | suggested_on | text | no | day check | |
-| is_confirmed | integer | no | default 0 | Confirm also writes `service.category`, so the category is the user's (GM-14.11) |
+| is_confirmed | integer | no | default 0, check in (0, 1) | Confirm also writes `service.category`, so the category is the user's (GM-14.11) |
 
-CH-42's migration.
+Migration 0007. A service with a suggestion is kept when its scan is cleared, as one the user set is.
 
 ## own_task
 

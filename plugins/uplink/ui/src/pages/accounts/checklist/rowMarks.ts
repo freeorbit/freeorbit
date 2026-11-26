@@ -17,6 +17,8 @@ const SOURCE: Record<Exclude<CategorySource, "none">, Mark> = {
   list: { name: "sourceList", tone: "done", label: "Category from our list" },
   mail: { name: "sourceMail", tone: "muted", label: "Category from your mail" },
   you: { name: "sourceYou", label: "Category set by you" },
+  // Marked until you confirm it or move the service (GM-42.6).
+  assistant: { name: "assistant", tone: "waiting", label: "Category suggested by the assistant" },
 };
 
 /** A suggested task, shown only when it differs from the category's own (D-DS-152). */

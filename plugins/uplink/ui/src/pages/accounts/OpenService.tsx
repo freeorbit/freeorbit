@@ -14,6 +14,7 @@ const SOURCE_WORDS: Record<CategorySource, string | null> = {
   list: "From our list",
   mail: "From your mail",
   you: "Set by you",
+  assistant: "Suggested by the assistant",
   none: null,
 };
 
@@ -34,6 +35,7 @@ export function OpenService({
   onCategory,
   onStatus,
   onSplit,
+  onConfirm,
   onNext,
   onRemove,
   onGuideChanged,
@@ -45,6 +47,8 @@ export function OpenService({
   onCategory: (organization: string, categoryId: string) => void;
   onStatus: (organization: string, statusId: string) => void;
   onSplit: (organization: string) => void;
+  /** Make the assistant's suggestion the user's own (GM-42.12). */
+  onConfirm: (organization: string) => void;
   onNext: () => void;
   onRemove: () => void;
   onGuideChanged: () => void;
@@ -89,7 +93,13 @@ export function OpenService({
       <div className={styles.detailHead}>
         <h2 className={styles.detailTitle}>{row.name}</h2>
         <Pill>{row.category}</Pill>
+        {row.categorySource === "assistant" && <Icon name="assistant" tone="waiting" size="small" />}
         {SOURCE_WORDS[row.categorySource] && <span className={styles.source}>{SOURCE_WORDS[row.categorySource]}</span>}
+        {row.categorySource === "assistant" && (
+          <Button variant="text" size="small" disabled={busy} onClick={() => onConfirm(row.organization)}>
+            Confirm
+          </Button>
+        )}
         <CategoryMenu
           current={row.categoryId}
           categories={categories}

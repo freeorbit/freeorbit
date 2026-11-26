@@ -30,6 +30,7 @@ pub fn all() -> Vec<Scenario> {
     list.extend(super::live_states::all());
     list.extend(super::updates::all());
     list.extend(super::guides_tab::all());
+    list.extend(super::suggest::all());
     list.extend(super::ask::all());
     list.extend(super::assess::all());
     list.extend(super::discover::all());

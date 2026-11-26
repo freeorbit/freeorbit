@@ -6,7 +6,10 @@ use std::path::Path;
 use tauri::AppHandle;
 
 use freeorbit_core::Core;
-use freeorbit_uplink::{OwnGuide, ScanStatus, ServiceGuide, EXPORT_TARGET, SCAN_JOB_KIND};
+use freeorbit_uplink::{
+    OwnGuide, ScanStatus, ServiceGuide, SuggestPreview, EXPORT_TARGET, SCAN_JOB_KIND,
+    SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, SUGGEST_TOOL_LINE,
+};
 use serde::Serialize;
 use specta::Type;
 
@@ -141,6 +144,55 @@ pub async fn uplink_split_service(
     blocking(app, move |core| {
         let ctx = core.context(UPLINK)?;
         freeorbit_uplink::split_service(&ctx, &organization)?;
+        scan_view(core)
+    })
+    .await
+}
+
+/// What Suggest categories would send, and its estimate. Nothing is sent (GM-42.3).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_suggest_preview(app: AppHandle) -> Result<SuggestPreview, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::suggest_preview(&ctx)?)
+    })
+    .await
+}
+
+/// Suggest categories, after its confirmation: the user's one yes covers
+/// this run's requests (D-GM-119), and the run is a plugin job (GM-42).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_suggest_categories(app: AppHandle) -> Result<ScanStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        if job(core, SUGGEST_JOB_KIND)?
+            .is_some_and(|job| job.state == freeorbit_plugin_api::JobState::Running)
+        {
+            return Err(CommandError {
+                message: "Suggest categories is already running.".into(),
+            });
+        }
+        let requests = freeorbit_uplink::start_suggest(&ctx)?;
+        core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
+        core.start_job(UPLINK, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, "accounts")?;
+        scan_view(core)
+    })
+    .await
+}
+
+/// Make the assistant's suggestions the user's own: these services', or
+/// with none named, every one still marked (GM-42.11, GM-42.12).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_confirm_suggestions(
+    app: AppHandle,
+    organizations: Option<Vec<String>>,
+) -> Result<ScanStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::confirm_suggestions(&ctx, organizations)?;
         scan_view(core)
     })
     .await

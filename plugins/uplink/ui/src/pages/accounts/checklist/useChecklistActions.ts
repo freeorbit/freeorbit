@@ -88,6 +88,9 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
     setServiceStatus: (organization: string, statusId: string) =>
       apply(() => unwrap(commands.uplinkSetServiceStatus(organization, statusId))),
     splitService: (organization: string) => apply(() => unwrap(commands.uplinkSplitService(organization))),
+    confirmSuggestions: (organization?: string) =>
+      apply(() => unwrap(commands.uplinkConfirmSuggestions(organization ? [organization] : null))),
+    suggestCategories: () => apply(() => unwrap(commands.uplinkSuggestCategories())),
     setCategory: (organization: string, categoryId: string) =>
       apply(() => unwrap(commands.uplinkSetServiceCategory(organization, categoryId))),
     moveService: (organization: string, direction: Direction) =>

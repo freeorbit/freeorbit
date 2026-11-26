@@ -168,7 +168,8 @@ fn f6() -> Vec<Mail> {
         out.push(from_org(
             "F6",
             n + 1,
-            "Welcomely",
+            // A person's name and a name canary, never sent (R-GM-241).
+            NAME_CANARY_F6,
             "hello",
             "welcomely.test",
             subject,
@@ -261,7 +262,7 @@ fn f10() -> Vec<Mail> {
         out.push(from_org(
             "F10",
             n,
-            "Chorus",
+            NAME_CANARY_F10,
             "notify",
             "chorus.test",
             "New activity on Chorus",
@@ -295,6 +296,12 @@ fn f11() -> Vec<Mail> {
     }
     out
 }
+
+/// Display names that hold a person's name and a name canary, on rows
+/// Suggest categories may send (R-GM-241). The scan names a row by its
+/// domain label or list, so neither is ever sent or stored.
+pub const NAME_CANARY_F6: &str = "Ines Varga at Welcomely DLPH-D24-CANARY-NAME-1";
+pub const NAME_CANARY_F10: &str = "Theo Brandt from Chorus DLPH-D24-CANARY-NAME-2";
 
 /// F12's part with more mail, which `tiny-early` leaves out (GM-43).
 pub const F12_FIRST_HOST: &str = "orbitfare.test";

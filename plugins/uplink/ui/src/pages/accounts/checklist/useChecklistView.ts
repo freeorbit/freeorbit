@@ -15,6 +15,10 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("todo");
   const [search, setSearch] = useState("");
+  // Show them: only the services the assistant's suggestions still mark (GM-42.11).
+  const [onlySuggested, setOnlySuggested] = useState(false);
+  const suggestedCount = useMemo(() => rows.filter((row) => row.categorySource === "assistant").length, [rows]);
+  const suggestedOnly = onlySuggested && suggestedCount > 0;
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
   const [removing, setRemoving] = useState<FoundService | null>(null);
   // Sorted once per change of rows, and filtered and grouped once per change
@@ -26,10 +30,11 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
   );
   const category = usedCategories.some((option) => option.id === categoryFilter) ? categoryFilter : "all";
   // Reorder mode moves the whole list, so neither the filters nor the search apply there.
-  const { shown, hiddenMatches } = useMemo(
-    () => (reordering ? { shown: ordered, hiddenMatches: 0 } : filterRows(ordered, search, category, statusFilter)),
-    [reordering, ordered, search, category, statusFilter],
-  );
+  const { shown, hiddenMatches } = useMemo(() => {
+    if (reordering) return { shown: ordered, hiddenMatches: 0 };
+    if (suggestedOnly) return { shown: ordered.filter((row) => row.categorySource === "assistant"), hiddenMatches: 0 };
+    return filterRows(ordered, search, category, statusFilter);
+  }, [reordering, suggestedOnly, ordered, search, category, statusFilter]);
   const groups = useMemo(() => groupRows(shown), [shown]);
   const lead = leadGroup(groups, order, categories);
   const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
@@ -98,5 +103,8 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     open,
     toggle,
     showAdded,
+    suggestedCount,
+    suggestedOnly,
+    setOnlySuggested,
   };
 }

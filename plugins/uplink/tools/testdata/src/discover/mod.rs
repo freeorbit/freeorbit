@@ -11,7 +11,7 @@
 
 pub(crate) mod mail;
 pub(crate) mod mbox;
-mod states;
+pub(crate) mod states;
 
 use std::collections::{BTreeMap, BTreeSet};
 

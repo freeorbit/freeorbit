@@ -15,4 +15,5 @@ pub(crate) mod scan;
 #[cfg(feature = "dev-catalog")]
 pub(crate) mod ship;
 pub(crate) mod store;
+pub(crate) mod suggest;
 pub(crate) mod web_address;

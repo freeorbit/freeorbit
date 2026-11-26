@@ -173,6 +173,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [plugins/uplink/test-data/formats.md](plugins/uplink/test-data/formats.md) | Uplink test-data rules for the input and output formats. |
 | [plugins/uplink/test-data/assess/README.md](plugins/uplink/test-data/assess/README.md) | Uplink test data for Assess and Advanced options (own domain, the IMAP door): DS-GM-27 and DS-GM-28, a folder of one-screen files. |
 | [plugins/uplink/test-data/assistant.md](plugins/uplink/test-data/assistant.md) | Uplink test data for Optional assistant: DS-GM-24 and the Claude path, one file. |
+| [plugins/uplink/test-data/suggest.md](plugins/uplink/test-data/suggest.md) | Uplink test data for Suggest categories (GM-42): its rule, scripts, classes, fixtures, and states. |
 | [plugins/uplink/test-data/discover/README.md](plugins/uplink/test-data/discover/README.md) | Uplink test data for Discover and categorize: the scan, categories, the score, and one row per company, in a folder with data.md and cases.md. |
 | [plugins/uplink/test-data/notify.md](plugins/uplink/test-data/notify.md) | Uplink test data for Notify contacts: DS-GM-36 and its states. |
 | [plugins/uplink/test-data/forwarding.md](plugins/uplink/test-data/forwarding.md) | Uplink test data for Forwarding and filters: DS-GM-35, a folder of one-screen files. |
