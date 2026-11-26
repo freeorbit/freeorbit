@@ -9,7 +9,8 @@ The list below is the ui-kit's map, in `packages/ui-kit/src/content/Icon/Icon.ts
 - **A page names the concept**, such as `<Icon name="move" />`, and never imports Lucide.
 - **The frames draw the same glyphs**, from `shared/icons.css`, which `tools/design/icons.mjs` writes.
 - **Colors.** A status takes its status color; a row's mark takes the color of what it means, in [the Breeze look](looks/breeze.md#colors-of-the-row-icons). Every other icon takes its text's color.
-- **Measured 2026-11-26.** 62 concepts on 60 Lucide glyphs; no page imports Lucide; every glyph a frame draws is in the map, except the row marks below.
+- **Held by a check.** `node tools/design/icon-set.mjs`, in `pnpm check`, fails a concept or glyph the map and this list disagree on, a glyph two concepts share, a frame drawing a glyph no concept names, and a page importing Lucide (D-DS-160). `icons.css` is built from the map and the kept list, so it cannot drift.
+- **Counted 2026-11-26.** 75 concepts, each its own glyph, and 8 kept for later.
 
 ## The set
 
@@ -101,11 +102,10 @@ What a group box, a placeholder, or a step is about.
 | `size` | `gauge` | The size of the job | its text |
 | `storage` | `hard-drive` | Storage | its text |
 | `suggested` | `lightbulb` | Suggested: a task, a group first, a part next (D-DS-159) | `--color-accent` |
-| `takeout` | `archive` | A Google Takeout; merges into `archive` (D-DS-156) | its text |
 | `tools` | `wrench` | Tools | its text |
 ### Row marks
 
-Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by D-DS-153. Each stands alone on a list row, with a tooltip and a name read aloud. CH-44 adds them to the ui-kit's map.
+Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by D-DS-153. Each stands alone on a list row, with a tooltip and a name read aloud with its row (D-DS-161). In the ui-kit's map since CH-44.
 
 | Concept | Lucide | Means | Color |
 | --- | --- | --- | --- |
@@ -135,9 +135,3 @@ The set changes only by a decision, and an agent may propose one (D-DS-158).
 1. Look here for a concept that already means it. One concept, one icon.
 2. Propose the concept, its Lucide glyph, what it means, and its color, with a picture, to the designer.
 3. On a yes, log the decision, add the row here, and add the glyph to the ui-kit's map and to `tools/design/icons.mjs`.
-
-## What CH-44 builds
-
-- **The marks in the map.** The row marks and the request kinds join the ui-kit's map; `takeout` merges into `archive`; `backup` draws `database-backup`.
-- **A mark with a name.** The ui-kit's `Icon` is hidden from screen readers. A row mark needs a form with a name and a tooltip.
-- **The check.** `pnpm check` fails an icon outside the set, a glyph two concepts share, and `icons.css` drifting from the map, and says how to propose one.

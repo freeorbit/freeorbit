@@ -119,7 +119,7 @@ function MoveUnready({
       <MoveHeader checked={state.checkDone} />
       <Placeholder
         state="empty"
-        icon={state.ready ? "setup" : "takeout"}
+        icon={state.ready ? "setup" : "archive"}
         title={state.ready ? "Set up the new account on Prepare first" : "Bring in your mail on Prepare first"}
         action={
           <Button variant="primary" onClick={() => openPart(PLUGIN, "prepare")}>

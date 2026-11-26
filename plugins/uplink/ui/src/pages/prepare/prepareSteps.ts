@@ -37,7 +37,7 @@ export function prepareSteps(
   open: StepId,
 ): PrepareStep[] {
   return [
-    { id: "connect", title: "Bring in your mail", icon: "takeout", ...bringStep(status) },
+    { id: "connect", title: "Bring in your mail", icon: "archive", ...bringStep(status) },
     {
       id: "size",
       title: "Size of the job",

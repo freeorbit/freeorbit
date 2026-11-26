@@ -391,6 +391,10 @@
         "command": "pnpm --silent design:stale"
       },
       {
+        "name": "icon set",
+        "command": "pnpm --silent design:icons"
+      },
+      {
         "name": "gallery pictures",
         "command": "pnpm --silent design:snapshots",
         "paths": [

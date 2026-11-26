@@ -8,6 +8,9 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-327](closed/2026-W48.md#mod-327) | Low | verified | Suggested first and its lightbulb are written by hand in two pages, already differently | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:366, plugins/downlink/ui/src/pages/requests/AskStep.tsx:84 |
+| [CMT-085](closed/2026-W48.md#cmt-085) | Low | verified | Two doc lines stack above loyalty_own, and the first is stale | plugins/uplink/tools/testdata/src/updates/mod.rs:193 |
+| [MOD-328](closed/2026-W48.md#mod-328) | Info | verified | Checklist builds a Suggested first label string only the reorder head uses | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:362 |
 | [MOD-326](closed/2026-W48.md#mod-326) | Low | verified | Three stylesheets write one selector twice, and one of the two values never applies | plugins/downlink/ui/src/pages/requests/Requests.module.css:111 |
 | [CMT-084](closed/2026-W48.md#cmt-084) | Low | verified | AskStep's doc comment sits above FreshChoices, and AskStep has none | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
 | [NAME-029](closed/2026-W48.md#name-029) | Low | verified | AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props | apps/desktop/src/routes/settings/AppearanceGroup.tsx:136 |

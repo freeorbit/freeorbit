@@ -249,7 +249,7 @@ export const tabs: PieceSamples = {
 };
 
 const STEPS: PartStep<string>[] = [
-  { id: "bring", title: "Bring in your mail", note: "Done. Read-only.", state: "done", icon: "takeout" },
+  { id: "bring", title: "Bring in your mail", note: "Done. Read-only.", state: "done", icon: "archive" },
   { id: "size", title: "Size of the job", note: "619 messages." },
 ];
 const part = (

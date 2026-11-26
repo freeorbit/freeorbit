@@ -85,7 +85,7 @@ export function BringMail({
 
       {!status.mailFromGmail && (
         <div className={styles.boxes}>
-          <GroupBox title="From a Takeout archive" icon="takeout">
+          <GroupBox title="From a Takeout archive" icon="archive">
             {takeout}
           </GroupBox>
           <GroupBox title="Or connect to Gmail with IMAP" icon="mail" tag={<Pill>Advanced</Pill>}>

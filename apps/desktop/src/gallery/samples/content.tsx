@@ -1,40 +1,8 @@
-import {
-  Button,
-  Checkbox,
-  Icon,
-  type IconName,
-  InfoList,
-  InfoRow,
-  NoWrap,
-  Pill,
-  Placeholder,
-  SectionLabel,
-  SelectableRow,
-  ListGroup,
-  Row,
-  rowsEnd,
-  StepNumber,
-  Table,
-  TableRow,
-  TableTick,
-  TextLink,
-  Tooltip,
-} from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, ICON_NAMES, InfoList, InfoRow, ListGroup, NoWrap, Pill, Placeholder, Row, rowsEnd, SectionLabel, SelectableRow, StepNumber, SuggestedMark, Table, TableRow, TableTick, TextLink, Tooltip } from "@freeorbit/ui-kit";
 
 import galleryStyles from "../Gallery.module.css";
 import { nothing, type PieceSamples, states } from "../types.ts";
 
-// Every concept Icon draws, by the type, so a new one fails the typecheck until it is here.
-const CONCEPTS: Record<IconName, true> = {
-  accounts: true, activity: true, add: true, archive: true, assistant: true, backup: true, calendar: true, catalog: true,
-  checkCopy: true, clear: true, company: true, contacts: true, copy: true, dataRequests: true, deadline: true, delete: true,
-  done: true, download: true, edit: true, expanded: true, export: true, external: true, failed: true, filters: true,
-  finish: true, folder: true, followUp: true, forward: true, history: true, info: true, law: true, mail: true, mailDraft: true,
-  move: true, next: true, none: true, palette: true, pause: true, paused: true, play: true, prepare: true,
-  print: true, privacy: true, progress: true, provider: true, reorder: true, request: true, residence: true, retire: true,
-  retry: true, running: true, search: true, settings: true, setup: true, size: true, skipped: true, storage: true, suggested: true,
-  takeout: true, tools: true, update: true, waiting: true, watch: true,
-};
 
 export const icon: PieceSamples = {
   piece: "Icon",
@@ -46,16 +14,24 @@ export const icon: PieceSamples = {
     { title: "tone waiting", node: <Icon name="waiting" tone="waiting" /> },
     { title: "tone failed", node: <Icon name="delete" tone="failed" /> },
     { title: "tone muted", node: <Icon name="none" tone="muted" /> },
+    { title: "a mark, with a label", node: <Icon name="guideOurs" tone="done" label="Our guide" /> },
     {
       title: "every concept",
       span: 4,
       box: { display: "flex", flexWrap: "wrap", gap: "var(--space-3)" },
-      node: (Object.keys(CONCEPTS) as IconName[]).map((name) => <Icon key={name} name={name} />),
+      node: ICON_NAMES.map((name) => <Icon key={name} name={name} />),
     },
   ],
 };
 
 export const smallParts: PieceSamples[] = [
+  {
+    piece: "SuggestedMark",
+    samples: [
+      { title: "alone, as on a task tab", node: <SuggestedMark /> },
+      { title: "with words", node: <SuggestedMark>Suggested first</SuggestedMark> },
+    ],
+  },
   { piece: "StepNumber", samples: [{ title: "a step's number", node: <StepNumber>2</StepNumber> }] },
   { piece: "SectionLabel", samples: [{ title: "above a group", node: <SectionLabel>Connect to your new mailbox</SectionLabel> }] },
   {

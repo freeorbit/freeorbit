@@ -62,7 +62,7 @@ export function BackupDialog({ onDone, onCancel }: { onDone: () => void; onCance
       busy={busy}
       confirmLabel={
         <>
-          <Icon name="archive" />
+          <Icon name="backup" />
           {busy ? "Saving the backup…" : "Choose where to save"}
         </>
       }

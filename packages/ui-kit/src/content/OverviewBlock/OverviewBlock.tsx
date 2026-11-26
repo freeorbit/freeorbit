@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 
-import { Icon, type IconName } from "../Icon/Icon.tsx";
+import type { IconName } from "../Icon/Icon.tsx";
 import { GroupBox } from "../../layout/GroupBox/GroupBox.tsx";
 import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
+import { SuggestedMark } from "../SuggestedMark/SuggestedMark.tsx";
 import styles from "./OverviewBlock.module.css";
 
 export interface OverviewStep {
@@ -51,7 +52,7 @@ export function OverviewBlock({
       icon={icon}
       tag={<Status state={state}>{status}</Status>}
       end={
-        suggested ? <span className={styles.suggestedLabel}><Icon name="suggested" />Suggested next</span> : aside ? <span className={styles.aside}>{aside}</span> : undefined
+        suggested ? <span className={styles.suggestedLabel}><SuggestedMark>Suggested next</SuggestedMark></span> : aside ? <span className={styles.aside}>{aside}</span> : undefined
       }
       accent={suggested}
       className={styles.block}

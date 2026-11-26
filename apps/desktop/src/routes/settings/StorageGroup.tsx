@@ -37,7 +37,7 @@ export function StorageGroup({ folder, folderError, onChange, onBackup, onRestor
       >
         <div className={styles.buttons}>
           <Button size="small" onClick={onBackup}>
-            <Icon name="archive" />
+            <Icon name="backup" />
             Back up now
           </Button>
           <Button size="small" onClick={onRestore}>Restore</Button>

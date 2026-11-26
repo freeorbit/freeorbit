@@ -17,6 +17,7 @@ Every icon the app draws, named by what it stands for. One concept has one icon 
 - **Drawn** in the color of its text, with the look's `--icon-stroke`.
 - **A tone** colors a mark by what it means (D-DS-153): `done` for checked, `waiting` for waiting on you, `failed` only for delete, `muted` for nothing there. The look's table is in [Breeze](../looks/breeze.md#colors-of-the-row-icons).
 - **Decoration.** It is hidden from screen readers. An icon-only button carries the name.
+- **A mark.** With a `label`, it stands alone on a list row (D-DS-150): the label is its name, read aloud with its row, and shows as a tooltip on hover. It takes no focus (D-DS-161).
 - **A new concept** is added to the map in `Icon.tsx`. A page never imports the icon library.
 
 ## SelectableRow
@@ -170,7 +171,16 @@ A short line shown above one piece on hover and on keyboard focus, such as an ic
 - **Words only.** It never holds anything to click, and the pointer passes through it.
 - **Read aloud.** The piece is told the line describes it. With no text there is no line, and the piece keeps its place and its focus.
 - **Never the system's own tip.** A `title` ignores the theme and the keyboard.
+- **Only shown.** `describes={false}` when the piece's name already holds the same words, as a mark's does: the line shows and is not read again (D-DS-161).
 - **A look sets** `--tip-border`, `--tip-radius`, `--tip-padding`, `--tip-fill`, `--tip-shadow`, and `--tip-max-width`.
+
+## SuggestedMark
+
+Suggested's lightbulb in the accent, with its words when given, such as "Suggested first" (D-DS-159).
+
+- **Drawn as** the `suggested` icon in the accent tone, then the words in their place's color, `--space-1` apart.
+- **Used by** a suggested task tab, alone; an overview part's Suggested next; a checklist group's Suggested first; a Downlink choice's Suggested first. One piece, so they cannot drift (MOD-327).
+- **A look sets** nothing of its own.
 
 ## StepNumber
 

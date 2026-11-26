@@ -105,6 +105,7 @@ None.
 | Q-141 | 57 screens have never been shot and accepted, 39c's 22 and the gallery's 35, and leave the due list at each merge after a deferral. Does any hold a fault? | designer | developer | none | 2026-11-23 |
 | Q-143 | Is a windowed list worth it for Tell at thousands of contacts, given its memory? | owner | developer | GM-19 | 2026-11-24 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
+| Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
 
 
 
@@ -250,3 +251,10 @@ None.
 - **Q-143.** 39e, 2026-11-24: with 5,000 made-up contacts the dev app's web process goes from 420 MB to about 1.4 GB on opening Tell, and one tick passes the test app's 1.5 GB cap; at 1,000 it adds about 220 MB. Ken dropped the 5,000 timing (D-GM-183).
 - **Q-144.** Revisit when: the next chunk that changes the Requests detail pane
 - **Q-144.** 39e2a's screen run, 2026-11-24, both also so in the 2026-11-22 shots: dr-requests-letter-ai hides the user's own letter (Yours) behind the Reworded box and its buttons; dr-requests-mark scrolls so the About box is cut at the top and the mark form's note field is cut by the footer. Left out of the accept.
+- **Q-149.** Revisit when: a screen-fix chunk starts, or the next deep screen run
+  - Left out at CH-44's deep run, 2026-11-26. None shows a change CH-44 made; each difference predates it. `wf screens scope --names open` lists them.
+  - Waiting on CH-40, which builds their frames: `gm-accounts`, `gm-guides-find`.
+  - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
+  - Frame and app differ in words, links, or a button: `dr-overview-start`, `dr-overview`, `dr-requests-ask` (Q-127), `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
+  - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
+  - Screens with no frame, which a reader could not judge from their description: `gmail-gtab-first-open`, `-no-claude`, `-stopped`, `-refused`, `-cap-reached`, `-review`, `gmail-updates-midway`, `gmail-ask-guides`, `gmail-ask-why-no-model`, `gmail-overview-copying`, `downlink-handover-once`, `-removed`, `-no-uplink`.

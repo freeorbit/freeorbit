@@ -1,7 +1,7 @@
 import { memo, type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import type { CategoryOption, FoundService, ServiceAdded, ListOrder } from "@freeorbit/plugin-client";
-import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, SearchField, SelectableRow, TextField, useScrollFade } from "@freeorbit/ui-kit";
+import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, SearchField, SelectableRow, SuggestedMark, TextField, Tooltip, useScrollFade } from "@freeorbit/ui-kit";
 
 import { rowLine } from "../../../text/format.ts";
 import { sameRow } from "../../../parts/sameRow.ts";
@@ -303,15 +303,15 @@ function ChecklistToolbar({
           onChange={onStatus}
         />
         {/* The arrows icon on the filter row, as gm-accounts draws it (D-GM-109). */}
-        <Button
-          size="square"
-          className={styles.reorder}
-          aria-label={`Reorder, ${orderLabel.toLowerCase()}`}
-          title={`Reorder (${orderLabel.toLowerCase()})`}
-          onClick={() => onReordering(true)}
-        >
-          <Icon name="reorder" size="small" />
-        </Button>
+        {/* The theme's tooltip, not the system's title tip (UI-039, MOD-282). */}
+        {/* The wrapper is the row's item, so it keeps the button at the row's end. */}
+        <span className={styles.reorder}>
+          <Tooltip text={`Reorder (${orderLabel.toLowerCase()})`} place="below">
+            <Button size="square" aria-label={`Reorder, ${orderLabel.toLowerCase()}`} onClick={() => onReordering(true)}>
+              <Icon name="reorder" size="small" />
+            </Button>
+          </Tooltip>
+        </span>
       </div>
     </div>
   );
@@ -363,8 +363,7 @@ function ServiceGroups({
           group.id === leadId ? (
             <span className={styles.lead}>
               <span aria-hidden="true">·</span>
-              <Icon name="suggested" tone="accent" />
-              Suggested first
+              <SuggestedMark>Suggested first</SuggestedMark>
             </span>
           ) : undefined;
         return {

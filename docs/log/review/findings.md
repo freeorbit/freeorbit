@@ -1,18 +1,14 @@
 # Review findings
 
-Last reviewed: 2ca6c5f8 on 2026-11-26, diff.
-Deep reviewed: 185da2cc on 2026-11-26.
+Last reviewed: e289f485 on 2026-11-26, diff.
+Deep reviewed: e289f485 on 2026-11-26.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `c839babb..2ca6c5f8` | 2026-11-26 | diff |
-| `175e43c1..c839babb` | 2026-11-26 | diff |
-| `185da2cc..175e43c1` and uncommitted | 2026-11-26 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -30,7 +26,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-327](#mod-327) | Low | accepted | Suggested first and its lightbulb are written by hand in two pages, already differently | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:366, plugins/downlink/ui/src/pages/requests/AskStep.tsx:84 |
+| [MOD-329](#mod-329) | Low | accepted | Which categories lead the suggested order is decided in the backend and again in the UI | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:4; plugins/uplink/backend/src/services/catalog/types.rs:24 |
+| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
 | [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
@@ -80,14 +77,18 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-328](#mod-328) | Info | fixed | Checklist builds a Suggested first label string only the reorder head uses | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:362 |
-| [CMT-085](#cmt-085) | Low | fixed | Two doc lines stack above loyalty_own, and the first is stale | plugins/uplink/tools/testdata/src/updates/mod.rs:193 |
+| [UI-039](#ui-039) | Low | fixed | The checklist's Reorder button uses the system title tip | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:306 |
+| [TEST-063](#test-063) | Low | fixed | The icon-set tests leave two of the check's failures untested | tools/design/icon-set.test.mjs:45 |
+| [MOD-331](#mod-331) | Low | fixed | The gallery retypes every icon concept by hand | apps/desktop/src/gallery/samples/content.tsx:6 |
+| [CMT-086](#cmt-086) | Low | fixed | icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones | tools/design/icons.mjs:9; tools/design/icons.mjs:93 |
+| [ERR-091](#err-091) | Low | fixed | The gallery's missing-icon failure tells you to edit a list that no longer exists | tools/design/kit-pieces.mjs:134 |
+| [MOD-330](#mod-330) | Low | fixed | The frames' icon span is written in two class orders, and the icon-set check reads only one | tools/design/kit-pieces.mjs:48; tools/design/frame-capture.mjs:152; tools/design/icon-set.mjs:105 |
 
 ## Open
 
-### MOD-327
+### MOD-329
 
-**Suggested first and its lightbulb are written by hand in two pages, already differently**
+**Which categories lead the suggested order is decided in the backend and again in the UI**
 
 | Field | Value |
 | --- | --- |
@@ -96,10 +97,26 @@ Three groups, by what is left to do:
 | Confidence | Medium |
 | Rule | CS-MOD |
 | Found | 2026-11-26 |
-| Evidence | Checklist builds a lead span with a dot, the accent-toned Icon, and a page .lead rule; AskStep builds a page .accent span with an untoned Icon. GuideTabs and OverviewBlock draw the bulb too, so four places draw Suggested's mark. |
-| Why it matters | D-DS-159 sets one look for Suggested; two pages already differ, and a change to the mark must touch every copy. |
-| Suggestion | Add a small ui-kit piece, such as SuggestedMark, with optional words, drawing the bulb in the accent tone; use it in all four places and drop the page rules. |
-| Decision | Accept, fix in CH-44 with the labelled mark, 2026-11-26. |
+| Evidence | checklistRows.ts hard-codes PRIORITY finance, government, health for leadGroup; the backend's Category::SUGGESTED and placement.rs hold the same band. |
+| Why it matters | A change to the band in Rust can leave the lightbulb on a group the backend no longer puts first, with nothing failing. |
+| Suggestion | Have the backend mark the leading categories, and let leadGroup read that flag. |
+| Decision | Accept, fix in CH-40, 2026-11-26. |
+
+### PERF-083
+
+**The startup script has grown past the figure under Known costs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | PERF-START |
+| Found | 2026-11-26 |
+| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
+| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
+| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
+| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-325
 
@@ -818,37 +835,105 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-328
+### UI-039
 
-**Checklist builds a Suggested first label string only the reorder head uses**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | High |
-| Rule | CS-DEAD |
-| Note | Fixed in CH-43: one mark for both heads, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | The label string with Suggested first is now used only at line 376, in the reordering head, while the normal head takes its mark from mark. |
-| Why it matters | The same decision is written twice, and the reorder head shows no lightbulb with nothing saying that is meant. |
-| Suggestion | Use the shared mark in both heads, or say in a comment that the reorder head is plain on purpose. |
-| Decision | Accept, fix now in CH-43, 2026-11-26. |
-
-### CMT-085
-
-**Two doc lines stack above loyalty_own, and the first is stale**
+**The checklist's Reorder button uses the system title tip**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-26: the stale line is gone. |
+| Confidence | High |
+| Rule | CS-UI |
+| Note | Fixed in CH-44, 2026-11-26. |
 | Found | 2026-11-26 |
-| Evidence | updates/mod.rs:193 keeps `/// S5's added task's own sections.` above the new two-line comment 39h added at :194-195; both describe loyalty_own. |
-| Why it matters | The function has two summaries, and the old one omits the three sections. |
-| Suggestion | Delete line 193. |
-| Decision | Accept, fix now, 2026-11-26. |
+| Evidence | An icon-only Button gets title=Reorder (...), which Button spreads onto the button; Tooltip's own comment says the system tip is not used, and MOD-282 moved three other sites to Tooltip. |
+| Why it matters | A keyboard user never sees the tip, and it is drawn outside the look. |
+| Suggestion | Wrap the button in Tooltip and drop title; aria-label already names it. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
+
+### TEST-063
+
+**The icon-set tests leave two of the check's failures untested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in CH-44, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | No case for a concept whose glyph differs between the map and the doc, and the stale icons.css check sits in the main block with no test. |
+| Why it matters | A glyph changed in the map but not in the doc is the most likely drift, and nothing proves the check catches it. |
+| Suggestion | Add that row to the drift test, and move the stale check into an exported function the test calls. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
+
+### MOD-331
+
+**The gallery retypes every icon concept by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ADD |
+| Note | Fixed in CH-44, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | CONCEPTS: Record<IconName, true> holds 76 entries by hand, used only for Object.keys in the every-concept sample. |
+| Why it matters | A third copy of the set beside the map and the doc, one more file each time an icon is added. |
+| Suggestion | Export the names from Icon.tsx and map over them in the gallery. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
+
+### CMT-086
+
+**icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | Fixed in CH-44, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | The kept glyphs are assigned to no concept, so icons.css lets a frame draw them; the frame check is what refuses them. The --check line counts the kept glyphs as the map's. |
+| Why it matters | A reader learns the wrong guard, and the count overstates the map. |
+| Suggestion | Say the map's glyphs and the kept ones go into icons.css and that pnpm design:icons refuses a kept one in a frame; count them apart. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
+
+### ERR-091
+
+**The gallery's missing-icon failure tells you to edit a list that no longer exists**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-ERR |
+| Note | Fixed in CH-44, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | It says add each to ICONS in tools/design/icons.mjs, but ICONS is now built from the ui-kit's map and the kept glyphs. |
+| Why it matters | It sends an agent to edit generated input and skip the designer's yes D-DS-158 asks for. |
+| Suggestion | Print HOW_TO_PROPOSE from icon-set.mjs, or point to Adding an icon in docs/design/icons.md. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
+
+### MOD-330
+
+**The frames' icon span is written in two class orders, and the icon-set check reads only one**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-44, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | kit-pieces writes i i-name md, frame-capture writes i md i-name, and the check matches only class="i i-..."; the icons.css name list is parsed twice. |
+| Why it matters | A captured medium or large icon is invisible to the D-DS-158 check. |
+| Suggestion | One iconSpan and one knownIcons in a shared module, and a frame scan that matches i-name anywhere in a class holding i. |
+| Decision | Accept, fix now in CH-44, 2026-11-26. |
 
