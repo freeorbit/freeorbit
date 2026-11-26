@@ -50,12 +50,6 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-079 | Are Downlink's letters and deadline rules right against the law? | owner | developer | none | 2026-11-04 |
 | Q-080 | How does Downlink tell the user a deadline passed while the app is closed? | owner | developer | DR-01 | 2026-11-04 |
 | Q-081 | How do the EU regulators and the ICO count the month? | owner | developer | none | 2026-11-04 |
-| Q-120 | Once Gmail is connected over IMAP, should Bring in your mail offer a Takeout box for contacts and calendars, as the app does, or the frame's After this step note? | designer | developer | GM-01, GM-26 | 2026-11-15 |
-| Q-124 | Downlink's overview: the About text names the four rights in the frame and not the app, and the app gives every block row the tallest row's height. Which? | designer | developer | DR-01 | 2026-11-15 |
-| Q-125 | Adding a company: should a bad email's example line use the company's own domain (privacy@pikeforms.test), as the frame does, or a fixed privacy@company.example? | designer | developer | DR-04 | 2026-11-15 |
-| Q-126 | With Prepare's help hidden, should an About this step link stay above Country, as the app shows, or nothing, as the frame does? | designer | developer | DR-02 | 2026-11-15 |
-| Q-127 | On Ask: should Export show before any request is made, and the pill read the law rather than Not started, as dr-requests-ask draws? | designer | developer | DR-06 | 2026-11-15 |
-| Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
 | Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
@@ -117,19 +111,6 @@ Every question the app and its plugins have not settled, in one table under the 
   - Revisit when: the app's Step 3 reopens, or a background helper is designed.
 - **Q-081.** Weekends move a due date to Monday, and holidays are not counted in the first pass (D-DR-029). The legal reading (Q-079) still confirms how they count it.
   - Revisit when: a chunk prepares Downlink's first public release.
-- **Q-120.** Revisit when: the next chunk that changes what Prepare's Bring in your mail step offers (39g1 only restyled its files table, so Ken kept it open)
-- **Q-124.** Revisit when: the next chunk that changes Downlink's overview or the ui-kit's BlockGrid
-- **Q-125.** Revisit when: the next chunk that changes Downlink's Add a company form
-- **Q-126.** Revisit when: the next chunk that changes Downlink's Prepare step
-- **Q-127.** Revisit when: the next chunk that changes Downlink's Ask step or Requests toolbar
-- **Q-128.** Revisit when: the next chunk that changes Downlink's request steps
-  - With Q-120 and Q-124 to Q-127, Ken, 2026-11-27: decide them from a compare of each frame beside the app, on an ask page, not from the leans alone.
-- **Q-120.** gm-prepare-imap-connected. GM-26.5 says contacts and calendars need a Takeout archive, and GM-01.12 that a Takeout then adds only contacts, calendars, and filters: the app's box offers just that. Lean: the app.
-- **Q-124.** dr-overview-start, dr-overview. DR-01.7 asks the help to say what each block holds, that the plugin never sends anything, and that data stays here: the app's text says all three. The frame adds the four rights. Row height comes from the shared BlockGrid, so it reaches Uplink's overview too.
-- **Q-125.** dr-prepare-add. DR-04.2 asks only that a bad email says what is wrong under the field, which both do. The red border was a fault, fixed in 38p.
-- **Q-126.** dr-prepare-not-covered. No line names the link; it is how StepHelp brings hidden help back everywhere.
-- **Q-127.** dr-requests-ask. DR-06.2 and DR-06.5 are met by the app: a line each of what a choice gets and does not, and the help names each article. Export before a request has nothing to export.
-- **Q-128.** dr-requests-letter-moved, -dates, -complaint, -answered, -extended, -id-reply, -reminder. DR-07.4 asks for "Use the template", which the app shows faint while the letter is the template. DR-01.3 makes answered in part past its due date late, so "Late 14 days" fits. The rest is colour, width, and wording.
 - **Q-131.** Faults the 38p deep run found and 38p left open. On downlink-ai-on-no-model and the request steps beside the assistant (dr-requests-reply-ai, -rights-ai, -complaint, downlink-rec-remove-canaries), What came and its "things missing" box are gone, not squeezed: a flex-shrink fix changed nothing. On app-catalog and its family at narrow width, the detail is drawn over the list, so Downlink is cut and Coming later hidden. Read the DOM with the app-testing skill before changing CSS.
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-144.** Revisit when: the next chunk that changes the Requests detail pane
@@ -138,7 +119,7 @@ Every question the app and its plugins have not settled, in one table under the 
   - Left out at CH-44's deep run, 2026-11-26. None shows a change CH-44 made; each difference predates it. `wf screens scope --names open` lists them.
   - Waiting on CH-40, which builds their frames: `gm-accounts`, `gm-guides-find`.
   - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
-  - Frame and app differ in words, links, or a button: `dr-overview-start`, `dr-overview`, `dr-requests-ask` (Q-127), `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
+  - Frame and app differ in words, links, or a button: `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
   - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
   - CH-42's deep run, 2026-11-27: the flag dialog on `gm-accounts-flag` draws behind the checklist and the progress panel, its title and reason field hidden; `gmail-updates-catalog-v2` and `app-handover-sent` scroll Skip below the fold, as D-GM-208 accepts for a merged row.
   - From Q-140, still due: `gm-finish`, `gm-confirm-retire`, `gm-finish-watch-takeout`; read at CH-42's deep run, they differ from their frames in words and data.
