@@ -78,19 +78,28 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
   - **Shown:** the count, the years, the kinds, and the category. Not domains, addresses, subjects, or bodies.
   - **Added by name** (GM-32): a service starts Unsorted, with no domains or addresses, and says there is no mail behind it.
 - A catalog hit on a domain or a service address names the service, attaches its guide, and sets its category (GM-14). Domains live only in the catalog.
-- On a miss, one clear kind may suggest a category. Kinds that conflict, or none of these kinds, leave the service Unsorted.
+- On a miss, the first kind that maps suggests a category (D-GM-186). A government domain ending, such as `.gov` or `.gov.au`, suggests Government. None of these leaves the service Unsorted.
 
-  | Kind | Suggests |
+  | Kind, first that applies | Suggests |
   | --- | --- |
   | Statement or invoice | Finance |
-  | Receipt, order, or shipping | Shopping |
   | Subscription | Subscriptions |
+  | Receipt, order, or shipping | Shopping |
   | List headers | Newsletters |
   | Sign-up, welcome, verify, password or security, mail the user sent, repetition | Nothing |
 
-- Social, Work, Government, and Health come from the catalog or from the user.
+- Social, Work, and Health come from the catalog, the user, or the assistant's suggestion (GM-42).
 - A category the user sets wins, including over a later plugin update.
-- The suggested order (GM-15) ranks Finance, Government, and Health ahead of Newsletters and Shopping, and is labeled as a suggestion. The user can reorder.
+- **Where a category came from** is worked out on each read, never stored: the user's move, then the assistant's suggestion, then the catalog, then the kind rule (GM-14.10). The page shows it as a row icon (D-DS-151).
+- **The importance score** (GM-15, D-GM-187) is worked out on each read in `services/importance.rs`, from the scan facts and today's date, never stored.
+  - It adds the points GM-15.6 and GM-15.7 list, and returns the reasons the row shows, such as "Bills · account · active".
+  - Writing to a team address is a kind of its own, `wrote-team`, set by the scan when a mail the user sent went to a role address such as `support@` (D-GM-201). An older scan has it only after a rescan.
+  - The assistant's yes to "an account there" counts as an account kind (GM-15.9).
+  - Within a category the order is the user's place, then the score, then the message count, then the name.
+- The categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted, labeled as a suggestion. The user can reorder.
+- **One company, one row** (GM-43, D-GM-202). After a scan, two rows join when their names and domain labels match and only the ending differs.
+  - Both rows stay; the one with less mail points at the other in `service.merged_into_id`, and the page shows one row with both sets of facts.
+  - A split clears the pointer and marks both rows kept apart, so a rescan never joins them again. What the user set on the joined row is copied to the other part first (D-GM-194).
 - The checklist, statuses, the user's category moves, the user's own guide, and dismissed proposals are rows in the plugin's SQLite file. They survive pause, restart, update, and backup (GM-17, GM-18, GM-31). The shipped catalog is not in that file.
 - The open service shows the message count, the earliest and latest date, the kinds, and the domains and service addresses seen in this archive, on one line. Past the first domain they sit behind "+N". It does not list every address in the catalog, and it does not show subjects or bodies.
 - The estimate in GM-02 comes from a quick pass over the headers before the full scan.
@@ -160,7 +169,8 @@ GM-35 to GM-41, added 2026-11-13. The tab finds and checks guides for many servi
 
 What this tab and a service's guide tabs both read is in `backend/src/services/guide_store/`: the found guides, the flags, the dates checks gave our guides, and the Guides part's SQL, `store.rs`. So `services::guide` never imports `services::guides` (NAME-016). The URL checks, a host under a domain and one page's form, are in `backend/src/services/web_address.rs` (MOD-204).
 
-- **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, in the checklist's order (GM-15). Nothing is cached, so a new scan or an added service shows at once.
+- **Lists.** Find new, Check existing, and Review are queries over the checklist, the shipped catalog, and `found_guide`, grouped as the checklist (GM-15). Nothing is cached, so a new scan or an added service shows at once.
+- **First ticks** go down the importance score across categories, not the checklist's order, and pass over a service whose only kind is mail the user wrote, as a held row (D-GM-188, D-GM-195, D-GM-200).
 - **Request.** One web task per service (D-GM-071), built from a fixed struct.
   - It holds the service name, its public domains, the category, and the tasks its category asks (D-GM-057). A check adds the current sections and why they may be stale.
   - It never holds mail, subjects, counts, kinds, dates, or addresses (SEC-MIN).
@@ -194,6 +204,20 @@ What this tab and a service's guide tabs both read is in `backend/src/services/g
 - **Stand-in.** `tools/testdata-base` gets a stand-in Claude that answers the Messages API with canned search and fetch blocks and replies built from the synthetic services, including a refusal, a wrong key, no credit, a page off the service's domains, and a planted link (D-GM-075).
 
 Moved from the catalog tool, and then deleted with it: the request and reply shapes, the checks, the TOML writer, and the prompt. Dropped (D-GM-076): the candidate list and `catalog-state.toml`, page hashes, and Haiku's categorising.
+
+## Category suggestions
+
+GM-42, with AI on and Claude connected. The code is in `backend/src/services/suggest/`, and the strip, the button, and the marks in the checklist.
+
+- **Request.** Core's web task with search and page reading off: no searches, no fetches, no domains (D-GM-197). It needs the manifest's own tool line, Suggest categories, so its Ask each time, Allow, or Off is the user's.
+- **What is sent.** 50 services a request (D-GM-198): each one's name from the scan, its domain label or its list's name (D-GM-193), and its domains. Never mail, subjects, counts, years, kinds, or addresses (SEC-MIN).
+- **Which services.** Every row whose category is not from the catalog or the user (D-GM-191).
+- **Reply.** JSON, by a schema: for each service a category id from the set, and an account answer of yes, no, or unsure.
+  - A category not in the set leaves that service as it was; a missing or odd account answer counts as unsure (D-GM-192).
+  - A request that fails leaves its 50 as they were, and nothing is retried on its own.
+- **Kept.** One `category_suggestion` row a service (D-GM-203). Confirm, one or all, sets the user's category and marks the row confirmed; the account answer stays for the score.
+- **Run.** A plugin job, one request at a time. The estimate and the confirmation are the Fetch confirmation's pattern; each request's cap is its estimate's worst case, and spend counts toward core's monthly total.
+- **Prompt.** `data/categories-prompt.md`, with the category list and what each holds.
 
 ## Monitor
 

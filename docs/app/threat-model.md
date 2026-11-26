@@ -63,6 +63,7 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 Each is open until a review or a chunk closes it.
 
 - The Claude web task's cost is counted from Claude's usage numbers and the app's price table, so a price change waits for an app update. The cap holds by our count, and the Claude console is the true bill (D-GM-068).
+- Suggest categories (GM-42) is a web task with no search and no fetch. What it risks is what it sends, each row's name and domains in batches of 50 (D-GM-193, D-GM-198), and a reply naming no category, which leaves its service as it was (GM-42.5).
 - A page on a service's own domain can still mislead Claude, such as a compromised help page or user forum on that domain. The user's check is the last line (GM-38).
 
 - Files already in a data folder keep the permissions they had. New files are private, and the folder itself is closed to other accounts on Unix.

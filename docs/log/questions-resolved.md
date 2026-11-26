@@ -85,6 +85,9 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-138 | app-settings and app-settings-custom show the data folder as plain text and Check now off. Redraw the frames, or wait for 19j? | designer | developer | APP-18, APP-20 | 2026-11-19 | 2026-11-25 | D-APP-093 |
 | Q-145 | 39g2a's deep screen run left 99 screens out of its accept for older drift from their frames. Which are faults, and which frames change? | designer | developer | none | 2026-11-25 | 2026-11-26 | D-DS-148 |
 | Q-139 | dr-requests-letter-ai: after a reword the assistant shows a fixed line, not the frame's reply. Redraw the frame, or have the app reply? | designer | developer | DR-20 | 2026-11-19 | 2026-11-26 | D-DS-148 |
+| Q-146 | Does Suggest categories use Claude on a button, as drafted, or the local model, or run after each scan? | owner | developer | GM-42 | 2026-11-26 | 2026-11-26 | D-GM-197 |
+| Q-147 | Should a service with no mail in over five years also suggest Delete account or Skip, beyond sinking? | owner | developer | GM-15 | 2026-11-26 | 2026-11-26 | D-GM-199 |
+| Q-148 | Do Find new's default ticks follow my own checklist order where I reordered, or the score, as drafted? | owner | developer | GM-36 | 2026-11-26 | 2026-11-26 | D-GM-200 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
