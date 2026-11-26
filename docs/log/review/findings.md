@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c839babb on 2026-11-26, diff.
+Last reviewed: 2ca6c5f8 on 2026-11-26, diff.
 Deep reviewed: 185da2cc on 2026-11-26.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c839babb..2ca6c5f8` | 2026-11-26 | diff |
 | `175e43c1..c839babb` | 2026-11-26 | diff |
 | `185da2cc..175e43c1` and uncommitted | 2026-11-26 | diff |
 
