@@ -2286,6 +2286,7 @@ label.dr-Requests-choice {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  margin-left: var(--space-1);
 }
 /* The checklist's progress bar, filter and category menus, and reorder arrows. */
 

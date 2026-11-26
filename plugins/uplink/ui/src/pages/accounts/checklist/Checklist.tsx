@@ -365,7 +365,7 @@ function ServiceGroups({
           label: group.label,
           mark: lead ? (
             <span className={styles.lead}>
-              {" · "}
+              <span aria-hidden="true">·</span>
               <Icon name="suggested" tone="accent" />
               Suggested first
             </span>
