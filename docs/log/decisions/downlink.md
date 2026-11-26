@@ -4,6 +4,10 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-073 | 2026-11-27 | Q-128: a Wait row due within a week stays plain; amber is for a late row. | Ken chose the app 2026-11-27, from a compare: amber means it needs you now. | active |
+| D-DR-072 | 2026-11-27 | Q-127: Ask shows no Export before a request, names the rights in plain words, and keeps its fuller choice lines. | Ken chose the app 2026-11-27, from a compare; Export before a request has nothing to export. | active |
+| D-DR-071 | 2026-11-27 | Q-125: a bad email's example line uses a fixed privacy@company.example, not the company's own domain. | Ken chose the app 2026-11-27, from a compare; a fixed example never looks like a guess at a real address. | active |
+| D-DR-070 | 2026-11-27 | Q-124: the Wait and Follow up blocks keep the app's help words: the legal deadline is usually one month, and Follow up can check again months later. | Ken chose the app 2026-11-27, from a compare of frame and app; the frame follows when redrawn. | active |
 | D-DR-069 | 2026-11-27 | Q-072: only the request letter is rewordable; the reminder, complaint, and ID reply are not. | Ken chose it 2026-11-27: each has required lines, and no need has come up. | active |
 | D-DR-068 | 2026-11-27 | Q-114: Downlink's mark form and ID reply buttons may scroll into view at 800 px; they are not pinned. | Ken chose it 2026-11-27, as D-GM-208 does for a merged row. | active |
 | D-DR-067 | 2026-11-21 | Downlink's model: typed event columns with undone_event_id a foreign key; one last_handover row; company_domain and request_right child tables; journey kept, as plugin-api reads it; test_company_list kept. | Ken chose these at 38u's start (2026-11-21), so the database checks each rule and nothing grows unread (D-APP-084, D-APP-085). | active |
