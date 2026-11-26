@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 819b81bc on 2026-11-26, diff, plus uncommitted changes.
+Last reviewed: 84f535e9 on 2026-11-26, diff.
 Deep reviewed: e289f485 on 2026-11-26.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `819b81bc..84f535e9` | 2026-11-26 | diff |
 | `819b81bc..819b81bc` and uncommitted | 2026-11-26 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
