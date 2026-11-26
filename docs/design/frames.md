@@ -128,6 +128,8 @@ Each frame sits in its section's folder: `frames/<area>/<section>/<frame>.html`,
 
 Each row's Reach, which the kit's `design-frames` and `screen-review` skills cover, is how the screen review puts the app beside the frame.
 
+To redraw a frame to the app, as a designer's "redraw the frame" asks, run `pnpm design:capture <screen>`, or with `--panel` for the assistant panel too. It starts the app on the row's Reach, takes the page, names its classes as the frames do, and writes it into the frame. Render it, read it beside the app, and trim what a still frame cannot show, such as rows past a list's scroll.
+
 Screen lists:
 
 - [App screens](../app/design/screens.md)

@@ -24,6 +24,7 @@
     "design:check": "wf design check",
     "design:storyboard": "wf design storyboard",
     "design:annotate": "wf design annotate",
+    "design:capture": "node tools/design/frame-capture.mjs",
     "design:controls": "node tools/design/controls.mjs",
     "design:looks": "node tools/design/theme-audit.mjs --check",
     "design:kit": "node tools/design/kit-css.mjs",
