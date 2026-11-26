@@ -3,12 +3,13 @@ import { useState, type ReactNode } from "react";
 import { Button } from "../../controls/Button/Button.tsx";
 import { TextField } from "../../controls/Field/Field.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { Tooltip } from "../Tooltip/Tooltip.tsx";
 import styles from "./GuideTabs.module.css";
 
 export interface GuideTabItem {
   id: string;
   label: string;
-  /** Marked suggested beside its name. At most one tab should be. */
+  /** Marked with Suggested's lightbulb beside its name, the word in its tooltip (D-DS-159). At most one tab should be. */
   suggested?: boolean;
 }
 
@@ -41,17 +42,22 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false, childre
     <div className={styles.row}>
       <div className={styles.tabs} role="tablist" aria-label="Tasks">
         {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={tab.id === active}
-            className={tab.id === active ? `${styles.tab} ${styles.active}` : styles.tab}
-            onClick={() => onSelect(tab.id)}
-          >
-            {tab.label}
-            {tab.suggested && <span className={styles.suggested}>Suggested</span>}
-          </button>
+          <Tooltip key={tab.id} text={tab.suggested ? "Suggested" : null}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab.id === active}
+              className={tab.id === active ? `${styles.tab} ${styles.active}` : styles.tab}
+              onClick={() => onSelect(tab.id)}
+            >
+              {tab.label}
+              {tab.suggested && (
+                <span className={styles.suggested}>
+                  <Icon name="suggested" tone="accent" />
+                </span>
+              )}
+            </button>
+          </Tooltip>
         ))}
       </div>
       {onAdd &&

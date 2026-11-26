@@ -9,6 +9,8 @@ test("an icon is written the frames' way, by the name icons.css knows", () => {
   const svg = '<svg xmlns="x" class="lucide lucide-circle-exclamation-point lucide-circle-alert fo-Icon-icon fo-Icon-medium" aria-hidden="true"><path d="M1"/></svg>';
   assert.deepEqual(frameIcons(`<b>${svg}</b>`, new Set(["circle-alert"])), { html: '<b><span class="i i-circle-alert md"></span></b>', used: ["circle-alert"] });
   assert.deepEqual(frameIcons(svg.replace("fo-Icon-medium", "fo-Icon-small")).used, ["circle-exclamation-point"]);
+  // D-DS-153: a tone's class stays on the span, so the frame draws the mark's color.
+  assert.equal(frameIcons(svg.replace("fo-Icon-medium", "fo-Icon-small fo-Icon-waiting"), new Set(["circle-alert"])).html, '<span class="i i-circle-alert fo-Icon-waiting"></span>');
   assert.equal(frameIcons("<svg class=\"chart\"><path/></svg>").html, "<svg class=\"chart\"><path/></svg>");
 });
 

@@ -138,3 +138,11 @@
   display: flex;
   flex-direction: column;
 }
+
+/* "Suggested first" after the lead group's name, with Suggested's lightbulb (D-DS-159). */
+.lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-1);
+}

@@ -6,6 +6,9 @@
 }
 
 .suggestedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-accent);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);

@@ -1,7 +1,7 @@
 # Uplink test data: optional assistant
 
 Flows: Optional assistant
-Covers: GM-05, GM-28, GM-29, GM-30
+Covers: GM-05, GM-28, GM-29, GM-30, GM-42
 
 Only what the assistant is shown, and what it may change. Every state here has an AI-off twin in another area that already passes.
 
@@ -17,7 +17,7 @@ Only what the assistant is shown, and what it may change. Every state here has a
 
 ### DS-GM-24. Assistant stand-ins
 
-Covers: GM-05, GM-28, GM-29, GM-30
+Covers: GM-05, GM-28, GM-29, GM-30, GM-42
 Starts from: `gmail-provider-file-picked`, `gmail-discover-scanned`, `gmail-updates-own-guides`, `gmail-notify-ready`, each with AI turned on; `gmail-provider-file-picked` and `gmail-discover-scanned` again with AI on and no model; `gmail-updates-own-guides` again with no MCP server; `gmail-ask-guides-mine-over-ours`
 
 | Item | Value |

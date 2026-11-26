@@ -32,7 +32,7 @@ const CONCEPTS: Record<IconName, true> = {
   finish: true, folder: true, followUp: true, forward: true, history: true, info: true, law: true, mail: true, mailDraft: true,
   move: true, next: true, none: true, palette: true, pause: true, paused: true, play: true, prepare: true,
   print: true, privacy: true, progress: true, provider: true, reorder: true, request: true, residence: true, retire: true,
-  retry: true, running: true, search: true, settings: true, setup: true, size: true, skipped: true, storage: true,
+  retry: true, running: true, search: true, settings: true, setup: true, size: true, skipped: true, storage: true, suggested: true,
   takeout: true, tools: true, update: true, waiting: true, watch: true,
 };
 
@@ -42,6 +42,10 @@ export const icon: PieceSamples = {
     { title: "small, the default", node: <Icon name="mail" /> },
     { title: "medium", node: <Icon name="mail" size="medium" /> },
     { title: "large", node: <Icon name="mail" size="large" /> },
+    { title: "tone done", node: <Icon name="done" tone="done" /> },
+    { title: "tone waiting", node: <Icon name="waiting" tone="waiting" /> },
+    { title: "tone failed", node: <Icon name="delete" tone="failed" /> },
+    { title: "tone muted", node: <Icon name="none" tone="muted" /> },
     {
       title: "every concept",
       span: 4,
