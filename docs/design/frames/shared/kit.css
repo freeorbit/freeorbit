@@ -25,6 +25,29 @@
   width: var(--icon-size-large);
   height: var(--icon-size-large);
 }
+
+/* A mark's color by what it means, as Breeze's monochrome icons (D-DS-153).
+   Without a tone the icon takes its text's color. */
+.fo-Icon-done {
+  color: var(--color-status-done);
+}
+
+.fo-Icon-waiting {
+  color: var(--color-status-waiting);
+}
+
+.fo-Icon-failed {
+  color: var(--color-status-failed);
+}
+
+.fo-Icon-muted {
+  color: var(--color-text-muted);
+}
+
+/* Suggested only (D-DS-159). A row's mark is never the accent (D-DS-153). */
+.fo-Icon-accent {
+  color: var(--color-accent);
+}
 /* Framed buttons, as Breeze draws them. The primary one is Breeze's default
    button: an accent frame and tint, not a solid block. */
 .fo-Button-button {
@@ -1309,6 +1332,9 @@
 }
 
 .fo-OverviewBlock-suggestedLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   color: var(--color-accent);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);
@@ -1522,12 +1548,11 @@
   color: var(--color-text);
 }
 
+/* Suggested's lightbulb beside the tab's name (D-DS-159). */
 .fo-GuideTabs-suggested {
+  display: inline-flex;
   margin-left: var(--space-1);
-  border: var(--border-width) solid var(--color-accent);
-  border-radius: var(--radius);
-  padding: 0 var(--space-1);
-  color: var(--color-accent);
+  vertical-align: -0.15em;
 }
 
 /* Add a task, Add, and Cancel are text Buttons. The row gives them the tabs'

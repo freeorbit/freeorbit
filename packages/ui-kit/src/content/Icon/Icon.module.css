@@ -19,3 +19,26 @@
   width: var(--icon-size-large);
   height: var(--icon-size-large);
 }
+
+/* A mark's color by what it means, as Breeze's monochrome icons (D-DS-153).
+   Without a tone the icon takes its text's color. */
+.done {
+  color: var(--color-status-done);
+}
+
+.waiting {
+  color: var(--color-status-waiting);
+}
+
+.failed {
+  color: var(--color-status-failed);
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Suggested only (D-DS-159). A row's mark is never the accent (D-DS-153). */
+.accent {
+  color: var(--color-accent);
+}

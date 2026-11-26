@@ -349,3 +349,6 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-26: 39h done. Ken settled all 88 held screens; Reaches and test data fixed, 11 frames redrawn, five app fixes. Deep review: four fixed, seven deferred. 39i (frames on ListDetail) is next.
 - 2026-11-26: 39i started at Ken's ask, after weighing a drop: 28 frames move to ListDetail (the Requests ones by their wrapper, the checklist and catalog ones from the live markup); the five dialog frames keep their plain page behind the dim.
 - 2026-11-26: 39i done. 28 frames on ListDetail; light review, CMT-085 fixed; the 28 screens accepted. 36 is next.
+- 2026-11-26: CH-43 Icon colors added, on Ken's word: colors for the row icons in the Breeze way; its research is in research/icon-colors.md.
+- 2026-11-26: CH-43's colors chosen: option A, Breeze meaning, with a tooltip on every icon (D-DS-153).
+- 2026-11-26: CH-43 widened on Ken's word to the whole icon set: inventoried in design/icons.md and locked (D-DS-154 to D-DS-158), renamed Icon set and colors.

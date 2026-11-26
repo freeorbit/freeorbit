@@ -37,7 +37,7 @@ export { FormRow } from "./controls/FormRow/FormRow.tsx";
 export { GroupBox } from "./layout/GroupBox/GroupBox.tsx";
 export { GuideTabs, type GuideTabItem, type GuideTabsProps } from "./content/GuideTabs/GuideTabs.tsx";
 export { HelpStrip, type HelpStripProps } from "./feedback/HelpStrip/HelpStrip.tsx";
-export { Icon, type IconName } from "./content/Icon/Icon.tsx";
+export { Icon, type IconName, type IconTone } from "./content/Icon/Icon.tsx";
 export { PinnedFoot } from "./layout/PinnedFoot/PinnedFoot.tsx";
 export { PageHeader, type PageHeaderProps, type PathStep } from "./layout/PageHeader/PageHeader.tsx";
 export { PartHeader, type PartHeaderProps } from "./layout/PartHeader/PartHeader.tsx";

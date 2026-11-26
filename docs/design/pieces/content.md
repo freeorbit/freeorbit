@@ -15,6 +15,7 @@ Every icon the app draws, named by what it stands for. One concept has one icon 
 | `large` | `--icon-size-large`, 22 | The sidebar, a placeholder |
 
 - **Drawn** in the color of its text, with the look's `--icon-stroke`.
+- **A tone** colors a mark by what it means (D-DS-153): `done` for checked, `waiting` for waiting on you, `failed` only for delete, `muted` for nothing there. The look's table is in [Breeze](../looks/breeze.md#colors-of-the-row-icons).
 - **Decoration.** It is hidden from screen readers. An icon-only button carries the name.
 - **A new concept** is added to the map in `Icon.tsx`. A page never imports the icon library.
 
@@ -71,7 +72,7 @@ One part of a plugin's overview, as a group box: its title, status, and Suggeste
 | --- | --- |
 | Title | `--font-size-heading`, strong, with an optional icon, set into the frame's top edge |
 | Status | A [Status](feedback.md#status) on the same edge |
-| Suggested next | Small uppercase accent words at the edge's right end, and the frame turns `--color-accent-strong` |
+| Suggested next | Suggested's lightbulb and small uppercase accent words at the edge's right end, and the frame turns `--color-accent-strong` (D-DS-159) |
 | `aside` | Small muted words at the edge's right end, when it is not the suggested one |
 | Summary | One small muted line |
 | Steps | Rows at least `--row-height` tall: the step's name, and its status at the right in small secondary text |
@@ -103,7 +104,7 @@ A guide's task tabs (APP-24): each tab is a guide of its own, drawn below the ta
 | Part | Drawn as |
 | --- | --- |
 | Tab | Small secondary text, with an accent line under the open one |
-| Suggested | A small framed accent mark after a tab's name |
+| Suggested | Suggested's lightbulb in the accent after a tab's name, with Suggested as its tooltip; no word (D-DS-159) |
 | Add a task | A text [Button](controls.md#button) with a plus at the row's end, busy while a task is added. It opens a name field `--task-name-width` (160px) wide in the row. |
 
 - **Scrolling.** Above the breakpoint the guide scrolls inside the box, which is at least `--guide-min-height` (160px) tall.

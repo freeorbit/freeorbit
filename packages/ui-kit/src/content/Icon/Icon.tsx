@@ -33,6 +33,7 @@ import {
   Hourglass,
   Info,
   LayoutGrid,
+  Lightbulb,
   ListChecks,
   LoaderCircle,
   Mail,
@@ -126,6 +127,7 @@ const ICONS = {
   size: Gauge,
   skipped: CircleSlash,
   storage: HardDrive,
+  suggested: Lightbulb,
   takeout: Archive,
   tools: Wrench,
   update: RefreshCw,
@@ -139,8 +141,15 @@ export type IconName = keyof typeof ICONS;
 /** Each size's default; the look's `--icon-size-*` tokens set what is drawn (docs/design/looks/breeze.md). */
 const SIZES = { small: 16, medium: 18, large: 22 } as const;
 
-/** A Lucide line icon in the current text color. It is decoration, so screen readers skip it. */
-export function Icon({ name, size = "small" }: { name: IconName; size?: keyof typeof SIZES }) {
+/** What a mark's color says, from the status colors (D-DS-153); `accent` is Suggested's alone (D-DS-159). */
+export type IconTone = "done" | "waiting" | "failed" | "muted" | "accent";
+
+/**
+ * A Lucide line icon in the current text color, or in a tone that says what a
+ * mark means. It is decoration, so screen readers skip it.
+ */
+export function Icon({ name, size = "small", tone }: { name: IconName; size?: keyof typeof SIZES; tone?: IconTone }) {
   const Glyph = ICONS[name];
-  return <Glyph size={SIZES[size]} aria-hidden focusable={false} className={`${styles.icon} ${styles[size]}`} />;
+  const className = tone ? `${styles.icon} ${styles[size]} ${styles[tone]}` : `${styles.icon} ${styles[size]}`;
+  return <Glyph size={SIZES[size]} aria-hidden focusable={false} className={className} />;
 }

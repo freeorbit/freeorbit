@@ -9,6 +9,8 @@ export interface RowGroup<T> {
   id: string;
   /** The group's name, for its head and for a screen reader. */
   label: string;
+  /** Drawn after the name in the head, such as Suggested first. */
+  mark?: ReactNode;
   /** Shown at the end of the head, such as a count. */
   count?: ReactNode;
   /** Takes the place of the name and count in the head, such as a tick for the group or reorder arrows. */
@@ -112,7 +114,10 @@ function GroupHead<T>({ group, open, onToggle }: { group: RowGroup<T>; open: boo
       )}
       {group.head ?? (
         <>
-          <span className={styles.label}>{group.label}</span>
+          <span className={styles.label}>
+            {group.label}
+            {group.mark}
+          </span>
           {group.count !== undefined && <span className={styles.count}>{group.count}</span>}
         </>
       )}

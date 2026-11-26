@@ -67,6 +67,7 @@ This project's own:
 | [design/spacing.md](design/spacing.md) | Which space token goes between what, each box's padding, and the window's fixed sizes. |
 | [design/gaps.md](design/gaps.md) | The gap register: where the design system, the ui-kit, and the frames disagree, and what is not specified. |
 | [design/brand.md](design/brand.md) | The name, the plugin family, the app icon, the voice, and what the brand has not decided. |
+| [design/icons.md](design/icons.md) | Every icon the app draws, by concept, with its meaning and color: the set, and what is open before it is locked. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
 | [design/theming.md](design/theming.md) | Looks, themes, and preferences: the token tiers, who reads what, and which values must be tokens. |
 
@@ -107,6 +108,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/screen-review-2026-11-15.md](research/screen-review-2026-11-15.md) | The deep screen review at 38j's end: about 90 flags by kind, for Q-115's screen-fix chunk. |
 | [research/test-growth.md](research/test-growth.md) | Keeping tests in step as plugins grow: layers, and a later plugin conformance suite and trace rules. |
 | [research/test-speed-plan.md](research/test-speed-plan.md) | The plan for chunks 37h to 37j and 37l: where the Rust test time goes now, and how each chunk would cut it. |
+| [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/structure-audit.md](research/structure-audit.md) | The 2026-11-11 audit of the repo layout: problems ranked, the target tree, and the steps to move, migrations first. |

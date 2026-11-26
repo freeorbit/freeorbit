@@ -32,7 +32,7 @@ const ICONS = [
   "folder", "contact", "calendar", "forward", "filter", "list-checks",
   "hard-drive", "download", "refresh-cw", "palette", "wrench", "database",
   "send", "pencil", "arrow-up-down", "gauge", "server", "user-plus", "eye", "mail-x",
-  "package", "power", "lock", "circle-help",
+  "package", "power", "lock", "circle-help", "lightbulb",
   // Downlink
   "satellite-dish", "globe", "building-2", "file-text", "copy", "calendar-clock",
   "landmark", "id-card", "history", "hourglass", "scale", "file-down", "mail-plus", "printer",
