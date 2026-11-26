@@ -358,22 +358,26 @@ function ServiceGroups({
       reveal={selected}
       rowKey={(entry) => entry.row.organization}
       groups={groups.map((group, position) => {
-        const lead = group.id === leadId;
-        const label = lead ? `${group.label} · Suggested first` : group.label;
-        return {
-          id: group.id,
-          label: group.label,
-          mark: lead ? (
+        // One mark for both heads, so the reorder head shows the lightbulb too (MOD-328).
+        const mark =
+          group.id === leadId ? (
             <span className={styles.lead}>
               <span aria-hidden="true">·</span>
               <Icon name="suggested" tone="accent" />
               Suggested first
             </span>
-          ) : undefined,
+          ) : undefined;
+        return {
+          id: group.id,
+          label: group.label,
+          mark,
           count: group.rows.length,
           head: reordering ? (
             <>
-              <span className={styles.reorderLabel}>{label}</span>
+              <span className={styles.reorderLabel}>
+                {group.label}
+                {mark}
+              </span>
               <Arrows
                 what={`the ${group.label} group`}
                 busy={busy}

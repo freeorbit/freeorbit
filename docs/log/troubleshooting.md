@@ -880,3 +880,12 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
   - `unwrap` reads `error.message`, so an error body that is a bare string becomes an empty message.
 - **Fix.** Replace `window.fetch` and answer a stubbed command with a `Tauri-Response: error` header and a body of `{ "message": "..." }`. The script 39d used wraps `fetch`, with `window.__stub[<command>] = 'reject'` to fail a command or a function to change its answer. Nothing it fails reaches the backend.
 - **Also.** `wf app start` uses a Vite already serving port 1420, such as a `tauri dev` from the main checkout, so the app shows that checkout's UI, not the worktree's. Check `ps` for a Vite from another checkout before checking a UI change.
+
+### The code reviewer reads nothing in a worktree beside the checkout
+
+2026-11-26. Worked around in CH-43.
+
+- **Symptom.** All three code-reviewer passes returned no review. Every read was refused: "code-reviewer is blind (W-08): <path> is outside the project."
+- **Cause.** The blind hook allows only paths under the session's project folder. A worktree made with `git worktree add ../<repo>-ch-43` sits beside it, so its scan, diff, and code count as outside.
+- **Fix.** Run the scan in the worktree, then copy `.cache/review-scan` into the session's checkout and give the passes relative paths. Check first that each file in `scope.txt` is the same in both checkouts, such as with `cmp`; review from the worktree's own session when they differ.
+- **Also.** A full check in a new worktree needs `pnpm install --prefer-offline` first; the commit hook refuses with "the workflow kit is not installed" until then.

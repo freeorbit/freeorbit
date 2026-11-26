@@ -1,7 +1,7 @@
 # Uplink test data: Discover and categorize
 
 Flows: Discover and categorize
-Covers: GM-13, GM-14, GM-15, GM-32
+Covers: GM-13, GM-14, GM-15, GM-32, GM-43
 
 The header scan, categories, the suggested order, and adding a service by name, all with AI off and no model. The mail is DS-GM-23 `tiny` plus DS-GM-29's planted rows.
 
@@ -17,7 +17,7 @@ The shared rules are in [core.md](core.md) and [formats.md](formats.md).
 
 ### DS-GM-29. Scan-rules mailbox
 
-Covers: GM-13, GM-14, GM-15, GM-32
+Covers: GM-13, GM-14, GM-15, GM-32, GM-43
 Starts from: `gmail-prepare-started`
 
 | Item | Value |
