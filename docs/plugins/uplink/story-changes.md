@@ -141,3 +141,17 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-38.12 | added | 2026-11-16 | D-GM-124 |
 | GM-38.13 | added | 2026-11-16 | D-GM-124 |
 | GM-40.8 | added | 2026-11-16 | D-GM-124 |
+| GM-14.3 | changed | 2026-11-26 | D-GM-186 |
+| GM-14.4 | changed | 2026-11-26 | D-GM-186 |
+| GM-14.5 | changed | 2026-11-26 | D-GM-186 |
+| GM-14.10 | added | 2026-11-26 | D-GM-189 |
+| GM-14.11 | added | 2026-11-26 | D-GM-189 |
+| GM-15.1 | changed | 2026-11-26 | D-GM-187 |
+| GM-15.5 | changed | 2026-11-26 | D-GM-187 |
+| GM-15.6 | added | 2026-11-26 | D-GM-187 |
+| GM-15.7 | added | 2026-11-26 | D-GM-187 |
+| GM-15.8 | added | 2026-11-26 | D-GM-187 |
+| GM-15.9 | added | 2026-11-26 | D-GM-189 |
+| GM-36.3 | changed | 2026-11-26 | D-GM-188 |
+| GM-36.10 | changed | 2026-11-26 | D-GM-188 |
+| GM-36.11 | added | 2026-11-26 | D-GM-188 |

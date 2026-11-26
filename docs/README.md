@@ -103,6 +103,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | --- | --- |
 | [research/design-system-audit.md](research/design-system-audit.md) | The 2026-11-22 audit of the ui-kit, the frames' styles, and the design docs beside Atlas NX's design system: the gaps chunks 38y to 39b close. |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
+| [research/service-importance.md](research/service-importance.md) | One real mailbox's scan, counts only: why services fell to Unsorted, and the importance score that orders them (D-GM-186 to D-GM-190). |
 | [research/screen-review-2026-11-15.md](research/screen-review-2026-11-15.md) | The deep screen review at 38j's end: about 90 flags by kind, for Q-115's screen-fix chunk. |
 | [research/test-growth.md](research/test-growth.md) | Keeping tests in step as plugins grow: layers, and a later plugin conformance suite and trace rules. |
 | [research/test-speed-plan.md](research/test-speed-plan.md) | The plan for chunks 37h to 37j and 37l: where the Rust test time goes now, and how each chunk would cut it. |
