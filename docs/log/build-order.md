@@ -7,13 +7,13 @@ The order every area's stories are built in, chunk by chunk. The status tables c
 
 ## Areas
 
-Each area has a row here and its own file in [build-order/](build-order). The status words and when to change a cell are in [Status](../workflow/build-order.md#status). Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
+Each area has a row here and its own file in [build-order/](build-order). The status words and when to change a cell are in [Status](../workflow/build-order.md#status). A cell says where the area stands now and what is next, in one line, and is replaced, not added to. Build is Step 4: its chunks are in [Chunks](#chunks), and then in [chunks-done.md](chunks-done.md).
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-22: 39a1 done 2026-11-22: kit.css and the pieces sample page build from the ui-kit (D-DS-092); 39a2 done 2026-11-22: the 160 frames draw from kit.css; 39a3 done 2026-11-22: the frame check is in `pnpm check`; 39a4 done 2026-11-22: one drawing for the group box, framed rows, and Reply's table; 39a5 done 2026-11-22: `pages.css`, and 70 frames redrawn from the app's markup; 39a6 done 2026-11-22: `frame.css` draws no piece and no page part; 39c done 2026-11-22: Placeholder on every empty pane and one RefusedLine; 39b1 done 2026-11-23: the gallery, and checks for stale frames and changed pictures; 39b2 done 2026-11-23: one check that screens use the pieces; then 39d and 39e in Uplink; 39f done 2026-11-25: the resume setting; 39g1 done 2026-11-25: tables framed; 39g2 split in two, 39g2a done 2026-11-25: grouped lists in one frame; 39g2b done 2026-11-26: every other list in the Rows frame; 39h done 2026-11-26: screen fixes; 39i done 2026-11-26: frames on ListDetail; next 36 and 19j |
-| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-24: 39e2b done: every long list drawn in view; 36 next |
-| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done: Downlink's data model reset (D-DR-067); 38w next |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-26: 39i done; next 36, then 19j |
+| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-26: CH-40 done; next CH-41, then CH-42 |
+| [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
 ## Chunks
 
@@ -40,4 +40,4 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 ## Area details
 
-Each area's History, its "Why this order", and its map are in its own file in [build-order/](build-order): [App](build-order/app.md), [Uplink](build-order/uplink.md), and [Downlink](build-order/downlink.md). A new area gets its file at its Step 1.
+Each area's chunk notes are in its own file in [build-order/](build-order): [App](build-order/app.md), [Uplink](build-order/uplink.md), and [Downlink](build-order/downlink.md). A new area gets its file at its Step 1.

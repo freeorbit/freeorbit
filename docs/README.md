@@ -102,25 +102,16 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 
 | Doc | What it holds |
 | --- | --- |
-| [research/design-system-audit.md](research/design-system-audit.md) | The 2026-11-22 audit of the ui-kit, the frames' styles, and the design docs beside Atlas NX's design system: the gaps chunks 38y to 39b close. |
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
 | [research/service-importance.md](research/service-importance.md) | One real mailbox's scan, counts only: why services fell to Unsorted, and the importance score that orders them (D-GM-186 to D-GM-190). |
-| [research/screen-review-2026-11-15.md](research/screen-review-2026-11-15.md) | The deep screen review at 38j's end: about 90 flags by kind, for Q-115's screen-fix chunk. |
-| [research/test-growth.md](research/test-growth.md) | Keeping tests in step as plugins grow: layers, and a later plugin conformance suite and trace rules. |
-| [research/test-speed-plan.md](research/test-speed-plan.md) | The plan for chunks 37h to 37j and 37l: where the Rust test time goes now, and how each chunk would cut it. |
 | [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
-| [research/structure-audit.md](research/structure-audit.md) | The 2026-11-11 audit of the repo layout: problems ranked, the target tree, and the steps to move, migrations first. |
 | [research/theming-analysis.md](research/theming-analysis.md) | What a look could not reach in the UI on 2026-11-08, and the suggested token tiers and rules for looks and themes. |
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
-| [research/security-review-coverage.md](research/security-review-coverage.md) | Why the security pass went quiet, the SEC- rules against OWASP ASVS 5.0 and the LLM Top 10, and options to close the gaps. |
 | [research/repeated-words.md](research/repeated-words.md) | Words the frames repeat, 2026-11-26: which an icon could carry, which can go, and which keep their words. |
-| [research/rust-test-speed.md](research/rust-test-speed.md) | Where the 147 s Rust test step went on 2026-11-14, the 20 slowest tests, why, and the options to make it faster with their savings, costs, and risks. |
-| [research/workflow-kit.md](research/workflow-kit.md) | Proposal: the agent workflow as installable plugin modules with a project config, roles, tracks, MCP slots, hooks, an init interview, and a migration plan. |
 | [research/workflow-kit-project-kinds.md](research/workflow-kit-project-kinds.md) | Suggestions for the workflow kit: project kinds, a three-way split of test-data work, categorised rules, tables for edge cases, and what the Guides tab pilot found. |
-| [research/workflow-audit.md](research/workflow-audit.md) | Audit of every workflow rule, skill, and agent before the kit: duplicates, conflicts, solo-only parts, missing standard practice, grouped into themes for verdicts. |
 
 ## App
 
