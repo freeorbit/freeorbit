@@ -105,9 +105,6 @@ None.
 | Q-141 | 57 screens have never been shot and accepted, 39c's 22 and the gallery's 35, and leave the due list at each merge after a deferral. Does any hold a fault? | designer | developer | none | 2026-11-23 |
 | Q-143 | Is a windowed list worth it for Tell at thousands of contacts, given its memory? | owner | developer | GM-19 | 2026-11-24 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
-| Q-146 | Does Suggest categories use Claude on a button, as drafted, or the local model, or run after each scan? | owner | developer | GM-42 | 2026-11-26 |
-| Q-147 | Should a service with no mail in over five years also suggest Delete account or Skip, beyond sinking? | owner | developer | GM-15 | 2026-11-26 |
-| Q-148 | Do Find new's default ticks follow my own checklist order where I reordered, or the score, as drafted? | owner | developer | GM-36 | 2026-11-26 |
 
 
 
@@ -253,6 +250,3 @@ None.
 - **Q-143.** 39e, 2026-11-24: with 5,000 made-up contacts the dev app's web process goes from 420 MB to about 1.4 GB on opening Tell, and one tick passes the test app's 1.5 GB cap; at 1,000 it adds about 220 MB. Ken dropped the 5,000 timing (D-GM-183).
 - **Q-144.** Revisit when: the next chunk that changes the Requests detail pane
 - **Q-144.** 39e2a's screen run, 2026-11-24, both also so in the 2026-11-22 shots: dr-requests-letter-ai hides the user's own letter (Yours) behind the Reworded box and its buttons; dr-requests-mark scrolls so the About box is cut at the top and the mark form's note field is cut by the footer. Left out of the accept.
-- **Q-146.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43
-- **Q-147.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43
-- **Q-148.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43

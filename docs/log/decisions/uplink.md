@@ -4,6 +4,13 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-203 | 2026-11-26 | What is kept of the assistant's answers? One row a service: category, account answer, day, confirmed | Confirm sets your category too; the account answer stays for the score; deleted with the service. | active |
+| D-GM-202 | 2026-11-26 | How are two rows of one company kept as one (CH-41)? Both rows stay; the smaller points at the larger | Nothing is rewritten; a split clears the pointer and marks the pair kept apart, so a rescan does not join them again. | active |
+| D-GM-201 | 2026-11-26 | How is "you wrote to a team address" kept? A new kind of mail, wrote-team | The scan adds it beside wrote; one more value in an existing list. Old scans show it after a rescan. | active |
+| D-GM-200 | 2026-11-26 | Q-148: where you reordered the checklist yourself, what do Find new's first ticks follow? The score, as drafted | Ticks go by importance; your order still sets the list's order. | active |
+| D-GM-199 | 2026-11-26 | Q-147: a service with no mail in over five years sinks. Should its row also suggest something? Sink only | No new suggestion; the row's reasons say not since a year. | active |
+| D-GM-198 | 2026-11-26 | How many services go in one request to Claude? 50 a request | About 7 requests for 350 services; a failed request leaves 50 as they were. | active |
+| D-GM-197 | 2026-11-26 | Q-146: how does Suggest categories run? Claude, on the button | A web task with search and page reading off, as the frames draw; core's pinned model; no core change. | active |
 | D-GM-196 | 2026-11-26 | Suggestions are reviewed in bulk: after a run, a strip says how many were suggested, with Show them, which filters the list to them, and Confirm all. | Ken chose the strip and filter, 2026-11-26, at the frame review of gm-accounts-suggested. | active |
 | D-GM-195 | 2026-11-26 | G-GM-26: a service I only wrote to, with no team address or account yes. How do default ticks treat it? Never ticked by default; ticking goes on past it | Treated like a held row, not a cheaper skip, so GM-36.10 still holds for the rest. | active |
 | D-GM-194 | 2026-11-26 | G-GM-24: I set a status, category, or guide on a merged row, then split it. What does each part get? Both parts get what I set on the merged row | What I set last was for the whole company, so it carries to each part. | active |
