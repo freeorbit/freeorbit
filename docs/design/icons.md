@@ -100,6 +100,7 @@ What a group box, a placeholder, or a step is about.
 | `retire` | `mail-x` | Retiring an address | its text |
 | `size` | `gauge` | The size of the job | its text |
 | `storage` | `hard-drive` | Storage | its text |
+| `suggested` | `lightbulb` | Suggested: a task, a group first, a part next (D-DS-159) | `--color-accent` |
 | `takeout` | `archive` | A Google Takeout; merges into `archive` (D-DS-156) | its text |
 | `tools` | `wrench` | Tools | its text |
 ### Row marks

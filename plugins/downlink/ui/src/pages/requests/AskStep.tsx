@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ErrorLine, SectionLabel, TextArea } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ErrorLine, Icon, SectionLabel, TextArea } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { RightsAsk } from "./assistant.tsx";
@@ -84,7 +84,12 @@ export function AskStep({
               <span className={styles.grow}>
                 <span className={styles.choiceTitle}>
                   {choice.label}
-                  {choice.id === "access" && <span className={styles.accent}> Suggested first</span>}
+                  {choice.id === "access" && (
+                    <span className={styles.accent}>
+                      {" "}
+                      <Icon name="suggested" /> Suggested first
+                    </span>
+                  )}
                 </span>
                 <span className={styles.detail}>
                   {choice.id === "correction" ? choice.doesNot : `${choice.gets} ${choice.doesNot}`}

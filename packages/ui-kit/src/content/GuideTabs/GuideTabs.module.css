@@ -41,12 +41,11 @@
   color: var(--color-text);
 }
 
+/* Suggested's lightbulb beside the tab's name (D-DS-159). */
 .suggested {
+  display: inline-flex;
   margin-left: var(--space-1);
-  border: var(--border-width) solid var(--color-accent);
-  border-radius: var(--radius);
-  padding: 0 var(--space-1);
-  color: var(--color-accent);
+  vertical-align: -0.15em;
 }
 
 /* Add a task, Add, and Cancel are text Buttons. The row gives them the tabs'

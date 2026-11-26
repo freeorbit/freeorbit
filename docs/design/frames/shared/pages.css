@@ -2280,6 +2280,13 @@ label.dr-Requests-choice {
   display: flex;
   flex-direction: column;
 }
+
+/* "Suggested first" after the lead group's name, with Suggested's lightbulb (D-DS-159). */
+.gm-Checklist-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 /* The checklist's progress bar, filter and category menus, and reorder arrows. */
 
 .gm-ChecklistControls-progress {

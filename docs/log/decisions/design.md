@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-159 | 2026-11-26 | Suggested draws lightbulb in the accent. A suggested task tab shows the icon alone, with Suggested as its tooltip; Suggested first and Suggested next keep their words beside it. | Ken picked lightbulb on the ch-43-suggested-icon page, 2026-11-26, noting the tab needs no Suggested word. | active |
 | D-DS-158 | 2026-11-26 | A check in pnpm check holds the icon set. Its failure says how an agent proposes a new icon: the map, design/icons.md, and a decision the designer accepts. | Ken chose it on the ch-43-icon-lock page, 2026-11-26, asking that an agent may still suggest an icon to the set. | active |
 | D-DS-157 | 2026-11-26 | The eight glyphs icons.css holds that nothing draws stay, listed in design/icons.md as kept for later and assigned to no concept. | Ken chose to keep them on the ch-43-icon-lock page, 2026-11-26. | active |
 | D-DS-156 | 2026-11-26 | A Takeout is an archive: takeout merges into archive. The app's backup draws database-backup. | Ken chose it on the ch-43-icon-lock page, 2026-11-26 (design/icons.md). A backup of the app is not a Takeout, so it should not look like one. | active |

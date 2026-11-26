@@ -706,32 +706,32 @@
    "decision": "D-DS-125"
   },
   "GuideTabs: adding a task": {
-   "picture": "c67d5f6f0c53bc24",
-   "decision": "D-DS-125"
+   "picture": "17a17b23bbd719c4",
+   "decision": "D-DS-159"
   },
   "GuideTabs: adding, busy": {
-   "picture": "bb84f113ace9c80f",
-   "decision": "D-DS-125"
+   "picture": "b324d6972c8bff6d",
+   "decision": "D-DS-159"
   },
   "GuideTabs: in one box, with its guide and Add a task": {
-   "picture": "052e8e8e305171e5",
-   "decision": "D-DS-125"
+   "picture": "f520ce670df277ee",
+   "decision": "D-DS-159"
   },
   "GuideTabs: tab, focus": {
-   "picture": "ebbff5ac7a006ae6",
-   "decision": "D-DS-125"
+   "picture": "cbc9275de57c63fc",
+   "decision": "D-DS-159"
   },
   "GuideTabs: tab, hover": {
-   "picture": "220d915521769463",
-   "decision": "D-DS-125"
+   "picture": "607f7a780d60b11a",
+   "decision": "D-DS-159"
   },
   "GuideTabs: tab, pressed": {
-   "picture": "220d915521769463",
-   "decision": "D-DS-125"
+   "picture": "607f7a780d60b11a",
+   "decision": "D-DS-159"
   },
   "GuideTabs: tabs alone": {
-   "picture": "86f45529fec01738",
-   "decision": "D-DS-125"
+   "picture": "ed6a1439cd61f4d2",
+   "decision": "D-DS-159"
   },
   "HelpStrip: Hide, hover": {
    "picture": "e9a85073d6b2c9a4",
@@ -758,8 +758,8 @@
    "decision": "D-DS-125"
   },
   "Icon: every concept": {
-   "picture": "ce16c8be1abce603",
-   "decision": "D-DS-147"
+   "picture": "39e6ec60ca86d900",
+   "decision": "D-DS-159"
   },
   "Icon: large": {
    "picture": "c460e9003ff3a647",
@@ -772,6 +772,22 @@
   "Icon: small, the default": {
    "picture": "0ef3c53fa44e37c0",
    "decision": "D-DS-125"
+  },
+  "Icon: tone done": {
+   "picture": "a4a7d74ec4c06941",
+   "decision": "D-DS-159"
+  },
+  "Icon: tone failed": {
+   "picture": "466e347bd495dafd",
+   "decision": "D-DS-159"
+  },
+  "Icon: tone muted": {
+   "picture": "c929b792b4a4ae73",
+   "decision": "D-DS-159"
+  },
+  "Icon: tone waiting": {
+   "picture": "ee67c461d4db9cfa",
+   "decision": "D-DS-159"
   },
   "InfoList: cards": {
    "picture": "0931b9fc66234afe",
@@ -870,8 +886,8 @@
    "decision": "D-DS-125"
   },
   "OverviewBlock: suggested next": {
-   "picture": "927d2871e979ab98",
-   "decision": "D-DS-125"
+   "picture": "ab4149106cb40c8d",
+   "decision": "D-DS-159"
   },
   "OverviewBlock: with an aside": {
    "picture": "fd784ae19c47dd4d",

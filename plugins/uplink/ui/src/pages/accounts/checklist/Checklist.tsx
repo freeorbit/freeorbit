@@ -358,10 +358,18 @@ function ServiceGroups({
       reveal={selected}
       rowKey={(entry) => entry.row.organization}
       groups={groups.map((group, position) => {
-        const label = group.id === leadId ? `${group.label} · Suggested first` : group.label;
+        const lead = group.id === leadId;
+        const label = lead ? `${group.label} · Suggested first` : group.label;
         return {
           id: group.id,
-          label,
+          label: group.label,
+          mark: lead ? (
+            <span className={styles.lead}>
+              {" · "}
+              <Icon name="suggested" tone="accent" />
+              Suggested first
+            </span>
+          ) : undefined,
           count: group.rows.length,
           head: reordering ? (
             <>
