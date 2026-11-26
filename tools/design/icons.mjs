@@ -36,6 +36,9 @@ const ICONS = [
   // Downlink
   "satellite-dish", "globe", "building-2", "file-text", "copy", "calendar-clock",
   "landmark", "id-card", "history", "hourglass", "scale", "file-down", "mail-plus", "printer",
+  // Marks on list rows (D-DS-151): a row's guide, its suggested task, its category's source
+  "book-check", "book-user", "book-search", "book-alert", "book-dashed",
+  "mail-pen", "mail-minus", "user-x", "badge-check", "mail-search", "user",
 ];
 
 // lucide-react keeps each icon's shape in a small object in its module. Read

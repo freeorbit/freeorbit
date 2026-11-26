@@ -139,6 +139,8 @@ A look picks one of the icon sets the app bundles, and its sizes and stroke are 
 - One concept, one icon, everywhere. The mapping lives once, in the ui-kit's `Icon` (`packages/ui-kit/src/content/Icon/Icon.tsx`), not chosen per screen. A page names the concept (`<Icon name="move" />`) and never imports an icon library itself.
 - An icon-only button has an accessible name (`aria-label`) and a tooltip with the same words.
 - An icon goes next to a label. It does not replace a label the everyday user needs.
+  - The one exception is a repeated mark on a list row, from a fixed set: a row's guide, its suggested task, its category's source, or a request's kind (D-DS-150, D-DS-151).
+  - Such an icon has a tooltip and a read-aloud name with the same words, and the screen's help strip holds its legend (D-DS-149). Statuses, actions, and money keep their words.
 
 ## Pieces
 

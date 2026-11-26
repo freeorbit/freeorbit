@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gm-accounts-suggest</title>
+<link rel="stylesheet" href="../../shared/kit.css">
+<link rel="stylesheet" href="../../shared/pages.css">
+<link rel="stylesheet" href="../../shared/frame.css">
+</head>
+<body data-nav="gmail" data-ai-on>
+<main class="content">
+  <header class="fo-PageHeader-toolbar">
+    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+    <h1 class="fo-PageHeader-title">Accounts</h1>
+    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
+  </header>
+  <div class="fo-PageTabs-row">
+    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Guides <span class="fo-PageTabs-note">38 to find</span></button>
+    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
+  </div>
+  <div class="ghost mt-2" style="height: 64px"></div>
+  <div class="ghost mt-3" style="flex: 1"></div>
+</main>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true">
+  <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Suggest categories for 350 services?</h2></div>
+  <p class="gm-Guides-secondary">Claude, Sonnet, suggests a category for each service, and whether you likely have an account there. Each suggestion is marked until you confirm it or move the service. A category you set is never changed.</p>
+  <p class="gm-Guides-label">What is sent, for each service</p>
+  <div class="fo-Box-rows gm-Guides-sentRows">
+    <div class="fo-Box-row fo-Box-compact gm-Guides-sentRow"><div class="fo-Box-grow"><span class="gm-Guides-strong">Harborhealth</span><span class="gm-Guides-secondary">harborhealth.example</span></div></div>
+    <div class="fo-Box-row fo-Box-compact gm-Guides-sentRow"><div class="fo-Box-grow"><span class="gm-Guides-strong">Pactline</span><span class="gm-Guides-secondary">pactline.example</span></div></div>
+    <div class="fo-Box-row fo-Box-compact gm-Guides-sentRow"><div class="fo-Box-grow"><span class="gm-Guides-strong">and 348 more</span><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Show all 350</button></div></div>
+  </div>
+  <p class="gm-Guides-muted">Never sent: your mail, subjects, message counts, years, or any address.</p>
+  <div class="gm-Guides-capRow">
+    <span class="gm-Guides-field"><span class="gm-Guides-secondary">Estimate</span><span class="gm-Guides-strong">about $0.05</span></span>
+  </div>
+  <p class="gm-Guides-muted">Billed to your Claude account. A service whose answer fails stays as it was, and nothing is retried on its own.</p>
+  <div class="fo-ConfirmDialog-actions">
+    <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
+    <button type="button" class="fo-Button-button fo-Button-primary">Suggest categories</button>
+  </div>
+</div></div>
+<script src="../../shared/shell.js"></script>
+</body>
+</html>

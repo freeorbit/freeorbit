@@ -261,3 +261,5 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-24: 39e2b done: WindowedList, every Uplink list that can pass 500 rows drawn only in view, the Fetch dialog's capped box (D-DS-139), the Tell message commands answer small (PERF-076). 36 next.
 - 2026-11-26: Step 1 reopened on `uplink/importance-order`: categories by kind priority and government endings, an importance score, ticks by score, the assistant's marked category suggestions, and one row per organization (D-GM-186 to D-GM-190, Q-146 to Q-148).
 - 2026-11-26: the story check settled (D-GM-191 to D-GM-195), and the importance order became CH-40 Importance score, CH-41 One row per company, and CH-42 Suggest categories, the first chunks named by D-WF-104.
+- 2026-11-26: Step 2 reopened on `uplink/importance-frames`: gm-accounts and gm-guides-find redrawn, gm-accounts-suggest, -suggested, and -merged drawn, with the icon pilot's row marks and cuts (D-DS-149 to D-DS-152).
+- 2026-11-26: Steps 1 and 2 done for the importance order: Ken accepted the five frames, with colored row icons and bulk review of the assistant's categories (D-GM-196). Step 3 next for CH-40 to CH-42.

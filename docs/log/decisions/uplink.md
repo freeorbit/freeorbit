@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-196 | 2026-11-26 | Suggestions are reviewed in bulk: after a run, a strip says how many were suggested, with Show them, which filters the list to them, and Confirm all. | Ken chose the strip and filter, 2026-11-26, at the frame review of gm-accounts-suggested. | active |
 | D-GM-195 | 2026-11-26 | G-GM-26: a service I only wrote to, with no team address or account yes. How do default ticks treat it? Never ticked by default; ticking goes on past it | Treated like a held row, not a cheaper skip, so GM-36.10 still holds for the rest. | active |
 | D-GM-194 | 2026-11-26 | G-GM-24: I set a status, category, or guide on a merged row, then split it. What does each part get? Both parts get what I set on the merged row | What I set last was for the whole company, so it carries to each part. | active |
 | D-GM-193 | 2026-11-26 | G-GM-25: where does an unknown service's name come from, the name Claude gets and the merge matches? Its domain label, or its mailing list's name | What the scan does now, such as Hdfcbank; never holds a person's name. | active |
