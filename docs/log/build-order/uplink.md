@@ -6,6 +6,8 @@ Why the Uplink area's chunks come in this order, its map, and its History. The s
 
 the scan and the checklist need only the archive, so they come before moving mail, which also needs the new mailbox, IMAP, and TLS. The advanced IMAP door comes after the move because it reuses the move's client.
 
+The importance order comes in three chunks. CH-40, the score and categories, needs only the scan's own facts, so it comes first. CH-41 changes how rows are kept, and stands alone. CH-42 sends names to Claude, so it is an opt-in extra and comes last, on top of CH-40's score and marks.
+
 ## Map
 
 ```mermaid
@@ -35,11 +37,36 @@ flowchart TD
   c20c --> c20e[20e Guide proposals]
   c20c --> c20f[20f App: cloud models]
   c12 --> c22[22 Catalog tool]
+  c10 --> c40[CH-40 Importance score]
+  c10 --> c41[CH-41 One row per company]
+  c40 --> c42[CH-42 Suggest categories]
+  c20f --> c42
 ```
 
 ## Chunk notes
 
 What a chunk row in the build order holds, in full.
+
+### Importance score (CH-40)
+
+The importance order with AI off, from [service-importance.md](../../research/service-importance.md): GM-14, GM-15, and GM-36.
+
+- **Starts with** the frames for the category's source, the reasons on a row, and the ticks by score.
+- **Done when** the checklist and Find new go by the score, and each row says where its category came from.
+
+### One row per company (CH-41)
+
+One row per company: GM-43.
+
+- **Starts with** the data model for a merge and a split, since nothing I set may be lost.
+- **Done when** two rows that share a name and a domain label show as one, and a split gives each part what I set.
+
+### Suggest categories (CH-42)
+
+Suggest categories with Claude: GM-42, after CH-40.
+
+- **Starts with** Q-146: Claude on a button, the local model, or after each scan.
+- **Done when** a run marks each suggestion, never changes a category I set, and its account answer moves the score.
 
 ### 38l
 
@@ -233,3 +260,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-24: 39e2b started on `uplink/39e2b-long-lists`: the Scan list, the Guides lists, and the Fetch and hand-over dialogs drawn only in view (PERF-074 to PERF-076, D-DS-139).
 - 2026-11-24: 39e2b done: WindowedList, every Uplink list that can pass 500 rows drawn only in view, the Fetch dialog's capped box (D-DS-139), the Tell message commands answer small (PERF-076). 36 next.
 - 2026-11-26: Step 1 reopened on `uplink/importance-order`: categories by kind priority and government endings, an importance score, ticks by score, the assistant's marked category suggestions, and one row per organization (D-GM-186 to D-GM-190, Q-146 to Q-148).
+- 2026-11-26: the story check settled (D-GM-191 to D-GM-195), and the importance order became CH-40 Importance score, CH-41 One row per company, and CH-42 Suggest categories, the first chunks named by D-WF-104.
