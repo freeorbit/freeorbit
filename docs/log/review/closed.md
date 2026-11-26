@@ -41,7 +41,7 @@ Verified and superseded findings are not kept here; git history has them. Highes
 | [MOD-088](closed/2026-W45.md#mod-088) | Info | rejected | Every guide command has a one-line twin that only passes the shipped catalog | plugins/uplink/backend/src/services/guide.rs:176 |
 | [DEP-012](closed/2026-W45.md#dep-012) | Low | accepted-risk | pin-utils is unmaintained, through async-imap | RUSTSEC-2026-0441 |
 | [ARCH-009](closed/2026-W45.md#arch-009) | Info | rejected | Target lives in export.rs though removal also uses it | plugins/downlink/backend/src/export.rs:26 |
-| [E2E-002](#e2e-002) | Info | rejected | One request is exported only from the remove dialog | dr-requests-ask |
+| [E2E-002](closed/2026-W45.md#e2e-002) | Info | rejected | One request is exported only from the remove dialog | dr-requests-ask |
 | [MOD-074](closed/2026-W45.md#mod-074) | Info | rejected | export() reads each request again after listing them | plugins/downlink/backend/src/export.rs:52 |
 | [SEC-025](closed/2026-W45.md#sec-025) | Low | accepted-risk | The runner program is never checked after its first unpack, and a chosen data folder brings its own | `models.rs:386` |
 | [DEP-008](closed/2026-W44.md#dep-008) | Low | accepted-risk | crypto-bigint 0.5.5 has a timing advisory, with no fix on the age path | `RUSTSEC-2026-0387` |
