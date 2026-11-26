@@ -224,13 +224,15 @@ Acceptance:
 
 - Each service is placed in one of: Finance, Shopping, Social, Work, Subscriptions, Newsletters, Government, Health, or Unsorted.
 - A catalog hit on a domain or a service address names the service, attaches its guide (GM-16), and sets its category.
-- If the catalog has no hit, a rule may only suggest a category from the kinds the scan already recorded. Statement or invoice maps to Finance. Receipt, order, or shipping maps to Shopping. Subscription maps to Subscriptions. List headers map to Newsletters.
-- Sign-up, welcome, verify, password or security, mail I sent, and repetition do not assign a category on their own. Two kinds that point at different categories, or none of the kinds above, leave the service Unsorted.
-- Social, Work, Government, and Health come from the catalog or from me, not from a kind rule. Domains are not a second list outside the catalog.
+- If the catalog has no hit, a rule may suggest a category from the kinds the scan already recorded, and the first that applies wins. Statement or invoice maps to Finance, then subscription to Subscriptions, then receipt, order, or shipping to Shopping, then list headers to Newsletters.
+- Sign-up, welcome, verify, password or security, mail I sent, and repetition do not assign a category on their own. None of the kinds above leaves the service Unsorted.
+- Social, Work, and Health come from the catalog, from me, or from the assistant's suggestion (GM-42), not from a kind rule. Government also comes from a government domain ending, such as `.gov`, `.gov.au`, or `.gov.uk`. Domains are not a second list outside the catalog.
 - I can move a service to another category. My move sticks across pause, resume, and a plugin update (APP-05). A newer catalog does not put it back.
 - The checklist explains that a group is a place I can move a service out of. The explanation is on screen with AI off, and it is not the assistant.
 - I can hide the explanation and bring it back. Hidden stays hidden after a restart, until I bring it back.
 - The step finishes with AI off.
+- Each row says where its category came from: our list, my mail, the assistant, or me.
+- A category the assistant suggested stays marked as a suggestion until I confirm it or move the service. Either makes it mine.
 
 ### GM-15. See a suggested order
 
@@ -238,11 +240,27 @@ As an everyday user, I want a suggested order, so that banks and government come
 
 Acceptance:
 
-- The suggestion orders services by importance, and says that it is a suggestion. Categories go by weight: Finance, Government, and Health ahead of Newsletters and Shopping. Within a category, the service I have the most mail from comes first. A service I added by name (GM-32) has no mail and comes last in its category.
+- The suggestion orders services by importance, and says that it is a suggestion. Categories go by weight: Finance, Government, and Health ahead of Newsletters and Shopping. Within a category, the service with the highest importance score comes first. A service I added by name (GM-32) has no mail and comes last in its category.
 - I can reorder, or ignore the suggestion and sort my own way.
 - The same explanation as GM-14 says that the order is a suggestion I can change.
 - The step finishes with AI off.
-- Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted. Mail I sent counts; ties go by my order, then name.
+- Categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted. On an equal score, more mail comes first, and mail I sent counts; then my order, then name.
+- The score adds 3 for an account kind (sign-up, welcome, verify, or security), 3 for statement or invoice, else 2 for a receipt, order, shipping, or subscription. It adds 2 when I wrote to them, and 2 more when I wrote to a team address such as `support@` or `claims@`.
+- The score adds 2 when the last mail is within a year, else 1 within three years, and 1 when the first and last mail are two years or more apart. It takes 3 when there is no mail in over five years, and 3 when list headers are the only kind.
+- Each row shows the reasons for its score in a few words, such as "bills · you wrote · active". They show with AI off.
+- The assistant's answer that I likely hold an account there (GM-42) counts as an account kind.
+
+### GM-43. See one organization as one row
+
+As an everyday user, I want one company's mail from two web addresses on one row, so that I do not update the same account twice.
+
+Acceptance:
+
+- Two rows are one when both their names and their domain labels match, and only the ending differs, such as `example.com` and `example.co.in`. Counts add, the first and last mail span both, and the kinds join.
+- Rows that share only a name, or only a domain label, stay apart.
+- The merged row keeps the status, category, and guides of the part with more mail. Nothing I recorded on the other part is deleted. Risk: high (loss)
+- I can split a merged row back into its parts, and each part gets back what I recorded on it. A split sticks across a new scan and a plugin update. Risk: high (loss)
+- The step finishes with AI off.
 
 ## Guided account updates
 
@@ -499,7 +517,7 @@ Acceptance:
 
 ## Optional AI assistant
 
-These stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them. GM-35 to GM-41 are the Guides tab, which finds and checks guides for many services in one run with Claude (added 2026-11-13). It replaces the maintainer's catalog tool, so the shipped catalog is made there too (GM-41).
+These stories do nothing unless AI is on. The journey from GM-01 through GM-27, and GM-31 and GM-32, does not need them. GM-35 to GM-41 are the Guides tab, which finds and checks guides for many services in one run with Claude (added 2026-11-13). GM-42 suggests categories with Claude for the services my mail could not place. It replaces the maintainer's catalog tool, so the shipped catalog is made there too (GM-41).
 
 ### GM-28. Ask why a sender was flagged
 
@@ -556,6 +574,21 @@ Acceptance:
 - The underlying step finishes with AI off.
 - The draft request holds both addresses and the current body, never contact names.
 
+### GM-42. Suggest categories with the assistant
+
+As an everyday user with the assistant on, I want the services my mail could not place given a category, so that my insurer is not lost among 300 Unsorted rows.
+
+Acceptance:
+
+- With AI off, the checklist places services by our list, my mail, and my moves (GM-14), and the order works (GM-15). Turning AI off returns me to that path and keeps every suggestion and its mark.
+- With AI on and Claude connected, the checklist offers Suggest categories for the services not placed by our list or by me.
+- Nothing is sent until I press it. A confirmation lists what is sent for each service: its name and its domains, never mail, subjects, counts, years, or addresses. It shows the estimated cost, billed to my Claude account. Risk: high (privacy)
+- For each service the answer is one of the categories, and whether I likely hold an account there: yes, no, or unsure.
+- An answer that is not one of those, or not in Claude's shape, leaves that service as it was. Risk: high (outside input)
+- A suggested category is marked as the assistant's (GM-14). A category I moved or confirmed is never changed by a suggestion.
+- A service that fails is not retried on its own, so nothing costs money I did not start. Risk: high (money)
+- The underlying step finishes with AI off.
+
 ## Find guides in bulk
 
 The Guides tab, added 2026-11-13 (D-GM-065). It finds guides for many services in one run, the most important first, with Claude and its web tools (APP-44). It covers a first import with no guides fetched yet, our guides and fetched guides that may be out of date, and services with no guide at all. Everything here needs AI on and Claude connected. With AI off, the checklist, our guides, and my own guides work as before.
@@ -584,14 +617,15 @@ Acceptance:
 
 - The list is in the checklist's order (GM-15), with my own reordering. Each row shows the service name, its category, why it is listed (no guide, or which tasks are missing), and its estimated cost.
 - The rows are grouped by category, as the checklist is. I can tick or untick a row, a whole category, or all. Services I marked done, skipped, or delete account instead are left unticked, and their row says why.
-- When I open Find new for the first time, the top services are ticked in order until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them. Risk: high (money)
+- When I open Find new for the first time, the services with the highest score (GM-15) are ticked, whatever their category, until their estimate reaches the run's cap (GM-37). Once I change a tick, my ticks stay until a run uses them. Risk: high (money)
 - Which tasks are asked follows the category: Change email in full for every category but Newsletters, and a one-line Other emails for Finance, Government, Health, Work, Social, and Subscriptions. A Newsletter needs no fetch, since its unsubscribe link comes from my mail (GM-16), so it is not listed. I can add Delete account for one service on its row. A task I added myself (GM-31) can be ticked too.
 - A service whose tasks already have my own guide (GM-31) is not listed for those tasks.
 - Under the list: how many services are ticked, the estimated total, and the cap, such as "12 services · about $0.95 · cap $5.00". The estimate says it is an estimate. Risk: high (money)
 - I can search the list by name, and filter it by category.
 - Nothing is sent until I press Fetch (GM-37). Risk: high (money)
 - A Newsletters service is listed for a task I added myself, for that task only.
-- Ticking goes down the order while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones. Risk: high (money)
+- Ticking goes down the score while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones. Risk: high (money)
+- A service whose only kind is mail I wrote is not ticked first, unless I wrote to a team address or the assistant said I likely hold an account there (GM-42). It stays listed in its place. Risk: high (money)
 
 ### GM-37. Fetch guides with a cost cap
 

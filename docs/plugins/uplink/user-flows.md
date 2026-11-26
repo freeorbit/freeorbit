@@ -94,7 +94,7 @@ flowchart TD
 
 ## Discover and categorize
 
-Covers GM-13, GM-14, GM-15, and GM-32. The scan reads headers only and makes one row per organization: a known kind of subject, list headers, mail the user sent to a non-personal domain, or the same organization more than once. The scan list shows the count, the years, the kinds, and the category. It does not show domains, addresses, subjects, or bodies. A catalog hit on a domain or a service address names the service, attaches the guide, and sets the category. On a miss, one clear kind may suggest Finance, Shopping, Subscriptions, or Newsletters. Otherwise the row stays Unsorted. Social, Work, Government, and Health come from the catalog or from the user. A move by the user wins, including over a later plugin update. A service added by name starts Unsorted and says there is no mail behind it. The scan tab explains the scan, says deleted mail cannot be found, and points at adding a service by name. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
+Covers GM-13, GM-14, GM-15, GM-32, and GM-43. The scan reads headers only and makes one row per organization: a known kind of subject, list headers, mail the user sent to a non-personal domain, or the same organization more than once. The scan list shows the count, the years, the kinds, and the category. It does not show domains, addresses, subjects, or bodies. A catalog hit on a domain or a service address names the service, attaches the guide, and sets the category. On a miss, the first kind that maps suggests Finance, Subscriptions, Shopping, or Newsletters, and a government domain ending suggests Government. Otherwise the row stays Unsorted. Social, Work, and Health come from the catalog, the user, or the assistant's marked suggestion (GM-42). Within a category, rows go by an importance score whose reasons the row shows. Two rows of one organization under different domain endings are one row, which the user can split. A move by the user wins, including over a later plugin update. A service added by name starts Unsorted and says there is no mail behind it. The scan tab explains the scan, says deleted mail cannot be found, and points at adding a service by name. The checklist tab explains that the groups and the suggested order are the user's to change. Each explanation is a help strip under the tabs, on screen with AI off, and neither is the assistant. Hidden stays hidden until the user brings it back.
 
 ```mermaid
 flowchart TD
@@ -206,7 +206,9 @@ flowchart TD
 
 ## Optional assistant
 
-Only when AI is on. Covers GM-05, GM-28, GM-29, and GM-30. Comparing providers and asking why a sender was flagged leave the list, the pick, and the category as they were. Asking for a guide (GM-29) returns a structured proposal in the panel. The prompt is the service name and its domains, not mail, subjects, bodies, or addresses. The proposal replaces nothing until the user saves it as their guide. If they already wrote one, Save asks, then replaces it. The shipped guide stays, and "Use our guide" still returns to it. Closing the panel or turning AI off returns to the phase the user was already in.
+Only when AI is on. Covers GM-05, GM-28, GM-29, GM-30, and GM-42. Comparing providers and asking why a sender was flagged leave the list, the pick, and the category as they were. Asking for a guide (GM-29) returns a structured proposal in the panel. The prompt is the service name and its domains, not mail, subjects, bodies, or addresses. The proposal replaces nothing until the user saves it as their guide. If they already wrote one, Save asks, then replaces it. The shipped guide stays, and "Use our guide" still returns to it. Closing the panel or turning AI off returns to the phase the user was already in.
+
+Suggest categories (GM-42) sends each unplaced service's name and domains to Claude, after a confirmation with the estimate. Each answer is marked as the assistant's on its row until the user confirms it or moves the service, and never changes a category the user set.
 
 ```mermaid
 flowchart TD
@@ -216,6 +218,10 @@ flowchart TD
   ask -->|why flagged| reason[Explanation beside the row. The category stays]
   ask -->|find or check a guide| proposal[Structured proposal in the panel]
   ask -->|draft note| draft[Draft the user can keep or discard]
+  ask -->|suggest categories| send{Confirm what is sent and the estimate?}
+  send -->|no| phase
+  send -->|yes| marked[Unplaced rows get a marked suggestion. My moves stay]
+  marked --> phase
   proposal --> save{Save as my guide?}
   save -->|no| phase
   save -->|yes| already{I already wrote one?}

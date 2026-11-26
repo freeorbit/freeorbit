@@ -232,3 +232,4 @@ Accounts, Monitor, Retire, and the assistant.
 - 2026-11-24: 39e2a done: the generic windowed list (groups, reveal, observers), PERF-WINDOW (D-WF-103), the checklist and Requests drawn only in view; deep then light review. 39e2b next.
 - 2026-11-24: 39e2b started on `uplink/39e2b-long-lists`: the Scan list, the Guides lists, and the Fetch and hand-over dialogs drawn only in view (PERF-074 to PERF-076, D-DS-139).
 - 2026-11-24: 39e2b done: WindowedList, every Uplink list that can pass 500 rows drawn only in view, the Fetch dialog's capped box (D-DS-139), the Tell message commands answer small (PERF-076). 36 next.
+- 2026-11-26: Step 1 reopened on `uplink/importance-order`: categories by kind priority and government endings, an importance score, ticks by score, the assistant's marked category suggestions, and one row per organization (D-GM-186 to D-GM-190, Q-146 to Q-148).
