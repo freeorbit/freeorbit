@@ -1,6 +1,6 @@
 # Uplink data model: Checklist
 
-Each service on the checklist, what the scan or the mailbox watch saw of it, and what the user set on it: status, category, place, and their own tasks and guides (GM-13 to GM-18, GM-21, GM-31, GM-32).
+Each service on the checklist, what the scan or the mailbox watch saw of it, and what the user set on it: status, category, place, and their own tasks and guides (GM-13 to GM-18, GM-21, GM-31, GM-32). Also the assistant's category suggestions (GM-42) and which rows are one company (GM-43).
 
 `service` is the root of the model: every per-service table, here and in [Guides](guides.md), cascades from it (D-GM-170, D-GM-171). Part of [Uplink's data model](../data-model.md). Its SQL is in `plugins/uplink/backend/src/services/store/`.
 
@@ -13,6 +13,8 @@ erDiagram
   service ||--o{ own_task : "user's tabs"
   service ||--o{ own_guide : "user's guides"
   own_task ||--o| own_guide : "guide for"
+  service ||--o| category_suggestion : "assistant's answer"
+  service ||--o{ service : "joined into"
 ```
 
 The Guides part's tables also hang from `service`; [guides.md](guides.md) draws them.
@@ -35,6 +37,8 @@ One checklist row, or a sender the scan or the watch saw that is not shown. Kept
 | status | text | no | default 'todo', check in ('todo', 'done', 'skipped', 'delete-account', 'unsubscribe') | GM-17 |
 | category | text | yes | | A category id, such as `finance`, that the user moved it to. Null: the catalog's, or the suggested one (GM-14) |
 | position | integer | yes | check >= 0 | Its place inside its category, once the user reordered. Null: the suggested order (GM-15) |
+| merged_into_id | integer | yes | foreign key to service, on delete set null; check `check_service_merged_into_id` (merged_into_id <> id) | The row with more mail of the same company: the page shows the two as one (GM-43, D-GM-202). Null: a row of its own. Migration 0004 |
+| is_kept_apart | integer | no | default 0 | The user split it: never joined again by a rescan (GM-43.4). Migration 0004 |
 | created_at | text | no | instant check | |
 | updated_at | text | no | instant check | |
 
@@ -87,7 +91,7 @@ A kind of mail seen from a service, such as an invoice. A child table, since the
 | Field | Type | Null | Key or constraint | Notes |
 | --- | --- | --- | --- | --- |
 | service_id | integer | no | foreign key to service_scan, on delete cascade | |
-| kind | text | no | check in ('signup', 'welcome', 'verify', 'security', 'receipt', 'invoice', 'statement', 'order', 'shipping', 'subscription', 'newsletter', 'wrote') | |
+| kind | text | no | check in ('signup', 'welcome', 'verify', 'security', 'receipt', 'invoice', 'statement', 'order', 'shipping', 'subscription', 'newsletter', 'wrote', 'wrote-team') | `wrote-team`: the user wrote to a role address such as `support@` (D-GM-201). Migration 0004 widens the check |
 
 Primary key (service_id, kind).
 
@@ -99,6 +103,20 @@ The user's order of the categories (GM-15). No rows: the suggested order.
 | --- | --- | --- | --- | --- |
 | category | text | no | primary key | A category id |
 | position | integer | no | unique, check >= 0 | |
+
+## category_suggestion
+
+The assistant's answer for one service (GM-42, D-GM-203). Written whole by a Suggest categories run; deleted with its service.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | primary key, foreign key to service, on delete cascade | |
+| category | text | no | check in the nine category ids | Shown, marked, while not confirmed and the user set none |
+| account | text | no | check in ('yes', 'no', 'unsure') | A yes counts as an account kind in the score (GM-15.9) |
+| suggested_on | text | no | day check | |
+| is_confirmed | integer | no | default 0 | Confirm also writes `service.category`, so the category is the user's (GM-14.11) |
+
+Migration 0004.
 
 ## own_task
 
