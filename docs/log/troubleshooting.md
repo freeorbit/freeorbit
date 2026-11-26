@@ -267,6 +267,15 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Fix.** `plugins/uplink/backend/src/mailbox_name.rs` encodes each name the app sends (CREATE, EXAMINE, STATUS, APPEND) and decodes each name LIST returns, so the app keeps UTF-8 names. Until then the copy tests left that label out.
 - **Check.** The copy test sees `Receipts &JxM-` created on the stand-in, with its mail in it.
 
+### A mail-server screen fails with "Failed to set up tap device in namespace"
+
+2026-11-26. Open; waits on a reboot.
+
+- **Symptom.** In 39h's screen runs, `gm-accounts-tell` and `gm-accounts-tell-confirm` failed to start with `Failed to set up tap device in namespace`, with four apps or one.
+- **Cause.** The kernel was upgraded without a reboot: it runs 7.3.5, but only 7.3.6's modules are installed, so the `tun` module cannot load and rootless podman's network for the GreenMail container fails.
+- **Fix.** Reboot, then shoot the two screens by name. Before a screen run, `uname -r` should match a folder in `/lib/modules/`.
+- **Check.** `npx wf screens gm-accounts-tell gm-accounts-tell-confirm` shoots both.
+
 ## Design frames
 
 ### Headless Chromium will not start in the sandbox

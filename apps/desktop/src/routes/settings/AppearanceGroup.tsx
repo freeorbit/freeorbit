@@ -1,5 +1,5 @@
 import { commands, unwrap, type Accent, type Appearance, type Look } from "@freeorbit/plugin-client";
-import { Button, FormRow, GroupBox, Segmented as SharedSegmented } from "@freeorbit/ui-kit";
+import { Button, FormRow, GroupBox, Segmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
 import type { SaveGroupProps } from "./saveGroup.ts";
@@ -17,15 +17,15 @@ const LOOK_ROWS: {
   key: keyof Look;
   label: string;
   note?: string;
-  options: { id: string; label: string }[];
+  options: { value: string; label: string }[];
 }[] = [
   {
     key: "scheme",
     label: "Scheme",
     note: "The greys behind everything. Sage tints them green.",
     options: [
-      { id: "breeze", label: "Breeze" },
-      { id: "sage", label: "Sage" },
+      { value: "breeze", label: "Breeze" },
+      { value: "sage", label: "Sage" },
     ],
   },
   {
@@ -33,8 +33,8 @@ const LOOK_ROWS: {
     label: "Density",
     note: "Compact fits more rows on a screen.",
     options: [
-      { id: "comfortable", label: "Comfortable" },
-      { id: "compact", label: "Compact" },
+      { value: "comfortable", label: "Comfortable" },
+      { value: "compact", label: "Compact" },
     ],
   },
   {
@@ -42,26 +42,26 @@ const LOOK_ROWS: {
     label: "Font",
     note: "Noto Sans comes with the app. The system font is your desktop's.",
     options: [
-      { id: "noto", label: "Noto Sans" },
-      { id: "system", label: "System font" },
+      { value: "noto", label: "Noto Sans" },
+      { value: "system", label: "System font" },
     ],
   },
   {
     key: "textSize",
     label: "Text size",
     options: [
-      { id: "small", label: "Small" },
-      { id: "normal", label: "Normal" },
-      { id: "large", label: "Large" },
+      { value: "small", label: "Small" },
+      { value: "normal", label: "Normal" },
+      { value: "large", label: "Large" },
     ],
   },
   {
     key: "corners",
     label: "Corners",
     options: [
-      { id: "square", label: "Square" },
-      { id: "breeze", label: "Breeze" },
-      { id: "round", label: "Round" },
+      { value: "square", label: "Square" },
+      { value: "breeze", label: "Breeze" },
+      { value: "round", label: "Round" },
     ],
   },
 ];
@@ -85,12 +85,12 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
         <Segmented
           label="Theme"
           options={[
-            { id: "light", label: "Light" },
-            { id: "dark", label: "Dark" },
+            { value: "light", label: "Light" },
+            { value: "dark", label: "Dark" },
           ]}
           value={state.appearance}
-          busy={busy}
-          onChoose={(id) => choose(id as Appearance, state.accent)}
+          disabled={busy}
+          onChange={(value) => choose(value as Appearance, state.accent)}
         />
       </FormRow>
       <FormRow label="Accent" note="The main button and the selected item.">
@@ -118,8 +118,8 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
             label={row.label}
             options={row.options}
             value={state.look[row.key]}
-            busy={busy}
-            onChoose={(id) => setLook(row.key, id)}
+            disabled={busy}
+            onChange={(value) => setLook(row.key, value)}
           />
         </FormRow>
       ))}
@@ -129,30 +129,5 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
         </Button>
       </FormRow>
     </GroupBox>
-  );
-}
-
-/** A row of buttons for one choice, as a Breeze segmented button. The words say which is chosen. */
-function Segmented({
-  label,
-  options,
-  value,
-  busy,
-  onChoose,
-}: {
-  label: string;
-  options: { id: string; label: string }[];
-  value: string;
-  busy: boolean;
-  onChoose: (id: string) => void;
-}) {
-  return (
-    <SharedSegmented
-      label={label}
-      options={options.map((option) => ({ value: option.id, label: option.label }))}
-      value={value}
-      disabled={busy}
-      onChange={onChoose}
-    />
   );
 }

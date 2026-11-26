@@ -480,7 +480,7 @@ export function AddService({
           <Button type="submit" variant="primary" disabled={busy || draft.trim() === ""}>
             Add
           </Button>
-          <Button variant="plain" size="small"
+          <Button variant="plain"
             onClick={() => {
               setAdding(false);
               setDraft("");

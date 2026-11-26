@@ -106,6 +106,13 @@
   min-width: 0;
 }
 
+/* Add and Cancel keep their width, and Cancel, a plain button, sits on the
+   row's middle: the field gives way (39h, gm-accounts-added). */
+.addForm > button {
+  flex: none;
+  align-self: center;
+}
+
 .dialogLead {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-secondary);

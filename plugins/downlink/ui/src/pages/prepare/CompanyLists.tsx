@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type Handover, type ListSearch, type MyCompany, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass } from "@freeorbit/ui-kit";
+import { Button, Checkbox, Icon, Inset, Placeholder, rowClass, rowsClass, WindowedList } from "@freeorbit/ui-kit";
 
 import { arrivedDetail, arrivedTitle, matchLine, mineLine, uplinkGroups, uplinkLine } from "../../text/companyLines.ts";
 import styles from "./Companies.module.css";
@@ -186,9 +186,16 @@ function FromUplink({
       {needContact.length > 0 && (
         <>
           <div className={styles.label}>No contact yet</div>
-          <ul className={`${rowsClass()} ${styles.rows}`}>
-            {needContact.map((company) => (
-              <li key={company.id} className={`${rowClass()} ${styles.row}`}>
+          {/* A hand-over can bring up to 600: only the rows in view are built (PERF-WINDOW, PERF-082). */}
+          <WindowedList
+            as="ul"
+            className={`${rowsClass()} ${styles.rows}`}
+            aria-label="No contact yet"
+            items={needContact}
+            rowKey={(company) => company.id}
+            estimate={52}
+            renderRow={(company) => (
+              <li className={`${rowClass()} ${styles.row}`}>
                 <span className={styles.grow}>
                   <span className={styles.name}>{company.name}</span>
                   <span className={styles.detail}>{uplinkLine(company)}</span>
@@ -197,8 +204,8 @@ function FromUplink({
                   Add a contact
                 </Button>
               </li>
-            ))}
-          </ul>
+            )}
+          />
           <p className={styles.note}>
             A letter can be written once a company has a contact. Downlink did not read Uplink: you sent this list from
             there.
@@ -235,9 +242,16 @@ function YourList({
   return (
     <>
       <div className={styles.label}>Your list</div>
-      <ul className={`${rowsClass()} ${styles.rows}`}>
-        {companies.map((company) => (
-          <li key={company.id} className={`${rowClass()} ${styles.row}`}>
+      {/* With a hand-over this list can pass 500: only the rows in view are built (PERF-WINDOW, PERF-082). */}
+      <WindowedList
+        as="ul"
+        className={`${rowsClass()} ${styles.rows}`}
+        aria-label="Your list"
+        items={companies}
+        rowKey={(company) => company.id}
+        estimate={52}
+        renderRow={(company) => (
+          <li className={`${rowClass()} ${styles.row}`}>
             <span className={styles.grow}>
               <span className={styles.name}>{company.name}</span>
               <span className={styles.detail}>{mineLine(company)}</span>
@@ -253,8 +267,8 @@ function YourList({
               </span>
             )}
           </li>
-        ))}
-      </ul>
+        )}
+      />
     </>
   );
 }

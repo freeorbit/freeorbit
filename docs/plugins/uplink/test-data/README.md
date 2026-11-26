@@ -2,7 +2,7 @@
 
 Written blind from the overview, stories, flows, and [the rules](core.md) on 2026-10-28. Process: [test-data-process.md](../../../workflow/test-data-process.md).
 
-Updated: 2026-11-22
+Updated: 2026-11-26
 
 Status: accepted by Ken on 2026-11-02. Last refreshed 2026-11-09, for the journey states the frames show. Each refresh is under [Refresh history](#refresh-history).
 
@@ -105,6 +105,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
+- **2026-11-26, 39h.** Screen fixes, at Ken's ask: `gmail-updates-catalog-v2` gains S1's added task "Card alerts" for gm-accounts-own-guide; `gmail-gtab-review` gains the Ours and Found tabs cases.md already named, for gm-accounts-found and gm-accounts-found-mine. GM-16, GM-38.
 - **2026-11-22, 37s.** The Shipping list and side-panel guides (GM-41): DS-GM-40 gains GT18 to GT20 and a catalog copy, `gmail-gtab-ship-list`, three ship fixtures; R-GM-238 and R-GM-239 edited; G-GM-19 to G-GM-22 asked (D-GM-174 to D-GM-177); guides-tab split into a folder. GM-41.
 - **2026-11-21, 37o.** The user chooses the Takeout files: offered parts, files of several exports with mail from one, read anyway with a part missing, replacing the mail after the read; DS-GM-27 gains `later` and `contacts-only`, six new states, `arc-two-exports`; R-GM-55, R-GM-95, R-GM-96 proposed edits; G-GM-15 to G-GM-18 asked. GM-01.
 - **2026-11-19, 37q.** GM-18 gains the search line as GM-18.3, proved by the checklist search test; the AI-off line moves to GM-18.7 with its row. No data changed. (GM-18)

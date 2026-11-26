@@ -184,9 +184,6 @@
 
 .choiceDetail {
   display: block;
-}
-
-.choiceDetail {
   margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

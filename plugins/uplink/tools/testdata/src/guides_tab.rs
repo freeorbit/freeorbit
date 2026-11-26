@@ -171,6 +171,7 @@ fn cap_reached(core: &Core) -> Result<(), CoreError> {
 
 fn review(core: &Core) -> Result<(), CoreError> {
     base(core, Some(KEY))?;
+    found_beside_ours(core)?;
     run(core, 20, "2026-11-10")?;
     // The second run finishes within its cap (gm-guides-done).
     run(core, 500, "2026-11-13")?;
@@ -179,7 +180,9 @@ fn review(core: &Core) -> Result<(), CoreError> {
     let first = view
         .lists
         .review
-        .last()
+        .iter()
+        .rev()
+        .find(|r| ![OURS_AND_FOUND, MINE_OURS_FOUND].contains(&r.organization.as_str()))
         .ok_or_else(|| other("no found guide to check"))?;
     uplink::mark_guides_checked(
         &ctx,
@@ -210,7 +213,71 @@ fn review(core: &Core) -> Result<(), CoreError> {
             sources: Vec::new(),
         },
     )?;
+    // Mine over GitHub's ours and found Other emails (gm-accounts-found-mine).
+    uplink::save_guide(
+        &ctx,
+        MINE_OURS_FOUND,
+        beside_ours_task(MINE_OURS_FOUND).id(),
+        OwnGuide::Sections {
+            sections: vec![GuideSection {
+                heading: "My steps".into(),
+                body: GuideBody::Paragraph {
+                    text: "DLPH-D40-CANARY-OWN-0003 I wrote this beside both.".into(),
+                },
+                links: Vec::new(),
+            }],
+            sources: Vec::new(),
+        },
+    )?;
     Ok(())
+}
+
+/// Shipped guides a check finds newer steps for (the stand-in answers new
+/// steps to a guide headed "Change your email" or "Other addresses"), so a
+/// found guide sits beside ours (cases.md: Ours and Found; Mine, Ours, and
+/// Found): Etsy's Change email, and GitHub's Other emails.
+const OURS_AND_FOUND: &str = "etsy.com";
+const MINE_OURS_FOUND: &str = "github.com";
+/// The tab each of the two is checked on.
+fn beside_ours_task(organization: &str) -> uplink::TaskId {
+    match organization {
+        MINE_OURS_FOUND => uplink::TaskId::OtherEmails,
+        _ => uplink::TaskId::ChangeEmail,
+    }
+}
+
+/// A Check run on 2026-11-09, before the Find runs, of those two flagged
+/// guides. The answer clears each flag and leaves a found guide, not
+/// checked, beside ours.
+fn found_beside_ours(core: &Core) -> Result<(), CoreError> {
+    let ctx = core.context(UPLINK)?;
+    for organization in [OURS_AND_FOUND, MINE_OURS_FOUND] {
+        uplink::flag_guide(
+            &ctx,
+            organization,
+            beside_ours_task(organization),
+            uplink::GuideWhich::Ours,
+            None,
+        )?;
+    }
+    let ticks: std::collections::BTreeMap<String, bool> = uplink::guides_view(&ctx)?
+        .check
+        .iter()
+        .map(|row| {
+            let org = row.organization.as_str();
+            (
+                org.to_owned(),
+                [OURS_AND_FOUND, MINE_OURS_FOUND].contains(&org),
+            )
+        })
+        .collect();
+    uplink::set_guide_ticks(&ctx, uplink::GuidesRunKind::Check, &ticks)?;
+    on_day(core, "2026-11-09", || {
+        let started = uplink::start_guides_run(&ctx, uplink::GuidesRunKind::Check, 500)?;
+        core.allow_claude_tasks(UPLINK, GUIDES_TOOL_LINE, started.web_tasks)?;
+        Uplink.run_job(&ctx, GUIDES_JOB_KIND, &mut || false)?;
+        Ok::<(), CoreError>(())
+    })
 }
 
 /// The save-folder key a developer build's Add to shipped catalog writes
@@ -224,6 +291,13 @@ const SHIP_TARGET: &str = "dev-catalog-services";
 fn ship_list(core: &Core) -> Result<(), CoreError> {
     review(core)?;
     let ctx = core.context(UPLINK)?;
+    // The Shipping list keeps GT19, GT20 and Amber Anchor only: Etsy's own
+    // guide is the review state's (gm-accounts-found-mine).
+    uplink::clear_guide(
+        &ctx,
+        MINE_OURS_FOUND,
+        beside_ours_task(MINE_OURS_FOUND).id(),
+    )?;
     let view = uplink::guides_view(&ctx)?;
     let newest = view
         .lists

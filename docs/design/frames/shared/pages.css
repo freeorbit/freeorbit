@@ -259,7 +259,6 @@
   margin-top: var(--space-4);
 }.app-Catalog-choiceDetail {
   display: block;
-}.app-Catalog-choiceDetail {
   margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -497,9 +496,6 @@
 
 .app-Catalog-choiceDetail {
   display: block;
-}
-
-.app-Catalog-choiceDetail {
   margin-top: 0;
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
@@ -1233,10 +1229,6 @@ label.dr-Companies-row {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.dr-Requests-choices {
-  gap: var(--space-3);
 }
 
 .dr-Requests-path > li {
@@ -2256,6 +2248,13 @@ label.dr-Requests-choice {
   min-width: 0;
 }
 
+/* Add and Cancel keep their width, and Cancel, a plain button, sits on the
+   row's middle: the field gives way (39h, gm-accounts-added). */
+.gm-Checklist-addForm > button {
+  flex: none;
+  align-self: center;
+}
+
 .gm-Checklist-dialogLead {
   margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-secondary);
@@ -3117,6 +3116,14 @@ label.dr-Requests-choice {
   min-height: 0;
 }
 
+/* What to do first, above the list and the message: as tall as it needs, so
+   both stay in view (39h, Q-145). */
+.gm-TellContacts-goFirst {
+  display: flex;
+  flex: none;
+  --placeholder-padding: var(--space-3);
+}
+
 /* The ui-kit's SplitPanes lays out the columns and the handle (D-DS-041). */
 .gm-TellContacts-layout {
   flex: 1;
@@ -3159,16 +3166,13 @@ label.dr-Requests-choice {
   min-width: 0;
 }
 
-.gm-TellContacts-message {
-  border-radius: var(--radius-large);
-  padding: var(--space-4);
-  background: var(--color-surface);
-}
-
 /* The message sits in a panel, as the frames' `.panel`. The results are the
    framed Table alone (D-DS-142). */
 .gm-TellContacts-message {
   border: var(--panel-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--radius-large);
+  padding: var(--space-4);
+  background: var(--color-surface);
   box-shadow: var(--panel-shadow, var(--shadow-card));
 }
 

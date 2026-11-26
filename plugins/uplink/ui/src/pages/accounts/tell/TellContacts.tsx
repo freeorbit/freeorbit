@@ -52,9 +52,11 @@ export function TellContacts() {
         {tellHelp(guided, site, from)}
       </StepHelp>
       {tell.needsSignIn && (
-        <GoFirst title="Connect to your new mailbox first" part="move" label="Go to Move">
-          This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
-        </GoFirst>
+        <div className={styles.goFirst}>
+          <GoFirst title="Connect to your new mailbox first" part="move" label="Go to Move">
+            This app sends from {from} with the sign-in you set on Move. Connect there, then come back.
+          </GoFirst>
+        </div>
       )}
       <SplitPanes
         pane={{ id: "uplink.tell", label: "Resize the list of who to tell" }}

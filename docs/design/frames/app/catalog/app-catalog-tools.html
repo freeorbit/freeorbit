@@ -9,61 +9,130 @@
 </head>
 <body data-nav="catalog" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
-    <h1 class="fo-PageHeader-title">Catalog</h1>
-    <p class="fo-PageHeader-barLead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
-  </header>
-
-  <div class="split">
-    <div>
-      <div class="fo-SectionLabel-label">Installed</div>
-      <button type="button" class="fo-SelectableRow-row fo-SelectableRow-selected" role="option" aria-selected="true">
-        <span class="fo-SelectableRow-leading"><span class="i md i-mail" style="align-self: flex-start"></span></span>
-        <span class="fo-SelectableRow-text">
-          <span class="fo-SelectableRow-title">Uplink</span>
-          <span class="fo-SelectableRow-detail">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</span>
-        </span>
-        <span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Installed</span></span>
-      </button>
-      <div class="fo-SectionLabel-label mt-5">Built in</div>
-      <button type="button" class="fo-SelectableRow-row" role="option" aria-selected="false"><span class="fo-SelectableRow-leading"><span class="i md i-satellite-dish" style="align-self: flex-start"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Downlink</span><span class="fo-SelectableRow-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Not installed</span></span></button>
-
-      <div class="fo-SectionLabel-label mt-5">Coming later</div>
-      <div class="vstack tight">
-        <div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Drive</div><div class="app-Catalog-laterDetail">Not built yet.</div></div>
-        <div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Photos</div><div class="app-Catalog-laterDetail">Not built yet.</div></div>
-      </div>
-    </div>
-    <div class="fo-Box-panel fill">
-      <h2 class="h2 hstack tight"><span class="i md i-mail"></span>Uplink</h2>
-      <p class="secondary mt-2">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</p>
-      <div class="hstack tight mt-3">
-        <span class="fo-Pill-pill fo-Pill-neutral">Built in</span>
-        <span class="fo-Pill-pill fo-Pill-neutral">Version 1.2</span>
-        <span class="fo-Pill-pill fo-Pill-accent">Works without AI</span>
-      </div>
-      <div class="fo-Box-inset app-Catalog-move">
-        <div class="app-Catalog-moveText"><div class="app-Catalog-moveTitle">Your move</div><p class="app-Catalog-moveDetail">Prepare done. Move in progress. Accounts and Finish not started.</p></div>
-        <button type="button" class="fo-Button-button fo-Button-primary">Open</button>
-      </div>
-      <div class="fo-SectionLabel-label mt-4">What it will use</div>
-      <ul class="fo-InfoList-list fo-Box-rows">
-        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Gmail, from a Takeout archive or IMAP with an app password</div><div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Read-only</span></span></div></li>
-        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div><div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Can change</span></span></div></li>
-      </ul>
-      <div class="fo-SectionLabel-label mt-4">Tools it can use</div>
-      <ul class="fo-InfoList-list fo-Box-rows">
-        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Search the web</div><div class="fo-InfoList-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div></span></div></li>
-        <li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Read a web page</div><div class="fo-InfoList-detail">Sends up to 3 addresses from that search. Uses fetch_page on 192.168.1.20.</div></div><div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Allow</span><span class="i i-chevron-down"></span></button></div></span></div></li>
-      </ul>
-      <div class="hstack divider mt-5" style="margin-top: auto; padding-top: var(--space-4)">
-        <button type="button" class="fo-Button-button fo-Button-quiet">Turn off</button>
-        <span class="small muted">Hides it and keeps your data.</span>
-        <button type="button" class="fo-Button-button fo-Button-danger push">Uninstall</button>
-      </div>
-    </div>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Catalog</span></span></nav>
+<h1 class="fo-PageHeader-title">Catalog</h1>
+<p class="fo-PageHeader-barLead">Plugins that help you leave a service. Installed plugins are listed in the sidebar until you turn them off.</p>
+</header>
+<div class="fo-SplitPanes-split fo-ListDetail-split"><div class="fo-ListDetail-list"><div class="app-Catalog-group"><div class="fo-SectionLabel-label">Installed</div>
+<div role="listbox" aria-label="Installed" class="app-Catalog-choices"><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i lg i-mail"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Uplink</span><span class="fo-SelectableRow-detail">Your move is in progress.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-accent">Installed</span></span></button></div>
+</div>
+<div class="app-Catalog-group"><div class="fo-SectionLabel-label">Built in</div>
+<div role="listbox" aria-label="Built in" class="app-Catalog-choices"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i lg i-satellite-dish"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Downlink</span><span class="fo-SelectableRow-detail">Ask companies what they hold about you. Downlink writes each request and keeps every deadline. You send each letter yourself.</span></span><span class="fo-SelectableRow-trailing"><span class="fo-Pill-pill fo-Pill-neutral">Not installed</span></span></button></div>
+</div>
+<div class="app-Catalog-group"><div class="fo-SectionLabel-label">Coming later</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Drive</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+<div class="app-Catalog-later"><div class="app-Catalog-laterTitle">Leave Google Photos</div>
+<div class="app-Catalog-laterDetail">Not built yet.</div>
+</div>
+</div>
+</div>
+<div role="separator" aria-orientation="vertical" aria-label="Resize the plugin list" aria-valuemin="240" aria-valuemax="492" aria-valuenow="340" aria-valuetext="340 pixels wide" title="Drag to resize. Double-click to reset." class="fo-PaneHandle-handle"></div>
+<div class="fo-ListDetail-detail"><h2 class="app-Catalog-name"><span class="i lg i-mail"></span>Uplink</h2>
+<p class="app-Catalog-about">Move your email, for Gmail™. One address goes to a new provider, then every service tied to it is updated.</p>
+<div class="app-Catalog-facts"><span class="fo-Pill-pill fo-Pill-neutral">Built in</span><span class="fo-Pill-pill fo-Pill-neutral">Version 0.1.0-rc.5</span><span class="fo-Pill-pill fo-Pill-accent">Works without AI</span></div>
+<div class="fo-Box-inset app-Catalog-move"><div class="app-Catalog-moveText"><div class="app-Catalog-moveTitle">Your move</div>
+<p class="app-Catalog-moveDetail">Left off on Prepare.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-primary">Open</button></div>
+<div class="app-Catalog-uses"><div class="fo-SectionLabel-label">What it will use</div>
+<ul class="fo-InfoList-list fo-Box-rows" aria-label="What it will use"><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Gmail, from a Takeout archive or IMAP with an app password</div>
+<div class="fo-InfoList-detail">Read-only. Nothing is changed without its own confirm.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Read-only</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your new mailbox</div>
+<div class="fo-InfoList-detail">The plugin can add and change what this account holds.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Can change</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Read Gmail over IMAP with an app password, if you choose that Advanced option. The server is imap.gmail.com unless you change it.</div>
+<div class="fo-InfoList-detail">You type this address in. It is approved then.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">When you enter it</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Copy mail into your new mailbox and read forwarded mail.</div>
+<div class="fo-InfoList-detail">You type this address in. It is approved then.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">When you enter it</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Send the message telling your contacts you moved, after you confirm.</div>
+<div class="fo-InfoList-detail">You type this address in. It is approved then.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">When you enter it</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Your journey: the phase you are on and what you chose at each step.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Local</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">The checklist of services found in your mail, with the status you set.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Local</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Mail headers and counts used for the scan and the move check. Not message bodies.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Local</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Names and email addresses from your contacts, to pick who to tell. They stay on this computer. Nothing is sent anywhere except the messages you choose to send from your new mailbox, and there is no telemetry.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Local</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">The services on your checklist, each with its name and domains, to a plugin you pick, when you send them</div>
+<div class="fo-InfoList-detail">You see each item before it goes, and nothing goes until you approve. It stays on this computer.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Local</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Answer questions about the providers on screen</div>
+<div class="fo-InfoList-detail">Only if you turn the assistant on.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Optional</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Explain why a sender was flagged</div>
+<div class="fo-InfoList-detail">Only if you turn the assistant on.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Optional</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Find or check the steps to change your email on a service</div>
+<div class="fo-InfoList-detail">Only if you turn the assistant on.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Optional</span></span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Draft the message to your contacts</div>
+<div class="fo-InfoList-detail">Only if you turn the assistant on.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><span class="app-Catalog-tag">Optional</span></span></div>
+</li>
+</ul>
+</div>
+<div class="app-Catalog-uses"><div class="fo-SectionLabel-label">Tools it can use</div>
+<ul class="fo-InfoList-list fo-Box-rows" aria-label="Tools it can use"><li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Search the web</div>
+<div class="fo-InfoList-detail">Sends a service name, for Find and Check. Uses web_search on 127.0.0.1.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Tool for Search the web"><span>web_search</span><span class="i i-chevron-down"></span></button></div>
+<div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Search the web"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div>
+</span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Read a web page</div>
+<div class="fo-InfoList-detail">Sends up to 3 addresses from that search. Uses fetch_page on 127.0.0.1.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Tool for Read a web page"><span>fetch_page</span><span class="i i-chevron-down"></span></button></div>
+<div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Read a web page"><span>Allow</span><span class="i i-chevron-down"></span></button></div>
+</span></div>
+</li>
+<li class="fo-InfoList-row"><div class="fo-InfoList-text"><div class="fo-InfoList-title">Claude's web search</div>
+<div class="fo-InfoList-detail">Sends each ticked service's name, its domains, its category, and its task names, for a Guides run, with the name of any task you added, and for a check each guide's current steps and whether it is old or flagged. Claude picks its own searches and pages. Pick the tool to use.</div>
+</div>
+<div class="fo-InfoList-trailing"><span class="app-Catalog-lineMeta"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Tool for Claude's web search"><span class="fo-Select-placeholder">Pick a tool</span><span class="i i-chevron-down"></span></button></div>
+<div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Claude's web search"><span>Ask each time</span><span class="i i-chevron-down"></span></button></div>
+</span></div>
+</li>
+</ul>
+</div>
+<div class="app-Catalog-bar"><button type="button" class="fo-Button-button fo-Button-quiet">Turn off</button><span class="app-Catalog-hint">Hides it and keeps your data.</span><div class="app-Catalog-barActions"><button type="button" class="fo-Button-button fo-Button-danger">Uninstall</button></div>
+</div>
+</div>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

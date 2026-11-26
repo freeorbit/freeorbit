@@ -8,6 +8,17 @@ Nothing reads this file in full. The Summary has one row per closed finding, new
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-317](closed/2026-W48.md#mod-317) | Low | verified | The checklist's panel ref is written and never read | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:41 |
+| [MOD-318](closed/2026-W48.md#mod-318) | Low | verified | The Settings groups' Props type is declared twice | apps/desktop/src/routes/settings/LaunchGroup.tsx:12 |
+| [CMT-082](closed/2026-W48.md#cmt-082) | Low | verified | Two docs and a comment still describe the plain Table | docs/design/design-system.md:168 |
+| [NAME-026](closed/2026-W48.md#name-026) | Low | verified | RunPanel's local Rows has the ui-kit Rows' name | plugins/uplink/ui/src/pages/accounts/guides/RunPanel.tsx:28 |
+| [TEST-062](closed/2026-W48.md#test-062) | Low | verified | The paused-state table works out each row's launch choice from its name | tools/testdata/src/app/states.rs:311 |
+| [TEST-061](closed/2026-W48.md#test-061) | Low | verified | Launch's fallback when Resume cannot resume jobs has no test | apps/desktop/src/router.tsx:46 |
+| [TEST-060](closed/2026-W48.md#test-060) | Low | verified | One tellPeople test repeats the UI-031 test, and two still cast to Tell | plugins/uplink/ui/src/pages/accounts/tell/tellParts.test.ts:55 |
+| [UI-035](closed/2026-W48.md#ui-035) | Low | verified | Scan's found list is still drawn inside a second box | plugins/uplink/ui/src/pages/accounts/ScanTab.module.css:43 |
+| [MOD-321](closed/2026-W48.md#mod-321) | Low | verified | ListGroup and WindowedRows each draw the same strip-and-rows frame | packages/ui-kit/src/content/ListGroup/ListGroup.tsx:76 |
+| [NAME-028](closed/2026-W48.md#name-028) | Low | verified | RowGroup names two types: the ui-kit's and the checklist's | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:7 |
+| [CMT-083](closed/2026-W48.md#cmt-083) | Low | verified | An old comment above .consequence still describes its grey box | apps/desktop/src/routes/catalog/Catalog.module.css:211 |
 | [PERF-071](closed/2026-W48.md#perf-071) | Low | verified | A tick in the hand-over dialog redraws every item | apps/desktop/src/shell/HandoverDialog.tsx:61 |
 | [UI-022](closed/2026-W48.md#ui-022) | Low | verified | Prepare's chosen-files list draws its own framed table and ! badge | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:2 |
 | [UI-036](closed/2026-W48.md#ui-036) | Low | verified | Two pages reach inside Table to change its layout and naming cell | plugins/uplink/ui/src/pages/prepare/ChosenFiles.module.css:3 |
