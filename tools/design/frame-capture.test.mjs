@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { knownIcons, parseReach, renameClasses, splice, unwrapPage } from "./frame-capture.mjs";
+
+test("a row's Reach is its scenario and run steps, framed or not", () => {
+  const framed = '| `gm-guides-edit` | GM-40 | `gmail-gtab-review › go #/plugins/uplink/accounts › click "Edit 3"` | Edit on 3 ticked guides. |';
+  assert.deepEqual(parseReach(framed), { scenario: "gmail-gtab-review", steps: ["go #/plugins/uplink/accounts", 'click "Edit 3"'] });
+  const unframed = "| `app-paused-resume` | `app-paused-resume › go #/catalog` | Resume chosen. |";
+  assert.equal(parseReach(unframed).scenario, "app-paused-resume");
+  assert.throws(() => parseReach("| `app-paused-resume` | `app-paused-resume` | No steps. |"));
+});
+
+test("the icons a frame can draw come from icons.css", () => {
+  assert.deepEqual(knownIcons(".i { width: 16px; }\n.i-mail { --i: var(--i-mail); }\n.i-building-2 { --i: x; }\n"), ["mail", "building-2"]);
+});
+
+test("a module class takes its owner file's frame name; other classes stay", () => {
+  const owners = { abcde: "/w/plugins/downlink/ui/src/pages/requests/Requests.module.css", fghij: "/w/packages/ui-kit/src/content/Pill/Pill.module.css" };
+  const html = '<div class="_panel_abcde_3 keep _pill_fghij_1 _gone_zzzzz_9"></div><span class="_gone_zzzzz_2"></span>';
+  assert.equal(renameClasses(html, owners), '<div class="dr-Requests-panel keep fo-Pill-pill"></div><span></span>');
+});
+
+test("a page wrapper gives way when it starts with the header or repeats main's class", () => {
+  assert.equal(unwrapPage('<div class="app-Catalog-page"><header>H</header><p>x</p></div>'), "<header>H</header><p>x</p>");
+  assert.equal(unwrapPage('<div class="app-Gallery-page"><h1>G</h1></div>', ["app-Gallery-page"]), "<h1>G</h1>");
+  assert.equal(unwrapPage('<div class="dr-Requests-page"><p>x</p></div>'), '<div class="dr-Requests-page"><p>x</p></div>');
+});
+
+test("the markup replaces main, or the assistant panel's inside alone", () => {
+  const frame = '<body>\n<main class="content">\nold</main>\n<aside class="ai-panel fo-AssistantPanel-panel">\n<aside>inner</aside>\n</aside>\n</body>';
+  const main = splice(frame, "<div>a</div><div>b</div>");
+  assert.match(main, /<main class="content">\n<div>a<\/div>\n<div>b<\/div>\n<\/main>/);
+  assert.match(main, /<aside>inner<\/aside>/);
+  const panel = splice(frame, "<p>new</p>", "panel");
+  assert.match(panel, /<aside class="ai-panel fo-AssistantPanel-panel">\n<p>new<\/p>\n<\/aside>\n<\/body>/);
+  assert.match(panel, /<main class="content">\nold<\/main>/);
+});
