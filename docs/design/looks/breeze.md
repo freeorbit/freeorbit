@@ -89,6 +89,21 @@ Lucide (`lucide-react`), line icons with a 1.75 stroke.
 | Buttons and the toolbar | `--icon-size-medium`, 18px |
 | Sidebar (the Places panel), a placeholder | `--icon-size-large`, 22px |
 
+### Colors of the row icons
+
+A mark on a list row takes its color by what it means, as Breeze's monochrome icons do (D-DS-153, [icon-colors.md](../../research/icon-colors.md)). Each shows its meaning in a tooltip.
+
+| Meaning | Color | Marks |
+| --- | --- | --- |
+| Checked, safe | `--color-status-done` | Our guide; a category from our list |
+| Waiting for your check | `--color-status-waiting` | A guide found, not checked; one flagged as wrong; the assistant's category |
+| Destructive | `--color-status-failed` | Delete account suggested |
+| Yours, or an action | `--color-text` | Your own guide; a category you set; Change email, Unsubscribe |
+| Nothing there, or plain | `--color-text-muted` | No guide yet; a category from your mail |
+
+- **Never the accent.** An icon in the accent disappears on a selected row, as KDE found.
+- **Measured.** Each passes 3:1 on the card and on a selected row, in dark and light.
+
 ## How each piece is drawn
 
 What each piece holds is in [the design system](../design-system.md#pieces). This is how Breeze draws it.
