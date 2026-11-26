@@ -45,6 +45,14 @@ pub struct FindRow {
     pub delete_offered: bool,
     /// The user asked Delete account for this service from its row.
     pub delete_asked: bool,
+    /// Its importance score, which the first ticks follow (GM-36.3, D-GM-188).
+    #[specta(type = specta_typescript::Number)]
+    pub score: i32,
+    /// Its only kind is mail the user wrote to a person, so the first ticks
+    /// pass over it, as a held row (GM-36.11, D-GM-195).
+    pub only_wrote: bool,
+    /// The user wrote to its team address, which the row says (D-GM-201).
+    pub wrote_team: bool,
 }
 
 /// Why a service is in Find new (MOD-202).
@@ -150,6 +158,15 @@ pub(super) trait Pick {
     fn ticked(&self) -> bool;
     fn held(&self) -> bool;
     fn tick(&mut self, on: bool);
+    /// The order the first ticks follow, highest first; a list with no score
+    /// keeps its own order.
+    fn score(&self) -> i32 {
+        0
+    }
+    /// Left unticked by the first ticks, which go on past it (GM-36.11).
+    fn passed_over(&self) -> bool {
+        false
+    }
 }
 
 impl Pick for FindRow {
@@ -167,6 +184,12 @@ impl Pick for FindRow {
     }
     fn tick(&mut self, on: bool) {
         self.ticked = on;
+    }
+    fn score(&self) -> i32 {
+        self.score
+    }
+    fn passed_over(&self) -> bool {
+        self.only_wrote
     }
 }
 
@@ -205,12 +228,22 @@ pub(super) fn next_cap(
     Ok(store::last_cap(conn)?.unwrap_or(FIRST_CAP_CENTS))
 }
 
-/// Tick down the order while the total stays within the cap, stopping at the
-/// first that would pass it (GM-36.3, GM-36.10, GM-39.3).
+/// Tick down the score, whatever the category, while the total stays within
+/// the cap, stopping at the first that would pass it (GM-36.3, GM-36.10,
+/// GM-39.3, D-GM-188). A held row, and one the user only wrote to, stay
+/// unticked, and ticking goes on past them (GM-36.11). Equal scores keep the
+/// list's order.
 pub(super) fn default_ticks<R: Pick>(rows: &mut [R], cap_cents: u32) {
+    let mut order: Vec<usize> = (0..rows.len()).filter(|&i| !rows[i].held()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(rows[i].score()));
     let mut total = 0u32;
     let mut full = false;
-    for row in rows.iter_mut().filter(|row| !row.held()) {
+    for i in order {
+        let row = &mut rows[i];
+        if row.passed_over() {
+            row.tick(false);
+            continue;
+        }
         full |= total + row.estimate() > cap_cents;
         row.tick(!full);
         if !full {
@@ -285,7 +318,7 @@ pub(super) fn lists(
     let mut with_guide = 0;
     for row in services {
         match asks.find_row(row) {
-            Listing::Listed(find) => find_new.push(find),
+            Listing::Listed(find) => find_new.push(*find),
             Listing::Covered { asked } => with_guide += u32::from(asked),
         }
     }
@@ -319,7 +352,7 @@ struct Asks<'a> {
 
 /// One service in Find new, or that it has a guide for every task it needs.
 enum Listing {
-    Listed(FindRow),
+    Listed(Box<FindRow>),
     /// `asked` is whether it needs any task at all, for the count of
     /// services with a guide (GM-35.3).
     Covered {
@@ -372,7 +405,7 @@ impl Asks<'_> {
             true => FindWhy::NoGuide,
             false => FindWhy::Missing,
         };
-        Listing::Listed(FindRow {
+        Listing::Listed(Box::new(FindRow {
             organization: row.organization.clone(),
             name: row.name.clone(),
             category: row.category.clone(),
@@ -386,7 +419,10 @@ impl Asks<'_> {
             added,
             delete_offered: delete_offered && !delete_asked,
             delete_asked: delete_offered && delete_asked,
-        })
+            score: row.score,
+            only_wrote: row.only_wrote,
+            wrote_team: row.wrote_team,
+        }))
     }
 }
 
@@ -454,6 +490,9 @@ mod tests {
             added: Vec::new(),
             delete_offered: false,
             delete_asked: false,
+            score: 0,
+            only_wrote: false,
+            wrote_team: false,
         }
     }
 
@@ -471,6 +510,48 @@ mod tests {
         default_ticks(&mut rows, 15);
         let ticked: Vec<bool> = rows.iter().map(|r| r.ticked).collect();
         assert_eq!(ticked, [true, false, true, false, false]);
+    }
+
+    fn scored(estimate: u32, score: i32, held: Option<&str>, only_wrote: bool) -> FindRow {
+        FindRow {
+            score,
+            only_wrote,
+            ..row(estimate, held)
+        }
+    }
+
+    // GM-36.3, GM-36.10, D-GM-188: the gtab-first-ticks classes. Ticks follow
+    // the score, whatever the order; the next past the cap stops them.
+    #[test]
+    fn first_ticks_follow_the_score_and_stop_at_the_cap() {
+        let mut rows = vec![
+            scored(250, 7, None, false),
+            scored(200, 9, None, false),
+            scored(90, 5, None, false),
+            scored(10, 3, None, false),
+        ];
+        default_ticks(&mut rows, 500);
+        assert_eq!(
+            rows.iter().map(|r| r.ticked).collect::<Vec<_>>(),
+            [true, true, false, false]
+        );
+    }
+
+    // GM-36.2, GM-36.11, D-GM-195: held rows and mail I only wrote stay
+    // unticked in their place, and ticking goes on below them.
+    #[test]
+    fn held_and_only_wrote_are_passed_over() {
+        let mut rows = vec![
+            scored(10, 9, Some("Marked done"), false),
+            scored(10, 8, None, true),
+            scored(10, 7, None, false),
+            scored(10, 6, None, false),
+        ];
+        default_ticks(&mut rows, 500);
+        assert_eq!(
+            rows.iter().map(|r| r.ticked).collect::<Vec<_>>(),
+            [false, false, true, true]
+        );
     }
 
     // D-GM-073: the user's own average after 10 services.

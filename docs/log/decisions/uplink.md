@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-207 | 2026-11-26 | G-GM-30: is a team address a fixed list of names before the @? Yes, a fixed list | support, help, service, customercare, claims, billing, accounts, enquiries, contact, hello, info, bookings, orders, members, team, sales, admin. | active |
+| D-GM-206 | 2026-11-26 | G-GM-31: both parts have the same amount of mail. Whose status, category, and guides does the joined row show? The part the scan saw first, and sent mail counts | A fixed choice that never flips between scans; counting sent mail matches the order. | active |
+| D-GM-205 | 2026-11-26 | G-GM-29: is the name match blind to capitals, so "Orbitfare" and "orbitfare" are one name? Yes, blind to capitals | As adding a service by name already is. | active |
+| D-GM-204 | 2026-11-26 | G-GM-28: I change only one thing on a joined row, then split it. What does each part get? What I set goes to both; the rest stays each part's own | A status set on the joined row replaces each part's; each part's own guide on other tabs is untouched. | active |
 | D-GM-203 | 2026-11-26 | What is kept of the assistant's answers? One row a service: category, account answer, day, confirmed | Confirm sets your category too; the account answer stays for the score; deleted with the service. | active |
 | D-GM-202 | 2026-11-26 | How are two rows of one company kept as one (CH-41)? Both rows stay; the smaller points at the larger | Nothing is rewritten; a split clears the pointer and marks the pair kept apart, so a rescan does not join them again. | active |
 | D-GM-201 | 2026-11-26 | How is "you wrote to a team address" kept? A new kind of mail, wrote-team | The scan adds it beside wrote; one more value in an existing list. Old scans show it after a rescan. | active |

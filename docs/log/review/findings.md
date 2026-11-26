@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: e289f485 on 2026-11-26, diff.
+Last reviewed: 819b81bc on 2026-11-26, diff, plus uncommitted changes.
 Deep reviewed: e289f485 on 2026-11-26.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `819b81bc..819b81bc` and uncommitted | 2026-11-26 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,6 +28,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-332](#mod-332) | Low | accepted | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
 | [MOD-329](#mod-329) | Low | accepted | Which categories lead the suggested order is decided in the backend and again in the UI | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:4; plugins/uplink/backend/src/services/catalog/types.rs:24 |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
@@ -77,6 +80,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-334](#mod-334) | Info | fixed | find_row turns display labels back into kind tokens | plugins/uplink/backend/src/services/guides/list.rs:421; plugins/uplink/backend/src/services/placement.rs:117 |
+| [MOD-333](#mod-333) | Low | fixed | Kind tokens such as wrote-team are bare strings in five places | plugins/uplink/backend/src/services/importance.rs:27; plugins/uplink/backend/src/services/scan/organizations/mod.rs:114; plugins/uplink/backend/src/services/placement.rs:31; plugins/uplink/backend/migrations/0004-wrote-team.sql:11 |
 | [UI-039](#ui-039) | Low | fixed | The checklist's Reorder button uses the system title tip | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:306 |
 | [TEST-063](#test-063) | Low | fixed | The icon-set tests leave two of the check's failures untested | tools/design/icon-set.test.mjs:45 |
 | [MOD-331](#mod-331) | Low | fixed | The gallery retypes every icon concept by hand | apps/desktop/src/gallery/samples/content.tsx:6 |
@@ -85,6 +90,22 @@ Three groups, by what is left to do:
 | [MOD-330](#mod-330) | Low | fixed | The frames' icon span is written in two class orders, and the icon-set check reads only one | tools/design/kit-pieces.mjs:48; tools/design/frame-capture.mjs:152; tools/design/icon-set.mjs:105 |
 
 ## Open
+
+### MOD-332
+
+**assistant_account is always false outside tests**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-DEAD |
+| Found | 2026-11-26 |
+| Evidence | decorate sets assistant_account: false and find_row passes a literal false to only_wrote; only importance.rs's tests set it true. |
+| Why it matters | GM-15.9's branch cannot run in the app yet, and the same no-answer choice is made in two places that must change together. |
+| Suggestion | Note in Facts that CH-42 wires the stored answer, and set both from it there. |
+| Decision | Accept, fix in CH-42, 2026-11-26. |
 
 ### MOD-329
 
@@ -834,6 +855,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-334
+
+**find_row turns display labels back into kind tokens**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-40, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | tokens_from_labels(&row.kinds) rebuilds tokens from labels on every Find new row, though decorate held the tokens. |
+| Why it matters | A label rename would break only_wrote with no error. |
+| Suggestion | Work out only_wrote where the tokens are in hand and carry it on the row. |
+| Decision | Accept, fix now in CH-40, 2026-11-26. |
+
+### MOD-333
+
+**Kind tokens such as wrote-team are bare strings in five places**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | Fixed in CH-40, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | The score's kind groups, the scan, KIND_LABELS, and the SQL CHECK each spell the tokens. |
+| Why it matters | A new kind must change four places, and a typo fails only at run time or scores nothing. |
+| Suggestion | Define the tokens once beside KIND_LABELS, use them in the scan and the score, and test them against the CHECK list. |
+| Decision | Accept, fix now in CH-40, 2026-11-26. |
 
 ### UI-039
 

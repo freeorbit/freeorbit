@@ -1,7 +1,6 @@
-import type { FoundService, ListOrder } from "@freeorbit/plugin-client";
+import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
 /** Groups the suggested order puts first. */
-const PRIORITY = new Set(["finance", "government", "health"]);
 
 /** A run of rows from one category, in list order. */
 export interface ServiceGroup {
@@ -51,8 +50,10 @@ export function groupRows(rows: FoundService[]): ServiceGroup[] {
 }
 
 /** The group marked "Suggested first". The user's own order has none. */
-export function leadGroup(groups: ServiceGroup[], order: ListOrder): ServiceGroup | undefined {
-  return order === "suggested" ? groups.find((group) => PRIORITY.has(group.id)) : undefined;
+export function leadGroup(groups: ServiceGroup[], order: ListOrder, categories: CategoryOption[]): ServiceGroup | undefined {
+  // The backend says which categories lead (MOD-329), so the two never disagree.
+  const leads = new Set(categories.filter((category) => category.leads).map((category) => category.id));
+  return order === "suggested" ? groups.find((group) => leads.has(group.id)) : undefined;
 }
 
 /** The service Next opens: the one after the open one, back to the first after the last, itself when it is alone (GM-18). */

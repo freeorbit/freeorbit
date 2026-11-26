@@ -30,7 +30,8 @@ fn the_suggested_order_is_the_specs() {
         .copied()
         .filter(|id| id.starts_with('F') && row(&rows, id).category == "unsorted")
         .collect();
-    assert_eq!(unsorted, ["F6", "F10", "F5", "F7", "F11", "F8"]);
+    // GM-14.3: F5 and F11 now take the first kind that maps.
+    assert_eq!(unsorted, ["F6", "F10", "F7", "F8"]);
     let groups: Vec<usize> = rows
         .iter()
         .map(|r| GROUPS.iter().position(|g| *g == r.category).unwrap())
@@ -41,10 +42,10 @@ fn the_suggested_order_is_the_specs() {
 #[test]
 fn small_and_large_add_d23s_extras_and_the_big_organization() {
     let small = rows(Profile::Small, DEFAULT_SEED);
-    assert_eq!(small.len(), 22 + 28);
+    assert_eq!(small.len(), 27 + 28);
     assert_eq!(big_org().len(), BIG_ORG_MESSAGES);
     let large = rows(Profile::Large, DEFAULT_SEED);
-    assert_eq!(large.len(), 22 + 28 + 1);
+    assert_eq!(large.len(), 27 + 28 + 1);
     assert_eq!(row(&large, "B1").count, 20_000, "the big organization");
 }
 
@@ -117,16 +118,26 @@ fn the_scanned_state_matches_the_manifest() {
             .iter()
             .find(|r| found.domains.iter().any(|d| r.domains.contains(d)))
             .unwrap_or_else(|| panic!("{} is in the manifest", found.organization));
-        assert_eq!(found.count as usize, expected.count, "{}", expected.id);
+        // F12 is one company under two endings: one row once CH-41 joins
+        // them (GM-43), two before, so its parts' counts add to the row's.
+        let parts: usize = status
+            .services
+            .iter()
+            .filter(|row| row.domains.iter().any(|d| expected.domains.contains(d)))
+            .map(|row| row.count as usize)
+            .sum();
+        assert_eq!(parts, expected.count, "{}", expected.id);
         assert_eq!(found.category_id, expected.category, "{}", expected.id);
         let year = |day: &Option<String>| day.as_deref().and_then(|d| d[..4].parse::<i64>().ok());
-        assert_eq!(
-            year(&found.earliest),
-            expected.first_year,
-            "{}",
-            expected.id
-        );
-        assert_eq!(year(&found.latest), expected.last_year, "{}", expected.id);
+        // Across F12's parts until CH-41 joins them: the first and last mail of either.
+        let of_parts = status
+            .services
+            .iter()
+            .filter(|row| row.domains.iter().any(|d| expected.domains.contains(d)));
+        let first = of_parts.clone().filter_map(|row| year(&row.earliest)).min();
+        let last = of_parts.filter_map(|row| year(&row.latest)).max();
+        assert_eq!(first, expected.first_year, "{}", expected.id);
+        assert_eq!(last, expected.last_year, "{}", expected.id);
         assert_eq!(
             found.kinds.is_empty(),
             expected.kinds.is_empty(),

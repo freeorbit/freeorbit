@@ -155,25 +155,18 @@ fn kinds_of(seen: &Seen) -> BTreeSet<&'static str> {
     out
 }
 
-/// The category the scan's kind rule gives: one clear kind, or Unsorted.
+/// The category the scan's kind rule gives: the first kind that maps, or
+/// Unsorted (GM-14.3, D-GM-186).
 fn category_by_kind(kinds: &BTreeSet<&str>) -> &'static str {
-    let mut hits = BTreeSet::new();
-    if kinds.contains("statement") || kinds.contains("invoice") {
-        hits.insert("finance");
-    }
-    if kinds.contains("receipt") || kinds.contains("order") || kinds.contains("shipping") {
-        hits.insert("shopping");
-    }
-    if kinds.contains("subscription") {
-        hits.insert("subscriptions");
-    }
-    if kinds.contains("list headers") {
-        hits.insert("newsletters");
-    }
-    match (hits.len(), hits.into_iter().next()) {
-        (1, Some(category)) => category,
-        _ => "unsorted",
-    }
+    let rule: [(&[&str], &str); 4] = [
+        (&["statement", "invoice"], "finance"),
+        (&["subscription"], "subscriptions"),
+        (&["receipt", "order", "shipping"], "shopping"),
+        (&["list headers"], "newsletters"),
+    ];
+    rule.iter()
+        .find(|(tokens, _)| tokens.iter().any(|token| kinds.contains(token)))
+        .map_or("unsorted", |(_, category)| category)
 }
 
 /// The shipped catalog's category for the four real-domain services it
@@ -201,7 +194,7 @@ pub const GROUPS: [&str; 9] = [
     "unsorted",
 ];
 
-const F_NAMES: [(&str, &str); 11] = [
+const F_NAMES: [(&str, &str); 16] = [
     ("F1", "Ledgerline"),
     ("F2", "Parcel Post"),
     ("F3", "Tunebox"),
@@ -213,6 +206,11 @@ const F_NAMES: [(&str, &str); 11] = [
     ("F9", "Kindred Savings"),
     ("F10", "Chorus"),
     ("F11", "Brightcart"),
+    ("F12", "Orbitfare"),
+    ("F13", "Harbour Weekly"),
+    ("F14", "Harbour Weekly"),
+    ("F15", "Pillar Digest"),
+    ("F16", "Pillar Supply"),
 ];
 
 /// Every message that makes a row, with its row id and name.

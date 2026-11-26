@@ -14,20 +14,39 @@ use specta::Type;
 
 use crate::services::catalog::{Catalog, Category, Service};
 
+/// The kinds of mail the scan records, each spelled once (MOD-333). The
+/// `service_kind` table's check lists the same, and a test holds them together.
+pub mod kind {
+    pub const SIGNUP: &str = "signup";
+    pub const WELCOME: &str = "welcome";
+    pub const VERIFY: &str = "verify";
+    pub const SECURITY: &str = "security";
+    pub const RECEIPT: &str = "receipt";
+    pub const INVOICE: &str = "invoice";
+    pub const STATEMENT: &str = "statement";
+    pub const ORDER: &str = "order";
+    pub const SHIPPING: &str = "shipping";
+    pub const SUBSCRIPTION: &str = "subscription";
+    pub const NEWSLETTER: &str = "newsletter";
+    pub const WROTE: &str = "wrote";
+    pub const WROTE_TEAM: &str = "wrote-team";
+}
+
 /// Display order for the kind words the scan already recorded.
 pub const KIND_LABELS: &[(&str, &str)] = &[
-    ("signup", "sign-up"),
-    ("welcome", "welcome"),
-    ("verify", "verify"),
-    ("security", "security"),
-    ("receipt", "receipt"),
-    ("invoice", "invoice"),
-    ("statement", "statement"),
-    ("order", "order"),
-    ("shipping", "shipping"),
-    ("subscription", "subscription"),
-    ("newsletter", "newsletter"),
-    ("wrote", "you wrote to them"),
+    (kind::SIGNUP, "sign-up"),
+    (kind::WELCOME, "welcome"),
+    (kind::VERIFY, "verify"),
+    (kind::SECURITY, "security"),
+    (kind::RECEIPT, "receipt"),
+    (kind::INVOICE, "invoice"),
+    (kind::STATEMENT, "statement"),
+    (kind::ORDER, "order"),
+    (kind::SHIPPING, "shipping"),
+    (kind::SUBSCRIPTION, "subscription"),
+    (kind::NEWSLETTER, "newsletter"),
+    (kind::WROTE, "you wrote to them"),
+    (kind::WROTE_TEAM, "you wrote to their team"),
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -42,6 +61,21 @@ pub enum ListOrder {
 pub struct CategoryOption {
     pub id: String,
     pub label: String,
+    /// One of the categories the suggested order puts first, so the page
+    /// marks its group "Suggested first" (GM-15, MOD-329).
+    pub leads: bool,
+}
+
+/// Where a row's category came from (GM-14.10): the user's move, our list,
+/// or the kind rule and a government ending, which read the user's mail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum CategorySource {
+    You,
+    List,
+    Mail,
+    /// Unsorted: nothing placed it.
+    None,
 }
 
 /// Every category, in the order the list shows them.
@@ -51,6 +85,7 @@ pub fn category_options() -> Vec<CategoryOption> {
         .map(|category| CategoryOption {
             id: category.id().to_owned(),
             label: category.label().to_owned(),
+            leads: Category::LEADS.contains(&category),
         })
         .collect()
 }
@@ -68,9 +103,12 @@ pub struct BareRow {
     pub kinds: BTreeSet<String>,
     pub domains: BTreeSet<String>,
     pub addresses: BTreeSet<String>,
-    /// Messages from it, which orders it in its category (GM-15). A service
-    /// added by name has none, so it comes last.
+    /// Messages from it, which breaks a tie in the score (GM-15.5). A
+    /// service added by name has none, so it comes last.
     pub count: u64,
+    /// Its first and last mail's day, for the score (GM-15.7).
+    pub first: Option<String>,
+    pub last: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -78,6 +116,13 @@ pub struct Decoration {
     pub organization: String,
     pub name: String,
     pub category: Category,
+    pub source: CategorySource,
+    pub score: crate::services::importance::Score,
+    /// Its only kind is mail the user wrote to a person (GM-36.11), and it
+    /// has mail the user wrote to a team address (D-GM-201): worked out here,
+    /// where the kinds are tokens (MOD-334).
+    pub only_wrote: bool,
+    pub wrote_team: bool,
     pub group_position: u32,
     pub position: u32,
 }
@@ -104,27 +149,38 @@ pub fn tokens_from_labels(labels: &[String]) -> BTreeSet<String> {
         .collect()
 }
 
-/// One clear kind suggests a category. Two that disagree, or none of the
-/// mapping kinds, suggest nothing.
+/// The kinds that suggest a category, the first that applies winning
+/// (GM-14.3, D-GM-186): bills, then a subscription, then a purchase, then
+/// list headers. None of these suggests nothing (GM-14.4).
+const KIND_RULE: &[(&[&str], Category)] = &[
+    (&[kind::STATEMENT, kind::INVOICE], Category::Finance),
+    (&[kind::SUBSCRIPTION], Category::Subscriptions),
+    (
+        &[kind::RECEIPT, kind::ORDER, kind::SHIPPING],
+        Category::Shopping,
+    ),
+    (&[kind::NEWSLETTER], Category::Newsletters),
+];
+
+/// The category the first mapping kind suggests, if any (GM-14.3).
 pub fn suggest(kinds: &BTreeSet<String>) -> Option<Category> {
-    let mut hits = BTreeSet::new();
-    if kinds.contains("statement") || kinds.contains("invoice") {
-        hits.insert(Category::Finance);
-    }
-    if kinds.contains("receipt") || kinds.contains("order") || kinds.contains("shipping") {
-        hits.insert(Category::Shopping);
-    }
-    if kinds.contains("subscription") {
-        hits.insert(Category::Subscriptions);
-    }
-    if kinds.contains("newsletter") {
-        hits.insert(Category::Newsletters);
-    }
-    if hits.len() == 1 {
-        hits.into_iter().next()
-    } else {
-        None
-    }
+    KIND_RULE
+        .iter()
+        .find(|(tokens, _)| tokens.iter().any(|token| kinds.contains(*token)))
+        .map(|(_, category)| *category)
+}
+
+/// Endings a government's domains use (GM-14.5): a host ends in one, or
+/// holds `.gov.` before a country code, such as `service.nsw.gov.au`.
+const GOVERNMENT_ENDINGS: &[&str] = &[".gov", ".gov.uk", ".gc.ca", ".mil", ".gouv.fr"];
+
+/// Whether a host is a government's, by its ending alone (GM-14.5).
+pub fn is_government(host: &str) -> bool {
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    GOVERNMENT_ENDINGS
+        .iter()
+        .any(|ending| host.ends_with(ending))
+        || host.contains(".gov.")
 }
 
 /// A row's category as the list places it against a catalog: the user's move,
@@ -147,9 +203,17 @@ pub fn classify(row: &BareRow, catalog: &Catalog) -> Classified {
     if let Some(service) = catalog.hit(&row.organization, &row.domains, &row.addresses) {
         return classified_hit(service);
     }
+    let government = || {
+        std::iter::once(row.organization.as_str())
+            .chain(row.domains.iter().map(String::as_str))
+            .any(is_government)
+    };
+    let category = suggest(&row.kinds)
+        .or_else(|| government().then_some(Category::Government))
+        .unwrap_or(Category::Unsorted);
     Classified {
         name: row.name.clone(),
-        category: suggest(&row.kinds).unwrap_or(Category::Unsorted),
+        category,
     }
 }
 
@@ -177,6 +241,8 @@ pub fn place(
         domains: domains.iter().cloned().collect(),
         addresses: addresses.iter().cloned().collect(),
         count: 0,
+        first: None,
+        last: None,
     };
     classify(&row, catalog)
 }
@@ -202,27 +268,61 @@ pub fn decorate(
             (row.organization.clone(), class)
         })
         .collect();
-    let counts: BTreeMap<&str, u64> = rows
+    // The score is worked out on each read, from today (D-GM-187).
+    let today = crate::mail::day::Clock::today_text(ctx);
+    let scores: BTreeMap<&str, crate::services::importance::Score> = rows
         .iter()
-        .map(|row| (row.organization.as_str(), row.count))
+        .map(|row| {
+            let facts = crate::services::importance::Facts {
+                kinds: &row.kinds,
+                first: row.first.as_deref(),
+                last: row.last.as_deref(),
+                assistant_account: false,
+            };
+            (
+                row.organization.as_str(),
+                crate::services::importance::score(&facts, &today),
+            )
+        })
+        .collect();
+    let keys: BTreeMap<&str, (i32, u64)> = rows
+        .iter()
+        .map(|row| {
+            let points = scores
+                .get(row.organization.as_str())
+                .map_or(0, |score| score.points);
+            (row.organization.as_str(), (points, row.count))
+        })
         .collect();
     let added = crate::services::checklist::added_order(ctx)?;
     let positions = layout(
         &classified,
-        &counts,
+        &keys,
         &added,
         &stored.categories,
         &stored.services,
     );
     let decorations = classified
         .into_iter()
-        .map(|(organization, class)| {
+        .zip(rows)
+        .map(|((organization, class), row)| {
             let (group_position, position) =
                 positions.get(&organization).copied().unwrap_or((0, 0));
+            let source = source_of(row, catalog, &choices, class.category);
+            let score = scores.get(organization.as_str()).cloned().unwrap_or(
+                crate::services::importance::Score {
+                    points: 0,
+                    reasons: Vec::new(),
+                },
+            );
             Decoration {
+                only_wrote: crate::services::importance::only_wrote(&row.kinds, false),
+                wrote_team: row.kinds.contains(kind::WROTE_TEAM),
                 organization,
                 name: class.name,
                 category: class.category,
+                source,
+                score,
                 group_position,
                 position,
             }
@@ -231,13 +331,35 @@ pub fn decorate(
     Ok((decorations, order))
 }
 
+/// Where a row's category came from (GM-14.10): the user's move, then our
+/// list, then the kind rule or a government ending; Unsorted is from nothing.
+fn source_of(
+    row: &BareRow,
+    catalog: &Catalog,
+    choices: &BTreeMap<String, Category>,
+    category: Category,
+) -> CategorySource {
+    if choices.contains_key(&row.organization) {
+        CategorySource::You
+    } else if catalog
+        .hit(&row.organization, &row.domains, &row.addresses)
+        .is_some()
+    {
+        CategorySource::List
+    } else if category == Category::Unsorted {
+        CategorySource::None
+    } else {
+        CategorySource::Mail
+    }
+}
+
 /// Each row's group and place. A place the user gave comes first; then, as
-/// GM-15 suggests, the service with the most mail; then the name. A service
+/// GM-15 suggests, the higher score, then more mail; then the name. A service
 /// added by name has no mail, so it comes last, in the order it was added,
 /// then by name.
 fn layout(
     classified: &[(String, Classified)],
-    counts: &BTreeMap<&str, u64>,
+    keys: &BTreeMap<&str, (i32, u64)>,
     added: &BTreeMap<String, i64>,
     category_ranks: &BTreeMap<String, i64>,
     service_ranks: &BTreeMap<String, i64>,
@@ -261,12 +383,13 @@ fn layout(
             .unwrap_or(i64::from(category.position())) as u32;
         orgs.sort_by_cached_key(|org| {
             let rank = service_ranks.get(org).copied().unwrap_or(i64::MAX);
-            let mail = counts.get(org.as_str()).copied().unwrap_or(0);
+            let (points, mail) = keys.get(org.as_str()).copied().unwrap_or((0, 0));
             let name = names.get(org.as_str()).copied().unwrap_or("");
             let added = added.get(org).map_or((false, 0), |at| (true, *at));
             (
                 rank,
                 added,
+                std::cmp::Reverse(points),
                 std::cmp::Reverse(mail),
                 name.to_owned(),
                 org.clone(),
@@ -447,8 +570,9 @@ mod tests {
     use crate::installed;
     use crate::services::catalog::Category;
 
+    // GM-14.3, GM-14.4: the first kind that maps wins; none leaves it Unsorted.
     #[test]
-    fn one_clear_kind_suggests_a_category_and_a_conflict_does_not() {
+    fn the_first_kind_that_maps_wins() {
         let kinds = |tokens: &[&str]| tokens.iter().map(|token| (*token).to_owned()).collect();
         assert_eq!(
             suggest(&kinds(&["invoice", "security"])),
@@ -471,9 +595,50 @@ mod tests {
             suggest(&kinds(&["signup", "welcome", "verify", "wrote"])),
             None
         );
-        assert_eq!(suggest(&kinds(&["statement", "receipt"])), None);
-        assert_eq!(suggest(&kinds(&["newsletter", "order"])), None);
+        assert_eq!(
+            suggest(&kinds(&["statement", "receipt"])),
+            Some(Category::Finance)
+        );
+        assert_eq!(
+            suggest(&kinds(&["newsletter", "order"])),
+            Some(Category::Shopping)
+        );
+        assert_eq!(
+            suggest(&kinds(&["newsletter", "subscription", "receipt"])),
+            Some(Category::Subscriptions)
+        );
         assert_eq!(suggest(&BTreeSet::new()), None);
+    }
+
+    // MOD-333: every kind token is one the service_kind table's check allows.
+    #[test]
+    fn every_kind_is_in_the_tables_check() {
+        let sql = include_str!("../../migrations/0004-wrote-team.sql");
+        for (token, _) in KIND_LABELS {
+            assert!(sql.contains(&format!("'{token}'")), "{token}");
+        }
+    }
+
+    // GM-14.5: a government domain ending suggests Government; a look-alike does not.
+    #[test]
+    fn a_government_ending_suggests_government() {
+        for host in [
+            "passports.gov.au",
+            "service.nsw.gov.au",
+            "irs.gov",
+            "hmrc.gov.uk",
+            "canada.gc.ca",
+        ] {
+            assert!(is_government(host), "{host}");
+        }
+        for host in [
+            "govmail-shared.test",
+            "gov.example",
+            "mygov.com",
+            "ledgerline.test",
+        ] {
+            assert!(!is_government(host), "{host}");
+        }
     }
 
     fn accept(core: &freeorbit_core::Core, organization: &str, kinds: &str) {
@@ -548,7 +713,8 @@ mod tests {
         };
         assert_eq!(row("github.com").name, "GitHub");
         assert_eq!(row("github.com").category, "Work");
-        assert_eq!(row("odd-shop.test").category, "Unsorted");
+        // GM-14.3: invoice maps before receipt, so the first kind wins.
+        assert_eq!(row("odd-shop.test").category, "Finance");
         assert_eq!(row("lane-and-co.test").category, "Shopping");
         assert_eq!(status.order, ListOrder::Suggested);
 
@@ -705,7 +871,9 @@ mod tests {
             row("added-first"),
             row("zero.test"),
         ];
-        let counts: BTreeMap<&str, u64> = [("a.test", 1), ("b.test", 5), ("added", 0)].into();
+        // Equal scores here, so more mail comes first (GM-15.5).
+        let counts: BTreeMap<&str, (i32, u64)> =
+            [("a.test", (0, 1)), ("b.test", (0, 5)), ("added", (0, 0))].into();
         // Added by name: "added-first", then "added", whose name sorts first.
         let added: BTreeMap<String, i64> =
             [("added-first".to_owned(), 1), ("added".to_owned(), 2)].into();

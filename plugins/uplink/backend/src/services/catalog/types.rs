@@ -36,6 +36,10 @@ impl Category {
         Category::Unsorted,
     ];
 
+    /// The categories the suggested order puts first, whose group is marked
+    /// "Suggested first" (GM-15, MOD-329).
+    pub const LEADS: [Category; 3] = [Category::Finance, Category::Government, Category::Health];
+
     /// The category with this id.
     pub fn parse(value: &str) -> Option<Self> {
         Self::SUGGESTED

@@ -18,6 +18,8 @@ mod released_migrations {
         "eee98923351cd05c",
         // Chunk 37s: own guides keep when a side-panel proposal was saved (D-GM-178).
         "b046e54142651062",
+        // Chunk CH-40: the wrote-team kind (D-GM-201).
+        "4a2815701bca0800",
     ];
 
     #[test]

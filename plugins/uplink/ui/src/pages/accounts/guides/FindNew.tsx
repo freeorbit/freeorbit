@@ -102,7 +102,9 @@ export function FindNew({
           }))}
           rowKey={(row) => row.organization}
           estimate={52}
-          renderRow={(row) => <PickItem row={row} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />}
+          renderRow={(row) => (
+            <PickItem row={row} showCategory={kind === "check"} onTick={tickOne} onAskDelete={onAskDelete ? askDelete : undefined} />
+          )}
           empty={<NoRows kind={kind} none={rows.length === 0} />}
         />
         <PickFoot kind={kind} rows={rows} capCents={capCents} busy={busy} onFetch={onFetch} />
@@ -151,7 +153,7 @@ function Lead({
   return (
     <p className={styles.lead}>
       After your first scan: {counted(withGuide, "service already has", "services already have")} our guide.{" "}
-      {count === 1 ? "This one does not" : `These ${grouped(count)} do not`}, in your checklist's order. The most important are ticked up to your cap. Newsletters are not listed, since their
+      {count === 1 ? "This one does not" : `These ${grouped(count)} do not`}, grouped as your checklist is. The highest scores are ticked up to your cap, whatever their category. Newsletters are not listed, since their
       unsubscribe link comes from your mail.
     </p>
   );
@@ -266,19 +268,23 @@ function PickFoot({
 // while the first runs is safe.
 type PickItemProps = {
   row: PickRow;
+  /** Check existing keeps the category column; Find new's group head says it (D-DS-152). */
+  showCategory: boolean;
   onTick: (organization: string, on: boolean) => void;
   onAskDelete?: (organization: string, on: boolean) => void;
 };
 
 /** One service to tick. Each read makes new rows, so it compares what it shows (PERF-014). */
-const PickItem = memo(function PickItem({ row, onTick, onAskDelete }: PickItemProps) {
+const PickItem = memo(function PickItem({ row, showCategory, onTick, onAskDelete }: PickItemProps) {
   return (
     <Row
       className={row.held ? styles.held : undefined}
+      // The group's head names the category, and the column head says each
+      // estimate is per service, so a row repeats neither (D-DS-152).
       trail={
         <>
-          <span className={styles.category}>{row.category}</span>
-          <span className={styles.cost}>about {dollars(row.estimateCents)}</span>
+          {showCategory && <span className={styles.category}>{row.category}</span>}
+          <span className={styles.cost}>{showCategory ? "about " : ""}{dollars(row.estimateCents)}</span>
         </>
       }
     >
@@ -308,5 +314,5 @@ const PickItem = memo(function PickItem({ row, onTick, onAskDelete }: PickItemPr
 }, samePickItem);
 
 function samePickItem(a: PickItemProps, b: PickItemProps): boolean {
-  return a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
+  return a.showCategory === b.showCategory && a.onTick === b.onTick && a.onAskDelete === b.onAskDelete && sameRow(a.row, b.row);
 }

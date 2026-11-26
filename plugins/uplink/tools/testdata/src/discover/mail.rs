@@ -1,4 +1,4 @@
-//! DS-GM-29's own messages: F1 to F11, the one subscription mail added to S5,
+//! DS-GM-29's own messages: F1 to F16, the one subscription mail added to S5,
 //! and the mail that makes no row (`discover/data.md`). Each carries a
 //! `DLPH-D29-` marker, and a canary in its subject, address, and body (R-GM-21,
 //! R-GM-101). Kind words sit only in subjects, except F7's, which sit beside a
@@ -185,6 +185,13 @@ fn on(year: i64, month: u32, day: u32) -> Stamp {
     Stamp::new(year, month, day, 9, 30, 600)
 }
 
+/// The day `add` months after `year`-`month`, so a row's mail spans the
+/// months its table gives (GM-15.7's recency and span).
+fn month_on(year: i64, month: u32, add: usize, day: u32) -> Stamp {
+    let index = year * 12 + i64::from(month) - 1 + add as i64;
+    on(index / 12, (index % 12) as u32 + 1, day)
+}
+
 const INBOX: &str = "All Mail,Inbox,Category Updates";
 
 /// F1: 9 statements; the oldest is 2010 in Sydney, not 2009.
@@ -199,7 +206,7 @@ fn f1() -> Vec<Mail> {
         on(2020, 7, 25),
         on(2022, 11, 28),
         on(2024, 4, 4),
-        on(2026, 5, 6),
+        on(2026, 10, 6),
     ];
     for (n, date) in f1.into_iter().enumerate() {
         out.push(from_org(
@@ -232,7 +239,7 @@ fn f2() -> Vec<Mail> {
             "orders",
             "parcelpost.test",
             subject,
-            on(2019 + n as i64 % 7, 1 + n as u32, 12),
+            month_on(2024, 3, (n - 1) * 31 / 6, 12),
             INBOX,
         );
         via(&mut mail, "sendgrid.net");
@@ -258,7 +265,7 @@ fn f3() -> Vec<Mail> {
             "hello",
             f3[n % 3],
             subject,
-            on(2015 + (n as i64 - 1) % 12, 1 + (n as u32 % 12), 3),
+            month_on(2023, 1, (n - 1) * 19 / 11, 3),
             INBOX,
         ));
     }
@@ -276,7 +283,7 @@ fn f4() -> Vec<Mail> {
             "news",
             "riverside-gazette.test",
             &format!("The Riverside Gazette, issue {n}"),
-            on(2024 + (n as i64 - 1) / 12, 1 + ((n as u32 - 1) % 12), 7),
+            month_on(2014, 2, (n - 1) * 4, 7),
             "All Mail,Inbox,Category Promotions",
         );
         listed(
@@ -311,7 +318,7 @@ fn f5() -> Vec<Mail> {
             "accounts",
             "mixed-signals.test",
             subject,
-            on(2021, 2 + n as u32, 14),
+            month_on(2025, 12, n * 2 / 3, 14),
             INBOX,
         ));
     }
@@ -339,7 +346,7 @@ fn f6() -> Vec<Mail> {
             "hello",
             "welcomely.test",
             subject,
-            on(2023, 3 + n as u32, 1),
+            month_on(2026, 5, n * 4 / 5, 1),
             INBOX,
         ));
     }
@@ -360,7 +367,7 @@ fn f7() -> Vec<Mail> {
             "billing",
             "quietco.test",
             subject,
-            on(2017, 5 + n as u32, 9),
+            month_on(2019, 2, n * 3, 9),
             INBOX,
         );
         mail.body.push(
@@ -384,10 +391,10 @@ fn f8() -> Vec<Mail> {
         "harbourview-lettings.test",
         &format!(
             "Harbourview Lettings <{}>",
-            canary_address("bookings", "harbourview-lettings.test", "F8-1")
+            canary_address("support", "harbourview-lettings.test", "F8-1")
         ),
         "Viewing on Saturday",
-        on(2025, 8, 16),
+        on(2026, 3, 16),
         "All Mail,Sent",
     ));
     out
@@ -414,7 +421,7 @@ fn f9() -> Vec<Mail> {
             "notices",
             "kindred-savings.test",
             subject,
-            on(2019 + n as i64, 10, 2),
+            month_on(2017, 3, n * 18 / 5, 2),
             INBOX,
         ));
     }
@@ -432,7 +439,7 @@ fn f10() -> Vec<Mail> {
             "notify",
             "chorus.test",
             "New activity on Chorus",
-            on(2024, n as u32, 20),
+            month_on(2025, 12, (n - 1) * 10 / 4, 20),
             "All Mail,Inbox,Category Social",
         ));
     }
@@ -450,7 +457,7 @@ fn f11() -> Vec<Mail> {
             "receipts",
             "brightcart.test",
             "Your receipt from Brightcart",
-            on(2025, 2 + n as u32, 11),
+            month_on(2024, 6, n - 1, 11),
             INBOX,
         );
         listed(
@@ -463,7 +470,107 @@ fn f11() -> Vec<Mail> {
     out
 }
 
-/// F1 to F11, as the table in `discover/data.md` gives them.
+/// F12: one organization under two endings, one row once CH-41 joins them (GM-43).
+fn f12() -> Vec<Mail> {
+    let mut out = Vec::new();
+    for n in 1..=10 {
+        let subject = if n <= 6 {
+            "Your order is confirmed"
+        } else {
+            "Your trip has shipped"
+        };
+        out.push(from_org(
+            "F12",
+            n,
+            "Orbitfare",
+            "orders",
+            "orbitfare.test",
+            subject,
+            month_on(2018, 4, (n - 1) * 102 / 9, 5),
+            INBOX,
+        ));
+    }
+    for n in 1..=4 {
+        out.push(from_org(
+            "F12",
+            10 + n,
+            "Orbitfare",
+            "receipts",
+            "orbitfare.invalid",
+            "Your receipt from Orbitfare",
+            month_on(2024, 2, (n - 1) * 13 / 3, 5),
+            INBOX,
+        ));
+    }
+    out
+}
+
+/// F13 and F14: two lists with one name and different labels, kept apart (GM-43.2).
+fn f13_f14() -> Vec<Mail> {
+    let mut out = Vec::new();
+    for (row, host, count, start, months) in [
+        ("F13", "tidewater.test", 6, (2026, 1), 9),
+        ("F14", "bayside-press.test", 3, (2026, 4), 5),
+    ] {
+        for n in 1..=count {
+            let mut mail = from_org(
+                row,
+                n,
+                "Harbour Weekly",
+                "news",
+                host,
+                "This week in the harbour",
+                month_on(start.0, start.1, (n - 1) * months / (count - 1), 8),
+                INBOX,
+            );
+            listed(
+                &mut mail,
+                &format!("\"Harbour Weekly\" <weekly.{host}>"),
+                &format!("<https://{host}/unsub/DLPH-D29-{row}-{n}>"),
+            );
+            out.push(mail);
+        }
+    }
+    out
+}
+
+/// F15 and F16: one label under two endings with different names, kept apart (GM-43.2).
+fn f15_f16() -> Vec<Mail> {
+    let mut out = Vec::new();
+    for n in 1..=4 {
+        let mut mail = from_org(
+            "F15",
+            n,
+            "Pillar Digest",
+            "digest",
+            "pillar.test",
+            "The Pillar Digest",
+            month_on(2025, 12, (n - 1) * 8 / 3, 9),
+            INBOX,
+        );
+        listed(
+            &mut mail,
+            "\"Pillar Digest\" <digest.pillar.test>",
+            &format!("<https://pillar.test/unsub/DLPH-D29-F15-{n}>"),
+        );
+        out.push(mail);
+    }
+    for (n, month) in [(1, 2), (2, 6)] {
+        out.push(from_org(
+            "F16",
+            n,
+            "Pillar Supply",
+            "receipts",
+            "pillar.invalid",
+            "Your receipt",
+            on(2026, month, 9),
+            INBOX,
+        ));
+    }
+    out
+}
+
+/// F1 to F16, as the table in `discover/data.md` gives them.
 pub fn rows() -> Vec<Mail> {
     [
         f1(),
@@ -477,6 +584,9 @@ pub fn rows() -> Vec<Mail> {
         f9(),
         f10(),
         f11(),
+        f12(),
+        f13_f14(),
+        f15_f16(),
     ]
     .concat()
 }

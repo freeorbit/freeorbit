@@ -59,6 +59,16 @@ pub struct FoundService {
     pub group_position: u32,
     #[specta(type = specta_typescript::Number)]
     pub position: u32,
+    /// Where its category came from, for the row's mark (GM-14.10).
+    pub category_source: crate::services::placement::CategorySource,
+    /// The importance score and its reasons, worked out on each read (GM-15.6, GM-15.8).
+    #[specta(type = specta_typescript::Number)]
+    pub score: i32,
+    pub reasons: Vec<String>,
+    /// Only mail the user wrote to a person (GM-36.11), and mail to a team
+    /// address (D-GM-201), for Find new (MOD-334).
+    pub only_wrote: bool,
+    pub wrote_team: bool,
     /// Seen hosts. The scan list does not render these.
     pub domains: Vec<String>,
     /// Seen addresses. The scan list does not render these.
@@ -145,6 +155,8 @@ impl Org {
             domains: self.domains.clone(),
             addresses: self.addresses.clone(),
             count: self.count,
+            first: self.earliest.clone(),
+            last: self.latest.clone(),
         }
     }
 }
@@ -423,6 +435,11 @@ pub(crate) fn load_visible(
                 category_id: decoration.category.id().to_owned(),
                 group_position: decoration.group_position,
                 position: decoration.position,
+                category_source: decoration.source,
+                score: decoration.score.points,
+                reasons: decoration.score.reasons,
+                only_wrote: decoration.only_wrote,
+                wrote_team: decoration.wrote_team,
                 domains: org.domains.iter().cloned().collect(),
                 addresses: org.addresses.iter().cloned().collect(),
                 status_label: status.label().to_owned(),

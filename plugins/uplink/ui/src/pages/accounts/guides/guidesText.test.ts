@@ -42,6 +42,9 @@ function row(estimateCents: number, isTicked: boolean, held: string | null = nul
     added: [],
     deleteOffered: false,
     deleteAsked: false,
+    score: 0,
+    onlyWrote: false,
+    wroteTeam: false,
   };
 }
 
@@ -59,7 +62,11 @@ test("the total counts ticked rows that are not held", () => {
 
 // GM-36.1, MOD-202: a Find new row's line says why from the reason the backend sends.
 test("a find row's line says no guide or what is missing", () => {
-  assert.equal(findRow({ ...row(5, false), why: "no-guide" }).line, "No guide · Change email, Other emails");
+  assert.equal(findRow({ ...row(5, false), why: "no-guide" }).line, "Change email, Other emails");
+  // GM-36.11: mail I only wrote says why it was not ticked first.
+  assert.equal(findRow({ ...row(5, false), why: "no-guide", onlyWrote: true }).line, "Change email, Other emails · only mail you wrote, so not ticked first");
+  // D-GM-201: mail to a team address says so.
+  assert.equal(findRow({ ...row(5, false), why: "no-guide", wroteTeam: true }).line, "Change email, Other emails · you wrote to their team");
   const added = { ...row(5, false), added: [{ id: "own-1", name: "Close shop" }] };
   assert.equal(findRow(added).line, "Missing Change email, Other emails, Close shop");
   assert.equal(findRow(row(5, false, "Skipped")).line, "Skipped · not listed for fetching");

@@ -33,9 +33,8 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-40 | Importance score | GM-14, GM-15, GM-36 | Uplink | The kind priority and government endings, where each category came from, the importance score with its reasons on the row, and Find new's ticks by score. | None | Not started | Ready: CH-44's row marks are in. D-GM-187, D-GM-188, D-GM-199 to D-GM-201. |
-| CH-41 | One row per company | GM-43 | Uplink | Rows of one company under two domain endings shown as one, and a split that keeps what I set. | None | Not started | Ready. D-GM-190, D-GM-194, D-GM-202. |
-| CH-42 | Suggest categories | GM-42 | Uplink | Suggest categories with Claude, from name and domains only, marked until I confirm or move it; its account answer feeds the score. | None | Not started | Waits on CH-40. D-GM-191 to D-GM-193, D-GM-196 to D-GM-198, D-GM-203. |
+| CH-41 | One row per company | GM-43 | Uplink | Rows of one company under two domain endings shown as one, and a split that keeps what I set. | None | Not started | Ready: CH-40's score is in. D-GM-190, D-GM-194, D-GM-202, D-GM-204 to D-GM-206. |
+| CH-42 | Suggest categories | GM-42 | Uplink | Suggest categories with Claude, from name and domains only, marked until I confirm or move it; its account answer feeds the score. | None | Not started | Ready: CH-40's score is in. Builds DS-GM-40's GT21, whose third service holds the assistant's answer. D-GM-191 to D-GM-193, D-GM-196 to D-GM-198, D-GM-203. |
 | 36 | Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 | 19j | Update host | APP-38 | App | Copies a release to the update host, feed last, and sets the update address and key. | None | Not started | Blocked: waits on the host and the repo going public. Last. |
 

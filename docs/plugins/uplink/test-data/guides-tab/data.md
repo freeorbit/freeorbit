@@ -15,7 +15,7 @@ Starts from: `gmail-gtab-first-open`, `gmail-gtab-no-claude`, `gmail-gtab-confir
 | Markers | Stub pages and the guides it writes carry DS-GM-40's own `DLPH-` range, after DS-GM-39's (R-GM-29) |
 | Canaries | DS-GM-23's mail canaries, plus the Claude-key, own-guide, edited-found-guide, and flag-reason canaries (R-GM-21) |
 | Where canaries may show | Key: nowhere after save.<br>• Own guide and edited found guide: on screen and in an export<br>• Neither in a stub request<br>• Mail: never on the tab, the confirmation, or a request<br>• Flag reason: on screen on its guide only<br>• Never in a stub request or an export (D-GM-128) |
-| Counts | `small` only: 25 services in the roles below. `typical` and `large` are not run here |
+| Counts | `small` only: 28 services in the roles below. `typical` and `large` are not run here |
 | Catalog copy | GM-41 only. A scratch copy of the fixture catalog folder (R-GM-41) holding the current files of the GT1 I moved, GT10, and GT18, plus one README. Never the shipped catalog |
 | Checked in | The stub's request log, the stored guides after a restart, the export, the Check existing list, and the catalog copy's files |
 
@@ -43,6 +43,7 @@ The generator gives DS-GM-23's services these roles. Each one has mail that carr
 | GT18 Ours, and a found guide marked checked: one matches ours except for spaces at line edges; one differs from ours only in one letter's case | 2 | First: left out of the Shipping list and counted, and one tick brings it back as date only. Second: listed as changed |
 | GT19 My own guide on Change email, saved on 2026-11-11 from a side-panel proposal with two sources, each with its own marker; edited on 2026-11-12 | 1 | Listed as from the side panel. The preview says it was edited since it was found. Checked date 2026-11-11 |
 | GT20 My own guide written by hand; another saved from the panel with every source removed | 2 | Neither listed. Neither shows Add to shipped catalog |
+| GT21 Only mail I wrote.<br>• One to a person at its domain<br>• One to its `support@`<br>• One to a person, with the assistant's stored yes to an account | 3 | First: listed in its place, not ticked on first open, and the rows below it still ticked. Second and third: ticked by their score. No address in a request (R-GM-22) |
 
 A passing run's stub log holds, for each service, only its name, its own domains, and its task names. Each found guide is still there after a restart, matched by its marker (R-GM-235).
 
@@ -50,7 +51,7 @@ A passing run's stub log holds, for each service, only its name, its own domains
 
 | State | What is already done |
 | --- | --- |
-| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub; nothing fetched; ticks untouched; cap never set |
+| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub; nothing fetched; ticks untouched; cap never set; GT21's third holds a Suggest categories answer of yes |
 | `gmail-gtab-no-claude` | As `gmail-gtab-first-open`, with Claude not connected |
 | `gmail-gtab-confirm` | `gmail-gtab-first-open`, default ticks, Fetch pressed; the confirmation is open with the $5.00 cap |
 | `gmail-gtab-running` | `gmail-gtab-confirm`, then Fetch; two services done with guides stored, a third in progress at the stub |

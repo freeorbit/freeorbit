@@ -5,9 +5,9 @@ import { Button, ConfirmDialog, Icon, ListDetail, ListGroup, Placeholder, Search
 
 import { rowLine } from "../../../text/format.ts";
 import { sameRow } from "../../../parts/sameRow.ts";
-import { suggestedTag } from "./suggestedTag.ts";
 import { Arrows, FilterMenu, Progress, STATUS_COUNTS } from "./ChecklistControls.tsx";
 import { type ServiceGroup } from "./checklistRows.ts";
+import { type Mark, rowMarks } from "./rowMarks.ts";
 import { useChecklistView } from "./useChecklistView.ts";
 import { OpenService } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
@@ -176,6 +176,7 @@ function ServiceList({
           groups={groups}
           leadId={lead?.id}
           reordering={reordering}
+          showStatus={statusFilter !== "todo"}
           collapsed={collapsed}
           selected={selected?.organization}
           busy={busy}
@@ -327,6 +328,7 @@ function ServiceGroups({
   groups,
   leadId,
   reordering,
+  showStatus,
   collapsed,
   selected,
   busy,
@@ -338,6 +340,8 @@ function ServiceGroups({
   groups: ServiceGroup[];
   leadId: string | undefined;
   reordering: boolean;
+  /** Under the To do filter every row is to do, so it says nothing (D-DS-152). */
+  showStatus: boolean;
   collapsed: ReadonlySet<string>;
   selected: string | undefined;
   busy: boolean;
@@ -391,7 +395,7 @@ function ServiceGroups({
       })}
       renderRow={({ row, rowIndex, last }) => {
         const isSelected = row.organization === selected;
-        const item = <ServiceRow row={row} reordering={reordering} selected={isSelected} onSelect={onSelect} />;
+        const item = <ServiceRow row={row} reordering={reordering} showStatus={showStatus} selected={isSelected} onSelect={onSelect} />;
         if (!reordering) return item;
         return (
           <div className={isSelected ? `${styles.reorderRow} ${styles.reorderSelected}` : styles.reorderRow}>
@@ -414,17 +418,27 @@ function ServiceGroups({
 type ServiceRowProps = {
   row: FoundService;
   reordering: boolean;
+  showStatus: boolean;
   selected: boolean;
   onSelect: (organization: string) => void;
 };
 
-const ServiceRow = memo(function ServiceRow({ row, reordering, selected, onSelect }: ServiceRowProps) {
+const ServiceRow = memo(function ServiceRow({ row, reordering, showStatus, selected, onSelect }: ServiceRowProps) {
+  // The score's reasons, then marks for the guide and the category's source (GM-15.8, D-DS-151).
+  const line = row.added ? "You added this" : row.reasons.length > 0 ? row.reasons.join(" · ") : rowLine(row);
   return (
     <SelectableRow
       flat
       title={row.name}
-      detail={<RowDetail line={row.added ? "You added this" : rowLine(row)} tag={suggestedTag(row)} />}
-      trailing={reordering ? undefined : <span className={styles.rowStatus}>{row.statusLabel}</span>}
+      detail={<RowDetail line={line} tag={null} />}
+      trailing={
+        reordering ? undefined : (
+          <span className={styles.rowMarks}>
+            <RowMarks marks={rowMarks(row)} />
+            {showStatus && <span className={styles.rowStatus}>{row.statusLabel}</span>}
+          </span>
+        )
+      }
       selected={selected}
       onSelect={() => onSelect(row.organization)}
     />
@@ -434,7 +448,13 @@ const ServiceRow = memo(function ServiceRow({ row, reordering, selected, onSelec
 /** A row redraws only when what it shows changed: each read gives new row
  * objects, so a tick no longer redraws every row (PERF-011). */
 function sameServiceRow(a: ServiceRowProps, b: ServiceRowProps): boolean {
-  return a.reordering === b.reordering && a.selected === b.selected && a.onSelect === b.onSelect && sameRow(a.row, b.row);
+  return (
+    a.reordering === b.reordering &&
+    a.showStatus === b.showStatus &&
+    a.selected === b.selected &&
+    a.onSelect === b.onSelect &&
+    sameRow(a.row, b.row)
+  );
 }
 
 // Stays mounted while hidden, so a half-typed name survives reorder mode.
@@ -523,6 +543,17 @@ function RowDetail({ line, tag }: { line: string; tag: string | null }) {
     <>
       {line}
       {tag && <span className={styles.rowTag}>{tag}</span>}
+    </>
+  );
+}
+
+/** The row's marks as labelled icons: each read with its row, its words on hover (D-DS-161). */
+function RowMarks({ marks }: { marks: Mark[] }) {
+  return (
+    <>
+      {marks.map((mark) => (
+        <Icon key={mark.name} name={mark.name} tone={mark.tone} label={mark.label} />
+      ))}
     </>
   );
 }
