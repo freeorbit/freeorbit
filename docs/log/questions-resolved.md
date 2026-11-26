@@ -88,6 +88,39 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-146 | Does Suggest categories use Claude on a button, as drafted, or the local model, or run after each scan? | owner | developer | GM-42 | 2026-11-26 | 2026-11-26 | D-GM-197 |
 | Q-147 | Should a service with no mail in over five years also suggest Delete account or Skip, beyond sinking? | owner | developer | GM-15 | 2026-11-26 | 2026-11-26 | D-GM-199 |
 | Q-148 | Do Find new's default ticks follow my own checklist order where I reordered, or the score, as drafted? | owner | developer | GM-36 | 2026-11-26 | 2026-11-26 | D-GM-200 |
+| Q-071 | When are the test-data slips the area split found fixed? | developer | reviewer | none | 2026-11-07 | 2026-11-27 | none: the slips are gone after the 38u and 38v resets; Ken dropped it 2026-11-27 |
+| Q-134 | Build stand-ins for gm-move (a frozen IMAP copy, still signed in) and gm-move-check-imap (a server that turns one message away), or keep both open? | developer | developer | GM-07, GM-10 | 2026-11-15 | 2026-11-27 | none: both stand-ins are built, gmail-move-copy-frozen and gmail-copied-live; Ken dropped it 2026-11-27 |
+| Q-140 | 40 screens the 37f deep run flagged but no one has read in full, among them Catalog boxes and Accounts assistant panes cut short. Which are faults? | designer | developer | none | 2026-11-19 | 2026-11-27 | none: every screen it names is read and accepted since but three, folded into Q-149; Ken dropped it 2026-11-27 |
+| Q-141 | 57 screens have never been shot and accepted, 39c's 22 and the gallery's 35, and leave the due list at each merge after a deferral. Does any hold a fault? | designer | developer | none | 2026-11-23 | 2026-11-27 | none: every screen it names was shot since 39g2a; the two still due are in Q-149; Ken dropped it 2026-11-27 |
+| Q-057 | What happens to the data of a Dealphabet `v0.1.0-rc.1` install? | owner | developer | none | 2026-11-03 | 2026-11-27 | none: rc.1 was a draft pre-release only Ken could install; Ken dropped it 2026-11-27 |
+| Q-050 | Are the per-provider signup notes right? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-051 | What is Mailfence's signup page? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-052 | Which Proton and Tuta pages take the mail, vCard, and iCal files? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-053 | Are the IMAP servers, app-password pages, and plan limits right? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-082 | How wrong may GM-02's estimate be? | owner | developer | GM-02 | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-083 | Proton Mail: do signup and the three imports work? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-084 | Tuta: do signup and the three imports work, and does it take an mbox? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-085 | Fastmail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-086 | Zoho Mail: do an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-087 | Mailfence: do signup, an app password, connect, copy, and count work? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-089 | Does the Takeout shape check pass on a real export? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-090 | Does a multi-gigabyte mailbox save, copy, pause, restart, and resume? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-091 | What does a real server say for a full mailbox or a refused message? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-092 | Does a real export hold messages with no Message-ID? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-093 | Where does a real Takeout put Gmail's filters, and under what name? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-094 | Are the SMTP servers right? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-095 | Does Gmail over IMAP match the Takeout and leave Gmail unchanged? | owner | developer | GM-26 | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-096 | Is the forwarding steps' Gmail wording right? | owner | developer | none | 2026-10-30 | 2026-11-27 | none: merged into Q-047, the real-provider and real-Takeout checks; Ken chose it 2026-11-27 |
+| Q-114 | Downlink's mark form and ID reply buttons scroll into view at an 800px window, not pinned like other step feet. Pin them too, or is scrolling enough? | designer | developer | DR-10 | 2026-11-14 | 2026-11-27 | D-DR-068 |
+| Q-063 | What may the assistant see beyond what a pressed control adds? | owner | developer | none | 2026-10-30 | 2026-11-27 | D-ST-089 |
+| Q-062 | Which model file formats may a user bring? | developer | developer | none | 2026-10-30 | 2026-11-27 | D-ST-090 |
+| Q-066 | Which search server do the user docs suggest? | owner | developer | none | 2026-11-03 | 2026-11-27 | D-ST-091 |
+| Q-068 | Are chunk 20e's assumptions right? | owner | developer | none | 2026-11-01 | 2026-11-27 | D-ST-092 |
+| Q-069 | When, and with what budget, do the kit evals run? | owner | owner | none | 2026-11-08 | 2026-11-27 | D-WF-105 |
+| Q-048 | Should a mailbox domain with accented or non-Latin letters be accepted? | owner | developer | none | 2026-10-30 | 2026-11-27 | D-GM-220 |
+| Q-072 | Should the reminder, complaint, and ID reply be rewordable too? | owner | developer | DR-20 | 2026-11-06 | 2026-11-27 | D-DR-069 |
+| Q-143 | Is a windowed list worth it for Tell at thousands of contacts, given its memory? | owner | developer | GM-19 | 2026-11-24 | 2026-11-27 | D-GM-221 |
+| Q-135 | Should a pause end a model download that waits on a stalled server, so a move or backup is not refused? | owner | developer | APP-13, APP-18 | 2026-11-15 | 2026-11-27 | D-APP-097 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.
