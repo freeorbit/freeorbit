@@ -8,7 +8,7 @@ Every place where the design system, the ui-kit, and the frames disagree, or whe
 - **A row is closed by a change to the system**: a token, a piece's spec, or a decision. Then the row is deleted, and the change cites its number.
 - **Numbers are not reused.** A new row takes the next number.
 
-Each row was read from the styles on 2026-11-22, as in [the audit](../research/design-system-audit.md).
+Each row was read from the styles on 2026-11-22, as in the 2026-11-22 design-system audit, now in git history.
 
 ## States
 

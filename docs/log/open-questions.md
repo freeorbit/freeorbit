@@ -26,22 +26,6 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 
-## 38q
-
-None.
-
-## 38h
-
-None.
-
-## 39d
-
-None.
-
-## 39h
-
-None.
-
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
