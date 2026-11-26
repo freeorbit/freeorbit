@@ -79,9 +79,9 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | Doc | What it holds |
 | --- | --- |
 | [log/build-order.md](log/build-order.md) | Each area's step status, and the chunks not finished yet, by where they stand. |
-| [log/build-order/app.md](log/build-order/app.md) | The app area's build order: why its chunks come in this order, its map, and its History. |
-| [log/build-order/uplink.md](log/build-order/uplink.md) | The uplink area's build order: why its chunks come in this order, its map, and its History. |
-| [log/build-order/downlink.md](log/build-order/downlink.md) | The downlink area's build order: why its chunks come in this order, its map, and its History. |
+| [log/build-order/app.md](log/build-order/app.md) | The app area's chunk notes: what a chunk row holds that its row has no room for. |
+| [log/build-order/uplink.md](log/build-order/uplink.md) | The uplink area's chunk notes: what a chunk row holds that its row has no room for. |
+| [log/build-order/downlink.md](log/build-order/downlink.md) | The downlink area's chunk notes: what a chunk row holds that its row has no room for. |
 | [log/open-questions.md](log/open-questions.md) | Every question not settled yet, under the chunk it blocks. |
 | [log/questions-resolved.md](log/questions-resolved.md) | Open questions that are settled, with the date, so the reason behind a chunk is not lost. |
 | [log/chunks-done.md](log/chunks-done.md) | Every finished chunk, with what it delivered. |
