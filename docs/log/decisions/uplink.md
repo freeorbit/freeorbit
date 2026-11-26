@@ -4,6 +4,8 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-221 | 2026-11-27 | Q-143: Tell keeps its plain list; no windowed list for thousands of contacts for now. | Ken chose it 2026-11-27: typical is 400 contacts (D-GM-183). | active |
+| D-GM-220 | 2026-11-27 | Q-048: a mailbox domain with accented or non-Latin letters stays refused until a user reports one. | Ken chose it 2026-11-27: accepting it needs the idna crate, a new dependency. | active |
 | D-GM-219 | 2026-11-27 | Suggest categories has no cap to set; its confirmation shows the estimate and the most the run can cost, 6 cents a request. | Ken chose it 2026-11-27: the request count and core's per-request limit already bound the spend. | active |
 | D-GM-218 | 2026-11-27 | Suggest categories places each service by what its name and domain most likely mean, a best guess; only a name that says nothing is left out. | Ken chose it 2026-11-27: a real run placed 1 of 23 invented names under a no-guessing prompt; a guess stays marked until confirmed. | active |
 | D-GM-217 | 2026-11-27 | GT21 moves from CH-42 to the next chunk that changes DS-GM-23 small; unit tests hold GM-36.11 and GM-15.9 until then. | Ken chose it 2026-11-27: GT21's three sent mails would shift counts across many DS-GM-23 scenarios. | active |

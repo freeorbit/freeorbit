@@ -4,6 +4,10 @@ Decisions in stack that are in force, newest on top. Cite one by its ID, and fin
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-ST-092 | 2026-11-27 | Q-068: chunk 20e's four assumptions about the correction panel stand. | Ken confirmed them 2026-11-27. | active |
+| D-ST-091 | 2026-11-27 | Q-066: the user docs name no tool server; a guide is found with Claude's web tools. | Ken chose it 2026-11-27: it touches the docs only. | active |
+| D-ST-090 | 2026-11-27 | Q-062: a user may bring a model file in GGUF only, the format both runners load. | Ken chose it 2026-11-27; nothing is built until bring-your-own-model is designed. | active |
+| D-ST-089 | 2026-11-27 | Q-063: the assistant sees only what a pressed control adds; no checklist-wide questions or message contents (D-ST-045 stays). | Ken chose it 2026-11-27. | active |
 | D-ST-088 | 2026-11-15 | Core reads the machine's total memory and the data folder's free disk space with the sysinfo crate, only for the model download's warnings (APP-13.11, D-APP-061). | std has no portable reading; Ken, 38i2, 2026-11-15. | active |
 | D-ST-075 | 2026-11-06 | Hand-over manifests use hands_over and takes (with optional from); one core rule matches a pair on a shared field, and core refuses a send whose items changed. | From the chunk 26 deep review (NAME-007, MOD-078, MOD-079, SEC-049, SEC-051): sends already meant a tool server's input. | active |
 | D-ST-072 | 2026-11-05 | Core opens every database with secure_delete, Downlink empties the write-ahead log after a removal, and its export puts each letter in its own column. | Removed text must not stay on disk (DR-17), and three long letters stay under a spreadsheet's cell limit. | active |

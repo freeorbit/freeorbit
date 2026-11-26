@@ -4,6 +4,8 @@ Decisions in downlink that are in force, newest on top. Cite one by its ID, and 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DR-069 | 2026-11-27 | Q-072: only the request letter is rewordable; the reminder, complaint, and ID reply are not. | Ken chose it 2026-11-27: each has required lines, and no need has come up. | active |
+| D-DR-068 | 2026-11-27 | Q-114: Downlink's mark form and ID reply buttons may scroll into view at 800 px; they are not pinned. | Ken chose it 2026-11-27, as D-GM-208 does for a merged row. | active |
 | D-DR-067 | 2026-11-21 | Downlink's model: typed event columns with undone_event_id a foreign key; one last_handover row; company_domain and request_right child tables; journey kept, as plugin-api reads it; test_company_list kept. | Ken chose these at 38u's start (2026-11-21), so the database checks each rule and nothing grows unread (D-APP-084, D-APP-085). | active |
 | D-DR-066 | 2026-11-19 | The CSV export words a request's history and status as the Wait timeline does, and one golden file both sides test against holds the lines (MOD-185). | The copies had drifted; the timeline's words are the designed ones, and a new event kind now fails on both sides until both agree. Ken, 2026-11-19. | active |
 | D-DR-065 | 2026-11-15 | Placeholders are bracketed words: [MY NAME], [MY ACCOUNT], [REFERENCE 1]. 38h3 tests against the stand-in only, Q-064 and Q-065 stay parked; the efficiency check follows 38h3. | A model reads bracketed words as slots and keeps them; a user knows what one is. Ken, 38h3 start, 2026-11-15. | active |
