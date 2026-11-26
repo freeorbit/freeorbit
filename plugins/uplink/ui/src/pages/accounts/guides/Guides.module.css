@@ -84,11 +84,6 @@
   font-size: var(--font-size-small);
 }
 
-.category {
-  min-width: 6rem;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
 
 .cost {
   min-width: 5rem;
@@ -225,4 +220,11 @@
 
 .deleteAsk {
   align-self: flex-end;
+}
+
+/* Check existing's category column; Find new leaves it to the group head (D-DS-152). */
+.category {
+  min-width: 6rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
 }

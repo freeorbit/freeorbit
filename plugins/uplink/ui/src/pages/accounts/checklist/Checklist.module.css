@@ -146,3 +146,10 @@
   gap: var(--space-1);
   margin-left: var(--space-1);
 }
+
+/* A row's marks and, outside the To do filter, its status (D-DS-151, D-DS-152). */
+.rowMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

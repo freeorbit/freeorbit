@@ -16,6 +16,13 @@ Part of [the Guides tab's test data](README.md).
 
 Relies on the `guide-link` classes in [formats.md](../formats.md#input-classes), and the App's `claude-reply` classes. Here a failing link means the whole guide is not kept, and a refusal echoing the key stops the run and keeps the guides already found (R-GM-25, R-GM-59).
 
+| Input | Class | Values | Expect | Stories | Rules |
+| --- | --- | --- | --- | --- | --- |
+| `gtab-first-ticks` | The next would pass the cap | Cap $5.00. By score: $2.00, $2.50, $0.90, $0.10 | The first two ticked; the $0.90 and the $0.10 not, though the $0.10 would fit | GM-36 | none |
+| `gtab-first-ticks` | Top scores in a later category | Unsorted 9 and Shopping 8 above Finance 4; the cap fits two | Unsorted and Shopping ticked; Finance not | GM-36 | none |
+| `gtab-first-ticks` | Held, or only mail I wrote | At the top: done, skipped, delete account instead; only mail I wrote to a person; the same with the assistant's no or unsure | Each unticked, in its place; held rows say why; ticking goes on below them | GM-36 | none |
+| `gtab-first-ticks` | Only mail I wrote, and it counts | Written to `support@` or `claims@`; the assistant's yes | Ticked by its score, like any other | GM-36 | none |
+
 ## Edge-case fixtures
 
 | Fixture | Varies | Expect | Stories | Rules | Reach |

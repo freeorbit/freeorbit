@@ -53,3 +53,9 @@
   overflow-wrap: anywhere;
 }
 
+
+/* The row marks' legend, a line each under the help strip's words (D-DS-149). */
+.legend {
+  display: flex;
+  flex-direction: column;
+}

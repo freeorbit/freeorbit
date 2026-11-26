@@ -28,9 +28,11 @@ test("rows gather into a group per run of one category", () => {
 
 test("only the suggested order leads with a priority group", () => {
   const groups = groupRows([row("A", "shopping", 0, 0), row("B", "health", 1, 0), row("C", "finance", 2, 0)]);
-  assert.equal(leadGroup(groups, "suggested")?.id, "health");
-  assert.equal(leadGroup(groups, "yours"), undefined);
-  assert.equal(leadGroup(groupRows([row("A", "shopping", 0, 0)]), "suggested"), undefined);
+  // MOD-329: the backend's leads flag picks the group.
+  const categories = ["finance", "government", "health", "shopping"].map((id) => ({ id, label: id, leads: id !== "shopping" }));
+  assert.equal(leadGroup(groups, "suggested", categories)?.id, "health");
+  assert.equal(leadGroup(groups, "yours", categories), undefined);
+  assert.equal(leadGroup(groupRows([row("A", "shopping", 0, 0)]), "suggested", categories), undefined);
 });
 
 test("Next wraps after the last, and reopens a service left alone by the filter", () => {

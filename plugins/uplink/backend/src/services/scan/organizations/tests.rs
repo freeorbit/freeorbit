@@ -162,7 +162,8 @@ fn each_scan_class_gives_its_rows() {
                 ("bcc", "Zo\u{eb} <zoe@example.org>"),
                 ("x-gmail-labels", "Sent"),
             ])],
-            &[("harbourview-lettings.test", &["wrote"])],
+            // bookings@ is a team address, so the row also has wrote-team (D-GM-201).
+            &[("harbourview-lettings.test", &["wrote", "wrote-team"])],
         ),
         (
             "scan-message / Gmail labels only",
@@ -396,4 +397,26 @@ fn a_day_widens_the_earliest_and_latest() {
     org.note_day("2026-06-30");
     assert_eq!(org.earliest.as_deref(), Some("2026-01-15"));
     assert_eq!(org.latest.as_deref(), Some("2026-06-30"));
+}
+
+// GM-15.6, D-GM-207: a team address is a fixed list of names before the @.
+#[test]
+fn a_team_address_is_named_before_the_at() {
+    for address in [
+        "support@harbourview-lettings.test",
+        "Claims@insurer.test",
+        "support+au@x.test",
+        "customer.care@x.test",
+        "info@x.test",
+    ] {
+        assert!(super::is_team_address(address), "{address}");
+    }
+    for address in [
+        "ada@example.com",
+        "mara.lindqvist@x.test",
+        "supporter@x.test",
+        "noreply@x.test",
+    ] {
+        assert!(!super::is_team_address(address), "{address}");
+    }
 }

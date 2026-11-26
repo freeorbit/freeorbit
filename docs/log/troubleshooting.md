@@ -889,3 +889,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Cause.** The blind hook allows only paths under the session's project folder. A worktree made with `git worktree add ../<repo>-ch-43` sits beside it, so its scan, diff, and code count as outside.
 - **Fix.** Run the scan in the worktree, then copy `.cache/review-scan` into the session's checkout and give the passes relative paths. Check first that each file in `scope.txt` is the same in both checkouts, such as with `cmp`; review from the worktree's own session when they differ.
 - **Also.** A full check in a new worktree needs `pnpm install --prefer-offline` first; the commit hook refuses with "the workflow kit is not installed" until then.
+
+### wf testdata stale --chunks finds nothing for a CH-<n> chunk
+
+2026-11-26. Worked around at CH-40's chunk start.
+
+- **Symptom.** `npx wf testdata stale uplink --chunks CH-40,CH-41` printed "none", and `journeys --chunks` "no journeys", though GM-14, GM-15, GM-36, and GM-43 had changed.
+- **Cause.** Not found yet. The filter maps chunk ids to stories from the build order, and the new rows keep the id and the title in separate cells (D-WF-104); the old rows held both in one cell, such as `36. Looks and themes`.
+- **Fix.** Run `npx wf testdata stale uplink` with no `--chunks`, and take the stories the chunk's row lists. A kit fix belongs in the workflow kit.

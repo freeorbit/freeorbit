@@ -584,6 +584,8 @@ fn shipped_service<'a>(
         domains: row.domains,
         addresses: row.addresses,
         count: 0,
+        first: None,
+        last: None,
     };
     let choices = crate::services::placement::choices(ctx)?;
     let category = crate::services::placement::placed_category(&bare, catalog, &choices);

@@ -31,7 +31,7 @@ export function useChecklistView(rows: FoundService[], order: ListOrder, categor
     [reordering, ordered, search, category, statusFilter],
   );
   const groups = useMemo(() => groupRows(shown), [shown]);
-  const lead = leadGroup(groups, order);
+  const lead = leadGroup(groups, order, categories);
   const selected = shown.find((row) => row.organization === selectedId) ?? shown[0];
   const selectedAt = shown.findIndex((row) => row.organization === selected?.organization);
   const next = nextRow(shown, selectedAt);

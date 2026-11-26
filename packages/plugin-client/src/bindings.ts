@@ -717,7 +717,20 @@ export type BackupState = "not-started" | "done" | "skipped";
 export type CategoryOption = {
 	id: string,
 	label: string,
+	/**
+	 *  One of the categories the suggested order puts first, so the page
+	 *  marks its group "Suggested first" (GM-15, MOD-329).
+	 */
+	leads: boolean,
 };
+
+/**
+ *  Where a row's category came from (GM-14.10): the user's move, our list,
+ *  or the kind rule and a government ending, which read the user's mail.
+ */
+export type CategorySource = "you" | "list" | "mail" | 
+/**  Unsorted: nothing placed it. */
+"none";
 
 /**  What happened to one placeholder in a model's answer. */
 export type Change = "dropped" | "added" | "changed";
@@ -1308,6 +1321,15 @@ export type FindRow_Deserialize = {
 	deleteOffered: boolean,
 	/**  The user asked Delete account for this service from its row. */
 	deleteAsked: boolean,
+	/**  Its importance score, which the first ticks follow (GM-36.3, D-GM-188). */
+	score: number,
+	/**
+	 *  Its only kind is mail the user wrote to a person, so the first ticks
+	 *  pass over it, as a held row (GM-36.11, D-GM-195).
+	 */
+	onlyWrote: boolean,
+	/**  The user wrote to its team address, which the row says (D-GM-201). */
+	wroteTeam: boolean,
 };
 
 /**  One row of Find new. */
@@ -1332,6 +1354,15 @@ export type FindRow_Serialize = {
 	deleteOffered: boolean,
 	/**  The user asked Delete account for this service from its row. */
 	deleteAsked: boolean,
+	/**  Its importance score, which the first ticks follow (GM-36.3, D-GM-188). */
+	score: number,
+	/**
+	 *  Its only kind is mail the user wrote to a person, so the first ticks
+	 *  pass over it, as a held row (GM-36.11, D-GM-195).
+	 */
+	onlyWrote: boolean,
+	/**  The user wrote to its team address, which the row says (D-GM-201). */
+	wroteTeam: boolean,
 };
 
 /**  Why a service is in Find new (MOD-202). */
@@ -1543,6 +1574,17 @@ export type FoundService_Deserialize = {
 	categoryId: string,
 	groupPosition: number,
 	position: number,
+	/**  Where its category came from, for the row's mark (GM-14.10). */
+	categorySource: CategorySource,
+	/**  The importance score and its reasons, worked out on each read (GM-15.6, GM-15.8). */
+	score: number,
+	reasons: string[],
+	/**
+	 *  Only mail the user wrote to a person (GM-36.11), and mail to a team
+	 *  address (D-GM-201), for Find new (MOD-334).
+	 */
+	onlyWrote: boolean,
+	wroteTeam: boolean,
 	/**  Seen hosts. The scan list does not render these. */
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */
@@ -1573,6 +1615,17 @@ export type FoundService_Serialize = {
 	categoryId: string,
 	groupPosition: number,
 	position: number,
+	/**  Where its category came from, for the row's mark (GM-14.10). */
+	categorySource: CategorySource,
+	/**  The importance score and its reasons, worked out on each read (GM-15.6, GM-15.8). */
+	score: number,
+	reasons: string[],
+	/**
+	 *  Only mail the user wrote to a person (GM-36.11), and mail to a team
+	 *  address (D-GM-201), for Find new (MOD-334).
+	 */
+	onlyWrote: boolean,
+	wroteTeam: boolean,
 	/**  Seen hosts. The scan list does not render these. */
 	domains: string[],
 	/**  Seen addresses. The scan list does not render these. */

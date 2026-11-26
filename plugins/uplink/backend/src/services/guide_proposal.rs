@@ -120,6 +120,8 @@ pub(crate) fn guide_row(
         domains: row.domains,
         addresses: row.addresses,
         count: 0,
+        first: None,
+        last: None,
     };
     Ok(Some(GuideRow {
         name: classify(&bare, catalog::shipped()).name,

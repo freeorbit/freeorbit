@@ -1974,6 +1974,12 @@ label.dr-Requests-choice {
   overflow-wrap: anywhere;
 }
 
+
+/* The row marks' legend, a line each under the help strip's words (D-DS-149). */
+.gm-Accounts-legend {
+  display: flex;
+  flex-direction: column;
+}
 /* The open service beside the checklist: its head and the status buttons. */
 
 .gm-OpenService-remove {
@@ -2046,6 +2052,12 @@ label.dr-Requests-choice {
   .gm-OpenService-statusFoot {
     margin-top: var(--space-2);
   }
+}
+
+/* Where the category came from, beside its pill (GM-14.10). */
+.gm-OpenService-source {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
 }
 /* The Scan tab: the scan's progress and the services found so far. */
 .gm-ScanTab-panel {
@@ -2287,6 +2299,13 @@ label.dr-Requests-choice {
   align-items: center;
   gap: var(--space-1);
   margin-left: var(--space-1);
+}
+
+/* A row's marks and, outside the To do filter, its status (D-DS-151, D-DS-152). */
+.gm-Checklist-rowMarks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 /* The checklist's progress bar, filter and category menus, and reorder arrows. */
 
@@ -2971,11 +2990,6 @@ label.dr-Requests-choice {
   font-size: var(--font-size-small);
 }
 
-.gm-Guides-category {
-  min-width: 6rem;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-}
 
 .gm-Guides-cost {
   min-width: 5rem;
@@ -3112,6 +3126,13 @@ label.dr-Requests-choice {
 
 .gm-Guides-deleteAsk {
   align-self: flex-end;
+}
+
+/* Check existing's category column; Find new leaves it to the group head (D-DS-152). */
+.gm-Guides-category {
+  min-width: 6rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
 }
 /* Who to tell on the left, the message on the right. One column below the
    breakpoint, with the list keeping its own height (APP-25). */

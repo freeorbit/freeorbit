@@ -189,6 +189,7 @@ function ChecklistTab({
       {help.hidden === false && (
         <HelpStrip title="About the checklist" hidden={false} onHide={() => void help.set(true)} onShow={() => void help.set(false)}>
           {CHECKLIST_HELP}
+          <ChecklistLegend />
         </HelpStrip>
       )}
       {services.length === 0 ? (
@@ -333,5 +334,23 @@ export function Accounts() {
       <ErrorLine text={error} />
       <ErrorLine text={unread ? null : loadError} />
     </div>
+  );
+}
+
+/** What each row mark means, in the help strip, so Hide shows and hides it too (D-DS-149). */
+function ChecklistLegend() {
+  return (
+    <span className={styles.legend}>
+      <span>
+        Guide: <Icon name="guideOurs" tone="done" /> ours <Icon name="guideYours" /> yours{" "}
+        <Icon name="guideFound" tone="waiting" /> found, not checked <Icon name="guideFlagged" tone="waiting" /> flagged{" "}
+        <Icon name="guideNone" tone="muted" /> none
+      </span>
+      <span>
+        Category from: <Icon name="sourceList" tone="done" /> our list <Icon name="sourceMail" tone="muted" /> your mail{" "}
+        <Icon name="assistant" tone="waiting" /> the assistant <Icon name="sourceYou" /> you. A task icon, such as <Icon name="taskUnsubscribe" />, is a suggestion that differs from the
+        category&rsquo;s.
+      </span>
+    </span>
   );
 }

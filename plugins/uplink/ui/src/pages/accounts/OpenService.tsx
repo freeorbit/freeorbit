@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { CategoryOption, FoundService } from "@freeorbit/plugin-client";
+import type { CategoryOption, CategorySource, FoundService } from "@freeorbit/plugin-client";
 import { Button, Choices, Icon, Pill, PinnedFoot, SectionLabel } from "@freeorbit/ui-kit";
 
 import { subtitle } from "../../text/format.ts";
@@ -8,6 +8,14 @@ import { CategoryMenu } from "./checklist/ChecklistControls.tsx";
 import { GuideEditor, type EditMode } from "./guide/GuideEditor.tsx";
 import { GuideActions, GuideView, TaskTabs, UpdatedNote, useServiceGuide, WhyLine } from "./guide/ServiceGuide.tsx";
 import styles from "./OpenService.module.css";
+
+/** Where the category came from, in words beside its pill (GM-14.10). */
+const SOURCE_WORDS: Record<CategorySource, string | null> = {
+  list: "From our list",
+  mail: "From your mail",
+  you: "Set by you",
+  none: null,
+};
 
 const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
   { id: "todo", label: "To do" },
@@ -79,6 +87,7 @@ export function OpenService({
       <div className={styles.detailHead}>
         <h2 className={styles.detailTitle}>{row.name}</h2>
         <Pill>{row.category}</Pill>
+        {SOURCE_WORDS[row.categorySource] && <span className={styles.source}>{SOURCE_WORDS[row.categorySource]}</span>}
         <CategoryMenu
           current={row.categoryId}
           categories={categories}

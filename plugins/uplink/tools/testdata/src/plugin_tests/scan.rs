@@ -30,12 +30,20 @@ fn scan(profile: Profile) {
     let status = scan_status(&ctx, None).unwrap();
     assert_eq!(status.phase, ScanPhase::Done);
     for expected in rows(profile, DEFAULT_SEED) {
-        let found = status
+        // F12's two endings are two rows until CH-41 joins them (GM-43).
+        let counts: Vec<usize> = status
             .services
             .iter()
-            .find(|row| row.domains.iter().any(|d| expected.domains.contains(d)))
-            .unwrap_or_else(|| panic!("{} has a row", expected.id));
-        assert_eq!(found.count as usize, expected.count, "{}", expected.id);
+            .filter(|row| row.domains.iter().any(|d| expected.domains.contains(d)))
+            .map(|row| row.count as usize)
+            .collect();
+        assert!(!counts.is_empty(), "{} has a row", expected.id);
+        assert_eq!(
+            counts.iter().sum::<usize>(),
+            expected.count,
+            "{}",
+            expected.id
+        );
     }
     let stored = std::fs::read(dir.path().join("plugins/uplink/plugin.sqlite")).unwrap();
     let needle = b"DLPH-D29-CANARY-BODY";

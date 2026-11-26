@@ -74,7 +74,7 @@ pub(crate) fn absorb(
     headers: &[(String, String)],
     clock: &Clock,
 ) {
-    let (keys, wrote) = organizations(headers);
+    let (keys, wrote, team) = organizations(headers);
     if keys.is_empty() {
         return;
     }
@@ -109,6 +109,11 @@ pub(crate) fn absorb(
             org.note_link(link, off_site, day, *at);
         }
         org.kinds.extend(kinds.iter().cloned());
+        // Mail the user wrote to this organization's team address (D-GM-201).
+        if team.contains(&key) {
+            org.kinds
+                .insert(crate::services::placement::kind::WROTE_TEAM.into());
+        }
         for (address, host) in &seen {
             if org_key(host).as_deref() != Some(key.as_str()) {
                 continue;
@@ -204,7 +209,54 @@ fn own_link(links: &[UnsubscribeLink], key: &str) -> Option<(String, bool)> {
         .or_else(|| pick(false, false))
 }
 
-fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
+/// Names before the @ that are a team, not a person (D-GM-207): writing to
+/// one counts in the importance score (GM-15.6).
+const TEAM_NAMES: &[&str] = &[
+    "support",
+    "help",
+    "helpdesk",
+    "service",
+    "services",
+    "customerservice",
+    "customercare",
+    "care",
+    "claims",
+    "claim",
+    "billing",
+    "accounts",
+    "account",
+    "enquiries",
+    "enquiry",
+    "contact",
+    "hello",
+    "info",
+    "bookings",
+    "booking",
+    "orders",
+    "members",
+    "membership",
+    "team",
+    "sales",
+    "admin",
+];
+
+/// Whether an address is a team's, by the name before the @ (D-GM-207). A tag
+/// after a `+`, such as `support+au`, and a dot or dash between the words,
+/// such as `customer.care`, still count.
+pub(crate) fn is_team_address(address: &str) -> bool {
+    let local = address.split('@').next().unwrap_or("").to_ascii_lowercase();
+    let base = local.split('+').next().unwrap_or("");
+    let joined: String = base
+        .chars()
+        .filter(|c| !matches!(c, '.' | '-' | '_'))
+        .collect();
+    let head = base.split(['.', '-', '_']).next().unwrap_or("");
+    TEAM_NAMES.contains(&joined.as_str()) || TEAM_NAMES.contains(&head)
+}
+
+/// The organizations one message names, whether the user sent it, and the
+/// ones it went to at a team address.
+fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool, BTreeSet<String>) {
     if is_sent(headers) {
         // Who I wrote to is every recipient, and my own address is no one
         // (GM-13).
@@ -213,6 +265,7 @@ fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
             .map(|(address, _)| address)
             .collect();
         let mut keys = BTreeSet::new();
+        let mut team = BTreeSet::new();
         for name in RECIPIENTS {
             for value in headers_named(headers, name) {
                 for (address, host) in mailboxes(value) {
@@ -220,18 +273,21 @@ fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
                         continue;
                     }
                     if let Some(key) = org_key(&host) {
+                        if is_team_address(&address) {
+                            team.insert(key.clone());
+                        }
                         keys.insert(key);
                     }
                 }
             }
         }
-        return (keys, true);
+        return (keys, true, team);
     }
     for name in ["from", "reply-to"] {
         for value in headers_named(headers, name) {
             for domain in domains_in(value) {
                 if let Some(key) = org_key(&domain) {
-                    return (BTreeSet::from([key]), false);
+                    return (BTreeSet::from([key]), false, BTreeSet::new());
                 }
             }
         }
@@ -239,11 +295,11 @@ fn organizations(headers: &[(String, String)]) -> (BTreeSet<String>, bool) {
     for value in headers_named(headers, "list-id") {
         if let Some(host) = list_host(value) {
             if let Some(key) = org_key(&host) {
-                return (BTreeSet::from([key]), false);
+                return (BTreeSet::from([key]), false, BTreeSet::new());
             }
         }
     }
-    (BTreeSet::new(), false)
+    (BTreeSet::new(), false, BTreeSet::new())
 }
 
 /// The headers that name who a sent mail went to.
@@ -254,7 +310,7 @@ const LIST_HEADERS: [&str; 3] = ["list-id", "list-unsubscribe", "list-post"];
 
 fn add_kinds(kinds: &mut BTreeSet<String>, headers: &[(String, String)], wrote: bool) {
     if wrote {
-        kinds.insert("wrote".into());
+        kinds.insert(crate::services::placement::kind::WROTE.into());
     }
     let listed = LIST_HEADERS
         .iter()

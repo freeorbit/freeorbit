@@ -23,7 +23,7 @@ Each area file holds its own rules, datasets, fixtures, journey states, and gaps
 | [formats.md](formats.md) | Every area | none | none |
 | [assess/](assess/README.md) | Assess; Advanced options (own domain and the IMAP door) | DS-GM-27, DS-GM-28 | GM-01, GM-02, GM-13, GM-24, GM-26 |
 | [assistant.md](assistant.md) | Optional assistant | DS-GM-24 | GM-05, GM-28, GM-29, GM-30, GM-42 |
-| [discover.md](discover.md) | Discover and categorize | DS-GM-29 | GM-13, GM-14, GM-15, GM-32, GM-43 |
+| [discover/](discover/README.md) | Discover and categorize | none | GM-13, GM-14, GM-15, GM-32, GM-43 |
 | [forwarding.md](forwarding.md) | Forwarding and filters | DS-GM-35 | GM-11, GM-12 |
 | [guides-tab/](guides-tab/README.md) | Find guides in bulk | DS-GM-40 | GM-35, GM-36, GM-37, GM-38, GM-39, GM-40, GM-41 |
 | [move/](move/README.md) | Move mail, contacts, and calendar | DS-GM-32 | GM-07, GM-08, GM-09, GM-10, GM-26 |
@@ -103,6 +103,10 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-11-26, CH-40.** The importance order, for GM-14, GM-15, GM-36, and GM-43; G-GM-28 to G-GM-31 answered (D-GM-204 to D-GM-207).
+  - DS-GM-29 gains a Score column and F12 to F16; F5 and F11 placed by the first kind that maps.
+  - Three `gmail-discover-` states, two merge fixtures, and R-GM-240; discover split into a folder.
+  - DS-GM-40 gains GT21 and the `gtab-first-ticks` classes.
 Newest first. One line per refresh: the day, what changed, and the stories it was for.
 
 - **2026-11-26, 39h.** Screen fixes, at Ken's ask: `gmail-updates-catalog-v2` gains S1's added task "Card alerts" for gm-accounts-own-guide; `gmail-gtab-review` gains the Ours and Found tabs cases.md already named, for gm-accounts-found and gm-accounts-found-mine. GM-16, GM-38.

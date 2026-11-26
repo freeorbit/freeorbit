@@ -25,11 +25,20 @@ export type PickRow = {
 export function findRow(row: FindRow): PickRow {
   const taskNames = [...row.labels, ...row.added.map((task) => task.name)];
   const tasks = taskNames.join(", ");
+  // Having no guide is why the row is listed, so it says only the tasks (D-DS-152);
+  // a row of mail I only wrote says why it was not ticked first (GM-36.11).
+  // Mail to a team address says so, which is why such a row is ticked (D-GM-201).
+  const wrote =
+    "onlyWrote" in row && row.onlyWrote
+      ? " · only mail you wrote, so not ticked first"
+      : "wroteTeam" in row && row.wroteTeam
+        ? " · you wrote to their team"
+        : "";
   const line = row.held
     ? `${row.held} · not listed for fetching`
     : row.why === "no-guide"
-      ? `No guide · ${tasks}`
-      : `Missing ${tasks}`;
+      ? `${tasks}${wrote}`
+      : `Missing ${tasks}${wrote}`;
   return {
     ...row,
     held: row.held ?? null,
