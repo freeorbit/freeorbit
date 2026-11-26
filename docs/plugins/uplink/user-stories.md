@@ -261,6 +261,7 @@ Acceptance:
 - The merged row keeps the status, category, and guides of the part with more mail. Nothing I recorded on the other part is deleted. Risk: high (loss)
 - I can split a merged row back into its parts, and each part gets back what I recorded on it. A split sticks across a new scan and a plugin update. Risk: high (loss)
 - The step finishes with AI off.
+- A status, category, or guide I set on the merged row goes to both parts when I split it, in place of what each part had before. Risk: high (loss)
 
 ## Guided account updates
 
@@ -576,7 +577,7 @@ Acceptance:
 
 ### GM-42. Suggest categories with the assistant
 
-As an everyday user with the assistant on, I want the services my mail could not place given a category, so that my insurer is not lost among 300 Unsorted rows.
+As an everyday user with the assistant on, I want a category suggested for the services our list and I have not placed, so that my insurer is not lost among 300 Unsorted rows or filed under Shopping.
 
 Acceptance:
 
@@ -588,6 +589,8 @@ Acceptance:
 - A suggested category is marked as the assistant's (GM-14). A category I moved or confirmed is never changed by a suggestion.
 - A service that fails is not retried on its own, so nothing costs money I did not start. Risk: high (money)
 - The underlying step finishes with AI off.
+- An answer with a valid category but a missing or odd account answer applies the category, and the account counts as unsure.
+- The name sent is the row's name from the scan: its domain label or its mailing list's name, never a sender's display name. Risk: high (privacy)
 
 ## Find guides in bulk
 
@@ -625,7 +628,7 @@ Acceptance:
 - Nothing is sent until I press Fetch (GM-37). Risk: high (money)
 - A Newsletters service is listed for a task I added myself, for that task only.
 - Ticking goes down the score while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones. Risk: high (money)
-- A service whose only kind is mail I wrote is not ticked first, unless I wrote to a team address or the assistant said I likely hold an account there (GM-42). It stays listed in its place. Risk: high (money)
+- A service whose only kind is mail I wrote is passed over by the first ticks, as a held row is, and ticking goes on past it. A team address I wrote to, or the assistant's answer that I likely hold an account there (GM-42), makes it count. It stays listed in its place. Risk: high (money)
 
 ### GM-37. Fetch guides with a cost cap
 

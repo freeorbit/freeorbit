@@ -4,6 +4,8 @@
 Every ID the workflow makes, its pattern, and where it is defined. An ID is unique across the whole app, never reused, and never renumbered. The patterns live in one table in the kit's code (`lib/ids.mjs`), which `wf doc:check`, `wf testdata`, and `wf id` all read.
 
 <!-- wf:local intro -->
+- **Freeorbit's chunks.** A new chunk takes the next plain `CH-<n>`, with its name in the Title column, such as `CH-40` Importance score. A split takes new numbers, never a letter (D-WF-104).
+  - Chunks from before CH-40 keep their IDs, such as `36` and `19j`.
 <!-- /wf:local intro -->
 
 ## Finding one
