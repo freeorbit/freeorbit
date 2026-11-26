@@ -354,3 +354,5 @@ The App's move to kit v0.69, in one chunk, since no code cites an App check.
 - 2026-11-26: CH-43 widened on Ken's word to the whole icon set: inventoried in design/icons.md and locked (D-DS-154 to D-DS-158), renamed Icon set and colors.
 - 2026-11-26: CH-43 split on Ken's word (D-WF-104): CH-43 Icon colors and Suggested keeps the tones, the lightbulb, and the inventory, and starts chunk end; CH-44 Icon set lock takes the map's new marks, the labelled mark, and the check.
 - 2026-11-26: CH-43 done: tones, Suggested's lightbulb, and the icon inventory; light review with MOD-328 fixed and MOD-327 to CH-44; screen review deferred by Ken.
+- 2026-11-26: CH-44 started on `design/ch-44-icon-set-lock`: the check on stated terms (D-DS-160), row marks read with their row (D-DS-161); Q-127 stays open.
+- 2026-11-26: CH-44 done: the locked set held by pnpm design:icons, the labelled mark, SuggestedMark, and backup on its own icon; deep review (six fixed, PERF-083 to 36, MOD-329 to CH-40) and deep screen run (36 older differences left to Q-149).

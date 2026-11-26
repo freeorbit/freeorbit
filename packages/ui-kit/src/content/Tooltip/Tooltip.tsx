@@ -13,19 +13,30 @@ import styles from "./Tooltip.module.css";
 export function Tooltip({
   text,
   place = "above",
+  describes = true,
   children,
 }: {
   text: string | null | undefined;
   /** `below` where there is no room above, as at the top of a page. */
   place?: "above" | "below";
+  /**
+   * False when the piece already carries the same words as its name, such as a
+   * row's mark (D-DS-161): the line only shows, and is not read a second time.
+   */
+  describes?: boolean;
   children: ReactElement<{ "aria-describedby"?: string }>;
 }) {
   const id = useId();
   return (
     <span className={styles.anchor}>
-      {text ? cloneElement(children, { "aria-describedby": id }) : children}
+      {text && describes ? cloneElement(children, { "aria-describedby": id }) : children}
       {text && (
-        <span id={id} role="tooltip" className={place === "below" ? `${styles.tip} ${styles.below}` : styles.tip}>
+        <span
+          id={id}
+          role={describes ? "tooltip" : undefined}
+          aria-hidden={describes ? undefined : true}
+          className={place === "below" ? `${styles.tip} ${styles.below}` : styles.tip}
+        >
           {text}
         </span>
       )}

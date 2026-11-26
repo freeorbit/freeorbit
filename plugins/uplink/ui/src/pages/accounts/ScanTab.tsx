@@ -48,7 +48,7 @@ export function ScanTab({
         {SCAN_HELP}
       </StepHelp>
       {phase === "need-archive" && services.length === 0 && (
-        <Placeholder state="empty" icon="takeout" title="Nothing to scan yet" action={toPrepare}>
+        <Placeholder state="empty" icon="archive" title="Nothing to scan yet" action={toPrepare}>
           {needs}
         </Placeholder>
       )}

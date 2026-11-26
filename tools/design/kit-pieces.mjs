@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { withBrowser } from "./browser.mjs";
 import { drawGallery, SHEETS_LINKED } from "./gallery-build.mjs";
 import { writeOrCheck } from "./generated.mjs";
+import { HOW_TO_PROPOSE, iconClass, knownIcons } from "./icon-set.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const OUT = join(ROOT, "docs/design/frames/shared/pieces.html");
@@ -43,9 +44,9 @@ export function frameIcons(html, known = new Set()) {
     if (names.length === 0) return whole;
     const name = names.find((candidate) => known.has(candidate)) ?? names[0];
     used.push(name);
-    const size = /\bfo-Icon-large\b/.test(classes) ? " lg" : /\bfo-Icon-medium\b/.test(classes) ? " md" : "";
+    const size = /\bfo-Icon-large\b/.test(classes) ? "lg" : /\bfo-Icon-medium\b/.test(classes) ? "md" : "";
     const tone = classes.match(/\bfo-Icon-(done|waiting|failed|muted|accent)\b/);
-    return `<span class="i i-${name}${size}${tone ? ` ${tone[0]}` : ""}"></span>`;
+    return `<span class="${iconClass(name, size, tone ? tone[0] : "")}"></span>`;
   });
   return { html: out, used };
 }
@@ -118,7 +119,7 @@ ${sheet.html}
 
 /** The gallery with each icon written the frames' way. */
 function withIcons(drawn) {
-  const known = new Set([...readFileSync(ICONS, "utf8").matchAll(/^\.i-([a-z0-9-]+) \{/gm)].map((m) => m[1]));
+  const known = new Set(knownIcons(readFileSync(ICONS, "utf8")));
   const missing = new Set();
   const convert = (html) => {
     const { html: out, used } = frameIcons(html, known);
@@ -131,7 +132,7 @@ function withIcons(drawn) {
     samples: sheet.samples.map((sample) => ({ ...sample, html: convert(sample.html) })),
   }));
   if (missing.size > 0) {
-    throw new Error(`icons.css lacks ${[...missing].join(", ")}. Add each to ICONS in tools/design/icons.mjs and run it.`);
+    throw new Error(`icons.css lacks ${[...missing].join(", ")}. ${HOW_TO_PROPOSE}`);
   }
   return { ...drawn, sheets };
 }

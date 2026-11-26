@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { commands, errorText, type NewChoices, type RequestRow, type RequestView, type RightId, unwrap } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ErrorLine, Icon, SectionLabel, TextArea } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ErrorLine, SectionLabel, SuggestedMark, TextArea } from "@freeorbit/ui-kit";
 
 import { StepHelp } from "../../parts/StepHelp.tsx";
 import { RightsAsk } from "./assistant.tsx";
@@ -87,7 +87,7 @@ export function AskStep({
                   {choice.id === "access" && (
                     <span className={styles.accent}>
                       {" "}
-                      <Icon name="suggested" /> Suggested first
+                      <SuggestedMark>Suggested first</SuggestedMark>
                     </span>
                   )}
                 </span>

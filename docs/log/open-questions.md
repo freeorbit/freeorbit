@@ -108,6 +108,7 @@ None.
 | Q-146 | Does Suggest categories use Claude on a button, as drafted, or the local model, or run after each scan? | owner | developer | GM-42 | 2026-11-26 |
 | Q-147 | Should a service with no mail in over five years also suggest Delete account or Skip, beyond sinking? | owner | developer | GM-15 | 2026-11-26 |
 | Q-148 | Do Find new's default ticks follow my own checklist order where I reordered, or the score, as drafted? | owner | developer | GM-36 | 2026-11-26 |
+| Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
 
 
 
@@ -256,3 +257,10 @@ None.
 - **Q-146.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43
 - **Q-147.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43
 - **Q-148.** Revisit when: Uplink's Step 2 for GM-14, GM-15, GM-36, GM-42, and GM-43
+- **Q-149.** Revisit when: a screen-fix chunk starts, or the next deep screen run
+  - Left out at CH-44's deep run, 2026-11-26. None shows a change CH-44 made; each difference predates it. `wf screens scope --names open` lists them.
+  - Waiting on CH-40, which builds their frames: `gm-accounts`, `gm-guides-find`.
+  - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
+  - Frame and app differ in words, links, or a button: `dr-overview-start`, `dr-overview`, `dr-requests-ask` (Q-127), `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
+  - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
+  - Screens with no frame, which a reader could not judge from their description: `gmail-gtab-first-open`, `-no-claude`, `-stopped`, `-refused`, `-cap-reached`, `-review`, `gmail-updates-midway`, `gmail-ask-guides`, `gmail-ask-why-no-model`, `gmail-overview-copying`, `downlink-handover-once`, `-removed`, `-no-uplink`.

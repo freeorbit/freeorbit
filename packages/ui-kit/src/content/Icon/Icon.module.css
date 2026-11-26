@@ -42,3 +42,8 @@
 .accent {
   color: var(--color-accent);
 }
+
+/* A labelled mark: the glyph in a box the tooltip hangs from (D-DS-161). */
+.mark {
+  display: inline-flex;
+}

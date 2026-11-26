@@ -757,9 +757,13 @@
    "picture": "2b98b1aa4de6addb",
    "decision": "D-DS-125"
   },
+  "Icon: a mark, with a label": {
+   "picture": "f947709d3ac486a8",
+   "decision": "D-DS-154"
+  },
   "Icon: every concept": {
-   "picture": "39e6ec60ca86d900",
-   "decision": "D-DS-159"
+   "picture": "5951d6f05fa36d63",
+   "decision": "D-DS-154"
   },
   "Icon: large": {
    "picture": "c460e9003ff3a647",
@@ -886,8 +890,8 @@
    "decision": "D-DS-125"
   },
   "OverviewBlock: suggested next": {
-   "picture": "ab4149106cb40c8d",
-   "decision": "D-DS-159"
+   "picture": "3082b14dc9f28ef8",
+   "decision": "D-DS-154"
   },
   "OverviewBlock: with an aside": {
    "picture": "fd784ae19c47dd4d",
@@ -1228,6 +1232,14 @@
   "StepNumber: a step's number": {
    "picture": "022d0cb22c786fe3",
    "decision": "D-DS-125"
+  },
+  "SuggestedMark: alone, as on a task tab": {
+   "picture": "da40ae721f70cf2d",
+   "decision": "D-DS-154"
+  },
+  "SuggestedMark: with words": {
+   "picture": "4e319c1ce1469387",
+   "decision": "D-DS-154"
   },
   "Switch: off": {
    "picture": "06d6009183b3ac81",

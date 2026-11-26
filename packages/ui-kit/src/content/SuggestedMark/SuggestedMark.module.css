@@ -1,0 +1,6 @@
+/* Suggested's lightbulb and its words, side by side (D-DS-159). */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

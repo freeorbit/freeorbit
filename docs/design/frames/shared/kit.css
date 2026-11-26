@@ -4,6 +4,47 @@
  * pnpm design:kit. A class is fo-<File>-<class> (docs/design/frames.md).
  */
 
+/* A short line that shows above its piece on hover and on keyboard focus
+   (gap 32). It never holds anything to click. */
+.fo-Tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.fo-Tooltip-tip {
+  display: none;
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: 0;
+  z-index: var(--layer-tip);
+  width: max-content;
+  max-width: min(var(--tip-max-width, 320px), 60vw);
+  border: var(--tip-border, var(--border-width) solid var(--color-border-strong));
+  border-radius: var(--tip-radius, var(--radius-small));
+  padding: var(--tip-padding, var(--space-1) var(--space-2));
+  background: var(--tip-fill, var(--color-surface));
+  box-shadow: var(--tip-shadow, var(--shadow-card));
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-tight);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Under its piece, where there is no room above, as at the top of a page. */
+.fo-Tooltip-below {
+  top: calc(100% + var(--space-1));
+  bottom: auto;
+}
+
+.fo-Tooltip-anchor:is(:hover, [data-show~="hover"]) > .fo-Tooltip-tip,
+.fo-Tooltip-anchor:is(:focus-within, [data-show~="focus"]) > .fo-Tooltip-tip {
+  display: block;
+}
 .fo-Icon-icon {
   flex: none;
   /* The look sets the stroke (CS-THEME). */
@@ -47,6 +88,11 @@
 /* Suggested only (D-DS-159). A row's mark is never the accent (D-DS-153). */
 .fo-Icon-accent {
   color: var(--color-accent);
+}
+
+/* A labelled mark: the glyph in a box the tooltip hangs from (D-DS-161). */
+.fo-Icon-mark {
+  display: inline-flex;
 }
 /* Framed buttons, as Breeze draws them. The primary one is Breeze's default
    button: an accent frame and tint, not a solid block. */
@@ -462,47 +508,6 @@
 .fo-RefusedLine-words {
   min-width: 0;
   overflow-wrap: anywhere;
-}
-/* A short line that shows above its piece on hover and on keyboard focus
-   (gap 32). It never holds anything to click. */
-.fo-Tooltip-anchor {
-  position: relative;
-  display: inline-flex;
-  max-width: 100%;
-}
-
-.fo-Tooltip-tip {
-  display: none;
-  position: absolute;
-  bottom: calc(100% + var(--space-1));
-  left: 0;
-  z-index: var(--layer-tip);
-  width: max-content;
-  max-width: min(var(--tip-max-width, 320px), 60vw);
-  border: var(--tip-border, var(--border-width) solid var(--color-border-strong));
-  border-radius: var(--tip-radius, var(--radius-small));
-  padding: var(--tip-padding, var(--space-1) var(--space-2));
-  background: var(--tip-fill, var(--color-surface));
-  box-shadow: var(--tip-shadow, var(--shadow-card));
-  color: var(--color-text);
-  font-size: var(--font-size-small);
-  font-weight: var(--font-weight-normal);
-  line-height: var(--line-height-tight);
-  text-align: left;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  pointer-events: none;
-}
-
-/* Under its piece, where there is no room above, as at the top of a page. */
-.fo-Tooltip-below {
-  top: calc(100% + var(--space-1));
-  bottom: auto;
-}
-
-.fo-Tooltip-anchor:is(:hover, [data-show~="hover"]) > .fo-Tooltip-tip,
-.fo-Tooltip-anchor:is(:focus-within, [data-show~="focus"]) > .fo-Tooltip-tip {
-  display: block;
 }
 /* Counts and comparisons (D-DS-071). A wide table scrolls inside its box. */
 .fo-Table-wrap {
@@ -1324,6 +1329,12 @@
 .fo-GroupBox-accent {
   border-color: var(--color-accent-strong);
 }
+/* Suggested's lightbulb and its words, side by side (D-DS-159). */
+.fo-SuggestedMark-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 /* The frame and its title are the GroupBox piece's. The steps fill the box, so
    blocks side by side line up their actions. */
 .fo-OverviewBlock-block {
@@ -1332,9 +1343,6 @@
 }
 
 .fo-OverviewBlock-suggestedLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
   color: var(--color-accent);
   font-size: var(--font-size-small);
   letter-spacing: var(--letter-spacing-label);

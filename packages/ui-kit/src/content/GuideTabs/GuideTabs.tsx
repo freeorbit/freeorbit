@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "../../controls/Button/Button.tsx";
 import { TextField } from "../../controls/Field/Field.tsx";
 import { Icon } from "../Icon/Icon.tsx";
+import { SuggestedMark } from "../SuggestedMark/SuggestedMark.tsx";
 import { Tooltip } from "../Tooltip/Tooltip.tsx";
 import styles from "./GuideTabs.module.css";
 
@@ -53,7 +54,7 @@ export function GuideTabs({ tabs, active, onSelect, onAdd, busy = false, childre
               {tab.label}
               {tab.suggested && (
                 <span className={styles.suggested}>
-                  <Icon name="suggested" tone="accent" />
+                  <SuggestedMark />
                 </span>
               )}
             </button>

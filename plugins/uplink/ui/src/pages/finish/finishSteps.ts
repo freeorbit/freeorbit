@@ -28,7 +28,7 @@ export function finishSteps(finish: Finish): FinishStep[] {
     {
       id: "backup",
       title: "Final Takeout backup",
-      icon: "backup",
+      icon: "archive",
       note: backupNote(finish),
       state: finish.backup === "done" ? "done" : finish.backup === "skipped" ? "skipped" : "none",
     },

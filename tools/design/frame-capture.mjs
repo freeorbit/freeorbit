@@ -41,10 +41,9 @@ export function parseReach(row) {
   return { scenario, steps };
 }
 
-/** The icon names the frames can draw, from icons.css. */
-export function knownIcons(css) {
-  return [...css.matchAll(/^\.i-([a-z0-9-]+) \{/gm)].map((m) => m[1]);
-}
+/** The icon names the frames can draw, from icons.css (one reader, MOD-330). */
+export { knownIcons } from "./icon-set.mjs";
+import { knownIcons } from "./icon-set.mjs";
 
 /**
  * Renames each CSS-module class, `_<local>_<hash>_<line>`, to the frames'
@@ -149,7 +148,8 @@ export function pageScript(root, icons) {
     // A tone's class stays, so a mark keeps its color (D-DS-153).
     const tone = cls.match(/_(done|waiting|failed|muted|accent)_/);
     const span = document.createElement("span");
-    span.className = "i" + size + " i-" + name + (tone ? " fo-Icon-" + tone[1] : "");
+    // The order iconClass in icon-set.mjs writes: i, i-<name>, size, tone (MOD-330).
+    span.className = "i i-" + name + size + (tone ? " fo-Icon-" + tone[1] : "");
     svg.replaceWith(span);
   }
   for (const el of clone.querySelectorAll("*")) {
