@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 185da2cc on 2026-11-26, diff, plus uncommitted changes.
+Last reviewed: 175e43c1 on 2026-11-26, diff, plus uncommitted changes.
 Deep reviewed: 185da2cc on 2026-11-26.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `185da2cc..175e43c1` and uncommitted | 2026-11-26 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -75,10 +77,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-326](#mod-326) | Low | fixed | Three stylesheets write one selector twice, and one of the two values never applies | plugins/downlink/ui/src/pages/requests/Requests.module.css:111 |
-| [CMT-084](#cmt-084) | Low | fixed | AskStep's doc comment sits above FreshChoices, and AskStep has none | plugins/downlink/ui/src/pages/requests/AskStep.tsx:10 |
-| [NAME-029](#name-029) | Low | fixed | AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props | apps/desktop/src/routes/settings/AppearanceGroup.tsx:136 |
-| [PERF-082](#perf-082) | Low | fixed | Prepare's company lists draw every company, and a hand-over can bring up to 600 | plugins/downlink/ui/src/pages/prepare/CompanyLists.tsx:239 |
+| [CMT-085](#cmt-085) | Low | fixed | Two doc lines stack above loyalty_own, and the first is stale | plugins/uplink/tools/testdata/src/updates/mod.rs:193 |
 
 ## Open
 
@@ -799,26 +798,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-326
+### CMT-085
 
-**Three stylesheets write one selector twice, and one of the two values never applies**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DEAD |
-| Note | 2026-11-26: .choices, .choiceDetail and .message are one rule each. |
-| Found | 2026-11-26 |
-| Evidence | Requests.module.css:111-113 .choices gap space-3 is overridden by :141-148 gap space-2; Catalog.module.css:185-193 writes .choiceDetail twice; TellContacts.module.css:62-66 and :70-73 split .message. |
-| Why it matters | A reader changing the gap may edit the rule that loses. |
-| Suggestion | Merge each pair into one rule, keeping the value that applies today. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### CMT-084
-
-**AskStep's doc comment sits above FreshChoices, and AskStep has none**
+**Two doc lines stack above loyalty_own, and the first is stale**
 
 | Field | Value |
 | --- | --- |
@@ -826,44 +808,10 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | 2026-11-26: the comment sits above export function AskStep. |
+| Note | 2026-11-26: the stale line is gone. |
 | Found | 2026-11-26 |
-| Evidence | AskStep.tsx:10-11 stacks two doc comments above type FreshChoices; the first describes the AskStep component at :35, which has none. |
-| Why it matters | An editor shows the type with the component's description, and the component shows none. |
-| Suggestion | Move line 10 above export function AskStep. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### NAME-029
-
-**AppearanceGroup's local Segmented has the ui-kit piece's name and only renames its props**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-26: the local wrapper is gone; options are {value,label} for the ui-kit Segmented. |
-| Found | 2026-11-26 |
-| Evidence | AppearanceGroup.tsx:2 imports Segmented as SharedSegmented; :136-158 declares a local Segmented mapping {id,label} to {value,label} and busy to disabled; LaunchGroup.tsx uses the ui-kit Segmented directly. |
-| Why it matters | Segmented means two things in one folder, and the Settings groups draw one control two ways. |
-| Suggestion | Store ACCENTS and LOOK_ROWS options as {value,label}, use the ui-kit Segmented, drop the wrapper. |
-| Decision | Accept, fix now, 2026-11-26. |
-
-### PERF-082
-
-**Prepare's company lists draw every company, and a hand-over can bring up to 600**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-WINDOW |
-| Note | 2026-11-26: Your list and No contact yet are WindowedList as="ul" (CompanyLists.tsx). |
-| Found | 2026-11-26 |
-| Evidence | `YourList` (CompanyLists.tsx:239) and FromUplink's No contact yet (:190) map every company into a plain ul. The hand-over offers every visible checklist row (handover.rs:21-25; HandoverDialog.tsx:60 says up to 600). D-DS-138 left these lists unwindowed on the 500 figure. |
-| Why it matters | After a 600-row hand-over, Prepare builds every row, past PERF-WINDOW's 500 line. No measure shows it past the 200 ms open budget. |
-| Suggestion | Either raise Downlink's company figure in hot-paths to 600, or draw both lists with WindowedList as="ul" as HandoverDialog does. Time a Prepare open with 600 handed-over companies to settle it. |
+| Evidence | updates/mod.rs:193 keeps `/// S5's added task's own sections.` above the new two-line comment 39h added at :194-195; both describe loyalty_own. |
+| Why it matters | The function has two summaries, and the old one omits the three sections. |
+| Suggestion | Delete line 193. |
 | Decision | Accept, fix now, 2026-11-26. |
 

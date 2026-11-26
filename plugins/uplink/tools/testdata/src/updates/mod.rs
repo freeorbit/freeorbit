@@ -190,7 +190,6 @@ pub fn northbank_own() -> OwnGuide {
     }
 }
 
-/// S5's added task's own sections.
 /// S5's added task: three sections, so the editor shows closed ones with
 /// their step counts (gm-accounts-edit-guide).
 fn loyalty_own() -> OwnGuide {
