@@ -21,9 +21,7 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-| Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-43 | Icon colors and Suggested | none | App | Icon tones by meaning from the status colors, Suggested's lightbulb in every place it shows, the gallery keeping a tone in frames, and the icon set inventoried in design/icons.md. | None | In progress | D-DS-153 to D-DS-159. Chunk end running: full check, code review, screen review. |
+None.
 
 ### Waiting
 
