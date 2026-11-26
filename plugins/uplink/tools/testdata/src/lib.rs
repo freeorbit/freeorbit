@@ -13,7 +13,7 @@ pub const SPEC_UPDATED: &str = "2026-11-26";
 /// provider lists for the build check, and in `gmail-gtab-ship-list` DS-GM-40's
 /// GT18 and its moved and new GT1s, which the plugin's ship tests hold (37s).
 pub const GENERATOR_UPDATED: &str = "2026-11-26";
-pub const SPEC_FINGERPRINT: &str = "904a8d35527b0418";
+pub const SPEC_FINGERPRINT: &str = "58b3f04266eb78d7";
 
 pub mod testkit;
 

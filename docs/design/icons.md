@@ -105,7 +105,7 @@ What a group box, a placeholder, or a step is about.
 | `tools` | `wrench` | Tools | its text |
 ### Row marks
 
-Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by D-DS-153. Each stands alone on a list row, with a tooltip and a name read aloud. CH-43 adds them to the ui-kit's map.
+Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by D-DS-153. Each stands alone on a list row, with a tooltip and a name read aloud. CH-44 adds them to the ui-kit's map.
 
 | Concept | Lucide | Means | Color |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ The set changes only by a decision, and an agent may propose one (D-DS-158).
 2. Propose the concept, its Lucide glyph, what it means, and its color, with a picture, to the designer.
 3. On a yes, log the decision, add the row here, and add the glyph to the ui-kit's map and to `tools/design/icons.mjs`.
 
-## What CH-43 builds
+## What CH-44 builds
 
 - **The marks in the map.** The row marks and the request kinds join the ui-kit's map; `takeout` merges into `archive`; `backup` draws `database-backup`.
 - **A mark with a name.** The ui-kit's `Icon` is hidden from screen readers. A row mark needs a form with a name and a tooltip.

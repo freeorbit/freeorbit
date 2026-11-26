@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 175e43c1 on 2026-11-26, diff, plus uncommitted changes.
+Last reviewed: 2ca6c5f8 on 2026-11-26, diff.
 Deep reviewed: 185da2cc on 2026-11-26.
 Deferred: none.
 
@@ -10,6 +10,8 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c839babb..2ca6c5f8` | 2026-11-26 | diff |
+| `175e43c1..c839babb` | 2026-11-26 | diff |
 | `185da2cc..175e43c1` and uncommitted | 2026-11-26 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +30,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-327](#mod-327) | Low | accepted | Suggested first and its lightbulb are written by hand in two pages, already differently | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:366, plugins/downlink/ui/src/pages/requests/AskStep.tsx:84 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
 | [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
@@ -77,9 +80,26 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-328](#mod-328) | Info | fixed | Checklist builds a Suggested first label string only the reorder head uses | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:362 |
 | [CMT-085](#cmt-085) | Low | fixed | Two doc lines stack above loyalty_own, and the first is stale | plugins/uplink/tools/testdata/src/updates/mod.rs:193 |
 
 ## Open
+
+### MOD-327
+
+**Suggested first and its lightbulb are written by hand in two pages, already differently**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-26 |
+| Evidence | Checklist builds a lead span with a dot, the accent-toned Icon, and a page .lead rule; AskStep builds a page .accent span with an untoned Icon. GuideTabs and OverviewBlock draw the bulb too, so four places draw Suggested's mark. |
+| Why it matters | D-DS-159 sets one look for Suggested; two pages already differ, and a change to the mark must touch every copy. |
+| Suggestion | Add a small ui-kit piece, such as SuggestedMark, with optional words, drawing the bulb in the accent tone; use it in all four places and drop the page rules. |
+| Decision | Accept, fix in CH-44 with the labelled mark, 2026-11-26. |
 
 ### MOD-325
 
@@ -797,6 +817,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-328
+
+**Checklist builds a Suggested first label string only the reorder head uses**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-DEAD |
+| Note | Fixed in CH-43: one mark for both heads, 2026-11-26. |
+| Found | 2026-11-26 |
+| Evidence | The label string with Suggested first is now used only at line 376, in the reordering head, while the normal head takes its mark from mark. |
+| Why it matters | The same decision is written twice, and the reorder head shows no lightbulb with nothing saying that is meant. |
+| Suggestion | Use the shared mark in both heads, or say in a comment that the reorder head is plain on purpose. |
+| Decision | Accept, fix now in CH-43, 2026-11-26. |
 
 ### CMT-085
 
