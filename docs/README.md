@@ -114,6 +114,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
 | [research/security-review-coverage.md](research/security-review-coverage.md) | Why the security pass went quiet, the SEC- rules against OWASP ASVS 5.0 and the LLM Top 10, and options to close the gaps. |
+| [research/repeated-words.md](research/repeated-words.md) | Words the frames repeat, 2026-11-26: which an icon could carry, which can go, and which keep their words. |
 | [research/rust-test-speed.md](research/rust-test-speed.md) | Where the 147 s Rust test step went on 2026-11-14, the 20 slowest tests, why, and the options to make it faster with their savings, costs, and risks. |
 | [research/workflow-kit.md](research/workflow-kit.md) | Proposal: the agent workflow as installable plugin modules with a project config, roles, tracks, MCP slots, hooks, an init interview, and a migration plan. |
 | [research/workflow-kit-project-kinds.md](research/workflow-kit-project-kinds.md) | Suggestions for the workflow kit: project kinds, a three-way split of test-data work, categorised rules, tables for edge cases, and what the Guides tab pilot found. |

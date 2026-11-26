@@ -4,6 +4,10 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-152 | 2026-11-26 | Words a screen already says once leave its rows: To do under its filter, Find new's No guide, group category, and about, a default suggestion, and provider card labels. | Ken chose them on the icon-pilot page, 2026-11-26: each repeats what the screen says once (research/repeated-words.md). | active |
+| D-DS-151 | 2026-11-26 | Repeated marks on list rows become icons: a row's guide, the suggested task, where a category came from, and a Downlink request's kind. | Ken chose them on the icon-pilot page, 2026-11-26: each is a small fixed set on many rows (research/repeated-words.md). | active |
+| D-DS-150 | 2026-11-26 | Change the rule that an icon never replaces a label the everyday user needs? Yes, for repeated marks on list rows | A mark from a fixed set may be its icon alone, with a tooltip, a read-aloud name, and the legend. Statuses and actions keep their words. | active |
+| D-DS-149 | 2026-11-26 | Where does the legend for the icons go? In the screen's help strip | One line of icons and words under About the checklist; Hide already shows and hides it, and remembers. | active |
 | D-DS-148 | 2026-11-26 | 39h: 11 frames redrawn to the app from its live markup; Tell's go-first Placeholder sized to its content; the rest of Q-145's 88 accepted as they are. | Ken's verdicts on three compare pages, 2026-11-26, after each Reach was checked against its frame. | active |
 | D-DS-147 | 2026-11-25 | The icon set gains History, for Settings' Opening the app group (D-APP-092). | Ken, at 39f: the approved mockup draws the group with History; no existing icon says what launch does. | active |
 | D-DS-146 | 2026-11-25 | Rows gains a tinted head strip and a muted foot strip inside its frame; grouped lists are one Rows frame with tinted, collapsible group rows (ListGroup's new form). | Ken's notes on the 39g mockups: a border around the whole list, heads blending with the frame's sides, groups collapsible, Find new's two drawings consistent. | active |
