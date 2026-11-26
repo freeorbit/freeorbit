@@ -26,6 +26,7 @@ fn row(name: &str, organization: &str, category: &str) -> FoundService {
         reasons: Vec::new(),
         only_wrote: false,
         wrote_team: false,
+        parts: Vec::new(),
         domains: vec!["mail-only.lumen.test".into()],
         addresses: vec!["APPCANARY-address-0001@mail-only.lumen.test".into()],
         status: ServiceStatus::Todo,

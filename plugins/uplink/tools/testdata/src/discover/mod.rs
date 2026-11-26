@@ -10,6 +10,7 @@
 //! the markers behind each kind.
 
 pub(crate) mod mail;
+pub(crate) mod mbox;
 mod states;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,7 +18,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::json;
 
 use super::checklist_mailbox::{self as d23, Message, Stamp};
-use mail::Mail;
+use mbox::Mail;
 
 pub use states::all;
 pub(crate) use states::scanned;
@@ -31,12 +32,20 @@ pub const BIG_ORG_MESSAGES: usize = 20_000;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Profile {
     Tiny,
+    /// `tiny` without F12's `orbitfare.test` mail, so F12 is its
+    /// `orbitfare.invalid` part alone, to record before the merge (GM-43).
+    TinyEarly,
     Small,
     Large,
 }
 
 impl Profile {
-    pub const EVERY: [Profile; 3] = [Profile::Tiny, Profile::Small, Profile::Large];
+    pub const EVERY: [Profile; 4] = [
+        Profile::Tiny,
+        Profile::TinyEarly,
+        Profile::Small,
+        Profile::Large,
+    ];
 
     pub fn parse(name: &str) -> Option<Self> {
         Self::EVERY.into_iter().find(|p| p.name() == name)
@@ -45,6 +54,7 @@ impl Profile {
     pub fn name(self) -> &'static str {
         match self {
             Self::Tiny => "tiny",
+            Self::TinyEarly => "tiny-early",
             Self::Small => "small",
             Self::Large => "large",
         }
@@ -54,7 +64,7 @@ impl Profile {
 /// DS-GM-23's mail in DS-GM-29: `tiny`, and in `small` and up the extras of DS-GM-23 `small`.
 fn d23_mail(profile: Profile, seed: u64) -> Vec<Message> {
     match profile {
-        Profile::Tiny => d23::messages(d23::Profile::Tiny, seed),
+        Profile::Tiny | Profile::TinyEarly => d23::messages(d23::Profile::Tiny, seed),
         Profile::Small | Profile::Large => d23::messages(d23::Profile::Small, seed),
     }
 }
@@ -64,7 +74,7 @@ pub(crate) fn big_org() -> Vec<Mail> {
     (1..=BIG_ORG_MESSAGES)
         .map(|n| {
             let month = 1 + (n % 12) as u32;
-            mail::from_org(
+            mbox::from_org(
                 "B1",
                 n,
                 "Tallyho Rewards",
@@ -88,7 +98,11 @@ pub(crate) fn big_org() -> Vec<Mail> {
 /// DS-GM-29's own mail, in mbox order after DS-GM-23's.
 pub(crate) fn own_mail(profile: Profile) -> Vec<Mail> {
     let mut out = vec![mail::etsy_subscription()];
-    out.extend(mail::rows());
+    out.extend(
+        mail::rows()
+            .into_iter()
+            .filter(|m| profile != Profile::TinyEarly || m.host != mail::F12_FIRST_HOST),
+    );
     out.extend(mail::not_rows());
     if profile == Profile::Large {
         out.extend(big_org());
@@ -99,7 +113,7 @@ pub(crate) fn own_mail(profile: Profile) -> Vec<Mail> {
 /// The mbox: DS-GM-23's mail, then DS-GM-29's own.
 pub fn mbox(profile: Profile, seed: u64) -> Vec<u8> {
     let mut bytes = d23::render(&d23_mail(profile, seed));
-    bytes.extend(mail::render(&own_mail(profile)));
+    bytes.extend(mbox::render(&own_mail(profile)));
     bytes
 }
 
@@ -216,7 +230,7 @@ const F_NAMES: [(&str, &str); 16] = [
 /// Every message that makes a row, with its row id and name.
 fn seen(profile: Profile, seed: u64) -> Vec<Seen> {
     let services = d23::services(match profile {
-        Profile::Tiny => d23::Profile::Tiny,
+        Profile::Tiny | Profile::TinyEarly => d23::Profile::Tiny,
         _ => d23::Profile::Small,
     });
     let mut out = Vec::new();

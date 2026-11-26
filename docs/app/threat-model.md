@@ -36,7 +36,7 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 
 | Boundary | What crosses | What must hold | Rules |
 | --- | --- | --- | --- |
-| Archive to parser | Takeout, mbox, vCard, iCal, filters, tar and zip records | Limits on size, count, and depth. Bad input does not panic. No path leaves its folder. | SEC-PARSE, SEC-PATH |
+| Archive to parser | Takeout, mbox, vCard, iCal, filters, tar and zip records | Limits on size, count, and depth.<br>• Bad input does not panic, and no path leaves its folder<br>• A stranger's mail cannot key a known service's row (SEC-112)<br>• Nor give that row its link unmarked | SEC-PARSE, SEC-PATH |
 | Backup to data folder | Every file and setting in a backup | A restored file is data. A setting from a backup decides nothing about where a secret goes, or what runs. | SEC-TRUST, SEC-PATH |
 | Server to app | Replies from mail servers, model servers, and tools | The same limits as a file. A reply cannot move a request to another host. | SEC-PARSE, SEC-NET |
 | App to server | Mail, questions, service names, and keys | Only to a host the user chose or the manifest lists, over TLS, or on this computer, and only what the task needs. | SEC-NET, SEC-CLAIM, SEC-MIN |

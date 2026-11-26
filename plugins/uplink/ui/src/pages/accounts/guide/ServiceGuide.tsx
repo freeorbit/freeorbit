@@ -26,6 +26,7 @@ import type { EditMode } from "./GuideEditor.tsx";
 import { TabGuide } from "./TabGuide.tsx";
 
 import styles from "./ServiceGuide.module.css";
+import { whyChips } from "./whyChips.ts";
 
 const EXPLAIN_LABEL = "Explain why it was flagged";
 
@@ -124,13 +125,12 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
       </Inset>
     );
   }
-  const shown = all ? seen : seen.slice(0, 1);
-  const more = seen.length - shown.length;
+  const { shown, more } = whyChips(seen, row.parts, all);
   return (
     <Inset className={styles.why}>
       <strong>Why it is on your list</strong>
       <span className={styles.facts}>{facts}</span>
-      {seen.length > 0 && (
+      {shown.length > 0 && (
         <span className={styles.chips}>
           {shown.map((value) => (
             <span key={value} className={styles.chip}>
@@ -148,7 +148,7 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
             </button>
           )}
           {/* An open list folds back to the first one (37n). */}
-          {all && seen.length > 1 && (
+          {all && shown.length > Math.max(1, row.parts.length) && (
             <button type="button" className={`${styles.chip} ${styles.more}`} onClick={() => setAll(false)}>
               Show fewer
             </button>
@@ -161,6 +161,21 @@ export function WhyLine({ row, facts }: { row: FoundService; facts: string }) {
         </Button>
       )}
       <ErrorLine text={error} />
+    </Inset>
+  );
+}
+
+/** Why a merged row's mail from more than one web address is one row, and Split (GM-43). */
+export function MergedRow({ parts, busy, onSplit }: { parts: number; busy: boolean; onSplit: () => void }) {
+  return (
+    <Inset className={styles.why}>
+      <strong>One company</strong>
+      <span className={styles.facts}>
+        Its mail came from {parts === 2 ? "two" : parts} web addresses with the same name, so they are one row.
+      </span>
+      <Button variant="text" size="small" disabled={busy} onClick={onSplit}>
+        Split
+      </Button>
     </Inset>
   );
 }

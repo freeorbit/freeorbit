@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 
 use freeorbit_uplink as uplink;
 
-use super::states::{F1, F10, F7, F9, LUMEN};
+use super::mail::F12_FIRST_HOST as F12;
+use super::states::{F1, F10, F12_EARLY, F12_EARLY_GUIDE, F12_EARLY_TASK, F7, F9, LUMEN};
 use super::*;
 use crate::testkit::build as build_state;
 use crate::DEFAULT_SEED;
@@ -67,7 +68,7 @@ fn the_same_seed_writes_the_same_bytes() {
 #[test]
 fn markers_and_canaries_sit_only_where_allowed() {
     for mail in own_mail(Profile::Tiny) {
-        let text = String::from_utf8_lossy(&mail::render(std::slice::from_ref(&mail))).into_owned();
+        let text = String::from_utf8_lossy(&mbox::render(std::slice::from_ref(&mail))).into_owned();
         let tag = &mail.tag;
         assert!(
             text.contains(&format!("DLPH-D29-CANARY-SUBJECT-{tag}")),
@@ -118,26 +119,17 @@ fn the_scanned_state_matches_the_manifest() {
             .iter()
             .find(|r| found.domains.iter().any(|d| r.domains.contains(d)))
             .unwrap_or_else(|| panic!("{} is in the manifest", found.organization));
-        // F12 is one company under two endings: one row once CH-41 joins
-        // them (GM-43), two before, so its parts' counts add to the row's.
-        let parts: usize = status
-            .services
-            .iter()
-            .filter(|row| row.domains.iter().any(|d| expected.domains.contains(d)))
-            .map(|row| row.count as usize)
-            .sum();
-        assert_eq!(parts, expected.count, "{}", expected.id);
+        // F12 is one company under two endings: one row of both (GM-43).
+        assert_eq!(found.count as usize, expected.count, "{}", expected.id);
         assert_eq!(found.category_id, expected.category, "{}", expected.id);
         let year = |day: &Option<String>| day.as_deref().and_then(|d| d[..4].parse::<i64>().ok());
-        // Across F12's parts until CH-41 joins them: the first and last mail of either.
-        let of_parts = status
-            .services
-            .iter()
-            .filter(|row| row.domains.iter().any(|d| expected.domains.contains(d)));
-        let first = of_parts.clone().filter_map(|row| year(&row.earliest)).min();
-        let last = of_parts.filter_map(|row| year(&row.latest)).max();
-        assert_eq!(first, expected.first_year, "{}", expected.id);
-        assert_eq!(last, expected.last_year, "{}", expected.id);
+        assert_eq!(
+            year(&found.earliest),
+            expected.first_year,
+            "{}",
+            expected.id
+        );
+        assert_eq!(year(&found.latest), expected.last_year, "{}", expected.id);
         assert_eq!(
             found.kinds.is_empty(),
             expected.kinds.is_empty(),
@@ -247,4 +239,89 @@ fn a_stopped_scan_leaves_its_archive_as_written() {
     let fresh =
         crate::takeout::zip_bytes(&files(Profile::Large, DEFAULT_SEED), DEFAULT_SEED).unwrap();
     assert!(bytes == fresh, "R-GM-94: gmail-discover-paused");
+}
+
+/// One part of F12 as the checklist and its guide show it: status, category,
+/// own guide texts, and added task names.
+fn part(
+    core: &freeorbit_core::Core,
+    organization: &str,
+) -> (String, String, Vec<String>, Vec<String>) {
+    let ctx = core.context(UPLINK).unwrap();
+    let shown = uplink::scan_status(&ctx, None).unwrap();
+    let row = shown
+        .services
+        .iter()
+        .find(|row| row.organization == organization)
+        .unwrap_or_else(|| panic!("{organization} is a row"));
+    let guide = uplink::service_guide(&ctx, organization).unwrap();
+    let own = guide
+        .tabs
+        .iter()
+        .filter_map(|tab| tab.own.as_ref())
+        .map(|own| format!("{own:?}"))
+        .collect();
+    let added = guide
+        .tabs
+        .iter()
+        .filter(|tab| tab.added)
+        .map(|tab| tab.label.clone())
+        .collect();
+    (
+        row.status.id().to_owned(),
+        row.category_id.clone(),
+        own,
+        added,
+    )
+}
+
+fn f12_rows(core: &freeorbit_core::Core) -> Vec<uplink::FoundService> {
+    let ctx = core.context(UPLINK).unwrap();
+    uplink::scan_status(&ctx, None)
+        .unwrap()
+        .services
+        .into_iter()
+        .filter(|row| row.name == "Orbitfare")
+        .collect()
+}
+
+// GM-43.1, GM-43.3: gmail-discover-merged shows F12 as one row with the
+// orbitfare.test part's marks; the recorded part's are kept, not shown.
+#[test]
+fn the_merged_state_shows_one_row_of_the_larger_part() {
+    let (_dir, core) = build_state("gmail-discover-merged");
+    let rows = f12_rows(&core);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].organization, F12);
+    assert_eq!(rows[0].parts, [F12, F12_EARLY]);
+    assert_eq!(rows[0].count, 14);
+    assert_eq!(
+        part(&core, F12),
+        ("todo".into(), "shopping".into(), vec![], vec![])
+    );
+}
+
+// gmail-discover-merge-keeps (R-GM-240): Split gives each part exactly what
+// it had, matched by marker, and it stays split after a restart. The store's
+// tests hold the rescan and what I set on the merged row (GM-43.4, GM-43.6).
+#[test]
+fn a_split_gives_each_part_back_its_records() {
+    let (dir, core) = build_state("gmail-discover-merged");
+    uplink::split_service(&core.context(UPLINK).unwrap(), F12).unwrap();
+    let check = |core: &freeorbit_core::Core| {
+        assert_eq!(f12_rows(core).len(), 2);
+        let (status, category, own, added) = part(core, F12_EARLY);
+        assert_eq!((status.as_str(), category.as_str()), ("done", "finance"));
+        assert_eq!(own.len(), 1);
+        assert!(own[0].contains(F12_EARLY_GUIDE));
+        assert_eq!(added, [F12_EARLY_TASK]);
+        assert_eq!(
+            part(core, F12),
+            ("todo".into(), "shopping".into(), vec![], vec![])
+        );
+    };
+    check(&core);
+    drop(core);
+    let core = crate::testkit::open(dir.path()).unwrap();
+    check(&core);
 }

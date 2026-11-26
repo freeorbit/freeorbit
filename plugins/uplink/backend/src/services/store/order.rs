@@ -13,10 +13,17 @@ pub(crate) fn statuses(conn: &Connection) -> Result<BTreeMap<String, String>> {
         .collect()
 }
 
-/// Record a status (GM-17). How many rows changed.
+/// The rows a mark on this row reaches: the row, and when it leads a
+/// merged row, its parts, so what the user sets on a merged row is each
+/// part's once they split it (GM-43.6, D-GM-194). `?1` is the organization.
+pub(super) const AND_ITS_PARTS: &str = "(organization = ?1 OR merged_into_id = \
+     (SELECT id FROM service WHERE organization = ?1 AND merged_into_id IS NULL))";
+
+/// Record a status (GM-17), on a merged row's parts too. How many rows changed.
 pub(crate) fn set_status(conn: &Connection, organization: &str, status: &str) -> Result<usize> {
+    // AND_ITS_PARTS is a constant above (FREE-SQL).
     conn.execute(
-        "UPDATE service SET status = ?2 WHERE organization = ?1",
+        &format!("UPDATE service SET status = ?2 WHERE {AND_ITS_PARTS}"),
         params![organization, status],
     )
 }
@@ -60,10 +67,12 @@ pub(crate) fn categories(conn: &Connection) -> Result<BTreeMap<String, String>> 
         .collect()
 }
 
-/// Move a service to a category, at the suggested place in it (GM-14).
+/// Move a service to a category, at the suggested place in it (GM-14), a
+/// merged row's parts too.
 pub(crate) fn set_category(conn: &Connection, organization: &str, category: &str) -> Result<()> {
+    // AND_ITS_PARTS is a constant above (FREE-SQL).
     conn.execute(
-        "UPDATE service SET category = ?2, position = NULL WHERE organization = ?1",
+        &format!("UPDATE service SET category = ?2, position = NULL WHERE {AND_ITS_PARTS}"),
         params![organization, category],
     )?;
     Ok(())

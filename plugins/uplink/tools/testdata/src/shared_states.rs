@@ -28,7 +28,7 @@ pub fn all() -> Vec<Scenario> {
         },
         Scenario {
             name: "gmail-scan-complete",
-            about: "The same as gmail-discover-scanned: DS-GM-29 tiny scanned, 22 rows, the explanation shown, the archive unchanged.",
+            about: "The same as gmail-discover-scanned: DS-GM-29 tiny scanned, 27 rows, the explanation shown, the archive unchanged.",
             states: &["gmail-scan-complete"],
             build: crate::discover::scanned,
         },

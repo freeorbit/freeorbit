@@ -21,6 +21,7 @@ export function Checklist({
   busy,
   onCategory,
   onStatus,
+  onSplit,
   onMove,
   onMoveGroup,
   onReset,
@@ -35,6 +36,8 @@ export function Checklist({
   busy: boolean;
   onCategory: (organization: string, categoryId: string) => void;
   onStatus: (organization: string, statusId: string) => void;
+  /** Split a row of one company back into its parts (GM-43.4). */
+  onSplit: (organization: string) => void;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
   onReset: () => void;
@@ -77,6 +80,7 @@ export function Checklist({
               next={next}
               onCategory={onCategory}
               onStatus={onStatus}
+              onSplit={onSplit}
               onNext={() => next && open(next)}
               onRemove={() => setRemoving(selected)}
               onGuideChanged={onGuideChanged}

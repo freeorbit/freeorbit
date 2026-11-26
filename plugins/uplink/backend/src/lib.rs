@@ -74,7 +74,7 @@ pub use services::catalog::{
 };
 pub use services::catalog::{Service, TaskGuide, TaskId};
 pub use services::checklist::{
-    add_service, remove_service, set_status, AddedService, ServiceStatus,
+    add_service, remove_service, set_status, split_service, AddedService, ServiceStatus,
 };
 pub use services::export::{export_checklist, write_checklist, TARGET as EXPORT_TARGET};
 pub use services::guide::{

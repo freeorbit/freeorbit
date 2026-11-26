@@ -147,6 +147,20 @@ pub fn remove_service(ctx: &PluginContext, organization: &str) -> Result<(), Plu
     Ok(())
 }
 
+/// Split a merged row back into its parts (GM-43.4). Each keeps
+/// what was set on it, and what was set on the merged row (D-GM-194). They
+/// stay apart across a rescan and a plugin update.
+pub fn split_service(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
+    require_visible(ctx, organization)?;
+    let changed = ctx.with_tx(|conn| Ok(super::store::split(conn, organization)?))?;
+    if changed == 0 {
+        return Err(PluginError::Other(
+            "This row is one service already.".into(),
+        ));
+    }
+    Ok(())
+}
+
 /// Refuse a row that is not on the checklist.
 pub(crate) fn require_visible(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
     // One row by its key, not the whole checklist (PERF-005).

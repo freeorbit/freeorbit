@@ -210,6 +210,7 @@ function ChecklistTab({
           busy={busy}
           onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
           onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
+          onSplit={(organization) => void actions.splitService(organization)}
           onMove={(organization, direction) => void actions.moveService(organization, direction)}
           onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
           onReset={() => void actions.resetOrder()}

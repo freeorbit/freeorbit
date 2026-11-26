@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 84f535e9 on 2026-11-26, diff.
-Deep reviewed: e289f485 on 2026-11-26.
+Last reviewed: 59d25efd on 2026-11-27, diff, plus uncommitted changes.
+Deep reviewed: 59d25efd on 2026-11-27.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `819b81bc..84f535e9` | 2026-11-26 | diff |
-| `819b81bc..819b81bc` and uncommitted | 2026-11-26 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,8 +26,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-337](#mod-337) | Low | deferred | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
 | [MOD-332](#mod-332) | Low | accepted | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
-| [MOD-329](#mod-329) | Low | accepted | Which categories lead the suggested order is decided in the backend and again in the UI | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:4; plugins/uplink/backend/src/services/catalog/types.rs:24 |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
@@ -81,9 +78,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-334](#mod-334) | Info | fixed | find_row turns display labels back into kind tokens | plugins/uplink/backend/src/services/guides/list.rs:421; plugins/uplink/backend/src/services/placement.rs:117 |
-| [MOD-333](#mod-333) | Low | fixed | Kind tokens such as wrote-team are bare strings in five places | plugins/uplink/backend/src/services/importance.rs:27; plugins/uplink/backend/src/services/scan/organizations/mod.rs:114; plugins/uplink/backend/src/services/placement.rs:31; plugins/uplink/backend/migrations/0004-wrote-team.sql:11 |
-| [UI-039](#ui-039) | Low | fixed | The checklist's Reorder button uses the system title tip | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:306 |
+| [CMT-088](#cmt-088) | Low | fixed | checklistRows.ts keeps a doc comment for the constant MOD-329 removed | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:3 |
+| [CMT-087](#cmt-087) | Low | fixed | The open row's first chips are the first hosts in sort order, not one for each part | plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.tsx:127 |
+| [TEST-065](#test-065) | Low | fixed | The split tests are written twice, in the plugin and in test data | plugins/uplink/tools/testdata/src/discover/tests.rs:307 |
+| [TEST-064](#test-064) | Low | fixed | Which part's unsubscribe link a merged row keeps has no test | plugins/uplink/backend/src/services/scan/organizations/mod.rs:169 |
+| [NAME-031](#name-031) | Low | fixed | Joined and merged name the same row | plugins/uplink/backend/src/services/store/mod.rs:125 |
+| [NAME-030](#name-030) | Low | fixed | Uplink's code now calls a service a company, Downlink's word | plugins/uplink/backend/src/services/store/company/mod.rs:1 |
+| [DATA-004](#data-004) | Low | fixed | A one-column check is named, which FREE-NAME leaves unnamed | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:13 |
+| [DATA-003](#data-003) | Low | fixed | 0005's undo note says to drop a column SQLite will not drop | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:5 |
+| [DATA-002](#data-002) | Low | fixed | Migration 0005 mixes a schema change with filling in data | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:20 |
+| [MOD-338](#mod-338) | Low | fixed | discover/mail.rs is 682 lines, over 600 | plugins/uplink/tools/testdata/src/discover/mail.rs:1 |
+| [MOD-336](#mod-336) | Low | fixed | The join's case-blind name match is not the one adding by name uses (D-GM-205) | plugins/uplink/backend/src/services/store/company/mod.rs:28 |
+| [MOD-335](#mod-335) | Low | fixed | The shown rule and the row-and-its-parts rule are retyped inline beside their constants | plugins/uplink/backend/src/services/store/company/mod.rs:36 |
+| [PERF-084](#perf-084) | Medium | fixed | The first join after a scan takes 64 s at 100,000 stored organizations | plugins/uplink/backend/src/services/store/company/mod.rs:25 |
+| [SEC-112](#sec-112) | Medium | fixed | A stranger's lookalike domain can join a real company's row and lead it | plugins/uplink/backend/src/services/store/company/mod.rs:25 |
 | [TEST-063](#test-063) | Low | fixed | The icon-set tests leave two of the check's failures untested | tools/design/icon-set.test.mjs:45 |
 | [MOD-331](#mod-331) | Low | fixed | The gallery retypes every icon concept by hand | apps/desktop/src/gallery/samples/content.tsx:6 |
 | [CMT-086](#cmt-086) | Low | fixed | icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones | tools/design/icons.mjs:9; tools/design/icons.mjs:93 |
@@ -91,6 +99,22 @@ Three groups, by what is left to do:
 | [MOD-330](#mod-330) | Low | fixed | The frames' icon span is written in two class orders, and the icon-set check reads only one | tools/design/kit-pieces.mjs:48; tools/design/frame-capture.mjs:152; tools/design/icon-set.mjs:105 |
 
 ## Open
+
+### MOD-337
+
+**Every open-row action is passed by hand through four files**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ADD |
+| Found | 2026-11-27 |
+| Evidence | Split touched useChecklistActions, Accounts, Checklist, OpenService, and ServiceGuide; Checklist passes onCategory, onStatus, onSplit and onGuideChanged through unused, and takes 14 props. |
+| Why it matters | Each new action on the open service costs a prop in three signatures and a wrapper. |
+| Suggestion | Give OpenService the actions object, or an OpenServiceActions type. |
+| Decision | Defer to the next chunk that adds an open-row action, 2026-11-27. |
 
 ### MOD-332
 
@@ -107,22 +131,6 @@ Three groups, by what is left to do:
 | Why it matters | GM-15.9's branch cannot run in the app yet, and the same no-answer choice is made in two places that must change together. |
 | Suggestion | Note in Facts that CH-42 wires the stored answer, and set both from it there. |
 | Decision | Accept, fix in CH-42, 2026-11-26. |
-
-### MOD-329
-
-**Which categories lead the suggested order is decided in the backend and again in the UI**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-26 |
-| Evidence | checklistRows.ts hard-codes PRIORITY finance, government, health for leadGroup; the backend's Category::SUGGESTED and placement.rs hold the same band. |
-| Why it matters | A change to the band in Rust can leave the lightbulb on a group the backend no longer puts first, with nothing failing. |
-| Suggestion | Have the backend mark the leading categories, and let leadGroup read that flag. |
-| Decision | Accept, fix in CH-40, 2026-11-26. |
 
 ### PERF-083
 
@@ -857,56 +865,243 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-334
+### CMT-088
 
-**find_row turns display labels back into kind tokens**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-40, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | tokens_from_labels(&row.kinds) rebuilds tokens from labels on every Find new row, though decorate held the tokens. |
-| Why it matters | A label rename would break only_wrote with no error. |
-| Suggestion | Work out only_wrote where the tokens are in hand and carry it on the row. |
-| Decision | Accept, fix now in CH-40, 2026-11-26. |
-
-### MOD-333
-
-**Kind tokens such as wrote-team are bare strings in five places**
+**checklistRows.ts keeps a doc comment for the constant MOD-329 removed**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | Fixed in CH-40, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | The score's kind groups, the scan, KIND_LABELS, and the SQL CHECK each spell the tokens. |
-| Why it matters | A new kind must change four places, and a typo fails only at run time or scores nothing. |
-| Suggestion | Define the tokens once beside KIND_LABELS, use them in the scan and the score, and test them against the CHECK list. |
-| Decision | Accept, fix now in CH-40, 2026-11-26. |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `/** Groups the suggested order puts first. */` stands alone above ServiceGroup's own comment. |
+| Why it matters | It reads as ServiceGroup's comment. |
+| Suggestion | Delete it. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
 
-### UI-039
+### CMT-087
 
-**The checklist's Reorder button uses the system title tip**
+**The open row's first chips are the first hosts in sort order, not one for each part**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-UI |
-| Note | Fixed in CH-44, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | An icon-only Button gets title=Reorder (...), which Button spreads onto the button; Tooltip's own comment says the system tip is not used, and MOD-282 moved three other sites to Tooltip. |
-| Why it matters | A keyboard user never sees the tip, and it is drawn outside the look. |
-| Suggestion | Wrap the button in Tooltip and drop title; aria-label already names it. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
+| Confidence | medium |
+| Rule | CS-CMT |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `seen.slice(0, parts.length)` takes the first sorted hosts, which can all be one part's. |
+| Why it matters | The chips can leave out the part the One company box explains. |
+| Suggestion | Show row.parts as the first chips, with a node test. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### TEST-065
+
+**The split tests are written twice, in the plugin and in test data**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | company/tests.rs and discover/tests.rs both check the split, the rescan, and what I set reaching both parts. |
+| Why it matters | A test that repeats another is flagged. |
+| Suggestion | Keep the store tests for the rule; cut the state tests to the markers (R-GM-240) and the restart. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### TEST-064
+
+**Which part's unsubscribe link a merged row keeps has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `take_part` keeps the newer link, and a link with no instant loses; every org in company/tests.rs has no link. |
+| Why it matters | The merged row's Unsubscribe tab depends on it. |
+| Suggestion | Test: the part's link newer, the lead's newer, one with no instant. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### NAME-031
+
+**Joined and merged name the same row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-NAME |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The column is merged_into_id and the state gmail-discover-merged; the store says joined (`Joined`, order.rs, own.rs); tests use both. |
+| Why it matters | A reader has to work out they are one row. |
+| Suggestion | Use the story's word, merged, everywhere. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### NAME-030
+
+**Uplink's code now calls a service a company, Downlink's word**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | project-structure.md gives Company to Downlink and Service to Uplink. New code: store/company/, join_companies, the 0005 file name, OneCompany. |
+| Why it matters | Company means two things, and a search for Downlink's companies lands in Uplink's store. |
+| Suggestion | Name the code for parts, such as store/parts and join_parts; the screen copy stays the design's. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### DATA-004
+
+**A one-column check is named, which FREE-NAME leaves unnamed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | FREE-NAME |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `check_service_is_kept_apart` is named; every other flag check is unnamed. checklist.md:41 records the name. |
+| Why it matters | Constraint names drift. |
+| Suggestion | Drop the name in the migration and in checklist.md. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### DATA-003
+
+**0005's undo note says to drop a column SQLite will not drop**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | DATA-MIGRATE |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | merged_into_id has a REFERENCES clause; ALTER TABLE DROP COLUMN refuses a column in a foreign key. |
+| Why it matters | The stated undo does not work. |
+| Suggestion | Say merged_into_id goes only by rebuilding service, as 0004 does for service_kind. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### DATA-002
+
+**Migration 0005 mixes a schema change with filling in data**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | DATA-MIGRATE |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | 0005 adds the columns and index, then computes merged_into_id for every row. It is not released yet. |
+| Why it matters | The rubric keeps schema changes and backfills apart. |
+| Suggestion | Split it: 0005 the columns and index, 0006 the join of an older store. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### MOD-338
+
+**discover/mail.rs is 682 lines, over 600**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-SIZE |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The mbox writer (lines 9-183) and DS-GM-29's rows (184-682) share one file; F12 to F16 pushed it over. |
+| Why it matters | The writer and the rows change for different reasons. |
+| Suggestion | Move the writer to discover/mbox.rs. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### MOD-336
+
+**The join's case-blind name match is not the one adding by name uses (D-GM-205)**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The join uses SQLite `lower(trim(name))`, ASCII only; `add_service` uses Rust `trim().to_lowercase()`. No test has a non-ASCII name. |
+| Why it matters | "Ärzte" and "ÄRZTE" match when added by name but do not join. |
+| Suggestion | Work out the match key once, in Rust, and add a non-ASCII row to the GM-43.1 test. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### MOD-335
+
+**The shown rule and the row-and-its-parts rule are retyped inline beside their constants**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | `VISIBLE`'s expression is typed again in `join_companies` and `is_part`; `AND_ITS_PARTS`'s subquery is typed again in `save_own_guide` (own.rs:125). |
+| Why it matters | A change to GM-13's rule would leave the join and is_part on the old rule, so a row could be neither shown nor reachable. |
+| Suggestion | Build those statements from `{FROM_ARCHIVE} AND {VISIBLE}` and `AND_ITS_PARTS`. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### PERF-084
+
+**The first join after a scan takes 64 s at 100,000 stored organizations**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | high |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | Measured 2026-11-27, debug build, `time_a_finished_scan_save`: 100,000 organizations, every tenth a part. Save 3.4 s, prune 95 ms, the first join 64 s, a join with nothing to change 0.55 s, the checklist read at 90,000 rows 2.1 s. A materialized CTE did not help. Migration 0005 runs the same statement at launch. |
+| Why it matters | A finished scan's last save, and the first launch after the update, can stall for a minute on a large store; the scan budget is progress every second, launch 2 s. |
+| Suggestion | Group the parts in Rust from one read, and update only the rows whose pointer changes. Backfill an older store through an indexed temporary table in its own migration. Add the stored-organizations count to hot-paths.md. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
+
+### SEC-112
+
+**A stranger's lookalike domain can join a real company's row and lead it**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | Threat model, Archive to parser (proposed addition) |
+| Note | Fixed in CH-41, 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | Rows join on name and domain label with any ending; the lead is the part with more mail, and Spam mail counts. `take_part` keeps the newer unsubscribe link with the part's own off_site flag. Find sends the lead's key as fetch_domains. No test covers a stranger's part. |
+| Why it matters | A stranger's newer unsubscribe link can show unmarked on the real company's row, and a stranger with more mail becomes the key Claude fetches the guide from (D-GM-072). |
+| Suggestion | Judge a part's link against the lead's key, so it is marked; let a row the catalog knows always lead; add a test with a lookalike part; add the line to the threat model. |
+| Decision | Accept, fix now in CH-41, 2026-11-27. |
 
 ### TEST-063
 

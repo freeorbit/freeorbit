@@ -104,7 +104,9 @@ pub(crate) fn with_own_guide(conn: &Connection) -> Result<BTreeSet<String>> {
     .collect()
 }
 
-/// Save the user's guide on one tab. A guide saved from a side-panel
+/// Save the user's guide on one tab, on a merged row's parts too when the
+/// tab is a built-in task (GM-43.6); a task the user added is the lead's
+/// alone, so its guide is not doubled. A guide saved from a side-panel
 /// proposal stamps `proposal_saved_at`; an edit keeps the stamp it had, so a
 /// later `updated_at` says it was edited since (D-GM-178).
 pub(crate) fn save_own_guide(
@@ -116,17 +118,21 @@ pub(crate) fn save_own_guide(
     from_proposal: bool,
 ) -> Result<()> {
     let (task, own_task_id) = task_of(tab);
+    // AND_ITS_PARTS is a constant (FREE-SQL).
     conn.execute(
-        "INSERT INTO own_guide (service_id, task, own_task_id, guide, ours_fingerprint, proposal_saved_at)
+        &format!(
+            "INSERT INTO own_guide (service_id, task, own_task_id, guide, ours_fingerprint, proposal_saved_at)
          SELECT id, ?2, ?3, ?4, ?5,
                 CASE WHEN ?6 THEN strftime('%Y-%m-%dT%H:%M:%SZ', 'now') END
-         FROM service WHERE organization = ?1
+         FROM service WHERE organization = ?1 OR (?3 IS NULL AND {})
          ON CONFLICT (service_id, task) DO UPDATE SET
             guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint,
             proposal_saved_at = coalesce(excluded.proposal_saved_at, own_guide.proposal_saved_at)
          ON CONFLICT (own_task_id) DO UPDATE SET
             guide = excluded.guide, ours_fingerprint = excluded.ours_fingerprint,
             proposal_saved_at = coalesce(excluded.proposal_saved_at, own_guide.proposal_saved_at)",
+            super::order::AND_ITS_PARTS
+        ),
         params![organization, task, own_task_id, guide, ours_fingerprint, from_proposal],
     )?;
     Ok(())
@@ -168,13 +174,18 @@ pub(crate) fn panel_guides(conn: &Connection) -> Result<Vec<PanelGuide>> {
     .collect()
 }
 
-/// Remove the user's guide on one tab: Clear, or "Use our guide".
+/// Remove the user's guide on one tab: Clear, or "Use our guide", on a
+/// merged row's parts too, as saving one is.
 pub(crate) fn clear_own_guide(conn: &Connection, organization: &str, tab: &str) -> Result<()> {
     let (task, own_task_id) = task_of(tab);
+    // AND_ITS_PARTS is a constant (FREE-SQL).
     conn.execute(
-        "DELETE FROM own_guide
-         WHERE service_id = (SELECT id FROM service WHERE organization = ?1)
-           AND (task = ?2 OR own_task_id = ?3)",
+        &format!(
+            "DELETE FROM own_guide
+             WHERE service_id IN (SELECT id FROM service WHERE {})
+               AND (task = ?2 OR own_task_id = ?3)",
+            super::order::AND_ITS_PARTS
+        ),
         params![organization, task, own_task_id],
     )?;
     Ok(())

@@ -130,6 +130,22 @@ pub async fn uplink_set_service_status(
     .await
 }
 
+/// Split a row of one company back into its parts, each with what was set
+/// on it. The split sticks across a rescan and a plugin update (GM-43).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_split_service(
+    app: AppHandle,
+    organization: String,
+) -> Result<ScanStatus, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        freeorbit_uplink::split_service(&ctx, &organization)?;
+        scan_view(core)
+    })
+    .await
+}
+
 #[derive(Debug, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ServiceAdded {

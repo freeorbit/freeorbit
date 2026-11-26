@@ -97,9 +97,15 @@ The new mailbox is the second account in the manifest, marked read-write. Its pa
   - The assistant's yes to "an account there" counts as an account kind (GM-15.9).
   - Within a category the order is the user's place, then the score, then the message count, then the name.
 - The categories go Finance, Government, Health, Subscriptions, Social, Work, Shopping, Newsletters, Unsorted, labeled as a suggestion. The user can reorder.
-- **One company, one row** (GM-43, D-GM-202). After a scan, two rows join when their names and domain labels match and only the ending differs.
-  - Both rows stay; the one with less mail points at the other in `service.merged_into_id`, and the page shows one row with both sets of facts.
-  - A split clears the pointer and marks both rows kept apart, so a rescan never joins them again. What the user set on the joined row is copied to the other part first (D-GM-194).
+- **One organization, one row** (GM-43, D-GM-202). After a finished scan, `store::merge_parts` merges two rows when their names, blind to capitals of any script, and domain labels match and only the ending differs.
+  - It reads the shown rows once, groups them in Rust, and writes only the pointers that change: 0.53 s at 100,000 stored organizations, debug build, 2026-11-27 (PERF-084).
+  - Migration 0006 merges a store scanned before CH-41 by the rule in SQL, ASCII capitals only, until its next finished scan.
+  - Both rows stay; each part points at the lead in `service.merged_into_id`, and the checklist read folds the parts into one merged row: counts add, the days span both, the kinds and hosts join.
+  - The lead is a row our catalog knows, so a stranger's lookalike never gives the merged row its key (SEC-112); then the part with more mail; on equal mail the one whose first mail came first, then the key (D-GM-206).
+  - The merged row keeps the newer unsubscribe link, and marks a part's link off the lead's site (SEC-112).
+  - A part is not on the checklist by itself, so every command names the lead.
+  - What the user sets on the merged row, a status, a category, or a guide on a built-in task, is written to every part as it is set, so a split copies nothing. A task added there stays the lead's, so nothing is doubled (D-GM-194, D-GM-204).
+  - A split clears the pointer and marks every part kept apart, so a rescan, a cleared scan, or an update never merges them again.
 - The checklist, statuses, the user's category moves, the user's own guide, and dismissed proposals are rows in the plugin's SQLite file. They survive pause, restart, update, and backup (GM-17, GM-18, GM-31). The shipped catalog is not in that file.
 - The open service shows the message count, the earliest and latest date, the kinds, and the domains and service addresses seen in this archive, on one line. Past the first domain they sit behind "+N". It does not list every address in the catalog, and it does not show subjects or bodies.
 - The estimate in GM-02 comes from a quick pass over the headers before the full scan.

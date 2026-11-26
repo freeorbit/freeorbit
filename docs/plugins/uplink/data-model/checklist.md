@@ -37,8 +37,8 @@ One checklist row, or a sender the scan or the watch saw that is not shown. Kept
 | status | text | no | default 'todo', check in ('todo', 'done', 'skipped', 'delete-account', 'unsubscribe') | GM-17 |
 | category | text | yes | | A category id, such as `finance`, that the user moved it to. Null: the catalog's, or the suggested one (GM-14) |
 | position | integer | yes | check >= 0 | Its place inside its category, once the user reordered. Null: the suggested order (GM-15) |
-| merged_into_id | integer | yes | foreign key to service, on delete set null; check `check_service_merged_into_id` (merged_into_id <> id) | The row with more mail of the same company: the page shows the two as one (GM-43, D-GM-202). Null: a row of its own. CH-41's migration |
-| is_kept_apart | integer | no | default 0 | The user split it: never joined again by a rescan (GM-43.4). CH-41's migration |
+| merged_into_id | integer | yes | foreign key `fk_service_merged_into_id` to service, on delete set null; check `check_service_merged_into_id` (merged_into_id <> id); index_service_on_merged_into_id | The lead: the part of the same company with more mail (GM-43, D-GM-202).<br>• The checklist shows the lead with this row folded in<br>• Set by each finished scan, cleared when the rule no longer gives it<br>• Null: a row of its own. Migrations 0005 and 0006 |
+| is_kept_apart | integer | no | default 0; check in (0, 1) | The user split it: never joined again by a rescan, and never pruned while the scan is cleared (GM-43.4). Migration 0005 |
 | created_at | text | no | instant check | |
 | updated_at | text | no | instant check | |
 

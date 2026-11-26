@@ -31,6 +31,7 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | One message | 100 KB (guess) | Any size: a save copies it in pieces and holds only its headers |
 | Messages from one organization | 200 (guess) | 20,000 (`d29-large`) |
 | Services on the checklist | 180 (`d23-typical`) | 600 (`d23-large`) |
+| Organizations a scan stores, shown and hidden | 2,000 (guess) | 100,000, the scan's cap (`MAX_DISTINCT`) |
 | User labels | 30 (`d32-typical`) | 120 (`d32-large`) |
 | Contacts | 400 (`d27-typical`) | 5,000 (guess) |
 | Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
@@ -48,7 +49,7 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 | IMAP read | `plugins/uplink/backend/src/gmail_imap/**`, `plugins/uplink/backend/src/imap.rs` | Advanced mode, once per connect | Every folder and every message's summary | Reading the archive | PERF-LOOP, PERF-BOUND, PERF-IPC |
 | Copy and save | `plugins/uplink/backend/src/moving/**` | Once per move, for hours on a large mailbox | Every message, byte for byte | A copy or a save | PERF-LOOP, PERF-BOUND, PERF-ALLOC |
 | Job runner and checkpoints | `crates/core/src/jobs/**`, `crates/core/src/storage/**` | Every job, every checkpoint | Each plugin's SQLite file | Pause, turn off, or quit | PERF-BLOCK, PERF-LOOP |
-| Checklist and its commands | `plugins/uplink/backend/src/services/checklist.rs`, `plugins/uplink/backend/src/services/store/**`, `plugins/uplink/backend/src/services/catalog/**`, `plugins/uplink/backend/src/services/placement.rs`, `plugins/uplink/backend/src/services/importance.rs`, `plugins/uplink/ui/src/pages/accounts/**` | Every open of Accounts, every tick | Up to 600 rows, each scored on the read, and the shipped catalog; Tell's 5,000 contacts, drawn only in view (D-DS-138) | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
+| Checklist and its commands | `plugins/uplink/backend/src/services/checklist.rs`, `plugins/uplink/backend/src/services/store/**`, `plugins/uplink/backend/src/services/catalog/**`, `plugins/uplink/backend/src/services/placement.rs`, `plugins/uplink/backend/src/services/importance.rs`, `plugins/uplink/ui/src/pages/accounts/**` | Every open of Accounts, every tick | Up to 600 rows, each scored on the read with one company's parts folded in, and the shipped catalog; Tell's 5,000 contacts, drawn only in view (D-DS-138) | Opening a page; a tick showing | PERF-IPC, PERF-RENDER, PERF-LOOP |
 | Guides tab lists and runs | `plugins/uplink/backend/src/services/guides/**`, `plugins/uplink/backend/src/services/guide_store/**`, `crates/core/src/ai/claude/**` | Each open of the tab; each run | The checklist, the catalog, `found_guide`; web tasks 3 at a time | Opening a page | PERF-LOOP, PERF-BOUND, PERF-IPC |
 | Downlink requests and overview | `plugins/downlink/backend/src/requests/**`, `plugins/downlink/backend/src/dates.rs`, `plugins/downlink/ui/src/pages/**` | Every open; late is worked out on each read | Up to 1,200 requests and 10,000 events | Opening a page | PERF-LOOP, PERF-IPC, PERF-RENDER |
 | Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |

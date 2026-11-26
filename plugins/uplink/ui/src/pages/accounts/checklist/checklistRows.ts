@@ -1,7 +1,5 @@
 import type { CategoryOption, FoundService, ListOrder } from "@freeorbit/plugin-client";
 
-/** Groups the suggested order puts first. */
-
 /** A run of rows from one category, in list order. */
 export interface ServiceGroup {
   id: string;
