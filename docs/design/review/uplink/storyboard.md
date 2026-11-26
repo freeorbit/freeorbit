@@ -442,6 +442,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (16) · [Move](#move)
    - Unsorted runs past the bottom
 58. **gm-accounts-suggested** (GM-14, GM-15, GM-42). The checklist after Suggest categories, AI on.
    - "Suggest categories" beside Export
+   - A strip: 12 suggested, with Show them and Confirm all 12
    - Health open: two rows ending in the sparkles icon
    - Harbor Health Fund open: "Suggested by the assistant" and Confirm
    - No guide yet
