@@ -45,6 +45,18 @@
 .fo-Tooltip-anchor:is(:focus-within, [data-show~="focus"]) > .fo-Tooltip-tip {
   display: block;
 }
+
+/* In the app: the line drawn on the page's top layer, placed from its piece,
+   so no scrolling list or pane edge cuts it off; the one in place hides. */
+.fo-Tooltip-top {
+  display: block;
+  position: fixed;
+  z-index: var(--layer-tip);
+}
+
+.fo-Tooltip-lifted > .fo-Tooltip-tip {
+  visibility: hidden;
+}
 .fo-Icon-icon {
   flex: none;
   /* The look sets the stroke (CS-THEME). */

@@ -368,20 +368,29 @@ export function Accounts() {
   );
 }
 
-/** What each row mark means, in the help strip, so Hide shows and hides it too (D-DS-149). */
+/** One mark and its words, in its column of the legend. */
+function LegendItem({ children, rest }: { children: ReactNode; rest?: boolean }) {
+  return <span className={rest ? `${styles.legendItem} ${styles.legendRest}` : styles.legendItem}>{children}</span>;
+}
+
+/** What each row mark means, in the help strip, so Hide shows and hides it too (D-DS-149), a row a group (D-DS-162). */
 function ChecklistLegend() {
   return (
     <span className={styles.legend}>
-      <span>
-        Guide: <Icon name="guideOurs" tone="done" /> ours <Icon name="guideYours" /> yours{" "}
-        <Icon name="guideFound" tone="waiting" /> found, not checked <Icon name="guideFlagged" tone="waiting" /> flagged{" "}
-        <Icon name="guideNone" tone="muted" /> none
-      </span>
-      <span>
-        Category from: <Icon name="sourceList" tone="done" /> our list <Icon name="sourceMail" tone="muted" /> your mail{" "}
-        <Icon name="assistant" tone="waiting" /> the assistant <Icon name="sourceYou" /> you. A task icon, such as <Icon name="taskUnsubscribe" />, is a suggestion that differs from the
-        category&rsquo;s.
-      </span>
+      <span className={styles.legendLabel}>Guide</span>
+      <LegendItem><Icon name="guideOurs" tone="done" /> ours</LegendItem>
+      <LegendItem><Icon name="guideYours" /> yours</LegendItem>
+      <LegendItem><Icon name="guideFound" tone="waiting" /> found, not checked</LegendItem>
+      <LegendItem><Icon name="guideFlagged" tone="waiting" /> flagged</LegendItem>
+      <LegendItem><Icon name="guideNone" tone="muted" /> none</LegendItem>
+      <span className={styles.legendLabel}>Category from</span>
+      <LegendItem><Icon name="sourceList" tone="done" /> our list</LegendItem>
+      <LegendItem><Icon name="sourceMail" tone="muted" /> your mail</LegendItem>
+      <LegendItem><Icon name="assistant" tone="waiting" /> the assistant</LegendItem>
+      <LegendItem><Icon name="sourceYou" /> you</LegendItem>
+      <span />
+      <span className={styles.legendLabel}>Task icon</span>
+      <LegendItem rest><Icon name="taskUnsubscribe" /> a suggested task that differs from the category&rsquo;s</LegendItem>
     </span>
   );
 }

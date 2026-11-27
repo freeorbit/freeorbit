@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: d44b00e4 on 2026-11-27, diff, plus uncommitted changes.
+Last reviewed: 5c0d508f on 2026-11-27, diff, plus uncommitted changes.
 Deep reviewed: 59d25efd on 2026-11-27.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
 | `d44b00e4..d44b00e4` and uncommitted | 2026-11-27 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -80,6 +81,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-341](#mod-341) | Low | fixed | A shown tooltip stays put when its list scrolls or the window resizes | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:37 |
+| [CMT-089](#cmt-089) | Low | fixed | The legend's comment sits above LegendItem, not ChecklistLegend | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:371 |
 | [MOD-340](#mod-340) | Info | fixed | The answer categories are listed again in migration 0007's check | plugins/uplink/backend/migrations/0007-category-suggestion.sql:8 |
 | [MOD-339](#mod-339) | Low | fixed | placement.rs is past the size line and holds two jobs | plugins/uplink/backend/src/services/placement.rs:1 |
 | [PERF-085](#perf-085) | Low | fixed | Confirm checks each named service against a list with a linear scan | plugins/uplink/backend/src/services/suggest/mod.rs:172 |
@@ -871,6 +874,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-341
+
+**A shown tooltip stays put when its list scrolls or the window resizes**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | show() measures once and pins the line; only mouseleave and blur clear it. |
+| Why it matters | A keyboard-focused row in a scrolling list keeps focus while the list scrolls, and the line stays at its old place. |
+| Suggestion | Clear it on a captured scroll or a resize, and on Escape. |
+| Decision | Accept, fix now, 2026-11-27. |
+
+### CMT-089
+
+**The legend's comment sits above LegendItem, not ChecklistLegend**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed 2026-11-27. |
+| Found | 2026-11-27 |
+| Evidence | The D-DS-149 doc comment now precedes LegendItem's own comment; ChecklistLegend has none. |
+| Why it matters | The first comment reads as LegendItem's, and ChecklistLegend has no line saying what it is for. |
+| Suggestion | Move the D-DS-149 line above ChecklistLegend. |
+| Decision | Accept, fix now, 2026-11-27. |
 
 ### MOD-340
 

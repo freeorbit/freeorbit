@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-162 | 2026-11-27 | The checklist legend is a row a group, Guide, Category from, and Task icon, with every mark in a shared column so the icons line up. | Ken chose aligned rows 2026-11-27 over a column a group: about as short as the paragraph it replaces. | active |
 | D-DS-161 | 2026-11-26 | A row mark is no tab stop: its name is read aloud with its row, and its tooltip shows on hover. | Ken, at CH-44's chunk start, 2026-11-26: one tab stop a row, as now. | active |
 | D-DS-160 | 2026-11-26 | CH-44 builds the icon-set check on these terms: about a second a run; it goes if it never fails in ten chunks, or only blocks icons the designer would approve. | Ken, at CH-44's chunk start, 2026-11-26, as the four steps ask before a check is built. | active |
 | D-DS-159 | 2026-11-26 | Suggested draws lightbulb in the accent. A suggested task tab shows the icon alone, with Suggested as its tooltip; Suggested first and Suggested next keep their words beside it. | Ken picked lightbulb on the ch-43-suggested-icon page, 2026-11-26, noting the tab needs no Suggested word. | active |
