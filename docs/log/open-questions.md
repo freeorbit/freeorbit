@@ -9,7 +9,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-042 | Which domain, and what serves the update files? | owner | developer | APP-38 | 2026-11-03 |
 | Q-056 | Does an update work from one real AppImage to the next, and on Windows? | developer | developer | none | 2026-10-30 |
 
-- **Q-042.** The update address is on a domain Ken owns (D-ST-025). Ken has a home server and a domain, and may buy a separate domain after the rename.
+- **Q-042.** The update address is on a domain Ken owns (D-ST-025). The domain is freeorbit.org (D-APP-106), served by GitHub Pages (D-APP-107), with GitHub's own address as the fallback (D-APP-108). Chunk 19j sets it up. Ken has a home server and a domain, and may buy a separate domain after the rename.
   - Once the repo is public, GitHub's own `releases/latest/download/latest.json` is another option, with no server to run. It would need `latest.json` to carry full addresses, and would tie every shipped copy to GitHub and the repo name.
   - Ken decides when 19j starts. 19j sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
 - **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path.
@@ -99,7 +99,7 @@ Every question the app and its plugins have not settled, in one table under the 
   - Revisit when: a chunk tests against a real model, or changes the assistant's prompts, or the llama.cpp runner is first run for real.
 - **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
   - Revisit when: Downlink's last chunk is done, or a new plugin's Step 1 starts.
-- **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
+- **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
   - Revisit when: open sourcing is planned, or a chunk takes up APP-28.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
   - Revisit when: Q-075 is resolved.
