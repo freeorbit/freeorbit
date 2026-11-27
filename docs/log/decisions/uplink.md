@@ -4,6 +4,10 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-225 | 2026-11-27 | A Change email gap leaves Find new, as other gaps do; a check that finds one keeps the guide it had, and fails with the reason (G-GM-37, G-GM-41). | Ken, 2026-11-27: one missed search must not wipe a working guide, and fetching a gap again would cost money to likely find nothing. | active |
+| D-GM-224 | 2026-11-27 | Review lists one row per service, a tab per found task in its detail. A tick takes all its guides; a row click opens it, with no Open button (GM-40.1). | Ken, 2026-11-27: a row per task repeated each service, and Open did what a click on the row should. | active |
+| D-GM-223 | 2026-11-27 | Find new picks the run's tasks above the list: Change email, Other emails, Delete account, for every ticked service. Delete account starts off; the rest follow the category (GM-36.12). | Ken, 2026-11-27: Other emails could not be left out, and Delete account was added one row at a time. One line of ticks does both in bulk. | active |
+| D-GM-222 | 2026-11-27 | A Change email the pages do not cover is kept as a gap: empty sections and sources, sign_in_email not-in-sources, and a note, kept as not in its sources (GM-37.20). | Ken, 2026-11-27: a real run refused 10 of 13 services for an honest no-page answer the prompt asks for. Other tasks already keep a gap. | active |
 | D-GM-221 | 2026-11-27 | Q-143: Tell keeps its plain list; no windowed list for thousands of contacts for now. | Ken chose it 2026-11-27: typical is 400 contacts (D-GM-183). | active |
 | D-GM-220 | 2026-11-27 | Q-048: a mailbox domain with accented or non-Latin letters stays refused until a user reports one. | Ken chose it 2026-11-27: accepting it needs the idna crate, a new dependency. | active |
 | D-GM-219 | 2026-11-27 | Suggest categories has no cap to set; its confirmation shows the estimate and the most the run can cost, 6 cents a request. | Ken chose it 2026-11-27: the request count and core's per-request limit already bound the spend. | active |

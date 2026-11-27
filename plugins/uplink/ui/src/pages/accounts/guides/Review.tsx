@@ -9,7 +9,7 @@ import {
   type GuideTab,
   type ServiceGuide,
 } from "@freeorbit/plugin-client";
-import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, ListGroup, Panel, Placeholder, Row, useShutGroups } from "@freeorbit/ui-kit";
+import { Button, Checkbox, ConfirmDialog, ErrorLine, Guide, GuideSources, GuideTabs, ListGroup, Panel, Placeholder, Row, useShutGroups } from "@freeorbit/ui-kit";
 
 import { shortDate } from "@freeorbit/ui-kit/format";
 
@@ -17,7 +17,8 @@ import { GuideEditor } from "../guide/GuideEditor.tsx";
 import { replaceKeptLine } from "../guide/foundView.ts";
 import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
 import { openLink } from "../guide/openLink.ts";
-import { guides, plural } from "./guidesText.ts";
+import { guides, services } from "./guidesText.ts";
+import { serviceLine, type ReviewService } from "./reviewRows.ts";
 import styles from "./Guides.module.css";
 
 const key = (row: { organization: string; task: string }) => `${row.organization}|${row.task}`;
@@ -29,9 +30,9 @@ function named(rows: FoundReviewRow[]): string {
   return more > 0 ? `${names.join(", ")}, and ${more} more,` : names.join(", ");
 }
 
-/** Review's rows by run, newest first, as GM-40.1 groups them. */
-function byRun(rows: FoundReviewRow[]): { run: number; found: string; rows: FoundReviewRow[] }[] {
-  const out: { run: number; found: string; rows: FoundReviewRow[] }[] = [];
+/** Review's services by run, newest first, as GM-40.1 groups them. */
+function byRun(rows: ReviewService[]): { run: number; found: string; rows: ReviewService[] }[] {
+  const out: { run: number; found: string; rows: ReviewService[] }[] = [];
   for (const row of rows) {
     const last = out[out.length - 1];
     if (last && last.run === row.run) last.rows.push(row);
@@ -45,27 +46,40 @@ function foundTab(guide: ServiceGuide, task: string): GuideTab | undefined {
   return guide.tabs.find((tab) => tab.id === task);
 }
 
-/** One open row: the found guide beside ours, with sources (GM-40.2). */
-function Detail({ row }: { row: FoundReviewRow }) {
+/** One open service: a tab for each task found, each the found guide beside ours, with sources (GM-40.2). */
+function Detail({ service }: { service: ReviewService }) {
   const [guide, setGuide] = useState<ServiceGuide | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [task, setTask] = useState(service.guides[0]!.task);
   useEffect(() => {
     let gone = false;
-    unwrap(commands.uplinkServiceGuide(row.organization)).then(
+    unwrap(commands.uplinkServiceGuide(service.organization)).then(
       (next) => !gone && setGuide(next),
       (err: unknown) => !gone && setError(errorText(err)),
     );
     return () => {
       gone = true;
     };
-  }, [row.organization]);
+  }, [service.organization]);
+  const row = service.guides.find((g) => g.task === task) ?? service.guides[0]!;
   const tab = guide ? foundTab(guide, row.task) : undefined;
   return (
     <Panel className={`${styles.detail} ${styles.reviewDetail}`}>
-      <h3 className={styles.strong}>
-        {row.name} · {row.label}
-      </h3>
+      <h3 className={styles.strong}>{service.name}</h3>
+      <GuideTabs tabs={service.guides.map((g) => ({ id: g.task, label: g.label }))} active={row.task} onSelect={setTask}>
+        <ReviewTab row={row} tab={tab} />
+      </GuideTabs>
+      <ErrorLine text={error} />
+    </Panel>
+  );
+}
+
+/** One found guide on its tab, beside ours (GM-40.2). */
+function ReviewTab({ row, tab }: { row: FoundReviewRow; tab: GuideTab | undefined }) {
+  return (
+    <div className={styles.reviewTab}>
       <p className={styles.waiting}>Found by the assistant on {shortDate(row.found)}. Not checked yet.</p>
+      {row.warning && <p className={styles.muted}>{row.warning}.</p>}
       {tab?.found && (
         <>
           <Guide
@@ -85,8 +99,7 @@ function Detail({ row }: { row: FoundReviewRow }) {
       ) : (
         tab && <p className={styles.muted}>We ship no guide for this task, so there is nothing to compare it with.</p>
       )}
-      <ErrorLine text={error} />
-    </Panel>
+    </div>
   );
 }
 
@@ -182,13 +195,13 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
 // gm-guides-review, gm-guides-discard. Found guides not checked yet, newest
 // run first: tick, Mark checked, Edit, or Discard after asking (GM-40).
 export function Review({
-  rows,
+  services: listed,
   busy,
   onMarkChecked,
   onDiscard,
   onEdited,
 }: {
-  rows: FoundReviewRow[];
+  services: ReviewService[];
   busy: boolean;
   onMarkChecked: (picks: GuidePick[]) => void;
   onDiscard: (picks: GuidePick[]) => void;
@@ -198,17 +211,18 @@ export function Review({
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [editing, setEditing] = useState<FoundReviewRow[] | null>(null);
-  const picked = rows.filter((row) => ticks.has(key(row)));
+  // A tick takes every found guide of its service (GM-40.3).
+  const picked = listed.filter((s) => ticks.has(s.organization)).flatMap((s) => s.guides);
   const picks: GuidePick[] = picked.map((row) => ({
     organization: row.organization,
     task: row.task,
   }));
   // The first row opens until another is picked (gm-guides-review).
-  const shown = rows.find((row) => key(row) === open) ?? rows[0] ?? null;
-  const toggle = (list: FoundReviewRow[], on: boolean) =>
+  const shown = listed.find((s) => s.organization === open) ?? listed[0] ?? null;
+  const toggle = (list: ReviewService[], on: boolean) =>
     setTicks((before) => {
       const after = new Set(before);
-      for (const row of list) on ? after.add(key(row)) : after.delete(key(row));
+      for (const s of list) on ? after.add(s.organization) : after.delete(s.organization);
       return after;
     });
 
@@ -224,7 +238,7 @@ export function Review({
       />
     );
   }
-  if (rows.length === 0) {
+  if (listed.length === 0) {
     return (
       <Placeholder state="empty" icon="checkCopy" title="Nothing to check">
         Every found guide is checked.
@@ -235,10 +249,10 @@ export function Review({
   return (
     <div className={styles.review}>
       <ReviewList
-        rows={rows}
+        rows={listed}
         ticks={ticks}
-        shown={shown ? key(shown) : null}
-        ticked={picks.length}
+        shown={shown?.organization ?? null}
+        ticked={ticks.size}
         busy={busy}
         onToggle={toggle}
         onOpen={setOpen}
@@ -246,7 +260,7 @@ export function Review({
         onEdit={() => setEditing(picked)}
         onDiscard={() => setAsking(true)}
       />
-      {shown && <Detail key={key(shown)} row={shown} />}
+      {shown && <Detail key={shown.organization} service={shown} />}
       {asking && (
         <DiscardDialog
           picked={picked}
@@ -276,13 +290,14 @@ function ReviewList({
   onEdit,
   onDiscard,
 }: {
-  rows: FoundReviewRow[];
+  rows: ReviewService[];
   ticks: Set<string>;
-  /** The open row's key. */
+  /** The open service. */
   shown: string | null;
+  /** How many services are ticked. */
   ticked: number;
   busy: boolean;
-  onToggle: (list: FoundReviewRow[], on: boolean) => void;
+  onToggle: (list: ReviewService[], on: boolean) => void;
   onOpen: (rowKey: string) => void;
   onMarkChecked: () => void;
   onEdit: () => void;
@@ -306,38 +321,27 @@ function ReviewList({
           head: (
             <Checkbox
               className={styles.groupTick}
-              checked={group.rows.every((row) => ticks.has(key(row)))}
+              checked={group.rows.every((row) => ticks.has(row.organization))}
               onChange={(event) => onToggle(group.rows, event.target.checked)}
             >
               <span className={styles.strong}>
-                Run of {shortDate(group.found)} · {guides(group.rows.length)}
+                Run of {shortDate(group.found)} · {services(group.rows.length)}
               </span>
             </Checkbox>
           ),
           items: group.rows,
         }))}
-        rowKey={key}
+        rowKey={(row) => row.organization}
         estimate={52}
         reveal={shown ?? undefined}
         renderRow={(row) => (
-          <Row
-            open={shown === key(row)}
-            trail={
-              <Button variant="text" size="small" onClick={() => onOpen(key(row))}>
-                Open
-              </Button>
-            }
-          >
-            <div className={styles.reviewCell}>
-              <Checkbox checked={ticks.has(key(row))} onChange={(event) => onToggle([row], event.target.checked)}>
-                <span className={styles.name}>{row.name}</span>
-                <span className={styles.why}>
-                  {row.label} · {plural(row.steps, "step")} · {plural(row.sources, "source")}
-                </span>
-              </Checkbox>
-              {row.warning && <span className={styles.waiting}>{row.warning}</span>}
-            </div>
-          </Row>
+          <ServiceItem
+            row={row}
+            open={shown === row.organization}
+            ticked={ticks.has(row.organization)}
+            onTick={(on) => onToggle([row], on)}
+            onOpen={() => onOpen(row.organization)}
+          />
         )}
       />
       <div className={styles.footBar}>
@@ -353,6 +357,57 @@ function ReviewList({
         </Button>
       </div>
     </div>
+  );
+}
+
+// gm-guides-review. One service: clicking the row opens it, and only the box
+// ticks (D-GM-224).
+function ServiceItem({
+  row,
+  open,
+  ticked,
+  onTick,
+  onOpen,
+}: {
+  row: ReviewService;
+  open: boolean;
+  ticked: boolean;
+  onTick: (on: boolean) => void;
+  onOpen: () => void;
+}) {
+  const { tasks, warnings } = serviceLine(row);
+  return (
+    <Row
+      open={open}
+      role="button"
+      tabIndex={0}
+      aria-pressed={open}
+      className={styles.openRow}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget || (event.key !== "Enter" && event.key !== " ")) return;
+        event.preventDefault();
+        onOpen();
+      }}
+    >
+      <div className={styles.reviewCell}>
+        <span className={styles.reviewTick}>
+          <Checkbox
+            aria-label={`Tick ${row.name}`}
+            checked={ticked}
+            onClick={(event) => event.stopPropagation()}
+            onChange={(event) => onTick(event.target.checked)}
+          />
+          <span className={styles.name}>{row.name}</span>
+          <span className={styles.why}>{tasks}</span>
+        </span>
+        {warnings.map((warning) => (
+          <span key={warning} className={styles.waiting}>
+            {warning}
+          </span>
+        ))}
+      </div>
+    </Row>
   );
 }
 

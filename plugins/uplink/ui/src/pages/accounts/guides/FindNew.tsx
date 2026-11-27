@@ -1,5 +1,7 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 
+import type { TaskId, TaskPicks } from "@freeorbit/plugin-client";
+
 import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, Select, TextField, useShutGroups } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
@@ -29,6 +31,8 @@ export function FindNew({
   busy,
   onTick,
   onAskDelete,
+  taskPicks,
+  onPickTask,
   onFetch,
   search,
   category,
@@ -44,6 +48,9 @@ export function FindNew({
   onTick: (changes: { organization: string; ticked: boolean }[]) => void;
   /** Ask Delete account for one service, or stop (GM-36.4). */
   onAskDelete?: (organization: string, on: boolean) => void;
+  /** The tasks the run asks, for every ticked service (GM-36.12); Find new only. */
+  taskPicks?: TaskPicks;
+  onPickTask?: (task: TaskId, on: boolean) => void;
   onFetch: () => void;
   /** The search and category the view row holds (D-DS-053). */
   search: string;
@@ -89,6 +96,7 @@ export function FindNew({
               <Button variant="text" size="small" disabled={busy} onClick={() => tickAll(shown, false)}>
                 Tick none
               </Button>
+              {taskPicks && onPickTask && <AskFor picks={taskPicks} busy={busy} onPick={onPickTask} />}
               <span className={rowsEnd}>Estimates are per service</span>
             </>
           }
@@ -110,6 +118,27 @@ export function FindNew({
         <PickFoot kind={kind} rows={rows} capCents={capCents} busy={busy} onFetch={onFetch} />
       </div>
     </>
+  );
+}
+
+/** The run's tasks, for every ticked service (GM-36.12, D-GM-223). */
+const ASK_FOR: { task: TaskId; key: keyof TaskPicks; label: string }[] = [
+  { task: "change-email", key: "changeEmail", label: "Change email" },
+  { task: "other-emails", key: "otherEmails", label: "Other emails" },
+  { task: "delete-account", key: "deleteAccount", label: "Delete account" },
+];
+
+// gm-guides-find: Ask for, in the list's head strip.
+function AskFor({ picks, busy, onPick }: { picks: TaskPicks; busy: boolean; onPick: (task: TaskId, on: boolean) => void }) {
+  return (
+    <span className={styles.askFor}>
+      <span className={styles.secondary}>Ask for</span>
+      {ASK_FOR.map(({ task, key, label }) => (
+        <Checkbox key={task} checked={picks[key]} disabled={busy} onChange={(event) => onPick(task, event.target.checked)}>
+          {label}
+        </Checkbox>
+      ))}
+    </span>
   );
 }
 

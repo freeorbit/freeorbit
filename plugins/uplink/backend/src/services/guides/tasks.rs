@@ -2,6 +2,7 @@
 //! (GM-36, D-GM-057, D-GM-121).
 
 use crate::services::catalog::{Category, TaskId};
+use crate::services::guide_store::store::TaskPicks;
 
 /// The tasks a category asks: Change email for all but Newsletters, and Other
 /// emails for the categories where addresses kept apart matter (GM-36.4).
@@ -16,6 +17,16 @@ pub fn tasks_for(category: Category) -> Vec<TaskId> {
         | Category::Subscriptions => vec![TaskId::ChangeEmail, TaskId::OtherEmails],
         Category::Shopping | Category::Unsorted => vec![TaskId::ChangeEmail],
     }
+}
+
+/// The tasks of `asked` the run picks (GM-36.12): Change email and Other
+/// emails only when picked. Delete account is in `asked` only when the row or
+/// the run asked it, so it always goes.
+pub fn picked(asked: &[TaskId], picks: TaskPicks) -> impl Iterator<Item = TaskId> + '_ {
+    asked
+        .iter()
+        .copied()
+        .filter(move |task| *task == TaskId::DeleteAccount || picks.get(*task).unwrap_or(true))
 }
 
 /// A Find new service's estimate in cents: 6, plus 2 for each task past the
@@ -51,6 +62,32 @@ mod tests {
             assert_eq!(tasks_for(category).len(), tasks, "{category:?}");
         }
         assert_eq!(tasks_for(Category::Finance)[0], TaskId::ChangeEmail);
+    }
+
+    // GM-36.12: a task left out is not asked; Delete account always goes.
+    #[test]
+    fn the_run_asks_only_the_picked_tasks() {
+        let asked = [
+            TaskId::ChangeEmail,
+            TaskId::OtherEmails,
+            TaskId::DeleteAccount,
+        ];
+        let all = TaskPicks::default();
+        assert_eq!(picked(&asked, all).count(), 3);
+        let only_change = TaskPicks {
+            other_emails: false,
+            ..all
+        };
+        assert_eq!(
+            picked(&asked, only_change).collect::<Vec<_>>(),
+            [TaskId::ChangeEmail, TaskId::DeleteAccount]
+        );
+        let none = TaskPicks {
+            change_email: false,
+            other_emails: false,
+            ..all
+        };
+        assert_eq!(picked(&asked[..2], none).count(), 0);
     }
 
     // D-GM-121: 6 cents, plus 2 a task past one.

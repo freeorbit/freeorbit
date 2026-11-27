@@ -522,6 +522,7 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (16) · [Move](#move)
    - Rows by category in the checklist's order
    - The top ticked up to the cap; a done service unticked
    - "+ Delete account" on one row
+   - Ask for: Change email and Other emails ticked, Delete account not
    - Ticked count, estimate, cap, and Fetch
    - The lead says the highest scores are ticked, whatever their category
    - Unsorted open: Harbor Insurance ticked, for its claims team
@@ -554,10 +555,12 @@ Contents: [Overview](#overview) (4) · [Prepare](#prepare) (16) · [Move](#move)
    - Each row says which guide and why
    - A check costs less, and a match changes only the date
    - Check 4 guides
-72. **gm-guides-review** (GM-40). Review: found guides not checked yet, by run.
-   - Ticks, Mark checked, Edit 3, and Discard
+72. **gm-guides-review** (GM-40). Review: one row a service with guides not checked yet, by run.
+   - Each row: a box that only ticks, the name, its tasks; no Open button
+   - Ticks, Mark checked, Edit, and Discard
    - A row's warning, such as a task its sources did not cover
-   - The open guide with its mark and sources; no guide of ours to compare
+   - The open service: a tab per task found
+   - Each tab: its mark and sources; no guide of ours to compare
 73. **gm-guides-review-none** (GM-40). Review with nothing to check.
    - An empty Placeholder under the view switch (39c)
 74. **gm-guides-discard** (GM-40). Discard over Review, for 3 ticked guides.

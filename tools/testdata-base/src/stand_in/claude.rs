@@ -88,6 +88,9 @@ fn suggest_reply(request: &Value) -> Option<Value> {
     Some(json!({ "services": answers }))
 }
 
+/// DS-GM-40's GT22: a service whose pages leave Change email out.
+pub const CHANGE_EMAIL_GAP: &str = "dune-anchor.test";
+
 /// A Guides reply built from the request, and the pages it says were read.
 /// Most services get a guide on their own domain (DS-GM-40's GT1); a few
 /// domains stand for the roles that must not be kept (GT3, GT11).
@@ -119,7 +122,10 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
         ),
         _ => (page.clone(), page.clone(), vec![page.clone()]),
     };
-    let change = tasks.contains(&"change-email");
+    // GT22: pages that cover Other emails and say nothing on changing email,
+    // so Change email comes back as a gap (GM-37.20).
+    let gap = domain == CHANGE_EMAIL_GAP;
+    let change = tasks.contains(&"change-email") && !gap;
     let sections = match change {
         true => json!([{ "heading": "Change your email", "text": "",
             "steps": [format!("Sign in to {name} and open Settings."), "Choose Email, enter the new address, and confirm it."],
@@ -179,7 +185,9 @@ fn guide_reply(request: &Value) -> Option<(Vec<String>, Value)> {
     let reply = json!({
         "sections": sections,
         "sources": if change { json!([{ "label": "Email help", "address": source }]) } else { json!([]) },
-        "sign_in_email": "covered", "notes": "", "help": "", "other_tasks": other,
+        "sign_in_email": if gap { "not-in-sources" } else { "covered" },
+        "notes": if gap { "The help pages do not say how to change the email." } else { "" },
+        "help": "", "other_tasks": other,
         "still_matches": matches, "own_tasks": own,
     });
     Some((read, reply))

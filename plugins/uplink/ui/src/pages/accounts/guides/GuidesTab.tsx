@@ -21,6 +21,7 @@ import { NoClaude } from "./NoClaude.tsx";
 import { Review } from "./Review.tsx";
 import { RunPanel, RunSummary } from "./RunPanel.tsx";
 import { checkRow, findRow } from "./guidesText.ts";
+import { byService, type ReviewService } from "./reviewRows.ts";
 import styles from "./Guides.module.css";
 
 // The Shipping list, in a developer build only (GM-41.14, D-GM-136): an
@@ -135,6 +136,9 @@ export function GuidesTab({
   // Mapped once a read, so FindNew's row memos hit across renders (PERF-059).
   const findRows = useMemo(() => guides.lists.findNew.map(findRow), [guides.lists.findNew]);
   const checkRows = useMemo(() => guides.check.map(checkRow), [guides.check]);
+  // Review lists one row a service (D-GM-224), and its count says so.
+  // One row a service (D-GM-224), grouped once for the count and the list.
+  const reviewServices = useMemo(() => byService(guides.lists.review), [guides.lists.review]);
 
   if (connected === null) return <ErrorLine text={error} />;
   const { lists, check, run: last } = guides;
@@ -161,7 +165,7 @@ export function GuidesTab({
     <section className={styles.tab}>
       {helpStrip}
       <ViewSwitch
-        counts={{ find: lists.findNew.length, check: check.length, review: lists.review.length, ship: shipCount }}
+        counts={{ find: lists.findNew.length, check: check.length, review: reviewServices.length, ship: shipCount }}
         view={view}
         onView={setView}
         tools={filters}
@@ -188,7 +192,7 @@ export function GuidesTab({
           category={category}
         />
       )}
-      {view === "review" && <ReviewView rows={lists.review} busy={busy} act={act} />}
+      {view === "review" && <ReviewView services={reviewServices} busy={busy} act={act} />}
       {view === "ship" && <ShipPane onCount={setShipCount} />}
       {asking && (
         <FetchDialog
@@ -253,6 +257,8 @@ function TickList({
       busy={busy}
       onTick={(ticks) => act(() => unwrap(commands.uplinkSetGuideTicks(ticks)))}
       onAskDelete={(organization, on) => act(() => unwrap(commands.uplinkAskGuideDeleteAccount(organization, on)))}
+      taskPicks={guides.lists.taskPicks}
+      onPickTask={(task, on) => act(() => unwrap(commands.uplinkPickGuideTask(task, on)))}
       onFetch={onFetch}
       search={search}
       category={category}
@@ -277,17 +283,17 @@ function GuidesHelp({ help }: { help: ReturnType<typeof useHiddenHelp> }) {
 
 /** Review, with its actions as commands (GM-40). */
 function ReviewView({
-  rows,
+  services,
   busy,
   act,
 }: {
-  rows: GuidesView["lists"]["review"];
+  services: ReviewService[];
   busy: boolean;
   act: (action: () => Promise<GuidesView>) => void;
 }) {
   return (
     <Review
-      rows={rows}
+      services={services}
       busy={busy}
       onMarkChecked={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkMarkGuidesChecked(picks)))}
       onDiscard={(picks: GuidePick[]) => act(() => unwrap(commands.uplinkDiscardFoundGuides(picks)))}

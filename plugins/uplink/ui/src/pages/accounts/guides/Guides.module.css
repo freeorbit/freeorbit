@@ -228,3 +228,29 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
+
+/* gm-guides-find: Ask for, in the list's head strip (GM-36.12). */
+.askFor {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline-start: var(--space-4);
+}
+
+/* gm-guides-review: a service row opens on a click; only its box ticks (D-GM-224). */
+.openRow {
+  cursor: pointer;
+}
+
+.reviewTick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.reviewTab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}

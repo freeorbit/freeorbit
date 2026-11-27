@@ -26,6 +26,8 @@ mod released_migrations {
         "678320423c43146b",
         // Chunk CH-42: the assistant's category answers (D-GM-203).
         "bfcaa4196ad3df56",
+        // Chunk CH-45: the tasks the next Find new run asks (D-GM-223).
+        "b398ccd77ab81248",
     ];
 
     #[test]

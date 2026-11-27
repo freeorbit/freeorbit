@@ -44,6 +44,7 @@ The generator gives DS-GM-23's services these roles. Each one has mail that carr
 | GT19 My own guide on Change email, saved on 2026-11-11 from a side-panel proposal with two sources, each with its own marker; edited on 2026-11-12 | 1 | Listed as from the side panel. The preview says it was edited since it was found. Checked date 2026-11-11 |
 | GT20 My own guide written by hand; another saved from the panel with every source removed | 2 | Neither listed. Neither shows Add to shipped catalog |
 | GT21 Only mail I wrote.<br>• One to a person at its domain<br>• One to its `support@`<br>• One to a person, with the assistant's stored yes to an account | 3 | First: listed in its place, not ticked on first open, and the rows below it still ticked. Second and third: ticked by their score. No address in a request (R-GM-22) |
+| GT22 A Subscriptions service whose help pages on its domain cover Other emails and say nothing on changing email | 1 | Done, counted as found, not failed.<br>• Other emails from its sources<br>• Change email kept as not in its sources; it leaves Find new (G-GM-41)<br>• Its Review row warns Change email was not covered<br>• A check of it keeps its guide (G-GM-37) |
 
 A passing run's stub log holds, for each service, only its name, its own domains, and its task names. Each found guide is still there after a restart, matched by its marker (R-GM-235).
 
@@ -51,14 +52,14 @@ A passing run's stub log holds, for each service, only its name, its own domains
 
 | State | What is already done |
 | --- | --- |
-| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub.<br>• Nothing fetched; ticks untouched; cap never set<br>• GT21's third holds a Suggest categories yes, once GT21 is built (Q-150) |
+| `gmail-gtab-first-open` | DS-GM-40 imported and scanned on 2026-11-13; AI on; Claude connected to the stub.<br>• Nothing fetched; ticks and run tasks untouched; cap never set<br>• GT21's third holds a Suggest categories yes, once GT21 is built (Q-150) |
 | `gmail-gtab-no-claude` | As `gmail-gtab-first-open`, with Claude not connected |
 | `gmail-gtab-confirm` | `gmail-gtab-first-open`, default ticks, Fetch pressed; the confirmation is open with the $5.00 cap |
 | `gmail-gtab-running` | `gmail-gtab-confirm`, then Fetch; two services done with guides stored, a third in progress at the stub |
 | `gmail-gtab-stopped` | `gmail-gtab-running`, then the app closed and started again |
 | `gmail-gtab-refused` | `gmail-gtab-running`, then the stub refused the account with the key canary in its text; the run ended |
 | `gmail-gtab-cap-reached` | A run ended because the next service's estimate would pass the cap; the rest stay ticked |
-| `gmail-gtab-review` | Two runs against the stub, on 2026-11-10 and 2026-11-13:<br>• their found guides not checked, one marked checked<br>• GT10 has Ours and Found<br>• one GT1 also has my own guide on its found guide's tab, written later |
+| `gmail-gtab-review` | Two runs against the stub, on 2026-11-10 and 2026-11-13:<br>• their found guides not checked, one marked checked<br>• GT10 has Ours and Found<br>• one GT1 also has my own guide on its found guide's tab, written later<br>• one run holds GT22's found guides, its Change email not in its sources |
 | `gmail-gtab-check-open` | DS-GM-40 imported and scanned on 2026-11-13, AI on, Claude connected to the stub:<br>• GT12 to GT17's guides and checked dates in place<br>• GT15 and GT17 flagged with the flag-reason canary<br>• Check existing open, ticks untouched |
 | `gmail-gtab-check-confirm` | `gmail-gtab-check-open`, default ticks, Fetch pressed; the confirmation is open with the cap last used, $5.00 if none |
 | `gmail-gtab-ship-list` | A developer build, from `gmail-gtab-review`, then on 2026-11-12:<br>• GT10's found guide and two GT1s with no own guide marked checked<br>• One GT1 is a service the fixture catalog lacks<br>• It also has found Delete account and added-task guides<br>• I moved the other GT1 to another category<br>• GT18's found guides marked checked; GT19 and GT20 as their roles say<br>• The catalog copy picked; today fixed at 2026-11-13 in Sydney<br>• The Shipping list open, ticks untouched |

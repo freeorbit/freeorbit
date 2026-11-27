@@ -12,7 +12,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
 | [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-26: 39i done; next 36, then 19j |
-| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-27: CH-42 done; GT21 waits on Q-150 |
+| [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-27: CH-45 guide tasks and gaps; GT21 waits on Q-150 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
 ## Chunks
@@ -21,7 +21,9 @@ What is left to build or check, by where it stands. A finished chunk moves to [c
 
 ### In progress
 
-None.
+| Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CH-45 | Guide tasks and gaps | GM-36, GM-37, GM-40 | Uplink | A Change email gap kept, the run's tasks picked above Find new, and Review one row per service with task tabs. | None | In progress | D-GM-222 to D-GM-224. |
 
 ### Waiting
 

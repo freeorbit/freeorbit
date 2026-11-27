@@ -158,3 +158,8 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-36.11 | changed | 2026-11-26 | D-GM-195 |
 | GM-42.11 | added | 2026-11-26 | D-GM-196 |
 | GM-42.12 | added | 2026-11-26 | D-GM-196 |
+| GM-36.12 | added | 2026-11-27 | D-GM-223 |
+| GM-37.20 | added | 2026-11-27 | D-GM-222 |
+| GM-40.1 | changed | 2026-11-27 | D-GM-224 |
+| GM-40.2 | changed | 2026-11-27 | D-GM-224 |
+| GM-40.3 | changed | 2026-11-27 | D-GM-224 |

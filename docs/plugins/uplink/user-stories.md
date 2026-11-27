@@ -633,6 +633,7 @@ Acceptance:
 - A Newsletters service is listed for a task I added myself, for that task only.
 - Ticking goes down the score while the total is at most the cap, and stops at the first service that would pass it; it does not skip to cheaper ones. Risk: high (money)
 - A service whose only kind is mail I wrote is passed over by the first ticks, as a held row is, and ticking goes on past it. A team address I wrote to, or the assistant's answer that I likely hold an account there (GM-42), makes it count. It stays listed in its place. Risk: high (money)
+- Above the list I pick the tasks this run asks, for every ticked service: Change email, Other emails, and Delete account. Change email and Other emails start as each category says, and Delete account starts off. The estimate follows what I pick. Risk: high (money)
 
 ### GM-37. Fetch guides with a cost cap
 
@@ -659,6 +660,7 @@ Acceptance:
 - A service's own domains include their subdomains, never catalog domains my mail never used. Risk: high (outside input)
 - A found guide over 262,144 bytes is refused when it is read back. Risk: high (outside input)
 - If Claude refuses my account during a run, every guide already found is kept, as when I press Stop. Risk: high (loss)
+- When the pages Claude read do not say how to change my email, the service's Change email is kept as not in its sources, and the service does not fail.
 
 ### GM-38. See and check a fetched guide
 
@@ -707,9 +709,9 @@ As an everyday user, I want to clear many found guides at once, so that checking
 
 Acceptance:
 
-- Review lists every found guide not checked yet, newest run first, grouped by run with its date and spend. Each row shows the service, the task, how many steps and sources, and any warning, such as a task the sources did not cover.
-- Opening a row shows the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
-- I can tick rows, or all in a run, then Mark checked or Discard. Discard asks first, and says how many go. Risk: high (irreversible)
+- Review lists each service with a found guide not checked yet, once, newest run first, grouped by run with its date and spend. Each row shows the service, the tasks found, and any warning, such as a task the sources did not cover.
+- Clicking a row opens it: a tab for each task found, each showing the guide beside our guide for that tab, if we have one, with its sources. The checklist is not opened.
+- I can tick rows, or all in a run, then Mark checked or Discard; a tick takes every found guide of that service. Discard asks first, and says how many go. Risk: high (irreversible)
 - Edit opens the ticked guides one after another in the guide editor (GM-31). Save and next saves one as my own guide (GM-38) and opens the next. Skip opens the next and leaves that one as it was. Back opens the one before. Stop editing goes back to Review.
 - Review is a view, not a gate. A guide in Review already shows on its service (GM-38).
 - An empty Review says there is nothing to check.

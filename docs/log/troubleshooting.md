@@ -897,3 +897,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** `npx wf testdata stale uplink --chunks CH-40,CH-41` printed "none", and `journeys --chunks` "no journeys", though GM-14, GM-15, GM-36, and GM-43 had changed.
 - **Cause.** Not found yet. The filter maps chunk ids to stories from the build order, and the new rows keep the id and the title in separate cells (D-WF-104); the old rows held both in one cell, such as `36. Looks and themes`.
 - **Fix.** Run `npx wf testdata stale uplink` with no `--chunks`, and take the stories the chunk's row lists. A kit fix belongs in the workflow kit.
+
+### pnpm design:capture fails after its second Reach step, with no error
+
+2026-11-27. Fixed in CH-45.
+
+- **Symptom.** `pnpm design:capture gm-guides-find` failed with exit 1. The run printed "ok" for each Reach step and the page text, then nothing for the eval step and no error.
+- **Cause.** The capture sends its page script as one `eval` line, joining the lines with spaces. Two `//` comments added for MOD-330 then commented out the rest of the script, so it no longer parsed.
+- **Fix.** The page script holds `/* */` comments only, and `frame-capture.test.mjs` checks that the joined script parses.

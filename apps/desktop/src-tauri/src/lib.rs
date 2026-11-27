@@ -232,6 +232,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::uplink::guides::uplink_unflag_guide,
         commands::uplink::guides::uplink_guides_run_seen,
         commands::uplink::guides::uplink_ask_guide_delete_account,
+        commands::uplink::guides::uplink_pick_guide_task,
     ])
 }
 

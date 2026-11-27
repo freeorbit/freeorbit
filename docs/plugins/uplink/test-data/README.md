@@ -104,6 +104,7 @@ Acceptance lines no test can prove, as [test-data-formats.md](../../../workflow/
 
 ## Refresh history
 
+- **2026-11-27, CH-45.** GM-36, GM-37, GM-40 refreshed: six `gtab-run-tasks` classes and one `gtab-first-ticks` class, `gmail-gtab-partial-own` gains the run's tasks, DS-GM-40 gains GT22 (a Change email gap) in `gmail-gtab-review`; G-GM-37 to G-GM-41 answered (D-GM-223, D-GM-225).
 - **2026-11-27, CH-42.** GM-42 refreshed: DS-GM-24 gains the Claude stub's two suggest scripts, six input classes, three fixtures, and three `gmail-suggest-` states; R-GM-241 new, R-GM-78 widened; G-GM-32 to G-GM-36 answered (D-GM-209 to D-GM-216); two GM-42 lines added.
 - **2026-11-27, CH-41.** `gmail-scan-complete` counts 27 rows, as `gmail-discover-scanned` does; no designer run.
 - **2026-11-26, CH-40.** The importance order, for GM-14, GM-15, GM-36, and GM-43; G-GM-28 to G-GM-31 answered (D-GM-204 to D-GM-207).
