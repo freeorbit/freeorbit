@@ -69,6 +69,11 @@ To test the assistant, start from a scenario that points it at the stand-in mode
 - `FREEORBIT_TEST_HOSTS` sends `models.lan` and `tools.lan` to this computer, so the stand-in can be a model or tool server on another computer, and the stand-in's port 11144 passes slowly through to GreenMail, to hold a copy partway.
 - `FREEORBIT_TEST_CATALOG` names `test-catalog.json`, a model list the stand-in serves: its runner archive, whose `llama-server` script runs the stand-in's chat, and one model, whole or held at 42%.
 
+To test a real web search tool server, add `http://127.0.0.1:3000/mcp` in Settings. `pnpm dev`, and so `pnpm try`, starts it first: SearXNG at `127.0.0.1:8888` behind mcp-searxng, in Docker, from `tools/searxng/compose.yml`.
+
+- Without Docker, `pnpm dev` says so and starts the app anyway. `pnpm search:up` starts it alone, and `pnpm search:down` stops it.
+- It searches the real web, so use it by hand, never in a test or a scenario, which use the stand-in's `/mcp`.
+
 To test the IMAP copy, start GreenMail first: `cargo run -p freeorbit-testdata -- greenmail start` prints the port, the sign-in, and the password.
 
 - Use the `gmail-move-choosing` scenario, and connect to `127.0.0.1:<port>`.
