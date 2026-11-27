@@ -35,12 +35,17 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 
 ### Before you update
 - If you installed the first pre-release, its data stays in the old Dealphabet folder, and this version starts fresh.
+- This version cannot open the data of an earlier pre-release. Move or delete your data folder before you start it, and set up again.
 
 ### New
 - Install, turn off, and uninstall plugins from the catalog, with what each one will use shown first. Uninstalling can delete everything the plugin saved.
-- Your progress is kept as you go, and the app offers to pick up where you left off, even in a plugin you turned off.
+- Your progress is kept as you go, and the app offers to pick up where you left off, even in a plugin you turned off. In Settings, choose whether opening the app asks, resumes a paused move, or goes to the catalog.
 - **Uplink:** Choose a new email provider, set up the new mailbox, and move your mail, contacts, and calendar from a Google Takeout archive or straight from Gmail.
+- **Uplink:** Choose each Takeout file in a list, see what each one holds, add more later, and read a part you left out. Until the scan, you can replace your mail with another export.
 - **Uplink:** Scan your mail for the services still tied to your Gmail address, sort them, and work through them as a checklist with a guide for each. Export the checklist to Markdown or CSV.
+- **Uplink:** Within each category, services are ordered by how much they matter, with the reasons shown, and each row says where its category came from. A company that mails you from two domains shows as one row, and Split keeps them apart.
+- **Uplink:** Search the checklist by name or domain.
+- **Uplink:** With Claude connected, Suggest categories sorts the services you have not placed. Only each service's name and domains are sent, and each suggestion stays marked as the assistant's until you confirm or move it.
 - **Uplink:** With Claude connected, the Guides tab finds guides for many services in one run. You see what is sent, the estimated cost, and where it stops before it starts, then review, check, edit, or discard each guide found. It can also look for the tasks you added yourself and for Delete account.
 - **Uplink:** Check existing guides that are over a year old for newer steps, and flag a guide as wrong, with an optional reason.
 - **Uplink:** Set up forwarding and filters, tell your contacts your new address, then watch for stragglers before you retire the old account.
@@ -52,17 +57,27 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 - An optional assistant runs on this computer with Ollama or a model you download, or in the cloud if you opt in. It helps compare providers, explain a row, and draft notes and guides.
 - Connect Claude in Settings with your own key, kept in the system keychain. Its spend is shown by month, each run has a cap you set, and Claude can also be the assistant's chat model.
 - Encrypted backup and restore, and moving the data folder, from Settings. After a restore, the app lists each plugin to sign in to again.
-- Choose the look: light or dark, color scheme, density, font, text size, and corners. The window works down to 800 by 560.
+- Choose the look: light or dark, color scheme, density, font, text size, and corners. The window works down to 800 by 560, and side-by-side panels can be widened by dragging their edge.
 
 ### Changed
 - **Uplink:** Delete account warns you while forwarding is still on or the move is not checked, and names any sign-in that is not Gmail's.
+- **Uplink:** On the Guides tab, Find new picks Change email and Other emails for each ticked service, with Delete account off until you tick it. Review shows one row a service, with a tab for each task.
+- **Uplink:** When Claude finds no way to change your email on a service, that answer is kept, and the service leaves Find new.
+- **Uplink:** Reading and copying a large Gmail mailbox is much faster, pauses between messages, and resumes where it stopped. The mailbox watch reads only new mail.
+- **Uplink:** Long lists, such as the checklist, Guides, and your contacts in Tell, stay quick with thousands of rows.
+- **Uplink:** Move's folders have Select all and Deselect all, and the status bar shows how many messages a job has done.
 - A model download that fails its check is deleted, with Try again. The app warns when memory or disk looks short, and never blocks.
 - Guide buttons and sources open only web and email links; anything else shows as text.
 
 ### Fixed
+- **Uplink:** Every Guides run failed with "The compiled grammar is too large".
 - **Uplink:** Folders with symbols in their names, such as a check mark, copy to the new mailbox.
 - **Uplink:** A message the new mailbox turned away is tried again on Retry, and two messages that share an ID both copy.
+- **Uplink:** A folder found after you signed in is no longer passed over in the copy.
+- **Uplink:** A Takeout archive you moved or deleted is named, with Choose it again and Forget this archive, instead of an error.
+- **Uplink:** Retry in Tell your contacts sends to everyone not yet sent, and a refused send says why. Accounts says when the scan could not be read, instead of Nothing to scan yet.
 - **Uplink:** Mail dates are read in your time zone, mail you sent to yourself no longer makes a row, and an app password pasted with spaces works.
+- A tool server whose search comes with a suggestions tool is now used for search, and when no search tool is picked the assistant says so, instead of that search is off.
 - A data-folder move that was cut off is cleaned up at the next launch.
 
 ### Known issues
