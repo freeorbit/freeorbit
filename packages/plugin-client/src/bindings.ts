@@ -4049,6 +4049,11 @@ export type ToolGap =
 "none" | "notConnected" | 
 /**  Servers are saved, and none answered. */
 "notAnswering" | "notAllowed" | 
+/**
+ *  The search line is on, and more than one tool, or none by name, could
+ *  be its tool, so the user picks one on the plugin's Catalog page.
+ */
+"pickSearch" | 
 /**  Reading is allowed, and searching is not, so there is nothing to read. */
 "needsSearch";
 

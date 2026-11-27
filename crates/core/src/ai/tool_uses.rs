@@ -85,6 +85,9 @@ pub enum ToolGap {
     /// Servers are saved, and none answered.
     NotAnswering,
     NotAllowed,
+    /// The search line is on, and more than one tool, or none by name, could
+    /// be its tool, so the user picks one on the plugin's Catalog page.
+    PickSearch,
     /// Reading is allowed, and searching is not, so there is nothing to read.
     NeedsSearch,
 }
@@ -106,9 +109,16 @@ pub(crate) struct ToolPlan {
     pub(crate) gap: ToolGap,
 }
 
+/// Words in a search tool's name that say it helps a search and does not
+/// run one, as in `search_suggestions`.
+const SEARCH_HELPERS: &[&str] = &["suggest", "autocomplete"];
+
 /// True when a tool's name says it does this kind of work.
 fn fits(kind: ToolKind, tool: &str) -> bool {
     let name = tool.to_lowercase();
+    if kind == ToolKind::Search && SEARCH_HELPERS.iter().any(|word| name.contains(word)) {
+        return false;
+    }
     let words: &[&str] = match kind {
         ToolKind::Search => &["search"],
         ToolKind::ReadPage => &["fetch", "read", "scrape", "extract", "get_page"],
@@ -193,6 +203,17 @@ fn planned(uses: &[UseRow], kind: ToolKind) -> Option<PlannedTool> {
         label: line.label.clone(),
         ask: state.permission == ToolPermission::Ask || saved.as_ref() != Some(chosen),
     })
+}
+
+/// The search line may run, and has tools to pick from, and none is picked.
+fn search_unpicked(uses: &[UseRow]) -> bool {
+    uses.iter()
+        .find(|(line, ..)| line.kind == ToolKind::Search)
+        .is_some_and(|(_, state, _)| {
+            state.permission != ToolPermission::Off
+                && state.chosen.is_none()
+                && !state.options.is_empty()
+        })
 }
 
 /// A line, what it shows, and the pick the user saved.
@@ -293,6 +314,8 @@ impl Core {
             .any(|(_, state, _)| state.reach == ToolReach::NotAnswering)
         {
             ToolGap::NotAnswering
+        } else if search_unpicked(&uses) {
+            ToolGap::PickSearch
         } else if read.is_some() {
             ToolGap::NeedsSearch
         } else {
@@ -390,6 +413,49 @@ mod tests {
         let (chosen, options) = resolve(ToolKind::Search, None, &two);
         assert_eq!(chosen, None);
         assert_eq!(options.len(), 2);
+    }
+
+    #[test]
+    fn a_tool_that_suggests_searches_is_not_a_search() {
+        let listed = [
+            choice("searxng_web_search"),
+            choice("searxng_search_suggestions"),
+            choice("search_autocomplete"),
+            choice("web_url_read"),
+        ];
+        let (chosen, options) = resolve(ToolKind::Search, None, &listed);
+        assert_eq!(chosen, Some(choice("searxng_web_search")));
+        assert_eq!(options, [choice("searxng_web_search")]);
+    }
+
+    fn search_row(permission: ToolPermission, listed: &[ToolChoice]) -> UseRow {
+        let line = ToolUse {
+            id: "search".to_owned(),
+            kind: ToolKind::Search,
+            label: "Search the web".to_owned(),
+            sends: String::new(),
+        };
+        let (chosen, options) = resolve(ToolKind::Search, None, listed);
+        let state = ToolUseState {
+            id: line.id.clone(),
+            label: line.label.clone(),
+            sends: line.sends.clone(),
+            permission,
+            chosen,
+            options,
+            reach: ToolReach::Listed,
+        };
+        (line, state, None)
+    }
+
+    #[test]
+    fn a_search_line_with_tools_and_no_pick_asks_for_one_unless_off() {
+        let two = [choice("web_search"), choice("news_search")];
+        assert!(search_unpicked(&[search_row(ToolPermission::Ask, &two)]));
+        assert!(!search_unpicked(&[search_row(ToolPermission::Off, &two)]));
+        let one = &two[..1];
+        assert!(!search_unpicked(&[search_row(ToolPermission::Ask, one)]));
+        assert!(!search_unpicked(&[search_row(ToolPermission::Ask, &[])]));
     }
 
     #[test]
