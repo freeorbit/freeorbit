@@ -105,6 +105,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/deepseek-degoogle-gmail-migration.md](research/deepseek-degoogle-gmail-migration.md) | Raw chat export from 2026-10-27. Do not append to it. |
 | [research/service-importance.md](research/service-importance.md) | One real mailbox's scan, counts only: why services fell to Unsorted, and the importance score that orders them (D-GM-186 to D-GM-190). |
 | [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
+| [research/launch-prep.md](research/launch-prep.md) | Going public, 2026-11-28: licence options, the README, funding platforms and grants, a scripted promo video, and the website and update host. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/theming-analysis.md](research/theming-analysis.md) | What a look could not reach in the UI on 2026-11-08, and the suggested token tiers and rules for looks and themes. |
