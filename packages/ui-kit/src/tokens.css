@@ -58,11 +58,12 @@
 
   /* What sits over what, lowest first. */
   --layer-edge: 1;
-  --layer-tip: 2;
   --layer-panel: 5;
   --layer-toggle: 6;
   --layer-menu: 10;
   --layer-dialog: 20;
+  /* A tooltip is drawn on the top layer, over a dialog too. */
+  --layer-tip: 30;
 }
 
 /* Every size of window (APP-25). The one breakpoint: the ui-kit pieces and

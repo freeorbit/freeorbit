@@ -166,7 +166,8 @@ Words that go somewhere: a path step, a job in the status bar, a link inside a n
 
 A short line shown above one piece on hover and on keyboard focus, such as an icon-only button's name or a whole address.
 
-- **Drawn as** a small framed box `--space-1` above its piece, on `--layer-tip`, at most `--tip-max-width` (320px) wide, in small text.
+- **Drawn as** a small framed box `--space-1` above its piece, at most `--tip-max-width` (320px) wide, in small text.
+- **Never cut off.** While shown it is pinned to the window from its piece's place, on `--layer-tip`, over a dialog too, so a scrolling list or a pane's edge never cuts it off. A piece in the window's right half lines the box up with its right edge.
 - **Place.** `above` is the default. `place="below"` puts it under the piece, where there is no room above, as at the top of a page.
 - **Words only.** It never holds anything to click, and the pointer passes through it.
 - **Read aloud.** The piece is told the line describes it. With no text there is no line, and the piece keeps its place and its focus.

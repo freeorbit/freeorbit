@@ -1975,10 +1975,31 @@ label.dr-Requests-choice {
 }
 
 
-/* The row marks' legend, a line each under the help strip's words (D-DS-149). */
+/* The row marks' legend under the help strip's words (D-DS-149): a row for
+   each group, every mark in a shared column, so the icons line up (D-DS-162). */
 .gm-Accounts-legend {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: max-content repeat(5, max-content);
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+.gm-Accounts-legendLabel {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-strong);
+}
+
+.gm-Accounts-legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* A row with fewer marks than the widest ends its last one across the rest. */
+.gm-Accounts-legendRest {
+  grid-column: span 5;
 }
 /* The open service beside the checklist: its head and the status buttons. */
 
