@@ -925,6 +925,106 @@ mod tests {
             .all(|s| !review.iter().any(|r| r.organization == s.organization)));
     }
 
+    // GM-37.20, GM-40.1, G-GM-41: GT22's pages leave Change email out; the
+    // service is done, its Change email kept as not in its sources, its Review
+    // row warns, and it leaves Find new.
+    #[test]
+    fn a_change_email_gap_is_kept_and_leaves_find_new() {
+        use freeorbit_testdata_base::stand_in::claude::CHANGE_EMAIL_GAP;
+        let (_dir, core) = built("gmail-gtab-review");
+        let view = uplink::guides_view(&core.context(UPLINK).unwrap()).unwrap();
+        // A failed service keeps nothing (GM-37.11), so a kept gap is a done one.
+        let gap = view
+            .lists
+            .review
+            .iter()
+            .find(|r| r.organization == CHANGE_EMAIL_GAP && r.task == "change-email")
+            .unwrap();
+        assert_eq!(
+            gap.warning.as_deref(),
+            Some("Change email: not in its sources")
+        );
+        assert!(view
+            .lists
+            .review
+            .iter()
+            .any(|r| r.organization == CHANGE_EMAIL_GAP
+                && r.task == "other-emails"
+                && r.warning.is_none()));
+        assert!(!view
+            .lists
+            .find_new
+            .iter()
+            .any(|r| r.organization == CHANGE_EMAIL_GAP));
+    }
+
+    // GM-36.12, D-GM-223, G-GM-38 to G-GM-40: the run's tasks start as the
+    // category says; a task left out is asked of no one, and a service with
+    // nothing left is not listed; Delete account on asks it of every listed
+    // service but Newsletters; a row's own Delete account stays.
+    #[test]
+    fn the_run_asks_only_the_tasks_picked() {
+        use uplink::TaskId::{ChangeEmail, DeleteAccount, OtherEmails};
+        let (_dir, core) = built("gmail-gtab-first-open");
+        let ctx = core.context(UPLINK).unwrap();
+        let start = uplink::guides_view(&ctx).unwrap().lists;
+        assert_eq!(start.task_picks, uplink::GuideTaskPicks::default());
+        assert!(start
+            .find_new
+            .iter()
+            .all(|r| !r.tasks.contains(&DeleteAccount)));
+        let shopping = start
+            .find_new
+            .iter()
+            .find(|r| r.category_id == "shopping")
+            .unwrap();
+        assert_eq!(shopping.tasks, [ChangeEmail], "a pick follows the category");
+
+        let lists = uplink::pick_guide_task(&ctx, OtherEmails, false)
+            .unwrap()
+            .lists;
+        assert!(!lists.task_picks.other_emails);
+        assert!(lists
+            .find_new
+            .iter()
+            .all(|r| !r.tasks.contains(&OtherEmails)));
+        assert!(
+            !lists
+                .find_new
+                .iter()
+                .any(|r| r.organization == "netflix.com"),
+            "Netflix needs only Other emails, so it is not listed"
+        );
+        assert!(
+            lists.with_guide <= start.with_guide,
+            "a left-out task is not a guide"
+        );
+
+        uplink::ask_guide_delete_account(&ctx, "netflix.com", true).unwrap();
+        let lists = uplink::guides_view(&ctx).unwrap().lists;
+        let netflix = lists
+            .find_new
+            .iter()
+            .find(|r| r.organization == "netflix.com")
+            .unwrap();
+        assert_eq!(netflix.tasks, [DeleteAccount], "a row's own task stays");
+
+        let lists = uplink::pick_guide_task(&ctx, DeleteAccount, true)
+            .unwrap()
+            .lists;
+        assert!(lists
+            .find_new
+            .iter()
+            .filter(|r| r.category_id != "newsletters")
+            .all(|r| r.tasks.contains(&DeleteAccount) && !r.delete_offered && !r.delete_asked));
+        assert!(lists
+            .find_new
+            .iter()
+            .filter(|r| r.category_id == "newsletters")
+            .all(|r| r.tasks.is_empty()));
+        assert!(uplink::pick_guide_task(&ctx, uplink::TaskId::Unsubscribe, true).is_err());
+    }
+
     // GM-38.12, GM-40.3, GM-40.7: Discard removes only the found guide; the user's own
     // guide on that tab stays, and the service is back in Find new.
     #[test]

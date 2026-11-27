@@ -10,6 +10,10 @@ use std::collections::BTreeMap;
 pub use super::runs::{Run, RunKind, RunService, RunState, ServiceState};
 use freeorbit_plugin_api::{rusqlite, PluginError};
 use rusqlite::{params, Connection, OptionalExtension};
+use serde::Serialize;
+use specta::Type;
+
+use crate::services::catalog::TaskId;
 
 /// Start a run of these services, each with its estimate, in order.
 pub fn start_run(
@@ -228,6 +232,77 @@ pub fn set_delete_asked(
             params![organization],
         )?,
     };
+    Ok(())
+}
+
+impl TaskPicks {
+    /// Whether the run asks this task; None for Unsubscribe, which no run picks.
+    pub fn get(self, task: TaskId) -> Option<bool> {
+        match task {
+            TaskId::ChangeEmail => Some(self.change_email),
+            TaskId::OtherEmails => Some(self.other_emails),
+            TaskId::DeleteAccount => Some(self.delete_account),
+            TaskId::Unsubscribe => None,
+        }
+    }
+
+    fn set(&mut self, task: TaskId, on: bool) {
+        match task {
+            TaskId::ChangeEmail => self.change_email = on,
+            TaskId::OtherEmails => self.other_emails = on,
+            TaskId::DeleteAccount => self.delete_account = on,
+            TaskId::Unsubscribe => {}
+        }
+    }
+}
+
+/// The tasks the next Find new run asks, for every ticked service (GM-36.12).
+/// Change email and Other emails go where the category asks them; Delete
+/// account goes to every listed service.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskPicks {
+    pub change_email: bool,
+    pub other_emails: bool,
+    pub delete_account: bool,
+}
+
+impl Default for TaskPicks {
+    /// As the category says, and Delete account off (D-GM-223).
+    fn default() -> Self {
+        Self {
+            change_email: true,
+            other_emails: true,
+            delete_account: false,
+        }
+    }
+}
+
+/// The tasks the next Find new run asks, for every ticked service
+/// (GM-36.12, D-GM-223): Change email, Other emails, Delete account.
+pub fn task_picks(conn: &Connection) -> Result<TaskPicks, PluginError> {
+    let mut picks = TaskPicks::default();
+    let mut statement = conn.prepare("SELECT task, is_picked FROM guide_task_pick")?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, bool>(1)?))
+    })?;
+    for row in rows {
+        let (id, on) = row?;
+        let task = TaskId::parse(&id)
+            .filter(|task| picks.get(*task).is_some())
+            .ok_or_else(|| PluginError::Other(format!("`{id}` is not a task a run can pick")))?;
+        picks.set(task, on);
+    }
+    Ok(picks)
+}
+
+/// Pick a task for the next Find new run, or leave it out.
+pub fn set_task_pick(conn: &Connection, task: TaskId, on: bool) -> Result<(), PluginError> {
+    conn.execute(
+        "INSERT INTO guide_task_pick (task, is_picked) VALUES (?1, ?2)
+         ON CONFLICT (task) DO UPDATE SET is_picked = excluded.is_picked",
+        params![task.id(), on],
+    )?;
     Ok(())
 }
 

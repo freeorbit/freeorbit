@@ -9,48 +9,190 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
-    <h1 class="fo-PageHeader-title">Accounts</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-  </header>
-  <div class="fo-PageTabs-row">
-    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">38 to find</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
-    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </div>
-  <section class="gm-Guides-tab">
-    <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-      <div class="fo-HelpStrip-copy">
-        <div class="fo-HelpStrip-title">About finding guides</div>
-        <p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
-      </div>
-      <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-    </aside>
-    <div class="gm-Guides-views">
-      <span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Find new · 38</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 9</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 0</button></span>
-      <div class="gm-Guides-viewTools"><div class="gm-Guides-filters"><input type="text" class="fo-Field-field" aria-label="Search services" placeholder="Search 38 services"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Category"><span>All categories</span><span class="i i-chevron-down"></span></button></div></div></div>
-    </div>
-    <p class="gm-Guides-lead">After your first scan: 104 services already have our guide. These 38 do not, grouped as your checklist is. The highest scores are ticked up to your cap, whatever their category. Newsletters are not listed, since their unsubscribe link comes from your mail.</p>
-    <div class="gm-Guides-listPanel">
-      <div class="fo-Box-rows fo-WindowedRows-frame fo-ListGroup-group fo-ListGroup-indent gm-Guides-groups">
-      <div class="fo-Box-strip fo-Box-head"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Tick all</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Tick none</button><span class="fo-Box-end">Estimates are per service</span></div>
-      <div class="fo-WindowedRows-windowed fo-WindowedRows-body gm-Guides-scroll">
-        <div data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Finance"><span class="i i-chevron-right"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Finance · 4 of 4 ticked</span></span></label><span class="gm-Guides-cost">$0.36</span></div></div>
-        <div data-index="1"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Government"><span class="i i-chevron-right"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Government · 2 of 2 ticked</span></span></label><span class="gm-Guides-cost">$0.18</span></div></div>
-        <div data-index="2"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Health"><span class="i i-chevron-right"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input type="checkbox" class="fo-Choice-native" data-mixed><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Health · 1 of 2 ticked</span></span></label><span class="gm-Guides-cost">$0.09</span></div></div>
-        <div data-index="3"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="false" aria-label="Show Shopping"><span class="i i-chevron-right"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input type="checkbox" class="fo-Choice-native" data-mixed><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Shopping · 3 of 14 ticked</span></span></label><span class="gm-Guides-cost">$0.18</span></div></div>
-        <div data-index="4"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Unsorted"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input type="checkbox" class="fo-Choice-native" data-mixed><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Unsorted · 2 of 16 ticked</span></span></label><span class="gm-Guides-cost">$0.12</span></div></div>
-        <div data-index="5"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Harbor Insurance</span><span class="gm-Guides-why">Change email · you wrote to their claims team</span></span></label></div></div><div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div></div></div>
-        <div data-index="6"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native" checked><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Kestrel Telecom</span><span class="gm-Guides-why">Change email</span></span></label></div></div><div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div></div></div>
-        <div data-index="7"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Pactline</span><span class="gm-Guides-why">Change email · only mail you wrote, so not ticked first</span></span></label></div></div><div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div></div></div>
-        <div data-index="8"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input type="checkbox" class="fo-Choice-native"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Old Forum</span><span class="gm-Guides-why">Change email</span></span></label></div></div><div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div></div></div>
-      </div></div>
-      <div class="gm-Guides-foot"><span class="gm-Guides-strong">12 services ticked</span><span class="gm-Guides-secondary">about $0.93 · an estimate</span><span class="gm-Guides-secondary">Cap $5.00</span><button type="button" class="fo-Button-button fo-Button-primary gm-Guides-push">Fetch 12 guides</button></div>
-    </div>
-  </section>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+<h1 class="fo-PageHeader-title">Accounts</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></header>
+<div class="fo-PageTabs-row"><div class="fo-PageTabs-tabs" role="tablist" aria-label="Parts of this page"><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Scan<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Checklist<span class="fo-PageTabs-note">0 of 40</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="true">Guides<span class="fo-PageTabs-note">31 to find</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Tell your contacts<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+<div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-file-down"></span>Export</button></div>
+</div>
+<section class="gm-Guides-tab"><aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About finding guides</div>
+<p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="gm-Guides-views"><span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="true">Find new · 31</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 0</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Review · 0</button></span><div class="gm-Guides-viewTools"><div class="gm-Guides-filters"><input class="fo-Field-field" aria-label="Search services" placeholder="Search 31 services" type="text" value=""><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Category"><span>All categories</span><span class="i i-chevron-down"></span></button></div>
+</div>
+</div>
+</div>
+<p class="gm-Guides-lead">After your first scan: 4 services already have our guide. These 31 do not, grouped as your checklist is. The highest scores are ticked up to your cap, whatever their category. Newsletters are not listed, since their unsubscribe link comes from your mail.</p>
+<div class="gm-Guides-listPanel"><div class="fo-Box-rows fo-WindowedRows-frame fo-ListGroup-group fo-ListGroup-indent gm-Guides-groups"><div class="fo-Box-strip fo-Box-head"><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Tick all</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">Tick none</button><span class="gm-Guides-askFor"><span class="gm-Guides-secondary">Ask for</span><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words">Change email</span></label><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words">Other emails</span></label><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words">Delete account</span></label></span><span class="fo-Box-end">Estimates are per service</span></div>
+<div class="fo-WindowedRows-windowed fo-WindowedRows-body gm-Guides-scroll"><div data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Finance"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Finance · 5 of 5 ticked</span></span></label><span class="gm-Guides-cost">$0.40</span></div>
+</div>
+<div data-index="1"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Nectar Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="2"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Ember Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="3"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Juniper Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="4"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Amber Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="5"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Northbank</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="6"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Subscriptions"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Subscriptions · 4 of 4 ticked</span></span></label><span class="gm-Guides-cost">$0.30</span></div>
+</div>
+<div data-index="7"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Netflix</span><span class="gm-Guides-why">Missing Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="8"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Maple Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="9"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Hazel Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="10"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Dune Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.08</span></div>
+</div>
+</div>
+<div data-index="11"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Shopping"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Shopping · 4 of 4 ticked</span></span></label><span class="gm-Guides-cost">$0.24</span></div>
+</div>
+<div data-index="12"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Gale Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="13"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Kestrel Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="14"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Corner Shop</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="15"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Brisk Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="16"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Unsorted"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-strong">Unsorted · 18 of 18 ticked</span></span></label><span class="gm-Guides-cost">$1.08</span></div>
+</div>
+<div data-index="17"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Amber Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="18"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Juniper Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="19"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Ember Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="20"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Nectar Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="21"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Fable Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="22"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Gale Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="23"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Odd Sender</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="24"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Dune Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="25"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Lumen Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="26"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Indigo Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="27"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Harbour Clinic</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="28"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Fable Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="29"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Kestrel Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="30"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Revenue Office</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="31"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Brisk Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="32"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Cedar Anchor</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="33"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Maple Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+<div data-index="34"><div class="fo-Box-row"><div class="fo-Box-grow"><div class="gm-Guides-pickCell"><label class="fo-Choice-choice"><input class="fo-Choice-native" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-Guides-name">Indigo Beacon</span><span class="gm-Guides-why">Change email</span></span></label><button type="button" class="fo-Button-button fo-Button-text fo-Button-small gm-Guides-deleteAsk">+ Delete account</button></div>
+</div>
+<div class="fo-Box-trail"><span class="gm-Guides-cost">$0.06</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="gm-Guides-foot"><span class="gm-Guides-strong">31 services ticked</span><span class="gm-Guides-secondary">about $2.02 · an estimate</span><span class="gm-Guides-secondary">Cap $5.00</span><button type="button" class="fo-Button-button fo-Button-primary gm-Guides-push">Fetch 39 guides</button></div>
+</div>
+</section>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

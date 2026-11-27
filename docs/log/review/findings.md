@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 5c0d508f on 2026-11-27, diff, plus uncommitted changes.
+Last reviewed: 35f82b44 on 2026-11-27, diff, plus uncommitted changes.
 Deep reviewed: 59d25efd on 2026-11-27.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
 | `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
 | `d44b00e4..d44b00e4` and uncommitted | 2026-11-27 | diff |
 
@@ -29,6 +30,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
+| [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
 | [MOD-337](#mod-337) | Low | deferred | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
 | [MOD-332](#mod-332) | Low | accepted | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
@@ -81,8 +84,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-341](#mod-341) | Low | fixed | A shown tooltip stays put when its list scrolls or the window resizes | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:37 |
-| [CMT-089](#cmt-089) | Low | fixed | The legend's comment sits above LegendItem, not ChecklistLegend | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:371 |
+| [MOD-343](#mod-343) | Low | fixed | Review's services are grouped twice, in GuidesTab and in Review | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:140 |
+| [MOD-342](#mod-342) | Low | fixed | The three run tasks are named in several places, and the store matches raw strings | plugins/uplink/backend/src/services/guide_store/store.rs:276 |
 | [MOD-340](#mod-340) | Info | fixed | The answer categories are listed again in migration 0007's check | plugins/uplink/backend/migrations/0007-category-suggestion.sql:8 |
 | [MOD-339](#mod-339) | Low | fixed | placement.rs is past the size line and holds two jobs | plugins/uplink/backend/src/services/placement.rs:1 |
 | [PERF-085](#perf-085) | Low | fixed | Confirm checks each named service against a list with a linear scan | plugins/uplink/backend/src/services/suggest/mod.rs:172 |
@@ -109,6 +112,38 @@ Three groups, by what is left to do:
 | [MOD-330](#mod-330) | Low | fixed | The frames' icon span is written in two class orders, and the icon-set check reads only one | tools/design/kit-pieces.mjs:48; tools/design/frame-capture.mjs:152; tools/design/icon-set.mjs:105 |
 
 ## Open
+
+### MOD-344
+
+**find_row and check_reply keep growing**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-27 |
+| Evidence | list.rs:375 find_row is 68 lines, with needed, missing, delete_all and three exits (Covered, NotPicked, Listed); reply.rs:187 check_reply is 85 lines after the gap branch. |
+| Why it matters | The Covered, NotPicked and Listed decision is spread over three separately derived sets, which is hard to follow. |
+| Suggestion | Pull what a row still asks out of find_row as one step returning the asked, picked and missing sets, and move check_reply's Change email branch into its own function. |
+| Decision | Defer to the next guide chunk that touches them, 2026-11-27. |
+
+### TEST-066
+
+**The Tooltip's close and placement rules (MOD-341's fix) have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Found | 2026-11-27 |
+| Evidence | Tooltip.tsx:121 adds close on scroll, resize and Escape, and places the tip by window half; the Tooltip folder has no test, while ui-kit tests its other logic (useScrollFade.test.ts, paneWidth.test.ts). |
+| Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
+| Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
+| Decision | Defer to a ui-kit chunk, 2026-11-27. |
 
 ### MOD-337
 
@@ -875,38 +910,38 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-341
+### MOD-343
 
-**A shown tooltip stays put when its list scrolls or the window resizes**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | show() measures once and pins the line; only mouseleave and blur clear it. |
-| Why it matters | A keyboard-focused row in a scrolling list keeps focus while the list scrolls, and the line stays at its old place. |
-| Suggestion | Clear it on a captured scroll or a resize, and on Escape. |
-| Decision | Accept, fix now, 2026-11-27. |
-
-### CMT-089
-
-**The legend's comment sits above LegendItem, not ChecklistLegend**
+**Review's services are grouped twice, in GuidesTab and in Review**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed 2026-11-27. |
+| Rule | CS-MOD |
+| Note | 2026-11-27: GuidesTab groups once and passes the services to Review. |
 | Found | 2026-11-27 |
-| Evidence | The D-DS-149 doc comment now precedes LegendItem's own comment; ChecklistLegend has none. |
-| Why it matters | The first comment reads as LegendItem's, and ChecklistLegend has no line saying what it is for. |
-| Suggestion | Move the D-DS-149 line above ChecklistLegend. |
+| Evidence | GuidesTab.tsx:140 runs byService(guides.lists.review).length only for the tab count; Review.tsx:214 runs byService(rows) again in its own useMemo. |
+| Why it matters | One row a service (D-GM-224) is decided in two places, and the grouping runs twice a read. |
+| Suggestion | Group once in GuidesTab and pass the services to Review. |
+| Decision | Accept, fix now, 2026-11-27. |
+
+### MOD-342
+
+**The three run tasks are named in several places, and the store matches raw strings**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-27: stored picks parse with TaskId::parse and fail on an unknown id; TaskPicks::get is shared with picked(). |
+| Found | 2026-11-27 |
+| Evidence | store.rs:276 matches "change-email", "other-emails", "delete-account" by hand beside TaskPicks' one field a task (store.rs:249); picked() matches each TaskId again (tasks.rs:541); FindNew.tsx keeps ASK_FOR; TaskId::id() and TaskId::parse already exist. |
+| Why it matters | A run task added or renamed touches six places, and a typo in the store's strings is dropped by `_ => {}`, so a stored pick stops applying. |
+| Suggestion | Parse each row with TaskId::parse, and give TaskPicks one get(TaskId) that picked() and the store both use. |
 | Decision | Accept, fix now, 2026-11-27. |
 
 ### MOD-340

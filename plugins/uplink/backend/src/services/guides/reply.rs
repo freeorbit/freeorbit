@@ -200,6 +200,17 @@ pub fn check_reply(json: &str, subject: Subject<'_>) -> Result<Vec<(String, Foun
             TaskId::ChangeEmail.id().to_owned(),
             FoundTask::Matches { sources },
         ));
+    } else if subject.asked.contains(&TaskId::ChangeEmail) && change_email_gap(&reply)? {
+        // GM-37.20: the pages did not cover it, and the reply said so. A
+        // check keeps the guide it had: one missed search never wipes it
+        // (G-GM-37).
+        if subject.checking.contains(&TaskId::ChangeEmail) {
+            return Err(
+                "Its pages no longer say how to change the email, so the guide stays as it was."
+                    .to_owned(),
+            );
+        }
+        found.push((TaskId::ChangeEmail.id().to_owned(), FoundTask::NotCovered));
     } else if subject.asked.contains(&TaskId::ChangeEmail) {
         let sections = sections(&reply.sections, subject)?;
         check_sign_in_email(&reply, &sections)?;
@@ -415,6 +426,22 @@ fn same_page(a: &str, b: &str) -> bool {
     norm(a).is_some() && norm(a) == norm(b)
 }
 
+/// Whether Change email is a gap: no sections and no sources, with the sign-in
+/// email not in the sources and a note saying so (GM-37.20, D-GM-222). A gap
+/// with no note is refused, as a covered answer with no note would be.
+fn change_email_gap(reply: &Reply) -> Result<bool, NotKept> {
+    if !(reply.sections.is_empty() && reply.sources.is_empty()) {
+        return Ok(false);
+    }
+    match reply.sign_in_email {
+        SignInEmail::NotInSources if reply.notes.trim().is_empty() => {
+            Err("The reply did not say its pages miss the sign-in email.".to_owned())
+        }
+        SignInEmail::NotInSources => Ok(true),
+        _ => Ok(false),
+    }
+}
+
 fn check_sign_in_email(reply: &Reply, sections: &[GuideSection]) -> Result<(), NotKept> {
     let names = |text: &str| {
         let lower = text.to_lowercase();
@@ -567,6 +594,45 @@ mod tests {
                 check_reply(&reply.to_string(), subject(&read, &asked, &domains)).unwrap_err();
             assert!(said.contains(why), "{path}: {said}");
         }
+    }
+
+    // GM-37.20: a Change email the pages do not cover is kept as a gap, with
+    // the other tasks still checked; with no note, or a covered answer with
+    // no sections, nothing is kept.
+    #[test]
+    fn a_change_email_gap_is_kept_as_not_covered() {
+        let domains = vec!["northbank.test".to_owned()];
+        let read = vec!["https://northbank.test/alerts/".to_owned()];
+        let asked = [TaskId::ChangeEmail, TaskId::OtherEmails];
+        let gap = |sign_in: &str, notes: &str| {
+            let mut reply = good();
+            reply["sections"] = json!([]);
+            reply["sources"] = json!([]);
+            reply["sign_in_email"] = json!(sign_in);
+            reply["notes"] = json!(notes);
+            check_reply(&reply.to_string(), subject(&read, &asked, &domains))
+        };
+        let found = gap("not-in-sources", "The pages say to visit a branch.").unwrap();
+        assert_eq!(found[0], ("change-email".to_owned(), FoundTask::NotCovered));
+        assert!(matches!(found[1].1, FoundTask::Covered { .. }));
+        assert!(gap("not-in-sources", " ")
+            .unwrap_err()
+            .contains("sign-in email"));
+        assert!(gap("covered", "").unwrap_err().contains("1 to 12 sections"));
+        // G-GM-37: a check keeps the guide it had.
+        let mut reply = good();
+        reply["sections"] = json!([]);
+        reply["sources"] = json!([]);
+        reply["sign_in_email"] = json!("not-in-sources");
+        reply["notes"] = json!("No page says.");
+        let checking = [TaskId::ChangeEmail];
+        let check = Subject {
+            checking: &checking,
+            ..subject(&read, &asked, &domains)
+        };
+        assert!(check_reply(&reply.to_string(), check)
+            .unwrap_err()
+            .contains("stays as it was"));
     }
 
     // GM-37.15: a reply not in the shape fails, and says so.

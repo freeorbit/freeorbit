@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { knownIcons, parseReach, renameClasses, splice, unwrapPage } from "./frame-capture.mjs";
+import { knownIcons, pageScript, parseReach, renameClasses, splice, unwrapPage } from "./frame-capture.mjs";
 
 test("a row's Reach is its scenario and run steps, framed or not", () => {
   const framed = '| `gm-guides-edit` | GM-40 | `gmail-gtab-review › go #/plugins/uplink/accounts › click "Edit 3"` | Edit on 3 ticked guides. |';
@@ -35,4 +35,12 @@ test("the markup replaces main, or the assistant panel's inside alone", () => {
   const panel = splice(frame, "<p>new</p>", "panel");
   assert.match(panel, /<aside class="ai-panel fo-AssistantPanel-panel">\n<p>new<\/p>\n<\/aside>\n<\/body>/);
   assert.match(panel, /<main class="content">\nold<\/main>/);
+});
+
+// The page script is sent as one line, so a line comment would cut off the
+// rest of it (CH-45): it holds block comments only.
+test("the page script still runs when joined onto one line", () => {
+  const script = pageScript("main", new Set(["circle"])).replace(/\n/g, " ");
+  assert.doesNotThrow(() => new Function(`return ${script}`));
+  assert.doesNotMatch(script, /(^|[^:])\/\/ /);
 });

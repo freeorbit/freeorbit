@@ -104,3 +104,12 @@ A service whose Find new also asks Delete account (GM-36.4). The row's presence 
 | Field | Type | Null | Key or constraint | Notes |
 | --- | --- | --- | --- | --- |
 | service_id | integer | no | primary key, foreign key to service, on delete cascade | |
+
+## guide_task_pick
+
+The tasks the next Find new run asks, for every ticked service (GM-36.12, D-GM-223). A task with no row keeps its default: Change email and Other emails on, Delete account off. Kept until changed; never sent anywhere.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| task | text | no | primary key; change-email, other-emails, or delete-account | |
+| is_picked | integer | no | 0 or 1 | |

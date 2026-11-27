@@ -9,8 +9,8 @@ use serde::Serialize;
 use specta::Type;
 
 use super::run::{MAX_CAP_CENTS, MIN_CAP_CENTS};
-use super::store;
-use super::tasks::{fixed_estimate_cents, tasks_for, OWN_AVERAGE_AFTER};
+use super::store::{self, TaskPicks};
+use super::tasks::{fixed_estimate_cents, picked, tasks_for, OWN_AVERAGE_AFTER};
 use crate::services::catalog::{Catalog, Category, Service, TaskId};
 use crate::services::checklist::ServiceStatus;
 use crate::services::guide::{all_own_tasks, covers, has_own, own_guides, shipped_for, OwnTab};
@@ -112,6 +112,8 @@ pub struct GuideLists {
     /// line above a first Find new (GM-35.3).
     #[specta(type = specta_typescript::Number)]
     pub with_guide: u32,
+    /// The tasks the next run asks, for every ticked service (GM-36.12).
+    pub task_picks: TaskPicks,
 }
 
 /// Whether a task already has a guide: mine, ours that covers it, or one
@@ -299,12 +301,13 @@ pub(super) fn lists(
         services, found, ..
     } = reads;
     let own_tasks = all_own_tasks(ctx)?;
-    let (ticks, cap_cents, own_costs, delete_asked) = ctx.with_db(|conn| {
+    let (ticks, cap_cents, own_costs, delete_asked, task_picks) = ctx.with_db(|conn| {
         Ok((
             store::ticks(conn, store::RunKind::Find)?,
             next_cap(conn)?,
             store::finished_costs(conn)?,
             store::delete_asked(conn)?,
+            store::task_picks(conn)?,
         ))
     })?;
     let asks = Asks {
@@ -313,6 +316,7 @@ pub(super) fn lists(
         own_tasks: &own_tasks,
         delete_asked: &delete_asked,
         own_costs: &own_costs,
+        picks: task_picks,
     };
     let mut find_new = Vec::new();
     let mut with_guide = 0;
@@ -320,6 +324,7 @@ pub(super) fn lists(
         match asks.find_row(row) {
             Listing::Listed(find) => find_new.push(*find),
             Listing::Covered { asked } => with_guide += u32::from(asked),
+            Listing::NotPicked => {}
         }
     }
     match &ticks {
@@ -338,6 +343,7 @@ pub(super) fn lists(
         min_cap_cents: MIN_CAP_CENTS,
         max_cap_cents: MAX_CAP_CENTS,
         with_guide,
+        task_picks,
     })
 }
 
@@ -348,6 +354,7 @@ struct Asks<'a> {
     own_tasks: &'a BTreeMap<String, Vec<(String, String)>>,
     delete_asked: &'a BTreeSet<String>,
     own_costs: &'a [u64],
+    picks: TaskPicks,
 }
 
 /// One service in Find new, or that it has a guide for every task it needs.
@@ -358,6 +365,8 @@ enum Listing {
     Covered {
         asked: bool,
     },
+    /// It needs only tasks the run leaves out (GM-36.12).
+    NotPicked,
 }
 
 impl Asks<'_> {
@@ -369,13 +378,18 @@ impl Asks<'_> {
         let tabs = self.reads.own.get(&row.organization);
         let service = shipped_for(row, self.catalog);
         let has = |task: TaskId| has_guide(task, row, service, tabs, &self.reads.found);
-        // Delete account is asked only when the user added it from the row.
+        // Delete account is asked when the user added it from the row, or
+        // picked it for the whole run; never for a Newsletters service.
         let delete_offered = !has(TaskId::DeleteAccount);
         let delete_asked = self.delete_asked.contains(&row.organization);
-        if delete_offered && delete_asked {
+        let delete_all = self.picks.delete_account && !asked.is_empty();
+        if delete_offered && (delete_asked || delete_all) {
             asked.push(TaskId::DeleteAccount);
         }
-        let missing: Vec<TaskId> = asked.iter().copied().filter(|task| !has(*task)).collect();
+        let needed = asked.iter().any(|task| !has(*task));
+        let missing: Vec<TaskId> = picked(&asked, self.picks)
+            .filter(|task| !has(*task))
+            .collect();
         // A task the user added with no guide yet, mine or found (GM-36.4,
         // GM-36.9); a Newsletters service is listed for these only.
         let added: Vec<AddedTask> = self
@@ -396,12 +410,15 @@ impl Asks<'_> {
                 name: name.clone(),
             })
             .collect();
-        if missing.is_empty() && added.is_empty() {
+        if !needed && added.is_empty() {
             return Listing::Covered {
                 asked: !asked.is_empty(),
             };
         }
-        let why = match missing.len() == asked.len() && !asked.is_empty() {
+        if missing.is_empty() && added.is_empty() {
+            return Listing::NotPicked;
+        }
+        let why = match missing.len() == picked(&asked, self.picks).count() && !missing.is_empty() {
             true => FindWhy::NoGuide,
             false => FindWhy::Missing,
         };
@@ -417,8 +434,8 @@ impl Asks<'_> {
             ticked: false,
             held: held(row.status),
             added,
-            delete_offered: delete_offered && !delete_asked,
-            delete_asked: delete_offered && delete_asked,
+            delete_offered: delete_offered && !delete_asked && !delete_all,
+            delete_asked: delete_offered && delete_asked && !delete_all,
             score: row.score,
             only_wrote: row.only_wrote,
             wrote_team: row.wrote_team,

@@ -145,10 +145,10 @@ export function pageScript(root, icons) {
     const names = (cls.match(/lucide-[a-z0-9-]+/g) || []).map((x) => x.slice(7));
     const name = names.find((n) => known.has(n)) || names.find((n) => n !== "icon") || "circle";
     const size = /_large_/.test(cls) ? " lg" : /_medium_/.test(cls) ? " md" : "";
-    // A tone's class stays, so a mark keeps its color (D-DS-153).
+    /* A tone's class stays, so a mark keeps its color (D-DS-153). */
     const tone = cls.match(/_(done|waiting|failed|muted|accent)_/);
     const span = document.createElement("span");
-    // The order iconClass in icon-set.mjs writes: i, i-<name>, size, tone (MOD-330).
+    /* The order iconClass in icon-set.mjs writes: i, i-<name>, size, tone (MOD-330). */
     span.className = "i i-" + name + size + (tone ? " fo-Icon-" + tone[1] : "");
     svg.replaceWith(span);
   }

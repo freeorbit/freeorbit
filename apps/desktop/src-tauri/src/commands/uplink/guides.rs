@@ -274,3 +274,18 @@ pub async fn uplink_ask_guide_delete_account(
     })
     .await
 }
+
+/// Pick a task for every ticked service in the next Find new run (GM-36.12).
+#[tauri::command]
+#[specta::specta]
+pub async fn uplink_pick_guide_task(
+    app: AppHandle,
+    task: TaskId,
+    on: bool,
+) -> Result<GuidesView, CommandError> {
+    blocking(app, move |core| {
+        let ctx = core.context(UPLINK)?;
+        Ok(freeorbit_uplink::pick_guide_task(&ctx, task, on)?)
+    })
+    .await
+}

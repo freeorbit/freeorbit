@@ -500,6 +500,8 @@ export const commands = {
 	uplinkGuidesRunSeen: (run: number) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_guides_run_seen", { run })),
 	/**  Ask Delete account for one service from its Find new row (GM-36.4). */
 	uplinkAskGuideDeleteAccount: (organization: string, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_ask_guide_delete_account", { organization, on })),
+	/**  Pick a task for every ticked service in the next Find new run (GM-36.12). */
+	uplinkPickGuideTask: (task: TaskId, on: boolean) => typedError<GuidesView_Serialize, CommandError>(__TAURI_INVOKE("uplink_pick_guide_task", { task, on })),
 };
 
 /* Constants */
@@ -1844,6 +1846,8 @@ export type GuideLists_Deserialize = {
 	 *  line above a first Find new (GM-35.3).
 	 */
 	withGuide: number,
+	/**  The tasks the next run asks, for every ticked service (GM-36.12). */
+	taskPicks: TaskPicks,
 };
 
 /**  The tab's lists and counts. */
@@ -1860,6 +1864,8 @@ export type GuideLists_Serialize = {
 	 *  line above a first Find new (GM-35.3).
 	 */
 	withGuide: number,
+	/**  The tasks the next run asks, for every ticked service (GM-36.12). */
+	taskPicks: TaskPicks,
 };
 
 /**  One found guide, by service and task. */
@@ -3853,6 +3859,17 @@ export type TakeoutSummary = {
 
 /**  One of a guide's four tasks, shown as a tab in this order (GM-16). */
 export type TaskId = "change-email" | "other-emails" | "unsubscribe" | "delete-account";
+
+/**
+ *  The tasks the next Find new run asks, for every ticked service (GM-36.12).
+ *  Change email and Other emails go where the category asks them; Delete
+ *  account goes to every listed service.
+ */
+export type TaskPicks = {
+	changeEmail: boolean,
+	otherEmails: boolean,
+	deleteAccount: boolean,
+};
 
 export type Tell = Tell_Serialize | Tell_Deserialize;
 
