@@ -52,6 +52,7 @@ freeorbit/
     release/              Version bump and check, and the update feed writer
     check/                Scripts the checks run, such as the touched packages' Rust tests
     workflow/             Updates the workflow kit to a new tag
+    searxng/              A web search tool server in Docker for testing by hand, started by pnpm dev
   fuzz/                   Fuzz targets for the readers that take outside files, in a workspace of their own
 ```
 
