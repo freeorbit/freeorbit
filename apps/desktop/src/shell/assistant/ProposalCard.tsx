@@ -28,6 +28,10 @@ const GAPS: Record<ToolGap, { title: string; note: string } | null> = {
     title: "No tool used",
     note: "This comes from what the model already knows, so it may be out of date. What this plugin may use is on its page in the Catalog.",
   },
+  pickSearch: {
+    title: "Pick a search tool",
+    note: "Your tool servers have no search tool picked for this plugin, so this comes from what the model already knows and may be out of date. Pick one on this plugin's page in the Catalog.",
+  },
   needsSearch: {
     title: "Search is off",
     note: "Reading a page needs the search first, so this comes from what the model already knows and may be out of date. What this plugin may use is on its page in the Catalog.",
