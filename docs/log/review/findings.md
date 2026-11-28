@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 7b5bf486 on 2026-11-28, diff, plus uncommitted changes.
+Last reviewed: abe33d85 on 2026-11-28, diff.
 Deep reviewed: 59d25efd on 2026-11-27.
-Deferred: 1 times, last at ea41b7d2 on 2026-11-28.
+Deferred: 1 times, last at 00b79be0 on 2026-11-28.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `96b9c8ed..abe33d85` | 2026-11-28 | diff |
 | `35f82b44..7b5bf486` and uncommitted | 2026-11-28 | diff |
 | `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
 | `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
@@ -88,6 +89,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-115](#sec-115) | Low | fixed | The feed pushed to freeorbit.org is not tied to its tag or checked against the live feed | tools/release/publish.mjs:52, .github/workflows/publish.yml:84 |
+| [TEST-067](#test-067) | Low | fixed | The two-address feed and the site push step have no test | apps/desktop/src-tauri/src/commands/update.rs:52, .github/workflows/publish.yml:76 |
+| [MOD-347](#mod-347) | Medium | fixed | The app's public key and release address each live in two places, unchecked | apps/desktop/src-tauri/src/commands/update.rs:24, tools/release/feed.mjs:23 |
 | [SEC-114](#sec-114) | Low | fixed | pnpm dev pulls and runs unpinned :latest SearXNG images | tools/searxng/compose.yml:6 |
 | [STD-020](#std-020) | Info | fixed | plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0 | packages/plugin-client/src/bindings.ts:1 |
 | [DATA-005](#data-005) | Low | fixed | The Uplink data-model index omits guide_task_pick | docs/plugins/uplink/data-model.md:25 |
@@ -965,6 +969,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### SEC-115
+
+**The feed pushed to freeorbit.org is not tied to its tag or checked against the live feed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-SUPPLY |
+| Note | Fixed in 19j: Publish refuses a feed whose version is not the tag's, and the push refuses one older than freeorbit.org serves. |
+| Found | 2026-11-28 |
+| Evidence | signatureProblems checks each signature and url but not that latest.json's version equals the tag; nothing compares it with the version freeorbit.org serves. |
+| Why it matters | Re-running Publish for an older final tag would roll freeorbit.org back, so users on that line are not offered the newer release from the first address. |
+| Suggestion | Require the feed's version to equal tagVersion(tag), and before the push refuse a version lower than the live app/latest.json. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### TEST-067
+
+**The two-address feed and the site push step have no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in 19j: a Rust test pins the address order; publish.test.mjs pins both site steps' pre-release guard. |
+| Found | 2026-11-28 |
+| Evidence | feed() now returns site then GitHub in a release build; the publish.yml steps that push to the site carry a pre-release guard that no test pins. |
+| Why it matters | The guard keeps a pre-release out of the feed, and the order is D-APP-108's fallback. |
+| Suggestion | Extend publish.test.mjs's workflow test to assert both site steps carry the pre-release if, and pin the address order. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### MOD-347
+
+**The app's public key and release address each live in two places, unchecked**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in 19j: Sign and stage and Publish refuse a release when update.rs's key differs from UPDATE_PUBLIC_KEY; a test ties the fallback to RELEASES. |
+| Found | 2026-11-28 |
+| Evidence | update.rs holds UPDATE_PUBLIC_KEY as a literal while release.yml and publish.yml verify against vars.UPDATE_PUBLIC_KEY; the repo slug appears in update.rs's fallback and feed.mjs's RELEASES. No test compares them. |
+| Why it matters | Rotating one copy and not the other lets Publish pass while every shipped app refuses the update, and nothing in CI shows it. |
+| Suggestion | A tools/release test that reads UPDATE_PUBLIC_KEY and the fallback from update.rs and compares them with the .pub text and RELEASES; Sign and stage compares the variable with update.rs. |
+| Decision | Accept, fix now, 2026-11-28. |
 
 ### SEC-114
 

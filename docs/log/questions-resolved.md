@@ -128,6 +128,7 @@ Questions from [open-questions.md](open-questions.md) that are settled, oldest f
 | Q-127 | On Ask: should Export show before any request is made, and the pill read the law rather than Not started, as dr-requests-ask draws? | designer | developer | DR-06 | 2026-11-15 | 2026-11-27 | D-DR-072 |
 | Q-128 | Request steps: due-date colour, date field width, a faint Use the template with Save the letter, and the help and status words differ from the frames. Which way for each? | designer | developer | DR-07, DR-08, DR-10, DR-13 | 2026-11-15 | 2026-11-27 | D-DR-073 |
 | Q-151 | Who words the GPLv3 section 7 plugin exception (LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt), and is it in force before the repo goes public? Until then it is a draft, not in force. | owner | developer | none | 2026-11-28 | 2026-11-28 | D-APP-113 |
+| Q-042 | Which domain, and what serves the update files? | owner | developer | APP-38 | 2026-11-03 | 2026-11-28 | D-APP-106, D-APP-107, D-APP-114 |
 
 - **Q-001.** Answered in [architecture.md](../app/architecture.md): Tauri 2, Rust, React with TypeScript; built-in plugins behind the plugin API with a manifest the user approves; SQLite per plugin; an encrypted backup archive; the Tauri updater with signed releases.
 - **Q-002.** No telemetry and no opt-in crash reports. A backup holds settings and plugin data, encrypted with a passphrase the app does not keep, and never credentials.

@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: CH-47 licence and repo files done; next 19j, then CH-48 |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: 19j update host done; next CH-48 |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-28: CH-45 done; nothing left in the table; GT21 waits on Q-150 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
@@ -33,7 +33,6 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 19j | Update host | APP-38 | App | freeorbit.org on GitHub Pages from its own public repo, publish.yml writing latest.json there after the release, the update addresses with GitHub as the fallback, DNS at DreamHost, and email forwarding. | None | Not started | D-APP-106 to D-APP-109. The GitHub fallback works once the repo is public. Q-056's real update needs two published versions. |
 | CH-48 | Capture script | none | App | A script that shoots the real app on synthetic scenarios, screenshots and short clips, for the README, the website, and the video. | None | Not started | Its tool choices are Step 3; docs/research/launch-prep.md compares them. |
 | CH-49 | README | none | App | The README rebuilt: pitch, hero loop, downloads, why, features with screenshots, support, contributing, licence, trademarks; and the social preview. | None | Not started | Waits on CH-47 and CH-48. |
 | CH-50 | Website | none | App | freeorbit.org's site in its public repo: landing, downloads, privacy, donate, and short docs, with no trackers. | None | Not started | Waits on 19j's site repo and CH-48. Its generator is Step 3. |

@@ -10,6 +10,7 @@ Verified and superseded findings are not kept here; git history has them. Highes
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-116](closed/2026-W48.md#sec-116) | Info | accepted-risk | The site deploy key stays in the site checkout's git config for the rest of the job | .github/workflows/publish.yml:76 |
 | [STD-019](closed/2026-W48.md#std-019) | Info | rejected | Nothing checks that the licence map, REUSE.toml, and package fields agree | REUSE.toml:1 |
 | [PERF-078](closed/2026-W48.md#perf-078) | Low | accepted-cost | The Tell message commands still build the whole Tell in the backend, then keep three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [SEC-111](closed/2026-W48.md#sec-111) | Low | accepted-risk | npx wf can fetch an unrelated npm package where the kit is not installed | .workflow/config.json:364 |

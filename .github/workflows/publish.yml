@@ -4,7 +4,8 @@
 # the public key as downloaded (SEC-045), the notes footer from the tag's own
 # README and update.rs, and latest.json for a release, with those signatures,
 # or none for a pre-release. A pre-release is published as one and
-# never becomes the latest release. No secret is read.
+# never becomes the latest release. A release's latest.json is then pushed to
+# freeorbit.org with the site's deploy key, the only secret read.
 name: Publish
 
 on:
@@ -67,3 +68,35 @@ jobs:
           fi
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false "${flags[@]}"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,url --jq 'if .isDraft then error("still a draft") else "Published \(.url)" end'
+
+      # A release's latest.json goes to freeorbit.org, the updater's first
+      # address (19j, D-APP-108), once the release's files are up. The deploy
+      # key can write to the site repo and nothing else. A pre-release never
+      # reaches the feed.
+      - name: Check out the site
+        if: ${{ !contains(inputs.tag, '-') }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: freeorbit/freeorbit.github.io
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+          path: site
+
+      - name: Put latest.json on freeorbit.org
+        if: ${{ !contains(inputs.tag, '-') }}
+        run: |
+          if curl -fsSL --max-time 20 https://freeorbit.org/app/latest.json -o "$RUNNER_TEMP/live.json"; then
+            node tools/release/publish.mjs --feed "$RUNNER_TEMP/draft/latest.json" --live "$RUNNER_TEMP/live.json"
+          fi
+          mkdir -p site/app
+          cp "$RUNNER_TEMP/draft/latest.json" site/app/latest.json
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/latest.json
+          if git diff --cached --quiet; then
+            echo "freeorbit.org already serves $TAG's latest.json."
+          else
+            git commit -q -m "update: latest.json for $TAG"
+            git push -q
+            echo "freeorbit.org will serve $TAG's latest.json once Pages rebuilds."
+          fi

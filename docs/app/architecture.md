@@ -195,10 +195,10 @@ APP-21.
 APP-20.
 
 - Releases are signed. The signing key is kept outside the repo.
-- The address and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`. Both stay empty until the update host exists (chunk 19j), so a build says it cannot update itself yet. Releases published before then are installed by hand.
+- The addresses and the public key are constants in `apps/desktop/src-tauri/src/commands/update.rs`, set in chunk 19j. The updater tries `https://freeorbit.org/app/latest.json` first, then `latest.json` on GitHub's latest release, so updates keep working if the site is down or the domain is lost (D-APP-108). Releases published before 19j are installed by hand.
 - The app checks for an update only when the user has allowed it. Otherwise the user checks from settings.
 - Before an update installs, running jobs pause at a checkpoint. After the update, they offer to resume.
-- The address is on a domain the project owns, under `/app/`. The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
+- The address is on a domain the project owns, under `/app/`, served by GitHub Pages from the public `freeorbit/freeorbit.github.io` repo (D-APP-107, D-APP-114). The signature is what protects the content, so the host behind the domain can change with no app release. `/plugins/` and `/catalog/` stay free for later channels.
 - Each channel has its own signing key. The app key signs only the app.
 - After an update, core compares the lines the user approved with the lines the plugin's manifest now asks for. A plugin with a new line stays off, with its data kept, until the user accepts (APP-05). The check does not depend on where the plugin came from.
 - The check counts accounts and hosts, since they reach outside this computer. A storage line or an optional AI action does not hold a plugin back. Wider access on an account counts as a new line.
@@ -223,19 +223,20 @@ APP-27, APP-34, APP-35, APP-36, APP-38. The maintainer's steps are in [releasing
 - **Sign and stage.** `.github/workflows/release.yml` is started by hand for a tag whose build passed. Pressing Run is the approval. The steps stop on the first failure, so a draft exists only when every file does, and a failed run deletes a draft it started.
   1. Take that build's artifacts.
   2. Sign each installer with `tauri signer sign`, using the app key and its password from repo secrets.
-  3. Run `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto. It writes the notes, and `latest.json` with each file named but not addressed.
+  3. Run `tools/release/feed.mjs`. It checks every signature against the public key in the repo variable `UPDATE_PUBLIC_KEY`, with Node's own crypto. It writes the notes, and `latest.json` with each file's full address on its GitHub release, so the feed works from either address.
      - The notes are the changelog text and a footer: the supported systems from `README.md`, and, while `UPDATE_ADDRESS` in `update.rs` is unset, that this version does not update itself. `latest.json` carries the changelog text only.
   4. Make a draft GitHub release with every file and the changelog text. An `-rc.N` tag is marked pre-release, and its feed file is left out.
 - **Keys and actions.** Every action is pinned to a commit SHA (SEC-SUPPLY).
   - The key is a repo secret, read only by the sign job, and never echoed. The build job, which runs the cache action, has no secrets.
   - A private repo cannot require an approver on an environment, so the repo secret is revisited when collaborators get write access, or when the repo goes public.
   - Not pinned by hash: `cargo-xwin` downloads the Windows SDK and CRT from Microsoft during the build, which accepts Microsoft's licence. The AppImage step's linuxdeploy plugin comes from its `continuous` release. `linuxdeploy` itself is pinned by Tauri.
-- **Publish.** `.github/workflows/publish.yml` is started by hand for a tag whose draft Ken has tried. It reads no secret.
+- **Publish.** `.github/workflows/publish.yml` is started by hand for a tag whose draft Ken has tried. Its only secret is the site's deploy key, read by the last step.
   1. `tools/release/publish.mjs` checks the draft from `gh release view`: one AppImage and one setup, each with its `.sig`, every upload finished, `latest.json` for a release and none for a pre-release, the pre-release mark matching the tag, and notes ending with the footer the tag's own files give.
   2. It downloads the installers, `.sig` files, and `latest.json`, and checks each signature against `UPDATE_PUBLIC_KEY` again, and that `latest.json` names those same signatures. A draft changed after staging is not published (SEC-045).
   3. `gh release edit --draft=false` publishes it. A release is marked latest, and a pre-release never is.
+  4. For a release, it pushes `latest.json` to `app/latest.json` in the site repo with `SITE_DEPLOY_KEY`, a deploy key that can write to that repo only. A pre-release never reaches the site.
   - The repo is private until Ken makes it public, so only collaborators can download it.
-- **Update host.** Chunk 19j copies a published release's files to the host under `/app/`, writes `latest.json` last, and sets the address and public key in `update.rs`. It waits on the host and on the repo going public.
+- **Update host.** freeorbit.org serves only `latest.json`; the installers stay on GitHub Releases (D-APP-107). The updater downloads without signing in, so until the repo goes public (CH-53) the installers it is pointed to cannot be fetched, and no copy updates itself.
 
 ## No telemetry
 

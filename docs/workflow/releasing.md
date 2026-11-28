@@ -4,7 +4,7 @@
 How a version is made, from the version bump to a published release.
 
 <!-- wf:local intro -->
-The design and the reasons are in [architecture.md](../app/architecture.md#releases). The update host comes with chunk 19j.
+The design and the reasons are in [architecture.md](../app/architecture.md#releases). The update feed is on freeorbit.org, set up below under [The update host](#the-update-host).
 <!-- /wf:local intro -->
 
 ## Branches
@@ -69,7 +69,7 @@ The steps stay here for a release by hand.
 
    It checks that the draft holds both installers, their `.sig` files, `latest.json` for a release and none for a pre-release, and notes that end with the footer from the tag's README and `update.rs`. It downloads the files and checks every signature again.
 
-   Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. Until the update host exists (chunk 19j), no copy updates itself.
+   Then it publishes the draft. A release becomes GitHub's latest release, and a pre-release never does. A release's `latest.json` then goes to `app/latest.json` in the site repo, and freeorbit.org serves it once Pages rebuilds, in a minute or two. Installed copies find it there, or on GitHub's latest release.
 
 A pre-release takes the same steps with `0.2.0-rc.1` and the tag `v0.2.0-rc.1`. Its notes are its own section if there is one, or else Unreleased, and its release page starts with a pre-release banner. Its draft is marked pre-release and has no `latest.json`, so it never reaches the update feed. Publish makes it a GitHub pre-release, installed by hand.
 <!-- /wf:local steps -->
@@ -123,10 +123,43 @@ The key was generated before the rename to Freeorbit, so it keeps the name `~/.t
 | --- | --- |
 | Repo secret `TAURI_SIGNING_PRIVATE_KEY` | The private key file's text |
 | Repo secret `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Its password |
-| Repo variable `UPDATE_PUBLIC_KEY` | The `.pub` file's text. Not secret |
+| Repo variable `UPDATE_PUBLIC_KEY` | The `.pub` file's text. Not secret. `update.rs` holds the same text |
+| Repo secret `SITE_DEPLOY_KEY` | The site deploy key's private half, from `~/.ssh/freeorbit-site-deploy`. Only Publish's last step reads it |
 | An offline backup the owner keeps | The key file and its password. Losing either strands every installed copy |
 
 Only the Sign step of Sign and stage reads the secrets.
+
+## The update host
+
+freeorbit.org is served by GitHub Pages from the public repo `freeorbit/freeorbit.github.io` (D-APP-107, D-APP-114). It holds a placeholder page and the update feed, `app/latest.json`, which only Publish writes. The installers stay on GitHub Releases.
+
+**The deploy key.** Publish pushes the feed with an SSH key that can write to the site repo and nothing else. A new org refuses deploy keys, so an owner first enables them under the freeorbit org's Settings, Member privileges, Deploy keys.
+
+Then make the key once, on this computer. Both halves are kept in `~/.ssh/freeorbit-site-deploy` and `.pub`, never in the repo:
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "freeorbit publish" -f ~/.ssh/freeorbit-site-deploy
+gh repo deploy-key add ~/.ssh/freeorbit-site-deploy.pub --repo freeorbit/freeorbit.github.io --title "Publish (freeorbit/freeorbit)" --allow-write
+gh secret set SITE_DEPLOY_KEY --repo freeorbit/freeorbit < ~/.ssh/freeorbit-site-deploy
+```
+
+A lost key is replaced the same way, after deleting the old one under the site repo's Settings, then Deploy keys.
+
+**DNS at DreamHost.** freeorbit.org's records, with DreamHost's own A and AAAA for the apex removed:
+
+| Name | Type | Value |
+| --- | --- | --- |
+| `freeorbit.org` | A | `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`, one record each |
+| `freeorbit.org` | AAAA | `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`, one record each |
+| `www.freeorbit.org` | CNAME | `freeorbit.github.io` |
+| `freeorbit.org` | CAA | `0 issue "letsencrypt.org"` |
+| `_github-pages-challenge-freeorbit.freeorbit.org` | TXT | the value GitHub gives under the freeorbit org's Settings, then Pages, Add a domain |
+| `freeorbit.org` | MX | `mx1.improvmx.com` priority 10, `mx2.improvmx.com` priority 20 |
+| `freeorbit.org` | TXT | `v=spf1 include:spf.improvmx.com ~all` |
+
+The TXT challenge verifies the domain for the org, so no one else's Pages site can claim it. Once the A records resolve and GitHub has issued the certificate, tick Enforce HTTPS in the site repo's Pages settings.
+
+**Email.** ImprovMX's free plan forwards `security@` and `hello@freeorbit.org` to Ken's own address (D-APP-109), through the MX and SPF records above.
 
 ## Test build
 

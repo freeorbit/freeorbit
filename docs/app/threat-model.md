@@ -69,7 +69,6 @@ Each is open until a review or a chunk closes it.
 - Files already in a data folder keep the permissions they had. New files are private, and the folder itself is closed to other accounts on Unix.
 - A partial mail file stays after a failed save, because the next try resumes it.
 - Plugins are compiled in, and nothing keeps one from another beyond the context core gives it. This is enough until community plugins exist.
-- The updater's public key is empty until the release host exists (chunk 19c).
 - The mbox and archive readers are fuzzed on full reviews only. The contact and calendar parsers inside an archive get whatever a fuzzed archive reaches.
 - SEC-025, accepted risk: the runner is checked once, at unpack. A data folder from an attacker could bring its own, but such a folder already controls everything else the app reads.
 - SEC-111, accepted risk: `npx wf` takes the kit's local bin. Where the kit is not installed, npx could fetch an unrelated npm package named `wf` (Ken, 2026-11-23).

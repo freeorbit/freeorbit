@@ -6,13 +6,9 @@ Every question the app and its plugins have not settled, in one table under the 
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
-| Q-042 | Which domain, and what serves the update files? | owner | developer | APP-38 | 2026-11-03 |
 | Q-056 | Does an update work from one real AppImage to the next, and on Windows? | developer | developer | none | 2026-10-30 |
 
-- **Q-042.** The update address is on a domain Ken owns (D-ST-025). The domain is freeorbit.org (D-APP-106), served by GitHub Pages (D-APP-107), with GitHub's own address as the fallback (D-APP-108). Chunk 19j sets it up. Ken has a home server and a domain, and may buy a separate domain after the rename.
-  - Once the repo is public, GitHub's own `releases/latest/download/latest.json` is another option, with no server to run. It would need `latest.json` to carry full addresses, and would tie every shipped copy to GitHub and the repo name.
-  - Ken decides when 19j starts. 19j sets `UPDATE_ADDRESS` and `UPDATE_PUBLIC_KEY` in `apps/desktop/src-tauri/src/commands/update.rs`. Until then the app says it cannot update itself yet.
-- **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path.
+- **Q-056.** 19b replaced a stand-in file through the updater, with a signed payload. `v0.1.0-rc.1` (2026-11-03) is the first signed pair of real installers, as a draft pre-release. An update between two real AppImages, and its restart, wait for a second version and the host (Q-042), as does the Windows installer path. The plan (19j): once the repo is public and two final releases are out, install the older AppImage and Windows setup, check from Settings, and see each update to the newer one through freeorbit.org, restart, and keep its data; then again with freeorbit.org's `app/latest.json` unreachable, to prove the GitHub fallback.
 
 ## 36: Looks and themes
 
