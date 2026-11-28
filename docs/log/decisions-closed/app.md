@@ -4,6 +4,7 @@ Decisions in app that a later one replaced, with what replaced them. Cite one by
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-109 | 2026-11-28 | security@ and hello@freeorbit.org forward through ImprovMX's free plan. | SECURITY.md needs a contact; forwarding costs nothing, and replies come from Ken's own address. | superseded by D-APP-115 |
 | D-APP-020 | 2026-11-05 | Fixes from the second E2E run (E2E-006 to 016): dated marks, a second proof request, the header's to-follow-up count, https form addresses, quoted email local parts, 200-character names. | The stories asked for them, and the header and history line said the wrong thing. | moved to D-DR-009 |
 | D-APP-018 | 2026-11-04 | The Windows SDK and CRT keep pinned versions but drop the tree hash and link check (SEC-044), trusting xwin's manifest check as an accepted risk. | The tree hash took four extra runs to stabilise, needs a test build at each SDK bump, and guards only the Actions cache. | moved to D-ST-085 |
 | D-APP-017 | 2026-11-03 | The data-requests plugin is Downlink, id downlink, story prefix DR-, with the line Ask companies what they hold about you, and an overview of every request. | Ken chose it: the user's data coming back down from orbit, paired with Uplink, and no privacy product used it. | moved to D-DR-010 |

@@ -159,7 +159,7 @@ A lost key is replaced the same way, after deleting the old one under the site r
 
 The TXT challenge verifies the domain for the org, so no one else's Pages site can claim it. Once the A records resolve and GitHub has issued the certificate, tick Enforce HTTPS in the site repo's Pages settings.
 
-**Email.** ImprovMX's free plan forwards `security@` and `hello@freeorbit.org` to Ken's own address (D-APP-109), through the MX and SPF records above.
+**Email.** ImprovMX's free plan forwards `security@` and `hello@freeorbit.org` to Ken's Gmail, through the MX and SPF records above. Ken replies from them with Gmail's Send mail as, through `smtp.gmail.com` and an app password (D-APP-115).
 
 ## Test build
 
