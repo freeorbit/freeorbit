@@ -54,7 +54,7 @@ The line must match the commit's author. GitHub's noreply address works if you w
 
 ## Licence of your contribution
 
-Your contribution is licensed under the licence of the folder it lands in, as [COPYING.md](COPYING.md) maps them: GPL-3.0-or-later for the core and plugins, MIT OR Apache-2.0 for the plugin SDK, CC BY-SA 4.0 for docs, and CC0 for provider and company data. You keep the copyright in your work.
+Your contribution is licensed under the licence of the folder it lands in, as [COPYING.md](COPYING.md) maps them: GPL-3.0-or-later with the plugin exception for the core and plugins, MIT OR Apache-2.0 for the plugin SDK, CC BY-SA 4.0 for docs, and CC0 for provider and company data. You keep the copyright in your work.
 
 ## The name
 

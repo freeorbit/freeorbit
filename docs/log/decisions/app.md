@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-113 | 2026-11-28 | The plugin exception is in force as drafted from 2026-11-28, on all GPL code including our plugins; bindings.ts stays permissive until the community plugin format brings SDK bindings. | Ken holds all the copyright, so the wording can change before outside contributions. Our plugins are compiled in, so need it too. The community format needs its own interface anyway. | active |
 | D-APP-112 | 2026-11-28 | All of plugins/*/data is CC0-1.0, the prompts and catalog state as well as the provider and company tables. | One folder, one licence, is simplest for COPYING.md and contributors, and the prompts hold nothing worth keeping closed. Ken chose it 2026-11-28. | active |
 | D-APP-111 | 2026-11-28 | Each folder's licence is stated once, in REUSE.toml beside COPYING.md, with no SPDX header in each file. | It touches no source file and covers new files with no upkeep, and needs no new tool. Ken chose it 2026-11-28. | active |
 | D-APP-110 | 2026-11-28 | The DCO check runs only on pull requests from forks (.github/workflows/dco.yml); branches in this repo and our own commits are not checked. | Outside contributions are what the DCO is for, and our own commits then need no -s and no change to the commit skill. Ken chose it 2026-11-28. | active |
