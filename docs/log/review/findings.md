@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: d4d4caf1 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: e2455fb9 on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: c739dc16 on 2026-11-29.
-Deferred: 2 times, last at 9ad28f83 on 2026-11-29.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `d4d4caf1..e2455fb9` and uncommitted | 2026-11-29 | diff |
 | `d4d4caf1..d4d4caf1` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -85,10 +86,6 @@ Three groups, by what is left to do:
 | --- | --- | --- | --- | --- |
 | [CMT-096](#cmt-096) | Low | fixed | The gmail-suggest-ready builder has no comment | plugins/uplink/tools/testdata/src/suggest.rs:47 |
 | [MOD-366](#mod-366) | Low | fixed | start builds Shown twice, from SuggestService and from Sent, and Shown repeats SuggestService's two fields | plugins/uplink/backend/src/services/suggest/mod.rs:125 |
-| [MOD-365](#mod-365) | Low | fixed | The Guides tab's text rules live in dialogText.module.css, a file named for dialogs, and ship and tell keep their own copies | plugins/uplink/ui/src/pages/accounts/accountsText.module.css:1 |
-| [MOD-361](#mod-361) | Low | fixed | Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy | plugins/uplink/ui/src/pages/accounts/dialogText.module.css:2 |
-| [MOD-364](#mod-364) | Low | fixed | Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice | apps/desktop/src/routes/settings/AppearanceGroup.tsx:166 |
-| [MOD-363](#mod-363) | Low | fixed | Three changed components are over 100 lines | apps/desktop/src/routes/settings/AppearanceGroup.tsx:81 |
 | [PERF-092](#perf-092) | Low | fixed | Installing an update waits on the download with no timeout, after pausing every job | apps/desktop/src-tauri/src/commands/update.rs:180 |
 | [PERF-091](#perf-091) | Low | fixed | Accounts reads Claude's state from the keychain on every job change | plugins/uplink/ui/src/pages/accounts/checklist/useSuggestCategories.tsx:11 |
 | [SEC-119](#sec-119) | Low | fixed | A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw | plugins/uplink/backend/src/services/suggest/mod.rs:113 |
@@ -954,74 +951,6 @@ Three groups, by what is left to do:
 | Why it matters | What was shown is written in two places, so a third field would need both closures and as_shown. |
 | Suggestion | Give Shown a From<&SuggestService> and a From<Sent>, or one helper both use. |
 | Decision | Accept, fix in CH-60, 2026-11-29. |
-
-### MOD-365
-
-**The Guides tab's text rules live in dialogText.module.css, a file named for dialogs, and ship and tell keep their own copies**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | 2026-11-29: fixed in CH-60: renamed accountsText.module.css, its imports and the frames' gm-accountsText- classes with it; ship and tell joining it is left for a later chunk. |
-| Found | 2026-11-29 |
-| Evidence | Six Guides files import text from ../dialogText.module.css for strong, secondary, muted, label, and field; guide/ship and tell still declare their own styles.secondary, styles.strong, and styles.label. |
-| Why it matters | A reader of Guides.module.css will not look for its text in a dialog file one folder up, and the shared text is half done. |
-| Suggestion | Rename the file for what it holds, such as pageText.module.css, and decide whether ship and tell join it. |
-| Decision | Accept, fix in CH-60, 2026-11-29. |
-
-### MOD-361
-
-**Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-29: fixed in CH-60: FetchDialog reads dialogText.module.css, and Guides.module.css composes its five rules from it. 2026-11-29: fixed in CH-60: Guides.module.css drops its five copies; FetchDialog and the Guides tab's pieces read dialogText.module.css, and 13 frames name gm-dialogText- classes. A composes was tried first, but the frames' pages.css cannot follow one. |
-| Found | 2026-11-29 |
-| Evidence | dialogText.module.css:2-29 .label, .strong, .secondary, .muted, .field match Guides.module.css's rules; FetchDialog draws its Estimate line from Guides.module.css, SuggestDialog from dialogText. |
-| Why it matters | The two confirmations SentList serves can drift apart; .label adds to MOD-322's count. |
-| Suggestion | FetchDialog imports dialogText; Guides.module.css composes these or drops them. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### MOD-364
-
-**Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Note | 2026-11-29: fixed in CH-60: Switch takes showState and says On or Off itself (controls.md, gallery samples); the three Settings rows use it; one .accentName rule. |
-| Found | 2026-11-29 |
-| Evidence | AppearanceGroup, AssistantGroup, and UpdatesGroup each add an On/Off span beside a Switch; Settings.module.css:108-115 declares .accentName twice. |
-| Why it matters | A control's look and state belong to the ui-kit piece; Reduce motion made it three copies. |
-| Suggestion | Give Switch an optional state word; merge the two .accentName rules. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### MOD-363
-
-**Three changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-29: fixed in CH-60: AppearanceGroup 75 lines with LookPicker and MotionRow; Downlink's blocks in OverviewBlocks.tsx, one component each; Accounts 89 lines with useAccountsData and useSuggestCategories. |
-| Found | 2026-11-29 |
-| Evidence | AppearanceGroup 102 lines, Downlink Overview 108, Accounts 115 (structure.txt); none in MOD-249's list. |
-| Why it matters | Each body holds several independent parts at once. |
-| Suggestion | AppearanceGroup: a LookPicker and a MotionRow; Downlink: one component per block; Accounts: a SuggestCategories piece. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
 
 ### PERF-092
 

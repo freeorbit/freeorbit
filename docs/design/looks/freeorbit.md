@@ -84,6 +84,17 @@ Faint fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
 - A card is a 1px line on the surface, with no shadow. A window frame has the accent glow.
 - A step number sits in a 32px rounded square of the accent at 18%.
 
+## Icons
+
+Eight concepts are drawn as Freeorbit's own, hand-drawn for the space theme: Uplink's mail, Downlink, the catalog, the assistant, running, Move, Finish, and the quiet status bar (D-DS-174). The rest stay Lucide. The list and how the look picks them are in [icons.md](../icons.md#the-freeorbit-looks-own-glyphs).
+
+- The Assistant's star is the one icon in the star yellow, `--icon-star`: `#fdbc4b` dark, `#946108` light (D-DS-175).
+- The app icon does not change.
+
+## Title bar
+
+The look draws the window's own title bar, its buttons in the page's header row ([shell.md](../pieces/shell.md#title-bar), D-DS-173): a line, a rounded square, and a cross, in secondary text, each on a 28px button with `--radius` corners. Hover is `--color-tint-strong`; Close's hover is the danger fill. CH-61 builds it.
+
 ## Motion
 
 In the app, the Freeorbit look moves as Breeze does, on the one scale of D-DS-167 ([states.md](../states.md#motion), D-DS-168).

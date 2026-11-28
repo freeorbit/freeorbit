@@ -12,6 +12,10 @@ test("an icon is written the frames' way, by the name icons.css knows", () => {
   // D-DS-153: a tone's class stays on the span, so the frame draws the mark's color.
   assert.equal(frameIcons(svg.replace("fo-Icon-medium", "fo-Icon-small fo-Icon-waiting"), new Set(["circle-alert"])).html, '<span class="i i-circle-alert fo-Icon-waiting"></span>');
   assert.equal(frameIcons("<svg class=\"chart\"><path/></svg>").html, "<svg class=\"chart\"><path/></svg>");
+
+  // D-DS-174: a look's own glyph beside the Lucide one is dropped, since icons.css paints it.
+  const own = '<svg class="fo-Icon-icon fo-Icon-small fo-Icon-own" data-own-glyph=""><circle/></svg>';
+  assert.equal(frameIcons(`${svg}${own}`, new Set(["circle-alert"])).html, '<span class="i i-circle-alert md"></span>');
 });
 
 test("the HTML to copy has one element a line, indented, and the page escapes it", () => {

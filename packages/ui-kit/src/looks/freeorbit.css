@@ -59,6 +59,11 @@
   --color-shade: #02050c;
   /* A tick box stays a rounded square, so it never reads as a radio's circle. */
   --check-radius: 3px;
+  /* Its own glyphs for eight concepts in Lucide's place (D-DS-174), and the
+     Assistant's star in the icon's star yellow (D-DS-175). */
+  --icon-own: inline;
+  --icon-standard: none;
+  --icon-star: #fdbc4b;
 
   /* How Freeorbit draws its pieces: flat fills, a solid primary button in the
      accent, and cards a step lighter than the page (component tokens). */
@@ -110,6 +115,7 @@
   --shadow-dialog: 0 24px 64px -16px rgb(26 111 179 / 22%), 0 12px 40px rgb(17 26 46 / 18%);
   --shadow-menu: 0 10px 28px rgb(17 26 46 / 18%);
   --color-shade: #0b1222;
+  --icon-star: #946108;
   /* A pressed fill in light: a lighter step than dark's, so it reads as pressed, not disabled. */
   --color-pressed: color-mix(in srgb, var(--color-surface) 92%, var(--color-shade));
 }

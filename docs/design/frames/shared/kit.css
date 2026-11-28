@@ -63,6 +63,21 @@
   stroke-width: var(--icon-stroke);
 }
 
+/* A look's own glyph for a concept, in Lucide's place (D-DS-169): the look
+   sets --icon-own to show its glyphs and --icon-standard to hide Lucide's. */
+.fo-Icon-own {
+  display: var(--icon-own, none);
+}
+
+.fo-Icon-standard {
+  display: var(--icon-standard, inline);
+}
+
+/* Freeorbit's Assistant star, in the look's star yellow (D-DS-175). */
+.fo-Icon-star {
+  color: var(--icon-star, currentColor);
+}
+
 /* The look sets each size; the attribute on the glyph is only its default. */
 .fo-Icon-small {
   width: var(--icon-size-small);
@@ -3152,6 +3167,8 @@
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-bg);
+  /* The star takes the button's own color on the accent. */
+  --icon-star: currentColor;
 }
 
 /* The page and its status bar, to the right of the sidebar. */
