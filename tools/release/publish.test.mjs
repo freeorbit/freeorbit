@@ -4,7 +4,8 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { problems, signatureProblems } from "./publish.mjs";
+import { releaseUrl } from "./feed.mjs";
+import { problems, rollbackProblem, signatureProblems } from "./publish.mjs";
 import { signedFolder, testKey } from "./test-keys.mjs";
 
 const FOOTER = "## Supported systems\n\n- Linux.";
@@ -66,36 +67,64 @@ test("notes without the footer, or with only the footer, are refused", () => {
 test("downloaded files whose signatures verify, and a feed that matches them, pass", async () => {
   const key = testKey();
   const dir = signedFolder(key);
-  assert.deepEqual(await signatureProblems(dir, key.pub), []);
+  assert.deepEqual(await signatureProblems(dir, key.pub, "v0.2.0"), []);
   const sig = (name) => readFileSync(join(dir, `${name}.sig`), "utf8").trim();
   const platforms = {
-    "linux-x86_64": { url: "App_0.2.0_amd64.AppImage", signature: sig("App_0.2.0_amd64.AppImage") },
-    "windows-x86_64": { url: "App_0.2.0_x64-setup.exe", signature: sig("App_0.2.0_x64-setup.exe") },
+    "linux-x86_64": { url: releaseUrl("v0.2.0", "App_0.2.0_amd64.AppImage"), signature: sig("App_0.2.0_amd64.AppImage") },
+    "windows-x86_64": { url: releaseUrl("v0.2.0", "App_0.2.0_x64-setup.exe"), signature: sig("App_0.2.0_x64-setup.exe") },
   };
-  writeFileSync(join(dir, "latest.json"), JSON.stringify({ platforms }));
-  assert.deepEqual(await signatureProblems(dir, key.pub), []);
+  writeFileSync(join(dir, "latest.json"), JSON.stringify({ version: "0.2.0", platforms }));
+  assert.deepEqual(await signatureProblems(dir, key.pub, "v0.2.0"), []);
 });
 
 test("a swapped installer, another key, a missing .sig, or a feed with another signature is refused", async () => {
   const key = testKey();
   const swapped = signedFolder(key);
   writeFileSync(join(swapped, "App_0.2.0_x64-setup.exe"), "swapped after staging");
-  assert.deepEqual(await signatureProblems(swapped, key.pub), ["The signature of App_0.2.0_x64-setup.exe is bad: it does not match the file."]);
+  assert.deepEqual(await signatureProblems(swapped, key.pub, "v0.2.0"), ["The signature of App_0.2.0_x64-setup.exe is bad: it does not match the file."]);
 
   const other = testKey(Buffer.from("3333333333333333", "hex"));
-  assert.equal((await signatureProblems(signedFolder(key), other.pub)).length, 2);
+  assert.equal((await signatureProblems(signedFolder(key), other.pub, "v0.2.0")).length, 2);
 
   const unsigned = signedFolder(key);
   rmSync(join(unsigned, "App_0.2.0_amd64.AppImage.sig"));
-  assert.deepEqual(await signatureProblems(unsigned, key.pub), ["App_0.2.0_amd64.AppImage has no App_0.2.0_amd64.AppImage.sig."]);
+  assert.deepEqual(await signatureProblems(unsigned, key.pub, "v0.2.0"), ["App_0.2.0_amd64.AppImage has no App_0.2.0_amd64.AppImage.sig."]);
 
   const feed = signedFolder(key);
-  writeFileSync(join(feed, "latest.json"), JSON.stringify({ platforms: { "linux-x86_64": { url: "App_0.2.0_amd64.AppImage", signature: "c2ln" } } }));
-  assert.equal((await signatureProblems(feed, key.pub)).length, 2);
+  writeFileSync(join(feed, "latest.json"), JSON.stringify({ version: "0.2.0", platforms: { "linux-x86_64": { url: "App_0.2.0_amd64.AppImage", signature: "c2ln" } } }));
+  assert.equal((await signatureProblems(feed, key.pub, "v0.2.0")).length, 2);
 });
 
 test("the workflow asks gh for every field the check reads (MOD-047)", () => {
   const workflow = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../.github/workflows/publish.yml"), "utf8");
   const fields = workflow.match(/gh release view "\$TAG" [^\n]*--json ([\w,]+)/)?.[1].split(",") ?? [];
   for (const field of ["tagName", "isDraft", "isPrerelease", "body", "assets"]) assert.ok(fields.includes(field), `publish.yml does not ask for ${field}`);
+});
+
+test("a feed for another version than its tag is refused (SEC-115)", async () => {
+  const key = testKey();
+  const dir = signedFolder(key);
+  const sig = (name) => readFileSync(join(dir, `${name}.sig`), "utf8").trim();
+  const platforms = Object.fromEntries(
+    [["linux-x86_64", "App_0.2.0_amd64.AppImage"], ["windows-x86_64", "App_0.2.0_x64-setup.exe"]].map(([platform, name]) => [platform, { url: releaseUrl("v0.2.0", name), signature: sig(name) }]),
+  );
+  writeFileSync(join(dir, "latest.json"), JSON.stringify({ version: "0.3.0", platforms }));
+  assert.deepEqual(await signatureProblems(dir, key.pub, "v0.2.0"), ["latest.json is for 0.3.0, not 0.2.0 (SEC-115)."]);
+});
+
+test("the feed never rolls freeorbit.org back to an older version (SEC-115)", () => {
+  assert.equal(rollbackProblem("0.3.0", "0.2.9"), null);
+  assert.equal(rollbackProblem("0.2.0", "0.2.0"), null);
+  assert.equal(rollbackProblem("0.10.0", "0.9.1"), null);
+  assert.match(rollbackProblem("0.2.0", "0.3.0"), /serves 0.3.0, newer than 0.2.0/);
+});
+
+test("both site steps skip a pre-release, and the push is the job's last step (TEST-067, SEC-116)", () => {
+  const workflow = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../.github/workflows/publish.yml"), "utf8");
+  const steps = workflow.split(/\n      - /).slice(1);
+  const named = (name) => steps.find((step) => step.startsWith(`name: ${name}\n`)) ?? "";
+  for (const name of ["Check out the site", "Put latest.json on freeorbit.org"]) {
+    assert.match(named(name), /\n {8}if: \$\{\{ !contains\(inputs\.tag, '-'\) \}\}\n/, `${name} does not skip a pre-release`);
+  }
+  assert.ok(steps.at(-1).startsWith("name: Put latest.json on freeorbit.org\n"), "a step runs after the site push, with the deploy key still set");
 });

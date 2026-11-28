@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { installers, readSources } from "./feed.mjs";
+import { installers, keyProblem, readSources, releaseUrl } from "./feed.mjs";
 import { notesFooter } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { tagVersion } from "./version.mjs";
@@ -50,7 +50,7 @@ export function problems(release, tag, footer) {
 }
 
 /** Every reason the downloaded files fail their signatures (SEC-045), as sentences. Empty when they pass. */
-export async function signatureProblems(dir, publicKey) {
+export async function signatureProblems(dir, publicKey, tag) {
   const found = [];
   const names = readdirSync(dir);
   let signed;
@@ -72,9 +72,11 @@ export async function signatureProblems(dir, publicKey) {
   }
   const feedPath = join(dir, "latest.json");
   if (existsSync(feedPath)) {
-    const platforms = JSON.parse(readFileSync(feedPath, "utf8")).platforms ?? {};
+    const written = JSON.parse(readFileSync(feedPath, "utf8"));
+    if (written.version !== tagVersion(tag)) found.push(`latest.json is for ${written.version}, not ${tagVersion(tag)} (SEC-115).`);
+    const platforms = written.platforms ?? {};
     for (const { platform, name } of signed) {
-      if (platforms[platform]?.url !== name || platforms[platform]?.signature !== signatures[platform]) {
+      if (platforms[platform]?.url !== releaseUrl(tag, name) || platforms[platform]?.signature !== signatures[platform]) {
         found.push(`latest.json does not name ${name} with its signature for ${platform}.`);
       }
     }
@@ -82,9 +84,25 @@ export async function signatureProblems(dir, publicKey) {
   return found;
 }
 
+/** Why the feed would roll freeorbit.org back below the version it serves now (SEC-115), or null. Final versions only. */
+export function rollbackProblem(next, live) {
+  const parts = (version) => version.split(".").map(Number);
+  const [a, b] = [parts(next), parts(live)];
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] < b[i] ? `freeorbit.org serves ${live}, newer than ${next}. Publish will not roll it back.` : null;
+  }
+  return null;
+}
+
 async function main() {
-  const options = { release: { type: "string" }, tag: { type: "string" }, dir: { type: "string" } };
+  const options = { release: { type: "string" }, tag: { type: "string" }, dir: { type: "string" }, feed: { type: "string" }, live: { type: "string" } };
   const { values } = parseArgs({ options });
+  if (values.feed && values.live) {
+    const read = (path) => JSON.parse(readFileSync(path, "utf8")).version;
+    const problem = rollbackProblem(read(values.feed), read(values.live));
+    console.log(problem ?? "The feed is not older than the one freeorbit.org serves.");
+    process.exit(problem ? 1 : 0);
+  }
   const publicKey = process.env.UPDATE_PUBLIC_KEY ?? "";
   if (!values.release || !values.tag || !values.dir || !publicKey) {
     console.log("Use: UPDATE_PUBLIC_KEY=<key> publish.mjs --tag <vX.Y.Z> --release <gh release view --json file> --dir <downloaded files>");
@@ -93,7 +111,9 @@ async function main() {
   try {
     const { readme, updateSource } = readSources();
     const found = problems(JSON.parse(readFileSync(values.release, "utf8")), values.tag, notesFooter(readme, updateSource));
-    found.push(...(await signatureProblems(values.dir, publicKey)));
+    found.push(...(await signatureProblems(values.dir, publicKey, values.tag)));
+    const keyMismatch = keyProblem(updateSource, publicKey);
+    if (keyMismatch) found.push(keyMismatch);
     if (found.length > 0) {
       console.log(`${values.tag} cannot be published:\n${found.map((line) => `- ${line}`).join("\n")}`);
       process.exit(1);

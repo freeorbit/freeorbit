@@ -40,6 +40,7 @@ The first release of Freeorbit, a desktop app that puts you in control of your d
 ### New
 - Install, turn off, and uninstall plugins from the catalog, with what each one will use shown first. Uninstalling can delete everything the plugin saved.
 - Your progress is kept as you go, and the app offers to pick up where you left off, even in a plugin you turned off. In Settings, choose whether opening the app asks, resumes a paused move, or goes to the catalog.
+- Freeorbit updates itself: check from Settings, or allow a check each time it opens. An update installs only when its signature is Freeorbit's.
 - **Uplink:** Choose a new email provider, set up the new mailbox, and move your mail, contacts, and calendar from a Google Takeout archive or straight from Gmail.
 - **Uplink:** Choose each Takeout file in a list, see what each one holds, add more later, and read a part you left out. Until the scan, you can replace your mail with another export.
 - **Uplink:** Scan your mail for the services still tied to your Gmail address, sort them, and work through them as a checklist with a guide for each. Export the checklist to Markdown or CSV.

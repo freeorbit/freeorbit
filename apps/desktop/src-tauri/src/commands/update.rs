@@ -14,9 +14,14 @@ use tauri_plugin_updater::{Update, UpdaterExt};
 
 use super::{restart, CommandError};
 
-/// Set when the first release exists (chunk 19c), with the app key's public half.
-const UPDATE_ADDRESS: Option<&str> = None;
-const UPDATE_PUBLIC_KEY: Option<&str> = None;
+/// The feed on freeorbit.org, then the same file on the latest GitHub release,
+/// so updates keep working if the site is down or the domain is lost
+/// (D-APP-108). The signature check guards an installer from either.
+const UPDATE_ADDRESS: Option<&str> = Some("https://freeorbit.org/app/latest.json");
+const UPDATE_FALLBACK: &str =
+    "https://github.com/freeorbit/freeorbit/releases/latest/download/latest.json";
+/// The app key's public half, as the repo variable UPDATE_PUBLIC_KEY holds it.
+const UPDATE_PUBLIC_KEY: Option<&str> = Some("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBOUE2OEE5MDkyNzdFNjAKUldSZ2ZpY0pxV2lhYXNvd3NhbHpJby9DcG1KMTJZVVlvU29OUDBhU1ZKQm1QYmtFbVFNTGRNbloK");
 
 /// The update found by the last check, kept until it is installed.
 #[derive(Default)]
@@ -40,17 +45,24 @@ pub struct UpdateState {
     pub ready: Option<ReadyUpdate>,
 }
 
-/// The address and the public key. A debug build can read test ones from the
-/// environment, so the app-testing skill can use a local signed feed.
-fn feed() -> Option<(String, String)> {
+/// The addresses, in the order to try them, and the public key. A debug build
+/// can read a test address and key from the environment, so the app-testing
+/// skill can use a local signed feed.
+fn feed() -> Option<(Vec<String>, String)> {
     #[cfg(debug_assertions)]
     if let (Ok(address), Ok(key)) = (
         std::env::var("FREEORBIT_UPDATE_ADDRESS"),
         std::env::var("FREEORBIT_UPDATE_PUBLIC_KEY"),
     ) {
-        return Some((address, key));
+        return Some((vec![address], key));
     }
-    Some((UPDATE_ADDRESS?.to_owned(), UPDATE_PUBLIC_KEY?.to_owned()))
+    release_feed()
+}
+
+/// A release build's feed: freeorbit.org first, then GitHub (D-APP-108).
+fn release_feed() -> Option<(Vec<String>, String)> {
+    let addresses = vec![UPDATE_ADDRESS?.to_owned(), UPDATE_FALLBACK.to_owned()];
+    Some((addresses, UPDATE_PUBLIC_KEY?.to_owned()))
 }
 
 fn ready_of(update: &Update) -> ReadyUpdate {
@@ -66,17 +78,21 @@ fn ready_now(pending: &PendingUpdate) -> Option<ReadyUpdate> {
 
 /// Ask the update address for a newer version, and keep what it offers.
 async fn ask(app: &AppHandle) -> Result<Option<ReadyUpdate>, CommandError> {
-    let Some((address, key)) = feed() else {
+    let Some((addresses, key)) = feed() else {
         return Err(CommandError {
             message: "This build has no update address yet.".into(),
         });
     };
-    let address = Url::parse(&address)?;
+    let endpoints = addresses
+        .iter()
+        .map(|address| Url::parse(address))
+        .collect::<Result<Vec<_>, _>>()?;
     // A debug build accepts a plain http test feed. A release build refuses it.
+    // The updater tries each address in turn until one answers.
     let updater = app
         .updater_builder()
         .pubkey(key)
-        .endpoints(vec![address])?
+        .endpoints(endpoints)?
         .build()?;
     let found = updater.check().await.map_err(|_| CommandError {
         message: "Could not reach the update server. Try again later.".into(),
@@ -164,4 +180,22 @@ pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
                 .into(),
         })?;
     restart(&app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_release_tries_freeorbit_org_then_github_over_https() {
+        let (addresses, key) = release_feed().expect("a release build has a feed");
+        assert_eq!(
+            addresses,
+            [
+                "https://freeorbit.org/app/latest.json",
+                "https://github.com/freeorbit/freeorbit/releases/latest/download/latest.json",
+            ]
+        );
+        assert!(!key.is_empty());
+    }
 }

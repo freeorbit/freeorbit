@@ -4,8 +4,9 @@
 // key, and writes the notes with their footer, after a banner for a
 // pre-release. A final version also gets the
 // updater's latest.json, whose notes are the changelog text only. A
-// pre-release never does, so it can never reach the feed. The feed names
-// each file without an address; publishing to the host adds it.
+// pre-release never does, so it can never reach the feed. The feed gives
+// each file's full address on the release's GitHub page, wherever the feed
+// itself is served from (19j).
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -18,6 +19,27 @@ import { tagVersion } from "./version.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 export const UPDATE_RS = "apps/desktop/src-tauri/src/commands/update.rs";
+/** Where a release's files are downloaded from. */
+export const RELEASES = "https://github.com/freeorbit/freeorbit/releases/download";
+
+/** update.rs's string constant `name`, or null when it is missing or None. */
+export function updateConstant(source, name) {
+  const match = source.match(new RegExp(`^const ${name}: [^=]+=\\s*(?:Some\\()?"([^"]+)"`, "m"));
+  return match ? match[1] : null;
+}
+
+/** Why update.rs's compiled key differs from the key the release is checked with (MOD-347), or null when they agree. */
+export function keyProblem(updateSource, publicKey) {
+  const compiled = updateConstant(updateSource, "UPDATE_PUBLIC_KEY");
+  if (compiled === null) return "update.rs has no UPDATE_PUBLIC_KEY, so no installed copy could check this release.";
+  if (compiled !== publicKey.trim()) return "update.rs's UPDATE_PUBLIC_KEY differs from the UPDATE_PUBLIC_KEY variable, so installed copies would refuse this release.";
+  return null;
+}
+
+/** A release file's full address, by its tag and its file name. */
+export function releaseUrl(tag, name) {
+  return `${RELEASES}/${tag}/${encodeURIComponent(name)}`;
+}
 
 // The updater platform each installer serves, by how its file name ends.
 const INSTALLERS = [
@@ -34,13 +56,13 @@ export function installers(names) {
   });
 }
 
-/** The updater's static feed, with each file named but not addressed. */
+/** The updater's static feed, with each file's full address on its release. */
 export function feed(version, notes, pubDate, signed) {
   return {
     version,
     notes,
     pub_date: pubDate,
-    platforms: Object.fromEntries(signed.map(({ platform, name, signature }) => [platform, { signature, url: name }])),
+    platforms: Object.fromEntries(signed.map(({ platform, name, signature }) => [platform, { signature, url: releaseUrl(`v${version}`, name) }])),
   };
 }
 
@@ -63,6 +85,8 @@ export async function stage(dir, tag, publicKey, { changelog, readme, updateSour
     if (problem) throw new Error(`the signature of ${name} is bad: ${problem}`);
     signed.push({ platform, name, signature });
   }
+  const keyMismatch = keyProblem(updateSource, publicKey);
+  if (keyMismatch) throw new Error(keyMismatch);
   const preRelease = version.includes("-");
   const banner = preRelease ? `${preReleaseBanner(version)}\n\n` : "";
   writeFileSync(join(dir, "notes.md"), `${banner}${notes}\n\n${footer}\n`);

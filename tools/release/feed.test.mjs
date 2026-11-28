@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { feed, installers, stage } from "./feed.mjs";
+import { feed, installers, keyProblem, RELEASES, stage, updateConstant } from "./feed.mjs";
 import { changelogSection, NO_UPDATES, notesFooter, notesProblems, releaseNotes, supportedSystems, updateAddressSet } from "./notes.mjs";
 import { verifyFile } from "./signature.mjs";
 import { signedFolder, testKey, testSignature } from "./test-keys.mjs";
@@ -13,6 +13,7 @@ const CHANGELOG = "# Changelog\n\n## Unreleased\n\n- Next.\n\n## 0.2.0 (2026-11-
 const README = "# App\n\n## Supported systems\n\n- Linux.\n- Windows.\n\nA paragraph after the list.\n\n## Develop\n";
 const NO_ADDRESS = "const UPDATE_ADDRESS: Option<&str> = None;\n";
 const SOURCES = { changelog: CHANGELOG, readme: README, updateSource: NO_ADDRESS };
+const withKey = (key) => ({ ...SOURCES, updateSource: `${NO_ADDRESS}const UPDATE_PUBLIC_KEY: Option<&str> = Some("${key.pub}");\n` });
 const FOOTER = `## Supported systems\n\n- Linux.\n- Windows.\n\n## Updates\n\n${NO_UPDATES}`;
 
 test("a good signature passes, and a changed file, another key, or a changed comment fails", async () => {
@@ -45,24 +46,24 @@ test("each platform needs exactly one installer", () => {
   assert.throws(() => installers(["a.AppImage", "b.AppImage", "a-setup.exe"]), /AppImage, found 2/);
 });
 
-test("the feed names each file with no address", () => {
+test("the feed gives each file its full address on the release", () => {
   const signed = [{ platform: "linux-x86_64", name: "a.AppImage", signature: "c2ln" }];
   assert.deepEqual(feed("0.2.0", "- Notes.", "2026-11-10T00:00:00Z", signed), {
     version: "0.2.0",
     notes: "- Notes.",
     pub_date: "2026-11-10T00:00:00Z",
-    platforms: { "linux-x86_64": { signature: "c2ln", url: "a.AppImage" } },
+    platforms: { "linux-x86_64": { signature: "c2ln", url: "https://github.com/freeorbit/freeorbit/releases/download/v0.2.0/a.AppImage" } },
   });
 });
 
 test("a final version is staged with notes and latest.json", async () => {
   const key = testKey();
   const dir = signedFolder(key);
-  const result = await stage(dir, "v0.2.0", key.pub, SOURCES, new Date("2026-11-10T12:00:00.123Z"));
+  const result = await stage(dir, "v0.2.0", key.pub, withKey(key), new Date("2026-11-10T12:00:00.123Z"));
   assert.equal(result.preRelease, false);
   const written = JSON.parse(readFileSync(join(dir, "latest.json"), "utf8"));
   assert.equal(written.pub_date, "2026-11-10T12:00:00Z");
-  assert.equal(written.platforms["windows-x86_64"].url, "App_0.2.0_x64-setup.exe");
+  assert.equal(written.platforms["windows-x86_64"].url, "https://github.com/freeorbit/freeorbit/releases/download/v0.2.0/App_0.2.0_x64-setup.exe");
   assert.equal(written.notes, "- Faster scan.");
   assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `- Faster scan.\n\n${FOOTER}\n`);
 });
@@ -70,7 +71,7 @@ test("a final version is staged with notes and latest.json", async () => {
 test("a pre-release is staged with notes and never a feed", async () => {
   const key = testKey();
   const dir = signedFolder(key, "0.3.0-rc.1");
-  const result = await stage(dir, "v0.3.0-rc.1", key.pub, SOURCES);
+  const result = await stage(dir, "v0.3.0-rc.1", key.pub, withKey(key));
   assert.equal(result.preRelease, true);
   assert.equal(existsSync(join(dir, "latest.json")), false);
   assert.equal(readFileSync(join(dir, "notes.md"), "utf8"), `> Pre-release for testing. Install it by hand. It may change before 0.3.0.\n\n- Next.\n\n${FOOTER}\n`);
@@ -117,4 +118,18 @@ test("notes that break the template say which line", () => {
   assert.match(found("Sum.\n\n### Fixed\n- E2E-022: a crash."), /without internal IDs/);
   assert.match(found("Sum, from chunk 19j.\n\n### New\n- A."), /without internal IDs/);
   assert.deepEqual(notesProblems("Uses UTF-8 and Windows 10.\n\n### New\n- A."), []);
+});
+
+test("update.rs's key must be the key a release is checked with (MOD-347)", async () => {
+  const key = testKey();
+  assert.equal(keyProblem(withKey(key).updateSource, key.pub), null);
+  assert.match(keyProblem(NO_ADDRESS, key.pub), /has no UPDATE_PUBLIC_KEY/);
+  assert.match(keyProblem(withKey(key).updateSource, testKey(Buffer.from("2222222222222222", "hex")).pub), /differs/);
+  await assert.rejects(stage(signedFolder(key), "v0.2.0", key.pub, SOURCES), /has no UPDATE_PUBLIC_KEY/);
+});
+
+test("update.rs's GitHub fallback is the latest release of the repo the feed addresses (MOD-347)", () => {
+  const source = readFileSync(new URL("../../apps/desktop/src-tauri/src/commands/update.rs", import.meta.url), "utf8");
+  assert.equal(updateConstant(source, "UPDATE_FALLBACK"), RELEASES.replace(/\/download$/, "/latest/download/latest.json"));
+  assert.match(updateConstant(source, "UPDATE_ADDRESS"), /^https:\/\/freeorbit\.org\/app\/latest\.json$/);
 });
