@@ -388,6 +388,8 @@ body:has(.ai-panel) .statusbar {
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-bg);
+  /* The star takes the button's own color on the accent. */
+  --icon-star: currentColor;
 }
 
 /* A page's header keeps clear of the button. */

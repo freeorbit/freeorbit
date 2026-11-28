@@ -10,7 +10,7 @@ The list below is the ui-kit's map, in `packages/ui-kit/src/content/Icon/Icon.ts
 - **The frames draw the same glyphs**, from `shared/icons.css`, which `tools/design/icons.mjs` writes.
 - **Colors.** A status takes its status color; a row's mark takes the color of what it means, in [the Breeze look](looks/breeze.md#colors-of-the-row-icons). Every other icon takes its text's color.
 - **Held by a check.** `node tools/design/icon-set.mjs`, in `pnpm check`, fails a concept or glyph the map and this list disagree on, a glyph two concepts share, a frame drawing a glyph no concept names, and a page importing Lucide (D-DS-160). `icons.css` is built from the map and the kept list, so it cannot drift.
-- **Counted 2026-11-26.** 75 concepts, each its own glyph, and 8 kept for later.
+- **Counted 2026-11-26.** 75 concepts, each its own glyph, and 8 kept for later. The Freeorbit look draws 8 of them its own way, [below](#the-freeorbit-looks-own-glyphs).
 
 ## The set
 
@@ -123,6 +123,26 @@ Drawn on the importance frames, locked by D-DS-154 and D-DS-155, and colored by 
 | `taskDeleteAccount` | `user-x` | Delete account suggested | `--color-status-failed` |
 | `requestCopy` | `file-input` | A request for a copy of my data | its text |
 | `requestDelete` | `file-x` | A request to delete my data | its text |
+
+## The Freeorbit look's own glyphs
+
+The Freeorbit look draws eight concepts with glyphs of its own, hand-drawn for its space theme (D-DS-174). Every other concept, and every concept in Breeze, stays Lucide (D-DS-169). The concept, its Lucide glyph, and what it means stay as above; only the drawing changes.
+
+| Concept | Drawn as |
+| --- | --- |
+| `mail` | An envelope rising on an orbit |
+| `dataRequests` | A dish taking a satellite's signal |
+| `catalog` | A constellation of four stars |
+| `assistant` | One four-point star, in the star yellow (D-DS-175) |
+| `running` | A satellite round its planet; where a busy mark turns, the whole glyph turns |
+| `move` | A transfer from one planet to the next |
+| `finish` | A ringed planet, arrived |
+| `activity` | A satellite parked on its orbit |
+
+- **The shapes** are in `packages/ui-kit/src/content/Icon/freeorbitGlyphs.ts`, on Lucide's 24px grid, round ends, and the look's stroke, so they sit beside the Lucide icons.
+- **The look picks.** `Icon` draws both glyphs, and the look's `--icon-own` and `--icon-standard` show one. Frames get the same shapes from `icons.css`, under the Lucide glyph's name.
+- **Colour.** Each takes its text's colour, as every icon does, except the Assistant's star: `--icon-star`, the star yellow, and its button's own colour when the button is on.
+- **Another one** needs a decision, as [Adding an icon](#adding-an-icon) says, and a drawing Ken has seen.
 
 ## Kept for later
 

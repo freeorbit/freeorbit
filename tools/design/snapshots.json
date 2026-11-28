@@ -146,8 +146,8 @@
    "decision": "D-DS-166"
   },
   "Button: danger, busy": {
-   "picture": "242e5ddbf04618ba",
-   "decision": "D-DS-166"
+   "picture": "605df4fbd6ec7a29",
+   "decision": "D-DS-174"
   },
   "Button: danger, disabled": {
    "picture": "cde6af2f3147b699",
@@ -170,8 +170,8 @@
    "decision": "D-DS-166"
   },
   "Button: outline, busy": {
-   "picture": "bd1b97d534953cab",
-   "decision": "D-DS-166"
+   "picture": "e02acb5df896cf3b",
+   "decision": "D-DS-174"
   },
   "Button: outline, disabled": {
    "picture": "f9df2abbfa853bc7",
@@ -194,8 +194,8 @@
    "decision": "D-DS-166"
   },
   "Button: plain, busy": {
-   "picture": "5697bd5d7304a990",
-   "decision": "D-DS-166"
+   "picture": "ca1581a0369d7080",
+   "decision": "D-DS-174"
   },
   "Button: plain, disabled": {
    "picture": "5d5f7b1ecb41d653",
@@ -218,8 +218,8 @@
    "decision": "D-DS-166"
   },
   "Button: primary, busy": {
-   "picture": "8bf752623f66036e",
-   "decision": "D-DS-166"
+   "picture": "bfcd66b95a0fdbd4",
+   "decision": "D-DS-174"
   },
   "Button: primary, disabled": {
    "picture": "d11007b7cdd528d0",
@@ -242,8 +242,8 @@
    "decision": "D-DS-166"
   },
   "Button: quiet, the default, busy": {
-   "picture": "ff122bd1219e847a",
-   "decision": "D-DS-166"
+   "picture": "855d383bb3e05cf2",
+   "decision": "D-DS-174"
   },
   "Button: quiet, the default, disabled": {
    "picture": "d372e4d35ede6ca0",
@@ -274,8 +274,8 @@
    "decision": "D-DS-166"
   },
   "Button: small, busy": {
-   "picture": "083836926fa1e733",
-   "decision": "D-DS-166"
+   "picture": "6d84b960d313e127",
+   "decision": "D-DS-174"
   },
   "Button: small, disabled": {
    "picture": "313e3a59514f3352",
@@ -298,8 +298,8 @@
    "decision": "D-DS-166"
   },
   "Button: solid danger, busy": {
-   "picture": "285aec8374cca344",
-   "decision": "D-DS-166"
+   "picture": "41387a110e4c31a7",
+   "decision": "D-DS-174"
   },
   "Button: solid danger, disabled": {
    "picture": "98e88cad4626a776",
@@ -342,8 +342,8 @@
    "decision": "D-DS-166"
   },
   "Button: text, busy": {
-   "picture": "c6a78eefe69332a2",
-   "decision": "D-DS-166"
+   "picture": "258ced2ed4a0816d",
+   "decision": "D-DS-174"
   },
   "Button: text, disabled": {
    "picture": "ec5f913fb7f2ea84",
@@ -518,8 +518,8 @@
    "decision": "D-DS-171"
   },
   "ConfirmDialog: busy": {
-   "picture": "b16cbf2eb51448d3",
-   "decision": "D-DS-166"
+   "picture": "50b84717477f30de",
+   "decision": "D-DS-174"
   },
   "ConfirmDialog: confirm waits, and nothing to cancel": {
    "picture": "41ee76f581abe802",
@@ -530,8 +530,8 @@
    "decision": "D-DS-166"
   },
   "ConfirmDialog: primary, with a head, a tag, and a third action": {
-   "picture": "26b3650e45d28d98",
-   "decision": "D-DS-166"
+   "picture": "ad61b7c4e0802e97",
+   "decision": "D-DS-174"
   },
   "DateField: a day": {
    "picture": "f1cea5e85837cfca",
@@ -662,8 +662,8 @@
    "decision": "D-DS-166"
   },
   "GroupBox: with an icon and a tag": {
-   "picture": "3e0591ecbc8ab76b",
-   "decision": "D-DS-166"
+   "picture": "d19bb35cc968621a",
+   "decision": "D-DS-174"
   },
   "Guide: a pasted note": {
    "picture": "7001107f4b95e53e",
@@ -710,8 +710,8 @@
    "decision": "D-DS-166"
   },
   "GuideTabs: adding, busy": {
-   "picture": "2b208f7a87001474",
-   "decision": "D-DS-166"
+   "picture": "b70eec95b785d92f",
+   "decision": "D-DS-174"
   },
   "GuideTabs: in one box, with its guide and Add a task": {
    "picture": "bdbb256f53a0ac89",
@@ -762,20 +762,20 @@
    "decision": "D-DS-166"
   },
   "Icon: every concept": {
-   "picture": "af51344e759ad0e2",
-   "decision": "D-DS-166"
+   "picture": "89488943c5beae93",
+   "decision": "D-DS-174"
   },
   "Icon: large": {
-   "picture": "9db751f116caacec",
-   "decision": "D-DS-166"
+   "picture": "959619dcd84f56f9",
+   "decision": "D-DS-174"
   },
   "Icon: medium": {
-   "picture": "16669b1b9015e3cd",
-   "decision": "D-DS-166"
+   "picture": "647c89146f0d7a4d",
+   "decision": "D-DS-174"
   },
   "Icon: small, the default": {
-   "picture": "fa6ef7bcbe1a76d3",
-   "decision": "D-DS-166"
+   "picture": "bd5cad9943e73a3e",
+   "decision": "D-DS-174"
   },
   "Icon: tone done": {
    "picture": "85b7df8aaeb44e87",
@@ -1166,8 +1166,8 @@
    "decision": "D-DS-166"
   },
   "SelectableRow: card row, icon and tag": {
-   "picture": "4336b981740a1544",
-   "decision": "D-DS-166"
+   "picture": "3ccc215e48bb5e6a",
+   "decision": "D-DS-174"
   },
   "SelectableRow: card row, pressed": {
    "picture": "70aef0f948b9cf2a",

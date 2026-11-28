@@ -4,6 +4,9 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-175 | 2026-11-29 | Freeorbit draws its Assistant star in the star yellow, the one icon not in its text's colour; Breeze keeps Lucide's sparkles in the text's colour. | Ken, ch59-drawings page, 2026-11-29: the look's single highlight finds the assistant at a glance. | active |
+| D-DS-174 | 2026-11-29 | Freeorbit hand-draws eight icons: Uplink, Downlink, Catalog, Assistant, Running, Move, Finish, and Nothing running; status marks and Settings stay Lucide. | Ken, ch59-start page, 2026-11-29: where the look shows most and a new drawing keeps the meaning. | active |
+| D-DS-173 | 2026-11-29 | Both looks draw their own title bar, its window buttons in the page's header row with no extra bar; a setting, Use the system title bar, hides ours. | Ken, ch59-start page, 2026-11-29: the app runs on Windows and macOS too, not only KDE; the setting is the way out. | active |
 | D-DS-172 | 2026-11-29 | A Switch says On or Off itself with showState: the word follows the track, --space-2 away, in the row's text; a settings row writes no word of its own (MOD-364). | Ken, on CH-60's screen review page, 2026-11-29: accepted the two gallery samples and Settings drawn the same as before. | active |
 | D-DS-171 | 2026-11-29 | In the Freeorbit look a tick box keeps 3px corners, a rounded square, so it never reads as a radio's circle; the look's other corners stay as they are. | Ken, ch58-tick-box page, 2026-11-29: shape is the cue between a tick box and a radio. | active |
 | D-DS-170 | 2026-11-29 | The milestone glow shows when a plugin part turns Done on its overview and when a move finishes; every checkbox, and a row turning Done, draws its tick. | Rare enough to mean something over weeks, and one tick rule everywhere. Ken, CH-58, 2026-11-29. | active |

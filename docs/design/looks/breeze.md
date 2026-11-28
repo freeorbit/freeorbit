@@ -83,7 +83,9 @@ Corners come in three variants of this look: Square, its own, and Round (APP-26)
 
 ## Icons
 
-Lucide (`lucide-react`), line icons with a 1.75 stroke.
+Lucide (`lucide-react`), line icons with a 1.75 stroke, for every concept: Breeze draws none of its own (D-DS-169).
+
+Its title bar's buttons follow KDE's Breeze window buttons: chevrons for Minimize and Maximize, a diamond for Restore, and a red circle behind Close on hover ([shell.md](../pieces/shell.md#title-bar), D-DS-173).
 
 | Place | Size |
 | --- | --- |

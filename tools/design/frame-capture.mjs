@@ -149,6 +149,8 @@ export function pageScript(root, icons, styled = []) {
     else if (el.value) d.setAttribute("value", el.value);
   });
   for (const svg of clone.querySelectorAll("svg")) {
+    /* A look's own glyph: icons.css paints it from the Lucide one's class (D-DS-174). */
+    if (svg.hasAttribute("data-own-glyph")) { svg.remove(); continue; }
     const cls = svg.getAttribute("class") || "";
     const names = (cls.match(/lucide-[a-z0-9-]+/g) || []).map((x) => x.slice(7));
     const name = names.find((n) => known.has(n)) || names.find((n) => n !== "icon") || "circle";

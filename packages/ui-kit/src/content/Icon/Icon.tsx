@@ -77,7 +77,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { createElement, type ReactNode } from "react";
+
 import { Tooltip } from "../Tooltip/Tooltip.tsx";
+import { FREEORBIT_GLYPHS, type GlyphShape } from "./freeorbitGlyphs.ts";
 import styles from "./Icon.module.css";
 
 /**
@@ -168,6 +171,9 @@ export type IconName = keyof typeof ICONS;
 /** Every concept, for the gallery's sample of them all (MOD-331). */
 export const ICON_NAMES = Object.keys(ICONS) as IconName[];
 
+/** The Freeorbit look's own glyphs, by concept (D-DS-174). */
+const OWN: Partial<Record<IconName, readonly GlyphShape[]>> = FREEORBIT_GLYPHS;
+
 /** Each size's default; the look's `--icon-size-*` tokens set what is drawn (docs/design/looks/breeze.md). */
 const SIZES = { small: 16, medium: 18, large: 22 } as const;
 
@@ -195,7 +201,17 @@ export function Icon({
 }) {
   const Glyph = ICONS[name];
   const className = tone ? `${styles.icon} ${styles[size]} ${styles[tone]}` : `${styles.icon} ${styles[size]}`;
-  const glyph = <Glyph size={SIZES[size]} aria-hidden focusable={false} className={className} />;
+  const own = OWN[name];
+  const lucide = <Glyph size={SIZES[size]} aria-hidden focusable={false} className={own ? `${className} ${styles.standard}` : className} />;
+  // A look with its own glyph for the concept shows it in Lucide's place (D-DS-169, D-DS-174).
+  const glyph = own ? (
+    <>
+      {lucide}
+      <OwnGlyph shapes={own} size={SIZES[size]} className={`${className} ${styles.own}${name === "assistant" && !tone ? ` ${styles.star}` : ""}`} />
+    </>
+  ) : (
+    lucide
+  );
   if (!label) return glyph;
   return (
     <Tooltip text={label} describes={false}>
@@ -203,5 +219,39 @@ export function Icon({
         {glyph}
       </span>
     </Tooltip>
+  );
+}
+
+/** SVG's attribute names as React's: stroke-width is strokeWidth. */
+const reactName = (attr: string) => attr.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+
+function shapes(list: readonly GlyphShape[]): ReactNode[] {
+  return list.map(([tag, attrs, children], i) => {
+    const props: Record<string, string | number> = { key: i };
+    for (const [k, v] of Object.entries(attrs)) props[reactName(k)] = v;
+    return createElement(tag, props, children ? shapes(children) : undefined);
+  });
+}
+
+/** A look's own glyph, drawn as Lucide draws: 24px grid, round ends, the current color. Capture skips it (data-own-glyph). */
+function OwnGlyph({ shapes: list, size, className }: { shapes: readonly GlyphShape[]; size: number; className: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      focusable={false}
+      className={className}
+      data-own-glyph=""
+    >
+      {shapes(list)}
+    </svg>
   );
 }

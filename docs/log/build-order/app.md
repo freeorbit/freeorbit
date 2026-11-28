@@ -34,9 +34,12 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-59
 
-- Choose the key icons with Ken, by where each shows and what it means, then draw them for the Freeorbit look (D-DS-169).
-- The look picks a glyph per concept; Breeze, and every icon not chosen, stays Lucide.
-- `media/` is shot again after it, with CH-58's motion.
+- Done 2026-11-29: Freeorbit's eight own glyphs ([icons.md](../../design/icons.md#the-freeorbit-looks-own-glyphs)), and the title bar drawn for both looks ([shell.md](../../design/pieces/shell.md#title-bar)); the screen review deferred to after CH-61.
+
+### CH-61
+
+- Build CH-59's title bar: `decorations: false`, drag areas, the window's buttons, the window menu through GTK, and Use the system title bar, which needs a restart ([title-bar.md](../../research/title-bar.md)).
+- First a short test on KDE Wayland and X11 with the app's tao, before building on it.
 
 ### CH-50
 

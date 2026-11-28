@@ -18,6 +18,7 @@ Every icon the app draws, named by what it stands for. One concept has one icon 
 - **A tone** colors a mark by what it means (D-DS-153): `done` for checked, `waiting` for waiting on you, `failed` only for delete, `muted` for nothing there. The look's table is in [Breeze](../looks/breeze.md#colors-of-the-row-icons).
 - **Decoration.** It is hidden from screen readers. An icon-only button carries the name.
 - **A mark.** With a `label`, it stands alone on a list row (D-DS-150): the label is its name, read aloud with its row, and shows as a tooltip on hover. It takes no focus (D-DS-161).
+- **A look's own glyph.** For a concept the look draws itself, `Icon` draws both its glyph and Lucide's, and the look's `--icon-own` and `--icon-standard` show one; `--icon-star` colours the Freeorbit Assistant's star ([icons.md](../icons.md#the-freeorbit-looks-own-glyphs)).
 - **A new concept** is added to the map in `Icon.tsx`. A page never imports the icon library.
 
 ## SelectableRow

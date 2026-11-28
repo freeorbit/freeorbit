@@ -459,6 +459,7 @@ Acceptance:
 - The choice is still in effect the next time I open the app. It does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
 - Reset to defaults keeps every look and theme I installed or loaded; it only stops using them.
+- Each look draws the window's title bar, with the window's buttons in the page's header row. Under Appearance, Use the system title bar shows my system's own frame instead, from the next time the app opens.
 
 ### APP-40. Find and install a community look or theme
 

@@ -1,8 +1,42 @@
 # Pieces: shell
 
-The parts of the window around every page: the sidebar, the status bar, and the assistant button and panel. They are drawn in `apps/desktop/src/shell/`, not in the ui-kit (gap 31), and were read from its styles on 2026-11-22.
+The parts of the window around every page: the title bar, the sidebar, the status bar, and the assistant button and panel. They are drawn in `apps/desktop/src/shell/`, not in the ui-kit (gap 31), and were read from its styles on 2026-11-22.
 
 How each looks in each state is in [states.md](../states.md#the-rules), and the sizes of the window's fixed parts in [spacing.md](../spacing.md#fixed-sizes).
+
+## Title bar
+
+The app draws the window's title bar itself, in both looks, with no bar of its own: the window's buttons sit in the page's header row (D-DS-173). Drawn in CH-59; CH-61 builds it ([research](../../research/title-bar.md)).
+
+| Part | Drawn as |
+| --- | --- |
+| Window buttons | Minimize, Maximize, and Close, fixed in the window's top right corner, 6px down and 8px in, 4px apart. Maximized, Maximize becomes Restore. |
+| Drag area | The sidebar's brand row, and the page header's empty space. A double-click there maximizes or restores; a right-click opens the system's window menu. |
+| Assistant button | Moves left of the window buttons, by their width and `--space-3`, and up to line up with them. |
+
+| Button | Freeorbit | Breeze, after KDE's Breeze |
+| --- | --- | --- |
+| Size | 28px, `--radius` corners | 24px circle |
+| Minimize | A line | A chevron down |
+| Maximize | A rounded square | A chevron up |
+| Restore | Two rounded squares | A diamond |
+| Close | A cross | A cross |
+| Icon | 16px, `--icon-stroke`, secondary text | 16px, 1.5 stroke, secondary text |
+| Hover, pressed | `--color-tint-strong`, text color | The same |
+| Close hover | The danger fill, `--color-on-accent` text | The danger fill, white text |
+| Window not focused | Muted text | Muted text |
+
+- **Read aloud.** Each is a button named Minimize, Maximize or Restore, and Close, with a tooltip in the same words. They take focus in the window's tab order, after the page.
+- **The system's frame.** Under Appearance, Use the system title bar hides these buttons and the drag area, and the system draws its frame, from the next time the app opens (APP-39).
+- **macOS** keeps its own traffic lights over the drag area, at the left; the buttons are not drawn there.
+- **The icons** are the window's, not concepts, so they are not in the icon map ([icons.md](../icons.md)). Their shapes, on the 24px grid, as Ken accepted them (ch59-drawings, 2026-11-29):
+
+| Glyph | Freeorbit | Breeze |
+| --- | --- | --- |
+| Minimize | `M6.5 12h11` | `m6.5 9.5 5.5 5.5 5.5-5.5` |
+| Maximize | a rect at 6.5, 6.5, 11 by 11, rx 2.5 | `m6.5 14.5 5.5-5.5 5.5 5.5` |
+| Restore | a rect at 6.5, 9, 8.5 by 8.5, rx 2, and `M9.5 6.5h6A2.5 2.5 0 0 1 18 9v6` | `M12 6.5 17.5 12 12 17.5 6.5 12Z` |
+| Close | `m7 7 10 10M17 7 7 17` | `m7 7 10 10M17 7 7 17` |
 
 ## Sidebar
 
