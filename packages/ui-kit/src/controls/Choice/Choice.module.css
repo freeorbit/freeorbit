@@ -23,6 +23,25 @@
   pointer-events: none;
 }
 
+/* A tick box's or a radio's real control lies over the drawn one and takes the
+   click itself, so a click on the box works with no label around it, such as
+   in a table row whose label is another cell. Invisible, it draws nothing. */
+.choice > .native {
+  top: var(--space-1);
+  left: 0;
+  z-index: 1;
+  width: var(--check-size, var(--mark-size));
+  height: var(--check-size, var(--mark-size));
+  cursor: inherit;
+  pointer-events: auto;
+}
+
+.choice > .native[type="radio"] {
+  top: 0;
+  width: var(--radio-size, 16px);
+  height: var(--radio-size, 16px);
+}
+
 .words {
   min-width: 0;
   overflow-wrap: anywhere;
