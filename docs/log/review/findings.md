@@ -1,21 +1,14 @@
 # Review findings
 
-Last reviewed: 7510e431 on 2026-11-28, diff.
-Deep reviewed: 59d25efd on 2026-11-27.
-Deferred: 2 times, last at 4abc4ae1 on 2026-11-28.
+Last reviewed: 092745a4 on 2026-11-28, diff, plus uncommitted changes.
+Deep reviewed: 092745a4 on 2026-11-28.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `56b07a48..7510e431` | 2026-11-28 | diff |
-| `96b9c8ed..abe33d85` | 2026-11-28 | diff |
-| `35f82b44..7b5bf486` and uncommitted | 2026-11-28 | diff |
-| `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
-| `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
-| `d44b00e4..d44b00e4` and uncommitted | 2026-11-27 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -33,14 +26,25 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-337](#mod-337) | Low | accepted | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
+| [MOD-355](#mod-355) | Low | accepted | Suggest categories takes its date from the guides' store | plugins/uplink/backend/src/services/suggest/mod.rs:137 |
+| [CMT-093](#cmt-093) | Low | accepted | Uplink's data-model index is stale after 0008 | docs/plugins/uplink/data-model.md:8 |
+| [CMT-092](#cmt-092) | Low | accepted | A stale doc line sits above Choices, and choices() has none | plugins/uplink/backend/src/services/placement/mod.rs:416 |
+| [TEST-069](#test-069) | Low | accepted | Three merge tests differ only in their rows | plugins/uplink/backend/src/services/store/parts/tests.rs:103 |
+| [ERR-094](#err-094) | Low | accepted | Suggest categories checks for a running job, then starts one, with no lock | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:170 |
+| [MOD-354](#mod-354) | Low | accepted | SuggestDialog lives in guides/ and copies FetchDialog's sent list | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:59 |
+| [PERF-089](#perf-089) | Low | accepted | Moving a service to a category reads and places the whole checklist to check one key, then reads it again | plugins/uplink/backend/src/services/placement/moves.rs:125 |
+| [PERF-088](#perf-088) | Low | accepted | Confirm all prepares set_category's statement again for each service, three statements a service | plugins/uplink/backend/src/services/store/order.rs:72 |
+| [PERF-087](#perf-087) | Low | accepted | Find new reads every finished run service's cost on each open, and sums them again for each row | plugins/uplink/backend/src/services/guides/list.rs:146 |
+| [PERF-086](#perf-086) | High | accepted | Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause | plugins/uplink/backend/src/services/store/mod.rs:264 |
+| [SEC-117](#sec-117) | Medium | accepted | Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:26 |
+| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
 | [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
-| [MOD-337](#mod-337) | Low | deferred | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
-| [MOD-332](#mod-332) | Low | accepted | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
@@ -50,7 +54,6 @@ Three groups, by what is left to do:
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
 | [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
-| [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
 | [MOD-315](#mod-315) | Low | deferred | The launch choice maps its words by hand while look.rs has a macro for it | crates/core/src/storage/settings.rs:286 |
@@ -90,42 +93,231 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-348](#mod-348) | Low | fixed | Display discovery shells out to ls and sleep where Node has built-ins | tools/capture/capture.mjs (startDisplay) |
-| [ERR-093](#err-093) | Low | fixed | Ctrl-C during a capture stops the display but leaves the app running | tools/capture/capture.mjs (main's SIGINT handler) |
-| [SEC-115](#sec-115) | Low | fixed | The feed pushed to freeorbit.org is not tied to its tag or checked against the live feed | tools/release/publish.mjs:52, .github/workflows/publish.yml:84 |
-| [TEST-067](#test-067) | Low | fixed | The two-address feed and the site push step have no test | apps/desktop/src-tauri/src/commands/update.rs:52, .github/workflows/publish.yml:76 |
-| [MOD-347](#mod-347) | Medium | fixed | The app's public key and release address each live in two places, unchecked | apps/desktop/src-tauri/src/commands/update.rs:24, tools/release/feed.mjs:23 |
-| [SEC-114](#sec-114) | Low | fixed | pnpm dev pulls and runs unpinned :latest SearXNG images | tools/searxng/compose.yml:6 |
-| [STD-020](#std-020) | Info | fixed | plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0 | packages/plugin-client/src/bindings.ts:1 |
-| [DATA-005](#data-005) | Low | fixed | The Uplink data-model index omits guide_task_pick | docs/plugins/uplink/data-model.md:25 |
-| [CMT-090](#cmt-090) | Low | fixed | Two comments above reviewServices say the same thing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:139 |
-| [MOD-343](#mod-343) | Low | fixed | Review's services are grouped twice, in GuidesTab and in Review | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:140 |
-| [MOD-342](#mod-342) | Low | fixed | The three run tasks are named in several places, and the store matches raw strings | plugins/uplink/backend/src/services/guide_store/store.rs:276 |
-| [MOD-340](#mod-340) | Info | fixed | The answer categories are listed again in migration 0007's check | plugins/uplink/backend/migrations/0007-category-suggestion.sql:8 |
-| [MOD-339](#mod-339) | Low | fixed | placement.rs is past the size line and holds two jobs | plugins/uplink/backend/src/services/placement.rs:1 |
-| [PERF-085](#perf-085) | Low | fixed | Confirm checks each named service against a list with a linear scan | plugins/uplink/backend/src/services/suggest/mod.rs:172 |
-| [SEC-113](#sec-113) | Low | fixed | Suggest categories caps the name but not the domains it sends | plugins/uplink/backend/src/services/suggest/request.rs:31 |
-| [ERR-092](#err-092) | Medium | fixed | Confirm turns every database error into no suggestion | plugins/uplink/backend/src/services/store/suggestion.rs:60 |
-| [CMT-088](#cmt-088) | Low | fixed | checklistRows.ts keeps a doc comment for the constant MOD-329 removed | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:3 |
-| [CMT-087](#cmt-087) | Low | fixed | The open row's first chips are the first hosts in sort order, not one for each part | plugins/uplink/ui/src/pages/accounts/guide/ServiceGuide.tsx:127 |
-| [TEST-065](#test-065) | Low | fixed | The split tests are written twice, in the plugin and in test data | plugins/uplink/tools/testdata/src/discover/tests.rs:307 |
-| [TEST-064](#test-064) | Low | fixed | Which part's unsubscribe link a merged row keeps has no test | plugins/uplink/backend/src/services/scan/organizations/mod.rs:169 |
-| [NAME-031](#name-031) | Low | fixed | Joined and merged name the same row | plugins/uplink/backend/src/services/store/mod.rs:125 |
-| [NAME-030](#name-030) | Low | fixed | Uplink's code now calls a service a company, Downlink's word | plugins/uplink/backend/src/services/store/company/mod.rs:1 |
-| [DATA-004](#data-004) | Low | fixed | A one-column check is named, which FREE-NAME leaves unnamed | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:13 |
-| [DATA-003](#data-003) | Low | fixed | 0005's undo note says to drop a column SQLite will not drop | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:5 |
-| [DATA-002](#data-002) | Low | fixed | Migration 0005 mixes a schema change with filling in data | plugins/uplink/backend/migrations/0005-one-row-per-company.sql:20 |
-| [MOD-338](#mod-338) | Low | fixed | discover/mail.rs is 682 lines, over 600 | plugins/uplink/tools/testdata/src/discover/mail.rs:1 |
-| [MOD-336](#mod-336) | Low | fixed | The join's case-blind name match is not the one adding by name uses (D-GM-205) | plugins/uplink/backend/src/services/store/company/mod.rs:28 |
-| [MOD-335](#mod-335) | Low | fixed | The shown rule and the row-and-its-parts rule are retyped inline beside their constants | plugins/uplink/backend/src/services/store/company/mod.rs:36 |
-| [PERF-084](#perf-084) | Medium | fixed | The first join after a scan takes 64 s at 100,000 stored organizations | plugins/uplink/backend/src/services/store/company/mod.rs:25 |
-| [SEC-112](#sec-112) | Medium | fixed | A stranger's lookalike domain can join a real company's row and lead it | plugins/uplink/backend/src/services/store/company/mod.rs:25 |
-| [TEST-063](#test-063) | Low | fixed | The icon-set tests leave two of the check's failures untested | tools/design/icon-set.test.mjs:45 |
-| [MOD-331](#mod-331) | Low | fixed | The gallery retypes every icon concept by hand | apps/desktop/src/gallery/samples/content.tsx:6 |
-| [CMT-086](#cmt-086) | Low | fixed | icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones | tools/design/icons.mjs:9; tools/design/icons.mjs:93 |
-| [ERR-091](#err-091) | Low | fixed | The gallery's missing-icon failure tells you to edit a list that no longer exists | tools/design/kit-pieces.mjs:134 |
+| [MOD-356](#mod-356) | Low | fixed | Pushing to the site repo is written twice, with different retries | .github/workflows/site.yml:48 |
+| [MOD-353](#mod-353) | Low | fixed | Unused names on the site | site/src/links.ts:6 |
+| [MOD-352](#mod-352) | Low | fixed | The site's light theme is written twice in tokens.css | site/src/styles/tokens.css:28 |
+| [CMT-091](#cmt-091) | Low | fixed | site.css says every value is a token, but several are not | site/src/styles/site.css:1 |
+| [MOD-351](#mod-351) | Low | fixed | site.css is 1031 lines in one file | site/src/styles/site.css:1 |
+| [TEST-068](#test-068) | Low | fixed | The site's download logic has no test, and no check type-checks site/ | site/src/scripts/site.ts:123 |
+| [MOD-350](#mod-350) | Low | fixed | The site retypes the release address and the feed's platform names, with nothing checking them | site/src/scripts/site.ts:114 |
+| [MOD-349](#mod-349) | Low | fixed | The release version tools list the workspace folders by hand and miss site/ | tools/release/version.mjs:15 |
+| [STD-023](#std-023) | Info | fixed | hot-paths.md lists no path or budget for the new freeorbit.org pages | docs/app/hot-paths.md |
+| [STD-022](#std-022) | Low | fixed | The update check waits on the network with no timeout, so a hung freeorbit.org never falls back to GitHub | apps/desktop/src-tauri/src/commands/update.rs:92 |
+| [STD-021](#std-021) | Low | fixed | The site build runs its dependencies' code in the job that then holds the site deploy key | .github/workflows/site.yml:43 |
+| [SEC-118](#sec-118) | Low | fixed | The feed push skips its rollback check when it cannot read freeorbit.org's feed | .github/workflows/publish.yml:88 |
+| [MOD-332](#mod-332) | Low | fixed | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
 
 ## Open
+
+### MOD-337
+
+**Every open-row action is passed by hand through four files**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ADD |
+| Note | 2026-11-28: CH-42's Confirm took the same open-row path (Accounts.tsx:227 to Checklist.tsx:26,44,97 to OpenService.tsx:38,51,99); Checklist now takes 15 props. Its deferral trigger has passed. |
+| Found | 2026-11-27 |
+| Evidence | Split touched useChecklistActions, Accounts, Checklist, OpenService, and ServiceGuide; Checklist passes onCategory, onStatus, onSplit and onGuideChanged through unused, and takes 14 props. |
+| Why it matters | Each new action on the open service costs a prop in three signatures and a wrapper. |
+| Suggestion | Give OpenService the actions object, or an OpenServiceActions type. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### MOD-355
+
+**Suggest categories takes its date from the guides' store**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-28 |
+| Evidence | suggest/mod.rs:137 calls guide_store::today(ctx), a one-line forwarder to Clock::today_text; placement/mod.rs:280 calls Clock::today_text directly. |
+| Why it matters | Suggest depends on the guides feature for a shared clock, and the same day is reached two ways. |
+| Suggestion | Call Clock::today_text in suggest, as placement does. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### CMT-093
+
+**Uplink's data-model index is stale after 0008**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-11-28 |
+| Evidence | data-model.md:8 says 56 tables; the migrations create 57 and the parts table lists 57; the Since list at :146 stops at 0007; :66 says 'joins each row's company', which NAME-030 gave back to Downlink. |
+| Why it matters | The index is what the CS-DATA check and readers start from. |
+| Suggestion | Say 57, add 0008 to Since, and write 'merged row' at :66. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### CMT-092
+
+**A stale doc line sits above Choices, and choices() has none**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Found | 2026-11-28 |
+| Evidence | placement/mod.rs:416-417 stacks two /// lines; the first describes the moved field, which has its own comment at :419; pub(crate) fn choices at :428 has none. |
+| Why it matters | Rustdoc joins them into a muddled description, and the function goes undocumented. |
+| Suggestion | Move the first line to choices() and reword it. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### TEST-069
+
+**Three merge tests differ only in their rows**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Found | 2026-11-28 |
+| Evidence | parts/tests.rs:103, :332, and :355 each seed two orgs, call merge_parts, and assert merged[lead] == [lead, part]. |
+| Why it matters | The rubric asks for one test over rows, each row saying what it shows. |
+| Suggestion | One test looping over (case, a, b, want) rows, as reply.rs's tests do. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### ERR-094
+
+**Suggest categories checks for a running job, then starts one, with no lock**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Found | 2026-11-28 |
+| Evidence | accounts.rs:170-179 checks job(...).is_some_and(Running), then calls start_suggest, allow_claude_tasks, and start_job with no lock; guides.rs:87-99 holds STARTING across the same sequence (the ERR-066 fix). task.rs:115-118 allow replaces the allowance. |
+| Why it matters | Two overlapping starts both pass the check, and the second resets the allowance while the first run spends it. |
+| Suggestion | Hold a start lock as start_run does, or move 'already running' into the plugin as guides_running is. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### MOD-354
+
+**SuggestDialog lives in guides/ and copies FetchDialog's sent list**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Found | 2026-11-28 |
+| Evidence | SuggestDialog.tsx:59-81 repeats FetchDialog.tsx:66-88 (first two rows, 'and N more', 'Show all N', WindowedRows); it imports Guides.module.css and guidesText.dollars. Suggest categories is a checklist feature (uplink architecture.md:216). |
+| Why it matters | A change to the sent list is made twice, and a reader looking for Suggest finds it under Guides. |
+| Suggestion | One sent-list piece taking items, a key, and a row renderer; move SuggestDialog to checklist/, and dollars to text/format.ts. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-089
+
+**Moving a service to a category reads and places the whole checklist to check one key, then reads it again**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ONCE |
+| Found | 2026-11-28 |
+| Evidence | moves.rs:20 and :125-128 require_service calls read_bare (visible_orgs, scan/mod.rs:342-355) to check one organization; accounts.rs:70-71 then runs scan_view, reading the whole checklist again. checklist::require_visible (checklist.rs:165-174) does the check from one row. |
+| Why it matters | Each category move reads the whole checklist twice where once would do; within budget at 600 rows. |
+| Suggestion | Use checklist::require_visible in set_category. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-088
+
+**Confirm all prepares set_category's statement again for each service, three statements a service**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Found | 2026-11-28 |
+| Evidence | suggest/mod.rs:175-180 calls store::confirm per organization (up to 600); suggestion.rs:59-77 runs a SELECT, set_category, and an UPDATE; order.rs:72-78 set_category formats and prepares a new statement each call. confirm also loads and places the whole checklist first (suggest/mod.rs:165), and the command reads it again (accounts.rs:195-196). |
+| Why it matters | A Confirm all at 600 services prepares 600 statements and makes 1,800 calls where a few would serve; likely still within the 100 ms budget, unmeasured. |
+| Suggestion | Use prepare_cached in set_category, or confirm all with one UPDATE ... FROM category_suggestion and one UPDATE category_suggestion. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-087
+
+**Find new reads every finished run service's cost on each open, and sums them again for each row**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Found | 2026-11-28 |
+| Evidence | guide_store/store.rs:194-203 finished_costs reads every done guide_run_service row with no index on state; list.rs:146-153 estimate sums own_costs on each call, and list.rs:430 calls it per Find new row (up to 600); lists runs on every Guides open, tick, pick, and mark. |
+| Why it matters | Work is rows times every service ever finished, which grows with each run with no limit. |
+| Suggestion | Work out the average once in lists, or with avg(cost_microdollars) in SQL, and pass it to estimate. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-086
+
+**Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | High |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Found | 2026-11-28 |
+| Evidence | scan/mod.rs:245-247 saves every SAVE_EVERY (5 s) and :273 again on end or pause. store/mod.rs:264-275 save_scan deletes all archive rows (cascading to domains, addresses, kinds) and rewrites every organization. PERF-084's timing (time_a_finished_scan_save, debug, 2026-11-27) measured 3.4 s at 100,000 organizations; hot-paths.md:34 gives 100,000 as MAX_DISTINCT. |
+| Why it matters | Save work grows with every organization seen and repeats every 5 s; while it runs there is no progress and no pause check, breaking 'progress at least every second' and 'pause: 1 s to the next checkpoint'. |
+| Suggestion | Write only organizations changed since the last save (a dirty set filled by absorb, with an upsert), or space saves out as the map grows; time a save and a pause at 100,000 in a release build and record it in hot-paths.md. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### SEC-117
+
+**Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Found | 2026-11-28 |
+| Evidence | SuggestDialog.tsx:26-35 reads uplinkSuggestPreview once when the dialog opens and lists those services. accounts.rs:177-178 counts pending(ctx) again at confirm, and suggest/mod.rs:121 run() calls pending(ctx) a third time and sends every batch. A running scan saves rows every SAVE_EVERY (scan/mod.rs:245-249), and the Suggest button is not gated on the scan's phase (Accounts.tsx:56, :308). Under Allow, task.rs:141 puts no limit on batches. |
+| Why it matters | Services the dialog never showed, with their names and domains, can go to Claude, and the run can cost more than its 'at most' figure. GM-42's known gap covers what Suggest sends, not a send that differs from what the user confirmed. |
+| Suggestion | Send the previewed keys with uplink_suggest_categories, keep them with the job, and send only those still waiting; or refuse a start when the list changed; stopgap: turn Suggest off while a scan runs. Test: a row scanned between preview and run is not sent. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### MOD-249
+
+**Ten more changed components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. 2026-11-26: more components over 100 lines: TellContacts 102, FinishBackup 111, RequestPanel 104, ScanTab 110, FetchDialog 100. 2026-11-28: two more components over 100 lines: Accounts (Accounts.tsx:254, 115 lines) and Checklist (Checklist.tsx:18, 101). |
+| Found | 2026-11-20 |
+| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
+| Why it matters | Each body holds several screens or states at once. |
+| Suggestion | One split per component along the states it branches on (the review lists each). |
+| Decision | Defer, 2026-11-20. |
 
 ### UI-040
 
@@ -223,38 +415,6 @@ Three groups, by what is left to do:
 | Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
 | Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
 | Decision | Defer to a ui-kit chunk, 2026-11-27. |
-
-### MOD-337
-
-**Every open-row action is passed by hand through four files**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ADD |
-| Found | 2026-11-27 |
-| Evidence | Split touched useChecklistActions, Accounts, Checklist, OpenService, and ServiceGuide; Checklist passes onCategory, onStatus, onSplit and onGuideChanged through unused, and takes 14 props. |
-| Why it matters | Each new action on the open service costs a prop in three signatures and a wrapper. |
-| Suggestion | Give OpenService the actions object, or an OpenServiceActions type. |
-| Decision | Defer to the next chunk that adds an open-row action, 2026-11-27. |
-
-### MOD-332
-
-**assistant_account is always false outside tests**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-DEAD |
-| Found | 2026-11-26 |
-| Evidence | decorate sets assistant_account: false and find_row passes a literal false to only_wrote; only importance.rs's tests set it true. |
-| Why it matters | GM-15.9's branch cannot run in the app yet, and the same no-answer choice is made in two places that must change together. |
-| Suggestion | Note in Facts that CH-42 wires the stored answer, and set both from it there. |
-| Decision | Accept, fix in CH-42, 2026-11-26. |
 
 ### PERF-083
 
@@ -400,23 +560,6 @@ Three groups, by what is left to do:
 | Why it matters | A change to a numbered step is made in each copy. |
 | Suggestion | One piece, in Uplink's parts or the ui-kit. |
 | Decision | Defer to the next chunk that changes its page, 2026-11-23. |
-
-### MOD-249
-
-**Ten more changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Note | 2026-11-24, 39e2a deep review: ScanTab grew from 102 to 111 lines (ScanTab.tsx:18). 2026-11-25: MoveItemStep 124 lines, ScanTab 111, BringMail 121, FetchDialog 101. 2026-11-26: more components over 100 lines: TellContacts 102, FinishBackup 111, RequestPanel 104, ScanTab 110, FetchDialog 100. |
-| Found | 2026-11-20 |
-| Evidence | structure.txt: AssistantPanel 115, WaitStep 112, CloudGroup 115, Followup ForwardMail 134, MoveItemStep 134, BringMail 121, BringTakeout Bring 113, PluginDetail 102, RequestPanel 102, ScanTab 102. MOD-206 deferred AssistantPanel and WaitStep to their next change. |
-| Why it matters | Each body holds several screens or states at once. |
-| Suggestion | One split per component along the states it branches on (the review lists each). |
-| Decision | Defer, 2026-11-20. |
 
 ### PERF-081
 
@@ -973,145 +1116,60 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-348
+### MOD-356
 
-**Display discovery shells out to ls and sleep where Node has built-ins**
+**Pushing to the site repo is written twice, with different retries**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | CS-BOIL |
-| Note | Fixed in CH-48: readdirSync and an async wait. |
-| Found | 2026-11-28 |
-| Evidence | startDisplay lists /tmp/.X11-unix with spawnSync('ls') and polls with spawnSync('sleep', ['0.1']). |
-| Why it matters | It depends on external programs and parses ls output where readdirSync and an async delay do the same. |
-| Suggestion | Use readdirSync for the taken list and an async wait for the socket. |
-| Decision | Accept, fix now, 2026-11-28. |
-
-### ERR-093
-
-**Ctrl-C during a capture stops the display but leaves the app running**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Note | Fixed in CH-48: Ctrl-C stops the app, then the display; tried by hand, the app was stopped after. |
-| Found | 2026-11-28 |
-| Evidence | The SIGINT handler kills only Xvfb and exits 130, skipping take's finally that runs wf app stop, so instance 8 and its services stay up with their display gone. |
-| Why it matters | The next run starts --fresh on the same instance 8 and may collide with the leftover app; cleanup lives in two places that disagree. |
-| Suggestion | Stop the app in the SIGINT handler too, or set an abort flag and let the finally blocks run. |
-| Decision | Accept, fix now, 2026-11-28. |
-
-### SEC-115
-
-**The feed pushed to freeorbit.org is not tied to its tag or checked against the live feed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-SUPPLY |
-| Note | Fixed in 19j: Publish refuses a feed whose version is not the tag's, and the push refuses one older than freeorbit.org serves. |
-| Found | 2026-11-28 |
-| Evidence | signatureProblems checks each signature and url but not that latest.json's version equals the tag; nothing compares it with the version freeorbit.org serves. |
-| Why it matters | Re-running Publish for an older final tag would roll freeorbit.org back, so users on that line are not offered the newer release from the first address. |
-| Suggestion | Require the feed's version to equal tagVersion(tag), and before the push refuse a version lower than the live app/latest.json. |
-| Decision | Accept, fix now, 2026-11-28. |
-
-### TEST-067
-
-**The two-address feed and the site push step have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in 19j: a Rust test pins the address order; publish.test.mjs pins both site steps' pre-release guard. |
-| Found | 2026-11-28 |
-| Evidence | feed() now returns site then GitHub in a release build; the publish.yml steps that push to the site carry a pre-release guard that no test pins. |
-| Why it matters | The guard keeps a pre-release out of the feed, and the order is D-APP-108's fallback. |
-| Suggestion | Extend publish.test.mjs's workflow test to assert both site steps carry the pre-release if, and pin the address order. |
-| Decision | Accept, fix now, 2026-11-28. |
-
-### MOD-347
-
-**The app's public key and release address each live in two places, unchecked**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
 | Rule | CS-MOD |
-| Note | Fixed in 19j: Sign and stage and Publish refuse a release when update.rs's key differs from UPDATE_PUBLIC_KEY; a test ties the fallback to RELEASES. |
+| Note | 2026-11-28: fixed in CH-50: tools/site/push.mjs commits and pushes with one retry rule, with a test; site.yml and publish.yml both call it. |
 | Found | 2026-11-28 |
-| Evidence | update.rs holds UPDATE_PUBLIC_KEY as a literal while release.yml and publish.yml verify against vars.UPDATE_PUBLIC_KEY; the repo slug appears in update.rs's fallback and feed.mjs's RELEASES. No test compares them. |
-| Why it matters | Rotating one copy and not the other lets Publish pass while every shipped app refuses the update, and nothing in CI shows it. |
-| Suggestion | A tools/release test that reads UPDATE_PUBLIC_KEY and the fallback from update.rs and compares them with the .pub text and RELEASES; Sign and stage compares the variable with update.rs. |
-| Decision | Accept, fix now, 2026-11-28. |
+| Evidence | site.yml:48-75 and publish.yml:76-104 each check out the site repo with SITE_DEPLOY_KEY, set the bot identity, commit, and push; site.yml retries three times with pull --rebase, publish.yml once. |
+| Why it matters | Both push to one branch and handle a lost race differently; a fix to one is easy to miss in the other. |
+| Suggestion | One script in tools/site/ that commits named paths and pushes with one retry rule, called by both. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### SEC-114
+### MOD-353
 
-**pnpm dev pulls and runs unpinned :latest SearXNG images**
+**Unused names on the site**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | SEC-SUPPLY |
-| Note | Both images pinned by digest in tools/searxng/compose.yml, each with its tag and the date read: searxng 2026.11.26-b5605b8f2, mcp-searxng 2.12.0. Bump by hand. |
+| Rule | CS-DEAD |
+| Note | 2026-11-28: fixed in CH-50: removed issues, trademark, pluginSdk, the arrow icon, and data-download-other; Changelog points at CHANGELOG.md. |
 | Found | 2026-11-28 |
-| Evidence | `tools/searxng/compose.yml:6` and `:15` use `docker.io/searxng/searxng:latest` and `docker.io/isokoliuk/mcp-searxng:latest`; `package.json` `dev` runs `sh tools/searxng/up.sh`, which runs `docker compose up -d` with no opt-in. Ports bind to 127.0.0.1. |
-| Why it matters | SEC-SUPPLY says only signed or pinned bytes run. A moved tag or a compromised upstream account runs new code on the developer's machine at the next `pnpm dev`, and the tool server's replies feed the model. |
-| Suggestion | Pin both images by digest (`image@sha256:...`) and bump them by hand; optionally start the stack only when asked, such as `search:up`. |
-| Decision | Accept, pin the two images by digest in a follow-up session, 2026-11-28. |
+| Evidence | Nothing reads issues, trademark, or pluginSdk (links.ts:6, :14, :15); no page uses the arrow icon (Icon.astro); nothing reads data-download-other (Download.astro); links.changelog is the same address as links.releases. |
+| Why it matters | Each one reads as if something used it. |
+| Suggestion | Remove them; point Changelog at CHANGELOG.md or drop the second name. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### STD-020
+### MOD-352
 
-**plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | low |
-| Rule | none fits |
-| Note | Fixed in CH-47: noted under Q-151 and in the exception draft's questions. |
-| Found | 2026-11-28 |
-| Evidence | `packages/plugin-client/package.json` is `MIT OR Apache-2.0`; `bindings.ts:1` is generated by `apps/desktop/src-tauri` and holds every Uplink and Downlink command's typed call and types, such as `uplinkPickGuideTask` at line 504. |
-| Why it matters | The SDK's licence and its generated content may not match. D-APP-099 names plugin-client as permissive, so it is a question for the lawyer who words the exception (Q-151). |
-| Suggestion | Note it in Q-151, or generate a separate SDK-only bindings file. |
-| Decision | Accept, ask the lawyer under Q-151, 2026-11-28. |
-
-### DATA-005
-
-**The Uplink data-model index omits guide_task_pick**
+**The site's light theme is written twice in tokens.css**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | DATA (the area data model lists each table) |
-| Note | Fixed in CH-47: guide_task_pick added to the Guides index row. |
+| Rule | CS-MOD |
+| Note | 2026-11-28: fixed in CH-50: tokens.css writes each colour once with light-dark(); Base.astro notes the theme-color copy. |
 | Found | 2026-11-28 |
-| Evidence | `data-model.md:25` lists the Guides tables up to `guide_delete_ask`; `data-model/guides.md:108` documents `guide_task_pick`, which migration 0008 adds. |
-| Why it matters | The index and the detail file disagree, so a reader of the index cannot find the table. |
-| Suggestion | Add `guide_task_pick` to the index row. |
-| Decision | Accept, fix now, 2026-11-28. |
+| Evidence | tokens.css:28-47 ([data-theme=light]) and :52-70 (the no-script prefers-color-scheme fallback) hold the same 17 values; Base.astro hard-codes the dark --color-page as theme-color. |
+| Why it matters | A light value has to change twice, and chunk 36 lifts these values into the app. |
+| Suggestion | Write each colour once with light-dark() under color-scheme, or generate the fallback; note the meta's copy beside --color-page. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### CMT-090
+### CMT-091
 
-**Two comments above reviewServices say the same thing**
+**site.css says every value is a token, but several are not**
 
 | Field | Value |
 | --- | --- |
@@ -1119,67 +1177,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in CH-47: the first comment is dropped. |
+| Note | 2026-11-28: fixed in CH-50: the raw type sizes and motion times are tokens in tokens.css. |
 | Found | 2026-11-28 |
-| Evidence | `GuidesTab.tsx:139-140`: both lines cite D-GM-224 and say "one row a service". |
-| Why it matters | A leftover from an edit; the second line is the better one. |
-| Suggestion | Drop line 139. |
-| Decision | Accept, fix now, 2026-11-28. |
+| Evidence | site.css:1 says every value is a token, yet :122 and :288 set font-size 1.25rem, :480 1.75rem, and :221 a 150ms transition. |
+| Why it matters | The comment tells the next editor there are no raw values to look for. |
+| Suggestion | Turn those values into tokens, or reword the comment. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### MOD-343
+### MOD-351
 
-**Review's services are grouped twice, in GuidesTab and in Review**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-27: GuidesTab groups once and passes the services to Review. |
-| Found | 2026-11-27 |
-| Evidence | GuidesTab.tsx:140 runs byService(guides.lists.review).length only for the tab count; Review.tsx:214 runs byService(rows) again in its own useMemo. |
-| Why it matters | One row a service (D-GM-224) is decided in two places, and the grouping runs twice a read. |
-| Suggestion | Group once in GuidesTab and pass the services to Review. |
-| Decision | Accept, fix now, 2026-11-27. |
-
-### MOD-342
-
-**The three run tasks are named in several places, and the store matches raw strings**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-27: stored picks parse with TaskId::parse and fail on an unknown id; TaskPicks::get is shared with picked(). |
-| Found | 2026-11-27 |
-| Evidence | store.rs:276 matches "change-email", "other-emails", "delete-account" by hand beside TaskPicks' one field a task (store.rs:249); picked() matches each TaskId again (tasks.rs:541); FindNew.tsx keeps ASK_FOR; TaskId::id() and TaskId::parse already exist. |
-| Why it matters | A run task added or renamed touches six places, and a typo in the store's strings is dropped by `_ => {}`, so a stored pick stops applying. |
-| Suggestion | Parse each row with TaskId::parse, and give TaskPicks one get(TaskId) that picked() and the store both use. |
-| Decision | Accept, fix now, 2026-11-27. |
-
-### MOD-340
-
-**The answer categories are listed again in migration 0007's check**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Info |
-| Confidence | low |
-| Rule | CS-MOD |
-| Note | Fixed in CH-42, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | The SQL check lists eight ids; `Category` holds them too. |
-| Why it matters | A new category must change both, and the check fails only at write time. |
-| Suggestion | A test that every answer category passes the check. |
-| Decision | Accept, fix now in CH-42, 2026-11-27. |
-
-### MOD-339
-
-**placement.rs is past the size line and holds two jobs**
+**site.css is 1031 lines in one file**
 
 | Field | Value |
 | --- | --- |
@@ -1187,118 +1194,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-SIZE |
-| Note | Fixed in CH-42, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | 608 lines above the tests; placing and ordering share the file. |
-| Why it matters | Two parts that change for different reasons. |
-| Suggestion | Move the moves and ranks into placement/moves.rs. |
-| Decision | Accept, fix now in CH-42, 2026-11-27. |
+| Note | 2026-11-28: fixed in CH-50: site.css split into base.css, sections.css, pages.css, and motion.css, each page's rules in one place. |
+| Found | 2026-11-28 |
+| Evidence | site.css holds base, nav, and buttons (1-261), the landing sections (262-768), other pages and footer (769-925), and motion plus helpers (926-1031); the helpers tail holds .doc-body, .page-hero, and .doc .card rules that belong with the pages. |
+| Why it matters | Past the 600-line line, with one page's rules in two places. |
+| Suggestion | Split into base and nav, landing, pages and footer, and motion; move page rules out of the helpers tail. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### PERF-085
+### TEST-068
 
-**Confirm checks each named service against a list with a linear scan**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Note | Fixed in CH-42, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `named.filter(\|o\| marked.contains(o))` on a Vec: named times marked. |
-| Why it matters | It grows with the checklist; nothing measured breaks a budget. |
-| Suggestion | Collect `marked` into a BTreeSet. |
-| Decision | Accept, fix now in CH-42, 2026-11-27. |
-
-### SEC-113
-
-**Suggest categories caps the name but not the domains it sends**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | low |
-| Rule | SEC-PROMPT |
-| Note | Fixed in CH-42, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `Sent::new` cuts the name to 80 characters; `domains` pass through with no length or count limit. |
-| Why it matters | A domain comes from a stranger's mail; outside text to a model needs a limit. Core's per-request cap still bounds spend. |
-| Suggestion | Limit each domain's length and the domains per service. |
-| Decision | Accept, fix now in CH-42, 2026-11-27. |
-
-### ERR-092
-
-**Confirm turns every database error into no suggestion**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | CS-ERR |
-| Note | Fixed in CH-42, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | The lookup ends in `.query_row(...).ok()`, and a None returns Ok(0). |
-| Why it matters | A locked database or a broken statement looks like nothing waiting: the click does nothing, with no word. |
-| Suggestion | Use `.optional()?` and add a test. |
-| Decision | Accept, fix now in CH-42, 2026-11-27. |
-
-### CMT-088
-
-**checklistRows.ts keeps a doc comment for the constant MOD-329 removed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `/** Groups the suggested order puts first. */` stands alone above ServiceGroup's own comment. |
-| Why it matters | It reads as ServiceGroup's comment. |
-| Suggestion | Delete it. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### CMT-087
-
-**The open row's first chips are the first hosts in sort order, not one for each part**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-CMT |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `seen.slice(0, parts.length)` takes the first sorted hosts, which can all be one part's. |
-| Why it matters | The chips can leave out the part the One company box explains. |
-| Suggestion | Show row.parts as the first chips, with a node test. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### TEST-065
-
-**The split tests are written twice, in the plugin and in test data**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-TEST |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | company/tests.rs and discover/tests.rs both check the split, the rescan, and what I set reaching both parts. |
-| Why it matters | A test that repeats another is flagged. |
-| Suggestion | Keep the store tests for the rule; cut the state tests to the markers (R-GM-240) and the restart. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### TEST-064
-
-**Which part's unsubscribe link a merged row keeps has no test**
+**The site's download logic has no test, and no check type-checks site/**
 
 | Field | Value |
 | --- | --- |
@@ -1306,135 +1211,16 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-TEST |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `take_part` keeps the newer link, and a link with no instant loses; every org in company/tests.rs has no link. |
-| Why it matters | The merged row's Unsubscribe tab depends on it. |
-| Suggestion | Test: the part's link newer, the lead's newer, one with no instant. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
+| Note | 2026-11-28: fixed in CH-50: feed.test.ts tests installerFrom and feedVersion, run by ui:test; site has a tsconfig and a typecheck script. |
+| Found | 2026-11-28 |
+| Evidence | Nothing calls installerFrom (site.ts:123), the guard that only uses the project's own release addresses. ui:test (package.json:15) does not cover site/; site has no typecheck script or tsconfig; astro build does not type-check. |
+| Why it matters | UI logic with no test is a gap, and a type error in site.ts reaches freeorbit.org unchecked. |
+| Suggestion | Add site/src/**/*.test.ts to ui:test with a test for installerFrom; add a tsconfig and a typecheck script. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### NAME-031
+### MOD-350
 
-**Joined and merged name the same row**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | The column is merged_into_id and the state gmail-discover-merged; the store says joined (`Joined`, order.rs, own.rs); tests use both. |
-| Why it matters | A reader has to work out they are one row. |
-| Suggestion | Use the story's word, merged, everywhere. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### NAME-030
-
-**Uplink's code now calls a service a company, Downlink's word**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-NAME |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | project-structure.md gives Company to Downlink and Service to Uplink. New code: store/company/, join_companies, the 0005 file name, OneCompany. |
-| Why it matters | Company means two things, and a search for Downlink's companies lands in Uplink's store. |
-| Suggestion | Name the code for parts, such as store/parts and join_parts; the screen copy stays the design's. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### DATA-004
-
-**A one-column check is named, which FREE-NAME leaves unnamed**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | FREE-NAME |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `check_service_is_kept_apart` is named; every other flag check is unnamed. checklist.md:41 records the name. |
-| Why it matters | Constraint names drift. |
-| Suggestion | Drop the name in the migration and in checklist.md. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### DATA-003
-
-**0005's undo note says to drop a column SQLite will not drop**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | DATA-MIGRATE |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | merged_into_id has a REFERENCES clause; ALTER TABLE DROP COLUMN refuses a column in a foreign key. |
-| Why it matters | The stated undo does not work. |
-| Suggestion | Say merged_into_id goes only by rebuilding service, as 0004 does for service_kind. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### DATA-002
-
-**Migration 0005 mixes a schema change with filling in data**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | DATA-MIGRATE |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | 0005 adds the columns and index, then computes merged_into_id for every row. It is not released yet. |
-| Why it matters | The rubric keeps schema changes and backfills apart. |
-| Suggestion | Split it: 0005 the columns and index, 0006 the join of an older store. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### MOD-338
-
-**discover/mail.rs is 682 lines, over 600**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-SIZE |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | The mbox writer (lines 9-183) and DS-GM-29's rows (184-682) share one file; F12 to F16 pushed it over. |
-| Why it matters | The writer and the rows change for different reasons. |
-| Suggestion | Move the writer to discover/mbox.rs. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### MOD-336
-
-**The join's case-blind name match is not the one adding by name uses (D-GM-205)**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | The join uses SQLite `lower(trim(name))`, ASCII only; `add_service` uses Rust `trim().to_lowercase()`. No test has a non-ASCII name. |
-| Why it matters | "Ärzte" and "ÄRZTE" match when added by name but do not join. |
-| Suggestion | Work out the match key once, in Rust, and add a non-ASCII row to the GM-43.1 test. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### MOD-335
-
-**The shown rule and the row-and-its-parts rule are retyped inline beside their constants**
+**The site retypes the release address and the feed's platform names, with nothing checking them**
 
 | Field | Value |
 | --- | --- |
@@ -1442,112 +1228,112 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-MOD |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | `VISIBLE`'s expression is typed again in `join_companies` and `is_part`; `AND_ITS_PARTS`'s subquery is typed again in `save_own_guide` (own.rs:125). |
-| Why it matters | A change to GM-13's rule would leave the join and is_part on the old rule, so a row could be neither shown nor reachable. |
-| Suggestion | Build those statements from `{FROM_ARCHIVE} AND {VISIBLE}` and `AND_ITS_PARTS`. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
+| Note | 2026-11-28: fixed in CH-50: site/src/scripts/feed.ts takes the address from links.ts and only feed.mjs's platform names; feed.test.ts ties them to INSTALLERS and RELEASES. |
+| Found | 2026-11-28 |
+| Evidence | site.ts:114 RELEASES repeats links.ts's releases; FEED_KEYS (:115-118) reads linux-x86_64-appimage and windows-x86_64-nsis first, but tools/release/feed.mjs:45-48 writes only linux-x86_64 and windows-x86_64, and feed.mjs:23 holds a third copy of the address. |
+| Why it matters | A rename in feed.mjs or a changed address silently drops the Download button to the releases page; two keys can never match. |
+| Suggestion | Import the address from links.ts, keep only the keys feed.mjs writes, and tie them with a test to feed.mjs's INSTALLERS and RELEASES. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### PERF-084
+### MOD-349
 
-**The first join after a scan takes 64 s at 100,000 stored organizations**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | high |
-| Rule | PERF-LOOP |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | Measured 2026-11-27, debug build, `time_a_finished_scan_save`: 100,000 organizations, every tenth a part. Save 3.4 s, prune 95 ms, the first join 64 s, a join with nothing to change 0.55 s, the checklist read at 90,000 rows 2.1 s. A materialized CTE did not help. Migration 0005 runs the same statement at launch. |
-| Why it matters | A finished scan's last save, and the first launch after the update, can stall for a minute on a large store; the scan budget is progress every second, launch 2 s. |
-| Suggestion | Group the parts in Rust from one read, and update only the rows whose pointer changes. Backfill an older store through an indexed temporary table in its own migration. Add the stored-organizations count to hot-paths.md. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### SEC-112
-
-**A stranger's lookalike domain can join a real company's row and lead it**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | Threat model, Archive to parser (proposed addition) |
-| Note | Fixed in CH-41, 2026-11-27. |
-| Found | 2026-11-27 |
-| Evidence | Rows join on name and domain label with any ending; the lead is the part with more mail, and Spam mail counts. `take_part` keeps the newer unsubscribe link with the part's own off_site flag. Find sends the lead's key as fetch_domains. No test covers a stranger's part. |
-| Why it matters | A stranger's newer unsubscribe link can show unmarked on the real company's row, and a stranger with more mail becomes the key Claude fetches the guide from (D-GM-072). |
-| Suggestion | Judge a part's link against the lead's key, so it is marked; let a row the catalog knows always lead; add a test with a lookalike part; add the line to the threat model. |
-| Decision | Accept, fix now in CH-41, 2026-11-27. |
-
-### TEST-063
-
-**The icon-set tests leave two of the check's failures untested**
+**The release version tools list the workspace folders by hand and miss site/**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in CH-44, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | No case for a concept whose glyph differs between the map and the doc, and the stale icons.css check sits in the main block with no test. |
-| Why it matters | A glyph changed in the map but not in the doc is the most likely drift, and nothing proves the check catches it. |
-| Suggestion | Add that row to the drift test, and move the stale check into an exported function the test calls. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
+| Confidence | high |
+| Rule | CS-LIST |
+| Note | 2026-11-28: fixed in CH-50: version.mjs reads the folders from pnpm-workspace.yaml (workspaceFolders), with a test; the check now counts site/package.json. |
+| Found | 2026-11-28 |
+| Evidence | version.mjs:15-16 says the folders are as pnpm-workspace.yaml lists them, then sets PACKAGE_FOLDERS = [apps/*, packages/*, plugins/*/ui]; pnpm-workspace.yaml now adds site, and site/package.json carries 0.1.0-rc.6. |
+| Why it matters | pnpm release:version check passes without the site's copy, and the next bump leaves it behind; the comment is no longer true. |
+| Suggestion | Read the folders from pnpm-workspace.yaml, or drop version from the private site package. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
 
-### MOD-331
+### STD-023
 
-**The gallery retypes every icon concept by hand**
+**hot-paths.md lists no path or budget for the new freeorbit.org pages**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | high |
+| Rule | PERF-MEDIA |
+| Note | 2026-11-28: fixed in CH-50: hot-paths.md has freeorbit.org's first-view budget, its path, and the largest shot and clip. |
+| Found | 2026-11-28 |
+| Evidence | site/ is new; Shot.astro:26-33 and Clip.astro:44-57 ship webp at 600, 900, and 1200 px and mp4 clips. hot-paths.md covers only the desktop app. |
+| Why it matters | The home page's first view is now something people wait for, with no budget or largest size for a review to judge. |
+| Suggestion | Add a site row to hot-paths.md: the home page's first view, its budget, and the largest image and clip it ships. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
+
+### STD-022
+
+**The update check waits on the network with no timeout, so a hung freeorbit.org never falls back to GitHub**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-BOUND |
+| Note | 2026-11-28: fixed in CH-50: update.rs sets CHECK_TIMEOUT, 10 s for each address, on the check only; hot-paths.md has the update check's row and budget. |
+| Found | 2026-11-28 |
+| Evidence | update.rs:92-97 builds the updater with no .timeout(...). tauri-plugin-updater 2.14.1's docs say requests without one do not time out, and its endpoint loop moves on only when send() errors. Check now (:154-156) awaits it. |
+| Why it matters | D-APP-108 makes GitHub the fallback if the site is down; a host that accepts and never answers holds the check forever, and Check now waits with no end. |
+| Suggestion | Set .timeout(...) on updater_builder(), a few seconds per address; add the update check to hot-paths.md with a budget for Check now. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
+
+### STD-021
+
+**The site build runs its dependencies' code in the job that then holds the site deploy key**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | none fits; proposed for SEC-SUPPLY and the threat model |
+| Note | 2026-11-28: fixed in CH-50: site.yml's build job holds no secret and uploads site/dist; the deploy job checks out only tools/site and pushes. SEC-SUPPLY gained the CI-secret rule, and the threat model a site-build row and the site deploy key. |
+| Found | 2026-11-28 |
+| Evidence | site.yml:43-46 runs pnpm install and astro build (Astro, Vite, Rolldown and their dependencies). The same job then checks out the site repo with SITE_DEPLOY_KEY (:48-53), and runs tools/site/sync.mjs from a workspace the build could write to (:57). sync.mjs refuses a build holding app/ or CNAME, but not a process that outlives the build. |
+| Why it matters | Build code that stays running, or rewrites sync.mjs, gets the key and can push any app/latest.json, such as an older signed feed, freezing updates from the updater's first address, or change CNAME. Signatures still stop unsigned code. The threat model has no boundary for freeorbit.org. |
+| Suggestion | Split into a build job with no secrets that uploads site/dist, and a deploy job that runs sync.mjs from a fresh checkout and pushes. Add a threat-model row for the site build, and a SEC-SUPPLY rule: a CI secret is never in reach of a step that runs dependency code. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
+
+### SEC-118
+
+**The feed push skips its rollback check when it cannot read freeorbit.org's feed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-FAIL |
+| Note | 2026-11-28: fixed in CH-50: publish.yml refuses any answer but 200 or 404 from freeorbit.org's feed, and rollbackProblem refuses a version that is not X.Y.Z; tests in publish.test.mjs. |
+| Found | 2026-11-28 |
+| Evidence | publish.yml:88-90 runs the rollback check only when curl -f succeeds; a timeout, 5xx, or DNS failure skips it and still pushes latest.json. publish.mjs:88-95 rollbackProblem splits versions with Number, so an unparsable live version gives NaN and passes. |
+| Why it matters | SEC-115's guard holds only when the live feed answers cleanly, so a network failure or malformed feed lets an older final version roll freeorbit.org back, when a draft exists for an older final tag. |
+| Suggestion | Treat only HTTP 404 as no feed yet and refuse on any other failure; have rollbackProblem refuse when either version does not parse as X.Y.Z. |
+| Decision | Accept, fix in CH-50, 2026-11-28. |
+
+### MOD-332
+
+**assistant_account is always false outside tests**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-ADD |
-| Note | Fixed in CH-44, 2026-11-26. |
+| Rule | CS-DEAD |
+| Note | 2026-11-28: placement/mod.rs:288 and :320 set assistant_account from choices.accounts, and guides/list.rs:440 passes row.only_wrote, so the branch runs outside tests (CH-50 deep run). |
 | Found | 2026-11-26 |
-| Evidence | CONCEPTS: Record<IconName, true> holds 76 entries by hand, used only for Object.keys in the every-concept sample. |
-| Why it matters | A third copy of the set beside the map and the doc, one more file each time an icon is added. |
-| Suggestion | Export the names from Icon.tsx and map over them in the gallery. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
-
-### CMT-086
-
-**icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-CMT |
-| Note | Fixed in CH-44, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | The kept glyphs are assigned to no concept, so icons.css lets a frame draw them; the frame check is what refuses them. The --check line counts the kept glyphs as the map's. |
-| Why it matters | A reader learns the wrong guard, and the count overstates the map. |
-| Suggestion | Say the map's glyphs and the kept ones go into icons.css and that pnpm design:icons refuses a kept one in a frame; count them apart. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
-
-### ERR-091
-
-**The gallery's missing-icon failure tells you to edit a list that no longer exists**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-ERR |
-| Note | Fixed in CH-44, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | It says add each to ICONS in tools/design/icons.mjs, but ICONS is now built from the ui-kit's map and the kept glyphs. |
-| Why it matters | It sends an agent to edit generated input and skip the designer's yes D-DS-158 asks for. |
-| Suggestion | Print HOW_TO_PROPOSE from icon-set.mjs, or point to Adding an icon in docs/design/icons.md. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
+| Evidence | decorate sets assistant_account: false and find_row passes a literal false to only_wrote; only importance.rs's tests set it true. |
+| Why it matters | GM-15.9's branch cannot run in the app yet, and the same no-answer choice is made in two places that must change together. |
+| Suggestion | Note in Facts that CH-42 wires the stored answer, and set both from it there. |
+| Decision | Accept, fix in CH-42, 2026-11-26. |
 
