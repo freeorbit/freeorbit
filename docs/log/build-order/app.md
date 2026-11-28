@@ -10,11 +10,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### 19j
 
-- The site repo on GitHub Pages, and DreamHost's records for it: the apex A and AAAA, `www`, and CAA for Let's Encrypt, with DreamHost's own A and AAAA removed (D-APP-107).
-- publish.yml writes latest.json to the site after the release's files are up, with full addresses on GitHub Releases.
-- `UPDATE_ADDRESS` and the endpoints: freeorbit.org first, then GitHub's releases/latest (D-APP-108). The release notes stop saying a version cannot update itself.
-- ImprovMX's MX and SPF records for security@ and hello@ (D-APP-109).
-- Closes Q-042, and plans Q-056's update between two real AppImages.
+- Done 2026-11-28: freeorbit.org on GitHub Pages from freeorbit/freeorbit.github.io with HTTPS enforced, Publish pushing app/latest.json by a deploy key, the updater trying freeorbit.org then GitHub (D-APP-114), and mail forwarding through ImprovMX.
 
 ### CH-48
 

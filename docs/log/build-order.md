@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: 19j update host built, waiting on the HTTPS certificate; next CH-48 |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: 19j update host done; next CH-48 |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-28: CH-45 done; nothing left in the table; GT21 waits on Q-150 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
@@ -25,9 +25,7 @@ None.
 
 ### Waiting
 
-| Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 19j | Update host | APP-38 | App | freeorbit.org on GitHub Pages from its own public repo, publish.yml writing latest.json there after the release, the update addresses with GitHub as the fallback, DNS at DreamHost, and email forwarding. | None | Waiting | Built 2026-11-28 (D-APP-114). Waits on GitHub's HTTPS certificate for freeorbit.org, then Enforce HTTPS. Q-056's real update needs the repo public and two releases. |
+None.
 
 ### Not started
 
