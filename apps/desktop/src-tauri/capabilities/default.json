@@ -1,10 +1,15 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The main window. App commands are checked by core, not here. Guide links open in the browser, http and https only. mailto: opens a mail draft in the mail app, with every part encoded.",
+  "description": "The main window. App commands are checked by core, not here. The window commands are for the app's own title bar: minimize, maximize, close, and move (D-DS-173). Guide links open in the browser, http and https only. mailto: opens a mail draft in the mail app, with every part encoded.",
   "windows": ["main"],
   "permissions": [
     "core:default",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
     "dialog:allow-open",
     "dialog:allow-save",
     {

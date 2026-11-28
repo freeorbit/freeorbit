@@ -40,6 +40,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         .constant("REWORD_ACTION", freeorbit_downlink::REWORD_ACTION);
     builder.commands(tauri_specta::collect_commands![
         commands::app::app_info,
+        commands::window::window_menu,
+        commands::window::restart_app,
         commands::app::app_state,
         commands::app::accept_privacy,
         commands::app::handover_targets,
@@ -347,8 +349,6 @@ pub fn run() {
         .invoke_handler(handler)
         .setup(move |app| {
             builder.mount_events(app);
-            #[cfg(debug_assertions)]
-            test_window_size(app);
             let default_dir = app.path().app_data_dir()?;
             let missing = match location::locate(&default_dir)? {
                 Located::Ready(dir) => {
@@ -361,6 +361,9 @@ pub fn run() {
                 default_dir,
                 missing,
             });
+            commands::window::open_main(app.handle())?;
+            #[cfg(debug_assertions)]
+            test_window_size(app);
             app.manage(commands::update::PendingUpdate::default());
             commands::update::check_at_launch(app.handle().clone());
             // Each batch of changed data goes to the window, where pages

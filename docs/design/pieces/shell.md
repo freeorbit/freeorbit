@@ -6,29 +6,30 @@ How each looks in each state is in [states.md](../states.md#the-rules), and the 
 
 ## Title bar
 
-The app draws the window's title bar itself, in both looks, with no bar of its own: the window's buttons sit in the page's header row (D-DS-173). Drawn in CH-59; CH-61 builds it ([research](../../research/title-bar.md)).
+The app draws the window's title bar itself, in both looks, with no bar of its own: the window's buttons sit in the page's header row (D-DS-173). Drawn in CH-59 and built in CH-61 ([research](../../research/title-bar.md)), in `apps/desktop/src/shell/WindowButtons.tsx`.
 
 | Part | Drawn as |
 | --- | --- |
-| Window buttons | Minimize, Maximize, and Close, fixed in the window's top right corner, 6px down and 8px in, 4px apart. Maximized, Maximize becomes Restore. |
-| Drag area | The sidebar's brand row, and the page header's empty space. A double-click there maximizes or restores; a right-click opens the system's window menu. |
-| Assistant button | Moves left of the window buttons, by their width and `--space-3`, and up to line up with them. |
+| Window buttons | Minimize, Maximize, and Close, fixed in the top right corner, by the header's path row.<br>• `--window-buttons-top` down, `--window-buttons-inset` in, `--space-1` apart<br>• Maximized, Maximize becomes Restore<br>• On every screen: the first run, the data folder's, and an error's too |
+| Drag area | The sidebar's brand row, and the whole page header but its links and controls (`data-tauri-drag-region="deep"`).<br>• On the first run and the data folder's screen, their brand row and header<br>• A double-click maximizes or restores<br>• A right-click opens the system's window menu |
+| Assistant button | Moves left of the window buttons, by `--title-bar-room`, and up to line up with them. The page header keeps its gap for it, as before. |
 
 | Button | Freeorbit | Breeze, after KDE's Breeze |
 | --- | --- | --- |
-| Size | 28px, `--radius` corners | 24px circle |
+| Size | `--window-button-size` 28px, `--radius` corners | 24px circle |
 | Minimize | A line | A chevron down |
 | Maximize | A rounded square | A chevron up |
 | Restore | Two rounded squares | A diamond |
 | Close | A cross | A cross |
 | Icon | 16px, `--icon-stroke`, secondary text | 16px, 1.5 stroke, secondary text |
 | Hover, pressed | `--color-tint-strong`, text color | The same |
-| Close hover | The danger fill, `--color-on-accent` text | The danger fill, white text |
+| Close hover | The danger fill, `--color-on-accent` text | KDE's red, `--window-close-fill`, white text |
 | Window not focused | Muted text | Muted text |
 
 - **Read aloud.** Each is a button named Minimize, Maximize or Restore, and Close, with a tooltip in the same words. They take focus in the window's tab order, after the page.
-- **The system's frame.** Under Appearance, Use the system title bar hides these buttons and the drag area, and the system draws its frame, from the next time the app opens (APP-39).
-- **macOS** keeps its own traffic lights over the drag area, at the left; the buttons are not drawn there.
+- **The system's frame.** Under Appearance, Use the system title bar hides these buttons, and the system draws its frame, from the next time the app opens: the window is made with its frame or without it at launch, and Wayland cannot switch it while open. Its row offers Restart now (APP-39.14, D-DS-176).
+- **Windows** has no Snap Layouts on the Maximize button yet (Q-153).
+- **macOS** keeps the system's frame for now; the app's own, Overlay with the traffic lights at the left, waits on a Mac to test it (Q-154).
 - **The icons** are the window's, not concepts, so they are not in the icon map ([icons.md](../icons.md)). Their shapes, on the 24px grid, as Ken accepted them (ch59-drawings, 2026-11-29):
 
 | Glyph | Freeorbit | Breeze |

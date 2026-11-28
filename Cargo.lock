@@ -1665,6 +1665,7 @@ dependencies = [
  "freeorbit-downlink",
  "freeorbit-plugin-api",
  "freeorbit-uplink",
+ "gtk",
  "serde",
  "serde_json",
  "specta",
@@ -1676,6 +1677,7 @@ dependencies = [
  "tauri-plugin-updater",
  "tauri-specta",
  "tokio",
+ "webkit2gtk",
 ]
 
 [[package]]

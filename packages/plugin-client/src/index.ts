@@ -1,6 +1,7 @@
 export * from "./bindings";
 export type { PluginCatalogCopy, PluginPart, PluginUi } from "./ui";
 export {
+  appWindow,
   openMailDraft,
   openWebAddress,
   pickFile,

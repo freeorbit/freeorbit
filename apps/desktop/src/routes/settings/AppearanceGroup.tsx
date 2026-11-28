@@ -1,8 +1,10 @@
-import { commands, unwrap, type Accent, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
+import { useEffect, useState } from "react";
+
+import { appWindow, commands, unwrap, type Accent, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
 import { Button, FormRow, GroupBox, OptionCard, Segmented, Switch } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
-import { hasSchemes } from "../../app/lookRules.ts";
+import { hasSchemes, titleBarNote } from "../../app/lookRules.ts";
 import type { SaveGroupProps } from "./saveGroup.ts";
 import breezePicture from "./looks/breeze.svg";
 import freeorbitPicture from "./looks/freeorbit.svg";
@@ -121,6 +123,32 @@ function MotionRow({
   );
 }
 
+/**
+ * Use the system title bar (APP-39.14). The window keeps the frame it opened
+ * with, so a change waits for the next launch, and Restart now applies it
+ * (D-DS-176).
+ */
+function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"]; busy: boolean; onChange: (on: boolean) => void }) {
+  const [framed, setFramed] = useState<boolean | null>(null);
+  useEffect(() => {
+    appWindow
+      .framed()
+      .then(setFramed)
+      .catch(() => setFramed(null));
+  }, []);
+  const { waiting, note } = titleBarNote(titleBar, framed);
+  return (
+    <FormRow label="Use the system title bar" note={note}>
+      <Switch label="Use the system title bar" checked={titleBar === "system"} disabled={busy} showState onChange={onChange} />
+      {waiting && (
+        <Button size="small" disabled={busy} onClick={() => void commands.restartApp()}>
+          Restart now
+        </Button>
+      )}
+    </FormRow>
+  );
+}
+
 // The Appearance group on app-settings and app-settings-custom. APP-22 is Light
 // or Dark and one accent, and APP-26 the rest of the look, each applied at once.
 export function AppearanceGroup({ busy, save }: SaveGroupProps) {
@@ -190,6 +218,7 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
         busy={busy}
         onChange={(on) => setLook("motion", on ? "reduce" : "full")}
       />
+      <TitleBarRow titleBar={state.look.titleBar} busy={busy} onChange={(on) => setLook("titleBar", on ? "system" : "own")} />
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults

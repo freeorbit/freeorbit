@@ -106,6 +106,17 @@ choice!(
     Full = "full"
 );
 
+choice!(
+    /// Who draws the window's title bar (APP-39.14, D-DS-173): the look, or the
+    /// system's frame. The window is made with it at launch, so a change applies
+    /// when the app opens again (D-DS-176).
+    TitleBar,
+    "look_title_bar",
+    "'own'",
+    Own = "own",
+    System = "system"
+);
+
 /// Every APP-26 choice together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -117,6 +128,7 @@ pub struct Look {
     pub text_size: TextSize,
     pub corners: Corners,
     pub motion: Motion,
+    pub title_bar: TitleBar,
 }
 
 /// The saved appearance, or the defaults.
@@ -129,6 +141,7 @@ pub fn read(conn: &Connection) -> Result<Look, CoreError> {
         text_size: TextSize::read(conn)?,
         corners: Corners::read(conn)?,
         motion: Motion::read(conn)?,
+        title_bar: TitleBar::read(conn)?,
     })
 }
 
@@ -140,7 +153,8 @@ pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
     set(conn, Font::KEY, look.font.name())?;
     set(conn, TextSize::KEY, look.text_size.name())?;
     set(conn, Corners::KEY, look.corners.name())?;
-    set(conn, Motion::KEY, look.motion.name())
+    set(conn, Motion::KEY, look.motion.name())?;
+    set(conn, TitleBar::KEY, look.title_bar.name())
 }
 
 /// Every APP-26 and APP-39 key, for a reset to defaults.
@@ -152,4 +166,5 @@ pub const KEYS: &[Setting] = &[
     TextSize::KEY,
     Corners::KEY,
     Motion::KEY,
+    TitleBar::KEY,
 ];
