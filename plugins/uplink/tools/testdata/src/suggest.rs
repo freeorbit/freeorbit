@@ -55,7 +55,12 @@ pub(crate) fn ready(core: &Core) -> Result<(), CoreError> {
 /// One Suggest categories run, through the plugin's own job, after the yes.
 pub(crate) fn run(core: &Core) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let requests = uplink::start_suggest(&ctx)?;
+    let shown: Vec<String> = uplink::suggest_preview(&ctx)?
+        .services
+        .into_iter()
+        .map(|service| service.organization)
+        .collect();
+    let requests = uplink::start_suggest(&ctx, &shown)?;
     core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
     Uplink.run_job(&ctx, SUGGEST_JOB_KIND, &mut || false)?;
     Ok(())

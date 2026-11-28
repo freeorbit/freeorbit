@@ -190,16 +190,17 @@ pub fn last_cap(conn: &Connection) -> Result<Option<u32>, PluginError> {
         .map(|cap| cap.clamp(0, i64::from(u32::MAX)) as u32))
 }
 
-/// Each finished service's cost, for the user's own average (D-GM-073).
-pub fn finished_costs(conn: &Connection) -> Result<Vec<u64>, PluginError> {
-    Ok(conn
-        .prepare(
-            "SELECT cost_microdollars FROM guide_run_service WHERE state = 'done'
-             ORDER BY guide_run_id, position",
+/// How many services finished, and their costs' total in microdollars,
+/// for the user's own average (D-GM-073). Summed in the database, once a
+/// read, so no row is carried out (PERF-087).
+pub fn finished_costs(conn: &Connection) -> Result<(u64, u64), PluginError> {
+    let (count, total) = conn
+        .prepare_cached(
+            "SELECT count(*), coalesce(sum(max(cost_microdollars, 0)), 0)
+             FROM guide_run_service WHERE state = 'done'",
         )?
-        .query_map([], |row| row.get::<_, i64>(0))?
-        .map(|cost| cost.map(|c| c.max(0) as u64))
-        .collect::<Result<_, _>>()?)
+        .query_row([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)))?;
+    Ok((count.max(0) as u64, total.max(0) as u64))
 }
 
 /// The services whose Find new row asks Delete account too (GM-36.4).

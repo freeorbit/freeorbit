@@ -17,11 +17,12 @@ import { NextPart } from "../../parts/NextPart.tsx";
 import { checklistLabel } from "../../text/format.ts";
 import { accountsPart } from "../overview/overviewParts.ts";
 import { AddService, Checklist } from "./checklist/Checklist.tsx";
+import { type OpenServiceActions } from "./OpenService.tsx";
 import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
 import { guidesNote, scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { GuidesTab } from "./guides/GuidesTab.tsx";
-import { SuggestDialog } from "./guides/SuggestDialog.tsx";
+import { SuggestDialog } from "./checklist/SuggestDialog.tsx";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
@@ -197,6 +198,13 @@ function ChecklistTab({
 }) {
   const services = status.services;
   const empty = emptyChecklist(status.phase);
+  const openActions: OpenServiceActions = {
+    setCategory: (organization, categoryId) => void actions.setCategory(organization, categoryId),
+    setStatus: (organization, statusId) => void actions.setServiceStatus(organization, statusId),
+    split: (organization) => void actions.splitService(organization),
+    confirm: (organization) => void actions.confirmSuggestions(organization),
+    guideChanged: () => void actions.refresh(),
+  };
   return (
     <section className={styles.checklist}>
       {help.hidden === false && (
@@ -221,16 +229,12 @@ function ChecklistTab({
           order={status.order}
           categories={status.categories}
           busy={busy}
-          onCategory={(organization, categoryId) => void actions.setCategory(organization, categoryId)}
-          onStatus={(organization, statusId) => void actions.setServiceStatus(organization, statusId)}
-          onSplit={(organization) => void actions.splitService(organization)}
-          onConfirm={(organization) => void actions.confirmSuggestions(organization)}
+          openActions={openActions}
           onMove={(organization, direction) => void actions.moveService(organization, direction)}
           onMoveGroup={(categoryId, direction) => void actions.moveGroup(categoryId, direction)}
           onReset={() => void actions.resetOrder()}
           onAdd={actions.addService}
           onRemove={actions.removeService}
-          onGuideChanged={() => void actions.refresh()}
           progressNote={
             toFind > 0 && nudge.hidden === false ? (
               <>
@@ -316,8 +320,8 @@ export function Accounts() {
           busy={busy}
           error={error}
           onCancel={() => setSuggesting(false)}
-          onSuggest={() =>
-            void actions.suggestCategories().then((started) => {
+          onSuggest={(organizations) =>
+            void actions.suggestCategories(organizations).then((started) => {
               if (started) setSuggesting(false);
             })
           }

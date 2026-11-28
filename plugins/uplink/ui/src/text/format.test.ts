@@ -8,6 +8,7 @@ import {
   archiveAsideLine,
   archiveLine,
   dayLabel,
+  dollars,
   gapLine,
   kindsLabel,
   missingArchiveLine,
@@ -124,4 +125,10 @@ test("a missing archive is named", () => {
   const there = { ...base, fileBytes: 2048, files: [{ name: "takeout-001.zip", missing: false }] } as unknown as PrepareStatus;
   assert.match(archiveAsideLine(gone), /^takeout-001\.zip is no longer where you picked it\./);
   assert.equal(archiveAsideLine(there), "Read-only. takeout-001.zip, 2 KB. The file is unchanged.");
+});
+
+// GM-37.1: cents read as dollars on every run line and confirmation.
+test("cents read as dollars", () => {
+  assert.equal(dollars(93), "$0.93");
+  assert.equal(dollars(1200), "$12.00");
 });

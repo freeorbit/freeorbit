@@ -3,6 +3,7 @@
 //! until the user confirms; each answer is marked as the assistant's until
 //! they confirm it or move the service.
 
+use std::collections::BTreeSet;
 use std::num::NonZeroU64;
 use std::sync::atomic::AtomicBool;
 
@@ -32,6 +33,9 @@ const CAP_MICROS_PER_REQUEST: u64 = MOST_CENTS_PER_REQUEST as u64 * 10_000;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SuggestService {
+    /// The row's key, which the start sends back so a run sends only what
+    /// was shown (SEC-117). Not shown itself.
+    pub organization: String,
     pub name: String,
     pub domains: Vec<String>,
 }
@@ -91,6 +95,7 @@ pub fn preview(ctx: &PluginContext) -> Result<SuggestPreview, PluginError> {
         services: sent
             .into_iter()
             .map(|sent| SuggestService {
+                organization: sent.key,
                 name: sent.name,
                 domains: sent.domains,
             })
@@ -101,24 +106,43 @@ pub fn preview(ctx: &PluginContext) -> Result<SuggestPreview, PluginError> {
     })
 }
 
-/// How many requests a run started now sends, for the shell's one yes
-/// (D-GM-119). Refused when there is nothing to send.
-pub fn start(ctx: &PluginContext) -> Result<u32, PluginError> {
-    match requests(pending(ctx)?.len()) {
-        0 => Err(PluginError::Other(
+/// Keep the services the confirmation listed that are still waiting, as
+/// the run's, and say how many requests it sends, for the shell's one yes
+/// (D-GM-119). A row that came after the confirmation is never sent
+/// (SEC-117). Refused when there is nothing to send.
+pub fn start(ctx: &PluginContext, organizations: &[String]) -> Result<u32, PluginError> {
+    let listed: BTreeSet<&str> = organizations.iter().map(String::as_str).collect();
+    let kept: Vec<String> = pending(ctx)?
+        .into_iter()
+        .filter(|sent| listed.contains(sent.key.as_str()))
+        .map(|sent| sent.key)
+        .collect();
+    if kept.is_empty() {
+        return Err(PluginError::Other(
             "Every service is placed already: nothing to suggest.".into(),
-        )),
-        n => Ok(n),
+        ));
     }
+    ctx.with_tx(|conn| Ok(crate::services::store::keep_run_services(conn, &kept)?))?;
+    Ok(requests(kept.len()))
 }
 
-/// Send the waiting services, 50 a request, one request at a time, keeping
+/// The run's services still waiting, in the checklist's order: the ones its
+/// confirmation listed, less those answered before a pause (SEC-117).
+fn run_pending(ctx: &PluginContext) -> Result<Vec<Sent>, PluginError> {
+    let kept = ctx.with_db(|conn| Ok(crate::services::store::run_services(conn)?))?;
+    Ok(pending(ctx)?
+        .into_iter()
+        .filter(|sent| kept.contains(&sent.key))
+        .collect())
+}
+
+/// Send the run's waiting services, 50 a request, one request at a time, keeping
 /// each valid answer as it comes (GM-42). A request that fails leaves its
 /// services as they were and is not retried (GM-42.7). Claude off, the
 /// assistant off, or the account refused ends the run, so nothing more is
 /// sent (GM-42.14). A pause stops between requests.
 pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRun, PluginError> {
-    let sent = pending(ctx)?;
+    let sent = run_pending(ctx)?;
     let total = sent.len() as u64;
     let stop = AtomicBool::new(false);
     let cap = NonZeroU64::new(CAP_MICROS_PER_REQUEST).unwrap_or(NonZeroU64::MIN);
@@ -134,7 +158,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
                     .into_iter()
                     .map(|a| (a.key, a.category.id().to_owned(), a.account.to_owned()))
                     .collect();
-                let today = crate::services::guide_store::today(ctx);
+                let today = crate::mail::day::Clock::today_text(ctx);
                 ctx.with_tx(|conn| {
                     Ok(crate::services::store::save_suggestions(
                         conn, &answers, &today,
@@ -150,6 +174,7 @@ pub fn run(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<JobRu
         }
         done += batch.len() as u64;
     }
+    ctx.with_tx(|conn| Ok(crate::services::store::clear_run_services(conn)?))?;
     ctx.report(total, total, JOB_TITLE);
     Ok(JobRun::Finished)
 }

@@ -425,9 +425,11 @@ export const commands = {
 	uplinkSuggestPreview: () => typedError<SuggestPreview, CommandError>(__TAURI_INVOKE("uplink_suggest_preview")),
 	/**
 	 *  Suggest categories, after its confirmation: the user's one yes covers
-	 *  this run's requests (D-GM-119), and the run is a plugin job (GM-42).
+	 *  this run's requests (D-GM-119), and the run is a plugin job (GM-42). It
+	 *  sends only `organizations`, the services the confirmation listed, that
+	 *  are still waiting (SEC-117).
 	 */
-	uplinkSuggestCategories: () => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_suggest_categories")),
+	uplinkSuggestCategories: (organizations: string[]) => typedError<ScanStatus_Serialize, CommandError>(__TAURI_INVOKE("uplink_suggest_categories", { organizations })),
 	/**
 	 *  Make the assistant's suggestions the user's own: these services', or
 	 *  with none named, every one still marked (GM-42.11, GM-42.12).
@@ -3842,6 +3844,11 @@ export type SuggestPreview = {
 
 /**  One service as the confirmation lists it: what is sent, and nothing else. */
 export type SuggestService = {
+	/**
+	 *  The row's key, which the start sends back so a run sends only what
+	 *  was shown (SEC-117). Not shown itself.
+	 */
+	organization: string,
 	name: string,
 	domains: string[],
 };

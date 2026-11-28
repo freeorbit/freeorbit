@@ -3,6 +3,7 @@
 
 use crate::commands::blocking;
 use std::path::Path;
+use std::sync::Mutex;
 use tauri::AppHandle;
 
 use freeorbit_core::Core;
@@ -160,23 +161,37 @@ pub async fn uplink_suggest_preview(app: AppHandle) -> Result<SuggestPreview, Co
     .await
 }
 
+/// Held while Suggest categories starts, so two starts cannot both pass the
+/// running check, and the second cannot reset the first's allowance (ERR-094).
+static SUGGEST_STARTING: Mutex<()> = Mutex::new(());
+
 /// Suggest categories, after its confirmation: the user's one yes covers
-/// this run's requests (D-GM-119), and the run is a plugin job (GM-42).
+/// this run's requests (D-GM-119), and the run is a plugin job (GM-42). It
+/// sends only `organizations`, the services the confirmation listed, that
+/// are still waiting (SEC-117).
 #[tauri::command]
 #[specta::specta]
-pub async fn uplink_suggest_categories(app: AppHandle) -> Result<ScanStatus, CommandError> {
+pub async fn uplink_suggest_categories(
+    app: AppHandle,
+    organizations: Vec<String>,
+) -> Result<ScanStatus, CommandError> {
     blocking(app, move |core| {
-        let ctx = core.context(UPLINK)?;
-        if job(core, SUGGEST_JOB_KIND)?
-            .is_some_and(|job| job.state == freeorbit_plugin_api::JobState::Running)
         {
-            return Err(CommandError {
-                message: "Suggest categories is already running.".into(),
-            });
+            let _starting = SUGGEST_STARTING
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            let ctx = core.context(UPLINK)?;
+            if job(core, SUGGEST_JOB_KIND)?
+                .is_some_and(|job| job.state == freeorbit_plugin_api::JobState::Running)
+            {
+                return Err(CommandError {
+                    message: "Suggest categories is already running.".into(),
+                });
+            }
+            let requests = freeorbit_uplink::start_suggest(&ctx, &organizations)?;
+            core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
+            core.start_job(UPLINK, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, "accounts")?;
         }
-        let requests = freeorbit_uplink::start_suggest(&ctx)?;
-        core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
-        core.start_job(UPLINK, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, "accounts")?;
         scan_view(core)
     })
     .await

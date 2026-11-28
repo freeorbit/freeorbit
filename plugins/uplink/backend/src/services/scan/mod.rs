@@ -16,10 +16,10 @@ use crate::takeout::archive;
 use crate::takeout::{self, FILE_KEY};
 
 pub(crate) mod organizations;
-use organizations::absorb;
+use organizations::absorb_noting;
 
-/// How often a running scan saves. A save rewrites every row, so it goes by
-/// the clock and not by the message.
+/// How often a running scan saves. A save writes every organization changed
+/// since the last (PERF-086), so it goes by the clock and not by the message.
 const SAVE_EVERY: Duration = Duration::from_secs(5);
 
 pub const JOB_KIND: &str = "service-scan";
@@ -236,6 +236,8 @@ pub fn read_in(
     let total = summary.messages;
     let skip = progress_messages(ctx)?;
     let orgs = std::cell::RefCell::new(load_all(ctx)?);
+    // What changed since the last save, so a save writes only that (PERF-086).
+    let changed = std::cell::RefCell::new(BTreeSet::new());
     let seen = std::cell::Cell::new(skip);
     let saved_at = std::cell::Cell::new(Instant::now());
     let failed: std::cell::RefCell<Option<PluginError>> = std::cell::RefCell::new(None);
@@ -244,14 +246,19 @@ pub fn read_in(
         ctx.report(n, total, "Scanning mail");
         if failed.borrow().is_none() && saved_at.get().elapsed() >= SAVE_EVERY {
             saved_at.set(Instant::now());
-            if let Err(err) = save(ctx, n, false, &orgs.borrow()) {
+            if let Err(err) = save(ctx, n, false, &orgs.borrow(), &mut changed.borrow_mut()) {
                 *failed.borrow_mut() = Some(err);
             }
         }
     };
     let mut visit = |headers: &[(String, String)]| {
         if failed.borrow().is_none() {
-            absorb(&mut orgs.borrow_mut(), headers, clock);
+            absorb_noting(
+                &mut orgs.borrow_mut(),
+                &mut changed.borrow_mut(),
+                headers,
+                clock,
+            );
         }
     };
     let (end, paused) = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
@@ -270,7 +277,13 @@ pub fn read_in(
         return Err(err);
     }
     seen.set(end);
-    save(ctx, seen.get(), !paused, &orgs.borrow())?;
+    save(
+        ctx,
+        seen.get(),
+        !paused,
+        &orgs.borrow(),
+        &mut changed.borrow_mut(),
+    )?;
     ctx.report(seen.get(), total, "Scanning mail");
     if paused {
         Ok(JobRun::Paused)
@@ -289,13 +302,22 @@ fn progress_messages(ctx: &PluginContext) -> Result<u64, PluginError> {
     Ok(progress.map_or(0, |(messages, _)| messages))
 }
 
+/// Save the organizations changed since the last save, and the progress.
+/// The set empties once they are written.
 fn save(
     ctx: &PluginContext,
     messages: u64,
     done: bool,
     orgs: &BTreeMap<String, Org>,
+    changed: &mut BTreeSet<String>,
 ) -> Result<(), PluginError> {
-    ctx.with_tx(|tx| Ok(crate::services::store::save_scan(tx, messages, done, orgs)?))
+    ctx.with_tx(|tx| {
+        Ok(crate::services::store::save_scan(
+            tx, messages, done, orgs, changed,
+        )?)
+    })?;
+    changed.clear();
+    Ok(())
 }
 
 /// The unsubscribe link the scan kept for one organization, if any (GM-16).

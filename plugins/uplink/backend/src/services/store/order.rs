@@ -70,11 +70,12 @@ pub(crate) fn categories(conn: &Connection) -> Result<BTreeMap<String, String>> 
 /// Move a service to a category, at the suggested place in it (GM-14), a
 /// merged row's parts too.
 pub(crate) fn set_category(conn: &Connection, organization: &str, category: &str) -> Result<()> {
-    // AND_ITS_PARTS is a constant above (FREE-SQL).
-    conn.execute(
-        &format!("UPDATE service SET category = ?2, position = NULL WHERE {AND_ITS_PARTS}"),
-        params![organization, category],
-    )?;
+    // AND_ITS_PARTS is a constant above (FREE-SQL). Cached, since Confirm all
+    // runs it for each service (PERF-088).
+    conn.prepare_cached(&format!(
+        "UPDATE service SET category = ?2, position = NULL WHERE {AND_ITS_PARTS}"
+    ))?
+    .execute(params![organization, category])?;
     Ok(())
 }
 

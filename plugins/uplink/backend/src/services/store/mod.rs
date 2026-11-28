@@ -29,7 +29,9 @@ pub(crate) use own::{panel_guides, PanelGuide};
 #[cfg(test)]
 pub(crate) use parts::kept_apart;
 pub(crate) use parts::{fold_parts, listed_one, merge_parts, split};
-pub(crate) use suggestion::{confirm, save_suggestions, suggestions};
+pub(crate) use suggestion::{
+    clear_run_services, confirm, keep_run_services, run_services, save_suggestions, suggestions,
+};
 
 /// Where the archive's scan facts come from, beside the watch's.
 const ARCHIVE: &str = "archive";
@@ -185,27 +187,15 @@ pub(crate) fn scan_started(conn: &Connection) -> Result<bool> {
     )
 }
 
-/// Each service's id, by organization, to write scan facts against.
-fn service_ids(conn: &Connection) -> Result<BTreeMap<String, i64>> {
-    conn.prepare("SELECT organization, id FROM service")?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-        .collect()
-}
-
-/// The service's id, making its row when it has none.
-fn ensure_service(
-    conn: &Connection,
-    ids: &mut BTreeMap<String, i64>,
-    organization: &str,
-) -> Result<i64> {
-    if let Some(id) = ids.get(organization) {
-        return Ok(*id);
-    }
-    conn.prepare_cached("INSERT INTO service (organization) VALUES (?1)")?
-        .execute([organization])?;
-    let id = conn.last_insert_rowid();
-    ids.insert(organization.to_owned(), id);
-    Ok(id)
+/// The service's id, making its row when it has none. One lookup by the
+/// unique organization, so a save reads no other service (PERF-086).
+fn service_id(conn: &Connection, organization: &str) -> Result<i64> {
+    conn.prepare_cached(
+        "INSERT INTO service (organization) VALUES (?1) ON CONFLICT (organization) DO NOTHING",
+    )?
+    .execute([organization])?;
+    conn.prepare_cached("SELECT id FROM service WHERE organization = ?1")?
+        .query_row([organization], |row| row.get(0))
 }
 
 /// Write one service's scan facts and lists, from `source`, replacing any
@@ -253,24 +243,28 @@ fn write_scan(conn: &Connection, service_id: i64, source: &str, org: &Org) -> Re
     Ok(())
 }
 
-/// Save the scan so far: the archive's facts replaced whole, and its
-/// progress. A finished scan prunes the services left with nothing.
+/// Save the scan so far: the archive's facts for each organization in
+/// `changed`, each replaced whole, and its progress. The rest are as the
+/// last save left them, since a scan's map only grows from what is stored
+/// (PERF-086). A finished scan prunes the services left with nothing.
 pub(crate) fn save_scan(
     conn: &Connection,
     messages: u64,
     finished: bool,
     orgs: &BTreeMap<String, Org>,
+    changed: &BTreeSet<String>,
 ) -> Result<()> {
-    conn.execute("DELETE FROM service_scan WHERE source = 'archive'", [])?;
     conn.execute(
         "INSERT INTO scan_progress (id, message_count, is_finished) VALUES (1, ?1, ?2)
          ON CONFLICT (id) DO UPDATE SET
             message_count = excluded.message_count, is_finished = excluded.is_finished",
         params![messages as i64, finished],
     )?;
-    let mut ids = service_ids(conn)?;
-    for (organization, org) in orgs {
-        let id = ensure_service(conn, &mut ids, organization)?;
+    for organization in changed {
+        let Some(org) = orgs.get(organization) else {
+            continue;
+        };
+        let id = service_id(conn, organization)?;
         write_scan(conn, id, ARCHIVE, org)?;
     }
     if finished {
@@ -401,8 +395,7 @@ pub(crate) fn decide_proposal(
 /// Test seeding: a scanned organization's row and facts, as a scan saves them.
 #[cfg(test)]
 pub(crate) fn seed_scanned(conn: &Connection, organization: &str, org: &Org) -> Result<()> {
-    let mut ids = service_ids(conn)?;
-    let id = ensure_service(conn, &mut ids, organization)?;
+    let id = service_id(conn, organization)?;
     write_scan(conn, id, ARCHIVE, org)
 }
 
@@ -444,6 +437,12 @@ pub(crate) fn test_org(name: &str, count: u64, kinds: &str, domains: &str, addre
 
 #[cfg(test)]
 mod timing {
+    use std::collections::{BTreeMap, BTreeSet};
+
+    fn every(orgs: &BTreeMap<String, super::Org>) -> BTreeSet<String> {
+        orgs.keys().cloned().collect()
+    }
+
     /// PERF-031 after D-GM-171: how long one scan save takes at 5,000
     /// organizations, each with two domains, two addresses, and a kind, now
     /// that a save writes child rows. The scan saves every 5 seconds: 192 ms
@@ -470,7 +469,7 @@ mod timing {
             .collect();
         let start = std::time::Instant::now();
         for _ in 0..3 {
-            ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs)?))
+            ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs, &every(&orgs))?))
                 .unwrap();
         }
         println!(
@@ -498,7 +497,7 @@ mod timing {
             })
             .collect();
         let start = std::time::Instant::now();
-        ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs)?))
+        ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs, &every(&orgs))?))
             .unwrap();
         let save = start.elapsed();
         let start = std::time::Instant::now();
@@ -519,5 +518,58 @@ mod timing {
             shown.services.len(),
             start.elapsed()
         );
+    }
+
+    /// PERF-086: a scan save at 100,000 stored organizations (`MAX_DISTINCT`)
+    /// writes only those changed since the last save, so its time follows
+    /// the mail read in 5 s, not the map. A pause makes one such save. 13 ms
+    /// for 1,000 changed, 133 ms for 10,000, and 1.4 s for all 100,000, on
+    /// 2026-11-28 (hot-paths.md). Run with release optimizations; this
+    /// crate's tests turn on dev-catalog, which a release build refuses
+    /// without debug assertions:
+    /// `CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true cargo test -p freeorbit-uplink --release --lib time_a_save_at_the_cap -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing"]
+    fn time_a_save_at_the_cap() {
+        let (_dir, core) = crate::installed();
+        let ctx = core.context(crate::ID).unwrap();
+        let mut orgs: BTreeMap<String, super::Org> = (0..crate::mail::limits::MAX_DISTINCT)
+            .map(|n| {
+                let key = format!("org{n:06}.test");
+                let org = super::test_org(&key, 3, "invoice", &key, &format!("a@{key}"));
+                (key, org)
+            })
+            .collect();
+        let start = std::time::Instant::now();
+        ctx.with_tx(|conn| Ok(super::save_scan(conn, 1, false, &orgs, &every(&orgs))?))
+            .unwrap();
+        println!(
+            "the first save, all {} new: {:?}",
+            orgs.len(),
+            start.elapsed()
+        );
+        for changed in [1_000, 10_000, crate::mail::limits::MAX_DISTINCT] {
+            let keys: BTreeSet<String> = orgs.keys().take(changed).cloned().collect();
+            for key in &keys {
+                if let Some(org) = orgs.get_mut(key) {
+                    org.count += 1;
+                }
+            }
+            let start = std::time::Instant::now();
+            ctx.with_tx(|conn| Ok(super::save_scan(conn, 2, false, &orgs, &keys)?))
+                .unwrap();
+            println!(
+                "a save with {changed} of {} changed: {:?}",
+                orgs.len(),
+                start.elapsed()
+            );
+        }
+        let stored = ctx.with_db(|conn| Ok(super::scanned(conn)?)).unwrap();
+        let counts = |map: &BTreeMap<String, super::Org>| -> Vec<(String, u64)> {
+            map.iter()
+                .map(|(key, org)| (key.clone(), org.count))
+                .collect()
+        };
+        assert_eq!(counts(&stored), counts(&orgs));
     }
 }

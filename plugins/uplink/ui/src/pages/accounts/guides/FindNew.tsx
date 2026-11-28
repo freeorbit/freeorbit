@@ -5,7 +5,8 @@ import type { TaskId, TaskPicks } from "@freeorbit/plugin-client";
 import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEnd, Select, TextField, useShutGroups } from "@freeorbit/ui-kit";
 
 import { sameRow } from "../../../parts/sameRow.ts";
-import { dollars, guides, services, ticked, type PickRow } from "./guidesText.ts";
+import { dollars } from "../../../text/format.ts";
+import { guides, services, ticked, type PickRow } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 /** Rows in their order, grouped by category, as the checklist groups them (GM-36.2). */

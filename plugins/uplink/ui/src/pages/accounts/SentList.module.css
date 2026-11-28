@@ -1,0 +1,22 @@
+/* What a Claude run sends, for each service, as framed rows in small type (GM-37.1, GM-42.3, D-DS-140). */
+.sentRows {
+  font-size: var(--font-size-small);
+}
+
+/* What is sent, in a capped box once shown all (D-DS-139). */
+.sentList {
+  max-height: calc(var(--control-height) * 6);
+  overflow-y: auto;
+}
+
+/* A service's name, then what is sent for it, wrapping under it when narrow. */
+.sentRow > :first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+.sentRow > :first-child > :first-child {
+  min-width: 9rem;
+}

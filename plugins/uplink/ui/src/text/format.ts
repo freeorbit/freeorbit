@@ -245,3 +245,8 @@ export function archiveAsideLine(status: PrepareStatus): string {
 export function missingArchiveLine(name: string): string {
   return `${name} is no longer where you picked it. It may have been moved or deleted. Choose it again, or forget it.`;
 }
+
+/** Cents as dollars, such as "$0.93". */
+export function dollars(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}

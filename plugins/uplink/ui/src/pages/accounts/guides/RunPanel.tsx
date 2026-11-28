@@ -2,7 +2,8 @@ import type { RunView, RunRow } from "@freeorbit/plugin-client";
 import { Button, Panel, Progress, Row, Status, type StatusState, WindowedRows } from "@freeorbit/ui-kit";
 import type { ReactNode } from "react";
 
-import { dollars, finishedCount, guides, notReached, services } from "./guidesText.ts";
+import { dollars } from "../../../text/format.ts";
+import { finishedCount, guides, notReached, services } from "./guidesText.ts";
 import styles from "./Guides.module.css";
 
 /** A service's state, as its row says it (GM-37.3). */

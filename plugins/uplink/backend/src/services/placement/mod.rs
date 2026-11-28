@@ -413,7 +413,6 @@ fn layout(
     out
 }
 
-/// The categories the user moved rows to, by row key (GM-14).
 /// What decides a row's category besides the catalog and its mail.
 pub(crate) struct Choices {
     /// The categories the user moved services to, or confirmed (GM-14.11).
@@ -425,6 +424,8 @@ pub(crate) struct Choices {
     pub accounts: std::collections::BTreeSet<String>,
 }
 
+/// The categories the user moved rows to or confirmed, and the assistant's
+/// answers, each by row key (GM-14, GM-42).
 pub(crate) fn choices(ctx: &PluginContext) -> Result<Choices, PluginError> {
     let (stored, answers) = ctx.with_db(|conn| {
         Ok((

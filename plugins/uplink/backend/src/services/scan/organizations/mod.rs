@@ -74,6 +74,31 @@ pub(crate) fn absorb(
     headers: &[(String, String)],
     clock: &Clock,
 ) {
+    absorb_each(orgs, headers, clock, |_| {});
+}
+
+/// `absorb`, also noting each organization it changed in `changed`, so a
+/// save writes only those (PERF-086).
+pub(crate) fn absorb_noting(
+    orgs: &mut BTreeMap<String, Org>,
+    changed: &mut BTreeSet<String>,
+    headers: &[(String, String)],
+    clock: &Clock,
+) {
+    absorb_each(orgs, headers, clock, |key| {
+        // Most mail is from an organization already noted: no copy then.
+        if !changed.contains(key) {
+            changed.insert(key.to_owned());
+        }
+    });
+}
+
+fn absorb_each(
+    orgs: &mut BTreeMap<String, Org>,
+    headers: &[(String, String)],
+    clock: &Clock,
+    mut changed: impl FnMut(&str),
+) {
     let (keys, wrote, team) = organizations(headers);
     if keys.is_empty() {
         return;
@@ -101,6 +126,7 @@ pub(crate) fn absorb(
         if orgs.len() >= MAX_DISTINCT && !orgs.contains_key(&key) {
             continue;
         }
+        changed(&key);
         let org = orgs
             .entry(key.clone())
             .or_insert_with(|| Org::named(domain_name(&key)));
