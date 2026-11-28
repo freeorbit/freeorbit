@@ -44,6 +44,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - The repo goes public after CH-47 to CH-52 and 19j.
 - The NLnet Restack application (D-APP-103), and launch posts.
+- Once public, turn on private vulnerability reporting (Settings, then Security), which SECURITY.md points to. GitHub refuses it on a private repo.
 
 ### 39f
 
