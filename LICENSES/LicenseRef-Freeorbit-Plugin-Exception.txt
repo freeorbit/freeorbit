@@ -1,0 +1,71 @@
+DRAFT. NOT IN FORCE. AWAITING A LAWYER'S WORDING (D-APP-099).
+
+Until a lawyer has worded this permission and this notice is removed, the
+covered work is licensed under the GNU General Public License, version 3 or
+later, alone, with no additional permission.
+
+------------------------------------------------------------------------
+
+Freeorbit Plugin Exception
+Additional permission under GNU GPL version 3 section 7
+
+1. Definitions.
+
+"Freeorbit" means the covered work licensed under the GNU General Public
+License, version 3 or (at your option) any later version, of which this
+permission is a part.
+
+"Plugin Interface" means the libraries that Freeorbit publishes for plugins:
+the freeorbit-plugin-api crate (crates/plugin-api), the
+@freeorbit/plugin-client package (packages/plugin-client), and the
+@freeorbit/ui-kit package (packages/ui-kit), in any version, each licensed
+under MIT OR Apache-2.0.
+
+"Plugin" means a work that is loaded or compiled into Freeorbit to extend it,
+and that interacts with Freeorbit only through the Plugin Interface. A Plugin
+may include or link the Plugin Interface. A Plugin contains no part of
+Freeorbit other than the Plugin Interface, and is not based on Freeorbit.
+
+"Combined Work" means a work that combines Freeorbit with one or more
+Plugins.
+
+2. Grant of additional permission.
+
+If you modify Freeorbit, or any covered work, by combining it with a Plugin,
+the licensors of Freeorbit grant you additional permission to convey the
+resulting Combined Work, and to convey the Plugin under terms of your choice,
+provided that the parts of the Combined Work other than the Plugin, and the
+Plugin Interface, are conveyed under the terms of the GNU General Public
+License, version 3 or later, with this permission.
+
+The Corresponding Source of a Combined Work need not include the source code
+of a Plugin, and a Plugin need not be licensed under the GNU General Public
+License, provided the Plugin satisfies the definition in section 1.
+
+3. Limits.
+
+This permission does not extend to any work based on Freeorbit itself, nor
+to any change that widens the Plugin Interface to give a Plugin access to
+parts of Freeorbit outside it. Such a work is covered by the GNU General
+Public License alone.
+
+4. Removing this permission.
+
+You may remove this additional permission from your copy of Freeorbit, or
+from any part of it, as section 7 of the GNU General Public License allows.
+If you modify Freeorbit, you may extend this permission to your version, but
+you are not obliged to do so.
+
+------------------------------------------------------------------------
+
+Questions for the lawyer (from docs/research/launch-prep.md):
+
+- Is this wording sound, and does section 1's "Plugin" catch only what it
+  should? Built-in plugins are compiled into the app today; a sandboxed
+  format for community plugins comes later.
+- Do runtime-loaded plugins form one work with the core?
+- Should Freeorbit's first-party plugins (plugins/) carry this permission
+  too, so a fork can mix them with closed plugins?
+- packages/plugin-client/src/bindings.ts is generated from the app and
+  lists the first-party plugins' commands. Can it stay MIT OR Apache-2.0,
+  or should the SDK get bindings of its own?

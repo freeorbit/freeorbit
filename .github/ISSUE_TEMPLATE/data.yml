@@ -1,0 +1,26 @@
+name: Provider or company data
+description: A service, provider, or company that is missing or wrong, or a guide that is out of date.
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This data is CC0 (COPYING.md), so anything you send here may be used freely. Only public facts, please: no account details.
+  - type: input
+    id: name
+    attributes:
+      label: Service, provider, or company
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What is missing or wrong
+      description: Such as a settings page that moved, a new mail provider, or a company's privacy contact.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where it can be checked
+      description: A public page that shows it.

@@ -4,6 +4,9 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-112 | 2026-11-28 | All of plugins/*/data is CC0-1.0, the prompts and catalog state as well as the provider and company tables. | One folder, one licence, is simplest for COPYING.md and contributors, and the prompts hold nothing worth keeping closed. Ken chose it 2026-11-28. | active |
+| D-APP-111 | 2026-11-28 | Each folder's licence is stated once, in REUSE.toml beside COPYING.md, with no SPDX header in each file. | It touches no source file and covers new files with no upkeep, and needs no new tool. Ken chose it 2026-11-28. | active |
+| D-APP-110 | 2026-11-28 | The DCO check runs only on pull requests from forks (.github/workflows/dco.yml); branches in this repo and our own commits are not checked. | Outside contributions are what the DCO is for, and our own commits then need no -s and no change to the commit skill. Ken chose it 2026-11-28. | active |
 | D-APP-109 | 2026-11-28 | security@ and hello@freeorbit.org forward through ImprovMX's free plan. | SECURITY.md needs a contact; forwarding costs nothing, and replies come from Ken's own address. | active |
 | D-APP-108 | 2026-11-28 | The app's updater tries freeorbit.org's latest.json first, then GitHub's releases/latest/download/latest.json. | Updates keep working if the site is down or the domain is lost; the signature check still guards every installer. | active |
 | D-APP-107 | 2026-11-28 | freeorbit.org is served by GitHub Pages from a separate public site repo; installers stay on GitHub Releases. Answers Q-042. | Free, no new party sees visitors since GitHub already serves the code and installers, and moving later is a DNS change. | active |

@@ -6,6 +6,7 @@ name = "freeorbit-fuzz"
 version = "0.0.0"
 edition = "2021"
 publish = false
+license = "GPL-3.0-or-later"
 
 [package.metadata]
 cargo-fuzz = true

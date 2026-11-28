@@ -136,7 +136,6 @@ export function GuidesTab({
   // Mapped once a read, so FindNew's row memos hit across renders (PERF-059).
   const findRows = useMemo(() => guides.lists.findNew.map(findRow), [guides.lists.findNew]);
   const checkRows = useMemo(() => guides.check.map(checkRow), [guides.check]);
-  // Review lists one row a service (D-GM-224), and its count says so.
   // One row a service (D-GM-224), grouped once for the count and the list.
   const reviewServices = useMemo(() => byService(guides.lists.review), [guides.lists.review]);
 

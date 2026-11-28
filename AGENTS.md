@@ -26,7 +26,7 @@ On this machine, decide what you can from the repo, these rules, and the chat. W
 <!-- wf:roles -->
 ## Who decides
 
-Solo: Ken holds every role (owner, designer, developer, reviewer), so every question, verdict, and yes goes to Ken. Their git identity is `ordinarylinuxuser <kentparker666@gmail.com>`. Rules name the role, and this block says who holds it.
+Solo: Ken holds every role (owner, designer, developer, reviewer), so every question, verdict, and yes goes to Ken. Their git identity is `ordinarylinuxuser <147805304+ordinarylinuxuser@users.noreply.github.com>`. Rules name the role, and this block says who holds it.
 <!-- /wf:roles -->
 
 # Freeorbit

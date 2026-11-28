@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Freeorbit does not work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. Never paste a real email address, password, token, or mailbox content here: an issue is public. A security problem goes through SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: Freeorbit version
+      description: In About, such as 0.1.0-rc.6.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options:
+        - Linux (AppImage)
+        - Linux (another package)
+        - Windows
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Uplink (moving accounts and mail)
+        - Downlink (data requests)
+        - The app (setup, settings, updates, backups)
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The steps that lead to the problem.
+      placeholder: |
+        1. Open Uplink
+        2. Start a scan
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: A screenshot or a log, with any personal details removed.

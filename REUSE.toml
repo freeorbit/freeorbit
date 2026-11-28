@@ -1,0 +1,26 @@
+# Each folder's licence, as COPYING.md says (D-APP-099), in the REUSE format
+# (https://reuse.software). When more than one annotation matches a path, the
+# last one wins, so the catch-all comes first.
+version = 1
+SPDX-PackageName = "Freeorbit"
+SPDX-PackageDownloadLocation = "https://github.com/freeorbit/freeorbit"
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 the Freeorbit contributors"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["crates/plugin-api/**", "packages/plugin-client/**", "packages/ui-kit/**"]
+SPDX-FileCopyrightText = "2026 the Freeorbit contributors"
+SPDX-License-Identifier = "MIT OR Apache-2.0"
+
+[[annotations]]
+path = ["docs/**", "*.md"]
+SPDX-FileCopyrightText = "2026 the Freeorbit contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+[[annotations]]
+path = "plugins/*/data/**"
+SPDX-FileCopyrightText = "2026 the Freeorbit contributors"
+SPDX-License-Identifier = "CC0-1.0"
