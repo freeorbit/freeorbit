@@ -2,7 +2,7 @@
 
 What Freeorbit is called, what its icon is, and how it speaks, for anyone drawing a screen, writing its words, or making a page about it. A brand question it does not answer goes to the owner, as a row in [gaps.md](gaps.md), before anyone relies on a guess.
 
-How screens are laid out is in [the design system](design-system.md), and the default look's colors and type in [the Breeze look](looks/breeze.md).
+How screens are laid out is in [the design system](design-system.md), and the default look's colors and type in [the Freeorbit look](looks/freeorbit.md).
 
 ## The idea
 
@@ -64,7 +64,7 @@ What is never done to the icon and the name (D-DS-077).
 
 The brand's own palette is [the Freeorbit look](looks/freeorbit.md) (D-DS-163), built on the icon's blue and yellow. freeorbit.org uses it. In the app, a screen takes its colors from the look and theme, and its accent from the user.
 
-- **Default.** Breeze, dark, with the blue accent, is what a new install and every frame shows.
+- **Default.** Freeorbit, dark, with the blue accent as the icon's sky blue, is what a new install, every frame, the site, the video, and every shot show (D-DS-164). Breeze is the other built-in look.
 - **Typeface.** Noto Sans, bundled, in weights 400 and 600.
 
 ## Voice

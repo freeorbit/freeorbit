@@ -1,8 +1,10 @@
-import { commands, unwrap, type Accent, type Appearance, type Look } from "@freeorbit/plugin-client";
-import { Button, FormRow, GroupBox, Segmented } from "@freeorbit/ui-kit";
+import { commands, unwrap, type Accent, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
+import { Button, FormRow, GroupBox, OptionCard, Segmented } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
 import type { SaveGroupProps } from "./saveGroup.ts";
+import breezePicture from "./looks/breeze.svg";
+import freeorbitPicture from "./looks/freeorbit.svg";
 import styles from "./Settings.module.css";
 
 const ACCENTS: { id: Accent; label: string }[] = [
@@ -12,9 +14,16 @@ const ACCENTS: { id: Accent; label: string }[] = [
   { id: "amber", label: "Amber" },
 ];
 
-/** The APP-26 rows: each choice, its label, and its options in order. */
+/** The built-in looks (APP-39), Freeorbit first as a new install's. */
+const LOOKS: { id: LookName; label: string; detail: string; picture: string }[] = [
+  { id: "freeorbit", label: "Freeorbit", detail: "The app's own: a calm night sky.", picture: freeorbitPicture },
+  { id: "breeze", label: "Breeze", detail: "In the style of KDE Plasma.", picture: breezePicture },
+];
+
+/** The APP-26 rows: each choice, its label, and its options in order. Scheme
+ *  shows only on Breeze, since Freeorbit has one scheme (D-DS-165). */
 const LOOK_ROWS: {
-  key: keyof Look;
+  key: Exclude<keyof Look, "name">;
   label: string;
   note?: string;
   options: { value: string; label: string }[];
@@ -60,7 +69,7 @@ const LOOK_ROWS: {
     label: "Corners",
     options: [
       { value: "square", label: "Square" },
-      { value: "breeze", label: "Breeze" },
+      { value: "own", label: "The look's own" },
       { value: "round", label: "Round" },
     ],
   },
@@ -81,6 +90,24 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
 
   return (
     <GroupBox title="Appearance" icon="palette">
+      <FormRow label="Look" note="How every piece is drawn. Nothing on a screen moves.">
+        <div className={styles.looks} role="radiogroup" aria-label="Look">
+          {LOOKS.map((item) => (
+            <OptionCard
+              key={item.id}
+              name="look"
+              value={item.id}
+              checked={state.look.name === item.id}
+              disabled={busy}
+              title={item.label}
+              onPick={(value) => setLook("name", value)}
+            >
+              <img className={styles.lookPicture} src={item.picture} alt="" width={120} height={76} />
+              <span className={styles.lookDetail}>{item.detail}</span>
+            </OptionCard>
+          ))}
+        </div>
+      </FormRow>
       <FormRow label="Theme" note="The app and every plugin use it.">
         <Segmented
           label="Theme"
@@ -112,17 +139,23 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
           <span className={styles.accentName}>{accentName}</span>
         </div>
       </FormRow>
-      {LOOK_ROWS.map((row) => (
-        <FormRow key={row.key} label={row.label} note={row.note}>
-          <Segmented
-            label={row.label}
-            options={row.options}
-            value={state.look[row.key]}
-            disabled={busy}
-            onChange={(value) => setLook(row.key, value)}
-          />
-        </FormRow>
-      ))}
+      {LOOK_ROWS.map((row) =>
+        row.key === "scheme" && state.look.name !== "breeze" ? (
+          <FormRow key={row.key} label={row.label} note="Deep orbit is the Freeorbit look's one scheme.">
+            <span className={styles.oneScheme}>Deep orbit</span>
+          </FormRow>
+        ) : (
+          <FormRow key={row.key} label={row.label} note={row.note}>
+            <Segmented
+              label={row.label}
+              options={row.options}
+              value={state.look[row.key]}
+              disabled={busy}
+              onChange={(value) => setLook(row.key, value)}
+            />
+          </FormRow>
+        ),
+      )}
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults

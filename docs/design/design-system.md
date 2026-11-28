@@ -6,7 +6,8 @@ What a look sets is not here (split 2026-11-08, APP-39). Each look has its own f
 
 | Look | File |
 | --- | --- |
-| Breeze, the default | [looks/breeze.md](looks/breeze.md) |
+| Freeorbit, the default | [looks/freeorbit.md](looks/freeorbit.md) |
+| Breeze, in the style of KDE Plasma | [looks/breeze.md](looks/breeze.md) |
 
 The detail a screen is built from has its own files (D-DS-065, 2026-11-22). A value none of them holds is not guessed: it goes in the gap register first.
 

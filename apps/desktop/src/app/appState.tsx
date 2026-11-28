@@ -117,11 +117,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  // tokens.css swaps values for each of these (APP-22, APP-26).
+  // tokens.css and the looks swap values for each of these (APP-22, APP-26,
+  // APP-39). The scheme is Breeze's own, so it is set only while Breeze is on.
   const root = document.documentElement.dataset;
+  root.look = loaded.state.look.name;
   root.appearance = loaded.state.appearance;
   root.accent = loaded.state.accent;
-  root.scheme = loaded.state.look.scheme;
+  if (loaded.state.look.name === "breeze") root.scheme = loaded.state.look.scheme;
+  else delete root.scheme;
   root.density = loaded.state.look.density;
   root.font = loaded.state.look.font;
   root.textSize = loaded.state.look.textSize;

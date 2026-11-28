@@ -422,10 +422,10 @@ As an everyday user who likes to adjust my desktop, I want to choose the app's c
 Acceptance:
 
 - The choices are in Settings, under Appearance, next to Light or Dark and the accent from APP-22.
-- Color scheme: I pick one built-in scheme. Breeze, with neutral greys, is selected until I change it. Sage, with greys tinted green, is the other one. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
+- Color scheme: I pick one of the look's built-in schemes, and its first is selected until I change it. The Freeorbit look has Deep orbit, a calm night sky. The Breeze look has Breeze, with neutral greys, and Sage, with greys tinted green. Each scheme has a light and a dark version, and Light or Dark from APP-22 picks which one I see. The accent stays my own choice on any scheme.
 - Density: Comfortable or Compact. Comfortable is selected until I change it. Compact puts more rows on a screen.
 - Font: the bundled Noto Sans or my system's font. Noto Sans is selected until I change it. A text size of Small, Normal, or Large. Normal is selected until I change it.
-- Corners come from the look (APP-39). The Breeze look offers Square, Breeze, or Round. Breeze is selected until I change it.
+- Corners come from the look (APP-39). Each built-in look offers Square, its own, or Round, and its own is selected until I change it.
 - Each choice is named in words, so it does not rely on a picture or a color alone.
 - A choice applies to the whole app as soon as I make it, with no Apply button. The shell and the open plugin both follow it.
 - "Reset to defaults" puts every appearance choice back, including Light or Dark and the accent.
@@ -446,7 +446,7 @@ As an everyday user, I want to choose how the whole app is drawn, so that it fee
 Acceptance:
 
 - Settings, under Appearance, has a Look choice above the theme and my preferences.
-- Breeze, the look the app has now, is selected until I change it. A built-in Freeorbit look comes later. Looks I installed are listed after the built-in ones.
+- The built-in looks are Freeorbit, the app's own, and Breeze, in the style of KDE Plasma. Freeorbit is selected on a new install until I change it. Looks I installed are listed after the built-in ones.
 - Each look is named in words, with a small picture of it, so the choice does not rely on the picture alone.
 - A look sets corners, borders and shadows, spacing, how each control is drawn, the icon set, and motion. A look may offer a few variants of its own, such as Breeze's Square, Breeze, and Round corners (APP-26).
 - A look never moves, hides, or adds anything on a screen. Every screen holds the same things in the same order in every look.
@@ -454,7 +454,7 @@ Acceptance:
 - My accent, density, text size, and font stay mine when I change the look or the theme. A look that cannot show one of them says so beside it.
 - The choice applies at once to the shell and every plugin, with no Apply button and no change to any plugin.
 - At every combination of look, theme, and my preferences, text keeps enough contrast to read, and every screen fits the window as APP-25 asks.
-- "Reset to defaults" puts back Breeze, its default theme, and the defaults of APP-22 and APP-26.
+- "Reset to defaults" puts back Freeorbit, its default theme, and the defaults of APP-22 and APP-26.
 - The choice is still in effect the next time I open the app. It does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
 - Reset to defaults keeps every look and theme I installed or loaded; it only stops using them.

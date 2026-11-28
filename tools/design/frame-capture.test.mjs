@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { knownIcons, pageScript, parseReach, renameClasses, splice, unwrapPage } from "./frame-capture.mjs";
+import { knownIcons, pageScript, parseReach, renameClasses, splice, styledData, unwrapPage } from "./frame-capture.mjs";
 
 test("a row's Reach is its scenario and run steps, framed or not", () => {
   const framed = '| `gm-guides-edit` | GM-40 | `gmail-gtab-review › go #/plugins/uplink/accounts › click "Edit 3"` | Edit on 3 ticked guides. |';
@@ -43,4 +43,11 @@ test("the page script still runs when joined onto one line", () => {
   const script = pageScript("main", new Set(["circle"])).replace(/\n/g, " ");
   assert.doesNotThrow(() => new Function(`return ${script}`));
   assert.doesNotMatch(script, /(^|[^:])\/\/ /);
+});
+
+test("a data attribute the styles read is kept, so a swatch keeps its colour", () => {
+  assert.deepEqual(styledData(".dot[data-swatch=\"blue\"] { } :root[data-look] .x { } [data-swatch] { }"), ["data-look", "data-swatch"]);
+  const script = pageScript("main", new Set(["circle"]), ["data-swatch"]);
+  assert.match(script, /"data-swatch"/);
+  assert.match(script, /"data-index"/);
 });

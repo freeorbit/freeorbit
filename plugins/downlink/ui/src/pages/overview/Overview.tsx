@@ -11,7 +11,7 @@ import {
   type DownlinkOverview,
   type RequestRow,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -135,7 +135,7 @@ export function Overview() {
             rows.length === 0 ? (
               <>
                 Needs a company first.{" "}
-                <PartLink plugin={PLUGIN} part="prepare">
+                <PartLink className={linkClass("accent")} plugin={PLUGIN} part="prepare">
                   Go to Prepare
                 </PartLink>
               </>

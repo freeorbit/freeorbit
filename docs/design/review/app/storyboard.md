@@ -78,18 +78,19 @@ Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="settings/app-settings.png"><img src="settings/app-settings.png" alt="app-settings" width="100%"></a><br><b>12. app-settings</b><br>APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26</td>
-<td width="50%" valign="top"><a href="settings/app-settings-custom.png"><img src="settings/app-settings-custom.png" alt="app-settings-custom" width="100%"></a><br><b>13. app-settings-custom</b><br>APP-26</td>
+<td width="50%" valign="top"><a href="settings/app-settings.png"><img src="settings/app-settings.png" alt="app-settings" width="100%"></a><br><b>12. app-settings</b><br>APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26, APP-39</td>
+<td width="50%" valign="top"><a href="settings/app-settings-custom.png"><img src="settings/app-settings-custom.png" alt="app-settings-custom" width="100%"></a><br><b>13. app-settings-custom</b><br>APP-26, APP-39</td>
 </tr>
 </table>
 
-12. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26). One centered column of group boxes, in the System Settings form layout.
+12. **app-settings** (APP-12, APP-17, APP-18, APP-19, APP-20, APP-21, APP-22, APP-26, APP-39). One centered column of group boxes, in the System Settings form layout.
    - Privacy, Storage and backup, Updates, Appearance, Assistant (off), Advanced
-   - Appearance: Theme (Light, Dark) and the named accent swatches
-   - APP-26: Scheme, Density, Font, Text size, and Corners, as segmented buttons
+   - Appearance: Look first, Freeorbit and Breeze as cards with a small picture each (APP-39)
+   - Then Theme (Light, Dark) and the named accent swatches
+   - APP-26: Scheme (Deep orbit, the Freeorbit look's one), Density, Font, Text size, and Corners
    - Each with its default selected, and Reset to defaults
    - Advanced says there are no advanced settings yet; drawn for chunk 21
-13. **app-settings-custom** (APP-26). The same page with Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.
+13. **app-settings-custom** (APP-26, APP-39). The same page with the Breeze look, Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.
 
 ## Assistant
 

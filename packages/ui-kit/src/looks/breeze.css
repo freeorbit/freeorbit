@@ -5,8 +5,10 @@
  * corners and their variants, border widths, weights, letter spacing, line
  * heights, icon stroke, and motion (docs/design/theming.md).
  *
- * Its rules sit on :root, so Breeze is what the app draws until another look
- * is chosen. Another look is a file beside this one whose rules sit on
+ * Its rules sit on :root, so they are the base every look builds on, and
+ * :root[data-look="breeze"] is the Breeze look itself. The default look,
+ * Freeorbit (looks/freeorbit.css), changes values on top of these when no look
+ * or its own is set. Another look is a file beside this one whose rules sit on
  * :root[data-look="<id>"], and it changes values only.
  */
 :root {

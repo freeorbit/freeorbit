@@ -122,10 +122,42 @@ mod released_migrations {
         "e35c8966726af5e5",
         // Chunk 39f: launch_when_paused (D-APP-092).
         "46d35e23af14b618",
+        // Chunk CH-57: look_name (D-DS-164).
+        "66702bc90d206cb2",
     ];
 
     #[test]
     fn released_migrations_are_unchanged_and_in_order() {
         freeorbit_plugin_api::assert_released_migrations(super::APP_MIGRATIONS, RELEASED);
+    }
+}
+
+#[cfg(test)]
+mod look_name_migration {
+    use super::{app_db_path, open_app_db, open_with, settings, APP_MIGRATIONS};
+
+    fn look_name(dir: &std::path::Path) -> String {
+        open_app_db(dir)
+            .unwrap()
+            .query_row("SELECT look_name FROM app_setting", [], |row| row.get(0))
+            .unwrap()
+    }
+
+    #[test]
+    fn a_new_install_starts_in_freeorbit() {
+        // APP-39.2, D-DS-164.
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(look_name(dir.path()), "freeorbit");
+    }
+
+    #[test]
+    fn an_install_from_before_the_freeorbit_look_keeps_breeze() {
+        // 0003: an existing settings row keeps the only look it had.
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path()).unwrap();
+        let before = open_with(&app_db_path(dir.path()), &APP_MIGRATIONS[..2]).unwrap();
+        settings::ensure_rows(&before).unwrap();
+        drop(before);
+        assert_eq!(look_name(dir.path()), "breeze");
     }
 }

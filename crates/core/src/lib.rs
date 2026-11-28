@@ -31,7 +31,7 @@ use plugin_host::{files, permissions};
 use storage::settings;
 
 pub use ai::assistant::{AssistantSettings, FoundModels, ModelChoice, DEFAULT_OLLAMA_ADDRESS};
-pub use app::look::{Corners, Density, Font, Look, Scheme, TextSize};
+pub use app::look::{Corners, Density, Font, Look, LookName, Scheme, TextSize};
 use app::secrets::TrackedSecrets;
 pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,

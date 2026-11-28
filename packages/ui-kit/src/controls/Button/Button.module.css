@@ -75,14 +75,15 @@
 .primary {
   border-color: var(--color-accent);
   background: var(--button-fill-primary, var(--color-accent-soft));
+  color: var(--button-text-primary, var(--color-text));
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--color-accent-soft);
+  background: var(--button-fill-primary-hover, var(--color-accent-soft));
 }
 
 .primary:active:not(:disabled) {
-  background: var(--color-pressed-accent);
+  background: var(--button-fill-primary-pressed, var(--color-pressed-accent));
 }
 
 .danger {

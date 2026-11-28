@@ -7,6 +7,7 @@
  * text size, and font.
  */
 @import "./looks/breeze.css";
+@import "./looks/freeorbit.css";
 
 :root {
   /* Blue, the default accent, as it shows on dark. */

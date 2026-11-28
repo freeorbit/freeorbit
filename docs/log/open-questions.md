@@ -15,12 +15,10 @@ Every question the app and its plugins have not settled, in one table under the 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
 | Q-044 | Where are community looks and themes hosted, and who reviews them? | owner | owner | none | 2026-11-08 |
-| Q-045 | Should frames be drawn from the ui-kit, so each piece has one copy? | developer | owner | none | 2026-11-08 |
 | Q-046 | What file format does a look or theme use, and may a look name an icon set? | developer | owner | none | 2026-11-08 |
 | Q-078 | How does theme import work? | designer | developer | APP-26 | 2026-10-30 |
 
 - **Q-044.** Alongside the plugin catalog's open question (Q-075). Step 3.
-- **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
 
@@ -120,6 +118,8 @@ Every question the app and its plugins have not settled, in one table under the 
   - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
   - Frame and app differ in words, links, or a button: `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
   - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
+  - CH-57's deep run, 2026-11-29: 115 screens held, with the flags their readers raised not read in full. None I read shows a change the Freeorbit look made; they are state, data, and wording drift like the above. `wf screens scope --names open` lists them.
+  - Two found there are not faults: a long service name wraps the sent list's row by design (`gm-guides-confirm`), and a 2,000-row list shows its scrollbar (`app-gallery-boxes`).
   - CH-42's deep run, 2026-11-27: the flag dialog on `gm-accounts-flag` draws behind the checklist and the progress panel, its title and reason field hidden; `gmail-updates-catalog-v2` and `app-handover-sent` scroll Skip below the fold, as D-GM-208 accepts for a merged row.
   - From Q-140, still due: `gm-finish`, `gm-confirm-retire`, `gm-finish-watch-takeout`; read at CH-42's deep run, they differ from their frames in words and data.
   - Frames with AI on and Claude connected lack the Suggest categories button the app now shows beside Export (D-GM-196): `gm-accounts-found`, `gm-accounts-found-mine`, `gm-accounts-flag`, `gm-accounts-flagged`, `gm-accounts-own-guide`.

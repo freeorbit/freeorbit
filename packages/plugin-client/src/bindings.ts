@@ -1029,8 +1029,11 @@ export type CopyView_Serialize = {
 	checked: boolean,
 };
 
-/**  Corner roundness. Breeze is the default. */
-export type Corners = "breeze" | "square" | "round";
+/**
+ *  Corner roundness. Each look's own is the default; it is stored as
+ *  'breeze', its name from before there was a second look (D-DS-165).
+ */
+export type Corners = "own" | "square" | "round";
 
 /**  What counting did: the move page, and a line if the server could not be read. */
 export type CountResult = CountResult_Serialize | CountResult_Deserialize;
@@ -2329,12 +2332,19 @@ export type ListSearch_Serialize = {
 
 /**  Every APP-26 choice together. */
 export type Look = {
+	name: LookName,
 	scheme: Scheme,
 	density: Density,
 	font: Font,
 	textSize: TextSize,
 	corners: Corners,
 };
+
+/**
+ *  The built-in look: Freeorbit, the app's own and a new install's, or
+ *  Breeze, in the style of KDE Plasma (D-DS-164).
+ */
+export type LookName = "freeorbit" | "breeze";
 
 export type MailCopy = 
 /**  The user brings the mail file in with the provider's own import. */
@@ -3716,7 +3726,10 @@ export type ScanStatus_Serialize = {
 	categories: CategoryOption[],
 };
 
-/**  The greys behind everything. Breeze is neutral, Sage is tinted green. */
+/**
+ *  The Breeze look's greys: Breeze is neutral, Sage is tinted green. The
+ *  Freeorbit look has one scheme, Deep orbit, so this waits while it is on.
+ */
 export type Scheme = "breeze" | "sage";
 
 /**  How the user sent a letter, which decides the day the company got it (DR-09). */
