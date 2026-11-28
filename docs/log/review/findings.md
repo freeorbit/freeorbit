@@ -34,7 +34,6 @@ Three groups, by what is left to do:
 | [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
-| [SEC-114](#sec-114) | Low | accepted | pnpm dev pulls and runs unpinned :latest SearXNG images | tools/searxng/compose.yml:6 |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
 | [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
@@ -89,6 +88,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-114](#sec-114) | Low | fixed | pnpm dev pulls and runs unpinned :latest SearXNG images | tools/searxng/compose.yml:6 |
 | [STD-020](#std-020) | Info | fixed | plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0 | packages/plugin-client/src/bindings.ts:1 |
 | [DATA-005](#data-005) | Low | fixed | The Uplink data-model index omits guide_task_pick | docs/plugins/uplink/data-model.md:25 |
 | [CMT-090](#cmt-090) | Low | fixed | Two comments above reviewServices say the same thing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:139 |
@@ -167,22 +167,6 @@ Three groups, by what is left to do:
 | Why it matters | A fourth run task means touching all of these, and `unwrap_or(true)` quietly disagrees with `pick_task`'s error. |
 | Suggestion | One small type or const list of a run's tasks that `get`, `set`, `pick_task`, the SQL, and the UI list derive from, so the command cannot receive Unsubscribe. |
 | Decision | Defer to the next chunk that touches that code, 2026-11-28. |
-
-### SEC-114
-
-**pnpm dev pulls and runs unpinned :latest SearXNG images**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | SEC-SUPPLY |
-| Found | 2026-11-28 |
-| Evidence | `tools/searxng/compose.yml:6` and `:15` use `docker.io/searxng/searxng:latest` and `docker.io/isokoliuk/mcp-searxng:latest`; `package.json` `dev` runs `sh tools/searxng/up.sh`, which runs `docker compose up -d` with no opt-in. Ports bind to 127.0.0.1. |
-| Why it matters | SEC-SUPPLY says only signed or pinned bytes run. A moved tag or a compromised upstream account runs new code on the developer's machine at the next `pnpm dev`, and the tool server's replies feed the model. |
-| Suggestion | Pin both images by digest (`image@sha256:...`) and bump them by hand; optionally start the stack only when asked, such as `search:up`. |
-| Decision | Accept, pin the two images by digest in a follow-up session, 2026-11-28. |
 
 ### MOD-279
 
@@ -981,6 +965,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### SEC-114
+
+**pnpm dev pulls and runs unpinned :latest SearXNG images**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Note | Both images pinned by digest in tools/searxng/compose.yml, each with its tag and the date read: searxng 2026.11.26-b5605b8f2, mcp-searxng 2.12.0. Bump by hand. |
+| Found | 2026-11-28 |
+| Evidence | `tools/searxng/compose.yml:6` and `:15` use `docker.io/searxng/searxng:latest` and `docker.io/isokoliuk/mcp-searxng:latest`; `package.json` `dev` runs `sh tools/searxng/up.sh`, which runs `docker compose up -d` with no opt-in. Ports bind to 127.0.0.1. |
+| Why it matters | SEC-SUPPLY says only signed or pinned bytes run. A moved tag or a compromised upstream account runs new code on the developer's machine at the next `pnpm dev`, and the tool server's replies feed the model. |
+| Suggestion | Pin both images by digest (`image@sha256:...`) and bump them by hand; optionally start the stack only when asked, such as `search:up`. |
+| Decision | Accept, pin the two images by digest in a follow-up session, 2026-11-28. |
 
 ### STD-020
 
