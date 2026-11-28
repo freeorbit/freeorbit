@@ -36,6 +36,12 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 - **Live services need time.** A scenario that starts GreenMail, such as `gmail-overview-running-live`, needs `wait 8000` before the server answers.
 - **Synthetic data only.** Every scenario is built from `tools/testdata`, so no shot holds a real person's mail or name.
 
+## The social preview
+
+`media/social-preview.png` is the picture GitHub shows when the repo is linked: 1280 by 640, under 1 MB, uploaded by hand under the repo's Settings, General, Social preview.
+
+ImageMagick draws it from the app icon, the headline (D-APP-117), the trust line, and a frame of `uplink-checklist-dark.mp4`, in Noto Sans. Draw it again when the headline or the checklist screen changes.
+
 ## Licence
 
 The shots and clips are under CC-BY-SA-4.0, as the docs are ([COPYING.md](../../COPYING.md)).
