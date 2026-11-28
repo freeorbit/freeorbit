@@ -64,6 +64,9 @@
   --icon-own: inline;
   --icon-standard: none;
   --icon-star: #fdbc4b;
+  /* Its window buttons: rounded squares, Close on the danger fill (D-DS-173). */
+  --window-button-size: 28px;
+  --window-button-radius: var(--radius);
 
   /* How Freeorbit draws its pieces: flat fills, a solid primary button in the
      accent, and cards a step lighter than the page (component tokens). */

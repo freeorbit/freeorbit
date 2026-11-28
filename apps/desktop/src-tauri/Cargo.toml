@@ -33,6 +33,12 @@ tauri-specta.workspace = true
 # The update download's stall watch (PERF-092); tauri runs on tokio already.
 tokio.workspace = true
 
+# The title bar's window menu (D-DS-173): GTK's, with the click that opened it.
+# Both are the versions tauri already builds on Linux.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = "2.0"
+
 # `tauri::generate_context!` writes code that uses serde_json.
 [package.metadata.cargo-machete]
 ignored = ["serde_json"]

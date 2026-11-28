@@ -70,6 +70,9 @@
   --focus-ring-inset: calc(-1 * var(--focus-ring-width));
 
   --icon-stroke: 1.75;
+  /* Close's hover, as KDE's Breeze window buttons draw it (D-DS-173). */
+  --window-close-fill: #da4453;
+  --window-close-text: #ffffff;
   /* The one scrollbar (D-DS-069): a thin thumb with round ends in a strip with no track. */
   --scrollbar-size: 12px;
   --scrollbar-thumb-size: 6px;

@@ -38,8 +38,14 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-61
 
-- Build CH-59's title bar: `decorations: false`, drag areas, the window's buttons, the window menu through GTK, and Use the system title bar, which needs a restart ([title-bar.md](../../research/title-bar.md)).
-- First a short test on KDE Wayland and X11 with the app's tao, before building on it.
+- Done 2026-11-29: the app's own title bar in both looks and Use the system title bar ([shell.md](../../design/pieces/shell.md#title-bar)); tested by hand on KDE Wayland; code and screen review deferred to after CH-62.
+
+### CH-62
+
+- Settings' one long page becomes sections, as KDE's System Settings: a list on the left, one short page beside it, each with its own address (D-DS-177).
+- Appearance keeps every row in view, under small headings: Text and layout, and Window and motion.
+- Below the breakpoint the list becomes a row of section buttons above the page, as the Catalog's list does.
+- About holds the licence and links now, and Support at CH-52; Advanced folds into it until it has settings.
 
 ### CH-50
 

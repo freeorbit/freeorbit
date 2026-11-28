@@ -89,6 +89,7 @@ Comfortable is the default density, and Compact is the user's choice in Settings
 | A row that holds a control, in a form or an overview block | `--row-height` | 30px | The same |
 | A small mark: a tick box, a status icon, a path chevron, a switch's knob | `--mark-size` | 14px | The same |
 | The status bar | `--statusbar-height` | 30px | The same |
+| A window button, and where they sit (D-DS-173) | `--window-button-size`, `--window-buttons-top`, `--window-buttons-inset` | 24px (Freeorbit 28px), 6px down, 8px in | The same |
 | The sidebar | `--shell-width` | 220px | 184px |
 | The page's left padding | `--page-padding-start` | 40px | 24px |
 | The page's right padding | `--page-padding-end` | 32px | 16px |

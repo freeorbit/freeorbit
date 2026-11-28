@@ -47,6 +47,11 @@
   /* A small mark: a tick box, a status icon, a path chevron, a switch's knob. */
   --mark-size: 14px;
   --statusbar-height: 30px;
+  /* The window's own buttons, in its top right corner (D-DS-173). A look sets
+     their size and corners, and the room the page keeps clear of them. */
+  --window-button-size: 24px;
+  --window-buttons-top: 6px;
+  --window-buttons-inset: 8px;
   --page-padding-start: 40px;
   --page-padding-end: 32px;
   --shell-width: 220px;

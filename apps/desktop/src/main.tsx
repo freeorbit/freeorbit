@@ -12,6 +12,7 @@ import { AppStateProvider, useAppState } from "./app/appState.tsx";
 import { ErrorBoundary } from "./app/ErrorBoundary.tsx";
 import { DataFolderGate } from "./routes/folder-missing/FolderMissing.tsx";
 import { router } from "./router.tsx";
+import { WindowButtons } from "./shell/WindowButtons.tsx";
 
 function App() {
   const { getState, getPlace, getPaused } = useAppState();
@@ -23,6 +24,9 @@ if (!root) throw new Error("index.html is missing #root");
 
 createRoot(root).render(
   <StrictMode>
+    {/* Over every screen, the data folder's and an error's too, so a window
+        with no system frame can always be moved and closed (D-DS-173). */}
+    <WindowButtons />
     <ErrorBoundary>
       <DataFolderGate>
         <AppStateProvider>

@@ -54,6 +54,8 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
 | Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 |
 | Q-152 | How should a row leaving a list fade out, when plugin lists update from live data and nothing knows which row left? | developer | developer | APP-26 | 2026-11-29 |
+| Q-153 | On Windows, should our own Maximize button open Snap Layouts, through a tauri-plugin-frame fork, a new library? | developer | owner | APP-39 | 2026-11-29 |
+| Q-154 | On macOS, should the app's own title bar use Overlay with the traffic lights at the left, the sidebar's brand row stepping clear of them? | developer | owner | APP-39 | 2026-11-29 |
 
 
 
@@ -131,3 +133,5 @@ Every question the app and its plugins have not settled, in one table under the 
   - Screens with no frame, which a reader could not judge from their description: `gmail-gtab-first-open`, `-no-claude`, `-stopped`, `-refused`, `-cap-reached`, `-review`, `gmail-updates-midway`, `gmail-ask-guides`, `gmail-ask-why-no-model`, `gmail-overview-copying`, `downlink-handover-once`, `-removed`, `-no-uplink`.
 - **Q-150.** Revisit when: the next chunk that changes DS-GM-23 small
 - **Q-152.** Revisit when: a chunk that changes useLive or how a plugin's lists refresh
+- **Q-153.** Revisit when: a Windows machine is available, or a chunk prepares the first published Windows release
+- **Q-154.** Revisit when: a Mac is available, or a chunk prepares the first published macOS release

@@ -250,7 +250,7 @@ function Sidebar() {
 
   return (
     <nav className={styles.sidebar} aria-label="Freeorbit">
-      <div className={styles.brand}>
+      <div className={styles.brand} data-tauri-drag-region="deep">
         <AppLogo size={22} />
         Freeorbit
       </div>

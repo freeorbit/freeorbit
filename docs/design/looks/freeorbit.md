@@ -93,7 +93,7 @@ Eight concepts are drawn as Freeorbit's own, hand-drawn for the space theme: Upl
 
 ## Title bar
 
-The look draws the window's own title bar, its buttons in the page's header row ([shell.md](../pieces/shell.md#title-bar), D-DS-173): a line, a rounded square, and a cross, in secondary text, each on a 28px button with `--radius` corners. Hover is `--color-tint-strong`; Close's hover is the danger fill. CH-61 builds it.
+The look draws the window's own title bar, its buttons in the page's header row ([shell.md](../pieces/shell.md#title-bar), D-DS-173): a line, a rounded square, and a cross, in secondary text, each on a 28px button with `--radius` corners. Hover is `--color-tint-strong`; Close's hover is the danger fill. Built in CH-61.
 
 ## Motion
 

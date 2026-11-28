@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { hasSchemes, motionReduced } from "./lookRules.ts";
+import { hasSchemes, motionReduced, titleBarNote } from "./lookRules.ts";
 
 test("motion is reduced by the switch, or by the system while it follows the system (APP-26.14)", () => {
   const rows: [Parameters<typeof motionReduced>[0], boolean, boolean][] = [
@@ -18,4 +18,13 @@ test("motion is reduced by the switch, or by the system while it follows the sys
 test("only Breeze offers a choice of schemes (D-DS-165)", () => {
   assert.equal(hasSchemes("breeze"), true);
   assert.equal(hasSchemes("freeorbit"), false);
+});
+
+test("a title bar choice the window does not have yet waits for a restart (APP-39.14, D-DS-176)", () => {
+  assert.equal(titleBarNote("own", false).waiting, false);
+  assert.equal(titleBarNote("system", true).waiting, false);
+  assert.deepEqual(titleBarNote("system", false), { waiting: true, note: "Applies when the app opens again." });
+  assert.equal(titleBarNote("own", true).waiting, true);
+  // Until the window says, nothing waits.
+  assert.equal(titleBarNote("system", null).waiting, false);
 });

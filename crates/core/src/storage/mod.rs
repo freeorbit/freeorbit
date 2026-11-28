@@ -128,6 +128,8 @@ mod released_migrations {
         "0d4757272cf6d8e5",
         // Chunk CH-58: look_motion (D-APP-129).
         "4224a8245f04bc7d",
+        // Chunk CH-61: look_title_bar (D-DS-173).
+        "b902ccea695ce5a7",
     ];
 
     #[test]

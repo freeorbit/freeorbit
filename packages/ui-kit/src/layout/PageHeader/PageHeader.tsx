@@ -37,7 +37,7 @@ export interface PageHeaderProps {
 export function PageHeader({ eyebrow, path, title, status, lead, actions }: PageHeaderProps) {
   if (!path) {
     return (
-      <header className={styles.header}>
+      <header className={styles.header} data-tauri-drag-region="deep">
         {eyebrow && <div className={styles.eyebrow}>{eyebrow}</div>}
         <h1 className={styles.title}>{title}</h1>
         {lead && <p className={styles.lead}>{lead}</p>}
@@ -46,7 +46,7 @@ export function PageHeader({ eyebrow, path, title, status, lead, actions }: Page
   }
   const steps: PathStep[] = [{ label: "Freeorbit" }, ...path];
   return (
-    <header className={styles.toolbar}>
+    <header className={styles.toolbar} data-tauri-drag-region="deep">
       <nav className={styles.path} aria-label="Path">
         {steps.map((step, index) => (
           <span key={`${index}-${step.label}`} className={styles.step}>

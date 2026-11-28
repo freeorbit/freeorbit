@@ -12,6 +12,14 @@ export const commands = {
 	 */
 	appInfo: () => __TAURI_INVOKE<AppInfo>("app_info"),
 	/**
+	 *  Open the system's window menu where the drag area was right-clicked. On
+	 *  Linux, GTK needs the click's own event, which `keep_clicks` holds. Elsewhere
+	 *  it does nothing yet.
+	 */
+	windowMenu: () => __TAURI_INVOKE<void>("window_menu"),
+	/**  Restart the app, so a changed Title bar takes effect (D-DS-176). */
+	restartApp: () => __TAURI_INVOKE<void>("restart_app"),
+	/**
 	 *  What the app needs at launch: the privacy answer, the look, and the AI
 	 *  settings (APP-01).
 	 */
@@ -2339,6 +2347,7 @@ export type Look = {
 	textSize: TextSize,
 	corners: Corners,
 	motion: Motion,
+	titleBar: TitleBar,
 };
 
 /**
@@ -4052,6 +4061,13 @@ export type Tell_Serialize = {
 
 /**  The text size. Normal is the default. */
 export type TextSize = "normal" | "small" | "large";
+
+/**
+ *  Who draws the window's title bar (APP-39.14, D-DS-173): the look, or the
+ *  system's frame. The window is made with it at launch, so a change applies
+ *  when the app opens again (D-DS-176).
+ */
+export type TitleBar = "own" | "system";
 
 /**  A tool step on Ask each time: exactly what would be sent, and to where. */
 export type ToolAsk = {

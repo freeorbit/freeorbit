@@ -9,6 +9,7 @@ pub mod data;
 pub mod downlink;
 pub mod update;
 pub mod uplink;
+pub mod window;
 
 use freeorbit_core::Core;
 use serde::Serialize;

@@ -3,7 +3,7 @@ use std::sync::Arc;
 use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
     LaunchWhenPaused, Look, LookName, MemorySecrets, Motion, PermissionError, Scheme, SecretStore,
-    TestFolderSecrets, TextSize,
+    TestFolderSecrets, TextSize, TitleBar,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
@@ -183,6 +183,7 @@ fn a_fresh_install_has_everything_off() {
                 text_size: TextSize::Normal,
                 corners: Corners::Own,
                 motion: Motion::System,
+                title_bar: TitleBar::Own,
             },
             launch_when_paused: LaunchWhenPaused::Ask,
         }
@@ -226,6 +227,7 @@ fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
         text_size: TextSize::Large,
         corners: Corners::Round,
         motion: Motion::Reduce,
+        title_bar: TitleBar::System,
     };
     core.set_appearance(Appearance::Light, Accent::Amber)
         .unwrap();

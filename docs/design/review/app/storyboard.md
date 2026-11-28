@@ -89,6 +89,7 @@ Contents: [Catalog](#catalog) (11) · [Settings](#settings) (2) · [Assistant](#
    - Then Theme (Light, Dark) and the named accent swatches
    - APP-26: Scheme (Deep orbit, the Freeorbit look's one), Density, Font, Text size, and Corners
    - Reduce motion, off and following the system (APP-26.14)
+   - Use the system title bar, off: the look draws the window's buttons (APP-39.14)
    - Each with its default selected, and Reset to defaults
    - Advanced says there are no advanced settings yet; drawn for chunk 21
 13. **app-settings-custom** (APP-26, APP-39). The same page with the Breeze look, Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows.

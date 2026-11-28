@@ -1,0 +1,60 @@
+/* The window's own buttons, fixed in its top right corner (D-DS-173). */
+.buttons {
+  position: fixed;
+  top: var(--window-buttons-top);
+  right: var(--window-buttons-inset);
+  z-index: var(--layer-toggle);
+  display: flex;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+/* The window is not focused: the buttons step back, as a frame's do. */
+.away {
+  color: var(--color-text-muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--window-button-size);
+  height: var(--window-button-size);
+  border: 0;
+  border-radius: var(--window-button-radius, 50%);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.button:hover,
+.button:active {
+  background: var(--color-tint-strong);
+  color: var(--color-text);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-accent);
+  outline-offset: var(--focus-ring-gap);
+}
+
+.close:hover,
+.close:active {
+  background: var(--window-close-fill, var(--color-danger));
+  color: var(--window-close-text, var(--color-on-accent));
+}
+
+.glyph {
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+}
+
+/* Each look's own drawing (D-DS-173): Freeorbit's, or Breeze's after KDE's. */
+.own {
+  display: var(--icon-own, none);
+}
+
+.standard {
+  display: var(--icon-standard, inline);
+}

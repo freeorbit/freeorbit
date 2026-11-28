@@ -29,7 +29,7 @@ export function FirstRun() {
 
   return (
     <div className={styles.page}>
-      <div className={styles.brand}>
+      <div className={styles.brand} data-tauri-drag-region="deep">
         <AppLogo size={24} />
         Freeorbit
       </div>

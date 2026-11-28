@@ -48,6 +48,7 @@ Start from the closest existing frame and change only what the new state changes
 | `data-plugins` | `installed` (default, Uplink only), `both` (Uplink and Downlink), `none` ("None installed yet"), `off` ("None turned on"). |
 | `data-ai-on` | Present when the assistant is on. The assistant button shows in the top right corner, filled if the frame has an `.ai-panel`. |
 | `data-jobs` | JSON list of `[title, meta, percent]`. Empty means "Nothing running". |
+| `data-title-bar` | `system` for the system's frame. Otherwise the window's own buttons are drawn in the top right corner, on every frame, `data-shell="none"` too (D-DS-173). |
 | `data-shell="none"` | No shell, as on the first-run screen. |
 
 A page starts with `<header class="fo-PageHeader-toolbar">`. Dialogs draw the page behind as `.ghost` placeholder blocks, then `<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog">`; the overlay covers the shell.

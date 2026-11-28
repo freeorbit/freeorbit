@@ -1,3 +1,6 @@
+import { getCurrentWindow } from "@tauri-apps/api/window";
+
+import { commands } from "./bindings";
 import { isWebAddress } from "./format";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -103,3 +106,25 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * The app's own window buttons (D-DS-173): what the system's frame would do.
+ * `watch` tells the caller whether the window is maximized and focused now and
+ * after each change, and returns its own stop.
+ */
+export const appWindow = {
+  minimize: () => getCurrentWindow().minimize(),
+  toggleMaximize: () => getCurrentWindow().toggleMaximize(),
+  close: () => getCurrentWindow().close(),
+  /** Whether the system draws the window's frame; false when the app draws its own title bar. */
+  framed: () => getCurrentWindow().isDecorated(),
+  /** The system's window menu, where the drag area was right-clicked. */
+  menu: () => commands.windowMenu(),
+  watch(onChange: (state: { maximized: boolean; focused: boolean }) => void): () => void {
+    const window = getCurrentWindow();
+    const read = async () => onChange({ maximized: await window.isMaximized(), focused: await window.isFocused() });
+    void read();
+    const stops = [window.onResized(() => void read()), window.onFocusChanged(() => void read())];
+    return () => stops.forEach((stop) => void stop.then((unlisten) => unlisten()));
+  },
+};
