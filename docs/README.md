@@ -106,6 +106,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/service-importance.md](research/service-importance.md) | One real mailbox's scan, counts only: why services fell to Unsorted, and the importance score that orders them (D-GM-186 to D-GM-190). |
 | [research/icon-colors.md](research/icon-colors.md) | Colors for the row icons, 2026-11-26: KDE Breeze's rule, measured contrast, and four options for CH-43. |
 | [research/launch-prep.md](research/launch-prep.md) | Going public, 2026-11-28: licence options, the README, funding platforms and grants, a scripted promo video, and the website and update host. |
+| [research/launch-direction.md](research/launch-direction.md) | Launch direction, 2026-11-28: how comparable apps' websites and videos show the app, for the website and videos. |
 | [research/landscape.md](research/landscape.md) | Existing tools and providers, and the gap they leave. |
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/theming-analysis.md](research/theming-analysis.md) | What a look could not reach in the UI on 2026-11-08, and the suggested token tiers and rules for looks and themes. |
@@ -130,6 +131,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/threat-model.md](app/threat-model.md) | What is protected, from whom, where trust changes, what is out of scope, and known gaps. |
 | [app/hot-paths.md](app/hot-paths.md) | Where the product spends its time: budgets, how large the data gets, each hot path with its files, and known costs. |
 | [app/media-capture.md](app/media-capture.md) | The capture script: the shot list, the hidden display, and re-shooting media/ for the README, site, and video. |
+| [app/launch-direction.md](app/launch-direction.md) | What the README, website, and videos say and show: the headline, the landing page's sections, and the hero loop's and explainer's scenes, each picture named in media/shots.json. |
 | [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/test-data/README.md](app/test-data/README.md) | Step 3: the App test-data folder, written blind from the overview, stories, and flows, with the index of its flow areas. |

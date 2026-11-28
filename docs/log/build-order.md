@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: CH-48 capture script done; next CH-54 launch direction |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: CH-54 launch direction done; next CH-49 README |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-28: CH-45 done; nothing left in the table; GT21 waits on Q-150 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
@@ -33,10 +33,9 @@ In build order: the top row is next. The scope lists behind a row are in its are
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-54 | Launch direction | none | App | Research comparable apps' READMEs, sites, and videos, then storyboard Freeorbit's README hero, website, and video, and add their shots and clips to media/shots.json. | None | Not started | Before CH-49 to CH-51, which build what it storyboards. |
-| CH-49 | README | none | App | The README rebuilt: pitch, hero loop, downloads, why, features with screenshots, support, contributing, licence, trademarks; and the social preview. | None | Not started | Waits on CH-54. |
-| CH-50 | Website | none | App | freeorbit.org's site in its public repo: landing, downloads, privacy, donate, and short docs, with no trackers. | None | Not started | Waits on CH-54. Its generator is Step 3. |
-| CH-51 | Promo video | none | App | A scripted pipeline from CH-48's shots: a muted hero loop and a 1 to 2 minute explainer with captions. | None | Not started | Waits on CH-54. Voice, composer, and music are Step 3. |
+| CH-49 | README | none | App | The README rebuilt: pitch, hero loop, downloads, why, features with screenshots, support, contributing, licence, trademarks; and the social preview. | None | Not started | Builds from docs/app/launch-direction.md (CH-54). |
+| CH-50 | Website | none | App | freeorbit.org's site in its public repo: landing, downloads, privacy, donate, and short docs, with no trackers. | None | Not started | Builds from docs/app/launch-direction.md (CH-54). Its generator is Step 3. |
+| CH-51 | Promo video | none | App | A scripted pipeline from CH-48's shots: a muted hero loop and a 1 to 2 minute explainer with captions. | None | Not started | Builds from docs/app/launch-direction.md (CH-54); no voice (D-APP-121). The composer and music are Step 3. |
 | CH-52 | Support in the app | none | App | A Support entry in About and at most one notice a year, as D-APP-104 says. | None | Not started | Blocked: needs its story and frames (Steps 1 and 2) first. |
 | CH-53 | Go public | none | App | The repo made public with private vulnerability reporting turned on, the NLnet Restack application, and the launch posts. | None | Not started | Waits on CH-47 to CH-52 and 19j. NLnet's next round is in January (D-APP-103). |
 | 36 | Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |

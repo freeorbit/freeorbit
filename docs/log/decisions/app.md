@@ -4,6 +4,11 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-121 | 2026-11-28 | How does the 1 to 2 minute explainer speak? On-screen text and captions, no voice | Nothing to re-record when a screen changes; captions written by hand, which few apps have. | active |
+| D-APP-120 | 2026-11-28 | The hero loop's scenes, about 24 s, muted, a few words on screen? Yes, these scenes | Both plugins' best moment, in real UI, short enough to loop. | active |
+| D-APP-119 | 2026-11-28 | The landing page in this order? Yes, in this order | The order the comparable sites share, with the download repeated at the top and close. | active |
+| D-APP-118 | 2026-11-28 | What sits at the top of freeorbit.org? A muted real-app loop | About 24 s in a window frame, from a poster, playing when seen; a still for reduced motion. As AFFiNE and Mullvad do. | active |
+| D-APP-117 | 2026-11-28 | Which headline leads the README, the site, and the video's end card? Take your digital life back | Warmer and broader; says less about how. | active |
 | D-APP-116 | 2026-11-28 | The capture script drives the real app through wf app, on a hidden Xvfb display recorded by ffmpeg, and commits light and dark shots and short clips under media/. | True to the shipped window, reuses scenarios and Reach steps, needs no prompt on KDE Wayland, and the README needs its pictures in the repo. | active |
 | D-APP-115 | 2026-11-28 | security@ and hello@freeorbit.org forward through ImprovMX's free plan, and Ken replies from them in Gmail through smtp.gmail.com with an app password. | Replies carry the project's address at no cost. If they land in spam, ImprovMX's Light plan signs mail for the domain. | active |
 | D-APP-114 | 2026-11-28 | freeorbit.org's site repo is freeorbit/freeorbit.github.io; Publish writes app/latest.json there with a deploy key that can write only to it. | The org's own Pages site leaves freeorbit.org/<repo> free for other repos. A deploy key reaches one repo, never expires, and is tied to no person. | active |

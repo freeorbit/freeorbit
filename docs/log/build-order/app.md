@@ -18,8 +18,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-54
 
-- Research how comparable apps' READMEs, sites, and videos show the app, and storyboard Freeorbit's README hero, website, and video.
-- Each storyboarded picture becomes an entry in `media/shots.json`, so CH-49 to CH-51 build from shots the script already takes.
+- Done 2026-11-28: [launch-direction.md](../../app/launch-direction.md) holds the headline, the landing page, the hero loop, and the explainer (D-APP-117 to D-APP-121), with their shots in `media/shots.json`.
 
 ### CH-49
 

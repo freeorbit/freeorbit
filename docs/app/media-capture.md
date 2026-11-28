@@ -28,7 +28,7 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 | `name` | Lowercase words joined by dashes. The file names start with it. |
 | `kind` | `shot` or `clip`. |
 | `size` | The window, such as `1200x760`. The smallest the app allows is `800x560`. |
-| `reach` | A scenario, then `wf app` run steps, joined by ` › `, as the screen lists write a Reach. It must start with `go #/...`. |
+| `reach` | A scenario, then `wf app` run steps, joined by ` › `, as the screen lists write a Reach. Steps start with `go #/...`; a scenario alone shoots the page the app opens on. |
 | `themes` | `light`, `dark`, or both. Both when left out. |
 | `then` | A clip's steps, recorded. Give each a `wait` long enough to be seen. |
 
