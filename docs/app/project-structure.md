@@ -16,7 +16,16 @@ freeorbit/
   rustfmt.toml            Rust formatting
   README.md
   CHANGELOG.md            Release notes for users, one section per version
-  .github/workflows/      Release build on a tag, and the sign-and-stage run started by hand
+  LICENSE                 The GPL-3.0 text, for most of the code
+  LICENSES/               Each licence's text, and the draft plugin exception
+  COPYING.md              Which licence each folder is under; REUSE.toml says the same for tools
+  CONTRIBUTING.md         How to contribute, and the DCO sign-off
+  TRADEMARK.md            How the Freeorbit name may be used
+  SECURITY.md             How to report a vulnerability
+  CODE_OF_CONDUCT.md      The Contributor Covenant, and where to report
+  .github/workflows/      Release build on a tag, the sign-and-stage run started by hand, and the DCO check on fork pull requests
+  .github/ISSUE_TEMPLATE/ Bug, idea, and data issue forms
+  .github/FUNDING.yml     The donation platforms
   docs/                   Steps 1 to 3: stories, flows, design, architecture
   AGENTS.md               Shared Claude Code and OpenCode rules for this repo
   CLAUDE.md               Imports AGENTS.md for Claude Code

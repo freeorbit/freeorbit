@@ -6,11 +6,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-47
 
-- LICENSE (GPL-3.0), `LICENSES/` with each text, and COPYING.md mapping folders to licences (D-APP-099). The plugin exception is drafted and marked for a lawyer's wording.
-- `license` in every Cargo.toml and package.json, and deny.toml if our crates need it.
-- CONTRIBUTING.md with the DCO (D-APP-100), TRADEMARK.md (D-APP-101), SECURITY.md with security@freeorbit.org, a code of conduct, and issue templates.
-- FUNDING.yml with GitHub Sponsors, Liberapay, and Ko-fi (D-APP-105), once Ken has the accounts.
-- Ken's email out of AGENTS.md and .workflow/config.json, for the noreply address (D-APP-102).
+- Built 2026-11-28: LICENSE, LICENSES/, COPYING.md, REUSE.toml, the package fields, CONTRIBUTING, TRADEMARK, SECURITY, the code of conduct, issue templates, the fork-only DCO check, and FUNDING.yml with its entries commented out until Ken has the accounts.
 
 ### 19j
 

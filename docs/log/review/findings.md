@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 35f82b44 on 2026-11-27, diff, plus uncommitted changes.
+Last reviewed: 7b5bf486 on 2026-11-28, diff, plus uncommitted changes.
 Deep reviewed: 59d25efd on 2026-11-27.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `35f82b44..7b5bf486` and uncommitted | 2026-11-28 | diff |
 | `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
 | `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
 | `d44b00e4..d44b00e4` and uncommitted | 2026-11-27 | diff |
@@ -30,6 +31,11 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
+| [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
+| [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
+| [SEC-114](#sec-114) | Low | accepted | pnpm dev pulls and runs unpinned :latest SearXNG images | tools/searxng/compose.yml:6 |
+| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
 | [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
 | [MOD-337](#mod-337) | Low | deferred | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
@@ -66,7 +72,6 @@ Three groups, by what is left to do:
 | [MOD-288](#mod-288) | Low | deferred | A finished Gmail read adds Unread to the labels in two places | plugins/uplink/backend/src/gmail_imap/mod.rs:534 |
 | [MOD-287](#mod-287) | Low | deferred | read_folders is 134 lines | plugins/uplink/backend/src/gmail_imap/mod.rs:374 |
 | [PERF-062](#perf-062) | Low | deferred | A finished Gmail read writes every message a second time, one insert each, under the plugin's lock | plugins/uplink/backend/src/gmail_imap/mod.rs:532 |
-| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-274](#mod-274) | Low | deferred | Resuming by UIDVALIDITY and last UID is written twice, and resumes differently | plugins/uplink/backend/src/gmail_imap/mod.rs:365 |
 | [MOD-271](#mod-271) | Low | deferred | Uplink keeps one-line forwarders that only convert a store's error | plugins/uplink/backend/src/finish/watch/kept.rs:73 |
 | [PERF-057](#perf-057) | Low | deferred | Each Claude round and chat question builds a new HTTP client and connection | crates/core/src/ai/claude/client.rs:61 |
@@ -84,6 +89,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [STD-020](#std-020) | Info | fixed | plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0 | packages/plugin-client/src/bindings.ts:1 |
+| [DATA-005](#data-005) | Low | fixed | The Uplink data-model index omits guide_task_pick | docs/plugins/uplink/data-model.md:25 |
+| [CMT-090](#cmt-090) | Low | fixed | Two comments above reviewServices say the same thing | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:139 |
 | [MOD-343](#mod-343) | Low | fixed | Review's services are grouped twice, in GuidesTab and in Review | plugins/uplink/ui/src/pages/accounts/guides/GuidesTab.tsx:140 |
 | [MOD-342](#mod-342) | Low | fixed | The three run tasks are named in several places, and the store matches raw strings | plugins/uplink/backend/src/services/guide_store/store.rs:276 |
 | [MOD-340](#mod-340) | Info | fixed | The answer categories are listed again in migration 0007's check | plugins/uplink/backend/migrations/0007-category-suggestion.sql:8 |
@@ -109,9 +117,89 @@ Three groups, by what is left to do:
 | [MOD-331](#mod-331) | Low | fixed | The gallery retypes every icon concept by hand | apps/desktop/src/gallery/samples/content.tsx:6 |
 | [CMT-086](#cmt-086) | Low | fixed | icons.mjs says the frames can draw no icon the app lacks, yet it writes eight kept ones | tools/design/icons.mjs:9; tools/design/icons.mjs:93 |
 | [ERR-091](#err-091) | Low | fixed | The gallery's missing-icon failure tells you to edit a list that no longer exists | tools/design/kit-pieces.mjs:134 |
-| [MOD-330](#mod-330) | Low | fixed | The frames' icon span is written in two class orders, and the icon-set check reads only one | tools/design/kit-pieces.mjs:48; tools/design/frame-capture.mjs:152; tools/design/icon-set.mjs:105 |
 
 ## Open
+
+### UI-040
+
+**A Review row is role=button and holds a checkbox**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-UI |
+| Found | 2026-11-28 |
+| Evidence | `Review.tsx:380-440`: `ServiceItem` makes the whole `Row` `role="button"` with `aria-pressed` and a key handler, with a `Checkbox` inside. It is the only `role="button"` in the repo; the old row had a visible Open `Button` in `trail`. |
+| Why it matters | ARIA treats a button's children as presentational, so a screen reader may not announce the tick box. |
+| Suggestion | Keep a real Open button in the row, or give ui-kit `Row` a selectable form with the box a sibling of the button. A screen-reader check of the row settles it. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### MOD-346
+
+**The Claude stand-in's messages is 109 lines and repeats its JSON shapes**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FUNC, CS-MOD |
+| Found | 2026-11-28 |
+| Evidence | `claude.rs:216-325`: the error body is written three times (227, 237, 275) and the success body twice (283, 315). |
+| Why it matters | A change to the error shape or the usage block has to be made in each copy. |
+| Suggestion | Add `error(kind, status, message)` and `reply(model, content, usage)` helpers, and move the stream branch into its own function. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### MOD-345
+
+**Which tasks a guide run can pick is written in five places**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-28 |
+| Evidence | `store.rs:454-470` `TaskPicks::get`/`set` match all four `TaskId`s, `get` gives `None` for Unsubscribe; `store.rs:505` filters on it; `view.rs:820` `pick_task` rejects Unsubscribe again; `tasks.rs:771` `picked` reads `get(..).unwrap_or(true)`; migration `0008-guide-task-pick.sql` CHECK lists the three ids; `FindNew.tsx:127` `ASK_FOR` lists them again. |
+| Why it matters | A fourth run task means touching all of these, and `unwrap_or(true)` quietly disagrees with `pick_task`'s error. |
+| Suggestion | One small type or const list of a run's tasks that `get`, `set`, `pick_task`, the SQL, and the UI list derive from, so the command cannot receive Unsubscribe. |
+| Decision | Defer to the next chunk that touches that code, 2026-11-28. |
+
+### SEC-114
+
+**pnpm dev pulls and runs unpinned :latest SearXNG images**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | high |
+| Rule | SEC-SUPPLY |
+| Found | 2026-11-28 |
+| Evidence | `tools/searxng/compose.yml:6` and `:15` use `docker.io/searxng/searxng:latest` and `docker.io/isokoliuk/mcp-searxng:latest`; `package.json` `dev` runs `sh tools/searxng/up.sh`, which runs `docker compose up -d` with no opt-in. Ports bind to 127.0.0.1. |
+| Why it matters | SEC-SUPPLY says only signed or pinned bytes run. A moved tag or a compromised upstream account runs new code on the developer's machine at the next `pnpm dev`, and the tool server's replies feed the model. |
+| Suggestion | Pin both images by digest (`image@sha256:...`) and bump them by hand; optionally start the stack only when asked, such as `search:up`. |
+| Decision | Accept, pin the two images by digest in a follow-up session, 2026-11-28. |
+
+### MOD-279
+
+**specta_builder is 201 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | CS-FUNC |
+| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). |
+| Found | 2026-11-22 |
+| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
+| Why it matters | It grows with each command. |
+| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
+| Decision | Defer, 2026-11-22. |
 
 ### MOD-344
 
@@ -697,22 +785,6 @@ Three groups, by what is left to do:
 | Suggestion | Build gmail_imap_message from gmail_imap_read in SQL, adding Unread with json_insert, and count folder sets without cloning. Then time the finish on d27-huge. |
 | Decision | Defer, 2026-11-22. |
 
-### MOD-279
-
-**specta_builder is 201 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | CS-FUNC |
-| Found | 2026-11-22 |
-| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
-| Why it matters | It grows with each command. |
-| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
-| Decision | Defer, 2026-11-22. |
-
 ### MOD-274
 
 **Resuming by UIDVALIDITY and last UID is written twice, and resumes differently**
@@ -909,6 +981,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### STD-020
+
+**plugin-client's generated bindings.ts holds the GPL plugins' command surface under MIT OR Apache-2.0**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | low |
+| Rule | none fits |
+| Note | Fixed in CH-47: noted under Q-151 and in the exception draft's questions. |
+| Found | 2026-11-28 |
+| Evidence | `packages/plugin-client/package.json` is `MIT OR Apache-2.0`; `bindings.ts:1` is generated by `apps/desktop/src-tauri` and holds every Uplink and Downlink command's typed call and types, such as `uplinkPickGuideTask` at line 504. |
+| Why it matters | The SDK's licence and its generated content may not match. D-APP-099 names plugin-client as permissive, so it is a question for the lawyer who words the exception (Q-151). |
+| Suggestion | Note it in Q-151, or generate a separate SDK-only bindings file. |
+| Decision | Accept, ask the lawyer under Q-151, 2026-11-28. |
+
+### DATA-005
+
+**The Uplink data-model index omits guide_task_pick**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | DATA (the area data model lists each table) |
+| Note | Fixed in CH-47: guide_task_pick added to the Guides index row. |
+| Found | 2026-11-28 |
+| Evidence | `data-model.md:25` lists the Guides tables up to `guide_delete_ask`; `data-model/guides.md:108` documents `guide_task_pick`, which migration 0008 adds. |
+| Why it matters | The index and the detail file disagree, so a reader of the index cannot find the table. |
+| Suggestion | Add `guide_task_pick` to the index row. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### CMT-090
+
+**Two comments above reviewServices say the same thing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-47: the first comment is dropped. |
+| Found | 2026-11-28 |
+| Evidence | `GuidesTab.tsx:139-140`: both lines cite D-GM-224 and say "one row a service". |
+| Why it matters | A leftover from an edit; the second line is the better one. |
+| Suggestion | Drop line 139. |
+| Decision | Accept, fix now, 2026-11-28. |
 
 ### MOD-343
 
@@ -1333,22 +1456,5 @@ Three groups, by what is left to do:
 | Evidence | It says add each to ICONS in tools/design/icons.mjs, but ICONS is now built from the ui-kit's map and the kept glyphs. |
 | Why it matters | It sends an agent to edit generated input and skip the designer's yes D-DS-158 asks for. |
 | Suggestion | Print HOW_TO_PROPOSE from icon-set.mjs, or point to Adding an icon in docs/design/icons.md. |
-| Decision | Accept, fix now in CH-44, 2026-11-26. |
-
-### MOD-330
-
-**The frames' icon span is written in two class orders, and the icon-set check reads only one**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-44, 2026-11-26. |
-| Found | 2026-11-26 |
-| Evidence | kit-pieces writes i i-name md, frame-capture writes i md i-name, and the check matches only class="i i-..."; the icons.css name list is parsed twice. |
-| Why it matters | A captured medium or large icon is invisible to the D-DS-158 check. |
-| Suggestion | One iconSpan and one knownIcons in a shared module, and a frame scan that matches i-name anywhere in a class holding i. |
 | Decision | Accept, fix now in CH-44, 2026-11-26. |
 

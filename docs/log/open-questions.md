@@ -30,6 +30,16 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.
 - **Q-078.** When it exists: file shape, where it is stored, how a bad file is refused, and whether one file holds both appearances. An imported theme uses the token names and adds no second way to style the app. APP-26 leaves it out. Chunk 36's community themes (D-DS-030) may cover it.
 
+## CH-53: Go public
+
+| ID | Question | Needs | From | Story | Raised |
+| --- | --- | --- | --- | --- | --- |
+| Q-151 | Who words the GPLv3 section 7 plugin exception (LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt), and is it in force before the repo goes public? Until then it is a draft, not in force. | owner | developer | none | 2026-11-28 |
+| Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
+
+- **Q-151.** The exception is drafted in `LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt`, with its questions for the lawyer at the end. Also for the lawyer: `packages/plugin-client/src/bindings.ts` is MIT OR Apache-2.0 but is generated from the GPL plugins' whole command surface (STD-020); a separate SDK-only bindings file waits on the answer.
+- **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
+
 ## Not tied to a chunk yet
 
 | ID | Question | Needs | From | Story | Raised |
@@ -44,7 +54,6 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-064 | How well does a real model compare, explain, and draft? | developer | developer | none | 2026-11-01 |
 | Q-065 | Do real models and tools give proposals reliably? | developer | developer | none | 2026-11-01 |
 | Q-070 | Which plugins come after Downlink? | owner | owner | none | 2026-11-08 |
-| Q-075 | When is the app open sourced, under which license, and how are community plugins trusted? | owner | developer | APP-28 | 2026-10-30 |
 | Q-076 | Should there be a community catalog of service guides? | owner | developer | none | 2026-10-30 |
 | Q-077 | Where can a user send a found link for review? | owner | developer | GM-31 | 2026-10-30 |
 | Q-079 | Are Downlink's letters and deadline rules right against the law? | owner | developer | none | 2026-11-04 |
@@ -99,8 +108,6 @@ Every question the app and its plugins have not settled, in one table under the 
   - Revisit when: a chunk tests against a real model, or changes the assistant's prompts, or the llama.cpp runner is first run for real.
 - **Q-070.** The Catalog shows Leave Google Drive and Leave Google Photos under "Coming later" as a placeholder (UI-012), and [next-plugin.md](../research/next-plugin.md) compares the candidates. They stay until a plugin's Step 1 picks one, or the list changes.
   - Revisit when: Downlink's last chunk is done, or a new plugin's Step 1 starts.
-- **Q-075.** What "mature enough to open source" means (D-APP-007), and which license. The licence is decided (D-APP-099); when to open source, and community plugin trust, stay open. How a community plugin is reviewed, signed, revoked, and sandboxed (the plugin API is the boundary a sandboxed format replaces). Whether a community plugin can ship its own assistant tools, and how they are constrained. APP-28 is the story, and the channel rules are in [decisions](decisions/).
-  - Revisit when: open sourcing is planned, or a chunk takes up APP-28.
 - **Q-076.** A catalog of service guides others contribute, with some review before a link is shown. It depends on Q-075 and a trust decision.
   - Revisit when: Q-075 is resolved.
 - **Q-077.** An explicit send of only the service name and the guide the user wrote waits until there is somewhere to review it. Until then GM-31 keeps the user's guide on this machine.
