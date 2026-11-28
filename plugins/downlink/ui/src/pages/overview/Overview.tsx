@@ -11,7 +11,7 @@ import {
   type DownlinkOverview,
   type RequestRow,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -99,6 +99,10 @@ export function Overview() {
           : "Each block holds the requests at that stage. Downlink never sends anything for you: you send each letter and mark it sent. What you enter stays on this computer."}
       </StepHelp>
       <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now), ...checksDue(rows, now)]} today={now} />
+      {/* The blocks wait for the first read, so none draws Not started, or glows, before its state is known (UI-041). */}
+      {!view ? (
+        <Placeholder state="loading">Reading your requests…</Placeholder>
+      ) : (
       <BlockGrid>
         <OverviewBlock
           title="Prepare"
@@ -180,6 +184,7 @@ export function Overview() {
           }
         />
       </BlockGrid>
+      )}
       <ErrorLine text={error} />
     </div>
   );

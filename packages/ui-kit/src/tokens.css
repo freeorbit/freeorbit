@@ -168,8 +168,29 @@
    here, since a piece's style file cannot share its keyframes (MOD-281). A
    piece writes `animation: var(--appear-rise)`. */
 :root {
-  --appear-fade: fo-fade-in var(--motion-slow) var(--motion-ease);
-  --appear-rise: fo-rise-in var(--motion-slow) var(--motion-ease);
+  --appear-fade: fo-fade-in var(--motion-base) var(--motion-ease);
+  --appear-rise: fo-rise-in var(--motion-base) var(--motion-ease);
+  /* A page or a tab's content coming in: a short crossfade, never a slide (D-DS-168). */
+  --appear-page: fo-fade-in var(--motion-quick) var(--motion-ease);
+  /* A group or a guide section opening. */
+  --appear-open: fo-rise-in var(--motion-gentle) var(--motion-ease);
+  /* A milestone: one soft accent glow, once (D-DS-170). */
+  --appear-milestone: fo-glow var(--motion-slow) var(--ease-in-out);
+}
+
+/* A page change, a tab's content, or a row leaving: the window crossfades
+   (D-DS-168), the router's and crossfade()'s view transitions, timed here. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-quick);
+  animation-timing-function: var(--motion-ease);
+}
+
+/* The glow is a fixed shadow on a layer of its own; only its opacity moves. */
+@keyframes fo-glow {
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes fo-fade-in {
@@ -185,13 +206,19 @@
   }
 }
 
-/* Reduced motion: every state change is instant, and nothing fades in. */
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-fast: 0ms;
-    --motion-slow: 0ms;
-    --motion-rise: 0px;
-  }
+/* Reduced motion (APP-26.14): the shell sets data-motion="reduce" from the
+   Reduce motion switch, or the system's setting until it is changed. Every
+   change is instant, nothing rises, draws, or pulses; progress still shows.
+   A piece that reads these tokens needs nothing more. Only endless motion,
+   which no time token stops (the busy mark's turn, the moving progress fill,
+   the loading pulse), adds its own rule on :root[data-motion="reduce"]. */
+:root[data-motion="reduce"] {
+  --motion-fast: 0ms;
+  --motion-quick: 0ms;
+  --motion-base: 0ms;
+  --motion-gentle: 0ms;
+  --motion-slow: 0ms;
+  --motion-rise: 0px;
 }
 
 /* Font: the system's own UI font. The bundled Noto Sans is the default. */

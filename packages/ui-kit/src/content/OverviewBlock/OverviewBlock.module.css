@@ -5,6 +5,23 @@
   flex-direction: column;
 }
 
+/* A milestone: the part just turned Done, so it glows once (D-DS-170). The
+   shadow is fixed on a layer of its own, and only that layer's opacity moves. */
+.milestone {
+  position: relative;
+}
+
+.milestone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--color-accent) 35%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: var(--appear-milestone);
+}
+
 .suggestedLabel {
   color: var(--color-accent);
   font-size: var(--font-size-small);

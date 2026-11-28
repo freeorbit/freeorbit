@@ -6,7 +6,7 @@
  * A still page, as a frame is: frames/shared/frame.css, "No motion". A test
  * in tools/design/kit-css.test.mjs holds the two to the same rules.
  */
-export const STILL = `:root, :root[data-look] { --motion-fast: 0ms !important; --motion-slow: 0ms !important; --motion-rise: 0px !important; --motion-wait: 0ms !important; }
+export const STILL = `:root, :root[data-look] { --motion-fast: 0ms !important; --motion-quick: 0ms !important; --motion-base: 0ms !important; --motion-gentle: 0ms !important; --motion-slow: 0ms !important; --motion-rise: 0px !important; --motion-wait: 0ms !important; }
 *, *::before, *::after { animation-play-state: paused !important; }`;
 
 /** Each pseudo-class, and the word `data-show` holds for it. */

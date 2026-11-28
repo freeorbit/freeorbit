@@ -1,5 +1,6 @@
 /* The frames' `.progress`: a framed bar, filled in a status color (MOD-099). */
 .bar {
+  position: relative;
   display: flex;
   height: var(--progress-height, 8px);
   overflow: hidden;
@@ -8,8 +9,14 @@
   background: var(--progress-fill, var(--color-bg));
 }
 
+/* A fill is a layer as wide as the bar, scaled from its start to its share,
+   so moving to a new value costs no layout (D-DS-168, PERF-090). */
 .bar > span {
-  flex: none;
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--share, 1));
+  transition: transform var(--motion-gentle) var(--motion-ease);
 }
 
 .done {
@@ -39,7 +46,7 @@
 /* How far is not known: one fill, a third of the bar, moves along it. It is
    as wide as the bar, scaled down and slid by a transform alone, so moving
    it costs no layout (PERF-061). */
-.moving {
+.bar > .moving {
   width: 100%;
   transform-origin: left;
   transform: scaleX(var(--progress-moving-share, 0.35));
@@ -52,9 +59,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .moving {
-    transform: translateX(calc(50% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
-    animation: none;
-  }
+:global(:root[data-motion="reduce"]) .bar > .moving {
+  transform: translateX(calc(50% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
+  animation: none;
 }

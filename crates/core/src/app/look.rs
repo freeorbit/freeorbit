@@ -1,6 +1,6 @@
 //! Which built-in look draws the app (APP-39), and the user's own choices on it
 //! (APP-26), on top of Light or Dark and the accent (APP-22): a color scheme,
-//! density, font, text size, and corners. Each is
+//! density, font, text size, corners, and Reduce motion. Each is
 //! a column of `app_setting`, whose default is the fresh install's. The shell sets each one
 //! as an attribute on the page root, and `tokens.css` swaps values for it.
 
@@ -95,6 +95,17 @@ choice!(
     Round = "round"
 );
 
+choice!(
+    /// Reduce motion (APP-26.14): the system's own setting until the user
+    /// turns it on or off (D-APP-129).
+    Motion,
+    "look_motion",
+    "'system'",
+    System = "system",
+    Reduce = "reduce",
+    Full = "full"
+);
+
 /// Every APP-26 choice together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -105,6 +116,7 @@ pub struct Look {
     pub font: Font,
     pub text_size: TextSize,
     pub corners: Corners,
+    pub motion: Motion,
 }
 
 /// The saved appearance, or the defaults.
@@ -116,6 +128,7 @@ pub fn read(conn: &Connection) -> Result<Look, CoreError> {
         font: Font::read(conn)?,
         text_size: TextSize::read(conn)?,
         corners: Corners::read(conn)?,
+        motion: Motion::read(conn)?,
     })
 }
 
@@ -126,7 +139,8 @@ pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
     set(conn, Density::KEY, look.density.name())?;
     set(conn, Font::KEY, look.font.name())?;
     set(conn, TextSize::KEY, look.text_size.name())?;
-    set(conn, Corners::KEY, look.corners.name())
+    set(conn, Corners::KEY, look.corners.name())?;
+    set(conn, Motion::KEY, look.motion.name())
 }
 
 /// Every APP-26 and APP-39 key, for a reset to defaults.
@@ -137,4 +151,5 @@ pub const KEYS: &[Setting] = &[
     Font::KEY,
     TextSize::KEY,
     Corners::KEY,
+    Motion::KEY,
 ];

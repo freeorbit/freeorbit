@@ -66,10 +66,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .busyMark {
-    animation: none;
-  }
+:global(:root[data-motion="reduce"]) .busyMark {
+  animation: none;
 }
 
 .primary {

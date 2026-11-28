@@ -196,9 +196,10 @@ Every piece is drawn in each state it can have. These are not polish for later. 
 
 ## Motion
 
-- Short and calm: a state's colors ease, and a dialog or an open list fades in, with the durations as tokens set by the look.
-- Progress bars, the activity indicator, and a busy mark move. Nothing else moves on its own.
-- With `prefers-reduced-motion`, every transition is instant except progress.
+- Short and calm, 100 to 400ms on the scale of D-DS-167, with only position and opacity moving, and never a bounce ([research](../research/motion.md)). The one exception is a drawn tick, whose clip opens once per change (D-DS-170).
+- What moves (D-DS-168): a page or a tab's content crossfades, the tab indicator grows in, a row arriving rises in, a tick draws, a section opens, progress moves to its value, and a loading placeholder pulses. A part turning Done glows once (D-DS-170).
+- Progress bars, the activity indicator, a busy mark, and a loading pulse move on their own. Nothing else does.
+- Reduce motion (APP-26.14) follows the system until changed. The shell sets `data-motion="reduce"`, and every motion is instant except progress.
 
 ## Keyboard and screen readers
 

@@ -90,8 +90,8 @@
    "decision": "D-DS-166"
   },
   "Box: framed rows on a page's own list": {
-   "picture": "9548d60eb1b293a6",
-   "decision": "D-DS-166"
+   "picture": "689d5569e7d983f1",
+   "decision": "D-DS-171"
   },
   "Box: framed rows, a head and a foot strip": {
    "picture": "cb46a179ad8d01cb",
@@ -466,56 +466,56 @@
    "decision": "D-DS-166"
   },
   "Choice: tick box, disabled": {
-   "picture": "ec75bec83bd5baf0",
-   "decision": "D-DS-166"
+   "picture": "644cdc99ea8b9cb8",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, no words": {
-   "picture": "5db24cec38398fb8",
-   "decision": "D-DS-166"
+   "picture": "5d3406071acf554e",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, no words, disabled": {
-   "picture": "52b9c0d67d1bafa3",
-   "decision": "D-DS-166"
+   "picture": "bf8e43a0c1bd6ead",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, off": {
-   "picture": "ef9ac7639e040734",
-   "decision": "D-DS-166"
+   "picture": "a6d877c59a5fb67a",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, off, focus": {
-   "picture": "e7ebeab677df77e6",
-   "decision": "D-DS-166"
+   "picture": "a899317f31e1b8e9",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, off, hover": {
-   "picture": "9a865f98cb43a8c0",
-   "decision": "D-DS-166"
+   "picture": "9ef04c611a7c0c95",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, off, pressed": {
-   "picture": "b422a4dc207b8dbc",
-   "decision": "D-DS-166"
+   "picture": "44b10bd7347683f0",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, on": {
-   "picture": "7f43eb67cfa86ddd",
-   "decision": "D-DS-166"
+   "picture": "750f3ed6381b9d6e",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, on, disabled": {
-   "picture": "e4f235085cf32c37",
-   "decision": "D-DS-166"
+   "picture": "e1ee25837c0190e0",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, on, focus": {
-   "picture": "dafee53942cfe406",
-   "decision": "D-DS-166"
+   "picture": "0660e9edd15a7108",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, partly on": {
-   "picture": "5d5b8e9bce1a89dc",
-   "decision": "D-DS-166"
+   "picture": "b8f0df3418aa34bc",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, partly on, disabled": {
-   "picture": "1bd3f201d1a09d5b",
-   "decision": "D-DS-166"
+   "picture": "25571b21ef1b4ced",
+   "decision": "D-DS-171"
   },
   "Choice: tick box, refused": {
-   "picture": "57665d43d567d684",
-   "decision": "D-DS-166"
+   "picture": "f32443298d6105b6",
+   "decision": "D-DS-171"
   },
   "ConfirmDialog: busy": {
    "picture": "b16cbf2eb51448d3",
@@ -854,8 +854,8 @@
    "decision": "D-DS-166"
   },
   "ListGroup: head and foot strips, a tick on each head": {
-   "picture": "4e4626de0a78e230",
-   "decision": "D-DS-166"
+   "picture": "ca4df7203feeca28",
+   "decision": "D-DS-171"
   },
   "ListGroup: head, focus": {
    "picture": "6072870812d79bba",
@@ -994,48 +994,48 @@
    "decision": "D-DS-166"
   },
   "Placeholder: loading": {
-   "picture": "a450acaafea63465",
-   "decision": "D-DS-166"
+   "picture": "309d75950da96c29",
+   "decision": "D-DS-171"
   },
   "Placeholder: paused": {
    "picture": "8408789b6af93e01",
    "decision": "D-DS-166"
   },
   "Progress: accent": {
-   "picture": "5f7037dd121de894",
-   "decision": "D-DS-166"
+   "picture": "eb061b37588bf1f9",
+   "decision": "D-DS-168"
   },
   "Progress: busy, how far is not known": {
    "picture": "2da1bb8cc4daaacf",
    "decision": "D-DS-166"
   },
   "Progress: decorative, its words beside it": {
-   "picture": "ad1b790b732974e5",
-   "decision": "D-DS-166"
+   "picture": "e82f3a67a21cb50e",
+   "decision": "D-DS-168"
   },
   "Progress: done": {
-   "picture": "a7b7e6d9d2392bee",
-   "decision": "D-DS-166"
+   "picture": "4f3bd64eca865b29",
+   "decision": "D-DS-168"
   },
   "Progress: done-light": {
-   "picture": "8475fc397b02933d",
-   "decision": "D-DS-166"
+   "picture": "fe51b9771b56ba97",
+   "decision": "D-DS-168"
   },
   "Progress: done-mid": {
-   "picture": "e4bd450bf8a1679d",
-   "decision": "D-DS-166"
+   "picture": "b42822b397403014",
+   "decision": "D-DS-168"
   },
   "Progress: muted": {
-   "picture": "92f1fb32ce3ea66a",
-   "decision": "D-DS-166"
+   "picture": "f2de40b23682c79d",
+   "decision": "D-DS-168"
   },
   "Progress: progress": {
-   "picture": "80b6cf230669bbd6",
-   "decision": "D-DS-166"
+   "picture": "af0e9594e06288e8",
+   "decision": "D-DS-168"
   },
   "Progress: shares of a list": {
-   "picture": "330b9d9b0dfdf304",
-   "decision": "D-DS-166"
+   "picture": "3105a619601ad2ee",
+   "decision": "D-DS-168"
   },
   "RefusedLine: a refused value": {
    "picture": "3926595e4bf36040",
@@ -1302,8 +1302,8 @@
    "decision": "D-DS-166"
   },
   "Table: ticked": {
-   "picture": "0e80a8a70012a165",
-   "decision": "D-DS-166"
+   "picture": "090f66198853279e",
+   "decision": "D-DS-171"
   },
   "Tooltip: at rest": {
    "picture": "1278c364b938ae15",

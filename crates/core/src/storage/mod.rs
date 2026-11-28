@@ -123,7 +123,11 @@ mod released_migrations {
         // Chunk 39f: launch_when_paused (D-APP-092).
         "46d35e23af14b618",
         // Chunk CH-57: look_name (D-DS-164).
-        "66702bc90d206cb2",
+        "5a96501aeebdfa0b",
+        // Chunk CH-57: an existing install keeps Breeze (D-DS-164, DATA-006).
+        "0d4757272cf6d8e5",
+        // Chunk CH-58: look_motion (D-APP-129).
+        "4224a8245f04bc7d",
     ];
 
     #[test]
@@ -144,15 +148,8 @@ mod look_name_migration {
     }
 
     #[test]
-    fn a_new_install_starts_in_freeorbit() {
-        // APP-39.2, D-DS-164.
-        let dir = tempfile::tempdir().unwrap();
-        assert_eq!(look_name(dir.path()), "freeorbit");
-    }
-
-    #[test]
     fn an_install_from_before_the_freeorbit_look_keeps_breeze() {
-        // 0003: an existing settings row keeps the only look it had.
+        // 0004: an existing settings row keeps the only look it had (D-DS-164).
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(dir.path()).unwrap();
         let before = open_with(&app_db_path(dir.path()), &APP_MIGRATIONS[..2]).unwrap();

@@ -11,6 +11,9 @@
 /* A drawing does not move: a dialog is drawn open, not fading in. */
 :root {
   --motion-fast: 0ms;
+  --motion-quick: 0ms;
+  --motion-base: 0ms;
+  --motion-gentle: 0ms;
   --motion-slow: 0ms;
   --motion-rise: 0px;
   /* A loading Placeholder shows at once (D-DS-104). */

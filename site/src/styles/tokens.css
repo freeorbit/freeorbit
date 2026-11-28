@@ -1,6 +1,6 @@
 /* The Freeorbit look, Deep orbit (D-DS-163), as docs/design/looks/freeorbit.md
-   gives it. The names are the app's semantic tokens, so chunk 36 can lift these
-   values into packages/ui-kit/src/looks/freeorbit.css.
+   gives it: the same colours as the app's look, packages/ui-kit/src/looks/
+   freeorbit.css, which palette.test.ts holds in step (MOD-362).
 
    Each colour is written once, as light-dark(light, dark). The theme is the
    color-scheme: the system's until public/theme.js sets data-theme, and always

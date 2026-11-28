@@ -17,14 +17,9 @@
   border-radius: var(--radius-small);
   background: transparent;
   content: "";
-  transition: background var(--motion-fast) var(--motion-ease);
+  transition: background var(--motion-quick) var(--motion-ease);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .handle::after {
-    transition: none;
-  }
-}
 
 .handle:hover::after,
 .handle[data-dragging]::after {

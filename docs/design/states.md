@@ -36,10 +36,14 @@ A piece follows its kind.
 
 | What | How |
 | --- | --- |
-| A change of border, fill, or text color | Eases over `--motion-fast` (150ms) with `--motion-ease` |
-| A dialog, an open list, a calendar | Fades in and rises `--motion-rise` (4px) over `--motion-slow` (200ms), with `--appear-rise`; a dialog's backdrop with `--appear-fade` |
-| A busy mark, a progress bar | Moves on its own; nothing else does |
-| Reduced motion | Both times become 0, and the busy mark stands still |
+| A change of border, fill, or text color | Eases over `--motion-quick` (150ms) with `--motion-ease` |
+| A dialog, an open list, a calendar, a row arriving | Fades in and rises `--motion-rise` (4px) over `--motion-base` (200ms), with `--appear-rise`; a dialog's backdrop with `--appear-fade`. A windowed list's rows do not |
+| A page or a tab's content | Crossfades over `--motion-quick`, as a view transition; the tab indicator grows in over `--motion-base` |
+| A tick, a status turning Done | Draws in over `--motion-quick` (D-DS-170) |
+| A section opening, progress | Rises in, or moves to its value, over `--motion-gentle` (300ms) |
+| A part turning Done | Glows once over `--motion-slow` (400ms), `--appear-milestone` |
+| A busy mark, a progress bar, a loading placeholder | Moves on its own; a loading placeholder pulses after its wait; nothing else does |
+| Reduced motion | `data-motion="reduce"`: every time becomes 0, the busy mark and the pulse stand still, and progress still shows |
 
 ## Pieces that differ
 

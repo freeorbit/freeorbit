@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
-    LaunchWhenPaused, Look, LookName, MemorySecrets, PermissionError, Scheme, SecretStore,
+    LaunchWhenPaused, Look, LookName, MemorySecrets, Motion, PermissionError, Scheme, SecretStore,
     TestFolderSecrets, TextSize,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
@@ -165,6 +165,7 @@ fn secrets_are_scoped_per_plugin() {
 
 #[test]
 fn a_fresh_install_has_everything_off() {
+    // APP-39.2: a new install starts in the Freeorbit look (D-DS-164).
     let dir = tempfile::tempdir().unwrap();
     let state = open(dir.path()).app_state().unwrap();
     assert_eq!(
@@ -181,6 +182,7 @@ fn a_fresh_install_has_everything_off() {
                 font: Font::Noto,
                 text_size: TextSize::Normal,
                 corners: Corners::Own,
+                motion: Motion::System,
             },
             launch_when_paused: LaunchWhenPaused::Ask,
         }
@@ -223,6 +225,7 @@ fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
         font: Font::System,
         text_size: TextSize::Large,
         corners: Corners::Round,
+        motion: Motion::Reduce,
     };
     core.set_appearance(Appearance::Light, Accent::Amber)
         .unwrap();

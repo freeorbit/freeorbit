@@ -68,6 +68,23 @@ for (const frame of document.querySelectorAll<HTMLElement>(".window:has([data-lo
     toggle.querySelector<HTMLElement>('[data-when="paused"]')!.hidden = !paused;
   };
 
+  // Nothing loads until a clip nears the window, so a clip below the fold, or
+  // one the theme hides, costs the first view nothing (PERF-093).
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const video = e.target as HTMLVideoElement;
+          if (video.preload === "none") video.preload = "metadata";
+          near.unobserve(video);
+        }
+      },
+      { rootMargin: "400px 0px" },
+    );
+    for (const video of videos) near.observe(video);
+  }
+
   // A clip hidden by the theme is never in view, so only the shown one plays.
   const update = () => {
     for (const video of videos) {

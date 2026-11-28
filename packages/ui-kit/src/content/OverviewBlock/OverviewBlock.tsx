@@ -4,7 +4,11 @@ import type { IconName } from "../Icon/Icon.tsx";
 import { GroupBox } from "../../layout/GroupBox/GroupBox.tsx";
 import { Status, type StatusState } from "../../feedback/Status/Status.tsx";
 import { SuggestedMark } from "../SuggestedMark/SuggestedMark.tsx";
+import { useTurnedOn } from "../../hooks/motion.ts";
 import styles from "./OverviewBlock.module.css";
+
+/** How long a part that just turned Done keeps its glow class: the glow, then still. */
+const MILESTONE_MS = 600;
 
 export interface OverviewStep {
   label: string;
@@ -46,6 +50,8 @@ export function OverviewBlock({
   action,
   note,
 }: OverviewBlockProps) {
+  // A part turning Done while shown glows once: a milestone, with its Done tag as the words (D-DS-170).
+  const milestone = useTurnedOn(state === "done", MILESTONE_MS);
   return (
     <GroupBox
       title={title}
@@ -55,7 +61,7 @@ export function OverviewBlock({
         suggested ? <span className={styles.suggestedLabel}><SuggestedMark>Suggested next</SuggestedMark></span> : aside ? <span className={styles.aside}>{aside}</span> : undefined
       }
       accent={suggested}
-      className={styles.block}
+      className={milestone ? `${styles.block} ${styles.milestone}` : styles.block}
     >
       <div className={styles.summary}>{summary}</div>
       <ul className={styles.steps}>

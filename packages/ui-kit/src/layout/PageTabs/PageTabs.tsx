@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { crossfade } from "../../hooks/motion.ts";
 import styles from "./PageTabs.module.css";
 
 export interface PageTab<T extends string> {
@@ -30,7 +31,7 @@ export function PageTabs<T extends string>({
     <div className={styles.row}>
       <div className={styles.tabs} role="tablist" aria-label={label}>
         {tabs.map((tab) => (
-          <button key={tab.id} type="button" role="tab" className={styles.tab} aria-selected={tab.id === active} onClick={() => onSelect(tab.id)}>
+          <button key={tab.id} type="button" role="tab" className={styles.tab} aria-selected={tab.id === active} onClick={() => crossfade(() => onSelect(tab.id))}>
             {tab.label}
             {tab.note && <span className={styles.note}>{tab.note}</span>}
           </button>

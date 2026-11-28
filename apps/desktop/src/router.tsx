@@ -122,6 +122,8 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   history: createHashHistory(),
+  // A page change is a short crossfade, never a slide (D-DS-168); tokens.css times it.
+  defaultViewTransition: true,
   context: undefined! as RouterContext,
 });
 

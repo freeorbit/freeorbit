@@ -15,6 +15,7 @@
 }
 
 .tab {
+  position: relative;
   margin-bottom: calc(-1 * var(--border-width));
   border: 0;
   border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
@@ -32,8 +33,25 @@
 }
 
 .tab[aria-selected="true"] {
-  border-bottom-color: var(--color-accent);
   color: var(--color-text);
+}
+
+/* The indicator: a bar under the chosen tab that grows in as the last one
+   shrinks away, so the choice reads as moving (D-DS-168). */
+.tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--tab-indicator, var(--border-width-strong)));
+  left: 0;
+  height: var(--tab-indicator, var(--border-width-strong));
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+.tab[aria-selected="true"]::after {
+  transform: scaleX(1);
 }
 
 .tab:focus-visible {

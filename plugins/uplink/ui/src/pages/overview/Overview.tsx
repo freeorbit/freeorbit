@@ -17,7 +17,7 @@ import {
   type Setup,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader, Panel, Placeholder, Progress } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { jobMeta, watchState } from "../../text/format.ts";
@@ -85,6 +85,8 @@ export function Overview() {
   const [finish, setFinish] = useState<FinishState | null>(null);
   const [tell, setTell] = useState<TellSummary | null>(null);
   const [journeyOpen, setJourneyOpen] = useState(false);
+  // The blocks wait for the first read, so none draws Not started, or glows, before its state is known (UI-041).
+  const [read, setRead] = useState(false);
 
   useEffect(() => {
     void unwrap(commands.uplinkStartJourney())
@@ -95,6 +97,7 @@ export function Overview() {
   useLive(loadOverview, pluginJobs(PLUGIN), {
     onData: (next) => {
       setError(null);
+      setRead(true);
       setStatus(next.status);
       setChoice(next.choice);
       setJobs(next.jobs.filter((job) => job.pluginId === PLUGIN));
@@ -151,6 +154,9 @@ export function Overview() {
           </div>
         </div>
       </Panel>
+      {!read ? (
+        <Placeholder state="loading">Reading your move…</Placeholder>
+      ) : (
       <BlockGrid>
         <PrepareBlock status={status} picked={picked?.name} setup={setup} done={prepareDone} />
         <MoveBlock moveState={moveState} setup={setup} site={site} suggested={prepareDone && !moveState?.checkDone} />
@@ -162,6 +168,7 @@ export function Overview() {
           before={finishBeforeMove(Boolean(moveState), Boolean(moveState?.forward.turnedOn))}
         />
       </BlockGrid>
+      )}
       <ErrorLine text={error} className={styles.error} />
     </div>
   );

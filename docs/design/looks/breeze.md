@@ -146,8 +146,13 @@ The rules are in [states.md](../states.md). These are Breeze's values for them.
 | `--color-pressed` | The surface mixed 18% toward `--color-shade` | A pressed control's fill. |
 | `--color-pressed-accent` | The soft accent mixed 18% toward `--color-shade` | A pressed primary button or on switch. |
 | `--color-refused` | The secondary text color | A refused value's border. |
-| `--motion-fast` | 150ms, ease-out | A change of border, fill, or text color. |
-| `--motion-slow`, `--motion-rise` | 200ms, 4px | A dialog, an open list, or a calendar fading in and rising. |
+| `--motion-fast` | 100ms | Press and tick feedback (D-DS-167). |
+| `--motion-quick` | 150ms | A change of border, fill, or text color; a crossfade; a tick drawing in. |
+| `--motion-base`, `--motion-rise` | 200ms, 4px | A dialog, an open list, a calendar, or a row fading in and rising; the tab indicator. |
+| `--motion-gentle` | 300ms | A section opening, and progress moving to a new value. |
+| `--motion-slow` | 400ms | A milestone's glow, the most any motion takes. |
+| `--ease-out`, `--ease-in`, `--ease-in-out` | `(0.2,0,0,1)`, `(0.3,0,1,1)`, `(0.33,0,0.67,1)` | Entering and changing, leaving, and moving on screen. |
+| `--motion-pulse` | 1.6s | One swing of a loading placeholder's pulse. |
 | `--motion-turn` | 1s | One turn of a busy mark. |
 | `--motion-progress` | 1.2s | One pass of a progress bar whose end is not known. |
 | `--motion-wait` | 300ms | How long a loading placeholder waits before it shows. |

@@ -53,6 +53,7 @@ export { SearchField } from "./controls/SearchField/SearchField.tsx";
 export { Switch } from "./controls/Switch/Switch.tsx";
 export { useCloseOnOutside } from "./hooks/useCloseOnOutside.ts";
 export { useScrollFade } from "./hooks/useScrollFade.ts";
+export { crossfade, useSystemReducedMotion, useTurnedOn } from "./hooks/motion.ts";
 export { Checkbox, OptionCard, Radio, Segmented } from "./controls/Choice/Choice.tsx";
 export { DateField, type DateFieldProps } from "./controls/DateField/DateField.tsx";
 export { readDay, showDay } from "./text/dayText.ts";

@@ -1,7 +1,8 @@
 import { commands, unwrap, type Accent, type Appearance, type Look, type LookName } from "@freeorbit/plugin-client";
-import { Button, FormRow, GroupBox, OptionCard, Segmented } from "@freeorbit/ui-kit";
+import { Button, FormRow, GroupBox, OptionCard, Segmented, Switch } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
+import { hasSchemes } from "../../app/lookRules.ts";
 import type { SaveGroupProps } from "./saveGroup.ts";
 import breezePicture from "./looks/breeze.svg";
 import freeorbitPicture from "./looks/freeorbit.svg";
@@ -23,7 +24,7 @@ const LOOKS: { id: LookName; label: string; detail: string; picture: string }[] 
 /** The APP-26 rows: each choice, its label, and its options in order. Scheme
  *  shows only on Breeze, since Freeorbit has one scheme (D-DS-165). */
 const LOOK_ROWS: {
-  key: Exclude<keyof Look, "name">;
+  key: Exclude<keyof Look, "name" | "motion">;
   label: string;
   note?: string;
   options: { value: string; label: string }[];
@@ -79,7 +80,7 @@ const LOOK_ROWS: {
 // The Appearance group on app-settings and app-settings-custom. APP-22 is Light
 // or Dark and one accent, and APP-26 the rest of the look, each applied at once.
 export function AppearanceGroup({ busy, save }: SaveGroupProps) {
-  const { state } = useAppState();
+  const { state, reducedMotion: reduced } = useAppState();
 
   const choose = (appearance: Appearance, accent: Accent) =>
     void save(() => unwrap(commands.setAppearance(appearance, accent)));
@@ -140,7 +141,7 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
         </div>
       </FormRow>
       {LOOK_ROWS.map((row) =>
-        row.key === "scheme" && state.look.name !== "breeze" ? (
+        row.key === "scheme" && !hasSchemes(state.look.name) ? (
           <FormRow key={row.key} label={row.label} note="Deep orbit is the Freeorbit look's one scheme.">
             <span className={styles.oneScheme}>Deep orbit</span>
           </FormRow>
@@ -156,6 +157,20 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
           </FormRow>
         ),
       )}
+      <FormRow
+        label="Reduce motion"
+        note={state.look.motion === "system" ? "Follows your system until you change it." : "Nothing slides, rises, or draws itself. Progress still shows."}
+      >
+        <div className={styles.buttons}>
+          <Switch
+            label="Reduce motion"
+            checked={reduced}
+            disabled={busy}
+            onChange={(on) => setLook("motion", on ? "reduce" : "full")}
+          />
+          <span>{reduced ? "On" : "Off"}</span>
+        </div>
+      </FormRow>
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults
