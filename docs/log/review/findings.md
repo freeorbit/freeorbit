@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: 7b5bf486 on 2026-11-28, diff, plus uncommitted changes.
+Last reviewed: abe33d85 on 2026-11-28, diff.
 Deep reviewed: 59d25efd on 2026-11-27.
-Deferred: 1 times, last at ea41b7d2 on 2026-11-28.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `96b9c8ed..abe33d85` | 2026-11-28 | diff |
 | `35f82b44..7b5bf486` and uncommitted | 2026-11-28 | diff |
 | `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
 | `c150f78f..5c0d508f` and uncommitted | 2026-11-27 | diff |
