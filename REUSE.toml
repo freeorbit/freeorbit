@@ -1,6 +1,7 @@
 # Each folder's licence, as COPYING.md says (D-APP-099), in the REUSE format
 # (https://reuse.software). When more than one annotation matches a path, the
-# last one wins, so the catch-all comes first.
+# last one wins, so the catch-all comes first. REUSE takes no custom exception
+# after WITH, so the GPL code names the plugin exception with AND (D-APP-113).
 version = 1
 SPDX-PackageName = "Freeorbit"
 SPDX-PackageDownloadLocation = "https://github.com/freeorbit/freeorbit"
@@ -8,7 +9,7 @@ SPDX-PackageDownloadLocation = "https://github.com/freeorbit/freeorbit"
 [[annotations]]
 path = "**"
 SPDX-FileCopyrightText = "2026 the Freeorbit contributors"
-SPDX-License-Identifier = "GPL-3.0-or-later"
+SPDX-License-Identifier = "GPL-3.0-or-later AND LicenseRef-Freeorbit-Plugin-Exception"
 
 [[annotations]]
 path = ["crates/plugin-api/**", "packages/plugin-client/**", "packages/ui-kit/**"]

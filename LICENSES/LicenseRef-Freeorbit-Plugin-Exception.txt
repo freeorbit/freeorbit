@@ -1,11 +1,3 @@
-DRAFT. NOT IN FORCE. AWAITING A LAWYER'S WORDING (D-APP-099).
-
-Until a lawyer has worded this permission and this notice is removed, the
-covered work is licensed under the GNU General Public License, version 3 or
-later, alone, with no additional permission.
-
-------------------------------------------------------------------------
-
 Freeorbit Plugin Exception
 Additional permission under GNU GPL version 3 section 7
 
@@ -55,17 +47,3 @@ You may remove this additional permission from your copy of Freeorbit, or
 from any part of it, as section 7 of the GNU General Public License allows.
 If you modify Freeorbit, you may extend this permission to your version, but
 you are not obliged to do so.
-
-------------------------------------------------------------------------
-
-Questions for the lawyer (from docs/research/launch-prep.md):
-
-- Is this wording sound, and does section 1's "Plugin" catch only what it
-  should? Built-in plugins are compiled into the app today; a sandboxed
-  format for community plugins comes later.
-- Do runtime-loaded plugins form one work with the core?
-- Should Freeorbit's first-party plugins (plugins/) carry this permission
-  too, so a fork can mix them with closed plugins?
-- packages/plugin-client/src/bindings.ts is generated from the app and
-  lists the first-party plugins' commands. Can it stay MIT OR Apache-2.0,
-  or should the SDK get bindings of its own?

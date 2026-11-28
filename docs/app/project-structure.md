@@ -17,7 +17,7 @@ freeorbit/
   README.md
   CHANGELOG.md            Release notes for users, one section per version
   LICENSE                 The GPL-3.0 text, for most of the code
-  LICENSES/               Each licence's text, and the draft plugin exception
+  LICENSES/               Each licence's text, and the plugin exception
   COPYING.md              Which licence each folder is under; REUSE.toml says the same for tools
   CONTRIBUTING.md         How to contribute, and the DCO sign-off
   TRADEMARK.md            How the Freeorbit name may be used

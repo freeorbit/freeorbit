@@ -4,7 +4,7 @@ Freeorbit is free software under a split licence (D-APP-099). Each folder's lice
 
 | What | Folders | Licence |
 | --- | --- | --- |
-| The core, the shell, and our plugins | everything not listed below, including `crates/core`, `apps/`, `plugins/`, `tools/`, and `fuzz/` | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt) |
+| The core, the shell, and our plugins | everything not listed below, including `crates/core`, `apps/`, `plugins/`, `tools/`, and `fuzz/` | [GPL-3.0-or-later](LICENSES/GPL-3.0-or-later.txt), with the [plugin exception](#the-plugin-exception) |
 | The plugin SDK | `crates/plugin-api`, `packages/plugin-client`, `packages/ui-kit` | [MIT](LICENSES/MIT.txt) OR [Apache-2.0](LICENSES/Apache-2.0.txt), at your choice |
 | Docs | `docs/`, and the Markdown files at the root of the repo | [CC-BY-SA-4.0](LICENSES/CC-BY-SA-4.0.txt) |
 | Data: providers, services and their guides, companies, countries, laws | `plugins/*/data/` | [CC0-1.0](LICENSES/CC0-1.0.txt) |
@@ -15,9 +15,9 @@ Copyright is held by the Freeorbit contributors. Each one keeps the copyright in
 
 ## The plugin exception
 
-The plugin SDK is permissive so that anyone can write a plugin under any licence. A GPLv3 section 7 additional permission will let such a plugin be combined with the GPL core without becoming GPL itself.
+The plugin SDK is permissive so that anyone can write a plugin under any licence. A GPLv3 section 7 additional permission, the Freeorbit Plugin Exception, lets such a plugin be combined with the GPL code and the combined work be conveyed, without the plugin becoming GPL itself (D-APP-113).
 
-That permission is drafted in [LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt](LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt). **It is a draft, not in force, and waits on a lawyer's wording.** Until it is worded and this note is removed, the GPL code is under GPL-3.0-or-later alone.
+Its text is in [LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt](LICENSES/LicenseRef-Freeorbit-Plugin-Exception.txt). It covers all the GPL code above, our own plugins included, and reaches only a plugin that uses Freeorbit through the plugin SDK alone, whether it is compiled in or installed later.
 
 ## Others' work that ships with Freeorbit
 
