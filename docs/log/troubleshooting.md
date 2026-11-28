@@ -428,6 +428,14 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 
 ## Building
 
+### A full check fails to resolve the UI packages after a filtered install
+
+2026-11-28. Avoid, CH-50.
+
+- **Symptom.** `pnpm check --all` failed build, ui tests, tools, kit styles, and icon set, with: `Rolldown failed to resolve import "@tanstack/react-virtual" from ".../packages/ui-kit/src/hooks/useRowWindow.ts"`.
+- **Cause.** The first install in a new worktree was `pnpm install --filter @freeorbit/site`, which installs only that package's dependencies, so the other workspace packages had none.
+- **Fix.** Run a plain `pnpm install` after adding a workspace package or a dependency, never a filtered one, then the check again. CI may filter, since it builds only that package.
+
 ### sccache gives a new worktree no cache hits
 
 2026-11-14. Avoid: sccache does not speed up a new worktree's first build.

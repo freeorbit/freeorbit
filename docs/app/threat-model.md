@@ -14,6 +14,7 @@ What Freeorbit protects, who could attack it, and where. A security review start
 | Guides users follow | Found guides in the plugin's SQLite file, and the shipped catalog | A wrong or planted step or link sends the user to the wrong site to change a sign-in |
 | Backups | A file the user keeps | Readable without the passphrase, or a route into the app when restored |
 | The release signing key | Outside the repo | A signed update runs anyone's code on every install |
+| The site deploy key | The `SITE_DEPLOY_KEY` secret, which writes to the site repo only | An old or missing `app/latest.json` withholds updates, or a changed page or `CNAME` sends visitors to someone else's installer |
 
 ## Who could attack it
 
@@ -48,6 +49,7 @@ Each row is a boundary. What crosses it is untrusted until the named check passe
 | Webview to core | Tauri commands | Each command checks the plugin and its manifest, and a check that fails refuses. The CSP and capabilities allow only what is used, and the webview cannot navigate away. | SEC-CMD, SEC-FAIL, SEC-WEBVIEW |
 | App to disk | Data folder, temp files, exports, logs | Readable only by the user. Credentials are never there, and personal data is not in logs. Delete really deletes. | SEC-STORE, SEC-SECRET |
 | Internet to program | App updates, the runner, models | Only signed or pinned bytes run. | SEC-SUPPLY |
+| Site build to freeorbit.org | The built pages, pushed with the site deploy key beside the update feed | The key is only in a job that runs no dependency code, and a build cannot replace `app/` or `CNAME` (CH-50). | SEC-SUPPLY |
 | Screen to user | What the app says about where data goes | The words match what the code does. | SEC-CLAIM |
 
 ## Out of scope

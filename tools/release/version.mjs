@@ -12,8 +12,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SOURCE = "Cargo.toml";
 const TAURI_CONFIG = "apps/desktop/src-tauri/tauri.conf.json";
-// The workspace folders that hold a package.json, as pnpm-workspace.yaml lists them.
-const PACKAGE_FOLDERS = ["apps/*", "packages/*", "plugins/*/ui"];
+const WORKSPACE = "pnpm-workspace.yaml";
 
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-rc\.(0|[1-9]\d*))?$/;
 const JSON_VERSION = /^( {2}"version":\s*")([^"]*)(")/m;
@@ -79,9 +78,20 @@ export function folders(root, pattern) {
   );
 }
 
+/** The folder patterns pnpm-workspace.yaml lists under `packages:`, such as `apps/*`. */
+export function workspaceFolders(text) {
+  const block = text.match(/^packages:\n((?:[ \t]+-[^\n]*\n?)+)/m);
+  if (!block) throw new Error(`${WORKSPACE} lists no packages`);
+  return block[1]
+    .split("\n")
+    .map((line) => line.replace(/^[ \t]+-[ \t]*/, "").replace(/^["']|["']$/g, "").trim())
+    .filter(Boolean);
+}
+
 /** Every file that carries a copy of the version, with its kind. Found, not listed. */
 export function versionFiles(root = ROOT) {
-  const packages = PACKAGE_FOLDERS.flatMap((pattern) => folders(root, pattern))
+  const patterns = workspaceFolders(readFileSync(join(root, WORKSPACE), "utf8"));
+  const packages = patterns.flatMap((pattern) => folders(root, pattern))
     .map((dir) => `${dir}/package.json`)
     .filter((path) => existsSync(join(root, path)) && readVersion(readFileSync(join(root, path), "utf8"), "json") !== null);
   const manifests = folders(root, "plugins/*")

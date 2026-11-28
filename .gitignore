@@ -46,3 +46,6 @@ venv/
 *.swo
 *~
 freeorbit.code-workspace
+
+# Astro
+.astro/

@@ -62,7 +62,7 @@ What is never done to the icon and the name (D-DS-077).
 
 ## Color and type
 
-The brand has no palette of its own apart from the icon. A screen takes its colors from the look and theme, and its accent from the user.
+The brand's own palette is [the Freeorbit look](looks/freeorbit.md) (D-DS-163), built on the icon's blue and yellow. freeorbit.org uses it. In the app, a screen takes its colors from the look and theme, and its accent from the user.
 
 - **Default.** Breeze, dark, with the blue accent, is what a new install and every frame shows.
 - **Typeface.** Noto Sans, bundled, in weights 400 and 600.

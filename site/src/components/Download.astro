@@ -1,0 +1,15 @@
+---
+// The download button. With no script it opens the Download page. The site's
+// script names the visitor's system and points it at that system's installer,
+// read from the site's own update feed, /app/latest.json.
+interface Props {
+  center?: boolean;
+}
+const { center = false } = Astro.props;
+---
+<div class:list={["download-row", { center }]}>
+  <a class="btn btn-primary btn-big" href="/download/" data-download>Download</a>
+  <span class="download-other">
+    Linux and Windows · <a href="/download/">All downloads</a>
+  </span>
+</div>

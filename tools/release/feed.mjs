@@ -41,8 +41,9 @@ export function releaseUrl(tag, name) {
   return `${RELEASES}/${tag}/${encodeURIComponent(name)}`;
 }
 
-// The updater platform each installer serves, by how its file name ends.
-const INSTALLERS = [
+// The updater platform each installer serves, by how its file name ends. The
+// site's download button reads the same platform names (site/src/scripts/feed.ts).
+export const INSTALLERS = [
   { platform: "linux-x86_64", ending: ".AppImage" },
   { platform: "windows-x86_64", ending: "-setup.exe" },
 ];

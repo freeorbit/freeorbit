@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import * as links from "../links";
+const githubPrivacy = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
+---
+<Base title="Privacy and security" description="What Freeorbit and freeorbit.org do with your data: it stays on your computer, and leaves only when you say so.">
+  <header class="page-head">
+    <div class="wrap">
+      <h1>Privacy and security</h1>
+      <p>Freeorbit is built so your data stays yours. This page says, in plain words, what the app and this site do with it.</p>
+    </div>
+  </header>
+
+  <div class="wrap doc">
+    <div class="doc-body">
+      <h2>The app</h2>
+
+      <h3>What stays on your computer</h3>
+      <ul>
+        <li><strong>Everything a plugin saves.</strong> Your checklist, your progress, your letters, and your notes stay in a folder on this computer, which you can change.</li>
+        <li><strong>Your passwords.</strong> An app password you give Uplink is kept in your system's own keychain.</li>
+        <li><strong>You can see it and delete it.</strong> The app shows what each plugin has saved, and deletes it when you ask, without uninstalling anything.</li>
+      </ul>
+
+      <h3>What leaves, and only when you say so</h3>
+      <ul>
+        <li><strong>Your mail, to the provider you chose.</strong> Uplink copies it from your Takeout archive or from Gmail to your new provider, when you start the copy.</li>
+        <li><strong>Letters, sent by you.</strong> Downlink writes each request, and you send it yourself.</li>
+        <li><strong>A cloud assistant, only if you turn one on.</strong> The assistant is off at first. With a model on your computer, nothing leaves and no account is needed. With a cloud one, what you send it goes to the company you picked.</li>
+        <li><strong>Each plugin says what it uses.</strong> Before you install a plugin, the catalog lists what it will use and which tools it can use.</li>
+      </ul>
+
+      <h3>No tracking</h3>
+      <p>The app does not report what you do. It has no analytics, no usage pings, and no crash reports.</p>
+
+      <h3>Updates</h3>
+      <p>The app checks for updates only when you allow it. A check reads one small file from freeorbit.org, or from GitHub if this site cannot be reached, and sends nothing about you.</p>
+
+      <h2>This site</h2>
+      <ul>
+        <li><strong>No trackers, no cookies, no analytics.</strong> Every font, picture, video, and script on freeorbit.org is served by the site itself. Nothing comes from another company.</li>
+        <li><strong>Your theme stays in your browser.</strong> If you switch between light and dark, the choice is kept in your browser's storage and never sent anywhere.</li>
+        <li><strong>The download button</strong> reads this site's update file to find the installer for your system. The installers themselves come from GitHub Releases.</li>
+        <li><strong>Hosting.</strong> The site is served by GitHub Pages. Like any host, GitHub sees your IP address when you visit, as its <a href={githubPrivacy}>privacy statement</a> says.</li>
+      </ul>
+
+      <h2 id="security">Security</h2>
+      <ul>
+        <li><strong>Signed updates.</strong> Every update is signed, and the app checks its signature before installing it. The signing key is kept outside the source.</li>
+        <li><strong>Built in public.</strong> The installers are built by GitHub Actions from the tagged source.</li>
+        <li><strong>Windows.</strong> The Windows installer is not code-signed yet, so Windows warns about an unknown publisher.</li>
+        <li><strong>Only the latest version</strong> gets security fixes.</li>
+      </ul>
+
+      <div class="note">
+        <p><strong>Found a security problem?</strong> Please don't open a public issue. Write to <a href={`mailto:${links.securityMail}`}>{links.securityMail}</a>, or use GitHub's private vulnerability reporting. You get a reply within 7 days. <a href={links.security}>SECURITY.md</a> has the details.</p>
+      </div>
+
+      <h2>Questions</h2>
+      <p>Write to <a href={`mailto:${links.hello}`}>{links.hello}</a>. Everything Freeorbit does is in <a href={links.repo}>its source</a>, so you can check any of this yourself.</p>
+    </div>
+  </div>
+</Base>

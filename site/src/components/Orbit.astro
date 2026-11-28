@@ -1,0 +1,19 @@
+---
+// The orbit behind a hero: two rings, a star-yellow sun, and faint fixed stars.
+// It turns once in 160 s, and stays still with reduced motion.
+const stars = Array.from({ length: 70 }, (_, i) => ({
+  x: (i * 197) % 1280,
+  y: (i * 89) % 640,
+  r: i % 5 ? 1 : 1.6,
+  o: 0.2 + (i % 4) * 0.12,
+}));
+---
+<svg class="orbit" viewBox="0 0 1280 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {stars.map((s) => <circle class="star" cx={s.x} cy={s.y} r={s.r} opacity={s.o} />)}
+  <g class="ring-turn">
+    <ellipse cx="980" cy="320" rx="390" ry="250" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <ellipse cx="980" cy="320" rx="430" ry="150" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 8" />
+    <circle class="sun" cx="590" cy="320" r="6" />
+    <circle class="moon" cx="1410" cy="320" r="4" />
+  </g>
+</svg>

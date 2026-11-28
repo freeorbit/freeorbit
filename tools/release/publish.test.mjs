@@ -119,6 +119,20 @@ test("the feed never rolls freeorbit.org back to an older version (SEC-115)", ()
   assert.match(rollbackProblem("0.2.0", "0.3.0"), /serves 0.3.0, newer than 0.2.0/);
 });
 
+test("a version that is not X.Y.Z refuses rather than passing the rollback check (SEC-118)", () => {
+  assert.match(rollbackProblem("0.2.0", "oops"), /freeorbit.org's feed names version "oops"/);
+  assert.match(rollbackProblem("0.2.0", "1.0.0-rc.1"), /not X.Y.Z/);
+  assert.match(rollbackProblem("v0.2.0", "0.1.0"), /The new feed/);
+  assert.match(rollbackProblem("0.2.0", undefined), /not X.Y.Z/);
+});
+
+test("the feed push refuses when freeorbit.org's feed cannot be read, except a missing one (SEC-118)", () => {
+  const workflow = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../.github/workflows/publish.yml"), "utf8");
+  assert.doesNotMatch(workflow, /if curl -f/, "a failed read must not skip the rollback check");
+  assert.match(workflow, /404\)/, "only a missing feed may skip the check");
+  assert.match(workflow, /\*\)(\n[^\n]*){1,2}exit 1/, "any other answer refuses");
+});
+
 test("both site steps skip a pre-release, and the push is the job's last step (TEST-067, SEC-116)", () => {
   const workflow = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../.github/workflows/publish.yml"), "utf8");
   const steps = workflow.split(/\n      - /).slice(1);

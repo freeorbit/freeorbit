@@ -5,6 +5,7 @@
 
 use crate::commands::{blocking, blocking_app};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use freeorbit_core::Core;
 use serde::Serialize;
@@ -20,6 +21,10 @@ use super::{restart, CommandError};
 const UPDATE_ADDRESS: Option<&str> = Some("https://freeorbit.org/app/latest.json");
 const UPDATE_FALLBACK: &str =
     "https://github.com/freeorbit/freeorbit/releases/latest/download/latest.json";
+/// How long one address may take to answer a check before the next is tried, so
+/// a host that accepts and never answers still falls back to GitHub (STD-022).
+/// It covers the check only: the updater sets no timeout on the download.
+const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
 /// The app key's public half, as the repo variable UPDATE_PUBLIC_KEY holds it.
 const UPDATE_PUBLIC_KEY: Option<&str> = Some("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBOUE2OEE5MDkyNzdFNjAKUldSZ2ZpY0pxV2lhYXNvd3NhbHpJby9DcG1KMTJZVVlvU29OUDBhU1ZKQm1QYmtFbVFNTGRNbloK");
 
@@ -93,6 +98,7 @@ async fn ask(app: &AppHandle) -> Result<Option<ReadyUpdate>, CommandError> {
         .updater_builder()
         .pubkey(key)
         .endpoints(endpoints)?
+        .timeout(CHECK_TIMEOUT)
         .build()?;
     let found = updater.check().await.map_err(|_| CommandError {
         message: "Could not reach the update server. Try again later.".into(),

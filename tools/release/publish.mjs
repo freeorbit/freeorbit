@@ -84,8 +84,14 @@ export async function signatureProblems(dir, publicKey, tag) {
   return found;
 }
 
-/** Why the feed would roll freeorbit.org back below the version it serves now (SEC-115), or null. Final versions only. */
+/** Why the feed would roll freeorbit.org back below the version it serves now (SEC-115), or null. Final versions only:
+ *  a version that is not X.Y.Z refuses, so a malformed feed cannot pass the check (SEC-118). */
 export function rollbackProblem(next, live) {
+  for (const [which, version] of [["The new feed", next], ["freeorbit.org's feed", live]]) {
+    if (typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version)) {
+      return `${which} names version ${JSON.stringify(version)}, not X.Y.Z, so publish cannot tell whether it rolls back.`;
+    }
+  }
   const parts = (version) => version.split(".").map(Number);
   const [a, b] = [parts(next), parts(live)];
   for (let i = 0; i < 3; i++) {
