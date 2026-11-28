@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 
-import { commands, errorText, unwrap, type SuggestPreview } from "@freeorbit/plugin-client";
+import { commands, errorText, unwrap, type SuggestPreview, type SuggestService } from "@freeorbit/plugin-client";
 import { ConfirmDialog, ErrorLine, Placeholder } from "@freeorbit/ui-kit";
 
 import { dollars } from "../../../text/format.ts";
-import text from "../dialogText.module.css";
+import text from "../accountsText.module.css";
 import { SentList } from "../SentList.tsx";
 
 // gm-accounts-suggest. What is sent for each service, never more, and the
 // estimate, before Suggest categories sends anything (GM-42.3). It is the
 // run's Ask each time prompt: one yes covers its requests (D-GM-119). The
-// yes sends back the services listed, so a row found after the list was
-// read is not sent (SEC-117).
+// yes sends back the services as listed, so a row found after the list was
+// read (SEC-117), or one whose domains changed since (SEC-119), is not sent.
 export function SuggestDialog({
   busy,
   error,
@@ -20,7 +20,7 @@ export function SuggestDialog({
 }: {
   busy: boolean;
   error: string | null;
-  onSuggest: (organizations: string[]) => void;
+  onSuggest: (services: SuggestService[]) => void;
   onCancel: () => void;
 }) {
   const [preview, setPreview] = useState<SuggestPreview | null>(null);
@@ -45,7 +45,7 @@ export function SuggestDialog({
       tone="primary"
       busy={busy || !preview}
       confirmLabel="Suggest categories"
-      onConfirm={() => onSuggest(services.map((service) => service.organization))}
+      onConfirm={() => onSuggest(services)}
       onCancel={onCancel}
     >
       {!preview ? (

@@ -36,14 +36,12 @@ export function AssistantGroup() {
             : "Plugins work the same without it. When on, Explain and Draft buttons appear next to the things they help with."
         }
       >
-        <div className={styles.buttons}>
-          <Switch
-            label="Assistant"
-            checked={settings.on}
-            onChange={(on) => void change(() => unwrap(commands.setAssistantOn(on)))}
-          />
-          <span>{settings.on ? "On" : "Off"}</span>
-        </div>
+        <Switch
+          label="Assistant"
+          checked={settings.on}
+          showState
+          onChange={(on) => void change(() => unwrap(commands.setAssistantOn(on)))}
+        />
       </FormRow>
       <FormRow label="Where it runs" off={!settings.on} note={whereNote(settings)}>
         <span className={styles.plainValue}>{whereLabel(settings)}</span>

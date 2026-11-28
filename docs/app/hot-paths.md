@@ -20,6 +20,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | Waiting on a database lock | 1 s, then the statement fails, so a wait never outlasts a pause (PERF-054) | Not measured: one connection a file today |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 | An update check (Check now) | 10 s for each address, then the next, so at most 20 s with freeorbit.org hung (STD-022) | Not measured: the timeout is set in `commands/update.rs`, `CHECK_TIMEOUT` |
+| Installing an update, with every job paused | Bound by the network, but given up after 60 s with no bytes arriving, so a stalled host frees Install and says so (PERF-092) | `a_stalled_download_is_given_up_and_a_moving_one_is_not`; the limit is `STALL_LIMIT` in `commands/update.rs`. The whole download has no limit |
 | freeorbit.org's home page, first view | The hero and its poster within 2 s on a 10 Mbit/s line, and under 400 KB before the visitor scrolls (STD-023) | The CH-50 build, about 250 KB:<br>• HTML 44 KB, CSS 21 KB, the script inlined<br>• Two Latin Noto Sans files, 13 KB each<br>• The poster as WebP, about 23 KB<br>• The hero clip, 121 KB once it plays |
 
 ## How large the data gets
@@ -58,7 +59,7 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 | Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |
 | Startup | `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src/main.tsx`, `apps/desktop/src/shell/**`, `crates/core/src/plugin_host/**` | Every launch | Migrations, the catalog, the journey place | Launch to the first screen | PERF-START, PERF-BLOCK |
 | Assistant chat stream | `crates/core/src/ai/chat.rs`, `crates/core/src/ai/stream.rs`, `apps/desktop/src/shell/assistant/**` | Each question | The reply as it streams | An assistant reply | PERF-BLOCK, PERF-RENDER |
-| Update check | `apps/desktop/src-tauri/src/commands/update.rs` | At launch when allowed, and on Check now | One small feed, from freeorbit.org then GitHub | An update check | PERF-BOUND |
+| Update check and install | `apps/desktop/src-tauri/src/commands/update.rs` | At launch when allowed, and on Check now; the install on Install | One small feed, from freeorbit.org then GitHub; then the app's installer, every job paused | An update check; installing an update | PERF-BOUND |
 | freeorbit.org | `site/**`, `media/**` | Each visit to the site | The pages, the Latin font files, and the shots and clips from `media/` | freeorbit.org's home page | PERF-MEDIA |
 
 ## Known costs

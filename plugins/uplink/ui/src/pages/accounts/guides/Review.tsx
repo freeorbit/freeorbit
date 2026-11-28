@@ -19,6 +19,7 @@ import { seededFromFound, useReplaceFound } from "../guide/useReplaceFound.tsx";
 import { openLink } from "../guide/openLink.ts";
 import { guides, services } from "./guidesText.ts";
 import { serviceLine, type ReviewService } from "./reviewRows.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 const key = (row: { organization: string; task: string }) => `${row.organization}|${row.task}`;
@@ -65,7 +66,7 @@ function Detail({ service }: { service: ReviewService }) {
   const tab = guide ? foundTab(guide, row.task) : undefined;
   return (
     <Panel className={`${styles.detail} ${styles.reviewDetail}`}>
-      <h3 className={styles.strong}>{service.name}</h3>
+      <h3 className={text.strong}>{service.name}</h3>
       <GuideTabs tabs={service.guides.map((g) => ({ id: g.task, label: g.label }))} active={row.task} onSelect={setTask}>
         <ReviewTab row={row} tab={tab} />
       </GuideTabs>
@@ -79,7 +80,7 @@ function ReviewTab({ row, tab }: { row: FoundReviewRow; tab: GuideTab | undefine
   return (
     <div className={styles.reviewTab}>
       <p className={styles.waiting}>Found by the assistant on {shortDate(row.found)}. Not checked yet.</p>
-      {row.warning && <p className={styles.muted}>{row.warning}.</p>}
+      {row.warning && <p className={text.muted}>{row.warning}.</p>}
       {tab?.found && (
         <>
           <Guide
@@ -93,11 +94,11 @@ function ReviewTab({ row, tab }: { row: FoundReviewRow; tab: GuideTab | undefine
       )}
       {tab && tab.ours === "covered" ? (
         <>
-          <p className={styles.label}>Our guide</p>
+          <p className={text.label}>Our guide</p>
           <Guide sections={tab.shipped} onOpenLink={openLink} />
         </>
       ) : (
-        tab && <p className={styles.muted}>We ship no guide for this task, so there is nothing to compare it with.</p>
+        tab && <p className={text.muted}>We ship no guide for this task, so there is nothing to compare it with.</p>
       )}
     </div>
   );
@@ -137,14 +138,14 @@ function BulkEdit({ picks, onDone }: { picks: FoundReviewRow[]; onDone: () => vo
   return (
     <Panel className={styles.listPanel}>
       <div className={styles.runHead}>
-        <span className={styles.secondary}>
+        <span className={text.secondary}>
           Editing {at + 1} of {picks.length} ticked
         </span>
-        <span className={styles.strong}>{row.name}</span>
-        <span className={styles.muted}>{row.label}</span>
-        <span className={`${styles.muted} ${styles.push}`}>Found by the assistant on {shortDate(row.found)}</span>
+        <span className={text.strong}>{row.name}</span>
+        <span className={text.muted}>{row.label}</span>
+        <span className={`${text.muted} ${styles.push}`}>Found by the assistant on {shortDate(row.found)}</span>
       </div>
-      <p className={styles.secondary}>Saving makes it your own guide, with the found sources kept.</p>
+      <p className={text.secondary}>Saving makes it your own guide, with the found sources kept.</p>
       {seeded && (
         <GuideEditor
           key={key(row)}
@@ -324,7 +325,7 @@ function ReviewList({
               checked={group.rows.every((row) => ticks.has(row.organization))}
               onChange={(event) => onToggle(group.rows, event.target.checked)}
             >
-              <span className={styles.strong}>
+              <span className={text.strong}>
                 Run of {shortDate(group.found)} · {services(group.rows.length)}
               </span>
             </Checkbox>
@@ -345,7 +346,7 @@ function ReviewList({
         )}
       />
       <div className={styles.footBar}>
-        <span className={styles.strong}>{ticked} ticked</span>
+        <span className={text.strong}>{ticked} ticked</span>
         <Button size="small" variant="primary" disabled={busy || ticked === 0} onClick={onMarkChecked}>
           Mark checked
         </Button>
@@ -432,7 +433,7 @@ function DiscardDialog({
       onCancel={onCancel}
     >
       <p>{named(picked)} leave Review and their services. Our guides and your own stay as they are.</p>
-      <p className={styles.muted}>This cannot be undone. A new run can fetch them again, at its cost.</p>
+      <p className={text.muted}>This cannot be undone. A new run can fetch them again, at its cost.</p>
     </ConfirmDialog>
   );
 }

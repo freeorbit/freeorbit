@@ -7,6 +7,7 @@ import {
   unwrap,
   useAction,
   type ServiceAdded,
+  type SuggestService,
   type ScanStatus,
 } from "@freeorbit/plugin-client";
 
@@ -90,8 +91,8 @@ export function useChecklistActions(setStatus: (status: ScanStatus) => void) {
     splitService: (organization: string) => apply(() => unwrap(commands.uplinkSplitService(organization))),
     confirmSuggestions: (organization?: string) =>
       apply(() => unwrap(commands.uplinkConfirmSuggestions(organization ? [organization] : null))),
-    suggestCategories: (organizations: string[]) =>
-      apply(() => unwrap(commands.uplinkSuggestCategories(organizations))),
+    suggestCategories: (services: SuggestService[]) =>
+      apply(() => unwrap(commands.uplinkSuggestCategories(services))),
     setCategory: (organization: string, categoryId: string) =>
       apply(() => unwrap(commands.uplinkSetServiceCategory(organization, categoryId))),
     moveService: (organization: string, direction: Direction) =>

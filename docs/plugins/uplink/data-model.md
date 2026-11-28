@@ -148,7 +148,7 @@ One starting migration, `plugins/uplink/backend/migrations/0001-schema.sql`, mad
   - `0002-gmail-read-place.sql` (38s, PERF-038, PERF-055) adds two tables, so no row is copied. `0003-own-guide-proposal.sql` adds `own_guide.proposal_saved_at`.
   - `0004-wrote-team.sql` (CH-40) widens `service_kind`'s check for `wrote-team`, rebuilding it with its rows copied, so no checklist row loses its kinds before a rescan.
   - `0005-merged-parts.sql` (CH-41) adds `service.merged_into_id` and `is_kept_apart`, and `0006-merge-older-store.sql` merges a store scanned before it.
-  - `0007-category-suggestion.sql` (CH-42) adds `category_suggestion`, `0008-guide-task-pick.sql` (CH-45) `guide_task_pick`, and `0009-suggest-run.sql` (CH-56) `suggest_run_service`.
+  - `0007-category-suggestion.sql` (CH-42) adds `category_suggestion`, `0008-guide-task-pick.sql` (CH-45) `guide_task_pick`, `0009-suggest-run.sql` (CH-56) `suggest_run_service`, and `0010-suggest-run-shown.sql` (CH-60) its shown name and domains.
 - **How they run.** `build.rs` compiles them into the binary, and core runs them with `rusqlite_migration` when it opens the file. DATA-MIGRATE holds in full: a test in `migrations.rs` holds the fingerprint of each released migration.
 
 - **A large table.** `gmail_imap_message`, `takeout_domain`, `contact`, and the scan facts are refilled from the source by the next read or scan, so a later migration that changes them can empty them instead of copying them.

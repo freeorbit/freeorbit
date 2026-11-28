@@ -108,6 +108,7 @@ A setting that is on or off, and takes effect at once.
 
 - **Drawn as** a track of `--switch-width` by `--switch-height` (36 by 20px) with round ends, and a round knob of `--switch-knob-size` (default `--mark-size`) that moves 16px.
 - **Label.** Its `label` is read aloud. The row beside it can say the same words.
+- **State word.** With `showState`, On or Off follows the track, `--space-2` away, in the row's text, so a settings row does not write it (MOD-364, D-DS-172).
 - **A look sets** its three sizes. Its colors have no component tokens (gap 28).
 - **Keyboard.** A `button` with `role="switch"`: Enter and Space.
 

@@ -44,6 +44,8 @@ fn no_claude(core: &Core) -> Result<(), CoreError> {
     Ok(())
 }
 
+/// gmail-suggest-ready: scanned with the assistant on, Claude connected to
+/// its stand-in, and one service moved to Health by the user.
 pub(crate) fn ready(core: &Core) -> Result<(), CoreError> {
     no_claude(core)?;
     stand_in::use_claude(core)?;
@@ -55,11 +57,7 @@ pub(crate) fn ready(core: &Core) -> Result<(), CoreError> {
 /// One Suggest categories run, through the plugin's own job, after the yes.
 pub(crate) fn run(core: &Core) -> Result<(), CoreError> {
     let ctx = core.context(UPLINK)?;
-    let shown: Vec<String> = uplink::suggest_preview(&ctx)?
-        .services
-        .into_iter()
-        .map(|service| service.organization)
-        .collect();
+    let shown = uplink::suggest_preview(&ctx)?.services;
     let requests = uplink::start_suggest(&ctx, &shown)?;
     core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
     Uplink.run_job(&ctx, SUGGEST_JOB_KIND, &mut || false)?;

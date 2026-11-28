@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-172 | 2026-11-29 | A Switch says On or Off itself with showState: the word follows the track, --space-2 away, in the row's text; a settings row writes no word of its own (MOD-364). | Ken, on CH-60's screen review page, 2026-11-29: accepted the two gallery samples and Settings drawn the same as before. | active |
 | D-DS-171 | 2026-11-29 | In the Freeorbit look a tick box keeps 3px corners, a rounded square, so it never reads as a radio's circle; the look's other corners stay as they are. | Ken, ch58-tick-box page, 2026-11-29: shape is the cue between a tick box and a radio. | active |
 | D-DS-170 | 2026-11-29 | The milestone glow shows when a plugin part turns Done on its overview and when a move finishes; every checkbox, and a row turning Done, draws its tick. | Rare enough to mean something over weeks, and one tick rule everywhere. Ken, CH-58, 2026-11-29. | active |
 | D-DS-169 | 2026-11-29 | The Freeorbit look draws a few key icons of its own, hand-drawn for its space theme, chosen at CH-59's start; the rest stay Lucide, and Breeze keeps today's set. | Ken, 2026-11-29: the look's character where it shows most, and the plain set for clarity elsewhere. | active |

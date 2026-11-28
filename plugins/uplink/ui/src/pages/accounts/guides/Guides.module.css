@@ -69,8 +69,7 @@
   color: var(--color-text-muted);
 }
 
-.name,
-.strong {
+.name {
   font-weight: var(--font-weight-strong);
 }
 
@@ -94,24 +93,9 @@
   margin-left: auto;
 }
 
-.lead,
-.secondary {
+.lead {
   margin: 0;
   color: var(--color-text-secondary);
-}
-
-.muted {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.label {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .danger {
@@ -141,12 +125,6 @@
 
 .runBar {
   flex: 0 1 12rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 .capRow {

@@ -1261,6 +1261,10 @@
    "picture": "4030b9d43ccf2a2d",
    "decision": "D-DS-166"
   },
+  "Switch: off, with its state": {
+   "picture": "485e5304f0b4de1e",
+   "decision": "D-DS-172"
+  },
   "Switch: on": {
    "picture": "f5c18483f45c7943",
    "decision": "D-DS-166"
@@ -1280,6 +1284,10 @@
   "Switch: on, pressed": {
    "picture": "ba51f06fcb1d0bb7",
    "decision": "D-DS-166"
+  },
+  "Switch: on, with its state": {
+   "picture": "47342b223d1f5b8f",
+   "decision": "D-DS-172"
   },
   "Table: a wide one, focus": {
    "picture": "87c05465c5fe7d1a",

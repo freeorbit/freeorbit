@@ -76,6 +76,50 @@ const LOOK_ROWS: {
   },
 ];
 
+/** The Look row: a card for each built-in look, with its picture (APP-39). */
+function LookPicker({ look, busy, onPick }: { look: LookName; busy: boolean; onPick: (value: string) => void }) {
+  return (
+    <FormRow label="Look" note="How every piece is drawn. Nothing on a screen moves.">
+      <div className={styles.looks} role="radiogroup" aria-label="Look">
+        {LOOKS.map((item) => (
+          <OptionCard
+            key={item.id}
+            name="look"
+            value={item.id}
+            checked={look === item.id}
+            disabled={busy}
+            title={item.label}
+            onPick={onPick}
+          >
+            <img className={styles.lookPicture} src={item.picture} alt="" width={120} height={76} />
+            <span className={styles.lookDetail}>{item.detail}</span>
+          </OptionCard>
+        ))}
+      </div>
+    </FormRow>
+  );
+}
+
+/** The Reduce motion row: on while motion is reduced, by the user or the system they follow. */
+function MotionRow({
+  motion,
+  reduced,
+  busy,
+  onChange,
+}: {
+  motion: Look["motion"];
+  reduced: boolean;
+  busy: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const note =
+    motion === "system" ? "Follows your system until you change it." : "Nothing slides, rises, or draws itself. Progress still shows.";
+  return (
+    <FormRow label="Reduce motion" note={note}>
+      <Switch label="Reduce motion" checked={reduced} disabled={busy} showState onChange={onChange} />
+    </FormRow>
+  );
+}
 
 // The Appearance group on app-settings and app-settings-custom. APP-22 is Light
 // or Dark and one accent, and APP-26 the rest of the look, each applied at once.
@@ -91,24 +135,7 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
 
   return (
     <GroupBox title="Appearance" icon="palette">
-      <FormRow label="Look" note="How every piece is drawn. Nothing on a screen moves.">
-        <div className={styles.looks} role="radiogroup" aria-label="Look">
-          {LOOKS.map((item) => (
-            <OptionCard
-              key={item.id}
-              name="look"
-              value={item.id}
-              checked={state.look.name === item.id}
-              disabled={busy}
-              title={item.label}
-              onPick={(value) => setLook("name", value)}
-            >
-              <img className={styles.lookPicture} src={item.picture} alt="" width={120} height={76} />
-              <span className={styles.lookDetail}>{item.detail}</span>
-            </OptionCard>
-          ))}
-        </div>
-      </FormRow>
+      <LookPicker look={state.look.name} busy={busy} onPick={(value) => setLook("name", value)} />
       <FormRow label="Theme" note="The app and every plugin use it.">
         <Segmented
           label="Theme"
@@ -157,20 +184,12 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
           </FormRow>
         ),
       )}
-      <FormRow
-        label="Reduce motion"
-        note={state.look.motion === "system" ? "Follows your system until you change it." : "Nothing slides, rises, or draws itself. Progress still shows."}
-      >
-        <div className={styles.buttons}>
-          <Switch
-            label="Reduce motion"
-            checked={reduced}
-            disabled={busy}
-            onChange={(on) => setLook("motion", on ? "reduce" : "full")}
-          />
-          <span>{reduced ? "On" : "Off"}</span>
-        </div>
-      </FormRow>
+      <MotionRow
+        motion={state.look.motion}
+        reduced={reduced}
+        busy={busy}
+        onChange={(on) => setLook("motion", on ? "reduce" : "full")}
+      />
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults

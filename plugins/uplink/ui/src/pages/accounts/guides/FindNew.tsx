@@ -7,6 +7,7 @@ import { Button, Checkbox, counted, grouped, ListGroup, Placeholder, Row, rowsEn
 import { sameRow } from "../../../parts/sameRow.ts";
 import { dollars } from "../../../text/format.ts";
 import { guides, services, ticked, type PickRow } from "./guidesText.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 /** Rows in their order, grouped by category, as the checklist groups them (GM-36.2). */
@@ -133,7 +134,7 @@ const ASK_FOR: { task: TaskId; key: keyof TaskPicks; label: string }[] = [
 function AskFor({ picks, busy, onPick }: { picks: TaskPicks; busy: boolean; onPick: (task: TaskId, on: boolean) => void }) {
   return (
     <span className={styles.askFor}>
-      <span className={styles.secondary}>Ask for</span>
+      <span className={text.secondary}>Ask for</span>
       {ASK_FOR.map(({ task, key, label }) => (
         <Checkbox key={task} checked={picks[key]} disabled={busy} onChange={(event) => onPick(task, event.target.checked)}>
           {label}
@@ -255,7 +256,7 @@ function GroupHead({
         disabled={busy || live.length === 0}
         onChange={(event) => onTickAll(rows, event.target.checked)}
       >
-        <span className={styles.strong}>
+        <span className={text.strong}>
           {label} · {on} of {live.length} ticked
         </span>
       </Checkbox>
@@ -281,11 +282,11 @@ function PickFoot({
   const total = ticked(rows);
   return (
     <div className={styles.foot}>
-      <span className={styles.strong}>{services(total.count)} ticked</span>
-      <span className={styles.secondary}>
+      <span className={text.strong}>{services(total.count)} ticked</span>
+      <span className={text.secondary}>
         about {dollars(total.cents)} · {kind === "check" ? "checking costs less than a new guide" : "an estimate"}
       </span>
-      <span className={styles.secondary}>Cap {dollars(capCents)}</span>
+      <span className={text.secondary}>Cap {dollars(capCents)}</span>
       <Button variant="primary" disabled={busy || total.count === 0} onClick={onFetch} className={styles.push}>
         {kind === "check" ? "Check" : "Fetch"} {guides(total.guides)}
       </Button>

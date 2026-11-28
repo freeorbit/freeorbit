@@ -2329,6 +2329,13 @@
   background: var(--color-accent);
 }
 
+/* The track and its On or Off word, a small gap apart. */
+.fo-Switch-withState {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
 /* Tick boxes, radios, option cards, and joined buttons, as the frames draw them. */
 .fo-Choice-choice {
   position: relative;

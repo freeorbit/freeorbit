@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { dollars } from "../../../text/format.ts";
 import { finishedCount, guides, notReached, services } from "./guidesText.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 /** A service's state, as its row says it (GM-37.3). */
@@ -66,7 +67,7 @@ function RunRows({
               </>
             }
           >
-            <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
+            <span className={text.strong}>{row.name}</span> <span className={text.muted}>{row.category}</span>
           </Row>
         );
       }}
@@ -81,7 +82,7 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
   const waiting = notReached(run);
   return (
     <div className={styles.listPanel}>
-      <p className={styles.secondary}>
+      <p className={text.secondary}>
         You can leave this tab. The run goes on, and the status bar shows it. Stop finishes what is in progress and
         keeps every guide found.
       </p>
@@ -91,11 +92,11 @@ export function RunPanel({ run, busy, onStop }: { run: RunView; busy: boolean; o
         headTitle
         head={
           <>
-            <span className={styles.strong}>
+            <span className={text.strong}>
               {run.kind === "check" ? "Checking guides" : "Fetching guides"} · {done} of {run.services.length} done
             </span>
             <Progress className={styles.runBar} label="Services done" value={done} max={Math.max(run.services.length, 1)} />
-            <span className={styles.secondary}>
+            <span className={text.secondary}>
               Spent {dollars(run.spentCents)} of {dollars(run.capCents)}
             </span>
             <Button disabled={busy} onClick={onStop} className={styles.push}>
@@ -145,7 +146,7 @@ export function RunSummary({
       <Panel className={styles.panel}>
         <div className={styles.runHead}>
           <Status state={head.state}>{head.text}</Status>
-          <span className={styles.secondary}>
+          <span className={text.secondary}>
             {run.kind === "check" ? `${services(found)} checked` : `${guides(newGuides)} found`}
             {out.length > 0 ? ` · ${out.length} left out` : ""} · spent {dollars(run.spentCents)} of{" "}
             {dollars(run.capCents)}
@@ -156,7 +157,7 @@ export function RunSummary({
             {run.said}
           </p>
         )}
-        <p className={styles.secondary}>
+        <p className={text.secondary}>
           {run.state === "refused"
             ? `Nothing more started. The ${left} not reached stay ticked in Find new. Check your Claude account, then fetch again.`
             : run.state === "at-cap"

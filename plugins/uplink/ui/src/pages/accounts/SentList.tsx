@@ -2,7 +2,7 @@ import { Fragment, useState, type Key, type ReactNode } from "react";
 
 import { Button, Row, Rows, WindowedRows } from "@freeorbit/ui-kit";
 
-import text from "./dialogText.module.css";
+import text from "./accountsText.module.css";
 import styles from "./SentList.module.css";
 
 // What a Claude run sends, for each service, before it is sent: Fetch guides'

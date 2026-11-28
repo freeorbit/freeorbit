@@ -4,6 +4,7 @@ import type { FindRow } from "@freeorbit/plugin-client";
 import { Button, Panel, Row, Status, WindowedRows } from "@freeorbit/ui-kit";
 
 import { services } from "./guidesText.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 // gm-guides-no-claude: says so, with Settings, and lists the services with no ticks (GM-35.7).
@@ -13,9 +14,9 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
       {help}
       <Panel className={styles.panel}>
         <Status state="none">
-          <span className={styles.strong}>Claude is not connected</span>
+          <span className={text.strong}>Claude is not connected</span>
         </Status>
-        <p className={styles.secondary}>
+        <p className={text.secondary}>
           Finding guides in bulk uses Claude and its web search. Connect Claude with your API key in Settings, under
           Assistant. Until then you can write a guide yourself on any service, or use Find a guide one at a time with
           the model you have.
@@ -36,7 +37,7 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
         estimate={36}
         renderRow={(row) => (
           <Row trail={<span className={styles.why}>{row.labels.join(", ")}</span>}>
-            <span className={styles.strong}>{row.name}</span> <span className={styles.muted}>{row.category}</span>
+            <span className={text.strong}>{row.name}</span> <span className={text.muted}>{row.category}</span>
           </Row>
         )}
       />

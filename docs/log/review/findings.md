@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c739dc16 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: d4d4caf1 on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: c739dc16 on 2026-11-29.
 Deferred: 1 times, last at 6218dc9d on 2026-11-29.
 
@@ -8,7 +8,9 @@ Deferred: 1 times, last at 6218dc9d on 2026-11-29.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `d4d4caf1..d4d4caf1` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,12 +28,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [PERF-092](#perf-092) | Low | accepted | Installing an update waits on the download with no timeout, after pausing every job | apps/desktop/src-tauri/src/commands/update.rs:180 |
-| [PERF-091](#perf-091) | Low | accepted | Accounts reads Claude's state from the keychain on every job change | plugins/uplink/ui/src/pages/accounts/Accounts.tsx:53 |
-| [SEC-119](#sec-119) | Low | accepted | A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw | plugins/uplink/backend/src/services/suggest/mod.rs:113 |
-| [MOD-364](#mod-364) | Low | accepted | Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice | apps/desktop/src/routes/settings/AppearanceGroup.tsx:166 |
-| [MOD-363](#mod-363) | Low | accepted | Three changed components are over 100 lines | apps/desktop/src/routes/settings/AppearanceGroup.tsx:81 |
-| [MOD-361](#mod-361) | Low | accepted | Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy | plugins/uplink/ui/src/pages/accounts/dialogText.module.css:2 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
@@ -87,12 +83,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-096](#cmt-096) | Low | fixed | The gmail-suggest-ready builder has no comment | plugins/uplink/tools/testdata/src/suggest.rs:47 |
+| [MOD-366](#mod-366) | Low | fixed | start builds Shown twice, from SuggestService and from Sent, and Shown repeats SuggestService's two fields | plugins/uplink/backend/src/services/suggest/mod.rs:125 |
+| [MOD-365](#mod-365) | Low | fixed | The Guides tab's text rules live in dialogText.module.css, a file named for dialogs, and ship and tell keep their own copies | plugins/uplink/ui/src/pages/accounts/accountsText.module.css:1 |
+| [MOD-361](#mod-361) | Low | fixed | Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy | plugins/uplink/ui/src/pages/accounts/dialogText.module.css:2 |
+| [MOD-364](#mod-364) | Low | fixed | Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice | apps/desktop/src/routes/settings/AppearanceGroup.tsx:166 |
+| [MOD-363](#mod-363) | Low | fixed | Three changed components are over 100 lines | apps/desktop/src/routes/settings/AppearanceGroup.tsx:81 |
+| [PERF-092](#perf-092) | Low | fixed | Installing an update waits on the download with no timeout, after pausing every job | apps/desktop/src-tauri/src/commands/update.rs:180 |
+| [PERF-091](#perf-091) | Low | fixed | Accounts reads Claude's state from the keychain on every job change | plugins/uplink/ui/src/pages/accounts/checklist/useSuggestCategories.tsx:11 |
+| [SEC-119](#sec-119) | Low | fixed | A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw | plugins/uplink/backend/src/services/suggest/mod.rs:113 |
 | [PERF-093](#perf-093) | Low | fixed | Four site clips below the fold fetch on page load | site/src/components/Clip.astro:50 |
 | [UI-042](#ui-042) | Low | fixed | The milestone glow and the drawn ticks animate box-shadow and clip-path, but the motion rule says transform and opacity only | packages/ui-kit/src/tokens.css:189 |
 | [TEST-070](#test-070) | Low | fixed | a_new_install_starts_in_freeorbit repeats the fresh-install test to carry APP-39.2 | crates/core/src/storage/mod.rs:148 |
 | [CMT-095](#cmt-095) | Low | fixed | Three comments no longer hold after CH-57 and CH-58 | packages/ui-kit/src/looks/breeze.css:2 |
 | [MOD-362](#mod-362) | Low | fixed | The Freeorbit palette is written in the site's tokens.css and in the ui-kit's freeorbit.css, with nothing tying them | site/src/styles/tokens.css:11 |
-| [MOD-360](#mod-360) | Low | fixed | Reduce motion is written two ways in the ui-kit, and two pieces repeat what the tokens already do | packages/ui-kit/src/controls/Switch/Switch.module.css:68 |
 | [MOD-359](#mod-359) | Low | fixed | Two look rules are each decided twice in the shell, with no test | apps/desktop/src/routes/settings/AppearanceGroup.tsx:91 |
 | [DATA-006](#data-006) | Low | fixed | 0003-look-name.sql adds a column and fills it in the same migration | crates/core/migrations/0003-look-name.sql:8 |
 | [MOD-358](#mod-358) | Low | fixed | The core data model does not list look_motion, and its Migrations line stops at 0002 | docs/app/data-model.md:34 |
@@ -100,102 +104,6 @@ Three groups, by what is left to do:
 | [UI-041](#ui-041) | Medium | fixed | The overviews draw Not started before their first read, so every done part glows each time the overview opens | plugins/uplink/ui/src/pages/overview/Overview.tsx:79 |
 
 ## Open
-
-### PERF-092
-
-**Installing an update waits on the download with no timeout, after pausing every job**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | PERF-BOUND |
-| Found | 2026-11-29 |
-| Evidence | update.rs:180-187 pauses every job then awaits download_and_install with nothing bounding it; tauri-plugin-updater sets the Update's timeout to None. |
-| Why it matters | A host that stalls holds install_update forever, with jobs paused and Install busy and no error. |
-| Suggestion | A stall watchdog on the chunk callback, or a generous total timeout; add the install's limit to hot-paths.md. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### PERF-091
-
-**Accounts reads Claude's state from the keychain on every job change**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Found | 2026-11-29 |
-| Evidence | loadAccounts calls commands.claudeState() for canSuggest, and useLiveLoad reruns it on every Uplink data or job change, up to twice a second; claude() reads the spend months and the OS keychain; GuidesTab reads it only on SETTINGS changes. |
-| Why it matters | Up to 7,200 keychain reads an hour during a copy for a value only Settings changes, and a refused keychain fails the whole Accounts read. |
-| Suggestion | Read canSuggest in its own useLive on SETTINGS, as GuidesTab does. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### SEC-119
-
-**A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-MIN |
-| Found | 2026-11-29 |
-| Evidence | start keeps only keys (keep_run_services); run_pending rebuilds each item from the live checklist, so a merged row's domains are read at run time; every finished scan merges parts, and nothing stops one during an open confirmation or a paused run; the SEC-117 test checks only keys. |
-| Why it matters | The dialog promises what is sent, never more; a merge can add a domain from the user's service list, sent to Claude without a yes. |
-| Suggestion | Store each listed row's domains in suggest_run_service and send only those, or drop a row whose parts changed since start; test a merge between preview and run. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### MOD-364
-
-**Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-SHARE |
-| Found | 2026-11-29 |
-| Evidence | AppearanceGroup, AssistantGroup, and UpdatesGroup each add an On/Off span beside a Switch; Settings.module.css:108-115 declares .accentName twice. |
-| Why it matters | A control's look and state belong to the ui-kit piece; Reduce motion made it three copies. |
-| Suggestion | Give Switch an optional state word; merge the two .accentName rules. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### MOD-363
-
-**Three changed components are over 100 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-FUNC |
-| Found | 2026-11-29 |
-| Evidence | AppearanceGroup 102 lines, Downlink Overview 108, Accounts 115 (structure.txt); none in MOD-249's list. |
-| Why it matters | Each body holds several independent parts at once. |
-| Suggestion | AppearanceGroup: a LookPicker and a MotionRow; Downlink: one component per block; Accounts: a SuggestCategories piece. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### MOD-361
-
-**Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | dialogText.module.css:2-29 .label, .strong, .secondary, .muted, .field match Guides.module.css's rules; FetchDialog draws its Estimate line from Guides.module.css, SuggestDialog from dialogText. |
-| Why it matters | The two confirmations SentList serves can drift apart; .label adds to MOD-322's count. |
-| Suggestion | FetchDialog imports dialogText; Guides.module.css composes these or drops them. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
 
 ### MOD-345
 
@@ -1013,6 +921,159 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
+### CMT-096
+
+**The gmail-suggest-ready builder has no comment**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | 2026-11-29: fixed in CH-60: ready says what gmail-suggest-ready builds. |
+| Found | 2026-11-29 |
+| Evidence | pub(crate) fn ready has no doc line; its sibling run has one; the structure scan flags it. |
+| Why it matters | It is the one scenario builder here that does not say what state it builds. |
+| Suggestion | Add one line saying what it builds: Claude connected, and the service moved to Health. |
+| Decision | Accept, fix in CH-60, 2026-11-29. |
+
+### MOD-366
+
+**start builds Shown twice, from SuggestService and from Sent, and Shown repeats SuggestService's two fields**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | 2026-11-29: fixed in CH-60: Shown has From<&SuggestService> and From<Sent>, and start builds both maps through them. |
+| Found | 2026-11-29 |
+| Evidence | start writes Shown { name, domains } in two closures; Shown in store/suggestion.rs has the same fields as SuggestService. |
+| Why it matters | What was shown is written in two places, so a third field would need both closures and as_shown. |
+| Suggestion | Give Shown a From<&SuggestService> and a From<Sent>, or one helper both use. |
+| Decision | Accept, fix in CH-60, 2026-11-29. |
+
+### MOD-365
+
+**The Guides tab's text rules live in dialogText.module.css, a file named for dialogs, and ship and tell keep their own copies**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-NAME |
+| Note | 2026-11-29: fixed in CH-60: renamed accountsText.module.css, its imports and the frames' gm-accountsText- classes with it; ship and tell joining it is left for a later chunk. |
+| Found | 2026-11-29 |
+| Evidence | Six Guides files import text from ../dialogText.module.css for strong, secondary, muted, label, and field; guide/ship and tell still declare their own styles.secondary, styles.strong, and styles.label. |
+| Why it matters | A reader of Guides.module.css will not look for its text in a dialog file one folder up, and the shared text is half done. |
+| Suggestion | Rename the file for what it holds, such as pageText.module.css, and decide whether ship and tell join it. |
+| Decision | Accept, fix in CH-60, 2026-11-29. |
+
+### MOD-361
+
+**Uplink's dialogText.module.css copies five Guides.module.css rules, and Fetch guides still reads the other copy**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | 2026-11-29: fixed in CH-60: FetchDialog reads dialogText.module.css, and Guides.module.css composes its five rules from it. 2026-11-29: fixed in CH-60: Guides.module.css drops its five copies; FetchDialog and the Guides tab's pieces read dialogText.module.css, and 13 frames name gm-dialogText- classes. A composes was tried first, but the frames' pages.css cannot follow one. |
+| Found | 2026-11-29 |
+| Evidence | dialogText.module.css:2-29 .label, .strong, .secondary, .muted, .field match Guides.module.css's rules; FetchDialog draws its Estimate line from Guides.module.css, SuggestDialog from dialogText. |
+| Why it matters | The two confirmations SentList serves can drift apart; .label adds to MOD-322's count. |
+| Suggestion | FetchDialog imports dialogText; Guides.module.css composes these or drops them. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
+### MOD-364
+
+**Settings writes a Switch's On/Off word by hand three times, and declares .accentName twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-SHARE |
+| Note | 2026-11-29: fixed in CH-60: Switch takes showState and says On or Off itself (controls.md, gallery samples); the three Settings rows use it; one .accentName rule. |
+| Found | 2026-11-29 |
+| Evidence | AppearanceGroup, AssistantGroup, and UpdatesGroup each add an On/Off span beside a Switch; Settings.module.css:108-115 declares .accentName twice. |
+| Why it matters | A control's look and state belong to the ui-kit piece; Reduce motion made it three copies. |
+| Suggestion | Give Switch an optional state word; merge the two .accentName rules. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
+### MOD-363
+
+**Three changed components are over 100 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-FUNC |
+| Note | 2026-11-29: fixed in CH-60: AppearanceGroup 75 lines with LookPicker and MotionRow; Downlink's blocks in OverviewBlocks.tsx, one component each; Accounts 89 lines with useAccountsData and useSuggestCategories. |
+| Found | 2026-11-29 |
+| Evidence | AppearanceGroup 102 lines, Downlink Overview 108, Accounts 115 (structure.txt); none in MOD-249's list. |
+| Why it matters | Each body holds several independent parts at once. |
+| Suggestion | AppearanceGroup: a LookPicker and a MotionRow; Downlink: one component per block; Accounts: a SuggestCategories piece. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
+### PERF-092
+
+**Installing an update waits on the download with no timeout, after pausing every job**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | PERF-BOUND |
+| Note | 2026-11-29: fixed in CH-60: the install downloads under a stall watch, given up after 60 s with no bytes (STALL_LIMIT), then installs; hot-paths.md has the budget row; a_stalled_download_is_given_up_and_a_moving_one_is_not. |
+| Found | 2026-11-29 |
+| Evidence | update.rs:180-187 pauses every job then awaits download_and_install with nothing bounding it; tauri-plugin-updater sets the Update's timeout to None. |
+| Why it matters | A host that stalls holds install_update forever, with jobs paused and Install busy and no error. |
+| Suggestion | A stall watchdog on the chunk callback, or a generous total timeout; add the install's limit to hot-paths.md. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
+### PERF-091
+
+**Accounts reads Claude's state from the keychain on every job change**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-IPC |
+| Note | 2026-11-29: fixed in CH-60: useCanSuggest reads appState and claudeState in its own useLive on SETTINGS; loadAccounts no longer reads Claude, and a refused keychain hides only Suggest categories. |
+| Found | 2026-11-29 |
+| Evidence | loadAccounts calls commands.claudeState() for canSuggest, and useLiveLoad reruns it on every Uplink data or job change, up to twice a second; claude() reads the spend months and the OS keychain; GuidesTab reads it only on SETTINGS changes. |
+| Why it matters | Up to 7,200 keychain reads an hour during a copy for a value only Settings changes, and a refused keychain fails the whole Accounts read. |
+| Suggestion | Read canSuggest in its own useLive on SETTINGS, as GuidesTab does. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
+### SEC-119
+
+**A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-MIN |
+| Note | 2026-11-29: fixed in CH-60: the start takes the listed services back, keeps each with the name and domains shown (migration 0010), and a row whose name or domains differ at start or at send is not sent; a_row_merged_after_the_preview_is_not_sent. |
+| Found | 2026-11-29 |
+| Evidence | start keeps only keys (keep_run_services); run_pending rebuilds each item from the live checklist, so a merged row's domains are read at run time; every finished scan merges parts, and nothing stops one during an open confirmation or a paused run; the SEC-117 test checks only keys. |
+| Why it matters | The dialog promises what is sent, never more; a merge can add a domain from the user's service list, sent to Claude without a yes. |
+| Suggestion | Store each listed row's domains in suggest_run_service and send only those, or drop a row whose parts changed since start; test a merge between preview and run. |
+| Decision | Accept, fix in a session of its own, 2026-11-29. |
+
 ### PERF-093
 
 **Four site clips below the fold fetch on page load**
@@ -1096,23 +1157,6 @@ Three groups, by what is left to do:
 | Evidence | site tokens.css:11-28 and looks/freeorbit.css:19-48, :80-107 hold the same Deep orbit values; the site's header still says chunk 36 will lift them; no check reads both. |
 | Why it matters | D-DS-164: what people see before downloading must be what they get; a tuned value in one file leaves the other behind. |
 | Suggestion | A small test that the shared semantic names hold the same values in both, and reword the site's header. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### MOD-360
-
-**Reduce motion is written two ways in the ui-kit, and two pieces repeat what the tokens already do**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-29: fixed in CH-58: Switch and PaneHandle overrides dropped; tokens.css says only endless motion adds its own rule. |
-| Found | 2026-11-29 |
-| Evidence | tokens.css zeroes the motion tokens under data-motion=reduce; Switch and PaneHandle already read them yet add transition none; Button, Placeholder, and Progress need their own rules for endless motion, and nothing says which way a piece should take. |
-| Why it matters | The next piece's author cannot tell whether reduce is handled for them, and two overrides do nothing. |
-| Suggestion | Drop the Switch and PaneHandle overrides; say in tokens.css that only endless motion (turn, pulse, progress) needs a piece's own rule. |
 | Decision | Accept, fix in CH-58, 2026-11-29. |
 
 ### MOD-359

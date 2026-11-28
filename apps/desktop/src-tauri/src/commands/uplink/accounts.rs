@@ -8,8 +8,8 @@ use tauri::AppHandle;
 
 use freeorbit_core::Core;
 use freeorbit_uplink::{
-    OwnGuide, ScanStatus, ServiceGuide, SuggestPreview, EXPORT_TARGET, SCAN_JOB_KIND,
-    SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, SUGGEST_TOOL_LINE,
+    OwnGuide, ScanStatus, ServiceGuide, SuggestPreview, SuggestService, EXPORT_TARGET,
+    SCAN_JOB_KIND, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, SUGGEST_TOOL_LINE,
 };
 use serde::Serialize;
 use specta::Type;
@@ -167,13 +167,13 @@ static SUGGEST_STARTING: Mutex<()> = Mutex::new(());
 
 /// Suggest categories, after its confirmation: the user's one yes covers
 /// this run's requests (D-GM-119), and the run is a plugin job (GM-42). It
-/// sends only `organizations`, the services the confirmation listed, that
-/// are still waiting (SEC-117).
+/// sends only `services`, the ones the confirmation listed, that are still
+/// waiting (SEC-117) and still as it showed them (SEC-119).
 #[tauri::command]
 #[specta::specta]
 pub async fn uplink_suggest_categories(
     app: AppHandle,
-    organizations: Vec<String>,
+    services: Vec<SuggestService>,
 ) -> Result<ScanStatus, CommandError> {
     blocking(app, move |core| {
         {
@@ -188,7 +188,7 @@ pub async fn uplink_suggest_categories(
                     message: "Suggest categories is already running.".into(),
                 });
             }
-            let requests = freeorbit_uplink::start_suggest(&ctx, &organizations)?;
+            let requests = freeorbit_uplink::start_suggest(&ctx, &services)?;
             core.allow_claude_tasks(UPLINK, SUGGEST_TOOL_LINE, requests)?;
             core.start_job(UPLINK, SUGGEST_JOB_KIND, SUGGEST_JOB_TITLE, "accounts")?;
         }

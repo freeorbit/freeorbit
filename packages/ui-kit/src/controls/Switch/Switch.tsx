@@ -5,14 +5,17 @@ export function Switch({
   checked,
   label,
   disabled,
+  showState,
   onChange,
 }: {
   checked: boolean;
   label: string;
   disabled?: boolean;
+  /** Say On or Off after the track, so a settings row need not write it (MOD-364). */
+  showState?: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  return (
+  const track = (
     <button
       type="button"
       role="switch"
@@ -24,5 +27,12 @@ export function Switch({
     >
       <span className={styles.knob} />
     </button>
+  );
+  if (!showState) return track;
+  return (
+    <span className={styles.withState}>
+      {track}
+      <span>{checked ? "On" : "Off"}</span>
+    </span>
   );
 }

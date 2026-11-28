@@ -130,5 +130,7 @@ export const toggle: PieceSamples = {
     ...states("on", <Switch checked label="Assistant" onChange={nothing} />),
     { title: "off, disabled", node: <Switch checked={false} disabled label="Check at launch" onChange={nothing} /> },
     { title: "on, disabled", node: <Switch checked disabled label="Assistant" onChange={nothing} /> },
+    { title: "off, with its state", node: <Switch checked={false} showState label="Check at launch" onChange={nothing} /> },
+    { title: "on, with its state", node: <Switch checked showState label="Assistant" onChange={nothing} /> },
   ],
 };

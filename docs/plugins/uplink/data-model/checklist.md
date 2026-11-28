@@ -121,13 +121,18 @@ Migration 0007. A service with a suggestion is kept when its scan is cleared, as
 
 ## suggest_run_service
 
-The services one Suggest categories run may send: the ones its confirmation listed (GM-42.3, SEC-117). Written whole when a run starts, read as it runs and when it resumes, and emptied when it finishes. A row scanned after the confirmation is never in it, so it is never sent.
+The services one Suggest categories run may send: the ones its confirmation listed, with what it showed of each (GM-42.3, SEC-117, SEC-119). Written whole when a run starts, read as it runs and when it resumes, and emptied when it finishes.
+
+- A row scanned after the confirmation is never in it, so it is never sent.
+- A row whose name or domains differ from what was shown, such as one a scan merged a part into, is not sent.
 
 | Field | Type | Null | Key or constraint | Notes |
 | --- | --- | --- | --- | --- |
 | service_id | integer | no | primary key, foreign key to service, on delete cascade | A service still waiting goes; one answered before a pause does not go again |
+| shown_name | text | no | default `''` | The name the confirmation showed; a row kept before 0010 has `''`, so it is not sent |
+| shown_domains | text | no | default `'[]'`, a JSON array | The domains the confirmation showed, in its order. JSON, since the database never queries it: the run compares the whole list with the row's |
 
-Migration 0009. A prune does not keep a service for this row alone: a service pruned has no row on the checklist to send.
+Migrations 0009 and 0010. A prune does not keep a service for this row alone: a service pruned has no row on the checklist to send.
 
 ## own_task
 
