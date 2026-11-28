@@ -4,7 +4,7 @@ What the README (CH-49), the website (CH-50), and the videos (CH-51) say and sho
 
 ## The pitch
 
-**Take your digital life back** leads the README, the site's hero, and the videos' end card (D-APP-117). The trust line under it: Free (GPL) · No account · No tracking · Works offline.
+**Take your digital life back** leads the README, the site's hero, and the videos' end card (D-APP-117). Under it: a free desktop app that puts your data and your choices back in your hands. The trust line under it: Free (GPL) · No account · No tracking · Works offline.
 
 ## The website
 
@@ -54,4 +54,4 @@ One to two minutes of real screens with on-screen text and hand-written captions
 
 ## The README
 
-The order from [launch-prep.md](../research/launch-prep.md#readme): the headline, the hero loop as an MP4 with `first-run` as its fallback, Download, why it exists with the privacy promise, what it does with `uplink-move` and `downlink-request` in light and dark, Support development, Contributing, Licence, Trademarks.
+The order from [launch-prep.md](../research/launch-prep.md#readme): the headline, `catalog` as the hero until CH-51's loop is uploaded to replace it, Download, why it exists with the privacy promise, what it does with `uplink-move` and `downlink-request` in light and dark, Support development, Contributing, Licence, Trademarks.

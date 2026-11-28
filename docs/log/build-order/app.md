@@ -22,8 +22,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-49
 
-- Ordered as Jan, Logseq, and LocalSend do: pitch, hero, downloads, why and the privacy promise, features, support, contributing, licence, trademarks.
-- Two to four badges, light and dark pictures, and a 1280 by 640 social preview.
+- Done 2026-11-28: the README on the launch direction, with `catalog` as its hero until CH-51's loop, and `media/social-preview.png` for Ken to upload under the repo's Settings.
 
 ### CH-50
 
