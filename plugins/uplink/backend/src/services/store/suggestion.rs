@@ -2,7 +2,7 @@
 //! deleted with it. Confirm writes the user's category too, so the
 //! suggestion's mark goes and the account answer stays for the score.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Result};
 
@@ -74,4 +74,34 @@ pub(crate) fn confirm(conn: &Connection, organization: &str) -> Result<usize> {
          WHERE service_id = (SELECT id FROM service WHERE organization = ?1)",
     )?
     .execute([organization])
+}
+
+/// Keep the services one Suggest categories run may send, the ones its
+/// confirmation listed, in place of the last run's (SEC-117).
+pub(crate) fn keep_run_services(conn: &Connection, organizations: &[String]) -> Result<()> {
+    conn.execute("DELETE FROM suggest_run_service", [])?;
+    let mut keep = conn.prepare_cached(
+        "INSERT OR IGNORE INTO suggest_run_service (service_id)
+         SELECT id FROM service WHERE organization = ?1",
+    )?;
+    for organization in organizations {
+        keep.execute([organization])?;
+    }
+    Ok(())
+}
+
+/// The services the current Suggest categories run may send, by organization.
+pub(crate) fn run_services(conn: &Connection) -> Result<BTreeSet<String>> {
+    conn.prepare_cached(
+        "SELECT service.organization FROM suggest_run_service
+         JOIN service ON service.id = suggest_run_service.service_id",
+    )?
+    .query_map([], |row| row.get(0))?
+    .collect()
+}
+
+/// Forget the run's services, once it has sent them all.
+pub(crate) fn clear_run_services(conn: &Connection) -> Result<()> {
+    conn.execute("DELETE FROM suggest_run_service", [])?;
+    Ok(())
 }

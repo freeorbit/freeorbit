@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import type { FindRow } from "@freeorbit/plugin-client";
 
-import { capCents, checkRow, dollars, findRow, roundDollars, ticked } from "./guidesText.ts";
+import { capCents, checkRow, findRow, roundDollars, ticked } from "./guidesText.ts";
 
 // D-GM-120: the range the backend sends, rounded to cents; outside is refused.
 // GM-37.2: the cap the confirmation takes.
@@ -57,7 +57,6 @@ test("the total counts ticked rows that are not held", () => {
     guides: 4,
     cents: 14,
   });
-  assert.equal(dollars(93), "$0.93");
 });
 
 // GM-36.1, MOD-202: a Find new row's line says why from the reason the backend sends.

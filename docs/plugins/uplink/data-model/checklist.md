@@ -14,6 +14,7 @@ erDiagram
   service ||--o{ own_guide : "user's guides"
   own_task ||--o| own_guide : "guide for"
   service ||--o| category_suggestion : "assistant's answer"
+  service ||--o| suggest_run_service : "sent by the run"
   service ||--o{ service : "merged into"
 ```
 
@@ -117,6 +118,16 @@ The assistant's answer for one service (GM-42, D-GM-203). Written whole by a Sug
 | is_confirmed | integer | no | default 0, check in (0, 1) | Confirm also writes `service.category`, so the category is the user's (GM-14.11) |
 
 Migration 0007. A service with a suggestion is kept when its scan is cleared, as one the user set is.
+
+## suggest_run_service
+
+The services one Suggest categories run may send: the ones its confirmation listed (GM-42.3, SEC-117). Written whole when a run starts, read as it runs and when it resumes, and emptied when it finishes. A row scanned after the confirmation is never in it, so it is never sent.
+
+| Field | Type | Null | Key or constraint | Notes |
+| --- | --- | --- | --- | --- |
+| service_id | integer | no | primary key, foreign key to service, on delete cascade | A service still waiting goes; one answered before a pause does not go again |
+
+Migration 0009. A prune does not keep a service for this row alone: a service pruned has no row on the checklist to send.
 
 ## own_task
 

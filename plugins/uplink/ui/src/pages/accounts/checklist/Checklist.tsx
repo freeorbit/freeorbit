@@ -10,7 +10,7 @@ import { type ServiceGroup } from "./checklistRows.ts";
 import { type Mark, rowMarks } from "./rowMarks.ts";
 import { SuggestedStrip } from "./SuggestedStrip.tsx";
 import { useChecklistView } from "./useChecklistView.ts";
-import { OpenService } from "../OpenService.tsx";
+import { OpenService, type OpenServiceActions } from "../OpenService.tsx";
 import styles from "./Checklist.module.css";
 import { counted } from "@freeorbit/ui-kit/format";
 
@@ -20,34 +20,25 @@ export function Checklist({
   order,
   categories,
   busy,
-  onCategory,
-  onStatus,
-  onSplit,
-  onConfirm,
+  openActions,
   onMove,
   onMoveGroup,
   onReset,
   onAdd,
   onRemove,
-  onGuideChanged,
   progressNote,
 }: {
   rows: FoundService[];
   order: ListOrder;
   categories: CategoryOption[];
   busy: boolean;
-  onCategory: (organization: string, categoryId: string) => void;
-  onStatus: (organization: string, statusId: string) => void;
-  /** Split a row of one company back into its parts (GM-43.4). */
-  onSplit: (organization: string) => void;
-  /** Confirm one suggestion, or with none named every one still marked (GM-42.11, GM-42.12). */
-  onConfirm: (organization?: string) => void;
+  /** What the open service does to its row; Confirm all uses its confirm. */
+  openActions: OpenServiceActions;
   onMove: (organization: string, direction: "earlier" | "later") => void;
   onMoveGroup: (categoryId: string, direction: "earlier" | "later") => void;
   onReset: () => void;
   onAdd: (name: string) => Promise<ServiceAdded | null>;
   onRemove: (organization: string) => Promise<boolean>;
-  onGuideChanged: () => void;
   progressNote?: ReactNode;
 }) {
   const view = useChecklistView(rows, order, categories);
@@ -65,7 +56,7 @@ export function Checklist({
           showing={view.suggestedOnly}
           busy={busy}
           onShow={view.setOnlySuggested}
-          onConfirmAll={() => onConfirm()}
+          onConfirmAll={() => openActions.confirm()}
         />
       )}
       <ListDetail
@@ -91,13 +82,9 @@ export function Checklist({
               categories={categories}
               busy={busy}
               next={next}
-              onCategory={onCategory}
-              onStatus={onStatus}
-              onSplit={onSplit}
-              onConfirm={onConfirm}
+              actions={openActions}
               onNext={() => next && open(next)}
               onRemove={() => setRemoving(selected)}
-              onGuideChanged={onGuideChanged}
             />
           )
         }

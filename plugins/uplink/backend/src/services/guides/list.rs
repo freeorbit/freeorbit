@@ -141,16 +141,23 @@ pub(super) fn held(status: ServiceStatus) -> Option<String> {
     }
 }
 
-/// A service's estimate: the fixed figures, or the user's own average once
-/// their runs hold enough services (D-GM-073).
-fn estimate(tasks: usize, own_costs: &[u64]) -> u32 {
-    if own_costs.len() < OWN_AVERAGE_AFTER {
-        return fixed_estimate_cents(tasks);
+/// The user's own average cost a service, in cents, once their runs hold
+/// enough finished services (D-GM-073). Worked out once a read (PERF-087).
+fn own_average(count: u64, total_micros: u64) -> Option<u32> {
+    if count < OWN_AVERAGE_AFTER as u64 {
+        return None;
     }
-    let average = own_costs.iter().sum::<u64>() / own_costs.len() as u64;
-    u32::try_from(average.div_ceil(10_000))
-        .unwrap_or(u32::MAX)
-        .max(1)
+    let average = total_micros / count;
+    Some(
+        u32::try_from(average.div_ceil(10_000))
+            .unwrap_or(u32::MAX)
+            .max(1),
+    )
+}
+
+/// A service's estimate: the fixed figures, or the user's own average.
+fn estimate(tasks: usize, own_average: Option<u32>) -> u32 {
+    own_average.unwrap_or_else(|| fixed_estimate_cents(tasks))
 }
 
 /// A row a run can tick: Find new's and Check existing's.
@@ -301,21 +308,22 @@ pub(super) fn lists(
         services, found, ..
     } = reads;
     let own_tasks = all_own_tasks(ctx)?;
-    let (ticks, cap_cents, own_costs, delete_asked, task_picks) = ctx.with_db(|conn| {
-        Ok((
-            store::ticks(conn, store::RunKind::Find)?,
-            next_cap(conn)?,
-            store::finished_costs(conn)?,
-            store::delete_asked(conn)?,
-            store::task_picks(conn)?,
-        ))
-    })?;
+    let (ticks, cap_cents, (finished, finished_micros), delete_asked, task_picks) =
+        ctx.with_db(|conn| {
+            Ok((
+                store::ticks(conn, store::RunKind::Find)?,
+                next_cap(conn)?,
+                store::finished_costs(conn)?,
+                store::delete_asked(conn)?,
+                store::task_picks(conn)?,
+            ))
+        })?;
     let asks = Asks {
         catalog,
         reads,
         own_tasks: &own_tasks,
         delete_asked: &delete_asked,
-        own_costs: &own_costs,
+        own_average: own_average(finished, finished_micros),
         picks: task_picks,
     };
     let mut find_new = Vec::new();
@@ -353,7 +361,7 @@ struct Asks<'a> {
     reads: &'a Reads,
     own_tasks: &'a BTreeMap<String, Vec<(String, String)>>,
     delete_asked: &'a BTreeSet<String>,
-    own_costs: &'a [u64],
+    own_average: Option<u32>,
     picks: TaskPicks,
 }
 
@@ -427,7 +435,7 @@ impl Asks<'_> {
             name: row.name.clone(),
             category: row.category.clone(),
             category_id: row.category_id.clone(),
-            estimate_cents: estimate(missing.len() + added.len(), self.own_costs),
+            estimate_cents: estimate(missing.len() + added.len(), self.own_average),
             labels: missing.iter().map(|t| t.label().to_owned()).collect(),
             tasks: missing,
             why,
@@ -574,7 +582,7 @@ mod tests {
     // D-GM-073: the user's own average after 10 services.
     #[test]
     fn the_estimate_learns_after_ten_services() {
-        assert_eq!(estimate(2, &[50_000; 9]), 8);
-        assert_eq!(estimate(2, &[50_000; 10]), 5);
+        assert_eq!(estimate(2, own_average(9, 9 * 50_000)), 8);
+        assert_eq!(estimate(2, own_average(10, 10 * 50_000)), 5);
     }
 }

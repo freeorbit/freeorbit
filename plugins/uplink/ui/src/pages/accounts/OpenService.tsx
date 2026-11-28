@@ -26,34 +26,39 @@ const STATUS_BUTTONS: { id: FoundService["status"]; label: string }[] = [
   { id: "skipped", label: "Skip" },
 ];
 
+/**
+ * What the open service can do to its row, passed whole from the page, so a
+ * new action is one field here and one at the page (MOD-337).
+ */
+export type OpenServiceActions = {
+  setCategory: (organization: string, categoryId: string) => void;
+  setStatus: (organization: string, statusId: string) => void;
+  /** Split a row of one company back into its parts (GM-43.4). */
+  split: (organization: string) => void;
+  /** Make the assistant's suggestion the user's own, or with none named every one still marked (GM-42.11, GM-42.12). */
+  confirm: (organization?: string) => void;
+  guideChanged: () => void;
+};
+
 /** The service open beside the checklist: why it is listed, its guide, and what the user did. */
 export function OpenService({
   row,
   categories,
   busy,
   next,
-  onCategory,
-  onStatus,
-  onSplit,
-  onConfirm,
+  actions,
   onNext,
   onRemove,
-  onGuideChanged,
 }: {
   row: FoundService;
   categories: CategoryOption[];
   busy: boolean;
   next?: FoundService;
-  onCategory: (organization: string, categoryId: string) => void;
-  onStatus: (organization: string, statusId: string) => void;
-  onSplit: (organization: string) => void;
-  /** Make the assistant's suggestion the user's own (GM-42.12). */
-  onConfirm: (organization: string) => void;
+  actions: OpenServiceActions;
   onNext: () => void;
   onRemove: () => void;
-  onGuideChanged: () => void;
 }) {
-  const guide = useServiceGuide(row, onGuideChanged);
+  const guide = useServiceGuide(row, actions.guideChanged);
   const [editing, setEditing] = useState<EditMode | null>(null);
   if (editing && guide.loaded && guide.tab) {
     return (
@@ -85,7 +90,7 @@ export function OpenService({
           current={row.status}
           busy={busy}
           next={next?.name}
-          onPick={(statusId) => onStatus(row.organization, statusId)}
+          onPick={(statusId) => actions.setStatus(row.organization, statusId)}
           onNext={onNext}
         />
       }
@@ -96,7 +101,7 @@ export function OpenService({
         {row.categorySource === "assistant" && <Icon name="assistant" tone="waiting" size="small" />}
         {SOURCE_WORDS[row.categorySource] && <span className={styles.source}>{SOURCE_WORDS[row.categorySource]}</span>}
         {row.categorySource === "assistant" && (
-          <Button variant="text" size="small" disabled={busy} onClick={() => onConfirm(row.organization)}>
+          <Button variant="text" size="small" disabled={busy} onClick={() => actions.confirm(row.organization)}>
             Confirm
           </Button>
         )}
@@ -104,7 +109,7 @@ export function OpenService({
           current={row.categoryId}
           categories={categories}
           busy={busy}
-          onPick={(categoryId) => onCategory(row.organization, categoryId)}
+          onPick={(categoryId) => actions.setCategory(row.organization, categoryId)}
         />
         <GuideActions state={guide} onEdit={setEditing} />
         {row.added && (
@@ -115,7 +120,7 @@ export function OpenService({
       </div>
       <WhyLine row={row} facts={subtitle(row)} />
       {row.parts.length > 1 && (
-        <MergedRow parts={row.parts.length} busy={busy} onSplit={() => onSplit(row.organization)} />
+        <MergedRow parts={row.parts.length} busy={busy} onSplit={() => actions.split(row.organization)} />
       )}
       <UpdatedNote state={guide} />
       <TaskTabs state={guide} onAdded={() => setEditing("sections")}>

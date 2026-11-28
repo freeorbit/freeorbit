@@ -97,31 +97,71 @@ fn two_endings_of_one_name_are_one_row_and_near_misses_are_not() {
     assert_eq!(merged.len(), 1);
 }
 
-// D-GM-205, D-GM-206: capitals do not matter; on equal mail the part whose
-// first mail came first leads.
+// Which part leads a merged row, each row (case, a, b, the lead's key, its
+// parts in order) with what it shows (TEST-069):
+// - D-GM-205, D-GM-206: capitals do not matter; on equal mail the part
+//   whose first mail came first leads.
+// - SEC-112: a stranger's lookalike with more mail never leads a row our
+//   catalog knows, so it gives the merged row neither its key nor its link.
+// - MOD-336, D-GM-205: capitals of any script match, as adding by name does.
 #[test]
-fn equal_mail_is_led_by_the_part_seen_first() {
-    let (_dir, core) = store();
-    let merged = with(&core, |conn| {
-        seed_scanned(
-            conn,
-            "northbank.test",
-            &org("Northbank", 5, "statement", "2016-01-01", "2026-01-01"),
-        )
-        .unwrap();
-        seed_scanned(
-            conn,
+fn the_right_part_leads_a_merged_row() {
+    type Part<'a> = (&'a str, Org);
+    let rows: [(&str, Part, Part, &str, [&str; 2]); 3] = [
+        (
+            "equal mail, the part seen first leads",
+            (
+                "northbank.test",
+                org("Northbank", 5, "statement", "2016-01-01", "2026-01-01"),
+            ),
+            (
+                "northbank.co.test",
+                org("NORTHBANK", 5, "security", "2014-01-01", "2020-01-01"),
+            ),
             "northbank.co.test",
-            &org("NORTHBANK", 5, "security", "2014-01-01", "2020-01-01"),
-        )
-        .unwrap();
-        merge_parts(conn).unwrap();
-        scanned_visible(conn).unwrap().1
-    });
-    assert_eq!(
-        merged["northbank.co.test"],
-        ["northbank.co.test", "northbank.test"]
-    );
+            ["northbank.co.test", "northbank.test"],
+        ),
+        (
+            "a known row leads a lookalike with more mail",
+            (
+                "github.com",
+                org("Github", 3, "security", "2020-01-01", "2026-01-01"),
+            ),
+            (
+                "github.example",
+                org("Github", 40, "", "2025-01-01", "2026-10-01"),
+            ),
+            "github.com",
+            ["github.com", "github.example"],
+        ),
+        (
+            "capitals of any script match",
+            (
+                "arzte.test",
+                org("Ärzte", 5, "invoice", "2020-01-01", "2026-01-01"),
+            ),
+            (
+                "arzte.example",
+                org("ÄRZTE ", 2, "invoice", "2021-01-01", "2025-01-01"),
+            ),
+            "arzte.test",
+            ["arzte.test", "arzte.example"],
+        ),
+    ];
+    for (case, (a_key, a), (b_key, b), lead, parts) in rows {
+        let (_dir, core) = store();
+        let merged = with(&core, |conn| {
+            seed_scanned(conn, a_key, &a).unwrap();
+            seed_scanned(conn, b_key, &b).unwrap();
+            merge_parts(conn).unwrap();
+            scanned_visible(conn).unwrap().1
+        });
+        assert_eq!(
+            merged.get(lead).cloned().unwrap_or_default(),
+            parts,
+            "{case}"
+        );
+    }
 }
 
 // GM-43.3, GM-43.4: the merged row shows the lead's marks; a split gives each
@@ -206,12 +246,14 @@ fn a_split_gives_each_part_its_own_and_sticks() {
     // A finished rescan, then a scan cleared and run again, keep the split.
     with(&core, |conn| {
         let orgs = super::super::scanned(conn).unwrap();
-        save_scan(conn, 14, true, &orgs).unwrap();
+        save_scan(conn, 14, true, &orgs, &orgs.keys().cloned().collect()).unwrap();
     });
     check(&core);
     let orgs = with(&core, |conn| super::super::scanned(conn).unwrap());
     crate::clear_scan(&ctx).unwrap();
-    with(&core, |conn| save_scan(conn, 14, true, &orgs).unwrap());
+    with(&core, |conn| {
+        save_scan(conn, 14, true, &orgs, &orgs.keys().cloned().collect()).unwrap()
+    });
     check(&core);
     // A row of its own has nothing to split.
     assert!(crate::split_service(&ctx, "orbitfare.test").is_err());
@@ -324,53 +366,6 @@ fn an_older_store_is_merged_when_it_is_opened() {
         merged["orbitfare.test"],
         ["orbitfare.test", "orbitfare.invalid"]
     );
-}
-
-// SEC-112: a stranger's lookalike with more mail never leads a row our
-// catalog knows, so it gives the merged row neither its key nor its link.
-#[test]
-fn a_known_row_leads_a_lookalike_with_more_mail() {
-    let (_dir, core) = store();
-    let merged = with(&core, |conn| {
-        seed_scanned(
-            conn,
-            "github.com",
-            &org("Github", 3, "security", "2020-01-01", "2026-01-01"),
-        )
-        .unwrap();
-        seed_scanned(
-            conn,
-            "github.example",
-            &org("Github", 40, "", "2025-01-01", "2026-10-01"),
-        )
-        .unwrap();
-        merge_parts(conn).unwrap();
-        scanned_visible(conn).unwrap().1
-    });
-    assert_eq!(merged["github.com"], ["github.com", "github.example"]);
-}
-
-// MOD-336, D-GM-205: capitals of any script match, as adding by name does.
-#[test]
-fn capitals_of_any_script_match() {
-    let (_dir, core) = store();
-    let merged = with(&core, |conn| {
-        seed_scanned(
-            conn,
-            "arzte.test",
-            &org("Ärzte", 5, "invoice", "2020-01-01", "2026-01-01"),
-        )
-        .unwrap();
-        seed_scanned(
-            conn,
-            "arzte.example",
-            &org("ÄRZTE ", 2, "invoice", "2021-01-01", "2025-01-01"),
-        )
-        .unwrap();
-        merge_parts(conn).unwrap();
-        scanned_visible(conn).unwrap().1
-    });
-    assert_eq!(merged["arzte.test"], ["arzte.test", "arzte.example"]);
 }
 
 // TEST-064, SEC-112: the merged row keeps the newer unsubscribe link, a link

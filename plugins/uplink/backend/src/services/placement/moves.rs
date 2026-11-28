@@ -17,7 +17,8 @@ pub fn set_category(
 ) -> Result<(), PluginError> {
     let category = Category::parse(category_id)
         .ok_or_else(|| PluginError::Other(format!("no category `{category_id}`")))?;
-    require_service(ctx, organization)?;
+    // One row by its key, not the whole checklist placed (PERF-089).
+    crate::services::checklist::require_visible(ctx, organization)?;
     ctx.with_db(|conn| {
         Ok(crate::services::store::set_category(
             conn,
@@ -120,11 +121,6 @@ fn swap(order: &mut [String], organization: &str, delta: isize) {
 
 fn write_service_ranks(ctx: &PluginContext, group: &[String]) -> Result<(), PluginError> {
     ctx.with_tx(|conn| Ok(crate::services::store::set_positions(conn, group)?))
-}
-
-fn require_service(ctx: &PluginContext, organization: &str) -> Result<(), PluginError> {
-    let rows = read_bare(ctx)?;
-    require_in(&rows, organization)
 }
 
 fn require_in(rows: &[BareRow], organization: &str) -> Result<(), PluginError> {

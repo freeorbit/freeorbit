@@ -218,6 +218,8 @@ GM-42, with AI on and Claude connected. The code is in `backend/src/services/sug
 - **Request.** Core's web task with search and page reading off: no searches, no fetches, no domains (D-GM-197). It needs the manifest's own tool line, `suggest-categories`, so its Ask each time, Allow, or Off is the user's.
 - **What is sent.** 50 services a request (D-GM-198): each one's name from the scan, its domain label or its list's name (D-GM-193), and its domains. Never mail, subjects, counts, years, kinds, or addresses (SEC-MIN).
 - **Which services.** Every row whose category is from its mail or from nothing, with no suggestion yet (D-GM-191, D-GM-209). A service added by name is never sent (D-GM-210).
+  - Only the ones the confirmation listed: its yes sends their keys back, the start keeps those still waiting in `suggest_run_service`, and the run, and a resume, send only those (SEC-117). A row the scan finds after the list was read waits for the next run.
+  - A start lock in the shell holds the running check and the start together, so two starts cannot both run (ERR-094).
 - **Reply.** JSON, by a schema: for each service a category id from the set, and an account answer of yes, no, or unsure.
   - A category not in the set, Unsorted included, leaves that service as it was; capitals and spaces at either end are forgiven; a missing or odd account answer counts as unsure (D-GM-192, D-GM-211, D-GM-212).
   - A reply over 256 KB, or one that names a service twice in two ways, keeps nothing for those services (D-GM-213).

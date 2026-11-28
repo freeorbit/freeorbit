@@ -12,7 +12,9 @@ use crate::open;
 use crate::takeout::{write_file, zip_bytes};
 use crate::DEFAULT_SEED;
 
-fn scan(profile: Profile) {
+/// Scan the profile's archive, paused once after `pause_after` checks when
+/// given, then resumed, and check it gives the profile's rows.
+fn scan(profile: Profile, pause_after: Option<usize>) {
     let dir = tempfile::tempdir().unwrap();
     let core = open(dir.path()).unwrap();
     core.install(freeorbit_uplink::ID, &[]).unwrap();
@@ -25,6 +27,15 @@ fn scan(profile: Profile) {
         .unwrap();
     let ctx = core.context(freeorbit_uplink::ID).unwrap();
     read_takeout(&ctx, &mut || false).unwrap();
+    if let Some(after) = pause_after {
+        let mut checks = 0;
+        let mut pause = || {
+            checks += 1;
+            checks == after
+        };
+        assert_eq!(read_scan(&ctx, &mut pause).unwrap(), JobRun::Paused);
+        assert_eq!(scan_status(&ctx, None).unwrap().phase, ScanPhase::Idle);
+    }
     assert_eq!(read_scan(&ctx, &mut || false).unwrap(), JobRun::Finished);
 
     let status = scan_status(&ctx, None).unwrap();
@@ -49,12 +60,19 @@ fn scan(profile: Profile) {
 
 #[test]
 fn a_tiny_d29_archive_scans_to_its_rows() {
-    scan(Profile::Tiny);
+    scan(Profile::Tiny, None);
 }
 
 #[test]
 fn a_small_d29_archive_scans_to_its_rows() {
-    scan(Profile::Small);
+    scan(Profile::Small, None);
+}
+
+// PERF-086: a save writes only the organizations changed since the last, so
+// a scan paused partway and resumed still keeps every row and count.
+#[test]
+fn a_paused_and_resumed_scan_keeps_every_row() {
+    scan(Profile::Small, Some(40));
 }
 
 /// D-APP-079, PERF-005: the scan status reply's size and time on DS-GM-29

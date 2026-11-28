@@ -1,6 +1,8 @@
 import type { FindRow, GuideCheckRow, RunView, TaskId } from "@freeorbit/plugin-client";
 import { counted } from "@freeorbit/ui-kit/format";
 
+import { dollars } from "../../../text/format.ts";
+
 /** A row Find new or Check existing lists: a service, its line, and its tick. */
 export type PickRow = {
   organization: string;
@@ -58,11 +60,6 @@ export function checkRow(row: GuideCheckRow): PickRow {
   const line = row.held ? `${row.held} · not listed for checking` : parts.join(" · ");
   const tasks = row.tasks.map((task) => task.task);
   return { ...row, held: row.held ?? null, tasks, taskNames: row.tasks.map((task) => task.label), line };
-}
-
-/** Cents as dollars, such as "$0.93". */
-export function dollars(cents: number): string {
-  return `$${(cents / 100).toFixed(2)}`;
 }
 
 /** Cents as dollars, with no cents when whole, such as "$100" or "$0.10". */

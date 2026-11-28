@@ -105,3 +105,37 @@ fn a_suggestion_is_marked_until_confirmed() {
         .any(|r| r.eq_ignore_ascii_case("account")));
     assert_eq!(confirm(&ctx, None).unwrap(), 0);
 }
+
+fn run_keys(ctx: &PluginContext) -> Vec<String> {
+    let mut keys: Vec<String> = run_pending(ctx)
+        .unwrap()
+        .into_iter()
+        .map(|sent| sent.key)
+        .collect();
+    keys.sort();
+    keys
+}
+
+// SEC-117, GM-42.3: a run sends only the services its confirmation listed.
+// A row scanned between the preview and the start is not sent, and one
+// answered before a pause is not sent again on resume.
+#[test]
+fn a_row_scanned_after_the_preview_is_not_sent() {
+    let (_dir, core) = crate::installed();
+    let ctx = core.context(crate::ID).unwrap();
+    seed(&core, "brightcart.test", "order", 2);
+    seed(&core, "harborhealth.test", "", 2);
+    let shown: Vec<String> = preview(&ctx)
+        .unwrap()
+        .services
+        .into_iter()
+        .map(|service| service.organization)
+        .collect();
+    seed(&core, "latecomer.test", "", 2);
+    assert_eq!(preview(&ctx).unwrap().services.len(), 3);
+    assert_eq!(start(&ctx, &shown).unwrap(), 1);
+    assert_eq!(run_keys(&ctx), ["brightcart.test", "harborhealth.test"]);
+    suggest(&core, "brightcart.test", "shopping", "yes");
+    assert_eq!(run_keys(&ctx), ["harborhealth.test"]);
+    assert!(start(&ctx, &["brightcart.test".into()]).is_err());
+}

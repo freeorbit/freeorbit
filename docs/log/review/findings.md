@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: 092745a4 on 2026-11-28, diff, plus uncommitted changes.
+Last reviewed: 11e2f709 on 2026-11-28, diff, plus uncommitted changes.
 Deep reviewed: 092745a4 on 2026-11-28.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `092745a4..11e2f709` and uncommitted | 2026-11-28 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,18 +28,6 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-337](#mod-337) | Low | accepted | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
-| [MOD-355](#mod-355) | Low | accepted | Suggest categories takes its date from the guides' store | plugins/uplink/backend/src/services/suggest/mod.rs:137 |
-| [CMT-093](#cmt-093) | Low | accepted | Uplink's data-model index is stale after 0008 | docs/plugins/uplink/data-model.md:8 |
-| [CMT-092](#cmt-092) | Low | accepted | A stale doc line sits above Choices, and choices() has none | plugins/uplink/backend/src/services/placement/mod.rs:416 |
-| [TEST-069](#test-069) | Low | accepted | Three merge tests differ only in their rows | plugins/uplink/backend/src/services/store/parts/tests.rs:103 |
-| [ERR-094](#err-094) | Low | accepted | Suggest categories checks for a running job, then starts one, with no lock | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:170 |
-| [MOD-354](#mod-354) | Low | accepted | SuggestDialog lives in guides/ and copies FetchDialog's sent list | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:59 |
-| [PERF-089](#perf-089) | Low | accepted | Moving a service to a category reads and places the whole checklist to check one key, then reads it again | plugins/uplink/backend/src/services/placement/moves.rs:125 |
-| [PERF-088](#perf-088) | Low | accepted | Confirm all prepares set_category's statement again for each service, three statements a service | plugins/uplink/backend/src/services/store/order.rs:72 |
-| [PERF-087](#perf-087) | Low | accepted | Find new reads every finished run service's cost on each open, and sums them again for each row | plugins/uplink/backend/src/services/guides/list.rs:146 |
-| [PERF-086](#perf-086) | High | accepted | Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause | plugins/uplink/backend/src/services/store/mod.rs:264 |
-| [SEC-117](#sec-117) | Medium | accepted | Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:26 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
@@ -93,6 +83,20 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [CMT-094](#cmt-094) | Low | fixed | Comments left describing what PERF-086 and MOD-354 moved | plugins/uplink/ui/src/pages/accounts/guides/Guides.module.css:136 |
+| [MOD-357](#mod-357) | Low | fixed | The confirmation dialogs' text styles were copied into two new stylesheets | plugins/uplink/ui/src/pages/accounts/SentList.module.css:32 |
+| [MOD-337](#mod-337) | Low | fixed | Every open-row action is passed by hand through four files | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:24 |
+| [MOD-355](#mod-355) | Low | fixed | Suggest categories takes its date from the guides' store | plugins/uplink/backend/src/services/suggest/mod.rs:137 |
+| [CMT-093](#cmt-093) | Low | fixed | Uplink's data-model index is stale after 0008 | docs/plugins/uplink/data-model.md:8 |
+| [CMT-092](#cmt-092) | Low | fixed | A stale doc line sits above Choices, and choices() has none | plugins/uplink/backend/src/services/placement/mod.rs:416 |
+| [TEST-069](#test-069) | Low | fixed | Three merge tests differ only in their rows | plugins/uplink/backend/src/services/store/parts/tests.rs:103 |
+| [ERR-094](#err-094) | Low | fixed | Suggest categories checks for a running job, then starts one, with no lock | apps/desktop/src-tauri/src/commands/uplink/accounts.rs:170 |
+| [MOD-354](#mod-354) | Low | fixed | SuggestDialog lives in guides/ and copies FetchDialog's sent list | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:59 |
+| [PERF-089](#perf-089) | Low | fixed | Moving a service to a category reads and places the whole checklist to check one key, then reads it again | plugins/uplink/backend/src/services/placement/moves.rs:125 |
+| [PERF-088](#perf-088) | Low | fixed | Confirm all prepares set_category's statement again for each service, three statements a service | plugins/uplink/backend/src/services/store/order.rs:72 |
+| [PERF-087](#perf-087) | Low | fixed | Find new reads every finished run service's cost on each open, and sums them again for each row | plugins/uplink/backend/src/services/guides/list.rs:146 |
+| [PERF-086](#perf-086) | High | fixed | Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause | plugins/uplink/backend/src/services/store/mod.rs:264 |
+| [SEC-117](#sec-117) | Medium | fixed | Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed | plugins/uplink/ui/src/pages/accounts/guides/SuggestDialog.tsx:26 |
 | [MOD-356](#mod-356) | Low | fixed | Pushing to the site repo is written twice, with different retries | .github/workflows/site.yml:48 |
 | [MOD-353](#mod-353) | Low | fixed | Unused names on the site | site/src/links.ts:6 |
 | [MOD-352](#mod-352) | Low | fixed | The site's light theme is written twice in tokens.css | site/src/styles/tokens.css:28 |
@@ -108,199 +112,6 @@ Three groups, by what is left to do:
 | [MOD-332](#mod-332) | Low | fixed | assistant_account is always false outside tests | plugins/uplink/backend/src/services/placement.rs:254; plugins/uplink/backend/src/services/guides/list.rs:421 |
 
 ## Open
-
-### MOD-337
-
-**Every open-row action is passed by hand through four files**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-ADD |
-| Note | 2026-11-28: CH-42's Confirm took the same open-row path (Accounts.tsx:227 to Checklist.tsx:26,44,97 to OpenService.tsx:38,51,99); Checklist now takes 15 props. Its deferral trigger has passed. |
-| Found | 2026-11-27 |
-| Evidence | Split touched useChecklistActions, Accounts, Checklist, OpenService, and ServiceGuide; Checklist passes onCategory, onStatus, onSplit and onGuideChanged through unused, and takes 14 props. |
-| Why it matters | Each new action on the open service costs a prop in three signatures and a wrapper. |
-| Suggestion | Give OpenService the actions object, or an OpenServiceActions type. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### MOD-355
-
-**Suggest categories takes its date from the guides' store**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-28 |
-| Evidence | suggest/mod.rs:137 calls guide_store::today(ctx), a one-line forwarder to Clock::today_text; placement/mod.rs:280 calls Clock::today_text directly. |
-| Why it matters | Suggest depends on the guides feature for a shared clock, and the same day is reached two ways. |
-| Suggestion | Call Clock::today_text in suggest, as placement does. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### CMT-093
-
-**Uplink's data-model index is stale after 0008**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-28 |
-| Evidence | data-model.md:8 says 56 tables; the migrations create 57 and the parts table lists 57; the Since list at :146 stops at 0007; :66 says 'joins each row's company', which NAME-030 gave back to Downlink. |
-| Why it matters | The index is what the CS-DATA check and readers start from. |
-| Suggestion | Say 57, add 0008 to Since, and write 'merged row' at :66. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### CMT-092
-
-**A stale doc line sits above Choices, and choices() has none**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Found | 2026-11-28 |
-| Evidence | placement/mod.rs:416-417 stacks two /// lines; the first describes the moved field, which has its own comment at :419; pub(crate) fn choices at :428 has none. |
-| Why it matters | Rustdoc joins them into a muddled description, and the function goes undocumented. |
-| Suggestion | Move the first line to choices() and reword it. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### TEST-069
-
-**Three merge tests differ only in their rows**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Found | 2026-11-28 |
-| Evidence | parts/tests.rs:103, :332, and :355 each seed two orgs, call merge_parts, and assert merged[lead] == [lead, part]. |
-| Why it matters | The rubric asks for one test over rows, each row saying what it shows. |
-| Suggestion | One test looping over (case, a, b, want) rows, as reply.rs's tests do. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### ERR-094
-
-**Suggest categories checks for a running job, then starts one, with no lock**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-STATE |
-| Found | 2026-11-28 |
-| Evidence | accounts.rs:170-179 checks job(...).is_some_and(Running), then calls start_suggest, allow_claude_tasks, and start_job with no lock; guides.rs:87-99 holds STARTING across the same sequence (the ERR-066 fix). task.rs:115-118 allow replaces the allowance. |
-| Why it matters | Two overlapping starts both pass the check, and the second resets the allowance while the first run spends it. |
-| Suggestion | Hold a start lock as start_run does, or move 'already running' into the plugin as guides_running is. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### MOD-354
-
-**SuggestDialog lives in guides/ and copies FetchDialog's sent list**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Found | 2026-11-28 |
-| Evidence | SuggestDialog.tsx:59-81 repeats FetchDialog.tsx:66-88 (first two rows, 'and N more', 'Show all N', WindowedRows); it imports Guides.module.css and guidesText.dollars. Suggest categories is a checklist feature (uplink architecture.md:216). |
-| Why it matters | A change to the sent list is made twice, and a reader looking for Suggest finds it under Guides. |
-| Suggestion | One sent-list piece taking items, a key, and a row renderer; move SuggestDialog to checklist/, and dollars to text/format.ts. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### PERF-089
-
-**Moving a service to a category reads and places the whole checklist to check one key, then reads it again**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-ONCE |
-| Found | 2026-11-28 |
-| Evidence | moves.rs:20 and :125-128 require_service calls read_bare (visible_orgs, scan/mod.rs:342-355) to check one organization; accounts.rs:70-71 then runs scan_view, reading the whole checklist again. checklist::require_visible (checklist.rs:165-174) does the check from one row. |
-| Why it matters | Each category move reads the whole checklist twice where once would do; within budget at 600 rows. |
-| Suggestion | Use checklist::require_visible in set_category. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### PERF-088
-
-**Confirm all prepares set_category's statement again for each service, three statements a service**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-LOOP |
-| Found | 2026-11-28 |
-| Evidence | suggest/mod.rs:175-180 calls store::confirm per organization (up to 600); suggestion.rs:59-77 runs a SELECT, set_category, and an UPDATE; order.rs:72-78 set_category formats and prepares a new statement each call. confirm also loads and places the whole checklist first (suggest/mod.rs:165), and the command reads it again (accounts.rs:195-196). |
-| Why it matters | A Confirm all at 600 services prepares 600 statements and makes 1,800 calls where a few would serve; likely still within the 100 ms budget, unmeasured. |
-| Suggestion | Use prepare_cached in set_category, or confirm all with one UPDATE ... FROM category_suggestion and one UPDATE category_suggestion. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### PERF-087
-
-**Find new reads every finished run service's cost on each open, and sums them again for each row**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-11-28 |
-| Evidence | guide_store/store.rs:194-203 finished_costs reads every done guide_run_service row with no index on state; list.rs:146-153 estimate sums own_costs on each call, and list.rs:430 calls it per Find new row (up to 600); lists runs on every Guides open, tick, pick, and mark. |
-| Why it matters | Work is rows times every service ever finished, which grows with each run with no limit. |
-| Suggestion | Work out the average once in lists, or with avg(cost_microdollars) in SQL, and pass it to estimate. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### PERF-086
-
-**Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | High |
-| Confidence | medium |
-| Rule | CS-LIST |
-| Found | 2026-11-28 |
-| Evidence | scan/mod.rs:245-247 saves every SAVE_EVERY (5 s) and :273 again on end or pause. store/mod.rs:264-275 save_scan deletes all archive rows (cascading to domains, addresses, kinds) and rewrites every organization. PERF-084's timing (time_a_finished_scan_save, debug, 2026-11-27) measured 3.4 s at 100,000 organizations; hot-paths.md:34 gives 100,000 as MAX_DISTINCT. |
-| Why it matters | Save work grows with every organization seen and repeats every 5 s; while it runs there is no progress and no pause check, breaking 'progress at least every second' and 'pause: 1 s to the next checkpoint'. |
-| Suggestion | Write only organizations changed since the last save (a dirty set filled by absorb, with an upsert), or space saves out as the map grows; time a save and a pause at 100,000 in a release build and record it in hot-paths.md. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
-
-### SEC-117
-
-**Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | SEC-CLAIM |
-| Found | 2026-11-28 |
-| Evidence | SuggestDialog.tsx:26-35 reads uplinkSuggestPreview once when the dialog opens and lists those services. accounts.rs:177-178 counts pending(ctx) again at confirm, and suggest/mod.rs:121 run() calls pending(ctx) a third time and sends every batch. A running scan saves rows every SAVE_EVERY (scan/mod.rs:245-249), and the Suggest button is not gated on the scan's phase (Accounts.tsx:56, :308). Under Allow, task.rs:141 puts no limit on batches. |
-| Why it matters | Services the dialog never showed, with their names and domains, can go to Claude, and the run can cost more than its 'at most' figure. GM-42's known gap covers what Suggest sends, not a send that differs from what the user confirmed. |
-| Suggestion | Send the previewed keys with uplink_suggest_categories, keep them with the job, and send only those still waiting; or refuse a start when the list changed; stopgap: turn Suggest off while a scan runs. Test: a row scanned between preview and run is not sent. |
-| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
 
 ### MOD-249
 
@@ -1115,6 +926,244 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### CMT-094
+
+**Comments left describing what PERF-086 and MOD-354 moved**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-56, 2026-11-28: the orphan comment and blank line are gone; SAVE_EVERY says a save writes what changed since the last. |
+| Found | 2026-11-28 |
+| Evidence | The sent rows' comment sat above .review after .sentRows moved, with a stray blank line at :86; SAVE_EVERY's comment (scan/mod.rs:19-20) still said a save rewrites every row. |
+| Why it matters | The comments describe code that is no longer there, and mislabel .review. |
+| Suggestion | Delete the orphan comment and blank line; say a save writes what changed since the last. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### MOD-357
+
+**The confirmation dialogs' text styles were copied into two new stylesheets**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-56, 2026-11-28: one accounts/dialogText.module.css for SentList and SuggestDialog; SentList.module.css keeps only its sent rows. |
+| Found | 2026-11-28 |
+| Evidence | MOD-354's move gave SentList.module.css and checklist/SuggestDialog.module.css their own .label, .strong, .secondary, .muted, and .field, which Guides.module.css:72-152 also has. |
+| Why it matters | A change to the dialogs' secondary or muted look is made in three places, and the copies drift, as MOD-322 and MOD-307 did. |
+| Suggestion | One stylesheet for the confirmation dialogs' text, used by SentList and SuggestDialog; SentList.module.css keeps only its sent rows. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### MOD-337
+
+**Every open-row action is passed by hand through four files**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ADD |
+| Note | 2026-11-28: CH-42's Confirm took the same open-row path (Accounts.tsx:227 to Checklist.tsx:26,44,97 to OpenService.tsx:38,51,99); Checklist now takes 15 props. Its deferral trigger has passed. Fixed in CH-56, 2026-11-28: OpenService takes one OpenServiceActions object, built in Accounts and passed through Checklist. |
+| Found | 2026-11-27 |
+| Evidence | Split touched useChecklistActions, Accounts, Checklist, OpenService, and ServiceGuide; Checklist passes onCategory, onStatus, onSplit and onGuideChanged through unused, and takes 14 props. |
+| Why it matters | Each new action on the open service costs a prop in three signatures and a wrapper. |
+| Suggestion | Give OpenService the actions object, or an OpenServiceActions type. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### MOD-355
+
+**Suggest categories takes its date from the guides' store**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-56, 2026-11-28: suggest calls Clock::today_text, as placement does (suggest/mod.rs). |
+| Found | 2026-11-28 |
+| Evidence | suggest/mod.rs:137 calls guide_store::today(ctx), a one-line forwarder to Clock::today_text; placement/mod.rs:280 calls Clock::today_text directly. |
+| Why it matters | Suggest depends on the guides feature for a shared clock, and the same day is reached two ways. |
+| Suggestion | Call Clock::today_text in suggest, as placement does. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### CMT-093
+
+**Uplink's data-model index is stale after 0008**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-56, 2026-11-28: data-model.md says 58 tables with 0009, lists 0008 and 0009 under Since, and says merged row. |
+| Found | 2026-11-28 |
+| Evidence | data-model.md:8 says 56 tables; the migrations create 57 and the parts table lists 57; the Since list at :146 stops at 0007; :66 says 'joins each row's company', which NAME-030 gave back to Downlink. |
+| Why it matters | The index is what the CS-DATA check and readers start from. |
+| Suggestion | Say 57, add 0008 to Since, and write 'merged row' at :66. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### CMT-092
+
+**A stale doc line sits above Choices, and choices() has none**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-56, 2026-11-28: the stale line is gone, and choices() has its own doc line (placement/mod.rs). |
+| Found | 2026-11-28 |
+| Evidence | placement/mod.rs:416-417 stacks two /// lines; the first describes the moved field, which has its own comment at :419; pub(crate) fn choices at :428 has none. |
+| Why it matters | Rustdoc joins them into a muddled description, and the function goes undocumented. |
+| Suggestion | Move the first line to choices() and reword it. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### TEST-069
+
+**Three merge tests differ only in their rows**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-TEST |
+| Note | Fixed in CH-56, 2026-11-28: one table test, the_right_part_leads_a_merged_row (store/parts/tests.rs). |
+| Found | 2026-11-28 |
+| Evidence | parts/tests.rs:103, :332, and :355 each seed two orgs, call merge_parts, and assert merged[lead] == [lead, part]. |
+| Why it matters | The rubric asks for one test over rows, each row saying what it shows. |
+| Suggestion | One test looping over (case, a, b, want) rows, as reply.rs's tests do. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### ERR-094
+
+**Suggest categories checks for a running job, then starts one, with no lock**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in CH-56, 2026-11-28: SUGGEST_STARTING holds the running check and the start together (commands/uplink/accounts.rs). |
+| Found | 2026-11-28 |
+| Evidence | accounts.rs:170-179 checks job(...).is_some_and(Running), then calls start_suggest, allow_claude_tasks, and start_job with no lock; guides.rs:87-99 holds STARTING across the same sequence (the ERR-066 fix). task.rs:115-118 allow replaces the allowance. |
+| Why it matters | Two overlapping starts both pass the check, and the second resets the allowance while the first run spends it. |
+| Suggestion | Hold a start lock as start_run does, or move 'already running' into the plugin as guides_running is. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### MOD-354
+
+**SuggestDialog lives in guides/ and copies FetchDialog's sent list**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-MOD |
+| Note | Fixed in CH-56, 2026-11-28: one SentList piece (accounts/SentList.tsx) for FetchDialog and SuggestDialog; SuggestDialog in checklist/; dollars in text/format.ts. |
+| Found | 2026-11-28 |
+| Evidence | SuggestDialog.tsx:59-81 repeats FetchDialog.tsx:66-88 (first two rows, 'and N more', 'Show all N', WindowedRows); it imports Guides.module.css and guidesText.dollars. Suggest categories is a checklist feature (uplink architecture.md:216). |
+| Why it matters | A change to the sent list is made twice, and a reader looking for Suggest finds it under Guides. |
+| Suggestion | One sent-list piece taking items, a key, and a row renderer; move SuggestDialog to checklist/, and dollars to text/format.ts. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-089
+
+**Moving a service to a category reads and places the whole checklist to check one key, then reads it again**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-ONCE |
+| Note | Fixed in CH-56, 2026-11-28: set_category checks one row with checklist::require_visible (placement/moves.rs). |
+| Found | 2026-11-28 |
+| Evidence | moves.rs:20 and :125-128 require_service calls read_bare (visible_orgs, scan/mod.rs:342-355) to check one organization; accounts.rs:70-71 then runs scan_view, reading the whole checklist again. checklist::require_visible (checklist.rs:165-174) does the check from one row. |
+| Why it matters | Each category move reads the whole checklist twice where once would do; within budget at 600 rows. |
+| Suggestion | Use checklist::require_visible in set_category. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-088
+
+**Confirm all prepares set_category's statement again for each service, three statements a service**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-LOOP |
+| Note | Fixed in CH-56, 2026-11-28: set_category uses prepare_cached (store/order.rs). |
+| Found | 2026-11-28 |
+| Evidence | suggest/mod.rs:175-180 calls store::confirm per organization (up to 600); suggestion.rs:59-77 runs a SELECT, set_category, and an UPDATE; order.rs:72-78 set_category formats and prepares a new statement each call. confirm also loads and places the whole checklist first (suggest/mod.rs:165), and the command reads it again (accounts.rs:195-196). |
+| Why it matters | A Confirm all at 600 services prepares 600 statements and makes 1,800 calls where a few would serve; likely still within the 100 ms budget, unmeasured. |
+| Suggestion | Use prepare_cached in set_category, or confirm all with one UPDATE ... FROM category_suggestion and one UPDATE category_suggestion. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-087
+
+**Find new reads every finished run service's cost on each open, and sums them again for each row**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Note | Fixed in CH-56, 2026-11-28: finished_costs sums in SQL, and own_average is worked out once per read (guides/list.rs). |
+| Found | 2026-11-28 |
+| Evidence | guide_store/store.rs:194-203 finished_costs reads every done guide_run_service row with no index on state; list.rs:146-153 estimate sums own_costs on each call, and list.rs:430 calls it per Find new row (up to 600); lists runs on every Guides open, tick, pick, and mark. |
+| Why it matters | Work is rows times every service ever finished, which grows with each run with no limit. |
+| Suggestion | Work out the average once in lists, or with avg(cost_microdollars) in SQL, and pass it to estimate. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### PERF-086
+
+**Each scan save rewrites every stored organization, about 3.4 s at 100,000, every 5 s and on pause**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | medium |
+| Rule | CS-LIST |
+| Note | Fixed in CH-56, 2026-11-28: absorb_noting fills a changed set and save_scan writes only those, with one cached lookup each. Release optimizations at 100,000 (time_a_save_at_the_cap): 13 ms for 1,000 changed, 133 ms for 10,000, 1.4 s for all, in hot-paths.md. Test: a_paused_and_resumed_scan_keeps_every_row. |
+| Found | 2026-11-28 |
+| Evidence | scan/mod.rs:245-247 saves every SAVE_EVERY (5 s) and :273 again on end or pause. store/mod.rs:264-275 save_scan deletes all archive rows (cascading to domains, addresses, kinds) and rewrites every organization. PERF-084's timing (time_a_finished_scan_save, debug, 2026-11-27) measured 3.4 s at 100,000 organizations; hot-paths.md:34 gives 100,000 as MAX_DISTINCT. |
+| Why it matters | Save work grows with every organization seen and repeats every 5 s; while it runs there is no progress and no pause check, breaking 'progress at least every second' and 'pause: 1 s to the next checkpoint'. |
+| Suggestion | Write only organizations changed since the last save (a dirty set filled by absorb, with an upsert), or space saves out as the map grows; time a save and a pause at 100,000 in a release build and record it in hot-paths.md. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
+
+### SEC-117
+
+**Suggest categories sends the services waiting when the run starts, not the ones its confirmation listed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-56, 2026-11-28: the yes sends the listed keys; start keeps those still waiting in suggest_run_service (0009), and run and a resume send only those (suggest/mod.rs start, run_pending). Test: a_row_scanned_after_the_preview_is_not_sent. |
+| Found | 2026-11-28 |
+| Evidence | SuggestDialog.tsx:26-35 reads uplinkSuggestPreview once when the dialog opens and lists those services. accounts.rs:177-178 counts pending(ctx) again at confirm, and suggest/mod.rs:121 run() calls pending(ctx) a third time and sends every batch. A running scan saves rows every SAVE_EVERY (scan/mod.rs:245-249), and the Suggest button is not gated on the scan's phase (Accounts.tsx:56, :308). Under Allow, task.rs:141 puts no limit on batches. |
+| Why it matters | Services the dialog never showed, with their names and domains, can go to Claude, and the run can cost more than its 'at most' figure. GM-42's known gap covers what Suggest sends, not a send that differs from what the user confirmed. |
+| Suggestion | Send the previewed keys with uplink_suggest_categories, keep them with the job, and send only those still waiting; or refuse a start when the list changed; stopgap: turn Suggest off while a scan runs. Test: a row scanned between preview and run is not sent. |
+| Decision | Accept, fix in an Uplink fix session of its own, 2026-11-28. |
 
 ### MOD-356
 
