@@ -109,6 +109,14 @@ Fix: the start check in `crates/core/src/ai/fetch.rs` tries the card, then the p
 
 ## UI
 
+### A tick box with no words ignores a click on the box itself
+
+2026-11-29. Fixed.
+
+- **Symptom.** On Move, a folder's tick box did nothing when clicked; only a click on the folder's name ticked or unticked it.
+- **Cause.** The Checkbox and Radio pieces kept their real input at 1px with `pointer-events: none` under the drawn box, so only a surrounding `<label>` turned a click into a tick. A box with no words sits in a plain span, and the folder table's label is the next cell (`htmlFor`), so a click on the box reached nothing.
+- **Fix.** `Choice.module.css` lays the real input over the drawn box at its size, invisible, so it takes the click itself. A label around it still toggles once, since a click on a label's own control is not passed on again. The Move folder and calendar tables and the ship list had it; the contact list, wrapped in a label, did not.
+
 ### A native dropdown ignores the theme
 
 2026-10-30. Fixed.
