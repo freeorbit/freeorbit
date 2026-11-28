@@ -11,6 +11,7 @@ test("a Reach splits into its scenario and run steps, and must open a page first
   assert.deepEqual(parseReach(SHOT.reach), { scenario: "gmail-fresh", steps: ["go #/catalog", 'click "Turn off"'] });
   assert.throws(() => parseReach("go #/catalog"), /scenario name/);
   assert.throws(() => parseReach('gmail-fresh › click "Turn off"'), /go #\//);
+  assert.deepEqual(parseReach("first-run"), { scenario: "first-run", steps: [] });
 });
 
 test("each entry becomes one job a theme, a shot as PNG and a clip as MP4", () => {

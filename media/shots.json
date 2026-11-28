@@ -1,28 +1,56 @@
 [
+  { "name": "first-run", "kind": "shot", "size": "1200x760", "reach": "first-run" },
+  { "name": "catalog", "kind": "shot", "size": "1200x760", "reach": "gmail-fresh › go #/catalog" },
   {
-    "name": "catalog",
+    "name": "uplink-archive",
     "kind": "shot",
     "size": "1200x760",
-    "reach": "gmail-fresh › go #/catalog"
+    "reach": "gmail-assess-files › go #/plugins/uplink/prepare"
   },
   {
-    "name": "uplink-move",
+    "name": "uplink-provider",
     "kind": "shot",
     "size": "1200x760",
-    "reach": "gmail-move-imap-ready › go #/plugins/uplink/move"
+    "reach": "gmail-provider-list-open › go #/plugins/uplink/prepare › click \"Choose a provider\" › click \"Proton Mail\""
   },
-  {
-    "name": "downlink-request",
-    "kind": "shot",
-    "size": "1200x760",
-    "reach": "downlink-ask-details-kept › go #/plugins/downlink/requests › click \"Larkspur Rail\""
-  },
+  { "name": "uplink-move", "kind": "shot", "size": "1200x760", "reach": "gmail-move-imap-ready › go #/plugins/uplink/move" },
   {
     "name": "uplink-copying",
     "kind": "clip",
     "size": "1200x760",
-    "themes": ["light"],
     "reach": "gmail-overview-running-live › go #/plugins/uplink/move › wait 8000",
     "then": ["click \"Start copying\"", "wait 12000"]
+  },
+  {
+    "name": "uplink-check",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "gmail-move-file-counts-typed › go #/plugins/uplink/move › click \"Check the copy\""
+  },
+  {
+    "name": "uplink-checklist",
+    "kind": "clip",
+    "size": "1200x760",
+    "reach": "gmail-updates-midway › go #/plugins/uplink/accounts › click Netflix",
+    "then": ["wait 1200", "click \"Changed the email\"", "wait 1500", "click \"Changed the email\"", "wait 1500", "click \"Unsubscribed\"", "wait 2000"]
+  },
+  {
+    "name": "downlink-companies",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "downlink-four-not-sent › go #/plugins/downlink/prepare › click Companies › type \"Search the list of companies\" bright"
+  },
+  {
+    "name": "downlink-letter",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "downlink-ask-hand-edited › go #/plugins/downlink/requests › click \"Bright Kettle\""
+  },
+  { "name": "downlink-request", "kind": "shot", "size": "1200x760", "reach": "downlink-ask-details-kept › go #/plugins/downlink/requests › click \"Larkspur Rail\"" },
+  {
+    "name": "downlink-deadline",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "downlink-wait-form-acked › go #/plugins/downlink/requests › click \"Larkspur Rail\""
   }
 ]

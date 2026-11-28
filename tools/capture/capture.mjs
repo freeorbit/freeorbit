@@ -30,7 +30,7 @@ export function parseReach(reach) {
   const parts = reach.split(" › ").map((part) => part.trim());
   const [scenario, ...steps] = parts;
   if (!/^[a-z0-9-]+$/.test(scenario ?? "")) throw new Error(`"${reach}" does not start with a scenario name`);
-  if (!steps[0]?.startsWith("go #/")) throw new Error(`"${reach}" must go to a page first, with go #/...`);
+  if (steps.length > 0 && !steps[0].startsWith("go #/")) throw new Error(`"${reach}" must go to a page first, with go #/...`);
   return { scenario, steps };
 }
 
