@@ -11,7 +11,7 @@ Each area has a row here and its own file in [build-order/](build-order). The st
 
 | Area | Stories | Frames | Architecture | Build |
 | --- | --- | --- | --- | --- |
-| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: CH-47 licence and repo files built, waiting on the donation accounts and the exception's wording; next 19j, then CH-48 |
+| [App](build-order/app.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-03 | In progress 2026-11-28: CH-47 licence and repo files built, waiting on the exception's wording; next 19j, then CH-48 |
 | [Uplink](build-order/uplink.md) | Done 2026-11-26, with the importance order (GM-14, GM-15, GM-36, GM-42, GM-43) | Done 2026-11-26, with the importance frames; the other checklist frames take the row icons later | Done 2026-11-26, with the importance order (D-GM-197 to D-GM-203) | In progress 2026-11-28: CH-45 done; nothing left in the table; GT21 waits on Q-150 |
 | [Downlink](build-order/downlink.md) | Done 2026-11-04 | Done 2026-11-04 | Done 2026-11-04 | In progress 2026-11-21: 38u done; nothing left in the table |
 
@@ -27,7 +27,7 @@ None.
 
 | Chunk | Title | Stories | Area | What it builds | Likely new libraries | Status | Detail |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CH-47 | Licence and repo files | none | App | The split licence's files and package fields, CONTRIBUTING with the DCO, TRADEMARK, SECURITY, a code of conduct, issue templates, FUNDING.yml, and Ken's email out of two files. | None | Waiting | Built 2026-11-28. Waits on Ken's three donation accounts for FUNDING.yml (D-APP-105), and a lawyer's wording of the plugin exception (Q-151). |
+| CH-47 | Licence and repo files | none | App | The split licence's files and package fields, CONTRIBUTING with the DCO, TRADEMARK, SECURITY, a code of conduct, issue templates, FUNDING.yml, and Ken's email out of two files. | None | Waiting | Built 2026-11-28; donation accounts listed in FUNDING.yml 2026-11-28. Waits on a lawyer's wording of the plugin exception (Q-151). |
 
 ### Not started
 

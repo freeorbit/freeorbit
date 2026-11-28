@@ -1,5 +1,4 @@
-# Donation platforms (D-APP-105). Each line stays commented out until its
-# account exists, so GitHub shows no broken Sponsor link.
-# github: [<GitHub Sponsors account>]
-# liberapay: <Liberapay account>
-# ko_fi: <Ko-fi account>
+# Donation platforms (D-APP-105).
+github: [ordinarylinuxuser]
+liberapay: ordinarylinuxuser
+ko_fi: ordinarylinuxuser

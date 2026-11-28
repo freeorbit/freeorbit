@@ -6,7 +6,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-47
 
-- Built 2026-11-28: LICENSE, LICENSES/, COPYING.md, REUSE.toml, the package fields, CONTRIBUTING, TRADEMARK, SECURITY, the code of conduct, issue templates, the fork-only DCO check, and FUNDING.yml with its entries commented out until Ken has the accounts.
+- Built 2026-11-28: LICENSE, LICENSES/, COPYING.md, REUSE.toml, the package fields, CONTRIBUTING, TRADEMARK, SECURITY, the code of conduct, issue templates, the fork-only DCO check, and FUNDING.yml listing ordinarylinuxuser on GitHub Sponsors, Liberapay, and Ko-fi.
 
 ### 19j
 
