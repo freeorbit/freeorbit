@@ -27,6 +27,7 @@ freeorbit/
   .github/ISSUE_TEMPLATE/ Bug, idea, and data issue forms
   .github/FUNDING.yml     The donation platforms
   docs/                   Steps 1 to 3: stories, flows, design, architecture
+  media/                  Shots and clips of the real app for the README, site, and video, and shots.json, their list
   AGENTS.md               Shared Claude Code and OpenCode rules for this repo
   CLAUDE.md               Imports AGENTS.md for Claude Code
   .claude/                Canonical agent skills and subagents for this repo
@@ -59,6 +60,7 @@ freeorbit/
     testdata-base/        Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
     design/               Renders the design frames, checks them, and writes the icon sheet
     release/              Version bump and check, and the update feed writer
+    capture/              Shoots media/ from the real app on a hidden display
     check/                Scripts the checks run, such as the touched packages' Rust tests
     workflow/             Updates the workflow kit to a new tag
     searxng/              A web search tool server in Docker for testing by hand, started by pnpm dev

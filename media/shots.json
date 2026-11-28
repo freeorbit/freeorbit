@@ -1,0 +1,28 @@
+[
+  {
+    "name": "catalog",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "gmail-fresh › go #/catalog"
+  },
+  {
+    "name": "uplink-move",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "gmail-move-imap-ready › go #/plugins/uplink/move"
+  },
+  {
+    "name": "downlink-request",
+    "kind": "shot",
+    "size": "1200x760",
+    "reach": "downlink-ask-details-kept › go #/plugins/downlink/requests › click \"Larkspur Rail\""
+  },
+  {
+    "name": "uplink-copying",
+    "kind": "clip",
+    "size": "1200x760",
+    "themes": ["light"],
+    "reach": "gmail-overview-running-live › go #/plugins/uplink/move › wait 8000",
+    "then": ["click \"Start copying\"", "wait 12000"]
+  }
+]

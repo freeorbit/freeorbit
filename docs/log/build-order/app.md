@@ -14,8 +14,12 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-48
 
-- One script drives the real app through `wf app run` on synthetic scenarios and writes light and dark screenshots and short clips.
-- Reruns when the UI changes, so the README, site, and video never show a stale screen.
+- Done 2026-11-28: `pnpm media:capture` shoots the real app on a hidden Xvfb display into `media/`, light and dark, with ffmpeg clips (D-APP-116, [media-capture.md](../../app/media-capture.md)).
+
+### CH-54
+
+- Research how comparable apps' READMEs, sites, and videos show the app, and storyboard Freeorbit's README hero, website, and video.
+- Each storyboarded picture becomes an entry in `media/shots.json`, so CH-49 to CH-51 build from shots the script already takes.
 
 ### CH-49
 

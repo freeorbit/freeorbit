@@ -103,6 +103,12 @@ function stopService(name, sh) {
   } else if (name === "greenmail") sh("podman", ["rm", "-f", "-t", "0", SCREEN_GREENMAIL]);
 }
 
+/** The display settings a start passes to the app when they are set, so it can run on a hidden X display. */
+export function displayEnv(from) {
+  const keys = ["GDK_BACKEND", "WEBKIT_DISABLE_DMABUF_RENDERER", "LIBGL_ALWAYS_SOFTWARE"];
+  return Object.fromEntries(keys.filter((key) => from[key]).map((key) => [key, from[key]]));
+}
+
 export async function prepare(ctx) {
   const { root, args, dataHome, appData, sh } = ctx;
   const { scenario, cache } = scenarioArgs(args);
@@ -116,6 +122,8 @@ export async function prepare(ctx) {
   }
   if (today) env.FREEORBIT_TODAY = today;
   if (ctx.env.FREEORBIT_TEST_MODEL) env.FREEORBIT_TEST_MODEL = "1";
+  // The capture script runs the app on a hidden X display (D-APP-116): pass its display settings on.
+  Object.assign(env, displayEnv(ctx.env));
   // A scenario can name test settings for the app's start, such as the
   // stand-in's update feed, in its data folder (chunk 35g).
   // A try notes what it starts in ctx.state as it goes, so stop undoes it even if a later step fails.

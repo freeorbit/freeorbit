@@ -39,6 +39,7 @@
     "check:tools": "wf tools",
     "test:times": "node tools/check/test-times.mjs",
     "kit:bump": "node tools/workflow/kit-bump.mjs",
+    "media:capture": "node tools/capture/capture.mjs",
     "release:version": "node tools/release/version.mjs",
     "release:check": "node tools/release/preflight.mjs",
     "fuzz": "cd fuzz && RUSTC_BOOTSTRAP=1 cargo fuzz run --fuzz-dir .",
