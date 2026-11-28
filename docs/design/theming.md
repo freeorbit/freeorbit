@@ -14,7 +14,11 @@ Preferences are applied last and always win. A look never changes layout: what a
 
 ## Token tiers
 
-Every value a look or theme may change is a CSS custom property, in one of three tiers. `packages/ui-kit/src/tokens.css` holds the space and layout scale and the user's preferences, and imports the default look, `packages/ui-kit/src/looks/breeze.css`, which holds Breeze's values. Another look is one more file in `looks/`, whose rules sit on `:root[data-look="<id>"]` (chunk 36a).
+Every value a look or theme may change is a CSS custom property, in one of three tiers. `packages/ui-kit/src/tokens.css` holds the space and layout scale and the user's preferences, and imports the looks.
+
+- `looks/breeze.css` holds Breeze's values on `:root`, the base every look builds on.
+- `looks/freeorbit.css` holds the default look's, on `:root` with no `data-look` and on `:root[data-look="freeorbit"]`, so frames and a new install draw it (D-DS-164).
+- Another look is one more file in `looks/`, whose rules sit on `:root[data-look="<id>"]` (chunk 36a).
 
 1. **Primitive.** The raw scales: the greys, the space steps, the radius steps, the type sizes and weights. Themes and looks set these.
 2. **Semantic.** What a value is for: `--color-surface`, `--color-text-muted`, `--space-3`, `--radius`, `--border-width`, `--font-weight-strong`. Pages and plugins read only these.

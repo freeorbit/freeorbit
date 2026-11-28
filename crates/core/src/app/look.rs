@@ -1,5 +1,6 @@
-//! The user's own look (APP-26), on top of Light or Dark and the accent
-//! (APP-22): a color scheme, density, font, text size, and corners. Each is
+//! Which built-in look draws the app (APP-39), and the user's own choices on it
+//! (APP-26), on top of Light or Dark and the accent (APP-22): a color scheme,
+//! density, font, text size, and corners. Each is
 //! a column of `app_setting`, whose default is the fresh install's. The shell sets each one
 //! as an attribute on the page root, and `tokens.css` swaps values for it.
 
@@ -41,7 +42,17 @@ macro_rules! choice {
 }
 
 choice!(
-    /// The greys behind everything. Breeze is neutral, Sage is tinted green.
+    /// The built-in look: Freeorbit, the app's own and a new install's, or
+    /// Breeze, in the style of KDE Plasma (D-DS-164).
+    LookName,
+    "look_name",
+    "'freeorbit'",
+    Freeorbit = "freeorbit",
+    Breeze = "breeze"
+);
+choice!(
+    /// The Breeze look's greys: Breeze is neutral, Sage is tinted green. The
+    /// Freeorbit look has one scheme, Deep orbit, so this waits while it is on.
     Scheme,
     "look_scheme",
     "'breeze'",
@@ -74,11 +85,12 @@ choice!(
     Large = "large"
 );
 choice!(
-    /// Corner roundness. Breeze is the default.
+    /// Corner roundness. Each look's own is the default; it is stored as
+    /// 'breeze', its name from before there was a second look (D-DS-165).
     Corners,
     "look_corners",
     "'breeze'",
-    Breeze = "breeze",
+    Own = "breeze",
     Square = "square",
     Round = "round"
 );
@@ -87,6 +99,7 @@ choice!(
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Look {
+    pub name: LookName,
     pub scheme: Scheme,
     pub density: Density,
     pub font: Font,
@@ -97,6 +110,7 @@ pub struct Look {
 /// The saved appearance, or the defaults.
 pub fn read(conn: &Connection) -> Result<Look, CoreError> {
     Ok(Look {
+        name: LookName::read(conn)?,
         scheme: Scheme::read(conn)?,
         density: Density::read(conn)?,
         font: Font::read(conn)?,
@@ -107,6 +121,7 @@ pub fn read(conn: &Connection) -> Result<Look, CoreError> {
 
 /// Save the appearance.
 pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
+    set(conn, LookName::KEY, look.name.name())?;
     set(conn, Scheme::KEY, look.scheme.name())?;
     set(conn, Density::KEY, look.density.name())?;
     set(conn, Font::KEY, look.font.name())?;
@@ -114,8 +129,9 @@ pub fn write(conn: &Connection, look: &Look) -> Result<(), CoreError> {
     set(conn, Corners::KEY, look.corners.name())
 }
 
-/// Every APP-26 key, for a reset to defaults.
+/// Every APP-26 and APP-39 key, for a reset to defaults.
 pub const KEYS: &[Setting] = &[
+    LookName::KEY,
     Scheme::KEY,
     Density::KEY,
     Font::KEY,

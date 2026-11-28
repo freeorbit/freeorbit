@@ -17,7 +17,7 @@ import {
   type Setup,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader, Panel, Progress } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { jobMeta, watchState } from "../../text/format.ts";
@@ -51,7 +51,7 @@ import styles from "./Overview.module.css";
 
 function partLink(part: string, label: string) {
   return (
-    <PartLink plugin={PLUGIN} part={part}>
+    <PartLink className={linkClass("accent")} plugin={PLUGIN} part={part}>
       {label}
     </PartLink>
   );

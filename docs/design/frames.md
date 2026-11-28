@@ -120,9 +120,9 @@ A drawing is still, and its fields hold fixed words, so `frame.css` and `shell.j
 
 ## Frames
 
-The frames are a first pass. They are expected to be redrawn as the requirements and the understanding grow. They follow the [design system](design-system.md), drawn in the [Breeze look](looks/breeze.md).
+The frames are a first pass. They are expected to be redrawn as the requirements and the understanding grow. They follow the [design system](design-system.md), drawn in the default [Freeorbit look](looks/freeorbit.md) (D-DS-164).
 
-Desktop frames are drawn for 1280 by 800, dark, in the Breeze look, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
+Desktop frames are drawn for 1280 by 800, dark, in the Freeorbit look, with one muted accent and a separate danger color for delete. Each one must also work in the smallest window, 800 by 560 (APP-25). The narrow rules live once, at the end of `frame.css`. Light is not a second copy of every frame. The shell is 220 wide on the left. The content starts 40 to the right of it. Confirmations are 540-wide dialogs over a dimmed screen. The page behind a dialog is drawn as plain placeholder blocks.
 
 Each frame sits in its section's folder: `frames/<area>/<section>/<frame>.html`, where the section is its `##` heading in the screen list as a slug, such as `ask-and-send` for "Ask and send". `pnpm doc:check` fails a frame or PNG outside its section's folder, so moving a row to another section means moving its files too. Tools find a frame by name, so nothing else needs its folder.
 
@@ -146,4 +146,4 @@ Each area's review folder has a `storyboard.md`: a contents line with each secti
 - [docs/design/review/uplink](review/uplink), [storyboard](review/uplink/storyboard.md)
 - [docs/design/review/downlink](review/downlink), [storyboard](review/downlink/storyboard.md)
 
-How a frame looks and the icon sizes are in the [Breeze look](looks/breeze.md). Each piece's HTML is in the gallery, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.
+How a frame looks is in the [Freeorbit look](looks/freeorbit.md), and the icon sizes, which every look shares, in the [Breeze look](looks/breeze.md). Each piece's HTML is in the gallery, `shared/pieces.html`. An icon is `<span class="i i-mail"></span>`, with `md` (18px) or `lg` (22px). A frame that needs a new icon adds its name to `tools/design/icons.mjs` and runs it.

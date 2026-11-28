@@ -24,6 +24,22 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-28: the README on the launch direction, with `catalog` as its hero until CH-51's loop, and `media/social-preview.png` for Ken to upload under the repo's Settings.
 
+### CH-57
+
+- Done 2026-11-29: the Freeorbit look as the default, with Breeze kept and the Look choice in Settings ([freeorbit.md](../../design/looks/freeorbit.md)).
+
+### CH-58
+
+- The motion of D-DS-168 on the scale of D-DS-167, built on transform and opacity, each with a still fallback, and checked at a low frame rate.
+- A Reduce motion switch under Appearance, following the system until changed (D-APP-129).
+- `media/` is shot again after CH-59's icons, so the README, site, and video show both.
+
+### CH-59
+
+- Choose the key icons with Ken, by where each shows and what it means, then draw them for the Freeorbit look (D-DS-169).
+- The look picks a glyph per concept; Breeze, and every icon not chosen, stays Lucide.
+- `media/` is shot again after it, with CH-58's motion.
+
 ### CH-50
 
 - Done 2026-11-28: freeorbit.org in Astro from `site/`, in the Freeorbit look ([website.md](../../app/website.md)), published by `site.yml` beside the update feed.

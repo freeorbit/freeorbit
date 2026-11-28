@@ -125,3 +125,26 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
+
+/* The Look choice: one card a look, each with its small picture (APP-39.3). */
+.looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.lookPicture {
+  display: block;
+  border-radius: var(--radius-small);
+}
+
+.lookDetail {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.oneScheme {
+  color: var(--color-text-secondary);
+}

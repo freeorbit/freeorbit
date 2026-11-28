@@ -21,6 +21,7 @@ import { scopedName } from "./kit-css.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const ICONS = join(ROOT, "docs/design/frames/shared/icons.css");
+const SHEETS = ["kit.css", "pages.css"].map((name) => join(ROOT, "docs/design/frames/shared", name));
 const PANEL = 'aside[aria-label="Assistant"]';
 
 /** Each screen list in the project: the app's and each plugin's. */
@@ -107,15 +108,22 @@ export function splice(html, body, part = "main") {
   return `${html.slice(0, start)}\n${breakLines(body.trim())}\n${html.slice(end)}`;
 }
 
+/** The data attributes a frame's styles read, such as `data-swatch`, so the
+ *  capture keeps them while it drops the app's own. */
+export function styledData(css) {
+  return [...new Set([...css.matchAll(/\[(data-[a-z0-9-]+)/g)].map((m) => m[1]))].sort();
+}
+
 /**
  * Runs in the app's page: takes `root`, keeps form values as attributes,
  * draws each Lucide icon as the frames' span, and drops what a frame does not
  * write. Returns the markup and, for each module hash, the style file holding
  * most of its classes (a `composes` copies a few into other files).
  */
-export function pageScript(root, icons) {
+export function pageScript(root, icons, styled = []) {
   return `(() => {
   const known = new Set(${JSON.stringify(icons)});
+  const styled = new Set(${JSON.stringify(["data-index", "data-gap", ...styled])});
   const counts = {};
   for (const s of document.querySelectorAll("style[data-vite-dev-id]")) {
     const path = s.getAttribute("data-vite-dev-id");
@@ -156,7 +164,7 @@ export function pageScript(root, icons) {
     const keepStyle = /_(?:bar|progress)_/.test(el.getAttribute("class") || "") && /width/.test(el.getAttribute("style") || "");
     if (!keepStyle) el.removeAttribute("style");
     for (const a of [...el.attributes]) {
-      if (a.name.startsWith("data-") && a.name !== "data-index" && a.name !== "data-gap") el.removeAttribute(a.name);
+      if (a.name.startsWith("data-") && !styled.has(a.name)) el.removeAttribute(a.name);
       if (["tabindex", "aria-activedescendant", "aria-controls", "aria-describedby", "aria-labelledby"].includes(a.name)) el.removeAttribute(a.name);
     }
   }
@@ -179,7 +187,7 @@ function capture(name, parts) {
   app("start", "--fresh", "--scenario", scenario);
   try {
     const roots = { main: "main", panel: PANEL };
-    const out = app("run", ...steps, ...parts.map((part) => `eval ${pageScript(roots[part], icons).replace(/\n/g, " ")}`));
+    const out = app("run", ...steps, ...parts.map((part) => `eval ${pageScript(roots[part], icons, styledData(SHEETS.map((sheet) => readFileSync(sheet, "utf8")).join("\n"))).replace(/\n/g, " ")}`));
     const failed = out.split("\n").filter((line) => line.startsWith("FAIL"));
     if (failed.length) throw new Error(`The Reach failed:\n${failed.join("\n").slice(0, 600)}`);
     return parts.map((part, i) => {

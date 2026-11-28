@@ -1,6 +1,8 @@
 # The Breeze look
 
-The first look, and the default (APP-39). It holds the values that [the design system](../design-system.md) leaves to a look: the typeface and its sizes, the colors of its themes, corners, depth, icons, how each piece is drawn, and each state and motion.
+The first look, in the style of KDE Plasma, and since CH-57 the second built-in one: [Freeorbit](freeorbit.md) is the default (APP-39, D-DS-164). Its values are the base every look builds on.
+
+It holds the values that [the design system](../design-system.md) leaves to a look: the typeface and its sizes, the colors of its themes, corners, depth, icons, how each piece is drawn, and each state and motion.
 
 Its values are in `packages/ui-kit/src/looks/breeze.css`, by the tiers in [theming.md](../theming.md): its themes' colors, the shape and type values, and the component tokens where Breeze differs from a flat default, such as its gradient button fill. It never changes what a screen holds or where.
 
@@ -28,7 +30,7 @@ Body text has a line height of 1.45.
 
 ## Color
 
-Blue on neutral greys, as in KDE Breeze. Dark is the default and what the frames show, with Breeze Dark greys. Light uses Breeze Light greys and a darker blue. The greys are the same for every accent (Blue, Sage, Violet, Amber), so changing the accent never retints the page. Its other theme, Sage, tints the greys toward green (APP-26).
+Blue on neutral greys, as in KDE Breeze. Dark is the default, with Breeze Dark greys. Light uses Breeze Light greys and a darker blue. The greys are the same for every accent (Blue, Sage, Violet, Amber), so changing the accent never retints the page. Its other theme, Sage, tints the greys toward green (APP-26).
 
 | Role | Dark | Light | Rule |
 | --- | --- | --- | --- |
@@ -73,7 +75,7 @@ Group box frames use the strong line, which is decoration and does not need 3:1.
 | `--radius-large` | 5px | Group boxes and cards. |
 | `--radius-dialog` | 8px | Dialogs. |
 
-Corners come in three variants of this look: Square, Breeze, and Round (APP-26). Breeze is the default.
+Corners come in three variants of this look: Square, its own, and Round (APP-26). Its own is the default.
 
 - A group box has a 1px frame with its title set into the top edge, as in Breeze. Its status and a Suggested next mark sit on the same edge.
 - Depth on dark comes from a lighter surface, not a shadow. A small shadow is allowed on cards, a larger one only on dialogs and menus.

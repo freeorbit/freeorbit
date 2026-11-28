@@ -818,6 +818,29 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
 }
+
+/* The Look choice: one card a look, each with its small picture (APP-39.3). */
+.app-Settings-looks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.app-Settings-lookPicture {
+  display: block;
+  border-radius: var(--radius-small);
+}
+
+.app-Settings-lookDetail {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.app-Settings-oneScheme {
+  color: var(--color-text-secondary);
+}
 /* The overview fills the window, so its blocks share the height, as dr-overview draws them. */
 .dr-Overview-page {
   display: flex;

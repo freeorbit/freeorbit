@@ -183,14 +183,15 @@
 .fo-Button-primary {
   border-color: var(--color-accent);
   background: var(--button-fill-primary, var(--color-accent-soft));
+  color: var(--button-text-primary, var(--color-text));
 }
 
 .fo-Button-primary:is(:hover, [data-show~="hover"]):not(:disabled) {
-  background: var(--color-accent-soft);
+  background: var(--button-fill-primary-hover, var(--color-accent-soft));
 }
 
 .fo-Button-primary:is(:active, [data-show~="pressed"]):not(:disabled) {
-  background: var(--color-pressed-accent);
+  background: var(--button-fill-primary-pressed, var(--color-pressed-accent));
 }
 
 .fo-Button-danger {

@@ -2,8 +2,8 @@ use std::sync::Arc;
 
 use freeorbit_core::{
     storage, Accent, AppState, Appearance, Core, CoreError, Corners, Density, Font,
-    LaunchWhenPaused, Look, MemorySecrets, PermissionError, Scheme, SecretStore, TestFolderSecrets,
-    TextSize,
+    LaunchWhenPaused, Look, LookName, MemorySecrets, PermissionError, Scheme, SecretStore,
+    TestFolderSecrets, TextSize,
 };
 use freeorbit_plugin_api::{Capability, JobState, Plugin};
 
@@ -175,11 +175,12 @@ fn a_fresh_install_has_everything_off() {
             appearance: Appearance::Dark,
             accent: Accent::Blue,
             look: Look {
+                name: LookName::Freeorbit,
                 scheme: Scheme::Breeze,
                 density: Density::Comfortable,
                 font: Font::Noto,
                 text_size: TextSize::Normal,
-                corners: Corners::Breeze,
+                corners: Corners::Own,
             },
             launch_when_paused: LaunchWhenPaused::Ask,
         }
@@ -216,6 +217,7 @@ fn the_look_is_remembered_and_reset_puts_every_appearance_choice_back() {
     let core = open(dir.path());
     let fresh = core.app_state().unwrap();
     let look = Look {
+        name: LookName::Breeze,
         scheme: Scheme::Sage,
         density: Density::Compact,
         font: Font::System,
