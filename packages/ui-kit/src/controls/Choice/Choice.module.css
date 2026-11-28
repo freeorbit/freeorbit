@@ -59,18 +59,10 @@
   background: var(--color-accent);
 }
 
-/* Mixed: some rows of the list this box heads are ticked (D-DS-068). */
-.native:indeterminate + .box::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: var(--check-dash, 8px);
-  height: 0;
-  margin: auto;
-  border-top: var(--border-width-strong) solid var(--color-on-accent);
-}
-
-.native:checked:not(:indeterminate) + .box::after {
+/* The tick: always there, clipped away until ticked, so ticking draws it in
+   from its foot (D-DS-170). A transition runs only on a change, so a list that
+   opens ticked stays still. */
+.box::after {
   content: "";
   position: absolute;
   left: 4px;
@@ -80,6 +72,24 @@
   border: solid var(--color-on-accent);
   border-width: 0 var(--border-width-mark) var(--border-width-mark) 0;
   transform: rotate(45deg);
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--motion-quick) var(--ease-out);
+}
+
+.native:checked:not(:indeterminate) + .box::after {
+  clip-path: inset(0);
+}
+
+/* Mixed: some rows of the list this box heads are ticked (D-DS-068). */
+.native:indeterminate + .box::after {
+  inset: 0;
+  width: var(--check-dash, 8px);
+  height: 0;
+  margin: auto;
+  border-width: var(--border-width-strong) 0 0;
+  transform: none;
+  clip-path: none;
+  transition: none;
 }
 
 /* The frames' `.radio`. */

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import styles from "./Progress.module.css";
 
 /** A fill's color: a status, the accent, or the done color's lighter steps for a share of done, such as the checklist's. */
@@ -34,8 +36,13 @@ export function Progress({
   decorative?: boolean;
   className?: string;
 }) {
-  const share = (part: number) => (max > 0 ? `${Math.max(0, Math.min(100, (part / max) * 100))}%` : "0%");
+  const share = (part: number) => (max > 0 ? Math.max(0, Math.min(1, part / max)) : 0);
   const fills = segments ?? [{ value, tone }];
+  // Each fill is a layer as wide as the bar, scaled to its running total, so a
+  // change moves by transform alone (PERF-090). The largest comes first, so each
+  // earlier share is drawn over it.
+  let total = 0;
+  const layers = fills.map((fill) => ({ tone: fill.tone, upTo: share((total += fill.value)) })).reverse();
   const reading = decorative
     ? { "aria-hidden": true }
     : segments
@@ -46,9 +53,10 @@ export function Progress({
   return (
     <div className={[styles.bar, className].filter(Boolean).join(" ")} {...reading}>
       {busy && <span className={`${styles[tone]} ${styles.moving}`} />}
-      {!busy && fills.map((fill, n) => (
-        <span key={n} className={styles[fill.tone]} style={{ width: share(fill.value) }} />
-      ))}
+      {!busy &&
+        layers.map((layer, n) => (
+          <span key={n} className={styles[layer.tone]} style={{ "--share": String(layer.upTo) } as CSSProperties} />
+        ))}
     </div>
   );
 }

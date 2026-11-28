@@ -30,9 +30,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-58
 
-- The motion of D-DS-168 on the scale of D-DS-167, built on transform and opacity, each with a still fallback, and checked at a low frame rate.
-- A Reduce motion switch under Appearance, following the system until changed (D-APP-129).
-- `media/` is shot again after CH-59's icons, so the README, site, and video show both.
+- Done 2026-11-29: calm motion and the Reduce motion switch ([states.md](../../design/states.md#motion)); the screen review deferred.
 
 ### CH-59
 

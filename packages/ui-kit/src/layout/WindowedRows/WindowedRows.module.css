@@ -1,5 +1,10 @@
 /* A list that builds only its rows in view (D-DS-138). In a page's flex
    column, the room of the rows not built must keep its height. */
+/* Rows come and go here as the list scrolls, so none fades in (D-DS-168). */
+.windowed {
+  --row-appear: none;
+}
+
 .windowed > * {
   flex: none;
 }

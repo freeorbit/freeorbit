@@ -53,13 +53,27 @@
   margin-top: var(--space-2);
 }
 
-/* Loading waits, so a fast load never flashes it: hidden for the wait, then shown at once. */
+/* Loading waits, so a fast load never flashes it: hidden for the wait, then
+   shown at once, and from then on a slow pulse says it is still at work
+   (D-DS-168). With reduced motion it only waits. */
 .loading {
+  animation:
+    appear var(--motion-wait) step-end both,
+    pulse var(--motion-pulse) var(--ease-in-out) var(--motion-wait) infinite alternate;
+}
+
+:global(:root[data-motion="reduce"]) .loading {
   animation: appear var(--motion-wait) step-end both;
 }
 
 @keyframes appear {
   from {
     visibility: hidden;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.6;
   }
 }

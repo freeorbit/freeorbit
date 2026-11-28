@@ -174,10 +174,8 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fo-Button-busyMark {
-    animation: none;
-  }
+:root[data-motion="reduce"] .fo-Button-busyMark {
+  animation: none;
 }
 
 .fo-Button-primary {
@@ -370,6 +368,7 @@
 }
 /* The frames' `.progress`: a framed bar, filled in a status color (MOD-099). */
 .fo-Progress-bar {
+  position: relative;
   display: flex;
   height: var(--progress-height, 8px);
   overflow: hidden;
@@ -378,8 +377,14 @@
   background: var(--progress-fill, var(--color-bg));
 }
 
+/* A fill is a layer as wide as the bar, scaled from its start to its share,
+   so moving to a new value costs no layout (D-DS-168, PERF-090). */
 .fo-Progress-bar > span {
-  flex: none;
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--share, 1));
+  transition: transform var(--motion-gentle) var(--motion-ease);
 }
 
 .fo-Progress-done {
@@ -409,7 +414,7 @@
 /* How far is not known: one fill, a third of the bar, moves along it. It is
    as wide as the bar, scaled down and slid by a transform alone, so moving
    it costs no layout (PERF-061). */
-.fo-Progress-moving {
+.fo-Progress-bar > .fo-Progress-moving {
   width: 100%;
   transform-origin: left;
   transform: scaleX(var(--progress-moving-share, 0.35));
@@ -422,11 +427,9 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fo-Progress-moving {
-    transform: translateX(calc(50% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
-    animation: none;
-  }
+:root[data-motion="reduce"] .fo-Progress-bar > .fo-Progress-moving {
+  transform: translateX(calc(50% * (1 - var(--progress-moving-share, 0.35)))) scaleX(var(--progress-moving-share, 0.35));
+  animation: none;
 }
 /* What a pane shows when it has nothing to list, is loading, has failed, or
    is paused (D-DS-067): a column centered in its pane. */
@@ -483,14 +486,28 @@
   margin-top: var(--space-2);
 }
 
-/* Loading waits, so a fast load never flashes it: hidden for the wait, then shown at once. */
+/* Loading waits, so a fast load never flashes it: hidden for the wait, then
+   shown at once, and from then on a slow pulse says it is still at work
+   (D-DS-168). With reduced motion it only waits. */
 .fo-Placeholder-loading {
+  animation:
+    fo-Placeholder-appear var(--motion-wait) step-end both,
+    fo-Placeholder-pulse var(--motion-pulse) var(--ease-in-out) var(--motion-wait) infinite alternate;
+}
+
+:root[data-motion="reduce"] .fo-Placeholder-loading {
   animation: fo-Placeholder-appear var(--motion-wait) step-end both;
 }
 
 @keyframes fo-Placeholder-appear {
   from {
     visibility: hidden;
+  }
+}
+
+@keyframes fo-Placeholder-pulse {
+  to {
+    opacity: 0.6;
   }
 }
 /* Why a value or an action was refused (D-DS-102): the "!" mark on the first
@@ -712,6 +729,8 @@
   flex-direction: column;
   gap: var(--space-2);
   padding: 0 var(--space-4) var(--space-3) var(--space-7);
+  /* A section opening rises in (D-DS-168). */
+  animation: var(--appear-open);
 }
 
 .fo-Guide-steps {
@@ -868,6 +887,8 @@
   gap: var(--space-4);
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
+  /* A row arriving fades and rises in (D-DS-168); a windowed list turns it off. */
+  animation: var(--row-appear, var(--appear-rise));
 }
 
 .fo-Box-compact {
@@ -1007,14 +1028,9 @@
   border-radius: var(--radius-small);
   background: transparent;
   content: "";
-  transition: background var(--motion-fast) var(--motion-ease);
+  transition: background var(--motion-quick) var(--motion-ease);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fo-PaneHandle-handle::after {
-    transition: none;
-  }
-}
 
 .fo-PaneHandle-handle:is(:hover, [data-show~="hover"])::after,
 .fo-PaneHandle-handle[data-dragging]::after {
@@ -1141,6 +1157,17 @@
 .fo-Status-none,
 .fo-Status-skipped {
   color: var(--color-text-muted);
+}
+
+/* Just turned Done: the mark draws in from its left edge (D-DS-170). */
+.fo-Status-turned :is(svg, .i) {
+  animation: fo-Status-fo-draw var(--motion-quick) var(--ease-out);
+}
+
+@keyframes fo-Status-fo-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 /* At full width the part fills the window: the steps stay put and only the
    open step scrolls, so a tall step never carries the steps away. */
@@ -1353,6 +1380,23 @@
 .fo-OverviewBlock-block {
   display: flex;
   flex-direction: column;
+}
+
+/* A milestone: the part just turned Done, so it glows once (D-DS-170). The
+   shadow is fixed on a layer of its own, and only that layer's opacity moves. */
+.fo-OverviewBlock-milestone {
+  position: relative;
+}
+
+.fo-OverviewBlock-milestone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--color-accent) 35%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  animation: var(--appear-milestone);
 }
 
 .fo-OverviewBlock-suggestedLabel {
@@ -2025,6 +2069,8 @@
   color: var(--color-text);
 }
 .fo-SelectableRow-row {
+  /* A row arriving fades and rises in (D-DS-168); a windowed list turns it off. */
+  animation: var(--row-appear, var(--appear-rise));
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -2275,7 +2321,7 @@
   height: var(--switch-knob-size, var(--mark-size));
   border-radius: var(--radius-round);
   background: var(--color-text-secondary);
-  transition: transform var(--motion-fast) var(--motion-ease);
+  transition: transform var(--motion-quick) var(--motion-ease);
 }
 
 .fo-Switch-on .fo-Switch-knob {
@@ -2283,11 +2329,6 @@
   background: var(--color-accent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fo-Switch-knob {
-    transition: none;
-  }
-}
 /* Tick boxes, radios, option cards, and joined buttons, as the frames draw them. */
 .fo-Choice-choice {
   position: relative;
@@ -2349,18 +2390,10 @@
   background: var(--color-accent);
 }
 
-/* Mixed: some rows of the list this box heads are ticked (D-DS-068). */
-.fo-Choice-native:indeterminate + .fo-Choice-box::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: var(--check-dash, 8px);
-  height: 0;
-  margin: auto;
-  border-top: var(--border-width-strong) solid var(--color-on-accent);
-}
-
-.fo-Choice-native:checked:not(:indeterminate) + .fo-Choice-box::after {
+/* The tick: always there, clipped away until ticked, so ticking draws it in
+   from its foot (D-DS-170). A transition runs only on a change, so a list that
+   opens ticked stays still. */
+.fo-Choice-box::after {
   content: "";
   position: absolute;
   left: 4px;
@@ -2370,6 +2403,24 @@
   border: solid var(--color-on-accent);
   border-width: 0 var(--border-width-mark) var(--border-width-mark) 0;
   transform: rotate(45deg);
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--motion-quick) var(--ease-out);
+}
+
+.fo-Choice-native:checked:not(:indeterminate) + .fo-Choice-box::after {
+  clip-path: inset(0);
+}
+
+/* Mixed: some rows of the list this box heads are ticked (D-DS-068). */
+.fo-Choice-native:indeterminate + .fo-Choice-box::after {
+  inset: 0;
+  width: var(--check-dash, 8px);
+  height: 0;
+  margin: auto;
+  border-width: var(--border-width-strong) 0 0;
+  transform: none;
+  clip-path: none;
+  transition: none;
 }
 
 /* The frames' `.radio`. */
@@ -2672,6 +2723,11 @@
 }
 /* A list that builds only its rows in view (D-DS-138). In a page's flex
    column, the room of the rows not built must keep its height. */
+/* Rows come and go here as the list scrolls, so none fades in (D-DS-168). */
+.fo-WindowedRows-windowed {
+  --row-appear: none;
+}
+
 .fo-WindowedRows-windowed > * {
   flex: none;
 }
@@ -2710,6 +2766,7 @@
 }
 
 .fo-PageTabs-tab {
+  position: relative;
   margin-bottom: calc(-1 * var(--border-width));
   border: 0;
   border-bottom: var(--tab-indicator, var(--border-width-strong)) solid transparent;
@@ -2727,8 +2784,25 @@
 }
 
 .fo-PageTabs-tab[aria-selected="true"] {
-  border-bottom-color: var(--color-accent);
   color: var(--color-text);
+}
+
+/* The indicator: a bar under the chosen tab that grows in as the last one
+   shrinks away, so the choice reads as moving (D-DS-168). */
+.fo-PageTabs-tab::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(-1 * var(--tab-indicator, var(--border-width-strong)));
+  left: 0;
+  height: var(--tab-indicator, var(--border-width-strong));
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+.fo-PageTabs-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
 }
 
 .fo-PageTabs-tab:is(:focus-visible, [data-show~="focus"]) {

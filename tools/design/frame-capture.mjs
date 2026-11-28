@@ -161,7 +161,8 @@ export function pageScript(root, icons, styled = []) {
     svg.replaceWith(span);
   }
   for (const el of clone.querySelectorAll("*")) {
-    const keepStyle = /_(?:bar|progress)_/.test(el.getAttribute("class") || "") && /width/.test(el.getAttribute("style") || "");
+    /* A progress fill's share, as a layer scaled to its running total (PERF-090). */
+    const keepStyle = /--share/.test(el.getAttribute("style") || "");
     if (!keepStyle) el.removeAttribute("style");
     for (const a of [...el.attributes]) {
       if (a.name.startsWith("data-") && !styled.has(a.name)) el.removeAttribute(a.name);

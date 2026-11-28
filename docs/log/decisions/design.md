@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-171 | 2026-11-29 | In the Freeorbit look a tick box keeps 3px corners, a rounded square, so it never reads as a radio's circle; the look's other corners stay as they are. | Ken, ch58-tick-box page, 2026-11-29: shape is the cue between a tick box and a radio. | active |
+| D-DS-170 | 2026-11-29 | The milestone glow shows when a plugin part turns Done on its overview and when a move finishes; every checkbox, and a row turning Done, draws its tick. | Rare enough to mean something over weeks, and one tick rule everywhere. Ken, CH-58, 2026-11-29. | active |
 | D-DS-169 | 2026-11-29 | The Freeorbit look draws a few key icons of its own, hand-drawn for its space theme, chosen at CH-59's start; the rest stay Lucide, and Breeze keeps today's set. | Ken, 2026-11-29: the look's character where it shows most, and the plain set for clarity elsewhere. | active |
 | D-DS-168 | 2026-11-29 | Motion adds page and tab crossfades, list items arriving and leaving, a drawn tick, a rare milestone glow, smooth progress, expand and collapse, and a loading pulse, in both looks. | Each explains a change within 400ms, with transform and opacity only; no count-ups or bounce (research/motion.md). Ken, 2026-11-29. | active |
 | D-DS-167 | 2026-11-29 | Motion tokens become a five-step scale: fast 100, quick 150, base 200, gentle 300, slow 400ms, easing out to enter and in to leave. | The new patterns need more than two steps, and one scale keeps every piece on the same rhythm. Ken, 2026-11-29. | active |

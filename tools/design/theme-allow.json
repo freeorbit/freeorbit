@@ -8,8 +8,8 @@
     "plugins/uplink/ui/src/pages/prepare/Prepare.module.css .sizeList padding-left": "A list indent in ems, which follows the text size: layout.",
     "packages/ui-kit/src/controls/Choice/Choice.module.css .native width": "The browser's own checkbox, kept for the keyboard and hidden under the drawn one.",
     "packages/ui-kit/src/controls/Choice/Choice.module.css .native height": "The browser's own checkbox, kept for the keyboard and hidden under the drawn one.",
-    "packages/ui-kit/src/controls/Choice/Choice.module.css .native:checked:not(:indeterminate) + .box::after width": "The tick's own shape inside the box.",
-    "packages/ui-kit/src/controls/Choice/Choice.module.css .native:checked:not(:indeterminate) + .box::after height": "The tick's own shape inside the box."
+    "packages/ui-kit/src/controls/Choice/Choice.module.css .box::after width": "The tick's own shape inside the box.",
+    "packages/ui-kit/src/controls/Choice/Choice.module.css .box::after height": "The tick's own shape inside the box."
   },
   "sizes": {
     "app": 16,

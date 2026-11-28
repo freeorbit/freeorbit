@@ -1,5 +1,5 @@
 /*
- * The Breeze look (docs/design/looks/breeze.md): the default look, and its
+ * The Breeze look (docs/design/looks/breeze.md): the base every look builds on, and its
  * themes, Breeze and Sage, each dark and light. It sets the primitive and
  * semantic values a look owns: greys, status colors, shadows, the typeface,
  * corners and their variants, border widths, weights, letter spacing, line
@@ -96,20 +96,32 @@
   /* A refused value's border. Never the danger color. */
   --color-refused: var(--color-text-secondary);
 
-  --motion-fast: 150ms;
+  /* The motion scale (D-DS-167): press and tick feedback; state changes, leaving,
+     and crossfades; what opens and arrives; what expands and progress; and a
+     milestone, the most any motion takes. */
+  --motion-fast: 100ms;
+  --motion-quick: 150ms;
+  --motion-base: 200ms;
+  --motion-gentle: 300ms;
+  --motion-slow: 400ms;
+  /* Easing out to enter and change, in to leave, and both for what moves on screen. */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.3, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.33, 0, 0.67, 1);
   /* A state change: a piece's border, fill, and text color ease together (docs/design/states.md). */
   --transition-state:
-    border-color var(--motion-fast) var(--motion-ease), background-color var(--motion-fast) var(--motion-ease),
-    color var(--motion-fast) var(--motion-ease);
-  /* A dialog, an open list, or a calendar fading in, and how far it rises. */
-  --motion-slow: 200ms;
+    border-color var(--motion-quick) var(--motion-ease), background-color var(--motion-quick) var(--motion-ease),
+    color var(--motion-quick) var(--motion-ease);
+  /* How far what opens or arrives rises as it fades in. */
   --motion-rise: 4px;
+  /* A loading placeholder's slow pulse, once its wait is over. */
+  --motion-pulse: 1.6s;
   /* One turn of a busy mark, and one pass of a progress bar whose end is not known. */
   --motion-turn: 1s;
   --motion-progress: 1.2s;
   /* How long a loading placeholder waits, so a fast load never flashes it. */
   --motion-wait: 300ms;
-  --motion-ease: ease-out;
+  --motion-ease: var(--ease-out);
 
   /* How Breeze draws its pieces: framed buttons and combo boxes with a faint
      top-to-bottom gradient, the default button tinted (component tokens). */

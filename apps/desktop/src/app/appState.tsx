@@ -18,9 +18,10 @@ import {
   type PluginSummary_Serialize as PluginSummary,
 } from "@freeorbit/plugin-client";
 
-import { LoadFailed, Placeholder } from "@freeorbit/ui-kit";
+import { LoadFailed, Placeholder, useSystemReducedMotion } from "@freeorbit/ui-kit";
 
 import styles from "./appState.module.css";
+import { hasSchemes, motionReduced } from "./lookRules.ts";
 
 interface Loaded {
   state: AppState;
@@ -42,6 +43,8 @@ interface AppStateValue extends Loaded {
   /** Remember a place the page just saved, so the next guard sees it. */
   notePlace: (place: JourneyPlace) => void;
   refresh: () => Promise<void>;
+  /** Whether motion is reduced now, from the switch or the system (APP-26.14). */
+  reducedMotion: boolean;
 }
 
 const Context = createContext<AppStateValue | null>(null);
@@ -60,6 +63,7 @@ async function load(): Promise<Loaded> {
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const systemReduced = useSystemReducedMotion();
   const latest = useRef<AppState | null>(null);
   const placeRef = useRef<JourneyPlace | null>(null);
   const pausedRef = useRef<PausedJourney[]>([]);
@@ -123,15 +127,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   root.look = loaded.state.look.name;
   root.appearance = loaded.state.appearance;
   root.accent = loaded.state.accent;
-  if (loaded.state.look.name === "breeze") root.scheme = loaded.state.look.scheme;
+  if (hasSchemes(loaded.state.look.name)) root.scheme = loaded.state.look.scheme;
   else delete root.scheme;
   root.density = loaded.state.look.density;
   root.font = loaded.state.look.font;
   root.textSize = loaded.state.look.textSize;
   root.corners = loaded.state.look.corners;
+  // Reduce motion follows the system until it is turned on or off (APP-26.14).
+  const reducedMotion = motionReduced(loaded.state.look.motion, systemReduced);
+  root.motion = reducedMotion ? "reduce" : "full";
 
   return (
-    <Context.Provider value={{ ...loaded, getState, getPlace, getPaused, setState, notePlace, refresh }}>
+    <Context.Provider value={{ ...loaded, getState, getPlace, getPaused, setState, notePlace, refresh, reducedMotion }}>
       {children}
     </Context.Provider>
   );

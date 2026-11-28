@@ -51,6 +51,8 @@
   gap: var(--space-4);
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3) var(--space-2) var(--row-indent, var(--space-3));
+  /* A row arriving fades and rises in (D-DS-168); a windowed list turns it off. */
+  animation: var(--row-appear, var(--appear-rise));
 }
 
 .compact {

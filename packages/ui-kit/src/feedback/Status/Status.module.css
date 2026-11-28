@@ -31,3 +31,14 @@
 .skipped {
   color: var(--color-text-muted);
 }
+
+/* Just turned Done: the mark draws in from its left edge (D-DS-170). */
+.turned :is(svg, :global(.i)) {
+  animation: fo-draw var(--motion-quick) var(--ease-out);
+}
+
+@keyframes fo-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}

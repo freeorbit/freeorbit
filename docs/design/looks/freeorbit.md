@@ -76,6 +76,7 @@ Faint fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
 | Token | Value | Use |
 | --- | --- | --- |
 | `--radius-small` | 6px | Chips, tags. |
+| `--check-radius` | 3px | A tick box, so it never reads as a radio (D-DS-171). |
 | `--radius` | 10px | Buttons, fields. |
 | `--radius-large` | 12px | Cards, panels. |
 | `--radius-window` | 14px | A screenshot's window frame. |
@@ -85,7 +86,9 @@ Faint fails 4.5:1 and is for decoration and disabled text only, as in Breeze.
 
 ## Motion
 
-Calm, and none at all with reduced motion (D-APP-125).
+In the app, the Freeorbit look moves as Breeze does, on the one scale of D-DS-167 ([states.md](../states.md#motion), D-DS-168).
+
+On the site, calm, and none at all with reduced motion (D-APP-125).
 
 - Sections fade and rise 12px as they scroll in, once, over 500ms.
 - The orbit turns slowly, one lap in 120s or more, and the stars do not twinkle.

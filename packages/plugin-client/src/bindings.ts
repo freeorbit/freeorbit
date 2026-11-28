@@ -2338,6 +2338,7 @@ export type Look = {
 	font: Font,
 	textSize: TextSize,
 	corners: Corners,
+	motion: Motion,
 };
 
 /**
@@ -2478,6 +2479,12 @@ export type MonthSpend = {
 	/**  The part of `cents` that is an estimate, for a reply cut off with no usage. */
 	estimatedCents: number,
 };
+
+/**
+ *  Reduce motion (APP-26.14): the system's own setting until the user
+ *  turns it on or off (D-APP-129).
+ */
+export type Motion = "system" | "reduce" | "full";
 
 export type MoveItem = "mail" | "contacts" | "calendar";
 

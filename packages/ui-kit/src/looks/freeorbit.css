@@ -57,6 +57,8 @@
   --radius-dialog: 16px;
 
   --color-shade: #02050c;
+  /* A tick box stays a rounded square, so it never reads as a radio's circle. */
+  --check-radius: 3px;
 
   /* How Freeorbit draws its pieces: flat fills, a solid primary button in the
      accent, and cards a step lighter than the page (component tokens). */

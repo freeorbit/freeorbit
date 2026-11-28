@@ -434,6 +434,7 @@ Acceptance:
 - Changing them does not change plugin data, a journey, or whether AI is on.
 - The step finishes with AI off.
 - Making, editing, or importing my own color scheme is not part of this step; community themes are APP-40 to APP-43. Neither is picking any installed font, or setting spacing and corners with a slider.
+- Reduce motion: Off or On, and it follows my system's setting until I change it. With it on, nothing slides, rises, or draws itself; colors still change and progress still shows.
 
 ## Looks and themes
 
