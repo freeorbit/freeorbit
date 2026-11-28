@@ -41,7 +41,7 @@ In build order: the top row is next. The scope lists behind a row are in its are
 | CH-50 | Website | none | App | freeorbit.org's site in its public repo: landing, downloads, privacy, donate, and short docs, with no trackers. | None | Not started | Waits on 19j's site repo and CH-48. Its generator is Step 3. |
 | CH-51 | Promo video | none | App | A scripted pipeline from CH-48's shots: a muted hero loop and a 1 to 2 minute explainer with captions. | None | Not started | Waits on CH-48. Voice, composer, and music are Step 3. |
 | CH-52 | Support in the app | none | App | A Support entry in About and at most one notice a year, as D-APP-104 says. | None | Not started | Blocked: needs its story and frames (Steps 1 and 2) first. |
-| CH-53 | Go public | none | App | The repo made public, the NLnet Restack application, and the launch posts. | None | Not started | Waits on CH-47 to CH-52 and 19j. NLnet's next round is in January (D-APP-103). |
+| CH-53 | Go public | none | App | The repo made public with private vulnerability reporting turned on, the NLnet Restack application, and the launch posts. | None | Not started | Waits on CH-47 to CH-52 and 19j. NLnet's next round is in January (D-APP-103). |
 | 36 | Looks and themes | APP-26, APP-39 to APP-43 | App | Looks over themes: Breeze first, community looks and themes, and the theme format and check. | None | Not started | Blocked: waits on Step 2 frames and Step 3 architecture for APP-39 to APP-43. |
 
 ## Area details
