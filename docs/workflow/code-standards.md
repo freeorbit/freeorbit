@@ -152,6 +152,7 @@ How the kit's rules apply here, and the rules only this app has.
   - SEC-NET: a host the product declares is one the plugin's manifest lists. A pinned public download is a model or its runner (changed 2026-11-08, SEC-058).
   - SEC-SECRET: the secret store is the OS keychain, and the databases are each plugin's SQLite file. Personal data includes mail text, addresses, and service names.
   - SEC-INJECT covers IMAP and SMTP commands. SEC-STORE covers the data folder.
+  - SEC-SUPPLY: a CI secret is never in reach of a step that runs dependency code. A job that installs or builds holds no secret, and a deploy job runs only our own code on what the build left (added 2026-11-28, STD-021).
 - **When each rule came in here.** Rules with no date were in the first version.
   - SEC-PROMPT, SEC-TRUST, SEC-INJECT, SEC-CLAIM, SEC-STORE, and SEC-SUPPLY: added 2026-11-02.
   - SEC-DEP and SEC-MODEL: added 2026-11-03.

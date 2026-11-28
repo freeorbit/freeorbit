@@ -1,0 +1,303 @@
+---
+// The landing page, in the order of D-APP-119 with D-APP-123's sections added.
+// The explainer (section 6) waits for CH-51 (D-APP-126).
+import Base from "../layouts/Base.astro";
+import Clip from "../components/Clip.astro";
+import Shot from "../components/Shot.astro";
+import Orbit from "../components/Orbit.astro";
+import Download from "../components/Download.astro";
+import Icon from "../components/Icon.astro";
+import * as links from "../links";
+---
+<Base>
+  <section class="hero night" aria-labelledby="hero-title">
+    <Orbit />
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="hero-title">Take your digital life back</h1>
+        <p class="lead">A free desktop app that puts your data and your choices back in your hands.</p>
+        <Download />
+        <p class="trust">
+          Free (GPL)<span class="dot" aria-hidden="true">·</span>No account<span class="dot" aria-hidden="true">·</span>No tracking<span class="dot" aria-hidden="true">·</span>Works offline
+        </p>
+      </div>
+      <Clip name="uplink-copying" poster="first-run" label="Freeorbit copying a Gmail archive to a new provider, with the count of messages climbing." />
+    </div>
+  </section>
+
+  <section class="wrap" aria-label="What Freeorbit promises">
+    <ul class="trust-row reveal">
+      <li><strong>0</strong><span>trackers or ads</span></li>
+      <li><strong>No</strong><span>account to sign up for</span></li>
+      <li><strong>Local</strong><span>your data stays on your computer</span></li>
+      <li><strong>GPL</strong><span>free software, for good</span></li>
+    </ul>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="problem-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Why it is hard</p>
+        <h2 id="problem-title">Your life sits inside services you don't control</h2>
+        <p>Leaving is possible, but it is slow and easy to get wrong, so most people never start.</p>
+      </div>
+      <ul class="problem reveal">
+        <li>
+          <strong>Years of email</strong>
+          <p>Every receipt, contract, and conversation, in one company's mailbox.</p>
+        </li>
+        <li>
+          <strong>Hundreds of accounts</strong>
+          <p>Your bank, your shops, and your subscriptions all hang off that one address.</p>
+        </li>
+        <li>
+          <strong>No one place to start</strong>
+          <p>One tool moves mail, another lists your accounts, and the rest is a spreadsheet.</p>
+        </li>
+      </ul>
+      <p class="reveal more"><a href="/why/">Why Freeorbit exists <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">One service at a time, at your own pace</h2>
+        <p>Freeorbit does the moving with you, on your own computer, and remembers where you left off.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Pick a service</h3>
+            <p>Each service you leave is a plugin. Before you install one, it shows what it will use and what it can do.</p>
+          </div>
+          <Shot name="catalog" alt="Freeorbit's catalog: Uplink installed, with what it will use and the tools it can use, and Downlink ready to install." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Move your data</h3>
+            <p>Your mail, contacts, and calendar copy to the provider you chose, then Freeorbit checks the copy landed. Your old account is not changed.</p>
+          </div>
+          <Clip name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Update everything tied to it</h3>
+            <p>Freeorbit finds every service still using your old address, with a guide for each, and ticks them off as you go. Stop any time, and pick up days later.</p>
+          </div>
+          <Clip name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-raised" id="plugins" aria-labelledby="plugins-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">The plugins</p>
+        <h2 id="plugins-title">Two come with the app</h2>
+        <p>Each plugin does one job well. Both work with the assistant off.</p>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <span class="tag tag-done">Built in</span>
+          <h3>Uplink</h3>
+          <p class="tagline">Move your email, for Gmail™</p>
+          <ul>
+            <li>From a Google Takeout archive, or over IMAP</li>
+            <li>Mail, contacts, and calendar, copied to the provider you pick</li>
+            <li>Every service tied to your old address, with a guide for each</li>
+          </ul>
+          <p>Leave Gmail at your own pace. Pause between any two steps, and come back days or weeks later.</p>
+          <Shot name="uplink-move" alt="Uplink's Move page: mail, contacts, and calendar, each with its own step, and the folders to copy." />
+        </article>
+        <article class="card reveal">
+          <span class="tag tag-done">Built in</span>
+          <h3>Downlink</h3>
+          <p class="tagline">Ask companies what they hold about you</p>
+          <ul>
+            <li>The request the law gives you, under the UK and EU GDPR</li>
+            <li>A copy of your data, its deletion, an end to marketing, or a correction</li>
+            <li>Every deadline kept, with a reminder or a complaint if they are late</li>
+          </ul>
+          <p>Downlink writes each letter. You send it yourself, so nothing goes out in your name without you.</p>
+          <Shot name="downlink-request" alt="Downlink's Requests page: companies grouped by where each request stands, and a letter being prepared." />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="next-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">What's next</p>
+        <h2 id="next-title">Email is the first step, not the last</h2>
+        <p>Ideas for the plugins after these two. Ideas, not promises: tell us which one you need.</p>
+      </div>
+      <div class="cards cards-3 reveal">
+        <article class="card card-small">
+          <span class="tag tag-next">Idea</span>
+          <h3>Leave Google Drive</h3>
+          <p>Your files, moved to storage you choose.</p>
+        </article>
+        <article class="card card-small">
+          <span class="tag tag-next">Idea</span>
+          <h3>Leave Google Photos</h3>
+          <p>Every photo and album, with their dates kept.</p>
+        </article>
+        <article class="card card-small">
+          <span class="tag tag-next">Idea</span>
+          <h3>Data broker opt-outs</h3>
+          <p>Ask the companies that sell your details to stop.</p>
+        </article>
+      </div>
+      <p class="reveal more"><a href={links.newIssue}>Suggest a plugin <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="section section-raised" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">The privacy promise</p>
+        <h2 id="privacy-title">Nothing leaves your computer unless you say so</h2>
+        <ul class="checks">
+          <li><Icon name="check" /><div><strong>Your data stays here.</strong> <span>What a plugin saves stays on this computer, in a folder you can change.</span></div></li>
+          <li><Icon name="check" /><div><strong>It leaves only when you say so.</strong> <span>What you choose to send, and a cloud assistant only if you turn one on.</span></div></li>
+          <li><Icon name="check" /><div><strong>No tracking.</strong> <span>The app does not report what you do, and this site has no trackers.</span></div></li>
+          <li><Icon name="check" /><div><strong>No AI needed.</strong> <span>The assistant is off at first. Turn it on later, with a model on your computer or a cloud one you choose.</span></div></li>
+        </ul>
+        <div class="links-row">
+          <a class="btn" href="/privacy/">Read the privacy page</a>
+          <a class="btn" href={links.repo}>Read the source</a>
+        </div>
+      </div>
+      <div class="reveal">
+        <Shot name="first-run" alt="Freeorbit's first screen: your data stays on this computer, leaves only when you say so, no tracking, and no AI needed." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="open-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Built in the open</p>
+        <h2 id="open-title">Trust you can check</h2>
+        <p>Freeorbit has no ads, no accounts, and no investors. Everything it does is in the source.</p>
+      </div>
+      <div class="cards cards-3 reveal">
+        <article class="card card-small">
+          <h3>Free software</h3>
+          <p>The app and its plugins are under the GPL. Read it, change it, and share it.</p>
+        </article>
+        <article class="card card-small">
+          <h3>Signed updates</h3>
+          <p>The app checks for updates only when you allow it, and installs one only when its signature is Freeorbit's.</p>
+        </article>
+        <article class="card card-small">
+          <h3>Made with you</h3>
+          <p>Bug reports, ideas, fixes, and translations are welcome. Every change is reviewed in public.</p>
+        </article>
+      </div>
+      <div class="links-row reveal">
+        <a class="btn" href={links.repo}>Source on GitHub</a>
+        <a class="btn" href="/contribute/">How to contribute</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Before you start</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Does Freeorbit change or delete my Gmail?</summary>
+          <div>
+            <p>No. Uplink reads your mail from a Google Takeout archive or over IMAP, and copies it. Gmail is not changed.</p>
+            <p>At the very end, after a final backup, you choose whether to leave Gmail unused or delete it. Nothing happens until you choose.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Which provider should I move to?</summary>
+          <div>
+            <p>Uplink shows a list of providers and what each one offers, and follows your pick. Freeorbit recommends; you decide.</p>
+          </div>
+        </details>
+        <details>
+          <summary>How long does it take?</summary>
+          <div>
+            <p>Copying takes as long as your mailbox does. Changing your address on each service is the slow part, and it can take days or weeks.</p>
+            <p>Freeorbit keeps your place, so you can quit, restart your computer, and carry on later.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Is my mail password safe?</summary>
+          <div>
+            <p>The everyday path uses a Takeout archive and needs no password. If you use IMAP, an option marked Advanced, its app password is kept in your system's own keychain, on your computer.</p>
+            <p>Found a security problem? Write to <a href={`mailto:${links.securityMail}`}>{links.securityMail}</a>.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Do I need AI?</summary>
+          <div>
+            <p>No. Every plugin works with the assistant off, and it is off until you turn it on. When you do, you choose a model on your computer or a cloud one.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Does it run on my computer?</summary>
+          <div>
+            <p>On 64-bit Linux and on Windows 10 and 11. macOS comes later. The <a href="/download/">Download page</a> has the details.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Is it really free?</summary>
+          <div>
+            <p>Yes. Free to use, free software under the GPL, with no ads and no account. If it helps you, you can help keep it going.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="donate" aria-labelledby="help-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Help out</p>
+        <h2 id="help-title">Freeorbit is made by people, not investors</h2>
+        <p>Every bit of help keeps it free and independent.</p>
+      </div>
+      <div class="cards cards-3 reveal">
+        <article class="card card-small">
+          <h3>Donate</h3>
+          <p>Fund the time it takes to build and keep it up.</p>
+          <div class="links-row tight">
+            {links.donate.map((d) => <a class="btn" href={d.href}>{d.name}</a>)}
+          </div>
+        </article>
+        <article class="card card-small">
+          <h3>Translate</h3>
+          <p>Bring Freeorbit to people in your language. The site is ready for more.</p>
+          <a href="/contribute/#translate">How to translate <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="card card-small">
+          <h3>Build with us</h3>
+          <p>Fix a bug, add a provider or a company, or help shape the next plugin.</p>
+          <a href="/contribute/">Start contributing <span aria-hidden="true">→</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised closing" aria-labelledby="closing-title">
+    <div class="wrap reveal">
+      <h2 id="closing-title">Take your digital life back</h2>
+      <Download center />
+    </div>
+  </section>
+</Base>

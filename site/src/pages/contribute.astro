@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import * as links from "../links";
+---
+<Base title="Contribute" description="Help build Freeorbit: report a bug, fix one, add a provider or a company, translate, or donate.">
+  <header class="page-head">
+    <div class="wrap">
+      <h1>Help build Freeorbit</h1>
+      <p>Freeorbit is made in the open, and every kind of help counts: a bug report, a fix, a provider or a company for the lists, a translation, or a donation.</p>
+    </div>
+  </header>
+
+  <div class="wrap doc">
+    <div class="cards cards-3">
+      <article class="card card-small">
+        <h2>Report a bug</h2>
+        <p>Say what you did, what you saw, and what you expected. Never put a real mailbox, address, or account in a report.</p>
+        <a href={links.newIssue}>Open an issue <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="card card-small">
+        <h2>Fix or build</h2>
+        <p>Pick an issue, or open one first for a bigger change, so we agree on the approach before you spend time on it.</p>
+        <a href={links.contributing}>Read CONTRIBUTING.md <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="card card-small">
+        <h2>Donate</h2>
+        <p>Fund the time it takes to build Freeorbit and keep it up, with no ads and no investors.</p>
+        <a href="/#donate">Ways to give <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+
+    <div class="doc-body">
+      <h2>Code</h2>
+      <p>The app is written in Rust and TypeScript, on Tauri. <a href={links.development}>The development guide</a> says what to install, how to run the app, and how to run the checks.</p>
+      <ul>
+        <li><strong>Sign your work.</strong> Each commit needs a <code>Signed-off-by</code> line, the Developer Certificate of Origin. There is no CLA.</li>
+        <li><strong>No real personal data.</strong> Tests use only made-up data, from the project's own generator.</li>
+        <li><strong>One change to one pull request.</strong> Pull requests are reviewed in public and squash-merged.</li>
+      </ul>
+
+      <h2>Data anyone can add</h2>
+      <p>Uplink's list of providers and its guides for changing your email on each service, and Downlink's list of companies and their privacy contacts, are open data under CC0. Adding a provider, a guide, or a company is one of the most useful things you can do, and needs no Rust.</p>
+
+      <h2 id="translate">Translate</h2>
+      <p>This site is built to take other languages. To start a translation, <a href={links.newIssue}>open an issue</a> naming the language, and we'll set it up with you.</p>
+
+      <h2>Plugins</h2>
+      <p>Every job in Freeorbit is a plugin, and the plugin SDK is under MIT or Apache-2.0, so a plugin can use any licence. Community plugins come later. Until then, the best start is an idea: <a href={links.newIssue}>suggest a plugin</a>, and say which service you want to leave.</p>
+
+      <h2>Be kind</h2>
+      <p>Everyone here follows the <a href={links.conduct}>code of conduct</a>. To report a security problem, follow <a href="/privacy/#security">the security steps</a> instead of opening an issue.</p>
+    </div>
+  </div>
+</Base>

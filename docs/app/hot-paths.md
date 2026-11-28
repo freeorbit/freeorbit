@@ -19,6 +19,8 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | Pause, turn off, or quit while a job runs | 1 s to the next checkpoint | A Takeout read paused at 97% of `d27-huge`, 1,497 domains to save, on ext4: 7,540 ms before 37m1, 17 ms after (one transaction, PERF-002) |
 | Waiting on a database lock | 1 s, then the statement fails, so a wait never outlasts a pause (PERF-054) | Not measured: one connection a file today |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
+| An update check (Check now) | 10 s for each address, then the next, so at most 20 s with freeorbit.org hung (STD-022) | Not measured: the timeout is set in `commands/update.rs`, `CHECK_TIMEOUT` |
+| freeorbit.org's home page, first view | The hero and its poster within 2 s on a 10 Mbit/s line, and under 400 KB before the visitor scrolls (STD-023) | The CH-50 build, about 250 KB:<br>• HTML 44 KB, CSS 21 KB, the script inlined<br>• Two Latin Noto Sans files, 13 KB each<br>• The poster as WebP, about 23 KB<br>• The hero clip, 121 KB once it plays |
 
 ## How large the data gets
 
@@ -37,6 +39,7 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
 | Downlink company list | 300 | 5,000 (`large`) |
 | A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
+| A picture or clip on freeorbit.org | A shot at 600, 900, or 1200 px WebP, 8 to 40 KB; a clip about 150 KB | The largest in `media/`: a 1200 px shot, 41 KB as WebP, and `uplink-checklist`, 149 KB |
 
 ## Hot paths
 
@@ -55,6 +58,8 @@ Each path that runs often, on a lot of data, or while the person waits. The code
 | Downlink company search | `plugins/downlink/backend/src/companies/**` | Each keystroke in Add a company | A list of up to 5,000 | A tick showing | PERF-LOOP, PERF-ALLOC |
 | Startup | `apps/desktop/src-tauri/src/lib.rs`, `apps/desktop/src/main.tsx`, `apps/desktop/src/shell/**`, `crates/core/src/plugin_host/**` | Every launch | Migrations, the catalog, the journey place | Launch to the first screen | PERF-START, PERF-BLOCK |
 | Assistant chat stream | `crates/core/src/ai/chat.rs`, `crates/core/src/ai/stream.rs`, `apps/desktop/src/shell/assistant/**` | Each question | The reply as it streams | An assistant reply | PERF-BLOCK, PERF-RENDER |
+| Update check | `apps/desktop/src-tauri/src/commands/update.rs` | At launch when allowed, and on Check now | One small feed, from freeorbit.org then GitHub | An update check | PERF-BOUND |
+| freeorbit.org | `site/**`, `media/**` | Each visit to the site | The pages, the Latin font files, and the shots and clips from `media/` | freeorbit.org's home page | PERF-MEDIA |
 
 ## Known costs
 

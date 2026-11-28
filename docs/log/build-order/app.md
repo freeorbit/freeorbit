@@ -26,8 +26,11 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-50
 
-- Landing, downloads linking GitHub Releases, privacy ("no trackers"), donate, and short docs.
-- Lives in the site repo 19j makes, beside latest.json.
+- Done 2026-11-28: freeorbit.org in Astro from `site/`, in the Freeorbit look ([website.md](../../app/website.md)), published by `site.yml` beside the update feed.
+
+### CH-55
+
+- The plugin pages, the click-through tour, short docs in Starlight, the roadmap, and the press kit (D-APP-124, D-APP-125).
 
 ### CH-51
 

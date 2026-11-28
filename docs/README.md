@@ -69,6 +69,7 @@ This project's own:
 | [design/brand.md](design/brand.md) | The name, the plugin family, the app icon, the voice, and what the brand has not decided. |
 | [design/icons.md](design/icons.md) | Every icon the app draws, by concept, with its meaning and color: the set, and what is open before it is locked. |
 | [design/looks/breeze.md](design/looks/breeze.md) | The Breeze look, the default: its typeface and sizes, theme colors and measured contrast, corners, depth, icons, and how it draws each piece. |
+| [design/looks/freeorbit.md](design/looks/freeorbit.md) | The Freeorbit look, Deep orbit: the site's now and the app's from chunk 36, with its colors and measured contrast, type, shape, and motion. |
 | [design/theming.md](design/theming.md) | Looks, themes, and preferences: the token tiers, who reads what, and which values must be tokens. |
 
 ## Logs
@@ -132,6 +133,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/hot-paths.md](app/hot-paths.md) | Where the product spends its time: budgets, how large the data gets, each hot path with its files, and known costs. |
 | [app/media-capture.md](app/media-capture.md) | The capture script: the shot list, the hidden display, and re-shooting media/ for the README, site, and video. |
 | [app/launch-direction.md](app/launch-direction.md) | What the README, website, and videos say and show: the headline, the landing page's sections, and the hero loop's and explainer's scenes, each picture named in media/shots.json. |
+| [app/website.md](app/website.md) | freeorbit.org: where its source lives, its pages, its rules, and how a merge builds and publishes it beside the update feed. |
 | [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/test-data/README.md](app/test-data/README.md) | Step 3: the App test-data folder, written blind from the overview, stories, and flows, with the index of its flow areas. |

@@ -1,0 +1,132 @@
+/* The text pages: Download, Privacy, Why, Contribute, and Lost in space. */
+
+/* Pages other than the landing page --------------------------------------- */
+
+.page-head {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-8) var(--space-7);
+  background: radial-gradient(60rem 24rem at 80% 0%, var(--color-page-raised), var(--color-page));
+  color: var(--color-text);
+}
+
+.page-head h1 {
+  font-size: var(--font-size-title);
+}
+
+.page-head p {
+  margin-top: var(--space-4);
+  max-width: var(--text-width);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+}
+
+.doc {
+  padding-block: var(--space-7) var(--space-9);
+}
+
+.doc h2 {
+  margin-block: var(--space-7) var(--space-4);
+  font-size: var(--font-size-subtitle);
+}
+
+.doc h3 {
+  margin-block: var(--space-5) var(--space-2);
+  font-size: var(--font-size-heading);
+}
+
+.doc p,
+.doc ul,
+.doc ol {
+  margin-block: var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.doc ul,
+.doc ol {
+  padding-left: var(--space-5);
+}
+
+.doc li + li {
+  margin-top: var(--space-2);
+}
+
+.doc strong {
+  color: var(--color-text);
+}
+
+.doc code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius-small);
+  background: var(--color-page-raised);
+  font-size: 0.9em;
+}
+
+.doc .note {
+  margin-block: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.doc table {
+  width: 100%;
+  margin-block: var(--space-4);
+  border-collapse: collapse;
+  font-size: var(--font-size-small);
+}
+
+.doc th,
+.doc td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc th {
+  color: var(--color-text);
+}
+
+.doc td {
+  color: var(--color-text-secondary);
+}
+
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin-block: var(--space-6);
+}
+
+@media (max-width: 40rem) {
+  .platforms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.doc-body {
+  max-width: var(--text-width);
+}
+
+.doc .card h2 {
+  margin-top: 0;
+}
+
+.doc .card :is(p, ol, ul) {
+  margin-block: 0;
+}
+
+.page-hero {
+  padding-block: var(--space-9);
+}
+
+.page-hero .wrap {
+  position: relative;
+}
+
+.page-hero h1 {
+  max-width: 36rem;
+}

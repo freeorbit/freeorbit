@@ -14,13 +14,11 @@ Every question the app and its plugins have not settled, in one table under the 
 
 | ID | Question | Needs | From | Story | Raised |
 | --- | --- | --- | --- | --- | --- |
-| Q-043 | What is the Freeorbit look's direction? | designer | owner | none | 2026-11-08 |
 | Q-044 | Where are community looks and themes hosted, and who reviews them? | owner | owner | none | 2026-11-08 |
 | Q-045 | Should frames be drawn from the ui-kit, so each piece has one copy? | developer | owner | none | 2026-11-08 |
 | Q-046 | What file format does a look or theme use, and may a look name an icon set? | developer | owner | none | 2026-11-08 |
 | Q-078 | How does theme import work? | designer | developer | APP-26 | 2026-10-30 |
 
-- **Q-043.** Ken's idea is the vision and a space theme, with no references yet. Comes back at its Step 2.
 - **Q-044.** Alongside the plugin catalog's open question (Q-075). Step 3.
 - **Q-045.** For now `frame.css` reads the same tokens (D-DS-031). Step 3, once 36a shows how much drift is left.
 - **Q-046.** Such as the W3C design tokens format or our own TOML. Step 3.

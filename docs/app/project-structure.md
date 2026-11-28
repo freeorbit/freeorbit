@@ -10,7 +10,7 @@ The skeleton was built in Step 4, chunk 1. The JavaScript workspace tool is pnpm
 freeorbit/
   Cargo.toml              Rust workspace: lists every crate
   package.json            Root scripts: dev, build, typecheck, tauri, try, ai:sync, ai:check
-  pnpm-workspace.yaml     JS workspace: apps/*, packages/*, plugins/*/ui
+  pnpm-workspace.yaml     JS workspace: apps/*, packages/*, plugins/*/ui, site
   tsconfig.base.json      TypeScript settings every UI package extends
   deny.toml               Licences and sources cargo-deny allows
   rustfmt.toml            Rust formatting
@@ -23,11 +23,12 @@ freeorbit/
   TRADEMARK.md            How the Freeorbit name may be used
   SECURITY.md             How to report a vulnerability
   CODE_OF_CONDUCT.md      The Contributor Covenant, and where to report
-  .github/workflows/      Release build on a tag, the sign-and-stage run started by hand, and the DCO check on fork pull requests
+  .github/workflows/      Release build on a tag, the sign-and-stage run started by hand, publishing, the site's build, and the DCO check on fork pull requests
   .github/ISSUE_TEMPLATE/ Bug, idea, and data issue forms
   .github/FUNDING.yml     The donation platforms
   docs/                   Steps 1 to 3: stories, flows, design, architecture
   media/                  Shots and clips of the real app for the README, site, and video, and shots.json, their list
+  site/                   freeorbit.org's source, in Astro: pages, the Freeorbit look's tokens, and the site's one script
   AGENTS.md               Shared Claude Code and OpenCode rules for this repo
   CLAUDE.md               Imports AGENTS.md for Claude Code
   .claude/                Canonical agent skills and subagents for this repo
@@ -56,6 +57,7 @@ freeorbit/
       tools/companies/    Imports datarequests.org's records into the company list. Not shipped
       tools/testdata/     Rust crate: Downlink's synthetic data, fixtures, model script, and scenarios
   tools/                  Tools for the whole repo
+    site/                 Puts the built site into the site repo, keeping CNAME and the update feed
     testdata/             Rust crate: the test-data tool, the app's own states, and tests across plugins
     testdata-base/        Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
     design/               Renders the design frames, checks them, and writes the icon sheet

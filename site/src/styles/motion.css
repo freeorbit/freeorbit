@@ -1,0 +1,33 @@
+/* Calm motion: sections rise into view once. None at all with reduced motion. */
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--motion-reveal) ease, transform var(--motion-reveal) ease;
+}
+
+.js .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .orbit .ring-turn {
+    animation: none;
+  }
+
+  .btn,
+  .step-num {
+    transition: none;
+  }
+}

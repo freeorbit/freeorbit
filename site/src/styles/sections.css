@@ -1,0 +1,546 @@
+/* The landing page's parts, which other pages reuse: the night-sky hero and its
+   orbit, window frames for shots and clips, sections, cards, steps, the FAQ,
+   and the closing call. */
+
+/* The hero: always the night sky ------------------------------------------ */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(70rem 32rem at 80% 40%, var(--color-page-raised), var(--color-page));
+  color: var(--color-text);
+  padding-block: var(--space-8) var(--space-9);
+}
+
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: var(--font-size-display);
+  line-height: 1.05;
+}
+
+.hero .lead {
+  margin-block: var(--space-5) var(--space-6);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-hero-lead);
+}
+
+.download-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.download-other {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.download-other a {
+  color: inherit;
+}
+
+.trust {
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.trust .dot {
+  color: var(--color-star);
+  padding-inline: 0.35em;
+}
+
+@media (max-width: 60rem) {
+  .hero {
+    padding-block: var(--space-7) var(--space-8);
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The orbit behind the hero */
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--color-line);
+}
+
+.orbit .ring-turn {
+  transform-box: view-box;
+  transform-origin: 980px 320px;
+  animation: orbit-turn 160s linear infinite;
+}
+
+.orbit .star {
+  fill: var(--color-text-muted);
+}
+
+.orbit .sun {
+  fill: var(--color-star);
+}
+
+.orbit .moon {
+  fill: var(--color-accent);
+}
+
+@keyframes orbit-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A window frame around a shot or a clip --------------------------------- */
+
+.window {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-window);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-window);
+}
+
+.window-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 1.75rem;
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.window-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-line);
+}
+
+.window img,
+.window video {
+  width: 100%;
+  aspect-ratio: 1200 / 760;
+  object-fit: cover;
+}
+
+.window .play {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  background: color-mix(in srgb, var(--color-page) 80%, transparent);
+}
+
+/* Light and dark shots: one shows, as the theme says */
+.shot-light {
+  display: none;
+}
+
+:root[data-theme="light"] .themed .shot-light {
+  display: block;
+}
+
+:root[data-theme="light"] .themed .shot-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .themed .shot-light {
+    display: block;
+  }
+
+  :root:not([data-theme]) .themed .shot-dark {
+    display: none;
+  }
+}
+
+/* Sections --------------------------------------------------------------- */
+
+.section {
+  padding-block: var(--space-9);
+}
+
+.section-raised {
+  background: var(--color-page-raised);
+}
+
+.section-head {
+  max-width: var(--text-width);
+  margin-bottom: var(--space-7);
+}
+
+.section-head.center {
+  margin-inline: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  margin-bottom: var(--space-3);
+  color: var(--color-accent);
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-strong);
+}
+
+.section h2 {
+  font-size: var(--font-size-title);
+}
+
+.section-head p:not(.eyebrow) {
+  margin-top: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lead);
+}
+
+/* The trust row */
+.trust-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  list-style: none;
+  padding-inline: 0;
+}
+
+.trust-row li {
+  text-align: center;
+}
+
+.trust-row strong {
+  display: block;
+  color: var(--color-text);
+  font-size: var(--font-size-stat);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.trust-row span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+@media (max-width: 40rem) {
+  .trust-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-5);
+  }
+}
+
+/* The problem */
+.problem {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  list-style: none;
+  padding: 0;
+}
+
+.problem li {
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.problem strong {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-heading);
+}
+
+.problem p {
+  color: var(--color-text-muted);
+}
+
+/* How it works: three steps that light up in turn */
+.steps {
+  display: grid;
+  gap: var(--space-8);
+  list-style: none;
+  padding: 0;
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.step:nth-child(even) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+}
+
+.step:nth-child(even) .step-text {
+  order: 2;
+}
+
+.step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-strong);
+  transition: background-color var(--motion-light) ease, color var(--motion-light) ease, box-shadow var(--motion-light) ease;
+}
+
+.step.is-lit .step-num {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.step h3 {
+  font-size: var(--font-size-subtitle);
+}
+
+.step p {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+/* Cards */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+}
+
+.card h3 {
+  font-size: var(--font-size-card-title);
+}
+
+.card .tagline {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lead);
+}
+
+.card p {
+  color: var(--color-text-muted);
+}
+
+.card ul {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+.card .window {
+  margin-top: auto;
+  box-shadow: none;
+}
+
+.card-small {
+  padding: var(--space-5);
+}
+
+.card-small h3 {
+  font-size: var(--font-size-heading);
+}
+
+.cards-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.tag {
+  align-self: flex-start;
+  padding: 0.1rem var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-tag);
+}
+
+.tag-done {
+  border-color: color-mix(in srgb, var(--color-done) 45%, transparent);
+  color: var(--color-done);
+}
+
+.tag-next {
+  border-color: color-mix(in srgb, var(--color-progress) 45%, transparent);
+  color: var(--color-progress);
+}
+
+/* Two columns: a picture beside words */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.checks svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-done);
+}
+
+.checks strong {
+  display: block;
+}
+
+.checks span {
+  color: var(--color-text-muted);
+}
+
+.links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 60rem) {
+  .step,
+  .split,
+  .cards,
+  .cards-3,
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step {
+    gap: var(--space-5);
+  }
+
+  .step:nth-child(even) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step:nth-child(even) .step-text {
+    order: 0;
+  }
+
+  .split {
+    gap: var(--space-6);
+  }
+}
+
+/* FAQ */
+.faq {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.faq details {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-block: var(--space-5);
+  font-size: var(--font-size-heading);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq summary::after {
+  content: "+";
+  color: var(--color-accent);
+  font-size: var(--font-size-subtitle);
+  line-height: 1;
+}
+
+.faq details[open] summary::after {
+  content: "−";
+}
+
+.faq details > div {
+  display: grid;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+/* The closing call */
+.closing {
+  text-align: center;
+}
+
+.closing .download-row {
+  justify-content: center;
+  margin-top: var(--space-6);
+}
+
+.download-row.center {
+  justify-content: center;
+}
+
+.window.flat {
+  box-shadow: none;
+}
+
+.more {
+  margin-top: var(--space-6);
+}
+
+.links-row.tight {
+  margin-top: 0;
+}
+
+.card-small h2 {
+  font-size: var(--font-size-heading);
+}
+
+.card .btn {
+  align-self: flex-start;
+}
+
+/* On a narrow screen the orbit sits behind the words, so it fades back. */
+@media (max-width: 60rem) {
+  .orbit .ring-turn {
+    opacity: 0.5;
+  }
+
+  .orbit .sun,
+  .orbit .moon {
+    display: none;
+  }
+}

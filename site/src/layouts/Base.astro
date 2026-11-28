@@ -1,0 +1,59 @@
+---
+import "@fontsource/noto-sans/400.css";
+import "@fontsource/noto-sans/600.css";
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/sections.css";
+import "../styles/pages.css";
+import "../styles/motion.css";
+import Nav from "../components/Nav.astro";
+import Footer from "../components/Footer.astro";
+import social from "../../../media/social-preview.png";
+import icon from "../../../apps/desktop/src-tauri/icons/icon.svg?url";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const {
+  title,
+  description = "A free desktop app that puts your data and your choices back in your hands. Free (GPL), no account, no tracking, works offline.",
+} = Astro.props;
+const fullTitle = title ? `${title} · Freeorbit` : "Freeorbit: take your digital life back";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(social.src, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={icon} type="image/svg+xml" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark light" />
+    {/* The dark --color-page in tokens.css: a meta cannot read a CSS token. */}
+    <meta name="theme-color" content="#0b1222" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Freeorbit" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

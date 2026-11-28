@@ -1,0 +1,18 @@
+---
+interface Props {
+  items: { href: string; label: string }[];
+  here: string;
+}
+const { items, here } = Astro.props;
+---
+<ul class="nav-links">
+  {
+    items.map((i) => (
+      <li>
+        <a href={i.href} aria-current={here === i.href ? "page" : undefined}>
+          {i.label}
+        </a>
+      </li>
+    ))
+  }
+</ul>

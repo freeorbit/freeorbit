@@ -1,0 +1,32 @@
+---
+import Icon from "./Icon.astro";
+import icon from "../../../apps/desktop/src-tauri/icons/icon.svg?url";
+import NavLinks from "./NavLinks.astro";
+import * as links from "../links";
+
+const here = Astro.url.pathname;
+const items = [
+  { href: "/#how", label: "How it works" },
+  { href: "/why/", label: "Why" },
+  { href: "/privacy/", label: "Privacy" },
+  { href: links.docs, label: "Docs" },
+  { href: links.repo, label: "Source" },
+  { href: "/contribute/", label: "Contribute" },
+  { href: "/#donate", label: "Donate" },
+];
+---
+<header class="nav">
+  <nav class="wrap nav-inner" aria-label="Main">
+    <a class="brand" href="/"><img src={icon} alt="" width="36" height="36" />Freeorbit</a>
+    <NavLinks items={items} here={here} />
+    <details class="nav-menu">
+      <summary class="icon-btn" aria-label="Menu"><Icon name="menu" /></summary>
+      <NavLinks items={items} here={here} />
+    </details>
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
+      <span data-when="dark"><Icon name="sun" /></span>
+      <span data-when="light"><Icon name="moon" /></span>
+    </button>
+    <a class="btn btn-primary nav-download" href="/download/">Download</a>
+  </nav>
+</header>

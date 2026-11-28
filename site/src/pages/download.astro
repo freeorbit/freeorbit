@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import * as links from "../links";
+---
+<Base title="Download" description="Download Freeorbit for Linux or Windows. Free, with no account and no tracking.">
+  <header class="page-head">
+    <div class="wrap">
+      <h1>Download Freeorbit</h1>
+      <p>Free, with no account to sign up for. Linux and Windows now; macOS comes later.</p>
+      <p class="download-other" data-version hidden></p>
+    </div>
+  </header>
+
+  <div class="wrap doc">
+    <div class="platforms">
+      <article class="card" id="linux">
+        <h2>Linux</h2>
+        <p>64-bit, with glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. On an older system the app does not start.</p>
+        <ol>
+          <li>Download the <code>.AppImage</code>.</li>
+          <li>Make it executable: right-click it, open Properties, and allow it to run as a program. Or run <code>chmod +x Freeorbit_*.AppImage</code>.</li>
+          <li>Open it.</li>
+        </ol>
+        <a class="btn btn-primary btn-big" href={links.latestRelease} data-download-for="linux">Download the AppImage</a>
+      </article>
+      <article class="card" id="windows">
+        <h2>Windows</h2>
+        <p>Windows 10 and 11, 64-bit.</p>
+        <ol>
+          <li>Download the <code>-setup.exe</code>.</li>
+          <li>Open it. The installer is not code-signed yet, so Windows warns about an unknown publisher: choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+          <li>Open Freeorbit from the Start menu.</li>
+        </ol>
+        <a class="btn btn-primary btn-big" href={links.latestRelease} data-download-for="windows">Download the installer</a>
+      </article>
+    </div>
+
+    <div class="doc-body">
+      <h2>Updates</h2>
+      <p>The app checks for updates only when you allow it, and installs one only when its signature is Freeorbit's. Only the latest version gets security fixes.</p>
+
+      <h2>macOS</h2>
+      <p>Not yet. The app comes to Linux and Windows first, and to macOS once a third build is a port rather than a redesign. <a href={links.newIssue}>Tell us you want it</a>.</p>
+
+      <h2>Every release</h2>
+      <p>Each version's installers and what changed are on <a href={links.releases}>GitHub Releases</a>. To build Freeorbit yourself, follow <a href={links.development}>the development guide</a>.</p>
+    </div>
+  </div>
+</Base>

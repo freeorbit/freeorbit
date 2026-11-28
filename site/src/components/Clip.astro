@@ -1,0 +1,64 @@
+---
+// A muted clip of the real app from media/, in a window frame (D-APP-118). It
+// loads and plays only while in view, never with reduced motion, and has a pause
+// button. With `themed`, the light and dark clips are both in the page and the
+// theme shows one. A poster, when given, shows until it plays.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  name: string;
+  label: string;
+  poster?: string;
+  themed?: boolean;
+}
+
+const clips = import.meta.glob<string>("../../../media/*.mp4", { query: "?url", import: "default", eager: true });
+const pngs = import.meta.glob<{ default: ImageMetadata }>("../../../media/*.png", { eager: true });
+const clip = (file: string) => {
+  const hit = clips[`../../../media/${file}`];
+  if (!hit) throw new Error(`media/${file} is not in media/: add it to media/shots.json and run pnpm media:capture`);
+  return hit;
+};
+const still = async (file: string) => {
+  const hit = pngs[`../../../media/${file}`];
+  if (!hit) throw new Error(`media/${file} is not in media/`);
+  return (await getImage({ src: hit.default, width: 1200, format: "webp" })).src;
+};
+
+const { name, label, poster, themed = false } = Astro.props;
+const modes = themed ? (["dark", "light"] as const) : (["dark"] as const);
+const videos = await Promise.all(
+  modes.map(async (mode) => ({
+    mode,
+    src: clip(`${name}-${mode}.mp4`),
+    poster: poster ? await still(`${poster}-${mode}.png`) : undefined,
+  })),
+);
+---
+<figure class:list={["window", { themed }]}>
+  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  {
+    videos.map((v) => (
+      <video
+        class={`shot-${v.mode}`}
+        data-loop
+        muted
+        loop
+        playsinline
+        preload={v.poster ? "none" : "metadata"}
+        poster={v.poster}
+        width="1200"
+        height="760"
+        aria-label={label}
+      >
+        <source src={v.src} type="video/mp4" />
+      </video>
+    ))
+  }
+  <button class="icon-btn play" type="button" data-loop-toggle hidden aria-label="Pause the video">
+    <span data-when="playing"><Icon name="pause" /></span>
+    <span data-when="paused" hidden><Icon name="play" /></span>
+  </button>
+</figure>

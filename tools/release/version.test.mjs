@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { disagreements, isVersion, lockedWorkspace, readVersion, tagVersion, versionFiles, writeVersion } from "./version.mjs";
+import { disagreements, isVersion, lockedWorkspace, readVersion, tagVersion, versionFiles, workspaceFolders, writeVersion } from "./version.mjs";
 
 test("a release version is X.Y.Z or X.Y.Z-rc.N, with no leading zeros", () => {
   for (const good of ["0.1.0", "1.20.3", "0.2.0-rc.1"]) assert.ok(isVersion(good), good);
@@ -57,6 +57,8 @@ test("version files are found in the workspace folders, and a package with no ve
     "packages/kit/package.json": '{\n  "name": "kit"\n}\n',
     "plugins/mail/ui/package.json": '{\n  "version": "0.1.0"\n}\n',
     "plugins/mail/manifest.toml": 'version = "0.1.0"\n',
+    "site/package.json": '{\n  "version": "0.1.0"\n}\n',
+    "pnpm-workspace.yaml": "packages:\n  - apps/*\n  - packages/*\n  - plugins/*/ui\n  - site\n",
   };
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(join(root, path, ".."), { recursive: true });
@@ -64,6 +66,11 @@ test("version files are found in the workspace folders, and a package with no ve
   }
   assert.deepEqual(
     versionFiles(root).map((file) => file.path),
-    ["apps/desktop/src-tauri/tauri.conf.json", "apps/desktop/package.json", "plugins/mail/ui/package.json", "plugins/mail/manifest.toml"],
+    ["apps/desktop/src-tauri/tauri.conf.json", "apps/desktop/package.json", "plugins/mail/ui/package.json", "site/package.json", "plugins/mail/manifest.toml"],
   );
+});
+
+test("the workspace folders are read from pnpm-workspace.yaml, so a new one is never missed (MOD-349)", () => {
+  assert.deepEqual(workspaceFolders("packages:\n  - apps/*\n  - 'site'\n\nonlyBuiltDependencies:\n  - esbuild\n"), ["apps/*", "site"]);
+  assert.throws(() => workspaceFolders("onlyBuiltDependencies:\n  - esbuild\n"), /lists no packages/);
 });
