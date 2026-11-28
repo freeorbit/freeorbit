@@ -30,6 +30,8 @@ mod released_migrations {
         "b398ccd77ab81248",
         // Chunk CH-56: the services a Suggest categories run may send (SEC-117).
         "122f615517b930bd",
+        // Chunk CH-60: what the confirmation showed of each run service (SEC-119).
+        "0538f957819edf7b",
     ];
 
     #[test]

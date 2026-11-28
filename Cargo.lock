@@ -1675,6 +1675,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-updater",
  "tauri-specta",
+ "tokio",
 ]
 
 [[package]]

@@ -22,10 +22,10 @@ import { ScanTab } from "./ScanTab.tsx";
 import { useSendTo } from "./SendTo.tsx";
 import { guidesNote, scanNote, tellNote, type TabNote } from "./tabLabels.ts";
 import { GuidesTab } from "./guides/GuidesTab.tsx";
-import { SuggestDialog } from "./checklist/SuggestDialog.tsx";
 import { TellContacts } from "./tell/TellContacts.tsx";
 import { tellStatus } from "./tell/tellStatus.ts";
 import { useChecklistActions } from "./checklist/useChecklistActions.ts";
+import { useSuggestCategories } from "./checklist/useSuggestCategories.tsx";
 import styles from "./Accounts.module.css";
 import { counted } from "@freeorbit/ui-kit/format";
 
@@ -50,16 +50,32 @@ async function loadAccounts() {
     unwrap(commands.uplinkPrepareStatus()),
     unwrap(commands.appState()),
   ]);
-  const [guides, claude] = app.assistantOn
-    ? await Promise.all([unwrap(commands.uplinkGuides()), unwrap(commands.claudeState())])
-    : [null, null];
-  // Suggest categories needs the assistant on and Claude connected (GM-42.2).
-  return { scan, tell, fromGmail: prepare.mailFromGmail, guides, canSuggest: Boolean(claude?.connected) };
+  const guides = app.assistantOn ? await unwrap(commands.uplinkGuides()) : null;
+  return { scan, tell, fromGmail: prepare.mailFromGmail, guides };
 }
 
 /** `old` when `next` holds the same data, so React skips the redraw. */
 function keepIfSame<T>(old: T, next: T): T {
   return JSON.stringify(old) === JSON.stringify(next) ? old : next;
+}
+
+/** What the page shows, read again on each Uplink data or job change. */
+function useAccountsData() {
+  const [status, setStatus] = useState<ScanStatus | null>(null);
+  const [tell, setTell] = useState<TellSummary | null>(null);
+  const [fromGmail, setFromGmail] = useState(false);
+  const [guides, setGuides] = useState<GuidesView | null>(null);
+  // A read's error stays apart from an action's, so the next read cannot
+  // wipe a failed Export's message (ERR-086).
+  const { loadError, retry } = useLiveLoad(loadAccounts, pluginJobs(PLUGIN), (next) => {
+    // A read that changed nothing keeps the old values, so the 600-row
+    // checklist is not redrawn for another job's progress (PERF-011).
+    setStatus((old) => keepIfSame(old, next.scan));
+    setTell((old) => keepIfSame(old, next.tell));
+    setFromGmail(next.fromGmail);
+    setGuides((old) => keepIfSame(old, next.guides));
+  });
+  return { status, setStatus, tell, fromGmail, guides, setGuides, loadError, retry };
 }
 
 /** The open tab: the one saved for this part, or the one the scan suggests. Null until that is known. */
@@ -257,27 +273,11 @@ function ChecklistTab({
 // gm-accounts. Four tabs: the scan, the checklist, Guides, and telling contacts, in that order; Guides shows only with the assistant on (GM-13 to GM-20, GM-27, GM-31, GM-32, GM-35).
 export function Accounts() {
   const [tab, setTab] = useSavedTab();
-  const [status, setStatus] = useState<ScanStatus | null>(null);
-  const [tell, setTell] = useState<TellSummary | null>(null);
-  const [fromGmail, setFromGmail] = useState(false);
-  const [guides, setGuides] = useState<GuidesView | null>(null);
-  const [canSuggest, setCanSuggest] = useState(false);
-  const [suggesting, setSuggesting] = useState(false);
+  const { status, setStatus, tell, fromGmail, guides, setGuides, loadError, retry } = useAccountsData();
   const actions = useChecklistActions(setStatus);
   const { busy, error } = actions;
   const sendTo = useSendTo(busy);
-
-  // A read's error stays apart from an action's, so the next read cannot
-  // wipe a failed Export's message (ERR-086).
-  const { loadError, retry } = useLiveLoad(loadAccounts, pluginJobs(PLUGIN), (next) => {
-    // A read that changed nothing keeps the old values, so the 600-row
-    // checklist is not redrawn for another job's progress (PERF-011).
-    setStatus((old) => keepIfSame(old, next.scan));
-    setTell((old) => keepIfSame(old, next.tell));
-    setFromGmail(next.fromGmail);
-    setGuides((old) => keepIfSame(old, next.guides));
-    setCanSuggest(next.canSuggest);
-  });
+  const suggest = useSuggestCategories(actions, tab === "checklist");
   // With no scan state yet, Scan and Checklist say so instead of guessing (UI-032).
   const unread = !status && (tab === "scan" || tab === "checklist");
 
@@ -309,24 +309,13 @@ export function Accounts() {
             sendTo={sendTo.buttons}
             busy={busy}
             onShowHelp={() => void help.set(false)}
-            onSuggest={canSuggest && tab === "checklist" ? () => setSuggesting(true) : undefined}
+            onSuggest={suggest.onSuggest}
             onExport={() => void actions.exportChecklist()}
           />
         }
       />
       {sendTo.line}
-      {suggesting && (
-        <SuggestDialog
-          busy={busy}
-          error={error}
-          onCancel={() => setSuggesting(false)}
-          onSuggest={(organizations) =>
-            void actions.suggestCategories(organizations).then((started) => {
-              if (started) setSuggesting(false);
-            })
-          }
-        />
-      )}
+      {suggest.dialog}
       {actions.saved && (
         <p className={styles.saved} role="status">
           {actions.saved}

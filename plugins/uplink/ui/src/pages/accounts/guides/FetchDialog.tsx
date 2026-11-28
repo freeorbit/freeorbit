@@ -5,6 +5,7 @@ import { ConfirmDialog, ErrorLine, TextField } from "@freeorbit/ui-kit";
 import { dollars } from "../../../text/format.ts";
 import { SentList } from "../SentList.tsx";
 import { capCents, guides, roundDollars, ticked, type CapRange, type PickRow } from "./guidesText.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 // gm-guides-confirm. What is sent for each service, the estimate, and the cap
@@ -56,7 +57,7 @@ export function FetchDialog({
       }}
       onCancel={onCancel}
     >
-      <p className={styles.secondary}>
+      <p className={text.secondary}>
         {check
           ? "Claude, Sonnet, will read the service's pages again and compare them with the steps you have now. A guide that still matches gets a new checked date; one whose steps changed arrives as a found guide, marked Not checked."
           : "Claude, Sonnet, will search the web and read the pages it picks, and may search with words from what is sent. Pages can be wrong, so each guide arrives marked Not checked."}
@@ -73,17 +74,17 @@ export function FetchDialog({
         }
       />
       <div className={styles.capRow}>
-        <span className={styles.field}>
-          <span className={styles.secondary}>Estimate</span>
-          <span className={styles.strong}>about {dollars(total.cents)}</span>
+        <span className={text.field}>
+          <span className={text.secondary}>Estimate</span>
+          <span className={text.strong}>about {dollars(total.cents)}</span>
         </span>
-        <span className={styles.field}>
-          <span className={styles.secondary}>Stop at</span>
+        <span className={text.field}>
+          <span className={text.secondary}>Stop at</span>
           <TextField aria-label="Stop at" value={cap} onChange={(event) => setCap(event.target.value)} />
         </span>
       </div>
       <ErrorLine text={tried && cents === null ? outOfRange : error} />
-      <p className={styles.muted}>
+      <p className={text.muted}>
         No new service starts once the next one could pass the cap, and one already started stops at its share of it,
         so a run stays within the cap, or passes it by a few cents at most for what Claude reads in its last step.
         Billed to your Claude account.

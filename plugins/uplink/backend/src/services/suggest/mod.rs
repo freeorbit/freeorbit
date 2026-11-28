@@ -3,16 +3,17 @@
 //! until the user confirms; each answer is marked as the assistant's until
 //! they confirm it or move the service.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::num::NonZeroU64;
 use std::sync::atomic::AtomicBool;
 
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError, WebTaskError};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use specta::Type;
 
 use crate::services::placement::CategorySource;
 use crate::services::scan::FoundService;
+use crate::services::store::Shown;
 
 pub mod reply;
 pub mod request;
@@ -30,11 +31,12 @@ pub const MOST_CENTS_PER_REQUEST: u32 = 6;
 const CAP_MICROS_PER_REQUEST: u64 = MOST_CENTS_PER_REQUEST as u64 * 10_000;
 
 /// One service as the confirmation lists it: what is sent, and nothing else.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+/// The start gets the list back, so a run sends only what was shown.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SuggestService {
-    /// The row's key, which the start sends back so a run sends only what
-    /// was shown (SEC-117). Not shown itself.
+    /// The row's key, so a row found after the list was read is not sent
+    /// (SEC-117). Not shown itself.
     pub organization: String,
     pub name: String,
     pub domains: Vec<String>,
@@ -106,16 +108,49 @@ pub fn preview(ctx: &PluginContext) -> Result<SuggestPreview, PluginError> {
     })
 }
 
-/// Keep the services the confirmation listed that are still waiting, as
-/// the run's, and say how many requests it sends, for the shell's one yes
-/// (D-GM-119). A row that came after the confirmation is never sent
-/// (SEC-117). Refused when there is nothing to send.
-pub fn start(ctx: &PluginContext, organizations: &[String]) -> Result<u32, PluginError> {
-    let listed: BTreeSet<&str> = organizations.iter().map(String::as_str).collect();
-    let kept: Vec<String> = pending(ctx)?
+/// What the confirmation listed of a service, as the run keeps it (SEC-119).
+impl From<&SuggestService> for Shown {
+    fn from(service: &SuggestService) -> Self {
+        Self {
+            name: service.name.clone(),
+            domains: service.domains.clone(),
+        }
+    }
+}
+
+/// What a row still waiting would send, to keep as shown once it matches.
+impl From<Sent> for Shown {
+    fn from(sent: Sent) -> Self {
+        Self {
+            name: sent.name,
+            domains: sent.domains,
+        }
+    }
+}
+
+/// Whether a row still waiting is sent as the confirmation showed it: the
+/// same name and domains, so a part merged in since is never sent unseen
+/// (SEC-119).
+fn as_shown(sent: &Sent, shown: &BTreeMap<String, Shown>) -> bool {
+    shown
+        .get(&sent.key)
+        .is_some_and(|shown| shown.name == sent.name && shown.domains == sent.domains)
+}
+
+/// Keep the services the confirmation listed that are still waiting and
+/// unchanged, with what it showed of each, as the run's, and say how many
+/// requests it sends, for the shell's one yes (D-GM-119). A row that came
+/// after the confirmation (SEC-117), or whose name or domains changed since
+/// (SEC-119), is never sent. Refused when there is nothing to send.
+pub fn start(ctx: &PluginContext, listed: &[SuggestService]) -> Result<u32, PluginError> {
+    let listed: BTreeMap<String, Shown> = listed
+        .iter()
+        .map(|service| (service.organization.clone(), Shown::from(service)))
+        .collect();
+    let kept: BTreeMap<String, Shown> = pending(ctx)?
         .into_iter()
-        .filter(|sent| listed.contains(sent.key.as_str()))
-        .map(|sent| sent.key)
+        .filter(|sent| as_shown(sent, &listed))
+        .map(|sent| (sent.key.clone(), Shown::from(sent)))
         .collect();
     if kept.is_empty() {
         return Err(PluginError::Other(
@@ -127,12 +162,13 @@ pub fn start(ctx: &PluginContext, organizations: &[String]) -> Result<u32, Plugi
 }
 
 /// The run's services still waiting, in the checklist's order: the ones its
-/// confirmation listed, less those answered before a pause (SEC-117).
+/// confirmation listed, less those answered before a pause (SEC-117) and
+/// those a scan changed since (SEC-119).
 fn run_pending(ctx: &PluginContext) -> Result<Vec<Sent>, PluginError> {
     let kept = ctx.with_db(|conn| Ok(crate::services::store::run_services(conn)?))?;
     Ok(pending(ctx)?
         .into_iter()
-        .filter(|sent| kept.contains(&sent.key))
+        .filter(|sent| as_shown(sent, &kept))
         .collect())
 }
 

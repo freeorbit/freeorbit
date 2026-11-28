@@ -125,17 +125,51 @@ fn a_row_scanned_after_the_preview_is_not_sent() {
     let ctx = core.context(crate::ID).unwrap();
     seed(&core, "brightcart.test", "order", 2);
     seed(&core, "harborhealth.test", "", 2);
-    let shown: Vec<String> = preview(&ctx)
-        .unwrap()
-        .services
-        .into_iter()
-        .map(|service| service.organization)
-        .collect();
+    let shown = preview(&ctx).unwrap().services;
     seed(&core, "latecomer.test", "", 2);
     assert_eq!(preview(&ctx).unwrap().services.len(), 3);
     assert_eq!(start(&ctx, &shown).unwrap(), 1);
     assert_eq!(run_keys(&ctx), ["brightcart.test", "harborhealth.test"]);
     suggest(&core, "brightcart.test", "shopping", "yes");
     assert_eq!(run_keys(&ctx), ["harborhealth.test"]);
-    assert!(start(&ctx, &["brightcart.test".into()]).is_err());
+    let brightcart: Vec<SuggestService> = shown
+        .into_iter()
+        .filter(|service| service.organization == "brightcart.test")
+        .collect();
+    assert!(start(&ctx, &brightcart).is_err());
+}
+
+/// Merge a part into a row, as a finished scan does (GM-43.1): one of the
+/// same name under another ending, with two messages so it shows, and less
+/// mail than the row, so the row still leads.
+fn merge_a_part(core: &freeorbit_core::Core, organization: &str, part: &str) {
+    let ctx = core.context(crate::ID).unwrap();
+    let name = row(&ctx, organization).name;
+    ctx.with_db(|conn| {
+        let org = crate::services::store::test_org(&name, 2, "", "", "");
+        crate::services::store::seed_scanned(conn, part, &org)?;
+        Ok(crate::services::store::merge_parts(conn)?)
+    })
+    .unwrap();
+    assert_eq!(row(&ctx, organization).parts, [organization, part]);
+}
+
+// SEC-119, GM-42.3, GM-43.1: a row a scan merged a part into after the
+// confirmation is not sent, whether the merge came before the start or
+// during the run, so no domain goes that the user did not see.
+#[test]
+fn a_row_merged_after_the_preview_is_not_sent() {
+    let (_dir, core) = crate::installed();
+    let ctx = core.context(crate::ID).unwrap();
+    seed(&core, "brightcart.test", "order", 3);
+    seed(&core, "harborhealth.test", "", 3);
+    seed(&core, "lumenferry.test", "", 3);
+    let shown = preview(&ctx).unwrap().services;
+    merge_a_part(&core, "harborhealth.test", "harborhealth.invalid");
+    assert_eq!(start(&ctx, &shown).unwrap(), 1);
+    assert_eq!(run_keys(&ctx), ["brightcart.test", "lumenferry.test"]);
+    merge_a_part(&core, "lumenferry.test", "lumenferry.invalid");
+    assert_eq!(run_keys(&ctx), ["brightcart.test"]);
+    let sent = run_pending(&ctx).unwrap();
+    assert_eq!(sent[0].domains, ["brightcart.test"]);
 }

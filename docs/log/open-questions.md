@@ -121,6 +121,10 @@ Every question the app and its plugins have not settled, in one table under the 
   - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
   - CH-57's deep run, 2026-11-29: 115 screens held, with the flags their readers raised not read in full. None I read shows a change the Freeorbit look made; they are state, data, and wording drift like the above. `wf screens scope --names open` lists them.
   - Two found there are not faults: a long service name wraps the sent list's row by design (`gm-guides-confirm`), and a 2,000-row list shows its scrollbar (`app-gallery-boxes`).
+  - CH-60's run of its 46 screens, 2026-11-29: 7 held, none from CH-60's change.
+    - Shot mid-animation, faded, since CH-58's motion: `gm-guides-review` (the open guide's steps) and `gmail-ask-guides` (the status buttons). That Reach also opens no assistant panel.
+    - Frames older than the app: `app-settings-update` (no Look cards or Reduce motion), `app-settings-ai-none` (Connect), `gm-accounts-suggest` (the estimate's words), and `gm-accounts-suggested` (Explain why and Find a guide).
+    - The checklist's search box is cut at its top edge on `gmail-updates-own-guides`.
   - CH-42's deep run, 2026-11-27: the flag dialog on `gm-accounts-flag` draws behind the checklist and the progress panel, its title and reason field hidden; `gmail-updates-catalog-v2` and `app-handover-sent` scroll Skip below the fold, as D-GM-208 accepts for a merged row.
   - From Q-140, still due: `gm-finish`, `gm-confirm-retire`, `gm-finish-watch-takeout`; read at CH-42's deep run, they differ from their frames in words and data.
   - Frames with AI on and Claude connected lack the Suggest categories button the app now shows beside Export (D-GM-196): `gm-accounts-found`, `gm-accounts-found-mine`, `gm-accounts-flag`, `gm-accounts-flagged`, `gm-accounts-own-guide`.

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { commands, errorText, longDate, unwrap, useAction, type ReadyUpdate, type UpdateState } from "@freeorbit/plugin-client";
 import { Button, ConfirmDialog, ErrorLine, FormRow, GroupBox, Icon, insetClass, Switch } from "@freeorbit/ui-kit";
 
-import dialogText from "../../parts/DialogText.module.css";
+import accountsText from "../../parts/DialogText.module.css";
 import styles from "./Settings.module.css";
 
 /** What the Version row says under the number. */
@@ -74,15 +74,13 @@ export function UpdatesGroup() {
         label="Check at launch"
         note="Asks the update server when the app opens. It sees your internet address, and nothing else is sent."
       >
-        <div className={styles.buttons}>
-          <Switch
-            label="Check at launch"
-            checked={state.checkAtLaunch}
-            disabled={busy || !state.available}
-            onChange={(allowed) => void run(() => unwrap(commands.setUpdateCheck(allowed)))}
-          />
-          <span>{state.checkAtLaunch ? "On" : "Off"}</span>
-        </div>
+        <Switch
+          label="Check at launch"
+          checked={state.checkAtLaunch}
+          disabled={busy || !state.available}
+          showState
+          onChange={(allowed) => void run(() => unwrap(commands.setUpdateCheck(allowed)))}
+        />
       </FormRow>
       <ErrorLine text={error} />
       {installing && <InstallDialog update={installing} onCancel={() => setInstalling(null)} />}
@@ -113,9 +111,9 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
       onConfirm={() => void run(() => unwrap(commands.installUpdate()))}
       onCancel={onCancel}
     >
-      <p className={dialogText.lead}>Your progress and settings are kept.</p>
-      <p className={dialogText.plainLabel}>What happens</p>
-      <ul className={insetClass(false, dialogText.consequence)}>
+      <p className={accountsText.lead}>Your progress and settings are kept.</p>
+      <p className={accountsText.plainLabel}>What happens</p>
+      <ul className={insetClass(false, accountsText.consequence)}>
         {running.length > 0 && (
           <li>Anything running pauses at a safe point, and offers to resume afterward. Running now: {running.join(", ")}.</li>
         )}
@@ -123,7 +121,7 @@ function InstallDialog({ update, onCancel }: { update: ReadyUpdate; onCancel: ()
         <li>The app restarts.</li>
         <li>A plugin that asks for something new stays off until you accept it.</li>
       </ul>
-      <ErrorLine text={error} className={dialogText.error} />
+      <ErrorLine text={error} className={accountsText.error} />
     </ConfirmDialog>
   );
 }

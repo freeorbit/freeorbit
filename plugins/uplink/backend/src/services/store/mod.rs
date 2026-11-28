@@ -31,6 +31,7 @@ pub(crate) use parts::kept_apart;
 pub(crate) use parts::{fold_parts, listed_one, merge_parts, split};
 pub(crate) use suggestion::{
     clear_run_services, confirm, keep_run_services, run_services, save_suggestions, suggestions,
+    Shown,
 };
 
 /// Where the archive's scan facts come from, beside the watch's.

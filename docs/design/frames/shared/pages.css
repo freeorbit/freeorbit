@@ -799,12 +799,9 @@
 }
 
 .app-Settings-accentName {
+  margin-left: var(--space-1);
   color: var(--color-text-secondary);
   font-size: var(--font-size-small);
-}
-
-.app-Settings-accentName {
-  margin-left: var(--space-1);
 }
 
 .app-Settings-servers {
@@ -2218,6 +2215,35 @@ label.dr-Requests-choice {
 .gm-SentList-sentRow > :first-child > :first-child {
   min-width: 9rem;
 }
+/* The text of the Accounts step's Guides tab and of a Claude run's confirmation: Fetch guides', Suggest categories', and the sent list (GM-37.1, GM-42.3). */
+.gm-accountsText-label {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-small);
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.gm-accountsText-strong {
+  font-weight: var(--font-weight-strong);
+}
+
+.gm-accountsText-secondary {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.gm-accountsText-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.gm-accountsText-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
 /* The checklist list: toolbar, groups, rows, reorder mode, and adding a service. */
 .gm-Checklist-listPanel {
   box-sizing: border-box;
@@ -2429,35 +2455,6 @@ label.dr-Requests-choice {
 .gm-ChecklistControls-arrows {
   display: flex;
   flex: none;
-  gap: var(--space-1);
-}
-/* The text of a Claude run's confirmation: Suggest categories' and the sent list (GM-37.1, GM-42.3). */
-.gm-dialogText-label {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
-}
-
-.gm-dialogText-strong {
-  font-weight: var(--font-weight-strong);
-}
-
-.gm-dialogText-secondary {
-  margin: 0;
-  color: var(--color-text-secondary);
-}
-
-.gm-dialogText-muted {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.gm-dialogText-field {
-  display: flex;
-  flex-direction: column;
   gap: var(--space-1);
 }
 /* The editor scrolls between the pane's top and its pinned footer. The small
@@ -3081,8 +3078,7 @@ label.dr-Requests-choice {
   color: var(--color-text-muted);
 }
 
-.gm-Guides-name,
-.gm-Guides-strong {
+.gm-Guides-name {
   font-weight: var(--font-weight-strong);
 }
 
@@ -3106,24 +3102,9 @@ label.dr-Requests-choice {
   margin-left: auto;
 }
 
-.gm-Guides-lead,
-.gm-Guides-secondary {
+.gm-Guides-lead {
   margin: 0;
   color: var(--color-text-secondary);
-}
-
-.gm-Guides-muted {
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-small);
-}
-
-.gm-Guides-label {
-  margin: var(--space-2) 0 0;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-small);
-  letter-spacing: var(--letter-spacing-label);
-  text-transform: uppercase;
 }
 
 .gm-Guides-danger {
@@ -3153,12 +3134,6 @@ label.dr-Requests-choice {
 
 .gm-Guides-runBar {
   flex: 0 1 12rem;
-}
-
-.gm-Guides-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
 }
 
 .gm-Guides-capRow {

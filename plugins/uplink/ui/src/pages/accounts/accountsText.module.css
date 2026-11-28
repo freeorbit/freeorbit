@@ -1,4 +1,4 @@
-/* The text of a Claude run's confirmation: Suggest categories' and the sent list (GM-37.1, GM-42.3). */
+/* The text of the Accounts step's Guides tab and of a Claude run's confirmation: Fetch guides', Suggest categories', and the sent list (GM-37.1, GM-42.3). */
 .label {
   margin: var(--space-2) 0 0;
   color: var(--color-text-secondary);

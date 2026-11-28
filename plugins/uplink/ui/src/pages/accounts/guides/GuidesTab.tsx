@@ -22,6 +22,7 @@ import { Review } from "./Review.tsx";
 import { RunPanel, RunSummary } from "./RunPanel.tsx";
 import { checkRow, findRow } from "./guidesText.ts";
 import { byService, type ReviewService } from "./reviewRows.ts";
+import text from "../accountsText.module.css";
 import styles from "./Guides.module.css";
 
 // The Shipping list, in a developer build only (GM-41.14, D-GM-136): an
@@ -55,7 +56,7 @@ function useGuidesAction(onGuides: (next: GuidesView) => void, onChanged: () => 
 }
 
 /** Whether Claude is connected, null until it is read. */
-function useClaudeConnected(onError: (text: string) => void): boolean | null {
+function useClaudeConnected(onError: (message: string) => void): boolean | null {
   const [connected, setConnected] = useState<boolean | null>(null);
   // Connecting Claude is in the app's settings, so it changes there.
   useLive(() => unwrap(commands.claudeState()), SETTINGS, {
@@ -339,7 +340,7 @@ function ViewSwitch({
         value={view}
         onChange={onView}
       />
-      {view === "review" && <span className={styles.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
+      {view === "review" && <span className={text.muted}>Review is a list, not a gate: these guides already show on their services.</span>}
       {tools && <div className={styles.viewTools}>{tools}</div>}
     </div>
   );

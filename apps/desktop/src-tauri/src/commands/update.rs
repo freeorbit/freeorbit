@@ -4,8 +4,11 @@
 //! matches the public key built in here.
 
 use crate::commands::{blocking, blocking_app};
+use std::future::Future;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::Duration;
+use std::task::Poll;
+use std::time::{Duration, Instant};
 
 use freeorbit_core::Core;
 use serde::Serialize;
@@ -23,8 +26,15 @@ const UPDATE_FALLBACK: &str =
     "https://github.com/freeorbit/freeorbit/releases/latest/download/latest.json";
 /// How long one address may take to answer a check before the next is tried, so
 /// a host that accepts and never answers still falls back to GitHub (STD-022).
-/// It covers the check only: the updater sets no timeout on the download.
+/// It covers the check only: the updater sets no timeout on the download,
+/// which has its own stall limit, below.
 const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
+/// How long the download may go with no bytes arriving before the install
+/// gives up, so a host that stalls cannot hold every job paused (PERF-092).
+/// The whole download has no limit, so a slow line still finishes.
+const STALL_LIMIT: Duration = Duration::from_secs(60);
+/// How often the watch looks for a stall.
+const STALL_CHECK: Duration = Duration::from_secs(5);
 /// The app key's public half, as the repo variable UPDATE_PUBLIC_KEY holds it.
 const UPDATE_PUBLIC_KEY: Option<&str> = Some("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBOUE2OEE5MDkyNzdFNjAKUldSZ2ZpY0pxV2lhYXNvd3NhbHpJby9DcG1KMTJZVVlvU29OUDBhU1ZKQm1QYmtFbVFNTGRNbloK");
 
@@ -178,14 +188,55 @@ pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
         });
     };
     blocking(app.clone(), move |core| Ok(core.pause_all_jobs()?)).await?;
-    update
-        .download_and_install(|_, _| {}, || {})
+    let failed = || CommandError {
+        message: "The update could not be installed, and nothing was changed. Try again later."
+            .into(),
+    };
+    let bytes = download_watched(&update, STALL_LIMIT)
         .await
-        .map_err(|_| CommandError {
-            message: "The update could not be installed, and nothing was changed. Try again later."
-                .into(),
-        })?;
+        .ok_or_else(|| CommandError {
+            message: "The download stopped, and nothing was changed. Try again later.".into(),
+        })?
+        .map_err(|_| failed())?;
+    // The install checks the signature before it replaces anything.
+    update.install(bytes).map_err(|_| failed())?;
     restart(&app);
+}
+
+/// Download the update, or None once no bytes have come for `limit`, from
+/// the start or since the last chunk (PERF-092). Dropping the download stops
+/// it; nothing is installed until it has finished.
+async fn download_watched(
+    update: &Update,
+    limit: Duration,
+) -> Option<tauri_plugin_updater::Result<Vec<u8>>> {
+    let start = Instant::now();
+    // When the last chunk came, in milliseconds from the start.
+    let last = AtomicU64::new(0);
+    let heard = || {
+        let now = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
+        last.store(now, Ordering::Relaxed);
+    };
+    let mut download = std::pin::pin!(update.download(|_, _| heard(), || {}));
+    let mut watch = std::pin::pin!(stall(start, &last, limit));
+    std::future::poll_fn(|cx| {
+        if let Poll::Ready(done) = download.as_mut().poll(cx) {
+            return Poll::Ready(Some(done));
+        }
+        watch.as_mut().poll(cx).map(|()| None)
+    })
+    .await
+}
+
+/// Ends once `limit` has passed since `last` without it moving.
+async fn stall(start: Instant, last: &AtomicU64, limit: Duration) {
+    loop {
+        tokio::time::sleep(STALL_CHECK.min(limit)).await;
+        let heard = Duration::from_millis(last.load(Ordering::Relaxed));
+        if start.elapsed().saturating_sub(heard) >= limit {
+            return;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -203,5 +254,27 @@ mod tests {
             ]
         );
         assert!(!key.is_empty());
+    }
+
+    fn on_time<T>(future: impl Future<Output = T>) -> Option<T> {
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .expect("a test runtime");
+        // The timer is made inside the runtime, which it needs.
+        runtime
+            .block_on(async { tokio::time::timeout(Duration::from_millis(400), future).await })
+            .ok()
+    }
+
+    // PERF-092: a download that hears nothing for the limit is given up,
+    // and one still hearing chunks is not.
+    #[test]
+    fn a_stalled_download_is_given_up_and_a_moving_one_is_not() {
+        let limit = Duration::from_millis(50);
+        let silent = AtomicU64::new(0);
+        assert!(on_time(stall(Instant::now(), &silent, limit)).is_some());
+        let heard_just_now = AtomicU64::new(u64::MAX);
+        assert!(on_time(stall(Instant::now(), &heard_just_now, limit)).is_none());
     }
 }

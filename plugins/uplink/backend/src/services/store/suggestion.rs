@@ -2,7 +2,7 @@
 //! deleted with it. Confirm writes the user's category too, so the
 //! suggestion's mark goes and the account answer stays for the score.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use freeorbit_plugin_api::rusqlite::{params, Connection, OptionalExtension, Result};
 
@@ -76,27 +76,58 @@ pub(crate) fn confirm(conn: &Connection, organization: &str) -> Result<usize> {
     .execute([organization])
 }
 
+/// What the confirmation showed for one service a run may send: its name
+/// and domains (SEC-119).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Shown {
+    pub name: String,
+    pub domains: Vec<String>,
+}
+
 /// Keep the services one Suggest categories run may send, the ones its
-/// confirmation listed, in place of the last run's (SEC-117).
-pub(crate) fn keep_run_services(conn: &Connection, organizations: &[String]) -> Result<()> {
+/// confirmation listed, with what it showed of each, in place of the last
+/// run's (SEC-117, SEC-119).
+pub(crate) fn keep_run_services(conn: &Connection, shown: &BTreeMap<String, Shown>) -> Result<()> {
     conn.execute("DELETE FROM suggest_run_service", [])?;
     let mut keep = conn.prepare_cached(
-        "INSERT OR IGNORE INTO suggest_run_service (service_id)
-         SELECT id FROM service WHERE organization = ?1",
+        "INSERT OR IGNORE INTO suggest_run_service (service_id, shown_name, shown_domains)
+         SELECT id, ?2, ?3 FROM service WHERE organization = ?1",
     )?;
-    for organization in organizations {
-        keep.execute([organization])?;
+    for (organization, row) in shown {
+        let domains = serde_json::to_string(&row.domains).map_err(|err| {
+            freeorbit_plugin_api::rusqlite::Error::ToSqlConversionFailure(Box::new(err))
+        })?;
+        keep.execute(params![organization, row.name, domains])?;
     }
     Ok(())
 }
 
-/// The services the current Suggest categories run may send, by organization.
-pub(crate) fn run_services(conn: &Connection) -> Result<BTreeSet<String>> {
+/// The services the current Suggest categories run may send, by
+/// organization, with what its confirmation showed of each.
+pub(crate) fn run_services(conn: &Connection) -> Result<BTreeMap<String, Shown>> {
     conn.prepare_cached(
-        "SELECT service.organization FROM suggest_run_service
+        "SELECT service.organization, suggest_run_service.shown_name,
+                suggest_run_service.shown_domains
+         FROM suggest_run_service
          JOIN service ON service.id = suggest_run_service.service_id",
     )?
-    .query_map([], |row| row.get(0))?
+    .query_map([], |row| {
+        let domains: String = row.get(2)?;
+        let domains = serde_json::from_str(&domains).map_err(|err| {
+            freeorbit_plugin_api::rusqlite::Error::FromSqlConversionFailure(
+                2,
+                freeorbit_plugin_api::rusqlite::types::Type::Text,
+                Box::new(err),
+            )
+        })?;
+        Ok((
+            row.get(0)?,
+            Shown {
+                name: row.get(1)?,
+                domains,
+            },
+        ))
+    })?
     .collect()
 }
 
