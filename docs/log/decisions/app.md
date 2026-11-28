@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-116 | 2026-11-28 | The capture script drives the real app through wf app, on a hidden Xvfb display recorded by ffmpeg, and commits light and dark shots and short clips under media/. | True to the shipped window, reuses scenarios and Reach steps, needs no prompt on KDE Wayland, and the README needs its pictures in the repo. | active |
 | D-APP-115 | 2026-11-28 | security@ and hello@freeorbit.org forward through ImprovMX's free plan, and Ken replies from them in Gmail through smtp.gmail.com with an app password. | Replies carry the project's address at no cost. If they land in spam, ImprovMX's Light plan signs mail for the domain. | active |
 | D-APP-114 | 2026-11-28 | freeorbit.org's site repo is freeorbit/freeorbit.github.io; Publish writes app/latest.json there with a deploy key that can write only to it. | The org's own Pages site leaves freeorbit.org/<repo> free for other repos. A deploy key reaches one repo, never expires, and is tied to no person. | active |
 | D-APP-113 | 2026-11-28 | The plugin exception is in force as drafted from 2026-11-28, on all GPL code including our plugins; bindings.ts stays permissive until the community plugin format brings SDK bindings. | Ken holds all the copyright, so the wording can change before outside contributions. Our plugins are compiled in, so need it too. The community format needs its own interface anyway. | active |

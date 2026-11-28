@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { buildScenario, scenarioArgs, startServices, stop, testEnv } from "./app-hooks.mjs";
+import { buildScenario, displayEnv, scenarioArgs, startServices, stop, testEnv } from "./app-hooks.mjs";
 
 /** A stand-in project and app: sh records each call and, for a scenario, writes its data where asked. */
 function fake({ instance = 0, fail = false } = {}) {
@@ -109,4 +109,12 @@ test("a try notes only the services that were not already running, and stops onl
   calls.length = 0;
   await stop({ instance: 0, sh, purpose: "try", state: { started } });
   assert.deepEqual(calls, ["podman rm -f -t 0 freeorbit-greenmail-screen"]);
+});
+
+test("a start passes on only the hidden display's settings that are set (D-APP-116)", () => {
+  assert.deepEqual(displayEnv({ GDK_BACKEND: "x11", LIBGL_ALWAYS_SOFTWARE: "1", HOME: "/home/x", WAYLAND_DISPLAY: "wayland-0" }), {
+    GDK_BACKEND: "x11",
+    LIBGL_ALWAYS_SOFTWARE: "1",
+  });
+  assert.deepEqual(displayEnv({}), {});
 });

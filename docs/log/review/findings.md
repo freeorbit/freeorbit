@@ -1,8 +1,8 @@
 # Review findings
 
-Last reviewed: abe33d85 on 2026-11-28, diff.
+Last reviewed: 7510e431 on 2026-11-28, diff.
 Deep reviewed: 59d25efd on 2026-11-27.
-Deferred: 1 times, last at 00b79be0 on 2026-11-28.
+Deferred: none.
 
 ## Light runs
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `56b07a48..7510e431` | 2026-11-28 | diff |
 | `96b9c8ed..abe33d85` | 2026-11-28 | diff |
 | `35f82b44..7b5bf486` and uncommitted | 2026-11-28 | diff |
 | `5c0d508f..35f82b44` and uncommitted | 2026-11-27 | diff |
@@ -89,6 +90,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-348](#mod-348) | Low | fixed | Display discovery shells out to ls and sleep where Node has built-ins | tools/capture/capture.mjs (startDisplay) |
+| [ERR-093](#err-093) | Low | fixed | Ctrl-C during a capture stops the display but leaves the app running | tools/capture/capture.mjs (main's SIGINT handler) |
 | [SEC-115](#sec-115) | Low | fixed | The feed pushed to freeorbit.org is not tied to its tag or checked against the live feed | tools/release/publish.mjs:52, .github/workflows/publish.yml:84 |
 | [TEST-067](#test-067) | Low | fixed | The two-address feed and the site push step have no test | apps/desktop/src-tauri/src/commands/update.rs:52, .github/workflows/publish.yml:76 |
 | [MOD-347](#mod-347) | Medium | fixed | The app's public key and release address each live in two places, unchecked | apps/desktop/src-tauri/src/commands/update.rs:24, tools/release/feed.mjs:23 |
@@ -969,6 +972,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-348
+
+**Display discovery shells out to ls and sleep where Node has built-ins**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-BOIL |
+| Note | Fixed in CH-48: readdirSync and an async wait. |
+| Found | 2026-11-28 |
+| Evidence | startDisplay lists /tmp/.X11-unix with spawnSync('ls') and polls with spawnSync('sleep', ['0.1']). |
+| Why it matters | It depends on external programs and parses ls output where readdirSync and an async delay do the same. |
+| Suggestion | Use readdirSync for the taken list and an async wait for the socket. |
+| Decision | Accept, fix now, 2026-11-28. |
+
+### ERR-093
+
+**Ctrl-C during a capture stops the display but leaves the app running**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-STATE |
+| Note | Fixed in CH-48: Ctrl-C stops the app, then the display; tried by hand, the app was stopped after. |
+| Found | 2026-11-28 |
+| Evidence | The SIGINT handler kills only Xvfb and exits 130, skipping take's finally that runs wf app stop, so instance 8 and its services stay up with their display gone. |
+| Why it matters | The next run starts --fresh on the same instance 8 and may collide with the leftover app; cleanup lives in two places that disagree. |
+| Suggestion | Stop the app in the SIGINT handler too, or set an abort flag and let the finally blocks run. |
+| Decision | Accept, fix now, 2026-11-28. |
 
 ### SEC-115
 
