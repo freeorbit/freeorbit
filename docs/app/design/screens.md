@@ -21,11 +21,22 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 | `app-catalog-new-permission` | APP-05 | `gmail-update-asks-more › go #/catalog` | After an update, the plugin is off until the user decides. The new line, then Accept and turn on, or Keep it off. |
 | `app-not-found` | APP-10 | `gmail-fresh › go #/plugins/uplinks` | An address with no plugin behind it.<br>• A failed Placeholder: "No plugin called uplinks", and where to pick one<br>• No Try again, since nothing can load (39c) |
 
+## First-run setup
+
+| Frame | Stories | Reach | What it shows |
+| --- | --- | --- | --- |
+| `app-setup-look` | APP-46, APP-22, APP-39 | none, CH-69: the setup is built in CH-69 | Setup, step 1 of 4, after the privacy promise, no shell.<br>• Look cards, Theme, and Accent, as in Settings<br>• Next; Skip setup keeps the defaults |
+| `app-setup-look-breeze` | APP-46, APP-39 | none, CH-69: the setup is built in CH-69 | Step 1 with Breeze picked.<br>• The page is already drawn in Breeze<br>• So the choice shows as it is made |
+| `app-setup-comfort` | APP-46, APP-26 | none, CH-69: the setup is built in CH-69 | Step 2: Text size, Density, Reduce motion, and the title bar.<br>• The system title bar shows from the next launch<br>• Next, Back, Skip setup |
+| `app-setup-updates` | APP-46, APP-20, APP-01 | none, CH-69: the setup is built in CH-69 | Step 3: Check when the app opens, off.<br>• What a check sends, in plain words<br>• Off, the app makes no connection of its own |
+| `app-setup-assistant` | APP-46, APP-02 | none, CH-69: the setup is built in CH-69 | Step 4: the assistant is off, and where to turn it on.<br>• No model or sign-in<br>• Finish opens the catalog; Back, and no Skip setup |
+| `app-setup-assistant-restart` | APP-46 | none, CH-69: the setup is built in CH-69 | Step 4 after choosing the system title bar.<br>• Finish and restart, or Finish, restart later |
+
 ## Settings
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
-| `app-settings` | APP-45, APP-01, APP-11 | `gmail-fresh › go #/settings` | Settings opens on General (D-DS-177).<br>• The six sections on the left, General picked<br>• Privacy: Read again (APP-01)<br>• Opening the app: When a move is paused, Ask me (APP-11.6) |
+| `app-settings` | APP-45, APP-01, APP-11, APP-46 | `gmail-fresh › go #/settings` | Settings opens on General (D-DS-177).<br>• The six sections on the left, General picked<br>• Privacy: Read again (APP-01); First-run setup: Run setup again (APP-46)<br>• Opening the app: When a move is paused, Ask me (APP-11.6) |
 | `app-settings-appearance` | APP-22, APP-26, APP-39 | `gmail-fresh › go #/settings/appearance` | The Appearance section, in three groups, every row in view.<br>• Look and colour: Look first, as cards with a picture each (APP-39)<br>• Then Theme, the accent swatches, and Scheme, Deep orbit<br>• Text and layout: Density, Font, Text size, Corners (APP-26)<br>• Window and motion: Reduce motion, off (APP-26.14)<br>• Then Use the system title bar, off (APP-39.14)<br>• Each with its default selected, and Reset to defaults |
 | `app-settings-about` | APP-45, APP-19 | `gmail-fresh › go #/settings/about` | The About section: the licence with Read it, and freeorbit.org, Source code, and Report a problem, each opening the browser; then Advanced, saying there are no advanced settings yet (APP-19). |
 | `app-settings-custom` | APP-26, APP-39 | `gmail-fresh › go #/settings/appearance › click Breeze › click Sage in Scheme › click Compact › click Large › click Round` | The same page with the Breeze look, Sage, Compact, Large text, and Round corners chosen, drawn in them, so the effect of each choice shows. |

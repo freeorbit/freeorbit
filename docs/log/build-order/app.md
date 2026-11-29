@@ -76,6 +76,11 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-29: the hero loop and explainer by `pnpm media:video`, with no voice or music, and the site's top bar.
 
+### CH-69
+
+- APP-46, written 2026-11-29 (D-APP-144): the setup's steps are Look, Comfort with the title bar, Updates, and the assistant; Skip setup on each; a fresh install only; a restore skips it.
+- Step 2 done 2026-11-29: six `app-setup-` frames and Run setup again in `app-settings`, accepted (D-DS-185).
+
 ### CH-52
 
 - A Support entry in About; at most one notice a year, never on first run, can be turned off, silent once the user says they gave, decided on the device (D-APP-104).

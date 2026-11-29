@@ -24,8 +24,30 @@ As an everyday user, I want first run to take me to the plugin catalog, so that 
 
 Acceptance:
 
-- After the privacy promise, the next screen is the catalog.
+- After the privacy promise and the setup (APP-46), the next screen is the catalog.
 - First run does not ask me to pick a provider, download a model, or sign in to a cloud AI service.
+- The step finishes with AI off.
+
+### APP-46. First-run setup
+
+As an everyday user, I want a short setup after the privacy promise, so that the app looks and behaves my way from the first minute.
+
+Acceptance:
+
+- On a fresh install, after the privacy promise, a setup of a few short steps opens before the catalog. An install updated from an earlier version, or one restored from a backup, does not show it.
+- Look: Freeorbit or Breeze, Light or Dark, and the accent, as in APP-22 and APP-39. The app changes as I pick, so I see the choice before I go on.
+- Comfort: text size, density, and Reduce motion, as in APP-26, and the title bar, Freeorbit's or my system's (APP-39). A changed title bar applies once the app opens again, and the step says so; finishing the setup offers Restart now.
+- Updates: Check when the app opens, off until I turn it on. The step says in plain words what a check sends and to whom, as Settings does. Risk: high (privacy)
+- The assistant: a short note that it is off, that everything works without it, and where to turn it on later. It asks nothing, and links to no model download or sign-in (APP-02).
+- Each step has Next, and Back from the second on. Back keeps what I picked.
+- Every step but the last has Skip setup, which keeps the defaults for the steps not yet seen and opens the catalog. Choices already made are kept. The last step has Finish and Back.
+- Each step shows where I am in words above its title, such as "Setup · step 2 of 4".
+- Each choice starts on its default, so going through with Next alone leaves the app as a skipped setup does.
+- Every choice in the setup is the same setting as in Settings, and changing it later there is the same as changing it here.
+- With every default kept, the app makes no network call (APP-01). Risk: high (privacy)
+- Quitting during the setup keeps the choices made so far, and the next launch opens the setup where I left it.
+- Under General, Run setup again opens the setup from its first step, with my current choices selected. Leaving it part way keeps what I changed.
+- Every step can be done by keyboard alone, and each choice is named in words, not by color or picture alone.
 - The step finishes with AI off.
 
 ## Plugin catalog
