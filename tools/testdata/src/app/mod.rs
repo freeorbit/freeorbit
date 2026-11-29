@@ -11,6 +11,6 @@ pub mod models;
 pub mod states;
 
 pub const ID: &str = "app";
-pub const SPEC_UPDATED: &str = "2026-11-29";
-pub const GENERATOR_UPDATED: &str = "2026-11-29";
-pub const SPEC_FINGERPRINT: &str = "3e4b9c696a200ba9";
+pub const SPEC_UPDATED: &str = "2026-11-30";
+pub const GENERATOR_UPDATED: &str = "2026-11-30";
+pub const SPEC_FINGERPRINT: &str = "931b3c32992d8a64";

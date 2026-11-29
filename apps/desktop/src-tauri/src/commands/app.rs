@@ -7,7 +7,7 @@ use freeorbit_core::ai::local::models::ModelStatus;
 use freeorbit_core::{
     Accent, AppState, Appearance, AssistantSettings, Core, DataFolder, FoundModels,
     HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget, JourneyPlace, LaunchWhenPaused,
-    Look, PausedJourney, PluginSummary, SetupStep,
+    Look, PausedJourney, PluginSummary, SetupStep, SupportState,
 };
 use freeorbit_plugin_api::JobSnapshot;
 use serde::Serialize;
@@ -58,6 +58,37 @@ pub async fn accept_privacy(app: AppHandle) -> Result<AppState, CommandError> {
 #[specta::specta]
 pub async fn set_setup_step(app: AppHandle, step: SetupStep) -> Result<AppState, CommandError> {
     blocking(app, move |core| Ok(core.set_setup_step(step)?)).await
+}
+
+/// Whether the yearly support card shows, and its choices (APP-47).
+#[tauri::command]
+#[specta::specta]
+pub async fn support_state(app: AppHandle) -> Result<SupportState, CommandError> {
+    blocking(app, move |core| Ok(core.support_state()?)).await
+}
+
+/// Not now on the support card: it waits a year (APP-47).
+#[tauri::command]
+#[specta::specta]
+pub async fn support_not_now(app: AppHandle) -> Result<SupportState, CommandError> {
+    blocking(app, move |core| Ok(core.support_not_now()?)).await
+}
+
+/// I already gave, or its Undo (APP-47).
+#[tauri::command]
+#[specta::specta]
+pub async fn set_support_given(app: AppHandle, given: bool) -> Result<SupportState, CommandError> {
+    blocking(app, move |core| Ok(core.set_support_given(given)?)).await
+}
+
+/// Ask once a year, on or off (APP-47).
+#[tauri::command]
+#[specta::specta]
+pub async fn set_support_ask_yearly(
+    app: AppHandle,
+    on: bool,
+) -> Result<SupportState, CommandError> {
+    blocking(app, move |core| Ok(core.set_support_ask_yearly(on)?)).await
 }
 
 /// The data folder, how much of it is used, and the last backup (APP-18, APP-21).

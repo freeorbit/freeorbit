@@ -3,7 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { SUPPORT_LINKS } from "../../apps/desktop/src/app/supportLinks.ts";
 import { LATER } from "../../apps/desktop/src/routes/catalog/later.ts";
+import { donate } from "./links.ts";
 import { listOf, pluginFacts, pluginUses, providerNames, providerRows, roadmapSections } from "./appFacts.ts";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -86,4 +88,14 @@ test("each sentence of the README's answers is in the site's FAQ", () => {
       assert.ok(faq.includes(sentence), `README.md's answer "${sentence}" is not in the site's FAQ`);
     }
   }
+});
+
+// APP-47.8: the app's Support group gives to the same places as the site and README.
+test("the app's support links are the site's and the README's", () => {
+  const app = SUPPORT_LINKS.map((link) => [link.name, link.href]);
+  assert.deepEqual(app, donate.map((link) => [link.name, link.href]));
+  const readme = read("README.md");
+  const section = readme.slice(readme.indexOf("## Support development"), readme.indexOf("## Contributing"));
+  const listed = [...section.matchAll(/^- \[([^\]]+)\]\(([^)]+)\)$/gm)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(listed, app);
 });

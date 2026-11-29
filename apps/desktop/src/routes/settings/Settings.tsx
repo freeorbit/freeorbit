@@ -12,9 +12,10 @@ import {
   type AppState,
   type DataFolder,
 } from "@freeorbit/plugin-client";
-import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, SelectableRow } from "@freeorbit/ui-kit";
+import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, SelectableRow, Switch } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
+import { SUPPORT_LINKS, useSupport } from "../../app/support.tsx";
 import { AppearanceSection } from "./AppearanceSection.tsx";
 import { LaunchGroup } from "./LaunchGroup.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
@@ -186,7 +187,66 @@ function DataSection() {
 
 const REPO = "https://github.com/freeorbit/freeorbit";
 
-/** Freeorbit itself: its licence and where to find out more. Support joins it at CH-52 (D-APP-104). */
+/**
+ * app-settings-about-support and app-settings-about-given (APP-47): where to
+ * give, Ask once a year, and I already gave, which ends the yearly card.
+ */
+function SupportGroup() {
+  const { state, change, busy, error, loadError, retry } = useSupport();
+  return (
+    <GroupBox title="Support" icon="support">
+      <FormRow label="Give" note="Free, with no ads and no investors. Nothing is locked for anyone who does not give.">
+        <div className={styles.buttons}>
+          {SUPPORT_LINKS.map((link) => (
+            <Button key={link.name} size="small" onClick={() => void openWebAddress(link.href)}>
+              {link.name}
+              <Icon name="external" />
+            </Button>
+          ))}
+        </div>
+      </FormRow>
+      {state?.given ? (
+        <>
+          <FormRow label="Thank you">
+            <span className={styles.plainValue}>You said you gave. Freeorbit will not ask again.</span>
+          </FormRow>
+          <FormRow label="">
+            <Button variant="text" size="small" disabled={busy} onClick={() => change(() => commands.setSupportGiven(false))}>
+              Undo
+            </Button>
+          </FormRow>
+        </>
+      ) : (
+        <>
+          <FormRow label="Ask once a year" note="A quiet card in the sidebar, at most once a year. Decided on this computer.">
+            <Switch
+              label="Ask once a year"
+              checked={state?.noticeOn ?? true}
+              disabled={!state || busy}
+              showState
+              onChange={(on) => change(() => commands.setSupportAskYearly(on))}
+            />
+          </FormRow>
+          <FormRow label="" note="Freeorbit will not ask again.">
+            <Button variant="text" size="small" disabled={!state || busy} onClick={() => change(() => commands.setSupportGiven(true))}>
+              I already gave
+            </Button>
+          </FormRow>
+        </>
+      )}
+      <ErrorLine text={error ?? loadError} />
+      {loadError && !state && (
+        <FormRow label="">
+          <Button size="small" onClick={retry}>
+            Try again
+          </Button>
+        </FormRow>
+      )}
+    </GroupBox>
+  );
+}
+
+/** Freeorbit itself: its licence, where to find out more, and Support (APP-47). */
 function AboutSection() {
   const link = (label: string, address: string) => (
     <Button size="small" onClick={() => void openWebAddress(address)}>
@@ -211,6 +271,7 @@ function AboutSection() {
           </div>
         </FormRow>
       </GroupBox>
+      <SupportGroup />
       {/* APP-19: the app's own advanced settings, none yet. */}
       <GroupBox title="Advanced" icon="tools">
         <p className={styles.empty}>

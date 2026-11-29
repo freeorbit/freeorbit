@@ -103,6 +103,7 @@ What a group box, a placeholder, or a step is about.
 | `retire` | `mail-x` | Retiring an address | its text |
 | `size` | `gauge` | The size of the job | its text |
 | `storage` | `hard-drive` | Storage | its text |
+| `support` | `heart` | Supporting Freeorbit (APP-47) | `--color-accent` |
 | `suggested` | `lightbulb` | Suggested: a task, a group first, a part next (D-DS-159) | `--color-accent` |
 | `tools` | `wrench` | Tools | its text |
 ### Row marks

@@ -757,13 +757,17 @@
    "picture": "348ccbee4e76dda3",
    "decision": "D-DS-166"
   },
+  "HelpStrip: support, with Actions (D-DS-187)": {
+   "picture": "9c934d0574bbf511",
+   "decision": "D-DS-187"
+  },
   "Icon: a mark, with a label": {
    "picture": "a5ce695eb7bf2bbf",
    "decision": "D-DS-166"
   },
   "Icon: every concept": {
-   "picture": "d32f4bc4c1d33bea",
-   "decision": "D-DS-182"
+   "picture": "90e49cd077d22246",
+   "decision": "D-DS-187"
   },
   "Icon: large": {
    "picture": "959619dcd84f56f9",

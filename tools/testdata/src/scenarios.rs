@@ -48,6 +48,22 @@ fn shell() -> Vec<Scenario> {
             build: |core| setup_at(core, SetupStep::Assistant),
         },
         Scenario {
+            name: "app-support-due",
+            about: "First run 40 days ago and a job finished since, so the yearly support card shows above Settings (APP-47).",
+            states: &["app-support-due"],
+            build: support_due,
+        },
+        Scenario {
+            name: "app-support-given",
+            about: "The user said they already gave, so About thanks them and the card never shows (APP-47).",
+            states: &["app-support-given"],
+            build: |core| {
+                fresh(core)?;
+                core.set_support_given(true)?;
+                Ok(())
+            },
+        },
+        Scenario {
             name: "fresh",
             about:
                 "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
@@ -61,6 +77,20 @@ fn shell() -> Vec<Scenario> {
 fn setup_at(core: &Core, step: SetupStep) -> Result<(), CoreError> {
     core.accept_privacy()?;
     core.set_setup_step(step)?;
+    Ok(())
+}
+
+/// The support card due: the first run and a finished job moved back past the 30 days (APP-47.3).
+fn support_due(core: &Core) -> Result<(), CoreError> {
+    fresh(core)?;
+    use freeorbit_core::storage::settings::{set_instant, FIRST_JOB_DONE, FIRST_RUN};
+    let db = freeorbit_core::storage::open_app_db(core.data_dir())?;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs());
+    let day = 86_400;
+    set_instant(&db, FIRST_RUN, now - 40 * day)?;
+    set_instant(&db, FIRST_JOB_DONE, now - 39 * day)?;
     Ok(())
 }
 

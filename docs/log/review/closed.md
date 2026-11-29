@@ -4,12 +4,13 @@ The full record of each closed finding, newest first. Statuses rejected, accepte
 
 Nothing reads this file in full. The Summary has one row per closed finding, newest first, with the same columns as [review-findings.md](findings.md). Search it for a path or a few title words, then read that ID's details.
 
-Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-015, CMT-102, DATA-006, DEP-026, E2E-051, ERR-097, MOD-383, NAME-031, PERF-097, SEC-122, STD-025, STYLE-001, TEST-074, TYPES-002, UI-045.
+Verified and superseded findings are not kept here; git history has them. Highest IDs used, so none is used again: ARCH-015, CMT-105, DATA-009, DEP-026, E2E-051, ERR-098, MOD-390, NAME-031, PERF-097, SEC-123, STD-025, STYLE-001, TEST-079, TYPES-002, UI-046.
 
 ## Summary
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [SEC-123](closed/2026-W49.md#sec-123) | Low | rejected | The setup's Updates note says the app makes no connection of its own, untrue on Run setup again with Uplink's watch on | apps/desktop/src/routes/setup/Setup.tsx:122 |
 | [MOD-387](closed/2026-W48.md#mod-387) | Info | rejected | The setup step's stored words are written three times | crates/core/src/storage/settings.rs:452 |
 | [MOD-385](closed/2026-W48.md#mod-385) | Low | rejected | The setup page imports the first-run page's CSS module | apps/desktop/src/routes/setup/Setup.tsx:21 |
 | [SEC-116](closed/2026-W48.md#sec-116) | Info | accepted-risk | The site deploy key stays in the site checkout's git config for the rest of the job | .github/workflows/publish.yml:76 |

@@ -7,7 +7,7 @@ test("a setup opens where it was left, or on Look (APP-46.12)", () => {
   assert.equal(openingStep(null), "look");
   assert.equal(openingStep(undefined), "look");
   assert.equal(openingStep("updates"), "updates");
-  assert.equal(openingStep("done"), "look", "Run setup again starts from the first step");
+  assert.equal(openingStep("done"), "look", "a done setup opened at /setup starts at Look");
 });
 
 test("a launch goes to the setup only after the promise and until it is done (APP-46.1)", () => {

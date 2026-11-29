@@ -28,6 +28,14 @@ export const commands = {
 	acceptPrivacy: () => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("accept_privacy")),
 	/**  Save where the first-run setup is (APP-46). */
 	setSetupStep: (step: SetupStep) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_setup_step", { step })),
+	/**  Whether the yearly support card shows, and its choices (APP-47). */
+	supportState: () => typedError<SupportState, CommandError>(__TAURI_INVOKE("support_state")),
+	/**  Not now on the support card: it waits a year (APP-47). */
+	supportNotNow: () => typedError<SupportState, CommandError>(__TAURI_INVOKE("support_not_now")),
+	/**  I already gave, or its Undo (APP-47). */
+	setSupportGiven: (given: boolean) => typedError<SupportState, CommandError>(__TAURI_INVOKE("set_support_given", { given })),
+	/**  Ask once a year, on or off (APP-47). */
+	setSupportAskYearly: (on: boolean) => typedError<SupportState, CommandError>(__TAURI_INVOKE("set_support_ask_yearly", { on })),
 	/**  The plugins `from` can hand a list to now, each installed and on (APP-37). */
 	handoverTargets: (from: string) => typedError<HandoverTarget[], CommandError>(__TAURI_INVOKE("handover_targets", { from })),
 	/**  What the hand-over dialog shows: each item, with only the fields that go. */
@@ -3921,6 +3929,16 @@ export type SuggestService = {
 	organization: string,
 	name: string,
 	domains: string[],
+};
+
+/**  What the sidebar card and About's Support group show. */
+export type SupportState = {
+	/**  The card shows now. */
+	due: boolean,
+	/**  Ask once a year, on for a new install. */
+	noticeOn: boolean,
+	/**  The user said they gave, so the card never shows. */
+	given: boolean,
 };
 
 export type TakeoutSummary = {

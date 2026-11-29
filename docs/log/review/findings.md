@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 5d58372f on 2026-11-30, diff, plus uncommitted changes.
-Deep reviewed: f5704fd2 on 2026-11-29, plus uncommitted changes.
+Last reviewed: d5522418 on 2026-11-30, diff, plus uncommitted changes.
+Deep reviewed: d5522418 on 2026-11-30, plus uncommitted changes.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `c4f4fa65..5d58372f` and uncommitted | 2026-11-30 | diff |
-| `74661e66..d15a7f4b` and uncommitted | 2026-11-29 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,18 +26,19 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-390](#mod-390) | Low | deferred | Setup is 145 lines | apps/desktop/src/routes/setup/Setup.tsx:30 |
+| [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
+| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
+| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-383](#mod-383) | Low | deferred | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
 | [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
-| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-378](#mod-378) | Low | deferred | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
-| [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 | [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
 | [MOD-374](#mod-374) | Low | deferred | TellContacts' message box repeats PinnedFoot's scrolling middle | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css:109 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
 | [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
-| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
@@ -93,10 +91,19 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [TEST-076](#test-076) | Info | fixed | The pre-setup upgrade test builds the old schema twice | crates/core/tests/core.rs:542 |
-| [MOD-386](#mod-386) | Low | fixed | The setup repeats Settings' save helpers and the update-check switch | apps/desktop/src/routes/setup/Setup.tsx:60 |
-| [TEST-075](#test-075) | Low | fixed | The setup's opening-step rule has no frontend test | apps/desktop/src/routes/setup/Setup.tsx:30 |
-| [MOD-384](#mod-384) | Low | fixed | The README's FAQ answers are copied from the site's, with no check that they match | README.md:27 |
+| [UI-046](#ui-046) | Low | fixed | The sidebar's link icon colour overrides Icon's tone, so the accent is set twice | apps/desktop/src/shell/Shell.module.css:93 |
+| [CMT-105](#cmt-105) | Low | fixed | The structure doc's row for core's app/ omits the support card | docs/app/project-structure.md:117 |
+| [CMT-104](#cmt-104) | Low | fixed | A setup rule test's message names Run setup again, which never calls the rule | apps/desktop/src/app/setupRules.test.ts:10 |
+| [CMT-103](#cmt-103) | Low | fixed | The support links' comment and test say the README is checked; it is not | apps/desktop/src/app/supportLinks.ts:1 |
+| [TEST-079](#test-079) | Info | fixed | The schema-7 test repeats back_to_schema_6's DROP COLUMN lines | crates/core/tests/core.rs:883 |
+| [TEST-078](#test-078) | Low | fixed | is_due's cases are eight asserts across two tests, not one table | crates/core/src/app/support.rs:86 |
+| [TEST-077](#test-077) | Low | fixed | The job thread's first-job stamp has no test | crates/core/src/jobs/mod.rs:286 |
+| [DATA-009](#data-009) | Low | fixed | The test-data generator writes app_state with its own SQL | tools/testdata/src/scenarios.rs:86 |
+| [DATA-008](#data-008) | Low | fixed | support_notice_at holds the last Not now, beside a flag and setter named notice for something else | crates/core/migrations/0008-support.sql:19 |
+| [DATA-007](#data-007) | Low | fixed | Migration 0008 mixes its schema change with a data fill | crates/core/migrations/0008-support.sql:22 |
+| [MOD-389](#mod-389) | Low | fixed | The support card's Core methods are in lib.rs, not in their module | crates/core/src/lib.rs:222 |
+| [ERR-098](#err-098) | Low | fixed | A failed support action or load shows nothing | apps/desktop/src/app/support.tsx:26 |
+| [MOD-388](#mod-388) | Low | fixed | useSupport keeps its copies in step with a window event beside useLive's SETTINGS watch | apps/desktop/src/app/support.tsx:11 |
 | [STD-025](#std-025) | Low | fixed | The README's animated hero loop has no size budget besides GitHub's 10 MB maximum | tools/capture/video.mjs:251 |
 | [PERF-097](#perf-097) | Low | fixed | The explainer's poster and captions load with the home page, eight sections above it | site/src/components/Explainer.astro:14 |
 | [CMT-102](#cmt-102) | Low | fixed | The site script's header lists half of what it does, and the explainer's comment still mentions words on screen | site/src/scripts/site.ts:1 |
@@ -107,6 +114,73 @@ Three groups, by what is left to do:
 | [SEC-121](#sec-121) | Low | fixed | The explainer's last caption says everything runs on your computer | media/videos.json:118 |
 
 ## Open
+
+### MOD-390
+
+**Setup is 145 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-FUNC |
+| Found | 2026-11-30 |
+| Evidence | One body holds the loads, the step moves, the titles, four step bodies, and the action row. |
+| Why it matters | Each new step makes it longer. |
+| Suggestion | A component per step and a SetupActions row. |
+| Decision | Defer: four short steps read fine; split when a step is added, 2026-11-30. |
+
+### UI-044
+
+**On macOS the title bar row would always say a change waits for the next launch**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Note | 2026-11-30: the setup reads the same rule; on macOS its last step would always offer Finish and restart (Setup.tsx:52). |
+| Found | 2026-11-29 |
+| Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
+| Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
+| Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-279
+
+**specta_builder is 201 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | CS-FUNC |
+| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). 2026-11-29: specta_builder now 209 lines (was 201); lib.rs 494 lines. 2026-11-30: specta_builder 214 lines with the four support commands. |
+| Found | 2026-11-22 |
+| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
+| Why it matters | It grows with each command. |
+| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
+| Decision | Defer, 2026-11-22. |
+
+### PERF-083
+
+**The startup script has grown past the figure under Known costs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | PERF-START |
+| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. 2026-11-30: assets/index.js 822.4 KB raw, 242.6 KB gzipped, up from 810.7 KB; the setup route loads with the main bundle (router.tsx). |
+| Found | 2026-11-26 |
+| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
+| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
+| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
+| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-383
 
@@ -157,23 +231,6 @@ Three groups, by what is left to do:
 | Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
 | Decision | Defer, 2026-11-29. |
 
-### MOD-279
-
-**specta_builder is 201 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | CS-FUNC |
-| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). 2026-11-29: specta_builder now 209 lines (was 201); lib.rs 494 lines. |
-| Found | 2026-11-22 |
-| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
-| Why it matters | It grows with each command. |
-| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
-| Decision | Defer, 2026-11-22. |
-
 ### MOD-378
 
 **TellContacts is 112 lines since the PinnedFoot wrap**
@@ -188,22 +245,6 @@ Three groups, by what is left to do:
 | Evidence | structure.txt:20 measures it at 112 lines; :80-111 builds the foot inline: SendActions with 14 props, a finish element, three ErrorLines. |
 | Why it matters | Layout and the foot's send-state wiring are mixed in one body. |
 | Suggestion | A TellFoot component for the foot, leaving TellContacts as the layout. |
-| Decision | Defer, 2026-11-29. |
-
-### UI-044
-
-**On macOS the title bar row would always say a change waits for the next launch**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-STATUS |
-| Found | 2026-11-29 |
-| Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
-| Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
-| Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
 | Decision | Defer, 2026-11-29. |
 
 ### MOD-375
@@ -286,23 +327,6 @@ Three groups, by what is left to do:
 | Why it matters | With each section its own page, a reader looking for the Assistant page has to pick its files out from the rest. |
 | Suggestion | Move the nine into settings/assistant/ in a commit of its own, with no re-export layer. |
 | Decision | Defer to a later tidy chunk, 2026-11-29. |
-
-### PERF-083
-
-**The startup script has grown past the figure under Known costs**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | PERF-START |
-| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. |
-| Found | 2026-11-26 |
-| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
-| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
-| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
-| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-345
 
@@ -1071,43 +1095,94 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### TEST-076
+### UI-046
 
-**The pre-setup upgrade test builds the old schema twice**
+**The sidebar's link icon colour overrides Icon's tone, so the accent is set twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-SHARE |
+| Note | Fixed in CH-52, 2026-11-30: the sidebar's icon colour rules sit in :where(), so a tone wins; .supportHeart is gone. |
+| Found | 2026-11-30 |
+| Evidence | .link :is(svg,.i) beats Icon's .accent; .supportHeart sets the accent again. |
+| Why it matters | Every toned icon in the sidebar needs its own rule. |
+| Suggestion | Lower the sidebar rule's specificity with :where so a tone wins, and drop .supportHeart. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### CMT-105
+
+**The structure doc's row for core's app/ omits the support card**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in CH-52, 2026-11-30: project-structure.md's app/ row names the support card. |
+| Found | 2026-11-30 |
+| Evidence | The row lists the look and the secret store only. |
+| Why it matters | The support rule is not findable from the doc. |
+| Suggestion | Add the support card to the row. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### CMT-104
+
+**A setup rule test's message names Run setup again, which never calls the rule**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in CH-52, 2026-11-30: the message names a done setup opened at /setup. |
+| Found | 2026-11-30 |
+| Evidence | Run setup again starts from local state, not openingStep. |
+| Why it matters | The message points at the wrong code. |
+| Suggestion | Reword: a done setup opened at /setup starts at Look. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### CMT-103
+
+**The support links' comment and test say the README is checked; it is not**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-CMT |
+| Note | Fixed in CH-52, 2026-11-30: appFacts.test.ts reads the README's Support development links too. |
+| Found | 2026-11-30 |
+| Evidence | Both comments name the README, but the test compares only the site's donate list. |
+| Why it matters | A README link change passes the check said to catch it. |
+| Suggestion | Add the README's Support development links to the test. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### TEST-079
+
+**The schema-7 test repeats back_to_schema_6's DROP COLUMN lines**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Info |
-| Confidence | High |
-| Rule | CS-TEST |
-| Note | Fixed in CH-69, 2026-11-30: back_to_schema_6, and the fresh case as its own test. |
-| Found | 2026-11-29 |
-| Evidence | The same DROP COLUMN and user_version block runs twice, and the fresh case wraps open() in a block expression. |
-| Why it matters | The test is harder to follow than it needs to be. |
-| Suggestion | A small helper that takes an install back to schema 6, or two tests. |
-| Decision | Accept, fix in CH-69, 2026-11-29. |
-
-### MOD-386
-
-**The setup repeats Settings' save helpers and the update-check switch**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
 | Confidence | Medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-69, 2026-11-30: useLookSave in AppearanceSection and UpdateCheckRow in UpdatesGroup, used by Settings and the setup. |
-| Found | 2026-11-29 |
-| Evidence | Setup.tsx builds save, choose, and setLook as AppearanceSection does, and its Check when the app opens switch copies UpdatesGroup.tsx's. |
-| Why it matters | A change to how a look is saved, or to the update-check wording, must be made twice. |
-| Suggestion | Export the update-check row from UpdatesGroup, as the look rows were, and share the look-saving helper. |
-| Decision | Accept, fix in CH-69, 2026-11-29. |
+| Rule | CS-TEST |
+| Note | Fixed in CH-52, 2026-11-30: back_to_schema_7, called by back_to_schema_6. |
+| Found | 2026-11-30 |
+| Evidence | The same five DROP COLUMN lines twice. |
+| Why it matters | A sixth support column means two edits. |
+| Suggestion | back_to_schema_7, called by back_to_schema_6. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
 
-### TEST-075
+### TEST-078
 
-**The setup's opening-step rule has no frontend test**
+**is_due's cases are eight asserts across two tests, not one table**
 
 | Field | Value |
 | --- | --- |
@@ -1115,16 +1190,84 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-TEST |
-| Note | Fixed in CH-69, 2026-11-30: openingStep and needsSetup in app/setupRules.ts, with setupRules.test.ts; the router uses needsSetup. |
-| Found | 2026-11-29 |
-| Evidence | openingStep (null or done opens Look, else the saved step, APP-46.12) and the router's setupStep !== 'done' redirect have no test; the frontend's other rules sit beside tests such as lookRules.test.ts. |
-| Why it matters | The resume rule and the redirect can regress with no test failing. |
-| Suggestion | A small table test of openingStep and the redirect condition, beside the logic. |
-| Decision | Accept, fix in CH-69, 2026-11-29. |
+| Note | Fixed in CH-52, 2026-11-30: one table test of labelled rows in app/support.rs. |
+| Found | 2026-11-30 |
+| Evidence | Each assert repeats is_due with positional bools. |
+| Why it matters | Rows that say what each shows read better. |
+| Suggestion | One table test of labelled rows, citing APP-47.3 to .6. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
 
-### MOD-384
+### TEST-077
 
-**The README's FAQ answers are copied from the site's, with no check that they match**
+**The job thread's first-job stamp has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in CH-52, 2026-11-30: the panicking-job test checks no stamp after a failed job and one after a finished job. |
+| Found | 2026-11-30 |
+| Evidence | Only JobRun::Finished stamps FIRST_JOB_DONE; no test reads it after a job runs. |
+| Why it matters | Half of APP-47.3's rule can regress silently. |
+| Suggestion | Extend the Done test to assert the stamp after a finished job and none after a paused or failed one. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### DATA-009
+
+**The test-data generator writes app_state with its own SQL**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | FREE-STORE |
+| Note | Fixed in CH-52, 2026-11-30: the generator and the core test use settings::set_instant. |
+| Found | 2026-11-30 |
+| Evidence | support_due runs UPDATE app_state SET first_run_at, first_job_done_at; the same in core.rs; settings::set_instant exists. |
+| Why it matters | A column rename breaks the generator at run time, not compile time. |
+| Suggestion | Use settings::set_instant with FIRST_RUN and FIRST_JOB_DONE in both. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### DATA-008
+
+**support_notice_at holds the last Not now, beside a flag and setter named notice for something else**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | DATA-NAME |
+| Note | Fixed in CH-52, 2026-11-30: support_not_now_at and SUPPORT_NOT_NOW; set_support_ask_yearly. |
+| Found | 2026-11-30 |
+| Evidence | support_notice_at / SUPPORT_NOTICE is the last Not now; SUPPORT_NOTICE_ON is the yearly flag; set_support_notice sets the flag; support.rs calls it last_not_now. |
+| Why it matters | A reader of set_support_notice would expect it to write SUPPORT_NOTICE. |
+| Suggestion | Rename to support_not_now_at / SUPPORT_NOT_NOW while unshipped; consider set_support_ask_yearly. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### DATA-007
+
+**Migration 0008 mixes its schema change with a data fill**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | DATA-MIGRATE |
+| Note | Fixed in CH-52, 2026-11-30: 0008 adds the columns; 0009 fills first_run_at (D-APP-149). |
+| Found | 2026-11-30 |
+| Evidence | 0008 adds five columns and runs an UPDATE; 0004 was split from 0003 for this rule; 0007 did the same and has shipped. |
+| Why it matters | The rule held at 0003/0004 is slipping. |
+| Suggestion | Move 0008's UPDATE into 0009 while unshipped. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### MOD-389
+
+**The support card's Core methods are in lib.rs, not in their module**
 
 | Field | Value |
 | --- | --- |
@@ -1132,12 +1275,46 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-MOD |
-| Note | Fixed in CH-65, 2026-11-29: appFacts.test.ts checks each sentence of the README's answers is in the site's FAQ; tried with one word changed, it fails. |
-| Found | 2026-11-29 |
-| Evidence | README.md's answers on deleting Gmail, passwords, and the assistant repeat site/src/pages/index.astro:234-264 word for word, both typed by hand; appFacts.test.ts checks the README only for provider and idea names. |
-| Why it matters | Privacy statements now live in two places; if one changes, the other goes stale with no test failing. |
-| Suggestion | A test in appFacts.test.ts that each sentence of the README's answers appears in the site's FAQ, or cut the README's answers to links. |
-| Decision | Accept, add a test in CH-65, 2026-11-29. |
+| Note | Fixed in CH-52, 2026-11-30: the four methods are an impl Core in app/support.rs. |
+| Found | 2026-11-30 |
+| Evidence | support_state, support_not_now, set_support_given, set_support_notice sit in lib.rs; project-structure.md says each module carries its own impl Core (MOD-150); lib.rs is near the size flag. |
+| Why it matters | lib.rs keeps growing and the next feature has two places to choose from. |
+| Suggestion | An impl Core block in app/support.rs. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### ERR-098
+
+**A failed support action or load shows nothing**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-ERR |
+| Note | Fixed in CH-52, 2026-11-30: actions run through useAction with busy and an ErrorLine in the card and About; a failed load shows Try again. |
+| Found | 2026-11-30 |
+| Evidence | change has no catch and callers drop the promise; a failed load leaves the switch disabled with no message; Settings' other groups use useAction and ErrorLine. |
+| Why it matters | The user sees nothing on a failure, and About can sit greyed out. |
+| Suggestion | Run the actions through useAction, show its ErrorLine and busy state, and a load error with Try again. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
+
+### MOD-388
+
+**useSupport keeps its copies in step with a window event beside useLive's SETTINGS watch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-52, 2026-11-30: useSupport reads through useLiveLoad on SETTINGS; the window event is gone. |
+| Found | 2026-11-30 |
+| Evidence | A freeorbit:support-changed window event is the only one of its kind; useLive re-reads on core's data-changed for app_setting and app_state; the job thread's first-job stamp fires no event, so an open session never shows the card. |
+| Why it matters | A second way to keep settings readers in step, which misses writes outside the hooks. |
+| Suggestion | Build useSupport on useLive with SETTINGS and drop the window event. |
+| Decision | Accept, fix in CH-52, 2026-11-30. |
 
 ### STD-025
 

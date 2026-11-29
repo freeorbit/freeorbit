@@ -640,6 +640,24 @@ Acceptance:
 - The app's update address and public key are set for that host. It waits on the host, and on the repo going public.
 - A copy built before the address was set cannot update itself, and is installed again by hand.
 
+## Support
+
+### APP-47. Support Freeorbit
+
+As an everyday user, I want a quiet way to support Freeorbit, and to be asked rarely, so that I can help keep it free without being nagged.
+
+Acceptance:
+
+- Settings, About, has a Support group: GitHub Sponsors, Liberapay, and Ko-fi, each opening in my browser; a switch, Ask once a year; and I already gave. Nothing in the app is locked for anyone who does not give.
+- The yearly notice is a quiet card in the sidebar, above Settings, on any page; it covers nothing, and never shows in the setup or on first run. With the sidebar folded, it is its heart alone.
+- The first notice comes only once both hold: 30 days since the first run, and a plugin job has run to its end, such as a copy or a scan. After that, it comes at most once in any 365 days.
+- The card has Support Freeorbit, which opens Settings, About, Support, with the three links; Not now, which hides it for a year; and I already gave. Clicking the heart in the folded sidebar is Support Freeorbit.
+- I already gave, in the card or in About, ends the notice for good, and About then thanks me. It can be undone in About.
+- Ask once a year is on for a new install, and turning it off ends the notice until I turn it on again.
+- Whether and when the notice shows is decided on this computer: the app sends nothing and checks nothing online to decide it. Risk: high (privacy)
+- The links are the same as the site's and the README's.
+- The step finishes with AI off.
+
 ## Community plugins
 
 Not built yet, and no chunk holds this. It waits on open source and a sandboxed plugin format. See Q-075 in [open-questions.md](../log/open-questions.md).

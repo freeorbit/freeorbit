@@ -285,6 +285,14 @@ fn run(env: JobEnv) {
         match outcome {
             Ok(JobRun::Finished) => {
                 let _ = set_state(&env, &job.id, JobState::Done);
+                // APP-47: a job that ran to its end lets the support card come, once 30 days have passed.
+                if let Ok(db) = env.app_db.lock() {
+                    let _ = crate::app::support::stamp_once(
+                        &db,
+                        crate::storage::settings::FIRST_JOB_DONE,
+                        crate::storage::settings::now_seconds(),
+                    );
+                }
             }
             Ok(JobRun::Paused) => {
                 let _ = set_state(&env, &job.id, JobState::Paused);

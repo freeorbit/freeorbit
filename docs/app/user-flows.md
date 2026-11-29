@@ -246,6 +246,23 @@ flowchart TD
   found -->|no| missing[Say it is missing: Try again or Use another folder]
 ```
 
+## Support Freeorbit
+
+Covers APP-47. Everything here is decided on the device.
+
+```mermaid
+flowchart TD
+  open[Open the app] --> due{Notice on, not given, 30 days since first run, a job finished, none in the last 365 days?}
+  due -->|no| catalog[Sidebar as usual]
+  due -->|yes| card[Support card above Settings, or its heart in the folded sidebar]
+  card -->|Support Freeorbit or the heart| links[Settings, About, Support: the three links, each opens in the browser]
+  card -->|Not now| later[Hidden for a year]
+  card -->|I already gave| given[Never shown again]
+  about[Settings, About, Support] --> links
+  about --> switch[Ask once a year: on or off]
+  about --> given
+```
+
 ## Resume a paused journey
 
 Covers APP-10 and APP-11.
