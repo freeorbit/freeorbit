@@ -187,6 +187,10 @@
   --appear-open: fo-rise-in var(--motion-gentle) var(--motion-ease);
   /* A milestone: one soft accent glow, once (D-DS-170). */
   --appear-milestone: fo-glow var(--motion-slow) var(--ease-in-out);
+  /* What turns while something runs: a busy button's mark and the status
+     bar's running icon (D-DS-184, MOD-379). Endless, so Reduce motion sets
+     it to none below. */
+  --motion-turning: fo-turn var(--motion-turn) linear infinite;
 }
 
 /* A page change, a tab's content, or a row leaving: the window crossfades
@@ -201,6 +205,12 @@
 @keyframes fo-glow {
   50% {
     opacity: 1;
+  }
+}
+
+@keyframes fo-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -221,8 +231,9 @@
    Reduce motion switch, or the system's setting until it is changed. Every
    change is instant, nothing rises, draws, or pulses; progress still shows.
    A piece that reads these tokens needs nothing more. Only endless motion,
-   which no time token stops (the busy mark's turn, the moving progress fill,
-   the loading pulse), adds its own rule on :root[data-motion="reduce"]. */
+   which no time token stops (the moving progress fill, the loading pulse),
+   adds its own rule on :root[data-motion="reduce"]; the turn is
+   --motion-turning, set to none here. */
 :root[data-motion="reduce"] {
   --motion-fast: 0ms;
   --motion-quick: 0ms;
@@ -230,6 +241,7 @@
   --motion-gentle: 0ms;
   --motion-slow: 0ms;
   --motion-rise: 0px;
+  --motion-turning: none;
 }
 
 /* Font: the system's own UI font. The bundled Noto Sans is the default. */

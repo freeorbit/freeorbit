@@ -1,0 +1,104 @@
+---
+// Downlink's page (D-APP-134): its four steps, the hand-over from Uplink,
+// where it works, and the legal-reading note (D-APP-133). Its name, summary,
+// and own lines come from the app's files (D-APP-132).
+import Base from "../layouts/Base.astro";
+import Orbit from "../components/Orbit.astro";
+import Download from "../components/Download.astro";
+import Shot from "../components/Shot.astro";
+import { downlink, downlinkUses } from "../appData";
+---
+<Base title={downlink.name} description={`${downlink.name}: ${downlink.sentences.join(" ")}`}>
+  <header class="hero night page-hero">
+    <Orbit />
+    <div class="wrap">
+      <p class="eyebrow">A plugin, built in</p>
+      <h1>{downlink.name}: {downlink.sentences[0]?.replace(/\.$/, "")}</h1>
+      <p class="lead">{downlink.sentences.slice(1).join(" ")}</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 id="steps-title">Ask, wait, and follow up</h2>
+        <p>The law gives you the right to ask a company what it holds about you. Downlink does the paperwork and keeps the dates.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Prepare</h3>
+            <p>Say where you live, which picks the law, the deadline, and the regulator. Then pick the companies, from an open list of privacy contacts, or add one yourself.</p>
+          </div>
+          <Shot name="downlink-companies" alt="Choosing companies: a search of the list of privacy contacts." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Ask</h3>
+            <p>Choose what to ask for: a copy of your data, its deletion, an end to marketing, or a correction. Downlink writes the letter. You send it yourself, by email or the company's form.</p>
+          </div>
+          <Shot name="downlink-letter" alt="A request letter, written from the template, ready to send." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Wait</h3>
+            <p>The deadline is worked out from the law. Mark what the company does: asked for your ID, claimed more time, answered, or refused. The dates move as the law says.</p>
+          </div>
+          <Shot name="downlink-deadline" alt="A request waiting: its due date, the days left, and what has happened so far." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">4</span>
+            <h3>Follow up</h3>
+            <p>A late or poor answer gets a reminder, then a complaint to the regulator, both written for you. Close a request when you are satisfied.</p>
+          </div>
+          <Shot name="downlink-request" alt="Requests grouped by where each one stands." />
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="together-title">
+    <div class="wrap split">
+      <div class="reveal split-text">
+        <p class="eyebrow">With Uplink</p>
+        <h2 id="together-title">The services you found, ready to ask</h2>
+        <p>Uplink's checklist knows which companies hold your old address. Send them to Downlink, and each arrives with its name and web domains, matched to the list where it can be. You see every item before it goes, and the hand-over stays on this computer.</p>
+      </div>
+      <div class="reveal">
+        <Shot name="downlink-handover" alt="Services arrived from Uplink, matched to the company list or waiting for a contact." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="where-title">
+    <div class="wrap doc">
+      <div class="doc-body">
+        <h2 id="where-title">Where it works</h2>
+        <p>In the EU, the EEA, and the UK, under the GDPR and the UK GDPR, each with its own regulator. In Germany you also pick your state, which has its own regulator.</p>
+        <p>Living somewhere else? Downlink says so plainly, and you can still keep a record of a request by hand, with no due date worked out. Whether a law reaches a company outside Europe is for the company to answer.</p>
+        <p class="note">The letters follow the law's own text. They are not legal advice, and a legal review of them is still to come.</p>
+
+        <h2>The assistant, if you turn it on</h2>
+        <ul>{downlinkUses.assistant.map((line) => <li>{line}</li>)}</ul>
+        <p>When it rewords a letter, your name and address are replaced with placeholders before anything is asked.</p>
+
+        <h2>What it keeps on this computer</h2>
+        <ul>{downlinkUses.keeps.map((line) => <li>{line}</li>)}</ul>
+        <h3>What it takes from other plugins</h3>
+        <ul>{downlinkUses.takes.map((line) => <li>{line}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised closing" aria-labelledby="closing-title">
+    <div class="wrap reveal">
+      <h2 id="closing-title">Ask what they hold about you</h2>
+      <Download center />
+    </div>
+  </section>
+</Base>

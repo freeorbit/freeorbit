@@ -115,6 +115,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
           </ul>
           <p>Leave Gmail at your own pace. Pause between any two steps, and come back days or weeks later.</p>
           <Shot name="uplink-move" alt="Uplink's Move page: mail, contacts, and calendar, each with its own step, and the folders to copy." />
+          <a href="/uplink/">More about {uplink.name} <span aria-hidden="true">→</span></a>
         </article>
         <article class="card reveal">
           <span class="tag tag-done">Built in</span>
@@ -128,12 +129,31 @@ import { downlink, ideas, providerList, uplink } from "../appData";
           <p>Downlink writes each letter. You send it yourself, so nothing goes out in your name without you.</p>
           <p class="fine">The letters follow the law's own text. They are not legal advice, and a legal review of them is still to come.</p>
           <Shot name="downlink-request" alt="Downlink's Requests page: companies grouped by where each request stands, and a letter being prepared." />
+          <a href="/downlink/">More about {downlink.name} <span aria-hidden="true">→</span></a>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="next-title">
+  <section class="section" id="yours" aria-labelledby="yours-title">
+    <div class="wrap split">
+      <div class="reveal">
+        <p class="eyebrow">Make it yours</p>
+        <h2 id="yours-title">A calm night sky, or your desktop's own look</h2>
+        <ul class="checks">
+          <li><Icon name="check" /><div><strong>Two looks.</strong> <span>Freeorbit's own, and Breeze, in the style of KDE Plasma, each light or dark. Your accent, text size, and density go with you, and Breeze adds its colour schemes and corners.</span></div></li>
+          <li><Icon name="check" /><div><strong>Your title bar or the system's.</strong> <span>Freeorbit draws its own, in its look, or leaves the window to your desktop.</span></div></li>
+          <li><Icon name="check" /><div><strong>Reduce motion.</strong> <span>It follows your system, or your choice: nothing slides or rises, and progress still shows.</span></div></li>
+          <li><Icon name="check" /><div><strong>Room to work.</strong> <span>Fold the sidebar to icons, with Ctrl+B or F9.</span></div></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <Shot name="look-breeze" alt="Uplink's checklist in the Breeze look." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="next-title">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">What's next</p>
@@ -153,7 +173,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section section-raised" id="privacy" aria-labelledby="privacy-title">
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
     <div class="wrap split">
       <div class="reveal">
         <p class="eyebrow">The privacy promise</p>
@@ -162,7 +182,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
           <li><Icon name="check" /><div><strong>Your data stays here.</strong> <span>What a plugin saves stays on this computer, in a folder you can change.</span></div></li>
           <li><Icon name="check" /><div><strong>It leaves only when you say so.</strong> <span>What you choose to send, such as your mail to your new provider, and a cloud assistant only if you turn one on.</span></div></li>
           <li><Icon name="check" /><div><strong>No tracking.</strong> <span>The app does not report what you do, and this site has no trackers.</span></div></li>
-          <li><Icon name="check" /><div><strong>No AI needed.</strong> <span>The assistant is off at first. Turn it on later, with a model on your computer or a cloud one you choose.</span></div></li>
+          <li><Icon name="check" /><div><strong>No AI needed.</strong> <span>The assistant is off at first. Turn it on later, with a model on your computer or a cloud one you choose. <a href="/assistant/">How it works</a>.</span></div></li>
         </ul>
         <div class="links-row">
           <a class="btn" href="/privacy/">Read the privacy page</a>
@@ -175,7 +195,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section" aria-labelledby="open-title">
+  <section class="section section-raised" aria-labelledby="open-title">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Built in the open</p>
@@ -203,7 +223,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section section-raised" id="faq" aria-labelledby="faq-title">
+  <section class="section" id="faq" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="section-head center reveal">
         <p class="eyebrow">Questions</p>
@@ -259,7 +279,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section" id="donate" aria-labelledby="help-title">
+  <section class="section section-raised" id="donate" aria-labelledby="help-title">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Help out</p>
@@ -288,7 +308,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section section-raised closing" aria-labelledby="closing-title">
+  <section class="section closing" aria-labelledby="closing-title">
     <div class="wrap reveal">
       <h2 id="closing-title">Take your digital life back</h2>
       <Download center />

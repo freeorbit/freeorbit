@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-134 | 2026-11-29 | CH-67 adds /uplink/, /downlink/, and /assistant/ pages and a Make it yours section, with seven new still shots and no sample chat. | Ken, 2026-11-29, ch67-plan page: each section maps to a story; a canned reply could promise more than a real model gives. | active |
 | D-APP-133 | 2026-11-29 | Until CH-53 the site says the app is a release candidate; Downlink's page says its letters await a legal reading; site ideas follow the app's Coming later. | Ken, 2026-11-29: GitHub links cannot open yet, and a visitor relying on a letter should know its status. | active |
 | D-APP-132 | 2026-11-29 | The site stays in step: its build reads plugin names, providers, and Coming later from app data, a check fails stale counts, and chunk end asks about site lines. | Ken, 2026-11-29: most of the 13 drifts were lists and counts a build could read; wording needs a person. | active |
 | D-APP-131 | 2026-11-29 | CH-55 builds the plugin pages, tour, docs, roadmap, and press kit, plus the landing FAQ, the features since CH-50, an assistant page, new shots, and site basics; accessibility waits. | Ken, 2026-11-29, ch55-start page: an audit found the site behind the app; an accessibility page waits for a keyboard and screen-reader check. | active |

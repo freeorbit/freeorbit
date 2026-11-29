@@ -81,17 +81,7 @@
 /* A mark that turns while something runs, as a busy button's does (D-DS-184).
    It is endless, so Reduce motion stops it by its own rule. */
 .fo-Icon-turning {
-  animation: fo-Icon-fo-turn var(--motion-turn) linear infinite;
-}
-
-@keyframes fo-Icon-fo-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-:root[data-motion="reduce"] .fo-Icon-turning {
-  animation: none;
+  animation: var(--motion-turning);
 }
 
 /* The look sets each size; the attribute on the glyph is only its default. */
@@ -196,17 +186,7 @@
 
 .fo-Button-busyMark {
   display: inline-flex;
-  animation: fo-Button-turn var(--motion-turn) linear infinite;
-}
-
-@keyframes fo-Button-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-:root[data-motion="reduce"] .fo-Button-busyMark {
-  animation: none;
+  animation: var(--motion-turning);
 }
 
 .fo-Button-primary {

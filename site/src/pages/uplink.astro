@@ -1,0 +1,135 @@
+---
+// Uplink's page (D-APP-134): its four parts, what it can and cannot do, the
+// providers, and what it uses. Names, providers, and the plugin's own lines
+// come from the app's files (D-APP-132).
+import Base from "../layouts/Base.astro";
+import Orbit from "../components/Orbit.astro";
+import Download from "../components/Download.astro";
+import Shot from "../components/Shot.astro";
+import Clip from "../components/Clip.astro";
+import { providerTable, providersChecked, uplink, uplinkUses } from "../appData";
+---
+<Base title={uplink.name} description={`${uplink.name}: ${uplink.sentences.join(" ")}`}>
+  <header class="hero night page-hero">
+    <Orbit />
+    <div class="wrap">
+      <p class="eyebrow">A plugin, built in</p>
+      <h1>{uplink.name}: {uplink.sentences[0]?.replace(/\.$/, "")}</h1>
+      <p class="lead">{uplink.sentences.slice(1).join(" ")} Gmail is not changed, and you can stop between any two steps.</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="parts-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">How it works</p>
+        <h2 id="parts-title">Four parts, in any order that works</h2>
+        <p>Each part shows its size up front, and remembers where you stopped.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3>Prepare</h3>
+            <p>Bring in your mail from a Google Takeout archive, with no password, or from Gmail over IMAP with an app password. See the size of the job, choose your new provider, and set up the new account.</p>
+          </div>
+          <Shot name="uplink-provider" alt="Choosing a provider: each one with its privacy, price, own domain, encryption, and storage." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3>Move</h3>
+            <p>Your mail is copied into the new mailbox, or saved as a file you import, and so are your contacts and calendars. Then Freeorbit checks the counts, turns on forwarding with you, and lists your filters and labels to set up again.</p>
+          </div>
+          <Clip name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3>Accounts</h3>
+            <p>A scan of your mail finds the services tied to your old address, most important first, with the reasons. Change your email on each with its guide, mark what you did, and tell your contacts your new address.</p>
+          </div>
+          <Clip name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
+        </li>
+        <li class="step">
+          <div class="step-text">
+            <span class="step-num" aria-hidden="true">4</span>
+            <h3>Finish</h3>
+            <p>Watch for services you missed, take a final Google backup, then keep Gmail unused with forwarding on, or open Google's own page to delete it.</p>
+          </div>
+          <Shot name="uplink-finish" alt="Finish: the watch for services you missed, the final backup, and the choice to keep Gmail dormant or delete it." />
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="more-title">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="eyebrow">Inside the checklist</p>
+        <h2 id="more-title">The slow part, made smaller</h2>
+      </div>
+      <div class="cards">
+        <article class="card reveal">
+          <h3>Most important first</h3>
+          <p>A suggested order puts finance, government, and health before shopping and newsletters, with the reasons on each row. Reorder it any way you like. One company is one row, even with several addresses.</p>
+          <h3>Tell your contacts</h3>
+          <p>Pick who to tell and edit the message. Freeorbit sends one email to each, from your new mailbox, only after you confirm.</p>
+          <Shot name="uplink-tell" alt="Tell your contacts: the people picked, and the message about the new address." />
+        </article>
+        <article class="card reveal">
+          <h3>Guides, with Claude if you want</h3>
+          <p>Some guides ship with Freeorbit, and you can write your own. With your own Claude key, Uplink can look up the steps for the services you tick. You see what is sent and set a cap first, and each guide arrives marked Not checked.</p>
+          <Shot name="uplink-cap" alt="Fetching guides: what is sent for each service, the estimate, and the cap." />
+          <p class="fine">Claude is optional and billed to your own key. See <a href="/assistant/">the assistant</a>.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="providers-title">
+    <div class="wrap doc">
+      <div class="doc-body">
+        <h2 id="providers-title">The providers</h2>
+        <p>Uplink lists each one with the same five facts, and scores none of them. You pick. The facts were checked in {providersChecked}; check prices on the provider's own site.</p>
+      </div>
+      <div class="table-wide">
+        <table>
+          <thead>
+            <tr><th>Provider</th><th>Privacy</th><th>Price</th><th>Own domain</th><th>Encryption</th><th>Storage</th><th>Your mail</th></tr>
+          </thead>
+          <tbody>
+            {providerTable.map((p) => (
+              <tr><th scope="row">{p.name}</th><td>{p.privacy}</td><td>{p.price}</td><td>{p.domain}</td><td>{p.encryption}</td><td>{p.storage}</td><td>{p.copy}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-body">
+        <h2>What it uses</h2>
+        <ul>{uplinkUses.uses.map((line) => <li>{line}</li>)}</ul>
+        <h3>Where it connects, only when you start it</h3>
+        <ul>{uplinkUses.connects.map((line) => <li>{line}</li>)}</ul>
+        <h3>What it keeps on this computer</h3>
+        <ul>{uplinkUses.keeps.map((line) => <li>{line}</li>)}</ul>
+        <h3>What the assistant can do here, if you turn it on</h3>
+        <ul>{uplinkUses.assistant.map((line) => <li>{line}</li>)}</ul>
+
+        <h2>What it cannot do</h2>
+        <ul>
+          <li><strong>Change your email for you.</strong> You change it on each service yourself. Uplink finds them, guides you, and keeps count.</li>
+          <li><strong>Find mail you deleted.</strong> The scan reads the mail you have. A service you only ever deleted mail from may be missing, so the watch keeps looking after you finish.</li>
+          <li><strong>Promise every guide.</strong> Many services have no guide yet, and pages change, so a guide can be wrong. Flag one, and a check looks for newer steps.</li>
+          <li><strong>Leave more than Gmail.</strong> Uplink is for Gmail today.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised closing" aria-labelledby="closing-title">
+    <div class="wrap reveal">
+      <h2 id="closing-title">Leave Gmail at your own pace</h2>
+      <Download center />
+    </div>
+  </section>
+</Base>

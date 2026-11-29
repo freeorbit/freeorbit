@@ -57,17 +57,7 @@
 
 .busyMark {
   display: inline-flex;
-  animation: turn var(--motion-turn) linear infinite;
-}
-
-@keyframes turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-:global(:root[data-motion="reduce"]) .busyMark {
-  animation: none;
+  animation: var(--motion-turning);
 }
 
 .primary {
