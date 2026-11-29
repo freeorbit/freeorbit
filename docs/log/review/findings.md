@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 5986936f on 2026-11-29, diff, plus uncommitted changes.
-Deep reviewed: b714ff9f on 2026-11-29, plus uncommitted changes.
+Last reviewed: f5704fd2 on 2026-11-29, diff, plus uncommitted changes.
+Deep reviewed: f5704fd2 on 2026-11-29, plus uncommitted changes.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `5986936f..5986936f` and uncommitted | 2026-11-29 | diff |
-| `b714ff9f..c890d4a6` and uncommitted | 2026-11-29 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-383](#mod-383) | Low | deferred | The video script starts its own headless Chromium beside the design tools' shared one | tools/capture/video.mjs:195 |
 | [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
@@ -92,17 +90,32 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-101](#cmt-101) | Low | fixed | The tour's key handler says outside a text field, but skips only inputs | site/src/scripts/site.ts:90 |
-| [TEST-073](#test-073) | Low | fixed | The sitemap's pagePath has no test, now that it lists the Markdown docs | site/src/pages/sitemap.xml.ts:9 |
-| [MOD-382](#mod-382) | Low | fixed | The press kit repeats the trademark line and the release-candidate status | site/src/pages/press.astro:39 |
-| [PERF-096](#perf-096) | Low | fixed | The press kit shows every full-size PNG as a 300 px thumbnail | site/src/pages/press.astro:60 |
-| [ARCH-015](#arch-015) | Low | fixed | The site reads files from apps/desktop and the plugins, and the structure doc does not say so | site/src/appData.ts:6 |
-| [MOD-379](#mod-379) | Low | fixed | Icon's turning and Button's busy mark each define the same endless turn | packages/ui-kit/src/content/Icon/Icon.module.css:253 |
-| [CMT-100](#cmt-100) | Low | fixed | Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children | tools/testdata-base/src/greenmail.rs:44 |
-| [ERR-096](#err-096) | Low | fixed | The capture does not check that it read a clip's length | tools/capture/capture.mjs:126 |
-| [MOD-376](#mod-376) | Low | fixed | The screens' GreenMail is removed in three places, its name typed in two languages | tools/capture/capture.mjs:181 |
+| [STD-025](#std-025) | Low | fixed | The README's animated hero loop has no size budget besides GitHub's 10 MB maximum | tools/capture/video.mjs:251 |
+| [PERF-097](#perf-097) | Low | fixed | The explainer's poster and captions load with the home page, eight sections above it | site/src/components/Explainer.astro:14 |
+| [CMT-102](#cmt-102) | Low | fixed | The site script's header lists half of what it does, and the explainer's comment still mentions words on screen | site/src/scripts/site.ts:1 |
+| [TEST-074](#test-074) | Low | fixed | The site reads the caption label format with no test, while only its writer is tested | site/src/scripts/site.ts:79 |
+| [UI-045](#ui-045) | Low | fixed | D-APP-142's caption box is written twice, in raw colours, in the site's stylesheet and the video script | site/src/styles/sections.css:173 |
+| [ERR-097](#err-097) | Low | fixed | A missing tool or an unreadable clip in pnpm media:video is a TypeError or silently wrong output | tools/capture/video.mjs:176 |
+| [SEC-122](#sec-122) | Low | fixed | The Uplink page says it connects only when you start it, but the watch signs in on its own | site/src/pages/uplink.astro:96 |
+| [SEC-121](#sec-121) | Low | fixed | The explainer's last caption says everything runs on your computer | media/videos.json:118 |
 
 ## Open
+
+### MOD-383
+
+**The video script starts its own headless Chromium beside the design tools' shared one**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-29 |
+| Evidence | video.mjs spawns the literal 'chromium' with --headless --screenshot, no --user-data-dir, no font wait. tools/design/browser.mjs:20-31 withBrowser finds the configured browser and waits for document.fonts.ready. |
+| Why it matters | With only Chrome, design.browser set, or in the agent sandbox, media:video fails while the design tools work, and a fix to finding Chromium is made twice. |
+| Suggestion | Draw the overlays with withBrowser, one clipped captureScreenshot per frame with a transparent background, which also drops the tall picture and crop loop. |
+| Decision | Defer: works on this machine; move to the design tools' browser next time video.mjs changes, 2026-11-29. |
 
 ### MOD-380
 
@@ -1051,128 +1064,94 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-101
+### STD-025
 
-**The tour's key handler says outside a text field, but skips only inputs**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-CMT |
-| Note | 2026-11-29: the tour skips text inputs, text areas, selects, and editable elements. |
-| Found | 2026-11-29 |
-| Evidence | The guard is event.target instanceof HTMLInputElement; a textarea, select, or editable element still loses its arrow keys. |
-| Why it matters | The comment promises more than the code does. |
-| Suggestion | Also skip textareas, selects, and editable elements. |
-| Decision | Accept, fix now, 2026-11-29. |
-
-### TEST-073
-
-**The sitemap's pagePath has no test, now that it lists the Markdown docs**
+**The README's animated hero loop has no size budget besides GitHub's 10 MB maximum**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | CS-TEST |
-| Note | 2026-11-29: pagePath moved to site/src/paths.ts with a table test. |
+| Rule | STD |
+| Note | Fixed in CH-51, 2026-11-29: hot-paths.md has the README loop row, under 5 MB; videos.json webpBudgetKB 5120, warned on by video.mjs. |
 | Found | 2026-11-29 |
-| Evidence | pagePath gained .md; no site test calls it. |
-| Why it matters | The docs reach search engines through it; docs/index.md must be /docs/ and docs/uplink.md /docs/uplink/. |
-| Suggestion | A table test of pagePath for index.astro, why.astro, docs/index.md, and docs/uplink.md. |
-| Decision | Accept, fix now, 2026-11-29. |
+| Evidence | README.md:19 shows media/hero-loop.webp, about 3.9 MB; video.mjs checks only WEBP_LIMIT 10 MB; hot-paths.md has no row for the repo page, while the mp4 has budgetKB 1024. |
+| Why it matters | Every visitor to the repo page downloads it, and only GitHub's maximum limits it. |
+| Suggestion | Add the README loop to hot-paths with a budget, and a budgetKB on the webp entry that video.mjs warns on. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
 
-### MOD-382
+### PERF-097
 
-**The press kit repeats the trademark line and the release-candidate status**
+**The explainer's poster and captions load with the home page, eight sections above it**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | 2026-11-29: links.ts holds trademark and prerelease, with the CH-53 marker; footer, button, and press kit use them. |
-| Found | 2026-11-29 |
-| Evidence | press.astro:53 repeats Footer.astro:45's trademark sentence word for word; :39's release-candidate status restates Download.astro:15-16, which alone carries the Until CH-53 (D-APP-133) marker. |
-| Why it matters | At CH-53 the status is removed from Download.astro and stays on the press kit. |
-| Suggestion | Keep both lines in one place, such as constants in links.ts with the CH-53 marker, used by the footer, the button, and the press kit. |
-| Decision | Accept, fix now, 2026-11-29. |
-
-### PERF-096
-
-**The press kit shows every full-size PNG as a 300 px thumbnail**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
+| Confidence | Medium |
 | Rule | PERF-MEDIA |
-| Note | 2026-11-29: 300 px WebP thumbnails through astro:assets, 248 KB for all 34; each links its PNG. |
+| Note | Fixed in CH-51, 2026-11-29: Explainer.astro carries data-poster and no default track; site.ts sets the poster and the captions as the video nears the window or plays. |
 | Found | 2026-11-29 |
-| Evidence | press.astro globs media/*.png and renders each as an img of the original PNG; measured 37 PNGs averaging 106 KB, about 3.6 MB for the 34 shots shown. |
-| Why it matters | A visitor scrolling the press kit downloads every original; the count grows with each new shot. |
-| Suggestion | Show resized WebP thumbnails through astro:assets, and link the full PNG for download. |
-| Decision | Accept, fix now, 2026-11-29. |
+| Evidence | A video's poster loads at page load whatever preload says; the default track and site.ts setting mode hidden fetch explainer.vtt at once. Shots load lazily and clips wait for the near-view observer (PERF-093). The comment says it loads nothing until play. |
+| Why it matters | A second poster and the captions join the first-view bytes the 400 KB budget counts, and the comment is untrue. |
+| Suggestion | Set poster and the track's mode from the near-view observer the clips use, or count them in the budget and correct the comment. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
 
-### ARCH-015
+### CMT-102
 
-**The site reads files from apps/desktop and the plugins, and the structure doc does not say so**
+**The site script's header lists half of what it does, and the explainer's comment still mentions words on screen**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | Medium |
-| Rule | ARCH |
-| Note | 2026-11-29: project-structure.md's dependency rules name the site's build reads; later.ts says it holds plain data. |
-| Found | 2026-11-29 |
-| Evidence | appData.ts and appFacts.test.ts import apps/desktop/src/routes/catalog/later.ts and read the manifests and providers.toml; docs/app/project-structure.md lists site/ only as its own source, with no edge to the app. |
-| Why it matters | A move of later.ts, or a React or Tauri import added to it, would break the site build with nothing saying it must stay plain data. |
-| Suggestion | Name the edge in project-structure.md, and say later.ts holds plain data only. |
-| Decision | Accept, fix now, 2026-11-29. |
-
-### MOD-379
-
-**Icon's turning and Button's busy mark each define the same endless turn**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | 2026-11-29: --motion-turning and @keyframes fo-turn in tokens.css, used by Icon's turning and Button's busy mark; Reduce motion sets it to none. |
-| Found | 2026-11-29 |
-| Evidence | Icon.module.css:253-267 adds .turning, @keyframes fo-turn, and a Reduce motion override; Button.module.css:58-71 has .busyMark, @keyframes turn, and the same override, both var(--motion-turn) linear infinite. |
-| Why it matters | A change to the turn's speed or its Reduce motion rule must be made twice, or the status bar and a busy button drift apart. |
-| Suggestion | One @keyframes in tokens.css beside fo-glow and fo-fade-in, used by both; or Button draws <Icon turning>. |
-| Decision | Accept, fix now, 2026-11-29. |
-
-### CMT-100
-
-**Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | High |
 | Rule | CS-CMT |
-| Note | 2026-11-29: comments on the four helpers; the glyph shape's comment names its children. |
+| Note | Fixed in CH-51, 2026-11-29: site.ts header lists every part; Explainer.astro's comment says title cards and captions, no words on the film (D-APP-141). |
 | Found | 2026-11-29 |
-| Evidence | structure.txt:29-32: podman_available (:44), stop_shared (:63), stop_screen (:119), DropProxy::start (:208); freeorbitGlyphs.ts:8 says a shape is [tag, attributes] while the type at :12 has children. |
-| Why it matters | A caller has to read the code to learn what each does or a shape's form. |
-| Suggestion | One line on each helper; change :8 to [tag, attributes, children?]. |
-| Decision | Accept, fix now, 2026-11-29. |
+| Evidence | site.ts:1-3 omits the menus, the captions, and the tour's arrow keys; Explainer.astro:2-3 says 'with words on screen and captions', which D-APP-141 replaced. |
+| Why it matters | A reader looking for the menu or caption code is told it lives elsewhere, and the explainer's comment describes a replaced look. |
+| Suggestion | List every part in the header; say 'with title cards and captions, no words drawn on the film (D-APP-141)'. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
 
-### ERR-096
+### TEST-074
 
-**The capture does not check that it read a clip's length**
+**The site reads the caption label format with no test, while only its writer is tested**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in CH-51, 2026-11-29: site/src/scripts/cue.ts splitCue, with cue.test.ts splitting every line of media/explainer.vtt. |
+| Found | 2026-11-29 |
+| Evidence | video.mjs:68 writes <c.label>...</c> and video.test.mjs tests it; site.ts:79 parses it inline with a regex and shows raw tags when it misses. feed.ts has a test; the cue split has none. |
+| Why it matters | A change in how the writer forms a label puts literal <c.label> text in front of visitors, and no check fails. |
+| Suggestion | Move the split into a small pure function with a test that splits every cue of media/explainer.vtt into a label and a sentence. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
+
+### UI-045
+
+**D-APP-142's caption box is written twice, in raw colours, in the site's stylesheet and the video script**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-UI |
+| Note | Fixed in CH-51, 2026-11-29: --caption-box and --caption-glow in site/src/styles/tokens.css; .cue uses them, and video.mjs reads them with tokenValues; tested in video.test.mjs. |
+| Found | 2026-11-29 |
+| Evidence | sections.css .cue and video.mjs:168-171 both type rgb(0 0 0 / 0.85) and the accent glow at 22% and 45% over 18px; elsewhere the site takes such values from tokens.css, which video.mjs already reads. |
+| Why it matters | A change to the one look must be made in a stylesheet and a JS string, or the site's captions and the film's words drift apart. |
+| Suggestion | Add caption box and glow tokens to site/src/styles/tokens.css, use them in .cue, and pass them to overlayPage. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
+
+### ERR-097
+
+**A missing tool or an unreadable clip in pnpm media:video is a TypeError or silently wrong output**
 
 | Field | Value |
 | --- | --- |
@@ -1180,27 +1159,44 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | Medium |
 | Rule | CS-ERR |
-| Note | 2026-11-29: the capture checks ffprobe's status and a positive length, and checks ffprobe is installed. |
+| Note | Fixed in CH-51, 2026-11-29: capture.mjs exports mediaLength and needTools; video.mjs checks ffmpeg, ffprobe, and chromium, reads lengths through mediaLength, and prints only the message. |
 | Found | 2026-11-29 |
-| Evidence | Number(spawnSync("ffprobe", ...).stdout.trim()) has no status check; main checks only Xvfb and ffmpeg; a missing ffprobe throws a TypeError, and a failed read gives 0, so speedFilter drops the clip's end. |
-| Why it matters | A README clip can come out short with nothing said. |
-| Suggestion | Check ffprobe's status and a positive finite total, else throw "ffprobe could not read the recording"; add ffprobe to main's tool check. |
-| Decision | Accept, fix now, 2026-11-29. |
+| Evidence | run() calls .trim() on a null stderr when the program is missing; nothing checks chromium, ffmpeg, or ffprobe first; the entry point has no catch; length() returns NaN unchecked, so a clip gets the still-shot zoom and is never sped up. capture.mjs:142-145 and :221-223 have both checks (ERR-096). |
+| Why it matters | Someone without a tool gets a null-property stack trace, and a clip with no readable length comes out wrong silently. |
+| Suggestion | Check the three tools up front, give length() ERR-096's positive and finite check, catch at the entry point and print the message; share one checked length helper with capture.mjs. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
 
-### MOD-376
+### SEC-122
 
-**The screens' GreenMail is removed in three places, its name typed in two languages**
+**The Uplink page says it connects only when you start it, but the watch signs in on its own**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | High |
-| Rule | CS-MOD |
-| Note | 2026-11-29: app-hooks stopScreenMail calls the tool's greenmail screen-stop, used by stopService and the capture; the JS name stays only for the exists check. |
+| Confidence | Medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-51, 2026-11-29: uplink.astro heads the list Where it connects, with a line on the watch at launch and every 15 minutes. |
 | Found | 2026-11-29 |
-| Evidence | capture.mjs:181 and app-hooks.mjs:104 run podman rm on SCREEN_GREENMAIL; greenmail.rs:119-124 stop_screen does it too, exposed as freeorbit-testdata greenmail screen-stop; the name is SCREEN_NAME in Rust and SCREEN_GREENMAIL in JS. |
-| Why it matters | A rename or a change to how it stops must be made in three files in two languages. |
-| Suggestion | An app-hooks stopScreenMail(root, sh) calling the tool's greenmail screen-stop, used by stopService and the capture. |
-| Decision | Accept, fix now, 2026-11-29. |
+| Evidence | The heading 'Where it connects, only when you start it' heads the manifest's host list. finish/watch/mod.rs:108-121 sets Mailbox mode once the copy's credentials exist, and tick (mod.rs:199) checks at launch and every 15 minutes. privacy.astro:31 says this correctly. |
+| Why it matters | The Uplink page and the privacy page disagree, and the code matches only the privacy page. |
+| Suggestion | Head the list 'Where it connects' and add a line that the watch checks the new mailbox at launch and every 15 minutes once connected, until stopped. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
+
+### SEC-121
+
+**The explainer's last caption says everything runs on your computer**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | SEC-CLAIM |
+| Note | Fixed in CH-51, 2026-11-29: The closing caption now reads: Your data stays on your computer unless you say so (media/videos.json, explainer.vtt rebuilt). |
+| Found | 2026-11-29 |
+| Evidence | The caption 'Everything runs on your computer. No account, no tracking, and it is free software.' plays at 01:27 in media/explainer.vtt. The film's own assistant scene (videos.json:112) and site/src/pages/assistant.astro:32-34 say the assistant can use a cloud service or Claude, where questions go to Anthropic. |
+| Why it matters | With a cloud assistant on, work and questions leave the computer, so the closing line is wrong in reachable states and contradicts the film. |
+| Suggestion | Reword to a claim true in every state, as first-run says: 'Your data stays on your computer unless you say so. No account, no tracking, and it is free software.' Then rerun pnpm media:video explainer. |
+| Decision | Accept, fix in CH-51, 2026-11-29. |
 

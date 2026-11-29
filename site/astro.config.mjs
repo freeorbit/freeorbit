@@ -13,7 +13,11 @@ export default defineConfig({
   trailingSlash: "always",
   build: { format: "directory" },
   // The pictures come from the repo's media/, shot by pnpm media:capture.
-  vite: { server: { fs: { allow: [repoRoot] } } },
+  // A caption file is never inlined: the policy loads media only from the site.
+  vite: {
+    server: { fs: { allow: [repoRoot] } },
+    build: { assetsInlineLimit: (file) => (file.endsWith(".vtt") ? false : undefined) },
+  },
   security: {
     csp: {
       directives: [

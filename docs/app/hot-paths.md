@@ -21,7 +21,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 | An update check (Check now) | 10 s for each address, then the next, so at most 20 s with freeorbit.org hung (STD-022) | Not measured: the timeout is set in `commands/update.rs`, `CHECK_TIMEOUT` |
 | Installing an update, with every job paused | Bound by the network, but given up:<br>• after 60 s with no bytes arriving (PERF-092)<br>• past 512 MB, came or declared (SEC-120)<br>• The install's check and write run on the blocking pool (PERF-094) | `a_stalled_download_is_given_up_and_a_moving_one_is_not`; the limits are `STALL_LIMIT` and `MAX_DOWNLOAD` in `commands/update.rs` |
-| freeorbit.org's home page, first view | The hero and its poster within 2 s on a 10 Mbit/s line, and under 400 KB before the visitor scrolls (STD-023) | The CH-50 build, about 250 KB:<br>• HTML 44 KB, CSS 21 KB, the script inlined<br>• Two Latin Noto Sans files, 13 KB each<br>• The poster as WebP, about 23 KB<br>• The hero clip once it plays, about 140 KB (CH-66) |
+| freeorbit.org's home page, first view | The hero and its poster within 2 s on a 10 Mbit/s line:<br>• The page and poster under 400 KB before the visitor scrolls (STD-023)<br>• The hero loop after them, under 1 MB (D-APP-140) | The CH-51 build, about 250 KB before the loop:<br>• HTML 44 KB, CSS 21 KB, the script inlined<br>• Two Latin Noto Sans files, 13 KB each<br>• The poster as WebP, about 23 KB<br>• The hero loop once it plays, 870 KB<br>• The explainer, 6 MB, only when played |
 
 ## How large the data gets
 
@@ -40,7 +40,8 @@ Each kind of data that grows with use, how much a typical person has, and the mo
 | Downlink companies and requests | 60 and 90 (`medium`) | 500 and 1,200, with about 10,000 events (`large`) |
 | Downlink company list | 300 | 5,000 (`large`) |
 | A Guides run | 10 services | Every service with domains on a 600-row checklist, 3 at a time |
-| A picture or clip on freeorbit.org | A shot at 600, 900, or 1200 px WebP, 8 to 40 KB; a clip about 150 KB | `pnpm media:capture` prints each clip's size and warns over 150 KB (STD-024). The largest in `media/`: a 1200 px shot, 41 KB as WebP, and `uplink-copying-light`, 140 KB |
+| A picture or clip on freeorbit.org | A shot at 600, 900, or 1200 px WebP, 8 to 40 KB; a clip about 150 KB; the hero loop under 1 MB | `pnpm media:capture` prints each clip's size and warns over 150 KB (STD-024). The largest in `media/`: a 1200 px shot, 41 KB as WebP, and `uplink-copying-light`, 140 KB |
+| The README's hero loop, on the repo's GitHub page | Under 5 MB as an animated WebP, half GitHub's 10 MB limit (STD-025) | `media/hero-loop.webp`, about 3.9 MB at 800 px, 15 frames a second; `pnpm media:video` warns over 5 MB |
 
 ## Hot paths
 

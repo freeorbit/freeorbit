@@ -15,7 +15,7 @@ freeorbit.org: its pages, how it is built, and how it reaches the site repo (CH-
 
 | Page | Holds |
 | --- | --- |
-| `/` | The landing page: D-APP-119's sections with D-APP-123's, and no explainer until CH-51 |
+| `/` | The landing page: D-APP-119's sections with D-APP-123's; the hero loop at the top and the explainer under the privacy promise (D-APP-137) |
 | `/download/` | Linux and Windows, each with its steps and its installer, and macOS later |
 | `/privacy/` | What the app and the site keep and send, and Security |
 | `/why/` | The problem, what Freeorbit does, its promises, and the name |
@@ -24,7 +24,7 @@ freeorbit.org: its pages, how it is built, and how it reaches the site repo (CH-
 | `/downlink/` | Its four steps, the hand-over from Uplink, where it works, the legal-reading note, and what it keeps |
 | `/assistant/` | Off at first; four ways to run it side by side, what it does in each plugin, Claude's cap and spend, and tool servers |
 | `/docs/` | Seven user docs in Markdown, from getting started to troubleshooting, with a side menu (D-APP-135) |
-| `/tour/` | A move in thirteen real screens, one at a time, with Back, Next, and the arrow keys |
+| `/tour/` | The explainer, then a move in thirteen real screens, one at a time, with Back, Next, and the arrow keys |
 | `/roadmap/` | Done, Now, Next, Later, and Ideas, read from [roadmap.md](roadmap.md) (D-APP-136) |
 | `/press/` | Words to quote, facts, the logo, and every screenshot to download |
 | `/404.html` | Lost in space |

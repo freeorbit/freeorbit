@@ -78,8 +78,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-51
 
-- A muted 20 to 45 second loop near 5 MB for the README and site, and an explainer with captions for YouTube and PeerTube.
-- Composer, voice, and music chosen at its Step 3 from the research.
+- Done 2026-11-29: the hero loop and explainer by `pnpm media:video`, with no voice or music, and the site's top bar.
 
 ### CH-52
 

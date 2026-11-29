@@ -62,7 +62,7 @@ freeorbit/
     testdata-base/        Rust crate: the stand-ins, GreenMail, the scenario cache, and the shared types
     design/               Renders the design frames, checks them, and writes the icon sheet
     release/              Version bump and check, and the update feed writer
-    capture/              Shoots media/ from the real app on a hidden display
+    capture/              Shoots media/ from the real app on a hidden display, and joins it into the videos
     check/                Scripts the checks run, such as the touched packages' Rust tests
     workflow/             Updates the workflow kit to a new tag
     searxng/              A web search tool server in Docker for testing by hand, started by pnpm dev

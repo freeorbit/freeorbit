@@ -1,0 +1,130 @@
+{
+  "fade": 0.6,
+  "videos": [
+    {
+      "name": "hero-loop",
+      "theme": "dark",
+      "crf": 32,
+      "budgetKB": 1024,
+      "webp": "media/hero-loop.webp",
+      "webpBudgetKB": 5120,
+      "scenes": [
+        { "from": "uplink-archive", "seconds": 3.5, "words": "Your Gmail" },
+        { "from": "uplink-copying", "seconds": 6.5, "words": "moves, every message" },
+        { "from": "uplink-checklist", "seconds": 6, "words": "with every service" },
+        { "from": "downlink-letter", "seconds": 3, "words": "Ask companies what they hold" },
+        { "from": "downlink-deadline", "seconds": 3, "words": "and keep every deadline" },
+        { "card": "Take your digital life back", "sub": "freeorbit.org", "seconds": 4 }
+      ]
+    },
+    {
+      "name": "explainer",
+      "theme": "dark",
+      "crf": 30,
+      "captions": "media/explainer.vtt",
+      "poster": 2,
+      "scenes": [
+        {
+          "card": "Years of email. Hundreds of services. One company.",
+          "seconds": 6,
+          "caption": ["Your email holds years of your life.", "Hundreds of services know you by that one address."]
+        },
+        {
+          "card": "Leaving feels too big to start",
+          "seconds": 5,
+          "caption": ["Moving it all looks like weeks of work, so most people stay where they are."]
+        },
+        {
+          "from": "first-run",
+          "seconds": 7,
+          "label": "Free, and on your computer",
+          "caption": ["Freeorbit is a free app that runs on your own computer.", "No account, and nothing leaves it unless you say so."]
+        },
+        {
+          "from": "catalog",
+          "seconds": 6,
+          "label": "One service at a time",
+          "caption": ["Each job is a plugin. You see what it will use before you install it."]
+        },
+        {
+          "from": "uplink-archive",
+          "seconds": 6,
+          "label": "Uplink: leave Gmail",
+          "caption": ["Uplink moves you off Gmail. It starts from the archive Google Takeout gives you."]
+        },
+        {
+          "from": "uplink-provider",
+          "seconds": 6,
+          "label": "Choose where your mail goes",
+          "caption": ["Choose a new provider. Each one comes with the same five facts, and nothing is scored."]
+        },
+        {
+          "from": "uplink-copying",
+          "seconds": 9,
+          "label": "Copy every message",
+          "caption": ["Uplink copies your mail across, folder by folder.", "You can watch the count climb, or leave the page while it works."]
+        },
+        {
+          "from": "uplink-check",
+          "seconds": 6,
+          "label": "Check nothing is missing",
+          "caption": ["Then it counts both sides, so you know what arrived."]
+        },
+        {
+          "from": "uplink-checklist",
+          "seconds": 7,
+          "label": "Move every service",
+          "caption": ["It finds the services tied to your old address, and walks you through each one."]
+        },
+        {
+          "from": "uplink-tell",
+          "seconds": 6,
+          "label": "Tell your contacts",
+          "caption": ["Pick who to tell about your new address, and edit the message before it is sent."]
+        },
+        {
+          "from": "uplink-finish",
+          "seconds": 7,
+          "label": "Finish when you are ready",
+          "caption": ["When you are ready, finish: keep Gmail open with forwarding for a while, or delete it."]
+        },
+        {
+          "from": "downlink-companies",
+          "seconds": 6,
+          "label": "Downlink: ask what they hold",
+          "caption": ["Downlink asks companies what they hold about you, under the GDPR and the UK GDPR."]
+        },
+        {
+          "from": "downlink-letter",
+          "seconds": 6,
+          "label": "The request, written for you",
+          "caption": ["It writes the request for you to read and send."]
+        },
+        {
+          "from": "downlink-deadline",
+          "seconds": 6,
+          "label": "Every deadline kept",
+          "caption": ["Then it keeps the deadline, and shows you when a company is late."]
+        },
+        {
+          "from": "assistant-settings",
+          "seconds": 7,
+          "label": "An assistant, only if you want one",
+          "caption": ["An assistant is optional, and off until you turn it on.", "It can run on your computer, or use a cloud service you choose."]
+        },
+        {
+          "card": "No account. No tracking. Free software.",
+          "sub": "Free software under the GPL",
+          "seconds": 5,
+          "caption": ["Your data stays on your computer unless you say so. No account, no tracking, and it is free software."]
+        },
+        {
+          "card": "Take your digital life back",
+          "sub": "freeorbit.org · Linux and Windows",
+          "seconds": 5,
+          "caption": ["Freeorbit is free, for Linux and Windows, at freeorbit.org."]
+        }
+      ]
+    }
+  ]
+}

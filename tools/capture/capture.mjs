@@ -137,12 +137,24 @@ function run(cmd, args, options = {}) {
   return { ok: result.status === 0, out: `${result.stdout ?? ""}${result.stderr ?? ""}` };
 }
 
+/** A recording's length in seconds, read by ffprobe; throws unless it is positive and finite, since a length not read cuts or misfits a clip (ERR-096, ERR-097). */
+export function mediaLength(file) {
+  const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
+  const total = probe.status === 0 ? Number(probe.stdout.trim()) : Number.NaN;
+  if (!(total > 0) || !Number.isFinite(total)) throw new Error(`ffprobe could not read the length of ${file}: ${(probe.stderr ?? "").trim()}`);
+  return total;
+}
+
+/** Throws with the doc to read when one of the tools is not installed. */
+export function needTools(tools) {
+  for (const tool of tools) {
+    if (spawnSync("sh", ["-c", `command -v ${tool}`]).status !== 0) throw new Error(`${tool} is not installed; see docs/app/media-capture.md`);
+  }
+}
+
 /** A raw recording's still stretches and its length, read by ffmpeg. Frames a quarter second apart are compared, and the raw is lossless, so a count ticking or an icon turning is not still. */
 function stills(raw) {
-  const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", raw], { encoding: "utf8" });
-  const total = probe.status === 0 ? Number(probe.stdout.trim()) : Number.NaN;
-  // A length not read would cut the clip at its last still stretch (ERR-096).
-  if (!(total > 0) || !Number.isFinite(total)) throw new Error(`ffprobe could not read the recording ${raw}: ${(probe.stderr ?? "").trim()}`);
+  const total = mediaLength(raw);
   const scan = spawnSync("ffmpeg", ["-hide_banner", "-i", raw, "-vf", `fps=4,freezedetect=n=0.00001:d=${STILL_AT_LEAST}`, "-map", "0:v", "-f", "null", "-"], { encoding: "utf8" });
   return [stillStretches(scan.stderr, total), total];
 }
@@ -218,9 +230,7 @@ async function take(display, job, env) {
 
 async function main() {
   const jobs = plan(JSON.parse(readFileSync(join(ROOT, MANIFEST), "utf8")), process.argv.slice(2));
-  for (const tool of ["Xvfb", "ffmpeg", "ffprobe"]) {
-    if (spawnSync("sh", ["-c", `command -v ${tool}`]).status !== 0) throw new Error(`${tool} is not installed; see docs/app/media-capture.md`);
-  }
+  needTools(["Xvfb", "ffmpeg", "ffprobe"]);
   mkdirSync(join(ROOT, ".cache/capture"), { recursive: true });
   mkdirSync(join(ROOT, OUT), { recursive: true });
   const { display, stop } = await startDisplay();

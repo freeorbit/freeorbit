@@ -943,3 +943,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** After CH-55 merged, the live site served `robots.txt` and `sitemap.xml`, but `/.well-known/security.txt` was a 404. The site build had it in `site/dist/.well-known/`.
 - **Cause.** `site.yml` hands the build to its deploy job with `actions/upload-artifact`, which leaves out hidden files and folders unless `include-hidden-files` is set, so `.well-known` never reached the site repo.
 - **Fix.** The upload step sets `include-hidden-files: true`.
+
+### The promo videos wobble while a still shot zooms
+
+2026-11-29. Fixed in CH-51.
+
+- **Symptom.** In the videos `pnpm media:video` made, each still shot shook slightly as it zoomed in, "like it's not on stable footing".
+- **Cause.** ffmpeg's `zoompan` rounds its crop to whole pixels each frame, so the picture moved in uneven steps, by up to 2.7 px between frames, even drawn at twice the size first.
+- **Fix.** The zoom uses `perspective` with cubic sampling, which places the picture between pixels each frame. Tracked on a patch of `catalog-dark`, the frame-to-frame jerk fell from 0.79 to 0.16 px across and 0.32 to 0.06 px down. The explainer grew from 4 to 6 MB.

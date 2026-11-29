@@ -15,10 +15,10 @@ A free desktop app that puts your data and your choices back in your hands.</p>
 
 <p align="center">Free (GPL) · No account · No tracking · Works offline</p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="media/catalog-dark.png">
-  <img src="media/catalog-light.png" alt="Freeorbit's catalog: Uplink installed, with what it will use and the tools it can use, and Downlink ready to install.">
-</picture>
+<p align="center">
+  <a href="https://freeorbit.org/#watch"><img src="media/hero-loop.webp" width="800" alt="Freeorbit moving a Gmail archive and every service tied to it, then asking companies what they hold."></a><br>
+  <a href="https://freeorbit.org/#watch">Watch the whole move in two minutes</a>
+</p>
 
 ## Download
 
