@@ -9,10 +9,13 @@ import { listOf, pluginFacts, pluginUses, providerNames, providerRows, roadmapSe
 const root = join(import.meta.dirname, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const pages = join(root, "site", "src", "pages");
-const pageText = () =>
-  readdirSync(pages, { recursive: true })
+// The site's pages, and the README, which says the same things (D-APP-143).
+const pageText = () => [
+  ...readdirSync(pages, { recursive: true })
     .filter((f) => /\.(astro|md)$/.test(String(f)))
-    .map((f) => [String(f), readFileSync(join(pages, String(f)), "utf8")] as const);
+    .map((f) => [String(f), readFileSync(join(pages, String(f)), "utf8")] as const),
+  ["README.md", read("README.md")] as const,
+];
 
 test("each plugin's name and summary come from its manifest", () => {
   const uplink = pluginFacts(read("plugins/uplink/manifest.toml"));
@@ -31,10 +34,11 @@ test("Uplink's providers are read from providers.toml, every one", () => {
 
 // D-APP-132: a page that names a provider or a Coming later idea by hand can
 // go stale; it takes them from appData.ts instead.
-test("no page names a provider or a Coming later idea by hand", () => {
+test("no page, nor the README, names a provider or a Coming later idea by hand", () => {
   const names = [...providerNames(read("plugins/uplink/data/providers.toml")), ...LATER.map((idea) => idea.name)];
   for (const [file, text] of pageText()) {
-    for (const name of names) assert.ok(!text.includes(name), `${file} names ${name} by hand; take it from appData.ts`);
+    const fix = file === "README.md" ? "link the site's page that lists it" : "take it from appData.ts";
+    for (const name of names) assert.ok(!text.includes(name), `${file} names ${name} by hand; ${fix}`);
   }
 });
 
@@ -59,4 +63,27 @@ test("the roadmap has its five lists, and its ideas are the catalog's Coming lat
   const ideas = sections.find((section) => section.title === "Ideas")?.items ?? [];
   assert.deepEqual(ideas.map((idea) => idea.lead.replace(/\.$/, "")), LATER.map((idea) => idea.name));
   assert.deepEqual(ideas.map((idea) => idea.rest), LATER.map((idea) => idea.about));
+});
+
+// MOD-384: the README's answers are the site's FAQ, word for word, so a change
+// to one shows up as a failure until the other follows. A sentence that only
+// links on, such as to the Uplink page, is the README's own.
+test("each sentence of the README's answers is in the site's FAQ", () => {
+  const readme = read("README.md");
+  const questions = readme.slice(readme.indexOf("## Questions"), readme.indexOf("## Build from source"));
+  const answers = [...questions.matchAll(/<\/summary>([\s\S]*?)<\/details>/g)].map((m) => m[1] ?? "");
+  assert.ok(answers.length >= 5, "the README has its answers");
+  const index = read("site/src/pages/index.astro");
+  const faq = index
+    .slice(index.indexOf('id="faq"'), index.indexOf("</section>", index.indexOf('id="faq"')))
+    // The site names the providers from appData.ts where the README says "the providers".
+    .replace("{providerList}", "the providers")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ");
+  for (const answer of answers) {
+    for (const sentence of answer.replace(/\s+/g, " ").trim().split(/(?<=\.) /)) {
+      if (sentence.includes("](")) continue;
+      assert.ok(faq.includes(sentence), `README.md's answer "${sentence}" is not in the site's FAQ`);
+    }
+  }
 });

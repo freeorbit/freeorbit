@@ -41,7 +41,7 @@ What the workflow kit's own commands call. A plugin the project does not use nee
 | `podman` | Runs GreenMail, the fake mail server for app runs and the live screens. | optional | all | The live mail-server scenarios cannot be built. The tests use the in-process mailbox stand-in and need no Podman. |
 | `sqlite3` | `pnpm app db`. | optional | all | It stops. |
 | `Xvfb` | `pnpm media:capture`: the hidden display the app is shot on. | optional | linux | The capture script stops and names it. |
-| `ffmpeg` | `pnpm media:capture`: grabs the shots and records and encodes the clips. | optional | all | The capture script stops and names it. |
+| `ffmpeg` | `pnpm media:capture`: grabs the shots and records and encodes the clips; `pnpm media:video` joins them into the videos. | optional | all | The capture and video scripts stop and name it. |
 | `cargo-audit` | Known advisories in Rust crates. | review | all | The review stops and asks for it. |
 | `cargo-deny` | Advisories, licenses, and where crates come from. | review | all | The review stops and asks for it. |
 | `osv-scanner` | Advisories across both lockfiles. | review | all | The review stops and asks for it. |

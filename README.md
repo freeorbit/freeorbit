@@ -8,6 +8,14 @@
 A free desktop app that puts your data and your choices back in your hands.</p>
 
 <p align="center">
+  <a href="https://freeorbit.org">Website</a> ·
+  <a href="https://freeorbit.org/tour/">Tour</a> ·
+  <a href="https://freeorbit.org/docs/">Docs</a> ·
+  <a href="https://freeorbit.org/roadmap/">Roadmap</a> ·
+  <a href="https://freeorbit.org/download/">Download</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/freeorbit/freeorbit/releases/latest"><img src="https://img.shields.io/github/v/release/freeorbit/freeorbit?label=release" alt="Latest release"></a>
   <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL--3.0--or--later-blue" alt="Licence: GPL-3.0-or-later"></a>
   <a href="https://github.com/freeorbit/freeorbit/releases"><img src="https://img.shields.io/github/downloads/freeorbit/freeorbit/total" alt="Downloads"></a>
@@ -68,6 +76,58 @@ Every picture here is the real app on made-up data.
 
 - Linux, 64-bit, with glibc 2.39 or newer: Ubuntu 24.04, Debian 13, Fedora 40, Linux Mint 22, and later. The app is an AppImage. On an older system it does not start.
 - Windows 10 and 11, 64-bit. The installer is not code-signed, so Windows warns about an unknown publisher.
+
+## Questions
+
+<details>
+<summary>Does Freeorbit change or delete my Gmail?</summary>
+
+No. Uplink reads your mail from a Google Takeout archive or over IMAP, and copies it. Gmail is not changed. At the very end, after a final backup, you keep Gmail unused, or Freeorbit opens Google's own page to delete it. Freeorbit deletes nothing itself.
+
+</details>
+
+<details>
+<summary>Which provider should I move to?</summary>
+
+Uplink lists the providers side by side: privacy, price, your own domain, encryption, and storage. Nothing is scored. You pick. The [Uplink page](https://freeorbit.org/uplink/) shows the list.
+
+</details>
+
+<details>
+<summary>How long does it take?</summary>
+
+Copying takes as long as your mailbox does. Changing your address on each service is the slow part, and it can take days or weeks. Freeorbit keeps your place, so you can quit, restart your computer, and carry on later.
+
+</details>
+
+<details>
+<summary>Are my passwords safe?</summary>
+
+Reading Gmail from a Takeout archive needs no password. Copying to your new provider, and telling your contacts, use your new mailbox's password. It and any other password or key stay in your system's own keychain, never in a backup.
+
+</details>
+
+<details>
+<summary>Do I need the assistant?</summary>
+
+No. Every plugin works with the assistant off, and it is off until you turn it on. When you do, you choose a model on your computer, one on another computer, or a cloud one. Finding guides with Claude is a separate choice, billed to your own key, within a cap you set.
+
+</details>
+
+More answers are in the [docs](https://freeorbit.org/docs/), and what leaves your computer is on the [privacy page](https://freeorbit.org/privacy/).
+
+## Build from source
+
+You need Rust 1.99 or later, Node 24 or later, pnpm, and the system libraries in [Tauri's prerequisites](https://tauri.app/start/prerequisites/). [tools.md](docs/workflow/tools.md) has the install line for each system, and `pnpm check:tools` says what is missing.
+
+```sh
+git clone https://github.com/freeorbit/freeorbit.git
+cd freeorbit
+pnpm install
+pnpm dev
+```
+
+`pnpm dev` builds the app and opens it, with its data in your system's app-data folder. [development.md](docs/workflow/development.md) covers the checks, the test data, and adding a plugin.
 
 ## Support development
 
