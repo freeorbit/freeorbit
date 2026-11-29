@@ -4,6 +4,7 @@ Decisions in uplink that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-GM-226 | 2026-11-29 | The mail copy keeps its place and moves its count every 32 messages or every half second, whichever comes first. | Ken, 2026-11-29: over IMAP 32 messages took 5 to 6 seconds, so the bar sat still that long; a small save twice a second costs little. | active |
 | D-GM-225 | 2026-11-27 | A Change email gap leaves Find new, as other gaps do; a check that finds one keeps the guide it had, and fails with the reason (G-GM-37, G-GM-41). | Ken, 2026-11-27: one missed search must not wipe a working guide, and fetching a gap again would cost money to likely find nothing. | active |
 | D-GM-224 | 2026-11-27 | Review lists one row per service, a tab per found task in its detail. A tick takes all its guides; a row click opens it, with no Open button (GM-40.1). | Ken, 2026-11-27: a row per task repeated each service, and Open did what a click on the row should. | active |
 | D-GM-223 | 2026-11-27 | Find new picks the run's tasks above the list: Change email, Other emails, Delete account, for every ticked service. Delete account starts off; the rest follow the category (GM-36.12). | Ken, 2026-11-27: Other emails could not be left out, and Delete account was added one row at a time. One line of ticks does both in bulk. | active |

@@ -19,6 +19,7 @@ Every icon the app draws, named by what it stands for. One concept has one icon 
 - **Decoration.** It is hidden from screen readers. An icon-only button carries the name.
 - **A mark.** With a `label`, it stands alone on a list row (D-DS-150): the label is its name, read aloud with its row, and shows as a tooltip on hover. It takes no focus (D-DS-161).
 - **A look's own glyph.** For a concept the look draws itself, `Icon` draws both its glyph and Lucide's, and the look's `--icon-own` and `--icon-standard` show one; `--icon-star` colours the Freeorbit Assistant's star ([icons.md](../icons.md#the-freeorbit-looks-own-glyphs)).
+- **Turning** (D-DS-184). With `turning`, the icon turns once each `--motion-turn`, as a busy button's mark does, while something runs, such as the status bar's running job. Reduce motion stops it.
 - **A new concept** is added to the map in `Icon.tsx`. A page never imports the icon library.
 
 ## SelectableRow

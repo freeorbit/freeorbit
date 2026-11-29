@@ -125,6 +125,7 @@ Acceptance:
 - A message in two folders is copied to each; a retry copies only what is missing; a message over 64 MiB, or one the server refuses, counts as turned away. Risk: high (outside input)
 - A turned-away message is tried again on retry, and its folder shows Copied with a turned-away note; the saved file has no size limit.
 - A save that fails partway, as on a full disk, removes its partial file. Risk: high (outside input)
+- While mail copies, the count and its bar move at least every half second, and the status bar's running icon turns, so a slow server never looks stuck.
 
 ### GM-08. Move contacts
 

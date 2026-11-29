@@ -107,14 +107,16 @@ test("a try notes only the services that were not already running, and stops onl
   startServices("/nowhere", { FREEORBIT_TEST_STAND_IN: true, FREEORBIT_TEST_GREENMAIL: true }, sh, started);
   assert.deepEqual(started, ["greenmail"]);
   calls.length = 0;
-  await stop({ instance: 0, sh, purpose: "try", state: { started } });
-  assert.deepEqual(calls, ["podman rm -f -t 0 freeorbit-greenmail-screen"]);
+  await stop({ root: "/nowhere", instance: 0, sh, purpose: "try", state: { started } });
+  // The test-data tool stops the GreenMail it started (MOD-376).
+  assert.deepEqual(calls, ["cargo run --quiet -p freeorbit-testdata -- greenmail screen-stop"]);
 });
 
 test("a start passes on only the hidden display's settings that are set (D-APP-116)", () => {
-  assert.deepEqual(displayEnv({ GDK_BACKEND: "x11", LIBGL_ALWAYS_SOFTWARE: "1", HOME: "/home/x", WAYLAND_DISPLAY: "wayland-0" }), {
+  assert.deepEqual(displayEnv({ GDK_BACKEND: "x11", LIBGL_ALWAYS_SOFTWARE: "1", FREEORBIT_AGENT_MOTION: "1", HOME: "/home/x", WAYLAND_DISPLAY: "wayland-0" }), {
     GDK_BACKEND: "x11",
     LIBGL_ALWAYS_SOFTWARE: "1",
+    FREEORBIT_AGENT_MOTION: "1",
   });
   assert.deepEqual(displayEnv({}), {});
 });

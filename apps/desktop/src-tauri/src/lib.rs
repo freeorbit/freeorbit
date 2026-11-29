@@ -365,7 +365,9 @@ pub fn run() {
                 default_dir,
                 missing,
             });
-            commands::window::open_main(app.handle(), under_test)?;
+            // The media capture records motion, so it asks to move (FREEORBIT_AGENT_MOTION).
+            let still = under_test && std::env::var_os("FREEORBIT_AGENT_MOTION").is_none();
+            commands::window::open_main(app.handle(), still)?;
             #[cfg(debug_assertions)]
             test_window_size(app);
             app.manage(commands::update::PendingUpdate::default());

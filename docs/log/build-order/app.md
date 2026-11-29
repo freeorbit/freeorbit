@@ -40,6 +40,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-29: the app's own title bar in both looks and Use the system title bar ([shell.md](../../design/pieces/shell.md#title-bar)); tested by hand on KDE Wayland; code and screen review deferred to after CH-62.
 
+### CH-66
+
+- Done 2026-11-29: the copy moves its count every half second (D-GM-226), the running icon turns (D-DS-184), and media/ is shot again with motion and still stretches shortened (D-APP-130); deep review and deep screen run: 356 accepted, 22 held under Q-156, 3 unreachable under Q-155.
+
 ### CH-64
 
 - Done 2026-11-29: the sidebar collapses to a 48px rail of icons by a button first in the status bar, Ctrl+B, or F9 (D-DS-181, APP-25.10); the deep screen run, with five frame drifts left to Q-156 (D-DS-183).

@@ -5,7 +5,8 @@
  * keeps Lucide's. tools/design/icons.mjs reads this file too, so the frames
  * draw the same shapes.
  *
- * A shape is [tag, attributes], with SVG's own attribute names.
+ * A shape is [tag, attributes, children?], with SVG's own attribute names;
+ * a group, `g`, holds its shapes as children.
  */
 import type { IconName } from "./Icon.tsx";
 

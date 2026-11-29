@@ -24,7 +24,7 @@ pub const SCREEN_SMTP: u16 = 11025;
 pub const SHARED_NAME: &str = "freeorbit-greenmail";
 /// Mailbox users the container has besides `USER`, one per live screen that
 /// signs in, so screens sharing one container do not see each other's mail.
-const TEST_USERS: usize = 32;
+const TEST_USERS: usize = 33;
 /// A container stops itself after this long, even if the run is killed.
 const TEST_TIMEOUT_SECS: &str = "900";
 
@@ -41,6 +41,7 @@ pub struct Greenmail {
     pub smtp_port: u16,
 }
 
+/// Whether Podman runs here, so a live test can skip with a reason when it does not.
 pub fn podman_available() -> bool {
     Command::new("podman")
         .arg("--version")
@@ -60,6 +61,7 @@ impl Greenmail {
         Self::run(SHARED_NAME, free_port()?)
     }
 
+    /// Remove the GreenMail the plugin tests share, with every user's mail.
     pub fn stop_shared() -> Result<(), String> {
         let out = Command::new("podman")
             .args(["rm", "-f", "-t", "0", SHARED_NAME])
@@ -116,6 +118,7 @@ impl Greenmail {
         .map_err(|err| err.to_string())
     }
 
+    /// Remove the screens' GreenMail, with every user's mail; the next live start brings it up empty.
     pub fn stop_screen() -> Result<(), String> {
         let _ = Command::new("podman")
             .args(["rm", "-f", "-t", "0", SCREEN_NAME])
@@ -205,6 +208,7 @@ pub struct DropProxy {
 }
 
 impl DropProxy {
+    /// Listen on a free loopback port and pass each connection on to `upstream`, dropping it after `drop_after` bytes while dropping is on.
     pub fn start(upstream: u16, drop_after: u64) -> Result<Self, String> {
         let listener = TcpListener::bind("127.0.0.1:0").map_err(|err| err.to_string())?;
         let port = listener.local_addr().map_err(|err| err.to_string())?.port();

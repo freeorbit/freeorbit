@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { encodeArgs, freeDisplay, grabArgs, MANIFEST, parseReach, plan, themeScript } from "./capture.mjs";
+import { clipNotes, encodeArgs, freeDisplay, grabArgs, MANIFEST, parseReach, plan, speedFilter, stillStretches, themeScript } from "./capture.mjs";
 
 const SHOT = { name: "catalog", kind: "shot", size: "1200x760", reach: 'gmail-fresh › go #/catalog › click "Turn off"' };
 const CLIP = { name: "copying", kind: "clip", size: "800x560", themes: ["light"], reach: "gmail-live › go #/plugins/uplink/move", then: ["wait 500"] };
@@ -54,4 +54,25 @@ test("the theme is set through the app's own command, keeping the accent", () =>
 test("the committed shot list plans without error", () => {
   const manifest = JSON.parse(readFileSync(new URL(`../../${MANIFEST}`, import.meta.url), "utf8"));
   assert.ok(plan(manifest).length > 0);
+});
+
+test("a still stretch of 1.5 seconds or more is found, one at the end running to the end", () => {
+  const log = ["[freezedetect] freeze_start: 0", "freeze_duration: 0.8", "freeze_end: 0.8", "freeze_start: 2.5", "freeze_end: 8.3", "freeze_start: 9"].join("\n");
+  assert.deepEqual(stillStretches(log, 14), [[2.5, 8.3], [9, 14]]);
+  assert.deepEqual(stillStretches("", 14), []);
+});
+
+test("a still stretch keeps its first 1.5 seconds and plays the rest six times faster", () => {
+  assert.equal(speedFilter([], 14), null);
+  const filter = speedFilter([[2.5, 8.3]], 14);
+  assert.match(filter, /\[0:v\]trim=start=0:end=4,setpts=\(PTS-STARTPTS\)\/1\[p0\]/);
+  assert.match(filter, /trim=start=4:end=8.3,setpts=\(PTS-STARTPTS\)\/6\[p1\]/);
+  assert.match(filter, /trim=start=8.3:end=14,.*\[p2\];\[p0\]\[p1\]\[p2\]concat=n=3:v=1:a=0\[out\]$/);
+  assert.deepEqual(encodeArgs("a.mkv", "a.mp4", filter).slice(5, 9), ["-filter_complex", filter, "-map", "[out]"]);
+});
+
+test("a clip's size is always said, with a warning over the site's budget or the README's limit", () => {
+  assert.deepEqual(clipNotes("media/a.mp4", 139 * 1024), ["media/a.mp4: 139 KB"]);
+  assert.match(clipNotes("media/a.mp4", 200 * 1024)[1], /over the site's 150 KB/);
+  assert.match(clipNotes("media/a.mp4", 11 * 1024 * 1024)[1], /over 10 MB/);
 });
