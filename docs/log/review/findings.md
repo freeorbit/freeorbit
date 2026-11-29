@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: afe68464 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: c51a0dc9 on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: afe68464 on 2026-11-29.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `afe68464..c51a0dc9` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,8 +28,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
+| [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
+| [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
 | [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
@@ -82,7 +85,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-370](#mod-370) | Low | fixed | Settings section addresses are plain strings at each shell caller | apps/desktop/src/shell/Shell.tsx:221 |
+| [MOD-372](#mod-372) | Low | fixed | The Appearance section's component draws three groups, still named AppearanceGroup | apps/desktop/src/routes/settings/AppearanceGroup.tsx:152 |
+| [TEST-071](#test-071) | Low | fixed | The update download's size limit has no test | apps/desktop/src-tauri/src/commands/update.rs:209 |
+| [CMT-098](#cmt-098) | Low | fixed | ConfirmDialog lost its doc comment to the new DialogInPlace context | packages/ui-kit/src/feedback/ConfirmDialog/ConfirmDialog.tsx:8 |
 | [ERR-095](#err-095) | Low | fixed | A failed or stalled update install leaves every job paused, and says nothing was changed | apps/desktop/src-tauri/src/commands/update.rs:190 |
 | [UI-043](#ui-043) | Low | fixed | Both overviews stay on Reading after a failed first read, with no Try again | plugins/uplink/ui/src/pages/overview/Overview.tsx:157 |
 | [MOD-369](#mod-369) | Low | fixed | Uplink's Sensitive data table does not list the run's copy of each service's name and domains | docs/plugins/uplink/data-model.md:94 |
@@ -90,10 +95,42 @@ Three groups, by what is left to do:
 | [MOD-368](#mod-368) | Low | fixed | The window buttons' width is worked out in Shell's stylesheet from WindowButtons' layout | apps/desktop/src/shell/Shell.module.css:112 |
 | [MOD-367](#mod-367) | Low | fixed | The look's own-or-standard glyph swap is written twice, and the window glyphs sit outside Icon | apps/desktop/src/shell/WindowButtons.tsx:10 |
 | [PERF-095](#perf-095) | Low | fixed | Every resize event makes two IPC calls and a redraw of the window buttons | packages/plugin-client/src/desktop.ts:125 |
-| [SEC-120](#sec-120) | Low | fixed | An update download is read into memory with no size limit, from whatever address the feed names | apps/desktop/src-tauri/src/commands/update.rs:209 |
 | [PERF-094](#perf-094) | High | fixed | The update's install verifies and writes the whole installer on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:202 |
 
 ## Open
+
+### MOD-373
+
+**Messages naming a Settings section type its label by hand in seven places**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Found | 2026-11-29 |
+| Evidence | 'Settings, under Assistant' or 'under Data' is typed in passphrase.ts, CatalogDialogs, AssistantPanel, ProposalCard twice, and core's panel.rs; the labels live in SECTIONS. |
+| Why it matters | A renamed section fails no build or test, and seven sentences send the user nowhere. |
+| Suggestion | A test that the sections named in these messages are SECTIONS labels. |
+| Decision | Defer: sections rarely change, 2026-11-29. |
+
+### ARCH-014
+
+**Plugin pages type the shell's routes by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md:292 (a plugin never depends on the shell) |
+| Note | 2026-11-29 deep review: NoClaude.tsx:25 and GuidesTab.tsx:374 now also hard-code the section id, #/settings/assistant; a renamed id lands on General without an error. 2026-11-29 CH-63: unchanged; GuidesTab.tsx:374 and NoClaude.tsx:25 still type #/settings/assistant. |
+| Found | 2026-11-26 |
+| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
+| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
+| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
+| Decision | Defer, 2026-11-26. |
 
 ### MOD-371
 
@@ -110,23 +147,6 @@ Three groups, by what is left to do:
 | Why it matters | With each section its own page, a reader looking for the Assistant page has to pick its files out from the rest. |
 | Suggestion | Move the nine into settings/assistant/ in a commit of its own, with no re-export layer. |
 | Decision | Defer to a later tidy chunk, 2026-11-29. |
-
-### ARCH-014
-
-**Plugin pages type the shell's routes by hand**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md:292 (a plugin never depends on the shell) |
-| Note | 2026-11-29 deep review: NoClaude.tsx:25 and GuidesTab.tsx:374 now also hard-code the section id, #/settings/assistant; a renamed id lands on General without an error. |
-| Found | 2026-11-26 |
-| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
-| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
-| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
-| Decision | Defer, 2026-11-26. |
 
 ### MOD-279
 
@@ -929,22 +949,56 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-370
+### MOD-372
 
-**Settings section addresses are plain strings at each shell caller**
+**The Appearance section's component draws three groups, still named AppearanceGroup**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-62, 2026-11-29. |
+| Rule | CS-NAME |
+| Note | Fixed in CH-63, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | Shell, FirstRun, Resume, and router pass section ids as string literals; the route's $section is typed string, and sectionOf falls back to General for an unknown id. |
-| Why it matters | A renamed section id lands these links on General with no type error and no failing test. |
-| Suggestion | A params.parse narrowing to SectionId, or a settingsLink(id: SectionId) helper. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
+| Evidence | AppearanceGroup returns three GroupBoxes and a Reset row, choosing rows by two filters on LOOK_ROWS. |
+| Why it matters | Group names one box elsewhere (LaunchGroup, StorageGroup), and which row goes in which box hides in the filters. |
+| Suggestion | Rename it AppearanceSection and give each LOOK_ROWS entry its group. |
+| Decision | Accept, fix in CH-63, 2026-11-29. |
+
+### TEST-071
+
+**The update download's size limit has no test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-TEST |
+| Note | Fixed in CH-63, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | MAX_DOWNLOAD and the counting in download_watched's heard closure stop a download past 512 MB or a declared size over it; only from_releases has a test. |
+| Why it matters | The limit is SEC-120's defence, and its saturating add and MAX flag break quietly in a later edit. |
+| Suggestion | Move the counting into a small function and test it: under, at, over, declared over. |
+| Decision | Accept, fix in CH-63, 2026-11-29. |
+
+### CMT-098
+
+**ConfirmDialog lost its doc comment to the new DialogInPlace context**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | high |
+| Rule | CS-CMT |
+| Note | Fixed in CH-63, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | The component's doc block now sits above DialogInPlace and its own comment; ConfirmDialog has none, and the scan lists it. |
+| Why it matters | A reader of the component, or a hover tip, gets none of its description. |
+| Suggestion | Move DialogInPlace above the doc block, so the doc sits on the function. |
+| Decision | Accept, fix in CH-63, 2026-11-29. |
 
 ### ERR-095
 
@@ -1063,23 +1117,6 @@ Three groups, by what is left to do:
 | Evidence | appWindow.watch reads isMaximized and isFocused on each onResized and onFocusChanged event and always sets a new object, so WindowButtons redraws; the focus event already carries its payload. |
 | Why it matters | A drag-resize fires many resize events a second, each two IPC round trips and a React render, for a value that changes only on maximize or restore. |
 | Suggestion | Use the focus payload; read isMaximized once per frame or after the resize pauses; skip onChange when nothing changed. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### SEC-120
-
-**An update download is read into memory with no size limit, from whatever address the feed names**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-PARSE |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | download_watched tracks only when the last chunk came; Update::download appends every chunk to a Vec until the stream ends, checking the signature after. The URL comes from latest.json's platforms entry; the plugin applies no host check and only warns on http. |
-| Why it matters | Whoever controls latest.json, or the network for an http URL, can make the app fill memory until killed, after every job has paused. The signature stops the bytes running, so a crash, not code execution. |
-| Suggestion | Count bytes in the chunk callback and give up past a ceiling, or when Content-Length declares more; refuse a download_url that is not https on the declared hosts; add the ceiling to hot-paths.md's update row. |
 | Decision | Accept, fix in CH-62, 2026-11-29. |
 
 ### PERF-094

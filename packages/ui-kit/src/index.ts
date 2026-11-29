@@ -3,7 +3,7 @@
 // (D-DS-067). Import "@freeorbit/ui-kit/tokens.css" once, in the shell entry.
 /// <reference path="./css.d.ts" />
 export { Button, Choices, type ButtonProps, type ButtonSize, type ButtonVariant } from "./controls/Button/Button.tsx";
-export { ConfirmDialog } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
+export { ConfirmDialog, DialogInPlace } from "./feedback/ConfirmDialog/ConfirmDialog.tsx";
 export { ErrorLine } from "./feedback/ErrorLine/ErrorLine.tsx";
 export { Placeholder, type PlaceholderProps, type PlaceholderState } from "./feedback/Placeholder/Placeholder.tsx";
 export { LoadFailed, type LoadFailedProps } from "./feedback/Placeholder/LoadFailed.tsx";

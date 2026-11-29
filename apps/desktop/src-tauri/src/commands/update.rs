@@ -257,13 +257,7 @@ async fn download_watched(update: &Update, limit: Duration, max: u64) -> Downloa
     let heard = |chunk: usize, declared: Option<u64>| {
         let now = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
         last.store(now, Ordering::Relaxed);
-        let chunk = u64::try_from(chunk).unwrap_or(u64::MAX);
-        let sum = total
-            .fetch_add(chunk, Ordering::Relaxed)
-            .saturating_add(chunk);
-        if declared.is_some_and(|size| size > max) || sum > max {
-            total.store(u64::MAX, Ordering::Relaxed);
-        }
+        count_chunk(&total, chunk, declared, max);
     };
     let mut download = std::pin::pin!(update.download(heard, || {}));
     let mut watch = std::pin::pin!(stall(start, &last, limit));
@@ -277,6 +271,21 @@ async fn download_watched(update: &Update, limit: Duration, max: u64) -> Downloa
         watch.as_mut().poll(cx).map(|()| Download::Stalled)
     })
     .await
+}
+
+/// Add a chunk to the bytes so far, and whether the download is now past
+/// `max`, by what came or what the server declared (SEC-120, TEST-071). Past
+/// it, `total` holds `u64::MAX`, which the watch reads; the sum never wraps.
+fn count_chunk(total: &AtomicU64, chunk: usize, declared: Option<u64>, max: u64) -> bool {
+    let chunk = u64::try_from(chunk).unwrap_or(u64::MAX);
+    // One download calls this from one place, so a load and a store are enough.
+    let before = total.load(Ordering::Relaxed);
+    total.store(before.saturating_add(chunk), Ordering::Relaxed);
+    let over = declared.is_some_and(|size| size > max) || before.saturating_add(chunk) > max;
+    if over {
+        total.store(u64::MAX, Ordering::Relaxed);
+    }
+    over
 }
 
 /// Ends once `limit` has passed since `last` without it moving.
@@ -327,6 +336,28 @@ mod tests {
         assert!(on_time(stall(Instant::now(), &silent, limit)).is_some());
         let heard_just_now = AtomicU64::new(u64::MAX);
         assert!(on_time(stall(Instant::now(), &heard_just_now, limit)).is_none());
+    }
+
+    // SEC-120, TEST-071: the bytes so far, against the limit, by what came or was declared.
+    #[test]
+    fn a_download_past_its_limit_is_given_up() {
+        let rows: [(&[usize], Option<u64>, bool); 5] = [
+            (&[40, 40], Some(100), false),
+            (&[50, 50], Some(100), false),
+            (&[60, 41], None, true),
+            (&[10], Some(101), true),
+            (&[usize::MAX, 1], None, true),
+        ];
+        for (chunks, declared, want) in rows {
+            let total = AtomicU64::new(0);
+            // Every chunk is counted, as a download counts them.
+            let mut over = false;
+            for &chunk in chunks {
+                over |= count_chunk(&total, chunk, declared, 100);
+            }
+            assert_eq!(over, want, "{chunks:?}, declared {declared:?}");
+            assert_eq!(total.load(Ordering::Relaxed) > 100, want);
+        }
     }
 
     // SEC-120: a release downloads only from the releases' own address.

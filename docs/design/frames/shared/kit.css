@@ -1762,6 +1762,16 @@
   min-height: 0;
 }
 
+/* Everything above the foot: it shrinks, and scrolls as one when a piece in
+   it cannot shrink further, such as a guide at its least height (Q-149). */
+.fo-PinnedFoot-middle {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .fo-PinnedFoot-foot {
   flex: none;
   margin-top: auto;
@@ -1771,6 +1781,10 @@
 @media (max-width: 1100px) {
   .fo-PinnedFoot-column {
     flex: none;
+  }
+
+  .fo-PinnedFoot-middle {
+    overflow-y: visible;
   }
 }
 .fo-PageHeader-header {

@@ -25,14 +25,19 @@ const LOOKS: { id: LookName; label: string; detail: string; picture: string }[] 
 
 /** The APP-26 rows: each choice, its label, and its options in order. Scheme
  *  shows only on Breeze, since Freeorbit has one scheme (D-DS-165). */
+/** Which of the section's groups a row of choices sits in (D-DS-177). */
+type LookGroup = "colour" | "text";
+
 const LOOK_ROWS: {
   key: Exclude<keyof Look, "name" | "motion">;
+  group: LookGroup;
   label: string;
   note?: string;
   options: { value: string; label: string }[];
 }[] = [
   {
     key: "scheme",
+    group: "colour",
     label: "Scheme",
     note: "The greys behind everything. Sage tints them green.",
     options: [
@@ -42,6 +47,7 @@ const LOOK_ROWS: {
   },
   {
     key: "density",
+    group: "text",
     label: "Density",
     note: "Compact fits more rows on a screen.",
     options: [
@@ -51,6 +57,7 @@ const LOOK_ROWS: {
   },
   {
     key: "font",
+    group: "text",
     label: "Font",
     note: "Noto Sans comes with the app. The system font is your desktop's.",
     options: [
@@ -60,6 +67,7 @@ const LOOK_ROWS: {
   },
   {
     key: "textSize",
+    group: "text",
     label: "Text size",
     options: [
       { value: "small", label: "Small" },
@@ -69,6 +77,7 @@ const LOOK_ROWS: {
   },
   {
     key: "corners",
+    group: "text",
     label: "Corners",
     options: [
       { value: "square", label: "Square" },
@@ -152,7 +161,7 @@ function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"];
 // The Appearance section's groups on app-settings-appearance and app-settings-custom.
 // APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
 // applied at once; APP-39 is the look and the title bar.
-export function AppearanceGroup({ busy, save }: SaveGroupProps) {
+export function AppearanceSection({ busy, save }: SaveGroupProps) {
   const { state, reducedMotion: reduced } = useAppState();
 
   const choose = (appearance: Appearance, accent: Accent) =>
@@ -215,9 +224,9 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
             <span className={styles.accentName}>{accentName}</span>
           </div>
         </FormRow>
-        {LOOK_ROWS.filter((item) => item.key === "scheme").map(row)}
+        {LOOK_ROWS.filter((item) => item.group === "colour").map(row)}
       </GroupBox>
-      <GroupBox title="Text and layout">{LOOK_ROWS.filter((item) => item.key !== "scheme").map(row)}</GroupBox>
+      <GroupBox title="Text and layout">{LOOK_ROWS.filter((item) => item.group === "text").map(row)}</GroupBox>
       <GroupBox title="Window and motion">
         <MotionRow
           motion={state.look.motion}

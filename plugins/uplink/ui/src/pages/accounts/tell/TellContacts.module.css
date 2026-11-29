@@ -49,6 +49,10 @@
     max-height: 46vh;
   }
 
+  .messageMiddle {
+    overflow-y: visible;
+  }
+
 }
 
 .people,
@@ -98,6 +102,17 @@
 
 .body {
   resize: vertical;
+}
+
+/* The message and its fields, between the panel's head and its pinned send
+   buttons: it scrolls on its own when the window is short (Q-149). */
+.messageMiddle {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* The message grows into the column, and gives way so the steps under it stay

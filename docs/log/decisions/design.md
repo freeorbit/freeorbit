@@ -4,6 +4,8 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-180 | 2026-11-29 | ConfirmDialog draws through a portal into the page's main, out of any pane a size container would cut; the gallery draws its samples in place. | Q-149, gm-accounts-flag, 2026-11-29: a size container holds a fixed overlay inside it, and main is where frame capture reads. | active |
+| D-DS-179 | 2026-11-29 | Q-149's 104 held screens are settled: 22 look-only screens accepted, 43 frames redrawn from the app, 15 Reaches walked to their frame's state, and 24 app fixes, cut-off panes first. | Ken, q149-sort page, 2026-11-29: the frames were behind decided changes, and the 24 are what users would hit. | active |
 | D-DS-178 | 2026-11-29 | The end buttons of joined buttons, and the first and last rows of framed rows, round their outer corners with the frame, so a selection's inside line is never cut. | Ken, ch62-settings page, 2026-11-29: the selected end of Theme was cut at the round corner, and so in a few other places. | active |
 | D-DS-177 | 2026-11-29 | Settings becomes a list of sections on its left, each its own page: General, Appearance, Assistant, Data, Updates, About. | Ken, 2026-11-29: the one page grew too long to scroll; sections as KDE's System Settings, short pages, room to grow. | active |
 | D-DS-176 | 2026-11-29 | Use the system title bar applies when the app opens again; its row offers Restart now, the app's own restart. | Ken, CH-61 start, 2026-11-29: Wayland cannot switch a window's frame while it is open. | active |

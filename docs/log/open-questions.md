@@ -51,11 +51,11 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-081 | How do the EU regulators and the ICO count the month? | owner | developer | none | 2026-11-04 |
 | Q-131 | Why does Downlink's What came block vanish beside the assistant, and why is the narrow catalog's detail drawn over its list? | developer | developer | DR-10, APP-03 | 2026-11-15 |
 | Q-144 | Two Requests detail panes cut their content at 1280x800: is each a fault to fix? | designer | developer | DR-11 | 2026-11-24 |
-| Q-149 | Which of the 36 screens CH-44's deep run left out are settled by redrawing the frame, and which by fixing the app? | designer | developer | none | 2026-11-26 |
 | Q-150 | Build DS-GM-40's GT21 (three services with only mail I wrote, one with the assistant's yes), moved out of CH-42 by D-GM-217? | developer | developer | GM-36, GM-42 | 2026-11-27 |
 | Q-152 | How should a row leaving a list fade out, when plugin lists update from live data and nothing knows which row left? | developer | developer | APP-26 | 2026-11-29 |
 | Q-153 | On Windows, should our own Maximize button open Snap Layouts, through a tauri-plugin-frame fork, a new library? | developer | owner | APP-39 | 2026-11-29 |
 | Q-154 | On macOS, should the app's own title bar use Overlay with the traffic lights at the left, the sidebar's brand row stepping clear of them? | developer | owner | APP-39 | 2026-11-29 |
+| Q-155 | Which scenarios should hold three moments their frames draw: an update while a job runs, a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
 
 
 
@@ -115,29 +115,8 @@ Every question the app and its plugins have not settled, in one table under the 
 - **Q-131.** Revisit when: the next chunk that changes Downlink's Wait step or the catalog page
 - **Q-144.** Revisit when: the next chunk that changes the Requests detail pane
 - **Q-144.** 39e2a's screen run, 2026-11-24, both also so in the 2026-11-22 shots: dr-requests-letter-ai hides the user's own letter (Yours) behind the Reworded box and its buttons; dr-requests-mark scrolls so the About box is cut at the top and the mark form's note field is cut by the footer. Left out of the accept.
-- **Q-149.** Revisit when: a screen-fix chunk starts, or the next deep screen run
-  - Left out at CH-44's deep run, 2026-11-26. None shows a change CH-44 made; each difference predates it. `wf screens scope --names open` lists them.
-  - Waiting on CH-40, which builds their frames: `gm-accounts`, `gm-guides-find`.
-  - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
-  - Frame and app differ in words, links, or a button: `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
-  - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
-  - CH-62's deep run, 2026-11-29, covering CH-57 to CH-62, left 104 screens out; `wf screens scope --names open` lists them. The differences these chunks caused were fixed and shot again. Those left predate them:
-    - Tell your contacts: Send and Finish cut off at the panel's foot (`gmail-notify-*`).
-    - Downlink requests: the letter box, the marks, and a footer note cut off at the panel's foot; Use the template greyed (`dr-requests-*`).
-    - The Flag as wrong dialog draws under the list and the help strip (`gm-accounts-flag`), as on 2026-11-27.
-    - The checklist's help strip shows the full legend where the frames show one line (`gm-accounts-*`).
-    - Words, state, and data that differ from the frame, across Uplink, Downlink, and Settings' dialogs.
-  - CH-57's deep run, 2026-11-29: 115 screens held, with the flags their readers raised not read in full. None I read shows a change the Freeorbit look made; they are state, data, and wording drift like the above. `wf screens scope --names open` lists them.
-  - Two found there are not faults: a long service name wraps the sent list's row by design (`gm-guides-confirm`), and a 2,000-row list shows its scrollbar (`app-gallery-boxes`).
-  - CH-60's run of its 46 screens, 2026-11-29: 7 held, none from CH-60's change.
-    - Shot mid-animation, faded, since CH-58's motion: `gm-guides-review` (the open guide's steps) and `gmail-ask-guides` (the status buttons). That Reach also opens no assistant panel.
-    - Frames older than the app: `app-settings-update` (no Look cards or Reduce motion), `app-settings-ai-none` (Connect), `gm-accounts-suggest` (the estimate's words), and `gm-accounts-suggested` (Explain why and Find a guide).
-    - The checklist's search box is cut at its top edge on `gmail-updates-own-guides`.
-  - CH-42's deep run, 2026-11-27: the flag dialog on `gm-accounts-flag` draws behind the checklist and the progress panel, its title and reason field hidden; `gmail-updates-catalog-v2` and `app-handover-sent` scroll Skip below the fold, as D-GM-208 accepts for a merged row.
-  - From Q-140, still due: `gm-finish`, `gm-confirm-retire`, `gm-finish-watch-takeout`; read at CH-42's deep run, they differ from their frames in words and data.
-  - Frames with AI on and Claude connected lack the Suggest categories button the app now shows beside Export (D-GM-196): `gm-accounts-found`, `gm-accounts-found-mine`, `gm-accounts-flag`, `gm-accounts-flagged`, `gm-accounts-own-guide`.
-  - Screens with no frame, which a reader could not judge from their description: `gmail-gtab-first-open`, `-no-claude`, `-stopped`, `-refused`, `-cap-reached`, `-review`, `gmail-updates-midway`, `gmail-ask-guides`, `gmail-ask-why-no-model`, `gmail-overview-copying`, `downlink-handover-once`, `-removed`, `-no-uplink`.
 - **Q-150.** Revisit when: the next chunk that changes DS-GM-23 small
 - **Q-152.** Revisit when: a chunk that changes useLive or how a plugin's lists refresh
 - **Q-153.** Revisit when: a Windows machine is available, or a chunk prepares the first published Windows release
 - **Q-154.** Revisit when: a Mac is available, or a chunk prepares the first published macOS release
+- **Q-155.** Revisit when: a chunk that refreshes Uplink's or the app's test data

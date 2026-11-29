@@ -9,59 +9,31 @@
 </head>
 <body data-nav="downlink" data-plugins="both">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
-    <h1 class="fo-PageHeader-title">Prepare</h1>
-    <span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span>
-    <p class="fo-PageHeader-barLead">Say where you live, then pick the companies to ask.</p>
-  </header>
-
-  <div class="fo-PartLayout-layout">
-    <div class="fo-PartLayout-steps">
-      <button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i md i-globe"></span>Where you live</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>United Kingdom, UK GDPR</span></span></span></button>
-      <button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen"><span class="fo-PartLayout-stepTitle"><span class="i md i-building-2"></span>Companies</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>4 on your list</span></span></span></button>
-    </div>
-
-    <section class="fo-PartLayout-detail">
-      <section>
-        <h2 class="dr-Companies-title">Add a company</h2>
-        <aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span>
-          <div class="fo-HelpStrip-copy">
-            <div class="fo-HelpStrip-title">About adding a company</div>
-            <p class="fo-HelpStrip-body">A privacy contact is usually in the company's privacy policy, near "data protection" or "your rights". Give at least one way to reach them.</p>
-          </div>
-          <button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button>
-        </aside>
-        <div class="dr-Companies-form">
-          <div class="dr-Companies-formRow">
-            <label for="own-name" class="dr-Companies-formLabel">Name:</label>
-            <div class="dr-Companies-formField"><input type="text" id="own-name" class="fo-Field-field dr-Companies-input" placeholder="The company's name" value="Pike Forms Ltd"></div>
-          </div>
-          <div class="dr-Companies-formRow">
-            <label for="own-email" class="dr-Companies-formLabel">Privacy email:</label>
-            <div class="dr-Companies-formField">
-              <input type="text" id="own-email" class="fo-Field-field fo-Field-invalid dr-Companies-input" aria-invalid="true" placeholder="privacy@company.example" value="privacy at pikeforms">
-              <p class="fo-RefusedLine-line"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">This is not an email address. It needs a name, an @, and a domain, such as privacy@pikeforms.test.</span></p>
-            </div>
-          </div>
-          <div class="dr-Companies-formRow">
-            <label for="own-form" class="dr-Companies-formLabel">Web form:</label>
-            <div class="dr-Companies-formField"><input type="text" id="own-form" class="fo-Field-field dr-Companies-input" placeholder="https://"></div>
-          </div>
-          <div class="dr-Companies-formRow">
-            <label for="own-postal" class="dr-Companies-formLabel">Postal address:</label>
-            <div class="dr-Companies-formField"><textarea id="own-postal" class="fo-Field-field fo-Field-area dr-Companies-input" rows="3" placeholder="For a letter by post"></textarea></div>
-          </div>
-          <p class="dr-Companies-muted">At least one of the three.</p>
-        </div>
-        <div class="dr-Companies-actions">
-          <button type="button" class="fo-Button-button fo-Button-primary" disabled>Add Pike Forms Ltd</button>
-          <button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button>
-          <span class="dr-Companies-muted">Saved on this computer. The row will say you added it.</span>
-        </div>
-      </section>
-    </section>
-  </div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/downlink">Downlink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Prepare</span></span></nav>
+<h1 class="fo-PageHeader-title">Prepare</h1>
+<span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span><p class="fo-PageHeader-barLead">Say where you live, then pick the companies to ask.</p>
+</header>
+<div class="fo-PartLayout-layout"><div class="fo-PartLayout-steps"><button type="button" class="fo-PartLayout-step"><span class="fo-PartLayout-stepTitle"><span class="i i-globe md"></span>Where you live</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>United Kingdom, UK GDPR</span></span></span></button><button type="button" class="fo-PartLayout-step fo-PartLayout-stepOpen" aria-current="step"><span class="fo-PartLayout-stepTitle"><span class="i i-building-2 md"></span>Companies</span><span class="fo-PartLayout-stepNote"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>4 on your list</span></span></span></button></div>
+<section class="fo-PartLayout-detail"><section><h2 class="dr-Companies-title">Add a company</h2>
+<aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About adding a company</div>
+<p class="fo-HelpStrip-body">A privacy contact is usually in the company's privacy policy, near "data protection" or "your rights". Give at least one way to reach them.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="dr-Companies-form"><div class="dr-Companies-formRow"><label for="own-name" class="dr-Companies-formLabel">Name:</label><div class="dr-Companies-formField"><input aria-invalid="false" class="fo-Field-field dr-Companies-input" id="own-name" placeholder="The company's name" type="text" value="Pike Forms Ltd"></div>
+</div>
+<div class="dr-Companies-formRow"><label for="own-email" class="dr-Companies-formLabel">Privacy email:</label><div class="dr-Companies-formField"><input aria-invalid="true" class="fo-Field-field fo-Field-invalid dr-Companies-input" id="own-email" placeholder="privacy@company.example" type="text" value="privacy at pikeforms"><p class="fo-RefusedLine-line"><span class="fo-RefusedLine-mark" aria-hidden="true">!</span><span class="fo-RefusedLine-words">This is not an email address. It needs a name, an @, and a domain, such as privacy@company.example.</span></p>
+</div>
+</div>
+<div class="dr-Companies-formRow"><label for="own-form" class="dr-Companies-formLabel">Web form:</label><div class="dr-Companies-formField"><input aria-invalid="false" class="fo-Field-field dr-Companies-input" id="own-form" placeholder="https://" type="text" value=""></div>
+</div>
+<div class="dr-Companies-formRow"><label for="own-postal" class="dr-Companies-formLabel">Postal address:</label><div class="dr-Companies-formField"><textarea class="fo-Field-field fo-Field-area dr-Companies-input" id="own-postal" rows="3" placeholder="For a letter by post"></textarea></div>
+</div>
+<p class="dr-Companies-muted">At least one of the three.</p>
+</div>
+<div class="dr-Companies-actions"><button type="button" class="fo-Button-button fo-Button-primary" disabled="">Add Pike Forms Ltd</button><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><span class="dr-Companies-muted">Saved on this computer. The row will say you added it.</span></div>
+</section>
+</section>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

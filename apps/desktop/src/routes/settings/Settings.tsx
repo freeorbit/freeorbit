@@ -15,7 +15,7 @@ import {
 import { Button, ErrorLine, FormRow, GroupBox, Icon, PageHeader, SelectableRow } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../../app/appState.tsx";
-import { AppearanceGroup } from "./AppearanceGroup.tsx";
+import { AppearanceSection } from "./AppearanceSection.tsx";
 import { LaunchGroup } from "./LaunchGroup.tsx";
 import { ToolServerRows } from "./ToolServerRows.tsx";
 import { AssistantGroup } from "./AssistantGroup.tsx";
@@ -65,7 +65,7 @@ function SectionPage({ id }: { id: SectionId }): ReactNode {
     case "general":
       return <GeneralSection />;
     case "appearance":
-      return <SaveSection>{(props) => <AppearanceGroup {...props} />}</SaveSection>;
+      return <SaveSection>{(props) => <AppearanceSection {...props} />}</SaveSection>;
     case "assistant":
       return <AssistantSection />;
     case "data":

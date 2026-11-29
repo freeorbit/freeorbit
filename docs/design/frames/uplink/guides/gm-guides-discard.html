@@ -9,20 +9,173 @@
 </head>
 <body data-nav="gmail" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
-    <h1 class="fo-PageHeader-title">Accounts</h1>
-    <span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span>
-  </header>
-  <div class="fo-PageTabs-row">
-    <div class="fo-PageTabs-tabs" role="tablist"><button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Scan <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Checklist <span class="fo-PageTabs-note">90 of 142</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="true">Guides <span class="fo-PageTabs-note">29 to find</span></button>
-    <button type="button" class="fo-PageTabs-tab" role="tab" aria-selected="false">Tell your contacts <span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
-    <div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" style="align-self: center"><span class="i i-file-down"></span>Export</button></div>
-  </div>
-  <div class="ghost mt-2" style="height: 64px"></div>
-  <div class="ghost mt-3" style="flex: 1"></div>
+<header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><a class="fo-Link-link" href="#/plugins/uplink">Uplink</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Accounts</span></span></nav>
+<h1 class="fo-PageHeader-title">Accounts</h1>
+<span class="fo-Status-status fo-Status-progress"><span class="i i-circle-dot"></span><span>In progress</span></span></header>
+<div class="fo-PageTabs-row"><div class="fo-PageTabs-tabs" role="tablist" aria-label="Parts of this page"><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Scan<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-done"><span class="i i-circle-check"></span><span>Done</span></span></span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Checklist<span class="fo-PageTabs-note">0 of 40</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="true">Guides<span class="fo-PageTabs-note">3 to find</span></button><button type="button" role="tab" class="fo-PageTabs-tab" aria-selected="false">Tell your contacts<span class="fo-PageTabs-note"><span class="fo-Status-status fo-Status-none"><span class="i i-circle-dashed"></span><span>Not started</span></span></span></button></div>
+<div class="fo-PageTabs-actions"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-file-down"></span>Export</button></div>
+</div>
+<section class="gm-Guides-tab"><aside class="fo-HelpStrip-strip"><span class="fo-HelpStrip-icon"><span class="i i-info md"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">About finding guides</div>
+<p class="fo-HelpStrip-body">Claude looks up the steps for the services you tick. It gets each service's name, its web domains, its category, and the tasks, never your mail. It picks the pages it reads, and pages can be wrong, so every guide it finds is marked Not checked until you check it. It costs money on your Claude account.</p>
+</div>
+<button type="button" class="fo-Button-button fo-Button-text fo-Button-small fo-HelpStrip-hide">Hide</button></aside>
+<div class="gm-Guides-views"><span class="fo-Choice-seg" role="group" aria-label="Guides view"><button type="button" class="fo-Choice-segItem" aria-pressed="false">Find new · 3</button><button type="button" class="fo-Choice-segItem" aria-pressed="false">Check existing · 0</button><button type="button" class="fo-Choice-segItem" aria-pressed="true">Review · 30</button></span><span class="gm-accountsText-muted">Review is a list, not a gate: these guides already show on their services.</span></div>
+<div class="gm-Guides-review"><div class="gm-Guides-listPanel gm-Guides-reviewList"><div class="fo-WindowedRows-windowed fo-Box-rows fo-ListGroup-group fo-ListGroup-indent gm-Guides-groups gm-Guides-scroll"><div data-index="0"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Run of 13 Nov 2026"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-accountsText-strong">Run of 13 Nov 2026 · 17 services</span></span></label></div>
+</div>
+<div data-index="1"><div class="fo-Box-row fo-Box-open gm-Guides-openRow" role="button" aria-pressed="true"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Amber Beacon" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Amber Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="2"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Brisk Anchor" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Brisk Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="3"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Brisk Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Brisk Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="4"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Cedar Anchor" type="checkbox" checked=""><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Cedar Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="5"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Dune Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Dune Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="6"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Ember Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Ember Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="7"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Fable Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Fable Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="8"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Fable Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Fable Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="9"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Gale Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Gale Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="10"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Indigo Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Indigo Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="11"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Indigo Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Indigo Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="12"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Juniper Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Juniper Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="13"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Kestrel Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Kestrel Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="14"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Lumen Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Lumen Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="15"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Maple Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Maple Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="16"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Nectar Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Nectar Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="17"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Revenue Office" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Revenue Office</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="18"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Run of 10 Nov 2026"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-accountsText-strong">Run of 10 Nov 2026 · 11 services</span></span></label></div>
+</div>
+<div data-index="19"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Amber Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Amber Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="20"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Dune Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Dune Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span><span class="gm-Guides-waiting">Change email: not in its sources</span></div>
+</div>
+</div>
+</div>
+<div data-index="21"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Ember Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Ember Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="22"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Gale Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Gale Anchor</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="23"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Hazel Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Hazel Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="24"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Juniper Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Juniper Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="25"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Kestrel Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Kestrel Beacon</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="26"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Maple Anchor" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Maple Anchor</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="27"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Nectar Beacon" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Nectar Beacon</span><span class="gm-Guides-why">Change email, Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="28"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Netflix" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Netflix</span><span class="gm-Guides-why">Other emails</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="29"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Northbank" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Northbank</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="30"><div class="fo-ListGroup-head"><button type="button" class="fo-ListGroup-toggle" aria-expanded="true" aria-label="Hide Run of 9 Nov 2026"><span class="i i-chevron-down"></span></button><label class="fo-Choice-choice gm-Guides-groupTick"><input class="fo-Choice-native" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span><span class="fo-Choice-words"><span class="gm-accountsText-strong">Run of 9 Nov 2026 · 2 services</span></span></label></div>
+</div>
+<div data-index="31"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick Etsy" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">Etsy</span><span class="gm-Guides-why">Change email</span></span></div>
+</div>
+</div>
+</div>
+<div data-index="32"><div class="fo-Box-row gm-Guides-openRow" role="button" aria-pressed="false"><div class="fo-Box-grow"><div class="gm-Guides-reviewCell"><span class="gm-Guides-reviewTick"><span class="fo-Choice-choice"><input class="fo-Choice-native" aria-label="Tick GitHub" type="checkbox"><span class="fo-Choice-box" aria-hidden="true"></span></span><span class="gm-Guides-name">GitHub</span><span class="gm-Guides-why">Other emails</span></span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="gm-Guides-footBar"><span class="gm-accountsText-strong">3 ticked</span><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Mark checked</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Edit 3</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Discard</button></div>
+</div>
+<div class="fo-Box-panel gm-Guides-detail gm-Guides-reviewDetail"><h3 class="gm-accountsText-strong">Amber Beacon</h3>
+<div class="fo-GuideTabs-box"><div class="fo-GuideTabs-row"><div class="fo-GuideTabs-tabs" role="tablist" aria-label="Tasks"><span class="fo-Tooltip-anchor"><button type="button" role="tab" aria-selected="true" class="fo-GuideTabs-tab fo-GuideTabs-active">Change email</button></span></div>
+</div>
+<div class="fo-GuideTabs-body" role="tabpanel"><div class="gm-Guides-reviewTab"><p class="gm-Guides-waiting">Found by the assistant on 13 Nov 2026. Not checked yet.</p>
+<div class="fo-Guide-box"><section class="fo-Guide-section"><div class="fo-Guide-headerRow"><button type="button" class="fo-Guide-header" aria-expanded="true"><span class="fo-Guide-chevron"><span class="i i-chevron-down"></span></span><span class="fo-Guide-heading">Change your email</span></button></div>
+<div class="fo-Guide-body fo-Guide-steps"><ol class="fo-Guide-stepList"><li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">1</span><span class="fo-Guide-text">Sign in to Amber Beacon and open Settings.</span></li>
+<li class="fo-Guide-step"><span class="fo-StepNumber-number" aria-hidden="true">2</span><span class="fo-Guide-text">Choose Email, enter the new address, and confirm it.</span></li>
+</ol>
+<div class="fo-Guide-links"><span class="fo-Tooltip-anchor"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small fo-Button-wrap">Settings<span class="i i-external-link"></span></button><span id="_r_2a_" role="tooltip" class="fo-Tooltip-tip">https://help.amber-beacon.test/email</span></span></div>
+</div>
+</section>
+<div class="fo-Guide-sources"><span class="fo-Guide-sourcesTitle">Sources</span><span class="fo-Tooltip-anchor"><button type="button" class="fo-Guide-sourceLink">Email help</button><span id="_r_2b_" role="tooltip" class="fo-Tooltip-tip">https://help.amber-beacon.test/email</span></span><span class="fo-Guide-checked">Read 13 Nov 2026</span></div>
+</div>
+<p class="gm-accountsText-muted">We ship no guide for this task, so there is nothing to compare it with.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Discard 3 guides?</h2>
+</div>
+<p>Amber Beacon's Change email, Brisk Anchor's Change email, Cedar Anchor's Change email leave Review and their services. Our guides and your own stay as they are.</p>
+<p class="gm-accountsText-muted">This cannot be undone. A new run can fetch them again, at its cost.</p>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-dangerSolid">Discard 3 guides</button></div>
+</div>
 </main>
 <div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true">
   <div class="fo-ConfirmDialog-titleRow"><h2 class="fo-ConfirmDialog-title">Discard 3 guides?</h2></div>

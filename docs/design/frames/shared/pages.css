@@ -3299,6 +3299,10 @@ label.dr-Requests-choice {
     max-height: 46vh;
   }
 
+  .gm-TellContacts-messageMiddle {
+    overflow-y: visible;
+  }
+
 }
 
 .gm-TellContacts-people,
@@ -3348,6 +3352,17 @@ label.dr-Requests-choice {
 
 .gm-TellContacts-body {
   resize: vertical;
+}
+
+/* The message and its fields, between the panel's head and its pinned send
+   buttons: it scrolls on its own when the window is short (Q-149). */
+.gm-TellContacts-messageMiddle {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* The message grows into the column, and gives way so the steps under it stay
