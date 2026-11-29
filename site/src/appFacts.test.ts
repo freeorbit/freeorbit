@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { LATER } from "../../apps/desktop/src/routes/catalog/later.ts";
-import { listOf, pluginFacts, providerNames } from "./appFacts.ts";
+import { listOf, pluginFacts, pluginUses, providerNames, providerRows } from "./appFacts.ts";
 
 const root = join(import.meta.dirname, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -36,4 +36,16 @@ test("no page names a provider or a Coming later idea by hand", () => {
   for (const [file, text] of pageText()) {
     for (const name of names) assert.ok(!text.includes(name), `${file} names ${name} by hand; take it from appData.ts`);
   }
+});
+
+test("a plugin's lines and the providers' facts are read whole from the app's files", () => {
+  const uses = pluginUses(read("plugins/uplink/manifest.toml"));
+  assert.ok(uses.keeps.length >= 3 && uses.keeps.every((line) => line.endsWith(".")));
+  assert.ok(uses.connects.some((line) => line.includes("telling your contacts")));
+  assert.ok(uses.assistant.length >= 3);
+  assert.deepEqual(pluginUses(read("plugins/downlink/manifest.toml")).takes.length, 1);
+  const rows = providerRows(read("plugins/uplink/data/providers.toml"));
+  assert.equal(rows.length, providerNames(read("plugins/uplink/data/providers.toml")).length);
+  for (const row of rows) assert.ok(row.privacy && row.price && row.domain && row.encryption && row.storage, row.name);
+  assert.ok(rows.some((row) => row.copy === "A file you import") && rows.some((row) => row.copy === "Copied by Freeorbit"));
 });

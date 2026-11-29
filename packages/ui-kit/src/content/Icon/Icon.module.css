@@ -22,17 +22,7 @@
 /* A mark that turns while something runs, as a busy button's does (D-DS-184).
    It is endless, so Reduce motion stops it by its own rule. */
 .turning {
-  animation: fo-turn var(--motion-turn) linear infinite;
-}
-
-@keyframes fo-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-:global(:root[data-motion="reduce"]) .turning {
-  animation: none;
+  animation: var(--motion-turning);
 }
 
 /* The look sets each size; the attribute on the glyph is only its default. */

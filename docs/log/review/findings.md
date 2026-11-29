@@ -1,14 +1,16 @@
 # Review findings
 
-Last reviewed: b714ff9f on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: c890d4a6 on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: b714ff9f on 2026-11-29, plus uncommitted changes.
-Deferred: 1 times, last at d5b20c1d on 2026-11-29.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `b714ff9f..c890d4a6` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -26,15 +28,17 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-378](#mod-378) | Low | deferred | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
+| [MOD-381](#mod-381) | Low | deferred | The numbered step block is written out 11 times across three pages | site/src/pages/uplink.astro:23 |
+| [MOD-380](#mod-380) | Low | deferred | Catalog is 114 lines, over 100 | apps/desktop/src/routes/catalog/Catalog.tsx:25 |
 | [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
+| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
+| [MOD-378](#mod-378) | Low | deferred | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
 | [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
 | [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
 | [MOD-374](#mod-374) | Low | deferred | TellContacts' message box repeats PinnedFoot's scrolling middle | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css:109 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
 | [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
-| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
@@ -88,11 +92,79 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [ARCH-015](#arch-015) | Low | fixed | The site reads files from apps/desktop and the plugins, and the structure doc does not say so | site/src/appData.ts:6 |
+| [MOD-379](#mod-379) | Low | fixed | Icon's turning and Button's busy mark each define the same endless turn | packages/ui-kit/src/content/Icon/Icon.module.css:253 |
 | [CMT-100](#cmt-100) | Low | fixed | Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children | tools/testdata-base/src/greenmail.rs:44 |
 | [ERR-096](#err-096) | Low | fixed | The capture does not check that it read a clip's length | tools/capture/capture.mjs:126 |
 | [MOD-376](#mod-376) | Low | fixed | The screens' GreenMail is removed in three places, its name typed in two languages | tools/capture/capture.mjs:181 |
 
 ## Open
+
+### MOD-381
+
+**The numbered step block is written out 11 times across three pages**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-BOIL |
+| Found | 2026-11-29 |
+| Evidence | uplink.astro (4), downlink.astro (4), and index.astro (3) each repeat the step li with a hand-typed number and its Shot or Clip. |
+| Why it matters | A change to the step markup touches three files, and a hand-typed number goes wrong when a step moves. |
+| Suggestion | A Step.astro piece taking the title, text, and media, numbered in order, if the pages keep growing. |
+| Decision | Defer to CH-68, 2026-11-29. |
+
+### MOD-380
+
+**Catalog is 114 lines, over 100**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-29 |
+| Evidence | The structure scan measures Catalog at 114 lines; :77-85 draw the Coming later group by hand from later.ts. |
+| Why it matters | One component holds two list groups, Coming later, the detail pane, and two dialogs. |
+| Suggestion | A ComingLater piece beside later.ts; drop the stray double blank lines at :17-18 and :50-51. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-377
+
+**Live scenarios number their GreenMail users from a pool sized by hand in another crate**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | 2026-11-29: CH-66 added MEDIA_COPY_USER = 32 and raised TEST_USERS to 33 by hand again. |
+| Found | 2026-11-29 |
+| Evidence | live_states.rs:16-21 picks users 28 to 32; greenmail.rs:27 creates exactly TEST_USERS = 33; only live_states calls test_user; two WATCH_USERs differ (lib.rs:191 a &str, live_states.rs:18 a usize). |
+| Why it matters | A new live scenario must raise a count in another crate or its sign-in fails; one name means two things (CS-NAME). |
+| Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-279
+
+**specta_builder is 201 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | CS-FUNC |
+| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). 2026-11-29: specta_builder now 209 lines (was 201); lib.rs 494 lines. |
+| Found | 2026-11-22 |
+| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
+| Why it matters | It grows with each command. |
+| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
+| Decision | Defer, 2026-11-22. |
 
 ### MOD-378
 
@@ -108,22 +180,6 @@ Three groups, by what is left to do:
 | Evidence | structure.txt:20 measures it at 112 lines; :80-111 builds the foot inline: SendActions with 14 props, a finish element, three ErrorLines. |
 | Why it matters | Layout and the foot's send-state wiring are mixed in one body. |
 | Suggestion | A TellFoot component for the foot, leaving TellContacts as the layout. |
-| Decision | Defer, 2026-11-29. |
-
-### MOD-377
-
-**Live scenarios number their GreenMail users from a pool sized by hand in another crate**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-MOD |
-| Found | 2026-11-29 |
-| Evidence | live_states.rs:16-21 picks users 28 to 32; greenmail.rs:27 creates exactly TEST_USERS = 33; only live_states calls test_user; two WATCH_USERs differ (lib.rs:191 a &str, live_states.rs:18 a usize). |
-| Why it matters | A new live scenario must raise a count in another crate or its sign-in fails; one name means two things (CS-NAME). |
-| Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
 | Decision | Defer, 2026-11-29. |
 
 ### UI-044
@@ -222,23 +278,6 @@ Three groups, by what is left to do:
 | Why it matters | With each section its own page, a reader looking for the Assistant page has to pick its files out from the rest. |
 | Suggestion | Move the nine into settings/assistant/ in a commit of its own, with no re-export layer. |
 | Decision | Defer to a later tidy chunk, 2026-11-29. |
-
-### MOD-279
-
-**specta_builder is 201 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | CS-FUNC |
-| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). |
-| Found | 2026-11-22 |
-| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
-| Why it matters | It grows with each command. |
-| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
-| Decision | Defer, 2026-11-22. |
 
 ### PERF-083
 
@@ -1023,6 +1062,40 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### ARCH-015
+
+**The site reads files from apps/desktop and the plugins, and the structure doc does not say so**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | ARCH |
+| Note | 2026-11-29: project-structure.md's dependency rules name the site's build reads; later.ts says it holds plain data. |
+| Found | 2026-11-29 |
+| Evidence | appData.ts and appFacts.test.ts import apps/desktop/src/routes/catalog/later.ts and read the manifests and providers.toml; docs/app/project-structure.md lists site/ only as its own source, with no edge to the app. |
+| Why it matters | A move of later.ts, or a React or Tauri import added to it, would break the site build with nothing saying it must stay plain data. |
+| Suggestion | Name the edge in project-structure.md, and say later.ts holds plain data only. |
+| Decision | Accept, fix now, 2026-11-29. |
+
+### MOD-379
+
+**Icon's turning and Button's busy mark each define the same endless turn**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Note | 2026-11-29: --motion-turning and @keyframes fo-turn in tokens.css, used by Icon's turning and Button's busy mark; Reduce motion sets it to none. |
+| Found | 2026-11-29 |
+| Evidence | Icon.module.css:253-267 adds .turning, @keyframes fo-turn, and a Reduce motion override; Button.module.css:58-71 has .busyMark, @keyframes turn, and the same override, both var(--motion-turn) linear infinite. |
+| Why it matters | A change to the turn's speed or its Reduce motion rule must be made twice, or the status bar and a busy button drift apart. |
+| Suggestion | One @keyframes in tokens.css beside fo-glow and fo-fade-in, used by both; or Button draws <Icon turning>. |
+| Decision | Accept, fix now, 2026-11-29. |
 
 ### CMT-100
 

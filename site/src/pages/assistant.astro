@@ -1,0 +1,84 @@
+---
+// The assistant's page (D-APP-134): off at first, the four ways to run it
+// side by side, what it does in each plugin, the spend cap, and tool servers.
+// What each plugin's assistant can do comes from its manifest (D-APP-132).
+import Base from "../layouts/Base.astro";
+import Orbit from "../components/Orbit.astro";
+import Shot from "../components/Shot.astro";
+import { downlink, downlinkUses, uplink, uplinkUses } from "../appData";
+---
+<Base title="The assistant" description="Freeorbit's assistant is optional and off at first. Run it on your computer, on another one, or with a cloud service you choose.">
+  <header class="hero night page-hero">
+    <Orbit />
+    <div class="wrap">
+      <p class="eyebrow">Optional</p>
+      <h1>An assistant, only if you want one</h1>
+      <p class="lead">It is off at first, and every plugin works without it. When you turn it on, you choose where it runs and what it may send.</p>
+    </div>
+  </header>
+
+  <section class="section" aria-labelledby="ways-title">
+    <div class="wrap doc">
+      <div class="doc-body">
+        <h2 id="ways-title">Four ways to run it</h2>
+      </div>
+      <div class="table-wide">
+        <table>
+          <thead>
+            <tr><th>Where</th><th>What leaves your computer</th><th>Cost</th><th>What you need</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">On this computer</th><td>Nothing. The model answers here.</td><td>Free</td><td>A one-time download, about 5 GB, from Hugging Face and GitHub, and about 8 GB of memory. Or your own Ollama.</td></tr>
+            <tr><th scope="row">Ollama on another computer</th><td>What you ask goes to that computer.</td><td>Free</td><td>Its address, under Advanced. Outside your own network it must use https.</td></tr>
+            <tr><th scope="row">A cloud service</th><td>What you ask goes to the company you picked.</td><td>Their price</td><td>An address that speaks the OpenAI-compatible API, and your key, kept in your keychain.</td></tr>
+            <tr><th scope="row">Claude, by Anthropic</th><td>What you ask goes to Anthropic. For guides, Claude also searches the web and reads pages it picks.</td><td>Billed to your key</td><td>An API key from the Claude console. A Claude subscription is not an API key.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-body">
+        <p>Choosing a cloud option asks you to confirm, and says what leaves. You can switch back, or turn the assistant off, without losing anything.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="does-title">
+    <div class="wrap split">
+      <div class="reveal split-text">
+        <p class="eyebrow">What it does</p>
+        <h2 id="does-title">Help with the step you are on</h2>
+        <h3>In {uplink.name}</h3>
+        <ul>{uplinkUses.assistant.map((line) => <li>{line}</li>)}</ul>
+        <h3>In {downlink.name}</h3>
+        <ul>{downlinkUses.assistant.map((line) => <li>{line}</li>)}</ul>
+        <p>It never changes your data on its own. What it suggests waits for you to accept it. Your chats are kept in memory only, and gone when you close the app.</p>
+      </div>
+      <div class="reveal">
+        <Shot name="assistant-settings" alt="Settings, Assistant: on, running on this computer, with the model and its address." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="spend-title">
+    <div class="wrap split">
+      <div class="reveal split-text">
+        <p class="eyebrow">Claude and money</p>
+        <h2 id="spend-title">You see the cost before it starts</h2>
+        <p>Finding guides with Claude shows what is sent for each service, an estimate, and a cap. No new service starts once the next one could pass the cap. Settings shows what Freeorbit has spent on Claude each month, and the Claude console holds your true bill.</p>
+        <p>Claude's web search is used only by a plugin's own buttons, never by chat, and each plugin lists it like any other tool: ask each time, allow, or off.</p>
+      </div>
+      <div class="reveal">
+        <Shot name="uplink-cap" alt="Fetching guides: what is sent for each service, the estimate, and the cap." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-raised" aria-labelledby="tools-title">
+    <div class="wrap doc">
+      <div class="doc-body">
+        <h2 id="tools-title">Tool servers of your own</h2>
+        <p>Under Advanced, you can connect tool servers you run yourself, which speak MCP over HTTP, so a local assistant can search the web your way. Freeorbit does not install or start them.</p>
+        <p>A model never calls a tool or picks what it reads. A plugin's fixed steps make every call, and what a tool returns is only text: it cannot change your data. A server on another computer is told what is sent to it.</p>
+      </div>
+    </div>
+  </section>
+</Base>

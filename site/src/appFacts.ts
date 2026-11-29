@@ -42,3 +42,44 @@ export function listOf(names: readonly string[]): string {
   if (names.length <= 2) return names.join(" and ");
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
 }
+
+/** A top-level `key = [ "…", … ]` list of strings from a TOML file. */
+export function tomlTopList(text: string, key: string): string[] {
+  const top = text.split(/^\[\[/m)[0] ?? "";
+  const found = new RegExp(`^${key} = \\[([\\s\\S]*?)^\\]`, "m").exec(top);
+  if (!found?.[1]) return [];
+  return [...found[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => (m[1] ?? "").replace(/\\"/g, '"'));
+}
+
+/** Each `[[table]]` block's `key = "value"` lines, in the file's order. */
+export function tomlTables(text: string, table: string): Record<string, string>[] {
+  return text
+    .split(new RegExp(`^\\[\\[${table}\\]\\]$`, "m"))
+    .slice(1)
+    .map((block) => block.split(/^\[/m)[0] ?? "")
+    .map((block) => Object.fromEntries([...block.matchAll(/^(\w+) = "((?:[^"\\]|\\.)*)"$/gm)].map((m) => [m[1], (m[2] ?? "").replace(/\\"/g, '"')])));
+}
+
+/** What a plugin's catalog page lists: what it keeps, what it uses, where it connects, and what the assistant can do in it. */
+export function pluginUses(manifest: string) {
+  return {
+    keeps: tomlTopList(manifest, "storage"),
+    uses: tomlTables(manifest, "accounts").map((row) => row.label ?? ""),
+    connects: tomlTables(manifest, "hosts").map((row) => row.reason ?? ""),
+    takes: tomlTables(manifest, "takes").map((row) => row.label ?? ""),
+    assistant: tomlTables(manifest, "ai_actions").map((row) => row.label ?? ""),
+  };
+}
+
+/** Uplink's providers, each with the five facts the app shows (GM-03). */
+export function providerRows(providers: string) {
+  return tomlTables(providers, "provider").map((row) => ({
+    name: row.name ?? "",
+    privacy: row.privacy ?? "",
+    price: row.price ?? "",
+    domain: row.domain ?? "",
+    encryption: row.encryption ?? "",
+    storage: row.storage ?? "",
+    copy: row.mail_copy === "imap" ? "Copied by Freeorbit" : "A file you import",
+  }));
+}

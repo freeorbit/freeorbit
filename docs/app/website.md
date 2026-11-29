@@ -20,9 +20,12 @@ freeorbit.org: its pages, how it is built, and how it reaches the site repo (CH-
 | `/privacy/` | What the app and the site keep and send, and Security |
 | `/why/` | The problem, what Freeorbit does, its promises, and the name |
 | `/contribute/` | Bugs, code, open data, translation, plugins, and conduct |
+| `/uplink/` | Its four parts, the checklist's order, Tell your contacts, guides with Claude, the providers table, what it uses, and what it cannot do (D-APP-134) |
+| `/downlink/` | Its four steps, the hand-over from Uplink, where it works, the legal-reading note, and what it keeps |
+| `/assistant/` | Off at first; four ways to run it side by side, what it does in each plugin, Claude's cap and spend, and tool servers |
 | `/404.html` | Lost in space |
 
-Also served: `/sitemap.xml`, written from the pages at build, `robots.txt`, and `/.well-known/security.txt`, which expires a year on and is renewed before then. CH-67 adds the plugin pages and an assistant page, and CH-68 the docs, the tour, the roadmap, and the press kit (D-APP-131).
+Also served: `/sitemap.xml`, written from the pages at build, `robots.txt`, and `/.well-known/security.txt`, which expires a year on and is renewed before then. The landing page has a Make it yours section for the looks, the title bar, reduce motion, and the sidebar. CH-68 adds the docs, the tour, the roadmap, and the press kit (D-APP-131).
 
 ## Rules
 

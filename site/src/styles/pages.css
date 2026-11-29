@@ -111,6 +111,16 @@
   max-width: var(--text-width);
 }
 
+/* A table that needs the page's width, such as the providers', scrolling on
+   a narrow screen rather than squeezing its columns (CH-67). */
+.table-wide {
+  overflow-x: auto;
+}
+
+.table-wide table {
+  min-width: 48rem;
+}
+
 .doc .card h2 {
   margin-top: 0;
 }

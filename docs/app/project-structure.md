@@ -28,7 +28,7 @@ freeorbit/
   .github/FUNDING.yml     The donation platforms
   docs/                   Steps 1 to 3: stories, flows, design, architecture
   media/                  Shots and clips of the real app for the README, site, and video, and shots.json, their list
-  site/                   freeorbit.org's source, in Astro: pages, the Freeorbit look's tokens, and the site's one script
+  site/                   freeorbit.org's source, in Astro: pages, the Freeorbit look's tokens, and the site's one script; it reads the app's own lists (D-APP-132)
   AGENTS.md               Shared Claude Code and OpenCode rules for this repo
   CLAUDE.md               Imports AGENTS.md for Claude Code
   .claude/                Canonical agent skills and subagents for this repo
@@ -302,6 +302,8 @@ flowchart TD
   core --> pluginApi
   pluginBackend --> pluginApi
   pluginBackend -.->|"tests only"| core
+  site[site] -.->|"reads at build"| later[apps/desktop/src/routes/catalog/later.ts]
+  site -.->|"reads at build"| pluginData[plugins/id/manifest.toml, data/providers.toml]
 ```
 
 - A plugin backend depends only on `plugin-api`. A plugin UI depends only on `ui-kit` and `plugin-client`, with React as a peer dependency. A plugin never depends on `core`, on the shell, or on another plugin. A plugin's tests may use `core` as a dev dependency, which is the dotted line above.
@@ -310,6 +312,7 @@ flowchart TD
 - `plugin-client` is the only UI package with Tauri dependencies. `ui-kit` depends on nothing of ours, and takes React as a peer dependency.
 - `core` never names a plugin. Two files list which plugins are built in: `apps/desktop/src-tauri/src/lib.rs` for the backends and `apps/desktop/src/plugins.ts` for the UIs. `tools/testdata-base/src/lib.rs` repeats the backend list for test data.
 - The UI reaches files and the network only through plugin commands.
+- The site reads the app's own lists at build, never its code (D-APP-132): each plugin's `manifest.toml`, Uplink's `data/providers.toml`, and the catalog's `later.ts`. `later.ts` holds plain data and imports nothing, so the site can read it (ARCH-015).
 
 ## Words
 

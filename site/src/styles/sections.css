@@ -409,6 +409,27 @@
   align-items: center;
 }
 
+/* Running text beside a shot in a split section: headings, paragraphs, and
+   lists spaced as a page's text is (CH-67). */
+.split-text > * + * {
+  margin-top: var(--space-4);
+}
+
+.split-text h3 {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
+}
+
+.split-text ul {
+  margin-block: var(--space-2) 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+.split-text li + li {
+  margin-top: var(--space-1);
+}
+
 .checks {
   display: grid;
   gap: var(--space-4);
