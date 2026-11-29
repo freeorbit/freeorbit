@@ -72,10 +72,6 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-28: freeorbit.org in Astro from `site/`, in the Freeorbit look ([website.md](../../app/website.md)), published by `site.yml` beside the update feed.
 
-### CH-55
-
-- The plugin pages, the click-through tour, short docs in Starlight, the roadmap, and the press kit (D-APP-124, D-APP-125).
-
 ### CH-51
 
 - Done 2026-11-29: the hero loop and explainer by `pnpm media:video`, with no voice or music, and the site's top bar.
