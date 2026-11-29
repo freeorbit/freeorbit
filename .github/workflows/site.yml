@@ -52,6 +52,9 @@ jobs:
           path: site/dist
           retention-days: 1
           if-no-files-found: error
+          # .well-known/security.txt is a hidden folder, which upload-artifact
+          # leaves out unless asked (troubleshooting, CH-55).
+          include-hidden-files: true
 
   deploy:
     needs: build
