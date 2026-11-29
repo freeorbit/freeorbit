@@ -18,7 +18,7 @@
     "name": "uplink-copying",
     "kind": "clip",
     "size": "1200x760",
-    "reach": "gmail-overview-running-live › go #/plugins/uplink/move › wait 8000",
+    "reach": "gmail-copy-fast-live › go #/plugins/uplink/move › wait 8000",
     "then": ["click \"Start copying\"", "wait 12000"]
   },
   {

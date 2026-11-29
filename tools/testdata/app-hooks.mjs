@@ -95,17 +95,26 @@ export function startServices(root, wanted, sh, started = null) {
 const MODEL_UNIT = "freeorbit-agent-model";
 const SCREEN_GREENMAIL = "freeorbit-greenmail-screen";
 
+/** Stop the screens' GreenMail through the test-data tool, which owns its container (MOD-376); a start brings it up again. */
+export function stopScreenMail(root, sh) {
+  const [cmd, pre] = tool(root, true);
+  sh(cmd, [...pre, "greenmail", "screen-stop"], { cwd: root });
+}
+
 /** Stop the stand-in model, or the screens' GreenMail. */
-function stopService(name, sh) {
+function stopService(name, sh, root) {
   if (name === "model") {
     sh("systemctl", ["--user", "stop", MODEL_UNIT]);
     sh("systemctl", ["--user", "reset-failed", MODEL_UNIT]);
-  } else if (name === "greenmail") sh("podman", ["rm", "-f", "-t", "0", SCREEN_GREENMAIL]);
+  } else if (name === "greenmail") stopScreenMail(root, sh);
 }
 
-/** The display settings a start passes to the app when they are set, so it can run on a hidden X display. */
+/**
+ * The display settings a start passes to the app when they are set, so it can
+ * run on a hidden X display, and the capture's ask for motion (D-APP-130).
+ */
 export function displayEnv(from) {
-  const keys = ["GDK_BACKEND", "WEBKIT_DISABLE_DMABUF_RENDERER", "LIBGL_ALWAYS_SOFTWARE"];
+  const keys = ["GDK_BACKEND", "WEBKIT_DISABLE_DMABUF_RENDERER", "LIBGL_ALWAYS_SOFTWARE", "FREEORBIT_AGENT_MOTION"];
   return Object.fromEntries(keys.filter((key) => from[key]).map((key) => [key, from[key]]));
 }
 
@@ -148,10 +157,10 @@ export async function prepare(ctx) {
   return { env, state: { scenario, today }, note: today ? `today ${today}` : null, message: messages.join("\n\n") || null };
 }
 
-export async function stop({ instance, sh, purpose, state }) {
+export async function stop({ root, instance, sh, purpose, state }) {
   // A try stops only what it started; each step on its own, so one failing does not skip the rest.
   if (purpose === "try") {
-    const steps = [...(state?.started ?? []).map((name) => () => stopService(name, sh)), ...(state?.mail ? [stopMail] : [])];
+    const steps = [...(state?.started ?? []).map((name) => () => stopService(name, sh, root)), ...(state?.mail ? [stopMail] : [])];
     for (const step of steps) {
       try {
         step();
@@ -163,6 +172,6 @@ export async function stop({ instance, sh, purpose, state }) {
   }
   // Other instances may still use the stand-in model and GreenMail, so only the first one stops them.
   if (instance) return;
-  stopService("model", sh);
-  stopService("greenmail", sh);
+  stopService("model", sh, root);
+  stopService("greenmail", sh, root);
 }

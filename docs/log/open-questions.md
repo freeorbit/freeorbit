@@ -56,7 +56,7 @@ Every question the app and its plugins have not settled, in one table under the 
 | Q-153 | On Windows, should our own Maximize button open Snap Layouts, through a tauri-plugin-frame fork, a new library? | developer | owner | APP-39 | 2026-11-29 |
 | Q-154 | On macOS, should the app's own title bar use Overlay with the traffic lights at the left, the sidebar's brand row stepping clear of them? | developer | owner | APP-39 | 2026-11-29 |
 | Q-155 | Which scenarios should hold three moments their frames draw: an update while a job runs, a copy check with a differing folder, a paused copy still signed in? | developer | owner | none | 2026-11-29 |
-| Q-156 | Which chunk redraws the 18 frames D-DS-183 lets follow the app, recapturing pages and regenerating the gallery's? | developer | owner | none | 2026-11-29 |
+| Q-156 | Which chunk redraws the 18 frames D-DS-183 lets follow the app, and four more held since CH-63: the three Uplink overviews and the gallery's dialogs? | developer | owner | none | 2026-11-29 |
 
 
 

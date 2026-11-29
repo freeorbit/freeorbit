@@ -219,7 +219,7 @@ function StatusBar({ sidebar }: { sidebar: ReactNode }) {
       ) : (
         <>
           <span className={styles.busy}>
-            <Icon name={job.state === "paused" ? "pause" : "running"} />
+            {job.state === "paused" ? <Icon name="pause" /> : <Icon name="running" turning />}
           </span>
           <JobLink job={job} />
           {visible.length > 1 && <span className={styles.more}>and {visible.length - 1} more</span>}

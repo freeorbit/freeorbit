@@ -18,6 +18,7 @@ const COPIED_USER: usize = 28;
 const WATCH_USER: usize = 29;
 const RUNNING_USER: usize = 30;
 const OVERVIEW_RUNNING_USER: usize = 31;
+const MEDIA_COPY_USER: usize = 32;
 
 /// Every live Uplink scenario, in the order the screen list names them.
 pub fn all() -> Vec<Scenario> {
@@ -57,6 +58,15 @@ pub fn all() -> Vec<Scenario> {
             about: "As gmail-copy-running-live, as its own GreenMail user, so the overview's copy runs apart from Move's. Needs Podman.",
             states: &[],
             build: |core| running_as(core, OVERVIEW_RUNNING_USER),
+        },
+        Scenario {
+            name: "gmail-copy-fast-live",
+            about: "As gmail-copy-running-live, as its own GreenMail user, signed in to GreenMail itself, so a copy runs at the server's own speed, for media/'s copying clip (D-APP-130). Needs Podman.",
+            states: &[],
+            build: |core| {
+                screen(core)?;
+                inbox_only_as(core, MEDIA_COPY_USER, SCREEN_IMAP)
+            },
         },
         Scenario {
             name: "gmail-tell-live",
@@ -145,18 +155,23 @@ fn copy_running_live(core: &Core) -> Result<(), CoreError> {
 fn running_as(core: &Core, user: usize) -> Result<(), CoreError> {
     screen(core)?;
     crate::stand_in::start().map_err(other)?;
-    signed_in_as(core, &test_user(user), crate::stand_in::SLOW_IMAP)?;
-    // Inbox only: it is always there, so each new app session adds to it. A
-    // folder the sign-in planned as new would exist after the first session
-    // and fail in the next.
+    inbox_only_as(core, user, crate::stand_in::SLOW_IMAP)?;
+    // The stand-in must be up when the app opens, to carry the copy.
+    crate::stand_in::use_stand_in(core)
+}
+
+/// Signed in as test user `user` at `port`, with only Inbox ticked: it is
+/// always there, so each new app session adds to it. A folder the sign-in
+/// planned as new would exist after the first session and fail in the next.
+fn inbox_only_as(core: &Core, user: usize, port: u16) -> Result<(), CoreError> {
+    signed_in_as(core, &test_user(user), port)?;
     let ctx = core.context(UPLINK)?;
     for folder in folders(core)?.0 {
         if folder != "Inbox" {
             uplink::move_choose(&ctx, "folder", &folder, false)?;
         }
     }
-    // The stand-in must be up when the app opens, to carry the copy.
-    crate::stand_in::use_stand_in(core)
+    Ok(())
 }
 
 /// DS-GM-36 tiny with Move done, signed in to the screens' GreenMail as `USER`.

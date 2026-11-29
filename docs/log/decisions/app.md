@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-130 | 2026-11-29 | The media capture records with motion on; a stretch where nothing changes keeps its first 1.5 seconds and plays the rest six times faster. | Ken, 2026-11-29: a clip must never look stuck; the copy clip sat still for 5.8 seconds between updates. | active |
 | D-APP-129 | 2026-11-29 | Motion is CH-58, right after CH-57 and before media/ is shot again, with a Reduce motion switch in Settings, under Appearance, that follows the system until changed (APP-26). | WCAG 2.3.3, and on Linux under Wayland the system setting may never reach the app (research/motion.md). Ken, 2026-11-29. | active |
 | D-APP-128 | 2026-11-28 | Chunk 36 splits: CH-57 builds the Freeorbit look and the Look choice (APP-39) before CH-55 and CH-51; 36 keeps community looks and themes (APP-40 to APP-43) for after launch. | The site, video, and shots must show the look a new install has, and community looks wait for the community format. Ken, 2026-11-28. | active |
 | D-APP-127 | 2026-11-28 | CH-50 defines the Freeorbit look's tokens and puts the site live with its first pages; CH-55 adds the rest of the site; chunk 36 brings the look into the app. | The site is where the look is first used, so the two are designed together, and the site goes live sooner. Ken, CH-50. | active |

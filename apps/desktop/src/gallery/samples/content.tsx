@@ -15,6 +15,7 @@ export const icon: PieceSamples = {
     { title: "tone failed", node: <Icon name="delete" tone="failed" /> },
     { title: "tone muted", node: <Icon name="none" tone="muted" /> },
     { title: "a mark, with a label", node: <Icon name="guideOurs" tone="done" label="Our guide" /> },
+    { title: "turning, while a job runs", node: <Icon name="running" turning /> },
     {
       title: "every concept",
       span: 4,

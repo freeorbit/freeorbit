@@ -2,6 +2,7 @@
 //! Gmail, that puts each message into each ticked folder it is in.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, Instant};
 
 use freeorbit_plugin_api::{JobRun, PluginContext, PluginError};
 
@@ -11,6 +12,9 @@ use crate::mail::mbox;
 use crate::takeout::archive::{self, Class};
 
 const CHECKPOINT_EVERY: u64 = 32;
+/// The longest the count waits between checkpoints, so it moves twice a second
+/// while a slow server takes each message (GM-07.12, D-GM-226).
+const CHECKPOINT_AT_MOST: Duration = Duration::from_millis(500);
 
 /// The copy job. A pause keeps the place. A dropped connection or a full
 /// mailbox marks the folders still copying as failed, and the rest stay as
@@ -67,6 +71,7 @@ fn copy_pass(ctx: &PluginContext, pause: &mut dyn FnMut() -> bool) -> Result<Job
         total,
         visited: 0,
         stop: None,
+        last_checkpoint: Instant::now(),
     };
     let mut seen = 0u64;
     let paused = if ctx.with_db(crate::gmail_imap::mail_is_from_gmail)? {
@@ -134,6 +139,8 @@ struct Copier<'a> {
     visited: u64,
     /// The error that stopped the copy, when one did.
     stop: Option<ImapError>,
+    /// When the place was last kept and the count last moved.
+    last_checkpoint: Instant,
 }
 
 impl Copier<'_> {
@@ -157,8 +164,9 @@ impl Copier<'_> {
             return Ok(false);
         }
         let at = self.start + self.visited;
-        if at.is_multiple_of(CHECKPOINT_EVERY) {
+        if checkpoint_due(at, self.last_checkpoint.elapsed()) {
             checkpoint(self.ctx, &self.work, at, self.total)?;
+            self.last_checkpoint = Instant::now();
         }
         Ok(true)
     }
@@ -202,6 +210,12 @@ impl Copier<'_> {
         }
         true
     }
+}
+
+/// Whether to keep the place now: every `CHECKPOINT_EVERY` messages, or once
+/// `CHECKPOINT_AT_MOST` has passed since the last time (GM-07.12, D-GM-226).
+fn checkpoint_due(at: u64, since_last: Duration) -> bool {
+    at.is_multiple_of(CHECKPOINT_EVERY) || since_last >= CHECKPOINT_AT_MOST
 }
 
 /// Keep the place and each folder's counts. The status bar says how many are
@@ -432,6 +446,28 @@ mod tests {
         assert_eq!(copied_line(999), "999 copied");
         assert_eq!(copied_line(1_204), "1,204 copied");
         assert_eq!(copied_line(1_234_567), "1,234,567 copied");
+    }
+
+    /// GM-07.12: the place is kept every 32 messages, or after half a second
+    /// on a slow server, so the count never sits still for long.
+    #[test]
+    fn a_checkpoint_comes_every_32_messages_or_half_a_second() {
+        let quick = Duration::from_millis(40);
+        let slow = Duration::from_millis(500);
+        for (at, since, due) in [
+            (32, quick, true),
+            (64, quick, true),
+            (33, quick, false),
+            (31, quick, false),
+            (33, slow, true),
+            (1, Duration::from_secs(3), true),
+        ] {
+            assert_eq!(
+                checkpoint_due(at, since),
+                due,
+                "message {at} after {since:?}"
+            );
+        }
     }
 
     #[test]

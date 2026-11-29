@@ -197,14 +197,18 @@ export function Icon({
   size = "small",
   tone,
   label,
+  turning = false,
 }: {
   name: IconName;
   size?: keyof typeof SIZES;
   tone?: IconTone;
   label?: string;
+  /** Turns, as a busy button's mark does, while something runs (D-DS-184); still under Reduce motion. */
+  turning?: boolean;
 }) {
   const Glyph = ICONS[name];
-  const className = tone ? `${styles.icon} ${styles[size]} ${styles[tone]}` : `${styles.icon} ${styles[size]}`;
+  const base = tone ? `${styles.icon} ${styles[size]} ${styles[tone]}` : `${styles.icon} ${styles[size]}`;
+  const className = turning ? `${base} ${styles.turning}` : base;
   const own = OWN[name];
   const lucide = <Glyph size={SIZES[size]} aria-hidden focusable={false} className={own ? `${className} ${styles.standard}` : className} />;
   // A look with its own glyph for the concept shows it in Lucide's place (D-DS-169, D-DS-174).

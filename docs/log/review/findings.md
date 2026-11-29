@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: 33ba15c2 on 2026-11-29, diff, plus uncommitted changes.
-Deep reviewed: afe68464 on 2026-11-29.
+Last reviewed: b714ff9f on 2026-11-29, diff, plus uncommitted changes.
+Deep reviewed: b714ff9f on 2026-11-29, plus uncommitted changes.
 Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `c51a0dc9..33ba15c2` and uncommitted | 2026-11-29 | diff |
-| `afe68464..c51a0dc9` and uncommitted | 2026-11-29 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,6 +26,10 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-378](#mod-378) | Low | deferred | TellContacts is 112 lines since the PinnedFoot wrap | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.tsx:80 |
+| [MOD-377](#mod-377) | Low | deferred | Live scenarios number their GreenMail users from a pool sized by hand in another crate | tools/testdata-base/src/greenmail.rs:27 |
+| [UI-044](#ui-044) | Low | deferred | On macOS the title bar row would always say a change waits for the next launch | apps/desktop/src/app/lookRules.ts:20 |
+| [MOD-375](#mod-375) | Low | deferred | Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states | plugins/uplink/ui/src/pages/overview/Overview.tsx:78 |
 | [MOD-374](#mod-374) | Low | deferred | TellContacts' message box repeats PinnedFoot's scrolling middle | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css:109 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
@@ -87,19 +88,75 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [TEST-072](#test-072) | Low | fixed | The sidebar toggle's text-field guard and kept choice have no test | apps/desktop/src/shell/useSidebar.ts:33 |
-| [CMT-099](#cmt-099) | Low | fixed | LOOK_ROWS lost its doc comment to the new LookGroup type | apps/desktop/src/routes/settings/AppearanceSection.tsx:26 |
-| [CMT-098](#cmt-098) | Low | fixed | ConfirmDialog lost its doc comment to the new DialogInPlace context | packages/ui-kit/src/feedback/ConfirmDialog/ConfirmDialog.tsx:8 |
-| [ERR-095](#err-095) | Low | fixed | A failed or stalled update install leaves every job paused, and says nothing was changed | apps/desktop/src-tauri/src/commands/update.rs:190 |
-| [UI-043](#ui-043) | Low | fixed | Both overviews stay on Reading after a failed first read, with no Try again | plugins/uplink/ui/src/pages/overview/Overview.tsx:157 |
-| [MOD-369](#mod-369) | Low | fixed | Uplink's Sensitive data table does not list the run's copy of each service's name and domains | docs/plugins/uplink/data-model.md:94 |
-| [CMT-097](#cmt-097) | Low | fixed | Four comments no longer hold after CH-61 and the Settings sections | packages/ui-kit/src/tokens.css:4 |
-| [MOD-368](#mod-368) | Low | fixed | The window buttons' width is worked out in Shell's stylesheet from WindowButtons' layout | apps/desktop/src/shell/Shell.module.css:112 |
-| [MOD-367](#mod-367) | Low | fixed | The look's own-or-standard glyph swap is written twice, and the window glyphs sit outside Icon | apps/desktop/src/shell/WindowButtons.tsx:10 |
-| [PERF-095](#perf-095) | Low | fixed | Every resize event makes two IPC calls and a redraw of the window buttons | packages/plugin-client/src/desktop.ts:125 |
-| [PERF-094](#perf-094) | High | fixed | The update's install verifies and writes the whole installer on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:202 |
+| [CMT-100](#cmt-100) | Low | fixed | Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children | tools/testdata-base/src/greenmail.rs:44 |
+| [ERR-096](#err-096) | Low | fixed | The capture does not check that it read a clip's length | tools/capture/capture.mjs:126 |
+| [MOD-376](#mod-376) | Low | fixed | The screens' GreenMail is removed in three places, its name typed in two languages | tools/capture/capture.mjs:181 |
 
 ## Open
+
+### MOD-378
+
+**TellContacts is 112 lines since the PinnedFoot wrap**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-FUNC |
+| Found | 2026-11-29 |
+| Evidence | structure.txt:20 measures it at 112 lines; :80-111 builds the foot inline: SendActions with 14 props, a finish element, three ErrorLines. |
+| Why it matters | Layout and the foot's send-state wiring are mixed in one body. |
+| Suggestion | A TellFoot component for the foot, leaving TellContacts as the layout. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-377
+
+**Live scenarios number their GreenMail users from a pool sized by hand in another crate**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-29 |
+| Evidence | live_states.rs:16-21 picks users 28 to 32; greenmail.rs:27 creates exactly TEST_USERS = 33; only live_states calls test_user; two WATCH_USERs differ (lib.rs:191 a &str, live_states.rs:18 a usize). |
+| Why it matters | A new live scenario must raise a count in another crate or its sign-in fails; one name means two things (CS-NAME). |
+| Suggestion | Declare the live scenarios' users in the plugin's seed users list and work the pool out from it; rename one WATCH_USER. |
+| Decision | Defer, 2026-11-29. |
+
+### UI-044
+
+**On macOS the title bar row would always say a change waits for the next launch**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-STATUS |
+| Found | 2026-11-29 |
+| Evidence | window.rs:24 frames macOS always; lookRules.ts:20 reports waiting when framed differs from the saved choice, whose default is own (look.rs:117); AppearanceSection shows Restart now. |
+| Why it matters | A Mac install would always show a waiting change and a Restart that changes nothing; the macOS rule lives only in window.rs. |
+| Suggestion | Decide in one place whether the platform can draw its own title bar, read by open_main and titleBarNote; on macOS show the row as the system's frame with no Restart; add the row to lookRules.test.ts. |
+| Decision | Defer, 2026-11-29. |
+
+### MOD-375
+
+**Both overviews open the journey and read it live with the same retry rule, one as a hook and one inline in eight states**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-MOD |
+| Found | 2026-11-29 |
+| Evidence | Downlink's useOverviewData (Overview.tsx:24-53) and Uplink's inline code (:78-112, eight useStates set together) both start the journey, run useLive, and retry with journeyOpen ? reload : openJourney; both render LoadFailed, Placeholder, then blocks. Uplink's Overview is 102 lines. |
+| Why it matters | UI-043's fix was written twice; a third plugin copies one; eight states that change together break CS-STATE. |
+| Suggestion | A useJourneyLive(start, load, topics) hook in plugin-client returning { view, error, retry }, used by both pages. |
+| Decision | Defer, 2026-11-29. |
 
 ### MOD-374
 
@@ -967,26 +1024,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### TEST-072
+### CMT-100
 
-**The sidebar toggle's text-field guard and kept choice have no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | CS-TEST |
-| Note | 2026-11-29: table test of isTextField, and a test that keeps and reads the choice, in CH-64. |
-| Found | 2026-11-29 |
-| Evidence | useSidebar.test.ts covers only `isToggleKey`; `isTextField` and its input-type list, and `read`/`keep` of the stored key, have none. |
-| Why it matters | "Outside a text field" and "stays after a restart" are the hook's promises, and a type list drifts. |
-| Suggestion | Add a table test for `isTextField` (text, checkbox, textarea, contentEditable) and one that reads and writes the stored key. |
-| Decision | Accept, fix now, 2026-11-29. |
-
-### CMT-099
-
-**LOOK_ROWS lost its doc comment to the new LookGroup type**
+**Four public GreenMail helpers have no comment, and the glyph shape's comment leaves out its children**
 
 | Field | Value |
 | --- | --- |
@@ -994,163 +1034,44 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | High |
 | Rule | CS-CMT |
-| Note | 2026-11-29: LookGroup moved above the rows' comment in CH-64. |
+| Note | 2026-11-29: comments on the four helpers; the glyph shape's comment names its children. |
 | Found | 2026-11-29 |
-| Evidence | The APP-26 rows' doc block (with the Scheme-only-on-Breeze note) is followed by a second doc block and `type LookGroup`; `LOOK_ROWS` at line 31 has no comment. |
-| Why it matters | The rows' comment sits on an unrelated type, the same slip as CMT-098. |
-| Suggestion | Move `LookGroup` and its comment above the LOOK_ROWS doc block. |
+| Evidence | structure.txt:29-32: podman_available (:44), stop_shared (:63), stop_screen (:119), DropProxy::start (:208); freeorbitGlyphs.ts:8 says a shape is [tag, attributes] while the type at :12 has children. |
+| Why it matters | A caller has to read the code to learn what each does or a shape's form. |
+| Suggestion | One line on each helper; change :8 to [tag, attributes, children?]. |
 | Decision | Accept, fix now, 2026-11-29. |
 
-### CMT-098
+### ERR-096
 
-**ConfirmDialog lost its doc comment to the new DialogInPlace context**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in CH-63, 2026-11-29. 2026-11-29: still there, a blank line between the doc block and ConfirmDialog. 2026-11-29: still there, a blank line between the doc block and ConfirmDialog; removed in CH-64. |
-| Found | 2026-11-29 |
-| Evidence | The component's doc block now sits above DialogInPlace and its own comment; ConfirmDialog has none, and the scan lists it. |
-| Why it matters | A reader of the component, or a hover tip, gets none of its description. |
-| Suggestion | Move DialogInPlace above the doc block, so the doc sits on the function. |
-| Decision | Accept, fix in CH-63, 2026-11-29. |
-
-### ERR-095
-
-**A failed or stalled update install leaves every job paused, and says nothing was changed**
+**The capture does not check that it read a clip's length**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
+| Confidence | Medium |
 | Rule | CS-ERR |
-| Note | Fixed in CH-62, 2026-11-29. |
+| Note | 2026-11-29: the capture checks ffprobe's status and a positive length, and checks ffprobe is installed. |
 | Found | 2026-11-29 |
-| Evidence | pause_all_jobs runs before the download; the stall and install-failure paths say nothing was changed and resume nothing, though the dialog promised an offer to resume afterward. |
-| Why it matters | The jobs can be resumed, but the one sentence the user gets is wrong and does not say what to do. |
-| Suggestion | Resume the jobs this install paused when it fails, or say they are paused and where to resume them. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
+| Evidence | Number(spawnSync("ffprobe", ...).stdout.trim()) has no status check; main checks only Xvfb and ffmpeg; a missing ffprobe throws a TypeError, and a failed read gives 0, so speedFilter drops the clip's end. |
+| Why it matters | A README clip can come out short with nothing said. |
+| Suggestion | Check ffprobe's status and a positive finite total, else throw "ffprobe could not read the recording"; add ffprobe to main's tool check. |
+| Decision | Accept, fix now, 2026-11-29. |
 
-### UI-043
+### MOD-376
 
-**Both overviews stay on Reading after a failed first read, with no Try again**
+**The screens' GreenMail is removed in three places, its name typed in two languages**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | high |
-| Rule | CS-UI |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | Uplink's read turns true only in onData, and onError only sets the error line; Downlink's the same, keyed on view; a failed StartJourney never reads at all. Accounts handles this with LoadFailed and a retry. |
-| Why it matters | UI-041 put the blocks behind a loading state, so a failed read shows a placeholder that never ends beside an error line. |
-| Suggestion | Show LoadFailed with useLive's reload once a first read has failed, as Accounts and Requests do. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### MOD-369
-
-**Uplink's Sensitive data table does not list the run's copy of each service's name and domains**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-DATA |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | Migration 0010 adds suggest_run_service.shown_name and shown_domains (a JSON array); the Sensitive data table's service row does not name them, though the checklist model lists the columns. |
-| Why it matters | CS-DATA asks the table to cover each field, a key inside JSON too; these copy the same personal facts, kept until a run finishes. |
-| Suggestion | Extend row 94 to the two columns, and say when they are emptied. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### CMT-097
-
-**Four comments no longer hold after CH-61 and the Settings sections**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | tokens.css:4 names Breeze the default look; look.rs:1-5 lists the choices without the title bar and says each is a root attribute; look.rs:120 says every APP-26 choice; AppearanceGroup.tsx:152 says the Appearance group, though it draws three. |
-| Why it matters | Each tells the next reader something the code does not do; CMT-095 fixed earlier versions of the first two. |
-| Suggestion | Name Freeorbit the default; add the title bar to look.rs, set at launch; widen the struct's line to APP-26 and APP-39; say the Appearance section's groups. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### MOD-368
-
-**The window buttons' width is worked out in Shell's stylesheet from WindowButtons' layout**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
+| Confidence | High |
 | Rule | CS-MOD |
-| Note | Fixed in CH-62, 2026-11-29. |
+| Note | 2026-11-29: app-hooks stopScreenMail calls the tool's greenmail screen-stop, used by stopService and the capture; the JS name stays only for the exists check. |
 | Found | 2026-11-29 |
-| Evidence | --title-bar-room is calc(3 * --window-button-size + 2 * --space-1 + inset + --space-3) in Shell.module.css, while the count, gap, and inset belong to WindowButtons. |
-| Why it matters | A fourth button or a new gap puts the assistant toggle under the buttons, and nothing points from one file to the other. |
-| Suggestion | Define the room once beside the window-button tokens in tokens.css, or in WindowButtons' stylesheet, and have Shell read it. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### MOD-367
-
-**The look's own-or-standard glyph swap is written twice, and the window glyphs sit outside Icon**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | WindowButtons has its own DRAWN table, STROKE, and GlyphPair, and its CSS repeats Icon.module.css's .own/.standard rule on the same two tokens. |
-| Why it matters | How a look swaps a glyph is decided in two places; a third look or a capture rule must change both, and the icon sheet and capture tools do not know the window glyphs. |
-| Suggestion | One ui-kit piece both use, such as a small LookGlyph, or give Icon the four window concepts. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### PERF-095
-
-**Every resize event makes two IPC calls and a redraw of the window buttons**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-INPUT |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | appWindow.watch reads isMaximized and isFocused on each onResized and onFocusChanged event and always sets a new object, so WindowButtons redraws; the focus event already carries its payload. |
-| Why it matters | A drag-resize fires many resize events a second, each two IPC round trips and a React render, for a value that changes only on maximize or restore. |
-| Suggestion | Use the focus payload; read isMaximized once per frame or after the resize pauses; skip onChange when nothing changed. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
-
-### PERF-094
-
-**The update's install verifies and writes the whole installer on the async runtime**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | High |
-| Confidence | high |
-| Rule | PERF-BLOCK |
-| Note | Fixed in CH-62, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | install_update calls Update::install(bytes), a plain fn in tauri-plugin-updater 2.14.1 that verifies the signature over the whole download and writes the AppImage or NSIS installer, on a Tauri async worker; every other file step here goes through blocking/blocking_app. |
-| Why it matters | The rubric makes blocking the async runtime High: one worker is stuck for the whole check and write of a tens-of-MB installer, once per install. Predates CH-60; its download/install split made it visible. |
-| Suggestion | Run the install on the blocking pool, blocking_app(app.clone(), move \|_\| update.install(bytes)...), then restart. |
-| Decision | Accept, fix in CH-62, 2026-11-29. |
+| Evidence | capture.mjs:181 and app-hooks.mjs:104 run podman rm on SCREEN_GREENMAIL; greenmail.rs:119-124 stop_screen does it too, exposed as freeorbit-testdata greenmail screen-stop; the name is SCREEN_NAME in Rust and SCREEN_GREENMAIL in JS. |
+| Why it matters | A rename or a change to how it stops must be made in three files in two languages. |
+| Suggestion | An app-hooks stopScreenMail(root, sh) calling the tool's greenmail screen-stop, used by stopService and the capture. |
+| Decision | Accept, fix now, 2026-11-29. |
 

@@ -69,7 +69,7 @@ Running jobs along the bottom of the window, as Dolphin shows progress.
 | Part | Drawn as |
 | --- | --- |
 | Bar | `--statusbar-height` tall on `--color-shell`, with a `--color-border-strong` line above, small secondary text |
-| Running | An icon in `--color-status-progress`, then the first job as a quiet [Link](content.md#link) to its part |
+| Running | The `running` icon in `--color-status-progress`, turning while the job runs and still while it is paused (D-DS-184), then the first job as a quiet [Link](content.md#link) to its part |
 | More | The count of other jobs, muted |
 | Percent | At the right, in tabular figures |
 | Progress | A [Progress](feedback.md#progress) bar 160px wide, 100px below the breakpoint (gap 21) |

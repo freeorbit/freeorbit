@@ -16,11 +16,15 @@ import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
+import { stopScreenMail } from "../testdata/app-hooks.mjs";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 export const MANIFEST = "media/shots.json";
 export const OUT = "media";
 /** README video limit on a free GitHub plan. */
 export const CLIP_LIMIT = 10 * 1024 * 1024;
+/** A clip on freeorbit.org, as docs/app/hot-paths.md budgets it (STD-024): about 150 KB. */
+export const CLIP_BUDGET = 150 * 1024;
 const INSTANCE = "8";
 const SCREEN = "1920x1200";
 const THEMES = ["light", "dark"];
@@ -69,9 +73,51 @@ export function grabArgs(display, size, file, recording) {
   return [...input, "-framerate", "30", "-i", `:${display}`, "-c:v", "libx264", "-preset", "ultrafast", "-qp", "0", file];
 }
 
-/** ffmpeg's arguments to make a raw recording small enough for a README, with no sound. */
-export function encodeArgs(raw, file) {
-  return ["-loglevel", "error", "-y", "-i", raw, "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", file];
+/** ffmpeg's arguments to make a raw recording small enough for a README, with no sound, played through `filter` when one is given. */
+export function encodeArgs(raw, file, filter = null) {
+  const play = filter ? ["-filter_complex", filter, "-map", "[out]"] : [];
+  return ["-loglevel", "error", "-y", "-i", raw, ...play, "-c:v", "libx264", "-preset", "slow", "-crf", "28", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", file];
+}
+
+/** What to say of a clip's size: always its size, and when it is over the site's budget or the README's limit. */
+export function clipNotes(file, bytes) {
+  const notes = [`${file}: ${Math.round(bytes / 1024)} KB`];
+  if (bytes > CLIP_LIMIT) notes.push(`${file} is over 10 MB, too big for the README: shorten its steps`);
+  else if (bytes > CLIP_BUDGET) notes.push(`${file} is over the site's 150 KB a clip (docs/app/hot-paths.md): shorten its steps`);
+  return notes;
+}
+
+/** A stretch with nothing changing on screen shows this long as it was, a pause to read, and plays the rest faster, so a clip never looks stuck (D-APP-130). */
+export const STILL_AT_LEAST = 1.5;
+/** How much faster the rest of a still stretch plays. */
+export const STILL_SPEED = 6;
+
+/** Each still stretch, as [start, end] seconds, from ffmpeg's freezedetect lines; one still at the end runs to `total`. */
+export function stillStretches(log, total) {
+  const stretches = [];
+  for (const line of log.split("\n")) {
+    const start = /freeze_start: ([\d.]+)/.exec(line);
+    if (start) stretches.push([Number(start[1]), total]);
+    const end = /freeze_end: ([\d.]+)/.exec(line);
+    if (end && stretches.length > 0) stretches[stretches.length - 1][1] = Number(end[1]);
+  }
+  return stretches.filter(([from, to]) => to - from >= STILL_AT_LEAST);
+}
+
+/** An ffmpeg filter that keeps each still stretch's first `STILL_AT_LEAST` seconds, plays the rest of it `STILL_SPEED` times faster, and the rest of the clip as it was; null when there is none. */
+export function speedFilter(stretches, total) {
+  if (stretches.length === 0) return null;
+  const parts = [];
+  let at = 0;
+  for (const [from, to] of stretches) {
+    const hold = Math.min(to, from + STILL_AT_LEAST);
+    if (hold > at) parts.push([at, hold, 1]);
+    if (to > hold) parts.push([hold, to, STILL_SPEED]);
+    at = to;
+  }
+  if (at < total) parts.push([at, total, 1]);
+  const trims = parts.map(([from, to, speed], i) => `[0:v]trim=start=${from}:end=${to},setpts=(PTS-STARTPTS)/${speed}[p${i}]`);
+  return `${trims.join(";")};${parts.map((_, i) => `[p${i}]`).join("")}concat=n=${parts.length}:v=1:a=0[out]`;
 }
 
 /** The page script that sets the theme through the app's own command, then reloads so the page reads it. */
@@ -83,6 +129,22 @@ function app(env, args) {
   const result = spawnSync("pnpm", ["-s", "app", ...args], { cwd: ROOT, env, encoding: "utf8" });
   if (result.status !== 0) throw new Error(`wf app ${args[0]} failed:\n${(result.stdout + result.stderr).trim()}`);
   return result.stdout;
+}
+
+/** A command run the way the test-data hooks run one: its output, and whether it worked. */
+function run(cmd, args, options = {}) {
+  const result = spawnSync(cmd, args, { ...options, encoding: "utf8" });
+  return { ok: result.status === 0, out: `${result.stdout ?? ""}${result.stderr ?? ""}` };
+}
+
+/** A raw recording's still stretches and its length, read by ffmpeg. Frames a quarter second apart are compared, and the raw is lossless, so a count ticking or an icon turning is not still. */
+function stills(raw) {
+  const probe = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", raw], { encoding: "utf8" });
+  const total = probe.status === 0 ? Number(probe.stdout.trim()) : Number.NaN;
+  // A length not read would cut the clip at its last still stretch (ERR-096).
+  if (!(total > 0) || !Number.isFinite(total)) throw new Error(`ffprobe could not read the recording ${raw}: ${(probe.stderr ?? "").trim()}`);
+  const scan = spawnSync("ffmpeg", ["-hide_banner", "-i", raw, "-vf", `fps=4,freezedetect=n=0.00001:d=${STILL_AT_LEAST}`, "-map", "0:v", "-f", "null", "-"], { encoding: "utf8" });
+  return [stillStretches(scan.stderr, total), total];
 }
 
 function ffmpeg(args) {
@@ -100,9 +162,14 @@ async function startDisplay() {
   return { display, stop: () => server.kill() };
 }
 
-/** The environment the app gets: the hidden display, X11, software painting, and an instance of its own. */
+/**
+ * The environment the app gets: the hidden display, X11, software painting,
+ * an instance of its own, and motion, which a test build otherwise holds
+ * still. WebKit's DMA-BUF renderer stays on: turned off, the page never loads
+ * on Xvfb (troubleshooting).
+ */
 function appEnv(display) {
-  const env = { ...process.env, DISPLAY: `:${display}`, GDK_BACKEND: "x11", WEBKIT_DISABLE_DMABUF_RENDERER: "1", LIBGL_ALWAYS_SOFTWARE: "1" };
+  const env = { ...process.env, DISPLAY: `:${display}`, GDK_BACKEND: "x11", LIBGL_ALWAYS_SOFTWARE: "1", FREEORBIT_AGENT_MOTION: "1" };
   env.FREEORBIT_AGENT_INSTANCE = INSTANCE;
   delete env.WAYLAND_DISPLAY;
   return env;
@@ -120,12 +187,17 @@ async function record(display, job, env, file) {
     await new Promise((done) => ffmpegRun.on("close", done));
   }
   if (!existsSync(raw)) throw new Error(`the recording failed: ${errors.trim()}`);
-  ffmpeg(encodeArgs(raw, file));
+  const [stretches, total] = stills(raw);
+  if (stretches.length > 0) console.log(`  ${job.file}: ${stretches.map(([from, to]) => `${from.toFixed(1)}-${to.toFixed(1)}s`).join(", ")} of ${total.toFixed(1)}s still, past ${STILL_AT_LEAST}s played ${STILL_SPEED} times faster`);
+  ffmpeg(encodeArgs(raw, file, speedFilter(stretches, total)));
   rmSync(raw);
 }
 
 async function take(display, job, env) {
   const file = join(ROOT, job.file);
+  // A clip starts on an empty test mail server, so a copy shot in one theme
+  // leaves nothing for the next theme's copy to find (D-APP-130).
+  if (job.kind === "clip") stopScreenMail(ROOT, run);
   app(env, ["start", "--fresh", "--scenario", job.scenario, "--size", job.size, "--cache", join(ROOT, ".cache/capture/scenarios")]);
   try {
     app(env, ["eval", themeScript(job.theme)]);
@@ -136,7 +208,7 @@ async function take(display, job, env) {
       renameSync(temp, file);
     } else {
       await record(display, job, env, file);
-      if (statSync(file).size > CLIP_LIMIT) console.log(`  ${job.file} is over 10 MB, too big for the README: shorten its steps`);
+      for (const line of clipNotes(job.file, statSync(file).size)) console.log(`  ${line}`);
     }
   } finally {
     app(env, ["stop"]);
@@ -146,7 +218,7 @@ async function take(display, job, env) {
 
 async function main() {
   const jobs = plan(JSON.parse(readFileSync(join(ROOT, MANIFEST), "utf8")), process.argv.slice(2));
-  for (const tool of ["Xvfb", "ffmpeg"]) {
+  for (const tool of ["Xvfb", "ffmpeg", "ffprobe"]) {
     if (spawnSync("sh", ["-c", `command -v ${tool}`]).status !== 0) throw new Error(`${tool} is not installed; see docs/app/media-capture.md`);
   }
   mkdirSync(join(ROOT, ".cache/capture"), { recursive: true });

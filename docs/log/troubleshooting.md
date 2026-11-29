@@ -927,3 +927,11 @@ Workaround: close the window and run `pnpm dev` again. Only development runs see
 - **Symptom.** The Flag as wrong dialog, opened from a guide in the checklist's item pane, drew clipped under the list and the help strip, its title hidden (gm-accounts-flag, Q-149).
 - **Cause.** ListDetail's item pane is a size container (`container-type`, for GuideTabs' narrow layout). Layout containment makes it the containing block for fixed-position descendants, so the dialog's fixed overlay sat inside the pane and was cut by it.
 - **Fix.** ConfirmDialog draws through a portal into the page's `main` (D-DS-180), out of any pane; the gallery keeps its samples in place with `DialogInPlace`.
+
+### pnpm media:capture hangs, and nothing in media/ changes
+
+2026-11-29. Fixed in CH-66.
+
+- **Symptom.** `pnpm media:capture` ran for ten minutes and wrote no file. `wf app start` never returned, the hidden display showed the window's own buttons on an empty page, and `coredumpctl` listed `WebKitWebProcess` SIGABRTs, the known close abort.
+- **Cause.** The capture set `WEBKIT_DISABLE_DMABUF_RENDERER=1`. With WebKitGTK 2.54.3 on Xvfb that renderer setting leaves the page unloaded every time, before and after a restart; without it the app starts in two seconds.
+- **Fix.** The capture leaves the DMA-BUF renderer on and keeps `LIBGL_ALWAYS_SOFTWARE=1`. Check with `wf app start` on an Xvfb display, with and without the variable.

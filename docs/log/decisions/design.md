@@ -4,6 +4,7 @@ Decisions in design that are in force, newest on top. Cite one by its ID, and fi
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-DS-184 | 2026-11-29 | The status bar's running icon turns while a job runs, as a busy button's mark does, through the Icon piece's turning option; Reduce motion stops it. | Ken, 2026-11-29: between a slow copy's updates nothing on screen moved, so a user, or a video, would think the app had stopped. | active |
 | D-DS-183 | 2026-11-29 | Five frame drifts follow the app: Settings' header band, Check the copy's grey words, Downlink overview help lines, gallery field widths, a search field's clear button. | Ken, 2026-11-29, screen-drift page: the app is current; the 18 frames are redrawn in a later chunk. | active |
 | D-DS-182 | 2026-11-29 | Two concepts join the icon set for the sidebar's button: collapse, Lucide panel-left-close, and expand, panel-left-open; both in the text's colour. | D-DS-181 needs a button that says what it does to the panel; no concept in the set means it. | active |
 | D-DS-181 | 2026-11-29 | The sidebar collapses to a 48px icon rail, selected as when open, names on hover. Its button is first in the status bar, with Ctrl+B and F9. Remembered. | Ken, 2026-11-29 (sidebar-rail page): the first rail cramped the logo over its button; full hiding and a header button were drawn and dropped. The status bar keeps it off headers. | active |

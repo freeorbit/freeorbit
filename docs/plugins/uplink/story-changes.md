@@ -37,6 +37,7 @@ When each acceptance line of [the Uplink stories](user-stories.md) was added or 
 | GM-07.9 | added | 2026-11-13 | chunk 38e, as the app does |
 | GM-07.10 | added | 2026-11-13 | D-GM-099 |
 | GM-07.11 | added | 2026-11-14 | D-GM-102 |
+| GM-07.12 | added | 2026-11-29 | D-GM-226 |
 | GM-09.6 | added | 2026-11-13 | chunk 38e, as the app does |
 | GM-10.4 | added | 2026-11-09 |  |
 | GM-10.6 | added | 2026-11-13 | chunk 38e, as the app does |
