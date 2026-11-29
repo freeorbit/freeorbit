@@ -53,6 +53,7 @@ The installed plugins, then Catalog, with Settings at the bottom, as Dolphin's P
 
 - **Order.** Plugins first, a `--space-4` gap, Catalog, then Settings pushed to the bottom.
 - **Scrolling.** The sidebar does not scroll with the page.
+- **Collapsed** (D-DS-181, APP-25.10). A plain small button first in the status bar, or Ctrl+B or F9 outside a text field, collapses it to a `--shell-rail-width` rail: the app icon, then each place's icon in a `--shell-rail-item` square with the sidebar's own selection, its name on hover. The same button expands it, and the choice stays after a restart.
 
 ## Page area
 

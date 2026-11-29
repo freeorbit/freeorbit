@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: c51a0dc9 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: 33ba15c2 on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: afe68464 on 2026-11-29.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c51a0dc9..33ba15c2` and uncommitted | 2026-11-29 | diff |
 | `afe68464..c51a0dc9` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -28,6 +29,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-374](#mod-374) | Low | deferred | TellContacts' message box repeats PinnedFoot's scrolling middle | plugins/uplink/ui/src/pages/accounts/tell/TellContacts.module.css:109 |
 | [MOD-373](#mod-373) | Low | deferred | Messages naming a Settings section type its label by hand in seven places | apps/desktop/src/shell/assistant/ProposalCard.tsx:21 |
 | [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
 | [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
@@ -85,8 +87,8 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [MOD-372](#mod-372) | Low | fixed | The Appearance section's component draws three groups, still named AppearanceGroup | apps/desktop/src/routes/settings/AppearanceGroup.tsx:152 |
-| [TEST-071](#test-071) | Low | fixed | The update download's size limit has no test | apps/desktop/src-tauri/src/commands/update.rs:209 |
+| [TEST-072](#test-072) | Low | fixed | The sidebar toggle's text-field guard and kept choice have no test | apps/desktop/src/shell/useSidebar.ts:33 |
+| [CMT-099](#cmt-099) | Low | fixed | LOOK_ROWS lost its doc comment to the new LookGroup type | apps/desktop/src/routes/settings/AppearanceSection.tsx:26 |
 | [CMT-098](#cmt-098) | Low | fixed | ConfirmDialog lost its doc comment to the new DialogInPlace context | packages/ui-kit/src/feedback/ConfirmDialog/ConfirmDialog.tsx:8 |
 | [ERR-095](#err-095) | Low | fixed | A failed or stalled update install leaves every job paused, and says nothing was changed | apps/desktop/src-tauri/src/commands/update.rs:190 |
 | [UI-043](#ui-043) | Low | fixed | Both overviews stay on Reading after a failed first read, with no Try again | plugins/uplink/ui/src/pages/overview/Overview.tsx:157 |
@@ -98,6 +100,22 @@ Three groups, by what is left to do:
 | [PERF-094](#perf-094) | High | fixed | The update's install verifies and writes the whole installer on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:202 |
 
 ## Open
+
+### MOD-374
+
+**TellContacts' message box repeats PinnedFoot's scrolling middle**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Found | 2026-11-29 |
+| Evidence | `.messageMiddle` repeats PinnedFoot's `.middle` (flex column, `min-height: 0`, `overflow-y: auto`) and adds a gap, inside it; a narrow-window override repeats too (lines 52-54). |
+| Why it matters | One layout decision made twice, in the kit and the plugin; two nested scroll boxes can give two scroll regions. |
+| Suggestion | Keep only the gap on the message's box and leave the scrolling to PinnedFoot's middle, or let PinnedFoot take a class for its middle; check gm-accounts-tell-guided at the shortest window. |
+| Decision | Defer, fix beside MOD-373 with Tell's screens, 2026-11-29. |
 
 ### MOD-373
 
@@ -949,39 +967,39 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### MOD-372
+### TEST-072
 
-**The Appearance section's component draws three groups, still named AppearanceGroup**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-NAME |
-| Note | Fixed in CH-63, 2026-11-29. |
-| Found | 2026-11-29 |
-| Evidence | AppearanceGroup returns three GroupBoxes and a Reset row, choosing rows by two filters on LOOK_ROWS. |
-| Why it matters | Group names one box elsewhere (LaunchGroup, StorageGroup), and which row goes in which box hides in the filters. |
-| Suggestion | Rename it AppearanceSection and give each LOOK_ROWS entry its group. |
-| Decision | Accept, fix in CH-63, 2026-11-29. |
-
-### TEST-071
-
-**The update download's size limit has no test**
+**The sidebar toggle's text-field guard and kept choice have no test**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
-| Confidence | medium |
+| Confidence | Medium |
 | Rule | CS-TEST |
-| Note | Fixed in CH-63, 2026-11-29. |
+| Note | 2026-11-29: table test of isTextField, and a test that keeps and reads the choice, in CH-64. |
 | Found | 2026-11-29 |
-| Evidence | MAX_DOWNLOAD and the counting in download_watched's heard closure stop a download past 512 MB or a declared size over it; only from_releases has a test. |
-| Why it matters | The limit is SEC-120's defence, and its saturating add and MAX flag break quietly in a later edit. |
-| Suggestion | Move the counting into a small function and test it: under, at, over, declared over. |
-| Decision | Accept, fix in CH-63, 2026-11-29. |
+| Evidence | useSidebar.test.ts covers only `isToggleKey`; `isTextField` and its input-type list, and `read`/`keep` of the stored key, have none. |
+| Why it matters | "Outside a text field" and "stays after a restart" are the hook's promises, and a type list drifts. |
+| Suggestion | Add a table test for `isTextField` (text, checkbox, textarea, contentEditable) and one that reads and writes the stored key. |
+| Decision | Accept, fix now, 2026-11-29. |
+
+### CMT-099
+
+**LOOK_ROWS lost its doc comment to the new LookGroup type**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | High |
+| Rule | CS-CMT |
+| Note | 2026-11-29: LookGroup moved above the rows' comment in CH-64. |
+| Found | 2026-11-29 |
+| Evidence | The APP-26 rows' doc block (with the Scheme-only-on-Breeze note) is followed by a second doc block and `type LookGroup`; `LOOK_ROWS` at line 31 has no comment. |
+| Why it matters | The rows' comment sits on an unrelated type, the same slip as CMT-098. |
+| Suggestion | Move `LookGroup` and its comment above the LOOK_ROWS doc block. |
+| Decision | Accept, fix now, 2026-11-29. |
 
 ### CMT-098
 
@@ -993,7 +1011,7 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-CMT |
-| Note | Fixed in CH-63, 2026-11-29. |
+| Note | Fixed in CH-63, 2026-11-29. 2026-11-29: still there, a blank line between the doc block and ConfirmDialog. 2026-11-29: still there, a blank line between the doc block and ConfirmDialog; removed in CH-64. |
 | Found | 2026-11-29 |
 | Evidence | The component's doc block now sits above DialogInPlace and its own comment; ConfirmDialog has none, and the scan lists it. |
 | Why it matters | A reader of the component, or a hover tip, gets none of its description. |
