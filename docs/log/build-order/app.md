@@ -80,6 +80,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - APP-46, written 2026-11-29 (D-APP-144): the setup's steps are Look, Comfort with the title bar, Updates, and the assistant; Skip setup on each; a fresh install only; a restore skips it.
 - Step 2 done 2026-11-29: six `app-setup-` frames and Run setup again in `app-settings`, accepted (D-DS-185).
+- Done 2026-11-30: built ahead of CH-52, with `app_state.setup_step` (D-APP-145) and the setup's scenarios; light review, three fixes.
 
 ### CH-52
 

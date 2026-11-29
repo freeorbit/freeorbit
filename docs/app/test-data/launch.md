@@ -1,15 +1,15 @@
 # App test data: launch
 
 Flows: First run, Resume a paused journey
-Covers: APP-01, APP-02, APP-10, APP-11.
+Covers: APP-01, APP-02, APP-10, APP-11, APP-46.
 The flow's rules: R-APP-17.
 
 ## Datasets
 
 ### DS-APP-1. Launch states
 
-Covers: APP-01, APP-02, APP-10, APP-11
-Starts from: `app-empty`, `app-catalog`, `app-small`, `app-uplink-mid-step`, `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled`, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume`, `app-paused-waiting-resume`
+Covers: APP-01, APP-02, APP-10, APP-11, APP-46
+Starts from: `app-empty`, `app-catalog`, `app-setup-look`, `app-setup-comfort`, `app-setup-updates`, `app-setup-assistant`, `app-small`, `app-uplink-mid-step`, `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled`, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume`, `app-paused-waiting-resume`
 
 | | |
 | --- | --- |
@@ -25,7 +25,11 @@ Each state that sets a choice made it in Settings, then quit the app for real (R
 | State | What is already done |
 | --- | --- |
 | `app-empty` | A new data folder: nothing accepted or installed (D-APP-068) |
-| `app-catalog` | Promise passed, nothing installed, AI off |
+| `app-catalog` | Promise passed, setup done, nothing installed, AI off |
+| `app-setup-look` | Promise passed on a new install; the setup not started, so it opens on Look (APP-46) |
+| `app-setup-comfort` | `app-setup-look`, then the setup left at Comfort and quit (APP-46.12) |
+| `app-setup-updates` | `app-setup-look`, then left at Updates, the update check off |
+| `app-setup-assistant` | `app-setup-look`, then left at the assistant note |
 | `app-uplink-mid-step` | `app-small`, Uplink last used, 6 items committed, the 7th edited, not committed |
 | `app-paused-off` | `app-small`, Uplink last used, then turned off |
 | `app-paused-waiting` | `app-small`, Uplink last used, off and waiting on a new line |

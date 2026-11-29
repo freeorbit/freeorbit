@@ -56,10 +56,12 @@ pub fn find_in(list: Vec<Scenario>, name: &str) -> Option<Scenario> {
     list.into_iter().find(|s| s.name == name)
 }
 
-/// First run finished and the privacy promise accepted: where a plugin's
-/// states start.
+/// First run finished: the privacy promise accepted and the setup done
+/// (APP-46), where a plugin's states start.
 pub fn fresh(core: &Core) -> Result<(), CoreError> {
-    core.accept_privacy()
+    core.accept_privacy()?;
+    core.set_setup_step(freeorbit_core::SetupStep::Done)?;
+    Ok(())
 }
 
 /// One size profile and what `pnpm try` says about it.

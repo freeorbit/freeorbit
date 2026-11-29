@@ -20,7 +20,7 @@ Each flow area holds its rules, datasets, states, input classes, edge cases, and
 | [assistant.md](assistant.md) | Use a plugin's assistant | DS-APP-6 | APP-16, APP-29, APP-30, APP-31 |
 | [backup.md](backup.md) | Back up and restore | DS-APP-9 | APP-21 |
 | [glossary.md](glossary.md) | Every area | none | none |
-| [launch.md](launch.md) | First run, Resume a paused journey | DS-APP-1 | APP-01, APP-02, APP-10, APP-11 |
+| [launch.md](launch.md) | First run, Resume a paused journey | DS-APP-1 | APP-01, APP-02, APP-10, APP-11, APP-46 |
 | [plugins.md](plugins.md) | Install a plugin; Turn off, uninstall, or delete data | DS-APP-2 | APP-03, APP-04, APP-06, APP-07, APP-08, APP-09, APP-28 |
 | [release.md](release.md) | Release a version | DS-APP-12 | APP-27, APP-34, APP-35, APP-36, APP-38 |
 | [settings.md](settings.md) | Move the data folder | DS-APP-10 | APP-18, APP-19, APP-45 |

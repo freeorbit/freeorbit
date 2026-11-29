@@ -10,6 +10,8 @@ Verified and superseded findings are not kept here; git history has them. Highes
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-387](closed/2026-W48.md#mod-387) | Info | rejected | The setup step's stored words are written three times | crates/core/src/storage/settings.rs:452 |
+| [MOD-385](closed/2026-W48.md#mod-385) | Low | rejected | The setup page imports the first-run page's CSS module | apps/desktop/src/routes/setup/Setup.tsx:21 |
 | [SEC-116](closed/2026-W48.md#sec-116) | Info | accepted-risk | The site deploy key stays in the site checkout's git config for the rest of the job | .github/workflows/publish.yml:76 |
 | [STD-019](closed/2026-W48.md#std-019) | Info | rejected | Nothing checks that the licence map, REUSE.toml, and package fields agree | REUSE.toml:1 |
 | [PERF-078](closed/2026-W48.md#perf-078) | Low | accepted-cost | The Tell message commands still build the whole Tell in the backend, then keep three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |

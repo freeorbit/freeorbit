@@ -10,8 +10,9 @@ import { AppLogo } from "../../shell/AppLogo.tsx";
 import styles from "./FirstRun.module.css";
 import { settingsLink } from "../settings/sections.ts";
 
-// app-privacy. APP-01: the promise is a statement, not an account. APP-02: the
-// next screen is the catalog, with no model or provider question on the way.
+// app-privacy. APP-01: the promise is a statement, not an account. APP-02 and
+// APP-46: the setup comes next, then the catalog, with no model or provider
+// question on the way.
 // Read again from Settings opens this same screen and returns there. APP-21:
 // a fresh install can restore from here.
 export function FirstRun() {
@@ -24,7 +25,7 @@ export function FirstRun() {
   async function continueOn() {
     await run(async () => {
       if (!again) setState(await unwrap(commands.acceptPrivacy()));
-      await navigate(again ? settingsLink("general") : { to: "/catalog" });
+      await navigate(again ? settingsLink("general") : { to: "/setup" });
     });
   }
 
@@ -64,7 +65,7 @@ export function FirstRun() {
         </InfoList>
         <div className={styles.actions}>
           <Button variant="primary" onClick={continueOn} disabled={busy}>
-            {again ? "Back to settings" : "Continue to the catalog"}
+            {again ? "Back to settings" : "Continue"}
           </Button>
           {!again && <span className={styles.hint}>You can read this again in Settings.</span>}
           {!again && (

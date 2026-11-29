@@ -23,9 +23,11 @@ export const commands = {
 	 *  What the app needs at launch: the privacy answer, the look, and the AI
 	 *  settings (APP-01).
 	 */
-	appState: () => typedError<AppState, CommandError>(__TAURI_INVOKE("app_state")),
+	appState: () => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("app_state")),
 	/**  Record that the user read the privacy note and went on (APP-01). */
-	acceptPrivacy: () => typedError<AppState, CommandError>(__TAURI_INVOKE("accept_privacy")),
+	acceptPrivacy: () => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("accept_privacy")),
+	/**  Save where the first-run setup is (APP-46). */
+	setSetupStep: (step: SetupStep) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_setup_step", { step })),
 	/**  The plugins `from` can hand a list to now, each installed and on (APP-37). */
 	handoverTargets: (from: string) => typedError<HandoverTarget[], CommandError>(__TAURI_INVOKE("handover_targets", { from })),
 	/**  What the hand-over dialog shows: each item, with only the fields that go. */
@@ -78,11 +80,11 @@ export const commands = {
 	/**  The assistant setting, where Ollama is, and the default model (APP-17). */
 	assistantSettings: () => typedError<AssistantSettings_Serialize, CommandError>(__TAURI_INVOKE("assistant_settings")),
 	/**  Turn the assistant on or off (APP-12). Plugin progress does not change. */
-	setAssistantOn: (on: boolean) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_assistant_on", { on })),
+	setAssistantOn: (on: boolean) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_assistant_on", { on })),
 	/**  Store where Ollama is. A public address must use https (APP-17). */
-	setOllamaAddress: (address: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_ollama_address", { address })),
+	setOllamaAddress: (address: string) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_ollama_address", { address })),
 	/**  Store the default model (APP-17). */
-	setDefaultModel: (model: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
+	setDefaultModel: (model: string) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_default_model", { model })),
 	/**  Downloaded models, and those Ollama has (APP-13, APP-17). */
 	findModels: () => typedError<FoundModels, CommandError>(__TAURI_INVOKE("find_models")),
 	/**  The cloud service, without its key. */
@@ -151,15 +153,15 @@ export const commands = {
 	/**  Stop the download and remove what it fetched of the model (APP-13). */
 	cancelModelDownload: () => typedError<null, CommandError>(__TAURI_INVOKE("cancel_model_download")),
 	/**  Delete a downloaded model to get the space back (APP-13). */
-	removeModel: (modelId: string) => typedError<AppState, CommandError>(__TAURI_INVOKE("remove_model", { modelId })),
+	removeModel: (modelId: string) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("remove_model", { modelId })),
 	/**  Store the scheme, density, font, text size, and corners (APP-26). */
-	setLook: (look: Look) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_look", { look })),
+	setLook: (look: Look) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_look", { look })),
 	/**  Put Light or Dark, the accent, and the look back to their defaults (APP-26). */
-	resetAppearance: () => typedError<AppState, CommandError>(__TAURI_INVOKE("reset_appearance")),
+	resetAppearance: () => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("reset_appearance")),
 	/**  Store Light or Dark, and one accent (APP-22). Plugin data and the assistant stay as they are. */
-	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
+	setAppearance: (appearance: Appearance, accent: Accent) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_appearance", { appearance, accent })),
 	/**  Store what launch does with a paused move (APP-11.6). Paused moves are kept. */
-	setLaunchWhenPaused: (choice: LaunchWhenPaused) => typedError<AppState, CommandError>(__TAURI_INVOKE("set_launch_when_paused", { choice })),
+	setLaunchWhenPaused: (choice: LaunchWhenPaused) => typedError<AppState_Serialize, CommandError>(__TAURI_INVOKE("set_launch_when_paused", { choice })),
 	/**  The catalog: every plugin, installed or not, with what it would use (APP-03). */
 	listPlugins: () => typedError<PluginSummary_Serialize[], CommandError>(__TAURI_INVOKE("list_plugins")),
 	/**
@@ -572,7 +574,10 @@ export type AppInfo = {
 };
 
 /**  What the shell needs on launch to pick the first screen. */
-export type AppState = {
+export type AppState = AppState_Serialize | AppState_Deserialize;
+
+/**  What the shell needs on launch to pick the first screen. */
+export type AppState_Deserialize = {
 	/**  The privacy promise was shown and continued past (APP-01). */
 	privacyAccepted: boolean,
 	/**  Off on a fresh install (APP-12). */
@@ -585,6 +590,26 @@ export type AppState = {
 	look: Look,
 	/**  Ask on a fresh install (APP-11.6). */
 	launchWhenPaused: LaunchWhenPaused,
+	/**  Null on a fresh install until the setup's first Next (APP-46). */
+	setupStep?: SetupStep | null,
+};
+
+/**  What the shell needs on launch to pick the first screen. */
+export type AppState_Serialize = {
+	/**  The privacy promise was shown and continued past (APP-01). */
+	privacyAccepted: boolean,
+	/**  Off on a fresh install (APP-12). */
+	assistantOn: boolean,
+	/**  Dark on a fresh install (APP-22). */
+	appearance: Appearance,
+	/**  Blue on a fresh install (APP-22). */
+	accent: Accent,
+	/**  Scheme, density, font, text size, and corners (APP-26). Defaults on a fresh install. */
+	look: Look,
+	/**  Ask on a fresh install (APP-11.6). */
+	launchWhenPaused: LaunchWhenPaused,
+	/**  Null on a fresh install until the setup's first Next (APP-46). */
+	setupStep: SetupStep | null,
 };
 
 /**  Light or Dark (APP-22). Dark until the user changes it. */
@@ -3811,6 +3836,19 @@ export type ServiceStatus = "todo" | "done" | "skipped" |
 
 /**  The setup step for the picked provider. Absent until a provider is picked. */
 export type Setup = Setup_Serialize | Setup_Deserialize;
+
+/**  Where the first-run setup is (APP-46, D-APP-145). */
+export type SetupStep = 
+/**  Freeorbit or Breeze, light or dark, and the accent. */
+"look" | 
+/**  Text size, density, Reduce motion, and the title bar. */
+"comfort" | 
+/**  Check for updates when the app opens. */
+"updates" | 
+/**  The note that the assistant is off. */
+"assistant" | 
+/**  Finished or skipped, or an install from before the setup. */
+"done";
 
 /**  The setup step for the picked provider. Absent until a provider is picked. */
 export type Setup_Deserialize = {

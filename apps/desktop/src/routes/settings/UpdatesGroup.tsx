@@ -15,6 +15,27 @@ function checkedNote(state: UpdateState, newest: boolean): string {
   return when === longDate(Date.now() / 1000) ? "Checked today." : `Checked ${when}.`;
 }
 
+/** The update check's row, shared with the first-run setup (APP-20, APP-46.4): off until allowed. */
+export function UpdateCheckRow({
+  label = "Check at launch",
+  checked,
+  available,
+  busy,
+  onChange,
+}: {
+  label?: string;
+  checked: boolean;
+  available: boolean;
+  busy: boolean;
+  onChange: (allowed: boolean) => void;
+}) {
+  return (
+    <FormRow label={label} note="Asks the update server when the app opens. It sees your internet address, and nothing else is sent.">
+      <Switch label={label} checked={checked} disabled={busy || !available} showState onChange={onChange} />
+    </FormRow>
+  );
+}
+
 // The Updates group on app-settings and app-settings-update. APP-20: the check
 // is off until the user allows it, and Check now is always the user's own ask.
 export function UpdatesGroup() {
@@ -70,18 +91,12 @@ export function UpdatesGroup() {
           </div>
         </FormRow>
       )}
-      <FormRow
-        label="Check at launch"
-        note="Asks the update server when the app opens. It sees your internet address, and nothing else is sent."
-      >
-        <Switch
-          label="Check at launch"
-          checked={state.checkAtLaunch}
-          disabled={busy || !state.available}
-          showState
-          onChange={(allowed) => void run(() => unwrap(commands.setUpdateCheck(allowed)))}
-        />
-      </FormRow>
+      <UpdateCheckRow
+        checked={state.checkAtLaunch}
+        available={state.available}
+        busy={busy}
+        onChange={(allowed) => void run(() => unwrap(commands.setUpdateCheck(allowed)))}
+      />
       <ErrorLine text={error} />
       {installing && <InstallDialog update={installing} onCancel={() => setInstalling(null)} />}
     </GroupBox>

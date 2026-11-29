@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-145 | 2026-11-29 | The setup's place is app_state.setup_step; migration 0007 marks installs that accepted the privacy promise as done, and a restore marks it done. | Ken, CH-69 start, 2026-11-29: updated installs never see the setup, and quitting mid-setup resumes at its step (APP-46). | active |
 | D-APP-144 | 2026-11-29 | A first-run setup after the privacy promise, fresh installs only: Look, Comfort with the title bar, Updates off by default, an assistant note; each skippable; a restore skips it. | Ken, 2026-11-29: the app should look and behave the user's way from the first minute, without adding a barrier. | active |
 | D-APP-143 | 2026-11-29 | The README gains a links bar under the pitch, a short FAQ matching the site's, and Build from source; the site's fact check reads it too. | Ken, CH-65: the fuller README points on to the site for guides, and states no provider or idea by hand. | active |
 | D-APP-142 | 2026-11-29 | The videos' words and the explainer's captions sit low and centred on a black box at 85% with a soft blue glow, rising as they fade in. | Ken, CH-51: the frosted box let the app show through, so text and app were hard to tell apart; a promo needs them clearly separate. | active |

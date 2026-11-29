@@ -100,6 +100,11 @@ function GeneralSection() {
             Read again
           </Button>
         </FormRow>
+        <FormRow label="First-run setup" note="The look, comfort, and update choices from the first launch.">
+          <Button size="small" onClick={() => void navigate({ to: "/setup/again" })}>
+            Run setup again
+          </Button>
+        </FormRow>
       </GroupBox>
       <SaveSection>{(props) => <LaunchGroup {...props} />}</SaveSection>
     </>

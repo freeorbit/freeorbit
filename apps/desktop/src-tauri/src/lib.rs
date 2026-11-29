@@ -44,6 +44,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         commands::window::restart_app,
         commands::app::app_state,
         commands::app::accept_privacy,
+        commands::app::set_setup_step,
         commands::app::handover_targets,
         commands::app::handover_offer,
         commands::app::handover_send,

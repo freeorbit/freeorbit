@@ -2,7 +2,7 @@
 //! plugin adds its own in `src/<plugin>/scenarios.rs`, and this list includes
 //! them, with any app state built on that plugin's data.
 
-use freeorbit_core::{Core, CoreError};
+use freeorbit_core::{Core, CoreError, SetupStep};
 
 pub use freeorbit_testdata_base::{fresh, Scenario};
 
@@ -24,6 +24,30 @@ fn shell() -> Vec<Scenario> {
             build: folder_missing,
         },
         Scenario {
+            name: "app-setup-look",
+            about: "The privacy promise passed on a new install. Opens on the setup's first step, Look (APP-46).",
+            states: &["app-setup-look"],
+            build: |core| core.accept_privacy(),
+        },
+        Scenario {
+            name: "app-setup-comfort",
+            about: "The setup left at its second step, Comfort, then quit. Opens there (APP-46).",
+            states: &["app-setup-comfort"],
+            build: |core| setup_at(core, SetupStep::Comfort),
+        },
+        Scenario {
+            name: "app-setup-updates",
+            about: "The setup left at its third step, Updates. Opens there with the update check off (APP-46).",
+            states: &["app-setup-updates"],
+            build: |core| setup_at(core, SetupStep::Updates),
+        },
+        Scenario {
+            name: "app-setup-assistant",
+            about: "The setup left at its last step, the assistant note (APP-46).",
+            states: &["app-setup-assistant"],
+            build: |core| setup_at(core, SetupStep::Assistant),
+        },
+        Scenario {
             name: "fresh",
             about:
                 "First run finished, privacy promise accepted, nothing installed. Opens on the catalog.",
@@ -31,6 +55,13 @@ fn shell() -> Vec<Scenario> {
             build: fresh,
         },
     ]
+}
+
+/// The privacy promise passed and the setup left at `step`, as after a quit (APP-46.12).
+fn setup_at(core: &Core, step: SetupStep) -> Result<(), CoreError> {
+    core.accept_privacy()?;
+    core.set_setup_step(step)?;
+    Ok(())
 }
 
 /// The app's own scenarios: the shell's, and the App spec's states.

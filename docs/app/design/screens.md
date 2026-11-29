@@ -8,7 +8,7 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
-| `app-privacy` | APP-01, APP-02, APP-21 | `first-run` | First run, one full screen, no shell.<br>• Four promises, then "Continue to the catalog"<br>• A "Restore from a backup" link<br>• The same promise opens again from Settings; no model prompt |
+| `app-privacy` | APP-01, APP-02, APP-21 | `first-run` | First run, one full screen, no shell.<br>• Four promises, then "Continue" to the setup (APP-46)<br>• A "Restore from a backup" link<br>• The same promise opens again from Settings; no model prompt |
 | `app-launch` | APP-21 | cannot: the load ends inside the 300 ms the Placeholder waits | Launch while the app's state loads, with no shell.<br>• A loading Placeholder: "Opening Freeorbit…" (39c) |
 | `app-catalog-install` | APP-03, APP-04 | `fresh › go #/catalog` | Catalog with nothing installed.<br>• Built in: Uplink, selected, and Downlink, each "Not installed"; then Coming later<br>• Detail: description, and the Built in, version, and Works without AI pills<br>• "What it will use": each line's reach, a Decline button, and its word<br>• Install and Not now; installing does not turn the assistant on |
 | `app-catalog` | APP-09, APP-11 | `gmail-fresh › go #/catalog` | Catalog with Uplink installed.<br>• Installed lists Uplink, then Built in lists Downlink<br>• Detail: description and pills, a "Your move" row with Open<br>• "What it will use" with its words and no Decline<br>• "Tools it can use" with Ask each time<br>• Turn off, which hides it and keeps the data, and Uninstall |
@@ -25,12 +25,12 @@ The open plugin (APP-10) and the assistant panel (APP-15, APP-16, APP-29 to APP-
 
 | Frame | Stories | Reach | What it shows |
 | --- | --- | --- | --- |
-| `app-setup-look` | APP-46, APP-22, APP-39 | none, CH-69: the setup is built in CH-69 | Setup, step 1 of 4, after the privacy promise, no shell.<br>• Look cards, Theme, and Accent, as in Settings<br>• Next; Skip setup keeps the defaults |
-| `app-setup-look-breeze` | APP-46, APP-39 | none, CH-69: the setup is built in CH-69 | Step 1 with Breeze picked.<br>• The page is already drawn in Breeze<br>• So the choice shows as it is made |
-| `app-setup-comfort` | APP-46, APP-26 | none, CH-69: the setup is built in CH-69 | Step 2: Text size, Density, Reduce motion, and the title bar.<br>• The system title bar shows from the next launch<br>• Next, Back, Skip setup |
-| `app-setup-updates` | APP-46, APP-20, APP-01 | none, CH-69: the setup is built in CH-69 | Step 3: Check when the app opens, off.<br>• What a check sends, in plain words<br>• Off, the app makes no connection of its own |
-| `app-setup-assistant` | APP-46, APP-02 | none, CH-69: the setup is built in CH-69 | Step 4: the assistant is off, and where to turn it on.<br>• No model or sign-in<br>• Finish opens the catalog; Back, and no Skip setup |
-| `app-setup-assistant-restart` | APP-46 | none, CH-69: the setup is built in CH-69 | Step 4 after choosing the system title bar.<br>• Finish and restart, or Finish, restart later |
+| `app-setup-look` | APP-46, APP-22, APP-39 | `app-setup-look › go #/setup` | Setup, step 1 of 4, after the privacy promise, no shell.<br>• Look cards, Theme, and Accent, as in Settings<br>• Next; Skip setup keeps the defaults |
+| `app-setup-look-breeze` | APP-46, APP-39 | `app-setup-look › go #/setup › click Breeze` | Step 1 with Breeze picked.<br>• The page is already drawn in Breeze<br>• So the choice shows as it is made |
+| `app-setup-comfort` | APP-46, APP-26 | `app-setup-comfort › go #/setup` | Step 2: Text size, Density, Reduce motion, and the title bar, with Settings' own note.<br>• Switched on, it says it shows from the next launch<br>• Next, Back, Skip setup |
+| `app-setup-updates` | APP-46, APP-20, APP-01 | `app-setup-updates › go #/setup` | Step 3: Check when the app opens, off.<br>• What a check sends, in plain words<br>• Off, the app makes no connection of its own |
+| `app-setup-assistant` | APP-46, APP-02 | `app-setup-assistant › go #/setup` | Step 4: the assistant is off, and where to turn it on.<br>• No model or sign-in<br>• Finish opens the catalog; Back, and no Skip setup |
+| `app-setup-assistant-restart` | APP-46 | `app-setup-comfort › go #/setup › click "Use the system title bar" › click Next › click Next` | Step 4 after choosing the system title bar.<br>• Finish and restart, or Finish, restart later |
 
 ## Settings
 

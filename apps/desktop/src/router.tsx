@@ -16,8 +16,10 @@ import { PluginOverview } from "./routes/plugin/PluginOverview.tsx";
 import { PluginPart } from "./routes/plugin/PluginPart.tsx";
 import { Resume } from "./routes/resume/Resume.tsx";
 import { Settings } from "./routes/settings/Settings.tsx";
+import { Setup } from "./routes/setup/Setup.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { afterResume, dismissResumeOffer, launchTarget, resumeDismissed } from "./app/resumeOffer.ts";
+import { needsSetup } from "./app/setupRules.ts";
 import { settingsLink } from "./routes/settings/sections.ts";
 
 export interface RouterContext {
@@ -30,8 +32,13 @@ export interface RouterContext {
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   beforeLoad: ({ context, location }) => {
     // APP-01: until the promise has been continued past, every route leads to it.
-    if (!context.getState().privacyAccepted && location.pathname !== "/first-run") {
+    const state = context.getState();
+    if (!state.privacyAccepted && location.pathname !== "/first-run") {
       throw redirect({ to: "/first-run", replace: true });
+    }
+    // APP-46: a fresh install's setup comes next, until it is finished or skipped.
+    if (needsSetup(state.privacyAccepted, state.setupStep, location.pathname)) {
+      throw redirect({ to: "/setup", replace: true });
     }
   },
   component: Outlet,
@@ -58,6 +65,20 @@ const firstRunRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/first-run",
   component: FirstRun,
+});
+
+// app-setup-*: the first-run setup, a full screen with no shell (APP-46), and
+// the same steps again from Settings, General.
+const setupRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/setup",
+  component: () => <Setup />,
+});
+
+const setupAgainRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/setup/again",
+  component: () => <Setup again />,
 });
 
 const shellRoute = createRoute({
@@ -125,6 +146,8 @@ const galleryRoutes = import.meta.env.DEV
 const routeTree = rootRoute.addChildren([
   homeRoute,
   firstRunRoute,
+  setupRoute,
+  setupAgainRoute,
   ...galleryRoutes,
   shellRoute.addChildren([catalogRoute, resumeRoute, settingsRoute.addChildren([settingsSectionRoute]), pluginRoute, pluginPartRoute]),
 ]);

@@ -105,6 +105,11 @@ fn a_restore_on_a_fresh_install_brings_the_journey_back() {
     assert_eq!(restored.plugins, ["Sample"]);
     assert_eq!(restored.cloud_host, None);
     assert!(core.take_restored().unwrap().is_none(), "said once");
+    // APP-46.1: a restored install keeps its settings, so the setup is not shown.
+    assert_eq!(
+        core.app_state().unwrap().setup_step,
+        Some(freeorbit_core::SetupStep::Done)
+    );
     assert_eq!(
         fs::read_to_string(storage::paths::plugin_dir(new.path(), "sample").join("index.txt"))
             .unwrap(),

@@ -24,6 +24,16 @@
   margin-top: var(--space-6);
 }
 
+/* The setup's look step, wide enough for both look cards side by side (D-DS-185). */
+.wide {
+  max-width: 720px;
+}
+
+/* Skip setup sits at the end of the actions row. */
+.skip {
+  margin-left: auto;
+}
+
 .hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);

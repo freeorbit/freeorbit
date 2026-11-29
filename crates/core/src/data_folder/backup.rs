@@ -336,6 +336,12 @@ pub(crate) fn apply_pending_restore(data_dir: &Path) -> Result<(), CoreError> {
     let conn = storage::open_app_db(data_dir)?;
     keep_secret_list(&conn, &replaced)?;
     distrust_restored_settings(&conn)?;
+    // A restored install keeps its own settings, so the setup is not shown (APP-46).
+    settings::set(
+        &conn,
+        settings::SETUP_STEP,
+        settings::setup_step_name(settings::SetupStep::Done),
+    )?;
     if let Some(made) = made.and_then(|text| text.trim().parse().ok()) {
         settings::set_instant(&conn, settings::RESTORED_FROM, made)?;
         settings::set_instant(&conn, settings::LAST_BACKUP, made)?;

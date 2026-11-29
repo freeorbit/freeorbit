@@ -41,7 +41,7 @@ pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, H
 pub use plugin_host::journey::{PausedJourney, PluginReady};
 use plugin_host::permissions::PluginFlags;
 pub use storage::journeys::JourneyPlace;
-pub use storage::settings::{Accent, AppState, Appearance, LaunchWhenPaused};
+pub use storage::settings::{Accent, AppState, Appearance, LaunchWhenPaused, SetupStep};
 
 /// Where plugin data is stored (APP-18), and when it was last backed up (APP-21).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
@@ -214,6 +214,15 @@ impl Core {
     pub fn accept_privacy(&self) -> Result<(), CoreError> {
         let db = self.app_db()?;
         settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)
+    }
+
+    /// Save where the first-run setup is: the step reached, or done once it
+    /// is finished or skipped (APP-46). The choices themselves are saved as
+    /// they are made, as in Settings.
+    pub fn set_setup_step(&self, step: settings::SetupStep) -> Result<AppState, CoreError> {
+        let db = self.app_db()?;
+        settings::set(&db, settings::SETUP_STEP, settings::setup_step_name(step))?;
+        settings::app_state(&db)
     }
 
     /// Store the user's own look (APP-26). This does not change plugin data

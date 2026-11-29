@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: d15a7f4b on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: 5d58372f on 2026-11-30, diff, plus uncommitted changes.
 Deep reviewed: f5704fd2 on 2026-11-29, plus uncommitted changes.
 Deferred: none.
 
@@ -10,6 +10,7 @@ Runs where Sonnet ran both blind passes and Opus verified. The next deep run cov
 
 | Range | Date | Mode |
 | --- | --- | --- |
+| `c4f4fa65..5d58372f` and uncommitted | 2026-11-30 | diff |
 | `74661e66..d15a7f4b` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
@@ -92,6 +93,9 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [TEST-076](#test-076) | Info | fixed | The pre-setup upgrade test builds the old schema twice | crates/core/tests/core.rs:542 |
+| [MOD-386](#mod-386) | Low | fixed | The setup repeats Settings' save helpers and the update-check switch | apps/desktop/src/routes/setup/Setup.tsx:60 |
+| [TEST-075](#test-075) | Low | fixed | The setup's opening-step rule has no frontend test | apps/desktop/src/routes/setup/Setup.tsx:30 |
 | [MOD-384](#mod-384) | Low | fixed | The README's FAQ answers are copied from the site's, with no check that they match | README.md:27 |
 | [STD-025](#std-025) | Low | fixed | The README's animated hero loop has no size budget besides GitHub's 10 MB maximum | tools/capture/video.mjs:251 |
 | [PERF-097](#perf-097) | Low | fixed | The explainer's poster and captions load with the home page, eight sections above it | site/src/components/Explainer.astro:14 |
@@ -1066,6 +1070,57 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### TEST-076
+
+**The pre-setup upgrade test builds the old schema twice**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Info |
+| Confidence | High |
+| Rule | CS-TEST |
+| Note | Fixed in CH-69, 2026-11-30: back_to_schema_6, and the fresh case as its own test. |
+| Found | 2026-11-29 |
+| Evidence | The same DROP COLUMN and user_version block runs twice, and the fresh case wraps open() in a block expression. |
+| Why it matters | The test is harder to follow than it needs to be. |
+| Suggestion | A small helper that takes an install back to schema 6, or two tests. |
+| Decision | Accept, fix in CH-69, 2026-11-29. |
+
+### MOD-386
+
+**The setup repeats Settings' save helpers and the update-check switch**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-69, 2026-11-30: useLookSave in AppearanceSection and UpdateCheckRow in UpdatesGroup, used by Settings and the setup. |
+| Found | 2026-11-29 |
+| Evidence | Setup.tsx builds save, choose, and setLook as AppearanceSection does, and its Check when the app opens switch copies UpdatesGroup.tsx's. |
+| Why it matters | A change to how a look is saved, or to the update-check wording, must be made twice. |
+| Suggestion | Export the update-check row from UpdatesGroup, as the look rows were, and share the look-saving helper. |
+| Decision | Accept, fix in CH-69, 2026-11-29. |
+
+### TEST-075
+
+**The setup's opening-step rule has no frontend test**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-TEST |
+| Note | Fixed in CH-69, 2026-11-30: openingStep and needsSetup in app/setupRules.ts, with setupRules.test.ts; the router uses needsSetup. |
+| Found | 2026-11-29 |
+| Evidence | openingStep (null or done opens Look, else the saved step, APP-46.12) and the router's setupStep !== 'done' redirect have no test; the frontend's other rules sit beside tests such as lookRules.test.ts. |
+| Why it matters | The resume rule and the redirect can regress with no test failing. |
+| Suggestion | A small table test of openingStep and the redirect condition, beside the logic. |
+| Decision | Accept, fix in CH-69, 2026-11-29. |
 
 ### MOD-384
 
