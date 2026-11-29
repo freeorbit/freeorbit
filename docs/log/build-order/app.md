@@ -84,7 +84,7 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 ### CH-52
 
-- A Support entry in About; at most one notice a year, never on first run, can be turned off, silent once the user says they gave, decided on the device (D-APP-104).
+- Done 2026-11-30: APP-47, the sidebar card and About's Support group (D-APP-146 to D-APP-149, D-DS-187), with the deep review and the deep screen run; 20 screens stay held under Q-156.
 
 ### CH-53
 

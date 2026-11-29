@@ -217,10 +217,26 @@ fn the_setup_keeps_its_step_across_a_quit_and_ends_done() {
     );
 }
 
-/// Take an install back to schema 6, before the setup's column, so the next
-/// open runs migration 0007 on it as an update would.
+/// Take an install back to schema 7, before the support card's columns, so
+/// the next open runs migrations 0008 and 0009 as an update would.
+fn back_to_schema_7(dir: &std::path::Path) {
+    let db = rusqlite::Connection::open(storage::paths::app_db_path(dir)).unwrap();
+    db.execute_batch(
+        "ALTER TABLE app_setting DROP COLUMN is_support_notice_on;
+         ALTER TABLE app_setting DROP COLUMN is_support_given;
+         ALTER TABLE app_state DROP COLUMN first_run_at;
+         ALTER TABLE app_state DROP COLUMN first_job_done_at;
+         ALTER TABLE app_state DROP COLUMN support_not_now_at;
+         PRAGMA user_version = 7;",
+    )
+    .unwrap();
+}
+
+/// Take an install back to schema 6, before the setup's column and the support
+/// card's, so the next open runs migrations 0007 to 0009 as an update would.
 fn back_to_schema_6(dir: &std::path::Path) {
     let db = rusqlite::Connection::open(storage::paths::app_db_path(dir)).unwrap();
+    back_to_schema_7(dir);
     db.execute_batch("ALTER TABLE app_state DROP COLUMN setup_step; PRAGMA user_version = 6;")
         .unwrap();
 }
@@ -813,6 +829,11 @@ fn a_panicking_job_fails_alone_and_the_next_job_still_runs() {
     core.install("sample", &[]).unwrap();
     core.start_job("sample", "boom", "Boom", "part").unwrap();
     assert_eq!(settled(&core, "boom"), JobState::Failed);
+    assert_eq!(
+        first_job_done(dir.path()),
+        None,
+        "APP-47.3: a failed job does not count"
+    );
     let failed = core
         .jobs()
         .unwrap()
@@ -826,4 +847,68 @@ fn a_panicking_job_fails_alone_and_the_next_job_still_runs() {
     );
     core.start_job("sample", "fine", "Fine", "part").unwrap();
     assert_eq!(settled(&core, "fine"), JobState::Done);
+    assert!(
+        first_job_done(dir.path()).is_some(),
+        "APP-47.3: a job run to its end does"
+    );
+}
+
+/// When the first job finished, as the support card reads it (APP-47.3).
+fn first_job_done(dir: &std::path::Path) -> Option<u64> {
+    let db = storage::open_app_db(dir).unwrap();
+    storage::settings::get_instant(&db, storage::settings::FIRST_JOB_DONE).unwrap()
+}
+
+#[test]
+fn the_support_card_starts_at_the_first_run_and_keeps_its_choices() {
+    // APP-47.6: on for a new install; APP-47.5: given ends it, and Undo brings it back.
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.accept_privacy().unwrap();
+    let state = core.support_state().unwrap();
+    assert!(state.notice_on && !state.given);
+    assert!(
+        !state.due,
+        "never in the first month, nor before a job finished"
+    );
+    assert!(core.set_support_given(true).unwrap().given);
+    assert!(!core.set_support_ask_yearly(false).unwrap().notice_on);
+    drop(core);
+    let core = open(dir.path());
+    let state = core.support_state().unwrap();
+    assert!(state.given && !state.notice_on, "kept after a quit");
+    assert!(!core.set_support_given(false).unwrap().given);
+}
+
+#[test]
+fn the_support_card_is_due_a_month_after_the_first_run_once_a_job_finished() {
+    // APP-47.3 and APP-47.4, with the first run and the job moved back 40 days.
+    let dir = tempfile::tempdir().unwrap();
+    let core = open(dir.path());
+    core.accept_privacy().unwrap();
+    let db = storage::open_app_db(dir.path()).unwrap();
+    let day = 86_400;
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    storage::settings::set_instant(&db, storage::settings::FIRST_RUN, now - 40 * day).unwrap();
+    storage::settings::set_instant(&db, storage::settings::FIRST_JOB_DONE, now - 39 * day).unwrap();
+    assert!(core.support_state().unwrap().due);
+    assert!(!core.support_not_now().unwrap().due, "Not now waits a year");
+}
+
+#[test]
+fn an_install_from_before_the_support_card_starts_its_month_at_the_update() {
+    // D-APP-149: migration 0009 stamps the first run of an install that had passed the promise.
+    let dir = tempfile::tempdir().unwrap();
+    open(dir.path()).accept_privacy().unwrap();
+    back_to_schema_7(dir.path());
+    let core = open(dir.path());
+    let db = rusqlite::Connection::open(storage::paths::app_db_path(dir.path())).unwrap();
+    let first: Option<String> = db
+        .query_row("SELECT first_run_at FROM app_state", [], |row| row.get(0))
+        .unwrap();
+    assert!(first.is_some());
+    assert!(core.support_state().unwrap().notice_on);
 }

@@ -38,6 +38,7 @@ import {
   Gauge,
   Globe,
   HardDrive,
+  Heart,
   History,
   Hourglass,
   Info,
@@ -160,6 +161,7 @@ const ICONS = {
   sourceMail: MailSearch,
   sourceYou: User,
   storage: HardDrive,
+  support: Heart,
   suggested: Lightbulb,
   taskChangeEmail: MailPen,
   taskDeleteAccount: UserX,
@@ -181,7 +183,7 @@ const OWN: Partial<Record<IconName, readonly GlyphShape[]>> = FREEORBIT_GLYPHS;
 /** Each size's default; the look's `--icon-size-*` tokens set what is drawn (docs/design/looks/breeze.md). */
 const SIZES = { small: 16, medium: 18, large: 22 } as const;
 
-/** What a mark's color says, from the status colors (D-DS-153); `accent` is Suggested's alone (D-DS-159). */
+/** What a mark's color says, from the status colors (D-DS-153); `accent` is Suggested's (D-DS-159) and Support's (APP-47). */
 export type IconTone = "done" | "waiting" | "failed" | "muted" | "accent";
 
 /**

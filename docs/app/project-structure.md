@@ -114,7 +114,7 @@ Folders group what belongs together (D-APP-037). Each module carries its own `im
 | --- | --- |
 | `storage/` | Opening a database and running its migrations:<br>• `paths.rs`: where each file is<br>• `sizes.rs`: folder sizes, and how a size reads<br>• One store per part of [the data model](data-model.md): `settings.rs`, `plugins.rs`, `journeys.rs`, `files.rs`, `jobs.rs` |
 | `plugin_host/` | What core does for a plugin: permissions, lifecycle, ticks, its journey place, hand-overs, hidden help, and the files the user picked |
-| `app/` | The user's own app state: their look and the secret store; `settings` is re-exported from `storage/` |
+| `app/` | The user's own app state: their look, the secret store, and the yearly support card (APP-47); `settings` is re-exported from `storage/` |
 | `ai/` | The assistant |
 | `data_folder/` | Backup, restore, and moving the folder |
 | `jobs/` | The job thread in `mod.rs`, its rows in `storage/jobs.rs`; `control.rs` for starting, pausing, resuming, and dropping jobs |

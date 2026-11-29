@@ -59,7 +59,7 @@
   color: var(--color-text-muted);
 }
 
-/* Suggested only (D-DS-159). A row's mark is never the accent (D-DS-153). */
+/* Suggested (D-DS-159) and Support (D-DS-187). A row's mark is never the accent (D-DS-153). */
 .accent {
   color: var(--color-accent);
 }

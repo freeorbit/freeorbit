@@ -118,7 +118,7 @@
   color: var(--color-text-muted);
 }
 
-/* Suggested only (D-DS-159). A row's mark is never the accent (D-DS-153). */
+/* Suggested (D-DS-159) and Support (D-DS-187). A row's mark is never the accent (D-DS-153). */
 .fo-Icon-accent {
   color: var(--color-accent);
 }
@@ -1743,6 +1743,15 @@
   line-height: var(--line-height-body);
 }
 
+/* The Actions part: a row of Buttons under the body, wrapping in a narrow place (D-DS-187). */
+.fo-HelpStrip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
 /* Hide and "About this step" are text Buttons; these only place them. */
 .fo-HelpStrip-hide {
   align-self: center;
@@ -3146,7 +3155,8 @@
   text-decoration: none;
 }
 
-.fo-Shell-link :is(svg, .i) {
+/* With no weight of its own, so an icon's tone, such as Support's accent, wins (UI-046). */
+:where(.fo-Shell-link) :where(svg, .i) {
   color: var(--color-text-secondary);
 }
 
@@ -3171,7 +3181,7 @@
   background: var(--color-accent-soft);
 }
 
-.fo-Shell-active :is(svg, .i) {
+:where(.fo-Shell-active) :where(svg, .i) {
   color: var(--color-text);
 }
 
@@ -3182,6 +3192,12 @@
 .fo-Shell-spacer {
   flex: 1;
 }
+
+/* The yearly support card above Settings (APP-47). */
+.fo-Shell-support {
+  margin-bottom: var(--space-2);
+}
+
 
 /* The page header's room for the toggle: its width and a gap. */
 .fo-Shell-clearToggle {

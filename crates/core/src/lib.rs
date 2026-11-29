@@ -36,6 +36,7 @@ use app::secrets::TrackedSecrets;
 pub use app::secrets::{
     service_name, FileSecrets, KeyringSecrets, MemorySecrets, SecretStore, TestFolderSecrets,
 };
+pub use app::support::SupportState;
 pub use error::{CoreError, PermissionError};
 pub use plugin_host::handover::{HandoverApproved, HandoverOffer, HandoverSent, HandoverTarget};
 pub use plugin_host::journey::{PausedJourney, PluginReady};
@@ -213,7 +214,9 @@ impl Core {
     /// not ask about AI, so the assistant stays off (APP-02).
     pub fn accept_privacy(&self) -> Result<(), CoreError> {
         let db = self.app_db()?;
-        settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)
+        settings::set_flag(&db, settings::PRIVACY_ACCEPTED, true)?;
+        // APP-47: the support card's 30 days start at the first run.
+        app::support::stamp_once(&db, settings::FIRST_RUN, settings::now_seconds())
     }
 
     /// Save where the first-run setup is: the step reached, or done once it

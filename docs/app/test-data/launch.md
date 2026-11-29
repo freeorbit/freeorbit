@@ -1,15 +1,15 @@
 # App test data: launch
 
 Flows: First run, Resume a paused journey
-Covers: APP-01, APP-02, APP-10, APP-11, APP-46.
+Covers: APP-01, APP-02, APP-10, APP-11, APP-46, APP-47.
 The flow's rules: R-APP-17.
 
 ## Datasets
 
 ### DS-APP-1. Launch states
 
-Covers: APP-01, APP-02, APP-10, APP-11, APP-46
-Starts from: `app-empty`, `app-catalog`, `app-setup-look`, `app-setup-comfort`, `app-setup-updates`, `app-setup-assistant`, `app-small`, `app-uplink-mid-step`, `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled`, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume`, `app-paused-waiting-resume`
+Covers: APP-01, APP-02, APP-10, APP-11, APP-46, APP-47
+Starts from: `app-empty`, `app-catalog`, `app-support-due`, `app-support-given`, `app-setup-look`, `app-setup-comfort`, `app-setup-updates`, `app-setup-assistant`, `app-small`, `app-uplink-mid-step`, `app-paused-off`, `app-paused-waiting`, `app-paused-uninstalled`, `app-paused-resume`, `app-paused-catalog`, `app-paused-off-resume`, `app-paused-waiting-resume`
 
 | | |
 | --- | --- |
@@ -30,6 +30,8 @@ Each state that sets a choice made it in Settings, then quit the app for real (R
 | `app-setup-comfort` | `app-setup-look`, then the setup left at Comfort and quit (APP-46.12) |
 | `app-setup-updates` | `app-setup-look`, then left at Updates, the update check off |
 | `app-setup-assistant` | `app-setup-look`, then left at the assistant note |
+| `app-support-due` | `app-catalog`, the first run 40 days back and a job finished since, so the support card is due (APP-47) |
+| `app-support-given` | `app-catalog`, then I already gave (APP-47) |
 | `app-uplink-mid-step` | `app-small`, Uplink last used, 6 items committed, the 7th edited, not committed |
 | `app-paused-off` | `app-small`, Uplink last used, then turned off |
 | `app-paused-waiting` | `app-small`, Uplink last used, off and waiting on a new line |

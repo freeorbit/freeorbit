@@ -1,4 +1,4 @@
-import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -11,9 +11,10 @@ import {
   JOBS,
   type JobSnapshot,
 } from "@freeorbit/plugin-client";
-import { ASSISTANT_LIMITS, Button, ErrorLine, Icon, linkClass, PaneHandle, Progress, Tooltip, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
+import { ASSISTANT_LIMITS, Button, ErrorLine, HelpStrip, Icon, linkClass, PaneHandle, Progress, Tooltip, usePaneWidth, widthVar } from "@freeorbit/ui-kit";
 
 import { useAppState } from "../app/appState.tsx";
+import { useSupport } from "../app/support.tsx";
 import { findPlugin } from "../plugins.ts";
 import { RestoredNote } from "../parts/DataDialogs.tsx";
 import { AppLogo } from "./AppLogo.tsx";
@@ -310,6 +311,7 @@ function Sidebar({ collapsed }: { collapsed: boolean }) {
       </Place>
 
       <div className={styles.spacer} />
+      <SupportCard collapsed={collapsed} />
       <Place name="Settings" collapsed={collapsed}>
         <Link to="/settings" aria-label={collapsed ? "Settings" : undefined} {...linkProps}>
           <Icon name="settings" size="large" />
@@ -317,6 +319,51 @@ function Sidebar({ collapsed }: { collapsed: boolean }) {
         </Link>
       </Place>
     </nav>
+  );
+}
+
+/**
+ * app-support-card and app-support-rail (APP-47, D-APP-147): the yearly support
+ * card above Settings, when the core says it is due; in the rail, its heart
+ * alone. Support Freeorbit and the heart open About's Support group.
+ */
+function SupportCard({ collapsed }: { collapsed: boolean }) {
+  const { state, change, busy, error } = useSupport();
+  const navigate = useNavigate();
+  if (!state?.due) return null;
+  const open = () => void navigate(settingsLink("about"));
+  if (collapsed) {
+    return (
+      <Place name="Support Freeorbit" collapsed>
+        <Link {...settingsLink("about")} aria-label="Support Freeorbit" {...linkProps}>
+          <Icon name="support" size="large" tone="accent" />
+        </Link>
+      </Place>
+    );
+  }
+  return (
+    <div className={styles.support}>
+      <HelpStrip
+        icon="support"
+        title="Freeorbit is free"
+        actions={
+          <>
+            <Button variant="primary" size="small" onClick={open}>
+              Support Freeorbit
+            </Button>
+            <Button variant="quiet" size="small" disabled={busy} onClick={() => change(() => commands.supportNotNow())}>
+              Not now
+            </Button>
+            <Button variant="text" size="small" disabled={busy} onClick={() => change(() => commands.setSupportGiven(true))}>
+              I already gave
+            </Button>
+          </>
+        }
+      >
+        No ads, no investors. If it helped you, help keep it going.
+      </HelpStrip>
+      <ErrorLine text={error} />
+    </div>
   );
 }
 

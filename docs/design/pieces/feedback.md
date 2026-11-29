@@ -61,7 +61,9 @@ A short explanation at the top of a step (APP-23), in the info tone.
 | Title | A strong "About ..." line |
 | Body | One or two lines, secondary text, `--font-size-small` |
 | Hide | A small text [Button](controls.md#button) at the right |
+| Actions | Optional: a row of small Buttons under the body, wrapping in a narrow place, `--space-2` apart. A strip with actions has no Hide (D-DS-187) |
 
+- **Support.** The yearly support card (APP-47) is a HelpStrip with the `support` icon, a heart in the accent, and Actions.
 - **Hidden.** Once hidden, a small text Button, "About this step", brings it back. The app remembers the choice.
 - **A look sets** `--help-border`, `--help-radius` (default `--radius`), `--help-padding`, and `--help-fill`. By default the border mixes 45% of the info color into the surface, and the fill 12%.
 

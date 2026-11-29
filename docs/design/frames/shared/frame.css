@@ -163,6 +163,15 @@ a {
   flex: 1;
 }
 
+/* The yearly support card above Settings, and its heart alone in the rail (APP-47). */
+.shell-support {
+  margin: 0 0 var(--space-2);
+}
+
+.shell-support-heart .i {
+  color: var(--color-accent);
+}
+
 /* Status bar along the bottom of the window, as in Dolphin. It shows the
    running job and its progress, or "Nothing running". */
 .statusbar {

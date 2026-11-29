@@ -90,7 +90,8 @@
   text-decoration: none;
 }
 
-.link :is(svg, :global(.i)) {
+/* With no weight of its own, so an icon's tone, such as Support's accent, wins (UI-046). */
+:where(.link) :where(svg, :global(.i)) {
   color: var(--color-text-secondary);
 }
 
@@ -115,7 +116,7 @@
   background: var(--color-accent-soft);
 }
 
-.active :is(svg, :global(.i)) {
+:where(.active) :where(svg, :global(.i)) {
   color: var(--color-text);
 }
 
@@ -126,6 +127,12 @@
 .spacer {
   flex: 1;
 }
+
+/* The yearly support card above Settings (APP-47). */
+.support {
+  margin-bottom: var(--space-2);
+}
+
 
 /* The page header's room for the toggle: its width and a gap. */
 .clearToggle {

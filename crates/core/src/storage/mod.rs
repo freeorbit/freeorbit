@@ -132,6 +132,10 @@ mod released_migrations {
         "b902ccea695ce5a7",
         // Chunk CH-69: setup_step, existing installs done (D-APP-145).
         "2ad92a1c9ab7db98",
+        // Chunk CH-52: the support card's choices and instants (D-APP-148).
+        "d99f2f7a9a61bb5d",
+        // Chunk CH-52: an earlier install's first run starts at the update (D-APP-149).
+        "5923794d1059d7e3",
     ];
 
     #[test]

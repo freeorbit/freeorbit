@@ -79,6 +79,31 @@ export const helpStrip: PieceSamples = {
     { title: "shown", span: 2, node: shownHelp },
     { title: "Hide, hover", span: 2, node: shownHelp, show: ["button", "hover"] },
     ...states("hidden", <HelpStrip hidden onHide={nothing} onShow={nothing}>Not shown.</HelpStrip>, "hover pressed"),
+    {
+      title: "support, with Actions (D-DS-187)",
+      span: 2,
+      node: (
+        <HelpStrip
+          icon="support"
+          title="Freeorbit is free"
+          actions={
+            <>
+              <Button variant="primary" size="small">
+                Support Freeorbit
+              </Button>
+              <Button variant="quiet" size="small">
+                Not now
+              </Button>
+              <Button variant="text" size="small">
+                I already gave
+              </Button>
+            </>
+          }
+        >
+          No ads, no investors. If it helped you, help keep it going.
+        </HelpStrip>
+      ),
+    },
   ],
 };
 

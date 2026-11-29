@@ -8,6 +8,8 @@
 //   data-title-bar  system for the system's frame; otherwise the window's own
 //                 buttons are drawn in its top right corner, as the app draws
 //                 them (D-DS-173), on every frame, data-shell="none" too.
+//   data-support  card for the yearly support card above Settings (APP-47); in
+//                 the rail it is only its heart.
 //   data-jobs     JSON list of [title, meta, percent, state] for running jobs, state
 //                 "paused" for a paused one, shown in
 //                 the status bar along the bottom, as in Dolphin
@@ -48,6 +50,12 @@
       : `<span class="i i-loader-circle busy"></span><span>${words}</span>${more}<span class="push">${pct}%</span><div class="fo-Progress-bar"><span class="fo-Progress-progress" style="width:${pct}%"></span></div>`;
   }
 
+  // The yearly support card (APP-47): a HelpStrip with its Actions part; in the rail, its heart alone.
+  function supportCard(inRail) {
+    if (inRail) return `<a class="shell-link shell-support-heart" aria-label="Support Freeorbit"><span class="i lg i-heart"></span></a>`;
+    return `<aside class="fo-HelpStrip-strip shell-support"><span class="fo-HelpStrip-icon"><span class="i md i-heart"></span></span><div class="fo-HelpStrip-copy"><div class="fo-HelpStrip-title">Freeorbit is free</div><p class="fo-HelpStrip-body">No ads, no investors. If it helped you, help keep it going.</p><div class="fo-HelpStrip-actions"><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small">Support Freeorbit</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Not now</button><button type="button" class="fo-Button-button fo-Button-text fo-Button-small">I already gave</button></div></div></aside>`;
+  }
+
   const shell = document.createElement("aside");
   shell.className = rail ? "shell rail" : "shell";
   shell.innerHTML = `
@@ -57,6 +65,7 @@
     <div class="shell-gap"></div>
     ${link("catalog", "layout-grid", "Catalog")}
     <div class="shell-spacer"></div>
+    ${body.dataset.support === "card" ? supportCard(rail) : ""}
     ${link("settings", "settings", "Settings")}`;
   body.prepend(shell);
 

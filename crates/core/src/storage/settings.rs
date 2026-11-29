@@ -53,6 +53,11 @@ pub const RESTORED_FROM: Setting = Setting::state("restored_backup_made_at");
 pub const LAST_UPDATE_CHECK: Setting = Setting::state("last_update_check_at");
 pub const DOWNLOADING_MODEL: Setting = Setting::state("downloading_model_id");
 pub const SETUP_STEP: Setting = Setting::state("setup_step");
+pub const SUPPORT_NOTICE_ON: Setting = Setting::choice("is_support_notice_on", "1");
+pub const SUPPORT_GIVEN: Setting = Setting::choice("is_support_given", "0");
+pub const FIRST_RUN: Setting = Setting::state("first_run_at");
+pub const FIRST_JOB_DONE: Setting = Setting::state("first_job_done_at");
+pub const SUPPORT_NOT_NOW: Setting = Setting::state("support_not_now_at");
 
 /// Make the single rows, so every read finds them. Run when the file opens.
 pub(crate) fn ensure_rows(conn: &Connection) -> Result<(), CoreError> {
