@@ -3,16 +3,12 @@ import { ErrorLine, ListDetail, PageHeader, Pill, SectionLabel, SelectableRow } 
 
 import { findPlugin } from "../../plugins.ts";
 import { DeleteDialog, UninstallDialog } from "./CatalogDialogs.tsx";
+import { LATER } from "./later.ts";
 import { pluginNote } from "./catalogParts.ts";
 import { PluginDetail } from "./PluginDetail.tsx";
 import { useCatalogActions } from "./useCatalogActions.ts";
 import styles from "./Catalog.module.css";
 
-// Shown on the frame, not plugins. They cannot be selected or installed. A placeholder until a plugin's Step 1 picks the next one: docs/log/open-questions.md, "Which plugins come after Downlink" (UI-012).
-const LATER = [
-  { name: "Leave Google Drive", detail: "Not built yet." },
-  { name: "Leave Google Photos", detail: "Not built yet." },
-];
 
 const INSTALL_LEAD =
   "Plugins that help you leave a service. Pick one to see what it will use before you install it.";
