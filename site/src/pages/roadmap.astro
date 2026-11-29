@@ -1,0 +1,43 @@
+---
+// The roadmap (D-APP-136): the five lists of docs/app/roadmap.md, as written
+// there, with no dates. Ideas are the catalog's Coming later.
+import Base from "../layouts/Base.astro";
+import Orbit from "../components/Orbit.astro";
+import * as links from "../links";
+import { roadmap } from "../appData";
+
+const notes: Record<string, string> = {
+  Done: "In the app today.",
+  Now: "Being worked on, for the launch.",
+  Next: "Planned, after the launch.",
+  Later: "Wanted, not yet planned in detail.",
+  Ideas: "Plugins being considered. Ideas, not promises.",
+};
+---
+<Base title="Roadmap" description="Where Freeorbit is going: what is done, what is being worked on, and what comes next, with no dates.">
+  <header class="hero night page-hero">
+    <Orbit />
+    <div class="wrap">
+      <p class="eyebrow">Roadmap</p>
+      <h1>Where Freeorbit is going</h1>
+      <p class="lead">No dates, only direction. It changes as we learn what people need, so tell us what you would use.</p>
+    </div>
+  </header>
+
+  <div class="wrap doc">
+    <div class="roadmap">
+      {roadmap.map((section) => (
+        <section class="card roadmap-group" aria-labelledby={`roadmap-${section.title.toLowerCase()}`}>
+          <h2 id={`roadmap-${section.title.toLowerCase()}`}>{section.title}</h2>
+          <p class="roadmap-note">{notes[section.title]}</p>
+          <ul>
+            {section.items.map((item) => (
+              <li>{item.lead && <strong>{item.lead}</strong>} {item.rest}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <p class="more"><a href={links.newIssue}>Suggest a plugin or a change <span aria-hidden="true">→</span></a></p>
+  </div>
+</Base>

@@ -114,6 +114,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [research/naming.md](research/naming.md) | How naming works, why "Freeorbit" should change, name directions with collision checks, and how plugins are named. |
 | [research/theming-analysis.md](research/theming-analysis.md) | What a look could not reach in the UI on 2026-11-08, and the suggested token tiers and rules for looks and themes. |
 | [research/next-plugin.md](research/next-plugin.md) | Candidate concepts for the second plugin, compared against the vision. |
+| [research/roadmap.md](research/roadmap.md) | Candidates for the public roadmap, 2026-11-29: shipped, launch, planned, ranked plugin ideas, and what it must not say (CH-68). |
 | [research/data-requests.md](research/data-requests.md) | The rights, deadlines, and existing tools behind the Data requests plugin, and the questions they raise for its Step 1. |
 | [research/repeated-words.md](research/repeated-words.md) | Words the frames repeat, 2026-11-26: which an icon could carry, which can go, and which keep their words. |
 | [research/workflow-kit-project-kinds.md](research/workflow-kit-project-kinds.md) | Suggestions for the workflow kit: project kinds, a three-way split of test-data work, categorised rules, tables for edge cases, and what the Guides tab pilot found. |
@@ -136,6 +137,7 @@ Append-only records that grow every chunk. Never read one whole: `pnpm doc:find 
 | [app/media-capture.md](app/media-capture.md) | The capture script: the shot list, the hidden display, and re-shooting media/ for the README, site, and video. |
 | [app/launch-direction.md](app/launch-direction.md) | What the README, website, and videos say and show: the headline, the landing page's sections, and the hero loop's and explainer's scenes, each picture named in media/shots.json. |
 | [app/website.md](app/website.md) | freeorbit.org: where its source lives, its pages, its rules, and how a merge builds and publishes it beside the update feed. |
+| [app/roadmap.md](app/roadmap.md) | The public roadmap, with no dates: Done, Now, Next, Later, and Ideas, which freeorbit.org shows as written, and their sources (D-APP-136). |
 | [app/app-testing.md](app/app-testing.md) | Freeorbit's part of agent app testing: checks, build, scenarios, test services, and stubs, read by the kit's `app-testing` skill. |
 | [app/project-structure.md](app/project-structure.md) | Step 3: the repo layout level by level, and the dependency rules between levels. |
 | [app/test-data/README.md](app/test-data/README.md) | Step 3: the App test-data folder, written blind from the overview, stories, and flows, with the index of its flow areas. |

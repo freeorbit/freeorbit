@@ -5,6 +5,7 @@
 import Base from "../layouts/Base.astro";
 import Orbit from "../components/Orbit.astro";
 import Download from "../components/Download.astro";
+import Step from "../components/Step.astro";
 import Shot from "../components/Shot.astro";
 import Clip from "../components/Clip.astro";
 import { providerTable, providersChecked, uplink, uplinkUses } from "../appData";
@@ -27,38 +28,22 @@ import { providerTable, providersChecked, uplink, uplinkUses } from "../appData"
         <p>Each part shows its size up front, and remembers where you stopped.</p>
       </div>
       <ol class="steps">
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Prepare</h3>
-            <p>Bring in your mail from a Google Takeout archive, with no password, or from Gmail over IMAP with an app password. See the size of the job, choose your new provider, and set up the new account.</p>
-          </div>
-          <Shot name="uplink-provider" alt="Choosing a provider: each one with its privacy, price, own domain, encryption, and storage." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Move</h3>
-            <p>Your mail is copied into the new mailbox, or saved as a file you import, and so are your contacts and calendars. Then Freeorbit checks the counts, turns on forwarding with you, and lists your filters and labels to set up again.</p>
-          </div>
-          <Clip name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Accounts</h3>
-            <p>A scan of your mail finds the services tied to your old address, most important first, with the reasons. Change your email on each with its guide, mark what you did, and tell your contacts your new address.</p>
-          </div>
-          <Clip name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">4</span>
-            <h3>Finish</h3>
-            <p>Watch for services you missed, take a final Google backup, then keep Gmail unused with forwarding on, or open Google's own page to delete it.</p>
-          </div>
-          <Shot name="uplink-finish" alt="Finish: the watch for services you missed, the final backup, and the choice to keep Gmail dormant or delete it." />
-        </li>
+        <Step title="Prepare">
+          <p>Bring in your mail from a Google Takeout archive, with no password, or from Gmail over IMAP with an app password. See the size of the job, choose your new provider, and set up the new account.</p>
+          <Shot slot="media" name="uplink-provider" alt="Choosing a provider: each one with its privacy, price, own domain, encryption, and storage." />
+        </Step>
+        <Step title="Move">
+          <p>Your mail is copied into the new mailbox, or saved as a file you import, and so are your contacts and calendars. Then Freeorbit checks the counts, turns on forwarding with you, and lists your filters and labels to set up again.</p>
+          <Clip slot="media" name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
+        </Step>
+        <Step title="Accounts">
+          <p>A scan of your mail finds the services tied to your old address, most important first, with the reasons. Change your email on each with its guide, mark what you did, and tell your contacts your new address.</p>
+          <Clip slot="media" name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
+        </Step>
+        <Step title="Finish">
+          <p>Watch for services you missed, take a final Google backup, then keep Gmail unused with forwarding on, or open Google's own page to delete it.</p>
+          <Shot slot="media" name="uplink-finish" alt="Finish: the watch for services you missed, the final backup, and the choice to keep Gmail dormant or delete it." />
+        </Step>
       </ol>
     </div>
   </section>

@@ -6,6 +6,7 @@ import Clip from "../components/Clip.astro";
 import Shot from "../components/Shot.astro";
 import Orbit from "../components/Orbit.astro";
 import Download from "../components/Download.astro";
+import Step from "../components/Step.astro";
 import Icon from "../components/Icon.astro";
 import * as links from "../links";
 import { downlink, ideas, providerList, uplink } from "../appData";
@@ -68,30 +69,18 @@ import { downlink, ideas, providerList, uplink } from "../appData";
         <p>Freeorbit does the moving with you, on your own computer, and remembers where you left off.</p>
       </div>
       <ol class="steps">
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">1</span>
-            <h3>Pick a service</h3>
-            <p>Each job is a plugin. Before you install one, it shows what it will use and what it can do.</p>
-          </div>
-          <Shot name="catalog" alt="Freeorbit's catalog: Uplink installed, with what it will use and the tools it can use, and Downlink ready to install." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">2</span>
-            <h3>Move your data</h3>
-            <p>Your mail, contacts, and calendar copy to the provider you chose, or are saved as files you import, then Freeorbit checks the copy landed. Gmail is not changed.</p>
-          </div>
-          <Clip name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
-        </li>
-        <li class="step">
-          <div class="step-text">
-            <span class="step-num" aria-hidden="true">3</span>
-            <h3>Update everything tied to it</h3>
-            <p>Freeorbit finds the services tied to your old address in your mail, most important first, with a guide where there is one. Tick them off as you go, stop any time, and pick up days later.</p>
-          </div>
-          <Clip name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
-        </li>
+        <Step title="Pick a service">
+          <p>Each job is a plugin. Before you install one, it shows what it will use and what it can do.</p>
+          <Shot slot="media" name="catalog" alt="Freeorbit's catalog: Uplink installed, with what it will use and the tools it can use, and Downlink ready to install." />
+        </Step>
+        <Step title="Move your data">
+          <p>Your mail, contacts, and calendar copy to the provider you chose, or are saved as files you import, then Freeorbit checks the copy landed. Gmail is not changed.</p>
+          <Clip slot="media" name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
+        </Step>
+        <Step title="Update everything tied to it">
+          <p>Freeorbit finds the services tied to your old address in your mail, most important first, with a guide where there is one. Tick them off as you go, stop any time, and pick up days later.</p>
+          <Clip slot="media" name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
+        </Step>
       </ol>
     </div>
   </section>
@@ -169,7 +158,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
           </article>
         ))}
       </div>
-      <p class="reveal more"><a href={links.newIssue}>Suggest a plugin <span aria-hidden="true">→</span></a></p>
+      <p class="reveal more"><a href="/roadmap/">See the roadmap <span aria-hidden="true">→</span></a> · <a href={links.newIssue}>Suggest a plugin <span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 

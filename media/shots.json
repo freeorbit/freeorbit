@@ -59,5 +59,6 @@
   { "name": "uplink-cap", "kind": "shot", "size": "1200x760", "reach": "gmail-gtab-first-open › go #/plugins/uplink/accounts › click Guides › click \"Fetch\"" },
   { "name": "downlink-handover", "kind": "shot", "size": "1200x760", "reach": "downlink-handover-once › go #/plugins/downlink/prepare › click Companies" },
   { "name": "assistant-settings", "kind": "shot", "size": "1200x760", "reach": "gmail-model-local › go #/settings/assistant" },
-  { "name": "look-breeze", "kind": "shot", "size": "1200x760", "reach": "gmail-updates-midway › go #/settings/appearance › click Breeze › go #/plugins/uplink/accounts › click Netflix" }
+  { "name": "look-breeze", "kind": "shot", "size": "1200x760", "reach": "gmail-updates-midway › go #/settings/appearance › click Breeze › go #/plugins/uplink/accounts › click Netflix" },
+  { "name": "uplink-accounts", "kind": "shot", "size": "1200x760", "reach": "gmail-updates-midway › go #/plugins/uplink/accounts › click Netflix" }
 ]

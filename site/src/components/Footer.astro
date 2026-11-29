@@ -14,8 +14,9 @@ const year = new Date().getFullYear();
         <h2>Get it</h2>
         <ul>
           <li><a href="/download/">Download</a></li>
+          <li><a href="/tour/">Tour</a></li>
           <li><a href={links.changelog}>Changelog</a></li>
-          <li><a href={links.docs}>Docs</a></li>
+          <li><a href="/docs/">Docs</a></li>
         </ul>
       </div>
       <div>
@@ -31,6 +32,8 @@ const year = new Date().getFullYear();
         <h2>Join in</h2>
         <ul>
           <li><a href="/why/">Why Freeorbit</a></li>
+          <li><a href="/roadmap/">Roadmap</a></li>
+          <li><a href="/press/">Press kit</a></li>
           <li><a href="/contribute/">Contribute</a></li>
           <li><a href="/#donate">Donate</a></li>
           <li><a href={`mailto:${links.hello}`}>{links.hello}</a></li>
@@ -39,7 +42,7 @@ const year = new Date().getFullYear();
     </div>
     <p class="fine">
       © {year} the Freeorbit contributors. The app is free software under the GPL. This site has no trackers, no cookies, and nothing from another company.
-      Gmail and Google are trademarks of Google LLC. Freeorbit is not made by, or affiliated with, Google.
+      {links.trademark}
     </p>
   </div>
 </footer>

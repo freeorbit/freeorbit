@@ -4,6 +4,8 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-136 | 2026-11-29 | The roadmap is docs/app/roadmap.md, read by the site: Done, Now (the launch), three Next, six Later, and four ideas, which the catalog's Coming later lists too. | Ken, 2026-11-29, roadmap page, from docs/research/roadmap.md: no dates, nothing the docs rule out; one source cannot drift. | active |
+| D-APP-135 | 2026-11-29 | CH-68 writes seven user docs as plain Astro pages, Starlight later; a Back and Next tour; a dateless roadmap from research; a press kit of words, facts, logo, and shots. | Ken, 2026-11-29, ch68-start page: eight pages need no search or translation yet, and the site's policy stays strict; the roadmap gets its own doc in the repo. | active |
 | D-APP-134 | 2026-11-29 | CH-67 adds /uplink/, /downlink/, and /assistant/ pages and a Make it yours section, with seven new still shots and no sample chat. | Ken, 2026-11-29, ch67-plan page: each section maps to a story; a canned reply could promise more than a real model gives. | active |
 | D-APP-133 | 2026-11-29 | Until CH-53 the site says the app is a release candidate; Downlink's page says its letters await a legal reading; site ideas follow the app's Coming later. | Ken, 2026-11-29: GitHub links cannot open yet, and a visitor relying on a letter should know its status. | active |
 | D-APP-132 | 2026-11-29 | The site stays in step: its build reads plugin names, providers, and Coming later from app data, a check fails stale counts, and chunk end asks about site lines. | Ken, 2026-11-29: most of the 13 drifts were lists and counts a build could read; wording needs a person. | active |

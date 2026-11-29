@@ -300,6 +300,15 @@
   order: 2;
 }
 
+.step {
+  counter-increment: step;
+}
+
+/* The step's number, counted by .steps' counter (MOD-381). */
+.step-num::before {
+  content: counter(step);
+}
+
 .step-num {
   display: inline-grid;
   place-items: center;

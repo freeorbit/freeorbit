@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { LATER } from "../../apps/desktop/src/routes/catalog/later.ts";
-import { listOf, pluginFacts, pluginUses, providerNames, providerRows } from "./appFacts.ts";
+import { listOf, pluginFacts, pluginUses, providerNames, providerRows, roadmapSections } from "./appFacts.ts";
 
 const root = join(import.meta.dirname, "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 const pages = join(root, "site", "src", "pages");
 const pageText = () =>
   readdirSync(pages, { recursive: true })
-    .filter((f) => String(f).endsWith(".astro"))
+    .filter((f) => /\.(astro|md)$/.test(String(f)))
     .map((f) => [String(f), readFileSync(join(pages, String(f)), "utf8")] as const);
 
 test("each plugin's name and summary come from its manifest", () => {
@@ -48,4 +48,15 @@ test("a plugin's lines and the providers' facts are read whole from the app's fi
   assert.equal(rows.length, providerNames(read("plugins/uplink/data/providers.toml")).length);
   for (const row of rows) assert.ok(row.privacy && row.price && row.domain && row.encryption && row.storage, row.name);
   assert.ok(rows.some((row) => row.copy === "A file you import") && rows.some((row) => row.copy === "Copied by Freeorbit"));
+});
+
+// D-APP-136: the roadmap's five lists are what the site shows, and its Ideas
+// are the catalog's Coming later, word for word.
+test("the roadmap has its five lists, and its ideas are the catalog's Coming later", () => {
+  const sections = roadmapSections(read("docs/app/roadmap.md"));
+  assert.deepEqual(sections.map((section) => section.title), ["Done", "Now", "Next", "Later", "Ideas"]);
+  for (const section of sections) assert.ok(section.items.length > 0, `${section.title} is empty`);
+  const ideas = sections.find((section) => section.title === "Ideas")?.items ?? [];
+  assert.deepEqual(ideas.map((idea) => idea.lead.replace(/\.$/, "")), LATER.map((idea) => idea.name));
+  assert.deepEqual(ideas.map((idea) => idea.rest), LATER.map((idea) => idea.about));
 });

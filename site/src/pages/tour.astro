@@ -1,0 +1,58 @@
+---
+// The click-through tour (D-APP-125, D-APP-135): a move in real screens, one
+// at a time. Each step is an anchor, so Back and Next are plain links that
+// work without a script and by keyboard; site.ts adds the arrow keys. With no
+// step in the address, the first shows.
+import Base from "../layouts/Base.astro";
+import Download from "../components/Download.astro";
+import Shot from "../components/Shot.astro";
+import { downlink, uplink } from "../appData";
+
+const steps = [
+  { shot: "first-run", title: "Your data stays here", text: "The first screen says what Freeorbit does with your data: it stays on this computer, leaves only when you say so, and nothing tracks you." },
+  { shot: "catalog", title: "Pick a plugin", text: "Each job is a plugin. Before you install one, it lists what it will use and where it connects." },
+  { shot: "uplink-archive", title: `${uplink.name}: bring in your mail`, text: "Pick the files of a Google Takeout archive. No password, and Gmail is not changed." },
+  { shot: "uplink-provider", title: "Choose a provider", text: "Each one with the same five facts, and nothing scored. You pick." },
+  { shot: "uplink-move", title: "Move your mail", text: "Choose the folders and where each goes, then start the copy. It keeps going if you leave the page." },
+  { shot: "uplink-check", title: "Check the copy", text: "The counts that arrived, beside what was in Gmail, so you know nothing was lost." },
+  { shot: "uplink-accounts", title: "Change your email on each service", text: "Most important first, each with its guide where there is one. Mark what you did as you go." },
+  { shot: "uplink-guides", title: "Guides, found with Claude if you want", text: "With your own key and a cap you set. Each guide arrives marked Not checked." },
+  { shot: "uplink-tell", title: "Tell your contacts", text: "One email to each person you pick, from your new mailbox, only after you confirm." },
+  { shot: "uplink-finish", title: "Finish", text: "Watch for services you missed, take a final backup, then keep Gmail dormant or delete it on Google's own page." },
+  { shot: "downlink-handover", title: `${downlink.name}: from your checklist`, text: "Send the services you found to Downlink, matched to the list of privacy contacts." },
+  { shot: "downlink-letter", title: "Ask what they hold", text: "Downlink writes the request the law gives you. You send it yourself." },
+  { shot: "downlink-deadline", title: "Keep every deadline", text: "The due date worked out from the law, then a reminder or a complaint if they are late." },
+];
+const id = (i: number) => `step-${i + 1}`;
+---
+<Base title="Tour" description="A tour of Freeorbit in real screens: a move off Gmail, one step at a time, then asking companies what they hold.">
+  <div class="wrap tour" data-tour>
+    <header class="page-head">
+      <p class="eyebrow">Tour</p>
+      <h1>A move, one screen at a time</h1>
+      <p>Real screens from the app, in the order of a move. Use Back and Next, or the arrow keys.</p>
+    </header>
+    <ol class="tour-steps">
+      {steps.map((step, i) => (
+        <li class="tour-step" id={id(i)} aria-labelledby={`${id(i)}-title`}>
+          <div class="tour-text">
+            <p class="eyebrow">Step {i + 1} of {steps.length}</p>
+            <h2 id={`${id(i)}-title`}>{step.title}</h2>
+            <p>{step.text}</p>
+            <nav class="tour-nav" aria-label="Tour">
+              {i > 0 ? <a class="btn" href={`#${id(i - 1)}`} data-tour-back>Back</a> : <span />}
+              {i < steps.length - 1 ? <a class="btn btn-primary" href={`#${id(i + 1)}`} data-tour-next>Next</a> : <a class="btn btn-primary" href="/download/">Get Freeorbit</a>}
+            </nav>
+          </div>
+          <Shot name={step.shot} alt={step.title} />
+        </li>
+      ))}
+    </ol>
+  </div>
+  <section class="section section-raised closing" aria-labelledby="closing-title">
+    <div class="wrap">
+      <h2 id="closing-title">Take your digital life back</h2>
+      <Download center />
+    </div>
+  </section>
+</Base>
