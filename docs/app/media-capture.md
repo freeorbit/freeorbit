@@ -1,6 +1,6 @@
 # Media capture
 
-How the shots and clips in `media/` are made from the real app, for the README, the website, and the video (CH-48, D-APP-116).
+How the shots, clips, and videos in `media/` are made from the real app, for the README and the website (CH-48, D-APP-116).
 
 ## Run it
 
@@ -38,6 +38,16 @@ It needs `Xvfb` and `ffmpeg` ([tools.md](../workflow/tools.md)), and the debug b
 - **Take a Reach from a screen list.** The screen lists (`docs/app/design/screens.md` and each plugin's) already hold a Reach for every screen.
 - **Live services need time.** A scenario that starts GreenMail, such as `gmail-overview-running-live`, needs `wait 8000` before the server answers.
 - **Synthetic data only.** Every scenario is built from `tools/testdata`, so no shot holds a real person's mail or name.
+
+## The videos
+
+`pnpm media:video` makes the hero loop and the explainer from what the capture took (D-APP-137); `pnpm media:video hero-loop` makes only the one named. It needs `ffmpeg` and `chromium`, and takes about two minutes for both.
+
+- **The script is data.** `media/videos.json` lists each video's scenes in order: a shot or a clip from `media/shots.json` by `from`, or a title `card` with an optional `sub` line, each with its `seconds`, its `words` drawn on screen or its `label` shown above its captions instead (D-APP-141), and its `caption`.
+- **Nothing sits still.** A shot zooms in slowly over its scene, with `perspective` so it glides rather than wobbles ([troubleshooting](../log/troubleshooting.md)), a clip plays faster to fit it, and each scene fades into the next (D-APP-130).
+- **The site's look.** Headless Chromium draws the cards and words in the site's colours, read from `site/src/styles/tokens.css`, and in Noto Sans. The words sit low on a black box with a soft blue glow and rise as they fade in (D-APP-142).
+- **What it writes.** `media/<name>-<theme>.mp4`; for the explainer, its captions as `media/explainer.vtt` and its poster as `media/explainer-dark.webp`; for the loop, `media/hero-loop.webp` for the README, held under 10 MB.
+- **Make them again** after a capture changes a screen they show, and look at them before committing.
 
 ## The social preview
 

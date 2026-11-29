@@ -93,8 +93,9 @@ import { providerTable, providersChecked, uplink, uplinkUses } from "../appData"
       <div class="doc-body">
         <h2>What it uses</h2>
         <ul>{uplinkUses.uses.map((line) => <li>{line}</li>)}</ul>
-        <h3>Where it connects, only when you start it</h3>
+        <h3>Where it connects</h3>
         <ul>{uplinkUses.connects.map((line) => <li>{line}</li>)}</ul>
+        <p>Each one only once you start that step. Once your new mailbox is connected, the watch for services you missed signs in to it when the app opens, then every 15 minutes while it is open, until you stop the watch.</p>
         <h3>What it keeps on this computer</h3>
         <ul>{uplinkUses.keeps.map((line) => <li>{line}</li>)}</ul>
         <h3>What the assistant can do here, if you turn it on</h3>

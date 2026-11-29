@@ -1,18 +1,61 @@
 ---
+import Icon from "./Icon.astro";
+
+// The top bar's links (D-APP-138): plain links, and menus that open a short
+// list with a line under each. A menu is a <details>, so it works without a
+// script; site.ts closes one when another opens, on Escape, or a click away.
+// Flat, for the phone menu, a menu's links show under its name as a group.
+export type NavItem =
+  | { href: string; label: string }
+  | { label: string; items: { href: string; label: string; note: string }[] };
+
 interface Props {
-  items: { href: string; label: string }[];
+  items: NavItem[];
   here: string;
+  flat?: boolean;
 }
-const { items, here } = Astro.props;
+const { items, here, flat = false } = Astro.props;
 ---
 <ul class="nav-links">
   {
-    items.map((i) => (
-      <li>
-        <a href={i.href} aria-current={here === i.href ? "page" : undefined}>
-          {i.label}
-        </a>
-      </li>
-    ))
+    items.map((i) =>
+      "items" in i && flat ? (
+        <li class="nav-group">
+          <span>{i.label}</span>
+          <ul>
+            {i.items.map((sub) => (
+              <li>
+                <a href={sub.href} aria-current={here === sub.href ? "page" : undefined}>{sub.label}</a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ) : "items" in i ? (
+        <li>
+          <details class="nav-drop">
+            <summary>
+              {i.label}
+              <Icon name="chevron" />
+            </summary>
+            <ul class="nav-panel">
+              {i.items.map((sub) => (
+                <li>
+                  <a href={sub.href} aria-current={here === sub.href ? "page" : undefined}>
+                    {sub.label}
+                    <small>{sub.note}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ) : (
+        <li>
+          <a href={i.href} aria-current={here === i.href ? "page" : undefined}>
+            {i.label}
+          </a>
+        </li>
+      ),
+    )
   }
 </ul>

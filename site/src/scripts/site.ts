@@ -1,8 +1,10 @@
-// The site's one script: the theme toggle, calm reveals, the steps lighting up,
-// the hero loop, and the download button for the visitor's system. It talks to
-// nothing but this site.
+// The site's one script: the theme toggle, the top bar's menus, the
+// explainer's captions, calm reveals, the steps lighting up, the clips and the
+// hero loop, the download button for the visitor's system, and the tour's
+// arrow keys. It talks to nothing but this site.
 
 import { latestRelease } from "../links.ts";
+import { splitCue } from "./cue.ts";
 import { feedVersion, installerFrom, type System } from "./feed.ts";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -33,6 +35,88 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-theme-t
   });
 }
 showTheme();
+
+// The top bar's menus (D-APP-138) ------------------------------------------
+// Each is a <details>, so it opens with no script; this closes the others when
+// one opens, and all of them on Escape or a click outside.
+
+const menus = [...document.querySelectorAll<HTMLDetailsElement>(".nav-drop, .nav-menu")];
+
+function closeMenus(except?: HTMLDetailsElement) {
+  for (const menu of menus) {
+    if (menu !== except && !menu.contains(except ?? null)) menu.open = false;
+  }
+}
+
+for (const menu of menus) {
+  menu.addEventListener("toggle", () => {
+    if (menu.open) closeMenus(menu);
+  });
+}
+document.addEventListener("click", (event) => {
+  if (!menus.some((menu) => menu.contains(event.target as Node))) closeMenus();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const open = menus.find((menu) => menu.open);
+  if (!open) return;
+  closeMenus();
+  open.querySelector("summary")?.focus();
+});
+
+// The explainer's captions (D-APP-142) -------------------------------------
+// The track stays on but hidden, and its lines show in the words' own look.
+// In full screen the browser draws them, since nothing else shows there. The
+// poster and the captions load only as the video nears the window, as the
+// clips do (PERF-097).
+
+for (const video of document.querySelectorAll<HTMLVideoElement>("[data-explainer]")) {
+  const track = video.textTracks[0];
+  const cue = video.parentElement?.querySelector<HTMLElement>("[data-cue]");
+  if (!track || !cue) continue;
+  const full = () => document.fullscreenElement === video;
+  const [label, text] = [document.createElement("small"), document.createElement("span")];
+  cue.append(label, text);
+  const show = () => {
+    const line = track.mode === "hidden" ? (track.activeCues?.[0] as VTTCue | undefined) : undefined;
+    const { label: name, sentence } = splitCue(line?.text ?? "");
+    label.textContent = name ?? "";
+    label.hidden = !name;
+    text.textContent = sentence;
+    cue.hidden = !line;
+  };
+  let started = false;
+  const place = () => {
+    if (started && track.mode !== "disabled") track.mode = full() ? "showing" : "hidden";
+    show();
+  };
+  const start = () => {
+    if (started) return;
+    started = true;
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    track.mode = "hidden";
+    place();
+  };
+  if ("IntersectionObserver" in window) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        start();
+        near.disconnect();
+      },
+      { rootMargin: "400px 0px" },
+    );
+    near.observe(video);
+  } else start();
+  video.addEventListener("play", start);
+  track.addEventListener("cuechange", show);
+  // Turned on from the player's menu, the captions show in the words' look again.
+  video.textTracks.addEventListener("change", () => {
+    if (track.mode === "showing" && !full()) track.mode = "hidden";
+    show();
+  });
+  document.addEventListener("fullscreenchange", place);
+}
 
 // Calm reveals, and the steps lighting up as they scroll in ----------------
 

@@ -5,6 +5,7 @@
 // step in the address, the first shows.
 import Base from "../layouts/Base.astro";
 import Download from "../components/Download.astro";
+import Explainer from "../components/Explainer.astro";
 import Shot from "../components/Shot.astro";
 import { downlink, uplink } from "../appData";
 
@@ -32,6 +33,7 @@ const id = (i: number) => `step-${i + 1}`;
       <h1>A move, one screen at a time</h1>
       <p>Real screens from the app, in the order of a move. Use Back and Next, or the arrow keys.</p>
     </header>
+    <div class="watch"><Explainer /></div>
     <ol class="tour-steps">
       {steps.map((step, i) => (
         <li class="tour-step" id={id(i)} aria-labelledby={`${id(i)}-title`}>

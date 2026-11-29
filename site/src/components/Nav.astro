@@ -1,20 +1,34 @@
 ---
 import Icon from "./Icon.astro";
 import icon from "../../../apps/desktop/src-tauri/icons/icon.svg?url";
-import NavLinks from "./NavLinks.astro";
+import NavLinks, { type NavItem } from "./NavLinks.astro";
 import * as links from "../links";
+import { downlink, uplink } from "../appData";
 
+// D-APP-138: what people come for is one click away, the rest in two menus.
 const here = Astro.url.pathname;
-const items = [
-  { href: "/#how", label: "How it works" },
-  { href: "/#plugins", label: "Plugins" },
-  { href: "/assistant/", label: "Assistant" },
-  { href: "/why/", label: "Why" },
-  { href: "/privacy/", label: "Privacy" },
+const items: NavItem[] = [
+  { href: "/tour/", label: "Tour" },
+  {
+    label: "Plugins",
+    items: [
+      { href: "/uplink/", label: uplink.name, note: "Leave Gmail at your own pace" },
+      { href: "/downlink/", label: downlink.name, note: "Ask companies what they hold" },
+      { href: "/assistant/", label: "The assistant", note: "Optional, local or cloud" },
+    ],
+  },
   { href: "/docs/", label: "Docs" },
-  { href: links.repo, label: "Source" },
-  { href: "/contribute/", label: "Contribute" },
+  { href: "/privacy/", label: "Privacy" },
   { href: "/#donate", label: "Donate" },
+  {
+    label: "More",
+    items: [
+      { href: "/why/", label: "Why Freeorbit", note: "The problem and the promises" },
+      { href: "/roadmap/", label: "Roadmap", note: "Where it is going" },
+      { href: "/contribute/", label: "Contribute", note: "Help build it" },
+      { href: "/press/", label: "Press kit", note: "Words, logo, screenshots" },
+    ],
+  },
 ];
 ---
 <header class="nav">
@@ -23,8 +37,9 @@ const items = [
     <NavLinks items={items} here={here} />
     <details class="nav-menu">
       <summary class="icon-btn" aria-label="Menu"><Icon name="menu" /></summary>
-      <NavLinks items={items} here={here} />
+      <NavLinks items={items} here={here} flat />
     </details>
+    <a class="icon-btn" href={links.repo} aria-label="The source on GitHub" title="The source on GitHub"><Icon name="github" /></a>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme" hidden>
       <span data-when="dark"><Icon name="sun" /></span>
       <span data-when="light"><Icon name="moon" /></span>

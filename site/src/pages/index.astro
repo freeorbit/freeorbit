@@ -1,11 +1,11 @@
 ---
 // The landing page, in the order of D-APP-119 with D-APP-123's sections added.
-// The explainer (section 6) waits for CH-51 (D-APP-126).
 import Base from "../layouts/Base.astro";
 import Clip from "../components/Clip.astro";
 import Shot from "../components/Shot.astro";
 import Orbit from "../components/Orbit.astro";
 import Download from "../components/Download.astro";
+import Explainer from "../components/Explainer.astro";
 import Step from "../components/Step.astro";
 import Icon from "../components/Icon.astro";
 import * as links from "../links";
@@ -23,7 +23,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
           Free (GPL)<span class="dot" aria-hidden="true">·</span>No account<span class="dot" aria-hidden="true">·</span>No tracking<span class="dot" aria-hidden="true">·</span>Works offline
         </p>
       </div>
-      <Clip name="uplink-copying" poster="first-run" label="Freeorbit copying a Gmail archive to a new provider, with the count of messages climbing." />
+      <Clip name="hero-loop" poster="uplink-archive" label="Freeorbit moving a Gmail archive and every service tied to it, then asking companies what they hold." />
     </div>
   </section>
 
@@ -184,7 +184,18 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section section-raised" aria-labelledby="open-title">
+  <section class="section section-raised" id="watch" aria-labelledby="watch-title">
+    <div class="wrap">
+      <div class="section-head center reveal">
+        <p class="eyebrow">See it working</p>
+        <h2 id="watch-title">The whole move in two minutes</h2>
+        <p>Real screens from the app, with captions and no sound.</p>
+      </div>
+      <div class="watch reveal"><Explainer /></div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="open-title">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Built in the open</p>
@@ -212,7 +223,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section" id="faq" aria-labelledby="faq-title">
+  <section class="section section-raised" id="faq" aria-labelledby="faq-title">
     <div class="wrap">
       <div class="section-head center reveal">
         <p class="eyebrow">Questions</p>
@@ -268,7 +279,7 @@ import { downlink, ideas, providerList, uplink } from "../appData";
     </div>
   </section>
 
-  <section class="section section-raised" id="donate" aria-labelledby="help-title">
+  <section class="section" id="donate" aria-labelledby="help-title">
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow">Help out</p>

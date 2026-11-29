@@ -150,6 +150,49 @@
   object-fit: cover;
 }
 
+/* The explainer, wide but not the page's full width */
+.watch {
+  max-width: 60rem;
+  margin-inline: auto;
+  margin-bottom: var(--space-7);
+}
+
+/* The explainer's captions, in the words' look: a black box with a blue glow (D-APP-142) */
+.explainer-stage {
+  position: relative;
+}
+
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: 13%;
+  max-width: 70%;
+  transform: translateX(-50%);
+  padding: 0.3em 0.8em 0.35em;
+  border-radius: var(--radius-large);
+  background: var(--caption-box);
+  box-shadow: var(--caption-glow);
+  /* The film is dark in either theme, so its captions are too. */
+  color-scheme: dark;
+  color: var(--color-text);
+  font-size: clamp(0.7rem, 1.3vw, 0.9rem);
+  line-height: 1.4;
+  font-weight: var(--font-weight-strong);
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.8);
+  pointer-events: none;
+}
+
+.cue small {
+  display: block;
+  margin-bottom: 0.15em;
+  color: var(--color-accent);
+  font-size: 0.72em;
+  font-weight: var(--font-weight-strong);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .window .play {
   position: absolute;
   right: var(--space-3);

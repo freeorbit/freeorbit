@@ -152,6 +152,72 @@ a {
   color: var(--color-text);
 }
 
+/* A top-bar menu (D-APP-138): its name opens a panel of links, each with a line. */
+
+.nav-drop {
+  position: relative;
+}
+
+.nav-drop summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.nav-drop summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-drop summary:hover,
+.nav-drop[open] summary,
+.nav-drop:has([aria-current="page"]) summary {
+  color: var(--color-text);
+}
+
+.nav-drop summary svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  transition: transform var(--motion-quick) ease;
+}
+
+.nav-drop[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.nav-panel {
+  position: absolute;
+  left: calc(-1 * var(--space-3));
+  top: calc(100% + var(--space-3));
+  min-width: 17rem;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.nav-links .nav-panel a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text);
+}
+
+.nav-links .nav-panel a:hover,
+.nav-links .nav-panel a[aria-current="page"] {
+  background: var(--color-page);
+}
+
+.nav-panel small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
 .nav-menu {
   display: none;
 }
@@ -198,6 +264,18 @@ a {
     display: block;
     padding: var(--space-2) var(--space-3);
     font-size: var(--font-size-body);
+  }
+
+  .nav-group > span {
+    display: block;
+    padding: var(--space-3) var(--space-3) var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-small);
+  }
+
+  .nav-group ul {
+    list-style: none;
+    padding: 0;
   }
 }
 

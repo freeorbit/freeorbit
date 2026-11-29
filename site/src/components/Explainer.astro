@@ -1,0 +1,21 @@
+---
+// The explainer (D-APP-137): about two minutes of the real app, with title
+// cards and captions, no words drawn on the film and no sound (D-APP-141). The
+// film loads only when played; site.ts sets its poster and captions as it nears
+// the window (PERF-097) and draws the captions in the caption box (D-APP-142).
+// With no script it plays with no poster, its captions in the player's menu.
+// Made by `pnpm media:video` from media/videos.json.
+import video from "../../../media/explainer-dark.mp4?url";
+import poster from "../../../media/explainer-dark.webp?url";
+import captions from "../../../media/explainer.vtt?url";
+---
+<figure class="window explainer">
+  <div class="window-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="explainer-stage">
+  <video data-explainer controls preload="none" playsinline data-poster={poster} width="1200" height="760" aria-label="A two-minute film of Freeorbit: leaving Gmail with Uplink, asking companies what they hold with Downlink, and the optional assistant.">
+    <source src={video} type="video/mp4" />
+    <track kind="captions" src={captions} srclang="en" label="English" />
+  </video>
+  <p class="cue" data-cue hidden aria-hidden="true"></p>
+  </div>
+</figure>
