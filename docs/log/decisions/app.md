@@ -4,6 +4,7 @@ Decisions in app that are in force, newest on top. Cite one by its ID, and find 
 
 | ID | Date | Decision | Why | Status |
 | --- | --- | --- | --- | --- |
+| D-APP-143 | 2026-11-29 | The README gains a links bar under the pitch, a short FAQ matching the site's, and Build from source; the site's fact check reads it too. | Ken, CH-65: the fuller README points on to the site for guides, and states no provider or idea by hand. | active |
 | D-APP-142 | 2026-11-29 | The videos' words and the explainer's captions sit low and centred on a black box at 85% with a soft blue glow, rising as they fade in. | Ken, CH-51: the frosted box let the app show through, so text and app were hard to tell apart; a promo needs them clearly separate. | active |
 | D-APP-141 | 2026-11-29 | The explainer draws no words on the video: each caption leads with its scene's label, small and blue, then the sentence; no voice. The hero loop keeps its words. | Ken, CH-51: two lines of text at once are hard to follow; one box keeps the chapter and the sentence together. | active |
 | D-APP-140 | 2026-11-29 | The hero loop may be up to 1 MB; the 400 KB first-view budget covers the page and its poster, which show before the loop plays. | Ken, CH-51: a sharp loop beats a soft one; the poster shows meanwhile, about 0.7 s on 10 Mbit/s. | active |

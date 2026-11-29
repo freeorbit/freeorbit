@@ -1,6 +1,6 @@
 # Review findings
 
-Last reviewed: f5704fd2 on 2026-11-29, diff, plus uncommitted changes.
+Last reviewed: d15a7f4b on 2026-11-29, diff, plus uncommitted changes.
 Deep reviewed: f5704fd2 on 2026-11-29, plus uncommitted changes.
 Deferred: none.
 
@@ -8,7 +8,9 @@ Deferred: none.
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-None.
+| Range | Date | Mode |
+| --- | --- | --- |
+| `74661e66..d15a7f4b` and uncommitted | 2026-11-29 | diff |
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -90,6 +92,7 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-384](#mod-384) | Low | fixed | The README's FAQ answers are copied from the site's, with no check that they match | README.md:27 |
 | [STD-025](#std-025) | Low | fixed | The README's animated hero loop has no size budget besides GitHub's 10 MB maximum | tools/capture/video.mjs:251 |
 | [PERF-097](#perf-097) | Low | fixed | The explainer's poster and captions load with the home page, eight sections above it | site/src/components/Explainer.astro:14 |
 | [CMT-102](#cmt-102) | Low | fixed | The site script's header lists half of what it does, and the explainer's comment still mentions words on screen | site/src/scripts/site.ts:1 |
@@ -1063,6 +1066,23 @@ Three groups, by what is left to do:
 | Decision | Stays deferred: Needs a real localized Takeout to know the folder names; nothing to fix without it. Ken's triage, 2026-11-19. |
 
 ## Fixed, waiting for review
+
+### MOD-384
+
+**The README's FAQ answers are copied from the site's, with no check that they match**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-65, 2026-11-29: appFacts.test.ts checks each sentence of the README's answers is in the site's FAQ; tried with one word changed, it fails. |
+| Found | 2026-11-29 |
+| Evidence | README.md's answers on deleting Gmail, passwords, and the assistant repeat site/src/pages/index.astro:234-264 word for word, both typed by hand; appFacts.test.ts checks the README only for provider and idea names. |
+| Why it matters | Privacy statements now live in two places; if one changes, the other goes stale with no test failing. |
+| Suggestion | A test in appFacts.test.ts that each sentence of the README's answers appears in the site's FAQ, or cut the README's answers to links. |
+| Decision | Accept, add a test in CH-65, 2026-11-29. |
 
 ### STD-025
 

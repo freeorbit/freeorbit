@@ -57,4 +57,6 @@ About 100 seconds of real screens with hand-written captions, no voice and no mu
 
 ## The README
 
-The order from [launch-prep.md](../research/launch-prep.md#readme): the headline, the hero loop as an animated WebP linking to the explainer (D-APP-137), Download, why it exists with the privacy promise, what it does with `uplink-move` and `downlink-request` in light and dark, Support development, Contributing, Licence, Trademarks.
+The order from [launch-prep.md](../research/launch-prep.md#readme): the headline, a links bar to the site (D-APP-143), the hero loop as an animated WebP linking to the explainer (D-APP-137), Download, why it exists with the privacy promise, what it does with `uplink-move` and `downlink-request` in light and dark, supported systems, a short FAQ matching the site's, Build from source, Support development, Contributing, Licence, Trademarks.
+
+The site's fact check reads the README, so it names no provider or Coming later idea by hand.
