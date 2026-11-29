@@ -9,15 +9,48 @@
 </head>
 <body data-nav="settings">
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-  </header>
-  <div class="vstack" style="width: 100%; max-width: 760px; margin: 0 auto">
-    <div class="ghost" style="height: 96px"></div>
-    <div class="ghost" style="height: 140px"></div>
-    <div class="ghost" style="height: 240px"></div>
-  </div>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Data</span></span></nav>
+<h1 class="fo-PageHeader-title">Data</h1>
+<p class="fo-PageHeader-barLead">Where your data is kept, and its backups.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-hard-drive md"></span>Storage and backup</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Data folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span class="app-Settings-path"><span class="i i-folder"></span>/tmp/freeorbit-agent/data/org.freeorbit.desktop</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Change</button></div>
+</div>
+<div class="fo-FormRow-note">659 KB used.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-database-backup"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div>
+</div>
+<div class="fo-FormRow-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div>
+</div>
+</div>
+</section>
+<div class="fo-ConfirmDialog-overlay"><div class="fo-ConfirmDialog-dialog" role="alertdialog" aria-modal="true"><div class="fo-ConfirmDialog-titleRow"><h2 id="confirm-title" class="fo-ConfirmDialog-title">Back up your data</h2>
+</div>
+<p class="app-DialogText-lead app-Catalog-dialogLead">Choose a passphrase of at least 12 characters. It locks the backup file, and you need it to restore.</p>
+<div class="app-DataDialogs-fields"><div class="fo-FormRow-row"><span class="fo-FormRow-label">Passphrase:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-DataDialogs-input" aria-label="Passphrase" autocomplete="off" spellcheck="false" type="password" value="dlph-test-passphrase"></div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Again:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-DataDialogs-input" aria-label="Again" autocomplete="off" spellcheck="false" type="password" value="dlph-test-passphrase"></div>
+</div>
+</div>
+</div>
+<p class="app-DialogText-keptLabel app-Catalog-keptLabel">In the backup</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Your settings</li>
+<li>What your plugins saved, and where your move stands</li>
+</ul>
+<p class="app-DialogText-plainLabel app-Catalog-keptLabel">Not in the backup</p>
+<ul class="fo-Box-inset app-DialogText-consequence app-Catalog-consequence"><li>Your passwords and API keys. After a restore, the app lists each one to connect again.</li>
+</ul>
+<p class="app-DataDialogs-note">The app does not keep this passphrase. If you lose it, nobody can open the backup.</p>
+<div class="fo-ConfirmDialog-actions"><button type="button" class="fo-Button-button fo-Button-quiet">Cancel</button><button type="button" class="fo-Button-button fo-Button-primary"><span class="i i-database-backup"></span>Choose where to save</button></div>
+</div>
+</div>
+</div>
+</div>
+</div>
 </main>
 
 <div class="fo-ConfirmDialog-overlay">

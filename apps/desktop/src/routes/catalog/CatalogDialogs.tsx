@@ -64,7 +64,7 @@ export function DeleteDialog({
   return (
     <ConfirmDialog title={`Delete ${name} data?`} confirmLabel="Delete data" busy={busy} onConfirm={onConfirm} onCancel={onCancel}>
       <p className={styles.dialogLead}>
-        This cannot be undone. If you want to come back to this move later, back it up first in Settings.
+        This cannot be undone. If you want to come back to this move later, back it up first in Settings, under Data.
       </p>
       <p className={styles.removedLabel}>Deleted from this computer</p>
       <ul className={insetClass(false, styles.consequence)}>

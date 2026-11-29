@@ -20,6 +20,7 @@ import { AppLogo } from "./AppLogo.tsx";
 import { AssistantPanel } from "./assistant/AssistantPanel.tsx";
 import { HandoverDialog } from "./HandoverDialog.tsx";
 import styles from "./Shell.module.css";
+import { settingsLink } from "../routes/settings/sections.ts";
 
 // The owner of jobs that are the app's, not a plugin's.
 const APP_JOBS = "app";
@@ -215,10 +216,10 @@ function jobWords(job: JobSnapshot): string {
 
 /** A running job in the status bar, as a link to its page. */
 function JobLink({ job }: { job: JobSnapshot }) {
-  // A job that belongs to the app, such as a model download, is shown in Settings.
+  // The app's one job, the model download, is shown in Settings, under Assistant.
   if (job.pluginId === APP_JOBS) {
     return (
-      <Link to="/settings" className={linkClass("quiet", styles.job)}>
+      <Link {...settingsLink("assistant")} className={linkClass("quiet", styles.job)}>
         {jobWords(job)}
       </Link>
     );

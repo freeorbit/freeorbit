@@ -74,6 +74,35 @@ export const FREEORBIT_GLYPHS = {
   ],
 } as const satisfies Partial<Record<IconName, readonly GlyphShape[]>>;
 
+/** The window's own buttons (D-DS-173): not concepts, so not in the icon
+ *  map. Each is drawn two ways, Freeorbit's own and Breeze's, after KDE's
+ *  Breeze window buttons, with its thinner line. */
+const THIN = { "stroke-width": "1.5" } as const;
+
+export const WINDOW_GLYPHS = {
+  minimize: {
+    own: [["path", { d: "M6.5 12h11" }]],
+    standard: [["path", { d: "m6.5 9.5 5.5 5.5 5.5-5.5", ...THIN }]],
+  },
+  maximize: {
+    own: [["rect", { x: "6.5", y: "6.5", width: "11", height: "11", rx: "2.5" }]],
+    standard: [["path", { d: "m6.5 14.5 5.5-5.5 5.5 5.5", ...THIN }]],
+  },
+  restore: {
+    own: [
+      ["rect", { x: "6.5", y: "9", width: "8.5", height: "8.5", rx: "2" }],
+      ["path", { d: "M9.5 6.5h6A2.5 2.5 0 0 1 18 9v6" }],
+    ],
+    standard: [["path", { d: "M12 6.5 17.5 12 12 17.5 6.5 12Z", ...THIN }]],
+  },
+  close: {
+    own: [["path", { d: "m7 7 10 10M17 7 7 17" }]],
+    standard: [["path", { d: "m7 7 10 10M17 7 7 17", ...THIN }]],
+  },
+} as const satisfies Record<string, { own: readonly GlyphShape[]; standard: readonly GlyphShape[] }>;
+
+export type WindowGlyphName = keyof typeof WINDOW_GLYPHS;
+
 /** The SVG markup of one glyph's shapes, for a data URL. */
 export function glyphMarkup(shapes: readonly GlyphShape[]): string {
   return shapes

@@ -51,6 +51,7 @@ The frames a page puts content in: a panel, a well, and framed rows.
 | `WindowedList` | A long list drawn by the page's own markup, such as a `ul` of rows with no frame (D-DS-138) | Only the rows in view are built; the page's rows keep their tags and classes<br>• The rows not built are held by an empty row marked `data-gap`<br>• A page's row rule passes over that row |
 
 - **A long table** builds only its rows in view with `useRowWindow` and two `TableGap` rows (Table).
+- **Rows' ends.** The first and last rows round their outer corners with the frame's, less its line, so a selected row's inside line and fill are never cut (D-DS-178).
 - **One layer.** A panel does not hold another panel. Inside one, use `Panel inner`, an `Inset`, or `Rows`.
 - **A look sets** `--panel-border`, `--panel-radius`, `--panel-padding`, `--panel-fill`, `--panel-shadow`, `--inset-radius`, `--inset-padding`, `--inset-fill`, `--rows-border`, `--rows-radius`, and `--rows-fill`.
 

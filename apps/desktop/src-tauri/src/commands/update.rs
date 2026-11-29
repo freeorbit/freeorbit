@@ -35,6 +35,12 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(10);
 const STALL_LIMIT: Duration = Duration::from_secs(60);
 /// How often the watch looks for a stall.
 const STALL_CHECK: Duration = Duration::from_secs(5);
+/// The most an update download may bring, many times the largest installer:
+/// past it, or a declared size past it, the download is given up (SEC-120).
+const MAX_DOWNLOAD: u64 = 512 * 1024 * 1024;
+/// Where every release's installers are, as tools/release/feed.mjs writes them.
+/// A release build downloads from nowhere else (SEC-120).
+const RELEASE_DOWNLOADS: &str = "https://github.com/freeorbit/freeorbit/releases/download/";
 /// The app key's public half, as the repo variable UPDATE_PUBLIC_KEY holds it.
 const UPDATE_PUBLIC_KEY: Option<&str> = Some("dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZBOUE2OEE5MDkyNzdFNjAKUldSZ2ZpY0pxV2lhYXNvd3NhbHpJby9DcG1KMTJZVVlvU29OUDBhU1ZKQm1QYmtFbVFNTGRNbloK");
 
@@ -187,43 +193,88 @@ pub async fn install_update(app: AppHandle) -> Result<(), CommandError> {
             message: "Check for the update again.".into(),
         });
     };
+    if !download_allowed(&update.download_url) {
+        return Err(CommandError {
+            message:
+                "The update came from an address the app does not trust, so it was not downloaded."
+                    .into(),
+        });
+    }
     blocking(app.clone(), move |core| Ok(core.pause_all_jobs()?)).await?;
-    let failed = || CommandError {
-        message: "The update could not be installed, and nothing was changed. Try again later."
-            .into(),
+    // The jobs stay paused when the install fails: one the user paused before
+    // must not start again (ERR-095).
+    let failed = |why: &str| {
+        CommandError {
+        message: format!("{why}, and nothing was installed. Your jobs are paused: resume each from its page. Try again later."),
+    }
     };
-    let bytes = download_watched(&update, STALL_LIMIT)
-        .await
-        .ok_or_else(|| CommandError {
-            message: "The download stopped, and nothing was changed. Try again later.".into(),
-        })?
-        .map_err(|_| failed())?;
-    // The install checks the signature before it replaces anything.
-    update.install(bytes).map_err(|_| failed())?;
+    let bytes = match download_watched(&update, STALL_LIMIT, MAX_DOWNLOAD).await {
+        Download::Done(Ok(bytes)) => bytes,
+        Download::Done(Err(_)) => return Err(failed("The download failed")),
+        Download::Stalled => return Err(failed("The download stopped")),
+        Download::TooLarge => return Err(failed("The download was larger than any installer")),
+    };
+    // The install checks the signature over every byte before it replaces
+    // anything, so it runs on the blocking pool (PERF-094).
+    blocking_app(app.clone(), move |_| {
+        update
+            .install(bytes)
+            .map_err(|_| failed("The update could not be installed"))
+    })
+    .await?;
     restart(&app);
 }
 
-/// Download the update, or None once no bytes have come for `limit`, from
-/// the start or since the last chunk (PERF-092). Dropping the download stops
-/// it; nothing is installed until it has finished.
-async fn download_watched(
-    update: &Update,
-    limit: Duration,
-) -> Option<tauri_plugin_updater::Result<Vec<u8>>> {
+/// Whether a release build may download from this address: only the
+/// releases' own (SEC-120). A debug build takes the test feed's stand-in.
+fn download_allowed(url: &Url) -> bool {
+    cfg!(debug_assertions) || from_releases(url)
+}
+
+/// Whether an address is under the releases' own downloads, over https.
+fn from_releases(url: &Url) -> bool {
+    url.as_str().starts_with(RELEASE_DOWNLOADS)
+}
+
+/// How a watched download ended.
+enum Download {
+    Done(tauri_plugin_updater::Result<Vec<u8>>),
+    /// No bytes came for the stall limit (PERF-092).
+    Stalled,
+    /// More bytes came, or were declared, than any installer has (SEC-120).
+    TooLarge,
+}
+
+/// Download the update, giving it up once no bytes have come for `limit`,
+/// from the start or since the last chunk (PERF-092), or once more than `max`
+/// bytes have come or are declared (SEC-120). Dropping the download stops it;
+/// nothing is installed until it has finished.
+async fn download_watched(update: &Update, limit: Duration, max: u64) -> Download {
     let start = Instant::now();
     // When the last chunk came, in milliseconds from the start.
     let last = AtomicU64::new(0);
-    let heard = || {
+    let total = AtomicU64::new(0);
+    let heard = |chunk: usize, declared: Option<u64>| {
         let now = u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX);
         last.store(now, Ordering::Relaxed);
+        let chunk = u64::try_from(chunk).unwrap_or(u64::MAX);
+        let sum = total
+            .fetch_add(chunk, Ordering::Relaxed)
+            .saturating_add(chunk);
+        if declared.is_some_and(|size| size > max) || sum > max {
+            total.store(u64::MAX, Ordering::Relaxed);
+        }
     };
-    let mut download = std::pin::pin!(update.download(|_, _| heard(), || {}));
+    let mut download = std::pin::pin!(update.download(heard, || {}));
     let mut watch = std::pin::pin!(stall(start, &last, limit));
     std::future::poll_fn(|cx| {
         if let Poll::Ready(done) = download.as_mut().poll(cx) {
-            return Poll::Ready(Some(done));
+            return Poll::Ready(Download::Done(done));
         }
-        watch.as_mut().poll(cx).map(|()| None)
+        if total.load(Ordering::Relaxed) > max {
+            return Poll::Ready(Download::TooLarge);
+        }
+        watch.as_mut().poll(cx).map(|()| Download::Stalled)
     })
     .await
 }
@@ -276,5 +327,26 @@ mod tests {
         assert!(on_time(stall(Instant::now(), &silent, limit)).is_some());
         let heard_just_now = AtomicU64::new(u64::MAX);
         assert!(on_time(stall(Instant::now(), &heard_just_now, limit)).is_none());
+    }
+
+    // SEC-120: a release downloads only from the releases' own address.
+    #[test]
+    fn a_release_downloads_only_from_its_releases() {
+        let url = |text: &str| Url::parse(text).expect("an address");
+        assert!(from_releases(&url(
+            "https://github.com/freeorbit/freeorbit/releases/download/v1.0.0/Freeorbit.AppImage"
+        )));
+        assert!(!from_releases(&url(
+            "http://github.com/freeorbit/freeorbit/releases/download/v1.0.0/Freeorbit.AppImage"
+        )));
+        assert!(!from_releases(&url(
+            "https://example.com/freeorbit/releases/download/v1.0.0/Freeorbit.AppImage"
+        )));
+        assert!(!from_releases(&url(
+            "https://github.com/freeorbit/freeorbit/releases/download.example.com/x"
+        )));
+        assert!(!from_releases(&url(
+            "https://github.com/someone/freeorbit/releases/download/v1.0.0/x"
+        )));
     }
 }

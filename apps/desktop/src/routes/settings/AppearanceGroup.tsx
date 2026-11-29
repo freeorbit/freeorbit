@@ -149,8 +149,9 @@ function TitleBarRow({ titleBar, busy, onChange }: { titleBar: Look["titleBar"];
   );
 }
 
-// The Appearance group on app-settings and app-settings-custom. APP-22 is Light
-// or Dark and one accent, and APP-26 the rest of the look, each applied at once.
+// The Appearance section's groups on app-settings-appearance and app-settings-custom.
+// APP-22 is Light or Dark and one accent, and APP-26 the rest of the look, each
+// applied at once; APP-39 is the look and the title bar.
 export function AppearanceGroup({ busy, save }: SaveGroupProps) {
   const { state, reducedMotion: reduced } = useAppState();
 
@@ -161,69 +162,76 @@ export function AppearanceGroup({ busy, save }: SaveGroupProps) {
 
   const accentName = ACCENTS.find((item) => item.id === state.accent)?.label ?? "Blue";
 
-  return (
-    <GroupBox title="Appearance" icon="palette">
-      <LookPicker look={state.look.name} busy={busy} onPick={(value) => setLook("name", value)} />
-      <FormRow label="Theme" note="The app and every plugin use it.">
+  const row = (item: (typeof LOOK_ROWS)[number]) =>
+    item.key === "scheme" && !hasSchemes(state.look.name) ? (
+      <FormRow key={item.key} label={item.label} note="Deep orbit is the Freeorbit look's one scheme.">
+        <span className={styles.oneScheme}>Deep orbit</span>
+      </FormRow>
+    ) : (
+      <FormRow key={item.key} label={item.label} note={item.note}>
         <Segmented
-          label="Theme"
-          options={[
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-          ]}
-          value={state.appearance}
+          label={item.label}
+          options={item.options}
+          value={state.look[item.key]}
           disabled={busy}
-          onChange={(value) => choose(value as Appearance, state.accent)}
+          onChange={(value) => setLook(item.key, value)}
         />
       </FormRow>
-      <FormRow label="Accent" note="The main button and the selected item.">
-        <div className={styles.swatches} role="radiogroup" aria-label="Accent">
-          {ACCENTS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="radio"
-              aria-checked={state.accent === item.id}
-              aria-label={item.label}
-              className={styles.swatch}
-              disabled={busy}
-              onClick={() => choose(state.appearance, item.id)}
-            >
-              <span className={styles.dot} data-swatch={item.id} />
-            </button>
-          ))}
-          <span className={styles.accentName}>{accentName}</span>
-        </div>
-      </FormRow>
-      {LOOK_ROWS.map((row) =>
-        row.key === "scheme" && !hasSchemes(state.look.name) ? (
-          <FormRow key={row.key} label={row.label} note="Deep orbit is the Freeorbit look's one scheme.">
-            <span className={styles.oneScheme}>Deep orbit</span>
-          </FormRow>
-        ) : (
-          <FormRow key={row.key} label={row.label} note={row.note}>
-            <Segmented
-              label={row.label}
-              options={row.options}
-              value={state.look[row.key]}
-              disabled={busy}
-              onChange={(value) => setLook(row.key, value)}
-            />
-          </FormRow>
-        ),
-      )}
-      <MotionRow
-        motion={state.look.motion}
-        reduced={reduced}
-        busy={busy}
-        onChange={(on) => setLook("motion", on ? "reduce" : "full")}
-      />
-      <TitleBarRow titleBar={state.look.titleBar} busy={busy} onChange={(on) => setLook("titleBar", on ? "system" : "own")} />
+    );
+
+  // Three groups on the Appearance page, every row in view (D-DS-177).
+  return (
+    <>
+      <GroupBox title="Look and colour" icon="palette">
+        <LookPicker look={state.look.name} busy={busy} onPick={(value) => setLook("name", value)} />
+        <FormRow label="Theme" note="The app and every plugin use it.">
+          <Segmented
+            label="Theme"
+            options={[
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+            value={state.appearance}
+            disabled={busy}
+            onChange={(value) => choose(value as Appearance, state.accent)}
+          />
+        </FormRow>
+        <FormRow label="Accent" note="The main button and the selected item.">
+          <div className={styles.swatches} role="radiogroup" aria-label="Accent">
+            {ACCENTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                role="radio"
+                aria-checked={state.accent === item.id}
+                aria-label={item.label}
+                className={styles.swatch}
+                disabled={busy}
+                onClick={() => choose(state.appearance, item.id)}
+              >
+                <span className={styles.dot} data-swatch={item.id} />
+              </button>
+            ))}
+            <span className={styles.accentName}>{accentName}</span>
+          </div>
+        </FormRow>
+        {LOOK_ROWS.filter((item) => item.key === "scheme").map(row)}
+      </GroupBox>
+      <GroupBox title="Text and layout">{LOOK_ROWS.filter((item) => item.key !== "scheme").map(row)}</GroupBox>
+      <GroupBox title="Window and motion">
+        <MotionRow
+          motion={state.look.motion}
+          reduced={reduced}
+          busy={busy}
+          onChange={(on) => setLook("motion", on ? "reduce" : "full")}
+        />
+        <TitleBarRow titleBar={state.look.titleBar} busy={busy} onChange={(on) => setLook("titleBar", on ? "system" : "own")} />
+      </GroupBox>
       <FormRow label="" note="Puts every appearance choice back, theme and accent too.">
         <Button size="small" disabled={busy} onClick={() => void save(() => unwrap(commands.resetAppearance()))}>
           Reset to defaults
         </Button>
       </FormRow>
-    </GroupBox>
+    </>
   );
 }

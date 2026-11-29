@@ -11,8 +11,9 @@ use super::restart;
 /// it, as the saved Title bar says (APP-39.14). On Wayland a window cannot
 /// switch frames once open, so a change waits for the next launch (D-DS-176).
 /// With no data folder yet the app draws its own, the default. macOS keeps its
-/// own frame until a Mac can test the app's (Q-154).
-pub fn open_main(app: &AppHandle) -> tauri::Result<()> {
+/// own frame until a Mac can test the app's (Q-154). `still` holds motion
+/// still, for a debug build the test tools start.
+pub fn open_main(app: &AppHandle, still: bool) -> tauri::Result<()> {
     let Some(config) = app.config().app.windows.first().cloned() else {
         return Ok(());
     };
@@ -21,9 +22,15 @@ pub fn open_main(app: &AppHandle) -> tauri::Result<()> {
         .and_then(|core| core.app_state().ok())
         .is_none_or(|state| state.look.title_bar == TitleBar::Own);
     let framed = cfg!(target_os = "macos") || !own;
-    let window = WebviewWindowBuilder::from_config(app, &config)?
-        .decorations(framed)
-        .build()?;
+    let builder = WebviewWindowBuilder::from_config(app, &config)?.decorations(framed);
+    // A debug build the test tools start holds still, so a screen is shot at
+    // rest, as its frame is drawn: no transition is caught halfway.
+    let builder = if still {
+        builder.initialization_script("document.documentElement.dataset.still = '';")
+    } else {
+        builder
+    };
+    let window = builder.build()?;
     keep_clicks(&window);
     Ok(())
 }

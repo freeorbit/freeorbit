@@ -1,8 +1,10 @@
 //! Which built-in look draws the app (APP-39), and the user's own choices on it
 //! (APP-26), on top of Light or Dark and the accent (APP-22): a color scheme,
-//! density, font, text size, corners, and Reduce motion. Each is
-//! a column of `app_setting`, whose default is the fresh install's. The shell sets each one
-//! as an attribute on the page root, and `tokens.css` swaps values for it.
+//! density, font, text size, corners, Reduce motion, and who draws the title
+//! bar (APP-39.14). Each is a column of `app_setting`, whose default is the
+//! fresh install's. The shell sets each but the title bar as an attribute on
+//! the page root, and `tokens.css` swaps values for it; the title bar is read
+//! once at launch, when the window is made (D-DS-176).
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -117,7 +119,7 @@ choice!(
     System = "system"
 );
 
-/// Every APP-26 choice together.
+/// Every APP-26 and APP-39 choice together.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Look {

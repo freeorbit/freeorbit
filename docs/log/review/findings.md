@@ -1,17 +1,14 @@
 # Review findings
 
-Last reviewed: e2455fb9 on 2026-11-29, diff, plus uncommitted changes.
-Deep reviewed: c739dc16 on 2026-11-29.
-Deferred: 1 times, last at 8aee933c on 2026-11-29.
+Last reviewed: afe68464 on 2026-11-29, diff, plus uncommitted changes.
+Deep reviewed: afe68464 on 2026-11-29.
+Deferred: none.
 
 ## Light runs
 
 Runs where Sonnet ran both blind passes and Opus verified. The next deep run covers them and clears this table.
 
-| Range | Date | Mode |
-| --- | --- | --- |
-| `d4d4caf1..e2455fb9` and uncommitted | 2026-11-29 | diff |
-| `d4d4caf1..d4d4caf1` and uncommitted | 2026-11-29 | diff |
+None.
 
 Rubric: [code-standards.md](../../workflow/code-standards.md). Process: the `code-review-ledger` skill.
 
@@ -29,21 +26,22 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
+| [MOD-371](#mod-371) | Low | deferred | The settings folder holds 16 code files, nine of them the Assistant section's | apps/desktop/src/routes/settings/ |
+| [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
+| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
+| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-345](#mod-345) | Low | deferred | Which tasks a guide run can pick is written in five places | plugins/uplink/backend/src/services/guide_store/store.rs:454 |
 | [MOD-322](#mod-322) | Low | deferred | SectionLabel's look is restyled in about 20 stylesheets | packages/ui-kit/src/content/SectionLabel/SectionLabel.module.css:1 |
 | [MOD-249](#mod-249) | Low | deferred | Ten more changed components are over 100 lines | apps/desktop/src/shell/assistant/AssistantPanel.tsx:124 |
 | [UI-040](#ui-040) | Low | deferred | A Review row is role=button and holds a checkbox | plugins/uplink/ui/src/pages/accounts/guides/Review.tsx:380 |
 | [MOD-346](#mod-346) | Low | deferred | The Claude stand-in's messages is 109 lines and repeats its JSON shapes | tools/testdata-base/src/stand_in/claude.rs:216 |
-| [MOD-279](#mod-279) | Low | deferred | specta_builder is 201 lines | apps/desktop/src-tauri/src/lib.rs |
 | [MOD-344](#mod-344) | Low | deferred | find_row and check_reply keep growing | plugins/uplink/backend/src/services/guides/list.rs:375 |
 | [TEST-066](#test-066) | Low | deferred | The Tooltip's close and placement rules (MOD-341's fix) have no test | packages/ui-kit/src/content/Tooltip/Tooltip.tsx:121 |
-| [PERF-083](#perf-083) | Low | accepted | The startup script has grown past the figure under Known costs | docs/app/hot-paths.md:67; .cache/review-scan/bundle-size.txt:12 |
 | [MOD-325](#mod-325) | Low | deferred | Grouping rows into runs of one key is written three times in Uplink | plugins/uplink/ui/src/pages/accounts/checklist/checklistRows.ts:40 |
 | [MOD-324](#mod-324) | Low | deferred | Checklist and Requests keep their own shut-groups state beside useShutGroups | plugins/uplink/ui/src/pages/accounts/checklist/useChecklistView.ts:18 |
 | [UI-038](#ui-038) | Low | deferred | Downlink's Late and due soon draws its own box around its Rows frame | plugins/downlink/ui/src/pages/overview/Overview.module.css:9 |
 | [MOD-323](#mod-323) | Low | deferred | Each page that draws Rows on a ul repeats the list reset, a tighter row gap, and a name-and-detail column | packages/ui-kit/src/layout/Box/Box.module.css:29 |
 | [UI-037](#ui-037) | Low | deferred | A confirm dialog's labelled consequence list is drawn two ways, and the app's copy lives in the catalog's stylesheet | apps/desktop/src/parts/DialogText.module.css:1 |
-| [ARCH-014](#arch-014) | Medium | deferred | Plugin pages type the shell's routes by hand | plugins/uplink/ui/src/pages/accounts/guides/NoClaude.tsx:24 |
 | [MOD-306](#mod-306) | Low | deferred | The numbered step row is written in three files and two stylesheets | plugins/uplink/ui/src/pages/move/MoveItemStep.tsx:188 |
 | [PERF-081](#perf-081) | Low | deferred | The checklist's grouped list rebuilds its entries on every render | plugins/uplink/ui/src/pages/accounts/checklist/Checklist.tsx:330 |
 | [MOD-316](#mod-316) | Low | deferred | The Tell message commands build the whole Tell tab to answer three fields | apps/desktop/src-tauri/src/commands/uplink/tell.rs:69 |
@@ -84,23 +82,85 @@ Three groups, by what is left to do:
 
 | ID | Severity | Status | Title | Where |
 | --- | --- | --- | --- | --- |
-| [CMT-096](#cmt-096) | Low | fixed | The gmail-suggest-ready builder has no comment | plugins/uplink/tools/testdata/src/suggest.rs:47 |
-| [MOD-366](#mod-366) | Low | fixed | start builds Shown twice, from SuggestService and from Sent, and Shown repeats SuggestService's two fields | plugins/uplink/backend/src/services/suggest/mod.rs:125 |
-| [PERF-092](#perf-092) | Low | fixed | Installing an update waits on the download with no timeout, after pausing every job | apps/desktop/src-tauri/src/commands/update.rs:180 |
-| [PERF-091](#perf-091) | Low | fixed | Accounts reads Claude's state from the keychain on every job change | plugins/uplink/ui/src/pages/accounts/checklist/useSuggestCategories.tsx:11 |
-| [SEC-119](#sec-119) | Low | fixed | A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw | plugins/uplink/backend/src/services/suggest/mod.rs:113 |
-| [PERF-093](#perf-093) | Low | fixed | Four site clips below the fold fetch on page load | site/src/components/Clip.astro:50 |
-| [UI-042](#ui-042) | Low | fixed | The milestone glow and the drawn ticks animate box-shadow and clip-path, but the motion rule says transform and opacity only | packages/ui-kit/src/tokens.css:189 |
-| [TEST-070](#test-070) | Low | fixed | a_new_install_starts_in_freeorbit repeats the fresh-install test to carry APP-39.2 | crates/core/src/storage/mod.rs:148 |
-| [CMT-095](#cmt-095) | Low | fixed | Three comments no longer hold after CH-57 and CH-58 | packages/ui-kit/src/looks/breeze.css:2 |
-| [MOD-362](#mod-362) | Low | fixed | The Freeorbit palette is written in the site's tokens.css and in the ui-kit's freeorbit.css, with nothing tying them | site/src/styles/tokens.css:11 |
-| [MOD-359](#mod-359) | Low | fixed | Two look rules are each decided twice in the shell, with no test | apps/desktop/src/routes/settings/AppearanceGroup.tsx:91 |
-| [DATA-006](#data-006) | Low | fixed | 0003-look-name.sql adds a column and fills it in the same migration | crates/core/migrations/0003-look-name.sql:8 |
-| [MOD-358](#mod-358) | Low | fixed | The core data model does not list look_motion, and its Migrations line stops at 0002 | docs/app/data-model.md:34 |
-| [PERF-090](#perf-090) | Low | fixed | Progress fills animate width on every update | packages/ui-kit/src/feedback/Progress/Progress.module.css:11 |
-| [UI-041](#ui-041) | Medium | fixed | The overviews draw Not started before their first read, so every done part glows each time the overview opens | plugins/uplink/ui/src/pages/overview/Overview.tsx:79 |
+| [MOD-370](#mod-370) | Low | fixed | Settings section addresses are plain strings at each shell caller | apps/desktop/src/shell/Shell.tsx:221 |
+| [ERR-095](#err-095) | Low | fixed | A failed or stalled update install leaves every job paused, and says nothing was changed | apps/desktop/src-tauri/src/commands/update.rs:190 |
+| [UI-043](#ui-043) | Low | fixed | Both overviews stay on Reading after a failed first read, with no Try again | plugins/uplink/ui/src/pages/overview/Overview.tsx:157 |
+| [MOD-369](#mod-369) | Low | fixed | Uplink's Sensitive data table does not list the run's copy of each service's name and domains | docs/plugins/uplink/data-model.md:94 |
+| [CMT-097](#cmt-097) | Low | fixed | Four comments no longer hold after CH-61 and the Settings sections | packages/ui-kit/src/tokens.css:4 |
+| [MOD-368](#mod-368) | Low | fixed | The window buttons' width is worked out in Shell's stylesheet from WindowButtons' layout | apps/desktop/src/shell/Shell.module.css:112 |
+| [MOD-367](#mod-367) | Low | fixed | The look's own-or-standard glyph swap is written twice, and the window glyphs sit outside Icon | apps/desktop/src/shell/WindowButtons.tsx:10 |
+| [PERF-095](#perf-095) | Low | fixed | Every resize event makes two IPC calls and a redraw of the window buttons | packages/plugin-client/src/desktop.ts:125 |
+| [SEC-120](#sec-120) | Low | fixed | An update download is read into memory with no size limit, from whatever address the feed names | apps/desktop/src-tauri/src/commands/update.rs:209 |
+| [PERF-094](#perf-094) | High | fixed | The update's install verifies and writes the whole installer on the async runtime | apps/desktop/src-tauri/src/commands/update.rs:202 |
 
 ## Open
+
+### MOD-371
+
+**The settings folder holds 16 code files, nine of them the Assistant section's**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-FOLDER |
+| Found | 2026-11-29 |
+| Evidence | Nine files serve only the Assistant section (AssistantGroup, ClaudeGroup, ClaudeConnect, ClaudeConnected, ClaudeSpend, CloudGroup, ToolServerRows, useAssistantModels, assistantNotes) beside the other sections' files. |
+| Why it matters | With each section its own page, a reader looking for the Assistant page has to pick its files out from the rest. |
+| Suggestion | Move the nine into settings/assistant/ in a commit of its own, with no re-export layer. |
+| Decision | Defer to a later tidy chunk, 2026-11-29. |
+
+### ARCH-014
+
+**Plugin pages type the shell's routes by hand**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Medium |
+| Confidence | medium |
+| Rule | project-structure.md:292 (a plugin never depends on the shell) |
+| Note | 2026-11-29 deep review: NoClaude.tsx:25 and GuidesTab.tsx:374 now also hard-code the section id, #/settings/assistant; a renamed id lands on General without an error. |
+| Found | 2026-11-26 |
+| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
+| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
+| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
+| Decision | Defer, 2026-11-26. |
+
+### MOD-279
+
+**specta_builder is 201 lines**
+
+| Field | Value |
+| --- | --- |
+| Status | deferred |
+| Severity | Low |
+| Confidence | low |
+| Rule | CS-FUNC |
+| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). 2026-11-29 deep review: specta_builder grew from 201 to 209 lines (lib.rs:30). |
+| Found | 2026-11-22 |
+| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
+| Why it matters | It grows with each command. |
+| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
+| Decision | Defer, 2026-11-22. |
+
+### PERF-083
+
+**The startup script has grown past the figure under Known costs**
+
+| Field | Value |
+| --- | --- |
+| Status | accepted |
+| Severity | Low |
+| Confidence | Medium |
+| Rule | PERF-START |
+| Note | 2026-11-29 deep review: index.js now 810.7 KB raw, 239.3 KB gzipped (was 770.7 / 228.5); hot-paths.md Known costs still says 718 KB; the cold parse and time to ready are still not measured. |
+| Found | 2026-11-26 |
+| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
+| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
+| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
+| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-345
 
@@ -185,23 +245,6 @@ Three groups, by what is left to do:
 | Suggestion | Add `error(kind, status, message)` and `reply(model, content, usage)` helpers, and move the stream branch into its own function. |
 | Decision | Defer to the next chunk that touches that code, 2026-11-28. |
 
-### MOD-279
-
-**specta_builder is 201 lines**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Low |
-| Confidence | low |
-| Rule | CS-FUNC |
-| Note | 2026-11-28: specta_builder is now 207 lines, with uplink_pick_guide_task added (lib.rs:235). |
-| Found | 2026-11-22 |
-| Evidence | lib.rs:30, 193 lines when last noted; never its own finding; the file is 479 lines. |
-| Why it matters | It grows with each command. |
-| Suggestion | Each area exports its command list and specta_builder joins them; settles whether a flat list is fine. |
-| Decision | Defer, 2026-11-22. |
-
 ### MOD-344
 
 **find_row and check_reply keep growing**
@@ -233,22 +276,6 @@ Three groups, by what is left to do:
 | Why it matters | Placement and the close rules are logic, and a regression in them would not be caught. |
 | Suggestion | Move the spot calculation into a pure function (box, window size, place to style) and test it as paneWidth is tested. |
 | Decision | Defer to a ui-kit chunk, 2026-11-27. |
-
-### PERF-083
-
-**The startup script has grown past the figure under Known costs**
-
-| Field | Value |
-| --- | --- |
-| Status | accepted |
-| Severity | Low |
-| Confidence | Medium |
-| Rule | PERF-START |
-| Found | 2026-11-26 |
-| Evidence | index.js is 770.7 KB raw, 228.5 KB gzipped; Known costs says 718 KB, parsed in 12 ms cold, ready at 93 ms. The ui-kit changes add one glyph and one small piece, too small for the 52.7 KB growth. |
-| Why it matters | The Known cost's trigger, lazy routes if startup nears its budget, is judged against an old number. |
-| Suggestion | Measure cold parse and time to ready on the current build and update the Known costs line; keep a per-chunk size in the bundle measure. |
-| Decision | Accept, measure in chunk 36, 2026-11-26. |
 
 ### MOD-325
 
@@ -328,22 +355,6 @@ Three groups, by what is left to do:
 | Evidence | The app draws a keptLabel/removedLabel/plainLabel p and an Inset ul (DataDialogs.tsx:79-87 and four more, UpdatesGroup.tsx:117-125, CatalogDialogs.tsx:69-80, PluginDetail.tsx:257-262), with DialogText.module.css composing from Catalog.module.css:173-220. Uplink's FinishBackup.tsx:111-121 and FinishRetire.tsx:214-233 draw the same block with spans in an Inset, and Finish.module.css:167-189 repeats the label rules with another margin. |
 | Why it matters | One dialog block written twice has drifted; in Uplink the lines are spans, so a screen reader hears no list; shared dialog text depends on one route's stylesheet. |
 | Suggestion | One ui-kit piece for a labelled consequence list (tone danger, kept or plain; items as the Inset well on a ul, D-DS-144), used in both places; drop DialogText's composes. |
-| Decision | Defer, 2026-11-26. |
-
-### ARCH-014
-
-**Plugin pages type the shell's routes by hand**
-
-| Field | Value |
-| --- | --- |
-| Status | deferred |
-| Severity | Medium |
-| Confidence | medium |
-| Rule | project-structure.md:292 (a plugin never depends on the shell) |
-| Found | 2026-11-26 |
-| Evidence | NoClaude.tsx:24 and GuidesTab.tsx:368 set window.location.hash = "#/settings"; SendTo.tsx:57 sets `#/plugins/${sent.to}`; seven page headers pass pluginHref={`#/plugins/${PLUGIN}`} (Downlink Requests.tsx:58, Prepare.tsx:102; Uplink Accounts.tsx:273, Finish.tsx:79, Move.tsx:183, Prepare.tsx:78). plugin-client offers only partHref, openPart and openAssistantPanel. |
-| Why it matters | A rename of /settings or the plugin route breaks these links silently, and a third-party plugin must copy the strings. |
-| Suggestion | Add openSettings() and pluginHref(id) beside partHref in plugin-client and use them at the nine call sites. |
 | Decision | Defer, 2026-11-26. |
 
 ### MOD-306
@@ -918,26 +929,9 @@ Three groups, by what is left to do:
 
 ## Fixed, waiting for review
 
-### CMT-096
+### MOD-370
 
-**The gmail-suggest-ready builder has no comment**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-29: fixed in CH-60: ready says what gmail-suggest-ready builds. |
-| Found | 2026-11-29 |
-| Evidence | pub(crate) fn ready has no doc line; its sibling run has one; the structure scan flags it. |
-| Why it matters | It is the one scenario builder here that does not say what state it builds. |
-| Suggestion | Add one line saying what it builds: Claude connected, and the service moved to Health. |
-| Decision | Accept, fix in CH-60, 2026-11-29. |
-
-### MOD-366
-
-**start builds Shown twice, from SuggestService and from Sent, and Shown repeats SuggestService's two fields**
+**Settings section addresses are plain strings at each shell caller**
 
 | Field | Value |
 | --- | --- |
@@ -945,186 +939,50 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | medium |
 | Rule | CS-MOD |
-| Note | 2026-11-29: fixed in CH-60: Shown has From<&SuggestService> and From<Sent>, and start builds both maps through them. |
+| Note | Fixed in CH-62, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | start writes Shown { name, domains } in two closures; Shown in store/suggestion.rs has the same fields as SuggestService. |
-| Why it matters | What was shown is written in two places, so a third field would need both closures and as_shown. |
-| Suggestion | Give Shown a From<&SuggestService> and a From<Sent>, or one helper both use. |
-| Decision | Accept, fix in CH-60, 2026-11-29. |
+| Evidence | Shell, FirstRun, Resume, and router pass section ids as string literals; the route's $section is typed string, and sectionOf falls back to General for an unknown id. |
+| Why it matters | A renamed section id lands these links on General with no type error and no failing test. |
+| Suggestion | A params.parse narrowing to SectionId, or a settingsLink(id: SectionId) helper. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
 
-### PERF-092
+### ERR-095
 
-**Installing an update waits on the download with no timeout, after pausing every job**
+**A failed or stalled update install leaves every job paused, and says nothing was changed**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-ERR |
+| Note | Fixed in CH-62, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | pause_all_jobs runs before the download; the stall and install-failure paths say nothing was changed and resume nothing, though the dialog promised an offer to resume afterward. |
+| Why it matters | The jobs can be resumed, but the one sentence the user gets is wrong and does not say what to do. |
+| Suggestion | Resume the jobs this install paused when it fails, or say they are paused and where to resume them. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
+
+### UI-043
+
+**Both overviews stay on Reading after a failed first read, with no Try again**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | PERF-BOUND |
-| Note | 2026-11-29: fixed in CH-60: the install downloads under a stall watch, given up after 60 s with no bytes (STALL_LIMIT), then installs; hot-paths.md has the budget row; a_stalled_download_is_given_up_and_a_moving_one_is_not. |
-| Found | 2026-11-29 |
-| Evidence | update.rs:180-187 pauses every job then awaits download_and_install with nothing bounding it; tauri-plugin-updater sets the Update's timeout to None. |
-| Why it matters | A host that stalls holds install_update forever, with jobs paused and Install busy and no error. |
-| Suggestion | A stall watchdog on the chunk callback, or a generous total timeout; add the install's limit to hot-paths.md. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### PERF-091
-
-**Accounts reads Claude's state from the keychain on every job change**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-IPC |
-| Note | 2026-11-29: fixed in CH-60: useCanSuggest reads appState and claudeState in its own useLive on SETTINGS; loadAccounts no longer reads Claude, and a refused keychain hides only Suggest categories. |
-| Found | 2026-11-29 |
-| Evidence | loadAccounts calls commands.claudeState() for canSuggest, and useLiveLoad reruns it on every Uplink data or job change, up to twice a second; claude() reads the spend months and the OS keychain; GuidesTab reads it only on SETTINGS changes. |
-| Why it matters | Up to 7,200 keychain reads an hour during a copy for a value only Settings changes, and a refused keychain fails the whole Accounts read. |
-| Suggestion | Read canSuggest in its own useLive on SETTINGS, as GuidesTab does. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### SEC-119
-
-**A Suggest run keeps the listed rows' keys, not the domains it showed, so a later merge sends a domain the user never saw**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | SEC-MIN |
-| Note | 2026-11-29: fixed in CH-60: the start takes the listed services back, keeps each with the name and domains shown (migration 0010), and a row whose name or domains differ at start or at send is not sent; a_row_merged_after_the_preview_is_not_sent. |
-| Found | 2026-11-29 |
-| Evidence | start keeps only keys (keep_run_services); run_pending rebuilds each item from the live checklist, so a merged row's domains are read at run time; every finished scan merges parts, and nothing stops one during an open confirmation or a paused run; the SEC-117 test checks only keys. |
-| Why it matters | The dialog promises what is sent, never more; a merge can add a domain from the user's service list, sent to Claude without a yes. |
-| Suggestion | Store each listed row's domains in suggest_run_service and send only those, or drop a row whose parts changed since start; test a merge between preview and run. |
-| Decision | Accept, fix in a session of its own, 2026-11-29. |
-
-### PERF-093
-
-**Four site clips below the fold fetch on page load**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | PERF-MEDIA |
-| Note | 2026-11-29: fixed in CH-58: every clip is preload none, and site.ts sets metadata as one nears the window (rootMargin 400px). |
-| Found | 2026-11-29 |
-| Evidence | Clip.astro:50 preloads metadata for clips with no poster; index.astro has two themed clips, four videos, one of each pair hidden; site.ts never changes preload; Clip.astro says a clip loads only while in view. |
-| Why it matters | Browsers act on preload for hidden and off-screen video; four whole files would pass the 400 KB first-view budget. |
-| Suggestion | preload none on every clip, and set preload or call load() as a clip nears view, with a rootMargin on the existing observer. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### UI-042
-
-**The milestone glow and the drawn ticks animate box-shadow and clip-path, but the motion rule says transform and opacity only**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
 | Rule | CS-UI |
-| Note | 2026-11-29: fixed in CH-58: the glow is a fixed shadow on ::after whose opacity alone moves; the tick's clip named as the one exception in design-system.md. |
+| Note | Fixed in CH-62, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | fo-glow animates box-shadow; Status's fo-draw and Choice's tick animate clip-path; design-system.md says only position and opacity move, D-DS-168 transform and opacity only. |
-| Why it matters | The design system and the pieces disagree, and box-shadow repaints every frame. |
-| Suggestion | Draw the glow as a fixed shadow on a ::after and animate its opacity, and name the tick draw as an exception in design-system.md. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
+| Evidence | Uplink's read turns true only in onData, and onError only sets the error line; Downlink's the same, keyed on view; a failed StartJourney never reads at all. Accounts handles this with LoadFailed and a retry. |
+| Why it matters | UI-041 put the blocks behind a loading state, so a failed read shows a placeholder that never ends beside an error line. |
+| Suggestion | Show LoadFailed with useLive's reload once a first read has failed, as Accounts and Requests do. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
 
-### TEST-070
+### MOD-369
 
-**a_new_install_starts_in_freeorbit repeats the fresh-install test to carry APP-39.2**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-TEST |
-| Note | 2026-11-29: fixed in CH-58: the storage copy dropped; APP-39.2 cited in a_fresh_install_has_everything_off; the migration test kept. |
-| Found | 2026-11-29 |
-| Evidence | storage/mod.rs:148-153 checks a new install's look_name; core.rs:167-189 already asserts name: LookName::Freeorbit through app_state. |
-| Why it matters | A test that adds nothing but an ID is flagged: cite first, then write. |
-| Suggestion | Cite APP-39.2 in a_fresh_install_has_everything_off and drop the storage copy; keep the migration test. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### CMT-095
-
-**Three comments no longer hold after CH-57 and CH-58**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-CMT |
-| Note | 2026-11-29: fixed in CH-58: breeze.css, look.rs, and PartLink.tsx comments now say what the code does. |
-| Found | 2026-11-29 |
-| Evidence | breeze.css:2 calls Breeze the default look; look.rs:1-3 lists the choices without motion; PartLink.tsx:5 says 'with none' though className is required. |
-| Why it matters | Each tells the next reader something the code does not do. |
-| Suggestion | Say the base every look builds on, add motion to the list, and drop the 'with none' clause. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### MOD-362
-
-**The Freeorbit palette is written in the site's tokens.css and in the ui-kit's freeorbit.css, with nothing tying them**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | CS-MOD |
-| Note | 2026-11-29: fixed in CH-58: site/src/styles/palette.test.ts holds the 14 shared colours in step, light and dark; the site's header reworded. |
-| Found | 2026-11-29 |
-| Evidence | site tokens.css:11-28 and looks/freeorbit.css:19-48, :80-107 hold the same Deep orbit values; the site's header still says chunk 36 will lift them; no check reads both. |
-| Why it matters | D-DS-164: what people see before downloading must be what they get; a tuned value in one file leaves the other behind. |
-| Suggestion | A small test that the shared semantic names hold the same values in both, and reword the site's header. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### MOD-359
-
-**Two look rules are each decided twice in the shell, with no test**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | high |
-| Rule | CS-MOD |
-| Note | 2026-11-29: fixed in CH-58: apps/desktop/src/app/lookRules.ts holds motionReduced and hasSchemes with a table test; AppStateProvider exposes reducedMotion. |
-| Found | 2026-11-29 |
-| Evidence | Whether motion is reduced: appState.tsx:63,135 and AppearanceGroup.tsx:91-92, each with its own useSystemReducedMotion. Whether the scheme applies: appState.tsx:127 and AppearanceGroup.tsx:146. motion.test.ts tests only turnedOn. |
-| Why it matters | The switch must show what the root attribute does; a change to one copy leaves the other wrong; UI logic with no test is a gap. |
-| Suggestion | Pure motionReduced(choice, systemReduced) and hasSchemes(lookName) in one place with a table test; AppStateProvider exposes the effective motion. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### DATA-006
-
-**0003-look-name.sql adds a column and fills it in the same migration**
-
-| Field | Value |
-| --- | --- |
-| Status | fixed |
-| Severity | Low |
-| Confidence | medium |
-| Rule | DATA-MIGRATE |
-| Note | 2026-11-29: fixed in CH-58: 0003 only adds look_name; 0004-look-name-kept.sql is the fill; motion is 0005; fingerprints updated (none released). |
-| Found | 2026-11-29 |
-| Evidence | 0003:8-9 ADD COLUMN look_name, :11 UPDATE app_setting SET look_name = 'breeze'; Uplink keeps such a fill in its own migration (0006). |
-| Why it matters | A schema change is not mixed with filling in data; a fill on its own can be read, fingerprinted, and undone. |
-| Suggestion | 0003 is in no release yet: split the fill into its own migration and renumber motion after it. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
-
-### MOD-358
-
-**The core data model does not list look_motion, and its Migrations line stops at 0002**
+**Uplink's Sensitive data table does not list the run's copy of each service's name and domains**
 
 | Field | Value |
 | --- | --- |
@@ -1132,44 +990,112 @@ Three groups, by what is left to do:
 | Severity | Low |
 | Confidence | high |
 | Rule | CS-DATA |
-| Note | 2026-11-29: fixed in CH-58: data-model.md lists look_motion and names 0003 to 0005. |
+| Note | Fixed in CH-62, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | 0004-look-motion.sql adds app_setting.look_motion; data-model.md:34 lists every other look_ column but not it; data-model.md:288 names only 0001 and 0002. |
-| Why it matters | The schema and its model change together in the same chunk; the model is where a reader starts. |
-| Suggestion | Add look_motion to app_setting (APP-26.14) and name 0003 and 0004 on the Migrations line. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
+| Evidence | Migration 0010 adds suggest_run_service.shown_name and shown_domains (a JSON array); the Sensitive data table's service row does not name them, though the checklist model lists the columns. |
+| Why it matters | CS-DATA asks the table to cover each field, a key inside JSON too; these copy the same personal facts, kept until a run finishes. |
+| Suggestion | Extend row 94 to the two columns, and say when they are emptied. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
 
-### PERF-090
+### CMT-097
 
-**Progress fills animate width on every update**
+**Four comments no longer hold after CH-61 and the Settings sections**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
 | Severity | Low |
 | Confidence | high |
-| Rule | PERF-LAYOUT |
-| Note | 2026-11-29: fixed in CH-58: each fill is a full-width layer scaled to its running total by transform (--share), largest first; frames converted, frame capture keeps --share. |
+| Rule | CS-CMT |
+| Note | Fixed in CH-62, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | Progress.module.css:11-15 transitions width over 300ms; Progress.tsx:50 sets width per segment; job progress updates up to four times a second, and the bar shows in the status bar on every page. |
-| Why it matters | The fill is almost always moving, so layout runs every frame for a whole job; D-DS-168 says transform and opacity only. |
-| Suggestion | Draw each fill full width and scaleX it from the left, as .moving does; stack segments as layers scaled to their running totals. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
+| Evidence | tokens.css:4 names Breeze the default look; look.rs:1-5 lists the choices without the title bar and says each is a root attribute; look.rs:120 says every APP-26 choice; AppearanceGroup.tsx:152 says the Appearance group, though it draws three. |
+| Why it matters | Each tells the next reader something the code does not do; CMT-095 fixed earlier versions of the first two. |
+| Suggestion | Name Freeorbit the default; add the title bar to look.rs, set at launch; widen the struct's line to APP-26 and APP-39; say the Appearance section's groups. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
 
-### UI-041
+### MOD-368
 
-**The overviews draw Not started before their first read, so every done part glows each time the overview opens**
+**The window buttons' width is worked out in Shell's stylesheet from WindowButtons' layout**
 
 | Field | Value |
 | --- | --- |
 | Status | fixed |
-| Severity | Medium |
+| Severity | Low |
 | Confidence | high |
-| Rule | CS-STATUS |
-| Note | 2026-11-29: fixed in CH-58: both overviews show the loading Placeholder until their first read, so the blocks mount with their real state and nothing done glows on open. |
+| Rule | CS-MOD |
+| Note | Fixed in CH-62, 2026-11-29. |
 | Found | 2026-11-29 |
-| Evidence | Uplink Overview.tsx:79-86 and Downlink Overview.tsx:80-87 start every value as null and draw the blocks anyway, with state none; useLive reads after mount (live.ts:41-55). OverviewBlock.tsx:54 and Status.tsx:16 useTurnedOn fire on false to true, so the first read makes every done part glow and every done mark draw. |
-| Why it matters | D-DS-170 wants the glow rare; motion.ts says what opens already done stays still; the blocks also show Not started and first-run words before the read. |
-| Suggestion | Hold the block grid behind the loading Placeholder until the first read, as Requests does (UI-033), or give useTurnedOn a ready flag. |
-| Decision | Accept, fix in CH-58, 2026-11-29. |
+| Evidence | --title-bar-room is calc(3 * --window-button-size + 2 * --space-1 + inset + --space-3) in Shell.module.css, while the count, gap, and inset belong to WindowButtons. |
+| Why it matters | A fourth button or a new gap puts the assistant toggle under the buttons, and nothing points from one file to the other. |
+| Suggestion | Define the room once beside the window-button tokens in tokens.css, or in WindowButtons' stylesheet, and have Shell read it. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
+
+### MOD-367
+
+**The look's own-or-standard glyph swap is written twice, and the window glyphs sit outside Icon**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | CS-MOD |
+| Note | Fixed in CH-62, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | WindowButtons has its own DRAWN table, STROKE, and GlyphPair, and its CSS repeats Icon.module.css's .own/.standard rule on the same two tokens. |
+| Why it matters | How a look swaps a glyph is decided in two places; a third look or a capture rule must change both, and the icon sheet and capture tools do not know the window glyphs. |
+| Suggestion | One ui-kit piece both use, such as a small LookGlyph, or give Icon the four window concepts. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
+
+### PERF-095
+
+**Every resize event makes two IPC calls and a redraw of the window buttons**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | PERF-INPUT |
+| Note | Fixed in CH-62, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | appWindow.watch reads isMaximized and isFocused on each onResized and onFocusChanged event and always sets a new object, so WindowButtons redraws; the focus event already carries its payload. |
+| Why it matters | A drag-resize fires many resize events a second, each two IPC round trips and a React render, for a value that changes only on maximize or restore. |
+| Suggestion | Use the focus payload; read isMaximized once per frame or after the resize pauses; skip onChange when nothing changed. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
+
+### SEC-120
+
+**An update download is read into memory with no size limit, from whatever address the feed names**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | Low |
+| Confidence | medium |
+| Rule | SEC-PARSE |
+| Note | Fixed in CH-62, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | download_watched tracks only when the last chunk came; Update::download appends every chunk to a Vec until the stream ends, checking the signature after. The URL comes from latest.json's platforms entry; the plugin applies no host check and only warns on http. |
+| Why it matters | Whoever controls latest.json, or the network for an http URL, can make the app fill memory until killed, after every job has paused. The signature stops the bytes running, so a crash, not code execution. |
+| Suggestion | Count bytes in the chunk callback and give up past a ceiling, or when Content-Length declares more; refuse a download_url that is not https on the declared hosts; add the ceiling to hot-paths.md's update row. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
+
+### PERF-094
+
+**The update's install verifies and writes the whole installer on the async runtime**
+
+| Field | Value |
+| --- | --- |
+| Status | fixed |
+| Severity | High |
+| Confidence | high |
+| Rule | PERF-BLOCK |
+| Note | Fixed in CH-62, 2026-11-29. |
+| Found | 2026-11-29 |
+| Evidence | install_update calls Update::install(bytes), a plain fn in tauri-plugin-updater 2.14.1 that verifies the signature over the whole download and writes the AppImage or NSIS installer, on a Tauri async worker; every other file step here goes through blocking/blocking_app. |
+| Why it matters | The rubric makes blocking the async runtime High: one worker is stuck for the whole check and write of a tens-of-MB installer, once per install. Predates CH-60; its download/install split made it visible. |
+| Suggestion | Run the install on the blocking pool, blocking_app(app.clone(), move \|_\| update.install(bytes)...), then restart. |
+| Decision | Accept, fix in CH-62, 2026-11-29. |
 

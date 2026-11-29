@@ -20,7 +20,7 @@ What the person waits for, and the most it may take on a mid-range laptop from t
 | Waiting on a database lock | 1 s, then the statement fails, so a wait never outlasts a pause (PERF-054) | Not measured: one connection a file today |
 | An assistant reply starting to stream | The model's own first token, with nothing of ours added past 100 ms | Not measured yet |
 | An update check (Check now) | 10 s for each address, then the next, so at most 20 s with freeorbit.org hung (STD-022) | Not measured: the timeout is set in `commands/update.rs`, `CHECK_TIMEOUT` |
-| Installing an update, with every job paused | Bound by the network, but given up after 60 s with no bytes arriving, so a stalled host frees Install and says so (PERF-092) | `a_stalled_download_is_given_up_and_a_moving_one_is_not`; the limit is `STALL_LIMIT` in `commands/update.rs`. The whole download has no limit |
+| Installing an update, with every job paused | Bound by the network, but given up:<br>• after 60 s with no bytes arriving (PERF-092)<br>• past 512 MB, came or declared (SEC-120)<br>• The install's check and write run on the blocking pool (PERF-094) | `a_stalled_download_is_given_up_and_a_moving_one_is_not`; the limits are `STALL_LIMIT` and `MAX_DOWNLOAD` in `commands/update.rs` |
 | freeorbit.org's home page, first view | The hero and its poster within 2 s on a 10 Mbit/s line, and under 400 KB before the visitor scrolls (STD-023) | The CH-50 build, about 250 KB:<br>• HTML 44 KB, CSS 21 KB, the script inlined<br>• Two Latin Noto Sans files, 13 KB each<br>• The poster as WebP, about 23 KB<br>• The hero clip, 121 KB once it plays |
 
 ## How large the data gets

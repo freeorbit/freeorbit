@@ -7,6 +7,7 @@ import { useAppState } from "../../app/appState.tsx";
 import { findPlugin } from "../../plugins.ts";
 import { dismissResumeOffer, journeyRoute } from "../../app/resumeOffer.ts";
 import styles from "./Resume.module.css";
+import { settingsLink } from "../settings/sections.ts";
 
 // APP-11. Shown at launch when a journey is in progress. Not now leaves it
 // for the next launch. Resume opens the same plugin, part, and item. The last
@@ -60,7 +61,7 @@ export function Resume() {
       </div>
       <p className={styles.skip}>
         To skip this question, choose in{" "}
-        <Link to="/settings" className={linkClass("accent")}>
+        <Link {...settingsLink("general")} className={linkClass("accent")}>
           Settings
         </Link>
         .

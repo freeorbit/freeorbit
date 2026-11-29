@@ -22,7 +22,7 @@ export function NoClaude({ help, rows }: { help: ReactNode; rows: FindRow[] }) {
           the model you have.
         </p>
         <div className={styles.buttons}>
-          <Button variant="primary" onClick={() => (window.location.hash = "#/settings")}>
+          <Button variant="primary" onClick={() => (window.location.hash = "#/settings/assistant")}>
             Open Settings
           </Button>
         </div>

@@ -18,6 +18,7 @@ import { Resume } from "./routes/resume/Resume.tsx";
 import { Settings } from "./routes/settings/Settings.tsx";
 import { Shell } from "./shell/Shell.tsx";
 import { afterResume, dismissResumeOffer, launchTarget, resumeDismissed } from "./app/resumeOffer.ts";
+import { settingsLink } from "./routes/settings/sections.ts";
 
 export interface RouterContext {
   getState: () => AppState;
@@ -80,9 +81,20 @@ const resumeRoute = createRoute({
   component: Resume,
 });
 
+// Settings opens on its first section; each has its own address (D-DS-177).
 const settingsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: "/settings",
+  beforeLoad: ({ location }) => {
+    if (location.pathname === "/settings" || location.pathname === "/settings/") {
+      throw redirect({ ...settingsLink("general"), replace: true });
+    }
+  },
+});
+
+const settingsSectionRoute = createRoute({
+  getParentRoute: () => settingsRoute,
+  path: "$section",
   component: Settings,
 });
 
@@ -114,7 +126,7 @@ const routeTree = rootRoute.addChildren([
   homeRoute,
   firstRunRoute,
   ...galleryRoutes,
-  shellRoute.addChildren([catalogRoute, resumeRoute, settingsRoute, pluginRoute, pluginPartRoute]),
+  shellRoute.addChildren([catalogRoute, resumeRoute, settingsRoute.addChildren([settingsSectionRoute]), pluginRoute, pluginPartRoute]),
 ]);
 
 // Hash history: the packaged app serves one index.html, so a reload on a

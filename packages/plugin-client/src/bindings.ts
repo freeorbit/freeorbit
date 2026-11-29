@@ -2338,7 +2338,7 @@ export type ListSearch_Serialize = {
 	more: number,
 };
 
-/**  Every APP-26 choice together. */
+/**  Every APP-26 and APP-39 choice together. */
 export type Look = {
 	name: LookName,
 	scheme: Scheme,

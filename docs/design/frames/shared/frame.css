@@ -398,7 +398,12 @@ body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
 }
 
 /* The window's own buttons take the corner, beside the header's path row, as
-   the app's shell does (D-DS-173): the toggle sits left of them, lined up. */
+   the app's shell does (D-DS-173): the toggle sits left of them, lined up,
+   and the header keeps clear of both. */
+:root[data-title-bar="own"] body:has(.ai-toggle:not(.on)) .fo-PageHeader-toolbar {
+  padding-right: calc(var(--page-padding-end) + var(--control-height) + var(--space-2) + var(--title-bar-room));
+}
+
 :root[data-title-bar="own"] .ai-toggle {
   top: calc(var(--window-buttons-top) + (var(--window-button-size) - var(--control-height)) / 2);
   right: var(--title-bar-room);

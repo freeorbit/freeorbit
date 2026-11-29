@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   commands,
@@ -17,7 +17,7 @@ import {
   type Setup,
   type TellSummary,
 } from "@freeorbit/plugin-client";
-import { BlockGrid, Button, ErrorLine, OverviewBlock, linkClass, PageHeader, Panel, Placeholder, Progress } from "@freeorbit/ui-kit";
+import { BlockGrid, Button, ErrorLine, LoadFailed, OverviewBlock, linkClass, PageHeader, Panel, Placeholder, Progress } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { jobMeta, watchState } from "../../text/format.ts";
@@ -88,13 +88,14 @@ export function Overview() {
   // The blocks wait for the first read, so none draws Not started, or glows, before its state is known (UI-041).
   const [read, setRead] = useState(false);
 
-  useEffect(() => {
+  const openJourney = useCallback(() => {
     void unwrap(commands.uplinkStartJourney())
       .then(() => setJourneyOpen(true))
       .catch((err) => setError(errorText(err)));
   }, []);
+  useEffect(openJourney, [openJourney]);
 
-  useLive(loadOverview, pluginJobs(PLUGIN), {
+  const reload = useLive(loadOverview, pluginJobs(PLUGIN), {
     onData: (next) => {
       setError(null);
       setRead(true);
@@ -154,7 +155,10 @@ export function Overview() {
           </div>
         </div>
       </Panel>
-      {!read ? (
+      {/* A first read that failed offers Try again, not a wait that never ends (UI-043). */}
+      {!read && error ? (
+        <LoadFailed title="Could not read your move" error={error} onRetry={journeyOpen ? reload : openJourney} />
+      ) : !read ? (
         <Placeholder state="loading">Reading your move…</Placeholder>
       ) : (
       <BlockGrid>
@@ -169,7 +173,7 @@ export function Overview() {
         />
       </BlockGrid>
       )}
-      <ErrorLine text={error} className={styles.error} />
+      {read && <ErrorLine text={error} className={styles.error} />}
     </div>
   );
 }

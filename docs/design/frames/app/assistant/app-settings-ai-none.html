@@ -9,63 +9,78 @@
 </head>
 <body data-nav="settings" data-ai-on>
 <main class="content">
-  <header class="fo-PageHeader-toolbar">
-    <nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><a class="fo-Link-link">Freeorbit</a></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span></nav>
-    <h1 class="fo-PageHeader-title">Settings</h1>
-    <p class="fo-PageHeader-barLead">Change any of this at any time. Your moves are not reset.</p>
-  </header>
-
-  <div class="vstack" style="gap: var(--space-4); width: 100%; max-width: 760px; margin: 0 auto">
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-shield-check"></span>Privacy</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Privacy promise:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Read again</button></div><div class="fo-FormRow-note">What Freeorbit does with your data.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-hard-drive"></span>Storage and backup</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Data folder:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value="~/Freeorbit"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-folder"></span>Change</button></div><div class="fo-FormRow-note">38 MB used.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Backup:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-database-backup"></span>Back up now</button><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Restore</button></div><div class="fo-FormRow-note">Not backed up yet. Saves what your plugins stored, to a file you pick.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Assistant</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><button type="button" role="switch" aria-checked="true" class="fo-Switch-switch fo-Switch-on"><span class="fo-Switch-knob"></span></button><span class="small secondary">On</span></div><div class="fo-FormRow-note">Plugins work the same without it. Your progress is not reset.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Where it runs:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span>On this computer</span></div><div class="fo-FormRow-note">Nothing leaves this computer.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="small">None found</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check again</button></div><div class="fo-FormRow-note">Ollama is not answering at the address below. Start it, then check again.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Download:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false"><span>Gemma 4 E4B, 5.2 GB</span><span class="i i-chevron-down"></span></button></div><span class="fo-Pill-pill fo-Pill-accent">Recommended</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-download"></span>Download</button></div><div class="fo-FormRow-note">Needs about 8 GB of memory. Comes from Hugging Face and GitHub, which see your internet address. Saved in your data folder, not in backups.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Ollama address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value="http://127.0.0.1:11434"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></div><div class="fo-FormRow-note">Change this if Ollama runs on another computer.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-sparkles"></span>Claude (Anthropic)</h2><span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value=""><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Connect</button></div><div class="fo-FormRow-note">From your Claude console. A Claude subscription is not an API key. Connect asks you first, then sends one short test message.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Web tools:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span>Search the web and read pages, at Anthropic</span></div><div class="fo-FormRow-note">Only a plugin's own buttons use them, never chat. Claude picks the searches and pages.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-server"></span>Cloud service</h2><span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Service address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" placeholder="https://api.example.com"></div><div class="fo-FormRow-note">An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value=""></div><div class="fo-FormRow-note">The model name your service gives you.</div></div></div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" value=""><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Connect</button></div><div class="fo-FormRow-note">Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are.</div></div></div>
-      </div>
-    </section>
-
-    <section class="fo-GroupBox-box">
-      <div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i md i-wrench"></span>Advanced</h2></div>
-      <div>
-        <div class="fo-FormRow-row"><span class="fo-FormRow-label">Tool servers:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input type="text" class="fo-Field-field" style="min-width: 260px" placeholder="http://127.0.0.1:8931/mcp"><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Connect</button></div><div class="fo-FormRow-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div></div></div>
-      </div>
-    </section>
-  </div>
+<div><header class="fo-PageHeader-toolbar"><nav class="fo-PageHeader-path" aria-label="Path"><span class="fo-PageHeader-step"><span>Freeorbit</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Settings</span></span><span class="fo-PageHeader-step"><span class="i i-chevron-right"></span><span>Assistant</span></span></nav>
+<h1 class="fo-PageHeader-title">Assistant</h1>
+<p class="fo-PageHeader-barLead">An optional helper. Everything works without it.</p>
+</header>
+<div class="app-Settings-sections"><div role="listbox" aria-label="Settings" class="app-Settings-sectionList"><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-settings md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">General</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-palette md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Appearance</span></span></button><button type="button" role="option" aria-selected="true" class="fo-SelectableRow-row fo-SelectableRow-selected"><span class="fo-SelectableRow-leading"><span class="i i-sparkles md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Assistant</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-hard-drive md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Data</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-refresh-cw md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">Updates</span></span></button><button type="button" role="option" aria-selected="false" class="fo-SelectableRow-row"><span class="fo-SelectableRow-leading"><span class="i i-info md"></span></span><span class="fo-SelectableRow-text"><span class="fo-SelectableRow-title">About</span></span></button></div>
+<div class="app-Settings-form"><section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Assistant</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Assistant:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="fo-Switch-withState"><button type="button" role="switch" aria-checked="true" aria-label="Assistant" class="fo-Switch-switch fo-Switch-on"><span class="fo-Switch-knob"></span></button><span>On</span></span></div>
+<div class="fo-FormRow-note">Plugins work the same without it. Your progress is not reset.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Where it runs:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="app-Settings-plainValue">On this computer</span></div>
+<div class="fo-FormRow-note">Nothing leaves this computer.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><span>None found</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small">Check again</button></div>
+</div>
+<div class="fo-FormRow-note">Ollama is not answering at the address below. Start it, then check again.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Download:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><div class="fo-Select-box"><button type="button" class="fo-Select-trigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Model to download"><span>Gemma 4 E4B, 5.2 GB</span><span class="i i-chevron-down"></span></button></div>
+<span class="fo-Pill-pill fo-Pill-accent">Recommended</span><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small"><span class="i i-download"></span>Download</button></div>
+</div>
+<div class="fo-FormRow-note">Needs about 8 GB of memory. Comes from Hugging Face and GitHub, which see your internet address. Saved in your data folder, not in backups.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Ollama address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Ollama address" spellcheck="false" type="text" value="http://127.0.0.1:11434"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></div>
+</div>
+<div class="fo-FormRow-note">Change this if Ollama runs on another computer.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-sparkles md"></span>Claude (Anthropic)</h2>
+<span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Claude API key" autocomplete="off" type="password" value=""><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small" disabled="">Connect</button></div>
+</div>
+<div class="fo-FormRow-note">From your Claude console. A Claude subscription is not an API key. Connect asks you first, then sends one short test message.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Web tools:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><span class="app-Settings-plainValue">Search the web and read pages, at Anthropic</span></div>
+<div class="fo-FormRow-note">Only a plugin's own buttons use them, never chat. Claude picks the searches and pages.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-server md"></span>Cloud service</h2>
+<span class="fo-GroupBox-tag"><span class="fo-Pill-pill fo-Pill-neutral">Advanced</span></span></div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Service address:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="Service address" placeholder="https://api.example.com" spellcheck="false" type="text" value=""></div>
+<div class="fo-FormRow-note">An https address for a service with an OpenAI-compatible API. A ChatGPT or Claude subscription is not an API key.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Model:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><input class="fo-Field-field app-Settings-address" aria-label="Cloud model" spellcheck="false" type="text" value=""></div>
+<div class="fo-FormRow-note">The model name your service gives you.</div>
+</div>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">API key:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="API key" autocomplete="off" type="password" value=""><button type="button" class="fo-Button-button fo-Button-primary fo-Button-small" disabled="">Connect</button></div>
+</div>
+<div class="fo-FormRow-note">Kept in your system keychain, and never shown again. Connecting sends one short test message, nothing you asked, and your local models stay as they are.</div>
+</div>
+</div>
+</section>
+<section class="fo-GroupBox-box"><div class="fo-GroupBox-legend"><h2 class="fo-GroupBox-title"><span class="i i-wrench md"></span>Advanced</h2>
+</div>
+<div class="fo-FormRow-row"><span class="fo-FormRow-label">Tool servers:</span><div class="fo-FormRow-field"><div class="fo-FormRow-control"><div class="app-Settings-servers"><div class="app-Settings-buttons"><input class="fo-Field-field app-Settings-address" aria-label="Tool server address" placeholder="http://127.0.0.1:8931/mcp" type="text" value=""><button type="button" class="fo-Button-button fo-Button-quiet fo-Button-small" disabled="">Connect</button></div>
+</div>
+</div>
+<div class="fo-FormRow-note">Nothing is connected. Add the address of a server you run, so the assistant can reach the web. The app does not install or start it.</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</div>
 </main>
 <script src="../../shared/shell.js"></script>
 </body>

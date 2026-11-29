@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   commands,
@@ -9,7 +9,7 @@ import {
   type DownlinkOverview,
   type RequestRow,
 } from "@freeorbit/plugin-client";
-import { ErrorLine, PageHeader, Placeholder } from "@freeorbit/ui-kit";
+import { ErrorLine, LoadFailed, PageHeader, Placeholder } from "@freeorbit/ui-kit";
 
 import { PLUGIN } from "../../plugin.ts";
 import { StepHelp } from "../../parts/StepHelp.tsx";
@@ -26,13 +26,14 @@ function useOverviewData() {
   const [view, setView] = useState<{ overview: DownlinkOverview; rows: RequestRow[] } | null>(null);
   const [journeyOpen, setJourneyOpen] = useState(false);
 
-  useEffect(() => {
+  const openJourney = useCallback(() => {
     void unwrap(commands.downlinkStartJourney())
       .then(() => setJourneyOpen(true))
       .catch((err) => setError(errorText(err)));
   }, []);
+  useEffect(openJourney, [openJourney]);
 
-  useLive(
+  const reload = useLive(
     async () => {
       const [overview, rows] = await Promise.all([unwrap(commands.downlinkOverview()), unwrap(commands.downlinkRequests(today()))]);
       return { overview, rows };
@@ -47,7 +48,8 @@ function useOverviewData() {
     },
     journeyOpen,
   );
-  return { view, error };
+  // A first read that failed runs again from where it stopped (UI-043).
+  return { view, error, retry: journeyOpen ? reload : openJourney };
 }
 
 /**
@@ -56,7 +58,7 @@ function useOverviewData() {
  * each open (DR-01, DR-15).
  */
 export function Overview() {
-  const { view, error } = useOverviewData();
+  const { view, error, retry } = useOverviewData();
   const residence = view?.overview.residence ?? null;
   const rows = view?.rows ?? [];
   const companies = view?.overview.companies ?? 0;
@@ -76,12 +78,14 @@ export function Overview() {
       </StepHelp>
       <LateAndSoon rows={[...lateRows(rows), ...dueSoon(rows, now), ...checksDue(rows, now)]} today={now} />
       {/* The blocks wait for the first read, so none draws Not started, or glows, before its state is known (UI-041). */}
-      {!view ? (
+      {!view && error ? (
+        <LoadFailed title="Could not read your requests" error={error} onRetry={retry} />
+      ) : !view ? (
         <Placeholder state="loading">Reading your requests…</Placeholder>
       ) : (
         <OverviewBlocks residence={residence} rows={rows} companies={companies} now={now} />
       )}
-      <ErrorLine text={error} />
+      {view && <ErrorLine text={error} />}
     </div>
   );
 }

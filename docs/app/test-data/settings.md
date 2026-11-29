@@ -1,7 +1,7 @@
 # App test data: settings
 
 Flows: Move the data folder
-Covers: APP-18, high risk, and APP-19.
+Covers: APP-18, high risk, APP-19, and APP-45, which needs no data of its own: each section opens on `gmail-fresh`.
 Shared rules used: R-APP-06, R-APP-17, R-APP-40, R-APP-42.
 
 ## Datasets

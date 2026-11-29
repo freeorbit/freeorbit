@@ -121,6 +121,12 @@ Every question the app and its plugins have not settled, in one table under the 
   - The sort button wraps to its own row while the assistant panel is open, with or without CH-44 (checked by shooting both): `gm-accounts-ai`, `gm-accounts-ai-find`, `gm-ai-tool-ask`.
   - Frame and app differ in words, links, or a button: `gm-overview`, `gm-overview-running`, `gm-overview-waiting`, `gm-overview-guided`, `gm-guides-cap`, `gm-accounts-task-gap`, `gm-accounts-other-emails`, `gm-accounts-unsubscribe`, `app-backup`, `app-gallery-guide-tabs`, and the five `app-settings-ai-*` screens, whose Connect buttons are greyed.
   - The state differs from the frame: `gm-accounts-flag`, `gm-accounts-added`.
+  - CH-62's deep run, 2026-11-29, covering CH-57 to CH-62, left 104 screens out; `wf screens scope --names open` lists them. The differences these chunks caused were fixed and shot again. Those left predate them:
+    - Tell your contacts: Send and Finish cut off at the panel's foot (`gmail-notify-*`).
+    - Downlink requests: the letter box, the marks, and a footer note cut off at the panel's foot; Use the template greyed (`dr-requests-*`).
+    - The Flag as wrong dialog draws under the list and the help strip (`gm-accounts-flag`), as on 2026-11-27.
+    - The checklist's help strip shows the full legend where the frames show one line (`gm-accounts-*`).
+    - Words, state, and data that differ from the frame, across Uplink, Downlink, and Settings' dialogs.
   - CH-57's deep run, 2026-11-29: 115 screens held, with the flags their readers raised not read in full. None I read shows a change the Freeorbit look made; they are state, data, and wording drift like the above. `wf screens scope --names open` lists them.
   - Two found there are not faults: a long service name wraps the sent list's row by design (`gm-guides-confirm`), and a 2,000-row list shows its scrollbar (`app-gallery-boxes`).
   - CH-60's run of its 46 screens, 2026-11-29: 7 held, none from CH-60's change.

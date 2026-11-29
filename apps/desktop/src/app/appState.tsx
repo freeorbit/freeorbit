@@ -135,7 +135,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   root.corners = loaded.state.look.corners;
   // Reduce motion follows the system until it is turned on or off (APP-26.14).
   const reducedMotion = motionReduced(loaded.state.look.motion, systemReduced);
-  root.motion = reducedMotion ? "reduce" : "full";
+  // A debug build under the test tools holds still (data-still), so screens are shot at rest.
+  root.motion = reducedMotion || root.still !== undefined ? "reduce" : "full";
 
   return (
     <Context.Provider value={{ ...loaded, getState, getPlace, getPaused, setState, notePlace, refresh, reducedMotion }}>

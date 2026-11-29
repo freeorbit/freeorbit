@@ -1,7 +1,8 @@
 /*
  * Design tokens, read by the shell, every plugin, and the frames.
- * The rules are in docs/design/theming.md. The look sets most values, and
- * the default look, Breeze, is looks/breeze.css. This file holds what is not
+ * The rules are in docs/design/theming.md. The look sets most values:
+ * looks/breeze.css is the base every look builds on, and looks/freeorbit.css
+ * the default look (D-DS-164). This file holds what is not
  * the look's: the space and layout scale, and the user's preferences, which
  * apply on top of every look (APP-22, APP-26, APP-39): the accent, density,
  * text size, and font.
@@ -52,6 +53,8 @@
   --window-button-size: 24px;
   --window-buttons-top: 6px;
   --window-buttons-inset: 8px;
+  /* The corner the three buttons take, with a gap before what sits beside them. */
+  --title-bar-room: calc(3 * var(--window-button-size) + 2 * var(--space-1) + var(--window-buttons-inset) + var(--space-3));
   --page-padding-start: 40px;
   --page-padding-end: 32px;
   --shell-width: 220px;

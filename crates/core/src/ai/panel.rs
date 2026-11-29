@@ -86,7 +86,7 @@ impl Core {
             },
             ModelHome::Missing => {
                 return Err(CoreError::Refused(
-                    "The app cannot find what runs this model. Remove it in Settings, then download it again."
+                    "The app cannot find what runs this model. Remove it in Settings, under Assistant, then download it again."
                         .into(),
                 ))
             }

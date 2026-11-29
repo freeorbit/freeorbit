@@ -14,7 +14,7 @@ test("entries that differ are refused, and NFC matches NFD", () => {
 test("the reconnect list names each plugin and the cloud service", () => {
   assert.deepEqual(reconnectLines({ plugins: ["Uplink"], cloudHost: "models.example.test" }), [
     "Sign in again in Uplink. Its password was not in the backup.",
-    "Enter the API key for models.example.test again, in Settings.",
+    "Enter the API key for models.example.test again, in Settings, under Assistant.",
   ]);
   assert.deepEqual(reconnectLines({ plugins: [], cloudHost: null }), []);
 });

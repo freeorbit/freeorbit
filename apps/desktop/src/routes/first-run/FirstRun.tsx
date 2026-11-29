@@ -8,6 +8,7 @@ import { useAppState } from "../../app/appState.tsx";
 import { RestoreDialog } from "../../parts/DataDialogs.tsx";
 import { AppLogo } from "../../shell/AppLogo.tsx";
 import styles from "./FirstRun.module.css";
+import { settingsLink } from "../settings/sections.ts";
 
 // app-privacy. APP-01: the promise is a statement, not an account. APP-02: the
 // next screen is the catalog, with no model or provider question on the way.
@@ -23,7 +24,7 @@ export function FirstRun() {
   async function continueOn() {
     await run(async () => {
       if (!again) setState(await unwrap(commands.acceptPrivacy()));
-      await navigate({ to: again ? "/settings" : "/catalog" });
+      await navigate(again ? settingsLink("general") : { to: "/catalog" });
     });
   }
 

@@ -350,6 +350,10 @@ pub fn run() {
         .setup(move |app| {
             builder.mount_events(app);
             let default_dir = app.path().app_data_dir()?;
+            // A debug build in a start folder other than the real one is the
+            // test tools', as for its keychain (secrets_for): it holds still.
+            let under_test = cfg!(debug_assertions)
+                && real_data_dir(app).as_deref() != Some(default_dir.as_path());
             let missing = match location::locate(&default_dir)? {
                 Located::Ready(dir) => {
                     app.manage(Core::open(&dir, plugins(), secrets_for(app, &default_dir))?);
@@ -361,7 +365,7 @@ pub fn run() {
                 default_dir,
                 missing,
             });
-            commands::window::open_main(app.handle())?;
+            commands::window::open_main(app.handle(), under_test)?;
             #[cfg(debug_assertions)]
             test_window_size(app);
             app.manage(commands::update::PendingUpdate::default());

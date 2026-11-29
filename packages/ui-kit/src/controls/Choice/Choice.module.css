@@ -243,6 +243,18 @@
   background: var(--color-tint-strong);
 }
 
+/* The end buttons round their outer corners with the frame's, less its line,
+   so a selection's inside line follows the corner and is not cut (D-DS-178). */
+.segItem:first-child {
+  border-start-start-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+  border-end-start-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+}
+
+.segItem:last-child {
+  border-start-end-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+  border-end-end-radius: calc(var(--segmented-radius, var(--radius)) - var(--border-width));
+}
+
 /* The shared selection, its line drawn inside so the buttons stay joined. */
 .segItem[aria-pressed="true"] {
   box-shadow: inset 0 0 0 var(--border-width) var(--color-accent-strong);
