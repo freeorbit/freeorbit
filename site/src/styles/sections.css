@@ -43,6 +43,20 @@
   font-size: var(--font-size-small);
 }
 
+/* A card's small print, such as Downlink's legal-reading line (D-APP-133). */
+.card .fine {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* The pre-release line under the button, until launch (D-APP-133). */
+.prerelease {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
 .download-other a {
   color: inherit;
 }

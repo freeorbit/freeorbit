@@ -19,7 +19,7 @@ Say what is affected, how to reproduce it, and what an attacker could do with it
 
 ## Supported versions
 
-Only the latest release gets security fixes. The app updates itself, and each update's signature is checked before it is installed.
+Only the latest release gets security fixes. The app checks for updates when you allow it, you choose when to install one, and each update's signature is checked before it is installed.
 
 ## Scope
 

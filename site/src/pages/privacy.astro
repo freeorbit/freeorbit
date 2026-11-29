@@ -18,15 +18,22 @@ const githubPrivacy = "https://docs.github.com/en/site-policy/privacy-policies/g
       <h3>What stays on your computer</h3>
       <ul>
         <li><strong>Everything a plugin saves.</strong> Your checklist, your progress, your letters, and your notes stay in a folder on this computer, which you can change.</li>
-        <li><strong>Your passwords.</strong> An app password you give Uplink is kept in your system's own keychain.</li>
+        <li><strong>Your passwords and keys.</strong> A Gmail app password, your new mailbox's password, and any assistant key stay in your system's own keychain, never in a backup.</li>
+        <li><strong>Your chats with the assistant.</strong> They are kept in memory only, and gone when you close the app.</li>
+        <li><strong>The hand-over between plugins.</strong> Services Uplink sends to Downlink go from one plugin to the other on this computer, after you see each item.</li>
         <li><strong>You can see it and delete it.</strong> The app shows what each plugin has saved, and deletes it when you ask, without uninstalling anything.</li>
       </ul>
 
       <h3>What leaves, and only when you say so</h3>
       <ul>
         <li><strong>Your mail, to the provider you chose.</strong> Uplink copies it from your Takeout archive or from Gmail to your new provider, when you start the copy.</li>
+        <li><strong>A message to each contact you pick.</strong> Tell your contacts sends one email to each person you choose, from your new mailbox, after you confirm.</li>
+        <li><strong>A sign-in to your new mailbox.</strong> Copying signs in to it, and so does the watch for services you missed: when the app opens, then every 15 minutes while it is open.</li>
         <li><strong>Letters, sent by you.</strong> Downlink writes each request, and you send it yourself.</li>
-        <li><strong>A cloud assistant, only if you turn one on.</strong> The assistant is off at first. With a model on your computer, nothing leaves and no account is needed. With a cloud one, what you send it goes to the company you picked.</li>
+        <li><strong>The assistant, only if you turn it on.</strong> It is off at first. With a model on your computer, nothing leaves and no account is needed. With one on another computer, what you ask goes there. With a cloud service, what you ask goes to the company you picked. Downlink puts placeholders in place of your name and address when it asks for a rewording.</li>
+        <li><strong>Claude, only if you add your key.</strong> Finding or checking guides, and suggesting categories, send each chosen service's name, web domains, category, and tasks to Anthropic. Claude picks its own web searches and pages there. It is billed to your key, within a cap you set, and never sends your mail.</li>
+        <li><strong>Tool servers you connect.</strong> A web search or page tool you add gets the search words and the page addresses, only for the buttons that use it.</li>
+        <li><strong>A model download.</strong> Downloading a local model fetches it from Hugging Face and GitHub, and sends nothing about you.</li>
         <li><strong>Each plugin says what it uses.</strong> Before you install a plugin, the catalog lists what it will use and which tools it can use.</li>
       </ul>
 

@@ -40,6 +40,10 @@ The App area's chunk notes: what a chunk row in the [build order](../build-order
 
 - Done 2026-11-29: the app's own title bar in both looks and Use the system title bar ([shell.md](../../design/pieces/shell.md#title-bar)); tested by hand on KDE Wayland; code and screen review deferred to after CH-62.
 
+### CH-55
+
+- Done 2026-11-29: the site's 13 drifts fixed against an audit of the stories and code, the site reading the app's own lists with `appFacts.test.ts`, the pre-release note, and robots, sitemap, and security.txt (D-APP-131 to D-APP-133); CH-67 and CH-68 take the rest. Code review deferred; deep screen run accepted, 22 held under Q-156.
+
 ### CH-66
 
 - Done 2026-11-29: the copy moves its count every half second (D-GM-226), the running icon turns (D-DS-184), and media/ is shot again with motion and still stretches shortened (D-APP-130); deep review and deep screen run: 356 accepted, 22 held under Q-156, 3 unreachable under Q-155.

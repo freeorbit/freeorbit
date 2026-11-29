@@ -191,6 +191,8 @@ With the design plugin's screen review, a chunk that changed UI files or frames 
 
 <!-- wf:local chunk-end -->
 In Freeorbit the full check is `pnpm check --all`, which runs `pnpm screens --check`, and the gate is `pnpm -s screens --gate <chunk>`. While building, check each screen on its own as soon as it renders.
+
+- **The website** (D-APP-132). When a chunk changes a story, a promise, or what leaves the computer, read the pages under `site/src/pages` and the README for a line it makes untrue, and fix it in the same chunk. Plugin names, providers, and Coming later come from the app's files, and `site/src/appFacts.test.ts` fails a page that names one by hand.
 <!-- /wf:local chunk-end -->
 
 ### The row, the sign-off, and the pull request

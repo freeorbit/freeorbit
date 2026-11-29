@@ -31,22 +31,22 @@ The app checks for updates only when you allow it, and installs one only when it
 
 ## Why
 
-Years of email, hundreds of accounts, and one company holding all of it. Leaving is possible, but it is slow and easy to get wrong, so most people never start.
+Years of email, hundreds of services, and one company holding all of it. Leaving is possible, but it is slow and easy to get wrong, so most people never start.
 
 Freeorbit does the moving with you, one service at a time, on your own computer:
 
 - **Your data stays here.** What a plugin saves stays on this computer, in a folder you can change.
-- **It leaves only when you say so.** What you choose to send, and a cloud assistant only if you turn one on.
+- **It leaves only when you say so.** What you choose to send, such as your mail to your new provider, and a cloud assistant only if you turn one on.
 - **No tracking.** The app does not report what you do.
 - **No AI needed.** Every plugin works with the assistant off. Turn it on later, with a model on your computer or a cloud one you choose.
 
 ## What it does
 
-Each service you leave is a plugin. Two come with the app.
+Each job is a plugin. Two come with the app.
 
 ### Uplink: move your email, for Gmail™
 
-Bring in your Gmail from a Google Takeout archive or over IMAP, pick a new provider, and copy your mail, contacts, and calendar to it. Gmail is not changed. Then Freeorbit finds every service still tied to your old address, with a guide for changing each one, and keeps track as you go.
+Bring in your Gmail from a Google Takeout archive or over IMAP, pick a new provider, and copy your mail, contacts, and calendar to it, or save them as files you import. Gmail is not changed. Then Freeorbit finds the services tied to your old address in your mail, most important first, with a guide where there is one, and keeps track as you go.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/uplink-move-dark.png">
@@ -55,7 +55,7 @@ Bring in your Gmail from a Google Takeout archive or over IMAP, pick a new provi
 
 ### Downlink: ask companies what they hold about you
 
-Pick the companies, and Downlink writes each request the law gives you, such as the UK and EU GDPR, and keeps every deadline. You send each letter yourself.
+Pick the companies, and Downlink writes each request the law gives you in the EU, the EEA, and the UK, and keeps every deadline. You send each letter yourself.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/downlink-request-dark.png">

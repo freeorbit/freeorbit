@@ -8,6 +8,7 @@ import Orbit from "../components/Orbit.astro";
 import Download from "../components/Download.astro";
 import Icon from "../components/Icon.astro";
 import * as links from "../links";
+import { downlink, ideas, providerList, uplink } from "../appData";
 ---
 <Base>
   <section class="hero night" aria-labelledby="hero-title">
@@ -47,12 +48,12 @@ import * as links from "../links";
           <p>Every receipt, contract, and conversation, in one company's mailbox.</p>
         </li>
         <li>
-          <strong>Hundreds of accounts</strong>
+          <strong>Hundreds of services</strong>
           <p>Your bank, your shops, and your subscriptions all hang off that one address.</p>
         </li>
         <li>
           <strong>No one place to start</strong>
-          <p>One tool moves mail, another lists your accounts, and the rest is a spreadsheet.</p>
+          <p>One tool moves mail, another lists the services tied to it, and the rest is a spreadsheet.</p>
         </li>
       </ul>
       <p class="reveal more"><a href="/why/">Why Freeorbit exists <span aria-hidden="true">→</span></a></p>
@@ -71,7 +72,7 @@ import * as links from "../links";
           <div class="step-text">
             <span class="step-num" aria-hidden="true">1</span>
             <h3>Pick a service</h3>
-            <p>Each service you leave is a plugin. Before you install one, it shows what it will use and what it can do.</p>
+            <p>Each job is a plugin. Before you install one, it shows what it will use and what it can do.</p>
           </div>
           <Shot name="catalog" alt="Freeorbit's catalog: Uplink installed, with what it will use and the tools it can use, and Downlink ready to install." />
         </li>
@@ -79,7 +80,7 @@ import * as links from "../links";
           <div class="step-text">
             <span class="step-num" aria-hidden="true">2</span>
             <h3>Move your data</h3>
-            <p>Your mail, contacts, and calendar copy to the provider you chose, then Freeorbit checks the copy landed. Your old account is not changed.</p>
+            <p>Your mail, contacts, and calendar copy to the provider you chose, or are saved as files you import, then Freeorbit checks the copy landed. Gmail is not changed.</p>
           </div>
           <Clip name="uplink-copying" themed label="Uplink copying mail to the new provider, with the count of messages climbing." />
         </li>
@@ -87,7 +88,7 @@ import * as links from "../links";
           <div class="step-text">
             <span class="step-num" aria-hidden="true">3</span>
             <h3>Update everything tied to it</h3>
-            <p>Freeorbit finds every service still using your old address, with a guide for each, and ticks them off as you go. Stop any time, and pick up days later.</p>
+            <p>Freeorbit finds the services tied to your old address in your mail, most important first, with a guide where there is one. Tick them off as you go, stop any time, and pick up days later.</p>
           </div>
           <Clip name="uplink-checklist" themed label="The checklist of services tied to the old address, with each one marked as its email is changed." />
         </li>
@@ -105,26 +106,27 @@ import * as links from "../links";
       <div class="cards">
         <article class="card reveal">
           <span class="tag tag-done">Built in</span>
-          <h3>Uplink</h3>
-          <p class="tagline">Move your email, for Gmail™</p>
+          <h3>{uplink.name}</h3>
+          <p class="tagline">{uplink.sentences[0]?.replace(/\.$/, "")}</p>
           <ul>
             <li>From a Google Takeout archive, or over IMAP</li>
-            <li>Mail, contacts, and calendar, copied to the provider you pick</li>
-            <li>Every service tied to your old address, with a guide for each</li>
+            <li>Mail, contacts, and calendar, to {providerList}</li>
+            <li>The services tied to your old address, most important first, then telling your contacts</li>
           </ul>
           <p>Leave Gmail at your own pace. Pause between any two steps, and come back days or weeks later.</p>
           <Shot name="uplink-move" alt="Uplink's Move page: mail, contacts, and calendar, each with its own step, and the folders to copy." />
         </article>
         <article class="card reveal">
           <span class="tag tag-done">Built in</span>
-          <h3>Downlink</h3>
-          <p class="tagline">Ask companies what they hold about you</p>
+          <h3>{downlink.name}</h3>
+          <p class="tagline">{downlink.sentences[0]?.replace(/\.$/, "")}</p>
           <ul>
-            <li>The request the law gives you, under the UK and EU GDPR</li>
+            <li>The request the law gives you, in the EU, the EEA, and the UK</li>
             <li>A copy of your data, its deletion, an end to marketing, or a correction</li>
             <li>Every deadline kept, with a reminder or a complaint if they are late</li>
           </ul>
           <p>Downlink writes each letter. You send it yourself, so nothing goes out in your name without you.</p>
+          <p class="fine">The letters follow the law's own text. They are not legal advice, and a legal review of them is still to come.</p>
           <Shot name="downlink-request" alt="Downlink's Requests page: companies grouped by where each request stands, and a letter being prepared." />
         </article>
       </div>
@@ -139,21 +141,13 @@ import * as links from "../links";
         <p>Ideas for the plugins after these two. Ideas, not promises: tell us which one you need.</p>
       </div>
       <div class="cards cards-3 reveal">
-        <article class="card card-small">
-          <span class="tag tag-next">Idea</span>
-          <h3>Leave Google Drive</h3>
-          <p>Your files, moved to storage you choose.</p>
-        </article>
-        <article class="card card-small">
-          <span class="tag tag-next">Idea</span>
-          <h3>Leave Google Photos</h3>
-          <p>Every photo and album, with their dates kept.</p>
-        </article>
-        <article class="card card-small">
-          <span class="tag tag-next">Idea</span>
-          <h3>Data broker opt-outs</h3>
-          <p>Ask the companies that sell your details to stop.</p>
-        </article>
+        {ideas.map((idea) => (
+          <article class="card card-small">
+            <span class="tag tag-next">Idea</span>
+            <h3>{idea.name}</h3>
+            <p>{idea.about}</p>
+          </article>
+        ))}
       </div>
       <p class="reveal more"><a href={links.newIssue}>Suggest a plugin <span aria-hidden="true">→</span></a></p>
     </div>
@@ -166,7 +160,7 @@ import * as links from "../links";
         <h2 id="privacy-title">Nothing leaves your computer unless you say so</h2>
         <ul class="checks">
           <li><Icon name="check" /><div><strong>Your data stays here.</strong> <span>What a plugin saves stays on this computer, in a folder you can change.</span></div></li>
-          <li><Icon name="check" /><div><strong>It leaves only when you say so.</strong> <span>What you choose to send, and a cloud assistant only if you turn one on.</span></div></li>
+          <li><Icon name="check" /><div><strong>It leaves only when you say so.</strong> <span>What you choose to send, such as your mail to your new provider, and a cloud assistant only if you turn one on.</span></div></li>
           <li><Icon name="check" /><div><strong>No tracking.</strong> <span>The app does not report what you do, and this site has no trackers.</span></div></li>
           <li><Icon name="check" /><div><strong>No AI needed.</strong> <span>The assistant is off at first. Turn it on later, with a model on your computer or a cloud one you choose.</span></div></li>
         </ul>
@@ -220,13 +214,13 @@ import * as links from "../links";
           <summary>Does Freeorbit change or delete my Gmail?</summary>
           <div>
             <p>No. Uplink reads your mail from a Google Takeout archive or over IMAP, and copies it. Gmail is not changed.</p>
-            <p>At the very end, after a final backup, you choose whether to leave Gmail unused or delete it. Nothing happens until you choose.</p>
+            <p>At the very end, after a final backup, you keep Gmail unused, or Freeorbit opens Google's own page to delete it. Freeorbit deletes nothing itself.</p>
           </div>
         </details>
         <details>
           <summary>Which provider should I move to?</summary>
           <div>
-            <p>Uplink shows a list of providers and what each one offers, and follows your pick. Freeorbit recommends; you decide.</p>
+            <p>Uplink lists {providerList} side by side: privacy, price, your own domain, encryption, and storage. Nothing is scored. You pick.</p>
           </div>
         </details>
         <details>
@@ -237,16 +231,16 @@ import * as links from "../links";
           </div>
         </details>
         <details>
-          <summary>Is my mail password safe?</summary>
+          <summary>Are my passwords safe?</summary>
           <div>
-            <p>The everyday path uses a Takeout archive and needs no password. If you use IMAP, an option marked Advanced, its app password is kept in your system's own keychain, on your computer.</p>
+            <p>Reading Gmail from a Takeout archive needs no password. Copying to your new provider, and telling your contacts, use your new mailbox's password. It and any other password or key stay in your system's own keychain, never in a backup.</p>
             <p>Found a security problem? Write to <a href={`mailto:${links.securityMail}`}>{links.securityMail}</a>.</p>
           </div>
         </details>
         <details>
-          <summary>Do I need AI?</summary>
+          <summary>Do I need the assistant?</summary>
           <div>
-            <p>No. Every plugin works with the assistant off, and it is off until you turn it on. When you do, you choose a model on your computer or a cloud one.</p>
+            <p>No. Every plugin works with the assistant off, and it is off until you turn it on. When you do, you choose a model on your computer, one on another computer, or a cloud one. Finding guides with Claude is a separate choice, billed to your own key, within a cap you set.</p>
           </div>
         </details>
         <details>
